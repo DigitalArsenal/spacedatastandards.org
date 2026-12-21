@@ -94,7 +94,8 @@ enum rfPolarization {
   LINEAR_V(3),
   DUAL(4),
   CROSS(5),
-  UNKNOWN(6);
+  UNKNOWN(6),
+  LINEAR(7);
 
   final int value;
   const rfPolarization(this.value);
@@ -108,6 +109,7 @@ enum rfPolarization {
       case 4: return rfPolarization.DUAL;
       case 5: return rfPolarization.CROSS;
       case 6: return rfPolarization.UNKNOWN;
+      case 7: return rfPolarization.LINEAR;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -116,7 +118,7 @@ enum rfPolarization {
       value == null ? null : rfPolarization.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 6;
+  static const int maxValue = 7;
   static const fb.Reader<rfPolarization> reader = _rfPolarizationReader();
 }
 
@@ -268,10 +270,43 @@ class RFB {
   ///  Attribution/citation string the source license requires this record to
   ///  carry downstream.
   String? get CITATION => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 52);
+  ///  Guaranteed minimum user-received power at the output of the reference
+  ///  user receiving antenna under the stated reference conditions (dBW).
+  ///  0.0 when not stated.
+  double get RX_POWER_MIN => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 54, 0.0);
+  double get rxPowerMin => RX_POWER_MIN;
+  ///  Expected maximum user-received power at the output of the reference
+  ///  user receiving antenna under the stated reference conditions (dBW).
+  ///  0.0 when not stated.
+  double get RX_POWER_MAX => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 56, 0.0);
+  double get rxPowerMax => RX_POWER_MAX;
+  ///  Reference user receiving antenna gain for RX_POWER_MIN and
+  ///  RX_POWER_MAX (dBi).
+  double get RX_REF_ANTENNA_GAIN => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 58, 0.0);
+  double get rxRefAntennaGain => RX_REF_ANTENNA_GAIN;
+  ///  Reference user receiving antenna polarization for RX_POWER_MIN and
+  ///  RX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization
+  ///  ordinal 0 is LHCP.
+  rfPolarization get RX_REF_POLARIZATION => rfPolarization.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 60, 6));
+  rfPolarization get rxRefPolarization => RX_REF_POLARIZATION;
+  ///  Minimum space-vehicle elevation angle above the user horizon for which
+  ///  RX_POWER_MIN and RX_POWER_MAX apply (degrees).
+  double get RX_MIN_ELEVATION => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 62, 0.0);
+  double get rxMinElevation => RX_MIN_ELEVATION;
+  ///  Reference receiver passband bandwidth over which RX_POWER_MIN and
+  ///  RX_POWER_MAX are stated (MHz).
+  double get RX_REF_BANDWIDTH => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 64, 0.0);
+  double get rxRefBandwidth => RX_REF_BANDWIDTH;
+  ///  Free-text reference conditions under which RX_POWER_MIN and
+  ///  RX_POWER_MAX are stated (e.g., "near ground, worst normal
+  ///  orientation"). CITATION carries the governing interface specification
+  ///  document and section.
+  String? get RX_REF_CONDITIONS => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 66);
+  String? get rxRefConditions => RX_REF_CONDITIONS;
 
   @override
   String toString() {
-    return 'RFB{ID: ${ID}, idEntity: ${idEntity}, NAME: ${NAME}, BAND: ${BAND}, MODE: ${MODE}, PURPOSE: ${PURPOSE}, freqMin: ${freqMin}, freqMax: ${freqMax}, centerFreq: ${centerFreq}, BANDWIDTH: ${BANDWIDTH}, peakGain: ${peakGain}, edgeGain: ${edgeGain}, BEAMWIDTH: ${BEAMWIDTH}, POLARIZATION: ${POLARIZATION}, ERP: ${ERP}, EIRP: ${EIRP}, noradCatId: ${noradCatId}, idTransmitter: ${idTransmitter}, linkDirection: ${linkDirection}, BAUD: ${BAUD}, SERVICE: ${SERVICE}, xmtStatus: ${xmtStatus}, INVERT: ${INVERT}, iaruCoordination: ${iaruCoordination}, CITATION: ${CITATION}}';
+    return 'RFB{ID: ${ID}, idEntity: ${idEntity}, NAME: ${NAME}, BAND: ${BAND}, MODE: ${MODE}, PURPOSE: ${PURPOSE}, freqMin: ${freqMin}, freqMax: ${freqMax}, centerFreq: ${centerFreq}, BANDWIDTH: ${BANDWIDTH}, peakGain: ${peakGain}, edgeGain: ${edgeGain}, BEAMWIDTH: ${BEAMWIDTH}, POLARIZATION: ${POLARIZATION}, ERP: ${ERP}, EIRP: ${EIRP}, noradCatId: ${noradCatId}, idTransmitter: ${idTransmitter}, linkDirection: ${linkDirection}, BAUD: ${BAUD}, SERVICE: ${SERVICE}, xmtStatus: ${xmtStatus}, INVERT: ${INVERT}, iaruCoordination: ${iaruCoordination}, CITATION: ${CITATION}, rxPowerMin: ${rxPowerMin}, rxPowerMax: ${rxPowerMax}, rxRefAntennaGain: ${rxRefAntennaGain}, rxRefPolarization: ${rxRefPolarization}, rxMinElevation: ${rxMinElevation}, rxRefBandwidth: ${rxRefBandwidth}, rxRefConditions: ${rxRefConditions}}';
   }
 }
 
@@ -289,7 +324,7 @@ class RFBBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(25);
+    fbBuilder.startTable(32);
   }
 
   int addIdOffset(int? offset) {
@@ -392,6 +427,34 @@ class RFBBuilder {
     fbBuilder.addOffset(24, offset);
     return fbBuilder.offset;
   }
+  int addRxPowerMin(double? RX_POWER_MIN) {
+    fbBuilder.addFloat64(25, RX_POWER_MIN);
+    return fbBuilder.offset;
+  }
+  int addRxPowerMax(double? RX_POWER_MAX) {
+    fbBuilder.addFloat64(26, RX_POWER_MAX);
+    return fbBuilder.offset;
+  }
+  int addRxRefAntennaGain(double? RX_REF_ANTENNA_GAIN) {
+    fbBuilder.addFloat64(27, RX_REF_ANTENNA_GAIN);
+    return fbBuilder.offset;
+  }
+  int addRxRefPolarization(rfPolarization? RX_REF_POLARIZATION) {
+    fbBuilder.addInt8(28, RX_REF_POLARIZATION?.value);
+    return fbBuilder.offset;
+  }
+  int addRxMinElevation(double? RX_MIN_ELEVATION) {
+    fbBuilder.addFloat64(29, RX_MIN_ELEVATION);
+    return fbBuilder.offset;
+  }
+  int addRxRefBandwidth(double? RX_REF_BANDWIDTH) {
+    fbBuilder.addFloat64(30, RX_REF_BANDWIDTH);
+    return fbBuilder.offset;
+  }
+  int addRxRefConditionsOffset(int? offset) {
+    fbBuilder.addOffset(31, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -424,6 +487,13 @@ class RFBObjectBuilder extends fb.ObjectBuilder {
   final bool? _INVERT;
   final String? _IARU_COORDINATION;
   final String? _CITATION;
+  final double? _RX_POWER_MIN;
+  final double? _RX_POWER_MAX;
+  final double? _RX_REF_ANTENNA_GAIN;
+  final rfPolarization? _RX_REF_POLARIZATION;
+  final double? _RX_MIN_ELEVATION;
+  final double? _RX_REF_BANDWIDTH;
+  final String? _RX_REF_CONDITIONS;
 
   RFBObjectBuilder({
     String? ID,
@@ -462,6 +532,20 @@ class RFBObjectBuilder extends fb.ObjectBuilder {
     String? IARU_COORDINATION,
     String? iaruCoordination,
     String? CITATION,
+    double? RX_POWER_MIN,
+    double? rxPowerMin,
+    double? RX_POWER_MAX,
+    double? rxPowerMax,
+    double? RX_REF_ANTENNA_GAIN,
+    double? rxRefAntennaGain,
+    rfPolarization? RX_REF_POLARIZATION,
+    rfPolarization? rxRefPolarization,
+    double? RX_MIN_ELEVATION,
+    double? rxMinElevation,
+    double? RX_REF_BANDWIDTH,
+    double? rxRefBandwidth,
+    String? RX_REF_CONDITIONS,
+    String? rxRefConditions,
   })
       : _ID = ID,
         _ID_ENTITY = idEntity ?? ID_ENTITY,
@@ -487,7 +571,14 @@ class RFBObjectBuilder extends fb.ObjectBuilder {
         _XMT_STATUS = xmtStatus ?? XMT_STATUS,
         _INVERT = INVERT,
         _IARU_COORDINATION = iaruCoordination ?? IARU_COORDINATION,
-        _CITATION = CITATION;
+        _CITATION = CITATION,
+        _RX_POWER_MIN = rxPowerMin ?? RX_POWER_MIN,
+        _RX_POWER_MAX = rxPowerMax ?? RX_POWER_MAX,
+        _RX_REF_ANTENNA_GAIN = rxRefAntennaGain ?? RX_REF_ANTENNA_GAIN,
+        _RX_REF_POLARIZATION = rxRefPolarization ?? RX_REF_POLARIZATION,
+        _RX_MIN_ELEVATION = rxMinElevation ?? RX_MIN_ELEVATION,
+        _RX_REF_BANDWIDTH = rxRefBandwidth ?? RX_REF_BANDWIDTH,
+        _RX_REF_CONDITIONS = rxRefConditions ?? RX_REF_CONDITIONS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -510,7 +601,9 @@ class RFBObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_IARU_COORDINATION!);
     final int? CITATIONOffset = _CITATION == null ? null
         : fbBuilder.writeString(_CITATION!);
-    fbBuilder.startTable(25);
+    final int? RX_REF_CONDITIONSOffset = _RX_REF_CONDITIONS == null ? null
+        : fbBuilder.writeString(_RX_REF_CONDITIONS!);
+    fbBuilder.startTable(32);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, ID_ENTITYOffset);
     fbBuilder.addOffset(2, NAMEOffset);
@@ -536,6 +629,13 @@ class RFBObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addBool(22, _INVERT);
     fbBuilder.addOffset(23, IARU_COORDINATIONOffset);
     fbBuilder.addOffset(24, CITATIONOffset);
+    fbBuilder.addFloat64(25, _RX_POWER_MIN);
+    fbBuilder.addFloat64(26, _RX_POWER_MAX);
+    fbBuilder.addFloat64(27, _RX_REF_ANTENNA_GAIN);
+    fbBuilder.addInt8(28, _RX_REF_POLARIZATION?.value);
+    fbBuilder.addFloat64(29, _RX_MIN_ELEVATION);
+    fbBuilder.addFloat64(30, _RX_REF_BANDWIDTH);
+    fbBuilder.addOffset(31, RX_REF_CONDITIONSOffset);
     return fbBuilder.endTable();
   }
 

@@ -871,8 +871,56 @@ func (rcv *EPM) PhotoCid() []byte {
 
 /// IPFS CID of the entity's profile photo or logo, decoupling large images
 /// from inline `PHOTO` data URIs to avoid 64 KiB transport payload limits.
+/// Sourced organization size tier and quantitative basis (ENTITY_TYPE
+/// Organization only). Absent when no sourced size figure is available;
+/// never guessed. Inside the signed preimage (CANONICAL_SERIALIZATION.md
+/// rule 10).
+func (rcv *EPM) ORGANIZATION_SIZE(obj *EPMOrganizationSize) *EPMOrganizationSize {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(76))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(EPMOrganizationSize)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *EPM) OrganizationSize(obj *EPMOrganizationSize) *EPMOrganizationSize {
+	return rcv.ORGANIZATION_SIZE(obj)
+}
+
+/// Sourced organization size tier and quantitative basis (ENTITY_TYPE
+/// Organization only). Absent when no sourced size figure is available;
+/// never guessed. Inside the signed preimage (CANONICAL_SERIALIZATION.md
+/// rule 10).
+/// Sourced organization founding year (ENTITY_TYPE Organization only).
+/// Absent when unknown; never guessed. Inside the signed preimage
+/// (CANONICAL_SERIALIZATION.md rule 10).
+func (rcv *EPM) FOUNDING(obj *EPMFounding) *EPMFounding {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(78))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(EPMFounding)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *EPM) Founding(obj *EPMFounding) *EPMFounding {
+	return rcv.FOUNDING(obj)
+}
+
+/// Sourced organization founding year (ENTITY_TYPE Organization only).
+/// Absent when unknown; never guessed. Inside the signed preimage
+/// (CANONICAL_SERIALIZATION.md rule 10).
 func EPMStart(builder *flatbuffers.Builder) {
-	builder.StartObject(36)
+	builder.StartObject(38)
 }
 func EPMAddDN(builder *flatbuffers.Builder, DN flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(DN), 0)
@@ -1143,6 +1191,18 @@ func EPMAddPHOTO_CID(builder *flatbuffers.Builder, PHOTO_CID flatbuffers.UOffset
 }
 func EPMAddPhotoCid(builder *flatbuffers.Builder, PHOTO_CID flatbuffers.UOffsetT) {
 	EPMAddPHOTO_CID(builder, PHOTO_CID)
+}
+func EPMAddORGANIZATION_SIZE(builder *flatbuffers.Builder, ORGANIZATION_SIZE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(36, flatbuffers.UOffsetT(ORGANIZATION_SIZE), 0)
+}
+func EPMAddOrganizationSize(builder *flatbuffers.Builder, ORGANIZATION_SIZE flatbuffers.UOffsetT) {
+	EPMAddORGANIZATION_SIZE(builder, ORGANIZATION_SIZE)
+}
+func EPMAddFOUNDING(builder *flatbuffers.Builder, FOUNDING flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(37, flatbuffers.UOffsetT(FOUNDING), 0)
+}
+func EPMAddFounding(builder *flatbuffers.Builder, FOUNDING flatbuffers.UOffsetT) {
+	EPMAddFOUNDING(builder, FOUNDING)
 }
 func EPMEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -329,9 +329,14 @@ class _gncBindingRoleReader extends fb.Reader<gncBindingRole> {
 }
 
 ///  The language of the function supplied by the corresponding $FIL.
+///  Append new values only; ordinals are wire values.
 enum gncBindingLanguage {
   UNSPECIFIED(0),
-  PYTHON_3(1);
+  PYTHON_3(1),
+  JAVASCRIPT(2),
+  TYPESCRIPT(3),
+  C(4),
+  CPP(5);
 
   final int value;
   const gncBindingLanguage(this.value);
@@ -340,6 +345,10 @@ enum gncBindingLanguage {
     switch (value) {
       case 0: return gncBindingLanguage.UNSPECIFIED;
       case 1: return gncBindingLanguage.PYTHON_3;
+      case 2: return gncBindingLanguage.JAVASCRIPT;
+      case 3: return gncBindingLanguage.TYPESCRIPT;
+      case 4: return gncBindingLanguage.C;
+      case 5: return gncBindingLanguage.CPP;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -348,7 +357,7 @@ enum gncBindingLanguage {
       value == null ? null : gncBindingLanguage.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 1;
+  static const int maxValue = 5;
   static const fb.Reader<gncBindingLanguage> reader = _gncBindingLanguageReader();
 }
 

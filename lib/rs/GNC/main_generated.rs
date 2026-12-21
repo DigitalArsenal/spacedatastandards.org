@@ -831,16 +831,21 @@ impl ::flatbuffers::SimpleToVerifyInSlice for gncBindingRole {}
 pub const ENUM_MIN_GNC_BINDING_LANGUAGE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_GNC_BINDING_LANGUAGE: i8 = 1;
+pub const ENUM_MAX_GNC_BINDING_LANGUAGE: i8 = 5;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_GNC_BINDING_LANGUAGE: [gncBindingLanguage; 2] = [
+pub const ENUM_VALUES_GNC_BINDING_LANGUAGE: [gncBindingLanguage; 6] = [
     gncBindingLanguage::UNSPECIFIED,
     gncBindingLanguage::PYTHON_3,
+    gncBindingLanguage::JAVASCRIPT,
+    gncBindingLanguage::TYPESCRIPT,
+    gncBindingLanguage::C,
+    gncBindingLanguage::CPP,
 ];
 
 /// The language of the function supplied by the corresponding $FIL.
+/// Append new values only; ordinals are wire values.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
 #[repr(transparent)]
 pub struct gncBindingLanguage(pub i8);
@@ -849,12 +854,20 @@ pub struct gncBindingLanguage(pub i8);
 impl gncBindingLanguage {
     pub const UNSPECIFIED: Self = Self(0);
     pub const PYTHON_3: Self = Self(1);
+    pub const JAVASCRIPT: Self = Self(2);
+    pub const TYPESCRIPT: Self = Self(3);
+    pub const C: Self = Self(4);
+    pub const CPP: Self = Self(5);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 1;
+    pub const ENUM_MAX: i8 = 5;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::PYTHON_3,
+        Self::JAVASCRIPT,
+        Self::TYPESCRIPT,
+        Self::C,
+        Self::CPP,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -862,6 +875,10 @@ impl gncBindingLanguage {
         match self {
             Self::UNSPECIFIED => Some("UNSPECIFIED"),
             Self::PYTHON_3 => Some("PYTHON_3"),
+            Self::JAVASCRIPT => Some("JAVASCRIPT"),
+            Self::TYPESCRIPT => Some("TYPESCRIPT"),
+            Self::C => Some("C"),
+            Self::CPP => Some("CPP"),
             _ => None,
         }
     }

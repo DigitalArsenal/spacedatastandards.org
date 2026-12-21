@@ -706,6 +706,279 @@ impl<'a> ::flatbuffers::Verifiable for epmKeyRole {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for epmKeyRole {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_EPM_SIZE_BASIS: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_EPM_SIZE_BASIS: i8 = 4;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_EPM_SIZE_BASIS: [epmSizeBasis; 5] = [
+    epmSizeBasis::UNSPECIFIED,
+    epmSizeBasis::EMPLOYEES,
+    epmSizeBasis::ANNUAL_REVENUE_USD,
+    epmSizeBasis::SATELLITES_OPERATED,
+    epmSizeBasis::LAUNCHES,
+];
+
+/// Quantitative basis on which an organization's size metric and size tier
+/// are stated. ORDINALS ARE WIRE VALUES: members are appended only, never
+/// reordered or reused.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct epmSizeBasis(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl epmSizeBasis {
+    /// Not stated
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Employee headcount (whole count of personnel)
+    pub const EMPLOYEES: Self = Self(1);
+    /// Annual revenue in whole United States dollars (USD)
+    pub const ANNUAL_REVENUE_USD: Self = Self(2);
+    /// Number of active spacecraft operated by the organization
+    pub const SATELLITES_OPERATED: Self = Self(3);
+    /// Cumulative orbital launch attempts conducted as launch provider
+    pub const LAUNCHES: Self = Self(4);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 4;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::EMPLOYEES,
+        Self::ANNUAL_REVENUE_USD,
+        Self::SATELLITES_OPERATED,
+        Self::LAUNCHES,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::EMPLOYEES => Some("EMPLOYEES"),
+            Self::ANNUAL_REVENUE_USD => Some("ANNUAL_REVENUE_USD"),
+            Self::SATELLITES_OPERATED => Some("SATELLITES_OPERATED"),
+            Self::LAUNCHES => Some("LAUNCHES"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for epmSizeBasis {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for epmSizeBasis {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for epmSizeBasis {
+    type Output = epmSizeBasis;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for epmSizeBasis {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for epmSizeBasis {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for epmSizeBasis {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_EPM_SIZE_TIER: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_EPM_SIZE_TIER: i8 = 6;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_EPM_SIZE_TIER: [epmSizeTier; 7] = [
+    epmSizeTier::UNSPECIFIED,
+    epmSizeTier::STARTUP_SEED,
+    epmSizeTier::STARTUP_GROWTH,
+    epmSizeTier::SMALL,
+    epmSizeTier::MID,
+    epmSizeTier::LARGE,
+    epmSizeTier::PRIME,
+];
+
+/// Coarse organization size tier, ordered strictly small to large.
+/// ORDINALS ARE WIRE VALUES: members are appended only, never reordered or
+/// reused.
+///
+/// A tier MUST be derived from a sourced quantitative metric in
+/// EPMOrganizationSize using these normative thresholds (never guessed;
+/// omit ORGANIZATION_SIZE or leave TIER UNSPECIFIED when no sourced basis
+/// is available):
+/// - EMPLOYEES (headcount):
+///     STARTUP_SEED:    1 to 14
+///     STARTUP_GROWTH:  15 to 49
+///     SMALL:           50 to 499
+///     MID:             500 to 4,999
+///     LARGE:           5,000 to 24,999
+///     PRIME:           25,000 or more
+/// - ANNUAL_REVENUE_USD (whole USD per fiscal year):
+///     STARTUP_SEED:    1 to 1,999,999
+///     STARTUP_GROWTH:  2,000,000 to 9,999,999
+///     SMALL:           10,000,000 to 99,999,999
+///     MID:             100,000,000 to 999,999,999
+///     LARGE:           1,000,000,000 to 9,999,999,999
+///     PRIME:           10,000,000,000 or more
+/// - SATELLITES_OPERATED (active spacecraft):
+///     STARTUP_SEED:    1 to 2
+///     STARTUP_GROWTH:  3 to 9
+///     SMALL:           10 to 29
+///     MID:             30 to 99
+///     LARGE:           100 to 499
+///     PRIME:           500 or more
+/// - LAUNCHES (cumulative orbital launch attempts):
+///     STARTUP_SEED:    1 to 2
+///     STARTUP_GROWTH:  3 to 9
+///     SMALL:           10 to 24
+///     MID:             25 to 99
+///     LARGE:           100 to 499
+///     PRIME:           500 or more
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct epmSizeTier(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl epmSizeTier {
+    /// Not stated or no sourced basis available
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Seed-stage startup
+    pub const STARTUP_SEED: Self = Self(1);
+    /// Growth-stage startup
+    pub const STARTUP_GROWTH: Self = Self(2);
+    /// Small organization
+    pub const SMALL: Self = Self(3);
+    /// Mid-size organization
+    pub const MID: Self = Self(4);
+    /// Large organization
+    pub const LARGE: Self = Self(5);
+    /// Major prime contractor or top-scale enterprise
+    pub const PRIME: Self = Self(6);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 6;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::STARTUP_SEED,
+        Self::STARTUP_GROWTH,
+        Self::SMALL,
+        Self::MID,
+        Self::LARGE,
+        Self::PRIME,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::STARTUP_SEED => Some("STARTUP_SEED"),
+            Self::STARTUP_GROWTH => Some("STARTUP_GROWTH"),
+            Self::SMALL => Some("SMALL"),
+            Self::MID => Some("MID"),
+            Self::LARGE => Some("LARGE"),
+            Self::PRIME => Some("PRIME"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for epmSizeTier {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for epmSizeTier {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for epmSizeTier {
+    type Output = epmSizeTier;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for epmSizeTier {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for epmSizeTier {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for epmSizeTier {}
+
 pub enum CryptoKeyOffset {}
 
 /// Represents cryptographic key information.
@@ -3037,6 +3310,558 @@ impl EPMContactPointT {
     }
 }
 
+pub enum EPMOrganizationSizeOffset {}
+
+/// Sourced organization size assessment: a tier grounded in an explicit
+/// quantitative basis value and its provenance. Every figure MUST come from
+/// a cited public source; absent on EPM when no sourced figure is available.
+#[derive(Copy, Clone, PartialEq)]
+pub struct EPMOrganizationSize<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for EPMOrganizationSize<'a> {
+    type Inner = EPMOrganizationSize<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> EPMOrganizationSize<'a> {
+    pub const VT_TIER: ::flatbuffers::VOffsetT = 4;
+    pub const VT_BASIS: ::flatbuffers::VOffsetT = 6;
+    pub const VT_BASIS_VALUE: ::flatbuffers::VOffsetT = 8;
+    pub const VT_STATED_VALUE: ::flatbuffers::VOffsetT = 10;
+    pub const VT_AS_OF: ::flatbuffers::VOffsetT = 12;
+    pub const VT_SOURCE_URL: ::flatbuffers::VOffsetT = 14;
+    pub const VT_RETRIEVED_AT: ::flatbuffers::VOffsetT = 16;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        EPMOrganizationSize { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args EPMOrganizationSizeArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<EPMOrganizationSize<'bldr>> {
+        let mut builder = EPMOrganizationSizeBuilder::new(_fbb);
+        builder.add_BASIS_VALUE(args.BASIS_VALUE);
+        if let Some(x) = args.RETRIEVED_AT { builder.add_RETRIEVED_AT(x); }
+        if let Some(x) = args.SOURCE_URL { builder.add_SOURCE_URL(x); }
+        if let Some(x) = args.AS_OF { builder.add_AS_OF(x); }
+        if let Some(x) = args.STATED_VALUE { builder.add_STATED_VALUE(x); }
+        builder.add_BASIS(args.BASIS);
+        builder.add_TIER(args.TIER);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> EPMOrganizationSizeT {
+        let TIER = self.TIER();
+        let BASIS = self.BASIS();
+        let BASIS_VALUE = self.BASIS_VALUE();
+        let STATED_VALUE = self.STATED_VALUE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let AS_OF = self.AS_OF().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SOURCE_URL = self.SOURCE_URL().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let RETRIEVED_AT = self.RETRIEVED_AT().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        EPMOrganizationSizeT {
+            TIER,
+            BASIS,
+            BASIS_VALUE,
+            STATED_VALUE,
+            AS_OF,
+            SOURCE_URL,
+            RETRIEVED_AT,
+        }
+    }
+
+    /// Coarse size tier derived from BASIS and BASIS_VALUE under the normative
+    /// thresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is
+    /// recorded or when no tier is assigned.
+    #[inline]
+    pub fn TIER(&self) -> epmSizeTier {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<epmSizeTier>(EPMOrganizationSize::VT_TIER, Some(epmSizeTier::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Quantitative basis that BASIS_VALUE measures and that determines TIER.
+    #[inline]
+    pub fn BASIS(&self) -> epmSizeBasis {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<epmSizeBasis>(EPMOrganizationSize::VT_BASIS, Some(epmSizeBasis::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Numeric sort value in the integer unit of BASIS (headcount, whole USD,
+    /// active spacecraft count, or launch count). 0 means not stated.
+    #[inline]
+    pub fn BASIS_VALUE(&self) -> u64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u64>(EPMOrganizationSize::VT_BASIS_VALUE, Some(0)).unwrap()}
+    }
+
+    /// The figure verbatim as the source states it (e.g., "420 employees",
+    /// "$4.2 billion FY2025", "184 active satellites").
+    #[inline]
+    pub fn STATED_VALUE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EPMOrganizationSize::VT_STATED_VALUE, None)}
+    }
+
+    /// Effective date or reporting period the figure describes, ISO 8601
+    /// (e.g., "2025", "2025-12-31", or RFC 3339 UTC timestamp). Empty when the
+    /// source states no effective date.
+    #[inline]
+    pub fn AS_OF(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EPMOrganizationSize::VT_AS_OF, None)}
+    }
+
+    /// Exact URL of the public filing, registry record, or official page from
+    /// which the figure was read.
+    #[inline]
+    pub fn SOURCE_URL(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EPMOrganizationSize::VT_SOURCE_URL, None)}
+    }
+
+    /// RFC 3339 UTC timestamp when the figure was retrieved from SOURCE_URL.
+    #[inline]
+    pub fn RETRIEVED_AT(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EPMOrganizationSize::VT_RETRIEVED_AT, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for EPMOrganizationSize<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<epmSizeTier>("TIER", Self::VT_TIER, false)?
+            .visit_field::<epmSizeBasis>("BASIS", Self::VT_BASIS, false)?
+            .visit_field::<u64>("BASIS_VALUE", Self::VT_BASIS_VALUE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("STATED_VALUE", Self::VT_STATED_VALUE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("AS_OF", Self::VT_AS_OF, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SOURCE_URL", Self::VT_SOURCE_URL, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("RETRIEVED_AT", Self::VT_RETRIEVED_AT, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct EPMOrganizationSizeArgs<'a> {
+    pub TIER: epmSizeTier,
+    pub BASIS: epmSizeBasis,
+    pub BASIS_VALUE: u64,
+    pub STATED_VALUE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub AS_OF: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SOURCE_URL: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub RETRIEVED_AT: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for EPMOrganizationSizeArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        EPMOrganizationSizeArgs {
+            TIER: epmSizeTier::UNSPECIFIED,
+            BASIS: epmSizeBasis::UNSPECIFIED,
+            BASIS_VALUE: 0,
+            STATED_VALUE: None,
+            AS_OF: None,
+            SOURCE_URL: None,
+            RETRIEVED_AT: None,
+        }
+    }
+}
+
+pub struct EPMOrganizationSizeBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> EPMOrganizationSizeBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_TIER(&mut self, TIER: epmSizeTier) {
+        self.fbb_.push_slot::<epmSizeTier>(EPMOrganizationSize::VT_TIER, TIER, epmSizeTier::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_BASIS(&mut self, BASIS: epmSizeBasis) {
+        self.fbb_.push_slot::<epmSizeBasis>(EPMOrganizationSize::VT_BASIS, BASIS, epmSizeBasis::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_BASIS_VALUE(&mut self, BASIS_VALUE: u64) {
+        self.fbb_.push_slot::<u64>(EPMOrganizationSize::VT_BASIS_VALUE, BASIS_VALUE, 0);
+    }
+
+    #[inline]
+    pub fn add_STATED_VALUE(&mut self, STATED_VALUE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EPMOrganizationSize::VT_STATED_VALUE, STATED_VALUE);
+    }
+
+    #[inline]
+    pub fn add_AS_OF(&mut self, AS_OF: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EPMOrganizationSize::VT_AS_OF, AS_OF);
+    }
+
+    #[inline]
+    pub fn add_SOURCE_URL(&mut self, SOURCE_URL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EPMOrganizationSize::VT_SOURCE_URL, SOURCE_URL);
+    }
+
+    #[inline]
+    pub fn add_RETRIEVED_AT(&mut self, RETRIEVED_AT: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EPMOrganizationSize::VT_RETRIEVED_AT, RETRIEVED_AT);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> EPMOrganizationSizeBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        EPMOrganizationSizeBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<EPMOrganizationSize<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for EPMOrganizationSize<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("EPMOrganizationSize");
+        ds.field("TIER", &self.TIER());
+        ds.field("BASIS", &self.BASIS());
+        ds.field("BASIS_VALUE", &self.BASIS_VALUE());
+        ds.field("STATED_VALUE", &self.STATED_VALUE());
+        ds.field("AS_OF", &self.AS_OF());
+        ds.field("SOURCE_URL", &self.SOURCE_URL());
+        ds.field("RETRIEVED_AT", &self.RETRIEVED_AT());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct EPMOrganizationSizeT {
+    pub TIER: epmSizeTier,
+    pub BASIS: epmSizeBasis,
+    pub BASIS_VALUE: u64,
+    pub STATED_VALUE: Option<alloc::string::String>,
+    pub AS_OF: Option<alloc::string::String>,
+    pub SOURCE_URL: Option<alloc::string::String>,
+    pub RETRIEVED_AT: Option<alloc::string::String>,
+}
+
+impl Default for EPMOrganizationSizeT {
+    fn default() -> Self {
+        Self {
+            TIER: epmSizeTier::UNSPECIFIED,
+            BASIS: epmSizeBasis::UNSPECIFIED,
+            BASIS_VALUE: 0,
+            STATED_VALUE: None,
+            AS_OF: None,
+            SOURCE_URL: None,
+            RETRIEVED_AT: None,
+        }
+    }
+}
+
+impl EPMOrganizationSizeT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<EPMOrganizationSize<'b>> {
+        let TIER = self.TIER;
+        let BASIS = self.BASIS;
+        let BASIS_VALUE = self.BASIS_VALUE;
+        let STATED_VALUE = self.STATED_VALUE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let AS_OF = self.AS_OF.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SOURCE_URL = self.SOURCE_URL.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let RETRIEVED_AT = self.RETRIEVED_AT.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        EPMOrganizationSize::create(_fbb, &EPMOrganizationSizeArgs{
+            TIER,
+            BASIS,
+            BASIS_VALUE,
+            STATED_VALUE,
+            AS_OF,
+            SOURCE_URL,
+            RETRIEVED_AT,
+        })
+    }
+}
+
+pub enum EPMFoundingOffset {}
+
+/// Sourced founding year of an organization. Absent on EPM when unknown;
+/// never guessed.
+#[derive(Copy, Clone, PartialEq)]
+pub struct EPMFounding<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for EPMFounding<'a> {
+    type Inner = EPMFounding<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> EPMFounding<'a> {
+    pub const VT_YEAR: ::flatbuffers::VOffsetT = 4;
+    pub const VT_STATED_VALUE: ::flatbuffers::VOffsetT = 6;
+    pub const VT_SOURCE_URL: ::flatbuffers::VOffsetT = 8;
+    pub const VT_RETRIEVED_AT: ::flatbuffers::VOffsetT = 10;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        EPMFounding { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args EPMFoundingArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<EPMFounding<'bldr>> {
+        let mut builder = EPMFoundingBuilder::new(_fbb);
+        if let Some(x) = args.RETRIEVED_AT { builder.add_RETRIEVED_AT(x); }
+        if let Some(x) = args.SOURCE_URL { builder.add_SOURCE_URL(x); }
+        if let Some(x) = args.STATED_VALUE { builder.add_STATED_VALUE(x); }
+        builder.add_YEAR(args.YEAR);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> EPMFoundingT {
+        let YEAR = self.YEAR();
+        let STATED_VALUE = self.STATED_VALUE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SOURCE_URL = self.SOURCE_URL().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let RETRIEVED_AT = self.RETRIEVED_AT().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        EPMFoundingT {
+            YEAR,
+            STATED_VALUE,
+            SOURCE_URL,
+            RETRIEVED_AT,
+        }
+    }
+
+    /// Four-digit Gregorian calendar year in which the organization was
+    /// founded (e.g., 1958, 2002). 0 means not stated.
+    #[inline]
+    pub fn YEAR(&self) -> u16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u16>(EPMFounding::VT_YEAR, Some(0)).unwrap()}
+    }
+
+    /// The founding date or year verbatim as the source states it (e.g.,
+    /// "1958-07-29", "2002").
+    #[inline]
+    pub fn STATED_VALUE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EPMFounding::VT_STATED_VALUE, None)}
+    }
+
+    /// Exact URL of the corporate registry record, official filing, or
+    /// organization page from which the founding year was read.
+    #[inline]
+    pub fn SOURCE_URL(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EPMFounding::VT_SOURCE_URL, None)}
+    }
+
+    /// RFC 3339 UTC timestamp when the founding year was retrieved from
+    /// SOURCE_URL.
+    #[inline]
+    pub fn RETRIEVED_AT(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EPMFounding::VT_RETRIEVED_AT, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for EPMFounding<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<u16>("YEAR", Self::VT_YEAR, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("STATED_VALUE", Self::VT_STATED_VALUE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SOURCE_URL", Self::VT_SOURCE_URL, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("RETRIEVED_AT", Self::VT_RETRIEVED_AT, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct EPMFoundingArgs<'a> {
+    pub YEAR: u16,
+    pub STATED_VALUE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SOURCE_URL: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub RETRIEVED_AT: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for EPMFoundingArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        EPMFoundingArgs {
+            YEAR: 0,
+            STATED_VALUE: None,
+            SOURCE_URL: None,
+            RETRIEVED_AT: None,
+        }
+    }
+}
+
+pub struct EPMFoundingBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> EPMFoundingBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_YEAR(&mut self, YEAR: u16) {
+        self.fbb_.push_slot::<u16>(EPMFounding::VT_YEAR, YEAR, 0);
+    }
+
+    #[inline]
+    pub fn add_STATED_VALUE(&mut self, STATED_VALUE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EPMFounding::VT_STATED_VALUE, STATED_VALUE);
+    }
+
+    #[inline]
+    pub fn add_SOURCE_URL(&mut self, SOURCE_URL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EPMFounding::VT_SOURCE_URL, SOURCE_URL);
+    }
+
+    #[inline]
+    pub fn add_RETRIEVED_AT(&mut self, RETRIEVED_AT: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EPMFounding::VT_RETRIEVED_AT, RETRIEVED_AT);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> EPMFoundingBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        EPMFoundingBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<EPMFounding<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for EPMFounding<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("EPMFounding");
+        ds.field("YEAR", &self.YEAR());
+        ds.field("STATED_VALUE", &self.STATED_VALUE());
+        ds.field("SOURCE_URL", &self.SOURCE_URL());
+        ds.field("RETRIEVED_AT", &self.RETRIEVED_AT());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct EPMFoundingT {
+    pub YEAR: u16,
+    pub STATED_VALUE: Option<alloc::string::String>,
+    pub SOURCE_URL: Option<alloc::string::String>,
+    pub RETRIEVED_AT: Option<alloc::string::String>,
+}
+
+impl Default for EPMFoundingT {
+    fn default() -> Self {
+        Self {
+            YEAR: 0,
+            STATED_VALUE: None,
+            SOURCE_URL: None,
+            RETRIEVED_AT: None,
+        }
+    }
+}
+
+impl EPMFoundingT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<EPMFounding<'b>> {
+        let YEAR = self.YEAR;
+        let STATED_VALUE = self.STATED_VALUE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SOURCE_URL = self.SOURCE_URL.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let RETRIEVED_AT = self.RETRIEVED_AT.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        EPMFounding::create(_fbb, &EPMFoundingArgs{
+            YEAR,
+            STATED_VALUE,
+            SOURCE_URL,
+            RETRIEVED_AT,
+        })
+    }
+}
+
 pub enum EPMOffset {}
 
 /// Entity Profile Message
@@ -3091,6 +3916,8 @@ impl<'a> EPM<'a> {
     pub const VT_REVOKED: ::flatbuffers::VOffsetT = 70;
     pub const VT_TRANSPORT_BINDING_SIGNATURE: ::flatbuffers::VOffsetT = 72;
     pub const VT_PHOTO_CID: ::flatbuffers::VOffsetT = 74;
+    pub const VT_ORGANIZATION_SIZE: ::flatbuffers::VOffsetT = 76;
+    pub const VT_FOUNDING: ::flatbuffers::VOffsetT = 78;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -3106,6 +3933,8 @@ impl<'a> EPM<'a> {
         builder.add_EXPIRES_AT_MS(args.EXPIRES_AT_MS);
         builder.add_REVISION_SEQ(args.REVISION_SEQ);
         builder.add_SIGNATURE_TIMESTAMP(args.SIGNATURE_TIMESTAMP);
+        if let Some(x) = args.FOUNDING { builder.add_FOUNDING(x); }
+        if let Some(x) = args.ORGANIZATION_SIZE { builder.add_ORGANIZATION_SIZE(x); }
         if let Some(x) = args.PHOTO_CID { builder.add_PHOTO_CID(x); }
         if let Some(x) = args.TRANSPORT_BINDING_SIGNATURE { builder.add_TRANSPORT_BINDING_SIGNATURE(x); }
         if let Some(x) = args.PREVIOUS_EPM_CID { builder.add_PREVIOUS_EPM_CID(x); }
@@ -3239,6 +4068,12 @@ impl<'a> EPM<'a> {
         let PHOTO_CID = self.PHOTO_CID().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let ORGANIZATION_SIZE = self.ORGANIZATION_SIZE().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let FOUNDING = self.FOUNDING().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         EPMT {
             DN,
             LEGAL_NAME,
@@ -3276,6 +4111,8 @@ impl<'a> EPM<'a> {
             REVOKED,
             TRANSPORT_BINDING_SIGNATURE,
             PHOTO_CID,
+            ORGANIZATION_SIZE,
+            FOUNDING,
         }
     }
 
@@ -3637,6 +4474,29 @@ impl<'a> EPM<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EPM::VT_PHOTO_CID, None)}
     }
+
+    /// Sourced organization size tier and quantitative basis (ENTITY_TYPE
+    /// Organization only). Absent when no sourced size figure is available;
+    /// never guessed. Inside the signed preimage (CANONICAL_SERIALIZATION.md
+    /// rule 10).
+    #[inline]
+    pub fn ORGANIZATION_SIZE(&self) -> Option<EPMOrganizationSize<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<EPMOrganizationSize>>(EPM::VT_ORGANIZATION_SIZE, None)}
+    }
+
+    /// Sourced organization founding year (ENTITY_TYPE Organization only).
+    /// Absent when unknown; never guessed. Inside the signed preimage
+    /// (CANONICAL_SERIALIZATION.md rule 10).
+    #[inline]
+    pub fn FOUNDING(&self) -> Option<EPMFounding<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<EPMFounding>>(EPM::VT_FOUNDING, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for EPM<'_> {
@@ -3681,6 +4541,8 @@ impl ::flatbuffers::Verifiable for EPM<'_> {
             .visit_field::<bool>("REVOKED", Self::VT_REVOKED, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("TRANSPORT_BINDING_SIGNATURE", Self::VT_TRANSPORT_BINDING_SIGNATURE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PHOTO_CID", Self::VT_PHOTO_CID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<EPMOrganizationSize>>("ORGANIZATION_SIZE", Self::VT_ORGANIZATION_SIZE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<EPMFounding>>("FOUNDING", Self::VT_FOUNDING, false)?
             .finish();
         Ok(())
     }
@@ -3723,6 +4585,8 @@ pub struct EPMArgs<'a> {
     pub REVOKED: bool,
     pub TRANSPORT_BINDING_SIGNATURE: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
     pub PHOTO_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ORGANIZATION_SIZE: Option<::flatbuffers::WIPOffset<EPMOrganizationSize<'a>>>,
+    pub FOUNDING: Option<::flatbuffers::WIPOffset<EPMFounding<'a>>>,
 }
 
 impl<'a> Default for EPMArgs<'a> {
@@ -3765,6 +4629,8 @@ impl<'a> Default for EPMArgs<'a> {
             REVOKED: false,
             TRANSPORT_BINDING_SIGNATURE: None,
             PHOTO_CID: None,
+            ORGANIZATION_SIZE: None,
+            FOUNDING: None,
         }
     }
 }
@@ -3956,6 +4822,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> EPMBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_ORGANIZATION_SIZE(&mut self, ORGANIZATION_SIZE: ::flatbuffers::WIPOffset<EPMOrganizationSize<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<EPMOrganizationSize>>(EPM::VT_ORGANIZATION_SIZE, ORGANIZATION_SIZE);
+    }
+
+    #[inline]
+    pub fn add_FOUNDING(&mut self, FOUNDING: ::flatbuffers::WIPOffset<EPMFounding<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<EPMFounding>>(EPM::VT_FOUNDING, FOUNDING);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> EPMBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         EPMBuilder {
@@ -4010,6 +4886,8 @@ impl ::core::fmt::Debug for EPM<'_> {
         ds.field("REVOKED", &self.REVOKED());
         ds.field("TRANSPORT_BINDING_SIGNATURE", &self.TRANSPORT_BINDING_SIGNATURE());
         ds.field("PHOTO_CID", &self.PHOTO_CID());
+        ds.field("ORGANIZATION_SIZE", &self.ORGANIZATION_SIZE());
+        ds.field("FOUNDING", &self.FOUNDING());
         ds.finish()
     }
 }
@@ -4053,6 +4931,8 @@ pub struct EPMT {
     pub REVOKED: bool,
     pub TRANSPORT_BINDING_SIGNATURE: Option<alloc::vec::Vec<u8>>,
     pub PHOTO_CID: Option<alloc::string::String>,
+    pub ORGANIZATION_SIZE: Option<alloc::boxed::Box<EPMOrganizationSizeT>>,
+    pub FOUNDING: Option<alloc::boxed::Box<EPMFoundingT>>,
 }
 
 impl Default for EPMT {
@@ -4094,6 +4974,8 @@ impl Default for EPMT {
             REVOKED: false,
             TRANSPORT_BINDING_SIGNATURE: None,
             PHOTO_CID: None,
+            ORGANIZATION_SIZE: None,
+            FOUNDING: None,
         }
     }
 }
@@ -4199,6 +5081,12 @@ impl EPMT {
         let PHOTO_CID = self.PHOTO_CID.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let ORGANIZATION_SIZE = self.ORGANIZATION_SIZE.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let FOUNDING = self.FOUNDING.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         EPM::create(_fbb, &EPMArgs{
             DN,
             LEGAL_NAME,
@@ -4236,6 +5124,8 @@ impl EPMT {
             REVOKED,
             TRANSPORT_BINDING_SIGNATURE,
             PHOTO_CID,
+            ORGANIZATION_SIZE,
+            FOUNDING,
         })
     }
 }

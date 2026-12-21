@@ -10,3 +10,6 @@ class rfPolarization(object):
     DUAL = 4
     CROSS = 5
     UNKNOWN = 6
+    # Linear polarization without a fixed horizontal or vertical axis
+    # (e.g., an orientation-agnostic linearly polarized reference antenna).
+    LINEAR = 7

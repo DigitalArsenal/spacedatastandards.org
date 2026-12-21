@@ -277,8 +277,78 @@ CITATION(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Guaranteed minimum user-received power at the output of the reference
+ * user receiving antenna under the stated reference conditions (dBW).
+ * 0.0 when not stated.
+ */
+RX_POWER_MIN():number {
+  const offset = this.bb!.__offset(this.bb_pos, 54);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
+/**
+ * Expected maximum user-received power at the output of the reference
+ * user receiving antenna under the stated reference conditions (dBW).
+ * 0.0 when not stated.
+ */
+RX_POWER_MAX():number {
+  const offset = this.bb!.__offset(this.bb_pos, 56);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
+/**
+ * Reference user receiving antenna gain for RX_POWER_MIN and
+ * RX_POWER_MAX (dBi).
+ */
+RX_REF_ANTENNA_GAIN():number {
+  const offset = this.bb!.__offset(this.bb_pos, 58);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
+/**
+ * Reference user receiving antenna polarization for RX_POWER_MIN and
+ * RX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization
+ * ordinal 0 is LHCP.
+ */
+RX_REF_POLARIZATION():rfPolarization {
+  const offset = this.bb!.__offset(this.bb_pos, 60);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : rfPolarization.UNKNOWN;
+}
+
+/**
+ * Minimum space-vehicle elevation angle above the user horizon for which
+ * RX_POWER_MIN and RX_POWER_MAX apply (degrees).
+ */
+RX_MIN_ELEVATION():number {
+  const offset = this.bb!.__offset(this.bb_pos, 62);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
+/**
+ * Reference receiver passband bandwidth over which RX_POWER_MIN and
+ * RX_POWER_MAX are stated (MHz).
+ */
+RX_REF_BANDWIDTH():number {
+  const offset = this.bb!.__offset(this.bb_pos, 64);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
+/**
+ * Free-text reference conditions under which RX_POWER_MIN and
+ * RX_POWER_MAX are stated (e.g., "near ground, worst normal
+ * orientation"). CITATION carries the governing interface specification
+ * document and section.
+ */
+RX_REF_CONDITIONS():string|null
+RX_REF_CONDITIONS(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+RX_REF_CONDITIONS(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 66);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startRFB(builder:flatbuffers.Builder) {
-  builder.startObject(25);
+  builder.startObject(32);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -381,6 +451,34 @@ static addCitation(builder:flatbuffers.Builder, CITATIONOffset:flatbuffers.Offse
   builder.addFieldOffset(24, CITATIONOffset, 0);
 }
 
+static addRxPowerMin(builder:flatbuffers.Builder, RX_POWER_MIN:number) {
+  builder.addFieldFloat64(25, RX_POWER_MIN, 0.0);
+}
+
+static addRxPowerMax(builder:flatbuffers.Builder, RX_POWER_MAX:number) {
+  builder.addFieldFloat64(26, RX_POWER_MAX, 0.0);
+}
+
+static addRxRefAntennaGain(builder:flatbuffers.Builder, RX_REF_ANTENNA_GAIN:number) {
+  builder.addFieldFloat64(27, RX_REF_ANTENNA_GAIN, 0.0);
+}
+
+static addRxRefPolarization(builder:flatbuffers.Builder, RX_REF_POLARIZATION:rfPolarization) {
+  builder.addFieldInt8(28, RX_REF_POLARIZATION, rfPolarization.UNKNOWN);
+}
+
+static addRxMinElevation(builder:flatbuffers.Builder, RX_MIN_ELEVATION:number) {
+  builder.addFieldFloat64(29, RX_MIN_ELEVATION, 0.0);
+}
+
+static addRxRefBandwidth(builder:flatbuffers.Builder, RX_REF_BANDWIDTH:number) {
+  builder.addFieldFloat64(30, RX_REF_BANDWIDTH, 0.0);
+}
+
+static addRxRefConditions(builder:flatbuffers.Builder, RX_REF_CONDITIONSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(31, RX_REF_CONDITIONSOffset, 0);
+}
+
 static endRFB(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -394,7 +492,7 @@ static finishSizePrefixedRFBBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$RFB', true);
 }
 
-static createRFB(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, ID_ENTITYOffset:flatbuffers.Offset, NAMEOffset:flatbuffers.Offset, BAND:rfBandDesignation, MODEOffset:flatbuffers.Offset, PURPOSEOffset:flatbuffers.Offset, FREQ_MIN:number, FREQ_MAX:number, CENTER_FREQ:number, BANDWIDTH:number, PEAK_GAIN:number, EDGE_GAIN:number, BEAMWIDTH:number, POLARIZATION:rfPolarization, ERP:number, EIRP:number, NORAD_CAT_ID:number, ID_TRANSMITTEROffset:flatbuffers.Offset, LINK_DIRECTION:linkCategory, BAUD:number, SERVICEOffset:flatbuffers.Offset, XMT_STATUS:rfTransmitterState, INVERT:boolean, IARU_COORDINATIONOffset:flatbuffers.Offset, CITATIONOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createRFB(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, ID_ENTITYOffset:flatbuffers.Offset, NAMEOffset:flatbuffers.Offset, BAND:rfBandDesignation, MODEOffset:flatbuffers.Offset, PURPOSEOffset:flatbuffers.Offset, FREQ_MIN:number, FREQ_MAX:number, CENTER_FREQ:number, BANDWIDTH:number, PEAK_GAIN:number, EDGE_GAIN:number, BEAMWIDTH:number, POLARIZATION:rfPolarization, ERP:number, EIRP:number, NORAD_CAT_ID:number, ID_TRANSMITTEROffset:flatbuffers.Offset, LINK_DIRECTION:linkCategory, BAUD:number, SERVICEOffset:flatbuffers.Offset, XMT_STATUS:rfTransmitterState, INVERT:boolean, IARU_COORDINATIONOffset:flatbuffers.Offset, CITATIONOffset:flatbuffers.Offset, RX_POWER_MIN:number, RX_POWER_MAX:number, RX_REF_ANTENNA_GAIN:number, RX_REF_POLARIZATION:rfPolarization, RX_MIN_ELEVATION:number, RX_REF_BANDWIDTH:number, RX_REF_CONDITIONSOffset:flatbuffers.Offset):flatbuffers.Offset {
   RFB.startRFB(builder);
   RFB.addId(builder, IDOffset);
   RFB.addIdEntity(builder, ID_ENTITYOffset);
@@ -421,6 +519,13 @@ static createRFB(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, ID_EN
   RFB.addInvert(builder, INVERT);
   RFB.addIaruCoordination(builder, IARU_COORDINATIONOffset);
   RFB.addCitation(builder, CITATIONOffset);
+  RFB.addRxPowerMin(builder, RX_POWER_MIN);
+  RFB.addRxPowerMax(builder, RX_POWER_MAX);
+  RFB.addRxRefAntennaGain(builder, RX_REF_ANTENNA_GAIN);
+  RFB.addRxRefPolarization(builder, RX_REF_POLARIZATION);
+  RFB.addRxMinElevation(builder, RX_MIN_ELEVATION);
+  RFB.addRxRefBandwidth(builder, RX_REF_BANDWIDTH);
+  RFB.addRxRefConditions(builder, RX_REF_CONDITIONSOffset);
   return RFB.endRFB(builder);
 }
 
@@ -450,7 +555,14 @@ unpack(): RFBT {
     this.XMT_STATUS(),
     this.INVERT(),
     this.IARU_COORDINATION(),
-    this.CITATION()
+    this.CITATION(),
+    this.RX_POWER_MIN(),
+    this.RX_POWER_MAX(),
+    this.RX_REF_ANTENNA_GAIN(),
+    this.RX_REF_POLARIZATION(),
+    this.RX_MIN_ELEVATION(),
+    this.RX_REF_BANDWIDTH(),
+    this.RX_REF_CONDITIONS()
   );
 }
 
@@ -481,6 +593,13 @@ unpackTo(_o: RFBT): void {
   _o.INVERT = this.INVERT();
   _o.IARU_COORDINATION = this.IARU_COORDINATION();
   _o.CITATION = this.CITATION();
+  _o.RX_POWER_MIN = this.RX_POWER_MIN();
+  _o.RX_POWER_MAX = this.RX_POWER_MAX();
+  _o.RX_REF_ANTENNA_GAIN = this.RX_REF_ANTENNA_GAIN();
+  _o.RX_REF_POLARIZATION = this.RX_REF_POLARIZATION();
+  _o.RX_MIN_ELEVATION = this.RX_MIN_ELEVATION();
+  _o.RX_REF_BANDWIDTH = this.RX_REF_BANDWIDTH();
+  _o.RX_REF_CONDITIONS = this.RX_REF_CONDITIONS();
 }
 }
 
@@ -510,7 +629,14 @@ constructor(
   public XMT_STATUS: rfTransmitterState = rfTransmitterState.UNKNOWN,
   public INVERT: boolean = false,
   public IARU_COORDINATION: string|Uint8Array|null = null,
-  public CITATION: string|Uint8Array|null = null
+  public CITATION: string|Uint8Array|null = null,
+  public RX_POWER_MIN: number = 0.0,
+  public RX_POWER_MAX: number = 0.0,
+  public RX_REF_ANTENNA_GAIN: number = 0.0,
+  public RX_REF_POLARIZATION: rfPolarization = rfPolarization.UNKNOWN,
+  public RX_MIN_ELEVATION: number = 0.0,
+  public RX_REF_BANDWIDTH: number = 0.0,
+  public RX_REF_CONDITIONS: string|Uint8Array|null = null
 ){}
 
 
@@ -524,6 +650,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const SERVICE = (this.SERVICE !== null ? builder.createString(this.SERVICE!) : 0);
   const IARU_COORDINATION = (this.IARU_COORDINATION !== null ? builder.createString(this.IARU_COORDINATION!) : 0);
   const CITATION = (this.CITATION !== null ? builder.createString(this.CITATION!) : 0);
+  const RX_REF_CONDITIONS = (this.RX_REF_CONDITIONS !== null ? builder.createString(this.RX_REF_CONDITIONS!) : 0);
 
   return RFB.createRFB(builder,
     ID,
@@ -550,7 +677,14 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.XMT_STATUS,
     this.INVERT,
     IARU_COORDINATION,
-    CITATION
+    CITATION,
+    this.RX_POWER_MIN,
+    this.RX_POWER_MAX,
+    this.RX_REF_ANTENNA_GAIN,
+    this.RX_REF_POLARIZATION,
+    this.RX_MIN_ELEVATION,
+    this.RX_REF_BANDWIDTH,
+    RX_REF_CONDITIONS
   );
 }
 }

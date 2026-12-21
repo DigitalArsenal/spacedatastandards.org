@@ -10,8 +10,13 @@ public final class rfPolarization {
   public static final byte DUAL = 4;
   public static final byte CROSS = 5;
   public static final byte UNKNOWN = 6;
+  /**
+   * Linear polarization without a fixed horizontal or vertical axis
+   * (e.g., an orientation-agnostic linearly polarized reference antenna).
+   */
+  public static final byte LINEAR = 7;
 
-  public static final String[] names = { "LHCP", "RHCP", "LINEAR_H", "LINEAR_V", "DUAL", "CROSS", "UNKNOWN", };
+  public static final String[] names = { "LHCP", "RHCP", "LINEAR_H", "LINEAR_V", "DUAL", "CROSS", "UNKNOWN", "LINEAR", };
 
   public static String name(int e) { return names[e]; }
 }

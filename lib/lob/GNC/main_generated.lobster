@@ -76,9 +76,14 @@ enum gncBindingRole:
     gncBindingRole_EXTERNAL_FORCE_AND_TORQUE = 6
 
 /// The language of the function supplied by the corresponding $FIL.
+/// Append new values only; ordinals are wire values.
 enum gncBindingLanguage:
     gncBindingLanguage_UNSPECIFIED = 0
     gncBindingLanguage_PYTHON_3 = 1
+    gncBindingLanguage_JAVASCRIPT = 2
+    gncBindingLanguage_TYPESCRIPT = 3
+    gncBindingLanguage_C = 4
+    gncBindingLanguage_CPP = 5
 
 /// Simulation lifecycle at the invocation boundary. Intermediate evaluations
 /// of the equations of motion take place inside ADVANCE.

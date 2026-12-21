@@ -1,5 +1,5 @@
-// Hash: 8b993ff9aaef2bafc72d44fbe2b5fe616471cff623fbc084c0ecefe5869cd04a
-// Version: 1.326.1
+// Hash: ec43bb72fa8434e8c5ba06d9a5dd0d84f6e7321656f88aaeaadbdf7d8b566f32
+// Version: 1.326.2
 // -----------------------------------END_HEADER
 // Closed-Loop Guidance, Navigation and Control Boundary (GNC)
 //
@@ -120,9 +120,14 @@ enum gncBindingRole : byte {
 }
 
 /// The language of the function supplied by the corresponding $FIL.
+/// Append new values only; ordinals are wire values.
 enum gncBindingLanguage : byte {
   UNSPECIFIED = 0,
-  PYTHON_3 = 1
+  PYTHON_3 = 1,
+  JAVASCRIPT = 2,
+  TYPESCRIPT = 3,
+  C = 4,
+  CPP = 5
 }
 
 /// Simulation lifecycle at the invocation boundary. Intermediate evaluations

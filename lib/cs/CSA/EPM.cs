@@ -261,6 +261,15 @@ public struct EPM : IFlatbufferObject
   public ArraySegment<byte>? GetPHOTO_CIDBytes() { return __p.__vector_as_arraysegment(74); }
 #endif
   public byte[] GetPHOTO_CIDArray() { return __p.__vector_as_array<byte>(74); }
+  /// Sourced organization size tier and quantitative basis (ENTITY_TYPE
+  /// Organization only). Absent when no sourced size figure is available;
+  /// never guessed. Inside the signed preimage (CANONICAL_SERIALIZATION.md
+  /// rule 10).
+  public EPMOrganizationSize? ORGANIZATION_SIZE { get { int o = __p.__offset(76); return o != 0 ? (EPMOrganizationSize?)(new EPMOrganizationSize()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Sourced organization founding year (ENTITY_TYPE Organization only).
+  /// Absent when unknown; never guessed. Inside the signed preimage
+  /// (CANONICAL_SERIALIZATION.md rule 10).
+  public EPMFounding? FOUNDING { get { int o = __p.__offset(78); return o != 0 ? (EPMFounding?)(new EPMFounding()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<EPM> CreateEPM(FlatBufferBuilder builder,
       StringOffset DNOffset = default(StringOffset),
@@ -298,11 +307,15 @@ public struct EPM : IFlatbufferObject
       ulong EXPIRES_AT_MS = 0,
       bool REVOKED = false,
       VectorOffset TRANSPORT_BINDING_SIGNATUREOffset = default(VectorOffset),
-      StringOffset PHOTO_CIDOffset = default(StringOffset)) {
-    builder.StartTable(36);
+      StringOffset PHOTO_CIDOffset = default(StringOffset),
+      Offset<EPMOrganizationSize> ORGANIZATION_SIZEOffset = default(Offset<EPMOrganizationSize>),
+      Offset<EPMFounding> FOUNDINGOffset = default(Offset<EPMFounding>)) {
+    builder.StartTable(38);
     EPM.AddEXPIRES_AT_MS(builder, EXPIRES_AT_MS);
     EPM.AddREVISION_SEQ(builder, REVISION_SEQ);
     EPM.AddSIGNATURE_TIMESTAMP(builder, SIGNATURE_TIMESTAMP);
+    EPM.AddFOUNDING(builder, FOUNDINGOffset);
+    EPM.AddORGANIZATION_SIZE(builder, ORGANIZATION_SIZEOffset);
     EPM.AddPHOTO_CID(builder, PHOTO_CIDOffset);
     EPM.AddTRANSPORT_BINDING_SIGNATURE(builder, TRANSPORT_BINDING_SIGNATUREOffset);
     EPM.AddPREVIOUS_EPM_CID(builder, PREVIOUS_EPM_CIDOffset);
@@ -339,7 +352,7 @@ public struct EPM : IFlatbufferObject
     return EPM.EndEPM(builder);
   }
 
-  public static void StartEPM(FlatBufferBuilder builder) { builder.StartTable(36); }
+  public static void StartEPM(FlatBufferBuilder builder) { builder.StartTable(38); }
   public static void AddDN(FlatBufferBuilder builder, StringOffset DNOffset) { builder.AddOffset(0, DNOffset.Value, 0); }
   public static void AddLEGAL_NAME(FlatBufferBuilder builder, StringOffset LEGAL_NAMEOffset) { builder.AddOffset(1, LEGAL_NAMEOffset.Value, 0); }
   public static void AddFAMILY_NAME(FlatBufferBuilder builder, StringOffset FAMILY_NAMEOffset) { builder.AddOffset(2, FAMILY_NAMEOffset.Value, 0); }
@@ -421,6 +434,8 @@ public struct EPM : IFlatbufferObject
   public static VectorOffset CreateTRANSPORT_BINDING_SIGNATUREVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<byte>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartTRANSPORT_BINDING_SIGNATUREVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
   public static void AddPHOTO_CID(FlatBufferBuilder builder, StringOffset PHOTO_CIDOffset) { builder.AddOffset(35, PHOTO_CIDOffset.Value, 0); }
+  public static void AddORGANIZATION_SIZE(FlatBufferBuilder builder, Offset<EPMOrganizationSize> ORGANIZATION_SIZEOffset) { builder.AddOffset(36, ORGANIZATION_SIZEOffset.Value, 0); }
+  public static void AddFOUNDING(FlatBufferBuilder builder, Offset<EPMFounding> FOUNDINGOffset) { builder.AddOffset(37, FOUNDINGOffset.Value, 0); }
   public static Offset<EPM> EndEPM(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<EPM>(o);
@@ -478,6 +493,8 @@ public struct EPM : IFlatbufferObject
     _o.TRANSPORT_BINDING_SIGNATURE = new List<byte>();
     for (var _j = 0; _j < this.TRANSPORT_BINDING_SIGNATURELength; ++_j) {_o.TRANSPORT_BINDING_SIGNATURE.Add(this.TRANSPORT_BINDING_SIGNATURE(_j));}
     _o.PHOTO_CID = this.PHOTO_CID;
+    _o.ORGANIZATION_SIZE = this.ORGANIZATION_SIZE.HasValue ? this.ORGANIZATION_SIZE.Value.UnPack() : null;
+    _o.FOUNDING = this.FOUNDING.HasValue ? this.FOUNDING.Value.UnPack() : null;
   }
   public static Offset<EPM> Pack(FlatBufferBuilder builder, EPMT _o) {
     if (_o == null) return default(Offset<EPM>);
@@ -554,6 +571,8 @@ public struct EPM : IFlatbufferObject
       _TRANSPORT_BINDING_SIGNATURE = CreateTRANSPORT_BINDING_SIGNATUREVector(builder, __TRANSPORT_BINDING_SIGNATURE);
     }
     var _PHOTO_CID = _o.PHOTO_CID == null ? default(StringOffset) : builder.CreateString(_o.PHOTO_CID);
+    var _ORGANIZATION_SIZE = _o.ORGANIZATION_SIZE == null ? default(Offset<EPMOrganizationSize>) : EPMOrganizationSize.Pack(builder, _o.ORGANIZATION_SIZE);
+    var _FOUNDING = _o.FOUNDING == null ? default(Offset<EPMFounding>) : EPMFounding.Pack(builder, _o.FOUNDING);
     return CreateEPM(
       builder,
       _DN,
@@ -591,7 +610,9 @@ public struct EPM : IFlatbufferObject
       _o.EXPIRES_AT_MS,
       _o.REVOKED,
       _TRANSPORT_BINDING_SIGNATURE,
-      _PHOTO_CID);
+      _PHOTO_CID,
+      _ORGANIZATION_SIZE,
+      _FOUNDING);
   }
 }
 
@@ -633,6 +654,8 @@ public class EPMT
   public bool REVOKED { get; set; }
   public List<byte> TRANSPORT_BINDING_SIGNATURE { get; set; }
   public string PHOTO_CID { get; set; }
+  public EPMOrganizationSizeT ORGANIZATION_SIZE { get; set; }
+  public EPMFoundingT FOUNDING { get; set; }
 
   public EPMT() {
     this.DN = null;
@@ -671,6 +694,8 @@ public class EPMT
     this.REVOKED = false;
     this.TRANSPORT_BINDING_SIGNATURE = null;
     this.PHOTO_CID = null;
+    this.ORGANIZATION_SIZE = null;
+    this.FOUNDING = null;
   }
   public static EPMT DeserializeFromBinary(byte[] fbBuffer) {
     return EPM.GetRootAsEPM(new ByteBuffer(fbBuffer)).UnPack();
@@ -724,6 +749,8 @@ static public class EPMVerify
       && verifier.VerifyField(tablePos, 70 /*REVOKED*/, 1 /*bool*/, 1, false)
       && verifier.VerifyVectorOfData(tablePos, 72 /*TRANSPORT_BINDING_SIGNATURE*/, 1 /*byte*/, false)
       && verifier.VerifyString(tablePos, 74 /*PHOTO_CID*/, false)
+      && verifier.VerifyTable(tablePos, 76 /*ORGANIZATION_SIZE*/, EPMOrganizationSizeVerify.Verify, false)
+      && verifier.VerifyTable(tablePos, 78 /*FOUNDING*/, EPMFoundingVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -90,6 +90,73 @@ enum epmKeyRole:
     /// Dedicated dataset/record publication signing key
     epmKeyRole_PUBLICATION_SIGNING = 4
 
+/// Quantitative basis on which an organization's size metric and size tier
+/// are stated. ORDINALS ARE WIRE VALUES: members are appended only, never
+/// reordered or reused.
+enum epmSizeBasis:
+    /// Not stated
+    epmSizeBasis_UNSPECIFIED = 0
+    /// Employee headcount (whole count of personnel)
+    epmSizeBasis_EMPLOYEES = 1
+    /// Annual revenue in whole United States dollars (USD)
+    epmSizeBasis_ANNUAL_REVENUE_USD = 2
+    /// Number of active spacecraft operated by the organization
+    epmSizeBasis_SATELLITES_OPERATED = 3
+    /// Cumulative orbital launch attempts conducted as launch provider
+    epmSizeBasis_LAUNCHES = 4
+
+/// Coarse organization size tier, ordered strictly small to large.
+/// ORDINALS ARE WIRE VALUES: members are appended only, never reordered or
+/// reused.
+///
+/// A tier MUST be derived from a sourced quantitative metric in
+/// EPMOrganizationSize using these normative thresholds (never guessed;
+/// omit ORGANIZATION_SIZE or leave TIER UNSPECIFIED when no sourced basis
+/// is available):
+/// - EMPLOYEES (headcount):
+///     STARTUP_SEED:    1 to 14
+///     STARTUP_GROWTH:  15 to 49
+///     SMALL:           50 to 499
+///     MID:             500 to 4,999
+///     LARGE:           5,000 to 24,999
+///     PRIME:           25,000 or more
+/// - ANNUAL_REVENUE_USD (whole USD per fiscal year):
+///     STARTUP_SEED:    1 to 1,999,999
+///     STARTUP_GROWTH:  2,000,000 to 9,999,999
+///     SMALL:           10,000,000 to 99,999,999
+///     MID:             100,000,000 to 999,999,999
+///     LARGE:           1,000,000,000 to 9,999,999,999
+///     PRIME:           10,000,000,000 or more
+/// - SATELLITES_OPERATED (active spacecraft):
+///     STARTUP_SEED:    1 to 2
+///     STARTUP_GROWTH:  3 to 9
+///     SMALL:           10 to 29
+///     MID:             30 to 99
+///     LARGE:           100 to 499
+///     PRIME:           500 or more
+/// - LAUNCHES (cumulative orbital launch attempts):
+///     STARTUP_SEED:    1 to 2
+///     STARTUP_GROWTH:  3 to 9
+///     SMALL:           10 to 24
+///     MID:             25 to 99
+///     LARGE:           100 to 499
+///     PRIME:           500 or more
+enum epmSizeTier:
+    /// Not stated or no sourced basis available
+    epmSizeTier_UNSPECIFIED = 0
+    /// Seed-stage startup
+    epmSizeTier_STARTUP_SEED = 1
+    /// Growth-stage startup
+    epmSizeTier_STARTUP_GROWTH = 2
+    /// Small organization
+    epmSizeTier_SMALL = 3
+    /// Mid-size organization
+    epmSizeTier_MID = 4
+    /// Large organization
+    epmSizeTier_LARGE = 5
+    /// Major prime contractor or top-scale enterprise
+    epmSizeTier_PRIME = 6
+
 class CryptoKey
 
 class Address
@@ -103,6 +170,10 @@ class EPMExternalIdentifier
 class EPMLogoProvenance
 
 class EPMContactPoint
+
+class EPMOrganizationSize
+
+class EPMFounding
 
 class EPM
 
@@ -590,6 +661,112 @@ struct EPMContactPointBuilder:
     def end():
         return b_.EndObject()
 
+/// Sourced organization size assessment: a tier grounded in an explicit
+/// quantitative basis value and its provenance. Every figure MUST come from
+/// a cited public source; absent on EPM when no sourced figure is available.
+class EPMOrganizationSize : flatbuffers.handle
+    /// Coarse size tier derived from BASIS and BASIS_VALUE under the normative
+    /// thresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is
+    /// recorded or when no tier is assigned.
+    def TIER() -> epmSizeTier:
+        return epmSizeTier(flatbuffers.field_int8(buf_, pos_, 4, 0))
+    /// Quantitative basis that BASIS_VALUE measures and that determines TIER.
+    def BASIS() -> epmSizeBasis:
+        return epmSizeBasis(flatbuffers.field_int8(buf_, pos_, 6, 0))
+    /// Numeric sort value in the integer unit of BASIS (headcount, whole USD,
+    /// active spacecraft count, or launch count). 0 means not stated.
+    def BASIS_VALUE() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 8, 0)
+    /// The figure verbatim as the source states it (e.g., "420 employees",
+    /// "$4.2 billion FY2025", "184 active satellites").
+    def STATED_VALUE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 10)
+    /// Effective date or reporting period the figure describes, ISO 8601
+    /// (e.g., "2025", "2025-12-31", or RFC 3339 UTC timestamp). Empty when the
+    /// source states no effective date.
+    def AS_OF() -> string:
+        return flatbuffers.field_string(buf_, pos_, 12)
+    /// Exact URL of the public filing, registry record, or official page from
+    /// which the figure was read.
+    def SOURCE_URL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 14)
+    /// RFC 3339 UTC timestamp when the figure was retrieved from SOURCE_URL.
+    def RETRIEVED_AT() -> string:
+        return flatbuffers.field_string(buf_, pos_, 16)
+
+def GetRootAsEPMOrganizationSize(buf:string): return EPMOrganizationSize { buf, flatbuffers.indirect(buf, 0) }
+
+struct EPMOrganizationSizeBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(7)
+        return this
+    def add_TIER(TIER:epmSizeTier):
+        b_.PrependInt8Slot(0, TIER, 0)
+        return this
+    def add_BASIS(BASIS:epmSizeBasis):
+        b_.PrependInt8Slot(1, BASIS, 0)
+        return this
+    def add_BASIS_VALUE(BASIS_VALUE:int):
+        b_.PrependUint64Slot(2, BASIS_VALUE, 0)
+        return this
+    def add_STATED_VALUE(STATED_VALUE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, STATED_VALUE)
+        return this
+    def add_AS_OF(AS_OF:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, AS_OF)
+        return this
+    def add_SOURCE_URL(SOURCE_URL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, SOURCE_URL)
+        return this
+    def add_RETRIEVED_AT(RETRIEVED_AT:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, RETRIEVED_AT)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Sourced founding year of an organization. Absent on EPM when unknown;
+/// never guessed.
+class EPMFounding : flatbuffers.handle
+    /// Four-digit Gregorian calendar year in which the organization was
+    /// founded (e.g., 1958, 2002). 0 means not stated.
+    def YEAR() -> int:
+        return flatbuffers.field_uint16(buf_, pos_, 4, 0)
+    /// The founding date or year verbatim as the source states it (e.g.,
+    /// "1958-07-29", "2002").
+    def STATED_VALUE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// Exact URL of the corporate registry record, official filing, or
+    /// organization page from which the founding year was read.
+    def SOURCE_URL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    /// RFC 3339 UTC timestamp when the founding year was retrieved from
+    /// SOURCE_URL.
+    def RETRIEVED_AT() -> string:
+        return flatbuffers.field_string(buf_, pos_, 10)
+
+def GetRootAsEPMFounding(buf:string): return EPMFounding { buf, flatbuffers.indirect(buf, 0) }
+
+struct EPMFoundingBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(4)
+        return this
+    def add_YEAR(YEAR:int):
+        b_.PrependUint16Slot(0, YEAR, 0)
+        return this
+    def add_STATED_VALUE(STATED_VALUE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, STATED_VALUE)
+        return this
+    def add_SOURCE_URL(SOURCE_URL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, SOURCE_URL)
+        return this
+    def add_RETRIEVED_AT(RETRIEVED_AT:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, RETRIEVED_AT)
+        return this
+    def end():
+        return b_.EndObject()
+
 /// Entity Profile Message
 class EPM : flatbuffers.handle
     /// Distinguished Name of the entity
@@ -755,13 +932,26 @@ class EPM : flatbuffers.handle
     /// from inline `PHOTO` data URIs to avoid 64 KiB transport payload limits.
     def PHOTO_CID() -> string:
         return flatbuffers.field_string(buf_, pos_, 74)
+    /// Sourced organization size tier and quantitative basis (ENTITY_TYPE
+    /// Organization only). Absent when no sourced size figure is available;
+    /// never guessed. Inside the signed preimage (CANONICAL_SERIALIZATION.md
+    /// rule 10).
+    def ORGANIZATION_SIZE() -> EPMOrganizationSize?:
+        let o = flatbuffers.field_table(buf_, pos_, 76)
+        return if o: EPMOrganizationSize { buf_, o } else: nil
+    /// Sourced organization founding year (ENTITY_TYPE Organization only).
+    /// Absent when unknown; never guessed. Inside the signed preimage
+    /// (CANONICAL_SERIALIZATION.md rule 10).
+    def FOUNDING() -> EPMFounding?:
+        let o = flatbuffers.field_table(buf_, pos_, 78)
+        return if o: EPMFounding { buf_, o } else: nil
 
 def GetRootAsEPM(buf:string): return EPM { buf, flatbuffers.indirect(buf, 0) }
 
 struct EPMBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(36)
+        b_.StartObject(38)
         return this
     def add_DN(DN:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, DN)
@@ -870,6 +1060,12 @@ struct EPMBuilder:
         return this
     def add_PHOTO_CID(PHOTO_CID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(35, PHOTO_CID)
+        return this
+    def add_ORGANIZATION_SIZE(ORGANIZATION_SIZE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(36, ORGANIZATION_SIZE)
+        return this
+    def add_FOUNDING(FOUNDING:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(37, FOUNDING)
         return this
     def end():
         return b_.EndObject()

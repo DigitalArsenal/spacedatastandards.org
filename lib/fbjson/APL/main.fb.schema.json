@@ -197,7 +197,8 @@
         "LINEAR_V",
         "DUAL",
         "CROSS",
-        "UNKNOWN"
+        "UNKNOWN",
+        "LINEAR"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -222,6 +223,10 @@
         },
         "UNKNOWN": {
           "value": 6
+        },
+        "LINEAR": {
+          "value": 7,
+          "description": "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
         }
       }
     },
@@ -1425,6 +1430,10 @@
             },
             "UNKNOWN": {
               "value": 6
+            },
+            "LINEAR": {
+              "value": 7,
+              "description": "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
             }
           }
         },
@@ -1520,6 +1529,70 @@
         "CITATION": {
           "type": "string",
           "description": "Attribution/citation string the source license requires this record to\ncarry downstream.",
+          "x-flatbuffer-type": "string"
+        },
+        "RX_POWER_MIN": {
+          "type": "number",
+          "description": "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+          "x-flatbuffer-type": "double"
+        },
+        "RX_POWER_MAX": {
+          "type": "number",
+          "description": "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+          "x-flatbuffer-type": "double"
+        },
+        "RX_REF_ANTENNA_GAIN": {
+          "type": "number",
+          "description": "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi).",
+          "x-flatbuffer-type": "double"
+        },
+        "RX_REF_POLARIZATION": {
+          "$ref": "#/definitions/rfPolarization",
+          "description": "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "LHCP": {
+              "value": 0
+            },
+            "RHCP": {
+              "value": 1
+            },
+            "LINEAR_H": {
+              "value": 2
+            },
+            "LINEAR_V": {
+              "value": 3
+            },
+            "DUAL": {
+              "value": 4
+            },
+            "CROSS": {
+              "value": 5
+            },
+            "UNKNOWN": {
+              "value": 6
+            },
+            "LINEAR": {
+              "value": 7,
+              "description": "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
+            }
+          },
+          "x-flatbuffer-default": "UNKNOWN"
+        },
+        "RX_MIN_ELEVATION": {
+          "type": "number",
+          "description": "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees).",
+          "x-flatbuffer-type": "double"
+        },
+        "RX_REF_BANDWIDTH": {
+          "type": "number",
+          "description": "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz).",
+          "x-flatbuffer-type": "double"
+        },
+        "RX_REF_CONDITIONS": {
+          "type": "string",
+          "description": "Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., \"near ground, worst normal\norientation\"). CITATION carries the governing interface specification\ndocument and section.",
           "x-flatbuffer-type": "string"
         }
       },
@@ -2345,6 +2418,10 @@
             },
             "UNKNOWN": {
               "value": 6
+            },
+            "LINEAR": {
+              "value": 7,
+              "description": "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
             }
           },
           "x-flatbuffer-default": "UNKNOWN"

@@ -283,6 +283,21 @@ public final class EPM extends com.google.flatbuffers.Table {
   public String PHOTO_CID() { int o = __offset(74); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer PHOTO_CIDAsByteBuffer() { return __vector_as_bytebuffer(74, 1); }
   public ByteBuffer PHOTO_CIDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 74, 1); }
+  /**
+   * Sourced organization size tier and quantitative basis (ENTITY_TYPE
+   * Organization only). Absent when no sourced size figure is available;
+   * never guessed. Inside the signed preimage (CANONICAL_SERIALIZATION.md
+   * rule 10).
+   */
+  public EPMOrganizationSize ORGANIZATION_SIZE() { return ORGANIZATION_SIZE(new EPMOrganizationSize()); }
+  public EPMOrganizationSize ORGANIZATION_SIZE(EPMOrganizationSize obj) { int o = __offset(76); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Sourced organization founding year (ENTITY_TYPE Organization only).
+   * Absent when unknown; never guessed. Inside the signed preimage
+   * (CANONICAL_SERIALIZATION.md rule 10).
+   */
+  public EPMFounding FOUNDING() { return FOUNDING(new EPMFounding()); }
+  public EPMFounding FOUNDING(EPMFounding obj) { int o = __offset(78); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createEPM(FlatBufferBuilder builder,
       int DNOffset,
@@ -320,11 +335,15 @@ public final class EPM extends com.google.flatbuffers.Table {
       long EXPIRES_AT_MS,
       boolean REVOKED,
       int TRANSPORT_BINDING_SIGNATUREOffset,
-      int PHOTO_CIDOffset) {
-    builder.startTable(36);
+      int PHOTO_CIDOffset,
+      int ORGANIZATION_SIZEOffset,
+      int FOUNDINGOffset) {
+    builder.startTable(38);
     EPM.addExpiresAtMs(builder, EXPIRES_AT_MS);
     EPM.addRevisionSeq(builder, REVISION_SEQ);
     EPM.addSignatureTimestamp(builder, SIGNATURE_TIMESTAMP);
+    EPM.addFounding(builder, FOUNDINGOffset);
+    EPM.addOrganizationSize(builder, ORGANIZATION_SIZEOffset);
     EPM.addPhotoCid(builder, PHOTO_CIDOffset);
     EPM.addTransportBindingSignature(builder, TRANSPORT_BINDING_SIGNATUREOffset);
     EPM.addPreviousEpmCid(builder, PREVIOUS_EPM_CIDOffset);
@@ -361,7 +380,7 @@ public final class EPM extends com.google.flatbuffers.Table {
     return EPM.endEPM(builder);
   }
 
-  public static void startEPM(FlatBufferBuilder builder) { builder.startTable(36); }
+  public static void startEPM(FlatBufferBuilder builder) { builder.startTable(38); }
   public static void addDn(FlatBufferBuilder builder, int DNOffset) { builder.addOffset(0, DNOffset, 0); }
   public static void addLegalName(FlatBufferBuilder builder, int LEGAL_NAMEOffset) { builder.addOffset(1, LEGAL_NAMEOffset, 0); }
   public static void addFamilyName(FlatBufferBuilder builder, int FAMILY_NAMEOffset) { builder.addOffset(2, FAMILY_NAMEOffset, 0); }
@@ -418,6 +437,8 @@ public final class EPM extends com.google.flatbuffers.Table {
   public static int createTransportBindingSignatureVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startTransportBindingSignatureVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
   public static void addPhotoCid(FlatBufferBuilder builder, int PHOTO_CIDOffset) { builder.addOffset(35, PHOTO_CIDOffset, 0); }
+  public static void addOrganizationSize(FlatBufferBuilder builder, int ORGANIZATION_SIZEOffset) { builder.addOffset(36, ORGANIZATION_SIZEOffset, 0); }
+  public static void addFounding(FlatBufferBuilder builder, int FOUNDINGOffset) { builder.addOffset(37, FOUNDINGOffset, 0); }
   public static int endEPM(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

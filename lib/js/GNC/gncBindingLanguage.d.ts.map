@@ -1,1 +1,1 @@
-{"version":3,"file":"gncBindingLanguage.d.ts","sourceRoot":"","sources":["../../../ts/GNC/gncBindingLanguage.ts"],"names":[],"mappings":"AAIA;;GAEG;AACH,oBAAY,kBAAkB;IAC5B,WAAW,IAAI;IACf,QAAQ,IAAI;CACb"}
+{"version":3,"file":"gncBindingLanguage.d.ts","sourceRoot":"","sources":["../../../ts/GNC/gncBindingLanguage.ts"],"names":[],"mappings":"AAIA;;;GAGG;AACH,oBAAY,kBAAkB;IAC5B,WAAW,IAAI;IACf,QAAQ,IAAI;IACZ,UAAU,IAAI;IACd,UAAU,IAAI;IACd,CAAC,IAAI;IACL,GAAG,IAAI;CACR"}

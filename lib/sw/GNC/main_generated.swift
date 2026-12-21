@@ -139,14 +139,19 @@ public enum gncBindingRole: Int8, FlatbuffersVectorInitializable, Enum, Verifiab
 
 
 ///  The language of the function supplied by the corresponding $FIL.
+///  Append new values only; ordinals are wire values.
 public enum gncBindingLanguage: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
   public typealias T = Int8
   public static var byteSize: Int { return MemoryLayout<Int8>.size }
   public var value: Int8 { return self.rawValue }
   case unspecified = 0
   case python3 = 1
+  case javascript = 2
+  case typescript = 3
+  case c = 4
+  case cpp = 5
 
-  public static var max: gncBindingLanguage { return .python3 }
+  public static var max: gncBindingLanguage { return .cpp }
   public static var min: gncBindingLanguage { return .unspecified }
 }
 

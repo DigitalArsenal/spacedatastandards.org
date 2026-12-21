@@ -146,6 +146,47 @@ export declare class RFB implements flatbuffers.IUnpackableObject<RFBT> {
      */
     CITATION(): string | null;
     CITATION(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Guaranteed minimum user-received power at the output of the reference
+     * user receiving antenna under the stated reference conditions (dBW).
+     * 0.0 when not stated.
+     */
+    RX_POWER_MIN(): number;
+    /**
+     * Expected maximum user-received power at the output of the reference
+     * user receiving antenna under the stated reference conditions (dBW).
+     * 0.0 when not stated.
+     */
+    RX_POWER_MAX(): number;
+    /**
+     * Reference user receiving antenna gain for RX_POWER_MIN and
+     * RX_POWER_MAX (dBi).
+     */
+    RX_REF_ANTENNA_GAIN(): number;
+    /**
+     * Reference user receiving antenna polarization for RX_POWER_MIN and
+     * RX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization
+     * ordinal 0 is LHCP.
+     */
+    RX_REF_POLARIZATION(): rfPolarization;
+    /**
+     * Minimum space-vehicle elevation angle above the user horizon for which
+     * RX_POWER_MIN and RX_POWER_MAX apply (degrees).
+     */
+    RX_MIN_ELEVATION(): number;
+    /**
+     * Reference receiver passband bandwidth over which RX_POWER_MIN and
+     * RX_POWER_MAX are stated (MHz).
+     */
+    RX_REF_BANDWIDTH(): number;
+    /**
+     * Free-text reference conditions under which RX_POWER_MIN and
+     * RX_POWER_MAX are stated (e.g., "near ground, worst normal
+     * orientation"). CITATION carries the governing interface specification
+     * document and section.
+     */
+    RX_REF_CONDITIONS(): string | null;
+    RX_REF_CONDITIONS(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     static startRFB(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addIdEntity(builder: flatbuffers.Builder, ID_ENTITYOffset: flatbuffers.Offset): void;
@@ -172,10 +213,17 @@ export declare class RFB implements flatbuffers.IUnpackableObject<RFBT> {
     static addInvert(builder: flatbuffers.Builder, INVERT: boolean): void;
     static addIaruCoordination(builder: flatbuffers.Builder, IARU_COORDINATIONOffset: flatbuffers.Offset): void;
     static addCitation(builder: flatbuffers.Builder, CITATIONOffset: flatbuffers.Offset): void;
+    static addRxPowerMin(builder: flatbuffers.Builder, RX_POWER_MIN: number): void;
+    static addRxPowerMax(builder: flatbuffers.Builder, RX_POWER_MAX: number): void;
+    static addRxRefAntennaGain(builder: flatbuffers.Builder, RX_REF_ANTENNA_GAIN: number): void;
+    static addRxRefPolarization(builder: flatbuffers.Builder, RX_REF_POLARIZATION: rfPolarization): void;
+    static addRxMinElevation(builder: flatbuffers.Builder, RX_MIN_ELEVATION: number): void;
+    static addRxRefBandwidth(builder: flatbuffers.Builder, RX_REF_BANDWIDTH: number): void;
+    static addRxRefConditions(builder: flatbuffers.Builder, RX_REF_CONDITIONSOffset: flatbuffers.Offset): void;
     static endRFB(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishRFBBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedRFBBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createRFB(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, ID_ENTITYOffset: flatbuffers.Offset, NAMEOffset: flatbuffers.Offset, BAND: rfBandDesignation, MODEOffset: flatbuffers.Offset, PURPOSEOffset: flatbuffers.Offset, FREQ_MIN: number, FREQ_MAX: number, CENTER_FREQ: number, BANDWIDTH: number, PEAK_GAIN: number, EDGE_GAIN: number, BEAMWIDTH: number, POLARIZATION: rfPolarization, ERP: number, EIRP: number, NORAD_CAT_ID: number, ID_TRANSMITTEROffset: flatbuffers.Offset, LINK_DIRECTION: linkCategory, BAUD: number, SERVICEOffset: flatbuffers.Offset, XMT_STATUS: rfTransmitterState, INVERT: boolean, IARU_COORDINATIONOffset: flatbuffers.Offset, CITATIONOffset: flatbuffers.Offset): flatbuffers.Offset;
+    static createRFB(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, ID_ENTITYOffset: flatbuffers.Offset, NAMEOffset: flatbuffers.Offset, BAND: rfBandDesignation, MODEOffset: flatbuffers.Offset, PURPOSEOffset: flatbuffers.Offset, FREQ_MIN: number, FREQ_MAX: number, CENTER_FREQ: number, BANDWIDTH: number, PEAK_GAIN: number, EDGE_GAIN: number, BEAMWIDTH: number, POLARIZATION: rfPolarization, ERP: number, EIRP: number, NORAD_CAT_ID: number, ID_TRANSMITTEROffset: flatbuffers.Offset, LINK_DIRECTION: linkCategory, BAUD: number, SERVICEOffset: flatbuffers.Offset, XMT_STATUS: rfTransmitterState, INVERT: boolean, IARU_COORDINATIONOffset: flatbuffers.Offset, CITATIONOffset: flatbuffers.Offset, RX_POWER_MIN: number, RX_POWER_MAX: number, RX_REF_ANTENNA_GAIN: number, RX_REF_POLARIZATION: rfPolarization, RX_MIN_ELEVATION: number, RX_REF_BANDWIDTH: number, RX_REF_CONDITIONSOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): RFBT;
     unpackTo(_o: RFBT): void;
 }
@@ -205,7 +253,14 @@ export declare class RFBT implements flatbuffers.IGeneratedObject {
     INVERT: boolean;
     IARU_COORDINATION: string | Uint8Array | null;
     CITATION: string | Uint8Array | null;
-    constructor(ID?: string | Uint8Array | null, ID_ENTITY?: string | Uint8Array | null, NAME?: string | Uint8Array | null, BAND?: rfBandDesignation, MODE?: string | Uint8Array | null, PURPOSE?: string | Uint8Array | null, FREQ_MIN?: number, FREQ_MAX?: number, CENTER_FREQ?: number, BANDWIDTH?: number, PEAK_GAIN?: number, EDGE_GAIN?: number, BEAMWIDTH?: number, POLARIZATION?: rfPolarization, ERP?: number, EIRP?: number, NORAD_CAT_ID?: number, ID_TRANSMITTER?: string | Uint8Array | null, LINK_DIRECTION?: linkCategory, BAUD?: number, SERVICE?: string | Uint8Array | null, XMT_STATUS?: rfTransmitterState, INVERT?: boolean, IARU_COORDINATION?: string | Uint8Array | null, CITATION?: string | Uint8Array | null);
+    RX_POWER_MIN: number;
+    RX_POWER_MAX: number;
+    RX_REF_ANTENNA_GAIN: number;
+    RX_REF_POLARIZATION: rfPolarization;
+    RX_MIN_ELEVATION: number;
+    RX_REF_BANDWIDTH: number;
+    RX_REF_CONDITIONS: string | Uint8Array | null;
+    constructor(ID?: string | Uint8Array | null, ID_ENTITY?: string | Uint8Array | null, NAME?: string | Uint8Array | null, BAND?: rfBandDesignation, MODE?: string | Uint8Array | null, PURPOSE?: string | Uint8Array | null, FREQ_MIN?: number, FREQ_MAX?: number, CENTER_FREQ?: number, BANDWIDTH?: number, PEAK_GAIN?: number, EDGE_GAIN?: number, BEAMWIDTH?: number, POLARIZATION?: rfPolarization, ERP?: number, EIRP?: number, NORAD_CAT_ID?: number, ID_TRANSMITTER?: string | Uint8Array | null, LINK_DIRECTION?: linkCategory, BAUD?: number, SERVICE?: string | Uint8Array | null, XMT_STATUS?: rfTransmitterState, INVERT?: boolean, IARU_COORDINATION?: string | Uint8Array | null, CITATION?: string | Uint8Array | null, RX_POWER_MIN?: number, RX_POWER_MAX?: number, RX_REF_ANTENNA_GAIN?: number, RX_REF_POLARIZATION?: rfPolarization, RX_MIN_ELEVATION?: number, RX_REF_BANDWIDTH?: number, RX_REF_CONDITIONS?: string | Uint8Array | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=RFB.d.ts.map

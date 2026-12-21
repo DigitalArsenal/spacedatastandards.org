@@ -145,6 +145,89 @@ public enum epmKeyRole: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
 }
 
 
+///  Quantitative basis on which an organization's size metric and size tier
+///  are stated. ORDINALS ARE WIRE VALUES: members are appended only, never
+///  reordered or reused.
+public enum epmSizeBasis: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated
+  case unspecified = 0
+  ///  Employee headcount (whole count of personnel)
+  case employees = 1
+  ///  Annual revenue in whole United States dollars (USD)
+  case annualRevenueUsd = 2
+  ///  Number of active spacecraft operated by the organization
+  case satellitesOperated = 3
+  ///  Cumulative orbital launch attempts conducted as launch provider
+  case launches = 4
+
+  public static var max: epmSizeBasis { return .launches }
+  public static var min: epmSizeBasis { return .unspecified }
+}
+
+
+///  Coarse organization size tier, ordered strictly small to large.
+///  ORDINALS ARE WIRE VALUES: members are appended only, never reordered or
+///  reused.
+///
+///  A tier MUST be derived from a sourced quantitative metric in
+///  EPMOrganizationSize using these normative thresholds (never guessed;
+///  omit ORGANIZATION_SIZE or leave TIER UNSPECIFIED when no sourced basis
+///  is available):
+///  - EMPLOYEES (headcount):
+///      STARTUP_SEED:    1 to 14
+///      STARTUP_GROWTH:  15 to 49
+///      SMALL:           50 to 499
+///      MID:             500 to 4,999
+///      LARGE:           5,000 to 24,999
+///      PRIME:           25,000 or more
+///  - ANNUAL_REVENUE_USD (whole USD per fiscal year):
+///      STARTUP_SEED:    1 to 1,999,999
+///      STARTUP_GROWTH:  2,000,000 to 9,999,999
+///      SMALL:           10,000,000 to 99,999,999
+///      MID:             100,000,000 to 999,999,999
+///      LARGE:           1,000,000,000 to 9,999,999,999
+///      PRIME:           10,000,000,000 or more
+///  - SATELLITES_OPERATED (active spacecraft):
+///      STARTUP_SEED:    1 to 2
+///      STARTUP_GROWTH:  3 to 9
+///      SMALL:           10 to 29
+///      MID:             30 to 99
+///      LARGE:           100 to 499
+///      PRIME:           500 or more
+///  - LAUNCHES (cumulative orbital launch attempts):
+///      STARTUP_SEED:    1 to 2
+///      STARTUP_GROWTH:  3 to 9
+///      SMALL:           10 to 24
+///      MID:             25 to 99
+///      LARGE:           100 to 499
+///      PRIME:           500 or more
+public enum epmSizeTier: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated or no sourced basis available
+  case unspecified = 0
+  ///  Seed-stage startup
+  case startupSeed = 1
+  ///  Growth-stage startup
+  case startupGrowth = 2
+  ///  Small organization
+  case small = 3
+  ///  Mid-size organization
+  case mid = 4
+  ///  Large organization
+  case large = 5
+  ///  Major prime contractor or top-scale enterprise
+  case prime = 6
+
+  public static var max: epmSizeTier { return .prime }
+  public static var min: epmSizeTier { return .unspecified }
+}
+
+
 ///  Represents cryptographic key information.
 ///
 ///  The publication paradigm is "literal public keys, not derivation
@@ -831,6 +914,164 @@ public struct EPMContactPoint: FlatBufferVerifiableTable, FlatbuffersVectorIniti
   }
 }
 
+///  Sourced organization size assessment: a tier grounded in an explicit
+///  quantitative basis value and its provenance. Every figure MUST come from
+///  a cited public source; absent on EPM when no sourced figure is available.
+public struct EPMOrganizationSize: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$EPM" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: EPMOrganizationSize.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let TIER: VOffset = 4
+    static let BASIS: VOffset = 6
+    static let BASIS_VALUE: VOffset = 8
+    static let STATED_VALUE: VOffset = 10
+    static let AS_OF: VOffset = 12
+    static let SOURCE_URL: VOffset = 14
+    static let RETRIEVED_AT: VOffset = 16
+  }
+
+  ///  Coarse size tier derived from BASIS and BASIS_VALUE under the normative
+  ///  thresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is
+  ///  recorded or when no tier is assigned.
+  public var TIER: epmSizeTier { let o = _accessor.offset(VT.TIER); return o == 0 ? .unspecified : epmSizeTier(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Quantitative basis that BASIS_VALUE measures and that determines TIER.
+  public var BASIS: epmSizeBasis { let o = _accessor.offset(VT.BASIS); return o == 0 ? .unspecified : epmSizeBasis(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Numeric sort value in the integer unit of BASIS (headcount, whole USD,
+  ///  active spacecraft count, or launch count). 0 means not stated.
+  public var BASIS_VALUE: UInt64 { let o = _accessor.offset(VT.BASIS_VALUE); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  ///  The figure verbatim as the source states it (e.g., "420 employees",
+  ///  "$4.2 billion FY2025", "184 active satellites").
+  public var STATED_VALUE: String? { let o = _accessor.offset(VT.STATED_VALUE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var STATED_VALUESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.STATED_VALUE) }
+  ///  Effective date or reporting period the figure describes, ISO 8601
+  ///  (e.g., "2025", "2025-12-31", or RFC 3339 UTC timestamp). Empty when the
+  ///  source states no effective date.
+  public var AS_OF: String? { let o = _accessor.offset(VT.AS_OF); return o == 0 ? nil : _accessor.string(at: o) }
+  public var AS_OFSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.AS_OF) }
+  ///  Exact URL of the public filing, registry record, or official page from
+  ///  which the figure was read.
+  public var SOURCE_URL: String? { let o = _accessor.offset(VT.SOURCE_URL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SOURCE_URLSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SOURCE_URL) }
+  ///  RFC 3339 UTC timestamp when the figure was retrieved from SOURCE_URL.
+  public var RETRIEVED_AT: String? { let o = _accessor.offset(VT.RETRIEVED_AT); return o == 0 ? nil : _accessor.string(at: o) }
+  public var RETRIEVED_ATSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.RETRIEVED_AT) }
+  public static func startEPMOrganizationSize(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
+  public static func add(TIER: epmSizeTier, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TIER.rawValue, def: 0, at: VT.TIER) }
+  public static func add(BASIS: epmSizeBasis, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BASIS.rawValue, def: 0, at: VT.BASIS) }
+  public static func add(BASIS_VALUE: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BASIS_VALUE, def: 0, at: VT.BASIS_VALUE) }
+  public static func add(STATED_VALUE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: STATED_VALUE, at: VT.STATED_VALUE) }
+  public static func add(AS_OF: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: AS_OF, at: VT.AS_OF) }
+  public static func add(SOURCE_URL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_URL, at: VT.SOURCE_URL) }
+  public static func add(RETRIEVED_AT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RETRIEVED_AT, at: VT.RETRIEVED_AT) }
+  public static func endEPMOrganizationSize(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createEPMOrganizationSize(
+    _ fbb: inout FlatBufferBuilder,
+    TIER: epmSizeTier = .unspecified,
+    BASIS: epmSizeBasis = .unspecified,
+    BASIS_VALUE: UInt64 = 0,
+    STATED_VALUEOffset STATED_VALUE: Offset = Offset(),
+    AS_OFOffset AS_OF: Offset = Offset(),
+    SOURCE_URLOffset SOURCE_URL: Offset = Offset(),
+    RETRIEVED_ATOffset RETRIEVED_AT: Offset = Offset()
+  ) -> Offset {
+    let __start = EPMOrganizationSize.startEPMOrganizationSize(&fbb)
+    EPMOrganizationSize.add(TIER: TIER, &fbb)
+    EPMOrganizationSize.add(BASIS: BASIS, &fbb)
+    EPMOrganizationSize.add(BASIS_VALUE: BASIS_VALUE, &fbb)
+    EPMOrganizationSize.add(STATED_VALUE: STATED_VALUE, &fbb)
+    EPMOrganizationSize.add(AS_OF: AS_OF, &fbb)
+    EPMOrganizationSize.add(SOURCE_URL: SOURCE_URL, &fbb)
+    EPMOrganizationSize.add(RETRIEVED_AT: RETRIEVED_AT, &fbb)
+    return EPMOrganizationSize.endEPMOrganizationSize(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.TIER, fieldName: "TIER", required: false, type: epmSizeTier.self)
+    try _v.visit(field: VT.BASIS, fieldName: "BASIS", required: false, type: epmSizeBasis.self)
+    try _v.visit(field: VT.BASIS_VALUE, fieldName: "BASIS_VALUE", required: false, type: UInt64.self)
+    try _v.visit(field: VT.STATED_VALUE, fieldName: "STATED_VALUE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.AS_OF, fieldName: "AS_OF", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SOURCE_URL, fieldName: "SOURCE_URL", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.RETRIEVED_AT, fieldName: "RETRIEVED_AT", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
+///  Sourced founding year of an organization. Absent on EPM when unknown;
+///  never guessed.
+public struct EPMFounding: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$EPM" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: EPMFounding.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let YEAR: VOffset = 4
+    static let STATED_VALUE: VOffset = 6
+    static let SOURCE_URL: VOffset = 8
+    static let RETRIEVED_AT: VOffset = 10
+  }
+
+  ///  Four-digit Gregorian calendar year in which the organization was
+  ///  founded (e.g., 1958, 2002). 0 means not stated.
+  public var YEAR: UInt16 { let o = _accessor.offset(VT.YEAR); return o == 0 ? 0 : _accessor.readBuffer(of: UInt16.self, at: o) }
+  ///  The founding date or year verbatim as the source states it (e.g.,
+  ///  "1958-07-29", "2002").
+  public var STATED_VALUE: String? { let o = _accessor.offset(VT.STATED_VALUE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var STATED_VALUESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.STATED_VALUE) }
+  ///  Exact URL of the corporate registry record, official filing, or
+  ///  organization page from which the founding year was read.
+  public var SOURCE_URL: String? { let o = _accessor.offset(VT.SOURCE_URL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SOURCE_URLSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SOURCE_URL) }
+  ///  RFC 3339 UTC timestamp when the founding year was retrieved from
+  ///  SOURCE_URL.
+  public var RETRIEVED_AT: String? { let o = _accessor.offset(VT.RETRIEVED_AT); return o == 0 ? nil : _accessor.string(at: o) }
+  public var RETRIEVED_ATSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.RETRIEVED_AT) }
+  public static func startEPMFounding(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 4) }
+  public static func add(YEAR: UInt16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: YEAR, def: 0, at: VT.YEAR) }
+  public static func add(STATED_VALUE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: STATED_VALUE, at: VT.STATED_VALUE) }
+  public static func add(SOURCE_URL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_URL, at: VT.SOURCE_URL) }
+  public static func add(RETRIEVED_AT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RETRIEVED_AT, at: VT.RETRIEVED_AT) }
+  public static func endEPMFounding(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createEPMFounding(
+    _ fbb: inout FlatBufferBuilder,
+    YEAR: UInt16 = 0,
+    STATED_VALUEOffset STATED_VALUE: Offset = Offset(),
+    SOURCE_URLOffset SOURCE_URL: Offset = Offset(),
+    RETRIEVED_ATOffset RETRIEVED_AT: Offset = Offset()
+  ) -> Offset {
+    let __start = EPMFounding.startEPMFounding(&fbb)
+    EPMFounding.add(YEAR: YEAR, &fbb)
+    EPMFounding.add(STATED_VALUE: STATED_VALUE, &fbb)
+    EPMFounding.add(SOURCE_URL: SOURCE_URL, &fbb)
+    EPMFounding.add(RETRIEVED_AT: RETRIEVED_AT, &fbb)
+    return EPMFounding.endEPMFounding(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.YEAR, fieldName: "YEAR", required: false, type: UInt16.self)
+    try _v.visit(field: VT.STATED_VALUE, fieldName: "STATED_VALUE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SOURCE_URL, fieldName: "SOURCE_URL", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.RETRIEVED_AT, fieldName: "RETRIEVED_AT", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
 ///  Entity Profile Message
 public struct EPM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -880,6 +1121,8 @@ public struct EPM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let REVOKED: VOffset = 70
     static let TRANSPORT_BINDING_SIGNATURE: VOffset = 72
     static let PHOTO_CID: VOffset = 74
+    static let ORGANIZATION_SIZE: VOffset = 76
+    static let FOUNDING: VOffset = 78
   }
 
   ///  Distinguished Name of the entity
@@ -1009,7 +1252,16 @@ public struct EPM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  from inline `PHOTO` data URIs to avoid 64 KiB transport payload limits.
   public var PHOTO_CID: String? { let o = _accessor.offset(VT.PHOTO_CID); return o == 0 ? nil : _accessor.string(at: o) }
   public var PHOTO_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PHOTO_CID) }
-  public static func startEPM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 36) }
+  ///  Sourced organization size tier and quantitative basis (ENTITY_TYPE
+  ///  Organization only). Absent when no sourced size figure is available;
+  ///  never guessed. Inside the signed preimage (CANONICAL_SERIALIZATION.md
+  ///  rule 10).
+  public var ORGANIZATION_SIZE: EPMOrganizationSize? { let o = _accessor.offset(VT.ORGANIZATION_SIZE); return o == 0 ? nil : EPMOrganizationSize(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  Sourced organization founding year (ENTITY_TYPE Organization only).
+  ///  Absent when unknown; never guessed. Inside the signed preimage
+  ///  (CANONICAL_SERIALIZATION.md rule 10).
+  public var FOUNDING: EPMFounding? { let o = _accessor.offset(VT.FOUNDING); return o == 0 ? nil : EPMFounding(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startEPM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 38) }
   public static func add(DN: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DN, at: VT.DN) }
   public static func add(LEGAL_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LEGAL_NAME, at: VT.LEGAL_NAME) }
   public static func add(FAMILY_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FAMILY_NAME, at: VT.FAMILY_NAME) }
@@ -1047,6 +1299,8 @@ public struct EPM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
    at: VT.REVOKED) }
   public static func addVectorOf(TRANSPORT_BINDING_SIGNATURE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TRANSPORT_BINDING_SIGNATURE, at: VT.TRANSPORT_BINDING_SIGNATURE) }
   public static func add(PHOTO_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PHOTO_CID, at: VT.PHOTO_CID) }
+  public static func add(ORGANIZATION_SIZE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORGANIZATION_SIZE, at: VT.ORGANIZATION_SIZE) }
+  public static func add(FOUNDING: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FOUNDING, at: VT.FOUNDING) }
   public static func endEPM(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createEPM(
     _ fbb: inout FlatBufferBuilder,
@@ -1085,7 +1339,9 @@ public struct EPM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     EXPIRES_AT_MS: UInt64 = 0,
     REVOKED: Bool = false,
     TRANSPORT_BINDING_SIGNATUREVectorOffset TRANSPORT_BINDING_SIGNATURE: Offset = Offset(),
-    PHOTO_CIDOffset PHOTO_CID: Offset = Offset()
+    PHOTO_CIDOffset PHOTO_CID: Offset = Offset(),
+    ORGANIZATION_SIZEOffset ORGANIZATION_SIZE: Offset = Offset(),
+    FOUNDINGOffset FOUNDING: Offset = Offset()
   ) -> Offset {
     let __start = EPM.startEPM(&fbb)
     EPM.add(DN: DN, &fbb)
@@ -1124,6 +1380,8 @@ public struct EPM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     EPM.add(REVOKED: REVOKED, &fbb)
     EPM.addVectorOf(TRANSPORT_BINDING_SIGNATURE: TRANSPORT_BINDING_SIGNATURE, &fbb)
     EPM.add(PHOTO_CID: PHOTO_CID, &fbb)
+    EPM.add(ORGANIZATION_SIZE: ORGANIZATION_SIZE, &fbb)
+    EPM.add(FOUNDING: FOUNDING, &fbb)
     return EPM.endEPM(&fbb, start: __start)
   }
 
@@ -1165,6 +1423,8 @@ public struct EPM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.REVOKED, fieldName: "REVOKED", required: false, type: Bool.self)
     try _v.visit(field: VT.TRANSPORT_BINDING_SIGNATURE, fieldName: "TRANSPORT_BINDING_SIGNATURE", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
     try _v.visit(field: VT.PHOTO_CID, fieldName: "PHOTO_CID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ORGANIZATION_SIZE, fieldName: "ORGANIZATION_SIZE", required: false, type: ForwardOffset<EPMOrganizationSize>.self)
+    try _v.visit(field: VT.FOUNDING, fieldName: "FOUNDING", required: false, type: ForwardOffset<EPMFounding>.self)
     _v.finish()
   }
 }

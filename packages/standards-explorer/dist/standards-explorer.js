@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.363.0+1797811857370",
+  version: "1.364.0+1797831642132",
   STANDARDS: {
     ABA: {
       IDL: `// Hash: 9d633afa99738792ffe6908aa6d8bce866f664c47c1e54e00cff64d65d4073aa
@@ -11297,8 +11297,8 @@ file_identifier "$EOO";`,
       ]
     },
     EPM: {
-      IDL: `// Hash: 058fa212f9bad0eb3e0ea3273792d89de4845ae176e30b3e8fbe4a6774c84cab
-// Version: 1.0.14
+      IDL: `// Hash: 053f9237804d99a06de54abbf6f3e2272953f0a54646c4d5df492a2be8e80b6f
+// Version: 1.0.15
 // -----------------------------------END_HEADER
 enum KeyType : byte {
   Signing,
@@ -11393,6 +11393,75 @@ enum epmKeyRole : byte {
   ENCRYPTION = 3,
   /// Dedicated dataset/record publication signing key
   PUBLICATION_SIGNING = 4
+}
+
+/// Quantitative basis on which an organization's size metric and size tier
+/// are stated. ORDINALS ARE WIRE VALUES: members are appended only, never
+/// reordered or reused.
+enum epmSizeBasis : byte {
+  /// Not stated
+  UNSPECIFIED = 0,
+  /// Employee headcount (whole count of personnel)
+  EMPLOYEES = 1,
+  /// Annual revenue in whole United States dollars (USD)
+  ANNUAL_REVENUE_USD = 2,
+  /// Number of active spacecraft operated by the organization
+  SATELLITES_OPERATED = 3,
+  /// Cumulative orbital launch attempts conducted as launch provider
+  LAUNCHES = 4
+}
+
+/// Coarse organization size tier, ordered strictly small to large.
+/// ORDINALS ARE WIRE VALUES: members are appended only, never reordered or
+/// reused.
+///
+/// A tier MUST be derived from a sourced quantitative metric in
+/// EPMOrganizationSize using these normative thresholds (never guessed;
+/// omit ORGANIZATION_SIZE or leave TIER UNSPECIFIED when no sourced basis
+/// is available):
+/// - EMPLOYEES (headcount):
+///     STARTUP_SEED:    1 to 14
+///     STARTUP_GROWTH:  15 to 49
+///     SMALL:           50 to 499
+///     MID:             500 to 4,999
+///     LARGE:           5,000 to 24,999
+///     PRIME:           25,000 or more
+/// - ANNUAL_REVENUE_USD (whole USD per fiscal year):
+///     STARTUP_SEED:    1 to 1,999,999
+///     STARTUP_GROWTH:  2,000,000 to 9,999,999
+///     SMALL:           10,000,000 to 99,999,999
+///     MID:             100,000,000 to 999,999,999
+///     LARGE:           1,000,000,000 to 9,999,999,999
+///     PRIME:           10,000,000,000 or more
+/// - SATELLITES_OPERATED (active spacecraft):
+///     STARTUP_SEED:    1 to 2
+///     STARTUP_GROWTH:  3 to 9
+///     SMALL:           10 to 29
+///     MID:             30 to 99
+///     LARGE:           100 to 499
+///     PRIME:           500 or more
+/// - LAUNCHES (cumulative orbital launch attempts):
+///     STARTUP_SEED:    1 to 2
+///     STARTUP_GROWTH:  3 to 9
+///     SMALL:           10 to 24
+///     MID:             25 to 99
+///     LARGE:           100 to 499
+///     PRIME:           500 or more
+enum epmSizeTier : byte {
+  /// Not stated or no sourced basis available
+  UNSPECIFIED = 0,
+  /// Seed-stage startup
+  STARTUP_SEED = 1,
+  /// Growth-stage startup
+  STARTUP_GROWTH = 2,
+  /// Small organization
+  SMALL = 3,
+  /// Mid-size organization
+  MID = 4,
+  /// Large organization
+  LARGE = 5,
+  /// Major prime contractor or top-scale enterprise
+  PRIME = 6
 }
 
 /// Represents cryptographic key information.
@@ -11615,6 +11684,50 @@ table EPMContactPoint {
   SOURCE_URL: string;
 }
 
+/// Sourced organization size assessment: a tier grounded in an explicit
+/// quantitative basis value and its provenance. Every figure MUST come from
+/// a cited public source; absent on EPM when no sourced figure is available.
+table EPMOrganizationSize {
+  /// Coarse size tier derived from BASIS and BASIS_VALUE under the normative
+  /// thresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is
+  /// recorded or when no tier is assigned.
+  TIER: epmSizeTier = UNSPECIFIED;
+  /// Quantitative basis that BASIS_VALUE measures and that determines TIER.
+  BASIS: epmSizeBasis = UNSPECIFIED;
+  /// Numeric sort value in the integer unit of BASIS (headcount, whole USD,
+  /// active spacecraft count, or launch count). 0 means not stated.
+  BASIS_VALUE: uint64 = 0;
+  /// The figure verbatim as the source states it (e.g., "420 employees",
+  /// "$4.2 billion FY2025", "184 active satellites").
+  STATED_VALUE: string;
+  /// Effective date or reporting period the figure describes, ISO 8601
+  /// (e.g., "2025", "2025-12-31", or RFC 3339 UTC timestamp). Empty when the
+  /// source states no effective date.
+  AS_OF: string;
+  /// Exact URL of the public filing, registry record, or official page from
+  /// which the figure was read.
+  SOURCE_URL: string;
+  /// RFC 3339 UTC timestamp when the figure was retrieved from SOURCE_URL.
+  RETRIEVED_AT: string;
+}
+
+/// Sourced founding year of an organization. Absent on EPM when unknown;
+/// never guessed.
+table EPMFounding {
+  /// Four-digit Gregorian calendar year in which the organization was
+  /// founded (e.g., 1958, 2002). 0 means not stated.
+  YEAR: uint16 = 0;
+  /// The founding date or year verbatim as the source states it (e.g.,
+  /// "1958-07-29", "2002").
+  STATED_VALUE: string;
+  /// Exact URL of the corporate registry record, official filing, or
+  /// organization page from which the founding year was read.
+  SOURCE_URL: string;
+  /// RFC 3339 UTC timestamp when the founding year was retrieved from
+  /// SOURCE_URL.
+  RETRIEVED_AT: string;
+}
+
 /// Entity Profile Message
 table EPM {
   /// Distinguished Name of the entity
@@ -11724,6 +11837,15 @@ table EPM {
   /// IPFS CID of the entity's profile photo or logo, decoupling large images
   /// from inline \`PHOTO\` data URIs to avoid 64 KiB transport payload limits.
   PHOTO_CID: string;
+  /// Sourced organization size tier and quantitative basis (ENTITY_TYPE
+  /// Organization only). Absent when no sourced size figure is available;
+  /// never guessed. Inside the signed preimage (CANONICAL_SERIALIZATION.md
+  /// rule 10).
+  ORGANIZATION_SIZE: EPMOrganizationSize;
+  /// Sourced organization founding year (ENTITY_TYPE Organization only).
+  /// Absent when unknown; never guessed. Inside the signed preimage
+  /// (CANONICAL_SERIALIZATION.md rule 10).
+  FOUNDING: EPMFounding;
 }
 
 root_type EPM;
@@ -14911,8 +15033,8 @@ file_identifier "$GLX";`,
       ]
     },
     GNC: {
-      IDL: `// Hash: 8b993ff9aaef2bafc72d44fbe2b5fe616471cff623fbc084c0ecefe5869cd04a
-// Version: 1.326.1
+      IDL: `// Hash: ec43bb72fa8434e8c5ba06d9a5dd0d84f6e7321656f88aaeaadbdf7d8b566f32
+// Version: 1.326.2
 // -----------------------------------END_HEADER
 // Closed-Loop Guidance, Navigation and Control Boundary (GNC)
 //
@@ -15033,9 +15155,14 @@ enum gncBindingRole : byte {
 }
 
 /// The language of the function supplied by the corresponding $FIL.
+/// Append new values only; ordinals are wire values.
 enum gncBindingLanguage : byte {
   UNSPECIFIED = 0,
-  PYTHON_3 = 1
+  PYTHON_3 = 1,
+  JAVASCRIPT = 2,
+  TYPESCRIPT = 3,
+  C = 4,
+  CPP = 5
 }
 
 /// Simulation lifecycle at the invocation boundary. Intermediate evaluations
@@ -31094,7 +31221,7 @@ file_identifier "$REC";`,
       ]
     },
     RFB: {
-      IDL: '// Hash: 82291cccdc0e6ef66c967e72835656a1daedff73d8f659386baa6416533073ad\n// Version: 0.0.7\n// -----------------------------------END_HEADER\ninclude "../LKS/main.fbs";\n\n/// Band designation carried by an emitter record.\n///\n/// Two naming systems coexist here on purpose. `UHF`, `SHF`, `EHF` and the\n/// members below `OTHER` are ITU-R V.431 decade bands; `L` through `Q` are the\n/// IEEE 521 letter bands. They OVERLAP by construction (an 8.4 GHz downlink is\n/// both `X` and `SHF`). A publisher encodes the designation ITS SOURCE STATES \u2014\n/// never a re-derivation from CENTER_FREQ, and never both.\n///\n/// ORDINALS ARE WIRE VALUES. New members are APPENDED ONLY. Members added after\n/// `OTHER` are therefore out of frequency order in the declaration; that is\n/// deliberate and permanent. Reordering this enum silently re-labels every\n/// $RFB record ever published.\nenum rfBandDesignation : byte {\n  UHF,\n  L,\n  S,\n  C,\n  X,\n  KU,\n  K,\n  KA,\n  V,\n  W,\n  Q,\n  EHF,\n  /// The source states a designation this enum cannot express. The verbatim\n  /// designation MUST be preserved in NAME.\n  OTHER,\n  /// ITU-R V.431 very high frequency, 30\u2013300 MHz. Appended 1.177.0.\n  VHF,\n  /// ITU-R V.431 high frequency, 3\u201330 MHz. Appended 1.177.0.\n  HF,\n  /// ITU-R V.431 medium frequency, 300 kHz\u20133 MHz. Appended 1.177.0.\n  MF,\n  /// ITU-R V.431 low frequency, 30\u2013300 kHz. Appended 1.177.0.\n  LF,\n  /// ITU-R V.431 very low frequency, 3\u201330 kHz. Appended 1.177.0.\n  VLF,\n  /// ITU-R V.431 super high frequency, 3\u201330 GHz. Appended 1.177.0 to close the\n  /// decade ladder between the pre-existing UHF and EHF members.\n  SHF\n}\n\nenum rfPolarization : byte {\n  LHCP,\n  RHCP,\n  LINEAR_H,\n  LINEAR_V,\n  DUAL,\n  CROSS,\n  UNKNOWN\n}\n\n/// Operational state of a single emitter.\nenum rfTransmitterState : byte {\n  UNKNOWN,\n  ACTIVE,\n  INACTIVE,\n  INVALID\n}\n\n/// RF Band Specification\n///\n/// UNITS ARE NORMATIVE. Every frequency field in this table is MHz. Sources\n/// that publish Hz (as open transmitter databases commonly do) MUST divide by\n/// 1e6 before encoding; sources\n/// that publish kHz MUST divide by 1e3. BAUD is baud (symbols per second),\n/// never kilobaud. Encoding a Hz value into a MHz field is a defect, not a\n/// convention.\n///\n/// One RFB record carries exactly one LINK_DIRECTION. A transceiver or\n/// transponder is therefore represented as TWO RFB records \u2014 one UPLINK and\n/// one DOWNLINK \u2014 sharing ID_TRANSMITTER, each carrying its own MODE,\n/// FREQ_MIN, FREQ_MAX and CENTER_FREQ.\n///\n/// Records with NORAD_CAT_ID 0 are a DEFINITION: one radio configuration,\n/// published once, that any number of hosts carry. The definition is every\n/// unbound record sharing one ID_TRANSMITTER. A $SLO (Sensor Loadout) binds it to a\n/// host or to a set of hosts by CONFIG_STANDARD "$RFB" and CONFIG_ID =\n/// ID_TRANSMITTER, and carries what differs per host (dates, count, position,\n/// serial number, mounting, status).\ntable RFB {\n  /// Unique identifier\n  ID:string;\n  /// Parent entity identifier\n  ID_ENTITY:string;\n  /// Band name or designation\n  NAME:string;\n  /// RF band designation\n  BAND:rfBandDesignation;\n  /// Operating mode\n  MODE:string;\n  /// Band purpose (e.g., TT&C, PAYLOAD, BEACON)\n  PURPOSE:string;\n  /// Minimum frequency (MHz)\n  FREQ_MIN:double;\n  /// Maximum frequency (MHz)\n  FREQ_MAX:double;\n  /// Center frequency (MHz)\n  CENTER_FREQ:double;\n  /// Bandwidth (MHz)\n  BANDWIDTH:double;\n  /// Peak antenna gain (dBi)\n  PEAK_GAIN:double;\n  /// Edge-of-coverage gain (dBi)\n  EDGE_GAIN:double;\n  /// Antenna beamwidth (degrees)\n  BEAMWIDTH:double;\n  /// Polarization\n  POLARIZATION:rfPolarization;\n  /// Effective radiated power (dBW)\n  ERP:double;\n  /// Effective isotropic radiated power (dBW)\n  EIRP:double;\n  /// NORAD catalog number of the spacecraft carrying this emitter. Joins to\n  /// CAT.NORAD_CAT_ID. 0 when unbound.\n  NORAD_CAT_ID:uint;\n  /// Identifier of the physical transmitter, transceiver or transponder this\n  /// record describes (e.g. an upstream transmitter database\'s UUID). Uplink\n  /// and downlink\n  /// records of the same device share this value.\n  ID_TRANSMITTER:string;\n  /// Direction of this emission relative to the spacecraft.\n  LINK_DIRECTION:linkCategory;\n  /// Symbol rate in baud (symbols per second), NOT kilobaud.\n  BAUD:double;\n  /// Regulatory/ITU service designation (e.g. Amateur, Earth Exploration).\n  SERVICE:string;\n  /// Operational state of this emitter.\n  XMT_STATUS:rfTransmitterState = UNKNOWN;\n  /// True when the modulation sideband is inverted.\n  INVERT:bool;\n  /// IARU frequency-coordination state (e.g. IARU Coordinated, Uncoordinated).\n  IARU_COORDINATION:string;\n  /// Attribution/citation string the source license requires this record to\n  /// carry downstream.\n  CITATION:string;\n}\n\nroot_type RFB;\nfile_identifier "$RFB";',
+      IDL: '// Hash: 0fd7eb69644fee76e92a0dd1b737f177d75db35f8d3051a41f99fd8f680a4467\n// Version: 0.0.8\n// -----------------------------------END_HEADER\ninclude "../LKS/main.fbs";\n\n/// Band designation carried by an emitter record.\n///\n/// Two naming systems coexist here on purpose. `UHF`, `SHF`, `EHF` and the\n/// members below `OTHER` are ITU-R V.431 decade bands; `L` through `Q` are the\n/// IEEE 521 letter bands. They OVERLAP by construction (an 8.4 GHz downlink is\n/// both `X` and `SHF`). A publisher encodes the designation ITS SOURCE STATES \u2014\n/// never a re-derivation from CENTER_FREQ, and never both.\n///\n/// ORDINALS ARE WIRE VALUES. New members are APPENDED ONLY. Members added after\n/// `OTHER` are therefore out of frequency order in the declaration; that is\n/// deliberate and permanent. Reordering this enum silently re-labels every\n/// $RFB record ever published.\nenum rfBandDesignation : byte {\n  UHF,\n  L,\n  S,\n  C,\n  X,\n  KU,\n  K,\n  KA,\n  V,\n  W,\n  Q,\n  EHF,\n  /// The source states a designation this enum cannot express. The verbatim\n  /// designation MUST be preserved in NAME.\n  OTHER,\n  /// ITU-R V.431 very high frequency, 30\u2013300 MHz. Appended 1.177.0.\n  VHF,\n  /// ITU-R V.431 high frequency, 3\u201330 MHz. Appended 1.177.0.\n  HF,\n  /// ITU-R V.431 medium frequency, 300 kHz\u20133 MHz. Appended 1.177.0.\n  MF,\n  /// ITU-R V.431 low frequency, 30\u2013300 kHz. Appended 1.177.0.\n  LF,\n  /// ITU-R V.431 very low frequency, 3\u201330 kHz. Appended 1.177.0.\n  VLF,\n  /// ITU-R V.431 super high frequency, 3\u201330 GHz. Appended 1.177.0 to close the\n  /// decade ladder between the pre-existing UHF and EHF members.\n  SHF\n}\n\nenum rfPolarization : byte {\n  LHCP,\n  RHCP,\n  LINEAR_H,\n  LINEAR_V,\n  DUAL,\n  CROSS,\n  UNKNOWN,\n  /// Linear polarization without a fixed horizontal or vertical axis\n  /// (e.g., an orientation-agnostic linearly polarized reference antenna).\n  LINEAR\n}\n\n/// Operational state of a single emitter.\nenum rfTransmitterState : byte {\n  UNKNOWN,\n  ACTIVE,\n  INACTIVE,\n  INVALID\n}\n\n/// RF Band Specification\n///\n/// UNITS ARE NORMATIVE. Every frequency field in this table is MHz. Sources\n/// that publish Hz (as open transmitter databases commonly do) MUST divide by\n/// 1e6 before encoding; sources\n/// that publish kHz MUST divide by 1e3. BAUD is baud (symbols per second),\n/// never kilobaud. Encoding a Hz value into a MHz field is a defect, not a\n/// convention.\n///\n/// One RFB record carries exactly one LINK_DIRECTION. A transceiver or\n/// transponder is therefore represented as TWO RFB records \u2014 one UPLINK and\n/// one DOWNLINK \u2014 sharing ID_TRANSMITTER, each carrying its own MODE,\n/// FREQ_MIN, FREQ_MAX and CENTER_FREQ.\n///\n/// Records with NORAD_CAT_ID 0 are a DEFINITION: one radio configuration,\n/// published once, that any number of hosts carry. The definition is every\n/// unbound record sharing one ID_TRANSMITTER. A $SLO (Sensor Loadout) binds it to a\n/// host or to a set of hosts by CONFIG_STANDARD "$RFB" and CONFIG_ID =\n/// ID_TRANSMITTER, and carries what differs per host (dates, count, position,\n/// serial number, mounting, status).\ntable RFB {\n  /// Unique identifier\n  ID:string;\n  /// Parent entity identifier\n  ID_ENTITY:string;\n  /// Band name or designation\n  NAME:string;\n  /// RF band designation\n  BAND:rfBandDesignation;\n  /// Operating mode\n  MODE:string;\n  /// Band purpose (e.g., TT&C, PAYLOAD, BEACON)\n  PURPOSE:string;\n  /// Minimum frequency (MHz)\n  FREQ_MIN:double;\n  /// Maximum frequency (MHz)\n  FREQ_MAX:double;\n  /// Center frequency (MHz)\n  CENTER_FREQ:double;\n  /// Bandwidth (MHz)\n  BANDWIDTH:double;\n  /// Peak antenna gain (dBi)\n  PEAK_GAIN:double;\n  /// Edge-of-coverage gain (dBi)\n  EDGE_GAIN:double;\n  /// Antenna beamwidth (degrees)\n  BEAMWIDTH:double;\n  /// Polarization\n  POLARIZATION:rfPolarization;\n  /// Effective radiated power (dBW)\n  ERP:double;\n  /// Effective isotropic radiated power (dBW)\n  EIRP:double;\n  /// NORAD catalog number of the spacecraft carrying this emitter. Joins to\n  /// CAT.NORAD_CAT_ID. 0 when unbound.\n  NORAD_CAT_ID:uint;\n  /// Identifier of the physical transmitter, transceiver or transponder this\n  /// record describes (e.g. an upstream transmitter database\'s UUID). Uplink\n  /// and downlink\n  /// records of the same device share this value.\n  ID_TRANSMITTER:string;\n  /// Direction of this emission relative to the spacecraft.\n  LINK_DIRECTION:linkCategory;\n  /// Symbol rate in baud (symbols per second), NOT kilobaud.\n  BAUD:double;\n  /// Regulatory/ITU service designation (e.g. Amateur, Earth Exploration).\n  SERVICE:string;\n  /// Operational state of this emitter.\n  XMT_STATUS:rfTransmitterState = UNKNOWN;\n  /// True when the modulation sideband is inverted.\n  INVERT:bool;\n  /// IARU frequency-coordination state (e.g. IARU Coordinated, Uncoordinated).\n  IARU_COORDINATION:string;\n  /// Attribution/citation string the source license requires this record to\n  /// carry downstream.\n  CITATION:string;\n  /// Guaranteed minimum user-received power at the output of the reference\n  /// user receiving antenna under the stated reference conditions (dBW).\n  /// 0.0 when not stated.\n  RX_POWER_MIN:double;\n  /// Expected maximum user-received power at the output of the reference\n  /// user receiving antenna under the stated reference conditions (dBW).\n  /// 0.0 when not stated.\n  RX_POWER_MAX:double;\n  /// Reference user receiving antenna gain for RX_POWER_MIN and\n  /// RX_POWER_MAX (dBi).\n  RX_REF_ANTENNA_GAIN:double;\n  /// Reference user receiving antenna polarization for RX_POWER_MIN and\n  /// RX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\n  /// ordinal 0 is LHCP.\n  RX_REF_POLARIZATION:rfPolarization = UNKNOWN;\n  /// Minimum space-vehicle elevation angle above the user horizon for which\n  /// RX_POWER_MIN and RX_POWER_MAX apply (degrees).\n  RX_MIN_ELEVATION:double;\n  /// Reference receiver passband bandwidth over which RX_POWER_MIN and\n  /// RX_POWER_MAX are stated (MHz).\n  RX_REF_BANDWIDTH:double;\n  /// Free-text reference conditions under which RX_POWER_MIN and\n  /// RX_POWER_MAX are stated (e.g., "near ground, worst normal\n  /// orientation"). CITATION carries the governing interface specification\n  /// document and section.\n  RX_REF_CONDITIONS:string;\n}\n\nroot_type RFB;\nfile_identifier "$RFB";',
       files: [
         "./dist/RFB/RFB.cpp.tar.gz",
         "./dist/RFB/RFB.cs.tar.gz",
@@ -45230,7 +45357,8 @@ var json_default = {
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ]
         },
         rfTransmitterState: {
@@ -45711,6 +45839,34 @@ var json_default = {
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream."
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi)."
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP."
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees)."
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz)."
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.'
             }
           },
           additionalProperties: false
@@ -53338,7 +53494,8 @@ Decoding applies the inverses from the last back.`
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ]
         },
         rfTransmitterState: {
@@ -53823,6 +53980,34 @@ Decoding applies the inverses from the last back.`
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream."
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi)."
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP."
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees)."
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz)."
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.'
             }
           },
           additionalProperties: false
@@ -56246,7 +56431,8 @@ angle (NEC's E(PHI), printed under "HOR.").`
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ]
         },
         rfTransmitterState: {
@@ -56703,6 +56889,34 @@ angle (NEC's E(PHI), printed under "HOR.").`
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream."
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi)."
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP."
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees)."
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz)."
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.'
             }
           },
           additionalProperties: false
@@ -64819,6 +65033,28 @@ matching short name never shows that two records describe one object.`
             "PUBLICATION_SIGNING"
           ]
         },
+        epmSizeBasis: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "EMPLOYEES",
+            "ANNUAL_REVENUE_USD",
+            "SATELLITES_OPERATED",
+            "LAUNCHES"
+          ]
+        },
+        epmSizeTier: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "STARTUP_SEED",
+            "STARTUP_GROWTH",
+            "SMALL",
+            "MID",
+            "LARGE",
+            "PRIME"
+          ]
+        },
         CelestialFrame: {
           type: "string",
           enum: [
@@ -65833,6 +66069,68 @@ compressed). Nothing hashes the payload before the protocol hash.`
           },
           additionalProperties: false
         },
+        EPMOrganizationSize: {
+          type: "object",
+          description: "Sourced organization size assessment: a tier grounded in an explicit\nquantitative basis value and its provenance. Every figure MUST come from\na cited public source; absent on EPM when no sourced figure is available.",
+          properties: {
+            TIER: {
+              $ref: "#/definitions/epmSizeTier",
+              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned."
+            },
+            BASIS: {
+              $ref: "#/definitions/epmSizeBasis",
+              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER."
+            },
+            BASIS_VALUE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated."
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The figure verbatim as the source states it (e.g., "420 employees",\n"$4.2 billion FY2025", "184 active satellites").'
+            },
+            AS_OF: {
+              type: "string",
+              description: 'Effective date or reporting period the figure describes, ISO 8601\n(e.g., "2025", "2025-12-31", or RFC 3339 UTC timestamp). Empty when the\nsource states no effective date.'
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the public filing, registry record, or official page from\nwhich the figure was read."
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the figure was retrieved from SOURCE_URL."
+            }
+          },
+          additionalProperties: false
+        },
+        EPMFounding: {
+          type: "object",
+          description: "Sourced founding year of an organization. Absent on EPM when unknown;\nnever guessed.",
+          properties: {
+            YEAR: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated."
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The founding date or year verbatim as the source states it (e.g.,\n"1958-07-29", "2002").'
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the corporate registry record, official filing, or\norganization page from which the founding year was read."
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the founding year was retrieved from\nSOURCE_URL."
+            }
+          },
+          additionalProperties: false
+        },
         EPM: {
           type: "object",
           description: "Entity Profile Message",
@@ -66015,6 +66313,14 @@ compressed). Nothing hashes the payload before the protocol hash.`
             PHOTO_CID: {
               type: "string",
               description: "IPFS CID of the entity's profile photo or logo, decoupling large images\nfrom inline `PHOTO` data URIs to avoid 64 KiB transport payload limits."
+            },
+            ORGANIZATION_SIZE: {
+              $ref: "#/definitions/EPMOrganizationSize",
+              description: "Sourced organization size tier and quantitative basis (ENTITY_TYPE\nOrganization only). Absent when no sourced size figure is available;\nnever guessed. Inside the signed preimage (CANONICAL_SERIALIZATION.md\nrule 10)."
+            },
+            FOUNDING: {
+              $ref: "#/definitions/EPMFounding",
+              description: "Sourced organization founding year (ENTITY_TYPE Organization only).\nAbsent when unknown; never guessed. Inside the signed preimage\n(CANONICAL_SERIALIZATION.md rule 10)."
             }
           },
           additionalProperties: false
@@ -73749,6 +74055,28 @@ CONTRACTS \u2014 never by a manual or off-chain settlement step.`,
             "PUBLICATION_SIGNING"
           ]
         },
+        epmSizeBasis: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "EMPLOYEES",
+            "ANNUAL_REVENUE_USD",
+            "SATELLITES_OPERATED",
+            "LAUNCHES"
+          ]
+        },
+        epmSizeTier: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "STARTUP_SEED",
+            "STARTUP_GROWTH",
+            "SMALL",
+            "MID",
+            "LARGE",
+            "PRIME"
+          ]
+        },
         screeningVolumeShape: {
           type: "string",
           enum: [
@@ -82693,6 +83021,68 @@ compressed). Nothing hashes the payload before the protocol hash.`
           },
           additionalProperties: false
         },
+        EPMOrganizationSize: {
+          type: "object",
+          description: "Sourced organization size assessment: a tier grounded in an explicit\nquantitative basis value and its provenance. Every figure MUST come from\na cited public source; absent on EPM when no sourced figure is available.",
+          properties: {
+            TIER: {
+              $ref: "#/definitions/epmSizeTier",
+              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned."
+            },
+            BASIS: {
+              $ref: "#/definitions/epmSizeBasis",
+              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER."
+            },
+            BASIS_VALUE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated."
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The figure verbatim as the source states it (e.g., "420 employees",\n"$4.2 billion FY2025", "184 active satellites").'
+            },
+            AS_OF: {
+              type: "string",
+              description: 'Effective date or reporting period the figure describes, ISO 8601\n(e.g., "2025", "2025-12-31", or RFC 3339 UTC timestamp). Empty when the\nsource states no effective date.'
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the public filing, registry record, or official page from\nwhich the figure was read."
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the figure was retrieved from SOURCE_URL."
+            }
+          },
+          additionalProperties: false
+        },
+        EPMFounding: {
+          type: "object",
+          description: "Sourced founding year of an organization. Absent on EPM when unknown;\nnever guessed.",
+          properties: {
+            YEAR: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated."
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The founding date or year verbatim as the source states it (e.g.,\n"1958-07-29", "2002").'
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the corporate registry record, official filing, or\norganization page from which the founding year was read."
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the founding year was retrieved from\nSOURCE_URL."
+            }
+          },
+          additionalProperties: false
+        },
         EPM: {
           type: "object",
           description: "Entity Profile Message",
@@ -82875,6 +83265,14 @@ compressed). Nothing hashes the payload before the protocol hash.`
             PHOTO_CID: {
               type: "string",
               description: "IPFS CID of the entity's profile photo or logo, decoupling large images\nfrom inline `PHOTO` data URIs to avoid 64 KiB transport payload limits."
+            },
+            ORGANIZATION_SIZE: {
+              $ref: "#/definitions/EPMOrganizationSize",
+              description: "Sourced organization size tier and quantitative basis (ENTITY_TYPE\nOrganization only). Absent when no sourced size figure is available;\nnever guessed. Inside the signed preimage (CANONICAL_SERIALIZATION.md\nrule 10)."
+            },
+            FOUNDING: {
+              $ref: "#/definitions/EPMFounding",
+              description: "Sourced organization founding year (ENTITY_TYPE Organization only).\nAbsent when unknown; never guessed. Inside the signed preimage\n(CANONICAL_SERIALIZATION.md rule 10)."
             }
           },
           additionalProperties: false
@@ -84971,7 +85369,8 @@ assumptions".`
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ]
         },
         rfTransmitterState: {
@@ -86999,6 +87398,28 @@ assumptions".`
             "PUBLICATION_SIGNING"
           ]
         },
+        epmSizeBasis: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "EMPLOYEES",
+            "ANNUAL_REVENUE_USD",
+            "SATELLITES_OPERATED",
+            "LAUNCHES"
+          ]
+        },
+        epmSizeTier: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "STARTUP_SEED",
+            "STARTUP_GROWTH",
+            "SMALL",
+            "MID",
+            "LARGE",
+            "PRIME"
+          ]
+        },
         screeningVolumeShape: {
           type: "string",
           enum: [
@@ -87625,6 +88046,34 @@ assumptions".`
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream."
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi)."
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP."
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees)."
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz)."
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.'
             }
           },
           additionalProperties: false
@@ -98238,6 +98687,68 @@ compressed). Nothing hashes the payload before the protocol hash.`
           },
           additionalProperties: false
         },
+        EPMOrganizationSize: {
+          type: "object",
+          description: "Sourced organization size assessment: a tier grounded in an explicit\nquantitative basis value and its provenance. Every figure MUST come from\na cited public source; absent on EPM when no sourced figure is available.",
+          properties: {
+            TIER: {
+              $ref: "#/definitions/epmSizeTier",
+              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned."
+            },
+            BASIS: {
+              $ref: "#/definitions/epmSizeBasis",
+              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER."
+            },
+            BASIS_VALUE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated."
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The figure verbatim as the source states it (e.g., "420 employees",\n"$4.2 billion FY2025", "184 active satellites").'
+            },
+            AS_OF: {
+              type: "string",
+              description: 'Effective date or reporting period the figure describes, ISO 8601\n(e.g., "2025", "2025-12-31", or RFC 3339 UTC timestamp). Empty when the\nsource states no effective date.'
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the public filing, registry record, or official page from\nwhich the figure was read."
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the figure was retrieved from SOURCE_URL."
+            }
+          },
+          additionalProperties: false
+        },
+        EPMFounding: {
+          type: "object",
+          description: "Sourced founding year of an organization. Absent on EPM when unknown;\nnever guessed.",
+          properties: {
+            YEAR: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated."
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The founding date or year verbatim as the source states it (e.g.,\n"1958-07-29", "2002").'
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the corporate registry record, official filing, or\norganization page from which the founding year was read."
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the founding year was retrieved from\nSOURCE_URL."
+            }
+          },
+          additionalProperties: false
+        },
         EPM: {
           type: "object",
           description: "Entity Profile Message",
@@ -98420,6 +98931,14 @@ compressed). Nothing hashes the payload before the protocol hash.`
             PHOTO_CID: {
               type: "string",
               description: "IPFS CID of the entity's profile photo or logo, decoupling large images\nfrom inline `PHOTO` data URIs to avoid 64 KiB transport payload limits."
+            },
+            ORGANIZATION_SIZE: {
+              $ref: "#/definitions/EPMOrganizationSize",
+              description: "Sourced organization size tier and quantitative basis (ENTITY_TYPE\nOrganization only). Absent when no sourced size figure is available;\nnever guessed. Inside the signed preimage (CANONICAL_SERIALIZATION.md\nrule 10)."
+            },
+            FOUNDING: {
+              $ref: "#/definitions/EPMFounding",
+              description: "Sourced organization founding year (ENTITY_TYPE Organization only).\nAbsent when unknown; never guessed. Inside the signed preimage\n(CANONICAL_SERIALIZATION.md rule 10)."
             }
           },
           additionalProperties: false
@@ -101512,7 +102031,8 @@ matching short name never shows that two records describe one object.`
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ]
         },
         rfTransmitterState: {
@@ -102299,6 +102819,34 @@ matching short name never shows that two records describe one object.`
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream."
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi)."
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP."
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees)."
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz)."
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.'
             }
           },
           additionalProperties: false
@@ -104530,7 +105078,8 @@ matching short name never shows that two records describe one object.`
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ]
         },
         rfTransmitterState: {
@@ -105029,6 +105578,34 @@ matching short name never shows that two records describe one object.`
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream."
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi)."
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP."
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees)."
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz)."
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.'
             }
           },
           additionalProperties: false
@@ -107019,7 +107596,8 @@ CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG`
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ]
         },
         rfTransmitterState: {
@@ -107518,6 +108096,34 @@ CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG`
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream."
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi)."
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP."
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees)."
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz)."
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.'
             }
           },
           additionalProperties: false
@@ -123649,7 +124255,8 @@ header, e.g. "1.324.2".`
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ]
         },
         rfTransmitterState: {
@@ -124245,6 +124852,34 @@ header, e.g. "1.324.2".`
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream."
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi)."
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP."
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees)."
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz)."
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.'
             }
           },
           additionalProperties: false
@@ -128164,7 +128799,8 @@ header, e.g. "1.324.2".`
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ]
         },
         rfTransmitterState: {
@@ -128633,6 +129269,34 @@ header, e.g. "1.324.2".`
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream."
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi)."
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP."
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees)."
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz)."
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.'
             }
           },
           additionalProperties: false
@@ -130071,6 +130735,28 @@ header, e.g. "1.324.2".`
             "PUBLICATION_SIGNING"
           ]
         },
+        epmSizeBasis: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "EMPLOYEES",
+            "ANNUAL_REVENUE_USD",
+            "SATELLITES_OPERATED",
+            "LAUNCHES"
+          ]
+        },
+        epmSizeTier: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "STARTUP_SEED",
+            "STARTUP_GROWTH",
+            "SMALL",
+            "MID",
+            "LARGE",
+            "PRIME"
+          ]
+        },
         CryptoKey: {
           type: "object",
           description: 'Represents cryptographic key information.\n\nThe publication paradigm is "literal public keys, not derivation\nmaterial": a published EPM carries the PUBLIC_KEY bytes that verify\nthe record\'s SIGNATURE (signing) or encrypt to the entity (encryption),\nand NOTHING about how those keys were derived. XPUB, KEY_PATH and\nKEY_ADDRESS are PRIVATE / operational \u2014 they belong to the wallet that\nproduced the keys, never to the record a peer resolves.\n\nRequiredness is PROFILE-ENFORCED, never a flatc `(required)` attribute:\na `(required)` on PUBLIC_KEY would make the flatbuffers Verifier reject\nevery pre-flip secp256k1 record that legitimately omitted it (the\n2026-07-27 dual-curve regime allowed xpub-derivation for secp at\nnon-hardened paths). A published record is self-describing instead \u2014\nPUBLIC_KEY present, XPUB/KEY_PATH/KEY_ADDRESS absent \u2014 and a conformance\nchecker asserts that profile (see scripts/check-epm-published-profile.mjs).\n\nRotation is by republish: a new signing or encryption key means a new\nPUBLIC_KEY, a re-signed SIGNATURE, and a re-published EPM at the same\npeer-addressed location. The PeerID (multihash of the libp2p identity\npubkey) is the stable anchor across rotations.',
@@ -130352,6 +131038,68 @@ compressed). Nothing hashes the payload before the protocol hash.`
           },
           additionalProperties: false
         },
+        EPMOrganizationSize: {
+          type: "object",
+          description: "Sourced organization size assessment: a tier grounded in an explicit\nquantitative basis value and its provenance. Every figure MUST come from\na cited public source; absent on EPM when no sourced figure is available.",
+          properties: {
+            TIER: {
+              $ref: "#/definitions/epmSizeTier",
+              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned."
+            },
+            BASIS: {
+              $ref: "#/definitions/epmSizeBasis",
+              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER."
+            },
+            BASIS_VALUE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated."
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The figure verbatim as the source states it (e.g., "420 employees",\n"$4.2 billion FY2025", "184 active satellites").'
+            },
+            AS_OF: {
+              type: "string",
+              description: 'Effective date or reporting period the figure describes, ISO 8601\n(e.g., "2025", "2025-12-31", or RFC 3339 UTC timestamp). Empty when the\nsource states no effective date.'
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the public filing, registry record, or official page from\nwhich the figure was read."
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the figure was retrieved from SOURCE_URL."
+            }
+          },
+          additionalProperties: false
+        },
+        EPMFounding: {
+          type: "object",
+          description: "Sourced founding year of an organization. Absent on EPM when unknown;\nnever guessed.",
+          properties: {
+            YEAR: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated."
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The founding date or year verbatim as the source states it (e.g.,\n"1958-07-29", "2002").'
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the corporate registry record, official filing, or\norganization page from which the founding year was read."
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the founding year was retrieved from\nSOURCE_URL."
+            }
+          },
+          additionalProperties: false
+        },
         EPM: {
           type: "object",
           description: "Entity Profile Message",
@@ -130534,6 +131282,14 @@ compressed). Nothing hashes the payload before the protocol hash.`
             PHOTO_CID: {
               type: "string",
               description: "IPFS CID of the entity's profile photo or logo, decoupling large images\nfrom inline `PHOTO` data URIs to avoid 64 KiB transport payload limits."
+            },
+            ORGANIZATION_SIZE: {
+              $ref: "#/definitions/EPMOrganizationSize",
+              description: "Sourced organization size tier and quantitative basis (ENTITY_TYPE\nOrganization only). Absent when no sourced size figure is available;\nnever guessed. Inside the signed preimage (CANONICAL_SERIALIZATION.md\nrule 10)."
+            },
+            FOUNDING: {
+              $ref: "#/definitions/EPMFounding",
+              description: "Sourced organization founding year (ENTITY_TYPE Organization only).\nAbsent when unknown; never guessed. Inside the signed preimage\n(CANONICAL_SERIALIZATION.md rule 10)."
             }
           },
           additionalProperties: false
@@ -143012,7 +143768,8 @@ Decoding applies the inverses from the last back.`
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ]
         },
         rfTransmitterState: {
@@ -143490,6 +144247,34 @@ Decoding applies the inverses from the last back.`
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream."
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi)."
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP."
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees)."
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz)."
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.'
             }
           },
           additionalProperties: false
@@ -145516,7 +146301,11 @@ Decoding applies the inverses from the last back.`
           type: "string",
           enum: [
             "UNSPECIFIED",
-            "PYTHON_3"
+            "PYTHON_3",
+            "JAVASCRIPT",
+            "TYPESCRIPT",
+            "C",
+            "CPP"
           ]
         },
         gncBindingPhase: {
@@ -159433,7 +160222,8 @@ stated.`
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ]
         },
         rfTransmitterState: {
@@ -159703,6 +160493,34 @@ stated.`
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream."
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi)."
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP."
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees)."
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz)."
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.'
             }
           },
           additionalProperties: false
@@ -164724,6 +165542,28 @@ stated.`
             "IDENTITY_SIGNING",
             "ENCRYPTION",
             "PUBLICATION_SIGNING"
+          ]
+        },
+        epmSizeBasis: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "EMPLOYEES",
+            "ANNUAL_REVENUE_USD",
+            "SATELLITES_OPERATED",
+            "LAUNCHES"
+          ]
+        },
+        epmSizeTier: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "STARTUP_SEED",
+            "STARTUP_GROWTH",
+            "SMALL",
+            "MID",
+            "LARGE",
+            "PRIME"
           ]
         },
         ENGINE_TYPE: {
@@ -174300,6 +175140,68 @@ compressed). Nothing hashes the payload before the protocol hash.`
           },
           additionalProperties: false
         },
+        EPMOrganizationSize: {
+          type: "object",
+          description: "Sourced organization size assessment: a tier grounded in an explicit\nquantitative basis value and its provenance. Every figure MUST come from\na cited public source; absent on EPM when no sourced figure is available.",
+          properties: {
+            TIER: {
+              $ref: "#/definitions/epmSizeTier",
+              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned."
+            },
+            BASIS: {
+              $ref: "#/definitions/epmSizeBasis",
+              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER."
+            },
+            BASIS_VALUE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated."
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The figure verbatim as the source states it (e.g., "420 employees",\n"$4.2 billion FY2025", "184 active satellites").'
+            },
+            AS_OF: {
+              type: "string",
+              description: 'Effective date or reporting period the figure describes, ISO 8601\n(e.g., "2025", "2025-12-31", or RFC 3339 UTC timestamp). Empty when the\nsource states no effective date.'
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the public filing, registry record, or official page from\nwhich the figure was read."
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the figure was retrieved from SOURCE_URL."
+            }
+          },
+          additionalProperties: false
+        },
+        EPMFounding: {
+          type: "object",
+          description: "Sourced founding year of an organization. Absent on EPM when unknown;\nnever guessed.",
+          properties: {
+            YEAR: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated."
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The founding date or year verbatim as the source states it (e.g.,\n"1958-07-29", "2002").'
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the corporate registry record, official filing, or\norganization page from which the founding year was read."
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the founding year was retrieved from\nSOURCE_URL."
+            }
+          },
+          additionalProperties: false
+        },
         EPM: {
           type: "object",
           description: "Entity Profile Message",
@@ -174482,6 +175384,14 @@ compressed). Nothing hashes the payload before the protocol hash.`
             PHOTO_CID: {
               type: "string",
               description: "IPFS CID of the entity's profile photo or logo, decoupling large images\nfrom inline `PHOTO` data URIs to avoid 64 KiB transport payload limits."
+            },
+            ORGANIZATION_SIZE: {
+              $ref: "#/definitions/EPMOrganizationSize",
+              description: "Sourced organization size tier and quantitative basis (ENTITY_TYPE\nOrganization only). Absent when no sourced size figure is available;\nnever guessed. Inside the signed preimage (CANONICAL_SERIALIZATION.md\nrule 10)."
+            },
+            FOUNDING: {
+              $ref: "#/definitions/EPMFounding",
+              description: "Sourced organization founding year (ENTITY_TYPE Organization only).\nAbsent when unknown; never guessed. Inside the signed preimage\n(CANONICAL_SERIALIZATION.md rule 10)."
             }
           },
           additionalProperties: false
@@ -176844,6 +177754,28 @@ compressed). Nothing hashes the payload before the protocol hash.`
             "PUBLICATION_SIGNING"
           ]
         },
+        epmSizeBasis: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "EMPLOYEES",
+            "ANNUAL_REVENUE_USD",
+            "SATELLITES_OPERATED",
+            "LAUNCHES"
+          ]
+        },
+        epmSizeTier: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "STARTUP_SEED",
+            "STARTUP_GROWTH",
+            "SMALL",
+            "MID",
+            "LARGE",
+            "PRIME"
+          ]
+        },
         legacyCountryCode: {
           type: "string",
           enum: [
@@ -178260,6 +179192,68 @@ compressed). Nothing hashes the payload before the protocol hash.`
           },
           additionalProperties: false
         },
+        EPMOrganizationSize: {
+          type: "object",
+          description: "Sourced organization size assessment: a tier grounded in an explicit\nquantitative basis value and its provenance. Every figure MUST come from\na cited public source; absent on EPM when no sourced figure is available.",
+          properties: {
+            TIER: {
+              $ref: "#/definitions/epmSizeTier",
+              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned."
+            },
+            BASIS: {
+              $ref: "#/definitions/epmSizeBasis",
+              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER."
+            },
+            BASIS_VALUE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated."
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The figure verbatim as the source states it (e.g., "420 employees",\n"$4.2 billion FY2025", "184 active satellites").'
+            },
+            AS_OF: {
+              type: "string",
+              description: 'Effective date or reporting period the figure describes, ISO 8601\n(e.g., "2025", "2025-12-31", or RFC 3339 UTC timestamp). Empty when the\nsource states no effective date.'
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the public filing, registry record, or official page from\nwhich the figure was read."
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the figure was retrieved from SOURCE_URL."
+            }
+          },
+          additionalProperties: false
+        },
+        EPMFounding: {
+          type: "object",
+          description: "Sourced founding year of an organization. Absent on EPM when unknown;\nnever guessed.",
+          properties: {
+            YEAR: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated."
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The founding date or year verbatim as the source states it (e.g.,\n"1958-07-29", "2002").'
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the corporate registry record, official filing, or\norganization page from which the founding year was read."
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the founding year was retrieved from\nSOURCE_URL."
+            }
+          },
+          additionalProperties: false
+        },
         EPM: {
           type: "object",
           description: "Entity Profile Message",
@@ -178442,6 +179436,14 @@ compressed). Nothing hashes the payload before the protocol hash.`
             PHOTO_CID: {
               type: "string",
               description: "IPFS CID of the entity's profile photo or logo, decoupling large images\nfrom inline `PHOTO` data URIs to avoid 64 KiB transport payload limits."
+            },
+            ORGANIZATION_SIZE: {
+              $ref: "#/definitions/EPMOrganizationSize",
+              description: "Sourced organization size tier and quantitative basis (ENTITY_TYPE\nOrganization only). Absent when no sourced size figure is available;\nnever guessed. Inside the signed preimage (CANONICAL_SERIALIZATION.md\nrule 10)."
+            },
+            FOUNDING: {
+              $ref: "#/definitions/EPMFounding",
+              description: "Sourced organization founding year (ENTITY_TYPE Organization only).\nAbsent when unknown; never guessed. Inside the signed preimage\n(CANONICAL_SERIALIZATION.md rule 10)."
             }
           },
           additionalProperties: false
@@ -185717,7 +186719,8 @@ matching short name never shows that two records describe one object.`
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ]
         },
         rfTransmitterState: {
@@ -186334,6 +187337,34 @@ matching short name never shows that two records describe one object.`
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream."
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi)."
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP."
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees)."
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz)."
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.'
             }
           },
           additionalProperties: false
@@ -191102,6 +192133,28 @@ matching short name never shows that two records describe one object.`
             "PUBLICATION_SIGNING"
           ]
         },
+        epmSizeBasis: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "EMPLOYEES",
+            "ANNUAL_REVENUE_USD",
+            "SATELLITES_OPERATED",
+            "LAUNCHES"
+          ]
+        },
+        epmSizeTier: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "STARTUP_SEED",
+            "STARTUP_GROWTH",
+            "SMALL",
+            "MID",
+            "LARGE",
+            "PRIME"
+          ]
+        },
         screeningVolumeShape: {
           type: "string",
           enum: [
@@ -193892,6 +194945,68 @@ compressed). Nothing hashes the payload before the protocol hash.`
           },
           additionalProperties: false
         },
+        EPMOrganizationSize: {
+          type: "object",
+          description: "Sourced organization size assessment: a tier grounded in an explicit\nquantitative basis value and its provenance. Every figure MUST come from\na cited public source; absent on EPM when no sourced figure is available.",
+          properties: {
+            TIER: {
+              $ref: "#/definitions/epmSizeTier",
+              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned."
+            },
+            BASIS: {
+              $ref: "#/definitions/epmSizeBasis",
+              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER."
+            },
+            BASIS_VALUE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated."
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The figure verbatim as the source states it (e.g., "420 employees",\n"$4.2 billion FY2025", "184 active satellites").'
+            },
+            AS_OF: {
+              type: "string",
+              description: 'Effective date or reporting period the figure describes, ISO 8601\n(e.g., "2025", "2025-12-31", or RFC 3339 UTC timestamp). Empty when the\nsource states no effective date.'
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the public filing, registry record, or official page from\nwhich the figure was read."
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the figure was retrieved from SOURCE_URL."
+            }
+          },
+          additionalProperties: false
+        },
+        EPMFounding: {
+          type: "object",
+          description: "Sourced founding year of an organization. Absent on EPM when unknown;\nnever guessed.",
+          properties: {
+            YEAR: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated."
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The founding date or year verbatim as the source states it (e.g.,\n"1958-07-29", "2002").'
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the corporate registry record, official filing, or\norganization page from which the founding year was read."
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the founding year was retrieved from\nSOURCE_URL."
+            }
+          },
+          additionalProperties: false
+        },
         EPM: {
           type: "object",
           description: "Entity Profile Message",
@@ -194074,6 +195189,14 @@ compressed). Nothing hashes the payload before the protocol hash.`
             PHOTO_CID: {
               type: "string",
               description: "IPFS CID of the entity's profile photo or logo, decoupling large images\nfrom inline `PHOTO` data URIs to avoid 64 KiB transport payload limits."
+            },
+            ORGANIZATION_SIZE: {
+              $ref: "#/definitions/EPMOrganizationSize",
+              description: "Sourced organization size tier and quantitative basis (ENTITY_TYPE\nOrganization only). Absent when no sourced size figure is available;\nnever guessed. Inside the signed preimage (CANONICAL_SERIALIZATION.md\nrule 10)."
+            },
+            FOUNDING: {
+              $ref: "#/definitions/EPMFounding",
+              description: "Sourced organization founding year (ENTITY_TYPE Organization only).\nAbsent when unknown; never guessed. Inside the signed preimage\n(CANONICAL_SERIALIZATION.md rule 10)."
             }
           },
           additionalProperties: false
@@ -197642,7 +198765,8 @@ the delta-v (rad). Applied as an impulse at the burn's middle
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ]
         },
         rfTransmitterState: {
@@ -198242,6 +199366,34 @@ the delta-v (rad). Applied as an impulse at the burn's middle
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream."
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi)."
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP."
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees)."
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz)."
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.'
             }
           },
           additionalProperties: false
@@ -221758,7 +222910,8 @@ turned into a number.`
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ]
         },
         rfTransmitterState: {
@@ -222249,6 +223402,34 @@ turned into a number.`
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream."
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi)."
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP."
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees)."
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz)."
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.'
             }
           },
           additionalProperties: false
@@ -231840,6 +233021,28 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`
             "PUBLICATION_SIGNING"
           ]
         },
+        epmSizeBasis: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "EMPLOYEES",
+            "ANNUAL_REVENUE_USD",
+            "SATELLITES_OPERATED",
+            "LAUNCHES"
+          ]
+        },
+        epmSizeTier: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "STARTUP_SEED",
+            "STARTUP_GROWTH",
+            "SMALL",
+            "MID",
+            "LARGE",
+            "PRIME"
+          ]
+        },
         payloadWireFormat: {
           type: "string",
           enum: [
@@ -232311,6 +233514,68 @@ compressed). Nothing hashes the payload before the protocol hash.`
           },
           additionalProperties: false
         },
+        EPMOrganizationSize: {
+          type: "object",
+          description: "Sourced organization size assessment: a tier grounded in an explicit\nquantitative basis value and its provenance. Every figure MUST come from\na cited public source; absent on EPM when no sourced figure is available.",
+          properties: {
+            TIER: {
+              $ref: "#/definitions/epmSizeTier",
+              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned."
+            },
+            BASIS: {
+              $ref: "#/definitions/epmSizeBasis",
+              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER."
+            },
+            BASIS_VALUE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated."
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The figure verbatim as the source states it (e.g., "420 employees",\n"$4.2 billion FY2025", "184 active satellites").'
+            },
+            AS_OF: {
+              type: "string",
+              description: 'Effective date or reporting period the figure describes, ISO 8601\n(e.g., "2025", "2025-12-31", or RFC 3339 UTC timestamp). Empty when the\nsource states no effective date.'
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the public filing, registry record, or official page from\nwhich the figure was read."
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the figure was retrieved from SOURCE_URL."
+            }
+          },
+          additionalProperties: false
+        },
+        EPMFounding: {
+          type: "object",
+          description: "Sourced founding year of an organization. Absent on EPM when unknown;\nnever guessed.",
+          properties: {
+            YEAR: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated."
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The founding date or year verbatim as the source states it (e.g.,\n"1958-07-29", "2002").'
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the corporate registry record, official filing, or\norganization page from which the founding year was read."
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the founding year was retrieved from\nSOURCE_URL."
+            }
+          },
+          additionalProperties: false
+        },
         EPM: {
           type: "object",
           description: "Entity Profile Message",
@@ -232493,6 +233758,14 @@ compressed). Nothing hashes the payload before the protocol hash.`
             PHOTO_CID: {
               type: "string",
               description: "IPFS CID of the entity's profile photo or logo, decoupling large images\nfrom inline `PHOTO` data URIs to avoid 64 KiB transport payload limits."
+            },
+            ORGANIZATION_SIZE: {
+              $ref: "#/definitions/EPMOrganizationSize",
+              description: "Sourced organization size tier and quantitative basis (ENTITY_TYPE\nOrganization only). Absent when no sourced size figure is available;\nnever guessed. Inside the signed preimage (CANONICAL_SERIALIZATION.md\nrule 10)."
+            },
+            FOUNDING: {
+              $ref: "#/definitions/EPMFounding",
+              description: "Sourced organization founding year (ENTITY_TYPE Organization only).\nAbsent when unknown; never guessed. Inside the signed preimage\n(CANONICAL_SERIALIZATION.md rule 10)."
             }
           },
           additionalProperties: false
@@ -251945,7 +253218,8 @@ empty = the provider's native frame.`
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ]
         },
         rfTransmitterState: {
@@ -254040,6 +255314,28 @@ empty = the provider's native frame.`
             "IDENTITY_SIGNING",
             "ENCRYPTION",
             "PUBLICATION_SIGNING"
+          ]
+        },
+        epmSizeBasis: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "EMPLOYEES",
+            "ANNUAL_REVENUE_USD",
+            "SATELLITES_OPERATED",
+            "LAUNCHES"
+          ]
+        },
+        epmSizeTier: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "STARTUP_SEED",
+            "STARTUP_GROWTH",
+            "SMALL",
+            "MID",
+            "LARGE",
+            "PRIME"
           ]
         },
         CelestialFrame: {
@@ -257913,7 +259209,11 @@ empty = the provider's native frame.`
           type: "string",
           enum: [
             "UNSPECIFIED",
-            "PYTHON_3"
+            "PYTHON_3",
+            "JAVASCRIPT",
+            "TYPESCRIPT",
+            "C",
+            "CPP"
           ]
         },
         gncBindingPhase: {
@@ -264531,6 +265831,34 @@ empty = the provider's native frame.`
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream."
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi)."
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP."
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees)."
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz)."
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.'
             }
           },
           additionalProperties: false
@@ -277531,6 +278859,68 @@ compressed). Nothing hashes the payload before the protocol hash.`
           },
           additionalProperties: false
         },
+        EPMOrganizationSize: {
+          type: "object",
+          description: "Sourced organization size assessment: a tier grounded in an explicit\nquantitative basis value and its provenance. Every figure MUST come from\na cited public source; absent on EPM when no sourced figure is available.",
+          properties: {
+            TIER: {
+              $ref: "#/definitions/epmSizeTier",
+              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned."
+            },
+            BASIS: {
+              $ref: "#/definitions/epmSizeBasis",
+              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER."
+            },
+            BASIS_VALUE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated."
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The figure verbatim as the source states it (e.g., "420 employees",\n"$4.2 billion FY2025", "184 active satellites").'
+            },
+            AS_OF: {
+              type: "string",
+              description: 'Effective date or reporting period the figure describes, ISO 8601\n(e.g., "2025", "2025-12-31", or RFC 3339 UTC timestamp). Empty when the\nsource states no effective date.'
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the public filing, registry record, or official page from\nwhich the figure was read."
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the figure was retrieved from SOURCE_URL."
+            }
+          },
+          additionalProperties: false
+        },
+        EPMFounding: {
+          type: "object",
+          description: "Sourced founding year of an organization. Absent on EPM when unknown;\nnever guessed.",
+          properties: {
+            YEAR: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated."
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The founding date or year verbatim as the source states it (e.g.,\n"1958-07-29", "2002").'
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the corporate registry record, official filing, or\norganization page from which the founding year was read."
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the founding year was retrieved from\nSOURCE_URL."
+            }
+          },
+          additionalProperties: false
+        },
         EPM: {
           type: "object",
           description: "Entity Profile Message",
@@ -277713,6 +279103,14 @@ compressed). Nothing hashes the payload before the protocol hash.`
             PHOTO_CID: {
               type: "string",
               description: "IPFS CID of the entity's profile photo or logo, decoupling large images\nfrom inline `PHOTO` data URIs to avoid 64 KiB transport payload limits."
+            },
+            ORGANIZATION_SIZE: {
+              $ref: "#/definitions/EPMOrganizationSize",
+              description: "Sourced organization size tier and quantitative basis (ENTITY_TYPE\nOrganization only). Absent when no sourced size figure is available;\nnever guessed. Inside the signed preimage (CANONICAL_SERIALIZATION.md\nrule 10)."
+            },
+            FOUNDING: {
+              $ref: "#/definitions/EPMFounding",
+              description: "Sourced organization founding year (ENTITY_TYPE Organization only).\nAbsent when unknown; never guessed. Inside the signed preimage\n(CANONICAL_SERIALIZATION.md rule 10)."
             }
           },
           additionalProperties: false
@@ -368863,7 +370261,8 @@ stated.`
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ]
         },
         rfTransmitterState: {
@@ -369115,6 +370514,34 @@ stated.`
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream."
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi)."
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP."
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees)."
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz)."
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.'
             }
           },
           additionalProperties: false
@@ -369552,7 +370979,8 @@ stated.`
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ]
         },
         rfTransmitterState: {
@@ -370009,6 +371437,34 @@ stated.`
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream."
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi)."
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP."
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees)."
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz)."
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.'
             }
           },
           additionalProperties: false
@@ -372078,7 +373534,8 @@ stated.`
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ]
         },
         rfTransmitterState: {
@@ -372428,6 +373885,34 @@ stated.`
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream."
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi)."
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP."
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees)."
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz)."
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.'
             }
           },
           additionalProperties: false
@@ -373520,7 +375005,8 @@ stated.`
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ]
         },
         rfTransmitterState: {
@@ -374022,6 +375508,34 @@ stated.`
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream."
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi)."
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP."
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees)."
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz)."
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.'
             }
           },
           additionalProperties: false
@@ -405921,7 +407435,8 @@ free text.`
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ]
         },
         rfTransmitterState: {
@@ -406925,6 +408440,34 @@ turned into a number.`
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream."
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi)."
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP."
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees)."
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz)."
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.'
             }
           },
           additionalProperties: false
@@ -410623,7 +412166,8 @@ loadout's identity across versions. Recommended form: "<CONFIG_ID>@<host field v
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ]
         },
         rfTransmitterState: {
@@ -411603,6 +413147,34 @@ turned into a number.`
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream."
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated."
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi)."
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP."
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees)."
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz)."
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.'
             }
           },
           additionalProperties: false
@@ -425117,6 +426689,28 @@ verbatim what that source states about itself.`,
             "PUBLICATION_SIGNING"
           ]
         },
+        epmSizeBasis: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "EMPLOYEES",
+            "ANNUAL_REVENUE_USD",
+            "SATELLITES_OPERATED",
+            "LAUNCHES"
+          ]
+        },
+        epmSizeTier: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "STARTUP_SEED",
+            "STARTUP_GROWTH",
+            "SMALL",
+            "MID",
+            "LARGE",
+            "PRIME"
+          ]
+        },
         screeningVolumeShape: {
           type: "string",
           enum: [
@@ -428006,6 +429600,68 @@ compressed). Nothing hashes the payload before the protocol hash.`
           },
           additionalProperties: false
         },
+        EPMOrganizationSize: {
+          type: "object",
+          description: "Sourced organization size assessment: a tier grounded in an explicit\nquantitative basis value and its provenance. Every figure MUST come from\na cited public source; absent on EPM when no sourced figure is available.",
+          properties: {
+            TIER: {
+              $ref: "#/definitions/epmSizeTier",
+              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned."
+            },
+            BASIS: {
+              $ref: "#/definitions/epmSizeBasis",
+              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER."
+            },
+            BASIS_VALUE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated."
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The figure verbatim as the source states it (e.g., "420 employees",\n"$4.2 billion FY2025", "184 active satellites").'
+            },
+            AS_OF: {
+              type: "string",
+              description: 'Effective date or reporting period the figure describes, ISO 8601\n(e.g., "2025", "2025-12-31", or RFC 3339 UTC timestamp). Empty when the\nsource states no effective date.'
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the public filing, registry record, or official page from\nwhich the figure was read."
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the figure was retrieved from SOURCE_URL."
+            }
+          },
+          additionalProperties: false
+        },
+        EPMFounding: {
+          type: "object",
+          description: "Sourced founding year of an organization. Absent on EPM when unknown;\nnever guessed.",
+          properties: {
+            YEAR: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated."
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The founding date or year verbatim as the source states it (e.g.,\n"1958-07-29", "2002").'
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the corporate registry record, official filing, or\norganization page from which the founding year was read."
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the founding year was retrieved from\nSOURCE_URL."
+            }
+          },
+          additionalProperties: false
+        },
         EPM: {
           type: "object",
           description: "Entity Profile Message",
@@ -428188,6 +429844,14 @@ compressed). Nothing hashes the payload before the protocol hash.`
             PHOTO_CID: {
               type: "string",
               description: "IPFS CID of the entity's profile photo or logo, decoupling large images\nfrom inline `PHOTO` data URIs to avoid 64 KiB transport payload limits."
+            },
+            ORGANIZATION_SIZE: {
+              $ref: "#/definitions/EPMOrganizationSize",
+              description: "Sourced organization size tier and quantitative basis (ENTITY_TYPE\nOrganization only). Absent when no sourced size figure is available;\nnever guessed. Inside the signed preimage (CANONICAL_SERIALIZATION.md\nrule 10)."
+            },
+            FOUNDING: {
+              $ref: "#/definitions/EPMFounding",
+              description: "Sourced organization founding year (ENTITY_TYPE Organization only).\nAbsent when unknown; never guessed. Inside the signed preimage\n(CANONICAL_SERIALIZATION.md rule 10)."
             }
           },
           additionalProperties: false
@@ -460912,7 +462576,8 @@ var fbjson_default = {
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -460937,6 +462602,10 @@ var fbjson_default = {
             },
             UNKNOWN: {
               value: 6
+            },
+            LINEAR: {
+              value: 7,
+              description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
             }
           }
         },
@@ -462226,6 +463895,10 @@ var fbjson_default = {
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               }
             },
@@ -462321,6 +463994,70 @@ var fbjson_default = {
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream.",
+              "x-flatbuffer-type": "string"
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                LHCP: {
+                  value: 0
+                },
+                RHCP: {
+                  value: 1
+                },
+                LINEAR_H: {
+                  value: 2
+                },
+                LINEAR_V: {
+                  value: 3
+                },
+                DUAL: {
+                  value: 4
+                },
+                CROSS: {
+                  value: 5
+                },
+                UNKNOWN: {
+                  value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.',
               "x-flatbuffer-type": "string"
             }
           },
@@ -463146,6 +464883,10 @@ var fbjson_default = {
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               },
               "x-flatbuffer-default": "UNKNOWN"
@@ -477170,7 +478911,8 @@ Decoding applies the inverses from the last back.`,
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -477195,6 +478937,10 @@ Decoding applies the inverses from the last back.`,
             },
             UNKNOWN: {
               value: 6
+            },
+            LINEAR: {
+              value: 7,
+              description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
             }
           }
         },
@@ -478487,6 +480233,10 @@ Decoding applies the inverses from the last back.`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               }
             },
@@ -478582,6 +480332,70 @@ Decoding applies the inverses from the last back.`,
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream.",
+              "x-flatbuffer-type": "string"
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                LHCP: {
+                  value: 0
+                },
+                RHCP: {
+                  value: 1
+                },
+                LINEAR_H: {
+                  value: 2
+                },
+                LINEAR_V: {
+                  value: 3
+                },
+                DUAL: {
+                  value: 4
+                },
+                CROSS: {
+                  value: 5
+                },
+                UNKNOWN: {
+                  value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.',
               "x-flatbuffer-type": "string"
             }
           },
@@ -479407,6 +481221,10 @@ Decoding applies the inverses from the last back.`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               },
               "x-flatbuffer-default": "UNKNOWN"
@@ -480951,6 +482769,10 @@ angle (NEC's E(PHI), printed under "HOR.").`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               },
               "x-flatbuffer-default": "UNKNOWN"
@@ -482799,7 +484621,8 @@ angle (NEC's E(PHI), printed under "HOR.").`,
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -482824,6 +484647,10 @@ angle (NEC's E(PHI), printed under "HOR.").`,
             },
             UNKNOWN: {
               value: 6
+            },
+            LINEAR: {
+              value: 7,
+              description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
             }
           }
         },
@@ -484027,6 +485854,10 @@ angle (NEC's E(PHI), printed under "HOR.").`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               }
             },
@@ -484122,6 +485953,70 @@ angle (NEC's E(PHI), printed under "HOR.").`,
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream.",
+              "x-flatbuffer-type": "string"
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                LHCP: {
+                  value: 0
+                },
+                RHCP: {
+                  value: 1
+                },
+                LINEAR_H: {
+                  value: 2
+                },
+                LINEAR_V: {
+                  value: 3
+                },
+                DUAL: {
+                  value: 4
+                },
+                CROSS: {
+                  value: 5
+                },
+                UNKNOWN: {
+                  value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.',
               "x-flatbuffer-type": "string"
             }
           },
@@ -484947,6 +486842,10 @@ angle (NEC's E(PHI), printed under "HOR.").`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               },
               "x-flatbuffer-default": "UNKNOWN"
@@ -502857,6 +504756,84 @@ matching short name never shows that two records describe one object.`,
             }
           }
         },
+        epmSizeBasis: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "EMPLOYEES",
+            "ANNUAL_REVENUE_USD",
+            "SATELLITES_OPERATED",
+            "LAUNCHES"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            EMPLOYEES: {
+              value: 1,
+              description: "Employee headcount (whole count of personnel)"
+            },
+            ANNUAL_REVENUE_USD: {
+              value: 2,
+              description: "Annual revenue in whole United States dollars (USD)"
+            },
+            SATELLITES_OPERATED: {
+              value: 3,
+              description: "Number of active spacecraft operated by the organization"
+            },
+            LAUNCHES: {
+              value: 4,
+              description: "Cumulative orbital launch attempts conducted as launch provider"
+            }
+          }
+        },
+        epmSizeTier: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "STARTUP_SEED",
+            "STARTUP_GROWTH",
+            "SMALL",
+            "MID",
+            "LARGE",
+            "PRIME"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated or no sourced basis available"
+            },
+            STARTUP_SEED: {
+              value: 1,
+              description: "Seed-stage startup"
+            },
+            STARTUP_GROWTH: {
+              value: 2,
+              description: "Growth-stage startup"
+            },
+            SMALL: {
+              value: 3,
+              description: "Small organization"
+            },
+            MID: {
+              value: 4,
+              description: "Mid-size organization"
+            },
+            LARGE: {
+              value: 5,
+              description: "Large organization"
+            },
+            PRIME: {
+              value: 6,
+              description: "Major prime contractor or top-scale enterprise"
+            }
+          }
+        },
         CelestialFrame: {
           type: "string",
           enum: [
@@ -506215,6 +508192,137 @@ compressed). Nothing hashes the payload before the protocol hash.`,
           },
           additionalProperties: false
         },
+        EPMOrganizationSize: {
+          type: "object",
+          description: "Sourced organization size assessment: a tier grounded in an explicit\nquantitative basis value and its provenance. Every figure MUST come from\na cited public source; absent on EPM when no sourced figure is available.",
+          properties: {
+            TIER: {
+              $ref: "#/definitions/epmSizeTier",
+              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated or no sourced basis available"
+                },
+                STARTUP_SEED: {
+                  value: 1,
+                  description: "Seed-stage startup"
+                },
+                STARTUP_GROWTH: {
+                  value: 2,
+                  description: "Growth-stage startup"
+                },
+                SMALL: {
+                  value: 3,
+                  description: "Small organization"
+                },
+                MID: {
+                  value: 4,
+                  description: "Mid-size organization"
+                },
+                LARGE: {
+                  value: 5,
+                  description: "Large organization"
+                },
+                PRIME: {
+                  value: 6,
+                  description: "Major prime contractor or top-scale enterprise"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            BASIS: {
+              $ref: "#/definitions/epmSizeBasis",
+              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                EMPLOYEES: {
+                  value: 1,
+                  description: "Employee headcount (whole count of personnel)"
+                },
+                ANNUAL_REVENUE_USD: {
+                  value: 2,
+                  description: "Annual revenue in whole United States dollars (USD)"
+                },
+                SATELLITES_OPERATED: {
+                  value: 3,
+                  description: "Number of active spacecraft operated by the organization"
+                },
+                LAUNCHES: {
+                  value: 4,
+                  description: "Cumulative orbital launch attempts conducted as launch provider"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            BASIS_VALUE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated.",
+              "x-flatbuffer-type": "uint64",
+              "x-flatbuffer-default": "0"
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The figure verbatim as the source states it (e.g., "420 employees",\n"$4.2 billion FY2025", "184 active satellites").',
+              "x-flatbuffer-type": "string"
+            },
+            AS_OF: {
+              type: "string",
+              description: 'Effective date or reporting period the figure describes, ISO 8601\n(e.g., "2025", "2025-12-31", or RFC 3339 UTC timestamp). Empty when the\nsource states no effective date.',
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the public filing, registry record, or official page from\nwhich the figure was read.",
+              "x-flatbuffer-type": "string"
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the figure was retrieved from SOURCE_URL.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        EPMFounding: {
+          type: "object",
+          description: "Sourced founding year of an organization. Absent on EPM when unknown;\nnever guessed.",
+          properties: {
+            YEAR: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated.",
+              "x-flatbuffer-type": "uint16",
+              "x-flatbuffer-default": "0"
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The founding date or year verbatim as the source states it (e.g.,\n"1958-07-29", "2002").',
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the corporate registry record, official filing, or\norganization page from which the founding year was read.",
+              "x-flatbuffer-type": "string"
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the founding year was retrieved from\nSOURCE_URL.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         EPM: {
           type: "object",
           description: "Entity Profile Message",
@@ -506468,6 +508576,16 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               type: "string",
               description: "IPFS CID of the entity's profile photo or logo, decoupling large images\nfrom inline `PHOTO` data URIs to avoid 64 KiB transport payload limits.",
               "x-flatbuffer-type": "string"
+            },
+            ORGANIZATION_SIZE: {
+              $ref: "#/definitions/EPMOrganizationSize",
+              description: "Sourced organization size tier and quantitative basis (ENTITY_TYPE\nOrganization only). Absent when no sourced size figure is available;\nnever guessed. Inside the signed preimage (CANONICAL_SERIALIZATION.md\nrule 10).",
+              "x-flatbuffer-type": "EPMOrganizationSize"
+            },
+            FOUNDING: {
+              $ref: "#/definitions/EPMFounding",
+              description: "Sourced organization founding year (ENTITY_TYPE Organization only).\nAbsent when unknown; never guessed. Inside the signed preimage\n(CANONICAL_SERIALIZATION.md rule 10).",
+              "x-flatbuffer-type": "EPMFounding"
             }
           },
           additionalProperties: false
@@ -525018,6 +527136,84 @@ CONTRACTS \u2014 never by a manual or off-chain settlement step.`,
             }
           }
         },
+        epmSizeBasis: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "EMPLOYEES",
+            "ANNUAL_REVENUE_USD",
+            "SATELLITES_OPERATED",
+            "LAUNCHES"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            EMPLOYEES: {
+              value: 1,
+              description: "Employee headcount (whole count of personnel)"
+            },
+            ANNUAL_REVENUE_USD: {
+              value: 2,
+              description: "Annual revenue in whole United States dollars (USD)"
+            },
+            SATELLITES_OPERATED: {
+              value: 3,
+              description: "Number of active spacecraft operated by the organization"
+            },
+            LAUNCHES: {
+              value: 4,
+              description: "Cumulative orbital launch attempts conducted as launch provider"
+            }
+          }
+        },
+        epmSizeTier: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "STARTUP_SEED",
+            "STARTUP_GROWTH",
+            "SMALL",
+            "MID",
+            "LARGE",
+            "PRIME"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated or no sourced basis available"
+            },
+            STARTUP_SEED: {
+              value: 1,
+              description: "Seed-stage startup"
+            },
+            STARTUP_GROWTH: {
+              value: 2,
+              description: "Growth-stage startup"
+            },
+            SMALL: {
+              value: 3,
+              description: "Small organization"
+            },
+            MID: {
+              value: 4,
+              description: "Mid-size organization"
+            },
+            LARGE: {
+              value: 5,
+              description: "Large organization"
+            },
+            PRIME: {
+              value: 6,
+              description: "Major prime contractor or top-scale enterprise"
+            }
+          }
+        },
         screeningVolumeShape: {
           type: "string",
           enum: [
@@ -546866,6 +549062,137 @@ compressed). Nothing hashes the payload before the protocol hash.`,
           },
           additionalProperties: false
         },
+        EPMOrganizationSize: {
+          type: "object",
+          description: "Sourced organization size assessment: a tier grounded in an explicit\nquantitative basis value and its provenance. Every figure MUST come from\na cited public source; absent on EPM when no sourced figure is available.",
+          properties: {
+            TIER: {
+              $ref: "#/definitions/epmSizeTier",
+              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated or no sourced basis available"
+                },
+                STARTUP_SEED: {
+                  value: 1,
+                  description: "Seed-stage startup"
+                },
+                STARTUP_GROWTH: {
+                  value: 2,
+                  description: "Growth-stage startup"
+                },
+                SMALL: {
+                  value: 3,
+                  description: "Small organization"
+                },
+                MID: {
+                  value: 4,
+                  description: "Mid-size organization"
+                },
+                LARGE: {
+                  value: 5,
+                  description: "Large organization"
+                },
+                PRIME: {
+                  value: 6,
+                  description: "Major prime contractor or top-scale enterprise"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            BASIS: {
+              $ref: "#/definitions/epmSizeBasis",
+              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                EMPLOYEES: {
+                  value: 1,
+                  description: "Employee headcount (whole count of personnel)"
+                },
+                ANNUAL_REVENUE_USD: {
+                  value: 2,
+                  description: "Annual revenue in whole United States dollars (USD)"
+                },
+                SATELLITES_OPERATED: {
+                  value: 3,
+                  description: "Number of active spacecraft operated by the organization"
+                },
+                LAUNCHES: {
+                  value: 4,
+                  description: "Cumulative orbital launch attempts conducted as launch provider"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            BASIS_VALUE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated.",
+              "x-flatbuffer-type": "uint64",
+              "x-flatbuffer-default": "0"
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The figure verbatim as the source states it (e.g., "420 employees",\n"$4.2 billion FY2025", "184 active satellites").',
+              "x-flatbuffer-type": "string"
+            },
+            AS_OF: {
+              type: "string",
+              description: 'Effective date or reporting period the figure describes, ISO 8601\n(e.g., "2025", "2025-12-31", or RFC 3339 UTC timestamp). Empty when the\nsource states no effective date.',
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the public filing, registry record, or official page from\nwhich the figure was read.",
+              "x-flatbuffer-type": "string"
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the figure was retrieved from SOURCE_URL.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        EPMFounding: {
+          type: "object",
+          description: "Sourced founding year of an organization. Absent on EPM when unknown;\nnever guessed.",
+          properties: {
+            YEAR: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated.",
+              "x-flatbuffer-type": "uint16",
+              "x-flatbuffer-default": "0"
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The founding date or year verbatim as the source states it (e.g.,\n"1958-07-29", "2002").',
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the corporate registry record, official filing, or\norganization page from which the founding year was read.",
+              "x-flatbuffer-type": "string"
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the founding year was retrieved from\nSOURCE_URL.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         EPM: {
           type: "object",
           description: "Entity Profile Message",
@@ -547119,6 +549446,16 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               type: "string",
               description: "IPFS CID of the entity's profile photo or logo, decoupling large images\nfrom inline `PHOTO` data URIs to avoid 64 KiB transport payload limits.",
               "x-flatbuffer-type": "string"
+            },
+            ORGANIZATION_SIZE: {
+              $ref: "#/definitions/EPMOrganizationSize",
+              description: "Sourced organization size tier and quantitative basis (ENTITY_TYPE\nOrganization only). Absent when no sourced size figure is available;\nnever guessed. Inside the signed preimage (CANONICAL_SERIALIZATION.md\nrule 10).",
+              "x-flatbuffer-type": "EPMOrganizationSize"
+            },
+            FOUNDING: {
+              $ref: "#/definitions/EPMFounding",
+              description: "Sourced organization founding year (ENTITY_TYPE Organization only).\nAbsent when unknown; never guessed. Inside the signed preimage\n(CANONICAL_SERIALIZATION.md rule 10).",
+              "x-flatbuffer-type": "EPMFounding"
             }
           },
           additionalProperties: false
@@ -550394,7 +552731,8 @@ assumptions".`,
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -550419,6 +552757,10 @@ assumptions".`,
             },
             UNKNOWN: {
               value: 6
+            },
+            LINEAR: {
+              value: 7,
+              description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
             }
           }
         },
@@ -557756,6 +560098,84 @@ assumptions".`,
             }
           }
         },
+        epmSizeBasis: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "EMPLOYEES",
+            "ANNUAL_REVENUE_USD",
+            "SATELLITES_OPERATED",
+            "LAUNCHES"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            EMPLOYEES: {
+              value: 1,
+              description: "Employee headcount (whole count of personnel)"
+            },
+            ANNUAL_REVENUE_USD: {
+              value: 2,
+              description: "Annual revenue in whole United States dollars (USD)"
+            },
+            SATELLITES_OPERATED: {
+              value: 3,
+              description: "Number of active spacecraft operated by the organization"
+            },
+            LAUNCHES: {
+              value: 4,
+              description: "Cumulative orbital launch attempts conducted as launch provider"
+            }
+          }
+        },
+        epmSizeTier: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "STARTUP_SEED",
+            "STARTUP_GROWTH",
+            "SMALL",
+            "MID",
+            "LARGE",
+            "PRIME"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated or no sourced basis available"
+            },
+            STARTUP_SEED: {
+              value: 1,
+              description: "Seed-stage startup"
+            },
+            STARTUP_GROWTH: {
+              value: 2,
+              description: "Growth-stage startup"
+            },
+            SMALL: {
+              value: 3,
+              description: "Small organization"
+            },
+            MID: {
+              value: 4,
+              description: "Mid-size organization"
+            },
+            LARGE: {
+              value: 5,
+              description: "Large organization"
+            },
+            PRIME: {
+              value: 6,
+              description: "Major prime contractor or top-scale enterprise"
+            }
+          }
+        },
         screeningVolumeShape: {
           type: "string",
           enum: [
@@ -558982,6 +561402,10 @@ assumptions".`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               }
             },
@@ -559077,6 +561501,70 @@ assumptions".`,
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream.",
+              "x-flatbuffer-type": "string"
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                LHCP: {
+                  value: 0
+                },
+                RHCP: {
+                  value: 1
+                },
+                LINEAR_H: {
+                  value: 2
+                },
+                LINEAR_V: {
+                  value: 3
+                },
+                DUAL: {
+                  value: 4
+                },
+                CROSS: {
+                  value: 5
+                },
+                UNKNOWN: {
+                  value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.',
               "x-flatbuffer-type": "string"
             }
           },
@@ -559902,6 +562390,10 @@ assumptions".`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               },
               "x-flatbuffer-default": "UNKNOWN"
@@ -583747,6 +586239,137 @@ compressed). Nothing hashes the payload before the protocol hash.`,
           },
           additionalProperties: false
         },
+        EPMOrganizationSize: {
+          type: "object",
+          description: "Sourced organization size assessment: a tier grounded in an explicit\nquantitative basis value and its provenance. Every figure MUST come from\na cited public source; absent on EPM when no sourced figure is available.",
+          properties: {
+            TIER: {
+              $ref: "#/definitions/epmSizeTier",
+              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated or no sourced basis available"
+                },
+                STARTUP_SEED: {
+                  value: 1,
+                  description: "Seed-stage startup"
+                },
+                STARTUP_GROWTH: {
+                  value: 2,
+                  description: "Growth-stage startup"
+                },
+                SMALL: {
+                  value: 3,
+                  description: "Small organization"
+                },
+                MID: {
+                  value: 4,
+                  description: "Mid-size organization"
+                },
+                LARGE: {
+                  value: 5,
+                  description: "Large organization"
+                },
+                PRIME: {
+                  value: 6,
+                  description: "Major prime contractor or top-scale enterprise"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            BASIS: {
+              $ref: "#/definitions/epmSizeBasis",
+              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                EMPLOYEES: {
+                  value: 1,
+                  description: "Employee headcount (whole count of personnel)"
+                },
+                ANNUAL_REVENUE_USD: {
+                  value: 2,
+                  description: "Annual revenue in whole United States dollars (USD)"
+                },
+                SATELLITES_OPERATED: {
+                  value: 3,
+                  description: "Number of active spacecraft operated by the organization"
+                },
+                LAUNCHES: {
+                  value: 4,
+                  description: "Cumulative orbital launch attempts conducted as launch provider"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            BASIS_VALUE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated.",
+              "x-flatbuffer-type": "uint64",
+              "x-flatbuffer-default": "0"
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The figure verbatim as the source states it (e.g., "420 employees",\n"$4.2 billion FY2025", "184 active satellites").',
+              "x-flatbuffer-type": "string"
+            },
+            AS_OF: {
+              type: "string",
+              description: 'Effective date or reporting period the figure describes, ISO 8601\n(e.g., "2025", "2025-12-31", or RFC 3339 UTC timestamp). Empty when the\nsource states no effective date.',
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the public filing, registry record, or official page from\nwhich the figure was read.",
+              "x-flatbuffer-type": "string"
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the figure was retrieved from SOURCE_URL.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        EPMFounding: {
+          type: "object",
+          description: "Sourced founding year of an organization. Absent on EPM when unknown;\nnever guessed.",
+          properties: {
+            YEAR: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated.",
+              "x-flatbuffer-type": "uint16",
+              "x-flatbuffer-default": "0"
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The founding date or year verbatim as the source states it (e.g.,\n"1958-07-29", "2002").',
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the corporate registry record, official filing, or\norganization page from which the founding year was read.",
+              "x-flatbuffer-type": "string"
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the founding year was retrieved from\nSOURCE_URL.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         EPM: {
           type: "object",
           description: "Entity Profile Message",
@@ -584000,6 +586623,16 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               type: "string",
               description: "IPFS CID of the entity's profile photo or logo, decoupling large images\nfrom inline `PHOTO` data URIs to avoid 64 KiB transport payload limits.",
               "x-flatbuffer-type": "string"
+            },
+            ORGANIZATION_SIZE: {
+              $ref: "#/definitions/EPMOrganizationSize",
+              description: "Sourced organization size tier and quantitative basis (ENTITY_TYPE\nOrganization only). Absent when no sourced size figure is available;\nnever guessed. Inside the signed preimage (CANONICAL_SERIALIZATION.md\nrule 10).",
+              "x-flatbuffer-type": "EPMOrganizationSize"
+            },
+            FOUNDING: {
+              $ref: "#/definitions/EPMFounding",
+              description: "Sourced organization founding year (ENTITY_TYPE Organization only).\nAbsent when unknown; never guessed. Inside the signed preimage\n(CANONICAL_SERIALIZATION.md rule 10).",
+              "x-flatbuffer-type": "EPMFounding"
             }
           },
           additionalProperties: false
@@ -591674,7 +594307,8 @@ matching short name never shows that two records describe one object.`,
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -591699,6 +594333,10 @@ matching short name never shows that two records describe one object.`,
             },
             UNKNOWN: {
               value: 6
+            },
+            LINEAR: {
+              value: 7,
+              description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
             }
           }
         },
@@ -593669,6 +596307,10 @@ matching short name never shows that two records describe one object.`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               }
             },
@@ -593764,6 +596406,70 @@ matching short name never shows that two records describe one object.`,
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream.",
+              "x-flatbuffer-type": "string"
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                LHCP: {
+                  value: 0
+                },
+                RHCP: {
+                  value: 1
+                },
+                LINEAR_H: {
+                  value: 2
+                },
+                LINEAR_V: {
+                  value: 3
+                },
+                DUAL: {
+                  value: 4
+                },
+                CROSS: {
+                  value: 5
+                },
+                UNKNOWN: {
+                  value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.',
               "x-flatbuffer-type": "string"
             }
           },
@@ -594589,6 +597295,10 @@ matching short name never shows that two records describe one object.`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               },
               "x-flatbuffer-default": "UNKNOWN"
@@ -597991,7 +600701,8 @@ matching short name never shows that two records describe one object.`,
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -598016,6 +600727,10 @@ matching short name never shows that two records describe one object.`,
             },
             UNKNOWN: {
               value: 6
+            },
+            LINEAR: {
+              value: 7,
+              description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
             }
           }
         },
@@ -599357,6 +602072,10 @@ matching short name never shows that two records describe one object.`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               }
             },
@@ -599452,6 +602171,70 @@ matching short name never shows that two records describe one object.`,
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream.",
+              "x-flatbuffer-type": "string"
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                LHCP: {
+                  value: 0
+                },
+                RHCP: {
+                  value: 1
+                },
+                LINEAR_H: {
+                  value: 2
+                },
+                LINEAR_V: {
+                  value: 3
+                },
+                DUAL: {
+                  value: 4
+                },
+                CROSS: {
+                  value: 5
+                },
+                UNKNOWN: {
+                  value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.',
               "x-flatbuffer-type": "string"
             }
           },
@@ -600277,6 +603060,10 @@ matching short name never shows that two records describe one object.`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               },
               "x-flatbuffer-default": "UNKNOWN"
@@ -601774,6 +604561,10 @@ matching short name never shows that two records describe one object.`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               },
               "x-flatbuffer-default": "UNKNOWN"
@@ -601911,6 +604702,10 @@ matching short name never shows that two records describe one object.`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               },
               "x-flatbuffer-default": "UNKNOWN"
@@ -603486,7 +606281,8 @@ CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG`,
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -603511,6 +606307,10 @@ CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG`,
             },
             UNKNOWN: {
               value: 6
+            },
+            LINEAR: {
+              value: 7,
+              description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
             }
           }
         },
@@ -604852,6 +607652,10 @@ CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               }
             },
@@ -604947,6 +607751,70 @@ CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG`,
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream.",
+              "x-flatbuffer-type": "string"
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                LHCP: {
+                  value: 0
+                },
+                RHCP: {
+                  value: 1
+                },
+                LINEAR_H: {
+                  value: 2
+                },
+                LINEAR_V: {
+                  value: 3
+                },
+                DUAL: {
+                  value: 4
+                },
+                CROSS: {
+                  value: 5
+                },
+                UNKNOWN: {
+                  value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.',
               "x-flatbuffer-type": "string"
             }
           },
@@ -605772,6 +608640,10 @@ CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               },
               "x-flatbuffer-default": "UNKNOWN"
@@ -607269,6 +610141,10 @@ CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               },
               "x-flatbuffer-default": "UNKNOWN"
@@ -607406,6 +610282,10 @@ CELL_LONGITUDE_DEG / CELL_LATITUDE_DEG`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               },
               "x-flatbuffer-default": "UNKNOWN"
@@ -642939,7 +645819,8 @@ header, e.g. "1.324.2".`,
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -642964,6 +645845,10 @@ header, e.g. "1.324.2".`,
             },
             UNKNOWN: {
               value: 6
+            },
+            LINEAR: {
+              value: 7,
+              description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
             }
           }
         },
@@ -644653,6 +647538,10 @@ header, e.g. "1.324.2".`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               }
             },
@@ -644748,6 +647637,70 @@ header, e.g. "1.324.2".`,
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream.",
+              "x-flatbuffer-type": "string"
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                LHCP: {
+                  value: 0
+                },
+                RHCP: {
+                  value: 1
+                },
+                LINEAR_H: {
+                  value: 2
+                },
+                LINEAR_V: {
+                  value: 3
+                },
+                DUAL: {
+                  value: 4
+                },
+                CROSS: {
+                  value: 5
+                },
+                UNKNOWN: {
+                  value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.',
               "x-flatbuffer-type": "string"
             }
           },
@@ -645573,6 +648526,10 @@ header, e.g. "1.324.2".`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               },
               "x-flatbuffer-default": "UNKNOWN"
@@ -653268,7 +656225,8 @@ header, e.g. "1.324.2".`,
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -653293,6 +656251,10 @@ header, e.g. "1.324.2".`,
             },
             UNKNOWN: {
               value: 6
+            },
+            LINEAR: {
+              value: 7,
+              description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
             }
           }
         },
@@ -654533,6 +657495,10 @@ header, e.g. "1.324.2".`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               }
             },
@@ -654628,6 +657594,70 @@ header, e.g. "1.324.2".`,
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream.",
+              "x-flatbuffer-type": "string"
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                LHCP: {
+                  value: 0
+                },
+                RHCP: {
+                  value: 1
+                },
+                LINEAR_H: {
+                  value: 2
+                },
+                LINEAR_V: {
+                  value: 3
+                },
+                DUAL: {
+                  value: 4
+                },
+                CROSS: {
+                  value: 5
+                },
+                UNKNOWN: {
+                  value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.',
               "x-flatbuffer-type": "string"
             }
           },
@@ -655453,6 +658483,10 @@ header, e.g. "1.324.2".`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               },
               "x-flatbuffer-default": "UNKNOWN"
@@ -657402,6 +660436,84 @@ header, e.g. "1.324.2".`,
             }
           }
         },
+        epmSizeBasis: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "EMPLOYEES",
+            "ANNUAL_REVENUE_USD",
+            "SATELLITES_OPERATED",
+            "LAUNCHES"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            EMPLOYEES: {
+              value: 1,
+              description: "Employee headcount (whole count of personnel)"
+            },
+            ANNUAL_REVENUE_USD: {
+              value: 2,
+              description: "Annual revenue in whole United States dollars (USD)"
+            },
+            SATELLITES_OPERATED: {
+              value: 3,
+              description: "Number of active spacecraft operated by the organization"
+            },
+            LAUNCHES: {
+              value: 4,
+              description: "Cumulative orbital launch attempts conducted as launch provider"
+            }
+          }
+        },
+        epmSizeTier: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "STARTUP_SEED",
+            "STARTUP_GROWTH",
+            "SMALL",
+            "MID",
+            "LARGE",
+            "PRIME"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated or no sourced basis available"
+            },
+            STARTUP_SEED: {
+              value: 1,
+              description: "Seed-stage startup"
+            },
+            STARTUP_GROWTH: {
+              value: 2,
+              description: "Growth-stage startup"
+            },
+            SMALL: {
+              value: 3,
+              description: "Small organization"
+            },
+            MID: {
+              value: 4,
+              description: "Mid-size organization"
+            },
+            LARGE: {
+              value: 5,
+              description: "Large organization"
+            },
+            PRIME: {
+              value: 6,
+              description: "Major prime contractor or top-scale enterprise"
+            }
+          }
+        },
         CryptoKey: {
           type: "object",
           description: 'Represents cryptographic key information.\n\nThe publication paradigm is "literal public keys, not derivation\nmaterial": a published EPM carries the PUBLIC_KEY bytes that verify\nthe record\'s SIGNATURE (signing) or encrypt to the entity (encryption),\nand NOTHING about how those keys were derived. XPUB, KEY_PATH and\nKEY_ADDRESS are PRIVATE / operational \u2014 they belong to the wallet that\nproduced the keys, never to the record a peer resolves.\n\nRequiredness is PROFILE-ENFORCED, never a flatc `(required)` attribute:\na `(required)` on PUBLIC_KEY would make the flatbuffers Verifier reject\nevery pre-flip secp256k1 record that legitimately omitted it (the\n2026-07-27 dual-curve regime allowed xpub-derivation for secp at\nnon-hardened paths). A published record is self-describing instead \u2014\nPUBLIC_KEY present, XPUB/KEY_PATH/KEY_ADDRESS absent \u2014 and a conformance\nchecker asserts that profile (see scripts/check-epm-published-profile.mjs).\n\nRotation is by republish: a new signing or encryption key means a new\nPUBLIC_KEY, a re-signed SIGNATURE, and a re-published EPM at the same\npeer-addressed location. The PeerID (multihash of the libp2p identity\npubkey) is the stable anchor across rotations.',
@@ -657802,6 +660914,137 @@ compressed). Nothing hashes the payload before the protocol hash.`,
           },
           additionalProperties: false
         },
+        EPMOrganizationSize: {
+          type: "object",
+          description: "Sourced organization size assessment: a tier grounded in an explicit\nquantitative basis value and its provenance. Every figure MUST come from\na cited public source; absent on EPM when no sourced figure is available.",
+          properties: {
+            TIER: {
+              $ref: "#/definitions/epmSizeTier",
+              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated or no sourced basis available"
+                },
+                STARTUP_SEED: {
+                  value: 1,
+                  description: "Seed-stage startup"
+                },
+                STARTUP_GROWTH: {
+                  value: 2,
+                  description: "Growth-stage startup"
+                },
+                SMALL: {
+                  value: 3,
+                  description: "Small organization"
+                },
+                MID: {
+                  value: 4,
+                  description: "Mid-size organization"
+                },
+                LARGE: {
+                  value: 5,
+                  description: "Large organization"
+                },
+                PRIME: {
+                  value: 6,
+                  description: "Major prime contractor or top-scale enterprise"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            BASIS: {
+              $ref: "#/definitions/epmSizeBasis",
+              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                EMPLOYEES: {
+                  value: 1,
+                  description: "Employee headcount (whole count of personnel)"
+                },
+                ANNUAL_REVENUE_USD: {
+                  value: 2,
+                  description: "Annual revenue in whole United States dollars (USD)"
+                },
+                SATELLITES_OPERATED: {
+                  value: 3,
+                  description: "Number of active spacecraft operated by the organization"
+                },
+                LAUNCHES: {
+                  value: 4,
+                  description: "Cumulative orbital launch attempts conducted as launch provider"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            BASIS_VALUE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated.",
+              "x-flatbuffer-type": "uint64",
+              "x-flatbuffer-default": "0"
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The figure verbatim as the source states it (e.g., "420 employees",\n"$4.2 billion FY2025", "184 active satellites").',
+              "x-flatbuffer-type": "string"
+            },
+            AS_OF: {
+              type: "string",
+              description: 'Effective date or reporting period the figure describes, ISO 8601\n(e.g., "2025", "2025-12-31", or RFC 3339 UTC timestamp). Empty when the\nsource states no effective date.',
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the public filing, registry record, or official page from\nwhich the figure was read.",
+              "x-flatbuffer-type": "string"
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the figure was retrieved from SOURCE_URL.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        EPMFounding: {
+          type: "object",
+          description: "Sourced founding year of an organization. Absent on EPM when unknown;\nnever guessed.",
+          properties: {
+            YEAR: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated.",
+              "x-flatbuffer-type": "uint16",
+              "x-flatbuffer-default": "0"
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The founding date or year verbatim as the source states it (e.g.,\n"1958-07-29", "2002").',
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the corporate registry record, official filing, or\norganization page from which the founding year was read.",
+              "x-flatbuffer-type": "string"
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the founding year was retrieved from\nSOURCE_URL.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         EPM: {
           type: "object",
           description: "Entity Profile Message",
@@ -658055,6 +661298,16 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               type: "string",
               description: "IPFS CID of the entity's profile photo or logo, decoupling large images\nfrom inline `PHOTO` data URIs to avoid 64 KiB transport payload limits.",
               "x-flatbuffer-type": "string"
+            },
+            ORGANIZATION_SIZE: {
+              $ref: "#/definitions/EPMOrganizationSize",
+              description: "Sourced organization size tier and quantitative basis (ENTITY_TYPE\nOrganization only). Absent when no sourced size figure is available;\nnever guessed. Inside the signed preimage (CANONICAL_SERIALIZATION.md\nrule 10).",
+              "x-flatbuffer-type": "EPMOrganizationSize"
+            },
+            FOUNDING: {
+              $ref: "#/definitions/EPMFounding",
+              description: "Sourced organization founding year (ENTITY_TYPE Organization only).\nAbsent when unknown; never guessed. Inside the signed preimage\n(CANONICAL_SERIALIZATION.md rule 10).",
+              "x-flatbuffer-type": "EPMFounding"
             }
           },
           additionalProperties: false
@@ -685553,7 +688806,8 @@ Decoding applies the inverses from the last back.`,
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -685578,6 +688832,10 @@ Decoding applies the inverses from the last back.`,
             },
             UNKNOWN: {
               value: 6
+            },
+            LINEAR: {
+              value: 7,
+              description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
             }
           }
         },
@@ -686843,6 +690101,10 @@ Decoding applies the inverses from the last back.`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               }
             },
@@ -686938,6 +690200,70 @@ Decoding applies the inverses from the last back.`,
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream.",
+              "x-flatbuffer-type": "string"
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                LHCP: {
+                  value: 0
+                },
+                RHCP: {
+                  value: 1
+                },
+                LINEAR_H: {
+                  value: 2
+                },
+                LINEAR_V: {
+                  value: 3
+                },
+                DUAL: {
+                  value: 4
+                },
+                CROSS: {
+                  value: 5
+                },
+                UNKNOWN: {
+                  value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.',
               "x-flatbuffer-type": "string"
             }
           },
@@ -687763,6 +691089,10 @@ Decoding applies the inverses from the last back.`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               },
               "x-flatbuffer-default": "UNKNOWN"
@@ -690658,7 +693988,11 @@ Decoding applies the inverses from the last back.`,
           type: "string",
           enum: [
             "UNSPECIFIED",
-            "PYTHON_3"
+            "PYTHON_3",
+            "JAVASCRIPT",
+            "TYPESCRIPT",
+            "C",
+            "CPP"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -690668,6 +694002,18 @@ Decoding applies the inverses from the last back.`,
             },
             PYTHON_3: {
               value: 1
+            },
+            JAVASCRIPT: {
+              value: 2
+            },
+            TYPESCRIPT: {
+              value: 3
+            },
+            C: {
+              value: 4
+            },
+            CPP: {
+              value: 5
             }
           }
         },
@@ -690886,6 +694232,18 @@ Decoding applies the inverses from the last back.`,
                 },
                 PYTHON_3: {
                   value: 1
+                },
+                JAVASCRIPT: {
+                  value: 2
+                },
+                TYPESCRIPT: {
+                  value: 3
+                },
+                C: {
+                  value: 4
+                },
+                CPP: {
+                  value: 5
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -724746,7 +728104,8 @@ stated.`,
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -724771,6 +728130,10 @@ stated.`,
             },
             UNKNOWN: {
               value: 6
+            },
+            LINEAR: {
+              value: 7,
+              description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
             }
           }
         },
@@ -725271,6 +728634,10 @@ stated.`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               }
             },
@@ -725366,6 +728733,70 @@ stated.`,
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream.",
+              "x-flatbuffer-type": "string"
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                LHCP: {
+                  value: 0
+                },
+                RHCP: {
+                  value: 1
+                },
+                LINEAR_H: {
+                  value: 2
+                },
+                LINEAR_V: {
+                  value: 3
+                },
+                DUAL: {
+                  value: 4
+                },
+                CROSS: {
+                  value: 5
+                },
+                UNKNOWN: {
+                  value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.',
               "x-flatbuffer-type": "string"
             }
           },
@@ -737394,6 +740825,84 @@ stated.`,
             PUBLICATION_SIGNING: {
               value: 4,
               description: "Dedicated dataset/record publication signing key"
+            }
+          }
+        },
+        epmSizeBasis: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "EMPLOYEES",
+            "ANNUAL_REVENUE_USD",
+            "SATELLITES_OPERATED",
+            "LAUNCHES"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            EMPLOYEES: {
+              value: 1,
+              description: "Employee headcount (whole count of personnel)"
+            },
+            ANNUAL_REVENUE_USD: {
+              value: 2,
+              description: "Annual revenue in whole United States dollars (USD)"
+            },
+            SATELLITES_OPERATED: {
+              value: 3,
+              description: "Number of active spacecraft operated by the organization"
+            },
+            LAUNCHES: {
+              value: 4,
+              description: "Cumulative orbital launch attempts conducted as launch provider"
+            }
+          }
+        },
+        epmSizeTier: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "STARTUP_SEED",
+            "STARTUP_GROWTH",
+            "SMALL",
+            "MID",
+            "LARGE",
+            "PRIME"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated or no sourced basis available"
+            },
+            STARTUP_SEED: {
+              value: 1,
+              description: "Seed-stage startup"
+            },
+            STARTUP_GROWTH: {
+              value: 2,
+              description: "Growth-stage startup"
+            },
+            SMALL: {
+              value: 3,
+              description: "Small organization"
+            },
+            MID: {
+              value: 4,
+              description: "Mid-size organization"
+            },
+            LARGE: {
+              value: 5,
+              description: "Large organization"
+            },
+            PRIME: {
+              value: 6,
+              description: "Major prime contractor or top-scale enterprise"
             }
           }
         },
@@ -760482,6 +763991,137 @@ compressed). Nothing hashes the payload before the protocol hash.`,
           },
           additionalProperties: false
         },
+        EPMOrganizationSize: {
+          type: "object",
+          description: "Sourced organization size assessment: a tier grounded in an explicit\nquantitative basis value and its provenance. Every figure MUST come from\na cited public source; absent on EPM when no sourced figure is available.",
+          properties: {
+            TIER: {
+              $ref: "#/definitions/epmSizeTier",
+              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated or no sourced basis available"
+                },
+                STARTUP_SEED: {
+                  value: 1,
+                  description: "Seed-stage startup"
+                },
+                STARTUP_GROWTH: {
+                  value: 2,
+                  description: "Growth-stage startup"
+                },
+                SMALL: {
+                  value: 3,
+                  description: "Small organization"
+                },
+                MID: {
+                  value: 4,
+                  description: "Mid-size organization"
+                },
+                LARGE: {
+                  value: 5,
+                  description: "Large organization"
+                },
+                PRIME: {
+                  value: 6,
+                  description: "Major prime contractor or top-scale enterprise"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            BASIS: {
+              $ref: "#/definitions/epmSizeBasis",
+              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                EMPLOYEES: {
+                  value: 1,
+                  description: "Employee headcount (whole count of personnel)"
+                },
+                ANNUAL_REVENUE_USD: {
+                  value: 2,
+                  description: "Annual revenue in whole United States dollars (USD)"
+                },
+                SATELLITES_OPERATED: {
+                  value: 3,
+                  description: "Number of active spacecraft operated by the organization"
+                },
+                LAUNCHES: {
+                  value: 4,
+                  description: "Cumulative orbital launch attempts conducted as launch provider"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            BASIS_VALUE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated.",
+              "x-flatbuffer-type": "uint64",
+              "x-flatbuffer-default": "0"
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The figure verbatim as the source states it (e.g., "420 employees",\n"$4.2 billion FY2025", "184 active satellites").',
+              "x-flatbuffer-type": "string"
+            },
+            AS_OF: {
+              type: "string",
+              description: 'Effective date or reporting period the figure describes, ISO 8601\n(e.g., "2025", "2025-12-31", or RFC 3339 UTC timestamp). Empty when the\nsource states no effective date.',
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the public filing, registry record, or official page from\nwhich the figure was read.",
+              "x-flatbuffer-type": "string"
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the figure was retrieved from SOURCE_URL.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        EPMFounding: {
+          type: "object",
+          description: "Sourced founding year of an organization. Absent on EPM when unknown;\nnever guessed.",
+          properties: {
+            YEAR: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated.",
+              "x-flatbuffer-type": "uint16",
+              "x-flatbuffer-default": "0"
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The founding date or year verbatim as the source states it (e.g.,\n"1958-07-29", "2002").',
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the corporate registry record, official filing, or\norganization page from which the founding year was read.",
+              "x-flatbuffer-type": "string"
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the founding year was retrieved from\nSOURCE_URL.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         EPM: {
           type: "object",
           description: "Entity Profile Message",
@@ -760735,6 +764375,16 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               type: "string",
               description: "IPFS CID of the entity's profile photo or logo, decoupling large images\nfrom inline `PHOTO` data URIs to avoid 64 KiB transport payload limits.",
               "x-flatbuffer-type": "string"
+            },
+            ORGANIZATION_SIZE: {
+              $ref: "#/definitions/EPMOrganizationSize",
+              description: "Sourced organization size tier and quantitative basis (ENTITY_TYPE\nOrganization only). Absent when no sourced size figure is available;\nnever guessed. Inside the signed preimage (CANONICAL_SERIALIZATION.md\nrule 10).",
+              "x-flatbuffer-type": "EPMOrganizationSize"
+            },
+            FOUNDING: {
+              $ref: "#/definitions/EPMFounding",
+              description: "Sourced organization founding year (ENTITY_TYPE Organization only).\nAbsent when unknown; never guessed. Inside the signed preimage\n(CANONICAL_SERIALIZATION.md rule 10).",
+              "x-flatbuffer-type": "EPMFounding"
             }
           },
           additionalProperties: false
@@ -766586,6 +770236,84 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             }
           }
         },
+        epmSizeBasis: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "EMPLOYEES",
+            "ANNUAL_REVENUE_USD",
+            "SATELLITES_OPERATED",
+            "LAUNCHES"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            EMPLOYEES: {
+              value: 1,
+              description: "Employee headcount (whole count of personnel)"
+            },
+            ANNUAL_REVENUE_USD: {
+              value: 2,
+              description: "Annual revenue in whole United States dollars (USD)"
+            },
+            SATELLITES_OPERATED: {
+              value: 3,
+              description: "Number of active spacecraft operated by the organization"
+            },
+            LAUNCHES: {
+              value: 4,
+              description: "Cumulative orbital launch attempts conducted as launch provider"
+            }
+          }
+        },
+        epmSizeTier: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "STARTUP_SEED",
+            "STARTUP_GROWTH",
+            "SMALL",
+            "MID",
+            "LARGE",
+            "PRIME"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated or no sourced basis available"
+            },
+            STARTUP_SEED: {
+              value: 1,
+              description: "Seed-stage startup"
+            },
+            STARTUP_GROWTH: {
+              value: 2,
+              description: "Growth-stage startup"
+            },
+            SMALL: {
+              value: 3,
+              description: "Small organization"
+            },
+            MID: {
+              value: 4,
+              description: "Mid-size organization"
+            },
+            LARGE: {
+              value: 5,
+              description: "Large organization"
+            },
+            PRIME: {
+              value: 6,
+              description: "Major prime contractor or top-scale enterprise"
+            }
+          }
+        },
         legacyCountryCode: {
           type: "string",
           enum: [
@@ -770205,6 +773933,137 @@ compressed). Nothing hashes the payload before the protocol hash.`,
           },
           additionalProperties: false
         },
+        EPMOrganizationSize: {
+          type: "object",
+          description: "Sourced organization size assessment: a tier grounded in an explicit\nquantitative basis value and its provenance. Every figure MUST come from\na cited public source; absent on EPM when no sourced figure is available.",
+          properties: {
+            TIER: {
+              $ref: "#/definitions/epmSizeTier",
+              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated or no sourced basis available"
+                },
+                STARTUP_SEED: {
+                  value: 1,
+                  description: "Seed-stage startup"
+                },
+                STARTUP_GROWTH: {
+                  value: 2,
+                  description: "Growth-stage startup"
+                },
+                SMALL: {
+                  value: 3,
+                  description: "Small organization"
+                },
+                MID: {
+                  value: 4,
+                  description: "Mid-size organization"
+                },
+                LARGE: {
+                  value: 5,
+                  description: "Large organization"
+                },
+                PRIME: {
+                  value: 6,
+                  description: "Major prime contractor or top-scale enterprise"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            BASIS: {
+              $ref: "#/definitions/epmSizeBasis",
+              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                EMPLOYEES: {
+                  value: 1,
+                  description: "Employee headcount (whole count of personnel)"
+                },
+                ANNUAL_REVENUE_USD: {
+                  value: 2,
+                  description: "Annual revenue in whole United States dollars (USD)"
+                },
+                SATELLITES_OPERATED: {
+                  value: 3,
+                  description: "Number of active spacecraft operated by the organization"
+                },
+                LAUNCHES: {
+                  value: 4,
+                  description: "Cumulative orbital launch attempts conducted as launch provider"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            BASIS_VALUE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated.",
+              "x-flatbuffer-type": "uint64",
+              "x-flatbuffer-default": "0"
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The figure verbatim as the source states it (e.g., "420 employees",\n"$4.2 billion FY2025", "184 active satellites").',
+              "x-flatbuffer-type": "string"
+            },
+            AS_OF: {
+              type: "string",
+              description: 'Effective date or reporting period the figure describes, ISO 8601\n(e.g., "2025", "2025-12-31", or RFC 3339 UTC timestamp). Empty when the\nsource states no effective date.',
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the public filing, registry record, or official page from\nwhich the figure was read.",
+              "x-flatbuffer-type": "string"
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the figure was retrieved from SOURCE_URL.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        EPMFounding: {
+          type: "object",
+          description: "Sourced founding year of an organization. Absent on EPM when unknown;\nnever guessed.",
+          properties: {
+            YEAR: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated.",
+              "x-flatbuffer-type": "uint16",
+              "x-flatbuffer-default": "0"
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The founding date or year verbatim as the source states it (e.g.,\n"1958-07-29", "2002").',
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the corporate registry record, official filing, or\norganization page from which the founding year was read.",
+              "x-flatbuffer-type": "string"
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the founding year was retrieved from\nSOURCE_URL.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         EPM: {
           type: "object",
           description: "Entity Profile Message",
@@ -770458,6 +774317,16 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               type: "string",
               description: "IPFS CID of the entity's profile photo or logo, decoupling large images\nfrom inline `PHOTO` data URIs to avoid 64 KiB transport payload limits.",
               "x-flatbuffer-type": "string"
+            },
+            ORGANIZATION_SIZE: {
+              $ref: "#/definitions/EPMOrganizationSize",
+              description: "Sourced organization size tier and quantitative basis (ENTITY_TYPE\nOrganization only). Absent when no sourced size figure is available;\nnever guessed. Inside the signed preimage (CANONICAL_SERIALIZATION.md\nrule 10).",
+              "x-flatbuffer-type": "EPMOrganizationSize"
+            },
+            FOUNDING: {
+              $ref: "#/definitions/EPMFounding",
+              description: "Sourced organization founding year (ENTITY_TYPE Organization only).\nAbsent when unknown; never guessed. Inside the signed preimage\n(CANONICAL_SERIALIZATION.md rule 10).",
+              "x-flatbuffer-type": "EPMFounding"
             }
           },
           additionalProperties: false
@@ -785436,7 +789305,8 @@ matching short name never shows that two records describe one object.`,
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -785461,6 +789331,10 @@ matching short name never shows that two records describe one object.`,
             },
             UNKNOWN: {
               value: 6
+            },
+            LINEAR: {
+              value: 7,
+              description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
             }
           }
         },
@@ -787209,6 +791083,10 @@ matching short name never shows that two records describe one object.`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               }
             },
@@ -787304,6 +791182,70 @@ matching short name never shows that two records describe one object.`,
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream.",
+              "x-flatbuffer-type": "string"
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                LHCP: {
+                  value: 0
+                },
+                RHCP: {
+                  value: 1
+                },
+                LINEAR_H: {
+                  value: 2
+                },
+                LINEAR_V: {
+                  value: 3
+                },
+                DUAL: {
+                  value: 4
+                },
+                CROSS: {
+                  value: 5
+                },
+                UNKNOWN: {
+                  value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.',
               "x-flatbuffer-type": "string"
             }
           },
@@ -788129,6 +792071,10 @@ matching short name never shows that two records describe one object.`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               },
               "x-flatbuffer-default": "UNKNOWN"
@@ -797401,6 +801347,84 @@ matching short name never shows that two records describe one object.`,
             }
           }
         },
+        epmSizeBasis: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "EMPLOYEES",
+            "ANNUAL_REVENUE_USD",
+            "SATELLITES_OPERATED",
+            "LAUNCHES"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            EMPLOYEES: {
+              value: 1,
+              description: "Employee headcount (whole count of personnel)"
+            },
+            ANNUAL_REVENUE_USD: {
+              value: 2,
+              description: "Annual revenue in whole United States dollars (USD)"
+            },
+            SATELLITES_OPERATED: {
+              value: 3,
+              description: "Number of active spacecraft operated by the organization"
+            },
+            LAUNCHES: {
+              value: 4,
+              description: "Cumulative orbital launch attempts conducted as launch provider"
+            }
+          }
+        },
+        epmSizeTier: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "STARTUP_SEED",
+            "STARTUP_GROWTH",
+            "SMALL",
+            "MID",
+            "LARGE",
+            "PRIME"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated or no sourced basis available"
+            },
+            STARTUP_SEED: {
+              value: 1,
+              description: "Seed-stage startup"
+            },
+            STARTUP_GROWTH: {
+              value: 2,
+              description: "Growth-stage startup"
+            },
+            SMALL: {
+              value: 3,
+              description: "Small organization"
+            },
+            MID: {
+              value: 4,
+              description: "Mid-size organization"
+            },
+            LARGE: {
+              value: 5,
+              description: "Large organization"
+            },
+            PRIME: {
+              value: 6,
+              description: "Major prime contractor or top-scale enterprise"
+            }
+          }
+        },
         screeningVolumeShape: {
           type: "string",
           enum: [
@@ -804531,6 +808555,137 @@ compressed). Nothing hashes the payload before the protocol hash.`,
           },
           additionalProperties: false
         },
+        EPMOrganizationSize: {
+          type: "object",
+          description: "Sourced organization size assessment: a tier grounded in an explicit\nquantitative basis value and its provenance. Every figure MUST come from\na cited public source; absent on EPM when no sourced figure is available.",
+          properties: {
+            TIER: {
+              $ref: "#/definitions/epmSizeTier",
+              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated or no sourced basis available"
+                },
+                STARTUP_SEED: {
+                  value: 1,
+                  description: "Seed-stage startup"
+                },
+                STARTUP_GROWTH: {
+                  value: 2,
+                  description: "Growth-stage startup"
+                },
+                SMALL: {
+                  value: 3,
+                  description: "Small organization"
+                },
+                MID: {
+                  value: 4,
+                  description: "Mid-size organization"
+                },
+                LARGE: {
+                  value: 5,
+                  description: "Large organization"
+                },
+                PRIME: {
+                  value: 6,
+                  description: "Major prime contractor or top-scale enterprise"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            BASIS: {
+              $ref: "#/definitions/epmSizeBasis",
+              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                EMPLOYEES: {
+                  value: 1,
+                  description: "Employee headcount (whole count of personnel)"
+                },
+                ANNUAL_REVENUE_USD: {
+                  value: 2,
+                  description: "Annual revenue in whole United States dollars (USD)"
+                },
+                SATELLITES_OPERATED: {
+                  value: 3,
+                  description: "Number of active spacecraft operated by the organization"
+                },
+                LAUNCHES: {
+                  value: 4,
+                  description: "Cumulative orbital launch attempts conducted as launch provider"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            BASIS_VALUE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated.",
+              "x-flatbuffer-type": "uint64",
+              "x-flatbuffer-default": "0"
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The figure verbatim as the source states it (e.g., "420 employees",\n"$4.2 billion FY2025", "184 active satellites").',
+              "x-flatbuffer-type": "string"
+            },
+            AS_OF: {
+              type: "string",
+              description: 'Effective date or reporting period the figure describes, ISO 8601\n(e.g., "2025", "2025-12-31", or RFC 3339 UTC timestamp). Empty when the\nsource states no effective date.',
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the public filing, registry record, or official page from\nwhich the figure was read.",
+              "x-flatbuffer-type": "string"
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the figure was retrieved from SOURCE_URL.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        EPMFounding: {
+          type: "object",
+          description: "Sourced founding year of an organization. Absent on EPM when unknown;\nnever guessed.",
+          properties: {
+            YEAR: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated.",
+              "x-flatbuffer-type": "uint16",
+              "x-flatbuffer-default": "0"
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The founding date or year verbatim as the source states it (e.g.,\n"1958-07-29", "2002").',
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the corporate registry record, official filing, or\norganization page from which the founding year was read.",
+              "x-flatbuffer-type": "string"
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the founding year was retrieved from\nSOURCE_URL.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         EPM: {
           type: "object",
           description: "Entity Profile Message",
@@ -804784,6 +808939,16 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               type: "string",
               description: "IPFS CID of the entity's profile photo or logo, decoupling large images\nfrom inline `PHOTO` data URIs to avoid 64 KiB transport payload limits.",
               "x-flatbuffer-type": "string"
+            },
+            ORGANIZATION_SIZE: {
+              $ref: "#/definitions/EPMOrganizationSize",
+              description: "Sourced organization size tier and quantitative basis (ENTITY_TYPE\nOrganization only). Absent when no sourced size figure is available;\nnever guessed. Inside the signed preimage (CANONICAL_SERIALIZATION.md\nrule 10).",
+              "x-flatbuffer-type": "EPMOrganizationSize"
+            },
+            FOUNDING: {
+              $ref: "#/definitions/EPMFounding",
+              description: "Sourced organization founding year (ENTITY_TYPE Organization only).\nAbsent when unknown; never guessed. Inside the signed preimage\n(CANONICAL_SERIALIZATION.md rule 10).",
+              "x-flatbuffer-type": "EPMFounding"
             }
           },
           additionalProperties: false
@@ -811272,7 +815437,8 @@ the delta-v (rad). Applied as an impulse at the burn's middle
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -811297,6 +815463,10 @@ the delta-v (rad). Applied as an impulse at the burn's middle
             },
             UNKNOWN: {
               value: 6
+            },
+            LINEAR: {
+              value: 7,
+              description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
             }
           }
         },
@@ -812977,6 +817147,10 @@ the delta-v (rad). Applied as an impulse at the burn's middle
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               }
             },
@@ -813072,6 +817246,70 @@ the delta-v (rad). Applied as an impulse at the burn's middle
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream.",
+              "x-flatbuffer-type": "string"
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                LHCP: {
+                  value: 0
+                },
+                RHCP: {
+                  value: 1
+                },
+                LINEAR_H: {
+                  value: 2
+                },
+                LINEAR_V: {
+                  value: 3
+                },
+                DUAL: {
+                  value: 4
+                },
+                CROSS: {
+                  value: 5
+                },
+                UNKNOWN: {
+                  value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.',
               "x-flatbuffer-type": "string"
             }
           },
@@ -813897,6 +818135,10 @@ the delta-v (rad). Applied as an impulse at the burn's middle
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               },
               "x-flatbuffer-default": "UNKNOWN"
@@ -873644,7 +877886,8 @@ turned into a number.`,
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -873669,6 +877912,10 @@ turned into a number.`,
             },
             UNKNOWN: {
               value: 6
+            },
+            LINEAR: {
+              value: 7,
+              description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
             }
           }
         },
@@ -874975,6 +879222,10 @@ turned into a number.`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               }
             },
@@ -875070,6 +879321,70 @@ turned into a number.`,
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream.",
+              "x-flatbuffer-type": "string"
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                LHCP: {
+                  value: 0
+                },
+                RHCP: {
+                  value: 1
+                },
+                LINEAR_H: {
+                  value: 2
+                },
+                LINEAR_V: {
+                  value: 3
+                },
+                DUAL: {
+                  value: 4
+                },
+                CROSS: {
+                  value: 5
+                },
+                UNKNOWN: {
+                  value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.',
               "x-flatbuffer-type": "string"
             }
           },
@@ -875895,6 +880210,10 @@ turned into a number.`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               },
               "x-flatbuffer-default": "UNKNOWN"
@@ -906234,6 +910553,84 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`,
             }
           }
         },
+        epmSizeBasis: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "EMPLOYEES",
+            "ANNUAL_REVENUE_USD",
+            "SATELLITES_OPERATED",
+            "LAUNCHES"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            EMPLOYEES: {
+              value: 1,
+              description: "Employee headcount (whole count of personnel)"
+            },
+            ANNUAL_REVENUE_USD: {
+              value: 2,
+              description: "Annual revenue in whole United States dollars (USD)"
+            },
+            SATELLITES_OPERATED: {
+              value: 3,
+              description: "Number of active spacecraft operated by the organization"
+            },
+            LAUNCHES: {
+              value: 4,
+              description: "Cumulative orbital launch attempts conducted as launch provider"
+            }
+          }
+        },
+        epmSizeTier: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "STARTUP_SEED",
+            "STARTUP_GROWTH",
+            "SMALL",
+            "MID",
+            "LARGE",
+            "PRIME"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated or no sourced basis available"
+            },
+            STARTUP_SEED: {
+              value: 1,
+              description: "Seed-stage startup"
+            },
+            STARTUP_GROWTH: {
+              value: 2,
+              description: "Growth-stage startup"
+            },
+            SMALL: {
+              value: 3,
+              description: "Small organization"
+            },
+            MID: {
+              value: 4,
+              description: "Mid-size organization"
+            },
+            LARGE: {
+              value: 5,
+              description: "Large organization"
+            },
+            PRIME: {
+              value: 6,
+              description: "Major prime contractor or top-scale enterprise"
+            }
+          }
+        },
         payloadWireFormat: {
           type: "string",
           enum: [
@@ -907322,6 +911719,137 @@ compressed). Nothing hashes the payload before the protocol hash.`,
           },
           additionalProperties: false
         },
+        EPMOrganizationSize: {
+          type: "object",
+          description: "Sourced organization size assessment: a tier grounded in an explicit\nquantitative basis value and its provenance. Every figure MUST come from\na cited public source; absent on EPM when no sourced figure is available.",
+          properties: {
+            TIER: {
+              $ref: "#/definitions/epmSizeTier",
+              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated or no sourced basis available"
+                },
+                STARTUP_SEED: {
+                  value: 1,
+                  description: "Seed-stage startup"
+                },
+                STARTUP_GROWTH: {
+                  value: 2,
+                  description: "Growth-stage startup"
+                },
+                SMALL: {
+                  value: 3,
+                  description: "Small organization"
+                },
+                MID: {
+                  value: 4,
+                  description: "Mid-size organization"
+                },
+                LARGE: {
+                  value: 5,
+                  description: "Large organization"
+                },
+                PRIME: {
+                  value: 6,
+                  description: "Major prime contractor or top-scale enterprise"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            BASIS: {
+              $ref: "#/definitions/epmSizeBasis",
+              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                EMPLOYEES: {
+                  value: 1,
+                  description: "Employee headcount (whole count of personnel)"
+                },
+                ANNUAL_REVENUE_USD: {
+                  value: 2,
+                  description: "Annual revenue in whole United States dollars (USD)"
+                },
+                SATELLITES_OPERATED: {
+                  value: 3,
+                  description: "Number of active spacecraft operated by the organization"
+                },
+                LAUNCHES: {
+                  value: 4,
+                  description: "Cumulative orbital launch attempts conducted as launch provider"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            BASIS_VALUE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated.",
+              "x-flatbuffer-type": "uint64",
+              "x-flatbuffer-default": "0"
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The figure verbatim as the source states it (e.g., "420 employees",\n"$4.2 billion FY2025", "184 active satellites").',
+              "x-flatbuffer-type": "string"
+            },
+            AS_OF: {
+              type: "string",
+              description: 'Effective date or reporting period the figure describes, ISO 8601\n(e.g., "2025", "2025-12-31", or RFC 3339 UTC timestamp). Empty when the\nsource states no effective date.',
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the public filing, registry record, or official page from\nwhich the figure was read.",
+              "x-flatbuffer-type": "string"
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the figure was retrieved from SOURCE_URL.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        EPMFounding: {
+          type: "object",
+          description: "Sourced founding year of an organization. Absent on EPM when unknown;\nnever guessed.",
+          properties: {
+            YEAR: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated.",
+              "x-flatbuffer-type": "uint16",
+              "x-flatbuffer-default": "0"
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The founding date or year verbatim as the source states it (e.g.,\n"1958-07-29", "2002").',
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the corporate registry record, official filing, or\norganization page from which the founding year was read.",
+              "x-flatbuffer-type": "string"
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the founding year was retrieved from\nSOURCE_URL.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         EPM: {
           type: "object",
           description: "Entity Profile Message",
@@ -907575,6 +912103,16 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               type: "string",
               description: "IPFS CID of the entity's profile photo or logo, decoupling large images\nfrom inline `PHOTO` data URIs to avoid 64 KiB transport payload limits.",
               "x-flatbuffer-type": "string"
+            },
+            ORGANIZATION_SIZE: {
+              $ref: "#/definitions/EPMOrganizationSize",
+              description: "Sourced organization size tier and quantitative basis (ENTITY_TYPE\nOrganization only). Absent when no sourced size figure is available;\nnever guessed. Inside the signed preimage (CANONICAL_SERIALIZATION.md\nrule 10).",
+              "x-flatbuffer-type": "EPMOrganizationSize"
+            },
+            FOUNDING: {
+              $ref: "#/definitions/EPMFounding",
+              description: "Sourced organization founding year (ENTITY_TYPE Organization only).\nAbsent when unknown; never guessed. Inside the signed preimage\n(CANONICAL_SERIALIZATION.md rule 10).",
+              "x-flatbuffer-type": "EPMFounding"
             }
           },
           additionalProperties: false
@@ -958319,7 +962857,8 @@ empty = the provider's native frame.`,
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -958344,6 +962883,10 @@ empty = the provider's native frame.`,
             },
             UNKNOWN: {
               value: 6
+            },
+            LINEAR: {
+              value: 7,
+              description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
             }
           }
         },
@@ -965839,6 +970382,84 @@ empty = the provider's native frame.`,
             PUBLICATION_SIGNING: {
               value: 4,
               description: "Dedicated dataset/record publication signing key"
+            }
+          }
+        },
+        epmSizeBasis: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "EMPLOYEES",
+            "ANNUAL_REVENUE_USD",
+            "SATELLITES_OPERATED",
+            "LAUNCHES"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            EMPLOYEES: {
+              value: 1,
+              description: "Employee headcount (whole count of personnel)"
+            },
+            ANNUAL_REVENUE_USD: {
+              value: 2,
+              description: "Annual revenue in whole United States dollars (USD)"
+            },
+            SATELLITES_OPERATED: {
+              value: 3,
+              description: "Number of active spacecraft operated by the organization"
+            },
+            LAUNCHES: {
+              value: 4,
+              description: "Cumulative orbital launch attempts conducted as launch provider"
+            }
+          }
+        },
+        epmSizeTier: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "STARTUP_SEED",
+            "STARTUP_GROWTH",
+            "SMALL",
+            "MID",
+            "LARGE",
+            "PRIME"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated or no sourced basis available"
+            },
+            STARTUP_SEED: {
+              value: 1,
+              description: "Seed-stage startup"
+            },
+            STARTUP_GROWTH: {
+              value: 2,
+              description: "Growth-stage startup"
+            },
+            SMALL: {
+              value: 3,
+              description: "Small organization"
+            },
+            MID: {
+              value: 4,
+              description: "Mid-size organization"
+            },
+            LARGE: {
+              value: 5,
+              description: "Large organization"
+            },
+            PRIME: {
+              value: 6,
+              description: "Major prime contractor or top-scale enterprise"
             }
           }
         },
@@ -978497,7 +983118,11 @@ empty = the provider's native frame.`,
           type: "string",
           enum: [
             "UNSPECIFIED",
-            "PYTHON_3"
+            "PYTHON_3",
+            "JAVASCRIPT",
+            "TYPESCRIPT",
+            "C",
+            "CPP"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -978507,6 +983132,18 @@ empty = the provider's native frame.`,
             },
             PYTHON_3: {
               value: 1
+            },
+            JAVASCRIPT: {
+              value: 2
+            },
+            TYPESCRIPT: {
+              value: 3
+            },
+            C: {
+              value: 4
+            },
+            CPP: {
+              value: 5
             }
           }
         },
@@ -998499,6 +1003136,10 @@ empty = the provider's native frame.`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               }
             },
@@ -998594,6 +1003235,70 @@ empty = the provider's native frame.`,
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream.",
+              "x-flatbuffer-type": "string"
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                LHCP: {
+                  value: 0
+                },
+                RHCP: {
+                  value: 1
+                },
+                LINEAR_H: {
+                  value: 2
+                },
+                LINEAR_V: {
+                  value: 3
+                },
+                DUAL: {
+                  value: 4
+                },
+                CROSS: {
+                  value: 5
+                },
+                UNKNOWN: {
+                  value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.',
               "x-flatbuffer-type": "string"
             }
           },
@@ -999419,6 +1004124,10 @@ empty = the provider's native frame.`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               },
               "x-flatbuffer-default": "UNKNOWN"
@@ -1010695,6 +1015404,10 @@ angle (NEC's E(PHI), printed under "HOR.").`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               },
               "x-flatbuffer-default": "UNKNOWN"
@@ -1021647,6 +1026360,137 @@ compressed). Nothing hashes the payload before the protocol hash.`,
           },
           additionalProperties: false
         },
+        EPMOrganizationSize: {
+          type: "object",
+          description: "Sourced organization size assessment: a tier grounded in an explicit\nquantitative basis value and its provenance. Every figure MUST come from\na cited public source; absent on EPM when no sourced figure is available.",
+          properties: {
+            TIER: {
+              $ref: "#/definitions/epmSizeTier",
+              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated or no sourced basis available"
+                },
+                STARTUP_SEED: {
+                  value: 1,
+                  description: "Seed-stage startup"
+                },
+                STARTUP_GROWTH: {
+                  value: 2,
+                  description: "Growth-stage startup"
+                },
+                SMALL: {
+                  value: 3,
+                  description: "Small organization"
+                },
+                MID: {
+                  value: 4,
+                  description: "Mid-size organization"
+                },
+                LARGE: {
+                  value: 5,
+                  description: "Large organization"
+                },
+                PRIME: {
+                  value: 6,
+                  description: "Major prime contractor or top-scale enterprise"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            BASIS: {
+              $ref: "#/definitions/epmSizeBasis",
+              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                EMPLOYEES: {
+                  value: 1,
+                  description: "Employee headcount (whole count of personnel)"
+                },
+                ANNUAL_REVENUE_USD: {
+                  value: 2,
+                  description: "Annual revenue in whole United States dollars (USD)"
+                },
+                SATELLITES_OPERATED: {
+                  value: 3,
+                  description: "Number of active spacecraft operated by the organization"
+                },
+                LAUNCHES: {
+                  value: 4,
+                  description: "Cumulative orbital launch attempts conducted as launch provider"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            BASIS_VALUE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated.",
+              "x-flatbuffer-type": "uint64",
+              "x-flatbuffer-default": "0"
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The figure verbatim as the source states it (e.g., "420 employees",\n"$4.2 billion FY2025", "184 active satellites").',
+              "x-flatbuffer-type": "string"
+            },
+            AS_OF: {
+              type: "string",
+              description: 'Effective date or reporting period the figure describes, ISO 8601\n(e.g., "2025", "2025-12-31", or RFC 3339 UTC timestamp). Empty when the\nsource states no effective date.',
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the public filing, registry record, or official page from\nwhich the figure was read.",
+              "x-flatbuffer-type": "string"
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the figure was retrieved from SOURCE_URL.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        EPMFounding: {
+          type: "object",
+          description: "Sourced founding year of an organization. Absent on EPM when unknown;\nnever guessed.",
+          properties: {
+            YEAR: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated.",
+              "x-flatbuffer-type": "uint16",
+              "x-flatbuffer-default": "0"
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The founding date or year verbatim as the source states it (e.g.,\n"1958-07-29", "2002").',
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the corporate registry record, official filing, or\norganization page from which the founding year was read.",
+              "x-flatbuffer-type": "string"
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the founding year was retrieved from\nSOURCE_URL.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         EPM: {
           type: "object",
           description: "Entity Profile Message",
@@ -1021900,6 +1026744,16 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               type: "string",
               description: "IPFS CID of the entity's profile photo or logo, decoupling large images\nfrom inline `PHOTO` data URIs to avoid 64 KiB transport payload limits.",
               "x-flatbuffer-type": "string"
+            },
+            ORGANIZATION_SIZE: {
+              $ref: "#/definitions/EPMOrganizationSize",
+              description: "Sourced organization size tier and quantitative basis (ENTITY_TYPE\nOrganization only). Absent when no sourced size figure is available;\nnever guessed. Inside the signed preimage (CANONICAL_SERIALIZATION.md\nrule 10).",
+              "x-flatbuffer-type": "EPMOrganizationSize"
+            },
+            FOUNDING: {
+              $ref: "#/definitions/EPMFounding",
+              description: "Sourced organization founding year (ENTITY_TYPE Organization only).\nAbsent when unknown; never guessed. Inside the signed preimage\n(CANONICAL_SERIALIZATION.md rule 10).",
+              "x-flatbuffer-type": "EPMFounding"
             }
           },
           additionalProperties: false
@@ -1050891,6 +1055745,10 @@ assumptions".`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               },
               "x-flatbuffer-default": "UNKNOWN"
@@ -1051028,6 +1055886,10 @@ assumptions".`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               },
               "x-flatbuffer-default": "UNKNOWN"
@@ -1073806,6 +1078668,18 @@ header, e.g. "1.324.2".`,
                 },
                 PYTHON_3: {
                   value: 1
+                },
+                JAVASCRIPT: {
+                  value: 2
+                },
+                TYPESCRIPT: {
+                  value: 3
+                },
+                C: {
+                  value: 4
+                },
+                CPP: {
+                  value: 5
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -1123296,6 +1128170,10 @@ Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scena
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               },
               "x-flatbuffer-default": "UNKNOWN"
@@ -1181622,7 +1186500,8 @@ stated.`,
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1181647,6 +1186526,10 @@ stated.`,
             },
             UNKNOWN: {
               value: 6
+            },
+            LINEAR: {
+              value: 7,
+              description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
             }
           }
         },
@@ -1182089,6 +1186972,10 @@ stated.`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               }
             },
@@ -1182184,6 +1187071,70 @@ stated.`,
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream.",
+              "x-flatbuffer-type": "string"
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                LHCP: {
+                  value: 0
+                },
+                RHCP: {
+                  value: 1
+                },
+                LINEAR_H: {
+                  value: 2
+                },
+                LINEAR_V: {
+                  value: 3
+                },
+                DUAL: {
+                  value: 4
+                },
+                CROSS: {
+                  value: 5
+                },
+                UNKNOWN: {
+                  value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.',
               "x-flatbuffer-type": "string"
             }
           },
@@ -1183089,7 +1188040,8 @@ stated.`,
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1183114,6 +1188066,10 @@ stated.`,
             },
             UNKNOWN: {
               value: 6
+            },
+            LINEAR: {
+              value: 7,
+              description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
             }
           }
         },
@@ -1184317,6 +1189273,10 @@ stated.`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               }
             },
@@ -1184412,6 +1189372,70 @@ stated.`,
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream.",
+              "x-flatbuffer-type": "string"
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                LHCP: {
+                  value: 0
+                },
+                RHCP: {
+                  value: 1
+                },
+                LINEAR_H: {
+                  value: 2
+                },
+                LINEAR_V: {
+                  value: 3
+                },
+                DUAL: {
+                  value: 4
+                },
+                CROSS: {
+                  value: 5
+                },
+                UNKNOWN: {
+                  value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.',
               "x-flatbuffer-type": "string"
             }
           },
@@ -1185237,6 +1190261,10 @@ stated.`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               },
               "x-flatbuffer-default": "UNKNOWN"
@@ -1189060,7 +1194088,8 @@ stated.`,
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1189085,6 +1194114,10 @@ stated.`,
             },
             UNKNOWN: {
               value: 6
+            },
+            LINEAR: {
+              value: 7,
+              description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
             }
           }
         },
@@ -1189882,6 +1194915,10 @@ stated.`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               }
             },
@@ -1189977,6 +1195014,70 @@ stated.`,
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream.",
+              "x-flatbuffer-type": "string"
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                LHCP: {
+                  value: 0
+                },
+                RHCP: {
+                  value: 1
+                },
+                LINEAR_H: {
+                  value: 2
+                },
+                LINEAR_V: {
+                  value: 3
+                },
+                DUAL: {
+                  value: 4
+                },
+                CROSS: {
+                  value: 5
+                },
+                UNKNOWN: {
+                  value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.',
               "x-flatbuffer-type": "string"
             }
           },
@@ -1191866,7 +1196967,8 @@ stated.`,
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1191891,6 +1196993,10 @@ stated.`,
             },
             UNKNOWN: {
               value: 6
+            },
+            LINEAR: {
+              value: 7,
+              description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
             }
           }
         },
@@ -1193230,6 +1198336,10 @@ stated.`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               }
             },
@@ -1193325,6 +1198435,70 @@ stated.`,
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream.",
+              "x-flatbuffer-type": "string"
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                LHCP: {
+                  value: 0
+                },
+                RHCP: {
+                  value: 1
+                },
+                LINEAR_H: {
+                  value: 2
+                },
+                LINEAR_V: {
+                  value: 3
+                },
+                DUAL: {
+                  value: 4
+                },
+                CROSS: {
+                  value: 5
+                },
+                UNKNOWN: {
+                  value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.',
               "x-flatbuffer-type": "string"
             }
           },
@@ -1194150,6 +1199324,10 @@ stated.`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               },
               "x-flatbuffer-default": "UNKNOWN"
@@ -1264515,7 +1269693,8 @@ free text.`,
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1264540,6 +1269719,10 @@ free text.`,
             },
             UNKNOWN: {
               value: 6
+            },
+            LINEAR: {
+              value: 7,
+              description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
             }
           }
         },
@@ -1266648,6 +1271831,10 @@ turned into a number.`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               }
             },
@@ -1266743,6 +1271930,70 @@ turned into a number.`,
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream.",
+              "x-flatbuffer-type": "string"
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                LHCP: {
+                  value: 0
+                },
+                RHCP: {
+                  value: 1
+                },
+                LINEAR_H: {
+                  value: 2
+                },
+                LINEAR_V: {
+                  value: 3
+                },
+                DUAL: {
+                  value: 4
+                },
+                CROSS: {
+                  value: 5
+                },
+                UNKNOWN: {
+                  value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.',
               "x-flatbuffer-type": "string"
             }
           },
@@ -1269070,6 +1274321,10 @@ turned into a number.`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               },
               "x-flatbuffer-default": "UNKNOWN"
@@ -1281686,7 +1286941,8 @@ loadout's identity across versions. Recommended form: "<CONFIG_ID>@<host field v
             "LINEAR_V",
             "DUAL",
             "CROSS",
-            "UNKNOWN"
+            "UNKNOWN",
+            "LINEAR"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1281711,6 +1286967,10 @@ loadout's identity across versions. Recommended form: "<CONFIG_ID>@<host field v
             },
             UNKNOWN: {
               value: 6
+            },
+            LINEAR: {
+              value: 7,
+              description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
             }
           }
         },
@@ -1283731,6 +1288991,10 @@ turned into a number.`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               }
             },
@@ -1283826,6 +1289090,70 @@ turned into a number.`,
             CITATION: {
               type: "string",
               description: "Attribution/citation string the source license requires this record to\ncarry downstream.",
+              "x-flatbuffer-type": "string"
+            },
+            RX_POWER_MIN: {
+              type: "number",
+              description: "Guaranteed minimum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_POWER_MAX: {
+              type: "number",
+              description: "Expected maximum user-received power at the output of the reference\nuser receiving antenna under the stated reference conditions (dBW).\n0.0 when not stated.",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_ANTENNA_GAIN: {
+              type: "number",
+              description: "Reference user receiving antenna gain for RX_POWER_MIN and\nRX_POWER_MAX (dBi).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_POLARIZATION: {
+              $ref: "#/definitions/rfPolarization",
+              description: "Reference user receiving antenna polarization for RX_POWER_MIN and\nRX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization\nordinal 0 is LHCP.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                LHCP: {
+                  value: 0
+                },
+                RHCP: {
+                  value: 1
+                },
+                LINEAR_H: {
+                  value: 2
+                },
+                LINEAR_V: {
+                  value: 3
+                },
+                DUAL: {
+                  value: 4
+                },
+                CROSS: {
+                  value: 5
+                },
+                UNKNOWN: {
+                  value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            RX_MIN_ELEVATION: {
+              type: "number",
+              description: "Minimum space-vehicle elevation angle above the user horizon for which\nRX_POWER_MIN and RX_POWER_MAX apply (degrees).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_BANDWIDTH: {
+              type: "number",
+              description: "Reference receiver passband bandwidth over which RX_POWER_MIN and\nRX_POWER_MAX are stated (MHz).",
+              "x-flatbuffer-type": "double"
+            },
+            RX_REF_CONDITIONS: {
+              type: "string",
+              description: 'Free-text reference conditions under which RX_POWER_MIN and\nRX_POWER_MAX are stated (e.g., "near ground, worst normal\norientation"). CITATION carries the governing interface specification\ndocument and section.',
               "x-flatbuffer-type": "string"
             }
           },
@@ -1286153,6 +1291481,10 @@ turned into a number.`,
                 },
                 UNKNOWN: {
                   value: 6
+                },
+                LINEAR: {
+                  value: 7,
+                  description: "Linear polarization without a fixed horizontal or vertical axis (e.g., an orientation-agnostic linearly polarized reference antenna)."
                 }
               },
               "x-flatbuffer-default": "UNKNOWN"
@@ -1312582,6 +1317914,84 @@ verbatim what that source states about itself.`,
             }
           }
         },
+        epmSizeBasis: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "EMPLOYEES",
+            "ANNUAL_REVENUE_USD",
+            "SATELLITES_OPERATED",
+            "LAUNCHES"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated"
+            },
+            EMPLOYEES: {
+              value: 1,
+              description: "Employee headcount (whole count of personnel)"
+            },
+            ANNUAL_REVENUE_USD: {
+              value: 2,
+              description: "Annual revenue in whole United States dollars (USD)"
+            },
+            SATELLITES_OPERATED: {
+              value: 3,
+              description: "Number of active spacecraft operated by the organization"
+            },
+            LAUNCHES: {
+              value: 4,
+              description: "Cumulative orbital launch attempts conducted as launch provider"
+            }
+          }
+        },
+        epmSizeTier: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "STARTUP_SEED",
+            "STARTUP_GROWTH",
+            "SMALL",
+            "MID",
+            "LARGE",
+            "PRIME"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated or no sourced basis available"
+            },
+            STARTUP_SEED: {
+              value: 1,
+              description: "Seed-stage startup"
+            },
+            STARTUP_GROWTH: {
+              value: 2,
+              description: "Growth-stage startup"
+            },
+            SMALL: {
+              value: 3,
+              description: "Small organization"
+            },
+            MID: {
+              value: 4,
+              description: "Mid-size organization"
+            },
+            LARGE: {
+              value: 5,
+              description: "Large organization"
+            },
+            PRIME: {
+              value: 6,
+              description: "Major prime contractor or top-scale enterprise"
+            }
+          }
+        },
         screeningVolumeShape: {
           type: "string",
           enum: [
@@ -1320080,6 +1325490,137 @@ compressed). Nothing hashes the payload before the protocol hash.`,
           },
           additionalProperties: false
         },
+        EPMOrganizationSize: {
+          type: "object",
+          description: "Sourced organization size assessment: a tier grounded in an explicit\nquantitative basis value and its provenance. Every figure MUST come from\na cited public source; absent on EPM when no sourced figure is available.",
+          properties: {
+            TIER: {
+              $ref: "#/definitions/epmSizeTier",
+              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated or no sourced basis available"
+                },
+                STARTUP_SEED: {
+                  value: 1,
+                  description: "Seed-stage startup"
+                },
+                STARTUP_GROWTH: {
+                  value: 2,
+                  description: "Growth-stage startup"
+                },
+                SMALL: {
+                  value: 3,
+                  description: "Small organization"
+                },
+                MID: {
+                  value: 4,
+                  description: "Mid-size organization"
+                },
+                LARGE: {
+                  value: 5,
+                  description: "Large organization"
+                },
+                PRIME: {
+                  value: 6,
+                  description: "Major prime contractor or top-scale enterprise"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            BASIS: {
+              $ref: "#/definitions/epmSizeBasis",
+              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated"
+                },
+                EMPLOYEES: {
+                  value: 1,
+                  description: "Employee headcount (whole count of personnel)"
+                },
+                ANNUAL_REVENUE_USD: {
+                  value: 2,
+                  description: "Annual revenue in whole United States dollars (USD)"
+                },
+                SATELLITES_OPERATED: {
+                  value: 3,
+                  description: "Number of active spacecraft operated by the organization"
+                },
+                LAUNCHES: {
+                  value: 4,
+                  description: "Cumulative orbital launch attempts conducted as launch provider"
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            BASIS_VALUE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated.",
+              "x-flatbuffer-type": "uint64",
+              "x-flatbuffer-default": "0"
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The figure verbatim as the source states it (e.g., "420 employees",\n"$4.2 billion FY2025", "184 active satellites").',
+              "x-flatbuffer-type": "string"
+            },
+            AS_OF: {
+              type: "string",
+              description: 'Effective date or reporting period the figure describes, ISO 8601\n(e.g., "2025", "2025-12-31", or RFC 3339 UTC timestamp). Empty when the\nsource states no effective date.',
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the public filing, registry record, or official page from\nwhich the figure was read.",
+              "x-flatbuffer-type": "string"
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the figure was retrieved from SOURCE_URL.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        EPMFounding: {
+          type: "object",
+          description: "Sourced founding year of an organization. Absent on EPM when unknown;\nnever guessed.",
+          properties: {
+            YEAR: {
+              type: "integer",
+              minimum: 0,
+              maximum: 65535,
+              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated.",
+              "x-flatbuffer-type": "uint16",
+              "x-flatbuffer-default": "0"
+            },
+            STATED_VALUE: {
+              type: "string",
+              description: 'The founding date or year verbatim as the source states it (e.g.,\n"1958-07-29", "2002").',
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Exact URL of the corporate registry record, official filing, or\norganization page from which the founding year was read.",
+              "x-flatbuffer-type": "string"
+            },
+            RETRIEVED_AT: {
+              type: "string",
+              description: "RFC 3339 UTC timestamp when the founding year was retrieved from\nSOURCE_URL.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         EPM: {
           type: "object",
           description: "Entity Profile Message",
@@ -1320333,6 +1325874,16 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               type: "string",
               description: "IPFS CID of the entity's profile photo or logo, decoupling large images\nfrom inline `PHOTO` data URIs to avoid 64 KiB transport payload limits.",
               "x-flatbuffer-type": "string"
+            },
+            ORGANIZATION_SIZE: {
+              $ref: "#/definitions/EPMOrganizationSize",
+              description: "Sourced organization size tier and quantitative basis (ENTITY_TYPE\nOrganization only). Absent when no sourced size figure is available;\nnever guessed. Inside the signed preimage (CANONICAL_SERIALIZATION.md\nrule 10).",
+              "x-flatbuffer-type": "EPMOrganizationSize"
+            },
+            FOUNDING: {
+              $ref: "#/definitions/EPMFounding",
+              description: "Sourced organization founding year (ENTITY_TYPE Organization only).\nAbsent when unknown; never guessed. Inside the signed preimage\n(CANONICAL_SERIALIZATION.md rule 10).",
+              "x-flatbuffer-type": "EPMFounding"
             }
           },
           additionalProperties: false

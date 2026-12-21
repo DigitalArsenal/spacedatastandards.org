@@ -31,7 +31,7 @@
     },
     "gncBindingLanguage" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "PYTHON_3"]
+      "enum": ["UNSPECIFIED", "PYTHON_3", "JAVASCRIPT", "TYPESCRIPT", "C", "CPP"]
     },
     "gncBindingPhase" : {
       "type" : "string",

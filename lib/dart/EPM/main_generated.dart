@@ -265,6 +265,129 @@ class _epmKeyRoleReader extends fb.Reader<epmKeyRole> {
       epmKeyRole.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  Quantitative basis on which an organization's size metric and size tier
+///  are stated. ORDINALS ARE WIRE VALUES: members are appended only, never
+///  reordered or reused.
+enum epmSizeBasis {
+  UNSPECIFIED(0),
+  EMPLOYEES(1),
+  ANNUAL_REVENUE_USD(2),
+  SATELLITES_OPERATED(3),
+  LAUNCHES(4);
+
+  final int value;
+  const epmSizeBasis(this.value);
+
+  factory epmSizeBasis.fromValue(int value) {
+    switch (value) {
+      case 0: return epmSizeBasis.UNSPECIFIED;
+      case 1: return epmSizeBasis.EMPLOYEES;
+      case 2: return epmSizeBasis.ANNUAL_REVENUE_USD;
+      case 3: return epmSizeBasis.SATELLITES_OPERATED;
+      case 4: return epmSizeBasis.LAUNCHES;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static epmSizeBasis? _createOrNull(int? value) =>
+      value == null ? null : epmSizeBasis.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 4;
+  static const fb.Reader<epmSizeBasis> reader = _epmSizeBasisReader();
+}
+
+class _epmSizeBasisReader extends fb.Reader<epmSizeBasis> {
+  const _epmSizeBasisReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  epmSizeBasis read(fb.BufferContext bc, int offset) =>
+      epmSizeBasis.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  Coarse organization size tier, ordered strictly small to large.
+///  ORDINALS ARE WIRE VALUES: members are appended only, never reordered or
+///  reused.
+///
+///  A tier MUST be derived from a sourced quantitative metric in
+///  EPMOrganizationSize using these normative thresholds (never guessed;
+///  omit ORGANIZATION_SIZE or leave TIER UNSPECIFIED when no sourced basis
+///  is available):
+///  - EMPLOYEES (headcount):
+///      STARTUP_SEED:    1 to 14
+///      STARTUP_GROWTH:  15 to 49
+///      SMALL:           50 to 499
+///      MID:             500 to 4,999
+///      LARGE:           5,000 to 24,999
+///      PRIME:           25,000 or more
+///  - ANNUAL_REVENUE_USD (whole USD per fiscal year):
+///      STARTUP_SEED:    1 to 1,999,999
+///      STARTUP_GROWTH:  2,000,000 to 9,999,999
+///      SMALL:           10,000,000 to 99,999,999
+///      MID:             100,000,000 to 999,999,999
+///      LARGE:           1,000,000,000 to 9,999,999,999
+///      PRIME:           10,000,000,000 or more
+///  - SATELLITES_OPERATED (active spacecraft):
+///      STARTUP_SEED:    1 to 2
+///      STARTUP_GROWTH:  3 to 9
+///      SMALL:           10 to 29
+///      MID:             30 to 99
+///      LARGE:           100 to 499
+///      PRIME:           500 or more
+///  - LAUNCHES (cumulative orbital launch attempts):
+///      STARTUP_SEED:    1 to 2
+///      STARTUP_GROWTH:  3 to 9
+///      SMALL:           10 to 24
+///      MID:             25 to 99
+///      LARGE:           100 to 499
+///      PRIME:           500 or more
+enum epmSizeTier {
+  UNSPECIFIED(0),
+  STARTUP_SEED(1),
+  STARTUP_GROWTH(2),
+  SMALL(3),
+  MID(4),
+  LARGE(5),
+  PRIME(6);
+
+  final int value;
+  const epmSizeTier(this.value);
+
+  factory epmSizeTier.fromValue(int value) {
+    switch (value) {
+      case 0: return epmSizeTier.UNSPECIFIED;
+      case 1: return epmSizeTier.STARTUP_SEED;
+      case 2: return epmSizeTier.STARTUP_GROWTH;
+      case 3: return epmSizeTier.SMALL;
+      case 4: return epmSizeTier.MID;
+      case 5: return epmSizeTier.LARGE;
+      case 6: return epmSizeTier.PRIME;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static epmSizeTier? _createOrNull(int? value) =>
+      value == null ? null : epmSizeTier.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 6;
+  static const fb.Reader<epmSizeTier> reader = _epmSizeTierReader();
+}
+
+class _epmSizeTierReader extends fb.Reader<epmSizeTier> {
+  const _epmSizeTierReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  epmSizeTier read(fb.BufferContext bc, int offset) =>
+      epmSizeTier.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  Represents cryptographic key information.
 ///
 ///  The publication paradigm is "literal public keys, not derivation
@@ -1418,6 +1541,286 @@ class EPMContactPointObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  Sourced organization size assessment: a tier grounded in an explicit
+///  quantitative basis value and its provenance. Every figure MUST come from
+///  a cited public source; absent on EPM when no sourced figure is available.
+class EPMOrganizationSize {
+  EPMOrganizationSize._(this._bc, this._bcOffset);
+  factory EPMOrganizationSize(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<EPMOrganizationSize> reader = _EPMOrganizationSizeReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Coarse size tier derived from BASIS and BASIS_VALUE under the normative
+  ///  thresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is
+  ///  recorded or when no tier is assigned.
+  epmSizeTier get TIER => epmSizeTier.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 4, 0));
+  ///  Quantitative basis that BASIS_VALUE measures and that determines TIER.
+  epmSizeBasis get BASIS => epmSizeBasis.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 6, 0));
+  ///  Numeric sort value in the integer unit of BASIS (headcount, whole USD,
+  ///  active spacecraft count, or launch count). 0 means not stated.
+  int get BASIS_VALUE => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 8, 0);
+  int get basisValue => BASIS_VALUE;
+  ///  The figure verbatim as the source states it (e.g., "420 employees",
+  ///  "$4.2 billion FY2025", "184 active satellites").
+  String? get STATED_VALUE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
+  String? get statedValue => STATED_VALUE;
+  ///  Effective date or reporting period the figure describes, ISO 8601
+  ///  (e.g., "2025", "2025-12-31", or RFC 3339 UTC timestamp). Empty when the
+  ///  source states no effective date.
+  String? get AS_OF => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+  String? get asOf => AS_OF;
+  ///  Exact URL of the public filing, registry record, or official page from
+  ///  which the figure was read.
+  String? get SOURCE_URL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 14);
+  String? get sourceUrl => SOURCE_URL;
+  ///  RFC 3339 UTC timestamp when the figure was retrieved from SOURCE_URL.
+  String? get RETRIEVED_AT => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 16);
+  String? get retrievedAt => RETRIEVED_AT;
+
+  @override
+  String toString() {
+    return 'EPMOrganizationSize{TIER: ${TIER}, BASIS: ${BASIS}, basisValue: ${basisValue}, statedValue: ${statedValue}, asOf: ${asOf}, sourceUrl: ${sourceUrl}, retrievedAt: ${retrievedAt}}';
+  }
+}
+
+class _EPMOrganizationSizeReader extends fb.TableReader<EPMOrganizationSize> {
+  const _EPMOrganizationSizeReader();
+
+  @override
+  EPMOrganizationSize createObject(fb.BufferContext bc, int offset) =>
+    EPMOrganizationSize._(bc, offset);
+}
+
+class EPMOrganizationSizeBuilder {
+  EPMOrganizationSizeBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(7);
+  }
+
+  int addTier(epmSizeTier? TIER) {
+    fbBuilder.addInt8(0, TIER?.value);
+    return fbBuilder.offset;
+  }
+  int addBasis(epmSizeBasis? BASIS) {
+    fbBuilder.addInt8(1, BASIS?.value);
+    return fbBuilder.offset;
+  }
+  int addBasisValue(int? BASIS_VALUE) {
+    fbBuilder.addUint64(2, BASIS_VALUE);
+    return fbBuilder.offset;
+  }
+  int addStatedValueOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addAsOfOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addSourceUrlOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+  int addRetrievedAtOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class EPMOrganizationSizeObjectBuilder extends fb.ObjectBuilder {
+  final epmSizeTier? _TIER;
+  final epmSizeBasis? _BASIS;
+  final int? _BASIS_VALUE;
+  final String? _STATED_VALUE;
+  final String? _AS_OF;
+  final String? _SOURCE_URL;
+  final String? _RETRIEVED_AT;
+
+  EPMOrganizationSizeObjectBuilder({
+    epmSizeTier? TIER,
+    epmSizeBasis? BASIS,
+    int? BASIS_VALUE,
+    int? basisValue,
+    String? STATED_VALUE,
+    String? statedValue,
+    String? AS_OF,
+    String? asOf,
+    String? SOURCE_URL,
+    String? sourceUrl,
+    String? RETRIEVED_AT,
+    String? retrievedAt,
+  })
+      : _TIER = TIER,
+        _BASIS = BASIS,
+        _BASIS_VALUE = basisValue ?? BASIS_VALUE,
+        _STATED_VALUE = statedValue ?? STATED_VALUE,
+        _AS_OF = asOf ?? AS_OF,
+        _SOURCE_URL = sourceUrl ?? SOURCE_URL,
+        _RETRIEVED_AT = retrievedAt ?? RETRIEVED_AT;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? STATED_VALUEOffset = _STATED_VALUE == null ? null
+        : fbBuilder.writeString(_STATED_VALUE!);
+    final int? AS_OFOffset = _AS_OF == null ? null
+        : fbBuilder.writeString(_AS_OF!);
+    final int? SOURCE_URLOffset = _SOURCE_URL == null ? null
+        : fbBuilder.writeString(_SOURCE_URL!);
+    final int? RETRIEVED_ATOffset = _RETRIEVED_AT == null ? null
+        : fbBuilder.writeString(_RETRIEVED_AT!);
+    fbBuilder.startTable(7);
+    fbBuilder.addInt8(0, _TIER?.value);
+    fbBuilder.addInt8(1, _BASIS?.value);
+    fbBuilder.addUint64(2, _BASIS_VALUE);
+    fbBuilder.addOffset(3, STATED_VALUEOffset);
+    fbBuilder.addOffset(4, AS_OFOffset);
+    fbBuilder.addOffset(5, SOURCE_URLOffset);
+    fbBuilder.addOffset(6, RETRIEVED_ATOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Sourced founding year of an organization. Absent on EPM when unknown;
+///  never guessed.
+class EPMFounding {
+  EPMFounding._(this._bc, this._bcOffset);
+  factory EPMFounding(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<EPMFounding> reader = _EPMFoundingReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Four-digit Gregorian calendar year in which the organization was
+  ///  founded (e.g., 1958, 2002). 0 means not stated.
+  int get YEAR => const fb.Uint16Reader().vTableGet(_bc, _bcOffset, 4, 0);
+  ///  The founding date or year verbatim as the source states it (e.g.,
+  ///  "1958-07-29", "2002").
+  String? get STATED_VALUE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get statedValue => STATED_VALUE;
+  ///  Exact URL of the corporate registry record, official filing, or
+  ///  organization page from which the founding year was read.
+  String? get SOURCE_URL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  String? get sourceUrl => SOURCE_URL;
+  ///  RFC 3339 UTC timestamp when the founding year was retrieved from
+  ///  SOURCE_URL.
+  String? get RETRIEVED_AT => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
+  String? get retrievedAt => RETRIEVED_AT;
+
+  @override
+  String toString() {
+    return 'EPMFounding{YEAR: ${YEAR}, statedValue: ${statedValue}, sourceUrl: ${sourceUrl}, retrievedAt: ${retrievedAt}}';
+  }
+}
+
+class _EPMFoundingReader extends fb.TableReader<EPMFounding> {
+  const _EPMFoundingReader();
+
+  @override
+  EPMFounding createObject(fb.BufferContext bc, int offset) =>
+    EPMFounding._(bc, offset);
+}
+
+class EPMFoundingBuilder {
+  EPMFoundingBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(4);
+  }
+
+  int addYear(int? YEAR) {
+    fbBuilder.addUint16(0, YEAR);
+    return fbBuilder.offset;
+  }
+  int addStatedValueOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addSourceUrlOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addRetrievedAtOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class EPMFoundingObjectBuilder extends fb.ObjectBuilder {
+  final int? _YEAR;
+  final String? _STATED_VALUE;
+  final String? _SOURCE_URL;
+  final String? _RETRIEVED_AT;
+
+  EPMFoundingObjectBuilder({
+    int? YEAR,
+    String? STATED_VALUE,
+    String? statedValue,
+    String? SOURCE_URL,
+    String? sourceUrl,
+    String? RETRIEVED_AT,
+    String? retrievedAt,
+  })
+      : _YEAR = YEAR,
+        _STATED_VALUE = statedValue ?? STATED_VALUE,
+        _SOURCE_URL = sourceUrl ?? SOURCE_URL,
+        _RETRIEVED_AT = retrievedAt ?? RETRIEVED_AT;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? STATED_VALUEOffset = _STATED_VALUE == null ? null
+        : fbBuilder.writeString(_STATED_VALUE!);
+    final int? SOURCE_URLOffset = _SOURCE_URL == null ? null
+        : fbBuilder.writeString(_SOURCE_URL!);
+    final int? RETRIEVED_ATOffset = _RETRIEVED_AT == null ? null
+        : fbBuilder.writeString(_RETRIEVED_AT!);
+    fbBuilder.startTable(4);
+    fbBuilder.addUint16(0, _YEAR);
+    fbBuilder.addOffset(1, STATED_VALUEOffset);
+    fbBuilder.addOffset(2, SOURCE_URLOffset);
+    fbBuilder.addOffset(3, RETRIEVED_ATOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Entity Profile Message
 class EPM {
   EPM._(this._bc, this._bcOffset);
@@ -1564,10 +1967,20 @@ class EPM {
   ///  from inline `PHOTO` data URIs to avoid 64 KiB transport payload limits.
   String? get PHOTO_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 74);
   String? get photoCid => PHOTO_CID;
+  ///  Sourced organization size tier and quantitative basis (ENTITY_TYPE
+  ///  Organization only). Absent when no sourced size figure is available;
+  ///  never guessed. Inside the signed preimage (CANONICAL_SERIALIZATION.md
+  ///  rule 10).
+  EPMOrganizationSize? get ORGANIZATION_SIZE => EPMOrganizationSize.reader.vTableGetNullable(_bc, _bcOffset, 76);
+  EPMOrganizationSize? get organizationSize => ORGANIZATION_SIZE;
+  ///  Sourced organization founding year (ENTITY_TYPE Organization only).
+  ///  Absent when unknown; never guessed. Inside the signed preimage
+  ///  (CANONICAL_SERIALIZATION.md rule 10).
+  EPMFounding? get FOUNDING => EPMFounding.reader.vTableGetNullable(_bc, _bcOffset, 78);
 
   @override
   String toString() {
-    return 'EPM{DN: ${DN}, legalName: ${legalName}, familyName: ${familyName}, givenName: ${givenName}, additionalName: ${additionalName}, honorificPrefix: ${honorificPrefix}, honorificSuffix: ${honorificSuffix}, jobTitle: ${jobTitle}, OCCUPATION: ${OCCUPATION}, ADDRESS: ${ADDRESS}, alternateNames: ${alternateNames}, EMAIL: ${EMAIL}, TELEPHONE: ${TELEPHONE}, KEYS: ${KEYS}, multiformatAddress: ${multiformatAddress}, SIGNATURE: ${SIGNATURE}, signatureTimestamp: ${signatureTimestamp}, chainProofs: ${chainProofs}, entityType: ${entityType}, signatureAlgorithm: ${signatureAlgorithm}, domainProofs: ${domainProofs}, PHOTO: ${PHOTO}, organizationId: ${organizationId}, WEBSITE: ${WEBSITE}, externalIdentifiers: ${externalIdentifiers}, organizationRoles: ${organizationRoles}, parentOrganizationId: ${parentOrganizationId}, organizationStatus: ${organizationStatus}, logoProvenance: ${logoProvenance}, contactPoints: ${contactPoints}, revisionSeq: ${revisionSeq}, previousEpmCid: ${previousEpmCid}, expiresAtMs: ${expiresAtMs}, REVOKED: ${REVOKED}, transportBindingSignature: ${transportBindingSignature}, photoCid: ${photoCid}}';
+    return 'EPM{DN: ${DN}, legalName: ${legalName}, familyName: ${familyName}, givenName: ${givenName}, additionalName: ${additionalName}, honorificPrefix: ${honorificPrefix}, honorificSuffix: ${honorificSuffix}, jobTitle: ${jobTitle}, OCCUPATION: ${OCCUPATION}, ADDRESS: ${ADDRESS}, alternateNames: ${alternateNames}, EMAIL: ${EMAIL}, TELEPHONE: ${TELEPHONE}, KEYS: ${KEYS}, multiformatAddress: ${multiformatAddress}, SIGNATURE: ${SIGNATURE}, signatureTimestamp: ${signatureTimestamp}, chainProofs: ${chainProofs}, entityType: ${entityType}, signatureAlgorithm: ${signatureAlgorithm}, domainProofs: ${domainProofs}, PHOTO: ${PHOTO}, organizationId: ${organizationId}, WEBSITE: ${WEBSITE}, externalIdentifiers: ${externalIdentifiers}, organizationRoles: ${organizationRoles}, parentOrganizationId: ${parentOrganizationId}, organizationStatus: ${organizationStatus}, logoProvenance: ${logoProvenance}, contactPoints: ${contactPoints}, revisionSeq: ${revisionSeq}, previousEpmCid: ${previousEpmCid}, expiresAtMs: ${expiresAtMs}, REVOKED: ${REVOKED}, transportBindingSignature: ${transportBindingSignature}, photoCid: ${photoCid}, organizationSize: ${organizationSize}, FOUNDING: ${FOUNDING}}';
   }
 }
 
@@ -1585,7 +1998,7 @@ class EPMBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(36);
+    fbBuilder.startTable(38);
   }
 
   int addDnOffset(int? offset) {
@@ -1732,6 +2145,14 @@ class EPMBuilder {
     fbBuilder.addOffset(35, offset);
     return fbBuilder.offset;
   }
+  int addOrganizationSizeOffset(int? offset) {
+    fbBuilder.addOffset(36, offset);
+    return fbBuilder.offset;
+  }
+  int addFoundingOffset(int? offset) {
+    fbBuilder.addOffset(37, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1775,6 +2196,8 @@ class EPMObjectBuilder extends fb.ObjectBuilder {
   final bool? _REVOKED;
   final List<int>? _TRANSPORT_BINDING_SIGNATURE;
   final String? _PHOTO_CID;
+  final EPMOrganizationSizeObjectBuilder? _ORGANIZATION_SIZE;
+  final EPMFoundingObjectBuilder? _FOUNDING;
 
   EPMObjectBuilder({
     String? DN,
@@ -1839,6 +2262,9 @@ class EPMObjectBuilder extends fb.ObjectBuilder {
     List<int>? transportBindingSignature,
     String? PHOTO_CID,
     String? photoCid,
+    EPMOrganizationSizeObjectBuilder? ORGANIZATION_SIZE,
+    EPMOrganizationSizeObjectBuilder? organizationSize,
+    EPMFoundingObjectBuilder? FOUNDING,
   })
       : _DN = DN,
         _LEGAL_NAME = legalName ?? LEGAL_NAME,
@@ -1875,7 +2301,9 @@ class EPMObjectBuilder extends fb.ObjectBuilder {
         _EXPIRES_AT_MS = expiresAtMs ?? EXPIRES_AT_MS,
         _REVOKED = REVOKED,
         _TRANSPORT_BINDING_SIGNATURE = transportBindingSignature ?? TRANSPORT_BINDING_SIGNATURE,
-        _PHOTO_CID = photoCid ?? PHOTO_CID;
+        _PHOTO_CID = photoCid ?? PHOTO_CID,
+        _ORGANIZATION_SIZE = organizationSize ?? ORGANIZATION_SIZE,
+        _FOUNDING = FOUNDING;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1938,7 +2366,9 @@ class EPMObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeListUint8(_TRANSPORT_BINDING_SIGNATURE!);
     final int? PHOTO_CIDOffset = _PHOTO_CID == null ? null
         : fbBuilder.writeString(_PHOTO_CID!);
-    fbBuilder.startTable(36);
+    final int? ORGANIZATION_SIZEOffset = _ORGANIZATION_SIZE?.getOrCreateOffset(fbBuilder);
+    final int? FOUNDINGOffset = _FOUNDING?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(38);
     fbBuilder.addOffset(0, DNOffset);
     fbBuilder.addOffset(1, LEGAL_NAMEOffset);
     fbBuilder.addOffset(2, FAMILY_NAMEOffset);
@@ -1975,6 +2405,8 @@ class EPMObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addBool(33, _REVOKED);
     fbBuilder.addOffset(34, TRANSPORT_BINDING_SIGNATUREOffset);
     fbBuilder.addOffset(35, PHOTO_CIDOffset);
+    fbBuilder.addOffset(36, ORGANIZATION_SIZEOffset);
+    fbBuilder.addOffset(37, FOUNDINGOffset);
     return fbBuilder.endTable();
   }
 

@@ -2,11 +2,16 @@
 
 /**
  * The language of the function supplied by the corresponding $FIL.
+ * Append new values only; ordinals are wire values.
  */
 @Suppress("unused")
 class gncBindingLanguage private constructor() {
     companion object {
         const val UNSPECIFIED: Byte = 0
         const val PYTHON_3: Byte = 1
+        const val JAVASCRIPT: Byte = 2
+        const val TYPESCRIPT: Byte = 3
+        const val C: Byte = 4
+        const val CPP: Byte = 5
     }
 }

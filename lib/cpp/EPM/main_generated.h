@@ -34,6 +34,12 @@ struct EPMLogoProvenanceBuilder;
 struct EPMContactPoint;
 struct EPMContactPointBuilder;
 
+struct EPMOrganizationSize;
+struct EPMOrganizationSizeBuilder;
+
+struct EPMFounding;
+struct EPMFoundingBuilder;
+
 struct EPM;
 struct EPMBuilder;
 
@@ -326,6 +332,141 @@ inline const char *EnumNameepmKeyRole(epmKeyRole e) {
   if (::flatbuffers::IsOutRange(e, epmKeyRole_UNSPECIFIED, epmKeyRole_PUBLICATION_SIGNING)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesepmKeyRole()[index];
+}
+
+/// Quantitative basis on which an organization's size metric and size tier
+/// are stated. ORDINALS ARE WIRE VALUES: members are appended only, never
+/// reordered or reused.
+enum epmSizeBasis : int8_t {
+  /// Not stated
+  epmSizeBasis_UNSPECIFIED = 0,
+  /// Employee headcount (whole count of personnel)
+  epmSizeBasis_EMPLOYEES = 1,
+  /// Annual revenue in whole United States dollars (USD)
+  epmSizeBasis_ANNUAL_REVENUE_USD = 2,
+  /// Number of active spacecraft operated by the organization
+  epmSizeBasis_SATELLITES_OPERATED = 3,
+  /// Cumulative orbital launch attempts conducted as launch provider
+  epmSizeBasis_LAUNCHES = 4,
+  epmSizeBasis_MIN = epmSizeBasis_UNSPECIFIED,
+  epmSizeBasis_MAX = epmSizeBasis_LAUNCHES
+};
+
+inline const epmSizeBasis (&EnumValuesepmSizeBasis())[5] {
+  static const epmSizeBasis values[] = {
+    epmSizeBasis_UNSPECIFIED,
+    epmSizeBasis_EMPLOYEES,
+    epmSizeBasis_ANNUAL_REVENUE_USD,
+    epmSizeBasis_SATELLITES_OPERATED,
+    epmSizeBasis_LAUNCHES
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesepmSizeBasis() {
+  static const char * const names[6] = {
+    "UNSPECIFIED",
+    "EMPLOYEES",
+    "ANNUAL_REVENUE_USD",
+    "SATELLITES_OPERATED",
+    "LAUNCHES",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameepmSizeBasis(epmSizeBasis e) {
+  if (::flatbuffers::IsOutRange(e, epmSizeBasis_UNSPECIFIED, epmSizeBasis_LAUNCHES)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesepmSizeBasis()[index];
+}
+
+/// Coarse organization size tier, ordered strictly small to large.
+/// ORDINALS ARE WIRE VALUES: members are appended only, never reordered or
+/// reused.
+///
+/// A tier MUST be derived from a sourced quantitative metric in
+/// EPMOrganizationSize using these normative thresholds (never guessed;
+/// omit ORGANIZATION_SIZE or leave TIER UNSPECIFIED when no sourced basis
+/// is available):
+/// - EMPLOYEES (headcount):
+///     STARTUP_SEED:    1 to 14
+///     STARTUP_GROWTH:  15 to 49
+///     SMALL:           50 to 499
+///     MID:             500 to 4,999
+///     LARGE:           5,000 to 24,999
+///     PRIME:           25,000 or more
+/// - ANNUAL_REVENUE_USD (whole USD per fiscal year):
+///     STARTUP_SEED:    1 to 1,999,999
+///     STARTUP_GROWTH:  2,000,000 to 9,999,999
+///     SMALL:           10,000,000 to 99,999,999
+///     MID:             100,000,000 to 999,999,999
+///     LARGE:           1,000,000,000 to 9,999,999,999
+///     PRIME:           10,000,000,000 or more
+/// - SATELLITES_OPERATED (active spacecraft):
+///     STARTUP_SEED:    1 to 2
+///     STARTUP_GROWTH:  3 to 9
+///     SMALL:           10 to 29
+///     MID:             30 to 99
+///     LARGE:           100 to 499
+///     PRIME:           500 or more
+/// - LAUNCHES (cumulative orbital launch attempts):
+///     STARTUP_SEED:    1 to 2
+///     STARTUP_GROWTH:  3 to 9
+///     SMALL:           10 to 24
+///     MID:             25 to 99
+///     LARGE:           100 to 499
+///     PRIME:           500 or more
+enum epmSizeTier : int8_t {
+  /// Not stated or no sourced basis available
+  epmSizeTier_UNSPECIFIED = 0,
+  /// Seed-stage startup
+  epmSizeTier_STARTUP_SEED = 1,
+  /// Growth-stage startup
+  epmSizeTier_STARTUP_GROWTH = 2,
+  /// Small organization
+  epmSizeTier_SMALL = 3,
+  /// Mid-size organization
+  epmSizeTier_MID = 4,
+  /// Large organization
+  epmSizeTier_LARGE = 5,
+  /// Major prime contractor or top-scale enterprise
+  epmSizeTier_PRIME = 6,
+  epmSizeTier_MIN = epmSizeTier_UNSPECIFIED,
+  epmSizeTier_MAX = epmSizeTier_PRIME
+};
+
+inline const epmSizeTier (&EnumValuesepmSizeTier())[7] {
+  static const epmSizeTier values[] = {
+    epmSizeTier_UNSPECIFIED,
+    epmSizeTier_STARTUP_SEED,
+    epmSizeTier_STARTUP_GROWTH,
+    epmSizeTier_SMALL,
+    epmSizeTier_MID,
+    epmSizeTier_LARGE,
+    epmSizeTier_PRIME
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesepmSizeTier() {
+  static const char * const names[8] = {
+    "UNSPECIFIED",
+    "STARTUP_SEED",
+    "STARTUP_GROWTH",
+    "SMALL",
+    "MID",
+    "LARGE",
+    "PRIME",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameepmSizeTier(epmSizeTier e) {
+  if (::flatbuffers::IsOutRange(e, epmSizeTier_UNSPECIFIED, epmSizeTier_PRIME)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesepmSizeTier()[index];
 }
 
 /// Represents cryptographic key information.
@@ -1419,6 +1560,255 @@ inline ::flatbuffers::Offset<EPMContactPoint> CreateEPMContactPointDirect(
       SOURCE_URL__);
 }
 
+/// Sourced organization size assessment: a tier grounded in an explicit
+/// quantitative basis value and its provenance. Every figure MUST come from
+/// a cited public source; absent on EPM when no sourced figure is available.
+struct EPMOrganizationSize FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef EPMOrganizationSizeBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_TIER = 4,
+    VT_BASIS = 6,
+    VT_BASIS_VALUE = 8,
+    VT_STATED_VALUE = 10,
+    VT_AS_OF = 12,
+    VT_SOURCE_URL = 14,
+    VT_RETRIEVED_AT = 16
+  };
+  /// Coarse size tier derived from BASIS and BASIS_VALUE under the normative
+  /// thresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is
+  /// recorded or when no tier is assigned.
+  epmSizeTier TIER() const {
+    return static_cast<epmSizeTier>(GetField<int8_t>(VT_TIER, 0));
+  }
+  /// Quantitative basis that BASIS_VALUE measures and that determines TIER.
+  epmSizeBasis BASIS() const {
+    return static_cast<epmSizeBasis>(GetField<int8_t>(VT_BASIS, 0));
+  }
+  /// Numeric sort value in the integer unit of BASIS (headcount, whole USD,
+  /// active spacecraft count, or launch count). 0 means not stated.
+  uint64_t BASIS_VALUE() const {
+    return GetField<uint64_t>(VT_BASIS_VALUE, 0);
+  }
+  /// The figure verbatim as the source states it (e.g., "420 employees",
+  /// "$4.2 billion FY2025", "184 active satellites").
+  const ::flatbuffers::String *STATED_VALUE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_STATED_VALUE);
+  }
+  /// Effective date or reporting period the figure describes, ISO 8601
+  /// (e.g., "2025", "2025-12-31", or RFC 3339 UTC timestamp). Empty when the
+  /// source states no effective date.
+  const ::flatbuffers::String *AS_OF() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_AS_OF);
+  }
+  /// Exact URL of the public filing, registry record, or official page from
+  /// which the figure was read.
+  const ::flatbuffers::String *SOURCE_URL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SOURCE_URL);
+  }
+  /// RFC 3339 UTC timestamp when the figure was retrieved from SOURCE_URL.
+  const ::flatbuffers::String *RETRIEVED_AT() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_RETRIEVED_AT);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<int8_t>(verifier, VT_TIER, 1) &&
+           VerifyField<int8_t>(verifier, VT_BASIS, 1) &&
+           VerifyField<uint64_t>(verifier, VT_BASIS_VALUE, 8) &&
+           VerifyOffset(verifier, VT_STATED_VALUE) &&
+           verifier.VerifyString(STATED_VALUE()) &&
+           VerifyOffset(verifier, VT_AS_OF) &&
+           verifier.VerifyString(AS_OF()) &&
+           VerifyOffset(verifier, VT_SOURCE_URL) &&
+           verifier.VerifyString(SOURCE_URL()) &&
+           VerifyOffset(verifier, VT_RETRIEVED_AT) &&
+           verifier.VerifyString(RETRIEVED_AT()) &&
+           verifier.EndTable();
+  }
+};
+
+struct EPMOrganizationSizeBuilder {
+  typedef EPMOrganizationSize Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_TIER(epmSizeTier TIER) {
+    fbb_.AddElement<int8_t>(EPMOrganizationSize::VT_TIER, static_cast<int8_t>(TIER), 0);
+  }
+  void add_BASIS(epmSizeBasis BASIS) {
+    fbb_.AddElement<int8_t>(EPMOrganizationSize::VT_BASIS, static_cast<int8_t>(BASIS), 0);
+  }
+  void add_BASIS_VALUE(uint64_t BASIS_VALUE) {
+    fbb_.AddElement<uint64_t>(EPMOrganizationSize::VT_BASIS_VALUE, BASIS_VALUE, 0);
+  }
+  void add_STATED_VALUE(::flatbuffers::Offset<::flatbuffers::String> STATED_VALUE) {
+    fbb_.AddOffset(EPMOrganizationSize::VT_STATED_VALUE, STATED_VALUE);
+  }
+  void add_AS_OF(::flatbuffers::Offset<::flatbuffers::String> AS_OF) {
+    fbb_.AddOffset(EPMOrganizationSize::VT_AS_OF, AS_OF);
+  }
+  void add_SOURCE_URL(::flatbuffers::Offset<::flatbuffers::String> SOURCE_URL) {
+    fbb_.AddOffset(EPMOrganizationSize::VT_SOURCE_URL, SOURCE_URL);
+  }
+  void add_RETRIEVED_AT(::flatbuffers::Offset<::flatbuffers::String> RETRIEVED_AT) {
+    fbb_.AddOffset(EPMOrganizationSize::VT_RETRIEVED_AT, RETRIEVED_AT);
+  }
+  explicit EPMOrganizationSizeBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<EPMOrganizationSize> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<EPMOrganizationSize>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<EPMOrganizationSize> CreateEPMOrganizationSize(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    epmSizeTier TIER = epmSizeTier_UNSPECIFIED,
+    epmSizeBasis BASIS = epmSizeBasis_UNSPECIFIED,
+    uint64_t BASIS_VALUE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> STATED_VALUE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> AS_OF = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SOURCE_URL = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> RETRIEVED_AT = 0) {
+  EPMOrganizationSizeBuilder builder_(_fbb);
+  builder_.add_BASIS_VALUE(BASIS_VALUE);
+  builder_.add_RETRIEVED_AT(RETRIEVED_AT);
+  builder_.add_SOURCE_URL(SOURCE_URL);
+  builder_.add_AS_OF(AS_OF);
+  builder_.add_STATED_VALUE(STATED_VALUE);
+  builder_.add_BASIS(BASIS);
+  builder_.add_TIER(TIER);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<EPMOrganizationSize> CreateEPMOrganizationSizeDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    epmSizeTier TIER = epmSizeTier_UNSPECIFIED,
+    epmSizeBasis BASIS = epmSizeBasis_UNSPECIFIED,
+    uint64_t BASIS_VALUE = 0,
+    const char *STATED_VALUE = nullptr,
+    const char *AS_OF = nullptr,
+    const char *SOURCE_URL = nullptr,
+    const char *RETRIEVED_AT = nullptr) {
+  auto STATED_VALUE__ = STATED_VALUE ? _fbb.CreateString(STATED_VALUE) : 0;
+  auto AS_OF__ = AS_OF ? _fbb.CreateString(AS_OF) : 0;
+  auto SOURCE_URL__ = SOURCE_URL ? _fbb.CreateString(SOURCE_URL) : 0;
+  auto RETRIEVED_AT__ = RETRIEVED_AT ? _fbb.CreateString(RETRIEVED_AT) : 0;
+  return CreateEPMOrganizationSize(
+      _fbb,
+      TIER,
+      BASIS,
+      BASIS_VALUE,
+      STATED_VALUE__,
+      AS_OF__,
+      SOURCE_URL__,
+      RETRIEVED_AT__);
+}
+
+/// Sourced founding year of an organization. Absent on EPM when unknown;
+/// never guessed.
+struct EPMFounding FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef EPMFoundingBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_YEAR = 4,
+    VT_STATED_VALUE = 6,
+    VT_SOURCE_URL = 8,
+    VT_RETRIEVED_AT = 10
+  };
+  /// Four-digit Gregorian calendar year in which the organization was
+  /// founded (e.g., 1958, 2002). 0 means not stated.
+  uint16_t YEAR() const {
+    return GetField<uint16_t>(VT_YEAR, 0);
+  }
+  /// The founding date or year verbatim as the source states it (e.g.,
+  /// "1958-07-29", "2002").
+  const ::flatbuffers::String *STATED_VALUE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_STATED_VALUE);
+  }
+  /// Exact URL of the corporate registry record, official filing, or
+  /// organization page from which the founding year was read.
+  const ::flatbuffers::String *SOURCE_URL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SOURCE_URL);
+  }
+  /// RFC 3339 UTC timestamp when the founding year was retrieved from
+  /// SOURCE_URL.
+  const ::flatbuffers::String *RETRIEVED_AT() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_RETRIEVED_AT);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<uint16_t>(verifier, VT_YEAR, 2) &&
+           VerifyOffset(verifier, VT_STATED_VALUE) &&
+           verifier.VerifyString(STATED_VALUE()) &&
+           VerifyOffset(verifier, VT_SOURCE_URL) &&
+           verifier.VerifyString(SOURCE_URL()) &&
+           VerifyOffset(verifier, VT_RETRIEVED_AT) &&
+           verifier.VerifyString(RETRIEVED_AT()) &&
+           verifier.EndTable();
+  }
+};
+
+struct EPMFoundingBuilder {
+  typedef EPMFounding Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_YEAR(uint16_t YEAR) {
+    fbb_.AddElement<uint16_t>(EPMFounding::VT_YEAR, YEAR, 0);
+  }
+  void add_STATED_VALUE(::flatbuffers::Offset<::flatbuffers::String> STATED_VALUE) {
+    fbb_.AddOffset(EPMFounding::VT_STATED_VALUE, STATED_VALUE);
+  }
+  void add_SOURCE_URL(::flatbuffers::Offset<::flatbuffers::String> SOURCE_URL) {
+    fbb_.AddOffset(EPMFounding::VT_SOURCE_URL, SOURCE_URL);
+  }
+  void add_RETRIEVED_AT(::flatbuffers::Offset<::flatbuffers::String> RETRIEVED_AT) {
+    fbb_.AddOffset(EPMFounding::VT_RETRIEVED_AT, RETRIEVED_AT);
+  }
+  explicit EPMFoundingBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<EPMFounding> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<EPMFounding>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<EPMFounding> CreateEPMFounding(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    uint16_t YEAR = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> STATED_VALUE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SOURCE_URL = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> RETRIEVED_AT = 0) {
+  EPMFoundingBuilder builder_(_fbb);
+  builder_.add_RETRIEVED_AT(RETRIEVED_AT);
+  builder_.add_SOURCE_URL(SOURCE_URL);
+  builder_.add_STATED_VALUE(STATED_VALUE);
+  builder_.add_YEAR(YEAR);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<EPMFounding> CreateEPMFoundingDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    uint16_t YEAR = 0,
+    const char *STATED_VALUE = nullptr,
+    const char *SOURCE_URL = nullptr,
+    const char *RETRIEVED_AT = nullptr) {
+  auto STATED_VALUE__ = STATED_VALUE ? _fbb.CreateString(STATED_VALUE) : 0;
+  auto SOURCE_URL__ = SOURCE_URL ? _fbb.CreateString(SOURCE_URL) : 0;
+  auto RETRIEVED_AT__ = RETRIEVED_AT ? _fbb.CreateString(RETRIEVED_AT) : 0;
+  return CreateEPMFounding(
+      _fbb,
+      YEAR,
+      STATED_VALUE__,
+      SOURCE_URL__,
+      RETRIEVED_AT__);
+}
+
 /// Entity Profile Message
 struct EPM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef EPMBuilder Builder;
@@ -1458,7 +1848,9 @@ struct EPM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_EXPIRES_AT_MS = 68,
     VT_REVOKED = 70,
     VT_TRANSPORT_BINDING_SIGNATURE = 72,
-    VT_PHOTO_CID = 74
+    VT_PHOTO_CID = 74,
+    VT_ORGANIZATION_SIZE = 76,
+    VT_FOUNDING = 78
   };
   /// Distinguished Name of the entity
   const ::flatbuffers::String *DN() const {
@@ -1639,6 +2031,19 @@ struct EPM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *PHOTO_CID() const {
     return GetPointer<const ::flatbuffers::String *>(VT_PHOTO_CID);
   }
+  /// Sourced organization size tier and quantitative basis (ENTITY_TYPE
+  /// Organization only). Absent when no sourced size figure is available;
+  /// never guessed. Inside the signed preimage (CANONICAL_SERIALIZATION.md
+  /// rule 10).
+  const EPMOrganizationSize *ORGANIZATION_SIZE() const {
+    return GetPointer<const EPMOrganizationSize *>(VT_ORGANIZATION_SIZE);
+  }
+  /// Sourced organization founding year (ENTITY_TYPE Organization only).
+  /// Absent when unknown; never guessed. Inside the signed preimage
+  /// (CANONICAL_SERIALIZATION.md rule 10).
+  const EPMFounding *FOUNDING() const {
+    return GetPointer<const EPMFounding *>(VT_FOUNDING);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1715,6 +2120,10 @@ struct EPM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVector(TRANSPORT_BINDING_SIGNATURE()) &&
            VerifyOffset(verifier, VT_PHOTO_CID) &&
            verifier.VerifyString(PHOTO_CID()) &&
+           VerifyOffset(verifier, VT_ORGANIZATION_SIZE) &&
+           verifier.VerifyTable(ORGANIZATION_SIZE()) &&
+           VerifyOffset(verifier, VT_FOUNDING) &&
+           verifier.VerifyTable(FOUNDING()) &&
            verifier.EndTable();
   }
 };
@@ -1831,6 +2240,12 @@ struct EPMBuilder {
   void add_PHOTO_CID(::flatbuffers::Offset<::flatbuffers::String> PHOTO_CID) {
     fbb_.AddOffset(EPM::VT_PHOTO_CID, PHOTO_CID);
   }
+  void add_ORGANIZATION_SIZE(::flatbuffers::Offset<EPMOrganizationSize> ORGANIZATION_SIZE) {
+    fbb_.AddOffset(EPM::VT_ORGANIZATION_SIZE, ORGANIZATION_SIZE);
+  }
+  void add_FOUNDING(::flatbuffers::Offset<EPMFounding> FOUNDING) {
+    fbb_.AddOffset(EPM::VT_FOUNDING, FOUNDING);
+  }
   explicit EPMBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1879,11 +2294,15 @@ inline ::flatbuffers::Offset<EPM> CreateEPM(
     uint64_t EXPIRES_AT_MS = 0,
     bool REVOKED = false,
     ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> TRANSPORT_BINDING_SIGNATURE = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> PHOTO_CID = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> PHOTO_CID = 0,
+    ::flatbuffers::Offset<EPMOrganizationSize> ORGANIZATION_SIZE = 0,
+    ::flatbuffers::Offset<EPMFounding> FOUNDING = 0) {
   EPMBuilder builder_(_fbb);
   builder_.add_EXPIRES_AT_MS(EXPIRES_AT_MS);
   builder_.add_REVISION_SEQ(REVISION_SEQ);
   builder_.add_SIGNATURE_TIMESTAMP(SIGNATURE_TIMESTAMP);
+  builder_.add_FOUNDING(FOUNDING);
+  builder_.add_ORGANIZATION_SIZE(ORGANIZATION_SIZE);
   builder_.add_PHOTO_CID(PHOTO_CID);
   builder_.add_TRANSPORT_BINDING_SIGNATURE(TRANSPORT_BINDING_SIGNATURE);
   builder_.add_PREVIOUS_EPM_CID(PREVIOUS_EPM_CID);
@@ -1957,7 +2376,9 @@ inline ::flatbuffers::Offset<EPM> CreateEPMDirect(
     uint64_t EXPIRES_AT_MS = 0,
     bool REVOKED = false,
     const std::vector<uint8_t> *TRANSPORT_BINDING_SIGNATURE = nullptr,
-    const char *PHOTO_CID = nullptr) {
+    const char *PHOTO_CID = nullptr,
+    ::flatbuffers::Offset<EPMOrganizationSize> ORGANIZATION_SIZE = 0,
+    ::flatbuffers::Offset<EPMFounding> FOUNDING = 0) {
   auto DN__ = DN ? _fbb.CreateString(DN) : 0;
   auto LEGAL_NAME__ = LEGAL_NAME ? _fbb.CreateString(LEGAL_NAME) : 0;
   auto FAMILY_NAME__ = FAMILY_NAME ? _fbb.CreateString(FAMILY_NAME) : 0;
@@ -2023,7 +2444,9 @@ inline ::flatbuffers::Offset<EPM> CreateEPMDirect(
       EXPIRES_AT_MS,
       REVOKED,
       TRANSPORT_BINDING_SIGNATURE__,
-      PHOTO_CID__);
+      PHOTO_CID__,
+      ORGANIZATION_SIZE,
+      FOUNDING);
 }
 
 inline const EPM *GetEPM(const void *buf) {
