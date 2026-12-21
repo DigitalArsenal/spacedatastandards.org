@@ -12,7 +12,9 @@ enum pvnSourceKind {
   ElementSet(1),
   Ephemeris(2),
   Observation(3),
-  Reference(4);
+  Reference(4),
+  Forecast(5),
+  Model(6);
 
   final int value;
   const pvnSourceKind(this.value);
@@ -24,6 +26,8 @@ enum pvnSourceKind {
       case 2: return pvnSourceKind.Ephemeris;
       case 3: return pvnSourceKind.Observation;
       case 4: return pvnSourceKind.Reference;
+      case 5: return pvnSourceKind.Forecast;
+      case 6: return pvnSourceKind.Model;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -32,7 +36,7 @@ enum pvnSourceKind {
       value == null ? null : pvnSourceKind.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 4;
+  static const int maxValue = 6;
   static const fb.Reader<pvnSourceKind> reader = _pvnSourceKindReader();
 }
 

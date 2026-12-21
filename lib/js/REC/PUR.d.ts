@@ -163,6 +163,28 @@ export declare class PUR implements flatbuffers.IUnpackableObject<PURT> {
     PROVIDER_SIGNATURE(index: number): number | null;
     providerSignatureLength(): number;
     providerSignatureArray(): Uint8Array | null;
+    /**
+     * Payment gateway / processor identifier (e.g., "stripe", "adyen", "paypal")
+     * for Gateway Token Mode fiat settlement.
+     */
+    PAYMENT_PROVIDER_ID(): string | null;
+    PAYMENT_PROVIDER_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Signature algorithm that produced `BUYER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+     * Absent means ed25519 for legacy purchase requests.
+     */
+    BUYER_SIGNATURE_ALGORITHM(): string | null;
+    BUYER_SIGNATURE_ALGORITHM(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+     * Absent means ed25519 for legacy purchase responses.
+     */
+    PROVIDER_SIGNATURE_ALGORITHM(): string | null;
+    PROVIDER_SIGNATURE_ALGORITHM(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Monotonically increasing revision sequence number for anti-rollback enforcement.
+     */
+    REVISION_SEQ(): bigint;
     static startPUR(builder: flatbuffers.Builder): void;
     static addRequestId(builder: flatbuffers.Builder, REQUEST_IDOffset: flatbuffers.Offset): void;
     static addListingId(builder: flatbuffers.Builder, LISTING_IDOffset: flatbuffers.Offset): void;
@@ -202,10 +224,14 @@ export declare class PUR implements flatbuffers.IUnpackableObject<PURT> {
     static addProviderSignature(builder: flatbuffers.Builder, PROVIDER_SIGNATUREOffset: flatbuffers.Offset): void;
     static createProviderSignatureVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
     static startProviderSignatureVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addPaymentProviderId(builder: flatbuffers.Builder, PAYMENT_PROVIDER_IDOffset: flatbuffers.Offset): void;
+    static addBuyerSignatureAlgorithm(builder: flatbuffers.Builder, BUYER_SIGNATURE_ALGORITHMOffset: flatbuffers.Offset): void;
+    static addProviderSignatureAlgorithm(builder: flatbuffers.Builder, PROVIDER_SIGNATURE_ALGORITHMOffset: flatbuffers.Offset): void;
+    static addRevisionSeq(builder: flatbuffers.Builder, REVISION_SEQ: bigint): void;
     static endPUR(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishPURBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedPURBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createPUR(builder: flatbuffers.Builder, REQUEST_IDOffset: flatbuffers.Offset, LISTING_IDOffset: flatbuffers.Offset, TIER_NAMEOffset: flatbuffers.Offset, BUYER_PEER_IDOffset: flatbuffers.Offset, BUYER_ENCRYPTION_PUBKEYOffset: flatbuffers.Offset, PAYMENT_METHOD: paymentMethod, PAYMENT_AMOUNT: bigint, PAYMENT_CURRENCYOffset: flatbuffers.Offset, PAYMENT_TX_HASHOffset: flatbuffers.Offset, PAYMENT_CHAINOffset: flatbuffers.Offset, PAYMENT_REFERENCEOffset: flatbuffers.Offset, BUYER_SIGNATUREOffset: flatbuffers.Offset, TIMESTAMP: bigint, KEY_ALGORITHMOffset: flatbuffers.Offset, BUYER_EMAILOffset: flatbuffers.Offset, SENDER_ADDRESSOffset: flatbuffers.Offset, CONFIRMATION_BLOCK: bigint, PAYMENT_INTENT_IDOffset: flatbuffers.Offset, CREDITS_TRANSACTION_IDOffset: flatbuffers.Offset, STATUS: purchaseLifecycleStatus, STATUS_MESSAGEOffset: flatbuffers.Offset, CREATED_AT: bigint, UPDATED_AT: bigint, PAYMENT_DEADLINE: bigint, PAYMENT_CONFIRMED_AT: bigint, GRANT_ISSUED_AT: bigint, GRANT_IDOffset: flatbuffers.Offset, PROVIDER_PEER_IDOffset: flatbuffers.Offset, PROVIDER_ACKNOWLEDGED_AT: bigint, PREFERRED_DELIVERY_METHODOffset: flatbuffers.Offset, WEBHOOK_URLOffset: flatbuffers.Offset, PROVIDER_SIGNATUREOffset: flatbuffers.Offset): flatbuffers.Offset;
+    static createPUR(builder: flatbuffers.Builder, REQUEST_IDOffset: flatbuffers.Offset, LISTING_IDOffset: flatbuffers.Offset, TIER_NAMEOffset: flatbuffers.Offset, BUYER_PEER_IDOffset: flatbuffers.Offset, BUYER_ENCRYPTION_PUBKEYOffset: flatbuffers.Offset, PAYMENT_METHOD: paymentMethod, PAYMENT_AMOUNT: bigint, PAYMENT_CURRENCYOffset: flatbuffers.Offset, PAYMENT_TX_HASHOffset: flatbuffers.Offset, PAYMENT_CHAINOffset: flatbuffers.Offset, PAYMENT_REFERENCEOffset: flatbuffers.Offset, BUYER_SIGNATUREOffset: flatbuffers.Offset, TIMESTAMP: bigint, KEY_ALGORITHMOffset: flatbuffers.Offset, BUYER_EMAILOffset: flatbuffers.Offset, SENDER_ADDRESSOffset: flatbuffers.Offset, CONFIRMATION_BLOCK: bigint, PAYMENT_INTENT_IDOffset: flatbuffers.Offset, CREDITS_TRANSACTION_IDOffset: flatbuffers.Offset, STATUS: purchaseLifecycleStatus, STATUS_MESSAGEOffset: flatbuffers.Offset, CREATED_AT: bigint, UPDATED_AT: bigint, PAYMENT_DEADLINE: bigint, PAYMENT_CONFIRMED_AT: bigint, GRANT_ISSUED_AT: bigint, GRANT_IDOffset: flatbuffers.Offset, PROVIDER_PEER_IDOffset: flatbuffers.Offset, PROVIDER_ACKNOWLEDGED_AT: bigint, PREFERRED_DELIVERY_METHODOffset: flatbuffers.Offset, WEBHOOK_URLOffset: flatbuffers.Offset, PROVIDER_SIGNATUREOffset: flatbuffers.Offset, PAYMENT_PROVIDER_IDOffset: flatbuffers.Offset, BUYER_SIGNATURE_ALGORITHMOffset: flatbuffers.Offset, PROVIDER_SIGNATURE_ALGORITHMOffset: flatbuffers.Offset, REVISION_SEQ: bigint): flatbuffers.Offset;
     unpack(): PURT;
     unpackTo(_o: PURT): void;
 }
@@ -242,7 +268,11 @@ export declare class PURT implements flatbuffers.IGeneratedObject {
     PREFERRED_DELIVERY_METHOD: string | Uint8Array | null;
     WEBHOOK_URL: string | Uint8Array | null;
     PROVIDER_SIGNATURE: (number)[];
-    constructor(REQUEST_ID?: string | Uint8Array | null, LISTING_ID?: string | Uint8Array | null, TIER_NAME?: string | Uint8Array | null, BUYER_PEER_ID?: string | Uint8Array | null, BUYER_ENCRYPTION_PUBKEY?: (number)[], PAYMENT_METHOD?: paymentMethod, PAYMENT_AMOUNT?: bigint, PAYMENT_CURRENCY?: string | Uint8Array | null, PAYMENT_TX_HASH?: string | Uint8Array | null, PAYMENT_CHAIN?: string | Uint8Array | null, PAYMENT_REFERENCE?: string | Uint8Array | null, BUYER_SIGNATURE?: (number)[], TIMESTAMP?: bigint, KEY_ALGORITHM?: string | Uint8Array | null, BUYER_EMAIL?: string | Uint8Array | null, SENDER_ADDRESS?: string | Uint8Array | null, CONFIRMATION_BLOCK?: bigint, PAYMENT_INTENT_ID?: string | Uint8Array | null, CREDITS_TRANSACTION_ID?: string | Uint8Array | null, STATUS?: purchaseLifecycleStatus, STATUS_MESSAGE?: string | Uint8Array | null, CREATED_AT?: bigint, UPDATED_AT?: bigint, PAYMENT_DEADLINE?: bigint, PAYMENT_CONFIRMED_AT?: bigint, GRANT_ISSUED_AT?: bigint, GRANT_ID?: string | Uint8Array | null, PROVIDER_PEER_ID?: string | Uint8Array | null, PROVIDER_ACKNOWLEDGED_AT?: bigint, PREFERRED_DELIVERY_METHOD?: string | Uint8Array | null, WEBHOOK_URL?: string | Uint8Array | null, PROVIDER_SIGNATURE?: (number)[]);
+    PAYMENT_PROVIDER_ID: string | Uint8Array | null;
+    BUYER_SIGNATURE_ALGORITHM: string | Uint8Array | null;
+    PROVIDER_SIGNATURE_ALGORITHM: string | Uint8Array | null;
+    REVISION_SEQ: bigint;
+    constructor(REQUEST_ID?: string | Uint8Array | null, LISTING_ID?: string | Uint8Array | null, TIER_NAME?: string | Uint8Array | null, BUYER_PEER_ID?: string | Uint8Array | null, BUYER_ENCRYPTION_PUBKEY?: (number)[], PAYMENT_METHOD?: paymentMethod, PAYMENT_AMOUNT?: bigint, PAYMENT_CURRENCY?: string | Uint8Array | null, PAYMENT_TX_HASH?: string | Uint8Array | null, PAYMENT_CHAIN?: string | Uint8Array | null, PAYMENT_REFERENCE?: string | Uint8Array | null, BUYER_SIGNATURE?: (number)[], TIMESTAMP?: bigint, KEY_ALGORITHM?: string | Uint8Array | null, BUYER_EMAIL?: string | Uint8Array | null, SENDER_ADDRESS?: string | Uint8Array | null, CONFIRMATION_BLOCK?: bigint, PAYMENT_INTENT_ID?: string | Uint8Array | null, CREDITS_TRANSACTION_ID?: string | Uint8Array | null, STATUS?: purchaseLifecycleStatus, STATUS_MESSAGE?: string | Uint8Array | null, CREATED_AT?: bigint, UPDATED_AT?: bigint, PAYMENT_DEADLINE?: bigint, PAYMENT_CONFIRMED_AT?: bigint, GRANT_ISSUED_AT?: bigint, GRANT_ID?: string | Uint8Array | null, PROVIDER_PEER_ID?: string | Uint8Array | null, PROVIDER_ACKNOWLEDGED_AT?: bigint, PREFERRED_DELIVERY_METHOD?: string | Uint8Array | null, WEBHOOK_URL?: string | Uint8Array | null, PROVIDER_SIGNATURE?: (number)[], PAYMENT_PROVIDER_ID?: string | Uint8Array | null, BUYER_SIGNATURE_ALGORITHM?: string | Uint8Array | null, PROVIDER_SIGNATURE_ALGORITHM?: string | Uint8Array | null, REVISION_SEQ?: bigint);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=PUR.d.ts.map

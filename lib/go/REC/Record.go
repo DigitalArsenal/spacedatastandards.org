@@ -6,7 +6,24 @@ import (
 	flatbuffers "github.com/google/flatbuffers/go"
 )
 
-/// Individual record wrapper for any standard type
+/// Individual record wrapper for any standard type.
+/// A record is carried in one of two forms, never both:
+/// - BY ITS OWN BYTES, for any standard, narrow or wide: EXTENDED_VALUE holds
+///   the record's root FlatBuffer exactly as written (file identifier at
+///   bytes 4-7, no size prefix, never re-encoded), standard holds its code,
+///   EXTENDED_TYPE is its RecordTypeExtended ordinal when the standard is wide
+///   and NONE when it is a union RecordType member, and value is NONE. A wide
+///   standard has only this form. A record that any record cites by CID
+///   (XRCArtifact) is carried only in this form.
+/// - IN THE UNION, for a union RecordType member that nothing cites by CID:
+///   value holds it as a table of this buffer; EXTENDED_VALUE is absent.
+/// A reader checks a record with a non-empty EXTENDED_VALUE as follows, and
+/// refuses it if any check fails: value is NONE; bytes 4-7 are "$" + standard;
+/// EXTENDED_TYPE is RecordTypeExtended[standard] for a wide standard and NONE
+/// for any other. Its CID is CIDv1, raw codec (0x55), sha2-256, over the
+/// EXTENDED_VALUE bytes as stored. It matches an XRCArtifact whose CID and
+/// STANDARD are equal. A reader never hashes or re-encodes a union value to
+/// match a CID. A cited CID with no matching record is unchecked.
 type Record struct {
 	_tab flatbuffers.Table
 }
@@ -81,7 +98,8 @@ func (rcv *Record) MutateValueType(n RecordType) bool {
 	return rcv.Mutatevalue_type(n)
 }
 
-/// The record data (union of all supported standards)
+/// The record as a union table, for a union RecordType member that nothing
+/// cites by CID; NONE when EXTENDED_VALUE is set
 func (rcv *Record) value(obj *flatbuffers.Table) bool {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(6))
 	if o != 0 {
@@ -95,8 +113,9 @@ func (rcv *Record) Value(obj *flatbuffers.Table) bool {
 	return rcv.value(obj)
 }
 
-/// The record data (union of all supported standards)
-/// Standard identifier (e.g., "OMM", "CDM", "CAT")
+/// The record as a union table, for a union RecordType member that nothing
+/// cites by CID; NONE when EXTENDED_VALUE is set
+/// Standard identifier (e.g., "OMM", "CDM", "CAT"), set in both forms
 func (rcv *Record) standard() []byte {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(8))
 	if o != 0 {
@@ -109,10 +128,11 @@ func (rcv *Record) Standard() []byte {
 	return rcv.standard()
 }
 
-/// Standard identifier (e.g., "OMM", "CDM", "CAT")
+/// Standard identifier (e.g., "OMM", "CDM", "CAT"), set in both forms
 /// Wide record type, for a standard numbered in RecordTypeExtended
 /// (ordinals 256 and up) because union RecordType has no room for it.
-/// value is then NONE. Readers dispatch on standard or EXTENDED_TYPE.
+/// NONE for a union RecordType member carried by its own bytes.
+/// Readers dispatch on standard.
 func (rcv *Record) EXTENDED_TYPE() RecordTypeExtended {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(10))
 	if o != 0 {
@@ -127,7 +147,8 @@ func (rcv *Record) ExtendedType() RecordTypeExtended {
 
 /// Wide record type, for a standard numbered in RecordTypeExtended
 /// (ordinals 256 and up) because union RecordType has no room for it.
-/// value is then NONE. Readers dispatch on standard or EXTENDED_TYPE.
+/// NONE for a union RecordType member carried by its own bytes.
+/// Readers dispatch on standard.
 func (rcv *Record) MutateEXTENDED_TYPE(n RecordTypeExtended) bool {
 	return rcv._tab.MutateUint16Slot(10, uint16(n))
 }
@@ -136,8 +157,9 @@ func (rcv *Record) MutateExtendedType(n RecordTypeExtended) bool {
 	return rcv.MutateEXTENDED_TYPE(n)
 }
 
-/// The record's root FlatBuffer, with its file identifier, when
-/// EXTENDED_TYPE is set.
+/// The record's own root FlatBuffer, with its file identifier, exactly as
+/// written: always for a wide standard, and for a union RecordType member
+/// carried by its own bytes. A CID that cites the record is of these bytes.
 func (rcv *Record) EXTENDED_VALUE(j int) byte {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(12))
 	if o != 0 {
@@ -175,8 +197,9 @@ func (rcv *Record) ExtendedValueBytes() []byte {
 	return rcv.EXTENDED_VALUEBytes()
 }
 
-/// The record's root FlatBuffer, with its file identifier, when
-/// EXTENDED_TYPE is set.
+/// The record's own root FlatBuffer, with its file identifier, exactly as
+/// written: always for a wide standard, and for a union RecordType member
+/// carried by its own bytes. A CID that cites the record is of these bytes.
 func (rcv *Record) MutateEXTENDED_VALUE(j int, n byte) bool {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(12))
 	if o != 0 {

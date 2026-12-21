@@ -286,8 +286,34 @@ func (rcv *CryptoKey) Encoding() []byte {
 /// FIPS 205 signature bytes over the content itself, empty context string)
 /// and "raw-x25519-ml-kem-768", "raw-ml-kem-768", "raw-ml-kem-1024" (the
 /// raw public key encoding of a KEM key)
+/// Functional role of this key within the entity profile (separates
+/// transport PeerID, root identity signing, encryption, and publication
+/// signing keys). UNSPECIFIED when absent on legacy records.
+func (rcv *CryptoKey) KEY_ROLE() epmKeyRole {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(24))
+	if o != 0 {
+		return epmKeyRole(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *CryptoKey) KeyRole() epmKeyRole {
+	return rcv.KEY_ROLE()
+}
+
+/// Functional role of this key within the entity profile (separates
+/// transport PeerID, root identity signing, encryption, and publication
+/// signing keys). UNSPECIFIED when absent on legacy records.
+func (rcv *CryptoKey) MutateKEY_ROLE(n epmKeyRole) bool {
+	return rcv._tab.MutateInt8Slot(24, int8(n))
+}
+
+func (rcv *CryptoKey) MutateKeyRole(n epmKeyRole) bool {
+	return rcv.MutateKEY_ROLE(n)
+}
+
 func CryptoKeyStart(builder *flatbuffers.Builder) {
-	builder.StartObject(10)
+	builder.StartObject(11)
 }
 func CryptoKeyAddPUBLIC_KEY(builder *flatbuffers.Builder, PUBLIC_KEY flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(PUBLIC_KEY), 0)
@@ -348,6 +374,12 @@ func CryptoKeyAddENCODING(builder *flatbuffers.Builder, ENCODING flatbuffers.UOf
 }
 func CryptoKeyAddEncoding(builder *flatbuffers.Builder, ENCODING flatbuffers.UOffsetT) {
 	CryptoKeyAddENCODING(builder, ENCODING)
+}
+func CryptoKeyAddKEY_ROLE(builder *flatbuffers.Builder, KEY_ROLE epmKeyRole) {
+	builder.PrependInt8Slot(10, int8(KEY_ROLE), 0)
+}
+func CryptoKeyAddKeyRole(builder *flatbuffers.Builder, KEY_ROLE epmKeyRole) {
+	CryptoKeyAddKEY_ROLE(builder, KEY_ROLE)
 }
 func CryptoKeyEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

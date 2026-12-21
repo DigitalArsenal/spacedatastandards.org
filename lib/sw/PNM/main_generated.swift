@@ -43,6 +43,9 @@ public struct PNM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let TIMESTAMP_SIGNATURE: VOffset = 16
     static let SIGNATURE_TYPE: VOffset = 18
     static let TIMESTAMP_SIGNATURE_TYPE: VOffset = 20
+    static let SIGNATURE_SCOPE: VOffset = 22
+    static let PUBLISHER_PEER_ID: VOffset = 24
+    static let EXPIRES_AT_MS: VOffset = 26
   }
 
   ///  Multiformat Address
@@ -101,7 +104,25 @@ public struct PNM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Takes the same post-quantum identifiers as SIGNATURE_TYPE.
   public var TIMESTAMP_SIGNATURE_TYPE: String? { let o = _accessor.offset(VT.TIMESTAMP_SIGNATURE_TYPE); return o == 0 ? nil : _accessor.string(at: o) }
   public var TIMESTAMP_SIGNATURE_TYPESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TIMESTAMP_SIGNATURE_TYPE) }
-  public static func startPNM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 9) }
+  ///  Normative scope covered by `SIGNATURE`.
+  ///  - Absent or `"cid-only"`: legacy announcement where `SIGNATURE` covers
+  ///    only `CID` and `TIMESTAMP_SIGNATURE` covers `PUBLISH_TIMESTAMP`.
+  ///  - `"full-envelope-v1"`: `SIGNATURE` covers the full canonical envelope
+  ///    preimage `"SDN-PNM-ENVELOPE-V1\n" || JCS(object)` binding `FILE_ID`,
+  ///    `CID`, `MULTIFORMAT_ADDRESS`, `PUBLISH_TIMESTAMP`, `PUBLISHER_PEER_ID`,
+  ///    `EXPIRES_AT_MS`, `FILE_NAME`, `SIGNATURE_TYPE`, and `SIGNATURE_SCOPE`
+  ///    (exact IDL `UPPER_SNAKE_CASE` keys; empty strings and zero `EXPIRES_AT_MS`
+  ///    omitted; `SIGNATURE` and `TIMESTAMP_SIGNATURE` excluded). This defeats
+  ///    cross-field substitution / mix-and-match attacks across announcements.
+  public var SIGNATURE_SCOPE: String? { let o = _accessor.offset(VT.SIGNATURE_SCOPE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SIGNATURE_SCOPESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SIGNATURE_SCOPE) }
+  ///  libp2p peer ID of the publisher that issued this announcement.
+  public var PUBLISHER_PEER_ID: String? { let o = _accessor.offset(VT.PUBLISHER_PEER_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PUBLISHER_PEER_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PUBLISHER_PEER_ID) }
+  ///  Unix timestamp in milliseconds after which this announcement expires;
+  ///  0 = no expiry stated.
+  public var EXPIRES_AT_MS: UInt64 { let o = _accessor.offset(VT.EXPIRES_AT_MS); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  public static func startPNM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 12) }
   public static func add(MULTIFORMAT_ADDRESS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MULTIFORMAT_ADDRESS, at: VT.MULTIFORMAT_ADDRESS) }
   public static func add(PUBLISH_TIMESTAMP: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PUBLISH_TIMESTAMP, at: VT.PUBLISH_TIMESTAMP) }
   public static func add(CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CID, at: VT.CID) }
@@ -111,6 +132,9 @@ public struct PNM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(TIMESTAMP_SIGNATURE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TIMESTAMP_SIGNATURE, at: VT.TIMESTAMP_SIGNATURE) }
   public static func add(SIGNATURE_TYPE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SIGNATURE_TYPE, at: VT.SIGNATURE_TYPE) }
   public static func add(TIMESTAMP_SIGNATURE_TYPE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TIMESTAMP_SIGNATURE_TYPE, at: VT.TIMESTAMP_SIGNATURE_TYPE) }
+  public static func add(SIGNATURE_SCOPE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SIGNATURE_SCOPE, at: VT.SIGNATURE_SCOPE) }
+  public static func add(PUBLISHER_PEER_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PUBLISHER_PEER_ID, at: VT.PUBLISHER_PEER_ID) }
+  public static func add(EXPIRES_AT_MS: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EXPIRES_AT_MS, def: 0, at: VT.EXPIRES_AT_MS) }
   public static func endPNM(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createPNM(
     _ fbb: inout FlatBufferBuilder,
@@ -122,7 +146,10 @@ public struct PNM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SIGNATUREOffset SIGNATURE: Offset = Offset(),
     TIMESTAMP_SIGNATUREOffset TIMESTAMP_SIGNATURE: Offset = Offset(),
     SIGNATURE_TYPEOffset SIGNATURE_TYPE: Offset = Offset(),
-    TIMESTAMP_SIGNATURE_TYPEOffset TIMESTAMP_SIGNATURE_TYPE: Offset = Offset()
+    TIMESTAMP_SIGNATURE_TYPEOffset TIMESTAMP_SIGNATURE_TYPE: Offset = Offset(),
+    SIGNATURE_SCOPEOffset SIGNATURE_SCOPE: Offset = Offset(),
+    PUBLISHER_PEER_IDOffset PUBLISHER_PEER_ID: Offset = Offset(),
+    EXPIRES_AT_MS: UInt64 = 0
   ) -> Offset {
     let __start = PNM.startPNM(&fbb)
     PNM.add(MULTIFORMAT_ADDRESS: MULTIFORMAT_ADDRESS, &fbb)
@@ -134,6 +161,9 @@ public struct PNM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     PNM.add(TIMESTAMP_SIGNATURE: TIMESTAMP_SIGNATURE, &fbb)
     PNM.add(SIGNATURE_TYPE: SIGNATURE_TYPE, &fbb)
     PNM.add(TIMESTAMP_SIGNATURE_TYPE: TIMESTAMP_SIGNATURE_TYPE, &fbb)
+    PNM.add(SIGNATURE_SCOPE: SIGNATURE_SCOPE, &fbb)
+    PNM.add(PUBLISHER_PEER_ID: PUBLISHER_PEER_ID, &fbb)
+    PNM.add(EXPIRES_AT_MS: EXPIRES_AT_MS, &fbb)
     return PNM.endPNM(&fbb, start: __start)
   }
 
@@ -148,6 +178,9 @@ public struct PNM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.TIMESTAMP_SIGNATURE, fieldName: "TIMESTAMP_SIGNATURE", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.SIGNATURE_TYPE, fieldName: "SIGNATURE_TYPE", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.TIMESTAMP_SIGNATURE_TYPE, fieldName: "TIMESTAMP_SIGNATURE_TYPE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SIGNATURE_SCOPE, fieldName: "SIGNATURE_SCOPE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PUBLISHER_PEER_ID, fieldName: "PUBLISHER_PEER_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.EXPIRES_AT_MS, fieldName: "EXPIRES_AT_MS", required: false, type: UInt64.self)
     _v.finish()
   }
 }

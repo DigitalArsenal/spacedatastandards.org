@@ -125,6 +125,16 @@ public struct DPM : IFlatbufferObject
   public ArraySegment<byte>? GetSIGNATURE_TYPEBytes() { return __p.__vector_as_arraysegment(30); }
 #endif
   public byte[] GetSIGNATURE_TYPEArray() { return __p.__vector_as_array<byte>(30); }
+  /// Pluggable storage backend hosting the manifest's artifacts.
+  public dpmStorageBackend STORAGE_BACKEND { get { int o = __p.__offset(32); return o != 0 ? (dpmStorageBackend)__p.bb.GetSbyte(o + __p.bb_pos) : dpmStorageBackend.UNSPECIFIED; } }
+  /// Access policy governing artifact retrieval and decryption.
+  public dpmAccessPolicy ACCESS_POLICY { get { int o = __p.__offset(34); return o != 0 ? (dpmAccessPolicy)__p.bb.GetSbyte(o + __p.bb_pos) : dpmAccessPolicy.UNSPECIFIED; } }
+  /// Unix timestamp in milliseconds after which this manifest expires; 0 = unset.
+  public ulong EXPIRES_AT_MS { get { int o = __p.__offset(36); return o != 0 ? __p.bb.GetUlong(o + __p.bb_pos) : (ulong)0; } }
+  /// Monotonically increasing publication revision sequence number (anti-rollback).
+  public ulong REVISION_SEQ { get { int o = __p.__offset(38); return o != 0 ? __p.bb.GetUlong(o + __p.bb_pos) : (ulong)0; } }
+  /// True when this manifest revision explicitly revokes/withdraws the update.
+  public bool REVOKED { get { int o = __p.__offset(40); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
 
   public static Offset<DPM> CreateDPM(FlatBufferBuilder builder,
       StringOffset VERSIONOffset = default(StringOffset),
@@ -140,8 +150,15 @@ public struct DPM : IFlatbufferObject
       VectorOffset INDEXESOffset = default(VectorOffset),
       Offset<DPMEncryptionBinding> ENCRYPTIONOffset = default(Offset<DPMEncryptionBinding>),
       VectorOffset PROVIDER_SIGNATUREOffset = default(VectorOffset),
-      StringOffset SIGNATURE_TYPEOffset = default(StringOffset)) {
-    builder.StartTable(14);
+      StringOffset SIGNATURE_TYPEOffset = default(StringOffset),
+      dpmStorageBackend STORAGE_BACKEND = dpmStorageBackend.UNSPECIFIED,
+      dpmAccessPolicy ACCESS_POLICY = dpmAccessPolicy.UNSPECIFIED,
+      ulong EXPIRES_AT_MS = 0,
+      ulong REVISION_SEQ = 0,
+      bool REVOKED = false) {
+    builder.StartTable(19);
+    DPM.AddREVISION_SEQ(builder, REVISION_SEQ);
+    DPM.AddEXPIRES_AT_MS(builder, EXPIRES_AT_MS);
     DPM.AddSIGNATURE_TYPE(builder, SIGNATURE_TYPEOffset);
     DPM.AddPROVIDER_SIGNATURE(builder, PROVIDER_SIGNATUREOffset);
     DPM.AddENCRYPTION(builder, ENCRYPTIONOffset);
@@ -156,10 +173,13 @@ public struct DPM : IFlatbufferObject
     DPM.AddUPDATE_ID(builder, UPDATE_IDOffset);
     DPM.AddDATASET_ID(builder, DATASET_IDOffset);
     DPM.AddVERSION(builder, VERSIONOffset);
+    DPM.AddREVOKED(builder, REVOKED);
+    DPM.AddACCESS_POLICY(builder, ACCESS_POLICY);
+    DPM.AddSTORAGE_BACKEND(builder, STORAGE_BACKEND);
     return DPM.EndDPM(builder);
   }
 
-  public static void StartDPM(FlatBufferBuilder builder) { builder.StartTable(14); }
+  public static void StartDPM(FlatBufferBuilder builder) { builder.StartTable(19); }
   public static void AddVERSION(FlatBufferBuilder builder, StringOffset VERSIONOffset) { builder.AddOffset(0, VERSIONOffset.Value, 0); }
   public static void AddDATASET_ID(FlatBufferBuilder builder, StringOffset DATASET_IDOffset) { builder.AddOffset(1, DATASET_IDOffset.Value, 0); }
   public static void AddUPDATE_ID(FlatBufferBuilder builder, StringOffset UPDATE_IDOffset) { builder.AddOffset(2, UPDATE_IDOffset.Value, 0); }
@@ -194,6 +214,11 @@ public struct DPM : IFlatbufferObject
   public static VectorOffset CreatePROVIDER_SIGNATUREVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<byte>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartPROVIDER_SIGNATUREVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
   public static void AddSIGNATURE_TYPE(FlatBufferBuilder builder, StringOffset SIGNATURE_TYPEOffset) { builder.AddOffset(13, SIGNATURE_TYPEOffset.Value, 0); }
+  public static void AddSTORAGE_BACKEND(FlatBufferBuilder builder, dpmStorageBackend STORAGE_BACKEND) { builder.AddSbyte(14, (sbyte)STORAGE_BACKEND, 0); }
+  public static void AddACCESS_POLICY(FlatBufferBuilder builder, dpmAccessPolicy ACCESS_POLICY) { builder.AddSbyte(15, (sbyte)ACCESS_POLICY, 0); }
+  public static void AddEXPIRES_AT_MS(FlatBufferBuilder builder, ulong EXPIRES_AT_MS) { builder.AddUlong(16, EXPIRES_AT_MS, 0); }
+  public static void AddREVISION_SEQ(FlatBufferBuilder builder, ulong REVISION_SEQ) { builder.AddUlong(17, REVISION_SEQ, 0); }
+  public static void AddREVOKED(FlatBufferBuilder builder, bool REVOKED) { builder.AddBool(18, REVOKED, false); }
   public static Offset<DPM> EndDPM(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 6);  // DATASET_ID
@@ -228,6 +253,11 @@ public struct DPM : IFlatbufferObject
     _o.PROVIDER_SIGNATURE = new List<byte>();
     for (var _j = 0; _j < this.PROVIDER_SIGNATURELength; ++_j) {_o.PROVIDER_SIGNATURE.Add(this.PROVIDER_SIGNATURE(_j));}
     _o.SIGNATURE_TYPE = this.SIGNATURE_TYPE;
+    _o.STORAGE_BACKEND = this.STORAGE_BACKEND;
+    _o.ACCESS_POLICY = this.ACCESS_POLICY;
+    _o.EXPIRES_AT_MS = this.EXPIRES_AT_MS;
+    _o.REVISION_SEQ = this.REVISION_SEQ;
+    _o.REVOKED = this.REVOKED;
   }
   public static Offset<DPM> Pack(FlatBufferBuilder builder, DPMT _o) {
     if (_o == null) return default(Offset<DPM>);
@@ -279,7 +309,12 @@ public struct DPM : IFlatbufferObject
       _INDEXES,
       _ENCRYPTION,
       _PROVIDER_SIGNATURE,
-      _SIGNATURE_TYPE);
+      _SIGNATURE_TYPE,
+      _o.STORAGE_BACKEND,
+      _o.ACCESS_POLICY,
+      _o.EXPIRES_AT_MS,
+      _o.REVISION_SEQ,
+      _o.REVOKED);
   }
 }
 
@@ -299,6 +334,11 @@ public class DPMT
   public DPMEncryptionBindingT ENCRYPTION { get; set; }
   public List<byte> PROVIDER_SIGNATURE { get; set; }
   public string SIGNATURE_TYPE { get; set; }
+  public dpmStorageBackend STORAGE_BACKEND { get; set; }
+  public dpmAccessPolicy ACCESS_POLICY { get; set; }
+  public ulong EXPIRES_AT_MS { get; set; }
+  public ulong REVISION_SEQ { get; set; }
+  public bool REVOKED { get; set; }
 
   public DPMT() {
     this.VERSION = null;
@@ -315,6 +355,11 @@ public class DPMT
     this.ENCRYPTION = null;
     this.PROVIDER_SIGNATURE = null;
     this.SIGNATURE_TYPE = null;
+    this.STORAGE_BACKEND = dpmStorageBackend.UNSPECIFIED;
+    this.ACCESS_POLICY = dpmAccessPolicy.UNSPECIFIED;
+    this.EXPIRES_AT_MS = 0;
+    this.REVISION_SEQ = 0;
+    this.REVOKED = false;
   }
   public static DPMT DeserializeFromBinary(byte[] fbBuffer) {
     return DPM.GetRootAsDPM(new ByteBuffer(fbBuffer)).UnPack();
@@ -346,6 +391,11 @@ static public class DPMVerify
       && verifier.VerifyTable(tablePos, 26 /*ENCRYPTION*/, DPMEncryptionBindingVerify.Verify, false)
       && verifier.VerifyVectorOfData(tablePos, 28 /*PROVIDER_SIGNATURE*/, 1 /*byte*/, false)
       && verifier.VerifyString(tablePos, 30 /*SIGNATURE_TYPE*/, false)
+      && verifier.VerifyField(tablePos, 32 /*STORAGE_BACKEND*/, 1 /*dpmStorageBackend*/, 1, false)
+      && verifier.VerifyField(tablePos, 34 /*ACCESS_POLICY*/, 1 /*dpmAccessPolicy*/, 1, false)
+      && verifier.VerifyField(tablePos, 36 /*EXPIRES_AT_MS*/, 8 /*ulong*/, 8, false)
+      && verifier.VerifyField(tablePos, 38 /*REVISION_SEQ*/, 8 /*ulong*/, 8, false)
+      && verifier.VerifyField(tablePos, 40 /*REVOKED*/, 1 /*bool*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

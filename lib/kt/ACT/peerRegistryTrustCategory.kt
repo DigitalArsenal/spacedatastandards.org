@@ -6,6 +6,14 @@
  * PRR records describe one libp2p peer entry in a node's local peer registry.
  * The current registry is a projection over the latest PRR records by PEER_ID,
  * with deleted records acting as tombstones.
+ * Trust category assigned to a peer in the local peer registry.
+ * ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+ * Ordinals 0..4 align with PGP ownertrust: Untrusted (0 / Unknown), Limited
+ * (1 / Marginal), Standard (2), Trusted (3 / Full), Admin (4). Ultimate (5)
+ * represents root/node/hardware-attested Tier 5 trust, and Never (6)
+ * represents explicit fail-closed distrust (hard veto). Producers mapping
+ * internal negative sentinels (such as -1 for Never) MUST serialize Never as
+ * ordinal 6 and NEVER write out-of-domain ordinals into `TRUST_LEVEL`.
  */
 @Suppress("unused")
 class peerRegistryTrustCategory private constructor() {
@@ -15,5 +23,13 @@ class peerRegistryTrustCategory private constructor() {
         const val Standard: Byte = 2
         const val Trusted: Byte = 3
         const val Admin: Byte = 4
+        /**
+         * Ultimate/root trust (node's own identity or hardware-attested Tier 5).
+         */
+        const val Ultimate: Byte = 5
+        /**
+         * Deliberate explicit distrust (PGP ownertrust "n"): hard fail-closed veto.
+         */
+        const val Never: Byte = 6
     }
 }

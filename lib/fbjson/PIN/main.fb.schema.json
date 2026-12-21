@@ -13,7 +13,10 @@
         "STOREFRONT",
         "ASSET_MODEL",
         "SITE_ASSET",
-        "PROFILE_PHOTO"
+        "PROFILE_PHOTO",
+        "PEER_EPM_CACHE",
+        "ROOM_DAG",
+        "ORG_CLUSTER"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "ubyte",
@@ -57,6 +60,18 @@
         "PROFILE_PHOTO": {
           "value": 9,
           "description": "Profile photos of the node and its accounts."
+        },
+        "PEER_EPM_CACHE": {
+          "value": 10,
+          "description": "Cached `$EPM` profiles of peers encountered on the network."
+        },
+        "ROOM_DAG": {
+          "value": 11,
+          "description": "Room DAG / encrypted collaboration state (`$SRM` / `$ORD` / `$ADJ`)."
+        },
+        "ORG_CLUSTER": {
+          "value": 12,
+          "description": "Organization cluster datasets and group hierarchy state (`$OGR`)."
         }
       }
     },
@@ -108,6 +123,18 @@
             "PROFILE_PHOTO": {
               "value": 9,
               "description": "Profile photos of the node and its accounts."
+            },
+            "PEER_EPM_CACHE": {
+              "value": 10,
+              "description": "Cached `$EPM` profiles of peers encountered on the network."
+            },
+            "ROOM_DAG": {
+              "value": 11,
+              "description": "Room DAG / encrypted collaboration state (`$SRM` / `$ORD` / `$ADJ`)."
+            },
+            "ORG_CLUSTER": {
+              "value": 12,
+              "description": "Organization cluster datasets and group hierarchy state (`$OGR`)."
             }
           },
           "x-flatbuffer-default": "NODE_EPM"
@@ -140,6 +167,20 @@
           "maximum": 18446744073709551615,
           "description": "Bytes the node holds pinned under the rule.",
           "x-flatbuffer-type": "ulong"
+        },
+        "TTL_SECONDS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Optional pin time-to-live in seconds; 0 = no automatic expiry.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "MAX_BYTES": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Optional maximum pinned byte quota for this rule; 0 = unbounded.",
+          "x-flatbuffer-type": "uint64"
         }
       },
       "additionalProperties": false
@@ -160,6 +201,21 @@
           "maximum": 18446744073709551615,
           "description": "Unix milliseconds of the last change to the policy; 0 = never changed.",
           "x-flatbuffer-type": "ulong"
+        },
+        "SIGNATURE_ALGORITHM": {
+          "type": "string",
+          "description": "Signature algorithm that produced `SIGNATURE` (e.g., \"ed25519\", \"ml-dsa-65\").",
+          "x-flatbuffer-type": "string"
+        },
+        "SIGNATURE": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Cryptographic signature over the canonical pin policy record.",
+          "x-flatbuffer-type": "[ubyte]"
         }
       },
       "additionalProperties": false

@@ -589,6 +589,123 @@ impl<'a> ::flatbuffers::Verifiable for epmContactKind {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for epmContactKind {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_EPM_KEY_ROLE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_EPM_KEY_ROLE: i8 = 4;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_EPM_KEY_ROLE: [epmKeyRole; 5] = [
+    epmKeyRole::UNSPECIFIED,
+    epmKeyRole::TRANSPORT_PEER_ID,
+    epmKeyRole::IDENTITY_SIGNING,
+    epmKeyRole::ENCRYPTION,
+    epmKeyRole::PUBLICATION_SIGNING,
+];
+
+/// Functional role of a cryptographic key within an EPM. ORDINALS ARE WIRE
+/// VALUES: members are appended only, never reordered or reused. Separates
+/// classical libp2p transport PeerID keys (Ed25519 / Secp256k1) from
+/// post-quantum root identity signing (ML-DSA-65), hybrid encryption
+/// (X25519+ML-KEM-768), and publication signing keys.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct epmKeyRole(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl epmKeyRole {
+    /// Not stated (legacy records predating KEY_ROLE)
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Classical libp2p transport PeerID key
+    pub const TRANSPORT_PEER_ID: Self = Self(1);
+    /// Root entity identity signing key (e.g., ML-DSA-65 or Ed25519)
+    pub const IDENTITY_SIGNING: Self = Self(2);
+    /// Entity encryption / key-encapsulation key (e.g., X25519+ML-KEM-768)
+    pub const ENCRYPTION: Self = Self(3);
+    /// Dedicated dataset/record publication signing key
+    pub const PUBLICATION_SIGNING: Self = Self(4);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 4;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::TRANSPORT_PEER_ID,
+        Self::IDENTITY_SIGNING,
+        Self::ENCRYPTION,
+        Self::PUBLICATION_SIGNING,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::TRANSPORT_PEER_ID => Some("TRANSPORT_PEER_ID"),
+            Self::IDENTITY_SIGNING => Some("IDENTITY_SIGNING"),
+            Self::ENCRYPTION => Some("ENCRYPTION"),
+            Self::PUBLICATION_SIGNING => Some("PUBLICATION_SIGNING"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for epmKeyRole {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for epmKeyRole {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for epmKeyRole {
+    type Output = epmKeyRole;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for epmKeyRole {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for epmKeyRole {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for epmKeyRole {}
+
 pub enum CryptoKeyOffset {}
 
 /// Represents cryptographic key information.
@@ -637,6 +754,7 @@ impl<'a> CryptoKey<'a> {
     pub const VT_KEY_PATH: ::flatbuffers::VOffsetT = 18;
     pub const VT_ALGORITHM: ::flatbuffers::VOffsetT = 20;
     pub const VT_ENCODING: ::flatbuffers::VOffsetT = 22;
+    pub const VT_KEY_ROLE: ::flatbuffers::VOffsetT = 24;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -658,6 +776,7 @@ impl<'a> CryptoKey<'a> {
         if let Some(x) = args.PRIVATE_KEY { builder.add_PRIVATE_KEY(x); }
         if let Some(x) = args.XPUB { builder.add_XPUB(x); }
         if let Some(x) = args.PUBLIC_KEY { builder.add_PUBLIC_KEY(x); }
+        builder.add_KEY_ROLE(args.KEY_ROLE);
         builder.add_KEY_TYPE(args.KEY_TYPE);
         builder.finish()
     }
@@ -691,6 +810,7 @@ impl<'a> CryptoKey<'a> {
         let ENCODING = self.ENCODING().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let KEY_ROLE = self.KEY_ROLE();
         CryptoKeyT {
             PUBLIC_KEY,
             XPUB,
@@ -702,6 +822,7 @@ impl<'a> CryptoKey<'a> {
             KEY_PATH,
             ALGORITHM,
             ENCODING,
+            KEY_ROLE,
         }
     }
 
@@ -832,6 +953,17 @@ impl<'a> CryptoKey<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(CryptoKey::VT_ENCODING, None)}
     }
+
+    /// Functional role of this key within the entity profile (separates
+    /// transport PeerID, root identity signing, encryption, and publication
+    /// signing keys). UNSPECIFIED when absent on legacy records.
+    #[inline]
+    pub fn KEY_ROLE(&self) -> epmKeyRole {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<epmKeyRole>(CryptoKey::VT_KEY_ROLE, Some(epmKeyRole::UNSPECIFIED)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for CryptoKey<'_> {
@@ -850,6 +982,7 @@ impl ::flatbuffers::Verifiable for CryptoKey<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("KEY_PATH", Self::VT_KEY_PATH, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ALGORITHM", Self::VT_ALGORITHM, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ENCODING", Self::VT_ENCODING, false)?
+            .visit_field::<epmKeyRole>("KEY_ROLE", Self::VT_KEY_ROLE, false)?
             .finish();
         Ok(())
     }
@@ -866,6 +999,7 @@ pub struct CryptoKeyArgs<'a> {
     pub KEY_PATH: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub ALGORITHM: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub ENCODING: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub KEY_ROLE: epmKeyRole,
 }
 
 impl<'a> Default for CryptoKeyArgs<'a> {
@@ -882,6 +1016,7 @@ impl<'a> Default for CryptoKeyArgs<'a> {
             KEY_PATH: None,
             ALGORITHM: None,
             ENCODING: None,
+            KEY_ROLE: epmKeyRole::UNSPECIFIED,
         }
     }
 }
@@ -943,6 +1078,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> CryptoKeyBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_KEY_ROLE(&mut self, KEY_ROLE: epmKeyRole) {
+        self.fbb_.push_slot::<epmKeyRole>(CryptoKey::VT_KEY_ROLE, KEY_ROLE, epmKeyRole::UNSPECIFIED);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> CryptoKeyBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         CryptoKeyBuilder {
@@ -971,6 +1111,7 @@ impl ::core::fmt::Debug for CryptoKey<'_> {
         ds.field("KEY_PATH", &self.KEY_PATH());
         ds.field("ALGORITHM", &self.ALGORITHM());
         ds.field("ENCODING", &self.ENCODING());
+        ds.field("KEY_ROLE", &self.KEY_ROLE());
         ds.finish()
     }
 }
@@ -988,6 +1129,7 @@ pub struct CryptoKeyT {
     pub KEY_PATH: Option<alloc::string::String>,
     pub ALGORITHM: Option<alloc::string::String>,
     pub ENCODING: Option<alloc::string::String>,
+    pub KEY_ROLE: epmKeyRole,
 }
 
 impl Default for CryptoKeyT {
@@ -1003,6 +1145,7 @@ impl Default for CryptoKeyT {
             KEY_PATH: None,
             ALGORITHM: None,
             ENCODING: None,
+            KEY_ROLE: epmKeyRole::UNSPECIFIED,
         }
     }
 }
@@ -1040,6 +1183,7 @@ impl CryptoKeyT {
         let ENCODING = self.ENCODING.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let KEY_ROLE = self.KEY_ROLE;
         CryptoKey::create(_fbb, &CryptoKeyArgs{
             PUBLIC_KEY,
             XPUB,
@@ -1051,6 +1195,7 @@ impl CryptoKeyT {
             KEY_PATH,
             ALGORITHM,
             ENCODING,
+            KEY_ROLE,
         })
     }
 }
@@ -2940,6 +3085,12 @@ impl<'a> EPM<'a> {
     pub const VT_ORGANIZATION_STATUS: ::flatbuffers::VOffsetT = 58;
     pub const VT_LOGO_PROVENANCE: ::flatbuffers::VOffsetT = 60;
     pub const VT_CONTACT_POINTS: ::flatbuffers::VOffsetT = 62;
+    pub const VT_REVISION_SEQ: ::flatbuffers::VOffsetT = 64;
+    pub const VT_PREVIOUS_EPM_CID: ::flatbuffers::VOffsetT = 66;
+    pub const VT_EXPIRES_AT_MS: ::flatbuffers::VOffsetT = 68;
+    pub const VT_REVOKED: ::flatbuffers::VOffsetT = 70;
+    pub const VT_TRANSPORT_BINDING_SIGNATURE: ::flatbuffers::VOffsetT = 72;
+    pub const VT_PHOTO_CID: ::flatbuffers::VOffsetT = 74;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -2952,7 +3103,12 @@ impl<'a> EPM<'a> {
         args: &'args EPMArgs<'args>
     ) -> ::flatbuffers::WIPOffset<EPM<'bldr>> {
         let mut builder = EPMBuilder::new(_fbb);
+        builder.add_EXPIRES_AT_MS(args.EXPIRES_AT_MS);
+        builder.add_REVISION_SEQ(args.REVISION_SEQ);
         builder.add_SIGNATURE_TIMESTAMP(args.SIGNATURE_TIMESTAMP);
+        if let Some(x) = args.PHOTO_CID { builder.add_PHOTO_CID(x); }
+        if let Some(x) = args.TRANSPORT_BINDING_SIGNATURE { builder.add_TRANSPORT_BINDING_SIGNATURE(x); }
+        if let Some(x) = args.PREVIOUS_EPM_CID { builder.add_PREVIOUS_EPM_CID(x); }
         if let Some(x) = args.CONTACT_POINTS { builder.add_CONTACT_POINTS(x); }
         if let Some(x) = args.LOGO_PROVENANCE { builder.add_LOGO_PROVENANCE(x); }
         if let Some(x) = args.PARENT_ORGANIZATION_ID { builder.add_PARENT_ORGANIZATION_ID(x); }
@@ -2980,6 +3136,7 @@ impl<'a> EPM<'a> {
         if let Some(x) = args.FAMILY_NAME { builder.add_FAMILY_NAME(x); }
         if let Some(x) = args.LEGAL_NAME { builder.add_LEGAL_NAME(x); }
         if let Some(x) = args.DN { builder.add_DN(x); }
+        builder.add_REVOKED(args.REVOKED);
         builder.add_ORGANIZATION_STATUS(args.ORGANIZATION_STATUS);
         builder.add_ENTITY_TYPE(args.ENTITY_TYPE);
         builder.finish()
@@ -3070,6 +3227,18 @@ impl<'a> EPM<'a> {
         let CONTACT_POINTS = self.CONTACT_POINTS().map(|x| {
             x.iter().map(|t| t.unpack()).collect()
         });
+        let REVISION_SEQ = self.REVISION_SEQ();
+        let PREVIOUS_EPM_CID = self.PREVIOUS_EPM_CID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let EXPIRES_AT_MS = self.EXPIRES_AT_MS();
+        let REVOKED = self.REVOKED();
+        let TRANSPORT_BINDING_SIGNATURE = self.TRANSPORT_BINDING_SIGNATURE().map(|x| {
+            x.into_iter().collect()
+        });
+        let PHOTO_CID = self.PHOTO_CID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         EPMT {
             DN,
             LEGAL_NAME,
@@ -3101,6 +3270,12 @@ impl<'a> EPM<'a> {
             ORGANIZATION_STATUS,
             LOGO_PROVENANCE,
             CONTACT_POINTS,
+            REVISION_SEQ,
+            PREVIOUS_EPM_CID,
+            EXPIRES_AT_MS,
+            REVOKED,
+            TRANSPORT_BINDING_SIGNATURE,
+            PHOTO_CID,
         }
     }
 
@@ -3400,6 +3575,68 @@ impl<'a> EPM<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<EPMContactPoint>>>>(EPM::VT_CONTACT_POINTS, None)}
     }
+
+    /// Monotonically increasing revision sequence number for this entity's EPM
+    /// (anti-rollback). 0 means unset (legacy records).
+    #[inline]
+    pub fn REVISION_SEQ(&self) -> u64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u64>(EPM::VT_REVISION_SEQ, Some(0)).unwrap()}
+    }
+
+    /// IPFS CID of the immediately preceding EPM revision in this entity's
+    /// hash-chained identity history. Empty for initial/legacy records.
+    #[inline]
+    pub fn PREVIOUS_EPM_CID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EPM::VT_PREVIOUS_EPM_CID, None)}
+    }
+
+    /// Unix timestamp in milliseconds after which this EPM revision MUST NOT be
+    /// treated as current without republication; 0 = no expiry stated.
+    #[inline]
+    pub fn EXPIRES_AT_MS(&self) -> u64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u64>(EPM::VT_EXPIRES_AT_MS, Some(0)).unwrap()}
+    }
+
+    /// True when this EPM revision explicitly revokes the entity identity / key
+    /// set (tombstone). Verifiers reject revoked identities fail-closed.
+    #[inline]
+    pub fn REVOKED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(EPM::VT_REVOKED, Some(false)).unwrap()}
+    }
+
+    /// Dual cross-signature binding the classical libp2p transport PeerID key
+    /// (`KEY_ROLE == TRANSPORT_PEER_ID`) to the root identity signing key
+    /// (`KEY_ROLE == IDENTITY_SIGNING`, e.g., ML-DSA-65). Computed prior to outer
+    /// `EPM.SIGNATURE` and included in the canonical JCS preimage when non-empty.
+    #[inline]
+    pub fn TRANSPORT_BINDING_SIGNATURE(&self) -> Option<::flatbuffers::Vector<'a, u8>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, u8>>>(EPM::VT_TRANSPORT_BINDING_SIGNATURE, None)}
+    }
+
+    /// IPFS CID of the entity's profile photo or logo, decoupling large images
+    /// from inline `PHOTO` data URIs to avoid 64 KiB transport payload limits.
+    #[inline]
+    pub fn PHOTO_CID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EPM::VT_PHOTO_CID, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for EPM<'_> {
@@ -3438,6 +3675,12 @@ impl ::flatbuffers::Verifiable for EPM<'_> {
             .visit_field::<epmOrganizationStatus>("ORGANIZATION_STATUS", Self::VT_ORGANIZATION_STATUS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<EPMLogoProvenance>>("LOGO_PROVENANCE", Self::VT_LOGO_PROVENANCE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<EPMContactPoint>>>>("CONTACT_POINTS", Self::VT_CONTACT_POINTS, false)?
+            .visit_field::<u64>("REVISION_SEQ", Self::VT_REVISION_SEQ, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PREVIOUS_EPM_CID", Self::VT_PREVIOUS_EPM_CID, false)?
+            .visit_field::<u64>("EXPIRES_AT_MS", Self::VT_EXPIRES_AT_MS, false)?
+            .visit_field::<bool>("REVOKED", Self::VT_REVOKED, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("TRANSPORT_BINDING_SIGNATURE", Self::VT_TRANSPORT_BINDING_SIGNATURE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PHOTO_CID", Self::VT_PHOTO_CID, false)?
             .finish();
         Ok(())
     }
@@ -3474,6 +3717,12 @@ pub struct EPMArgs<'a> {
     pub ORGANIZATION_STATUS: epmOrganizationStatus,
     pub LOGO_PROVENANCE: Option<::flatbuffers::WIPOffset<EPMLogoProvenance<'a>>>,
     pub CONTACT_POINTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<EPMContactPoint<'a>>>>>,
+    pub REVISION_SEQ: u64,
+    pub PREVIOUS_EPM_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub EXPIRES_AT_MS: u64,
+    pub REVOKED: bool,
+    pub TRANSPORT_BINDING_SIGNATURE: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
+    pub PHOTO_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for EPMArgs<'a> {
@@ -3510,6 +3759,12 @@ impl<'a> Default for EPMArgs<'a> {
             ORGANIZATION_STATUS: epmOrganizationStatus::UNSPECIFIED,
             LOGO_PROVENANCE: None,
             CONTACT_POINTS: None,
+            REVISION_SEQ: 0,
+            PREVIOUS_EPM_CID: None,
+            EXPIRES_AT_MS: 0,
+            REVOKED: false,
+            TRANSPORT_BINDING_SIGNATURE: None,
+            PHOTO_CID: None,
         }
     }
 }
@@ -3671,6 +3926,36 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> EPMBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_REVISION_SEQ(&mut self, REVISION_SEQ: u64) {
+        self.fbb_.push_slot::<u64>(EPM::VT_REVISION_SEQ, REVISION_SEQ, 0);
+    }
+
+    #[inline]
+    pub fn add_PREVIOUS_EPM_CID(&mut self, PREVIOUS_EPM_CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EPM::VT_PREVIOUS_EPM_CID, PREVIOUS_EPM_CID);
+    }
+
+    #[inline]
+    pub fn add_EXPIRES_AT_MS(&mut self, EXPIRES_AT_MS: u64) {
+        self.fbb_.push_slot::<u64>(EPM::VT_EXPIRES_AT_MS, EXPIRES_AT_MS, 0);
+    }
+
+    #[inline]
+    pub fn add_REVOKED(&mut self, REVOKED: bool) {
+        self.fbb_.push_slot::<bool>(EPM::VT_REVOKED, REVOKED, false);
+    }
+
+    #[inline]
+    pub fn add_TRANSPORT_BINDING_SIGNATURE(&mut self, TRANSPORT_BINDING_SIGNATURE: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , u8>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EPM::VT_TRANSPORT_BINDING_SIGNATURE, TRANSPORT_BINDING_SIGNATURE);
+    }
+
+    #[inline]
+    pub fn add_PHOTO_CID(&mut self, PHOTO_CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EPM::VT_PHOTO_CID, PHOTO_CID);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> EPMBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         EPMBuilder {
@@ -3719,6 +4004,12 @@ impl ::core::fmt::Debug for EPM<'_> {
         ds.field("ORGANIZATION_STATUS", &self.ORGANIZATION_STATUS());
         ds.field("LOGO_PROVENANCE", &self.LOGO_PROVENANCE());
         ds.field("CONTACT_POINTS", &self.CONTACT_POINTS());
+        ds.field("REVISION_SEQ", &self.REVISION_SEQ());
+        ds.field("PREVIOUS_EPM_CID", &self.PREVIOUS_EPM_CID());
+        ds.field("EXPIRES_AT_MS", &self.EXPIRES_AT_MS());
+        ds.field("REVOKED", &self.REVOKED());
+        ds.field("TRANSPORT_BINDING_SIGNATURE", &self.TRANSPORT_BINDING_SIGNATURE());
+        ds.field("PHOTO_CID", &self.PHOTO_CID());
         ds.finish()
     }
 }
@@ -3756,6 +4047,12 @@ pub struct EPMT {
     pub ORGANIZATION_STATUS: epmOrganizationStatus,
     pub LOGO_PROVENANCE: Option<alloc::boxed::Box<EPMLogoProvenanceT>>,
     pub CONTACT_POINTS: Option<alloc::vec::Vec<EPMContactPointT>>,
+    pub REVISION_SEQ: u64,
+    pub PREVIOUS_EPM_CID: Option<alloc::string::String>,
+    pub EXPIRES_AT_MS: u64,
+    pub REVOKED: bool,
+    pub TRANSPORT_BINDING_SIGNATURE: Option<alloc::vec::Vec<u8>>,
+    pub PHOTO_CID: Option<alloc::string::String>,
 }
 
 impl Default for EPMT {
@@ -3791,6 +4088,12 @@ impl Default for EPMT {
             ORGANIZATION_STATUS: epmOrganizationStatus::UNSPECIFIED,
             LOGO_PROVENANCE: None,
             CONTACT_POINTS: None,
+            REVISION_SEQ: 0,
+            PREVIOUS_EPM_CID: None,
+            EXPIRES_AT_MS: 0,
+            REVOKED: false,
+            TRANSPORT_BINDING_SIGNATURE: None,
+            PHOTO_CID: None,
         }
     }
 }
@@ -3884,6 +4187,18 @@ impl EPMT {
         let CONTACT_POINTS = self.CONTACT_POINTS.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
+        let REVISION_SEQ = self.REVISION_SEQ;
+        let PREVIOUS_EPM_CID = self.PREVIOUS_EPM_CID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let EXPIRES_AT_MS = self.EXPIRES_AT_MS;
+        let REVOKED = self.REVOKED;
+        let TRANSPORT_BINDING_SIGNATURE = self.TRANSPORT_BINDING_SIGNATURE.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let PHOTO_CID = self.PHOTO_CID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         EPM::create(_fbb, &EPMArgs{
             DN,
             LEGAL_NAME,
@@ -3915,6 +4230,12 @@ impl EPMT {
             ORGANIZATION_STATUS,
             LOGO_PROVENANCE,
             CONTACT_POINTS,
+            REVISION_SEQ,
+            PREVIOUS_EPM_CID,
+            EXPIRES_AT_MS,
+            REVOKED,
+            TRANSPORT_BINDING_SIGNATURE,
+            PHOTO_CID,
         })
     }
 }

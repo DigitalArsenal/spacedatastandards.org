@@ -440,8 +440,84 @@ class EPM(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
         return o == 0
 
+    # Monotonically increasing revision sequence number for this entity's EPM
+    # (anti-rollback). 0 means unset (legacy records).
+    # EPM
+    def REVISION_SEQ(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(64))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint64Flags, o + self._tab.Pos)
+        return 0
+
+    # IPFS CID of the immediately preceding EPM revision in this entity's
+    # hash-chained identity history. Empty for initial/legacy records.
+    # EPM
+    def PREVIOUS_EPM_CID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(66))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Unix timestamp in milliseconds after which this EPM revision MUST NOT be
+    # treated as current without republication; 0 = no expiry stated.
+    # EPM
+    def EXPIRES_AT_MS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(68))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint64Flags, o + self._tab.Pos)
+        return 0
+
+    # True when this EPM revision explicitly revokes the entity identity / key
+    # set (tombstone). Verifiers reject revoked identities fail-closed.
+    # EPM
+    def REVOKED(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(70))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
+    # Dual cross-signature binding the classical libp2p transport PeerID key
+    # (`KEY_ROLE == TRANSPORT_PEER_ID`) to the root identity signing key
+    # (`KEY_ROLE == IDENTITY_SIGNING`, e.g., ML-DSA-65). Computed prior to outer
+    # `EPM.SIGNATURE` and included in the canonical JCS preimage when non-empty.
+    # EPM
+    def TRANSPORT_BINDING_SIGNATURE(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(72))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Uint8Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 1))
+        return 0
+
+    # EPM
+    def TRANSPORT_BINDING_SIGNATUREAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(72))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Uint8Flags, o)
+        return 0
+
+    # EPM
+    def TRANSPORT_BINDING_SIGNATURELength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(72))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # EPM
+    def TRANSPORT_BINDING_SIGNATUREIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(72))
+        return o == 0
+
+    # IPFS CID of the entity's profile photo or logo, decoupling large images
+    # from inline `PHOTO` data URIs to avoid 64 KiB transport payload limits.
+    # EPM
+    def PHOTO_CID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(74))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def EPMStart(builder):
-    builder.StartObject(30)
+    builder.StartObject(36)
 
 def Start(builder):
     EPMStart(builder)
@@ -726,6 +802,58 @@ def EPMCreateCONTACT_POINTSVector(builder, data):
 def CreateCONTACT_POINTSVector(builder, data):
     return EPMCreateCONTACT_POINTSVector(builder, data)
 
+def EPMAddREVISION_SEQ(builder, REVISION_SEQ):
+    builder.PrependUint64Slot(30, REVISION_SEQ, 0)
+
+def AddREVISION_SEQ(builder, REVISION_SEQ):
+    EPMAddREVISION_SEQ(builder, REVISION_SEQ)
+
+def EPMAddPREVIOUS_EPM_CID(builder, PREVIOUS_EPM_CID):
+    builder.PrependUOffsetTRelativeSlot(31, flatbuffers.number_types.UOffsetTFlags.py_type(PREVIOUS_EPM_CID), 0)
+
+def AddPREVIOUS_EPM_CID(builder, PREVIOUS_EPM_CID):
+    EPMAddPREVIOUS_EPM_CID(builder, PREVIOUS_EPM_CID)
+
+def EPMAddEXPIRES_AT_MS(builder, EXPIRES_AT_MS):
+    builder.PrependUint64Slot(32, EXPIRES_AT_MS, 0)
+
+def AddEXPIRES_AT_MS(builder, EXPIRES_AT_MS):
+    EPMAddEXPIRES_AT_MS(builder, EXPIRES_AT_MS)
+
+def EPMAddREVOKED(builder, REVOKED):
+    builder.PrependBoolSlot(33, REVOKED, 0)
+
+def AddREVOKED(builder, REVOKED):
+    EPMAddREVOKED(builder, REVOKED)
+
+def EPMAddTRANSPORT_BINDING_SIGNATURE(builder, TRANSPORT_BINDING_SIGNATURE):
+    builder.PrependUOffsetTRelativeSlot(34, flatbuffers.number_types.UOffsetTFlags.py_type(TRANSPORT_BINDING_SIGNATURE), 0)
+
+def AddTRANSPORT_BINDING_SIGNATURE(builder, TRANSPORT_BINDING_SIGNATURE):
+    EPMAddTRANSPORT_BINDING_SIGNATURE(builder, TRANSPORT_BINDING_SIGNATURE)
+
+def EPMStartTRANSPORT_BINDING_SIGNATUREVector(builder, numElems):
+    return builder.StartVector(1, numElems, 1)
+
+def StartTRANSPORT_BINDING_SIGNATUREVector(builder, numElems):
+    return EPMStartTRANSPORT_BINDING_SIGNATUREVector(builder, numElems)
+
+def EPMCreateTRANSPORT_BINDING_SIGNATUREVector(builder, data):
+    data = list(data)
+    builder.StartVector(1, len(data), 1)
+    for item in reversed(data):
+        builder.PrependUint8(item)
+    return builder.EndVector()
+
+def CreateTRANSPORT_BINDING_SIGNATUREVector(builder, data):
+    return EPMCreateTRANSPORT_BINDING_SIGNATUREVector(builder, data)
+
+def EPMAddPHOTO_CID(builder, PHOTO_CID):
+    builder.PrependUOffsetTRelativeSlot(35, flatbuffers.number_types.UOffsetTFlags.py_type(PHOTO_CID), 0)
+
+def AddPHOTO_CID(builder, PHOTO_CID):
+    EPMAddPHOTO_CID(builder, PHOTO_CID)
+
 def EPMEnd(builder):
     return builder.EndObject()
 
@@ -779,6 +907,12 @@ class EPMT(object):
         ORGANIZATION_STATUS = 0,
         LOGO_PROVENANCE = None,
         CONTACT_POINTS = None,
+        REVISION_SEQ = 0,
+        PREVIOUS_EPM_CID = None,
+        EXPIRES_AT_MS = 0,
+        REVOKED = False,
+        TRANSPORT_BINDING_SIGNATURE = None,
+        PHOTO_CID = None,
     ):
         self.DN = DN  # type: Optional[str]
         self.LEGAL_NAME = LEGAL_NAME  # type: Optional[str]
@@ -810,6 +944,12 @@ class EPMT(object):
         self.ORGANIZATION_STATUS = ORGANIZATION_STATUS  # type: int
         self.LOGO_PROVENANCE = LOGO_PROVENANCE  # type: Optional[EPMLogoProvenance.EPMLogoProvenanceT]
         self.CONTACT_POINTS = CONTACT_POINTS  # type: Optional[List[EPMContactPoint.EPMContactPointT]]
+        self.REVISION_SEQ = REVISION_SEQ  # type: int
+        self.PREVIOUS_EPM_CID = PREVIOUS_EPM_CID  # type: Optional[str]
+        self.EXPIRES_AT_MS = EXPIRES_AT_MS  # type: int
+        self.REVOKED = REVOKED  # type: bool
+        self.TRANSPORT_BINDING_SIGNATURE = TRANSPORT_BINDING_SIGNATURE  # type: Optional[List[int]]
+        self.PHOTO_CID = PHOTO_CID  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -911,6 +1051,18 @@ class EPMT(object):
                 else:
                     ePMContactPoint_ = EPMContactPoint.EPMContactPointT.InitFromObj(EPM.CONTACT_POINTS(i))
                     self.CONTACT_POINTS.append(ePMContactPoint_)
+        self.REVISION_SEQ = EPM.REVISION_SEQ()
+        self.PREVIOUS_EPM_CID = EPM.PREVIOUS_EPM_CID()
+        self.EXPIRES_AT_MS = EPM.EXPIRES_AT_MS()
+        self.REVOKED = EPM.REVOKED()
+        if not EPM.TRANSPORT_BINDING_SIGNATUREIsNone():
+            if np is None:
+                self.TRANSPORT_BINDING_SIGNATURE = []
+                for i in range(EPM.TRANSPORT_BINDING_SIGNATURELength()):
+                    self.TRANSPORT_BINDING_SIGNATURE.append(EPM.TRANSPORT_BINDING_SIGNATURE(i))
+            else:
+                self.TRANSPORT_BINDING_SIGNATURE = EPM.TRANSPORT_BINDING_SIGNATUREAsNumpy()
+        self.PHOTO_CID = EPM.PHOTO_CID()
 
     # EPMT
     def Pack(self, builder):
@@ -1016,6 +1168,18 @@ class EPMT(object):
             for i in reversed(range(len(self.CONTACT_POINTS))):
                 builder.PrependUOffsetTRelative(CONTACT_POINTSlist[i])
             CONTACT_POINTS = builder.EndVector()
+        if self.PREVIOUS_EPM_CID is not None:
+            PREVIOUS_EPM_CID = builder.CreateString(self.PREVIOUS_EPM_CID)
+        if self.TRANSPORT_BINDING_SIGNATURE is not None:
+            if np is not None and type(self.TRANSPORT_BINDING_SIGNATURE) is np.ndarray:
+                TRANSPORT_BINDING_SIGNATURE = builder.CreateNumpyVector(self.TRANSPORT_BINDING_SIGNATURE)
+            else:
+                EPMStartTRANSPORT_BINDING_SIGNATUREVector(builder, len(self.TRANSPORT_BINDING_SIGNATURE))
+                for i in reversed(range(len(self.TRANSPORT_BINDING_SIGNATURE))):
+                    builder.PrependUint8(self.TRANSPORT_BINDING_SIGNATURE[i])
+                TRANSPORT_BINDING_SIGNATURE = builder.EndVector()
+        if self.PHOTO_CID is not None:
+            PHOTO_CID = builder.CreateString(self.PHOTO_CID)
         EPMStart(builder)
         if self.DN is not None:
             EPMAddDN(builder, DN)
@@ -1074,5 +1238,14 @@ class EPMT(object):
             EPMAddLOGO_PROVENANCE(builder, LOGO_PROVENANCE)
         if self.CONTACT_POINTS is not None:
             EPMAddCONTACT_POINTS(builder, CONTACT_POINTS)
+        EPMAddREVISION_SEQ(builder, self.REVISION_SEQ)
+        if self.PREVIOUS_EPM_CID is not None:
+            EPMAddPREVIOUS_EPM_CID(builder, PREVIOUS_EPM_CID)
+        EPMAddEXPIRES_AT_MS(builder, self.EXPIRES_AT_MS)
+        EPMAddREVOKED(builder, self.REVOKED)
+        if self.TRANSPORT_BINDING_SIGNATURE is not None:
+            EPMAddTRANSPORT_BINDING_SIGNATURE(builder, TRANSPORT_BINDING_SIGNATURE)
+        if self.PHOTO_CID is not None:
+            EPMAddPHOTO_CID(builder, PHOTO_CID)
         EPM = EPMEnd(builder)
         return EPM

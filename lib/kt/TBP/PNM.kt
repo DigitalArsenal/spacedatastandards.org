@@ -197,6 +197,52 @@ class PNM : Table() {
         }
     val timestampSignatureTypeAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(20, 1)
     fun timestampSignatureTypeInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 20, 1)
+    /**
+     * Normative scope covered by `SIGNATURE`.
+     * - Absent or `"cid-only"`: legacy announcement where `SIGNATURE` covers
+     *   only `CID` and `TIMESTAMP_SIGNATURE` covers `PUBLISH_TIMESTAMP`.
+     * - `"full-envelope-v1"`: `SIGNATURE` covers the full canonical envelope
+     *   preimage `"SDN-PNM-ENVELOPE-V1\n" || JCS(object)` binding `FILE_ID`,
+     *   `CID`, `MULTIFORMAT_ADDRESS`, `PUBLISH_TIMESTAMP`, `PUBLISHER_PEER_ID`,
+     *   `EXPIRES_AT_MS`, `FILE_NAME`, `SIGNATURE_TYPE`, and `SIGNATURE_SCOPE`
+     *   (exact IDL `UPPER_SNAKE_CASE` keys; empty strings and zero `EXPIRES_AT_MS`
+     *   omitted; `SIGNATURE` and `TIMESTAMP_SIGNATURE` excluded). This defeats
+     *   cross-field substitution / mix-and-match attacks across announcements.
+     */
+    val signatureScope : String?
+        get() {
+            val o = __offset(22)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val signatureScopeAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(22, 1)
+    fun signatureScopeInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 22, 1)
+    /**
+     * libp2p peer ID of the publisher that issued this announcement.
+     */
+    val publisherPeerId : String?
+        get() {
+            val o = __offset(24)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val publisherPeerIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(24, 1)
+    fun publisherPeerIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 24, 1)
+    /**
+     * Unix timestamp in milliseconds after which this announcement expires;
+     * 0 = no expiry stated.
+     */
+    val expiresAtMs : ULong
+        get() {
+            val o = __offset(26)
+            return if(o != 0) bb.getLong(o + bb_pos).toULong() else 0UL
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsPNM(_bb: ByteBuffer): PNM = getRootAsPNM(_bb, PNM())
@@ -205,8 +251,11 @@ class PNM : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun PNMBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$PNM")
-        fun createPNM(builder: FlatBufferBuilder, multiformatAddressOffset: Int, publishTimestampOffset: Int, cidOffset: Int, fileNameOffset: Int, fileIdOffset: Int, signatureOffset: Int, timestampSignatureOffset: Int, signatureTypeOffset: Int, timestampSignatureTypeOffset: Int) : Int {
-            builder.startTable(9)
+        fun createPNM(builder: FlatBufferBuilder, multiformatAddressOffset: Int, publishTimestampOffset: Int, cidOffset: Int, fileNameOffset: Int, fileIdOffset: Int, signatureOffset: Int, timestampSignatureOffset: Int, signatureTypeOffset: Int, timestampSignatureTypeOffset: Int, signatureScopeOffset: Int, publisherPeerIdOffset: Int, expiresAtMs: ULong) : Int {
+            builder.startTable(12)
+            addEXPIRESATMS(builder, expiresAtMs)
+            addPUBLISHERPEERID(builder, publisherPeerIdOffset)
+            addSIGNATURESCOPE(builder, signatureScopeOffset)
             addTIMESTAMPSIGNATURETYPE(builder, timestampSignatureTypeOffset)
             addSIGNATURETYPE(builder, signatureTypeOffset)
             addTIMESTAMPSIGNATURE(builder, timestampSignatureOffset)
@@ -218,7 +267,7 @@ class PNM : Table() {
             addMULTIFORMATADDRESS(builder, multiformatAddressOffset)
             return endPNM(builder)
         }
-        fun startPNM(builder: FlatBufferBuilder) = builder.startTable(9)
+        fun startPNM(builder: FlatBufferBuilder) = builder.startTable(12)
         fun addMULTIFORMATADDRESS(builder: FlatBufferBuilder, multiformatAddress: Int) = builder.addOffset(0, multiformatAddress, 0)
         fun addPUBLISHTIMESTAMP(builder: FlatBufferBuilder, publishTimestamp: Int) = builder.addOffset(1, publishTimestamp, 0)
         fun addCID(builder: FlatBufferBuilder, cid: Int) = builder.addOffset(2, cid, 0)
@@ -228,6 +277,9 @@ class PNM : Table() {
         fun addTIMESTAMPSIGNATURE(builder: FlatBufferBuilder, timestampSignature: Int) = builder.addOffset(6, timestampSignature, 0)
         fun addSIGNATURETYPE(builder: FlatBufferBuilder, signatureType: Int) = builder.addOffset(7, signatureType, 0)
         fun addTIMESTAMPSIGNATURETYPE(builder: FlatBufferBuilder, timestampSignatureType: Int) = builder.addOffset(8, timestampSignatureType, 0)
+        fun addSIGNATURESCOPE(builder: FlatBufferBuilder, signatureScope: Int) = builder.addOffset(9, signatureScope, 0)
+        fun addPUBLISHERPEERID(builder: FlatBufferBuilder, publisherPeerId: Int) = builder.addOffset(10, publisherPeerId, 0)
+        fun addEXPIRESATMS(builder: FlatBufferBuilder, expiresAtMs: ULong) = builder.addLong(11, expiresAtMs.toLong(), 0)
         fun endPNM(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

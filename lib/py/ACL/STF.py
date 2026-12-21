@@ -414,8 +414,41 @@ class STF(object):
             return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
         return 0
 
+    # Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+    # Absent means ed25519 for legacy listings.
+    # STF
+    def SIGNATURE_ALGORITHM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(64))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Monotonically increasing revision sequence number for anti-rollback enforcement.
+    # STF
+    def REVISION_SEQ(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(66))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint64Flags, o + self._tab.Pos)
+        return 0
+
+    # True when this listing revision explicitly revokes/delists the offering.
+    # STF
+    def REVOKED(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(68))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
+    # Unix timestamp in milliseconds when the listing was revoked; 0 = not revoked.
+    # STF
+    def REVOKED_AT_MS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(70))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint64Flags, o + self._tab.Pos)
+        return 0
+
 def STFStart(builder):
-    builder.StartObject(30)
+    builder.StartObject(34)
 
 def Start(builder):
     STFStart(builder)
@@ -696,6 +729,30 @@ def STFAddRECOMMENDED_RETENTION(builder, RECOMMENDED_RETENTION):
 def AddRECOMMENDED_RETENTION(builder, RECOMMENDED_RETENTION):
     STFAddRECOMMENDED_RETENTION(builder, RECOMMENDED_RETENTION)
 
+def STFAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM):
+    builder.PrependUOffsetTRelativeSlot(30, flatbuffers.number_types.UOffsetTFlags.py_type(SIGNATURE_ALGORITHM), 0)
+
+def AddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM):
+    STFAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM)
+
+def STFAddREVISION_SEQ(builder, REVISION_SEQ):
+    builder.PrependUint64Slot(31, REVISION_SEQ, 0)
+
+def AddREVISION_SEQ(builder, REVISION_SEQ):
+    STFAddREVISION_SEQ(builder, REVISION_SEQ)
+
+def STFAddREVOKED(builder, REVOKED):
+    builder.PrependBoolSlot(32, REVOKED, 0)
+
+def AddREVOKED(builder, REVOKED):
+    STFAddREVOKED(builder, REVOKED)
+
+def STFAddREVOKED_AT_MS(builder, REVOKED_AT_MS):
+    builder.PrependUint64Slot(33, REVOKED_AT_MS, 0)
+
+def AddREVOKED_AT_MS(builder, REVOKED_AT_MS):
+    STFAddREVOKED_AT_MS(builder, REVOKED_AT_MS)
+
 def STFEnd(builder):
     return builder.EndObject()
 
@@ -746,6 +803,10 @@ class STFT(object):
         PRIMARY_CATEGORY = 0,
         CATEGORIES = None,
         RECOMMENDED_RETENTION = 0,
+        SIGNATURE_ALGORITHM = None,
+        REVISION_SEQ = 0,
+        REVOKED = False,
+        REVOKED_AT_MS = 0,
     ):
         self.LISTING_ID = LISTING_ID  # type: Optional[str]
         self.PROVIDER_PEER_ID = PROVIDER_PEER_ID  # type: Optional[str]
@@ -777,6 +838,10 @@ class STFT(object):
         self.PRIMARY_CATEGORY = PRIMARY_CATEGORY  # type: int
         self.CATEGORIES = CATEGORIES  # type: Optional[List[int]]
         self.RECOMMENDED_RETENTION = RECOMMENDED_RETENTION  # type: int
+        self.SIGNATURE_ALGORITHM = SIGNATURE_ALGORITHM  # type: Optional[str]
+        self.REVISION_SEQ = REVISION_SEQ  # type: int
+        self.REVOKED = REVOKED  # type: bool
+        self.REVOKED_AT_MS = REVOKED_AT_MS  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -866,6 +931,10 @@ class STFT(object):
             else:
                 self.CATEGORIES = STF.CATEGORIESAsNumpy()
         self.RECOMMENDED_RETENTION = STF.RECOMMENDED_RETENTION()
+        self.SIGNATURE_ALGORITHM = STF.SIGNATURE_ALGORITHM()
+        self.REVISION_SEQ = STF.REVISION_SEQ()
+        self.REVOKED = STF.REVOKED()
+        self.REVOKED_AT_MS = STF.REVOKED_AT_MS()
 
     # STFT
     def Pack(self, builder):
@@ -949,6 +1018,8 @@ class STFT(object):
                 for i in reversed(range(len(self.CATEGORIES))):
                     builder.PrependUint8(self.CATEGORIES[i])
                 CATEGORIES = builder.EndVector()
+        if self.SIGNATURE_ALGORITHM is not None:
+            SIGNATURE_ALGORITHM = builder.CreateString(self.SIGNATURE_ALGORITHM)
         STFStart(builder)
         if self.LISTING_ID is not None:
             STFAddLISTING_ID(builder, LISTING_ID)
@@ -999,5 +1070,10 @@ class STFT(object):
         if self.CATEGORIES is not None:
             STFAddCATEGORIES(builder, CATEGORIES)
         STFAddRECOMMENDED_RETENTION(builder, self.RECOMMENDED_RETENTION)
+        if self.SIGNATURE_ALGORITHM is not None:
+            STFAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM)
+        STFAddREVISION_SEQ(builder, self.REVISION_SEQ)
+        STFAddREVOKED(builder, self.REVOKED)
+        STFAddREVOKED_AT_MS(builder, self.REVOKED_AT_MS)
         STF = STFEnd(builder)
         return STF

@@ -23,6 +23,24 @@ import java.nio.ByteOrder;
  * graph is a projection over the latest TRE records by EDGE_ID, with deleted
  * records acting as tombstones. Implementations must still validate the
  * projected graph for acyclicity before accepting it.
+ *
+ * CANONICAL SIGNING PREIMAGE (normative, `PROVIDER_SIGNATURE` under
+ * `SIGNATURE_ALGORITHM`; absent algorithm means ed25519 for legacy records):
+ *   Every producer and verifier (Go, JS/TS, WASM modules, wallet) MUST sign
+ *   and verify the exact UTF-8 bytes:
+ *     `"SDN-TRE-V1\n" || JCS(object)`
+ *   where `JCS(object)` is the RFC 8785 canonical JSON serialization using
+ *   exact IDL `UPPER_SNAKE_CASE` keys (excluding `PROVIDER_SIGNATURE`):
+ *     - `EDGE_ID`, `TRUSTER_ID`, `TRUSTEE_ID`, `PROVIDER_PEER_ID`,
+ *       `SIGNATURE_ALGORITHM`, `SCOPE`: Unicode-trimmed strings, omitted when empty.
+ *     - `WEIGHT`: always included as an RFC 8785 finite JSON number in `[0, 1]`
+ *       (NaN/Infinity MUST be rejected).
+ *     - `UPDATED_AT`, `EXPIRES_AT_MS`, `REVISION_SEQ`: JSON integers when
+ *       nonzero, omitted when `0`.
+ *     - `DELETED`: JSON boolean `true` when `true`, omitted when `false`.
+ *   Verifiers MUST reject expired records (`EXPIRES_AT_MS > 0 && now > EXPIRES_AT_MS`),
+ *   replayed lower `REVISION_SEQ` values for the same `(EDGE_ID, SCOPE)`, and
+ *   unknown `SIGNATURE_ALGORITHM` identifiers (fail-closed).
  */
 @SuppressWarnings("unused")
 public final class TRE extends com.google.flatbuffers.Table {
@@ -78,6 +96,29 @@ public final class TRE extends com.google.flatbuffers.Table {
   public ByteVector providerSignatureVector(ByteVector obj) { int o = __offset(18); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
   public ByteBuffer PROVIDER_SIGNATUREAsByteBuffer() { return __vector_as_bytebuffer(18, 1); }
   public ByteBuffer PROVIDER_SIGNATUREInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 18, 1); }
+  /**
+   * Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519",
+   * "ml-dsa-65"). Absent means ed25519 for legacy records.
+   */
+  public String SIGNATURE_ALGORITHM() { int o = __offset(20); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SIGNATURE_ALGORITHMAsByteBuffer() { return __vector_as_bytebuffer(20, 1); }
+  public ByteBuffer SIGNATURE_ALGORITHMInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 20, 1); }
+  /**
+   * Unix timestamp in milliseconds after which this trust edge assertion
+   * expires; 0 = no expiry stated.
+   */
+  public long EXPIRES_AT_MS() { int o = __offset(22); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  /**
+   * Monotonically increasing revision sequence number for anti-rollback enforcement.
+   */
+  public long REVISION_SEQ() { int o = __offset(24); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  /**
+   * Trust domain / scope identifier this directed trust edge applies to;
+   * empty = default global scope.
+   */
+  public String SCOPE() { int o = __offset(26); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SCOPEAsByteBuffer() { return __vector_as_bytebuffer(26, 1); }
+  public ByteBuffer SCOPEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 26, 1); }
 
   public static int createTRE(FlatBufferBuilder builder,
       int EDGE_IDOffset,
@@ -87,10 +128,18 @@ public final class TRE extends com.google.flatbuffers.Table {
       long UPDATED_AT,
       boolean DELETED,
       int PROVIDER_PEER_IDOffset,
-      int PROVIDER_SIGNATUREOffset) {
-    builder.startTable(8);
+      int PROVIDER_SIGNATUREOffset,
+      int SIGNATURE_ALGORITHMOffset,
+      long EXPIRES_AT_MS,
+      long REVISION_SEQ,
+      int SCOPEOffset) {
+    builder.startTable(12);
+    TRE.addRevisionSeq(builder, REVISION_SEQ);
+    TRE.addExpiresAtMs(builder, EXPIRES_AT_MS);
     TRE.addUpdatedAt(builder, UPDATED_AT);
     TRE.addWeight(builder, WEIGHT);
+    TRE.addScope(builder, SCOPEOffset);
+    TRE.addSignatureAlgorithm(builder, SIGNATURE_ALGORITHMOffset);
     TRE.addProviderSignature(builder, PROVIDER_SIGNATUREOffset);
     TRE.addProviderPeerId(builder, PROVIDER_PEER_IDOffset);
     TRE.addTrusteeId(builder, TRUSTEE_IDOffset);
@@ -100,7 +149,7 @@ public final class TRE extends com.google.flatbuffers.Table {
     return TRE.endTRE(builder);
   }
 
-  public static void startTRE(FlatBufferBuilder builder) { builder.startTable(8); }
+  public static void startTRE(FlatBufferBuilder builder) { builder.startTable(12); }
   public static void addEdgeId(FlatBufferBuilder builder, int EDGE_IDOffset) { builder.addOffset(0, EDGE_IDOffset, 0); }
   public static void addTrusterId(FlatBufferBuilder builder, int TRUSTER_IDOffset) { builder.addOffset(1, TRUSTER_IDOffset, 0); }
   public static void addTrusteeId(FlatBufferBuilder builder, int TRUSTEE_IDOffset) { builder.addOffset(2, TRUSTEE_IDOffset, 0); }
@@ -112,6 +161,10 @@ public final class TRE extends com.google.flatbuffers.Table {
   public static int createProviderSignatureVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
   public static int createProviderSignatureVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startProviderSignatureVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
+  public static void addSignatureAlgorithm(FlatBufferBuilder builder, int SIGNATURE_ALGORITHMOffset) { builder.addOffset(8, SIGNATURE_ALGORITHMOffset, 0); }
+  public static void addExpiresAtMs(FlatBufferBuilder builder, long EXPIRES_AT_MS) { builder.addLong(9, EXPIRES_AT_MS, 0L); }
+  public static void addRevisionSeq(FlatBufferBuilder builder, long REVISION_SEQ) { builder.addLong(10, REVISION_SEQ, 0L); }
+  public static void addScope(FlatBufferBuilder builder, int SCOPEOffset) { builder.addOffset(11, SCOPEOffset, 0); }
   public static int endTRE(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 6);  // TRUSTER_ID

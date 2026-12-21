@@ -3,7 +3,7 @@
   "definitions": {
     "TRE" : {
       "type" : "object",
-      "description" : "Trust Edge Record - Durable directed trust assertion for an SDN trust graph.\n\nA TRE records one directed truster -> trustee assertion. The current trust\ngraph is a projection over the latest TRE records by EDGE_ID, with deleted\nrecords acting as tombstones. Implementations must still validate the\nprojected graph for acyclicity before accepting it.",
+      "description" : "Trust Edge Record - Durable directed trust assertion for an SDN trust graph.\n\nA TRE records one directed truster -> trustee assertion. The current trust\ngraph is a projection over the latest TRE records by EDGE_ID, with deleted\nrecords acting as tombstones. Implementations must still validate the\nprojected graph for acyclicity before accepting it.\n\nCANONICAL SIGNING PREIMAGE (normative, `PROVIDER_SIGNATURE` under\n`SIGNATURE_ALGORITHM`; absent algorithm means ed25519 for legacy records):\nEvery producer and verifier (Go, JS/TS, WASM modules, wallet) MUST sign\nand verify the exact UTF-8 bytes:\n`\"SDN-TRE-V1\\n\" || JCS(object)`\nwhere `JCS(object)` is the RFC 8785 canonical JSON serialization using\nexact IDL `UPPER_SNAKE_CASE` keys (excluding `PROVIDER_SIGNATURE`):\n- `EDGE_ID`, `TRUSTER_ID`, `TRUSTEE_ID`, `PROVIDER_PEER_ID`,\n`SIGNATURE_ALGORITHM`, `SCOPE`: Unicode-trimmed strings, omitted when empty.\n- `WEIGHT`: always included as an RFC 8785 finite JSON number in `[0, 1]`\n(NaN/Infinity MUST be rejected).\n- `UPDATED_AT`, `EXPIRES_AT_MS`, `REVISION_SEQ`: JSON integers when\nnonzero, omitted when `0`.\n- `DELETED`: JSON boolean `true` when `true`, omitted when `false`.\nVerifiers MUST reject expired records (`EXPIRES_AT_MS > 0 && now > EXPIRES_AT_MS`),\nreplayed lower `REVISION_SEQ` values for the same `(EDGE_ID, SCOPE)`, and\nunknown `SIGNATURE_ALGORITHM` identifiers (fail-closed).",
       "properties" : {
         "EDGE_ID" : {
                 "type" : "string",
@@ -36,6 +36,22 @@
         "PROVIDER_SIGNATURE" : {
                 "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
                 "description" : "Provider signature over the trust edge record."
+              },
+        "SIGNATURE_ALGORITHM" : {
+                "type" : "string",
+                "description" : "Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., \"ed25519\",\n\"ml-dsa-65\"). Absent means ed25519 for legacy records."
+              },
+        "EXPIRES_AT_MS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Unix timestamp in milliseconds after which this trust edge assertion\nexpires; 0 = no expiry stated."
+              },
+        "REVISION_SEQ" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Monotonically increasing revision sequence number for anti-rollback enforcement."
+              },
+        "SCOPE" : {
+                "type" : "string",
+                "description" : "Trust domain / scope identifier this directed trust edge applies to;\nempty = default global scope."
               }
       },
       "required" : ["TRUSTER_ID", "TRUSTEE_ID"],

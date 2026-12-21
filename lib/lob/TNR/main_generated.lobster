@@ -8,6 +8,15 @@ class TNR
 /// TNR records preserve isolated trust graph nodes that do not currently have
 /// an active trust edge. The current graph is a projection over the latest TNR
 /// and TRE records, where deleted records are tombstones.
+///
+/// CANONICAL SIGNING PREIMAGE (normative, `PROVIDER_SIGNATURE` under
+/// `SIGNATURE_ALGORITHM`; absent algorithm means ed25519 for legacy records):
+///   UTF-8 prefix `"SDN-TNR-V1\n"` concatenated with the RFC 8785 (JCS) JSON
+///   object over exact IDL `UPPER_SNAKE_CASE` keys excluding
+///   `PROVIDER_SIGNATURE`: `NODE_ID`, `CREATED_AT`, `UPDATED_AT`, `DELETED`,
+///   `PROVIDER_PEER_ID`, `SIGNATURE_ALGORITHM`, `EXPIRES_AT_MS`,
+///   `REVISION_SEQ`, `SCOPE`. Empty/whitespace-only strings, zero uint64
+///   fields, and `false` booleans are omitted.
 class TNR : flatbuffers.handle
     /// Stable trust graph node identifier, normally an SDN peer ID or account id.
     def NODE_ID() -> string:
@@ -29,13 +38,27 @@ class TNR : flatbuffers.handle
         return read_uint8_le(buf_, buf_.flatbuffers.field_vector(pos_, 14) + i * 1)
     def PROVIDER_SIGNATURE_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 14)
+    /// Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519",
+    /// "ml-dsa-65"). Absent means ed25519 for legacy records.
+    def SIGNATURE_ALGORITHM() -> string:
+        return flatbuffers.field_string(buf_, pos_, 16)
+    /// Unix timestamp in milliseconds after which this trust node assertion
+    /// expires; 0 = no expiry stated.
+    def EXPIRES_AT_MS() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 18, 0)
+    /// Monotonically increasing revision sequence number for anti-rollback enforcement.
+    def REVISION_SEQ() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 20, 0)
+    /// Trust domain / scope identifier this node assertion applies to; empty = default global scope.
+    def SCOPE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 22)
 
 def GetRootAsTNR(buf:string): return TNR { buf, flatbuffers.indirect(buf, 0) }
 
 struct TNRBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(6)
+        b_.StartObject(10)
         return this
     def add_NODE_ID(NODE_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, NODE_ID)
@@ -54,6 +77,18 @@ struct TNRBuilder:
         return this
     def add_PROVIDER_SIGNATURE(PROVIDER_SIGNATURE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(5, PROVIDER_SIGNATURE)
+        return this
+    def add_SIGNATURE_ALGORITHM(SIGNATURE_ALGORITHM:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, SIGNATURE_ALGORITHM)
+        return this
+    def add_EXPIRES_AT_MS(EXPIRES_AT_MS:int):
+        b_.PrependUint64Slot(7, EXPIRES_AT_MS, 0)
+        return this
+    def add_REVISION_SEQ(REVISION_SEQ:int):
+        b_.PrependUint64Slot(8, REVISION_SEQ, 0)
+        return this
+    def add_SCOPE(SCOPE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(9, SCOPE)
         return this
     def end():
         return b_.EndObject()

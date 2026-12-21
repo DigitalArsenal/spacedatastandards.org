@@ -64,7 +64,8 @@
         "Gt",
         "Gte",
         "Contains",
-        "In"
+        "In",
+        "Prefix"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -92,6 +93,10 @@
         },
         "In": {
           "value": 7
+        },
+        "Prefix": {
+          "value": 8,
+          "description": "Prefix match (e.g., binary routing-tag prefix lookup)."
         }
       }
     },
@@ -227,6 +232,10 @@
             },
             "In": {
               "value": 7
+            },
+            "Prefix": {
+              "value": 8,
+              "description": "Prefix match (e.g., binary routing-tag prefix lookup)."
             }
           },
           "x-flatbuffer-default": "Eq"
@@ -377,6 +386,46 @@
           },
           "description": "Columns of the table.",
           "x-flatbuffer-type": "[QRPColumn]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "QRPRoutingTag": {
+      "type": "object",
+      "description": "Authenticated binary routing entry for account/home-node discovery.\nBinds a binary lookup tag to a user-signed routing lease and home-node hints\nso backbone routers reject unauthenticated or hijacked shards and clients\nverify routing replies cryptographically.",
+      "properties": {
+        "TAG": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Binary routing tag or prefix (e.g., keyed/salted lookup tag bytes).",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "LEASE_BYTES": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "User-signed routing lease bytes (`UserSignedRoutingLease`), verifiable\nagainst the account's root `$EPM`.",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "HOME_NODE_EPM_CID": {
+          "type": "string",
+          "description": "IPFS CID of the home node's signed `$EPM`.",
+          "x-flatbuffer-type": "string"
+        },
+        "MULTIADDRS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Known libp2p multiaddresses for reaching the home node.",
+          "x-flatbuffer-type": "[string]"
         }
       },
       "additionalProperties": false
@@ -760,6 +809,46 @@
           "type": "boolean",
           "description": "True requests that the server keep the stream open after sending stored\nrecords and send further records as they are stored, within the credit\ngranted by later request messages on the same stream. False by default.",
           "x-flatbuffer-type": "bool"
+        },
+        "ROUTING_TAGS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/QRPRoutingTag"
+          },
+          "description": "Authenticated binary routing tags and user-signed routing leases for\naccount/home-node lookup requests and signed routing replies.",
+          "x-flatbuffer-type": "[QRPRoutingTag]"
+        },
+        "NONCE": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Random anti-replay challenge nonce bound into `SIGNATURE`.",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "EXPIRES_AT_MS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Unix timestamp in milliseconds after which this signed frame expires;\n0 = no expiry stated.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "SIGNATURE_ALGORITHM": {
+          "type": "string",
+          "description": "Signature algorithm that produced `SIGNATURE` (e.g., \"ed25519\", \"ml-dsa-65\").",
+          "x-flatbuffer-type": "string"
+        },
+        "SIGNATURE": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Cryptographic signature over the canonical QRP frame.",
+          "x-flatbuffer-type": "[ubyte]"
         }
       },
       "additionalProperties": false

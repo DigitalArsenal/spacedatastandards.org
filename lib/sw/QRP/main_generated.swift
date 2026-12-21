@@ -75,8 +75,10 @@ public enum qrpFilterOp: Int8, FlatbuffersVectorInitializable, Enum, Verifiable 
   case gte = 5
   case contains = 6
   case in_ = 7
+  ///  Prefix match (e.g., binary routing-tag prefix lookup).
+  case prefix_ = 8
 
-  public static var max: qrpFilterOp { return .in_ }
+  public static var max: qrpFilterOp { return .prefix_ }
   public static var min: qrpFilterOp { return .eq }
 }
 
@@ -440,6 +442,71 @@ public struct QRPTable: FlatBufferVerifiableTable, FlatbuffersVectorInitializabl
   }
 }
 
+///  Authenticated binary routing entry for account/home-node discovery.
+///  Binds a binary lookup tag to a user-signed routing lease and home-node hints
+///  so backbone routers reject unauthenticated or hijacked shards and clients
+///  verify routing replies cryptographically.
+public struct QRPRoutingTag: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$QRP" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: QRPRoutingTag.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let TAG: VOffset = 4
+    static let LEASE_BYTES: VOffset = 6
+    static let HOME_NODE_EPM_CID: VOffset = 8
+    static let MULTIADDRS: VOffset = 10
+  }
+
+  ///  Binary routing tag or prefix (e.g., keyed/salted lookup tag bytes).
+  public var TAG: FlatbufferVector<UInt8> { return _accessor.vector(at: VT.TAG, byteSize: 1) }
+  public func withUnsafePointerToTag<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.TAG, body: body) }
+  ///  User-signed routing lease bytes (`UserSignedRoutingLease`), verifiable
+  ///  against the account's root `$EPM`.
+  public var LEASE_BYTES: FlatbufferVector<UInt8> { return _accessor.vector(at: VT.LEASE_BYTES, byteSize: 1) }
+  public func withUnsafePointerToLeaseBytes<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.LEASE_BYTES, body: body) }
+  ///  IPFS CID of the home node's signed `$EPM`.
+  public var HOME_NODE_EPM_CID: String? { let o = _accessor.offset(VT.HOME_NODE_EPM_CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var HOME_NODE_EPM_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.HOME_NODE_EPM_CID) }
+  ///  Known libp2p multiaddresses for reaching the home node.
+  public var MULTIADDRS: FlatbufferVector<String?> { return _accessor.vector(at: VT.MULTIADDRS, byteSize: 4) }
+  public static func startQRPRoutingTag(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 4) }
+  public static func addVectorOf(TAG: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TAG, at: VT.TAG) }
+  public static func addVectorOf(LEASE_BYTES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LEASE_BYTES, at: VT.LEASE_BYTES) }
+  public static func add(HOME_NODE_EPM_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: HOME_NODE_EPM_CID, at: VT.HOME_NODE_EPM_CID) }
+  public static func addVectorOf(MULTIADDRS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MULTIADDRS, at: VT.MULTIADDRS) }
+  public static func endQRPRoutingTag(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createQRPRoutingTag(
+    _ fbb: inout FlatBufferBuilder,
+    TAGVectorOffset TAG: Offset = Offset(),
+    LEASE_BYTESVectorOffset LEASE_BYTES: Offset = Offset(),
+    HOME_NODE_EPM_CIDOffset HOME_NODE_EPM_CID: Offset = Offset(),
+    MULTIADDRSVectorOffset MULTIADDRS: Offset = Offset()
+  ) -> Offset {
+    let __start = QRPRoutingTag.startQRPRoutingTag(&fbb)
+    QRPRoutingTag.addVectorOf(TAG: TAG, &fbb)
+    QRPRoutingTag.addVectorOf(LEASE_BYTES: LEASE_BYTES, &fbb)
+    QRPRoutingTag.add(HOME_NODE_EPM_CID: HOME_NODE_EPM_CID, &fbb)
+    QRPRoutingTag.addVectorOf(MULTIADDRS: MULTIADDRS, &fbb)
+    return QRPRoutingTag.endQRPRoutingTag(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.TAG, fieldName: "TAG", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
+    try _v.visit(field: VT.LEASE_BYTES, fieldName: "LEASE_BYTES", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
+    try _v.visit(field: VT.HOME_NODE_EPM_CID, fieldName: "HOME_NODE_EPM_CID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.MULTIADDRS, fieldName: "MULTIADDRS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    _v.finish()
+  }
+}
+
 ///  Query Page - request, page header or error frame.
 public struct QRP: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -504,6 +571,11 @@ public struct QRP: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let BODY_REF_SIZE: VOffset = 100
     static let RESUME_CURSOR: VOffset = 102
     static let FOLLOW: VOffset = 104
+    static let ROUTING_TAGS: VOffset = 106
+    static let NONCE: VOffset = 108
+    static let EXPIRES_AT_MS: VOffset = 110
+    static let SIGNATURE_ALGORITHM: VOffset = 112
+    static let SIGNATURE: VOffset = 114
   }
 
   public var KIND: qrpKind { let o = _accessor.offset(VT.KIND); return o == 0 ? .request : qrpKind(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .request }
@@ -627,7 +699,22 @@ public struct QRP: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  records and send further records as they are stored, within the credit
   ///  granted by later request messages on the same stream. False by default.
   public var FOLLOW: Bool { let o = _accessor.offset(VT.FOLLOW); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
-  public static func startQRP(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 51) }
+  ///  Authenticated binary routing tags and user-signed routing leases for
+  ///  account/home-node lookup requests and signed routing replies.
+  public var ROUTING_TAGS: FlatbufferVector<QRPRoutingTag> { return _accessor.vector(at: VT.ROUTING_TAGS, byteSize: 4) }
+  ///  Random anti-replay challenge nonce bound into `SIGNATURE`.
+  public var NONCE: FlatbufferVector<UInt8> { return _accessor.vector(at: VT.NONCE, byteSize: 1) }
+  public func withUnsafePointerToNonce<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.NONCE, body: body) }
+  ///  Unix timestamp in milliseconds after which this signed frame expires;
+  ///  0 = no expiry stated.
+  public var EXPIRES_AT_MS: UInt64 { let o = _accessor.offset(VT.EXPIRES_AT_MS); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  ///  Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+  public var SIGNATURE_ALGORITHM: String? { let o = _accessor.offset(VT.SIGNATURE_ALGORITHM); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SIGNATURE_ALGORITHMSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SIGNATURE_ALGORITHM) }
+  ///  Cryptographic signature over the canonical QRP frame.
+  public var SIGNATURE: FlatbufferVector<UInt8> { return _accessor.vector(at: VT.SIGNATURE, byteSize: 1) }
+  public func withUnsafePointerToSignature<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.SIGNATURE, body: body) }
+  public static func startQRP(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 56) }
   public static func add(KIND: qrpKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KIND.rawValue, def: 0, at: VT.KIND) }
   public static func add(STATUS: qrpStatus, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STATUS.rawValue, def: 0, at: VT.STATUS) }
   public static func add(ERROR_CODE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ERROR_CODE, at: VT.ERROR_CODE) }
@@ -684,6 +771,11 @@ public struct QRP: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(RESUME_CURSOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RESUME_CURSOR, at: VT.RESUME_CURSOR) }
   public static func add(FOLLOW: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FOLLOW, def: false,
    at: VT.FOLLOW) }
+  public static func addVectorOf(ROUTING_TAGS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ROUTING_TAGS, at: VT.ROUTING_TAGS) }
+  public static func addVectorOf(NONCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NONCE, at: VT.NONCE) }
+  public static func add(EXPIRES_AT_MS: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EXPIRES_AT_MS, def: 0, at: VT.EXPIRES_AT_MS) }
+  public static func add(SIGNATURE_ALGORITHM: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SIGNATURE_ALGORITHM, at: VT.SIGNATURE_ALGORITHM) }
+  public static func addVectorOf(SIGNATURE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SIGNATURE, at: VT.SIGNATURE) }
   public static func endQRP(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createQRP(
     _ fbb: inout FlatBufferBuilder,
@@ -737,7 +829,12 @@ public struct QRP: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     BODY_REF_TOKEN: UInt64 = 0,
     BODY_REF_SIZE: UInt64 = 0,
     RESUME_CURSOROffset RESUME_CURSOR: Offset = Offset(),
-    FOLLOW: Bool = false
+    FOLLOW: Bool = false,
+    ROUTING_TAGSVectorOffset ROUTING_TAGS: Offset = Offset(),
+    NONCEVectorOffset NONCE: Offset = Offset(),
+    EXPIRES_AT_MS: UInt64 = 0,
+    SIGNATURE_ALGORITHMOffset SIGNATURE_ALGORITHM: Offset = Offset(),
+    SIGNATUREVectorOffset SIGNATURE: Offset = Offset()
   ) -> Offset {
     let __start = QRP.startQRP(&fbb)
     QRP.add(KIND: KIND, &fbb)
@@ -791,6 +888,11 @@ public struct QRP: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     QRP.add(BODY_REF_SIZE: BODY_REF_SIZE, &fbb)
     QRP.add(RESUME_CURSOR: RESUME_CURSOR, &fbb)
     QRP.add(FOLLOW: FOLLOW, &fbb)
+    QRP.addVectorOf(ROUTING_TAGS: ROUTING_TAGS, &fbb)
+    QRP.addVectorOf(NONCE: NONCE, &fbb)
+    QRP.add(EXPIRES_AT_MS: EXPIRES_AT_MS, &fbb)
+    QRP.add(SIGNATURE_ALGORITHM: SIGNATURE_ALGORITHM, &fbb)
+    QRP.addVectorOf(SIGNATURE: SIGNATURE, &fbb)
     return QRP.endQRP(&fbb, start: __start)
   }
 
@@ -847,6 +949,11 @@ public struct QRP: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.BODY_REF_SIZE, fieldName: "BODY_REF_SIZE", required: false, type: UInt64.self)
     try _v.visit(field: VT.RESUME_CURSOR, fieldName: "RESUME_CURSOR", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.FOLLOW, fieldName: "FOLLOW", required: false, type: Bool.self)
+    try _v.visit(field: VT.ROUTING_TAGS, fieldName: "ROUTING_TAGS", required: false, type: ForwardOffset<Vector<ForwardOffset<QRPRoutingTag>, QRPRoutingTag>>.self)
+    try _v.visit(field: VT.NONCE, fieldName: "NONCE", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
+    try _v.visit(field: VT.EXPIRES_AT_MS, fieldName: "EXPIRES_AT_MS", required: false, type: UInt64.self)
+    try _v.visit(field: VT.SIGNATURE_ALGORITHM, fieldName: "SIGNATURE_ALGORITHM", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SIGNATURE, fieldName: "SIGNATURE", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
     _v.finish()
   }
 }

@@ -279,6 +279,55 @@ inline const char *EnumNameepmContactKind(epmContactKind e) {
   return EnumNamesepmContactKind()[index];
 }
 
+/// Functional role of a cryptographic key within an EPM. ORDINALS ARE WIRE
+/// VALUES: members are appended only, never reordered or reused. Separates
+/// classical libp2p transport PeerID keys (Ed25519 / Secp256k1) from
+/// post-quantum root identity signing (ML-DSA-65), hybrid encryption
+/// (X25519+ML-KEM-768), and publication signing keys.
+enum epmKeyRole : int8_t {
+  /// Not stated (legacy records predating KEY_ROLE)
+  epmKeyRole_UNSPECIFIED = 0,
+  /// Classical libp2p transport PeerID key
+  epmKeyRole_TRANSPORT_PEER_ID = 1,
+  /// Root entity identity signing key (e.g., ML-DSA-65 or Ed25519)
+  epmKeyRole_IDENTITY_SIGNING = 2,
+  /// Entity encryption / key-encapsulation key (e.g., X25519+ML-KEM-768)
+  epmKeyRole_ENCRYPTION = 3,
+  /// Dedicated dataset/record publication signing key
+  epmKeyRole_PUBLICATION_SIGNING = 4,
+  epmKeyRole_MIN = epmKeyRole_UNSPECIFIED,
+  epmKeyRole_MAX = epmKeyRole_PUBLICATION_SIGNING
+};
+
+inline const epmKeyRole (&EnumValuesepmKeyRole())[5] {
+  static const epmKeyRole values[] = {
+    epmKeyRole_UNSPECIFIED,
+    epmKeyRole_TRANSPORT_PEER_ID,
+    epmKeyRole_IDENTITY_SIGNING,
+    epmKeyRole_ENCRYPTION,
+    epmKeyRole_PUBLICATION_SIGNING
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesepmKeyRole() {
+  static const char * const names[6] = {
+    "UNSPECIFIED",
+    "TRANSPORT_PEER_ID",
+    "IDENTITY_SIGNING",
+    "ENCRYPTION",
+    "PUBLICATION_SIGNING",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameepmKeyRole(epmKeyRole e) {
+  if (::flatbuffers::IsOutRange(e, epmKeyRole_UNSPECIFIED, epmKeyRole_PUBLICATION_SIGNING)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesepmKeyRole()[index];
+}
+
 /// Represents cryptographic key information.
 ///
 /// The publication paradigm is "literal public keys, not derivation
@@ -312,7 +361,8 @@ struct CryptoKey FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_KEY_TYPE = 16,
     VT_KEY_PATH = 18,
     VT_ALGORITHM = 20,
-    VT_ENCODING = 22
+    VT_ENCODING = 22,
+    VT_KEY_ROLE = 24
   };
   /// Public part of the cryptographic key, in hexadecimal format. AUTHORITATIVE
   /// in a published record: this is the verifying/encrypting key, and no other
@@ -392,6 +442,12 @@ struct CryptoKey FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *ENCODING() const {
     return GetPointer<const ::flatbuffers::String *>(VT_ENCODING);
   }
+  /// Functional role of this key within the entity profile (separates
+  /// transport PeerID, root identity signing, encryption, and publication
+  /// signing keys). UNSPECIFIED when absent on legacy records.
+  epmKeyRole KEY_ROLE() const {
+    return static_cast<epmKeyRole>(GetField<int8_t>(VT_KEY_ROLE, 0));
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -414,6 +470,7 @@ struct CryptoKey FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(ALGORITHM()) &&
            VerifyOffset(verifier, VT_ENCODING) &&
            verifier.VerifyString(ENCODING()) &&
+           VerifyField<int8_t>(verifier, VT_KEY_ROLE, 1) &&
            verifier.EndTable();
   }
 };
@@ -452,6 +509,9 @@ struct CryptoKeyBuilder {
   void add_ENCODING(::flatbuffers::Offset<::flatbuffers::String> ENCODING) {
     fbb_.AddOffset(CryptoKey::VT_ENCODING, ENCODING);
   }
+  void add_KEY_ROLE(epmKeyRole KEY_ROLE) {
+    fbb_.AddElement<int8_t>(CryptoKey::VT_KEY_ROLE, static_cast<int8_t>(KEY_ROLE), 0);
+  }
   explicit CryptoKeyBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -474,7 +534,8 @@ inline ::flatbuffers::Offset<CryptoKey> CreateCryptoKey(
     KeyType KEY_TYPE = KeyType_Signing,
     ::flatbuffers::Offset<::flatbuffers::String> KEY_PATH = 0,
     ::flatbuffers::Offset<::flatbuffers::String> ALGORITHM = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> ENCODING = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> ENCODING = 0,
+    epmKeyRole KEY_ROLE = epmKeyRole_UNSPECIFIED) {
   CryptoKeyBuilder builder_(_fbb);
   builder_.add_ENCODING(ENCODING);
   builder_.add_ALGORITHM(ALGORITHM);
@@ -485,6 +546,7 @@ inline ::flatbuffers::Offset<CryptoKey> CreateCryptoKey(
   builder_.add_PRIVATE_KEY(PRIVATE_KEY);
   builder_.add_XPUB(XPUB);
   builder_.add_PUBLIC_KEY(PUBLIC_KEY);
+  builder_.add_KEY_ROLE(KEY_ROLE);
   builder_.add_KEY_TYPE(KEY_TYPE);
   return builder_.Finish();
 }
@@ -500,7 +562,8 @@ inline ::flatbuffers::Offset<CryptoKey> CreateCryptoKeyDirect(
     KeyType KEY_TYPE = KeyType_Signing,
     const char *KEY_PATH = nullptr,
     const char *ALGORITHM = nullptr,
-    const char *ENCODING = nullptr) {
+    const char *ENCODING = nullptr,
+    epmKeyRole KEY_ROLE = epmKeyRole_UNSPECIFIED) {
   auto PUBLIC_KEY__ = PUBLIC_KEY ? _fbb.CreateString(PUBLIC_KEY) : 0;
   auto XPUB__ = XPUB ? _fbb.CreateString(XPUB) : 0;
   auto PRIVATE_KEY__ = PRIVATE_KEY ? _fbb.CreateString(PRIVATE_KEY) : 0;
@@ -521,7 +584,8 @@ inline ::flatbuffers::Offset<CryptoKey> CreateCryptoKeyDirect(
       KEY_TYPE,
       KEY_PATH__,
       ALGORITHM__,
-      ENCODING__);
+      ENCODING__,
+      KEY_ROLE);
 }
 
 /// Represents a geographic address
@@ -1388,7 +1452,13 @@ struct EPM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_PARENT_ORGANIZATION_ID = 56,
     VT_ORGANIZATION_STATUS = 58,
     VT_LOGO_PROVENANCE = 60,
-    VT_CONTACT_POINTS = 62
+    VT_CONTACT_POINTS = 62,
+    VT_REVISION_SEQ = 64,
+    VT_PREVIOUS_EPM_CID = 66,
+    VT_EXPIRES_AT_MS = 68,
+    VT_REVOKED = 70,
+    VT_TRANSPORT_BINDING_SIGNATURE = 72,
+    VT_PHOTO_CID = 74
   };
   /// Distinguished Name of the entity
   const ::flatbuffers::String *DN() const {
@@ -1537,6 +1607,38 @@ struct EPM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<EPMContactPoint>> *CONTACT_POINTS() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<EPMContactPoint>> *>(VT_CONTACT_POINTS);
   }
+  /// Monotonically increasing revision sequence number for this entity's EPM
+  /// (anti-rollback). 0 means unset (legacy records).
+  uint64_t REVISION_SEQ() const {
+    return GetField<uint64_t>(VT_REVISION_SEQ, 0);
+  }
+  /// IPFS CID of the immediately preceding EPM revision in this entity's
+  /// hash-chained identity history. Empty for initial/legacy records.
+  const ::flatbuffers::String *PREVIOUS_EPM_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PREVIOUS_EPM_CID);
+  }
+  /// Unix timestamp in milliseconds after which this EPM revision MUST NOT be
+  /// treated as current without republication; 0 = no expiry stated.
+  uint64_t EXPIRES_AT_MS() const {
+    return GetField<uint64_t>(VT_EXPIRES_AT_MS, 0);
+  }
+  /// True when this EPM revision explicitly revokes the entity identity / key
+  /// set (tombstone). Verifiers reject revoked identities fail-closed.
+  bool REVOKED() const {
+    return GetField<uint8_t>(VT_REVOKED, 0) != 0;
+  }
+  /// Dual cross-signature binding the classical libp2p transport PeerID key
+  /// (`KEY_ROLE == TRANSPORT_PEER_ID`) to the root identity signing key
+  /// (`KEY_ROLE == IDENTITY_SIGNING`, e.g., ML-DSA-65). Computed prior to outer
+  /// `EPM.SIGNATURE` and included in the canonical JCS preimage when non-empty.
+  const ::flatbuffers::Vector<uint8_t> *TRANSPORT_BINDING_SIGNATURE() const {
+    return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_TRANSPORT_BINDING_SIGNATURE);
+  }
+  /// IPFS CID of the entity's profile photo or logo, decoupling large images
+  /// from inline `PHOTO` data URIs to avoid 64 KiB transport payload limits.
+  const ::flatbuffers::String *PHOTO_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PHOTO_CID);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1604,6 +1706,15 @@ struct EPM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_CONTACT_POINTS) &&
            verifier.VerifyVector(CONTACT_POINTS()) &&
            verifier.VerifyVectorOfTables(CONTACT_POINTS()) &&
+           VerifyField<uint64_t>(verifier, VT_REVISION_SEQ, 8) &&
+           VerifyOffset(verifier, VT_PREVIOUS_EPM_CID) &&
+           verifier.VerifyString(PREVIOUS_EPM_CID()) &&
+           VerifyField<uint64_t>(verifier, VT_EXPIRES_AT_MS, 8) &&
+           VerifyField<uint8_t>(verifier, VT_REVOKED, 1) &&
+           VerifyOffset(verifier, VT_TRANSPORT_BINDING_SIGNATURE) &&
+           verifier.VerifyVector(TRANSPORT_BINDING_SIGNATURE()) &&
+           VerifyOffset(verifier, VT_PHOTO_CID) &&
+           verifier.VerifyString(PHOTO_CID()) &&
            verifier.EndTable();
   }
 };
@@ -1702,6 +1813,24 @@ struct EPMBuilder {
   void add_CONTACT_POINTS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<EPMContactPoint>>> CONTACT_POINTS) {
     fbb_.AddOffset(EPM::VT_CONTACT_POINTS, CONTACT_POINTS);
   }
+  void add_REVISION_SEQ(uint64_t REVISION_SEQ) {
+    fbb_.AddElement<uint64_t>(EPM::VT_REVISION_SEQ, REVISION_SEQ, 0);
+  }
+  void add_PREVIOUS_EPM_CID(::flatbuffers::Offset<::flatbuffers::String> PREVIOUS_EPM_CID) {
+    fbb_.AddOffset(EPM::VT_PREVIOUS_EPM_CID, PREVIOUS_EPM_CID);
+  }
+  void add_EXPIRES_AT_MS(uint64_t EXPIRES_AT_MS) {
+    fbb_.AddElement<uint64_t>(EPM::VT_EXPIRES_AT_MS, EXPIRES_AT_MS, 0);
+  }
+  void add_REVOKED(bool REVOKED) {
+    fbb_.AddElement<uint8_t>(EPM::VT_REVOKED, static_cast<uint8_t>(REVOKED), 0);
+  }
+  void add_TRANSPORT_BINDING_SIGNATURE(::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> TRANSPORT_BINDING_SIGNATURE) {
+    fbb_.AddOffset(EPM::VT_TRANSPORT_BINDING_SIGNATURE, TRANSPORT_BINDING_SIGNATURE);
+  }
+  void add_PHOTO_CID(::flatbuffers::Offset<::flatbuffers::String> PHOTO_CID) {
+    fbb_.AddOffset(EPM::VT_PHOTO_CID, PHOTO_CID);
+  }
   explicit EPMBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1744,9 +1873,20 @@ inline ::flatbuffers::Offset<EPM> CreateEPM(
     ::flatbuffers::Offset<::flatbuffers::String> PARENT_ORGANIZATION_ID = 0,
     epmOrganizationStatus ORGANIZATION_STATUS = epmOrganizationStatus_UNSPECIFIED,
     ::flatbuffers::Offset<EPMLogoProvenance> LOGO_PROVENANCE = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<EPMContactPoint>>> CONTACT_POINTS = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<EPMContactPoint>>> CONTACT_POINTS = 0,
+    uint64_t REVISION_SEQ = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PREVIOUS_EPM_CID = 0,
+    uint64_t EXPIRES_AT_MS = 0,
+    bool REVOKED = false,
+    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> TRANSPORT_BINDING_SIGNATURE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PHOTO_CID = 0) {
   EPMBuilder builder_(_fbb);
+  builder_.add_EXPIRES_AT_MS(EXPIRES_AT_MS);
+  builder_.add_REVISION_SEQ(REVISION_SEQ);
   builder_.add_SIGNATURE_TIMESTAMP(SIGNATURE_TIMESTAMP);
+  builder_.add_PHOTO_CID(PHOTO_CID);
+  builder_.add_TRANSPORT_BINDING_SIGNATURE(TRANSPORT_BINDING_SIGNATURE);
+  builder_.add_PREVIOUS_EPM_CID(PREVIOUS_EPM_CID);
   builder_.add_CONTACT_POINTS(CONTACT_POINTS);
   builder_.add_LOGO_PROVENANCE(LOGO_PROVENANCE);
   builder_.add_PARENT_ORGANIZATION_ID(PARENT_ORGANIZATION_ID);
@@ -1774,6 +1914,7 @@ inline ::flatbuffers::Offset<EPM> CreateEPM(
   builder_.add_FAMILY_NAME(FAMILY_NAME);
   builder_.add_LEGAL_NAME(LEGAL_NAME);
   builder_.add_DN(DN);
+  builder_.add_REVOKED(REVOKED);
   builder_.add_ORGANIZATION_STATUS(ORGANIZATION_STATUS);
   builder_.add_ENTITY_TYPE(ENTITY_TYPE);
   return builder_.Finish();
@@ -1810,7 +1951,13 @@ inline ::flatbuffers::Offset<EPM> CreateEPMDirect(
     const char *PARENT_ORGANIZATION_ID = nullptr,
     epmOrganizationStatus ORGANIZATION_STATUS = epmOrganizationStatus_UNSPECIFIED,
     ::flatbuffers::Offset<EPMLogoProvenance> LOGO_PROVENANCE = 0,
-    const std::vector<::flatbuffers::Offset<EPMContactPoint>> *CONTACT_POINTS = nullptr) {
+    const std::vector<::flatbuffers::Offset<EPMContactPoint>> *CONTACT_POINTS = nullptr,
+    uint64_t REVISION_SEQ = 0,
+    const char *PREVIOUS_EPM_CID = nullptr,
+    uint64_t EXPIRES_AT_MS = 0,
+    bool REVOKED = false,
+    const std::vector<uint8_t> *TRANSPORT_BINDING_SIGNATURE = nullptr,
+    const char *PHOTO_CID = nullptr) {
   auto DN__ = DN ? _fbb.CreateString(DN) : 0;
   auto LEGAL_NAME__ = LEGAL_NAME ? _fbb.CreateString(LEGAL_NAME) : 0;
   auto FAMILY_NAME__ = FAMILY_NAME ? _fbb.CreateString(FAMILY_NAME) : 0;
@@ -1836,6 +1983,9 @@ inline ::flatbuffers::Offset<EPM> CreateEPMDirect(
   auto ORGANIZATION_ROLES__ = ORGANIZATION_ROLES ? _fbb.CreateVector<int8_t>(*ORGANIZATION_ROLES) : 0;
   auto PARENT_ORGANIZATION_ID__ = PARENT_ORGANIZATION_ID ? _fbb.CreateString(PARENT_ORGANIZATION_ID) : 0;
   auto CONTACT_POINTS__ = CONTACT_POINTS ? _fbb.CreateVector<::flatbuffers::Offset<EPMContactPoint>>(*CONTACT_POINTS) : 0;
+  auto PREVIOUS_EPM_CID__ = PREVIOUS_EPM_CID ? _fbb.CreateString(PREVIOUS_EPM_CID) : 0;
+  auto TRANSPORT_BINDING_SIGNATURE__ = TRANSPORT_BINDING_SIGNATURE ? _fbb.CreateVector<uint8_t>(*TRANSPORT_BINDING_SIGNATURE) : 0;
+  auto PHOTO_CID__ = PHOTO_CID ? _fbb.CreateString(PHOTO_CID) : 0;
   return CreateEPM(
       _fbb,
       DN__,
@@ -1867,7 +2017,13 @@ inline ::flatbuffers::Offset<EPM> CreateEPMDirect(
       PARENT_ORGANIZATION_ID__,
       ORGANIZATION_STATUS,
       LOGO_PROVENANCE,
-      CONTACT_POINTS__);
+      CONTACT_POINTS__,
+      REVISION_SEQ,
+      PREVIOUS_EPM_CID__,
+      EXPIRES_AT_MS,
+      REVOKED,
+      TRANSPORT_BINDING_SIGNATURE__,
+      PHOTO_CID__);
 }
 
 inline const EPM *GetEPM(const void *buf) {

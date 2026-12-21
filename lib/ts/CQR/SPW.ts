@@ -6,6 +6,7 @@ import * as flatbuffers from 'flatbuffers';
 
 import { F107DataType } from './F107DataType.js';
 import { PVN, PVNT } from './PVN.js';
+import { spwIndexDataType } from './spwIndexDataType.js';
 
 
 /**
@@ -291,8 +292,165 @@ PROVENANCE(obj?:PVN):PVN|null {
   return offset ? (obj || new PVN()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+/**
+ * What KP1 is. Not stated when unset.
+ */
+KP1_TYPE():spwIndexDataType {
+  const offset = this.bb!.__offset(this.bb_pos, 68);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : spwIndexDataType.NOT_STATED;
+}
+
+/**
+ * What KP2 is. Not stated when unset.
+ */
+KP2_TYPE():spwIndexDataType {
+  const offset = this.bb!.__offset(this.bb_pos, 70);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : spwIndexDataType.NOT_STATED;
+}
+
+/**
+ * What KP3 is. Not stated when unset.
+ */
+KP3_TYPE():spwIndexDataType {
+  const offset = this.bb!.__offset(this.bb_pos, 72);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : spwIndexDataType.NOT_STATED;
+}
+
+/**
+ * What KP4 is. Not stated when unset.
+ */
+KP4_TYPE():spwIndexDataType {
+  const offset = this.bb!.__offset(this.bb_pos, 74);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : spwIndexDataType.NOT_STATED;
+}
+
+/**
+ * What KP5 is. Not stated when unset.
+ */
+KP5_TYPE():spwIndexDataType {
+  const offset = this.bb!.__offset(this.bb_pos, 76);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : spwIndexDataType.NOT_STATED;
+}
+
+/**
+ * What KP6 is. Not stated when unset.
+ */
+KP6_TYPE():spwIndexDataType {
+  const offset = this.bb!.__offset(this.bb_pos, 78);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : spwIndexDataType.NOT_STATED;
+}
+
+/**
+ * What KP7 is. Not stated when unset.
+ */
+KP7_TYPE():spwIndexDataType {
+  const offset = this.bb!.__offset(this.bb_pos, 80);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : spwIndexDataType.NOT_STATED;
+}
+
+/**
+ * What KP8 is. Not stated when unset.
+ */
+KP8_TYPE():spwIndexDataType {
+  const offset = this.bb!.__offset(this.bb_pos, 82);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : spwIndexDataType.NOT_STATED;
+}
+
+/**
+ * What AP1 is. Not stated when unset.
+ */
+AP1_TYPE():spwIndexDataType {
+  const offset = this.bb!.__offset(this.bb_pos, 84);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : spwIndexDataType.NOT_STATED;
+}
+
+/**
+ * What AP2 is. Not stated when unset.
+ */
+AP2_TYPE():spwIndexDataType {
+  const offset = this.bb!.__offset(this.bb_pos, 86);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : spwIndexDataType.NOT_STATED;
+}
+
+/**
+ * What AP3 is. Not stated when unset.
+ */
+AP3_TYPE():spwIndexDataType {
+  const offset = this.bb!.__offset(this.bb_pos, 88);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : spwIndexDataType.NOT_STATED;
+}
+
+/**
+ * What AP4 is. Not stated when unset.
+ */
+AP4_TYPE():spwIndexDataType {
+  const offset = this.bb!.__offset(this.bb_pos, 90);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : spwIndexDataType.NOT_STATED;
+}
+
+/**
+ * What AP5 is. Not stated when unset.
+ */
+AP5_TYPE():spwIndexDataType {
+  const offset = this.bb!.__offset(this.bb_pos, 92);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : spwIndexDataType.NOT_STATED;
+}
+
+/**
+ * What AP6 is. Not stated when unset.
+ */
+AP6_TYPE():spwIndexDataType {
+  const offset = this.bb!.__offset(this.bb_pos, 94);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : spwIndexDataType.NOT_STATED;
+}
+
+/**
+ * What AP7 is. Not stated when unset.
+ */
+AP7_TYPE():spwIndexDataType {
+  const offset = this.bb!.__offset(this.bb_pos, 96);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : spwIndexDataType.NOT_STATED;
+}
+
+/**
+ * What AP8 is. Not stated when unset.
+ */
+AP8_TYPE():spwIndexDataType {
+  const offset = this.bb!.__offset(this.bb_pos, 98);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : spwIndexDataType.NOT_STATED;
+}
+
+/**
+ * What AP_AVG is. A daily Ap that is a forecast or a mean says so here.
+ * KP_SUM has no type of its own: it is the sum of KP1..KP8 and is typed by them.
+ */
+AP_AVG_TYPE():spwIndexDataType {
+  const offset = this.bb!.__offset(this.bb_pos, 100);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : spwIndexDataType.NOT_STATED;
+}
+
+/**
+ * How many of the 81 days of the F107_*_CENTER81 window are measured
+ * (F107_DATA_TYPE OBS or INT). Fewer than 81 means the mean includes
+ * forecast or predicted flux; a day outside the lane is not counted.
+ * -1: not stated.
+ */
+F107_CENTER81_OBS_DAYS():number {
+  const offset = this.bb!.__offset(this.bb_pos, 102);
+  return offset ? this.bb!.readInt32(this.bb_pos + offset) : -1;
+}
+
+/**
+ * How many of the 81 days of the F107_*_LAST81 window are measured
+ * (F107_DATA_TYPE OBS or INT). -1: not stated.
+ */
+F107_LAST81_OBS_DAYS():number {
+  const offset = this.bb!.__offset(this.bb_pos, 104);
+  return offset ? this.bb!.readInt32(this.bb_pos + offset) : -1;
+}
+
 static startSPW(builder:flatbuffers.Builder) {
-  builder.startObject(32);
+  builder.startObject(51);
 }
 
 static addDate(builder:flatbuffers.Builder, DATEOffset:flatbuffers.Offset) {
@@ -423,6 +581,82 @@ static addProvenance(builder:flatbuffers.Builder, PROVENANCEOffset:flatbuffers.O
   builder.addFieldOffset(31, PROVENANCEOffset, 0);
 }
 
+static addKp1Type(builder:flatbuffers.Builder, KP1_TYPE:spwIndexDataType) {
+  builder.addFieldInt8(32, KP1_TYPE, spwIndexDataType.NOT_STATED);
+}
+
+static addKp2Type(builder:flatbuffers.Builder, KP2_TYPE:spwIndexDataType) {
+  builder.addFieldInt8(33, KP2_TYPE, spwIndexDataType.NOT_STATED);
+}
+
+static addKp3Type(builder:flatbuffers.Builder, KP3_TYPE:spwIndexDataType) {
+  builder.addFieldInt8(34, KP3_TYPE, spwIndexDataType.NOT_STATED);
+}
+
+static addKp4Type(builder:flatbuffers.Builder, KP4_TYPE:spwIndexDataType) {
+  builder.addFieldInt8(35, KP4_TYPE, spwIndexDataType.NOT_STATED);
+}
+
+static addKp5Type(builder:flatbuffers.Builder, KP5_TYPE:spwIndexDataType) {
+  builder.addFieldInt8(36, KP5_TYPE, spwIndexDataType.NOT_STATED);
+}
+
+static addKp6Type(builder:flatbuffers.Builder, KP6_TYPE:spwIndexDataType) {
+  builder.addFieldInt8(37, KP6_TYPE, spwIndexDataType.NOT_STATED);
+}
+
+static addKp7Type(builder:flatbuffers.Builder, KP7_TYPE:spwIndexDataType) {
+  builder.addFieldInt8(38, KP7_TYPE, spwIndexDataType.NOT_STATED);
+}
+
+static addKp8Type(builder:flatbuffers.Builder, KP8_TYPE:spwIndexDataType) {
+  builder.addFieldInt8(39, KP8_TYPE, spwIndexDataType.NOT_STATED);
+}
+
+static addAp1Type(builder:flatbuffers.Builder, AP1_TYPE:spwIndexDataType) {
+  builder.addFieldInt8(40, AP1_TYPE, spwIndexDataType.NOT_STATED);
+}
+
+static addAp2Type(builder:flatbuffers.Builder, AP2_TYPE:spwIndexDataType) {
+  builder.addFieldInt8(41, AP2_TYPE, spwIndexDataType.NOT_STATED);
+}
+
+static addAp3Type(builder:flatbuffers.Builder, AP3_TYPE:spwIndexDataType) {
+  builder.addFieldInt8(42, AP3_TYPE, spwIndexDataType.NOT_STATED);
+}
+
+static addAp4Type(builder:flatbuffers.Builder, AP4_TYPE:spwIndexDataType) {
+  builder.addFieldInt8(43, AP4_TYPE, spwIndexDataType.NOT_STATED);
+}
+
+static addAp5Type(builder:flatbuffers.Builder, AP5_TYPE:spwIndexDataType) {
+  builder.addFieldInt8(44, AP5_TYPE, spwIndexDataType.NOT_STATED);
+}
+
+static addAp6Type(builder:flatbuffers.Builder, AP6_TYPE:spwIndexDataType) {
+  builder.addFieldInt8(45, AP6_TYPE, spwIndexDataType.NOT_STATED);
+}
+
+static addAp7Type(builder:flatbuffers.Builder, AP7_TYPE:spwIndexDataType) {
+  builder.addFieldInt8(46, AP7_TYPE, spwIndexDataType.NOT_STATED);
+}
+
+static addAp8Type(builder:flatbuffers.Builder, AP8_TYPE:spwIndexDataType) {
+  builder.addFieldInt8(47, AP8_TYPE, spwIndexDataType.NOT_STATED);
+}
+
+static addApAvgType(builder:flatbuffers.Builder, AP_AVG_TYPE:spwIndexDataType) {
+  builder.addFieldInt8(48, AP_AVG_TYPE, spwIndexDataType.NOT_STATED);
+}
+
+static addF107Center81ObsDays(builder:flatbuffers.Builder, F107_CENTER81_OBS_DAYS:number) {
+  builder.addFieldInt32(49, F107_CENTER81_OBS_DAYS, -1);
+}
+
+static addF107Last81ObsDays(builder:flatbuffers.Builder, F107_LAST81_OBS_DAYS:number) {
+  builder.addFieldInt32(50, F107_LAST81_OBS_DAYS, -1);
+}
+
 static endSPW(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -470,7 +704,26 @@ unpack(): SPWT {
     this.F107_OBS_LAST81(),
     this.F107_ADJ_CENTER81(),
     this.F107_ADJ_LAST81(),
-    (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null)
+    (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null),
+    this.KP1_TYPE(),
+    this.KP2_TYPE(),
+    this.KP3_TYPE(),
+    this.KP4_TYPE(),
+    this.KP5_TYPE(),
+    this.KP6_TYPE(),
+    this.KP7_TYPE(),
+    this.KP8_TYPE(),
+    this.AP1_TYPE(),
+    this.AP2_TYPE(),
+    this.AP3_TYPE(),
+    this.AP4_TYPE(),
+    this.AP5_TYPE(),
+    this.AP6_TYPE(),
+    this.AP7_TYPE(),
+    this.AP8_TYPE(),
+    this.AP_AVG_TYPE(),
+    this.F107_CENTER81_OBS_DAYS(),
+    this.F107_LAST81_OBS_DAYS()
   );
 }
 
@@ -508,6 +761,25 @@ unpackTo(_o: SPWT): void {
   _o.F107_ADJ_CENTER81 = this.F107_ADJ_CENTER81();
   _o.F107_ADJ_LAST81 = this.F107_ADJ_LAST81();
   _o.PROVENANCE = (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null);
+  _o.KP1_TYPE = this.KP1_TYPE();
+  _o.KP2_TYPE = this.KP2_TYPE();
+  _o.KP3_TYPE = this.KP3_TYPE();
+  _o.KP4_TYPE = this.KP4_TYPE();
+  _o.KP5_TYPE = this.KP5_TYPE();
+  _o.KP6_TYPE = this.KP6_TYPE();
+  _o.KP7_TYPE = this.KP7_TYPE();
+  _o.KP8_TYPE = this.KP8_TYPE();
+  _o.AP1_TYPE = this.AP1_TYPE();
+  _o.AP2_TYPE = this.AP2_TYPE();
+  _o.AP3_TYPE = this.AP3_TYPE();
+  _o.AP4_TYPE = this.AP4_TYPE();
+  _o.AP5_TYPE = this.AP5_TYPE();
+  _o.AP6_TYPE = this.AP6_TYPE();
+  _o.AP7_TYPE = this.AP7_TYPE();
+  _o.AP8_TYPE = this.AP8_TYPE();
+  _o.AP_AVG_TYPE = this.AP_AVG_TYPE();
+  _o.F107_CENTER81_OBS_DAYS = this.F107_CENTER81_OBS_DAYS();
+  _o.F107_LAST81_OBS_DAYS = this.F107_LAST81_OBS_DAYS();
 }
 }
 
@@ -544,7 +816,26 @@ constructor(
   public F107_OBS_LAST81: number = 0.0,
   public F107_ADJ_CENTER81: number = 0.0,
   public F107_ADJ_LAST81: number = 0.0,
-  public PROVENANCE: PVNT|null = null
+  public PROVENANCE: PVNT|null = null,
+  public KP1_TYPE: spwIndexDataType = spwIndexDataType.NOT_STATED,
+  public KP2_TYPE: spwIndexDataType = spwIndexDataType.NOT_STATED,
+  public KP3_TYPE: spwIndexDataType = spwIndexDataType.NOT_STATED,
+  public KP4_TYPE: spwIndexDataType = spwIndexDataType.NOT_STATED,
+  public KP5_TYPE: spwIndexDataType = spwIndexDataType.NOT_STATED,
+  public KP6_TYPE: spwIndexDataType = spwIndexDataType.NOT_STATED,
+  public KP7_TYPE: spwIndexDataType = spwIndexDataType.NOT_STATED,
+  public KP8_TYPE: spwIndexDataType = spwIndexDataType.NOT_STATED,
+  public AP1_TYPE: spwIndexDataType = spwIndexDataType.NOT_STATED,
+  public AP2_TYPE: spwIndexDataType = spwIndexDataType.NOT_STATED,
+  public AP3_TYPE: spwIndexDataType = spwIndexDataType.NOT_STATED,
+  public AP4_TYPE: spwIndexDataType = spwIndexDataType.NOT_STATED,
+  public AP5_TYPE: spwIndexDataType = spwIndexDataType.NOT_STATED,
+  public AP6_TYPE: spwIndexDataType = spwIndexDataType.NOT_STATED,
+  public AP7_TYPE: spwIndexDataType = spwIndexDataType.NOT_STATED,
+  public AP8_TYPE: spwIndexDataType = spwIndexDataType.NOT_STATED,
+  public AP_AVG_TYPE: spwIndexDataType = spwIndexDataType.NOT_STATED,
+  public F107_CENTER81_OBS_DAYS: number = -1,
+  public F107_LAST81_OBS_DAYS: number = -1
 ){}
 
 
@@ -585,6 +876,25 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   SPW.addF107AdjCenter81(builder, this.F107_ADJ_CENTER81);
   SPW.addF107AdjLast81(builder, this.F107_ADJ_LAST81);
   SPW.addProvenance(builder, PROVENANCE);
+  SPW.addKp1Type(builder, this.KP1_TYPE);
+  SPW.addKp2Type(builder, this.KP2_TYPE);
+  SPW.addKp3Type(builder, this.KP3_TYPE);
+  SPW.addKp4Type(builder, this.KP4_TYPE);
+  SPW.addKp5Type(builder, this.KP5_TYPE);
+  SPW.addKp6Type(builder, this.KP6_TYPE);
+  SPW.addKp7Type(builder, this.KP7_TYPE);
+  SPW.addKp8Type(builder, this.KP8_TYPE);
+  SPW.addAp1Type(builder, this.AP1_TYPE);
+  SPW.addAp2Type(builder, this.AP2_TYPE);
+  SPW.addAp3Type(builder, this.AP3_TYPE);
+  SPW.addAp4Type(builder, this.AP4_TYPE);
+  SPW.addAp5Type(builder, this.AP5_TYPE);
+  SPW.addAp6Type(builder, this.AP6_TYPE);
+  SPW.addAp7Type(builder, this.AP7_TYPE);
+  SPW.addAp8Type(builder, this.AP8_TYPE);
+  SPW.addApAvgType(builder, this.AP_AVG_TYPE);
+  SPW.addF107Center81ObsDays(builder, this.F107_CENTER81_OBS_DAYS);
+  SPW.addF107Last81ObsDays(builder, this.F107_LAST81_OBS_DAYS);
 
   return SPW.endSPW(builder);
 }

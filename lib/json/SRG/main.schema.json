@@ -27,7 +27,7 @@
     },
     "paymentMethod" : {
       "type" : "string",
-      "enum": ["Crypto_ETH", "Crypto_SOL", "Crypto_BTC", "SDN_Credits", "Fiat_Stripe", "Free", "UsageBased", "Enterprise"]
+      "enum": ["Crypto_ETH", "Crypto_SOL", "Crypto_BTC", "SDN_Credits", "Fiat_Stripe", "Free", "UsageBased", "Enterprise", "Fiat_ApplePay", "Fiat_GooglePay", "Fiat_SamsungPay", "Fiat_PayPal", "Fiat_Card"]
     },
     "listingCategory" : {
       "type" : "string",
@@ -696,6 +696,22 @@
         "RECOMMENDED_RETENTION" : {
                 "$ref" : "#/definitions/stfRetentionPolicy",
                 "description" : "Retention rule the publisher recommends to subscribers of a dataset\nlisting: ReplaceCurrent when each publication is a complete current set,\nKeepAll when publications accumulate history the store should keep,\nArchiveAll when that history should also stay pinned."
+              },
+        "SIGNATURE_ALGORITHM" : {
+                "type" : "string",
+                "description" : "Signature algorithm that produced `SIGNATURE` (e.g., \"ed25519\", \"ml-dsa-65\").\nAbsent means ed25519 for legacy listings."
+              },
+        "REVISION_SEQ" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Monotonically increasing revision sequence number for anti-rollback enforcement."
+              },
+        "REVOKED" : {
+                "type" : "boolean",
+                "description" : "True when this listing revision explicitly revokes/delists the offering."
+              },
+        "REVOKED_AT_MS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Unix timestamp in milliseconds when the listing was revoked; 0 = not revoked."
               }
       },
       "required" : ["LISTING_ID", "PROVIDER_PEER_ID", "TITLE"],

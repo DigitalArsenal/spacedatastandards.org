@@ -6,11 +6,11 @@ extern crate alloc;
 pub const ENUM_MIN_PIN_CLASS: u8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_PIN_CLASS: u8 = 9;
+pub const ENUM_MAX_PIN_CLASS: u8 = 12;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_PIN_CLASS: [pinClass; 10] = [
+pub const ENUM_VALUES_PIN_CLASS: [pinClass; 13] = [
     pinClass::NODE_EPM,
     pinClass::ACCOUNT_EPM,
     pinClass::PUBLICATION,
@@ -21,6 +21,9 @@ pub const ENUM_VALUES_PIN_CLASS: [pinClass; 10] = [
     pinClass::ASSET_MODEL,
     pinClass::SITE_ASSET,
     pinClass::PROFILE_PHOTO,
+    pinClass::PEER_EPM_CACHE,
+    pinClass::ROOM_DAG,
+    pinClass::ORG_CLUSTER,
 ];
 
 /// Node Pin Policy ($PIN)
@@ -67,9 +70,15 @@ impl pinClass {
     pub const SITE_ASSET: Self = Self(8);
     /// Profile photos of the node and its accounts.
     pub const PROFILE_PHOTO: Self = Self(9);
+    /// Cached `$EPM` profiles of peers encountered on the network.
+    pub const PEER_EPM_CACHE: Self = Self(10);
+    /// Room DAG / encrypted collaboration state (`$SRM` / `$ORD` / `$ADJ`).
+    pub const ROOM_DAG: Self = Self(11);
+    /// Organization cluster datasets and group hierarchy state (`$OGR`).
+    pub const ORG_CLUSTER: Self = Self(12);
 
     pub const ENUM_MIN: u8 = 0;
-    pub const ENUM_MAX: u8 = 9;
+    pub const ENUM_MAX: u8 = 12;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::NODE_EPM,
         Self::ACCOUNT_EPM,
@@ -81,6 +90,9 @@ impl pinClass {
         Self::ASSET_MODEL,
         Self::SITE_ASSET,
         Self::PROFILE_PHOTO,
+        Self::PEER_EPM_CACHE,
+        Self::ROOM_DAG,
+        Self::ORG_CLUSTER,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -96,6 +108,9 @@ impl pinClass {
             Self::ASSET_MODEL => Some("ASSET_MODEL"),
             Self::SITE_ASSET => Some("SITE_ASSET"),
             Self::PROFILE_PHOTO => Some("PROFILE_PHOTO"),
+            Self::PEER_EPM_CACHE => Some("PEER_EPM_CACHE"),
+            Self::ROOM_DAG => Some("ROOM_DAG"),
+            Self::ORG_CLUSTER => Some("ORG_CLUSTER"),
             _ => None,
         }
     }
@@ -181,6 +196,8 @@ impl<'a> PINRule<'a> {
     pub const VT_LOCKED: ::flatbuffers::VOffsetT = 10;
     pub const VT_PINNED_ROOTS: ::flatbuffers::VOffsetT = 12;
     pub const VT_PINNED_BYTES: ::flatbuffers::VOffsetT = 14;
+    pub const VT_TTL_SECONDS: ::flatbuffers::VOffsetT = 16;
+    pub const VT_MAX_BYTES: ::flatbuffers::VOffsetT = 18;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -193,6 +210,8 @@ impl<'a> PINRule<'a> {
         args: &'args PINRuleArgs<'args>
     ) -> ::flatbuffers::WIPOffset<PINRule<'bldr>> {
         let mut builder = PINRuleBuilder::new(_fbb);
+        builder.add_MAX_BYTES(args.MAX_BYTES);
+        builder.add_TTL_SECONDS(args.TTL_SECONDS);
         builder.add_PINNED_BYTES(args.PINNED_BYTES);
         builder.add_PINNED_ROOTS(args.PINNED_ROOTS);
         if let Some(x) = args.FEED { builder.add_FEED(x); }
@@ -211,6 +230,8 @@ impl<'a> PINRule<'a> {
         let LOCKED = self.LOCKED();
         let PINNED_ROOTS = self.PINNED_ROOTS();
         let PINNED_BYTES = self.PINNED_BYTES();
+        let TTL_SECONDS = self.TTL_SECONDS();
+        let MAX_BYTES = self.MAX_BYTES();
         PINRuleT {
             CLASS,
             FEED,
@@ -218,6 +239,8 @@ impl<'a> PINRule<'a> {
             LOCKED,
             PINNED_ROOTS,
             PINNED_BYTES,
+            TTL_SECONDS,
+            MAX_BYTES,
         }
     }
 
@@ -273,6 +296,24 @@ impl<'a> PINRule<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<u64>(PINRule::VT_PINNED_BYTES, Some(0)).unwrap()}
     }
+
+    /// Optional pin time-to-live in seconds; 0 = no automatic expiry.
+    #[inline]
+    pub fn TTL_SECONDS(&self) -> u64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u64>(PINRule::VT_TTL_SECONDS, Some(0)).unwrap()}
+    }
+
+    /// Optional maximum pinned byte quota for this rule; 0 = unbounded.
+    #[inline]
+    pub fn MAX_BYTES(&self) -> u64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u64>(PINRule::VT_MAX_BYTES, Some(0)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PINRule<'_> {
@@ -287,6 +328,8 @@ impl ::flatbuffers::Verifiable for PINRule<'_> {
             .visit_field::<bool>("LOCKED", Self::VT_LOCKED, false)?
             .visit_field::<u64>("PINNED_ROOTS", Self::VT_PINNED_ROOTS, false)?
             .visit_field::<u64>("PINNED_BYTES", Self::VT_PINNED_BYTES, false)?
+            .visit_field::<u64>("TTL_SECONDS", Self::VT_TTL_SECONDS, false)?
+            .visit_field::<u64>("MAX_BYTES", Self::VT_MAX_BYTES, false)?
             .finish();
         Ok(())
     }
@@ -299,6 +342,8 @@ pub struct PINRuleArgs<'a> {
     pub LOCKED: bool,
     pub PINNED_ROOTS: u64,
     pub PINNED_BYTES: u64,
+    pub TTL_SECONDS: u64,
+    pub MAX_BYTES: u64,
 }
 
 impl<'a> Default for PINRuleArgs<'a> {
@@ -311,6 +356,8 @@ impl<'a> Default for PINRuleArgs<'a> {
             LOCKED: false,
             PINNED_ROOTS: 0,
             PINNED_BYTES: 0,
+            TTL_SECONDS: 0,
+            MAX_BYTES: 0,
         }
     }
 }
@@ -352,6 +399,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PINRuleBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_TTL_SECONDS(&mut self, TTL_SECONDS: u64) {
+        self.fbb_.push_slot::<u64>(PINRule::VT_TTL_SECONDS, TTL_SECONDS, 0);
+    }
+
+    #[inline]
+    pub fn add_MAX_BYTES(&mut self, MAX_BYTES: u64) {
+        self.fbb_.push_slot::<u64>(PINRule::VT_MAX_BYTES, MAX_BYTES, 0);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PINRuleBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PINRuleBuilder {
@@ -376,6 +433,8 @@ impl ::core::fmt::Debug for PINRule<'_> {
         ds.field("LOCKED", &self.LOCKED());
         ds.field("PINNED_ROOTS", &self.PINNED_ROOTS());
         ds.field("PINNED_BYTES", &self.PINNED_BYTES());
+        ds.field("TTL_SECONDS", &self.TTL_SECONDS());
+        ds.field("MAX_BYTES", &self.MAX_BYTES());
         ds.finish()
     }
 }
@@ -389,6 +448,8 @@ pub struct PINRuleT {
     pub LOCKED: bool,
     pub PINNED_ROOTS: u64,
     pub PINNED_BYTES: u64,
+    pub TTL_SECONDS: u64,
+    pub MAX_BYTES: u64,
 }
 
 impl Default for PINRuleT {
@@ -400,6 +461,8 @@ impl Default for PINRuleT {
             LOCKED: false,
             PINNED_ROOTS: 0,
             PINNED_BYTES: 0,
+            TTL_SECONDS: 0,
+            MAX_BYTES: 0,
         }
     }
 }
@@ -417,6 +480,8 @@ impl PINRuleT {
         let LOCKED = self.LOCKED;
         let PINNED_ROOTS = self.PINNED_ROOTS;
         let PINNED_BYTES = self.PINNED_BYTES;
+        let TTL_SECONDS = self.TTL_SECONDS;
+        let MAX_BYTES = self.MAX_BYTES;
         PINRule::create(_fbb, &PINRuleArgs{
             CLASS,
             FEED,
@@ -424,6 +489,8 @@ impl PINRuleT {
             LOCKED,
             PINNED_ROOTS,
             PINNED_BYTES,
+            TTL_SECONDS,
+            MAX_BYTES,
         })
     }
 }
@@ -447,6 +514,8 @@ impl<'a> ::flatbuffers::Follow<'a> for PIN<'a> {
 impl<'a> PIN<'a> {
     pub const VT_RULES: ::flatbuffers::VOffsetT = 4;
     pub const VT_UPDATED_AT: ::flatbuffers::VOffsetT = 6;
+    pub const VT_SIGNATURE_ALGORITHM: ::flatbuffers::VOffsetT = 8;
+    pub const VT_SIGNATURE: ::flatbuffers::VOffsetT = 10;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -460,6 +529,8 @@ impl<'a> PIN<'a> {
     ) -> ::flatbuffers::WIPOffset<PIN<'bldr>> {
         let mut builder = PINBuilder::new(_fbb);
         builder.add_UPDATED_AT(args.UPDATED_AT);
+        if let Some(x) = args.SIGNATURE { builder.add_SIGNATURE(x); }
+        if let Some(x) = args.SIGNATURE_ALGORITHM { builder.add_SIGNATURE_ALGORITHM(x); }
         if let Some(x) = args.RULES { builder.add_RULES(x); }
         builder.finish()
     }
@@ -469,9 +540,17 @@ impl<'a> PIN<'a> {
             x.iter().map(|t| t.unpack()).collect()
         });
         let UPDATED_AT = self.UPDATED_AT();
+        let SIGNATURE_ALGORITHM = self.SIGNATURE_ALGORITHM().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SIGNATURE = self.SIGNATURE().map(|x| {
+            x.into_iter().collect()
+        });
         PINT {
             RULES,
             UPDATED_AT,
+            SIGNATURE_ALGORITHM,
+            SIGNATURE,
         }
     }
 
@@ -491,6 +570,24 @@ impl<'a> PIN<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<u64>(PIN::VT_UPDATED_AT, Some(0)).unwrap()}
     }
+
+    /// Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+    #[inline]
+    pub fn SIGNATURE_ALGORITHM(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PIN::VT_SIGNATURE_ALGORITHM, None)}
+    }
+
+    /// Cryptographic signature over the canonical pin policy record.
+    #[inline]
+    pub fn SIGNATURE(&self) -> Option<::flatbuffers::Vector<'a, u8>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, u8>>>(PIN::VT_SIGNATURE, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PIN<'_> {
@@ -501,6 +598,8 @@ impl ::flatbuffers::Verifiable for PIN<'_> {
         v.visit_table(pos)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<PINRule>>>>("RULES", Self::VT_RULES, false)?
             .visit_field::<u64>("UPDATED_AT", Self::VT_UPDATED_AT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SIGNATURE_ALGORITHM", Self::VT_SIGNATURE_ALGORITHM, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("SIGNATURE", Self::VT_SIGNATURE, false)?
             .finish();
         Ok(())
     }
@@ -509,6 +608,8 @@ impl ::flatbuffers::Verifiable for PIN<'_> {
 pub struct PINArgs<'a> {
     pub RULES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PINRule<'a>>>>>,
     pub UPDATED_AT: u64,
+    pub SIGNATURE_ALGORITHM: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SIGNATURE: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
 }
 
 impl<'a> Default for PINArgs<'a> {
@@ -517,6 +618,8 @@ impl<'a> Default for PINArgs<'a> {
         PINArgs {
             RULES: None,
             UPDATED_AT: 0,
+            SIGNATURE_ALGORITHM: None,
+            SIGNATURE: None,
         }
     }
 }
@@ -535,6 +638,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PINBuilder<'a, 'b, A> {
     #[inline]
     pub fn add_UPDATED_AT(&mut self, UPDATED_AT: u64) {
         self.fbb_.push_slot::<u64>(PIN::VT_UPDATED_AT, UPDATED_AT, 0);
+    }
+
+    #[inline]
+    pub fn add_SIGNATURE_ALGORITHM(&mut self, SIGNATURE_ALGORITHM: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PIN::VT_SIGNATURE_ALGORITHM, SIGNATURE_ALGORITHM);
+    }
+
+    #[inline]
+    pub fn add_SIGNATURE(&mut self, SIGNATURE: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , u8>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PIN::VT_SIGNATURE, SIGNATURE);
     }
 
     #[inline]
@@ -558,6 +671,8 @@ impl ::core::fmt::Debug for PIN<'_> {
         let mut ds = f.debug_struct("PIN");
         ds.field("RULES", &self.RULES());
         ds.field("UPDATED_AT", &self.UPDATED_AT());
+        ds.field("SIGNATURE_ALGORITHM", &self.SIGNATURE_ALGORITHM());
+        ds.field("SIGNATURE", &self.SIGNATURE());
         ds.finish()
     }
 }
@@ -567,6 +682,8 @@ impl ::core::fmt::Debug for PIN<'_> {
 pub struct PINT {
     pub RULES: Option<alloc::vec::Vec<PINRuleT>>,
     pub UPDATED_AT: u64,
+    pub SIGNATURE_ALGORITHM: Option<alloc::string::String>,
+    pub SIGNATURE: Option<alloc::vec::Vec<u8>>,
 }
 
 impl Default for PINT {
@@ -574,6 +691,8 @@ impl Default for PINT {
         Self {
             RULES: None,
             UPDATED_AT: 0,
+            SIGNATURE_ALGORITHM: None,
+            SIGNATURE: None,
         }
     }
 }
@@ -587,9 +706,17 @@ impl PINT {
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
         let UPDATED_AT = self.UPDATED_AT;
+        let SIGNATURE_ALGORITHM = self.SIGNATURE_ALGORITHM.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SIGNATURE = self.SIGNATURE.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
         PIN::create(_fbb, &PINArgs{
             RULES,
             UPDATED_AT,
+            SIGNATURE_ALGORITHM,
+            SIGNATURE,
         })
     }
 }

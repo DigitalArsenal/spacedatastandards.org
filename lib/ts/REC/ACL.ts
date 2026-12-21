@@ -327,8 +327,142 @@ FIELD_STREAM_POLICY(obj?:GrantFieldStreamPolicy):GrantFieldStreamPolicy|null {
   return offset ? (obj || new GrantFieldStreamPolicy()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+/**
+ * Payment gateway / processor identifier for Gateway Token Mode fiat settlement.
+ */
+PAYMENT_PROVIDER_ID():string|null
+PAYMENT_PROVIDER_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+PAYMENT_PROVIDER_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 66);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+ * Absent means ed25519 for legacy grants.
+ */
+SIGNATURE_ALGORITHM():string|null
+SIGNATURE_ALGORITHM(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SIGNATURE_ALGORITHM(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 68);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Monotonically increasing revision sequence number for anti-rollback enforcement.
+ */
+REVISION_SEQ():bigint {
+  const offset = this.bb!.__offset(this.bb_pos, 70);
+  return offset ? this.bb!.readUint64(this.bb_pos + offset) : BigInt('0');
+}
+
+/**
+ * Unix timestamp in milliseconds when this grant was revoked; 0 = not revoked.
+ */
+REVOKED_AT_MS():bigint {
+  const offset = this.bb!.__offset(this.bb_pos, 72);
+  return offset ? this.bb!.readUint64(this.bb_pos + offset) : BigInt('0');
+}
+
+/**
+ * Explicit-status guard defeating the fail-open FlatBuffers vtable default
+ * `STATUS: grantLifecycleStatus = Active` (ordinal 0). Stage-1 verifiers
+ * MUST require `STATUS_EXPLICIT == true` before honoring `STATUS == Active`;
+ * any record with `STATUS_EXPLICIT == false` (absent or unset) MUST fail closed.
+ */
+STATUS_EXPLICIT():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 74);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
+/**
+ * Unique identifier of an organization pre-enrollment / seat invite claim.
+ */
+INVITE_ID():string|null
+INVITE_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+INVITE_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 76);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Single-use high-entropy invite nonce (no raw or unsalted email hashes).
+ */
+INVITE_NONCE():string|null
+INVITE_NONCE(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+INVITE_NONCE(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 78);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Organization admin signature over the invite commitment (`INVITE_ID`,
+ * `INVITE_NONCE`, `GROUP_ID`, `SEAT_LIMIT`, `EXPIRES_AT`, `REVISION_SEQ`).
+ */
+ORG_INVITE_SIGNATURE(index: number):number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 80);
+  return offset ? this.bb!.readUint8(this.bb!.__vector(this.bb_pos + offset) + index) : 0;
+}
+
+orgInviteSignatureLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 80);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+orgInviteSignatureArray():Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 80);
+  return offset ? new Uint8Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
+/**
+ * IPFS CID of the claimant user's signed `$EPM` claiming the invite.
+ */
+CLAIMANT_EPM_CID():string|null
+CLAIMANT_EPM_CID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+CLAIMANT_EPM_CID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 82);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Claimant's counter-signature binding `CLAIMANT_EPM_CID` to `INVITE_ID`
+ * and `INVITE_NONCE` (completes the double-signed pre-enrollment claim).
+ */
+CLAIMANT_SIGNATURE(index: number):number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 84);
+  return offset ? this.bb!.readUint8(this.bb!.__vector(this.bb_pos + offset) + index) : 0;
+}
+
+claimantSignatureLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 84);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+claimantSignatureArray():Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 84);
+  return offset ? new Uint8Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
+/**
+ * Target hierarchical org group identifier (`$OGR.GROUP_ID`) bound to this grant.
+ */
+GROUP_ID():string|null
+GROUP_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+GROUP_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 86);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Maximum concurrent seat allocation authorized by this grant; 0 = single/unspecified.
+ */
+SEAT_LIMIT():number {
+  const offset = this.bb!.__offset(this.bb_pos, 88);
+  return offset ? this.bb!.readUint32(this.bb_pos + offset) : 0;
+}
+
 static startACL(builder:flatbuffers.Builder) {
-  builder.startObject(31);
+  builder.startObject(43);
 }
 
 static addGrantId(builder:flatbuffers.Builder, GRANT_IDOffset:flatbuffers.Offset) {
@@ -479,6 +613,78 @@ static addFieldStreamPolicy(builder:flatbuffers.Builder, FIELD_STREAM_POLICYOffs
   builder.addFieldOffset(30, FIELD_STREAM_POLICYOffset, 0);
 }
 
+static addPaymentProviderId(builder:flatbuffers.Builder, PAYMENT_PROVIDER_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(31, PAYMENT_PROVIDER_IDOffset, 0);
+}
+
+static addSignatureAlgorithm(builder:flatbuffers.Builder, SIGNATURE_ALGORITHMOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(32, SIGNATURE_ALGORITHMOffset, 0);
+}
+
+static addRevisionSeq(builder:flatbuffers.Builder, REVISION_SEQ:bigint) {
+  builder.addFieldInt64(33, REVISION_SEQ, BigInt('0'));
+}
+
+static addRevokedAtMs(builder:flatbuffers.Builder, REVOKED_AT_MS:bigint) {
+  builder.addFieldInt64(34, REVOKED_AT_MS, BigInt('0'));
+}
+
+static addStatusExplicit(builder:flatbuffers.Builder, STATUS_EXPLICIT:boolean) {
+  builder.addFieldInt8(35, +STATUS_EXPLICIT, +false);
+}
+
+static addInviteId(builder:flatbuffers.Builder, INVITE_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(36, INVITE_IDOffset, 0);
+}
+
+static addInviteNonce(builder:flatbuffers.Builder, INVITE_NONCEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(37, INVITE_NONCEOffset, 0);
+}
+
+static addOrgInviteSignature(builder:flatbuffers.Builder, ORG_INVITE_SIGNATUREOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(38, ORG_INVITE_SIGNATUREOffset, 0);
+}
+
+static createOrgInviteSignatureVector(builder:flatbuffers.Builder, data:number[]|Uint8Array):flatbuffers.Offset {
+  builder.startVector(1, data.length, 1);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addInt8(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startOrgInviteSignatureVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(1, numElems, 1);
+}
+
+static addClaimantEpmCid(builder:flatbuffers.Builder, CLAIMANT_EPM_CIDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(39, CLAIMANT_EPM_CIDOffset, 0);
+}
+
+static addClaimantSignature(builder:flatbuffers.Builder, CLAIMANT_SIGNATUREOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(40, CLAIMANT_SIGNATUREOffset, 0);
+}
+
+static createClaimantSignatureVector(builder:flatbuffers.Builder, data:number[]|Uint8Array):flatbuffers.Offset {
+  builder.startVector(1, data.length, 1);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addInt8(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startClaimantSignatureVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(1, numElems, 1);
+}
+
+static addGroupId(builder:flatbuffers.Builder, GROUP_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(41, GROUP_IDOffset, 0);
+}
+
+static addSeatLimit(builder:flatbuffers.Builder, SEAT_LIMIT:number) {
+  builder.addFieldInt32(42, SEAT_LIMIT, 0);
+}
+
 static endACL(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // GRANT_ID
@@ -528,7 +734,19 @@ unpack(): ACLT {
     this.NOTES(),
     this.PROVIDER_PEER_ID(),
     this.GRANT_RESPONSE_BASE64(),
-    (this.FIELD_STREAM_POLICY() !== null ? this.FIELD_STREAM_POLICY()!.unpack() : null)
+    (this.FIELD_STREAM_POLICY() !== null ? this.FIELD_STREAM_POLICY()!.unpack() : null),
+    this.PAYMENT_PROVIDER_ID(),
+    this.SIGNATURE_ALGORITHM(),
+    this.REVISION_SEQ(),
+    this.REVOKED_AT_MS(),
+    this.STATUS_EXPLICIT(),
+    this.INVITE_ID(),
+    this.INVITE_NONCE(),
+    this.bb!.createScalarList<number>(this.ORG_INVITE_SIGNATURE.bind(this), this.orgInviteSignatureLength()),
+    this.CLAIMANT_EPM_CID(),
+    this.bb!.createScalarList<number>(this.CLAIMANT_SIGNATURE.bind(this), this.claimantSignatureLength()),
+    this.GROUP_ID(),
+    this.SEAT_LIMIT()
   );
 }
 
@@ -565,6 +783,18 @@ unpackTo(_o: ACLT): void {
   _o.PROVIDER_PEER_ID = this.PROVIDER_PEER_ID();
   _o.GRANT_RESPONSE_BASE64 = this.GRANT_RESPONSE_BASE64();
   _o.FIELD_STREAM_POLICY = (this.FIELD_STREAM_POLICY() !== null ? this.FIELD_STREAM_POLICY()!.unpack() : null);
+  _o.PAYMENT_PROVIDER_ID = this.PAYMENT_PROVIDER_ID();
+  _o.SIGNATURE_ALGORITHM = this.SIGNATURE_ALGORITHM();
+  _o.REVISION_SEQ = this.REVISION_SEQ();
+  _o.REVOKED_AT_MS = this.REVOKED_AT_MS();
+  _o.STATUS_EXPLICIT = this.STATUS_EXPLICIT();
+  _o.INVITE_ID = this.INVITE_ID();
+  _o.INVITE_NONCE = this.INVITE_NONCE();
+  _o.ORG_INVITE_SIGNATURE = this.bb!.createScalarList<number>(this.ORG_INVITE_SIGNATURE.bind(this), this.orgInviteSignatureLength());
+  _o.CLAIMANT_EPM_CID = this.CLAIMANT_EPM_CID();
+  _o.CLAIMANT_SIGNATURE = this.bb!.createScalarList<number>(this.CLAIMANT_SIGNATURE.bind(this), this.claimantSignatureLength());
+  _o.GROUP_ID = this.GROUP_ID();
+  _o.SEAT_LIMIT = this.SEAT_LIMIT();
 }
 }
 
@@ -600,7 +830,19 @@ constructor(
   public NOTES: string|Uint8Array|null = null,
   public PROVIDER_PEER_ID: string|Uint8Array|null = null,
   public GRANT_RESPONSE_BASE64: string|Uint8Array|null = null,
-  public FIELD_STREAM_POLICY: GrantFieldStreamPolicyT|null = null
+  public FIELD_STREAM_POLICY: GrantFieldStreamPolicyT|null = null,
+  public PAYMENT_PROVIDER_ID: string|Uint8Array|null = null,
+  public SIGNATURE_ALGORITHM: string|Uint8Array|null = null,
+  public REVISION_SEQ: bigint = BigInt('0'),
+  public REVOKED_AT_MS: bigint = BigInt('0'),
+  public STATUS_EXPLICIT: boolean = false,
+  public INVITE_ID: string|Uint8Array|null = null,
+  public INVITE_NONCE: string|Uint8Array|null = null,
+  public ORG_INVITE_SIGNATURE: (number)[] = [],
+  public CLAIMANT_EPM_CID: string|Uint8Array|null = null,
+  public CLAIMANT_SIGNATURE: (number)[] = [],
+  public GROUP_ID: string|Uint8Array|null = null,
+  public SEAT_LIMIT: number = 0
 ){}
 
 
@@ -620,6 +862,14 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const PROVIDER_PEER_ID = (this.PROVIDER_PEER_ID !== null ? builder.createString(this.PROVIDER_PEER_ID!) : 0);
   const GRANT_RESPONSE_BASE64 = (this.GRANT_RESPONSE_BASE64 !== null ? builder.createString(this.GRANT_RESPONSE_BASE64!) : 0);
   const FIELD_STREAM_POLICY = (this.FIELD_STREAM_POLICY !== null ? this.FIELD_STREAM_POLICY!.pack(builder) : 0);
+  const PAYMENT_PROVIDER_ID = (this.PAYMENT_PROVIDER_ID !== null ? builder.createString(this.PAYMENT_PROVIDER_ID!) : 0);
+  const SIGNATURE_ALGORITHM = (this.SIGNATURE_ALGORITHM !== null ? builder.createString(this.SIGNATURE_ALGORITHM!) : 0);
+  const INVITE_ID = (this.INVITE_ID !== null ? builder.createString(this.INVITE_ID!) : 0);
+  const INVITE_NONCE = (this.INVITE_NONCE !== null ? builder.createString(this.INVITE_NONCE!) : 0);
+  const ORG_INVITE_SIGNATURE = ACL.createOrgInviteSignatureVector(builder, this.ORG_INVITE_SIGNATURE);
+  const CLAIMANT_EPM_CID = (this.CLAIMANT_EPM_CID !== null ? builder.createString(this.CLAIMANT_EPM_CID!) : 0);
+  const CLAIMANT_SIGNATURE = ACL.createClaimantSignatureVector(builder, this.CLAIMANT_SIGNATURE);
+  const GROUP_ID = (this.GROUP_ID !== null ? builder.createString(this.GROUP_ID!) : 0);
 
   ACL.startACL(builder);
   ACL.addGrantId(builder, GRANT_ID);
@@ -653,6 +903,18 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   ACL.addProviderPeerId(builder, PROVIDER_PEER_ID);
   ACL.addGrantResponseBase64(builder, GRANT_RESPONSE_BASE64);
   ACL.addFieldStreamPolicy(builder, FIELD_STREAM_POLICY);
+  ACL.addPaymentProviderId(builder, PAYMENT_PROVIDER_ID);
+  ACL.addSignatureAlgorithm(builder, SIGNATURE_ALGORITHM);
+  ACL.addRevisionSeq(builder, this.REVISION_SEQ);
+  ACL.addRevokedAtMs(builder, this.REVOKED_AT_MS);
+  ACL.addStatusExplicit(builder, this.STATUS_EXPLICIT);
+  ACL.addInviteId(builder, INVITE_ID);
+  ACL.addInviteNonce(builder, INVITE_NONCE);
+  ACL.addOrgInviteSignature(builder, ORG_INVITE_SIGNATURE);
+  ACL.addClaimantEpmCid(builder, CLAIMANT_EPM_CID);
+  ACL.addClaimantSignature(builder, CLAIMANT_SIGNATURE);
+  ACL.addGroupId(builder, GROUP_ID);
+  ACL.addSeatLimit(builder, this.SEAT_LIMIT);
 
   return ACL.endACL(builder);
 }

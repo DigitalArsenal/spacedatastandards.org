@@ -58,11 +58,17 @@ enum pinClass : uint8_t {
   pinClass_SITE_ASSET = 8,
   /// Profile photos of the node and its accounts.
   pinClass_PROFILE_PHOTO = 9,
+  /// Cached `$EPM` profiles of peers encountered on the network.
+  pinClass_PEER_EPM_CACHE = 10,
+  /// Room DAG / encrypted collaboration state (`$SRM` / `$ORD` / `$ADJ`).
+  pinClass_ROOM_DAG = 11,
+  /// Organization cluster datasets and group hierarchy state (`$OGR`).
+  pinClass_ORG_CLUSTER = 12,
   pinClass_MIN = pinClass_NODE_EPM,
-  pinClass_MAX = pinClass_PROFILE_PHOTO
+  pinClass_MAX = pinClass_ORG_CLUSTER
 };
 
-inline const pinClass (&EnumValuespinClass())[10] {
+inline const pinClass (&EnumValuespinClass())[13] {
   static const pinClass values[] = {
     pinClass_NODE_EPM,
     pinClass_ACCOUNT_EPM,
@@ -73,13 +79,16 @@ inline const pinClass (&EnumValuespinClass())[10] {
     pinClass_STOREFRONT,
     pinClass_ASSET_MODEL,
     pinClass_SITE_ASSET,
-    pinClass_PROFILE_PHOTO
+    pinClass_PROFILE_PHOTO,
+    pinClass_PEER_EPM_CACHE,
+    pinClass_ROOM_DAG,
+    pinClass_ORG_CLUSTER
   };
   return values;
 }
 
 inline const char * const *EnumNamespinClass() {
-  static const char * const names[11] = {
+  static const char * const names[14] = {
     "NODE_EPM",
     "ACCOUNT_EPM",
     "PUBLICATION",
@@ -90,13 +99,16 @@ inline const char * const *EnumNamespinClass() {
     "ASSET_MODEL",
     "SITE_ASSET",
     "PROFILE_PHOTO",
+    "PEER_EPM_CACHE",
+    "ROOM_DAG",
+    "ORG_CLUSTER",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamepinClass(pinClass e) {
-  if (::flatbuffers::IsOutRange(e, pinClass_NODE_EPM, pinClass_PROFILE_PHOTO)) return "";
+  if (::flatbuffers::IsOutRange(e, pinClass_NODE_EPM, pinClass_ORG_CLUSTER)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamespinClass()[index];
 }
@@ -110,7 +122,9 @@ struct PINRule FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_ENABLED = 8,
     VT_LOCKED = 10,
     VT_PINNED_ROOTS = 12,
-    VT_PINNED_BYTES = 14
+    VT_PINNED_BYTES = 14,
+    VT_TTL_SECONDS = 16,
+    VT_MAX_BYTES = 18
   };
   pinClass CLASS() const {
     return static_cast<pinClass>(GetField<uint8_t>(VT_CLASS, 0));
@@ -135,6 +149,14 @@ struct PINRule FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   uint64_t PINNED_BYTES() const {
     return GetField<uint64_t>(VT_PINNED_BYTES, 0);
   }
+  /// Optional pin time-to-live in seconds; 0 = no automatic expiry.
+  uint64_t TTL_SECONDS() const {
+    return GetField<uint64_t>(VT_TTL_SECONDS, 0);
+  }
+  /// Optional maximum pinned byte quota for this rule; 0 = unbounded.
+  uint64_t MAX_BYTES() const {
+    return GetField<uint64_t>(VT_MAX_BYTES, 0);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -145,6 +167,8 @@ struct PINRule FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<uint8_t>(verifier, VT_LOCKED, 1) &&
            VerifyField<uint64_t>(verifier, VT_PINNED_ROOTS, 8) &&
            VerifyField<uint64_t>(verifier, VT_PINNED_BYTES, 8) &&
+           VerifyField<uint64_t>(verifier, VT_TTL_SECONDS, 8) &&
+           VerifyField<uint64_t>(verifier, VT_MAX_BYTES, 8) &&
            verifier.EndTable();
   }
 };
@@ -171,6 +195,12 @@ struct PINRuleBuilder {
   void add_PINNED_BYTES(uint64_t PINNED_BYTES) {
     fbb_.AddElement<uint64_t>(PINRule::VT_PINNED_BYTES, PINNED_BYTES, 0);
   }
+  void add_TTL_SECONDS(uint64_t TTL_SECONDS) {
+    fbb_.AddElement<uint64_t>(PINRule::VT_TTL_SECONDS, TTL_SECONDS, 0);
+  }
+  void add_MAX_BYTES(uint64_t MAX_BYTES) {
+    fbb_.AddElement<uint64_t>(PINRule::VT_MAX_BYTES, MAX_BYTES, 0);
+  }
   explicit PINRuleBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -189,8 +219,12 @@ inline ::flatbuffers::Offset<PINRule> CreatePINRule(
     bool ENABLED = false,
     bool LOCKED = false,
     uint64_t PINNED_ROOTS = 0,
-    uint64_t PINNED_BYTES = 0) {
+    uint64_t PINNED_BYTES = 0,
+    uint64_t TTL_SECONDS = 0,
+    uint64_t MAX_BYTES = 0) {
   PINRuleBuilder builder_(_fbb);
+  builder_.add_MAX_BYTES(MAX_BYTES);
+  builder_.add_TTL_SECONDS(TTL_SECONDS);
   builder_.add_PINNED_BYTES(PINNED_BYTES);
   builder_.add_PINNED_ROOTS(PINNED_ROOTS);
   builder_.add_FEED(FEED);
@@ -207,7 +241,9 @@ inline ::flatbuffers::Offset<PINRule> CreatePINRuleDirect(
     bool ENABLED = false,
     bool LOCKED = false,
     uint64_t PINNED_ROOTS = 0,
-    uint64_t PINNED_BYTES = 0) {
+    uint64_t PINNED_BYTES = 0,
+    uint64_t TTL_SECONDS = 0,
+    uint64_t MAX_BYTES = 0) {
   auto FEED__ = FEED ? _fbb.CreateString(FEED) : 0;
   return CreatePINRule(
       _fbb,
@@ -216,14 +252,18 @@ inline ::flatbuffers::Offset<PINRule> CreatePINRuleDirect(
       ENABLED,
       LOCKED,
       PINNED_ROOTS,
-      PINNED_BYTES);
+      PINNED_BYTES,
+      TTL_SECONDS,
+      MAX_BYTES);
 }
 
 struct PIN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef PINBuilder Builder;
   enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
     VT_RULES = 4,
-    VT_UPDATED_AT = 6
+    VT_UPDATED_AT = 6,
+    VT_SIGNATURE_ALGORITHM = 8,
+    VT_SIGNATURE = 10
   };
   const ::flatbuffers::Vector<::flatbuffers::Offset<PINRule>> *RULES() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<PINRule>> *>(VT_RULES);
@@ -232,6 +272,14 @@ struct PIN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   uint64_t UPDATED_AT() const {
     return GetField<uint64_t>(VT_UPDATED_AT, 0);
   }
+  /// Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+  const ::flatbuffers::String *SIGNATURE_ALGORITHM() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SIGNATURE_ALGORITHM);
+  }
+  /// Cryptographic signature over the canonical pin policy record.
+  const ::flatbuffers::Vector<uint8_t> *SIGNATURE() const {
+    return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_SIGNATURE);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -239,6 +287,10 @@ struct PIN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVector(RULES()) &&
            verifier.VerifyVectorOfTables(RULES()) &&
            VerifyField<uint64_t>(verifier, VT_UPDATED_AT, 8) &&
+           VerifyOffset(verifier, VT_SIGNATURE_ALGORITHM) &&
+           verifier.VerifyString(SIGNATURE_ALGORITHM()) &&
+           VerifyOffset(verifier, VT_SIGNATURE) &&
+           verifier.VerifyVector(SIGNATURE()) &&
            verifier.EndTable();
   }
 };
@@ -252,6 +304,12 @@ struct PINBuilder {
   }
   void add_UPDATED_AT(uint64_t UPDATED_AT) {
     fbb_.AddElement<uint64_t>(PIN::VT_UPDATED_AT, UPDATED_AT, 0);
+  }
+  void add_SIGNATURE_ALGORITHM(::flatbuffers::Offset<::flatbuffers::String> SIGNATURE_ALGORITHM) {
+    fbb_.AddOffset(PIN::VT_SIGNATURE_ALGORITHM, SIGNATURE_ALGORITHM);
+  }
+  void add_SIGNATURE(::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> SIGNATURE) {
+    fbb_.AddOffset(PIN::VT_SIGNATURE, SIGNATURE);
   }
   explicit PINBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
@@ -267,9 +325,13 @@ struct PINBuilder {
 inline ::flatbuffers::Offset<PIN> CreatePIN(
     ::flatbuffers::FlatBufferBuilder &_fbb,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PINRule>>> RULES = 0,
-    uint64_t UPDATED_AT = 0) {
+    uint64_t UPDATED_AT = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SIGNATURE_ALGORITHM = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> SIGNATURE = 0) {
   PINBuilder builder_(_fbb);
   builder_.add_UPDATED_AT(UPDATED_AT);
+  builder_.add_SIGNATURE(SIGNATURE);
+  builder_.add_SIGNATURE_ALGORITHM(SIGNATURE_ALGORITHM);
   builder_.add_RULES(RULES);
   return builder_.Finish();
 }
@@ -277,12 +339,18 @@ inline ::flatbuffers::Offset<PIN> CreatePIN(
 inline ::flatbuffers::Offset<PIN> CreatePINDirect(
     ::flatbuffers::FlatBufferBuilder &_fbb,
     const std::vector<::flatbuffers::Offset<PINRule>> *RULES = nullptr,
-    uint64_t UPDATED_AT = 0) {
+    uint64_t UPDATED_AT = 0,
+    const char *SIGNATURE_ALGORITHM = nullptr,
+    const std::vector<uint8_t> *SIGNATURE = nullptr) {
   auto RULES__ = RULES ? _fbb.CreateVector<::flatbuffers::Offset<PINRule>>(*RULES) : 0;
+  auto SIGNATURE_ALGORITHM__ = SIGNATURE_ALGORITHM ? _fbb.CreateString(SIGNATURE_ALGORITHM) : 0;
+  auto SIGNATURE__ = SIGNATURE ? _fbb.CreateVector<uint8_t>(*SIGNATURE) : 0;
   return CreatePIN(
       _fbb,
       RULES__,
-      UPDATED_AT);
+      UPDATED_AT,
+      SIGNATURE_ALGORITHM__,
+      SIGNATURE__);
 }
 
 inline const PIN *GetPIN(const void *buf) {

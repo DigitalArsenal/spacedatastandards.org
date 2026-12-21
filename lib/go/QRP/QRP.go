@@ -1089,8 +1089,185 @@ func (rcv *QRP) MutateFollow(n bool) bool {
 	return rcv.MutateFOLLOW(n)
 }
 
+/// Authenticated binary routing tags and user-signed routing leases for
+/// account/home-node lookup requests and signed routing replies.
+func (rcv *QRP) ROUTING_TAGS(obj *QRPRoutingTag, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(106))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(QRPRoutingTag)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *QRP) RoutingTags(obj *QRPRoutingTag, j int) bool {
+	return rcv.ROUTING_TAGS(obj, j)
+}
+
+func (rcv *QRP) ROUTING_TAGSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(106))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *QRP) RoutingTagsLength() int {
+	return rcv.ROUTING_TAGSLength()
+}
+
+/// Authenticated binary routing tags and user-signed routing leases for
+/// account/home-node lookup requests and signed routing replies.
+/// Random anti-replay challenge nonce bound into `SIGNATURE`.
+func (rcv *QRP) NONCE(j int) byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(108))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.GetByte(a + flatbuffers.UOffsetT(j*1))
+	}
+	return 0
+}
+
+func (rcv *QRP) Nonce(j int) byte {
+	return rcv.NONCE(j)
+}
+
+func (rcv *QRP) NONCELength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(108))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *QRP) NonceLength() int {
+	return rcv.NONCELength()
+}
+
+func (rcv *QRP) NONCEBytes() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(108))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *QRP) NonceBytes() []byte {
+	return rcv.NONCEBytes()
+}
+
+/// Random anti-replay challenge nonce bound into `SIGNATURE`.
+func (rcv *QRP) MutateNONCE(j int, n byte) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(108))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateByte(a+flatbuffers.UOffsetT(j*1), n)
+	}
+	return false
+}
+
+func (rcv *QRP) MutateNonce(j int, n byte) bool {
+	return rcv.MutateNONCE(j, n)
+}
+
+/// Unix timestamp in milliseconds after which this signed frame expires;
+/// 0 = no expiry stated.
+func (rcv *QRP) EXPIRES_AT_MS() uint64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(110))
+	if o != 0 {
+		return rcv._tab.GetUint64(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *QRP) ExpiresAtMs() uint64 {
+	return rcv.EXPIRES_AT_MS()
+}
+
+/// Unix timestamp in milliseconds after which this signed frame expires;
+/// 0 = no expiry stated.
+func (rcv *QRP) MutateEXPIRES_AT_MS(n uint64) bool {
+	return rcv._tab.MutateUint64Slot(110, n)
+}
+
+func (rcv *QRP) MutateExpiresAtMs(n uint64) bool {
+	return rcv.MutateEXPIRES_AT_MS(n)
+}
+
+/// Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+func (rcv *QRP) SIGNATURE_ALGORITHM() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(112))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *QRP) SignatureAlgorithm() []byte {
+	return rcv.SIGNATURE_ALGORITHM()
+}
+
+/// Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+/// Cryptographic signature over the canonical QRP frame.
+func (rcv *QRP) SIGNATURE(j int) byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(114))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.GetByte(a + flatbuffers.UOffsetT(j*1))
+	}
+	return 0
+}
+
+func (rcv *QRP) Signature(j int) byte {
+	return rcv.SIGNATURE(j)
+}
+
+func (rcv *QRP) SIGNATURELength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(114))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *QRP) SignatureLength() int {
+	return rcv.SIGNATURELength()
+}
+
+func (rcv *QRP) SIGNATUREBytes() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(114))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *QRP) SignatureBytes() []byte {
+	return rcv.SIGNATUREBytes()
+}
+
+/// Cryptographic signature over the canonical QRP frame.
+func (rcv *QRP) MutateSIGNATURE(j int, n byte) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(114))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateByte(a+flatbuffers.UOffsetT(j*1), n)
+	}
+	return false
+}
+
+func (rcv *QRP) MutateSignature(j int, n byte) bool {
+	return rcv.MutateSIGNATURE(j, n)
+}
+
 func QRPStart(builder *flatbuffers.Builder) {
-	builder.StartObject(51)
+	builder.StartObject(56)
 }
 func QRPAddKIND(builder *flatbuffers.Builder, KIND qrpKind) {
 	builder.PrependInt8Slot(0, int8(KIND), 0)
@@ -1427,6 +1604,54 @@ func QRPAddFOLLOW(builder *flatbuffers.Builder, FOLLOW bool) {
 }
 func QRPAddFollow(builder *flatbuffers.Builder, FOLLOW bool) {
 	QRPAddFOLLOW(builder, FOLLOW)
+}
+func QRPAddROUTING_TAGS(builder *flatbuffers.Builder, ROUTING_TAGS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(51, flatbuffers.UOffsetT(ROUTING_TAGS), 0)
+}
+func QRPAddRoutingTags(builder *flatbuffers.Builder, ROUTING_TAGS flatbuffers.UOffsetT) {
+	QRPAddROUTING_TAGS(builder, ROUTING_TAGS)
+}
+func QRPStartROUTING_TAGSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func QRPStartRoutingTagsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return QRPStartROUTING_TAGSVector(builder, numElems)
+}
+func QRPAddNONCE(builder *flatbuffers.Builder, NONCE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(52, flatbuffers.UOffsetT(NONCE), 0)
+}
+func QRPAddNonce(builder *flatbuffers.Builder, NONCE flatbuffers.UOffsetT) {
+	QRPAddNONCE(builder, NONCE)
+}
+func QRPStartNONCEVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(1, numElems, 1)
+}
+func QRPStartNonceVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return QRPStartNONCEVector(builder, numElems)
+}
+func QRPAddEXPIRES_AT_MS(builder *flatbuffers.Builder, EXPIRES_AT_MS uint64) {
+	builder.PrependUint64Slot(53, EXPIRES_AT_MS, 0)
+}
+func QRPAddExpiresAtMs(builder *flatbuffers.Builder, EXPIRES_AT_MS uint64) {
+	QRPAddEXPIRES_AT_MS(builder, EXPIRES_AT_MS)
+}
+func QRPAddSIGNATURE_ALGORITHM(builder *flatbuffers.Builder, SIGNATURE_ALGORITHM flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(54, flatbuffers.UOffsetT(SIGNATURE_ALGORITHM), 0)
+}
+func QRPAddSignatureAlgorithm(builder *flatbuffers.Builder, SIGNATURE_ALGORITHM flatbuffers.UOffsetT) {
+	QRPAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM)
+}
+func QRPAddSIGNATURE(builder *flatbuffers.Builder, SIGNATURE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(55, flatbuffers.UOffsetT(SIGNATURE), 0)
+}
+func QRPAddSignature(builder *flatbuffers.Builder, SIGNATURE flatbuffers.UOffsetT) {
+	QRPAddSIGNATURE(builder, SIGNATURE)
+}
+func QRPStartSIGNATUREVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(1, numElems, 1)
+}
+func QRPStartSignatureVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return QRPStartSIGNATUREVector(builder, numElems)
 }
 func QRPEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

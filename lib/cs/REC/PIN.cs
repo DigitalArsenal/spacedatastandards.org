@@ -22,17 +22,38 @@ public struct PIN : IFlatbufferObject
   public int RULESLength { get { int o = __p.__offset(4); return o != 0 ? __p.__vector_len(o) : 0; } }
   /// Unix milliseconds of the last change to the policy; 0 = never changed.
   public ulong UPDATED_AT { get { int o = __p.__offset(6); return o != 0 ? __p.bb.GetUlong(o + __p.bb_pos) : (ulong)0; } }
+  /// Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+  public string SIGNATURE_ALGORITHM { get { int o = __p.__offset(8); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSIGNATURE_ALGORITHMBytes() { return __p.__vector_as_span<byte>(8, 1); }
+#else
+  public ArraySegment<byte>? GetSIGNATURE_ALGORITHMBytes() { return __p.__vector_as_arraysegment(8); }
+#endif
+  public byte[] GetSIGNATURE_ALGORITHMArray() { return __p.__vector_as_array<byte>(8); }
+  /// Cryptographic signature over the canonical pin policy record.
+  public byte SIGNATURE(int j) { int o = __p.__offset(10); return o != 0 ? __p.bb.Get(__p.__vector(o) + j * 1) : (byte)0; }
+  public int SIGNATURELength { get { int o = __p.__offset(10); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSIGNATUREBytes() { return __p.__vector_as_span<byte>(10, 1); }
+#else
+  public ArraySegment<byte>? GetSIGNATUREBytes() { return __p.__vector_as_arraysegment(10); }
+#endif
+  public byte[] GetSIGNATUREArray() { return __p.__vector_as_array<byte>(10); }
 
   public static Offset<PIN> CreatePIN(FlatBufferBuilder builder,
       VectorOffset RULESOffset = default(VectorOffset),
-      ulong UPDATED_AT = 0) {
-    builder.StartTable(2);
+      ulong UPDATED_AT = 0,
+      StringOffset SIGNATURE_ALGORITHMOffset = default(StringOffset),
+      VectorOffset SIGNATUREOffset = default(VectorOffset)) {
+    builder.StartTable(4);
     PIN.AddUPDATED_AT(builder, UPDATED_AT);
+    PIN.AddSIGNATURE(builder, SIGNATUREOffset);
+    PIN.AddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHMOffset);
     PIN.AddRULES(builder, RULESOffset);
     return PIN.EndPIN(builder);
   }
 
-  public static void StartPIN(FlatBufferBuilder builder) { builder.StartTable(2); }
+  public static void StartPIN(FlatBufferBuilder builder) { builder.StartTable(4); }
   public static void AddRULES(FlatBufferBuilder builder, VectorOffset RULESOffset) { builder.AddOffset(0, RULESOffset.Value, 0); }
   public static VectorOffset CreateRULESVector(FlatBufferBuilder builder, Offset<PINRule>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
   public static VectorOffset CreateRULESVectorBlock(FlatBufferBuilder builder, Offset<PINRule>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
@@ -40,6 +61,13 @@ public struct PIN : IFlatbufferObject
   public static VectorOffset CreateRULESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<PINRule>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartRULESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddUPDATED_AT(FlatBufferBuilder builder, ulong UPDATED_AT) { builder.AddUlong(1, UPDATED_AT, 0); }
+  public static void AddSIGNATURE_ALGORITHM(FlatBufferBuilder builder, StringOffset SIGNATURE_ALGORITHMOffset) { builder.AddOffset(2, SIGNATURE_ALGORITHMOffset.Value, 0); }
+  public static void AddSIGNATURE(FlatBufferBuilder builder, VectorOffset SIGNATUREOffset) { builder.AddOffset(3, SIGNATUREOffset.Value, 0); }
+  public static VectorOffset CreateSIGNATUREVector(FlatBufferBuilder builder, byte[] data) { builder.StartVector(1, data.Length, 1); for (int i = data.Length - 1; i >= 0; i--) builder.AddByte(data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateSIGNATUREVectorBlock(FlatBufferBuilder builder, byte[] data) { builder.StartVector(1, data.Length, 1); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSIGNATUREVectorBlock(FlatBufferBuilder builder, ArraySegment<byte> data) { builder.StartVector(1, data.Count, 1); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSIGNATUREVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<byte>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartSIGNATUREVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
   public static Offset<PIN> EndPIN(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<PIN>(o);
@@ -55,6 +83,9 @@ public struct PIN : IFlatbufferObject
     _o.RULES = new List<PINRuleT>();
     for (var _j = 0; _j < this.RULESLength; ++_j) {_o.RULES.Add(this.RULES(_j).HasValue ? this.RULES(_j).Value.UnPack() : null);}
     _o.UPDATED_AT = this.UPDATED_AT;
+    _o.SIGNATURE_ALGORITHM = this.SIGNATURE_ALGORITHM;
+    _o.SIGNATURE = new List<byte>();
+    for (var _j = 0; _j < this.SIGNATURELength; ++_j) {_o.SIGNATURE.Add(this.SIGNATURE(_j));}
   }
   public static Offset<PIN> Pack(FlatBufferBuilder builder, PINT _o) {
     if (_o == null) return default(Offset<PIN>);
@@ -64,10 +95,18 @@ public struct PIN : IFlatbufferObject
       for (var _j = 0; _j < __RULES.Length; ++_j) { __RULES[_j] = PINRule.Pack(builder, _o.RULES[_j]); }
       _RULES = CreateRULESVector(builder, __RULES);
     }
+    var _SIGNATURE_ALGORITHM = _o.SIGNATURE_ALGORITHM == null ? default(StringOffset) : builder.CreateString(_o.SIGNATURE_ALGORITHM);
+    var _SIGNATURE = default(VectorOffset);
+    if (_o.SIGNATURE != null) {
+      var __SIGNATURE = _o.SIGNATURE.ToArray();
+      _SIGNATURE = CreateSIGNATUREVector(builder, __SIGNATURE);
+    }
     return CreatePIN(
       builder,
       _RULES,
-      _o.UPDATED_AT);
+      _o.UPDATED_AT,
+      _SIGNATURE_ALGORITHM,
+      _SIGNATURE);
   }
 }
 
@@ -75,10 +114,14 @@ public class PINT
 {
   public List<PINRuleT> RULES { get; set; }
   public ulong UPDATED_AT { get; set; }
+  public string SIGNATURE_ALGORITHM { get; set; }
+  public List<byte> SIGNATURE { get; set; }
 
   public PINT() {
     this.RULES = null;
     this.UPDATED_AT = 0;
+    this.SIGNATURE_ALGORITHM = null;
+    this.SIGNATURE = null;
   }
   public static PINT DeserializeFromBinary(byte[] fbBuffer) {
     return PIN.GetRootAsPIN(new ByteBuffer(fbBuffer)).UnPack();
@@ -98,6 +141,8 @@ static public class PINVerify
     return verifier.VerifyTableStart(tablePos)
       && verifier.VerifyVectorOfTables(tablePos, 4 /*RULES*/, PINRuleVerify.Verify, false)
       && verifier.VerifyField(tablePos, 6 /*UPDATED_AT*/, 8 /*ulong*/, 8, false)
+      && verifier.VerifyString(tablePos, 8 /*SIGNATURE_ALGORITHM*/, false)
+      && verifier.VerifyVectorOfData(tablePos, 10 /*SIGNATURE*/, 1 /*byte*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

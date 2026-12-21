@@ -2336,7 +2336,9 @@
         "ElementSet",
         "Ephemeris",
         "Observation",
-        "Reference"
+        "Reference",
+        "Forecast",
+        "Model"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -2360,6 +2362,14 @@
         "Reference": {
           "value": 4,
           "description": "Reference registers of sites and facilities (status, dates, identity)"
+        },
+        "Forecast": {
+          "value": 5,
+          "description": "Forecasts: values a centre predicts for a time not yet observed. A record that holds any forecast value is at most Forecast, never Observation."
+        },
+        "Model": {
+          "value": 6,
+          "description": "Modelled values: worked out from other values or a long mean, not measured and not forecast by a centre. A record that holds any such value is Model. The least observed kind a record holds names it."
         }
       }
     },
@@ -7375,6 +7385,14 @@
             "Reference": {
               "value": 4,
               "description": "Reference registers of sites and facilities (status, dates, identity)"
+            },
+            "Forecast": {
+              "value": 5,
+              "description": "Forecasts: values a centre predicts for a time not yet observed. A record that holds any forecast value is at most Forecast, never Observation."
+            },
+            "Model": {
+              "value": 6,
+              "description": "Modelled values: worked out from other values or a long mean, not measured and not forecast by a centre. A record that holds any such value is Model. The least observed kind a record holds names it."
             }
           },
           "x-flatbuffer-default": "Unspecified"

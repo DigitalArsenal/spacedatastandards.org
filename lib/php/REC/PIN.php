@@ -69,24 +69,61 @@ class PIN extends Table
         return $o != 0 ? $this->bb->getUlong($o + $this->bb_pos) : 0;
     }
 
+    /// Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+    public function getSIGNATURE_ALGORITHM()
+    {
+        $o = $this->__offset(8);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Cryptographic signature over the canonical pin policy record.
+    /**
+     * @param int offset
+     * @return byte
+     */
+    public function getSIGNATURE($j)
+    {
+        $o = $this->__offset(10);
+        return $o != 0 ? $this->bb->getByte($this->__vector($o) + $j * 1) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getSIGNATURELength()
+    {
+        $o = $this->__offset(10);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /**
+     * @return string
+     */
+    public function getSIGNATUREBytes()
+    {
+        return $this->__vector_as_bytes(10);
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPIN(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(2);
+        $builder->StartObject(4);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return PIN
      */
-    public static function createPIN(FlatBufferBuilder $builder, $RULES, $UPDATED_AT)
+    public static function createPIN(FlatBufferBuilder $builder, $RULES, $UPDATED_AT, $SIGNATURE_ALGORITHM, $SIGNATURE)
     {
-        $builder->startObject(2);
+        $builder->startObject(4);
         self::addRULES($builder, $RULES);
         self::addUPDATED_AT($builder, $UPDATED_AT);
+        self::addSIGNATURE_ALGORITHM($builder, $SIGNATURE_ALGORITHM);
+        self::addSIGNATURE($builder, $SIGNATURE);
         $o = $builder->endObject();
         return $o;
     }
@@ -133,6 +170,50 @@ class PIN extends Table
     public static function addUPDATED_AT(FlatBufferBuilder $builder, $UPDATED_AT)
     {
         $builder->addUlongX(1, $UPDATED_AT, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSIGNATURE_ALGORITHM(FlatBufferBuilder $builder, $SIGNATURE_ALGORITHM)
+    {
+        $builder->addOffsetX(2, $SIGNATURE_ALGORITHM, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addSIGNATURE(FlatBufferBuilder $builder, $SIGNATURE)
+    {
+        $builder->addOffsetX(3, $SIGNATURE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createSIGNATUREVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(1, count($data), 1);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putByte($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startSIGNATUREVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(1, $numElems, 1);
     }
 
     /**

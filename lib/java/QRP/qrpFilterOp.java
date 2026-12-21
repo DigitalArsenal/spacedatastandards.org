@@ -15,8 +15,12 @@ public final class qrpFilterOp {
   public static final byte Gte = 5;
   public static final byte Contains = 6;
   public static final byte In = 7;
+  /**
+   * Prefix match (e.g., binary routing-tag prefix lookup).
+   */
+  public static final byte Prefix = 8;
 
-  public static final String[] names = { "Eq", "Ne", "Lt", "Lte", "Gt", "Gte", "Contains", "In", };
+  public static final String[] names = { "Eq", "Ne", "Lt", "Lte", "Gt", "Gte", "Contains", "In", "Prefix", };
 
   public static String name(int e) { return names[e]; }
 }

@@ -350,6 +350,7 @@ use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
+use crate::main_generated::*;
 extern crate alloc;
 pub mod flatbuffers_encryption {
 //! Field-encryption format 3: encrypts or decrypts, in place, every
@@ -8854,11 +8855,11 @@ impl RecordTypeT {
 pub const ENUM_MIN_RECORD_TYPE_EXTENDED: u16 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_RECORD_TYPE_EXTENDED: u16 = 350;
+pub const ENUM_MAX_RECORD_TYPE_EXTENDED: u16 = 351;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 96] = [
+pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 97] = [
     RecordTypeExtended::NONE,
     RecordTypeExtended::ABA,
     RecordTypeExtended::CVR,
@@ -8955,6 +8956,7 @@ pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 96] = [
     RecordTypeExtended::OPS,
     RecordTypeExtended::ORD,
     RecordTypeExtended::WRS,
+    RecordTypeExtended::OGR,
 ];
 
 /// WIDE RECORD TYPES -- APPEND ONLY, FOREVER.
@@ -8962,6 +8964,8 @@ pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 96] = [
 /// one byte). Every later standard gets an ordinal here, from 256, and its
 /// records carry it in Record.EXTENDED_TYPE with the record's own
 /// FlatBuffer in Record.EXTENDED_VALUE (Record.value stays NONE).
+/// A union RecordType member is carried by its own bytes the same way,
+/// with EXTENDED_TYPE NONE; see table Record.
 /// Contract: schema/REC/RECORDTYPE_ORDINALS.json (extended_ordinals)
 /// Guard:    node scripts/checkRecordTypeOrdinals.mjs
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -9066,9 +9070,10 @@ impl RecordTypeExtended {
     pub const OPS: Self = Self(348);
     pub const ORD: Self = Self(349);
     pub const WRS: Self = Self(350);
+    pub const OGR: Self = Self(351);
 
     pub const ENUM_MIN: u16 = 0;
-    pub const ENUM_MAX: u16 = 350;
+    pub const ENUM_MAX: u16 = 351;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::NONE,
         Self::ABA,
@@ -9166,6 +9171,7 @@ impl RecordTypeExtended {
         Self::OPS,
         Self::ORD,
         Self::WRS,
+        Self::OGR,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -9267,6 +9273,7 @@ impl RecordTypeExtended {
             Self::OPS => Some("OPS"),
             Self::ORD => Some("ORD"),
             Self::WRS => Some("WRS"),
+            Self::OGR => Some("OGR"),
             _ => None,
         }
     }
@@ -9330,7 +9337,24 @@ impl ::flatbuffers::SimpleToVerifyInSlice for RecordTypeExtended {}
 
 pub enum RecordOffset {}
 
-/// Individual record wrapper for any standard type
+/// Individual record wrapper for any standard type.
+/// A record is carried in one of two forms, never both:
+/// - BY ITS OWN BYTES, for any standard, narrow or wide: EXTENDED_VALUE holds
+///   the record's root FlatBuffer exactly as written (file identifier at
+///   bytes 4-7, no size prefix, never re-encoded), standard holds its code,
+///   EXTENDED_TYPE is its RecordTypeExtended ordinal when the standard is wide
+///   and NONE when it is a union RecordType member, and value is NONE. A wide
+///   standard has only this form. A record that any record cites by CID
+///   (XRCArtifact) is carried only in this form.
+/// - IN THE UNION, for a union RecordType member that nothing cites by CID:
+///   value holds it as a table of this buffer; EXTENDED_VALUE is absent.
+/// A reader checks a record with a non-empty EXTENDED_VALUE as follows, and
+/// refuses it if any check fails: value is NONE; bytes 4-7 are "$" + standard;
+/// EXTENDED_TYPE is RecordTypeExtended[standard] for a wide standard and NONE
+/// for any other. Its CID is CIDv1, raw codec (0x55), sha2-256, over the
+/// EXTENDED_VALUE bytes as stored. It matches an XRCArtifact whose CID and
+/// STANDARD are equal. A reader never hashes or re-encodes a union value to
+/// match a CID. A cited CID with no matching record is unchecked.
 #[derive(Copy, Clone, PartialEq)]
 pub struct Record<'a> {
     pub _tab: ::flatbuffers::Table<'a>,
@@ -10694,7 +10718,8 @@ impl<'a> Record<'a> {
         unsafe { self._tab.get::<RecordType>(Record::VT_VALUE_TYPE, Some(RecordType::NONE)).unwrap()}
     }
 
-    /// The record data (union of all supported standards)
+    /// The record as a union table, for a union RecordType member that nothing
+    /// cites by CID; NONE when EXTENDED_VALUE is set
     #[inline]
     pub fn value(&self) -> Option<::flatbuffers::Table<'a>> {
         // Safety:
@@ -10703,7 +10728,7 @@ impl<'a> Record<'a> {
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Table<'a>>>(Record::VT_VALUE, None)}
     }
 
-    /// Standard identifier (e.g., "OMM", "CDM", "CAT")
+    /// Standard identifier (e.g., "OMM", "CDM", "CAT"), set in both forms
     #[inline]
     pub fn standard(&self) -> Option<&'a str> {
         // Safety:
@@ -10714,7 +10739,8 @@ impl<'a> Record<'a> {
 
     /// Wide record type, for a standard numbered in RecordTypeExtended
     /// (ordinals 256 and up) because union RecordType has no room for it.
-    /// value is then NONE. Readers dispatch on standard or EXTENDED_TYPE.
+    /// NONE for a union RecordType member carried by its own bytes.
+    /// Readers dispatch on standard.
     #[inline]
     pub fn EXTENDED_TYPE(&self) -> RecordTypeExtended {
         // Safety:
@@ -10723,8 +10749,9 @@ impl<'a> Record<'a> {
         unsafe { self._tab.get::<RecordTypeExtended>(Record::VT_EXTENDED_TYPE, Some(RecordTypeExtended::NONE)).unwrap()}
     }
 
-    /// The record's root FlatBuffer, with its file identifier, when
-    /// EXTENDED_TYPE is set.
+    /// The record's own root FlatBuffer, with its file identifier, exactly as
+    /// written: always for a wide standard, and for a union RecordType member
+    /// carried by its own bytes. A CID that cites the record is of these bytes.
     #[inline]
     pub fn EXTENDED_VALUE(&self) -> Option<::flatbuffers::Vector<'a, u8>> {
         // Safety:

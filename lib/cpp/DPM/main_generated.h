@@ -149,6 +149,106 @@ inline const char *EnumNamedpmTransportKind(dpmTransportKind e) {
   return EnumNamesdpmTransportKind()[index];
 }
 
+/// Pluggable storage backend hosting the dataset publication artifacts.
+/// ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+enum dpmStorageBackend : int8_t {
+  /// Not stated (legacy manifests or transport-inferred)
+  dpmStorageBackend_UNSPECIFIED = 0,
+  /// IPFS Kubo / IPLD blockstore node
+  dpmStorageBackend_KUBO = 1,
+  /// Cloudflare R2 object storage
+  dpmStorageBackend_R2 = 2,
+  /// S3-compatible object storage
+  dpmStorageBackend_S3 = 3,
+  /// HTTP/HTTPS CDN gateway
+  dpmStorageBackend_CDN_GATEWAY = 4,
+  /// Google Drive backend
+  dpmStorageBackend_GOOGLE_DRIVE = 5,
+  /// Direct SDN peer node storage
+  dpmStorageBackend_PEER_NODE = 6,
+  dpmStorageBackend_MIN = dpmStorageBackend_UNSPECIFIED,
+  dpmStorageBackend_MAX = dpmStorageBackend_PEER_NODE
+};
+
+inline const dpmStorageBackend (&EnumValuesdpmStorageBackend())[7] {
+  static const dpmStorageBackend values[] = {
+    dpmStorageBackend_UNSPECIFIED,
+    dpmStorageBackend_KUBO,
+    dpmStorageBackend_R2,
+    dpmStorageBackend_S3,
+    dpmStorageBackend_CDN_GATEWAY,
+    dpmStorageBackend_GOOGLE_DRIVE,
+    dpmStorageBackend_PEER_NODE
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesdpmStorageBackend() {
+  static const char * const names[8] = {
+    "UNSPECIFIED",
+    "KUBO",
+    "R2",
+    "S3",
+    "CDN_GATEWAY",
+    "GOOGLE_DRIVE",
+    "PEER_NODE",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamedpmStorageBackend(dpmStorageBackend e) {
+  if (::flatbuffers::IsOutRange(e, dpmStorageBackend_UNSPECIFIED, dpmStorageBackend_PEER_NODE)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesdpmStorageBackend()[index];
+}
+
+/// Access policy governing who may fetch or decrypt the publication artifacts.
+/// ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+enum dpmAccessPolicy : int8_t {
+  /// Not stated (legacy manifests)
+  dpmAccessPolicy_UNSPECIFIED = 0,
+  /// Private end-to-end encrypted (keyed only to named recipients)
+  dpmAccessPolicy_PRIVATE_E2EE = 1,
+  /// Organization cluster / TreeKEM group access ($OGR)
+  dpmAccessPolicy_ORG_CLUSTER = 2,
+  /// Marketplace / grant-mediated access ($ACL)
+  dpmAccessPolicy_ACL_GRANTED = 3,
+  /// Publicly retrievable via open gateway
+  dpmAccessPolicy_PUBLIC_GATEWAY = 4,
+  dpmAccessPolicy_MIN = dpmAccessPolicy_UNSPECIFIED,
+  dpmAccessPolicy_MAX = dpmAccessPolicy_PUBLIC_GATEWAY
+};
+
+inline const dpmAccessPolicy (&EnumValuesdpmAccessPolicy())[5] {
+  static const dpmAccessPolicy values[] = {
+    dpmAccessPolicy_UNSPECIFIED,
+    dpmAccessPolicy_PRIVATE_E2EE,
+    dpmAccessPolicy_ORG_CLUSTER,
+    dpmAccessPolicy_ACL_GRANTED,
+    dpmAccessPolicy_PUBLIC_GATEWAY
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesdpmAccessPolicy() {
+  static const char * const names[6] = {
+    "UNSPECIFIED",
+    "PRIVATE_E2EE",
+    "ORG_CLUSTER",
+    "ACL_GRANTED",
+    "PUBLIC_GATEWAY",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamedpmAccessPolicy(dpmAccessPolicy e) {
+  if (::flatbuffers::IsOutRange(e, dpmAccessPolicy_UNSPECIFIED, dpmAccessPolicy_PUBLIC_GATEWAY)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesdpmAccessPolicy()[index];
+}
+
 /// Completeness-capable signed index over a dataset update.
 struct DPMCompletenessIndex FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef DPMCompletenessIndexBuilder Builder;
@@ -1407,7 +1507,12 @@ struct DPM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_INDEXES = 24,
     VT_ENCRYPTION = 26,
     VT_PROVIDER_SIGNATURE = 28,
-    VT_SIGNATURE_TYPE = 30
+    VT_SIGNATURE_TYPE = 30,
+    VT_STORAGE_BACKEND = 32,
+    VT_ACCESS_POLICY = 34,
+    VT_EXPIRES_AT_MS = 36,
+    VT_REVISION_SEQ = 38,
+    VT_REVOKED = 40
   };
   /// Manifest format version.
   const ::flatbuffers::String *VERSION() const {
@@ -1477,6 +1582,26 @@ struct DPM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *SIGNATURE_TYPE() const {
     return GetPointer<const ::flatbuffers::String *>(VT_SIGNATURE_TYPE);
   }
+  /// Pluggable storage backend hosting the manifest's artifacts.
+  dpmStorageBackend STORAGE_BACKEND() const {
+    return static_cast<dpmStorageBackend>(GetField<int8_t>(VT_STORAGE_BACKEND, 0));
+  }
+  /// Access policy governing artifact retrieval and decryption.
+  dpmAccessPolicy ACCESS_POLICY() const {
+    return static_cast<dpmAccessPolicy>(GetField<int8_t>(VT_ACCESS_POLICY, 0));
+  }
+  /// Unix timestamp in milliseconds after which this manifest expires; 0 = unset.
+  uint64_t EXPIRES_AT_MS() const {
+    return GetField<uint64_t>(VT_EXPIRES_AT_MS, 0);
+  }
+  /// Monotonically increasing publication revision sequence number (anti-rollback).
+  uint64_t REVISION_SEQ() const {
+    return GetField<uint64_t>(VT_REVISION_SEQ, 0);
+  }
+  /// True when this manifest revision explicitly revokes/withdraws the update.
+  bool REVOKED() const {
+    return GetField<uint8_t>(VT_REVOKED, 0) != 0;
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1511,6 +1636,11 @@ struct DPM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVector(PROVIDER_SIGNATURE()) &&
            VerifyOffset(verifier, VT_SIGNATURE_TYPE) &&
            verifier.VerifyString(SIGNATURE_TYPE()) &&
+           VerifyField<int8_t>(verifier, VT_STORAGE_BACKEND, 1) &&
+           VerifyField<int8_t>(verifier, VT_ACCESS_POLICY, 1) &&
+           VerifyField<uint64_t>(verifier, VT_EXPIRES_AT_MS, 8) &&
+           VerifyField<uint64_t>(verifier, VT_REVISION_SEQ, 8) &&
+           VerifyField<uint8_t>(verifier, VT_REVOKED, 1) &&
            verifier.EndTable();
   }
 };
@@ -1561,6 +1691,21 @@ struct DPMBuilder {
   void add_SIGNATURE_TYPE(::flatbuffers::Offset<::flatbuffers::String> SIGNATURE_TYPE) {
     fbb_.AddOffset(DPM::VT_SIGNATURE_TYPE, SIGNATURE_TYPE);
   }
+  void add_STORAGE_BACKEND(dpmStorageBackend STORAGE_BACKEND) {
+    fbb_.AddElement<int8_t>(DPM::VT_STORAGE_BACKEND, static_cast<int8_t>(STORAGE_BACKEND), 0);
+  }
+  void add_ACCESS_POLICY(dpmAccessPolicy ACCESS_POLICY) {
+    fbb_.AddElement<int8_t>(DPM::VT_ACCESS_POLICY, static_cast<int8_t>(ACCESS_POLICY), 0);
+  }
+  void add_EXPIRES_AT_MS(uint64_t EXPIRES_AT_MS) {
+    fbb_.AddElement<uint64_t>(DPM::VT_EXPIRES_AT_MS, EXPIRES_AT_MS, 0);
+  }
+  void add_REVISION_SEQ(uint64_t REVISION_SEQ) {
+    fbb_.AddElement<uint64_t>(DPM::VT_REVISION_SEQ, REVISION_SEQ, 0);
+  }
+  void add_REVOKED(bool REVOKED) {
+    fbb_.AddElement<uint8_t>(DPM::VT_REVOKED, static_cast<uint8_t>(REVOKED), 0);
+  }
   explicit DPMBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1591,8 +1736,15 @@ inline ::flatbuffers::Offset<DPM> CreateDPM(
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<DPMCompletenessIndex>>> INDEXES = 0,
     ::flatbuffers::Offset<DPMEncryptionBinding> ENCRYPTION = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> PROVIDER_SIGNATURE = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> SIGNATURE_TYPE = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> SIGNATURE_TYPE = 0,
+    dpmStorageBackend STORAGE_BACKEND = dpmStorageBackend_UNSPECIFIED,
+    dpmAccessPolicy ACCESS_POLICY = dpmAccessPolicy_UNSPECIFIED,
+    uint64_t EXPIRES_AT_MS = 0,
+    uint64_t REVISION_SEQ = 0,
+    bool REVOKED = false) {
   DPMBuilder builder_(_fbb);
+  builder_.add_REVISION_SEQ(REVISION_SEQ);
+  builder_.add_EXPIRES_AT_MS(EXPIRES_AT_MS);
   builder_.add_SIGNATURE_TYPE(SIGNATURE_TYPE);
   builder_.add_PROVIDER_SIGNATURE(PROVIDER_SIGNATURE);
   builder_.add_ENCRYPTION(ENCRYPTION);
@@ -1607,6 +1759,9 @@ inline ::flatbuffers::Offset<DPM> CreateDPM(
   builder_.add_UPDATE_ID(UPDATE_ID);
   builder_.add_DATASET_ID(DATASET_ID);
   builder_.add_VERSION(VERSION);
+  builder_.add_REVOKED(REVOKED);
+  builder_.add_ACCESS_POLICY(ACCESS_POLICY);
+  builder_.add_STORAGE_BACKEND(STORAGE_BACKEND);
   return builder_.Finish();
 }
 
@@ -1625,7 +1780,12 @@ inline ::flatbuffers::Offset<DPM> CreateDPMDirect(
     const std::vector<::flatbuffers::Offset<DPMCompletenessIndex>> *INDEXES = nullptr,
     ::flatbuffers::Offset<DPMEncryptionBinding> ENCRYPTION = 0,
     const std::vector<uint8_t> *PROVIDER_SIGNATURE = nullptr,
-    const char *SIGNATURE_TYPE = nullptr) {
+    const char *SIGNATURE_TYPE = nullptr,
+    dpmStorageBackend STORAGE_BACKEND = dpmStorageBackend_UNSPECIFIED,
+    dpmAccessPolicy ACCESS_POLICY = dpmAccessPolicy_UNSPECIFIED,
+    uint64_t EXPIRES_AT_MS = 0,
+    uint64_t REVISION_SEQ = 0,
+    bool REVOKED = false) {
   auto VERSION__ = VERSION ? _fbb.CreateString(VERSION) : 0;
   auto DATASET_ID__ = DATASET_ID ? _fbb.CreateString(DATASET_ID) : 0;
   auto UPDATE_ID__ = UPDATE_ID ? _fbb.CreateString(UPDATE_ID) : 0;
@@ -1653,7 +1813,12 @@ inline ::flatbuffers::Offset<DPM> CreateDPMDirect(
       INDEXES__,
       ENCRYPTION,
       PROVIDER_SIGNATURE__,
-      SIGNATURE_TYPE__);
+      SIGNATURE_TYPE__,
+      STORAGE_BACKEND,
+      ACCESS_POLICY,
+      EXPIRES_AT_MS,
+      REVISION_SEQ,
+      REVOKED);
 }
 
 inline const DPM *GetDPM(const void *buf) {

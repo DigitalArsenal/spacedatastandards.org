@@ -40,6 +40,12 @@ enum pinClass:
     pinClass_SITE_ASSET = 8
     /// Profile photos of the node and its accounts.
     pinClass_PROFILE_PHOTO = 9
+    /// Cached `$EPM` profiles of peers encountered on the network.
+    pinClass_PEER_EPM_CACHE = 10
+    /// Room DAG / encrypted collaboration state (`$SRM` / `$ORD` / `$ADJ`).
+    pinClass_ROOM_DAG = 11
+    /// Organization cluster datasets and group hierarchy state (`$OGR`).
+    pinClass_ORG_CLUSTER = 12
 
 class PINRule
 
@@ -64,13 +70,19 @@ class PINRule : flatbuffers.handle
     /// Bytes the node holds pinned under the rule.
     def PINNED_BYTES() -> int:
         return flatbuffers.field_uint64(buf_, pos_, 14, 0)
+    /// Optional pin time-to-live in seconds; 0 = no automatic expiry.
+    def TTL_SECONDS() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 16, 0)
+    /// Optional maximum pinned byte quota for this rule; 0 = unbounded.
+    def MAX_BYTES() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 18, 0)
 
 def GetRootAsPINRule(buf:string): return PINRule { buf, flatbuffers.indirect(buf, 0) }
 
 struct PINRuleBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(6)
+        b_.StartObject(8)
         return this
     def add_CLASS(CLASS:pinClass):
         b_.PrependUint8Slot(0, CLASS, 0)
@@ -90,6 +102,12 @@ struct PINRuleBuilder:
     def add_PINNED_BYTES(PINNED_BYTES:int):
         b_.PrependUint64Slot(5, PINNED_BYTES, 0)
         return this
+    def add_TTL_SECONDS(TTL_SECONDS:int):
+        b_.PrependUint64Slot(6, TTL_SECONDS, 0)
+        return this
+    def add_MAX_BYTES(MAX_BYTES:int):
+        b_.PrependUint64Slot(7, MAX_BYTES, 0)
+        return this
     def end():
         return b_.EndObject()
 
@@ -101,19 +119,33 @@ class PIN : flatbuffers.handle
     /// Unix milliseconds of the last change to the policy; 0 = never changed.
     def UPDATED_AT() -> int:
         return flatbuffers.field_uint64(buf_, pos_, 6, 0)
+    /// Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+    def SIGNATURE_ALGORITHM() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    /// Cryptographic signature over the canonical pin policy record.
+    def SIGNATURE(i:int) -> int:
+        return read_uint8_le(buf_, buf_.flatbuffers.field_vector(pos_, 10) + i * 1)
+    def SIGNATURE_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 10)
 
 def GetRootAsPIN(buf:string): return PIN { buf, flatbuffers.indirect(buf, 0) }
 
 struct PINBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(2)
+        b_.StartObject(4)
         return this
     def add_RULES(RULES:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, RULES)
         return this
     def add_UPDATED_AT(UPDATED_AT:int):
         b_.PrependUint64Slot(1, UPDATED_AT, 0)
+        return this
+    def add_SIGNATURE_ALGORITHM(SIGNATURE_ALGORITHM:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, SIGNATURE_ALGORITHM)
+        return this
+    def add_SIGNATURE(SIGNATURE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, SIGNATURE)
         return this
     def end():
         return b_.EndObject()
@@ -123,4 +155,11 @@ def PINStartRULESVector(b_:flatbuffers.builder, n_:int):
 def PINCreateRULESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def PINStartSIGNATUREVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(1, n_, 1)
+def PINCreateSIGNATUREVector(b_:flatbuffers.builder, v_:[int]):
+    b_.StartVector(1, v_.length, 1)
+    reverse(v_) e_: b_.PrependUint8(e_)
     return b_.EndVector(v_.length)

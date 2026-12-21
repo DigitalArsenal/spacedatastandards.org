@@ -321,8 +321,150 @@ class ACL(object):
             return obj
         return None
 
+    # Payment gateway / processor identifier for Gateway Token Mode fiat settlement.
+    # ACL
+    def PAYMENT_PROVIDER_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(66))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+    # Absent means ed25519 for legacy grants.
+    # ACL
+    def SIGNATURE_ALGORITHM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(68))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Monotonically increasing revision sequence number for anti-rollback enforcement.
+    # ACL
+    def REVISION_SEQ(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(70))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint64Flags, o + self._tab.Pos)
+        return 0
+
+    # Unix timestamp in milliseconds when this grant was revoked; 0 = not revoked.
+    # ACL
+    def REVOKED_AT_MS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(72))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint64Flags, o + self._tab.Pos)
+        return 0
+
+    # Explicit-status guard defeating the fail-open FlatBuffers vtable default
+    # `STATUS: grantLifecycleStatus = Active` (ordinal 0). Stage-1 verifiers
+    # MUST require `STATUS_EXPLICIT == true` before honoring `STATUS == Active`;
+    # any record with `STATUS_EXPLICIT == false` (absent or unset) MUST fail closed.
+    # ACL
+    def STATUS_EXPLICIT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(74))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
+    # Unique identifier of an organization pre-enrollment / seat invite claim.
+    # ACL
+    def INVITE_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(76))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Single-use high-entropy invite nonce (no raw or unsalted email hashes).
+    # ACL
+    def INVITE_NONCE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(78))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Organization admin signature over the invite commitment (`INVITE_ID`,
+    # `INVITE_NONCE`, `GROUP_ID`, `SEAT_LIMIT`, `EXPIRES_AT`, `REVISION_SEQ`).
+    # ACL
+    def ORG_INVITE_SIGNATURE(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(80))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Uint8Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 1))
+        return 0
+
+    # ACL
+    def ORG_INVITE_SIGNATUREAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(80))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Uint8Flags, o)
+        return 0
+
+    # ACL
+    def ORG_INVITE_SIGNATURELength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(80))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # ACL
+    def ORG_INVITE_SIGNATUREIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(80))
+        return o == 0
+
+    # IPFS CID of the claimant user's signed `$EPM` claiming the invite.
+    # ACL
+    def CLAIMANT_EPM_CID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(82))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Claimant's counter-signature binding `CLAIMANT_EPM_CID` to `INVITE_ID`
+    # and `INVITE_NONCE` (completes the double-signed pre-enrollment claim).
+    # ACL
+    def CLAIMANT_SIGNATURE(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(84))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Uint8Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 1))
+        return 0
+
+    # ACL
+    def CLAIMANT_SIGNATUREAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(84))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Uint8Flags, o)
+        return 0
+
+    # ACL
+    def CLAIMANT_SIGNATURELength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(84))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # ACL
+    def CLAIMANT_SIGNATUREIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(84))
+        return o == 0
+
+    # Target hierarchical org group identifier (`$OGR.GROUP_ID`) bound to this grant.
+    # ACL
+    def GROUP_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(86))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Maximum concurrent seat allocation authorized by this grant; 0 = single/unspecified.
+    # ACL
+    def SEAT_LIMIT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(88))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint32Flags, o + self._tab.Pos)
+        return 0
+
 def ACLStart(builder):
-    builder.StartObject(31)
+    builder.StartObject(43)
 
 def Start(builder):
     ACLStart(builder)
@@ -545,6 +687,110 @@ def ACLAddFIELD_STREAM_POLICY(builder, FIELD_STREAM_POLICY):
 def AddFIELD_STREAM_POLICY(builder, FIELD_STREAM_POLICY):
     ACLAddFIELD_STREAM_POLICY(builder, FIELD_STREAM_POLICY)
 
+def ACLAddPAYMENT_PROVIDER_ID(builder, PAYMENT_PROVIDER_ID):
+    builder.PrependUOffsetTRelativeSlot(31, flatbuffers.number_types.UOffsetTFlags.py_type(PAYMENT_PROVIDER_ID), 0)
+
+def AddPAYMENT_PROVIDER_ID(builder, PAYMENT_PROVIDER_ID):
+    ACLAddPAYMENT_PROVIDER_ID(builder, PAYMENT_PROVIDER_ID)
+
+def ACLAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM):
+    builder.PrependUOffsetTRelativeSlot(32, flatbuffers.number_types.UOffsetTFlags.py_type(SIGNATURE_ALGORITHM), 0)
+
+def AddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM):
+    ACLAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM)
+
+def ACLAddREVISION_SEQ(builder, REVISION_SEQ):
+    builder.PrependUint64Slot(33, REVISION_SEQ, 0)
+
+def AddREVISION_SEQ(builder, REVISION_SEQ):
+    ACLAddREVISION_SEQ(builder, REVISION_SEQ)
+
+def ACLAddREVOKED_AT_MS(builder, REVOKED_AT_MS):
+    builder.PrependUint64Slot(34, REVOKED_AT_MS, 0)
+
+def AddREVOKED_AT_MS(builder, REVOKED_AT_MS):
+    ACLAddREVOKED_AT_MS(builder, REVOKED_AT_MS)
+
+def ACLAddSTATUS_EXPLICIT(builder, STATUS_EXPLICIT):
+    builder.PrependBoolSlot(35, STATUS_EXPLICIT, 0)
+
+def AddSTATUS_EXPLICIT(builder, STATUS_EXPLICIT):
+    ACLAddSTATUS_EXPLICIT(builder, STATUS_EXPLICIT)
+
+def ACLAddINVITE_ID(builder, INVITE_ID):
+    builder.PrependUOffsetTRelativeSlot(36, flatbuffers.number_types.UOffsetTFlags.py_type(INVITE_ID), 0)
+
+def AddINVITE_ID(builder, INVITE_ID):
+    ACLAddINVITE_ID(builder, INVITE_ID)
+
+def ACLAddINVITE_NONCE(builder, INVITE_NONCE):
+    builder.PrependUOffsetTRelativeSlot(37, flatbuffers.number_types.UOffsetTFlags.py_type(INVITE_NONCE), 0)
+
+def AddINVITE_NONCE(builder, INVITE_NONCE):
+    ACLAddINVITE_NONCE(builder, INVITE_NONCE)
+
+def ACLAddORG_INVITE_SIGNATURE(builder, ORG_INVITE_SIGNATURE):
+    builder.PrependUOffsetTRelativeSlot(38, flatbuffers.number_types.UOffsetTFlags.py_type(ORG_INVITE_SIGNATURE), 0)
+
+def AddORG_INVITE_SIGNATURE(builder, ORG_INVITE_SIGNATURE):
+    ACLAddORG_INVITE_SIGNATURE(builder, ORG_INVITE_SIGNATURE)
+
+def ACLStartORG_INVITE_SIGNATUREVector(builder, numElems):
+    return builder.StartVector(1, numElems, 1)
+
+def StartORG_INVITE_SIGNATUREVector(builder, numElems):
+    return ACLStartORG_INVITE_SIGNATUREVector(builder, numElems)
+
+def ACLCreateORG_INVITE_SIGNATUREVector(builder, data):
+    data = list(data)
+    builder.StartVector(1, len(data), 1)
+    for item in reversed(data):
+        builder.PrependUint8(item)
+    return builder.EndVector()
+
+def CreateORG_INVITE_SIGNATUREVector(builder, data):
+    return ACLCreateORG_INVITE_SIGNATUREVector(builder, data)
+
+def ACLAddCLAIMANT_EPM_CID(builder, CLAIMANT_EPM_CID):
+    builder.PrependUOffsetTRelativeSlot(39, flatbuffers.number_types.UOffsetTFlags.py_type(CLAIMANT_EPM_CID), 0)
+
+def AddCLAIMANT_EPM_CID(builder, CLAIMANT_EPM_CID):
+    ACLAddCLAIMANT_EPM_CID(builder, CLAIMANT_EPM_CID)
+
+def ACLAddCLAIMANT_SIGNATURE(builder, CLAIMANT_SIGNATURE):
+    builder.PrependUOffsetTRelativeSlot(40, flatbuffers.number_types.UOffsetTFlags.py_type(CLAIMANT_SIGNATURE), 0)
+
+def AddCLAIMANT_SIGNATURE(builder, CLAIMANT_SIGNATURE):
+    ACLAddCLAIMANT_SIGNATURE(builder, CLAIMANT_SIGNATURE)
+
+def ACLStartCLAIMANT_SIGNATUREVector(builder, numElems):
+    return builder.StartVector(1, numElems, 1)
+
+def StartCLAIMANT_SIGNATUREVector(builder, numElems):
+    return ACLStartCLAIMANT_SIGNATUREVector(builder, numElems)
+
+def ACLCreateCLAIMANT_SIGNATUREVector(builder, data):
+    data = list(data)
+    builder.StartVector(1, len(data), 1)
+    for item in reversed(data):
+        builder.PrependUint8(item)
+    return builder.EndVector()
+
+def CreateCLAIMANT_SIGNATUREVector(builder, data):
+    return ACLCreateCLAIMANT_SIGNATUREVector(builder, data)
+
+def ACLAddGROUP_ID(builder, GROUP_ID):
+    builder.PrependUOffsetTRelativeSlot(41, flatbuffers.number_types.UOffsetTFlags.py_type(GROUP_ID), 0)
+
+def AddGROUP_ID(builder, GROUP_ID):
+    ACLAddGROUP_ID(builder, GROUP_ID)
+
+def ACLAddSEAT_LIMIT(builder, SEAT_LIMIT):
+    builder.PrependUint32Slot(42, SEAT_LIMIT, 0)
+
+def AddSEAT_LIMIT(builder, SEAT_LIMIT):
+    ACLAddSEAT_LIMIT(builder, SEAT_LIMIT)
+
 def ACLEnd(builder):
     return builder.EndObject()
 
@@ -593,6 +839,18 @@ class ACLT(object):
         PROVIDER_PEER_ID = None,
         GRANT_RESPONSE_BASE64 = None,
         FIELD_STREAM_POLICY = None,
+        PAYMENT_PROVIDER_ID = None,
+        SIGNATURE_ALGORITHM = None,
+        REVISION_SEQ = 0,
+        REVOKED_AT_MS = 0,
+        STATUS_EXPLICIT = False,
+        INVITE_ID = None,
+        INVITE_NONCE = None,
+        ORG_INVITE_SIGNATURE = None,
+        CLAIMANT_EPM_CID = None,
+        CLAIMANT_SIGNATURE = None,
+        GROUP_ID = None,
+        SEAT_LIMIT = 0,
     ):
         self.GRANT_ID = GRANT_ID  # type: Optional[str]
         self.LISTING_ID = LISTING_ID  # type: Optional[str]
@@ -625,6 +883,18 @@ class ACLT(object):
         self.PROVIDER_PEER_ID = PROVIDER_PEER_ID  # type: Optional[str]
         self.GRANT_RESPONSE_BASE64 = GRANT_RESPONSE_BASE64  # type: Optional[str]
         self.FIELD_STREAM_POLICY = FIELD_STREAM_POLICY  # type: Optional[GrantFieldStreamPolicy.GrantFieldStreamPolicyT]
+        self.PAYMENT_PROVIDER_ID = PAYMENT_PROVIDER_ID  # type: Optional[str]
+        self.SIGNATURE_ALGORITHM = SIGNATURE_ALGORITHM  # type: Optional[str]
+        self.REVISION_SEQ = REVISION_SEQ  # type: int
+        self.REVOKED_AT_MS = REVOKED_AT_MS  # type: int
+        self.STATUS_EXPLICIT = STATUS_EXPLICIT  # type: bool
+        self.INVITE_ID = INVITE_ID  # type: Optional[str]
+        self.INVITE_NONCE = INVITE_NONCE  # type: Optional[str]
+        self.ORG_INVITE_SIGNATURE = ORG_INVITE_SIGNATURE  # type: Optional[List[int]]
+        self.CLAIMANT_EPM_CID = CLAIMANT_EPM_CID  # type: Optional[str]
+        self.CLAIMANT_SIGNATURE = CLAIMANT_SIGNATURE  # type: Optional[List[int]]
+        self.GROUP_ID = GROUP_ID  # type: Optional[str]
+        self.SEAT_LIMIT = SEAT_LIMIT  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -691,6 +961,30 @@ class ACLT(object):
         self.GRANT_RESPONSE_BASE64 = ACL.GRANT_RESPONSE_BASE64()
         if ACL.FIELD_STREAM_POLICY() is not None:
             self.FIELD_STREAM_POLICY = GrantFieldStreamPolicy.GrantFieldStreamPolicyT.InitFromObj(ACL.FIELD_STREAM_POLICY())
+        self.PAYMENT_PROVIDER_ID = ACL.PAYMENT_PROVIDER_ID()
+        self.SIGNATURE_ALGORITHM = ACL.SIGNATURE_ALGORITHM()
+        self.REVISION_SEQ = ACL.REVISION_SEQ()
+        self.REVOKED_AT_MS = ACL.REVOKED_AT_MS()
+        self.STATUS_EXPLICIT = ACL.STATUS_EXPLICIT()
+        self.INVITE_ID = ACL.INVITE_ID()
+        self.INVITE_NONCE = ACL.INVITE_NONCE()
+        if not ACL.ORG_INVITE_SIGNATUREIsNone():
+            if np is None:
+                self.ORG_INVITE_SIGNATURE = []
+                for i in range(ACL.ORG_INVITE_SIGNATURELength()):
+                    self.ORG_INVITE_SIGNATURE.append(ACL.ORG_INVITE_SIGNATURE(i))
+            else:
+                self.ORG_INVITE_SIGNATURE = ACL.ORG_INVITE_SIGNATUREAsNumpy()
+        self.CLAIMANT_EPM_CID = ACL.CLAIMANT_EPM_CID()
+        if not ACL.CLAIMANT_SIGNATUREIsNone():
+            if np is None:
+                self.CLAIMANT_SIGNATURE = []
+                for i in range(ACL.CLAIMANT_SIGNATURELength()):
+                    self.CLAIMANT_SIGNATURE.append(ACL.CLAIMANT_SIGNATURE(i))
+            else:
+                self.CLAIMANT_SIGNATURE = ACL.CLAIMANT_SIGNATUREAsNumpy()
+        self.GROUP_ID = ACL.GROUP_ID()
+        self.SEAT_LIMIT = ACL.SEAT_LIMIT()
 
     # ACLT
     def Pack(self, builder):
@@ -736,6 +1030,34 @@ class ACLT(object):
             GRANT_RESPONSE_BASE64 = builder.CreateString(self.GRANT_RESPONSE_BASE64)
         if self.FIELD_STREAM_POLICY is not None:
             FIELD_STREAM_POLICY = self.FIELD_STREAM_POLICY.Pack(builder)
+        if self.PAYMENT_PROVIDER_ID is not None:
+            PAYMENT_PROVIDER_ID = builder.CreateString(self.PAYMENT_PROVIDER_ID)
+        if self.SIGNATURE_ALGORITHM is not None:
+            SIGNATURE_ALGORITHM = builder.CreateString(self.SIGNATURE_ALGORITHM)
+        if self.INVITE_ID is not None:
+            INVITE_ID = builder.CreateString(self.INVITE_ID)
+        if self.INVITE_NONCE is not None:
+            INVITE_NONCE = builder.CreateString(self.INVITE_NONCE)
+        if self.ORG_INVITE_SIGNATURE is not None:
+            if np is not None and type(self.ORG_INVITE_SIGNATURE) is np.ndarray:
+                ORG_INVITE_SIGNATURE = builder.CreateNumpyVector(self.ORG_INVITE_SIGNATURE)
+            else:
+                ACLStartORG_INVITE_SIGNATUREVector(builder, len(self.ORG_INVITE_SIGNATURE))
+                for i in reversed(range(len(self.ORG_INVITE_SIGNATURE))):
+                    builder.PrependUint8(self.ORG_INVITE_SIGNATURE[i])
+                ORG_INVITE_SIGNATURE = builder.EndVector()
+        if self.CLAIMANT_EPM_CID is not None:
+            CLAIMANT_EPM_CID = builder.CreateString(self.CLAIMANT_EPM_CID)
+        if self.CLAIMANT_SIGNATURE is not None:
+            if np is not None and type(self.CLAIMANT_SIGNATURE) is np.ndarray:
+                CLAIMANT_SIGNATURE = builder.CreateNumpyVector(self.CLAIMANT_SIGNATURE)
+            else:
+                ACLStartCLAIMANT_SIGNATUREVector(builder, len(self.CLAIMANT_SIGNATURE))
+                for i in reversed(range(len(self.CLAIMANT_SIGNATURE))):
+                    builder.PrependUint8(self.CLAIMANT_SIGNATURE[i])
+                CLAIMANT_SIGNATURE = builder.EndVector()
+        if self.GROUP_ID is not None:
+            GROUP_ID = builder.CreateString(self.GROUP_ID)
         ACLStart(builder)
         if self.GRANT_ID is not None:
             ACLAddGRANT_ID(builder, GRANT_ID)
@@ -783,5 +1105,25 @@ class ACLT(object):
             ACLAddGRANT_RESPONSE_BASE64(builder, GRANT_RESPONSE_BASE64)
         if self.FIELD_STREAM_POLICY is not None:
             ACLAddFIELD_STREAM_POLICY(builder, FIELD_STREAM_POLICY)
+        if self.PAYMENT_PROVIDER_ID is not None:
+            ACLAddPAYMENT_PROVIDER_ID(builder, PAYMENT_PROVIDER_ID)
+        if self.SIGNATURE_ALGORITHM is not None:
+            ACLAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM)
+        ACLAddREVISION_SEQ(builder, self.REVISION_SEQ)
+        ACLAddREVOKED_AT_MS(builder, self.REVOKED_AT_MS)
+        ACLAddSTATUS_EXPLICIT(builder, self.STATUS_EXPLICIT)
+        if self.INVITE_ID is not None:
+            ACLAddINVITE_ID(builder, INVITE_ID)
+        if self.INVITE_NONCE is not None:
+            ACLAddINVITE_NONCE(builder, INVITE_NONCE)
+        if self.ORG_INVITE_SIGNATURE is not None:
+            ACLAddORG_INVITE_SIGNATURE(builder, ORG_INVITE_SIGNATURE)
+        if self.CLAIMANT_EPM_CID is not None:
+            ACLAddCLAIMANT_EPM_CID(builder, CLAIMANT_EPM_CID)
+        if self.CLAIMANT_SIGNATURE is not None:
+            ACLAddCLAIMANT_SIGNATURE(builder, CLAIMANT_SIGNATURE)
+        if self.GROUP_ID is not None:
+            ACLAddGROUP_ID(builder, GROUP_ID)
+        ACLAddSEAT_LIMIT(builder, self.SEAT_LIMIT)
         ACL = ACLEnd(builder)
         return ACL

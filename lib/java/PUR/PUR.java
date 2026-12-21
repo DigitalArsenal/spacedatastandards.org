@@ -207,6 +207,31 @@ public final class PUR extends com.google.flatbuffers.Table {
   public ByteVector providerSignatureVector(ByteVector obj) { int o = __offset(66); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
   public ByteBuffer PROVIDER_SIGNATUREAsByteBuffer() { return __vector_as_bytebuffer(66, 1); }
   public ByteBuffer PROVIDER_SIGNATUREInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 66, 1); }
+  /**
+   * Payment gateway / processor identifier (e.g., "stripe", "adyen", "paypal")
+   * for Gateway Token Mode fiat settlement.
+   */
+  public String PAYMENT_PROVIDER_ID() { int o = __offset(68); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer PAYMENT_PROVIDER_IDAsByteBuffer() { return __vector_as_bytebuffer(68, 1); }
+  public ByteBuffer PAYMENT_PROVIDER_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 68, 1); }
+  /**
+   * Signature algorithm that produced `BUYER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+   * Absent means ed25519 for legacy purchase requests.
+   */
+  public String BUYER_SIGNATURE_ALGORITHM() { int o = __offset(70); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer BUYER_SIGNATURE_ALGORITHMAsByteBuffer() { return __vector_as_bytebuffer(70, 1); }
+  public ByteBuffer BUYER_SIGNATURE_ALGORITHMInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 70, 1); }
+  /**
+   * Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+   * Absent means ed25519 for legacy purchase responses.
+   */
+  public String PROVIDER_SIGNATURE_ALGORITHM() { int o = __offset(72); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer PROVIDER_SIGNATURE_ALGORITHMAsByteBuffer() { return __vector_as_bytebuffer(72, 1); }
+  public ByteBuffer PROVIDER_SIGNATURE_ALGORITHMInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 72, 1); }
+  /**
+   * Monotonically increasing revision sequence number for anti-rollback enforcement.
+   */
+  public long REVISION_SEQ() { int o = __offset(74); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
 
   public static int createPUR(FlatBufferBuilder builder,
       int REQUEST_IDOffset,
@@ -240,8 +265,13 @@ public final class PUR extends com.google.flatbuffers.Table {
       long PROVIDER_ACKNOWLEDGED_AT,
       int PREFERRED_DELIVERY_METHODOffset,
       int WEBHOOK_URLOffset,
-      int PROVIDER_SIGNATUREOffset) {
-    builder.startTable(32);
+      int PROVIDER_SIGNATUREOffset,
+      int PAYMENT_PROVIDER_IDOffset,
+      int BUYER_SIGNATURE_ALGORITHMOffset,
+      int PROVIDER_SIGNATURE_ALGORITHMOffset,
+      long REVISION_SEQ) {
+    builder.startTable(36);
+    PUR.addRevisionSeq(builder, REVISION_SEQ);
     PUR.addProviderAcknowledgedAt(builder, PROVIDER_ACKNOWLEDGED_AT);
     PUR.addGrantIssuedAt(builder, GRANT_ISSUED_AT);
     PUR.addPaymentConfirmedAt(builder, PAYMENT_CONFIRMED_AT);
@@ -251,6 +281,9 @@ public final class PUR extends com.google.flatbuffers.Table {
     PUR.addConfirmationBlock(builder, CONFIRMATION_BLOCK);
     PUR.addTimestamp(builder, TIMESTAMP);
     PUR.addPaymentAmount(builder, PAYMENT_AMOUNT);
+    PUR.addProviderSignatureAlgorithm(builder, PROVIDER_SIGNATURE_ALGORITHMOffset);
+    PUR.addBuyerSignatureAlgorithm(builder, BUYER_SIGNATURE_ALGORITHMOffset);
+    PUR.addPaymentProviderId(builder, PAYMENT_PROVIDER_IDOffset);
     PUR.addProviderSignature(builder, PROVIDER_SIGNATUREOffset);
     PUR.addWebhookUrl(builder, WEBHOOK_URLOffset);
     PUR.addPreferredDeliveryMethod(builder, PREFERRED_DELIVERY_METHODOffset);
@@ -277,7 +310,7 @@ public final class PUR extends com.google.flatbuffers.Table {
     return PUR.endPUR(builder);
   }
 
-  public static void startPUR(FlatBufferBuilder builder) { builder.startTable(32); }
+  public static void startPUR(FlatBufferBuilder builder) { builder.startTable(36); }
   public static void addRequestId(FlatBufferBuilder builder, int REQUEST_IDOffset) { builder.addOffset(0, REQUEST_IDOffset, 0); }
   public static void addListingId(FlatBufferBuilder builder, int LISTING_IDOffset) { builder.addOffset(1, LISTING_IDOffset, 0); }
   public static void addTierName(FlatBufferBuilder builder, int TIER_NAMEOffset) { builder.addOffset(2, TIER_NAMEOffset, 0); }
@@ -319,6 +352,10 @@ public final class PUR extends com.google.flatbuffers.Table {
   public static int createProviderSignatureVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
   public static int createProviderSignatureVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startProviderSignatureVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
+  public static void addPaymentProviderId(FlatBufferBuilder builder, int PAYMENT_PROVIDER_IDOffset) { builder.addOffset(32, PAYMENT_PROVIDER_IDOffset, 0); }
+  public static void addBuyerSignatureAlgorithm(FlatBufferBuilder builder, int BUYER_SIGNATURE_ALGORITHMOffset) { builder.addOffset(33, BUYER_SIGNATURE_ALGORITHMOffset, 0); }
+  public static void addProviderSignatureAlgorithm(FlatBufferBuilder builder, int PROVIDER_SIGNATURE_ALGORITHMOffset) { builder.addOffset(34, PROVIDER_SIGNATURE_ALGORITHMOffset, 0); }
+  public static void addRevisionSeq(FlatBufferBuilder builder, long REVISION_SEQ) { builder.addLong(35, REVISION_SEQ, 0L); }
   public static int endPUR(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // REQUEST_ID

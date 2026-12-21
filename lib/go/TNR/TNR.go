@@ -11,6 +11,15 @@ import (
 /// TNR records preserve isolated trust graph nodes that do not currently have
 /// an active trust edge. The current graph is a projection over the latest TNR
 /// and TRE records, where deleted records are tombstones.
+///
+/// CANONICAL SIGNING PREIMAGE (normative, `PROVIDER_SIGNATURE` under
+/// `SIGNATURE_ALGORITHM`; absent algorithm means ed25519 for legacy records):
+///   UTF-8 prefix `"SDN-TNR-V1\n"` concatenated with the RFC 8785 (JCS) JSON
+///   object over exact IDL `UPPER_SNAKE_CASE` keys excluding
+///   `PROVIDER_SIGNATURE`: `NODE_ID`, `CREATED_AT`, `UPDATED_AT`, `DELETED`,
+///   `PROVIDER_PEER_ID`, `SIGNATURE_ALGORITHM`, `EXPIRES_AT_MS`,
+///   `REVISION_SEQ`, `SCOPE`. Empty/whitespace-only strings, zero uint64
+///   fields, and `false` booleans are omitted.
 type TNR struct {
 	_tab flatbuffers.Table
 }
@@ -204,8 +213,84 @@ func (rcv *TNR) MutateProviderSignature(j int, n byte) bool {
 	return rcv.MutatePROVIDER_SIGNATURE(j, n)
 }
 
+/// Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519",
+/// "ml-dsa-65"). Absent means ed25519 for legacy records.
+func (rcv *TNR) SIGNATURE_ALGORITHM() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(16))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *TNR) SignatureAlgorithm() []byte {
+	return rcv.SIGNATURE_ALGORITHM()
+}
+
+/// Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519",
+/// "ml-dsa-65"). Absent means ed25519 for legacy records.
+/// Unix timestamp in milliseconds after which this trust node assertion
+/// expires; 0 = no expiry stated.
+func (rcv *TNR) EXPIRES_AT_MS() uint64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(18))
+	if o != 0 {
+		return rcv._tab.GetUint64(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *TNR) ExpiresAtMs() uint64 {
+	return rcv.EXPIRES_AT_MS()
+}
+
+/// Unix timestamp in milliseconds after which this trust node assertion
+/// expires; 0 = no expiry stated.
+func (rcv *TNR) MutateEXPIRES_AT_MS(n uint64) bool {
+	return rcv._tab.MutateUint64Slot(18, n)
+}
+
+func (rcv *TNR) MutateExpiresAtMs(n uint64) bool {
+	return rcv.MutateEXPIRES_AT_MS(n)
+}
+
+/// Monotonically increasing revision sequence number for anti-rollback enforcement.
+func (rcv *TNR) REVISION_SEQ() uint64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(20))
+	if o != 0 {
+		return rcv._tab.GetUint64(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *TNR) RevisionSeq() uint64 {
+	return rcv.REVISION_SEQ()
+}
+
+/// Monotonically increasing revision sequence number for anti-rollback enforcement.
+func (rcv *TNR) MutateREVISION_SEQ(n uint64) bool {
+	return rcv._tab.MutateUint64Slot(20, n)
+}
+
+func (rcv *TNR) MutateRevisionSeq(n uint64) bool {
+	return rcv.MutateREVISION_SEQ(n)
+}
+
+/// Trust domain / scope identifier this node assertion applies to; empty = default global scope.
+func (rcv *TNR) SCOPE() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *TNR) Scope() []byte {
+	return rcv.SCOPE()
+}
+
+/// Trust domain / scope identifier this node assertion applies to; empty = default global scope.
 func TNRStart(builder *flatbuffers.Builder) {
-	builder.StartObject(6)
+	builder.StartObject(10)
 }
 func TNRAddNODE_ID(builder *flatbuffers.Builder, NODE_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(NODE_ID), 0)
@@ -248,6 +333,30 @@ func TNRStartPROVIDER_SIGNATUREVector(builder *flatbuffers.Builder, numElems int
 }
 func TNRStartProviderSignatureVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return TNRStartPROVIDER_SIGNATUREVector(builder, numElems)
+}
+func TNRAddSIGNATURE_ALGORITHM(builder *flatbuffers.Builder, SIGNATURE_ALGORITHM flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(6, flatbuffers.UOffsetT(SIGNATURE_ALGORITHM), 0)
+}
+func TNRAddSignatureAlgorithm(builder *flatbuffers.Builder, SIGNATURE_ALGORITHM flatbuffers.UOffsetT) {
+	TNRAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM)
+}
+func TNRAddEXPIRES_AT_MS(builder *flatbuffers.Builder, EXPIRES_AT_MS uint64) {
+	builder.PrependUint64Slot(7, EXPIRES_AT_MS, 0)
+}
+func TNRAddExpiresAtMs(builder *flatbuffers.Builder, EXPIRES_AT_MS uint64) {
+	TNRAddEXPIRES_AT_MS(builder, EXPIRES_AT_MS)
+}
+func TNRAddREVISION_SEQ(builder *flatbuffers.Builder, REVISION_SEQ uint64) {
+	builder.PrependUint64Slot(8, REVISION_SEQ, 0)
+}
+func TNRAddRevisionSeq(builder *flatbuffers.Builder, REVISION_SEQ uint64) {
+	TNRAddREVISION_SEQ(builder, REVISION_SEQ)
+}
+func TNRAddSCOPE(builder *flatbuffers.Builder, SCOPE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(9, flatbuffers.UOffsetT(SCOPE), 0)
+}
+func TNRAddScope(builder *flatbuffers.Builder, SCOPE flatbuffers.UOffsetT) {
+	TNRAddSCOPE(builder, SCOPE)
 }
 func TNREnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

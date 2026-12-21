@@ -174,6 +174,24 @@ export declare class STF implements flatbuffers.IUnpackableObject<STFT> {
      * ArchiveAll when that history should also stay pinned.
      */
     RECOMMENDED_RETENTION(): stfRetentionPolicy;
+    /**
+     * Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+     * Absent means ed25519 for legacy listings.
+     */
+    SIGNATURE_ALGORITHM(): string | null;
+    SIGNATURE_ALGORITHM(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Monotonically increasing revision sequence number for anti-rollback enforcement.
+     */
+    REVISION_SEQ(): bigint;
+    /**
+     * True when this listing revision explicitly revokes/delists the offering.
+     */
+    REVOKED(): boolean;
+    /**
+     * Unix timestamp in milliseconds when the listing was revoked; 0 = not revoked.
+     */
+    REVOKED_AT_MS(): bigint;
     static startSTF(builder: flatbuffers.Builder): void;
     static addListingId(builder: flatbuffers.Builder, LISTING_IDOffset: flatbuffers.Offset): void;
     static addProviderPeerId(builder: flatbuffers.Builder, PROVIDER_PEER_IDOffset: flatbuffers.Offset): void;
@@ -219,6 +237,10 @@ export declare class STF implements flatbuffers.IUnpackableObject<STFT> {
     static createCategoriesVector(builder: flatbuffers.Builder, data: capabilityClass[]): flatbuffers.Offset;
     static startCategoriesVector(builder: flatbuffers.Builder, numElems: number): void;
     static addRecommendedRetention(builder: flatbuffers.Builder, RECOMMENDED_RETENTION: stfRetentionPolicy): void;
+    static addSignatureAlgorithm(builder: flatbuffers.Builder, SIGNATURE_ALGORITHMOffset: flatbuffers.Offset): void;
+    static addRevisionSeq(builder: flatbuffers.Builder, REVISION_SEQ: bigint): void;
+    static addRevoked(builder: flatbuffers.Builder, REVOKED: boolean): void;
+    static addRevokedAtMs(builder: flatbuffers.Builder, REVOKED_AT_MS: bigint): void;
     static endSTF(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishSTFBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedSTFBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -256,7 +278,11 @@ export declare class STFT implements flatbuffers.IGeneratedObject {
     PRIMARY_CATEGORY: capabilityClass;
     CATEGORIES: (capabilityClass)[];
     RECOMMENDED_RETENTION: stfRetentionPolicy;
-    constructor(LISTING_ID?: string | Uint8Array | null, PROVIDER_PEER_ID?: string | Uint8Array | null, PROVIDER_EPM_CID?: string | Uint8Array | null, TITLE?: string | Uint8Array | null, DESCRIPTION?: string | Uint8Array | null, DATA_TYPES?: (string)[], COVERAGE?: DataCoverageT | null, SAMPLE_CID?: string | Uint8Array | null, ACCESS_TYPE?: accessCategory, ENCRYPTION_REQUIRED?: boolean, PRICING?: (PricingTierT)[], ACCEPTED_PAYMENTS?: (paymentMethod)[], CREATED_AT?: bigint, UPDATED_AT?: bigint, ACTIVE?: boolean, SIGNATURE?: (number)[], LISTING_KIND?: listingCategory, TAGS?: (string)[], SAMPLE_RECORD_COUNT?: number, DELIVERY_METHODS?: (string)[], PROTECTED_DELIVERY?: ProtectedDeliveryBindingT | null, REPUTATION?: ProviderReputationT | null, VERSION?: number, EXPIRES_AT?: bigint, TERMS_CID?: string | Uint8Array | null, LICENSE?: string | Uint8Array | null, SOURCE_PEER_ID?: string | Uint8Array | null, PRIMARY_CATEGORY?: capabilityClass, CATEGORIES?: (capabilityClass)[], RECOMMENDED_RETENTION?: stfRetentionPolicy);
+    SIGNATURE_ALGORITHM: string | Uint8Array | null;
+    REVISION_SEQ: bigint;
+    REVOKED: boolean;
+    REVOKED_AT_MS: bigint;
+    constructor(LISTING_ID?: string | Uint8Array | null, PROVIDER_PEER_ID?: string | Uint8Array | null, PROVIDER_EPM_CID?: string | Uint8Array | null, TITLE?: string | Uint8Array | null, DESCRIPTION?: string | Uint8Array | null, DATA_TYPES?: (string)[], COVERAGE?: DataCoverageT | null, SAMPLE_CID?: string | Uint8Array | null, ACCESS_TYPE?: accessCategory, ENCRYPTION_REQUIRED?: boolean, PRICING?: (PricingTierT)[], ACCEPTED_PAYMENTS?: (paymentMethod)[], CREATED_AT?: bigint, UPDATED_AT?: bigint, ACTIVE?: boolean, SIGNATURE?: (number)[], LISTING_KIND?: listingCategory, TAGS?: (string)[], SAMPLE_RECORD_COUNT?: number, DELIVERY_METHODS?: (string)[], PROTECTED_DELIVERY?: ProtectedDeliveryBindingT | null, REPUTATION?: ProviderReputationT | null, VERSION?: number, EXPIRES_AT?: bigint, TERMS_CID?: string | Uint8Array | null, LICENSE?: string | Uint8Array | null, SOURCE_PEER_ID?: string | Uint8Array | null, PRIMARY_CATEGORY?: capabilityClass, CATEGORIES?: (capabilityClass)[], RECOMMENDED_RETENTION?: stfRetentionPolicy, SIGNATURE_ALGORITHM?: string | Uint8Array | null, REVISION_SEQ?: bigint, REVOKED?: boolean, REVOKED_AT_MS?: bigint);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=STF.d.ts.map

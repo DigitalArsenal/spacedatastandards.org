@@ -50,8 +50,14 @@ public enum pinClass: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable {
   case siteAsset = 8
   ///  Profile photos of the node and its accounts.
   case profilePhoto = 9
+  ///  Cached `$EPM` profiles of peers encountered on the network.
+  case peerEpmCache = 10
+  ///  Room DAG / encrypted collaboration state (`$SRM` / `$ORD` / `$ADJ`).
+  case roomDag = 11
+  ///  Organization cluster datasets and group hierarchy state (`$OGR`).
+  case orgCluster = 12
 
-  public static var max: pinClass { return .profilePhoto }
+  public static var max: pinClass { return .orgCluster }
   public static var min: pinClass { return .nodeEpm }
 }
 
@@ -75,6 +81,8 @@ public struct PINRule: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     static let LOCKED: VOffset = 10
     static let PINNED_ROOTS: VOffset = 12
     static let PINNED_BYTES: VOffset = 14
+    static let TTL_SECONDS: VOffset = 16
+    static let MAX_BYTES: VOffset = 18
   }
 
   public var CLASS: pinClass { let o = _accessor.offset(VT.CLASS); return o == 0 ? .nodeEpm : pinClass(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .nodeEpm }
@@ -89,7 +97,11 @@ public struct PINRule: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
   public var PINNED_ROOTS: UInt64 { let o = _accessor.offset(VT.PINNED_ROOTS); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
   ///  Bytes the node holds pinned under the rule.
   public var PINNED_BYTES: UInt64 { let o = _accessor.offset(VT.PINNED_BYTES); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
-  public static func startPINRule(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 6) }
+  ///  Optional pin time-to-live in seconds; 0 = no automatic expiry.
+  public var TTL_SECONDS: UInt64 { let o = _accessor.offset(VT.TTL_SECONDS); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  ///  Optional maximum pinned byte quota for this rule; 0 = unbounded.
+  public var MAX_BYTES: UInt64 { let o = _accessor.offset(VT.MAX_BYTES); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  public static func startPINRule(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 8) }
   public static func add(CLASS: pinClass, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CLASS.rawValue, def: 0, at: VT.CLASS) }
   public static func add(FEED: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FEED, at: VT.FEED) }
   public static func add(ENABLED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ENABLED, def: false,
@@ -98,6 +110,8 @@ public struct PINRule: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
    at: VT.LOCKED) }
   public static func add(PINNED_ROOTS: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PINNED_ROOTS, def: 0, at: VT.PINNED_ROOTS) }
   public static func add(PINNED_BYTES: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PINNED_BYTES, def: 0, at: VT.PINNED_BYTES) }
+  public static func add(TTL_SECONDS: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TTL_SECONDS, def: 0, at: VT.TTL_SECONDS) }
+  public static func add(MAX_BYTES: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_BYTES, def: 0, at: VT.MAX_BYTES) }
   public static func endPINRule(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createPINRule(
     _ fbb: inout FlatBufferBuilder,
@@ -106,7 +120,9 @@ public struct PINRule: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     ENABLED: Bool = false,
     LOCKED: Bool = false,
     PINNED_ROOTS: UInt64 = 0,
-    PINNED_BYTES: UInt64 = 0
+    PINNED_BYTES: UInt64 = 0,
+    TTL_SECONDS: UInt64 = 0,
+    MAX_BYTES: UInt64 = 0
   ) -> Offset {
     let __start = PINRule.startPINRule(&fbb)
     PINRule.add(CLASS: CLASS, &fbb)
@@ -115,6 +131,8 @@ public struct PINRule: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     PINRule.add(LOCKED: LOCKED, &fbb)
     PINRule.add(PINNED_ROOTS: PINNED_ROOTS, &fbb)
     PINRule.add(PINNED_BYTES: PINNED_BYTES, &fbb)
+    PINRule.add(TTL_SECONDS: TTL_SECONDS, &fbb)
+    PINRule.add(MAX_BYTES: MAX_BYTES, &fbb)
     return PINRule.endPINRule(&fbb, start: __start)
   }
 
@@ -126,6 +144,8 @@ public struct PINRule: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     try _v.visit(field: VT.LOCKED, fieldName: "LOCKED", required: false, type: Bool.self)
     try _v.visit(field: VT.PINNED_ROOTS, fieldName: "PINNED_ROOTS", required: false, type: UInt64.self)
     try _v.visit(field: VT.PINNED_BYTES, fieldName: "PINNED_BYTES", required: false, type: UInt64.self)
+    try _v.visit(field: VT.TTL_SECONDS, fieldName: "TTL_SECONDS", required: false, type: UInt64.self)
+    try _v.visit(field: VT.MAX_BYTES, fieldName: "MAX_BYTES", required: false, type: UInt64.self)
     _v.finish()
   }
 }
@@ -144,23 +164,37 @@ public struct PIN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   private struct VT {
     static let RULES: VOffset = 4
     static let UPDATED_AT: VOffset = 6
+    static let SIGNATURE_ALGORITHM: VOffset = 8
+    static let SIGNATURE: VOffset = 10
   }
 
   public var RULES: FlatbufferVector<PINRule> { return _accessor.vector(at: VT.RULES, byteSize: 4) }
   ///  Unix milliseconds of the last change to the policy; 0 = never changed.
   public var UPDATED_AT: UInt64 { let o = _accessor.offset(VT.UPDATED_AT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
-  public static func startPIN(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 2) }
+  ///  Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+  public var SIGNATURE_ALGORITHM: String? { let o = _accessor.offset(VT.SIGNATURE_ALGORITHM); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SIGNATURE_ALGORITHMSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SIGNATURE_ALGORITHM) }
+  ///  Cryptographic signature over the canonical pin policy record.
+  public var SIGNATURE: FlatbufferVector<UInt8> { return _accessor.vector(at: VT.SIGNATURE, byteSize: 1) }
+  public func withUnsafePointerToSignature<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.SIGNATURE, body: body) }
+  public static func startPIN(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 4) }
   public static func addVectorOf(RULES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RULES, at: VT.RULES) }
   public static func add(UPDATED_AT: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: UPDATED_AT, def: 0, at: VT.UPDATED_AT) }
+  public static func add(SIGNATURE_ALGORITHM: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SIGNATURE_ALGORITHM, at: VT.SIGNATURE_ALGORITHM) }
+  public static func addVectorOf(SIGNATURE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SIGNATURE, at: VT.SIGNATURE) }
   public static func endPIN(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createPIN(
     _ fbb: inout FlatBufferBuilder,
     RULESVectorOffset RULES: Offset = Offset(),
-    UPDATED_AT: UInt64 = 0
+    UPDATED_AT: UInt64 = 0,
+    SIGNATURE_ALGORITHMOffset SIGNATURE_ALGORITHM: Offset = Offset(),
+    SIGNATUREVectorOffset SIGNATURE: Offset = Offset()
   ) -> Offset {
     let __start = PIN.startPIN(&fbb)
     PIN.addVectorOf(RULES: RULES, &fbb)
     PIN.add(UPDATED_AT: UPDATED_AT, &fbb)
+    PIN.add(SIGNATURE_ALGORITHM: SIGNATURE_ALGORITHM, &fbb)
+    PIN.addVectorOf(SIGNATURE: SIGNATURE, &fbb)
     return PIN.endPIN(&fbb, start: __start)
   }
 
@@ -168,6 +202,8 @@ public struct PIN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     var _v = try verifier.visitTable(at: position)
     try _v.visit(field: VT.RULES, fieldName: "RULES", required: false, type: ForwardOffset<Vector<ForwardOffset<PINRule>, PINRule>>.self)
     try _v.visit(field: VT.UPDATED_AT, fieldName: "UPDATED_AT", required: false, type: UInt64.self)
+    try _v.visit(field: VT.SIGNATURE_ALGORITHM, fieldName: "SIGNATURE_ALGORITHM", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SIGNATURE, fieldName: "SIGNATURE", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
     _v.finish()
   }
 }

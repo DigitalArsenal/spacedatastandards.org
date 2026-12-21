@@ -9,6 +9,24 @@ class TRE
 /// graph is a projection over the latest TRE records by EDGE_ID, with deleted
 /// records acting as tombstones. Implementations must still validate the
 /// projected graph for acyclicity before accepting it.
+///
+/// CANONICAL SIGNING PREIMAGE (normative, `PROVIDER_SIGNATURE` under
+/// `SIGNATURE_ALGORITHM`; absent algorithm means ed25519 for legacy records):
+///   Every producer and verifier (Go, JS/TS, WASM modules, wallet) MUST sign
+///   and verify the exact UTF-8 bytes:
+///     `"SDN-TRE-V1\n" || JCS(object)`
+///   where `JCS(object)` is the RFC 8785 canonical JSON serialization using
+///   exact IDL `UPPER_SNAKE_CASE` keys (excluding `PROVIDER_SIGNATURE`):
+///     - `EDGE_ID`, `TRUSTER_ID`, `TRUSTEE_ID`, `PROVIDER_PEER_ID`,
+///       `SIGNATURE_ALGORITHM`, `SCOPE`: Unicode-trimmed strings, omitted when empty.
+///     - `WEIGHT`: always included as an RFC 8785 finite JSON number in `[0, 1]`
+///       (NaN/Infinity MUST be rejected).
+///     - `UPDATED_AT`, `EXPIRES_AT_MS`, `REVISION_SEQ`: JSON integers when
+///       nonzero, omitted when `0`.
+///     - `DELETED`: JSON boolean `true` when `true`, omitted when `false`.
+///   Verifiers MUST reject expired records (`EXPIRES_AT_MS > 0 && now > EXPIRES_AT_MS`),
+///   replayed lower `REVISION_SEQ` values for the same `(EDGE_ID, SCOPE)`, and
+///   unknown `SIGNATURE_ALGORITHM` identifiers (fail-closed).
 class TRE : flatbuffers.handle
     /// Stable edge identifier, normally "truster->trustee".
     def EDGE_ID() -> string:
@@ -36,13 +54,28 @@ class TRE : flatbuffers.handle
         return read_uint8_le(buf_, buf_.flatbuffers.field_vector(pos_, 18) + i * 1)
     def PROVIDER_SIGNATURE_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 18)
+    /// Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519",
+    /// "ml-dsa-65"). Absent means ed25519 for legacy records.
+    def SIGNATURE_ALGORITHM() -> string:
+        return flatbuffers.field_string(buf_, pos_, 20)
+    /// Unix timestamp in milliseconds after which this trust edge assertion
+    /// expires; 0 = no expiry stated.
+    def EXPIRES_AT_MS() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 22, 0)
+    /// Monotonically increasing revision sequence number for anti-rollback enforcement.
+    def REVISION_SEQ() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 24, 0)
+    /// Trust domain / scope identifier this directed trust edge applies to;
+    /// empty = default global scope.
+    def SCOPE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 26)
 
 def GetRootAsTRE(buf:string): return TRE { buf, flatbuffers.indirect(buf, 0) }
 
 struct TREBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(8)
+        b_.StartObject(12)
         return this
     def add_EDGE_ID(EDGE_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, EDGE_ID)
@@ -67,6 +100,18 @@ struct TREBuilder:
         return this
     def add_PROVIDER_SIGNATURE(PROVIDER_SIGNATURE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(7, PROVIDER_SIGNATURE)
+        return this
+    def add_SIGNATURE_ALGORITHM(SIGNATURE_ALGORITHM:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(8, SIGNATURE_ALGORITHM)
+        return this
+    def add_EXPIRES_AT_MS(EXPIRES_AT_MS:int):
+        b_.PrependUint64Slot(9, EXPIRES_AT_MS, 0)
+        return this
+    def add_REVISION_SEQ(REVISION_SEQ:int):
+        b_.PrependUint64Slot(10, REVISION_SEQ, 0)
+        return this
+    def add_SCOPE(SCOPE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(11, SCOPE)
         return this
     def end():
         return b_.EndObject()

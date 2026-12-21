@@ -17,6 +17,8 @@ const (
 	qrpFilterOpGte      qrpFilterOp = 5
 	qrpFilterOpContains qrpFilterOp = 6
 	qrpFilterOpIn       qrpFilterOp = 7
+	/// Prefix match (e.g., binary routing-tag prefix lookup).
+	qrpFilterOpPrefix   qrpFilterOp = 8
 )
 
 var EnumNamesqrpFilterOp = map[qrpFilterOp]string{
@@ -28,6 +30,7 @@ var EnumNamesqrpFilterOp = map[qrpFilterOp]string{
 	qrpFilterOpGte:      "Gte",
 	qrpFilterOpContains: "Contains",
 	qrpFilterOpIn:       "In",
+	qrpFilterOpPrefix:   "Prefix",
 }
 
 var EnumValuesqrpFilterOp = map[string]qrpFilterOp{
@@ -39,6 +42,7 @@ var EnumValuesqrpFilterOp = map[string]qrpFilterOp{
 	"Gte":      qrpFilterOpGte,
 	"Contains": qrpFilterOpContains,
 	"In":       qrpFilterOpIn,
+	"Prefix":   qrpFilterOpPrefix,
 }
 
 func (v qrpFilterOp) String() string {

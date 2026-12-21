@@ -1,5 +1,5 @@
-// Hash: 09a11c89cd98a5afcf520a3d698a61462a4c74a18db7ab31e0c9791f39f1ccf5
-// Version: 1.0.13
+// Hash: 058fa212f9bad0eb3e0ea3273792d89de4845ae176e30b3e8fbe4a6774c84cab
+// Version: 1.0.14
 // -----------------------------------END_HEADER
 enum KeyType : byte {
   Signing,
@@ -76,6 +76,24 @@ enum epmContactKind : byte {
   PROCUREMENT,
   /// Recruiting
   CAREERS
+}
+
+/// Functional role of a cryptographic key within an EPM. ORDINALS ARE WIRE
+/// VALUES: members are appended only, never reordered or reused. Separates
+/// classical libp2p transport PeerID keys (Ed25519 / Secp256k1) from
+/// post-quantum root identity signing (ML-DSA-65), hybrid encryption
+/// (X25519+ML-KEM-768), and publication signing keys.
+enum epmKeyRole : byte {
+  /// Not stated (legacy records predating KEY_ROLE)
+  UNSPECIFIED = 0,
+  /// Classical libp2p transport PeerID key
+  TRANSPORT_PEER_ID = 1,
+  /// Root entity identity signing key (e.g., ML-DSA-65 or Ed25519)
+  IDENTITY_SIGNING = 2,
+  /// Entity encryption / key-encapsulation key (e.g., X25519+ML-KEM-768)
+  ENCRYPTION = 3,
+  /// Dedicated dataset/record publication signing key
+  PUBLICATION_SIGNING = 4
 }
 
 /// Represents cryptographic key information.
@@ -158,6 +176,10 @@ table CryptoKey {
   /// and "raw-x25519-ml-kem-768", "raw-ml-kem-768", "raw-ml-kem-1024" (the
   /// raw public key encoding of a KEM key)
   ENCODING: string;
+  /// Functional role of this key within the entity profile (separates
+  /// transport PeerID, root identity signing, encryption, and publication
+  /// signing keys). UNSPECIFIED when absent on legacy records.
+  KEY_ROLE: epmKeyRole = UNSPECIFIED;
 }
 
 /// Represents a geographic address
@@ -383,6 +405,26 @@ table EPM {
   /// and factories with their own location are $SIT records whose
   /// PARTIES[].ORGANIZATION_ID names this record, not contact points
   CONTACT_POINTS: [EPMContactPoint];
+  /// Monotonically increasing revision sequence number for this entity's EPM
+  /// (anti-rollback). 0 means unset (legacy records).
+  REVISION_SEQ: uint64;
+  /// IPFS CID of the immediately preceding EPM revision in this entity's
+  /// hash-chained identity history. Empty for initial/legacy records.
+  PREVIOUS_EPM_CID: string;
+  /// Unix timestamp in milliseconds after which this EPM revision MUST NOT be
+  /// treated as current without republication; 0 = no expiry stated.
+  EXPIRES_AT_MS: uint64;
+  /// True when this EPM revision explicitly revokes the entity identity / key
+  /// set (tombstone). Verifiers reject revoked identities fail-closed.
+  REVOKED: bool = false;
+  /// Dual cross-signature binding the classical libp2p transport PeerID key
+  /// (`KEY_ROLE == TRANSPORT_PEER_ID`) to the root identity signing key
+  /// (`KEY_ROLE == IDENTITY_SIGNING`, e.g., ML-DSA-65). Computed prior to outer
+  /// `EPM.SIGNATURE` and included in the canonical JCS preimage when non-empty.
+  TRANSPORT_BINDING_SIGNATURE: [ubyte];
+  /// IPFS CID of the entity's profile photo or logo, decoupling large images
+  /// from inline `PHOTO` data URIs to avoid 64 KiB transport payload limits.
+  PHOTO_CID: string;
 }
 
 root_type EPM;

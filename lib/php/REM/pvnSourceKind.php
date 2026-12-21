@@ -15,6 +15,13 @@ class pvnSourceKind
     const Observation = 3;
     /// Reference registers of sites and facilities (status, dates, identity)
     const Reference = 4;
+    /// Forecasts: values a centre predicts for a time not yet observed. A record
+    /// that holds any forecast value is at most Forecast, never Observation.
+    const Forecast = 5;
+    /// Modelled values: worked out from other values or a long mean, not
+    /// measured and not forecast by a centre. A record that holds any such value
+    /// is Model. The least observed kind a record holds names it.
+    const Model = 6;
 
     private static $names = array(
         pvnSourceKind::Unspecified=>"Unspecified",
@@ -22,6 +29,8 @@ class pvnSourceKind
         pvnSourceKind::Ephemeris=>"Ephemeris",
         pvnSourceKind::Observation=>"Observation",
         pvnSourceKind::Reference=>"Reference",
+        pvnSourceKind::Forecast=>"Forecast",
+        pvnSourceKind::Model=>"Model",
     );
 
     public static function Name($e)

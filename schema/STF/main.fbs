@@ -1,5 +1,5 @@
-// Hash: 3bedd20a58a8d02cc7f4fea3b89dd88b0382e522ba054d33ca372709688781c5
-// Version: 1.0.7
+// Hash: 15bef392bbb57d629ef3756f200f19bd9d98239a77b6233a7bb886f93d0f7322
+// Version: 1.0.8
 // -----------------------------------END_HEADER
 include "../CCT/main.fbs";
 
@@ -32,7 +32,17 @@ enum paymentMethod : byte {
   /// Usage-based billing settled after metered delivery
   UsageBased,
   /// Enterprise/offline invoicing
-  Enterprise
+  Enterprise,
+  /// Fiat payment via Apple Pay (strictly Gateway Token Mode)
+  Fiat_ApplePay,
+  /// Fiat payment via Google Pay (strictly Gateway Token Mode)
+  Fiat_GooglePay,
+  /// Fiat payment via Samsung Pay (strictly Gateway Token Mode)
+  Fiat_SamsungPay,
+  /// Fiat payment via PayPal (strictly Gateway Token Mode)
+  Fiat_PayPal,
+  /// Fiat payment via tokenized payment card (strictly Gateway Token Mode)
+  Fiat_Card
 }
 
 /// Listing kind for marketplace entries.
@@ -241,6 +251,15 @@ table STF {
   /// KeepAll when publications accumulate history the store should keep,
   /// ArchiveAll when that history should also stay pinned.
   RECOMMENDED_RETENTION: stfRetentionPolicy = ReplaceCurrent;
+  /// Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+  /// Absent means ed25519 for legacy listings.
+  SIGNATURE_ALGORITHM: string;
+  /// Monotonically increasing revision sequence number for anti-rollback enforcement.
+  REVISION_SEQ: uint64;
+  /// True when this listing revision explicitly revokes/delists the offering.
+  REVOKED: bool = false;
+  /// Unix timestamp in milliseconds when the listing was revoked; 0 = not revoked.
+  REVOKED_AT_MS: uint64;
 }
 
 root_type STF;

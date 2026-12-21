@@ -163,10 +163,25 @@ class PUR {
   ///  Ed25519 signature from provider
   List<int>? get PROVIDER_SIGNATURE => const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 66);
   List<int>? get providerSignature => PROVIDER_SIGNATURE;
+  ///  Payment gateway / processor identifier (e.g., "stripe", "adyen", "paypal")
+  ///  for Gateway Token Mode fiat settlement.
+  String? get PAYMENT_PROVIDER_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 68);
+  String? get paymentProviderId => PAYMENT_PROVIDER_ID;
+  ///  Signature algorithm that produced `BUYER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+  ///  Absent means ed25519 for legacy purchase requests.
+  String? get BUYER_SIGNATURE_ALGORITHM => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 70);
+  String? get buyerSignatureAlgorithm => BUYER_SIGNATURE_ALGORITHM;
+  ///  Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+  ///  Absent means ed25519 for legacy purchase responses.
+  String? get PROVIDER_SIGNATURE_ALGORITHM => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 72);
+  String? get providerSignatureAlgorithm => PROVIDER_SIGNATURE_ALGORITHM;
+  ///  Monotonically increasing revision sequence number for anti-rollback enforcement.
+  int get REVISION_SEQ => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 74, 0);
+  int get revisionSeq => REVISION_SEQ;
 
   @override
   String toString() {
-    return 'PUR{requestId: ${requestId}, listingId: ${listingId}, tierName: ${tierName}, buyerPeerId: ${buyerPeerId}, buyerEncryptionPubkey: ${buyerEncryptionPubkey}, paymentMethod: ${paymentMethod}, paymentAmount: ${paymentAmount}, paymentCurrency: ${paymentCurrency}, paymentTxHash: ${paymentTxHash}, paymentChain: ${paymentChain}, paymentReference: ${paymentReference}, buyerSignature: ${buyerSignature}, TIMESTAMP: ${TIMESTAMP}, keyAlgorithm: ${keyAlgorithm}, buyerEmail: ${buyerEmail}, senderAddress: ${senderAddress}, confirmationBlock: ${confirmationBlock}, paymentIntentId: ${paymentIntentId}, creditsTransactionId: ${creditsTransactionId}, STATUS: ${STATUS}, statusMessage: ${statusMessage}, createdAt: ${createdAt}, updatedAt: ${updatedAt}, paymentDeadline: ${paymentDeadline}, paymentConfirmedAt: ${paymentConfirmedAt}, grantIssuedAt: ${grantIssuedAt}, grantId: ${grantId}, providerPeerId: ${providerPeerId}, providerAcknowledgedAt: ${providerAcknowledgedAt}, preferredDeliveryMethod: ${preferredDeliveryMethod}, webhookUrl: ${webhookUrl}, providerSignature: ${providerSignature}}';
+    return 'PUR{requestId: ${requestId}, listingId: ${listingId}, tierName: ${tierName}, buyerPeerId: ${buyerPeerId}, buyerEncryptionPubkey: ${buyerEncryptionPubkey}, paymentMethod: ${paymentMethod}, paymentAmount: ${paymentAmount}, paymentCurrency: ${paymentCurrency}, paymentTxHash: ${paymentTxHash}, paymentChain: ${paymentChain}, paymentReference: ${paymentReference}, buyerSignature: ${buyerSignature}, TIMESTAMP: ${TIMESTAMP}, keyAlgorithm: ${keyAlgorithm}, buyerEmail: ${buyerEmail}, senderAddress: ${senderAddress}, confirmationBlock: ${confirmationBlock}, paymentIntentId: ${paymentIntentId}, creditsTransactionId: ${creditsTransactionId}, STATUS: ${STATUS}, statusMessage: ${statusMessage}, createdAt: ${createdAt}, updatedAt: ${updatedAt}, paymentDeadline: ${paymentDeadline}, paymentConfirmedAt: ${paymentConfirmedAt}, grantIssuedAt: ${grantIssuedAt}, grantId: ${grantId}, providerPeerId: ${providerPeerId}, providerAcknowledgedAt: ${providerAcknowledgedAt}, preferredDeliveryMethod: ${preferredDeliveryMethod}, webhookUrl: ${webhookUrl}, providerSignature: ${providerSignature}, paymentProviderId: ${paymentProviderId}, buyerSignatureAlgorithm: ${buyerSignatureAlgorithm}, providerSignatureAlgorithm: ${providerSignatureAlgorithm}, revisionSeq: ${revisionSeq}}';
   }
 }
 
@@ -184,7 +199,7 @@ class PURBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(32);
+    fbBuilder.startTable(36);
   }
 
   int addRequestIdOffset(int? offset) {
@@ -315,6 +330,22 @@ class PURBuilder {
     fbBuilder.addOffset(31, offset);
     return fbBuilder.offset;
   }
+  int addPaymentProviderIdOffset(int? offset) {
+    fbBuilder.addOffset(32, offset);
+    return fbBuilder.offset;
+  }
+  int addBuyerSignatureAlgorithmOffset(int? offset) {
+    fbBuilder.addOffset(33, offset);
+    return fbBuilder.offset;
+  }
+  int addProviderSignatureAlgorithmOffset(int? offset) {
+    fbBuilder.addOffset(34, offset);
+    return fbBuilder.offset;
+  }
+  int addRevisionSeq(int? REVISION_SEQ) {
+    fbBuilder.addUint64(35, REVISION_SEQ);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -354,6 +385,10 @@ class PURObjectBuilder extends fb.ObjectBuilder {
   final String? _PREFERRED_DELIVERY_METHOD;
   final String? _WEBHOOK_URL;
   final List<int>? _PROVIDER_SIGNATURE;
+  final String? _PAYMENT_PROVIDER_ID;
+  final String? _BUYER_SIGNATURE_ALGORITHM;
+  final String? _PROVIDER_SIGNATURE_ALGORITHM;
+  final int? _REVISION_SEQ;
 
   PURObjectBuilder({
     String? REQUEST_ID,
@@ -418,6 +453,14 @@ class PURObjectBuilder extends fb.ObjectBuilder {
     String? webhookUrl,
     List<int>? PROVIDER_SIGNATURE,
     List<int>? providerSignature,
+    String? PAYMENT_PROVIDER_ID,
+    String? paymentProviderId,
+    String? BUYER_SIGNATURE_ALGORITHM,
+    String? buyerSignatureAlgorithm,
+    String? PROVIDER_SIGNATURE_ALGORITHM,
+    String? providerSignatureAlgorithm,
+    int? REVISION_SEQ,
+    int? revisionSeq,
   })
       : _REQUEST_ID = requestId ?? REQUEST_ID,
         _LISTING_ID = listingId ?? LISTING_ID,
@@ -450,7 +493,11 @@ class PURObjectBuilder extends fb.ObjectBuilder {
         _PROVIDER_ACKNOWLEDGED_AT = providerAcknowledgedAt ?? PROVIDER_ACKNOWLEDGED_AT,
         _PREFERRED_DELIVERY_METHOD = preferredDeliveryMethod ?? PREFERRED_DELIVERY_METHOD,
         _WEBHOOK_URL = webhookUrl ?? WEBHOOK_URL,
-        _PROVIDER_SIGNATURE = providerSignature ?? PROVIDER_SIGNATURE;
+        _PROVIDER_SIGNATURE = providerSignature ?? PROVIDER_SIGNATURE,
+        _PAYMENT_PROVIDER_ID = paymentProviderId ?? PAYMENT_PROVIDER_ID,
+        _BUYER_SIGNATURE_ALGORITHM = buyerSignatureAlgorithm ?? BUYER_SIGNATURE_ALGORITHM,
+        _PROVIDER_SIGNATURE_ALGORITHM = providerSignatureAlgorithm ?? PROVIDER_SIGNATURE_ALGORITHM,
+        _REVISION_SEQ = revisionSeq ?? REVISION_SEQ;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -497,7 +544,13 @@ class PURObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_WEBHOOK_URL!);
     final int? PROVIDER_SIGNATUREOffset = _PROVIDER_SIGNATURE == null ? null
         : fbBuilder.writeListUint8(_PROVIDER_SIGNATURE!);
-    fbBuilder.startTable(32);
+    final int? PAYMENT_PROVIDER_IDOffset = _PAYMENT_PROVIDER_ID == null ? null
+        : fbBuilder.writeString(_PAYMENT_PROVIDER_ID!);
+    final int? BUYER_SIGNATURE_ALGORITHMOffset = _BUYER_SIGNATURE_ALGORITHM == null ? null
+        : fbBuilder.writeString(_BUYER_SIGNATURE_ALGORITHM!);
+    final int? PROVIDER_SIGNATURE_ALGORITHMOffset = _PROVIDER_SIGNATURE_ALGORITHM == null ? null
+        : fbBuilder.writeString(_PROVIDER_SIGNATURE_ALGORITHM!);
+    fbBuilder.startTable(36);
     fbBuilder.addOffset(0, REQUEST_IDOffset);
     fbBuilder.addOffset(1, LISTING_IDOffset);
     fbBuilder.addOffset(2, TIER_NAMEOffset);
@@ -530,6 +583,10 @@ class PURObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(29, PREFERRED_DELIVERY_METHODOffset);
     fbBuilder.addOffset(30, WEBHOOK_URLOffset);
     fbBuilder.addOffset(31, PROVIDER_SIGNATUREOffset);
+    fbBuilder.addOffset(32, PAYMENT_PROVIDER_IDOffset);
+    fbBuilder.addOffset(33, BUYER_SIGNATURE_ALGORITHMOffset);
+    fbBuilder.addOffset(34, PROVIDER_SIGNATURE_ALGORITHMOffset);
+    fbBuilder.addUint64(35, _REVISION_SEQ);
     return fbBuilder.endTable();
   }
 

@@ -1,6 +1,6 @@
-// The $EPM signing preimage as schema/EPM/CANONICAL_SERIALIZATION.md states it (EPM 1.0.13: rules 1-8,
+// The $EPM signing preimage as schema/EPM/CANONICAL_SERIALIZATION.md states it (EPM 1.0.14: rules 1-9,
 // section 3), read from an unpacked EPMT of the generated JS. For the E2E only: the implementations that
-// sign and verify are SDN's Go, the modules' C++ and the wallet (annex section 7).
+// sign and verify are SDN's Go, the modules' C++ and the wallet (annex sections 7 and 9).
 //
 // Trim set: space, tab, LF, CR, VT, FF, the set the wallet and the modules trim.
 const trim = (v) => (typeof v === 'string' ? v.replace(/^[ \t\n\r\x0b\f]+/, '').replace(/[ \t\n\r\x0b\f]+$/, '') : '');
@@ -43,11 +43,19 @@ export function projectContact(c, M) {
   return o;
 }
 
+/** One DOMAIN_PROOFS element (rule 9). */
+export function projectDomainProof(p) {
+  const o = {};
+  for (const k of ['PUBLIC_KEY', 'KEY_PATH', 'SIGNATURE', 'SIGNED_PAYLOAD', 'ALGORITHM', 'ENCODING']) str(o, k, p[k]);
+  strs(o, 'DOMAINS', p.DOMAINS);
+  return o;
+}
+
 /** The preimage object of an unpacked EPMT. `M` is the generated EPM module (its enums). */
 export function projectEPM(epm, M) {
   const c = {};
   for (const k of ['DN', 'LEGAL_NAME', 'FAMILY_NAME', 'GIVEN_NAME', 'ADDITIONAL_NAME', 'HONORIFIC_PREFIX', 'HONORIFIC_SUFFIX',
-    'JOB_TITLE', 'OCCUPATION', 'EMAIL', 'TELEPHONE', 'PHOTO']) str(c, k, epm[k]);
+    'JOB_TITLE', 'OCCUPATION', 'EMAIL', 'TELEPHONE', 'PHOTO', 'SIGNATURE_ALGORITHM']) str(c, k, epm[k]);
   const a = address(epm.ADDRESS);
   if (a) c.ADDRESS = a;
   strs(c, 'ALTERNATE_NAMES', epm.ALTERNATE_NAMES);
@@ -55,6 +63,7 @@ export function projectEPM(epm, M) {
     const o = {};
     for (const k of ['PUBLIC_KEY', 'XPUB', 'ADDRESS_TYPE', 'KEY_ADDRESS', 'KEY_PATH', 'ALGORITHM', 'ENCODING']) str(o, k, key[k]);
     o.KEY_TYPE = named(M.KeyType, key.KEY_TYPE, 'KeyType');
+    if (key.KEY_ROLE) o.KEY_ROLE = named(M.epmKeyRole, key.KEY_ROLE, 'epmKeyRole');
     return o;
   }));
   strs(c, 'MULTIFORMAT_ADDRESS', epm.MULTIFORMAT_ADDRESS);
@@ -66,6 +75,7 @@ export function projectEPM(epm, M) {
     for (const k of ['CHAIN', 'ADDRESS', 'PUBLIC_KEY', 'KEY_PATH', 'SIGNATURE', 'SIGNED_PAYLOAD', 'ALGORITHM', 'ENCODING']) str(o, k, p[k]);
     return o;
   }));
+  objs(c, 'DOMAIN_PROOFS', (epm.DOMAIN_PROOFS || []).map(projectDomainProof));
   // Rule 8 (EPM 1.0.13). Absent in a 1.0.12 record, so it projects as before.
   str(c, 'ORGANIZATION_ID', epm.ORGANIZATION_ID);
   str(c, 'WEBSITE', epm.WEBSITE);
@@ -79,6 +89,17 @@ export function projectEPM(epm, M) {
     if (Object.keys(o).length) c.LOGO_PROVENANCE = o;
   }
   objs(c, 'CONTACT_POINTS', (epm.CONTACT_POINTS || []).map((x) => projectContact(x, M)));
+  // Rule 9 (EPM 1.0.14 / #3234 / #3356). Absent/default in 1.0.12/1.0.13 records, so they project unchanged.
+  const revSeq = Number(epm.REVISION_SEQ ?? 0);
+  if (revSeq !== 0) c.REVISION_SEQ = revSeq;
+  str(c, 'PREVIOUS_EPM_CID', epm.PREVIOUS_EPM_CID);
+  const expMs = Number(epm.EXPIRES_AT_MS ?? 0);
+  if (expMs !== 0) c.EXPIRES_AT_MS = expMs;
+  if (epm.REVOKED === true) c.REVOKED = true;
+  if (epm.TRANSPORT_BINDING_SIGNATURE && epm.TRANSPORT_BINDING_SIGNATURE.length > 0) {
+    c.TRANSPORT_BINDING_SIGNATURE = Buffer.from(epm.TRANSPORT_BINDING_SIGNATURE).toString('hex');
+  }
+  str(c, 'PHOTO_CID', epm.PHOTO_CID);
   return c;
 }
 

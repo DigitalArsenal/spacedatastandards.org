@@ -12,6 +12,24 @@ import (
 /// graph is a projection over the latest TRE records by EDGE_ID, with deleted
 /// records acting as tombstones. Implementations must still validate the
 /// projected graph for acyclicity before accepting it.
+///
+/// CANONICAL SIGNING PREIMAGE (normative, `PROVIDER_SIGNATURE` under
+/// `SIGNATURE_ALGORITHM`; absent algorithm means ed25519 for legacy records):
+///   Every producer and verifier (Go, JS/TS, WASM modules, wallet) MUST sign
+///   and verify the exact UTF-8 bytes:
+///     `"SDN-TRE-V1\n" || JCS(object)`
+///   where `JCS(object)` is the RFC 8785 canonical JSON serialization using
+///   exact IDL `UPPER_SNAKE_CASE` keys (excluding `PROVIDER_SIGNATURE`):
+///     - `EDGE_ID`, `TRUSTER_ID`, `TRUSTEE_ID`, `PROVIDER_PEER_ID`,
+///       `SIGNATURE_ALGORITHM`, `SCOPE`: Unicode-trimmed strings, omitted when empty.
+///     - `WEIGHT`: always included as an RFC 8785 finite JSON number in `[0, 1]`
+///       (NaN/Infinity MUST be rejected).
+///     - `UPDATED_AT`, `EXPIRES_AT_MS`, `REVISION_SEQ`: JSON integers when
+///       nonzero, omitted when `0`.
+///     - `DELETED`: JSON boolean `true` when `true`, omitted when `false`.
+///   Verifiers MUST reject expired records (`EXPIRES_AT_MS > 0 && now > EXPIRES_AT_MS`),
+///   replayed lower `REVISION_SEQ` values for the same `(EDGE_ID, SCOPE)`, and
+///   unknown `SIGNATURE_ALGORITHM` identifiers (fail-closed).
 type TRE struct {
 	_tab flatbuffers.Table
 }
@@ -233,8 +251,86 @@ func (rcv *TRE) MutateProviderSignature(j int, n byte) bool {
 	return rcv.MutatePROVIDER_SIGNATURE(j, n)
 }
 
+/// Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519",
+/// "ml-dsa-65"). Absent means ed25519 for legacy records.
+func (rcv *TRE) SIGNATURE_ALGORITHM() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(20))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *TRE) SignatureAlgorithm() []byte {
+	return rcv.SIGNATURE_ALGORITHM()
+}
+
+/// Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519",
+/// "ml-dsa-65"). Absent means ed25519 for legacy records.
+/// Unix timestamp in milliseconds after which this trust edge assertion
+/// expires; 0 = no expiry stated.
+func (rcv *TRE) EXPIRES_AT_MS() uint64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
+	if o != 0 {
+		return rcv._tab.GetUint64(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *TRE) ExpiresAtMs() uint64 {
+	return rcv.EXPIRES_AT_MS()
+}
+
+/// Unix timestamp in milliseconds after which this trust edge assertion
+/// expires; 0 = no expiry stated.
+func (rcv *TRE) MutateEXPIRES_AT_MS(n uint64) bool {
+	return rcv._tab.MutateUint64Slot(22, n)
+}
+
+func (rcv *TRE) MutateExpiresAtMs(n uint64) bool {
+	return rcv.MutateEXPIRES_AT_MS(n)
+}
+
+/// Monotonically increasing revision sequence number for anti-rollback enforcement.
+func (rcv *TRE) REVISION_SEQ() uint64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(24))
+	if o != 0 {
+		return rcv._tab.GetUint64(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *TRE) RevisionSeq() uint64 {
+	return rcv.REVISION_SEQ()
+}
+
+/// Monotonically increasing revision sequence number for anti-rollback enforcement.
+func (rcv *TRE) MutateREVISION_SEQ(n uint64) bool {
+	return rcv._tab.MutateUint64Slot(24, n)
+}
+
+func (rcv *TRE) MutateRevisionSeq(n uint64) bool {
+	return rcv.MutateREVISION_SEQ(n)
+}
+
+/// Trust domain / scope identifier this directed trust edge applies to;
+/// empty = default global scope.
+func (rcv *TRE) SCOPE() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(26))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *TRE) Scope() []byte {
+	return rcv.SCOPE()
+}
+
+/// Trust domain / scope identifier this directed trust edge applies to;
+/// empty = default global scope.
 func TREStart(builder *flatbuffers.Builder) {
-	builder.StartObject(8)
+	builder.StartObject(12)
 }
 func TREAddEDGE_ID(builder *flatbuffers.Builder, EDGE_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(EDGE_ID), 0)
@@ -289,6 +385,30 @@ func TREStartPROVIDER_SIGNATUREVector(builder *flatbuffers.Builder, numElems int
 }
 func TREStartProviderSignatureVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return TREStartPROVIDER_SIGNATUREVector(builder, numElems)
+}
+func TREAddSIGNATURE_ALGORITHM(builder *flatbuffers.Builder, SIGNATURE_ALGORITHM flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(8, flatbuffers.UOffsetT(SIGNATURE_ALGORITHM), 0)
+}
+func TREAddSignatureAlgorithm(builder *flatbuffers.Builder, SIGNATURE_ALGORITHM flatbuffers.UOffsetT) {
+	TREAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM)
+}
+func TREAddEXPIRES_AT_MS(builder *flatbuffers.Builder, EXPIRES_AT_MS uint64) {
+	builder.PrependUint64Slot(9, EXPIRES_AT_MS, 0)
+}
+func TREAddExpiresAtMs(builder *flatbuffers.Builder, EXPIRES_AT_MS uint64) {
+	TREAddEXPIRES_AT_MS(builder, EXPIRES_AT_MS)
+}
+func TREAddREVISION_SEQ(builder *flatbuffers.Builder, REVISION_SEQ uint64) {
+	builder.PrependUint64Slot(10, REVISION_SEQ, 0)
+}
+func TREAddRevisionSeq(builder *flatbuffers.Builder, REVISION_SEQ uint64) {
+	TREAddREVISION_SEQ(builder, REVISION_SEQ)
+}
+func TREAddSCOPE(builder *flatbuffers.Builder, SCOPE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(11, flatbuffers.UOffsetT(SCOPE), 0)
+}
+func TREAddScope(builder *flatbuffers.Builder, SCOPE flatbuffers.UOffsetT) {
+	TREAddSCOPE(builder, SCOPE)
 }
 func TREEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

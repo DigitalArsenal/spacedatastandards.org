@@ -143,8 +143,42 @@ class PNM(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Normative scope covered by `SIGNATURE`.
+    # - Absent or `"cid-only"`: legacy announcement where `SIGNATURE` covers
+    #   only `CID` and `TIMESTAMP_SIGNATURE` covers `PUBLISH_TIMESTAMP`.
+    # - `"full-envelope-v1"`: `SIGNATURE` covers the full canonical envelope
+    #   preimage `"SDN-PNM-ENVELOPE-V1\n" || JCS(object)` binding `FILE_ID`,
+    #   `CID`, `MULTIFORMAT_ADDRESS`, `PUBLISH_TIMESTAMP`, `PUBLISHER_PEER_ID`,
+    #   `EXPIRES_AT_MS`, `FILE_NAME`, `SIGNATURE_TYPE`, and `SIGNATURE_SCOPE`
+    #   (exact IDL `UPPER_SNAKE_CASE` keys; empty strings and zero `EXPIRES_AT_MS`
+    #   omitted; `SIGNATURE` and `TIMESTAMP_SIGNATURE` excluded). This defeats
+    #   cross-field substitution / mix-and-match attacks across announcements.
+    # PNM
+    def SIGNATURE_SCOPE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(22))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # libp2p peer ID of the publisher that issued this announcement.
+    # PNM
+    def PUBLISHER_PEER_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(24))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Unix timestamp in milliseconds after which this announcement expires;
+    # 0 = no expiry stated.
+    # PNM
+    def EXPIRES_AT_MS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(26))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint64Flags, o + self._tab.Pos)
+        return 0
+
 def PNMStart(builder):
-    builder.StartObject(9)
+    builder.StartObject(12)
 
 def Start(builder):
     PNMStart(builder)
@@ -203,6 +237,24 @@ def PNMAddTIMESTAMP_SIGNATURE_TYPE(builder, TIMESTAMP_SIGNATURE_TYPE):
 def AddTIMESTAMP_SIGNATURE_TYPE(builder, TIMESTAMP_SIGNATURE_TYPE):
     PNMAddTIMESTAMP_SIGNATURE_TYPE(builder, TIMESTAMP_SIGNATURE_TYPE)
 
+def PNMAddSIGNATURE_SCOPE(builder, SIGNATURE_SCOPE):
+    builder.PrependUOffsetTRelativeSlot(9, flatbuffers.number_types.UOffsetTFlags.py_type(SIGNATURE_SCOPE), 0)
+
+def AddSIGNATURE_SCOPE(builder, SIGNATURE_SCOPE):
+    PNMAddSIGNATURE_SCOPE(builder, SIGNATURE_SCOPE)
+
+def PNMAddPUBLISHER_PEER_ID(builder, PUBLISHER_PEER_ID):
+    builder.PrependUOffsetTRelativeSlot(10, flatbuffers.number_types.UOffsetTFlags.py_type(PUBLISHER_PEER_ID), 0)
+
+def AddPUBLISHER_PEER_ID(builder, PUBLISHER_PEER_ID):
+    PNMAddPUBLISHER_PEER_ID(builder, PUBLISHER_PEER_ID)
+
+def PNMAddEXPIRES_AT_MS(builder, EXPIRES_AT_MS):
+    builder.PrependUint64Slot(11, EXPIRES_AT_MS, 0)
+
+def AddEXPIRES_AT_MS(builder, EXPIRES_AT_MS):
+    PNMAddEXPIRES_AT_MS(builder, EXPIRES_AT_MS)
+
 def PNMEnd(builder):
     return builder.EndObject()
 
@@ -224,6 +276,9 @@ class PNMT(object):
         TIMESTAMP_SIGNATURE = None,
         SIGNATURE_TYPE = None,
         TIMESTAMP_SIGNATURE_TYPE = None,
+        SIGNATURE_SCOPE = None,
+        PUBLISHER_PEER_ID = None,
+        EXPIRES_AT_MS = 0,
     ):
         self.MULTIFORMAT_ADDRESS = MULTIFORMAT_ADDRESS  # type: Optional[str]
         self.PUBLISH_TIMESTAMP = PUBLISH_TIMESTAMP  # type: Optional[str]
@@ -234,6 +289,9 @@ class PNMT(object):
         self.TIMESTAMP_SIGNATURE = TIMESTAMP_SIGNATURE  # type: Optional[str]
         self.SIGNATURE_TYPE = SIGNATURE_TYPE  # type: Optional[str]
         self.TIMESTAMP_SIGNATURE_TYPE = TIMESTAMP_SIGNATURE_TYPE  # type: Optional[str]
+        self.SIGNATURE_SCOPE = SIGNATURE_SCOPE  # type: Optional[str]
+        self.PUBLISHER_PEER_ID = PUBLISHER_PEER_ID  # type: Optional[str]
+        self.EXPIRES_AT_MS = EXPIRES_AT_MS  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -265,6 +323,9 @@ class PNMT(object):
         self.TIMESTAMP_SIGNATURE = PNM.TIMESTAMP_SIGNATURE()
         self.SIGNATURE_TYPE = PNM.SIGNATURE_TYPE()
         self.TIMESTAMP_SIGNATURE_TYPE = PNM.TIMESTAMP_SIGNATURE_TYPE()
+        self.SIGNATURE_SCOPE = PNM.SIGNATURE_SCOPE()
+        self.PUBLISHER_PEER_ID = PNM.PUBLISHER_PEER_ID()
+        self.EXPIRES_AT_MS = PNM.EXPIRES_AT_MS()
 
     # PNMT
     def Pack(self, builder):
@@ -286,6 +347,10 @@ class PNMT(object):
             SIGNATURE_TYPE = builder.CreateString(self.SIGNATURE_TYPE)
         if self.TIMESTAMP_SIGNATURE_TYPE is not None:
             TIMESTAMP_SIGNATURE_TYPE = builder.CreateString(self.TIMESTAMP_SIGNATURE_TYPE)
+        if self.SIGNATURE_SCOPE is not None:
+            SIGNATURE_SCOPE = builder.CreateString(self.SIGNATURE_SCOPE)
+        if self.PUBLISHER_PEER_ID is not None:
+            PUBLISHER_PEER_ID = builder.CreateString(self.PUBLISHER_PEER_ID)
         PNMStart(builder)
         if self.MULTIFORMAT_ADDRESS is not None:
             PNMAddMULTIFORMAT_ADDRESS(builder, MULTIFORMAT_ADDRESS)
@@ -305,5 +370,10 @@ class PNMT(object):
             PNMAddSIGNATURE_TYPE(builder, SIGNATURE_TYPE)
         if self.TIMESTAMP_SIGNATURE_TYPE is not None:
             PNMAddTIMESTAMP_SIGNATURE_TYPE(builder, TIMESTAMP_SIGNATURE_TYPE)
+        if self.SIGNATURE_SCOPE is not None:
+            PNMAddSIGNATURE_SCOPE(builder, SIGNATURE_SCOPE)
+        if self.PUBLISHER_PEER_ID is not None:
+            PNMAddPUBLISHER_PEER_ID(builder, PUBLISHER_PEER_ID)
+        PNMAddEXPIRES_AT_MS(builder, self.EXPIRES_AT_MS)
         PNM = PNMEnd(builder)
         return PNM

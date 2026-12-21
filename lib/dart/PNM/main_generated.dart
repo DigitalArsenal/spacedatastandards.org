@@ -86,10 +86,29 @@ class PNM {
   ///  Takes the same post-quantum identifiers as SIGNATURE_TYPE.
   String? get TIMESTAMP_SIGNATURE_TYPE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 20);
   String? get timestampSignatureType => TIMESTAMP_SIGNATURE_TYPE;
+  ///  Normative scope covered by `SIGNATURE`.
+  ///  - Absent or `"cid-only"`: legacy announcement where `SIGNATURE` covers
+  ///    only `CID` and `TIMESTAMP_SIGNATURE` covers `PUBLISH_TIMESTAMP`.
+  ///  - `"full-envelope-v1"`: `SIGNATURE` covers the full canonical envelope
+  ///    preimage `"SDN-PNM-ENVELOPE-V1\n" || JCS(object)` binding `FILE_ID`,
+  ///    `CID`, `MULTIFORMAT_ADDRESS`, `PUBLISH_TIMESTAMP`, `PUBLISHER_PEER_ID`,
+  ///    `EXPIRES_AT_MS`, `FILE_NAME`, `SIGNATURE_TYPE`, and `SIGNATURE_SCOPE`
+  ///    (exact IDL `UPPER_SNAKE_CASE` keys; empty strings and zero `EXPIRES_AT_MS`
+  ///    omitted; `SIGNATURE` and `TIMESTAMP_SIGNATURE` excluded). This defeats
+  ///    cross-field substitution / mix-and-match attacks across announcements.
+  String? get SIGNATURE_SCOPE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 22);
+  String? get signatureScope => SIGNATURE_SCOPE;
+  ///  libp2p peer ID of the publisher that issued this announcement.
+  String? get PUBLISHER_PEER_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 24);
+  String? get publisherPeerId => PUBLISHER_PEER_ID;
+  ///  Unix timestamp in milliseconds after which this announcement expires;
+  ///  0 = no expiry stated.
+  int get EXPIRES_AT_MS => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 26, 0);
+  int get expiresAtMs => EXPIRES_AT_MS;
 
   @override
   String toString() {
-    return 'PNM{multiformatAddress: ${multiformatAddress}, publishTimestamp: ${publishTimestamp}, CID: ${CID}, fileName: ${fileName}, fileId: ${fileId}, SIGNATURE: ${SIGNATURE}, timestampSignature: ${timestampSignature}, signatureType: ${signatureType}, timestampSignatureType: ${timestampSignatureType}}';
+    return 'PNM{multiformatAddress: ${multiformatAddress}, publishTimestamp: ${publishTimestamp}, CID: ${CID}, fileName: ${fileName}, fileId: ${fileId}, SIGNATURE: ${SIGNATURE}, timestampSignature: ${timestampSignature}, signatureType: ${signatureType}, timestampSignatureType: ${timestampSignatureType}, signatureScope: ${signatureScope}, publisherPeerId: ${publisherPeerId}, expiresAtMs: ${expiresAtMs}}';
   }
 }
 
@@ -107,7 +126,7 @@ class PNMBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(9);
+    fbBuilder.startTable(12);
   }
 
   int addMultiformatAddressOffset(int? offset) {
@@ -146,6 +165,18 @@ class PNMBuilder {
     fbBuilder.addOffset(8, offset);
     return fbBuilder.offset;
   }
+  int addSignatureScopeOffset(int? offset) {
+    fbBuilder.addOffset(9, offset);
+    return fbBuilder.offset;
+  }
+  int addPublisherPeerIdOffset(int? offset) {
+    fbBuilder.addOffset(10, offset);
+    return fbBuilder.offset;
+  }
+  int addExpiresAtMs(int? EXPIRES_AT_MS) {
+    fbBuilder.addUint64(11, EXPIRES_AT_MS);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -162,6 +193,9 @@ class PNMObjectBuilder extends fb.ObjectBuilder {
   final String? _TIMESTAMP_SIGNATURE;
   final String? _SIGNATURE_TYPE;
   final String? _TIMESTAMP_SIGNATURE_TYPE;
+  final String? _SIGNATURE_SCOPE;
+  final String? _PUBLISHER_PEER_ID;
+  final int? _EXPIRES_AT_MS;
 
   PNMObjectBuilder({
     String? MULTIFORMAT_ADDRESS,
@@ -180,6 +214,12 @@ class PNMObjectBuilder extends fb.ObjectBuilder {
     String? signatureType,
     String? TIMESTAMP_SIGNATURE_TYPE,
     String? timestampSignatureType,
+    String? SIGNATURE_SCOPE,
+    String? signatureScope,
+    String? PUBLISHER_PEER_ID,
+    String? publisherPeerId,
+    int? EXPIRES_AT_MS,
+    int? expiresAtMs,
   })
       : _MULTIFORMAT_ADDRESS = multiformatAddress ?? MULTIFORMAT_ADDRESS,
         _PUBLISH_TIMESTAMP = publishTimestamp ?? PUBLISH_TIMESTAMP,
@@ -189,7 +229,10 @@ class PNMObjectBuilder extends fb.ObjectBuilder {
         _SIGNATURE = SIGNATURE,
         _TIMESTAMP_SIGNATURE = timestampSignature ?? TIMESTAMP_SIGNATURE,
         _SIGNATURE_TYPE = signatureType ?? SIGNATURE_TYPE,
-        _TIMESTAMP_SIGNATURE_TYPE = timestampSignatureType ?? TIMESTAMP_SIGNATURE_TYPE;
+        _TIMESTAMP_SIGNATURE_TYPE = timestampSignatureType ?? TIMESTAMP_SIGNATURE_TYPE,
+        _SIGNATURE_SCOPE = signatureScope ?? SIGNATURE_SCOPE,
+        _PUBLISHER_PEER_ID = publisherPeerId ?? PUBLISHER_PEER_ID,
+        _EXPIRES_AT_MS = expiresAtMs ?? EXPIRES_AT_MS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -212,7 +255,11 @@ class PNMObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_SIGNATURE_TYPE!);
     final int? TIMESTAMP_SIGNATURE_TYPEOffset = _TIMESTAMP_SIGNATURE_TYPE == null ? null
         : fbBuilder.writeString(_TIMESTAMP_SIGNATURE_TYPE!);
-    fbBuilder.startTable(9);
+    final int? SIGNATURE_SCOPEOffset = _SIGNATURE_SCOPE == null ? null
+        : fbBuilder.writeString(_SIGNATURE_SCOPE!);
+    final int? PUBLISHER_PEER_IDOffset = _PUBLISHER_PEER_ID == null ? null
+        : fbBuilder.writeString(_PUBLISHER_PEER_ID!);
+    fbBuilder.startTable(12);
     fbBuilder.addOffset(0, MULTIFORMAT_ADDRESSOffset);
     fbBuilder.addOffset(1, PUBLISH_TIMESTAMPOffset);
     fbBuilder.addOffset(2, CIDOffset);
@@ -222,6 +269,9 @@ class PNMObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(6, TIMESTAMP_SIGNATUREOffset);
     fbBuilder.addOffset(7, SIGNATURE_TYPEOffset);
     fbBuilder.addOffset(8, TIMESTAMP_SIGNATURE_TYPEOffset);
+    fbBuilder.addOffset(9, SIGNATURE_SCOPEOffset);
+    fbBuilder.addOffset(10, PUBLISHER_PEER_IDOffset);
+    fbBuilder.addUint64(11, _EXPIRES_AT_MS);
     return fbBuilder.endTable();
   }
 

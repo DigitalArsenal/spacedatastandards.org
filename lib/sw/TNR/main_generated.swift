@@ -13,6 +13,15 @@ import FlatBuffers
 ///  TNR records preserve isolated trust graph nodes that do not currently have
 ///  an active trust edge. The current graph is a projection over the latest TNR
 ///  and TRE records, where deleted records are tombstones.
+///
+///  CANONICAL SIGNING PREIMAGE (normative, `PROVIDER_SIGNATURE` under
+///  `SIGNATURE_ALGORITHM`; absent algorithm means ed25519 for legacy records):
+///    UTF-8 prefix `"SDN-TNR-V1\n"` concatenated with the RFC 8785 (JCS) JSON
+///    object over exact IDL `UPPER_SNAKE_CASE` keys excluding
+///    `PROVIDER_SIGNATURE`: `NODE_ID`, `CREATED_AT`, `UPDATED_AT`, `DELETED`,
+///    `PROVIDER_PEER_ID`, `SIGNATURE_ALGORITHM`, `EXPIRES_AT_MS`,
+///    `REVISION_SEQ`, `SCOPE`. Empty/whitespace-only strings, zero uint64
+///    fields, and `false` booleans are omitted.
 public struct TNR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
   static func validateVersion() { FlatBuffersVersion_25_12_19() }
@@ -31,6 +40,10 @@ public struct TNR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let DELETED: VOffset = 10
     static let PROVIDER_PEER_ID: VOffset = 12
     static let PROVIDER_SIGNATURE: VOffset = 14
+    static let SIGNATURE_ALGORITHM: VOffset = 16
+    static let EXPIRES_AT_MS: VOffset = 18
+    static let REVISION_SEQ: VOffset = 20
+    static let SCOPE: VOffset = 22
   }
 
   ///  Stable trust graph node identifier, normally an SDN peer ID or account id.
@@ -48,7 +61,19 @@ public struct TNR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Provider signature over the trust node record.
   public var PROVIDER_SIGNATURE: FlatbufferVector<UInt8> { return _accessor.vector(at: VT.PROVIDER_SIGNATURE, byteSize: 1) }
   public func withUnsafePointerToProviderSignature<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.PROVIDER_SIGNATURE, body: body) }
-  public static func startTNR(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 6) }
+  ///  Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519",
+  ///  "ml-dsa-65"). Absent means ed25519 for legacy records.
+  public var SIGNATURE_ALGORITHM: String? { let o = _accessor.offset(VT.SIGNATURE_ALGORITHM); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SIGNATURE_ALGORITHMSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SIGNATURE_ALGORITHM) }
+  ///  Unix timestamp in milliseconds after which this trust node assertion
+  ///  expires; 0 = no expiry stated.
+  public var EXPIRES_AT_MS: UInt64 { let o = _accessor.offset(VT.EXPIRES_AT_MS); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  ///  Monotonically increasing revision sequence number for anti-rollback enforcement.
+  public var REVISION_SEQ: UInt64 { let o = _accessor.offset(VT.REVISION_SEQ); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  ///  Trust domain / scope identifier this node assertion applies to; empty = default global scope.
+  public var SCOPE: String? { let o = _accessor.offset(VT.SCOPE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SCOPESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SCOPE) }
+  public static func startTNR(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 10) }
   public static func add(NODE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NODE_ID, at: VT.NODE_ID) }
   public static func add(CREATED_AT: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CREATED_AT, def: 0, at: VT.CREATED_AT) }
   public static func add(UPDATED_AT: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: UPDATED_AT, def: 0, at: VT.UPDATED_AT) }
@@ -56,6 +81,10 @@ public struct TNR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
    at: VT.DELETED) }
   public static func add(PROVIDER_PEER_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVIDER_PEER_ID, at: VT.PROVIDER_PEER_ID) }
   public static func addVectorOf(PROVIDER_SIGNATURE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVIDER_SIGNATURE, at: VT.PROVIDER_SIGNATURE) }
+  public static func add(SIGNATURE_ALGORITHM: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SIGNATURE_ALGORITHM, at: VT.SIGNATURE_ALGORITHM) }
+  public static func add(EXPIRES_AT_MS: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EXPIRES_AT_MS, def: 0, at: VT.EXPIRES_AT_MS) }
+  public static func add(REVISION_SEQ: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REVISION_SEQ, def: 0, at: VT.REVISION_SEQ) }
+  public static func add(SCOPE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SCOPE, at: VT.SCOPE) }
   public static func endTNR(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
   public static func createTNR(
     _ fbb: inout FlatBufferBuilder,
@@ -64,7 +93,11 @@ public struct TNR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     UPDATED_AT: UInt64 = 0,
     DELETED: Bool = false,
     PROVIDER_PEER_IDOffset PROVIDER_PEER_ID: Offset = Offset(),
-    PROVIDER_SIGNATUREVectorOffset PROVIDER_SIGNATURE: Offset = Offset()
+    PROVIDER_SIGNATUREVectorOffset PROVIDER_SIGNATURE: Offset = Offset(),
+    SIGNATURE_ALGORITHMOffset SIGNATURE_ALGORITHM: Offset = Offset(),
+    EXPIRES_AT_MS: UInt64 = 0,
+    REVISION_SEQ: UInt64 = 0,
+    SCOPEOffset SCOPE: Offset = Offset()
   ) -> Offset {
     let __start = TNR.startTNR(&fbb)
     TNR.add(NODE_ID: NODE_ID, &fbb)
@@ -73,6 +106,10 @@ public struct TNR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     TNR.add(DELETED: DELETED, &fbb)
     TNR.add(PROVIDER_PEER_ID: PROVIDER_PEER_ID, &fbb)
     TNR.addVectorOf(PROVIDER_SIGNATURE: PROVIDER_SIGNATURE, &fbb)
+    TNR.add(SIGNATURE_ALGORITHM: SIGNATURE_ALGORITHM, &fbb)
+    TNR.add(EXPIRES_AT_MS: EXPIRES_AT_MS, &fbb)
+    TNR.add(REVISION_SEQ: REVISION_SEQ, &fbb)
+    TNR.add(SCOPE: SCOPE, &fbb)
     return TNR.endTNR(&fbb, start: __start)
   }
 
@@ -84,6 +121,10 @@ public struct TNR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.DELETED, fieldName: "DELETED", required: false, type: Bool.self)
     try _v.visit(field: VT.PROVIDER_PEER_ID, fieldName: "PROVIDER_PEER_ID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.PROVIDER_SIGNATURE, fieldName: "PROVIDER_SIGNATURE", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
+    try _v.visit(field: VT.SIGNATURE_ALGORITHM, fieldName: "SIGNATURE_ALGORITHM", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.EXPIRES_AT_MS, fieldName: "EXPIRES_AT_MS", required: false, type: UInt64.self)
+    try _v.visit(field: VT.REVISION_SEQ, fieldName: "REVISION_SEQ", required: false, type: UInt64.self)
+    try _v.visit(field: VT.SCOPE, fieldName: "SCOPE", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

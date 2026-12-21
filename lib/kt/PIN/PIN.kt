@@ -47,6 +47,37 @@ class PIN : Table() {
             val o = __offset(6)
             return if(o != 0) bb.getLong(o + bb_pos).toULong() else 0UL
         }
+    /**
+     * Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+     */
+    val signatureAlgorithm : String?
+        get() {
+            val o = __offset(8)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val signatureAlgorithmAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(8, 1)
+    fun signatureAlgorithmInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 8, 1)
+    /**
+     * Cryptographic signature over the canonical pin policy record.
+     */
+    fun signature(j: Int) : UByte {
+        val o = __offset(10)
+        return if (o != 0) {
+            bb.get(__vector(o) + j * 1).toUByte()
+        } else {
+            0u
+        }
+    }
+    val signatureLength : Int
+        get() {
+            val o = __offset(10); return if (o != 0) __vector_len(o) else 0
+        }
+    val signatureAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(10, 1)
+    fun signatureInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 10, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsPIN(_bb: ByteBuffer): PIN = getRootAsPIN(_bb, PIN())
@@ -55,13 +86,15 @@ class PIN : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun PINBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$PIN")
-        fun createPIN(builder: FlatBufferBuilder, rulesOffset: Int, updatedAt: ULong) : Int {
-            builder.startTable(2)
+        fun createPIN(builder: FlatBufferBuilder, rulesOffset: Int, updatedAt: ULong, signatureAlgorithmOffset: Int, signatureOffset: Int) : Int {
+            builder.startTable(4)
             addUPDATEDAT(builder, updatedAt)
+            addSIGNATURE(builder, signatureOffset)
+            addSIGNATUREALGORITHM(builder, signatureAlgorithmOffset)
             addRULES(builder, rulesOffset)
             return endPIN(builder)
         }
-        fun startPIN(builder: FlatBufferBuilder) = builder.startTable(2)
+        fun startPIN(builder: FlatBufferBuilder) = builder.startTable(4)
         fun addRULES(builder: FlatBufferBuilder, rules: Int) = builder.addOffset(0, rules, 0)
         fun createRulesVector(builder: FlatBufferBuilder, data: IntArray) : Int {
             builder.startVector(4, data.size, 4)
@@ -72,6 +105,17 @@ class PIN : Table() {
         }
         fun startRulesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun addUPDATEDAT(builder: FlatBufferBuilder, updatedAt: ULong) = builder.addLong(1, updatedAt.toLong(), 0)
+        fun addSIGNATUREALGORITHM(builder: FlatBufferBuilder, signatureAlgorithm: Int) = builder.addOffset(2, signatureAlgorithm, 0)
+        fun addSIGNATURE(builder: FlatBufferBuilder, signature: Int) = builder.addOffset(3, signature, 0)
+        @kotlin.ExperimentalUnsignedTypes
+        fun createSignatureVector(builder: FlatBufferBuilder, data: UByteArray) : Int {
+            builder.startVector(1, data.size, 1)
+            for (i in data.size - 1 downTo 0) {
+                builder.addByte(data[i].toByte())
+            }
+            return builder.endVector()
+        }
+        fun startSignatureVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
         fun endPIN(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

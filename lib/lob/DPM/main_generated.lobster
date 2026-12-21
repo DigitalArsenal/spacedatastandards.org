@@ -48,6 +48,38 @@ enum dpmTransportKind:
     /// Asset bytes are resolved by another protocol named in TRANSPORT_PROTOCOL.
     dpmTransportKind_OTHER = 2
 
+/// Pluggable storage backend hosting the dataset publication artifacts.
+/// ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+enum dpmStorageBackend:
+    /// Not stated (legacy manifests or transport-inferred)
+    dpmStorageBackend_UNSPECIFIED = 0
+    /// IPFS Kubo / IPLD blockstore node
+    dpmStorageBackend_KUBO = 1
+    /// Cloudflare R2 object storage
+    dpmStorageBackend_R2 = 2
+    /// S3-compatible object storage
+    dpmStorageBackend_S3 = 3
+    /// HTTP/HTTPS CDN gateway
+    dpmStorageBackend_CDN_GATEWAY = 4
+    /// Google Drive backend
+    dpmStorageBackend_GOOGLE_DRIVE = 5
+    /// Direct SDN peer node storage
+    dpmStorageBackend_PEER_NODE = 6
+
+/// Access policy governing who may fetch or decrypt the publication artifacts.
+/// ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+enum dpmAccessPolicy:
+    /// Not stated (legacy manifests)
+    dpmAccessPolicy_UNSPECIFIED = 0
+    /// Private end-to-end encrypted (keyed only to named recipients)
+    dpmAccessPolicy_PRIVATE_E2EE = 1
+    /// Organization cluster / TreeKEM group access ($OGR)
+    dpmAccessPolicy_ORG_CLUSTER = 2
+    /// Marketplace / grant-mediated access ($ACL)
+    dpmAccessPolicy_ACL_GRANTED = 3
+    /// Publicly retrievable via open gateway
+    dpmAccessPolicy_PUBLIC_GATEWAY = 4
+
 class DPMCompletenessIndex
 
 class DPMAsset
@@ -739,13 +771,28 @@ class DPM : flatbuffers.handle
     /// Signature algorithm, e.g. Ed25519.
     def SIGNATURE_TYPE() -> string:
         return flatbuffers.field_string(buf_, pos_, 30)
+    /// Pluggable storage backend hosting the manifest's artifacts.
+    def STORAGE_BACKEND() -> dpmStorageBackend:
+        return dpmStorageBackend(flatbuffers.field_int8(buf_, pos_, 32, 0))
+    /// Access policy governing artifact retrieval and decryption.
+    def ACCESS_POLICY() -> dpmAccessPolicy:
+        return dpmAccessPolicy(flatbuffers.field_int8(buf_, pos_, 34, 0))
+    /// Unix timestamp in milliseconds after which this manifest expires; 0 = unset.
+    def EXPIRES_AT_MS() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 36, 0)
+    /// Monotonically increasing publication revision sequence number (anti-rollback).
+    def REVISION_SEQ() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 38, 0)
+    /// True when this manifest revision explicitly revokes/withdraws the update.
+    def REVOKED() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 40, 0))
 
 def GetRootAsDPM(buf:string): return DPM { buf, flatbuffers.indirect(buf, 0) }
 
 struct DPMBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(14)
+        b_.StartObject(19)
         return this
     def add_VERSION(VERSION:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, VERSION)
@@ -788,6 +835,21 @@ struct DPMBuilder:
         return this
     def add_SIGNATURE_TYPE(SIGNATURE_TYPE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(13, SIGNATURE_TYPE)
+        return this
+    def add_STORAGE_BACKEND(STORAGE_BACKEND:dpmStorageBackend):
+        b_.PrependInt8Slot(14, STORAGE_BACKEND, 0)
+        return this
+    def add_ACCESS_POLICY(ACCESS_POLICY:dpmAccessPolicy):
+        b_.PrependInt8Slot(15, ACCESS_POLICY, 0)
+        return this
+    def add_EXPIRES_AT_MS(EXPIRES_AT_MS:int):
+        b_.PrependUint64Slot(16, EXPIRES_AT_MS, 0)
+        return this
+    def add_REVISION_SEQ(REVISION_SEQ:int):
+        b_.PrependUint64Slot(17, REVISION_SEQ, 0)
+        return this
+    def add_REVOKED(REVOKED:bool):
+        b_.PrependBoolSlot(18, REVOKED, 0)
         return this
     def end():
         return b_.EndObject()

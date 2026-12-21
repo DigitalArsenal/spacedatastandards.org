@@ -14,5 +14,10 @@ export enum qrpFilterOp {
   Gt = 4,
   Gte = 5,
   Contains = 6,
-  In = 7
+  In = 7,
+
+  /**
+   * Prefix match (e.g., binary routing-tag prefix lookup).
+   */
+  Prefix = 8
 }

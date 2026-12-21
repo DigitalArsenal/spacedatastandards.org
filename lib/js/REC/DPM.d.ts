@@ -4,6 +4,8 @@ import { DPMCompletenessIndex, DPMCompletenessIndexT } from './DPMCompletenessIn
 import { DPMEncryptionBinding, DPMEncryptionBindingT } from './DPMEncryptionBinding.js';
 import { DPMQueryBinding, DPMQueryBindingT } from './DPMQueryBinding.js';
 import { DPMSourceBatch, DPMSourceBatchT } from './DPMSourceBatch.js';
+import { dpmAccessPolicy } from './dpmAccessPolicy.js';
+import { dpmStorageBackend } from './dpmStorageBackend.js';
 /**
  * Immutable signed publication contract for one dataset update. DPM records
  * are the authoritative product manifests consumed by subscribers, pinning
@@ -103,6 +105,26 @@ export declare class DPM implements flatbuffers.IUnpackableObject<DPMT> {
      */
     SIGNATURE_TYPE(): string | null;
     SIGNATURE_TYPE(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Pluggable storage backend hosting the manifest's artifacts.
+     */
+    STORAGE_BACKEND(): dpmStorageBackend;
+    /**
+     * Access policy governing artifact retrieval and decryption.
+     */
+    ACCESS_POLICY(): dpmAccessPolicy;
+    /**
+     * Unix timestamp in milliseconds after which this manifest expires; 0 = unset.
+     */
+    EXPIRES_AT_MS(): bigint;
+    /**
+     * Monotonically increasing publication revision sequence number (anti-rollback).
+     */
+    REVISION_SEQ(): bigint;
+    /**
+     * True when this manifest revision explicitly revokes/withdraws the update.
+     */
+    REVOKED(): boolean;
     static startDPM(builder: flatbuffers.Builder): void;
     static addVersion(builder: flatbuffers.Builder, VERSIONOffset: flatbuffers.Offset): void;
     static addDatasetId(builder: flatbuffers.Builder, DATASET_IDOffset: flatbuffers.Offset): void;
@@ -126,6 +148,11 @@ export declare class DPM implements flatbuffers.IUnpackableObject<DPMT> {
     static createProviderSignatureVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
     static startProviderSignatureVector(builder: flatbuffers.Builder, numElems: number): void;
     static addSignatureType(builder: flatbuffers.Builder, SIGNATURE_TYPEOffset: flatbuffers.Offset): void;
+    static addStorageBackend(builder: flatbuffers.Builder, STORAGE_BACKEND: dpmStorageBackend): void;
+    static addAccessPolicy(builder: flatbuffers.Builder, ACCESS_POLICY: dpmAccessPolicy): void;
+    static addExpiresAtMs(builder: flatbuffers.Builder, EXPIRES_AT_MS: bigint): void;
+    static addRevisionSeq(builder: flatbuffers.Builder, REVISION_SEQ: bigint): void;
+    static addRevoked(builder: flatbuffers.Builder, REVOKED: boolean): void;
     static endDPM(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishDPMBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedDPMBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -147,7 +174,12 @@ export declare class DPMT implements flatbuffers.IGeneratedObject {
     ENCRYPTION: DPMEncryptionBindingT | null;
     PROVIDER_SIGNATURE: (number)[];
     SIGNATURE_TYPE: string | Uint8Array | null;
-    constructor(VERSION?: string | Uint8Array | null, DATASET_ID?: string | Uint8Array | null, UPDATE_ID?: string | Uint8Array | null, FILE_ID?: string | Uint8Array | null, PROVIDER_PEER_ID?: string | Uint8Array | null, PROVIDER_EPM_CID?: string | Uint8Array | null, PUBLISH_TIMESTAMP?: string | Uint8Array | null, ASSETS?: (DPMAssetT)[], SOURCES?: (DPMSourceBatchT)[], QUERY?: DPMQueryBindingT | null, INDEXES?: (DPMCompletenessIndexT)[], ENCRYPTION?: DPMEncryptionBindingT | null, PROVIDER_SIGNATURE?: (number)[], SIGNATURE_TYPE?: string | Uint8Array | null);
+    STORAGE_BACKEND: dpmStorageBackend;
+    ACCESS_POLICY: dpmAccessPolicy;
+    EXPIRES_AT_MS: bigint;
+    REVISION_SEQ: bigint;
+    REVOKED: boolean;
+    constructor(VERSION?: string | Uint8Array | null, DATASET_ID?: string | Uint8Array | null, UPDATE_ID?: string | Uint8Array | null, FILE_ID?: string | Uint8Array | null, PROVIDER_PEER_ID?: string | Uint8Array | null, PROVIDER_EPM_CID?: string | Uint8Array | null, PUBLISH_TIMESTAMP?: string | Uint8Array | null, ASSETS?: (DPMAssetT)[], SOURCES?: (DPMSourceBatchT)[], QUERY?: DPMQueryBindingT | null, INDEXES?: (DPMCompletenessIndexT)[], ENCRYPTION?: DPMEncryptionBindingT | null, PROVIDER_SIGNATURE?: (number)[], SIGNATURE_TYPE?: string | Uint8Array | null, STORAGE_BACKEND?: dpmStorageBackend, ACCESS_POLICY?: dpmAccessPolicy, EXPIRES_AT_MS?: bigint, REVISION_SEQ?: bigint, REVOKED?: boolean);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=DPM.d.ts.map

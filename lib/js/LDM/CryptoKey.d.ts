@@ -1,5 +1,6 @@
 import * as flatbuffers from 'flatbuffers';
 import { KeyType } from './KeyType.js';
+import { epmKeyRole } from './epmKeyRole.js';
 /**
  * Represents cryptographic key information.
  *
@@ -116,6 +117,12 @@ export declare class CryptoKey implements flatbuffers.IUnpackableObject<CryptoKe
      */
     ENCODING(): string | null;
     ENCODING(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Functional role of this key within the entity profile (separates
+     * transport PeerID, root identity signing, encryption, and publication
+     * signing keys). UNSPECIFIED when absent on legacy records.
+     */
+    KEY_ROLE(): epmKeyRole;
     static startCryptoKey(builder: flatbuffers.Builder): void;
     static addPublicKey(builder: flatbuffers.Builder, PUBLIC_KEYOffset: flatbuffers.Offset): void;
     static addXpub(builder: flatbuffers.Builder, XPUBOffset: flatbuffers.Offset): void;
@@ -127,8 +134,9 @@ export declare class CryptoKey implements flatbuffers.IUnpackableObject<CryptoKe
     static addKeyPath(builder: flatbuffers.Builder, KEY_PATHOffset: flatbuffers.Offset): void;
     static addAlgorithm(builder: flatbuffers.Builder, ALGORITHMOffset: flatbuffers.Offset): void;
     static addEncoding(builder: flatbuffers.Builder, ENCODINGOffset: flatbuffers.Offset): void;
+    static addKeyRole(builder: flatbuffers.Builder, KEY_ROLE: epmKeyRole): void;
     static endCryptoKey(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createCryptoKey(builder: flatbuffers.Builder, PUBLIC_KEYOffset: flatbuffers.Offset, XPUBOffset: flatbuffers.Offset, PRIVATE_KEYOffset: flatbuffers.Offset, XPRIVOffset: flatbuffers.Offset, KEY_ADDRESSOffset: flatbuffers.Offset, ADDRESS_TYPEOffset: flatbuffers.Offset, KEY_TYPE: KeyType, KEY_PATHOffset: flatbuffers.Offset, ALGORITHMOffset: flatbuffers.Offset, ENCODINGOffset: flatbuffers.Offset): flatbuffers.Offset;
+    static createCryptoKey(builder: flatbuffers.Builder, PUBLIC_KEYOffset: flatbuffers.Offset, XPUBOffset: flatbuffers.Offset, PRIVATE_KEYOffset: flatbuffers.Offset, XPRIVOffset: flatbuffers.Offset, KEY_ADDRESSOffset: flatbuffers.Offset, ADDRESS_TYPEOffset: flatbuffers.Offset, KEY_TYPE: KeyType, KEY_PATHOffset: flatbuffers.Offset, ALGORITHMOffset: flatbuffers.Offset, ENCODINGOffset: flatbuffers.Offset, KEY_ROLE: epmKeyRole): flatbuffers.Offset;
     unpack(): CryptoKeyT;
     unpackTo(_o: CryptoKeyT): void;
 }
@@ -143,7 +151,8 @@ export declare class CryptoKeyT implements flatbuffers.IGeneratedObject {
     KEY_PATH: string | Uint8Array | null;
     ALGORITHM: string | Uint8Array | null;
     ENCODING: string | Uint8Array | null;
-    constructor(PUBLIC_KEY?: string | Uint8Array | null, XPUB?: string | Uint8Array | null, PRIVATE_KEY?: string | Uint8Array | null, XPRIV?: string | Uint8Array | null, KEY_ADDRESS?: string | Uint8Array | null, ADDRESS_TYPE?: string | Uint8Array | null, KEY_TYPE?: KeyType, KEY_PATH?: string | Uint8Array | null, ALGORITHM?: string | Uint8Array | null, ENCODING?: string | Uint8Array | null);
+    KEY_ROLE: epmKeyRole;
+    constructor(PUBLIC_KEY?: string | Uint8Array | null, XPUB?: string | Uint8Array | null, PRIVATE_KEY?: string | Uint8Array | null, XPRIV?: string | Uint8Array | null, KEY_ADDRESS?: string | Uint8Array | null, ADDRESS_TYPE?: string | Uint8Array | null, KEY_TYPE?: KeyType, KEY_PATH?: string | Uint8Array | null, ALGORITHM?: string | Uint8Array | null, ENCODING?: string | Uint8Array | null, KEY_ROLE?: epmKeyRole);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=CryptoKey.d.ts.map

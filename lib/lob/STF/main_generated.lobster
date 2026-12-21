@@ -31,6 +31,16 @@ enum paymentMethod:
     paymentMethod_UsageBased = 6
     /// Enterprise/offline invoicing
     paymentMethod_Enterprise = 7
+    /// Fiat payment via Apple Pay (strictly Gateway Token Mode)
+    paymentMethod_Fiat_ApplePay = 8
+    /// Fiat payment via Google Pay (strictly Gateway Token Mode)
+    paymentMethod_Fiat_GooglePay = 9
+    /// Fiat payment via Samsung Pay (strictly Gateway Token Mode)
+    paymentMethod_Fiat_SamsungPay = 10
+    /// Fiat payment via PayPal (strictly Gateway Token Mode)
+    paymentMethod_Fiat_PayPal = 11
+    /// Fiat payment via tokenized payment card (strictly Gateway Token Mode)
+    paymentMethod_Fiat_Card = 12
 
 /// Listing kind for marketplace entries.
 ///
@@ -622,13 +632,26 @@ class STF : flatbuffers.handle
     /// ArchiveAll when that history should also stay pinned.
     def RECOMMENDED_RETENTION() -> stfRetentionPolicy:
         return stfRetentionPolicy(flatbuffers.field_int8(buf_, pos_, 62, 0))
+    /// Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+    /// Absent means ed25519 for legacy listings.
+    def SIGNATURE_ALGORITHM() -> string:
+        return flatbuffers.field_string(buf_, pos_, 64)
+    /// Monotonically increasing revision sequence number for anti-rollback enforcement.
+    def REVISION_SEQ() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 66, 0)
+    /// True when this listing revision explicitly revokes/delists the offering.
+    def REVOKED() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 68, 0))
+    /// Unix timestamp in milliseconds when the listing was revoked; 0 = not revoked.
+    def REVOKED_AT_MS() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 70, 0)
 
 def GetRootAsSTF(buf:string): return STF { buf, flatbuffers.indirect(buf, 0) }
 
 struct STFBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(30)
+        b_.StartObject(34)
         return this
     def add_LISTING_ID(LISTING_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, LISTING_ID)
@@ -719,6 +742,18 @@ struct STFBuilder:
         return this
     def add_RECOMMENDED_RETENTION(RECOMMENDED_RETENTION:stfRetentionPolicy):
         b_.PrependInt8Slot(29, RECOMMENDED_RETENTION, 0)
+        return this
+    def add_SIGNATURE_ALGORITHM(SIGNATURE_ALGORITHM:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(30, SIGNATURE_ALGORITHM)
+        return this
+    def add_REVISION_SEQ(REVISION_SEQ:int):
+        b_.PrependUint64Slot(31, REVISION_SEQ, 0)
+        return this
+    def add_REVOKED(REVOKED:bool):
+        b_.PrependBoolSlot(32, REVOKED, 0)
+        return this
+    def add_REVOKED_AT_MS(REVOKED_AT_MS:int):
+        b_.PrependUint64Slot(33, REVOKED_AT_MS, 0)
         return this
     def end():
         return b_.EndObject()

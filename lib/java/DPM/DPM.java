@@ -139,6 +139,26 @@ public final class DPM extends com.google.flatbuffers.Table {
   public String SIGNATURE_TYPE() { int o = __offset(30); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer SIGNATURE_TYPEAsByteBuffer() { return __vector_as_bytebuffer(30, 1); }
   public ByteBuffer SIGNATURE_TYPEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 30, 1); }
+  /**
+   * Pluggable storage backend hosting the manifest's artifacts.
+   */
+  public byte STORAGE_BACKEND() { int o = __offset(32); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Access policy governing artifact retrieval and decryption.
+   */
+  public byte ACCESS_POLICY() { int o = __offset(34); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Unix timestamp in milliseconds after which this manifest expires; 0 = unset.
+   */
+  public long EXPIRES_AT_MS() { int o = __offset(36); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  /**
+   * Monotonically increasing publication revision sequence number (anti-rollback).
+   */
+  public long REVISION_SEQ() { int o = __offset(38); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  /**
+   * True when this manifest revision explicitly revokes/withdraws the update.
+   */
+  public boolean REVOKED() { int o = __offset(40); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createDPM(FlatBufferBuilder builder,
       int VERSIONOffset,
@@ -154,8 +174,15 @@ public final class DPM extends com.google.flatbuffers.Table {
       int INDEXESOffset,
       int ENCRYPTIONOffset,
       int PROVIDER_SIGNATUREOffset,
-      int SIGNATURE_TYPEOffset) {
-    builder.startTable(14);
+      int SIGNATURE_TYPEOffset,
+      byte STORAGE_BACKEND,
+      byte ACCESS_POLICY,
+      long EXPIRES_AT_MS,
+      long REVISION_SEQ,
+      boolean REVOKED) {
+    builder.startTable(19);
+    DPM.addRevisionSeq(builder, REVISION_SEQ);
+    DPM.addExpiresAtMs(builder, EXPIRES_AT_MS);
     DPM.addSignatureType(builder, SIGNATURE_TYPEOffset);
     DPM.addProviderSignature(builder, PROVIDER_SIGNATUREOffset);
     DPM.addEncryption(builder, ENCRYPTIONOffset);
@@ -170,10 +197,13 @@ public final class DPM extends com.google.flatbuffers.Table {
     DPM.addUpdateId(builder, UPDATE_IDOffset);
     DPM.addDatasetId(builder, DATASET_IDOffset);
     DPM.addVersion(builder, VERSIONOffset);
+    DPM.addRevoked(builder, REVOKED);
+    DPM.addAccessPolicy(builder, ACCESS_POLICY);
+    DPM.addStorageBackend(builder, STORAGE_BACKEND);
     return DPM.endDPM(builder);
   }
 
-  public static void startDPM(FlatBufferBuilder builder) { builder.startTable(14); }
+  public static void startDPM(FlatBufferBuilder builder) { builder.startTable(19); }
   public static void addVersion(FlatBufferBuilder builder, int VERSIONOffset) { builder.addOffset(0, VERSIONOffset, 0); }
   public static void addDatasetId(FlatBufferBuilder builder, int DATASET_IDOffset) { builder.addOffset(1, DATASET_IDOffset, 0); }
   public static void addUpdateId(FlatBufferBuilder builder, int UPDATE_IDOffset) { builder.addOffset(2, UPDATE_IDOffset, 0); }
@@ -197,6 +227,11 @@ public final class DPM extends com.google.flatbuffers.Table {
   public static int createProviderSignatureVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startProviderSignatureVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
   public static void addSignatureType(FlatBufferBuilder builder, int SIGNATURE_TYPEOffset) { builder.addOffset(13, SIGNATURE_TYPEOffset, 0); }
+  public static void addStorageBackend(FlatBufferBuilder builder, byte STORAGE_BACKEND) { builder.addByte(14, STORAGE_BACKEND, 0); }
+  public static void addAccessPolicy(FlatBufferBuilder builder, byte ACCESS_POLICY) { builder.addByte(15, ACCESS_POLICY, 0); }
+  public static void addExpiresAtMs(FlatBufferBuilder builder, long EXPIRES_AT_MS) { builder.addLong(16, EXPIRES_AT_MS, 0L); }
+  public static void addRevisionSeq(FlatBufferBuilder builder, long REVISION_SEQ) { builder.addLong(17, REVISION_SEQ, 0L); }
+  public static void addRevoked(FlatBufferBuilder builder, boolean REVOKED) { builder.addBoolean(18, REVOKED, false); }
   public static int endDPM(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 6);  // DATASET_ID

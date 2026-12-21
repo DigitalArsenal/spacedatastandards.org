@@ -11,6 +11,15 @@ np = import_numpy()
 # TNR records preserve isolated trust graph nodes that do not currently have
 # an active trust edge. The current graph is a projection over the latest TNR
 # and TRE records, where deleted records are tombstones.
+#
+# CANONICAL SIGNING PREIMAGE (normative, `PROVIDER_SIGNATURE` under
+# `SIGNATURE_ALGORITHM`; absent algorithm means ed25519 for legacy records):
+#   UTF-8 prefix `"SDN-TNR-V1\n"` concatenated with the RFC 8785 (JCS) JSON
+#   object over exact IDL `UPPER_SNAKE_CASE` keys excluding
+#   `PROVIDER_SIGNATURE`: `NODE_ID`, `CREATED_AT`, `UPDATED_AT`, `DELETED`,
+#   `PROVIDER_PEER_ID`, `SIGNATURE_ALGORITHM`, `EXPIRES_AT_MS`,
+#   `REVISION_SEQ`, `SCOPE`. Empty/whitespace-only strings, zero uint64
+#   fields, and `false` booleans are omitted.
 class TNR(object):
     __slots__ = ['_tab']
 
@@ -101,8 +110,42 @@ class TNR(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(14))
         return o == 0
 
+    # Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519",
+    # "ml-dsa-65"). Absent means ed25519 for legacy records.
+    # TNR
+    def SIGNATURE_ALGORITHM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(16))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Unix timestamp in milliseconds after which this trust node assertion
+    # expires; 0 = no expiry stated.
+    # TNR
+    def EXPIRES_AT_MS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(18))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint64Flags, o + self._tab.Pos)
+        return 0
+
+    # Monotonically increasing revision sequence number for anti-rollback enforcement.
+    # TNR
+    def REVISION_SEQ(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(20))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint64Flags, o + self._tab.Pos)
+        return 0
+
+    # Trust domain / scope identifier this node assertion applies to; empty = default global scope.
+    # TNR
+    def SCOPE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(22))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def TNRStart(builder):
-    builder.StartObject(6)
+    builder.StartObject(10)
 
 def Start(builder):
     TNRStart(builder)
@@ -159,6 +202,30 @@ def TNRCreatePROVIDER_SIGNATUREVector(builder, data):
 def CreatePROVIDER_SIGNATUREVector(builder, data):
     return TNRCreatePROVIDER_SIGNATUREVector(builder, data)
 
+def TNRAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM):
+    builder.PrependUOffsetTRelativeSlot(6, flatbuffers.number_types.UOffsetTFlags.py_type(SIGNATURE_ALGORITHM), 0)
+
+def AddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM):
+    TNRAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM)
+
+def TNRAddEXPIRES_AT_MS(builder, EXPIRES_AT_MS):
+    builder.PrependUint64Slot(7, EXPIRES_AT_MS, 0)
+
+def AddEXPIRES_AT_MS(builder, EXPIRES_AT_MS):
+    TNRAddEXPIRES_AT_MS(builder, EXPIRES_AT_MS)
+
+def TNRAddREVISION_SEQ(builder, REVISION_SEQ):
+    builder.PrependUint64Slot(8, REVISION_SEQ, 0)
+
+def AddREVISION_SEQ(builder, REVISION_SEQ):
+    TNRAddREVISION_SEQ(builder, REVISION_SEQ)
+
+def TNRAddSCOPE(builder, SCOPE):
+    builder.PrependUOffsetTRelativeSlot(9, flatbuffers.number_types.UOffsetTFlags.py_type(SCOPE), 0)
+
+def AddSCOPE(builder, SCOPE):
+    TNRAddSCOPE(builder, SCOPE)
+
 def TNREnd(builder):
     return builder.EndObject()
 
@@ -181,6 +248,10 @@ class TNRT(object):
         DELETED = False,
         PROVIDER_PEER_ID = None,
         PROVIDER_SIGNATURE = None,
+        SIGNATURE_ALGORITHM = None,
+        EXPIRES_AT_MS = 0,
+        REVISION_SEQ = 0,
+        SCOPE = None,
     ):
         self.NODE_ID = NODE_ID  # type: Optional[str]
         self.CREATED_AT = CREATED_AT  # type: int
@@ -188,6 +259,10 @@ class TNRT(object):
         self.DELETED = DELETED  # type: bool
         self.PROVIDER_PEER_ID = PROVIDER_PEER_ID  # type: Optional[str]
         self.PROVIDER_SIGNATURE = PROVIDER_SIGNATURE  # type: Optional[List[int]]
+        self.SIGNATURE_ALGORITHM = SIGNATURE_ALGORITHM  # type: Optional[str]
+        self.EXPIRES_AT_MS = EXPIRES_AT_MS  # type: int
+        self.REVISION_SEQ = REVISION_SEQ  # type: int
+        self.SCOPE = SCOPE  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -222,6 +297,10 @@ class TNRT(object):
                     self.PROVIDER_SIGNATURE.append(TNR.PROVIDER_SIGNATURE(i))
             else:
                 self.PROVIDER_SIGNATURE = TNR.PROVIDER_SIGNATUREAsNumpy()
+        self.SIGNATURE_ALGORITHM = TNR.SIGNATURE_ALGORITHM()
+        self.EXPIRES_AT_MS = TNR.EXPIRES_AT_MS()
+        self.REVISION_SEQ = TNR.REVISION_SEQ()
+        self.SCOPE = TNR.SCOPE()
 
     # TNRT
     def Pack(self, builder):
@@ -237,6 +316,10 @@ class TNRT(object):
                 for i in reversed(range(len(self.PROVIDER_SIGNATURE))):
                     builder.PrependUint8(self.PROVIDER_SIGNATURE[i])
                 PROVIDER_SIGNATURE = builder.EndVector()
+        if self.SIGNATURE_ALGORITHM is not None:
+            SIGNATURE_ALGORITHM = builder.CreateString(self.SIGNATURE_ALGORITHM)
+        if self.SCOPE is not None:
+            SCOPE = builder.CreateString(self.SCOPE)
         TNRStart(builder)
         if self.NODE_ID is not None:
             TNRAddNODE_ID(builder, NODE_ID)
@@ -247,5 +330,11 @@ class TNRT(object):
             TNRAddPROVIDER_PEER_ID(builder, PROVIDER_PEER_ID)
         if self.PROVIDER_SIGNATURE is not None:
             TNRAddPROVIDER_SIGNATURE(builder, PROVIDER_SIGNATURE)
+        if self.SIGNATURE_ALGORITHM is not None:
+            TNRAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM)
+        TNRAddEXPIRES_AT_MS(builder, self.EXPIRES_AT_MS)
+        TNRAddREVISION_SEQ(builder, self.REVISION_SEQ)
+        if self.SCOPE is not None:
+            TNRAddSCOPE(builder, SCOPE)
         TNR = TNREnd(builder)
         return TNR

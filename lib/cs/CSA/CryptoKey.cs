@@ -149,6 +149,10 @@ public struct CryptoKey : IFlatbufferObject
   public ArraySegment<byte>? GetENCODINGBytes() { return __p.__vector_as_arraysegment(22); }
 #endif
   public byte[] GetENCODINGArray() { return __p.__vector_as_array<byte>(22); }
+  /// Functional role of this key within the entity profile (separates
+  /// transport PeerID, root identity signing, encryption, and publication
+  /// signing keys). UNSPECIFIED when absent on legacy records.
+  public epmKeyRole KEY_ROLE { get { int o = __p.__offset(24); return o != 0 ? (epmKeyRole)__p.bb.GetSbyte(o + __p.bb_pos) : epmKeyRole.UNSPECIFIED; } }
 
   public static Offset<CryptoKey> CreateCryptoKey(FlatBufferBuilder builder,
       StringOffset PUBLIC_KEYOffset = default(StringOffset),
@@ -160,8 +164,9 @@ public struct CryptoKey : IFlatbufferObject
       KeyType KEY_TYPE = KeyType.Signing,
       StringOffset KEY_PATHOffset = default(StringOffset),
       StringOffset ALGORITHMOffset = default(StringOffset),
-      StringOffset ENCODINGOffset = default(StringOffset)) {
-    builder.StartTable(10);
+      StringOffset ENCODINGOffset = default(StringOffset),
+      epmKeyRole KEY_ROLE = epmKeyRole.UNSPECIFIED) {
+    builder.StartTable(11);
     CryptoKey.AddENCODING(builder, ENCODINGOffset);
     CryptoKey.AddALGORITHM(builder, ALGORITHMOffset);
     CryptoKey.AddKEY_PATH(builder, KEY_PATHOffset);
@@ -171,11 +176,12 @@ public struct CryptoKey : IFlatbufferObject
     CryptoKey.AddPRIVATE_KEY(builder, PRIVATE_KEYOffset);
     CryptoKey.AddXPUB(builder, XPUBOffset);
     CryptoKey.AddPUBLIC_KEY(builder, PUBLIC_KEYOffset);
+    CryptoKey.AddKEY_ROLE(builder, KEY_ROLE);
     CryptoKey.AddKEY_TYPE(builder, KEY_TYPE);
     return CryptoKey.EndCryptoKey(builder);
   }
 
-  public static void StartCryptoKey(FlatBufferBuilder builder) { builder.StartTable(10); }
+  public static void StartCryptoKey(FlatBufferBuilder builder) { builder.StartTable(11); }
   public static void AddPUBLIC_KEY(FlatBufferBuilder builder, StringOffset PUBLIC_KEYOffset) { builder.AddOffset(0, PUBLIC_KEYOffset.Value, 0); }
   public static void AddXPUB(FlatBufferBuilder builder, StringOffset XPUBOffset) { builder.AddOffset(1, XPUBOffset.Value, 0); }
   public static void AddPRIVATE_KEY(FlatBufferBuilder builder, StringOffset PRIVATE_KEYOffset) { builder.AddOffset(2, PRIVATE_KEYOffset.Value, 0); }
@@ -186,6 +192,7 @@ public struct CryptoKey : IFlatbufferObject
   public static void AddKEY_PATH(FlatBufferBuilder builder, StringOffset KEY_PATHOffset) { builder.AddOffset(7, KEY_PATHOffset.Value, 0); }
   public static void AddALGORITHM(FlatBufferBuilder builder, StringOffset ALGORITHMOffset) { builder.AddOffset(8, ALGORITHMOffset.Value, 0); }
   public static void AddENCODING(FlatBufferBuilder builder, StringOffset ENCODINGOffset) { builder.AddOffset(9, ENCODINGOffset.Value, 0); }
+  public static void AddKEY_ROLE(FlatBufferBuilder builder, epmKeyRole KEY_ROLE) { builder.AddSbyte(10, (sbyte)KEY_ROLE, 0); }
   public static Offset<CryptoKey> EndCryptoKey(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<CryptoKey>(o);
@@ -206,6 +213,7 @@ public struct CryptoKey : IFlatbufferObject
     _o.KEY_PATH = this.KEY_PATH;
     _o.ALGORITHM = this.ALGORITHM;
     _o.ENCODING = this.ENCODING;
+    _o.KEY_ROLE = this.KEY_ROLE;
   }
   public static Offset<CryptoKey> Pack(FlatBufferBuilder builder, CryptoKeyT _o) {
     if (_o == null) return default(Offset<CryptoKey>);
@@ -229,7 +237,8 @@ public struct CryptoKey : IFlatbufferObject
       _o.KEY_TYPE,
       _KEY_PATH,
       _ALGORITHM,
-      _ENCODING);
+      _ENCODING,
+      _o.KEY_ROLE);
   }
 }
 
@@ -245,6 +254,7 @@ public class CryptoKeyT
   public string KEY_PATH { get; set; }
   public string ALGORITHM { get; set; }
   public string ENCODING { get; set; }
+  public epmKeyRole KEY_ROLE { get; set; }
 
   public CryptoKeyT() {
     this.PUBLIC_KEY = null;
@@ -257,6 +267,7 @@ public class CryptoKeyT
     this.KEY_PATH = null;
     this.ALGORITHM = null;
     this.ENCODING = null;
+    this.KEY_ROLE = epmKeyRole.UNSPECIFIED;
   }
 }
 
@@ -276,6 +287,7 @@ static public class CryptoKeyVerify
       && verifier.VerifyString(tablePos, 18 /*KEY_PATH*/, false)
       && verifier.VerifyString(tablePos, 20 /*ALGORITHM*/, false)
       && verifier.VerifyString(tablePos, 22 /*ENCODING*/, false)
+      && verifier.VerifyField(tablePos, 24 /*KEY_ROLE*/, 1 /*epmKeyRole*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

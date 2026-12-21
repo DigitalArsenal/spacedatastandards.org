@@ -6,16 +6,18 @@ extern crate alloc;
 pub const ENUM_MIN_PVN_SOURCE_KIND: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_PVN_SOURCE_KIND: i8 = 4;
+pub const ENUM_MAX_PVN_SOURCE_KIND: i8 = 6;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_PVN_SOURCE_KIND: [pvnSourceKind; 5] = [
+pub const ENUM_VALUES_PVN_SOURCE_KIND: [pvnSourceKind; 7] = [
     pvnSourceKind::Unspecified,
     pvnSourceKind::ElementSet,
     pvnSourceKind::Ephemeris,
     pvnSourceKind::Observation,
     pvnSourceKind::Reference,
+    pvnSourceKind::Forecast,
+    pvnSourceKind::Model,
 ];
 
 /// What kind of data a source supplies.
@@ -36,15 +38,24 @@ impl pvnSourceKind {
     pub const Observation: Self = Self(3);
     /// Reference registers of sites and facilities (status, dates, identity)
     pub const Reference: Self = Self(4);
+    /// Forecasts: values a centre predicts for a time not yet observed. A record
+    /// that holds any forecast value is at most Forecast, never Observation.
+    pub const Forecast: Self = Self(5);
+    /// Modelled values: worked out from other values or a long mean, not
+    /// measured and not forecast by a centre. A record that holds any such value
+    /// is Model. The least observed kind a record holds names it.
+    pub const Model: Self = Self(6);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 4;
+    pub const ENUM_MAX: i8 = 6;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::Unspecified,
         Self::ElementSet,
         Self::Ephemeris,
         Self::Observation,
         Self::Reference,
+        Self::Forecast,
+        Self::Model,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -55,6 +66,8 @@ impl pvnSourceKind {
             Self::Ephemeris => Some("Ephemeris"),
             Self::Observation => Some("Observation"),
             Self::Reference => Some("Reference"),
+            Self::Forecast => Some("Forecast"),
+            Self::Model => Some("Model"),
             _ => None,
         }
     }

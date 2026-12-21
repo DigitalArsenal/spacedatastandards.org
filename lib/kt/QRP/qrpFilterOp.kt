@@ -15,5 +15,9 @@ class qrpFilterOp private constructor() {
         const val Gte: Byte = 5
         const val Contains: Byte = 6
         const val In: Byte = 7
+        /**
+         * Prefix match (e.g., binary routing-tag prefix lookup).
+         */
+        const val Prefix: Byte = 8
     }
 }

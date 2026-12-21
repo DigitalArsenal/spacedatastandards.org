@@ -1,5 +1,5 @@
-// Hash: e2222c0c37ba00ea4192a2ecedad7f9f16b21030680693f462a70591d7937beb
-// Version: 1.0.11
+// Hash: c664f4974cce0d0b9ea26c3e95f04f045a789ab558a993f58676730698c8464d
+// Version: 1.0.12
 // -----------------------------------END_HEADER
 include "../CVR/main.fbs";
 include "../PVN/main.fbs";
@@ -50,6 +50,40 @@ enum dpmTransportKind : byte {
   SDN_QUERY,
   /// Asset bytes are resolved by another protocol named in TRANSPORT_PROTOCOL.
   OTHER
+}
+
+/// Pluggable storage backend hosting the dataset publication artifacts.
+/// ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+enum dpmStorageBackend : byte {
+  /// Not stated (legacy manifests or transport-inferred)
+  UNSPECIFIED = 0,
+  /// IPFS Kubo / IPLD blockstore node
+  KUBO = 1,
+  /// Cloudflare R2 object storage
+  R2 = 2,
+  /// S3-compatible object storage
+  S3 = 3,
+  /// HTTP/HTTPS CDN gateway
+  CDN_GATEWAY = 4,
+  /// Google Drive backend
+  GOOGLE_DRIVE = 5,
+  /// Direct SDN peer node storage
+  PEER_NODE = 6
+}
+
+/// Access policy governing who may fetch or decrypt the publication artifacts.
+/// ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+enum dpmAccessPolicy : byte {
+  /// Not stated (legacy manifests)
+  UNSPECIFIED = 0,
+  /// Private end-to-end encrypted (keyed only to named recipients)
+  PRIVATE_E2EE = 1,
+  /// Organization cluster / TreeKEM group access ($OGR)
+  ORG_CLUSTER = 2,
+  /// Marketplace / grant-mediated access ($ACL)
+  ACL_GRANTED = 3,
+  /// Publicly retrievable via open gateway
+  PUBLIC_GATEWAY = 4
 }
 
 /// Completeness-capable signed index over a dataset update.
@@ -321,6 +355,16 @@ table DPM {
   PROVIDER_SIGNATURE: [ubyte];
   /// Signature algorithm, e.g. Ed25519.
   SIGNATURE_TYPE: string;
+  /// Pluggable storage backend hosting the manifest's artifacts.
+  STORAGE_BACKEND: dpmStorageBackend = UNSPECIFIED;
+  /// Access policy governing artifact retrieval and decryption.
+  ACCESS_POLICY: dpmAccessPolicy = UNSPECIFIED;
+  /// Unix timestamp in milliseconds after which this manifest expires; 0 = unset.
+  EXPIRES_AT_MS: uint64;
+  /// Monotonically increasing publication revision sequence number (anti-rollback).
+  REVISION_SEQ: uint64;
+  /// True when this manifest revision explicitly revokes/withdraws the update.
+  REVOKED: bool = false;
 }
 
 root_type DPM;

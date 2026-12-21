@@ -420,6 +420,59 @@ class PUR : Table() {
         }
     val providerSignatureAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(66, 1)
     fun providerSignatureInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 66, 1)
+    /**
+     * Payment gateway / processor identifier (e.g., "stripe", "adyen", "paypal")
+     * for Gateway Token Mode fiat settlement.
+     */
+    val paymentProviderId : String?
+        get() {
+            val o = __offset(68)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val paymentProviderIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(68, 1)
+    fun paymentProviderIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 68, 1)
+    /**
+     * Signature algorithm that produced `BUYER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+     * Absent means ed25519 for legacy purchase requests.
+     */
+    val buyerSignatureAlgorithm : String?
+        get() {
+            val o = __offset(70)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val buyerSignatureAlgorithmAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(70, 1)
+    fun buyerSignatureAlgorithmInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 70, 1)
+    /**
+     * Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+     * Absent means ed25519 for legacy purchase responses.
+     */
+    val providerSignatureAlgorithm : String?
+        get() {
+            val o = __offset(72)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val providerSignatureAlgorithmAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(72, 1)
+    fun providerSignatureAlgorithmInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 72, 1)
+    /**
+     * Monotonically increasing revision sequence number for anti-rollback enforcement.
+     */
+    val revisionSeq : ULong
+        get() {
+            val o = __offset(74)
+            return if(o != 0) bb.getLong(o + bb_pos).toULong() else 0UL
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsPUR(_bb: ByteBuffer): PUR = getRootAsPUR(_bb, PUR())
@@ -428,8 +481,9 @@ class PUR : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun PURBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$PUR")
-        fun createPUR(builder: FlatBufferBuilder, requestIdOffset: Int, listingIdOffset: Int, tierNameOffset: Int, buyerPeerIdOffset: Int, buyerEncryptionPubkeyOffset: Int, paymentMethod: Byte, paymentAmount: ULong, paymentCurrencyOffset: Int, paymentTxHashOffset: Int, paymentChainOffset: Int, paymentReferenceOffset: Int, buyerSignatureOffset: Int, timestamp: ULong, keyAlgorithmOffset: Int, buyerEmailOffset: Int, senderAddressOffset: Int, confirmationBlock: ULong, paymentIntentIdOffset: Int, creditsTransactionIdOffset: Int, status: Byte, statusMessageOffset: Int, createdAt: ULong, updatedAt: ULong, paymentDeadline: ULong, paymentConfirmedAt: ULong, grantIssuedAt: ULong, grantIdOffset: Int, providerPeerIdOffset: Int, providerAcknowledgedAt: ULong, preferredDeliveryMethodOffset: Int, webhookUrlOffset: Int, providerSignatureOffset: Int) : Int {
-            builder.startTable(32)
+        fun createPUR(builder: FlatBufferBuilder, requestIdOffset: Int, listingIdOffset: Int, tierNameOffset: Int, buyerPeerIdOffset: Int, buyerEncryptionPubkeyOffset: Int, paymentMethod: Byte, paymentAmount: ULong, paymentCurrencyOffset: Int, paymentTxHashOffset: Int, paymentChainOffset: Int, paymentReferenceOffset: Int, buyerSignatureOffset: Int, timestamp: ULong, keyAlgorithmOffset: Int, buyerEmailOffset: Int, senderAddressOffset: Int, confirmationBlock: ULong, paymentIntentIdOffset: Int, creditsTransactionIdOffset: Int, status: Byte, statusMessageOffset: Int, createdAt: ULong, updatedAt: ULong, paymentDeadline: ULong, paymentConfirmedAt: ULong, grantIssuedAt: ULong, grantIdOffset: Int, providerPeerIdOffset: Int, providerAcknowledgedAt: ULong, preferredDeliveryMethodOffset: Int, webhookUrlOffset: Int, providerSignatureOffset: Int, paymentProviderIdOffset: Int, buyerSignatureAlgorithmOffset: Int, providerSignatureAlgorithmOffset: Int, revisionSeq: ULong) : Int {
+            builder.startTable(36)
+            addREVISIONSEQ(builder, revisionSeq)
             addPROVIDERACKNOWLEDGEDAT(builder, providerAcknowledgedAt)
             addGRANTISSUEDAT(builder, grantIssuedAt)
             addPAYMENTCONFIRMEDAT(builder, paymentConfirmedAt)
@@ -439,6 +493,9 @@ class PUR : Table() {
             addCONFIRMATIONBLOCK(builder, confirmationBlock)
             addTIMESTAMP(builder, timestamp)
             addPAYMENTAMOUNT(builder, paymentAmount)
+            addPROVIDERSIGNATUREALGORITHM(builder, providerSignatureAlgorithmOffset)
+            addBUYERSIGNATUREALGORITHM(builder, buyerSignatureAlgorithmOffset)
+            addPAYMENTPROVIDERID(builder, paymentProviderIdOffset)
             addPROVIDERSIGNATURE(builder, providerSignatureOffset)
             addWEBHOOKURL(builder, webhookUrlOffset)
             addPREFERREDDELIVERYMETHOD(builder, preferredDeliveryMethodOffset)
@@ -464,7 +521,7 @@ class PUR : Table() {
             addPAYMENTMETHOD(builder, paymentMethod)
             return endPUR(builder)
         }
-        fun startPUR(builder: FlatBufferBuilder) = builder.startTable(32)
+        fun startPUR(builder: FlatBufferBuilder) = builder.startTable(36)
         fun addREQUESTID(builder: FlatBufferBuilder, requestId: Int) = builder.addOffset(0, requestId, 0)
         fun addLISTINGID(builder: FlatBufferBuilder, listingId: Int) = builder.addOffset(1, listingId, 0)
         fun addTIERNAME(builder: FlatBufferBuilder, tierName: Int) = builder.addOffset(2, tierName, 0)
@@ -524,6 +581,10 @@ class PUR : Table() {
             return builder.endVector()
         }
         fun startProviderSignatureVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
+        fun addPAYMENTPROVIDERID(builder: FlatBufferBuilder, paymentProviderId: Int) = builder.addOffset(32, paymentProviderId, 0)
+        fun addBUYERSIGNATUREALGORITHM(builder: FlatBufferBuilder, buyerSignatureAlgorithm: Int) = builder.addOffset(33, buyerSignatureAlgorithm, 0)
+        fun addPROVIDERSIGNATUREALGORITHM(builder: FlatBufferBuilder, providerSignatureAlgorithm: Int) = builder.addOffset(34, providerSignatureAlgorithm, 0)
+        fun addREVISIONSEQ(builder: FlatBufferBuilder, revisionSeq: ULong) = builder.addLong(35, revisionSeq.toLong(), 0)
         fun endPUR(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

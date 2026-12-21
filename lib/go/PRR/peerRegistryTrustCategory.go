@@ -9,6 +9,14 @@ import "strconv"
 /// PRR records describe one libp2p peer entry in a node's local peer registry.
 /// The current registry is a projection over the latest PRR records by PEER_ID,
 /// with deleted records acting as tombstones.
+/// Trust category assigned to a peer in the local peer registry.
+/// ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+/// Ordinals 0..4 align with PGP ownertrust: Untrusted (0 / Unknown), Limited
+/// (1 / Marginal), Standard (2), Trusted (3 / Full), Admin (4). Ultimate (5)
+/// represents root/node/hardware-attested Tier 5 trust, and Never (6)
+/// represents explicit fail-closed distrust (hard veto). Producers mapping
+/// internal negative sentinels (such as -1 for Never) MUST serialize Never as
+/// ordinal 6 and NEVER write out-of-domain ordinals into `TRUST_LEVEL`.
 type peerRegistryTrustCategory int8
 
 const (
@@ -17,6 +25,10 @@ const (
 	peerRegistryTrustCategoryStandard  peerRegistryTrustCategory = 2
 	peerRegistryTrustCategoryTrusted   peerRegistryTrustCategory = 3
 	peerRegistryTrustCategoryAdmin     peerRegistryTrustCategory = 4
+	/// Ultimate/root trust (node's own identity or hardware-attested Tier 5).
+	peerRegistryTrustCategoryUltimate  peerRegistryTrustCategory = 5
+	/// Deliberate explicit distrust (PGP ownertrust "n"): hard fail-closed veto.
+	peerRegistryTrustCategoryNever     peerRegistryTrustCategory = 6
 )
 
 var EnumNamespeerRegistryTrustCategory = map[peerRegistryTrustCategory]string{
@@ -25,6 +37,8 @@ var EnumNamespeerRegistryTrustCategory = map[peerRegistryTrustCategory]string{
 	peerRegistryTrustCategoryStandard:  "Standard",
 	peerRegistryTrustCategoryTrusted:   "Trusted",
 	peerRegistryTrustCategoryAdmin:     "Admin",
+	peerRegistryTrustCategoryUltimate:  "Ultimate",
+	peerRegistryTrustCategoryNever:     "Never",
 }
 
 var EnumValuespeerRegistryTrustCategory = map[string]peerRegistryTrustCategory{
@@ -33,6 +47,8 @@ var EnumValuespeerRegistryTrustCategory = map[string]peerRegistryTrustCategory{
 	"Standard":  peerRegistryTrustCategoryStandard,
 	"Trusted":   peerRegistryTrustCategoryTrusted,
 	"Admin":     peerRegistryTrustCategoryAdmin,
+	"Ultimate":  peerRegistryTrustCategoryUltimate,
+	"Never":     peerRegistryTrustCategoryNever,
 }
 
 func (v peerRegistryTrustCategory) String() string {

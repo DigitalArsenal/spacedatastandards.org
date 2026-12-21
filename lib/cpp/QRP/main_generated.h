@@ -28,6 +28,9 @@ struct QRPRowBuilder;
 struct QRPTable;
 struct QRPTableBuilder;
 
+struct QRPRoutingTag;
+struct QRPRoutingTagBuilder;
+
 struct QRP;
 struct QRPBuilder;
 
@@ -139,11 +142,13 @@ enum qrpFilterOp : int8_t {
   qrpFilterOp_Gte = 5,
   qrpFilterOp_Contains = 6,
   qrpFilterOp_In = 7,
+  /// Prefix match (e.g., binary routing-tag prefix lookup).
+  qrpFilterOp_Prefix = 8,
   qrpFilterOp_MIN = qrpFilterOp_Eq,
-  qrpFilterOp_MAX = qrpFilterOp_In
+  qrpFilterOp_MAX = qrpFilterOp_Prefix
 };
 
-inline const qrpFilterOp (&EnumValuesqrpFilterOp())[8] {
+inline const qrpFilterOp (&EnumValuesqrpFilterOp())[9] {
   static const qrpFilterOp values[] = {
     qrpFilterOp_Eq,
     qrpFilterOp_Ne,
@@ -152,13 +157,14 @@ inline const qrpFilterOp (&EnumValuesqrpFilterOp())[8] {
     qrpFilterOp_Gt,
     qrpFilterOp_Gte,
     qrpFilterOp_Contains,
-    qrpFilterOp_In
+    qrpFilterOp_In,
+    qrpFilterOp_Prefix
   };
   return values;
 }
 
 inline const char * const *EnumNamesqrpFilterOp() {
-  static const char * const names[9] = {
+  static const char * const names[10] = {
     "Eq",
     "Ne",
     "Lt",
@@ -167,13 +173,14 @@ inline const char * const *EnumNamesqrpFilterOp() {
     "Gte",
     "Contains",
     "In",
+    "Prefix",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameqrpFilterOp(qrpFilterOp e) {
-  if (::flatbuffers::IsOutRange(e, qrpFilterOp_Eq, qrpFilterOp_In)) return "";
+  if (::flatbuffers::IsOutRange(e, qrpFilterOp_Eq, qrpFilterOp_Prefix)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesqrpFilterOp()[index];
 }
@@ -787,6 +794,110 @@ inline ::flatbuffers::Offset<QRPTable> CreateQRPTableDirect(
       COLUMNS__);
 }
 
+/// Authenticated binary routing entry for account/home-node discovery.
+/// Binds a binary lookup tag to a user-signed routing lease and home-node hints
+/// so backbone routers reject unauthenticated or hijacked shards and clients
+/// verify routing replies cryptographically.
+struct QRPRoutingTag FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef QRPRoutingTagBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_TAG = 4,
+    VT_LEASE_BYTES = 6,
+    VT_HOME_NODE_EPM_CID = 8,
+    VT_MULTIADDRS = 10
+  };
+  /// Binary routing tag or prefix (e.g., keyed/salted lookup tag bytes).
+  const ::flatbuffers::Vector<uint8_t> *TAG() const {
+    return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_TAG);
+  }
+  /// User-signed routing lease bytes (`UserSignedRoutingLease`), verifiable
+  /// against the account's root `$EPM`.
+  const ::flatbuffers::Vector<uint8_t> *LEASE_BYTES() const {
+    return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_LEASE_BYTES);
+  }
+  /// IPFS CID of the home node's signed `$EPM`.
+  const ::flatbuffers::String *HOME_NODE_EPM_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_HOME_NODE_EPM_CID);
+  }
+  /// Known libp2p multiaddresses for reaching the home node.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *MULTIADDRS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_MULTIADDRS);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_TAG) &&
+           verifier.VerifyVector(TAG()) &&
+           VerifyOffset(verifier, VT_LEASE_BYTES) &&
+           verifier.VerifyVector(LEASE_BYTES()) &&
+           VerifyOffset(verifier, VT_HOME_NODE_EPM_CID) &&
+           verifier.VerifyString(HOME_NODE_EPM_CID()) &&
+           VerifyOffset(verifier, VT_MULTIADDRS) &&
+           verifier.VerifyVector(MULTIADDRS()) &&
+           verifier.VerifyVectorOfStrings(MULTIADDRS()) &&
+           verifier.EndTable();
+  }
+};
+
+struct QRPRoutingTagBuilder {
+  typedef QRPRoutingTag Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_TAG(::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> TAG) {
+    fbb_.AddOffset(QRPRoutingTag::VT_TAG, TAG);
+  }
+  void add_LEASE_BYTES(::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> LEASE_BYTES) {
+    fbb_.AddOffset(QRPRoutingTag::VT_LEASE_BYTES, LEASE_BYTES);
+  }
+  void add_HOME_NODE_EPM_CID(::flatbuffers::Offset<::flatbuffers::String> HOME_NODE_EPM_CID) {
+    fbb_.AddOffset(QRPRoutingTag::VT_HOME_NODE_EPM_CID, HOME_NODE_EPM_CID);
+  }
+  void add_MULTIADDRS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> MULTIADDRS) {
+    fbb_.AddOffset(QRPRoutingTag::VT_MULTIADDRS, MULTIADDRS);
+  }
+  explicit QRPRoutingTagBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<QRPRoutingTag> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<QRPRoutingTag>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<QRPRoutingTag> CreateQRPRoutingTag(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> TAG = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> LEASE_BYTES = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> HOME_NODE_EPM_CID = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> MULTIADDRS = 0) {
+  QRPRoutingTagBuilder builder_(_fbb);
+  builder_.add_MULTIADDRS(MULTIADDRS);
+  builder_.add_HOME_NODE_EPM_CID(HOME_NODE_EPM_CID);
+  builder_.add_LEASE_BYTES(LEASE_BYTES);
+  builder_.add_TAG(TAG);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<QRPRoutingTag> CreateQRPRoutingTagDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const std::vector<uint8_t> *TAG = nullptr,
+    const std::vector<uint8_t> *LEASE_BYTES = nullptr,
+    const char *HOME_NODE_EPM_CID = nullptr,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *MULTIADDRS = nullptr) {
+  auto TAG__ = TAG ? _fbb.CreateVector<uint8_t>(*TAG) : 0;
+  auto LEASE_BYTES__ = LEASE_BYTES ? _fbb.CreateVector<uint8_t>(*LEASE_BYTES) : 0;
+  auto HOME_NODE_EPM_CID__ = HOME_NODE_EPM_CID ? _fbb.CreateString(HOME_NODE_EPM_CID) : 0;
+  auto MULTIADDRS__ = MULTIADDRS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*MULTIADDRS) : 0;
+  return CreateQRPRoutingTag(
+      _fbb,
+      TAG__,
+      LEASE_BYTES__,
+      HOME_NODE_EPM_CID__,
+      MULTIADDRS__);
+}
+
 /// Query Page - request, page header or error frame.
 struct QRP FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef QRPBuilder Builder;
@@ -841,7 +952,12 @@ struct QRP FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_BODY_REF_TOKEN = 98,
     VT_BODY_REF_SIZE = 100,
     VT_RESUME_CURSOR = 102,
-    VT_FOLLOW = 104
+    VT_FOLLOW = 104,
+    VT_ROUTING_TAGS = 106,
+    VT_NONCE = 108,
+    VT_EXPIRES_AT_MS = 110,
+    VT_SIGNATURE_ALGORITHM = 112,
+    VT_SIGNATURE = 114
   };
   qrpKind KIND() const {
     return static_cast<qrpKind>(GetField<int8_t>(VT_KIND, 0));
@@ -1048,6 +1164,28 @@ struct QRP FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   bool FOLLOW() const {
     return GetField<uint8_t>(VT_FOLLOW, 0) != 0;
   }
+  /// Authenticated binary routing tags and user-signed routing leases for
+  /// account/home-node lookup requests and signed routing replies.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<QRPRoutingTag>> *ROUTING_TAGS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<QRPRoutingTag>> *>(VT_ROUTING_TAGS);
+  }
+  /// Random anti-replay challenge nonce bound into `SIGNATURE`.
+  const ::flatbuffers::Vector<uint8_t> *NONCE() const {
+    return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_NONCE);
+  }
+  /// Unix timestamp in milliseconds after which this signed frame expires;
+  /// 0 = no expiry stated.
+  uint64_t EXPIRES_AT_MS() const {
+    return GetField<uint64_t>(VT_EXPIRES_AT_MS, 0);
+  }
+  /// Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+  const ::flatbuffers::String *SIGNATURE_ALGORITHM() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SIGNATURE_ALGORITHM);
+  }
+  /// Cryptographic signature over the canonical QRP frame.
+  const ::flatbuffers::Vector<uint8_t> *SIGNATURE() const {
+    return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_SIGNATURE);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1130,6 +1268,16 @@ struct QRP FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_RESUME_CURSOR) &&
            verifier.VerifyString(RESUME_CURSOR()) &&
            VerifyField<uint8_t>(verifier, VT_FOLLOW, 1) &&
+           VerifyOffset(verifier, VT_ROUTING_TAGS) &&
+           verifier.VerifyVector(ROUTING_TAGS()) &&
+           verifier.VerifyVectorOfTables(ROUTING_TAGS()) &&
+           VerifyOffset(verifier, VT_NONCE) &&
+           verifier.VerifyVector(NONCE()) &&
+           VerifyField<uint64_t>(verifier, VT_EXPIRES_AT_MS, 8) &&
+           VerifyOffset(verifier, VT_SIGNATURE_ALGORITHM) &&
+           verifier.VerifyString(SIGNATURE_ALGORITHM()) &&
+           VerifyOffset(verifier, VT_SIGNATURE) &&
+           verifier.VerifyVector(SIGNATURE()) &&
            verifier.EndTable();
   }
 };
@@ -1291,6 +1439,21 @@ struct QRPBuilder {
   void add_FOLLOW(bool FOLLOW) {
     fbb_.AddElement<uint8_t>(QRP::VT_FOLLOW, static_cast<uint8_t>(FOLLOW), 0);
   }
+  void add_ROUTING_TAGS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<QRPRoutingTag>>> ROUTING_TAGS) {
+    fbb_.AddOffset(QRP::VT_ROUTING_TAGS, ROUTING_TAGS);
+  }
+  void add_NONCE(::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> NONCE) {
+    fbb_.AddOffset(QRP::VT_NONCE, NONCE);
+  }
+  void add_EXPIRES_AT_MS(uint64_t EXPIRES_AT_MS) {
+    fbb_.AddElement<uint64_t>(QRP::VT_EXPIRES_AT_MS, EXPIRES_AT_MS, 0);
+  }
+  void add_SIGNATURE_ALGORITHM(::flatbuffers::Offset<::flatbuffers::String> SIGNATURE_ALGORITHM) {
+    fbb_.AddOffset(QRP::VT_SIGNATURE_ALGORITHM, SIGNATURE_ALGORITHM);
+  }
+  void add_SIGNATURE(::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> SIGNATURE) {
+    fbb_.AddOffset(QRP::VT_SIGNATURE, SIGNATURE);
+  }
   explicit QRPBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1354,8 +1517,14 @@ inline ::flatbuffers::Offset<QRP> CreateQRP(
     uint64_t BODY_REF_TOKEN = 0,
     uint64_t BODY_REF_SIZE = 0,
     ::flatbuffers::Offset<::flatbuffers::String> RESUME_CURSOR = 0,
-    bool FOLLOW = false) {
+    bool FOLLOW = false,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<QRPRoutingTag>>> ROUTING_TAGS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> NONCE = 0,
+    uint64_t EXPIRES_AT_MS = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SIGNATURE_ALGORITHM = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> SIGNATURE = 0) {
   QRPBuilder builder_(_fbb);
+  builder_.add_EXPIRES_AT_MS(EXPIRES_AT_MS);
   builder_.add_BODY_REF_SIZE(BODY_REF_SIZE);
   builder_.add_BODY_REF_TOKEN(BODY_REF_TOKEN);
   builder_.add_MAX_BYTES(MAX_BYTES);
@@ -1368,6 +1537,10 @@ inline ::flatbuffers::Offset<QRP> CreateQRP(
   builder_.add_TOTAL_COUNT(TOTAL_COUNT);
   builder_.add_TO_EPOCH_MS(TO_EPOCH_MS);
   builder_.add_FROM_EPOCH_MS(FROM_EPOCH_MS);
+  builder_.add_SIGNATURE(SIGNATURE);
+  builder_.add_SIGNATURE_ALGORITHM(SIGNATURE_ALGORITHM);
+  builder_.add_NONCE(NONCE);
+  builder_.add_ROUTING_TAGS(ROUTING_TAGS);
   builder_.add_RESUME_CURSOR(RESUME_CURSOR);
   builder_.add_MAX_ELAPSED_MS(MAX_ELAPSED_MS);
   builder_.add_TABLES(TABLES);
@@ -1462,7 +1635,12 @@ inline ::flatbuffers::Offset<QRP> CreateQRPDirect(
     uint64_t BODY_REF_TOKEN = 0,
     uint64_t BODY_REF_SIZE = 0,
     const char *RESUME_CURSOR = nullptr,
-    bool FOLLOW = false) {
+    bool FOLLOW = false,
+    const std::vector<::flatbuffers::Offset<QRPRoutingTag>> *ROUTING_TAGS = nullptr,
+    const std::vector<uint8_t> *NONCE = nullptr,
+    uint64_t EXPIRES_AT_MS = 0,
+    const char *SIGNATURE_ALGORITHM = nullptr,
+    const std::vector<uint8_t> *SIGNATURE = nullptr) {
   auto ERROR_CODE__ = ERROR_CODE ? _fbb.CreateString(ERROR_CODE) : 0;
   auto MESSAGE__ = MESSAGE ? _fbb.CreateString(MESSAGE) : 0;
   auto SCHEMA_NAME__ = SCHEMA_NAME ? _fbb.CreateString(SCHEMA_NAME) : 0;
@@ -1486,6 +1664,10 @@ inline ::flatbuffers::Offset<QRP> CreateQRPDirect(
   auto ROWS__ = ROWS ? _fbb.CreateVector<::flatbuffers::Offset<QRPRow>>(*ROWS) : 0;
   auto TABLES__ = TABLES ? _fbb.CreateVector<::flatbuffers::Offset<QRPTable>>(*TABLES) : 0;
   auto RESUME_CURSOR__ = RESUME_CURSOR ? _fbb.CreateString(RESUME_CURSOR) : 0;
+  auto ROUTING_TAGS__ = ROUTING_TAGS ? _fbb.CreateVector<::flatbuffers::Offset<QRPRoutingTag>>(*ROUTING_TAGS) : 0;
+  auto NONCE__ = NONCE ? _fbb.CreateVector<uint8_t>(*NONCE) : 0;
+  auto SIGNATURE_ALGORITHM__ = SIGNATURE_ALGORITHM ? _fbb.CreateString(SIGNATURE_ALGORITHM) : 0;
+  auto SIGNATURE__ = SIGNATURE ? _fbb.CreateVector<uint8_t>(*SIGNATURE) : 0;
   return CreateQRP(
       _fbb,
       KIND,
@@ -1538,7 +1720,12 @@ inline ::flatbuffers::Offset<QRP> CreateQRPDirect(
       BODY_REF_TOKEN,
       BODY_REF_SIZE,
       RESUME_CURSOR__,
-      FOLLOW);
+      FOLLOW,
+      ROUTING_TAGS__,
+      NONCE__,
+      EXPIRES_AT_MS,
+      SIGNATURE_ALGORITHM__,
+      SIGNATURE__);
 }
 
 inline const QRP *GetQRP(const void *buf) {

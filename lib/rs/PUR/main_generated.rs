@@ -178,6 +178,10 @@ impl<'a> PUR<'a> {
     pub const VT_PREFERRED_DELIVERY_METHOD: ::flatbuffers::VOffsetT = 62;
     pub const VT_WEBHOOK_URL: ::flatbuffers::VOffsetT = 64;
     pub const VT_PROVIDER_SIGNATURE: ::flatbuffers::VOffsetT = 66;
+    pub const VT_PAYMENT_PROVIDER_ID: ::flatbuffers::VOffsetT = 68;
+    pub const VT_BUYER_SIGNATURE_ALGORITHM: ::flatbuffers::VOffsetT = 70;
+    pub const VT_PROVIDER_SIGNATURE_ALGORITHM: ::flatbuffers::VOffsetT = 72;
+    pub const VT_REVISION_SEQ: ::flatbuffers::VOffsetT = 74;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -190,6 +194,7 @@ impl<'a> PUR<'a> {
         args: &'args PURArgs<'args>
     ) -> ::flatbuffers::WIPOffset<PUR<'bldr>> {
         let mut builder = PURBuilder::new(_fbb);
+        builder.add_REVISION_SEQ(args.REVISION_SEQ);
         builder.add_PROVIDER_ACKNOWLEDGED_AT(args.PROVIDER_ACKNOWLEDGED_AT);
         builder.add_GRANT_ISSUED_AT(args.GRANT_ISSUED_AT);
         builder.add_PAYMENT_CONFIRMED_AT(args.PAYMENT_CONFIRMED_AT);
@@ -199,6 +204,9 @@ impl<'a> PUR<'a> {
         builder.add_CONFIRMATION_BLOCK(args.CONFIRMATION_BLOCK);
         builder.add_TIMESTAMP(args.TIMESTAMP);
         builder.add_PAYMENT_AMOUNT(args.PAYMENT_AMOUNT);
+        if let Some(x) = args.PROVIDER_SIGNATURE_ALGORITHM { builder.add_PROVIDER_SIGNATURE_ALGORITHM(x); }
+        if let Some(x) = args.BUYER_SIGNATURE_ALGORITHM { builder.add_BUYER_SIGNATURE_ALGORITHM(x); }
+        if let Some(x) = args.PAYMENT_PROVIDER_ID { builder.add_PAYMENT_PROVIDER_ID(x); }
         if let Some(x) = args.PROVIDER_SIGNATURE { builder.add_PROVIDER_SIGNATURE(x); }
         if let Some(x) = args.WEBHOOK_URL { builder.add_WEBHOOK_URL(x); }
         if let Some(x) = args.PREFERRED_DELIVERY_METHOD { builder.add_PREFERRED_DELIVERY_METHOD(x); }
@@ -304,6 +312,16 @@ impl<'a> PUR<'a> {
         let PROVIDER_SIGNATURE = self.PROVIDER_SIGNATURE().map(|x| {
             x.into_iter().collect()
         });
+        let PAYMENT_PROVIDER_ID = self.PAYMENT_PROVIDER_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let BUYER_SIGNATURE_ALGORITHM = self.BUYER_SIGNATURE_ALGORITHM().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let PROVIDER_SIGNATURE_ALGORITHM = self.PROVIDER_SIGNATURE_ALGORITHM().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let REVISION_SEQ = self.REVISION_SEQ();
         PURT {
             REQUEST_ID,
             LISTING_ID,
@@ -337,6 +355,10 @@ impl<'a> PUR<'a> {
             PREFERRED_DELIVERY_METHOD,
             WEBHOOK_URL,
             PROVIDER_SIGNATURE,
+            PAYMENT_PROVIDER_ID,
+            BUYER_SIGNATURE_ALGORITHM,
+            PROVIDER_SIGNATURE_ALGORITHM,
+            REVISION_SEQ,
         }
     }
 
@@ -627,6 +649,45 @@ impl<'a> PUR<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, u8>>>(PUR::VT_PROVIDER_SIGNATURE, None)}
     }
+
+    /// Payment gateway / processor identifier (e.g., "stripe", "adyen", "paypal")
+    /// for Gateway Token Mode fiat settlement.
+    #[inline]
+    pub fn PAYMENT_PROVIDER_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PUR::VT_PAYMENT_PROVIDER_ID, None)}
+    }
+
+    /// Signature algorithm that produced `BUYER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+    /// Absent means ed25519 for legacy purchase requests.
+    #[inline]
+    pub fn BUYER_SIGNATURE_ALGORITHM(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PUR::VT_BUYER_SIGNATURE_ALGORITHM, None)}
+    }
+
+    /// Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+    /// Absent means ed25519 for legacy purchase responses.
+    #[inline]
+    pub fn PROVIDER_SIGNATURE_ALGORITHM(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PUR::VT_PROVIDER_SIGNATURE_ALGORITHM, None)}
+    }
+
+    /// Monotonically increasing revision sequence number for anti-rollback enforcement.
+    #[inline]
+    pub fn REVISION_SEQ(&self) -> u64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u64>(PUR::VT_REVISION_SEQ, Some(0)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PUR<'_> {
@@ -667,6 +728,10 @@ impl ::flatbuffers::Verifiable for PUR<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PREFERRED_DELIVERY_METHOD", Self::VT_PREFERRED_DELIVERY_METHOD, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("WEBHOOK_URL", Self::VT_WEBHOOK_URL, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("PROVIDER_SIGNATURE", Self::VT_PROVIDER_SIGNATURE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PAYMENT_PROVIDER_ID", Self::VT_PAYMENT_PROVIDER_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("BUYER_SIGNATURE_ALGORITHM", Self::VT_BUYER_SIGNATURE_ALGORITHM, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PROVIDER_SIGNATURE_ALGORITHM", Self::VT_PROVIDER_SIGNATURE_ALGORITHM, false)?
+            .visit_field::<u64>("REVISION_SEQ", Self::VT_REVISION_SEQ, false)?
             .finish();
         Ok(())
     }
@@ -705,6 +770,10 @@ pub struct PURArgs<'a> {
     pub PREFERRED_DELIVERY_METHOD: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub WEBHOOK_URL: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub PROVIDER_SIGNATURE: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
+    pub PAYMENT_PROVIDER_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub BUYER_SIGNATURE_ALGORITHM: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PROVIDER_SIGNATURE_ALGORITHM: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub REVISION_SEQ: u64,
 }
 
 impl<'a> Default for PURArgs<'a> {
@@ -743,6 +812,10 @@ impl<'a> Default for PURArgs<'a> {
             PREFERRED_DELIVERY_METHOD: None,
             WEBHOOK_URL: None,
             PROVIDER_SIGNATURE: None,
+            PAYMENT_PROVIDER_ID: None,
+            BUYER_SIGNATURE_ALGORITHM: None,
+            PROVIDER_SIGNATURE_ALGORITHM: None,
+            REVISION_SEQ: 0,
         }
     }
 }
@@ -914,6 +987,26 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PURBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_PAYMENT_PROVIDER_ID(&mut self, PAYMENT_PROVIDER_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PUR::VT_PAYMENT_PROVIDER_ID, PAYMENT_PROVIDER_ID);
+    }
+
+    #[inline]
+    pub fn add_BUYER_SIGNATURE_ALGORITHM(&mut self, BUYER_SIGNATURE_ALGORITHM: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PUR::VT_BUYER_SIGNATURE_ALGORITHM, BUYER_SIGNATURE_ALGORITHM);
+    }
+
+    #[inline]
+    pub fn add_PROVIDER_SIGNATURE_ALGORITHM(&mut self, PROVIDER_SIGNATURE_ALGORITHM: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PUR::VT_PROVIDER_SIGNATURE_ALGORITHM, PROVIDER_SIGNATURE_ALGORITHM);
+    }
+
+    #[inline]
+    pub fn add_REVISION_SEQ(&mut self, REVISION_SEQ: u64) {
+        self.fbb_.push_slot::<u64>(PUR::VT_REVISION_SEQ, REVISION_SEQ, 0);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PURBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PURBuilder {
@@ -968,6 +1061,10 @@ impl ::core::fmt::Debug for PUR<'_> {
         ds.field("PREFERRED_DELIVERY_METHOD", &self.PREFERRED_DELIVERY_METHOD());
         ds.field("WEBHOOK_URL", &self.WEBHOOK_URL());
         ds.field("PROVIDER_SIGNATURE", &self.PROVIDER_SIGNATURE());
+        ds.field("PAYMENT_PROVIDER_ID", &self.PAYMENT_PROVIDER_ID());
+        ds.field("BUYER_SIGNATURE_ALGORITHM", &self.BUYER_SIGNATURE_ALGORITHM());
+        ds.field("PROVIDER_SIGNATURE_ALGORITHM", &self.PROVIDER_SIGNATURE_ALGORITHM());
+        ds.field("REVISION_SEQ", &self.REVISION_SEQ());
         ds.finish()
     }
 }
@@ -1007,6 +1104,10 @@ pub struct PURT {
     pub PREFERRED_DELIVERY_METHOD: Option<alloc::string::String>,
     pub WEBHOOK_URL: Option<alloc::string::String>,
     pub PROVIDER_SIGNATURE: Option<alloc::vec::Vec<u8>>,
+    pub PAYMENT_PROVIDER_ID: Option<alloc::string::String>,
+    pub BUYER_SIGNATURE_ALGORITHM: Option<alloc::string::String>,
+    pub PROVIDER_SIGNATURE_ALGORITHM: Option<alloc::string::String>,
+    pub REVISION_SEQ: u64,
 }
 
 impl Default for PURT {
@@ -1044,6 +1145,10 @@ impl Default for PURT {
             PREFERRED_DELIVERY_METHOD: None,
             WEBHOOK_URL: None,
             PROVIDER_SIGNATURE: None,
+            PAYMENT_PROVIDER_ID: None,
+            BUYER_SIGNATURE_ALGORITHM: None,
+            PROVIDER_SIGNATURE_ALGORITHM: None,
+            REVISION_SEQ: 0,
         }
     }
 }
@@ -1131,6 +1236,16 @@ impl PURT {
         let PROVIDER_SIGNATURE = self.PROVIDER_SIGNATURE.as_ref().map(|x|{
             _fbb.create_vector(x)
         });
+        let PAYMENT_PROVIDER_ID = self.PAYMENT_PROVIDER_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let BUYER_SIGNATURE_ALGORITHM = self.BUYER_SIGNATURE_ALGORITHM.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let PROVIDER_SIGNATURE_ALGORITHM = self.PROVIDER_SIGNATURE_ALGORITHM.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let REVISION_SEQ = self.REVISION_SEQ;
         PUR::create(_fbb, &PURArgs{
             REQUEST_ID,
             LISTING_ID,
@@ -1164,6 +1279,10 @@ impl PURT {
             PREFERRED_DELIVERY_METHOD,
             WEBHOOK_URL,
             PROVIDER_SIGNATURE,
+            PAYMENT_PROVIDER_ID,
+            BUYER_SIGNATURE_ALGORITHM,
+            PROVIDER_SIGNATURE_ALGORITHM,
+            REVISION_SEQ,
         })
     }
 }

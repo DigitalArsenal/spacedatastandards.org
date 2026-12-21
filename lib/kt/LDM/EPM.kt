@@ -469,6 +469,83 @@ class EPM : Table() {
         get() {
             val o = __offset(62); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * Monotonically increasing revision sequence number for this entity's EPM
+     * (anti-rollback). 0 means unset (legacy records).
+     */
+    val revisionSeq : ULong
+        get() {
+            val o = __offset(64)
+            return if(o != 0) bb.getLong(o + bb_pos).toULong() else 0UL
+        }
+    /**
+     * IPFS CID of the immediately preceding EPM revision in this entity's
+     * hash-chained identity history. Empty for initial/legacy records.
+     */
+    val previousEpmCid : String?
+        get() {
+            val o = __offset(66)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val previousEpmCidAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(66, 1)
+    fun previousEpmCidInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 66, 1)
+    /**
+     * Unix timestamp in milliseconds after which this EPM revision MUST NOT be
+     * treated as current without republication; 0 = no expiry stated.
+     */
+    val expiresAtMs : ULong
+        get() {
+            val o = __offset(68)
+            return if(o != 0) bb.getLong(o + bb_pos).toULong() else 0UL
+        }
+    /**
+     * True when this EPM revision explicitly revokes the entity identity / key
+     * set (tombstone). Verifiers reject revoked identities fail-closed.
+     */
+    val revoked : Boolean
+        get() {
+            val o = __offset(70)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
+    /**
+     * Dual cross-signature binding the classical libp2p transport PeerID key
+     * (`KEY_ROLE == TRANSPORT_PEER_ID`) to the root identity signing key
+     * (`KEY_ROLE == IDENTITY_SIGNING`, e.g., ML-DSA-65). Computed prior to outer
+     * `EPM.SIGNATURE` and included in the canonical JCS preimage when non-empty.
+     */
+    fun transportBindingSignature(j: Int) : UByte {
+        val o = __offset(72)
+        return if (o != 0) {
+            bb.get(__vector(o) + j * 1).toUByte()
+        } else {
+            0u
+        }
+    }
+    val transportBindingSignatureLength : Int
+        get() {
+            val o = __offset(72); return if (o != 0) __vector_len(o) else 0
+        }
+    val transportBindingSignatureAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(72, 1)
+    fun transportBindingSignatureInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 72, 1)
+    /**
+     * IPFS CID of the entity's profile photo or logo, decoupling large images
+     * from inline `PHOTO` data URIs to avoid 64 KiB transport payload limits.
+     */
+    val photoCid : String?
+        get() {
+            val o = __offset(74)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val photoCidAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(74, 1)
+    fun photoCidInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 74, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsEPM(_bb: ByteBuffer): EPM = getRootAsEPM(_bb, EPM())
@@ -477,9 +554,14 @@ class EPM : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun EPMBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$EPM")
-        fun createEPM(builder: FlatBufferBuilder, dnOffset: Int, legalNameOffset: Int, familyNameOffset: Int, givenNameOffset: Int, additionalNameOffset: Int, honorificPrefixOffset: Int, honorificSuffixOffset: Int, jobTitleOffset: Int, occupationOffset: Int, addressOffset: Int, alternateNamesOffset: Int, emailOffset: Int, telephoneOffset: Int, keysOffset: Int, multiformatAddressOffset: Int, signatureOffset: Int, signatureTimestamp: Long, chainProofsOffset: Int, entityType: Byte, signatureAlgorithmOffset: Int, domainProofsOffset: Int, photoOffset: Int, organizationIdOffset: Int, websiteOffset: Int, externalIdentifiersOffset: Int, organizationRolesOffset: Int, parentOrganizationIdOffset: Int, organizationStatus: Byte, logoProvenanceOffset: Int, contactPointsOffset: Int) : Int {
-            builder.startTable(30)
+        fun createEPM(builder: FlatBufferBuilder, dnOffset: Int, legalNameOffset: Int, familyNameOffset: Int, givenNameOffset: Int, additionalNameOffset: Int, honorificPrefixOffset: Int, honorificSuffixOffset: Int, jobTitleOffset: Int, occupationOffset: Int, addressOffset: Int, alternateNamesOffset: Int, emailOffset: Int, telephoneOffset: Int, keysOffset: Int, multiformatAddressOffset: Int, signatureOffset: Int, signatureTimestamp: Long, chainProofsOffset: Int, entityType: Byte, signatureAlgorithmOffset: Int, domainProofsOffset: Int, photoOffset: Int, organizationIdOffset: Int, websiteOffset: Int, externalIdentifiersOffset: Int, organizationRolesOffset: Int, parentOrganizationIdOffset: Int, organizationStatus: Byte, logoProvenanceOffset: Int, contactPointsOffset: Int, revisionSeq: ULong, previousEpmCidOffset: Int, expiresAtMs: ULong, revoked: Boolean, transportBindingSignatureOffset: Int, photoCidOffset: Int) : Int {
+            builder.startTable(36)
+            addEXPIRESATMS(builder, expiresAtMs)
+            addREVISIONSEQ(builder, revisionSeq)
             addSIGNATURETIMESTAMP(builder, signatureTimestamp)
+            addPHOTOCID(builder, photoCidOffset)
+            addTRANSPORTBINDINGSIGNATURE(builder, transportBindingSignatureOffset)
+            addPREVIOUSEPMCID(builder, previousEpmCidOffset)
             addCONTACTPOINTS(builder, contactPointsOffset)
             addLOGOPROVENANCE(builder, logoProvenanceOffset)
             addPARENTORGANIZATIONID(builder, parentOrganizationIdOffset)
@@ -507,11 +589,12 @@ class EPM : Table() {
             addFAMILYNAME(builder, familyNameOffset)
             addLEGALNAME(builder, legalNameOffset)
             addDN(builder, dnOffset)
+            addREVOKED(builder, revoked)
             addORGANIZATIONSTATUS(builder, organizationStatus)
             addENTITYTYPE(builder, entityType)
             return endEPM(builder)
         }
-        fun startEPM(builder: FlatBufferBuilder) = builder.startTable(30)
+        fun startEPM(builder: FlatBufferBuilder) = builder.startTable(36)
         fun addDN(builder: FlatBufferBuilder, dn: Int) = builder.addOffset(0, dn, 0)
         fun addLEGALNAME(builder: FlatBufferBuilder, legalName: Int) = builder.addOffset(1, legalName, 0)
         fun addFAMILYNAME(builder: FlatBufferBuilder, familyName: Int) = builder.addOffset(2, familyName, 0)
@@ -606,6 +689,21 @@ class EPM : Table() {
             return builder.endVector()
         }
         fun startContactPointsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addREVISIONSEQ(builder: FlatBufferBuilder, revisionSeq: ULong) = builder.addLong(30, revisionSeq.toLong(), 0)
+        fun addPREVIOUSEPMCID(builder: FlatBufferBuilder, previousEpmCid: Int) = builder.addOffset(31, previousEpmCid, 0)
+        fun addEXPIRESATMS(builder: FlatBufferBuilder, expiresAtMs: ULong) = builder.addLong(32, expiresAtMs.toLong(), 0)
+        fun addREVOKED(builder: FlatBufferBuilder, revoked: Boolean) = builder.addBoolean(33, revoked, false)
+        fun addTRANSPORTBINDINGSIGNATURE(builder: FlatBufferBuilder, transportBindingSignature: Int) = builder.addOffset(34, transportBindingSignature, 0)
+        @kotlin.ExperimentalUnsignedTypes
+        fun createTransportBindingSignatureVector(builder: FlatBufferBuilder, data: UByteArray) : Int {
+            builder.startVector(1, data.size, 1)
+            for (i in data.size - 1 downTo 0) {
+                builder.addByte(data[i].toByte())
+            }
+            return builder.endVector()
+        }
+        fun startTransportBindingSignatureVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
+        fun addPHOTOCID(builder: FlatBufferBuilder, photoCid: Int) = builder.addOffset(35, photoCid, 0)
         fun endEPM(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

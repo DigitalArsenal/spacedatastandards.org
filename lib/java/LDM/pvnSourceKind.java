@@ -27,8 +27,19 @@ public final class pvnSourceKind {
    * Reference registers of sites and facilities (status, dates, identity)
    */
   public static final byte Reference = 4;
+  /**
+   * Forecasts: values a centre predicts for a time not yet observed. A record
+   * that holds any forecast value is at most Forecast, never Observation.
+   */
+  public static final byte Forecast = 5;
+  /**
+   * Modelled values: worked out from other values or a long mean, not
+   * measured and not forecast by a centre. A record that holds any such value
+   * is Model. The least observed kind a record holds names it.
+   */
+  public static final byte Model = 6;
 
-  public static final String[] names = { "Unspecified", "ElementSet", "Ephemeris", "Observation", "Reference", };
+  public static final String[] names = { "Unspecified", "ElementSet", "Ephemeris", "Observation", "Reference", "Forecast", "Model", };
 
   public static String name(int e) { return names[e]; }
 }

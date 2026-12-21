@@ -1,5 +1,5 @@
-// Hash: ac19566f659edf12b7ac61161b9e958a842931d1e09fc1dbddc9540c493211c3
-// Version: 1.207.3
+// Hash: d43d3d47b979918440a39ef8a9a450c2a7182c542559fb74b4c539291f278d8d
+// Version: 1.207.4
 // -----------------------------------END_HEADER
 /// Query Page (QRP)
 /// Description
@@ -51,7 +51,9 @@ enum qrpFilterOp : byte {
   Gt,
   Gte,
   Contains,
-  In
+  In,
+  /// Prefix match (e.g., binary routing-tag prefix lookup).
+  Prefix
 }
 
 /// One field filter of a request.
@@ -142,6 +144,22 @@ table QRPTable {
   RECORDS: int64;
   /// Columns of the table.
   COLUMNS: [QRPColumn];
+}
+
+/// Authenticated binary routing entry for account/home-node discovery.
+/// Binds a binary lookup tag to a user-signed routing lease and home-node hints
+/// so backbone routers reject unauthenticated or hijacked shards and clients
+/// verify routing replies cryptographically.
+table QRPRoutingTag {
+  /// Binary routing tag or prefix (e.g., keyed/salted lookup tag bytes).
+  TAG: [ubyte];
+  /// User-signed routing lease bytes (`UserSignedRoutingLease`), verifiable
+  /// against the account's root `$EPM`.
+  LEASE_BYTES: [ubyte];
+  /// IPFS CID of the home node's signed `$EPM`.
+  HOME_NODE_EPM_CID: string;
+  /// Known libp2p multiaddresses for reaching the home node.
+  MULTIADDRS: [string];
 }
 
 /// Query Page - request, page header or error frame.
@@ -249,6 +267,18 @@ table QRP {
   /// records and send further records as they are stored, within the credit
   /// granted by later request messages on the same stream. False by default.
   FOLLOW:bool;
+  /// Authenticated binary routing tags and user-signed routing leases for
+  /// account/home-node lookup requests and signed routing replies.
+  ROUTING_TAGS: [QRPRoutingTag];
+  /// Random anti-replay challenge nonce bound into `SIGNATURE`.
+  NONCE: [ubyte];
+  /// Unix timestamp in milliseconds after which this signed frame expires;
+  /// 0 = no expiry stated.
+  EXPIRES_AT_MS: uint64;
+  /// Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+  SIGNATURE_ALGORITHM: string;
+  /// Cryptographic signature over the canonical QRP frame.
+  SIGNATURE: [ubyte];
 }
 
 root_type QRP;

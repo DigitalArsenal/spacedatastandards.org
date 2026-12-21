@@ -80,6 +80,22 @@ class PINRule : Table() {
             val o = __offset(14)
             return if(o != 0) bb.getLong(o + bb_pos).toULong() else 0UL
         }
+    /**
+     * Optional pin time-to-live in seconds; 0 = no automatic expiry.
+     */
+    val ttlSeconds : ULong
+        get() {
+            val o = __offset(16)
+            return if(o != 0) bb.getLong(o + bb_pos).toULong() else 0UL
+        }
+    /**
+     * Optional maximum pinned byte quota for this rule; 0 = unbounded.
+     */
+    val maxBytes : ULong
+        get() {
+            val o = __offset(18)
+            return if(o != 0) bb.getLong(o + bb_pos).toULong() else 0UL
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsPINRule(_bb: ByteBuffer): PINRule = getRootAsPINRule(_bb, PINRule())
@@ -87,8 +103,10 @@ class PINRule : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createPINRule(builder: FlatBufferBuilder, `class`: UByte, feedOffset: Int, enabled: Boolean, locked: Boolean, pinnedRoots: ULong, pinnedBytes: ULong) : Int {
-            builder.startTable(6)
+        fun createPINRule(builder: FlatBufferBuilder, `class`: UByte, feedOffset: Int, enabled: Boolean, locked: Boolean, pinnedRoots: ULong, pinnedBytes: ULong, ttlSeconds: ULong, maxBytes: ULong) : Int {
+            builder.startTable(8)
+            addMAXBYTES(builder, maxBytes)
+            addTTLSECONDS(builder, ttlSeconds)
             addPINNEDBYTES(builder, pinnedBytes)
             addPINNEDROOTS(builder, pinnedRoots)
             addFEED(builder, feedOffset)
@@ -97,13 +115,15 @@ class PINRule : Table() {
             addCLASS(builder, `class`)
             return endPINRule(builder)
         }
-        fun startPINRule(builder: FlatBufferBuilder) = builder.startTable(6)
+        fun startPINRule(builder: FlatBufferBuilder) = builder.startTable(8)
         fun addCLASS(builder: FlatBufferBuilder, `class`: UByte) = builder.addByte(0, `class`.toByte(), 0)
         fun addFEED(builder: FlatBufferBuilder, feed: Int) = builder.addOffset(1, feed, 0)
         fun addENABLED(builder: FlatBufferBuilder, enabled: Boolean) = builder.addBoolean(2, enabled, false)
         fun addLOCKED(builder: FlatBufferBuilder, locked: Boolean) = builder.addBoolean(3, locked, false)
         fun addPINNEDROOTS(builder: FlatBufferBuilder, pinnedRoots: ULong) = builder.addLong(4, pinnedRoots.toLong(), 0)
         fun addPINNEDBYTES(builder: FlatBufferBuilder, pinnedBytes: ULong) = builder.addLong(5, pinnedBytes.toLong(), 0)
+        fun addTTLSECONDS(builder: FlatBufferBuilder, ttlSeconds: ULong) = builder.addLong(6, ttlSeconds.toLong(), 0)
+        fun addMAXBYTES(builder: FlatBufferBuilder, maxBytes: ULong) = builder.addLong(7, maxBytes.toLong(), 0)
         fun endPINRule(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

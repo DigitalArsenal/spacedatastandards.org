@@ -349,22 +349,166 @@ class ACL extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    /// Payment gateway / processor identifier for Gateway Token Mode fiat settlement.
+    public function getPAYMENT_PROVIDER_ID()
+    {
+        $o = $this->__offset(66);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+    /// Absent means ed25519 for legacy grants.
+    public function getSIGNATURE_ALGORITHM()
+    {
+        $o = $this->__offset(68);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Monotonically increasing revision sequence number for anti-rollback enforcement.
+    /**
+     * @return ulong
+     */
+    public function getREVISION_SEQ()
+    {
+        $o = $this->__offset(70);
+        return $o != 0 ? $this->bb->getUlong($o + $this->bb_pos) : 0;
+    }
+
+    /// Unix timestamp in milliseconds when this grant was revoked; 0 = not revoked.
+    /**
+     * @return ulong
+     */
+    public function getREVOKED_AT_MS()
+    {
+        $o = $this->__offset(72);
+        return $o != 0 ? $this->bb->getUlong($o + $this->bb_pos) : 0;
+    }
+
+    /// Explicit-status guard defeating the fail-open FlatBuffers vtable default
+    /// `STATUS: grantLifecycleStatus = Active` (ordinal 0). Stage-1 verifiers
+    /// MUST require `STATUS_EXPLICIT == true` before honoring `STATUS == Active`;
+    /// any record with `STATUS_EXPLICIT == false` (absent or unset) MUST fail closed.
+    /**
+     * @return bool
+     */
+    public function getSTATUS_EXPLICIT()
+    {
+        $o = $this->__offset(74);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
+    /// Unique identifier of an organization pre-enrollment / seat invite claim.
+    public function getINVITE_ID()
+    {
+        $o = $this->__offset(76);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Single-use high-entropy invite nonce (no raw or unsalted email hashes).
+    public function getINVITE_NONCE()
+    {
+        $o = $this->__offset(78);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Organization admin signature over the invite commitment (`INVITE_ID`,
+    /// `INVITE_NONCE`, `GROUP_ID`, `SEAT_LIMIT`, `EXPIRES_AT`, `REVISION_SEQ`).
+    /**
+     * @param int offset
+     * @return byte
+     */
+    public function getORG_INVITE_SIGNATURE($j)
+    {
+        $o = $this->__offset(80);
+        return $o != 0 ? $this->bb->getByte($this->__vector($o) + $j * 1) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getORG_INVITE_SIGNATURELength()
+    {
+        $o = $this->__offset(80);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /**
+     * @return string
+     */
+    public function getORG_INVITE_SIGNATUREBytes()
+    {
+        return $this->__vector_as_bytes(80);
+    }
+
+    /// IPFS CID of the claimant user's signed `$EPM` claiming the invite.
+    public function getCLAIMANT_EPM_CID()
+    {
+        $o = $this->__offset(82);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Claimant's counter-signature binding `CLAIMANT_EPM_CID` to `INVITE_ID`
+    /// and `INVITE_NONCE` (completes the double-signed pre-enrollment claim).
+    /**
+     * @param int offset
+     * @return byte
+     */
+    public function getCLAIMANT_SIGNATURE($j)
+    {
+        $o = $this->__offset(84);
+        return $o != 0 ? $this->bb->getByte($this->__vector($o) + $j * 1) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getCLAIMANT_SIGNATURELength()
+    {
+        $o = $this->__offset(84);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /**
+     * @return string
+     */
+    public function getCLAIMANT_SIGNATUREBytes()
+    {
+        return $this->__vector_as_bytes(84);
+    }
+
+    /// Target hierarchical org group identifier (`$OGR.GROUP_ID`) bound to this grant.
+    public function getGROUP_ID()
+    {
+        $o = $this->__offset(86);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Maximum concurrent seat allocation authorized by this grant; 0 = single/unspecified.
+    /**
+     * @return uint
+     */
+    public function getSEAT_LIMIT()
+    {
+        $o = $this->__offset(88);
+        return $o != 0 ? $this->bb->getUint($o + $this->bb_pos) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startACL(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(31);
+        $builder->StartObject(43);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return ACL
      */
-    public static function createACL(FlatBufferBuilder $builder, $GRANT_ID, $LISTING_ID, $BUYER_PEER_ID, $BUYER_ENCRYPTION_PUBKEY, $ACCESS_TYPE, $TIER_NAME, $GRANTED_AT, $EXPIRES_AT, $PAYMENT_TX_HASH, $PAYMENT_METHOD, $PROVIDER_SIGNATURE, $KEY_ALGORITHM, $RATE_LIMIT, $MAX_RECORDS_PER_REQUEST, $STATUS, $PAYMENT_AMOUNT, $PAYMENT_CURRENCY, $PAYMENT_CHAIN, $NEXT_RENEWAL, $AUTO_RENEW, $RENEWAL_COUNT, $TOTAL_REQUESTS, $TOTAL_RECORDS, $LAST_ACCESS, $DELIVERY_TOPIC, $CREATED_AT, $UPDATED_AT, $NOTES, $PROVIDER_PEER_ID, $GRANT_RESPONSE_BASE64, $FIELD_STREAM_POLICY)
+    public static function createACL(FlatBufferBuilder $builder, $GRANT_ID, $LISTING_ID, $BUYER_PEER_ID, $BUYER_ENCRYPTION_PUBKEY, $ACCESS_TYPE, $TIER_NAME, $GRANTED_AT, $EXPIRES_AT, $PAYMENT_TX_HASH, $PAYMENT_METHOD, $PROVIDER_SIGNATURE, $KEY_ALGORITHM, $RATE_LIMIT, $MAX_RECORDS_PER_REQUEST, $STATUS, $PAYMENT_AMOUNT, $PAYMENT_CURRENCY, $PAYMENT_CHAIN, $NEXT_RENEWAL, $AUTO_RENEW, $RENEWAL_COUNT, $TOTAL_REQUESTS, $TOTAL_RECORDS, $LAST_ACCESS, $DELIVERY_TOPIC, $CREATED_AT, $UPDATED_AT, $NOTES, $PROVIDER_PEER_ID, $GRANT_RESPONSE_BASE64, $FIELD_STREAM_POLICY, $PAYMENT_PROVIDER_ID, $SIGNATURE_ALGORITHM, $REVISION_SEQ, $REVOKED_AT_MS, $STATUS_EXPLICIT, $INVITE_ID, $INVITE_NONCE, $ORG_INVITE_SIGNATURE, $CLAIMANT_EPM_CID, $CLAIMANT_SIGNATURE, $GROUP_ID, $SEAT_LIMIT)
     {
-        $builder->startObject(31);
+        $builder->startObject(43);
         self::addGRANT_ID($builder, $GRANT_ID);
         self::addLISTING_ID($builder, $LISTING_ID);
         self::addBUYER_PEER_ID($builder, $BUYER_PEER_ID);
@@ -396,6 +540,18 @@ class ACL extends Table
         self::addPROVIDER_PEER_ID($builder, $PROVIDER_PEER_ID);
         self::addGRANT_RESPONSE_BASE64($builder, $GRANT_RESPONSE_BASE64);
         self::addFIELD_STREAM_POLICY($builder, $FIELD_STREAM_POLICY);
+        self::addPAYMENT_PROVIDER_ID($builder, $PAYMENT_PROVIDER_ID);
+        self::addSIGNATURE_ALGORITHM($builder, $SIGNATURE_ALGORITHM);
+        self::addREVISION_SEQ($builder, $REVISION_SEQ);
+        self::addREVOKED_AT_MS($builder, $REVOKED_AT_MS);
+        self::addSTATUS_EXPLICIT($builder, $STATUS_EXPLICIT);
+        self::addINVITE_ID($builder, $INVITE_ID);
+        self::addINVITE_NONCE($builder, $INVITE_NONCE);
+        self::addORG_INVITE_SIGNATURE($builder, $ORG_INVITE_SIGNATURE);
+        self::addCLAIMANT_EPM_CID($builder, $CLAIMANT_EPM_CID);
+        self::addCLAIMANT_SIGNATURE($builder, $CLAIMANT_SIGNATURE);
+        self::addGROUP_ID($builder, $GROUP_ID);
+        self::addSEAT_LIMIT($builder, $SEAT_LIMIT);
         $o = $builder->endObject();
         $builder->required($o, 4);  // GRANT_ID
         $builder->required($o, 6);  // LISTING_ID
@@ -759,6 +915,174 @@ class ACL extends Table
     public static function addFIELD_STREAM_POLICY(FlatBufferBuilder $builder, $FIELD_STREAM_POLICY)
     {
         $builder->addOffsetX(30, $FIELD_STREAM_POLICY, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addPAYMENT_PROVIDER_ID(FlatBufferBuilder $builder, $PAYMENT_PROVIDER_ID)
+    {
+        $builder->addOffsetX(31, $PAYMENT_PROVIDER_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSIGNATURE_ALGORITHM(FlatBufferBuilder $builder, $SIGNATURE_ALGORITHM)
+    {
+        $builder->addOffsetX(32, $SIGNATURE_ALGORITHM, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param ulong
+     * @return void
+     */
+    public static function addREVISION_SEQ(FlatBufferBuilder $builder, $REVISION_SEQ)
+    {
+        $builder->addUlongX(33, $REVISION_SEQ, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param ulong
+     * @return void
+     */
+    public static function addREVOKED_AT_MS(FlatBufferBuilder $builder, $REVOKED_AT_MS)
+    {
+        $builder->addUlongX(34, $REVOKED_AT_MS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addSTATUS_EXPLICIT(FlatBufferBuilder $builder, $STATUS_EXPLICIT)
+    {
+        $builder->addBoolX(35, $STATUS_EXPLICIT, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addINVITE_ID(FlatBufferBuilder $builder, $INVITE_ID)
+    {
+        $builder->addOffsetX(36, $INVITE_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addINVITE_NONCE(FlatBufferBuilder $builder, $INVITE_NONCE)
+    {
+        $builder->addOffsetX(37, $INVITE_NONCE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addORG_INVITE_SIGNATURE(FlatBufferBuilder $builder, $ORG_INVITE_SIGNATURE)
+    {
+        $builder->addOffsetX(38, $ORG_INVITE_SIGNATURE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createORG_INVITE_SIGNATUREVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(1, count($data), 1);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putByte($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startORG_INVITE_SIGNATUREVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(1, $numElems, 1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addCLAIMANT_EPM_CID(FlatBufferBuilder $builder, $CLAIMANT_EPM_CID)
+    {
+        $builder->addOffsetX(39, $CLAIMANT_EPM_CID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addCLAIMANT_SIGNATURE(FlatBufferBuilder $builder, $CLAIMANT_SIGNATURE)
+    {
+        $builder->addOffsetX(40, $CLAIMANT_SIGNATURE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createCLAIMANT_SIGNATUREVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(1, count($data), 1);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putByte($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startCLAIMANT_SIGNATUREVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(1, $numElems, 1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addGROUP_ID(FlatBufferBuilder $builder, $GROUP_ID)
+    {
+        $builder->addOffsetX(41, $GROUP_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param uint
+     * @return void
+     */
+    public static function addSEAT_LIMIT(FlatBufferBuilder $builder, $SEAT_LIMIT)
+    {
+        $builder->addUintX(42, $SEAT_LIMIT, 0);
     }
 
     /**

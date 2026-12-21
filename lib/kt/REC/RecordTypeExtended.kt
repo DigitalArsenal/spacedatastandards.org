@@ -6,6 +6,8 @@
  * one byte). Every later standard gets an ordinal here, from 256, and its
  * records carry it in Record.EXTENDED_TYPE with the record's own
  * FlatBuffer in Record.EXTENDED_VALUE (Record.value stays NONE).
+ * A union RecordType member is carried by its own bytes the same way,
+ * with EXTENDED_TYPE NONE; see table Record.
  * Contract: schema/REC/RECORDTYPE_ORDINALS.json (extended_ordinals)
  * Guard:    node scripts/checkRecordTypeOrdinals.mjs
  */
@@ -108,5 +110,6 @@ class RecordTypeExtended private constructor() {
         const val OPS: UShort = 348u
         const val ORD: UShort = 349u
         const val WRS: UShort = 350u
+        const val OGR: UShort = 351u
     }
 }

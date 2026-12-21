@@ -356,22 +356,217 @@ class SPW extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    /// What KP1 is. Not stated when unset.
+    /**
+     * @return sbyte
+     */
+    public function getKP1_TYPE()
+    {
+        $o = $this->__offset(68);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \spwIndexDataType::NOT_STATED;
+    }
+
+    /// What KP2 is. Not stated when unset.
+    /**
+     * @return sbyte
+     */
+    public function getKP2_TYPE()
+    {
+        $o = $this->__offset(70);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \spwIndexDataType::NOT_STATED;
+    }
+
+    /// What KP3 is. Not stated when unset.
+    /**
+     * @return sbyte
+     */
+    public function getKP3_TYPE()
+    {
+        $o = $this->__offset(72);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \spwIndexDataType::NOT_STATED;
+    }
+
+    /// What KP4 is. Not stated when unset.
+    /**
+     * @return sbyte
+     */
+    public function getKP4_TYPE()
+    {
+        $o = $this->__offset(74);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \spwIndexDataType::NOT_STATED;
+    }
+
+    /// What KP5 is. Not stated when unset.
+    /**
+     * @return sbyte
+     */
+    public function getKP5_TYPE()
+    {
+        $o = $this->__offset(76);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \spwIndexDataType::NOT_STATED;
+    }
+
+    /// What KP6 is. Not stated when unset.
+    /**
+     * @return sbyte
+     */
+    public function getKP6_TYPE()
+    {
+        $o = $this->__offset(78);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \spwIndexDataType::NOT_STATED;
+    }
+
+    /// What KP7 is. Not stated when unset.
+    /**
+     * @return sbyte
+     */
+    public function getKP7_TYPE()
+    {
+        $o = $this->__offset(80);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \spwIndexDataType::NOT_STATED;
+    }
+
+    /// What KP8 is. Not stated when unset.
+    /**
+     * @return sbyte
+     */
+    public function getKP8_TYPE()
+    {
+        $o = $this->__offset(82);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \spwIndexDataType::NOT_STATED;
+    }
+
+    /// What AP1 is. Not stated when unset.
+    /**
+     * @return sbyte
+     */
+    public function getAP1_TYPE()
+    {
+        $o = $this->__offset(84);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \spwIndexDataType::NOT_STATED;
+    }
+
+    /// What AP2 is. Not stated when unset.
+    /**
+     * @return sbyte
+     */
+    public function getAP2_TYPE()
+    {
+        $o = $this->__offset(86);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \spwIndexDataType::NOT_STATED;
+    }
+
+    /// What AP3 is. Not stated when unset.
+    /**
+     * @return sbyte
+     */
+    public function getAP3_TYPE()
+    {
+        $o = $this->__offset(88);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \spwIndexDataType::NOT_STATED;
+    }
+
+    /// What AP4 is. Not stated when unset.
+    /**
+     * @return sbyte
+     */
+    public function getAP4_TYPE()
+    {
+        $o = $this->__offset(90);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \spwIndexDataType::NOT_STATED;
+    }
+
+    /// What AP5 is. Not stated when unset.
+    /**
+     * @return sbyte
+     */
+    public function getAP5_TYPE()
+    {
+        $o = $this->__offset(92);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \spwIndexDataType::NOT_STATED;
+    }
+
+    /// What AP6 is. Not stated when unset.
+    /**
+     * @return sbyte
+     */
+    public function getAP6_TYPE()
+    {
+        $o = $this->__offset(94);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \spwIndexDataType::NOT_STATED;
+    }
+
+    /// What AP7 is. Not stated when unset.
+    /**
+     * @return sbyte
+     */
+    public function getAP7_TYPE()
+    {
+        $o = $this->__offset(96);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \spwIndexDataType::NOT_STATED;
+    }
+
+    /// What AP8 is. Not stated when unset.
+    /**
+     * @return sbyte
+     */
+    public function getAP8_TYPE()
+    {
+        $o = $this->__offset(98);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \spwIndexDataType::NOT_STATED;
+    }
+
+    /// What AP_AVG is. A daily Ap that is a forecast or a mean says so here.
+    /// KP_SUM has no type of its own: it is the sum of KP1..KP8 and is typed by them.
+    /**
+     * @return sbyte
+     */
+    public function getAP_AVG_TYPE()
+    {
+        $o = $this->__offset(100);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \spwIndexDataType::NOT_STATED;
+    }
+
+    /// How many of the 81 days of the F107_*_CENTER81 window are measured
+    /// (F107_DATA_TYPE OBS or INT). Fewer than 81 means the mean includes
+    /// forecast or predicted flux; a day outside the lane is not counted.
+    /// -1: not stated.
+    /**
+     * @return int
+     */
+    public function getF107_CENTER81_OBS_DAYS()
+    {
+        $o = $this->__offset(102);
+        return $o != 0 ? $this->bb->getInt($o + $this->bb_pos) : -1;
+    }
+
+    /// How many of the 81 days of the F107_*_LAST81 window are measured
+    /// (F107_DATA_TYPE OBS or INT). -1: not stated.
+    /**
+     * @return int
+     */
+    public function getF107_LAST81_OBS_DAYS()
+    {
+        $o = $this->__offset(104);
+        return $o != 0 ? $this->bb->getInt($o + $this->bb_pos) : -1;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSPW(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(32);
+        $builder->StartObject(51);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SPW
      */
-    public static function createSPW(FlatBufferBuilder $builder, $DATE, $BSRN, $ND, $KP1, $KP2, $KP3, $KP4, $KP5, $KP6, $KP7, $KP8, $KP_SUM, $AP1, $AP2, $AP3, $AP4, $AP5, $AP6, $AP7, $AP8, $AP_AVG, $CP, $C9, $ISN, $F107_OBS, $F107_ADJ, $F107_DATA_TYPE, $F107_OBS_CENTER81, $F107_OBS_LAST81, $F107_ADJ_CENTER81, $F107_ADJ_LAST81, $PROVENANCE)
+    public static function createSPW(FlatBufferBuilder $builder, $DATE, $BSRN, $ND, $KP1, $KP2, $KP3, $KP4, $KP5, $KP6, $KP7, $KP8, $KP_SUM, $AP1, $AP2, $AP3, $AP4, $AP5, $AP6, $AP7, $AP8, $AP_AVG, $CP, $C9, $ISN, $F107_OBS, $F107_ADJ, $F107_DATA_TYPE, $F107_OBS_CENTER81, $F107_OBS_LAST81, $F107_ADJ_CENTER81, $F107_ADJ_LAST81, $PROVENANCE, $KP1_TYPE, $KP2_TYPE, $KP3_TYPE, $KP4_TYPE, $KP5_TYPE, $KP6_TYPE, $KP7_TYPE, $KP8_TYPE, $AP1_TYPE, $AP2_TYPE, $AP3_TYPE, $AP4_TYPE, $AP5_TYPE, $AP6_TYPE, $AP7_TYPE, $AP8_TYPE, $AP_AVG_TYPE, $F107_CENTER81_OBS_DAYS, $F107_LAST81_OBS_DAYS)
     {
-        $builder->startObject(32);
+        $builder->startObject(51);
         self::addDATE($builder, $DATE);
         self::addBSRN($builder, $BSRN);
         self::addND($builder, $ND);
@@ -404,6 +599,25 @@ class SPW extends Table
         self::addF107_ADJ_CENTER81($builder, $F107_ADJ_CENTER81);
         self::addF107_ADJ_LAST81($builder, $F107_ADJ_LAST81);
         self::addPROVENANCE($builder, $PROVENANCE);
+        self::addKP1_TYPE($builder, $KP1_TYPE);
+        self::addKP2_TYPE($builder, $KP2_TYPE);
+        self::addKP3_TYPE($builder, $KP3_TYPE);
+        self::addKP4_TYPE($builder, $KP4_TYPE);
+        self::addKP5_TYPE($builder, $KP5_TYPE);
+        self::addKP6_TYPE($builder, $KP6_TYPE);
+        self::addKP7_TYPE($builder, $KP7_TYPE);
+        self::addKP8_TYPE($builder, $KP8_TYPE);
+        self::addAP1_TYPE($builder, $AP1_TYPE);
+        self::addAP2_TYPE($builder, $AP2_TYPE);
+        self::addAP3_TYPE($builder, $AP3_TYPE);
+        self::addAP4_TYPE($builder, $AP4_TYPE);
+        self::addAP5_TYPE($builder, $AP5_TYPE);
+        self::addAP6_TYPE($builder, $AP6_TYPE);
+        self::addAP7_TYPE($builder, $AP7_TYPE);
+        self::addAP8_TYPE($builder, $AP8_TYPE);
+        self::addAP_AVG_TYPE($builder, $AP_AVG_TYPE);
+        self::addF107_CENTER81_OBS_DAYS($builder, $F107_CENTER81_OBS_DAYS);
+        self::addF107_LAST81_OBS_DAYS($builder, $F107_LAST81_OBS_DAYS);
         $o = $builder->endObject();
         return $o;
     }
@@ -726,6 +940,196 @@ class SPW extends Table
     public static function addPROVENANCE(FlatBufferBuilder $builder, $PROVENANCE)
     {
         $builder->addOffsetX(31, $PROVENANCE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addKP1_TYPE(FlatBufferBuilder $builder, $KP1_TYPE)
+    {
+        $builder->addSbyteX(32, $KP1_TYPE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addKP2_TYPE(FlatBufferBuilder $builder, $KP2_TYPE)
+    {
+        $builder->addSbyteX(33, $KP2_TYPE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addKP3_TYPE(FlatBufferBuilder $builder, $KP3_TYPE)
+    {
+        $builder->addSbyteX(34, $KP3_TYPE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addKP4_TYPE(FlatBufferBuilder $builder, $KP4_TYPE)
+    {
+        $builder->addSbyteX(35, $KP4_TYPE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addKP5_TYPE(FlatBufferBuilder $builder, $KP5_TYPE)
+    {
+        $builder->addSbyteX(36, $KP5_TYPE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addKP6_TYPE(FlatBufferBuilder $builder, $KP6_TYPE)
+    {
+        $builder->addSbyteX(37, $KP6_TYPE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addKP7_TYPE(FlatBufferBuilder $builder, $KP7_TYPE)
+    {
+        $builder->addSbyteX(38, $KP7_TYPE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addKP8_TYPE(FlatBufferBuilder $builder, $KP8_TYPE)
+    {
+        $builder->addSbyteX(39, $KP8_TYPE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addAP1_TYPE(FlatBufferBuilder $builder, $AP1_TYPE)
+    {
+        $builder->addSbyteX(40, $AP1_TYPE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addAP2_TYPE(FlatBufferBuilder $builder, $AP2_TYPE)
+    {
+        $builder->addSbyteX(41, $AP2_TYPE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addAP3_TYPE(FlatBufferBuilder $builder, $AP3_TYPE)
+    {
+        $builder->addSbyteX(42, $AP3_TYPE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addAP4_TYPE(FlatBufferBuilder $builder, $AP4_TYPE)
+    {
+        $builder->addSbyteX(43, $AP4_TYPE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addAP5_TYPE(FlatBufferBuilder $builder, $AP5_TYPE)
+    {
+        $builder->addSbyteX(44, $AP5_TYPE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addAP6_TYPE(FlatBufferBuilder $builder, $AP6_TYPE)
+    {
+        $builder->addSbyteX(45, $AP6_TYPE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addAP7_TYPE(FlatBufferBuilder $builder, $AP7_TYPE)
+    {
+        $builder->addSbyteX(46, $AP7_TYPE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addAP8_TYPE(FlatBufferBuilder $builder, $AP8_TYPE)
+    {
+        $builder->addSbyteX(47, $AP8_TYPE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addAP_AVG_TYPE(FlatBufferBuilder $builder, $AP_AVG_TYPE)
+    {
+        $builder->addSbyteX(48, $AP_AVG_TYPE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int
+     * @return void
+     */
+    public static function addF107_CENTER81_OBS_DAYS(FlatBufferBuilder $builder, $F107_CENTER81_OBS_DAYS)
+    {
+        $builder->addIntX(49, $F107_CENTER81_OBS_DAYS, -1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int
+     * @return void
+     */
+    public static function addF107_LAST81_OBS_DAYS(FlatBufferBuilder $builder, $F107_LAST81_OBS_DAYS)
+    {
+        $builder->addIntX(50, $F107_LAST81_OBS_DAYS, -1);
     }
 
     /**

@@ -250,6 +250,46 @@ class DPM : Table() {
         }
     val signatureTypeAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(30, 1)
     fun signatureTypeInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 30, 1)
+    /**
+     * Pluggable storage backend hosting the manifest's artifacts.
+     */
+    val storageBackend : Byte
+        get() {
+            val o = __offset(32)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Access policy governing artifact retrieval and decryption.
+     */
+    val accessPolicy : Byte
+        get() {
+            val o = __offset(34)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Unix timestamp in milliseconds after which this manifest expires; 0 = unset.
+     */
+    val expiresAtMs : ULong
+        get() {
+            val o = __offset(36)
+            return if(o != 0) bb.getLong(o + bb_pos).toULong() else 0UL
+        }
+    /**
+     * Monotonically increasing publication revision sequence number (anti-rollback).
+     */
+    val revisionSeq : ULong
+        get() {
+            val o = __offset(38)
+            return if(o != 0) bb.getLong(o + bb_pos).toULong() else 0UL
+        }
+    /**
+     * True when this manifest revision explicitly revokes/withdraws the update.
+     */
+    val revoked : Boolean
+        get() {
+            val o = __offset(40)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsDPM(_bb: ByteBuffer): DPM = getRootAsDPM(_bb, DPM())
@@ -258,8 +298,10 @@ class DPM : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun DPMBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$DPM")
-        fun createDPM(builder: FlatBufferBuilder, versionOffset: Int, datasetIdOffset: Int, updateIdOffset: Int, fileIdOffset: Int, providerPeerIdOffset: Int, providerEpmCidOffset: Int, publishTimestampOffset: Int, assetsOffset: Int, sourcesOffset: Int, queryOffset: Int, indexesOffset: Int, encryptionOffset: Int, providerSignatureOffset: Int, signatureTypeOffset: Int) : Int {
-            builder.startTable(14)
+        fun createDPM(builder: FlatBufferBuilder, versionOffset: Int, datasetIdOffset: Int, updateIdOffset: Int, fileIdOffset: Int, providerPeerIdOffset: Int, providerEpmCidOffset: Int, publishTimestampOffset: Int, assetsOffset: Int, sourcesOffset: Int, queryOffset: Int, indexesOffset: Int, encryptionOffset: Int, providerSignatureOffset: Int, signatureTypeOffset: Int, storageBackend: Byte, accessPolicy: Byte, expiresAtMs: ULong, revisionSeq: ULong, revoked: Boolean) : Int {
+            builder.startTable(19)
+            addREVISIONSEQ(builder, revisionSeq)
+            addEXPIRESATMS(builder, expiresAtMs)
             addSIGNATURETYPE(builder, signatureTypeOffset)
             addPROVIDERSIGNATURE(builder, providerSignatureOffset)
             addENCRYPTION(builder, encryptionOffset)
@@ -274,9 +316,12 @@ class DPM : Table() {
             addUPDATEID(builder, updateIdOffset)
             addDATASETID(builder, datasetIdOffset)
             addVERSION(builder, versionOffset)
+            addREVOKED(builder, revoked)
+            addACCESSPOLICY(builder, accessPolicy)
+            addSTORAGEBACKEND(builder, storageBackend)
             return endDPM(builder)
         }
-        fun startDPM(builder: FlatBufferBuilder) = builder.startTable(14)
+        fun startDPM(builder: FlatBufferBuilder) = builder.startTable(19)
         fun addVERSION(builder: FlatBufferBuilder, version: Int) = builder.addOffset(0, version, 0)
         fun addDATASETID(builder: FlatBufferBuilder, datasetId: Int) = builder.addOffset(1, datasetId, 0)
         fun addUPDATEID(builder: FlatBufferBuilder, updateId: Int) = builder.addOffset(2, updateId, 0)
@@ -324,6 +369,11 @@ class DPM : Table() {
         }
         fun startProviderSignatureVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
         fun addSIGNATURETYPE(builder: FlatBufferBuilder, signatureType: Int) = builder.addOffset(13, signatureType, 0)
+        fun addSTORAGEBACKEND(builder: FlatBufferBuilder, storageBackend: Byte) = builder.addByte(14, storageBackend, 0)
+        fun addACCESSPOLICY(builder: FlatBufferBuilder, accessPolicy: Byte) = builder.addByte(15, accessPolicy, 0)
+        fun addEXPIRESATMS(builder: FlatBufferBuilder, expiresAtMs: ULong) = builder.addLong(16, expiresAtMs.toLong(), 0)
+        fun addREVISIONSEQ(builder: FlatBufferBuilder, revisionSeq: ULong) = builder.addLong(17, revisionSeq.toLong(), 0)
+        fun addREVOKED(builder: FlatBufferBuilder, revoked: Boolean) = builder.addBoolean(18, revoked, false)
         fun endDPM(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 6)

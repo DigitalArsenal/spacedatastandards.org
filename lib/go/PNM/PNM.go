@@ -251,8 +251,78 @@ func (rcv *PNM) TimestampSignatureType() []byte {
 /// Type of Cryptographic Signature Used for Timestamp
 /// Specifies the type of cryptographic signature used for the TIMESTAMP_SIGNATURE field, indicating the specific blockchain technology, such as Ethereum or BTC.
 /// Takes the same post-quantum identifiers as SIGNATURE_TYPE.
+/// Normative scope covered by `SIGNATURE`.
+/// - Absent or `"cid-only"`: legacy announcement where `SIGNATURE` covers
+///   only `CID` and `TIMESTAMP_SIGNATURE` covers `PUBLISH_TIMESTAMP`.
+/// - `"full-envelope-v1"`: `SIGNATURE` covers the full canonical envelope
+///   preimage `"SDN-PNM-ENVELOPE-V1\n" || JCS(object)` binding `FILE_ID`,
+///   `CID`, `MULTIFORMAT_ADDRESS`, `PUBLISH_TIMESTAMP`, `PUBLISHER_PEER_ID`,
+///   `EXPIRES_AT_MS`, `FILE_NAME`, `SIGNATURE_TYPE`, and `SIGNATURE_SCOPE`
+///   (exact IDL `UPPER_SNAKE_CASE` keys; empty strings and zero `EXPIRES_AT_MS`
+///   omitted; `SIGNATURE` and `TIMESTAMP_SIGNATURE` excluded). This defeats
+///   cross-field substitution / mix-and-match attacks across announcements.
+func (rcv *PNM) SIGNATURE_SCOPE() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *PNM) SignatureScope() []byte {
+	return rcv.SIGNATURE_SCOPE()
+}
+
+/// Normative scope covered by `SIGNATURE`.
+/// - Absent or `"cid-only"`: legacy announcement where `SIGNATURE` covers
+///   only `CID` and `TIMESTAMP_SIGNATURE` covers `PUBLISH_TIMESTAMP`.
+/// - `"full-envelope-v1"`: `SIGNATURE` covers the full canonical envelope
+///   preimage `"SDN-PNM-ENVELOPE-V1\n" || JCS(object)` binding `FILE_ID`,
+///   `CID`, `MULTIFORMAT_ADDRESS`, `PUBLISH_TIMESTAMP`, `PUBLISHER_PEER_ID`,
+///   `EXPIRES_AT_MS`, `FILE_NAME`, `SIGNATURE_TYPE`, and `SIGNATURE_SCOPE`
+///   (exact IDL `UPPER_SNAKE_CASE` keys; empty strings and zero `EXPIRES_AT_MS`
+///   omitted; `SIGNATURE` and `TIMESTAMP_SIGNATURE` excluded). This defeats
+///   cross-field substitution / mix-and-match attacks across announcements.
+/// libp2p peer ID of the publisher that issued this announcement.
+func (rcv *PNM) PUBLISHER_PEER_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(24))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *PNM) PublisherPeerId() []byte {
+	return rcv.PUBLISHER_PEER_ID()
+}
+
+/// libp2p peer ID of the publisher that issued this announcement.
+/// Unix timestamp in milliseconds after which this announcement expires;
+/// 0 = no expiry stated.
+func (rcv *PNM) EXPIRES_AT_MS() uint64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(26))
+	if o != 0 {
+		return rcv._tab.GetUint64(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *PNM) ExpiresAtMs() uint64 {
+	return rcv.EXPIRES_AT_MS()
+}
+
+/// Unix timestamp in milliseconds after which this announcement expires;
+/// 0 = no expiry stated.
+func (rcv *PNM) MutateEXPIRES_AT_MS(n uint64) bool {
+	return rcv._tab.MutateUint64Slot(26, n)
+}
+
+func (rcv *PNM) MutateExpiresAtMs(n uint64) bool {
+	return rcv.MutateEXPIRES_AT_MS(n)
+}
+
 func PNMStart(builder *flatbuffers.Builder) {
-	builder.StartObject(9)
+	builder.StartObject(12)
 }
 func PNMAddMULTIFORMAT_ADDRESS(builder *flatbuffers.Builder, MULTIFORMAT_ADDRESS flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(MULTIFORMAT_ADDRESS), 0)
@@ -307,6 +377,24 @@ func PNMAddTIMESTAMP_SIGNATURE_TYPE(builder *flatbuffers.Builder, TIMESTAMP_SIGN
 }
 func PNMAddTimestampSignatureType(builder *flatbuffers.Builder, TIMESTAMP_SIGNATURE_TYPE flatbuffers.UOffsetT) {
 	PNMAddTIMESTAMP_SIGNATURE_TYPE(builder, TIMESTAMP_SIGNATURE_TYPE)
+}
+func PNMAddSIGNATURE_SCOPE(builder *flatbuffers.Builder, SIGNATURE_SCOPE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(9, flatbuffers.UOffsetT(SIGNATURE_SCOPE), 0)
+}
+func PNMAddSignatureScope(builder *flatbuffers.Builder, SIGNATURE_SCOPE flatbuffers.UOffsetT) {
+	PNMAddSIGNATURE_SCOPE(builder, SIGNATURE_SCOPE)
+}
+func PNMAddPUBLISHER_PEER_ID(builder *flatbuffers.Builder, PUBLISHER_PEER_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(10, flatbuffers.UOffsetT(PUBLISHER_PEER_ID), 0)
+}
+func PNMAddPublisherPeerId(builder *flatbuffers.Builder, PUBLISHER_PEER_ID flatbuffers.UOffsetT) {
+	PNMAddPUBLISHER_PEER_ID(builder, PUBLISHER_PEER_ID)
+}
+func PNMAddEXPIRES_AT_MS(builder *flatbuffers.Builder, EXPIRES_AT_MS uint64) {
+	builder.PrependUint64Slot(11, EXPIRES_AT_MS, 0)
+}
+func PNMAddExpiresAtMs(builder *flatbuffers.Builder, EXPIRES_AT_MS uint64) {
+	PNMAddEXPIRES_AT_MS(builder, EXPIRES_AT_MS)
 }
 func PNMEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

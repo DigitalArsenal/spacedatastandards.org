@@ -368,8 +368,43 @@ RECOMMENDED_RETENTION():stfRetentionPolicy {
   return offset ? this.bb!.readInt8(this.bb_pos + offset) : stfRetentionPolicy.ReplaceCurrent;
 }
 
+/**
+ * Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+ * Absent means ed25519 for legacy listings.
+ */
+SIGNATURE_ALGORITHM():string|null
+SIGNATURE_ALGORITHM(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SIGNATURE_ALGORITHM(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 64);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Monotonically increasing revision sequence number for anti-rollback enforcement.
+ */
+REVISION_SEQ():bigint {
+  const offset = this.bb!.__offset(this.bb_pos, 66);
+  return offset ? this.bb!.readUint64(this.bb_pos + offset) : BigInt('0');
+}
+
+/**
+ * True when this listing revision explicitly revokes/delists the offering.
+ */
+REVOKED():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 68);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
+/**
+ * Unix timestamp in milliseconds when the listing was revoked; 0 = not revoked.
+ */
+REVOKED_AT_MS():bigint {
+  const offset = this.bb!.__offset(this.bb_pos, 70);
+  return offset ? this.bb!.readUint64(this.bb_pos + offset) : BigInt('0');
+}
+
 static startSTF(builder:flatbuffers.Builder) {
-  builder.startObject(30);
+  builder.startObject(34);
 }
 
 static addListingId(builder:flatbuffers.Builder, LISTING_IDOffset:flatbuffers.Offset) {
@@ -576,6 +611,22 @@ static addRecommendedRetention(builder:flatbuffers.Builder, RECOMMENDED_RETENTIO
   builder.addFieldInt8(29, RECOMMENDED_RETENTION, stfRetentionPolicy.ReplaceCurrent);
 }
 
+static addSignatureAlgorithm(builder:flatbuffers.Builder, SIGNATURE_ALGORITHMOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(30, SIGNATURE_ALGORITHMOffset, 0);
+}
+
+static addRevisionSeq(builder:flatbuffers.Builder, REVISION_SEQ:bigint) {
+  builder.addFieldInt64(31, REVISION_SEQ, BigInt('0'));
+}
+
+static addRevoked(builder:flatbuffers.Builder, REVOKED:boolean) {
+  builder.addFieldInt8(32, +REVOKED, +false);
+}
+
+static addRevokedAtMs(builder:flatbuffers.Builder, REVOKED_AT_MS:bigint) {
+  builder.addFieldInt64(33, REVOKED_AT_MS, BigInt('0'));
+}
+
 static endSTF(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // LISTING_ID
@@ -624,7 +675,11 @@ unpack(): STFT {
     this.SOURCE_PEER_ID(),
     this.PRIMARY_CATEGORY(),
     this.bb!.createScalarList<capabilityClass>(this.CATEGORIES.bind(this), this.categoriesLength()),
-    this.RECOMMENDED_RETENTION()
+    this.RECOMMENDED_RETENTION(),
+    this.SIGNATURE_ALGORITHM(),
+    this.REVISION_SEQ(),
+    this.REVOKED(),
+    this.REVOKED_AT_MS()
   );
 }
 
@@ -660,6 +715,10 @@ unpackTo(_o: STFT): void {
   _o.PRIMARY_CATEGORY = this.PRIMARY_CATEGORY();
   _o.CATEGORIES = this.bb!.createScalarList<capabilityClass>(this.CATEGORIES.bind(this), this.categoriesLength());
   _o.RECOMMENDED_RETENTION = this.RECOMMENDED_RETENTION();
+  _o.SIGNATURE_ALGORITHM = this.SIGNATURE_ALGORITHM();
+  _o.REVISION_SEQ = this.REVISION_SEQ();
+  _o.REVOKED = this.REVOKED();
+  _o.REVOKED_AT_MS = this.REVOKED_AT_MS();
 }
 }
 
@@ -694,7 +753,11 @@ constructor(
   public SOURCE_PEER_ID: string|Uint8Array|null = null,
   public PRIMARY_CATEGORY: capabilityClass = capabilityClass.UNSPECIFIED,
   public CATEGORIES: (capabilityClass)[] = [],
-  public RECOMMENDED_RETENTION: stfRetentionPolicy = stfRetentionPolicy.ReplaceCurrent
+  public RECOMMENDED_RETENTION: stfRetentionPolicy = stfRetentionPolicy.ReplaceCurrent,
+  public SIGNATURE_ALGORITHM: string|Uint8Array|null = null,
+  public REVISION_SEQ: bigint = BigInt('0'),
+  public REVOKED: boolean = false,
+  public REVOKED_AT_MS: bigint = BigInt('0')
 ){}
 
 
@@ -718,6 +781,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const LICENSE = (this.LICENSE !== null ? builder.createString(this.LICENSE!) : 0);
   const SOURCE_PEER_ID = (this.SOURCE_PEER_ID !== null ? builder.createString(this.SOURCE_PEER_ID!) : 0);
   const CATEGORIES = STF.createCategoriesVector(builder, this.CATEGORIES);
+  const SIGNATURE_ALGORITHM = (this.SIGNATURE_ALGORITHM !== null ? builder.createString(this.SIGNATURE_ALGORITHM!) : 0);
 
   STF.startSTF(builder);
   STF.addListingId(builder, LISTING_ID);
@@ -750,6 +814,10 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   STF.addPrimaryCategory(builder, this.PRIMARY_CATEGORY);
   STF.addCategories(builder, CATEGORIES);
   STF.addRecommendedRetention(builder, this.RECOMMENDED_RETENTION);
+  STF.addSignatureAlgorithm(builder, SIGNATURE_ALGORITHM);
+  STF.addRevisionSeq(builder, this.REVISION_SEQ);
+  STF.addRevoked(builder, this.REVOKED);
+  STF.addRevokedAtMs(builder, this.REVOKED_AT_MS);
 
   return STF.endSTF(builder);
 }

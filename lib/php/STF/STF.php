@@ -410,22 +410,60 @@ class STF extends Table
         return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \stfRetentionPolicy::ReplaceCurrent;
     }
 
+    /// Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+    /// Absent means ed25519 for legacy listings.
+    public function getSIGNATURE_ALGORITHM()
+    {
+        $o = $this->__offset(64);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Monotonically increasing revision sequence number for anti-rollback enforcement.
+    /**
+     * @return ulong
+     */
+    public function getREVISION_SEQ()
+    {
+        $o = $this->__offset(66);
+        return $o != 0 ? $this->bb->getUlong($o + $this->bb_pos) : 0;
+    }
+
+    /// True when this listing revision explicitly revokes/delists the offering.
+    /**
+     * @return bool
+     */
+    public function getREVOKED()
+    {
+        $o = $this->__offset(68);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
+    /// Unix timestamp in milliseconds when the listing was revoked; 0 = not revoked.
+    /**
+     * @return ulong
+     */
+    public function getREVOKED_AT_MS()
+    {
+        $o = $this->__offset(70);
+        return $o != 0 ? $this->bb->getUlong($o + $this->bb_pos) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSTF(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(30);
+        $builder->StartObject(34);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return STF
      */
-    public static function createSTF(FlatBufferBuilder $builder, $LISTING_ID, $PROVIDER_PEER_ID, $PROVIDER_EPM_CID, $TITLE, $DESCRIPTION, $DATA_TYPES, $COVERAGE, $SAMPLE_CID, $ACCESS_TYPE, $ENCRYPTION_REQUIRED, $PRICING, $ACCEPTED_PAYMENTS, $CREATED_AT, $UPDATED_AT, $ACTIVE, $SIGNATURE, $LISTING_KIND, $TAGS, $SAMPLE_RECORD_COUNT, $DELIVERY_METHODS, $PROTECTED_DELIVERY, $REPUTATION, $VERSION, $EXPIRES_AT, $TERMS_CID, $LICENSE, $SOURCE_PEER_ID, $PRIMARY_CATEGORY, $CATEGORIES, $RECOMMENDED_RETENTION)
+    public static function createSTF(FlatBufferBuilder $builder, $LISTING_ID, $PROVIDER_PEER_ID, $PROVIDER_EPM_CID, $TITLE, $DESCRIPTION, $DATA_TYPES, $COVERAGE, $SAMPLE_CID, $ACCESS_TYPE, $ENCRYPTION_REQUIRED, $PRICING, $ACCEPTED_PAYMENTS, $CREATED_AT, $UPDATED_AT, $ACTIVE, $SIGNATURE, $LISTING_KIND, $TAGS, $SAMPLE_RECORD_COUNT, $DELIVERY_METHODS, $PROTECTED_DELIVERY, $REPUTATION, $VERSION, $EXPIRES_AT, $TERMS_CID, $LICENSE, $SOURCE_PEER_ID, $PRIMARY_CATEGORY, $CATEGORIES, $RECOMMENDED_RETENTION, $SIGNATURE_ALGORITHM, $REVISION_SEQ, $REVOKED, $REVOKED_AT_MS)
     {
-        $builder->startObject(30);
+        $builder->startObject(34);
         self::addLISTING_ID($builder, $LISTING_ID);
         self::addPROVIDER_PEER_ID($builder, $PROVIDER_PEER_ID);
         self::addPROVIDER_EPM_CID($builder, $PROVIDER_EPM_CID);
@@ -456,6 +494,10 @@ class STF extends Table
         self::addPRIMARY_CATEGORY($builder, $PRIMARY_CATEGORY);
         self::addCATEGORIES($builder, $CATEGORIES);
         self::addRECOMMENDED_RETENTION($builder, $RECOMMENDED_RETENTION);
+        self::addSIGNATURE_ALGORITHM($builder, $SIGNATURE_ALGORITHM);
+        self::addREVISION_SEQ($builder, $REVISION_SEQ);
+        self::addREVOKED($builder, $REVOKED);
+        self::addREVOKED_AT_MS($builder, $REVOKED_AT_MS);
         $o = $builder->endObject();
         $builder->required($o, 4);  // LISTING_ID
         $builder->required($o, 6);  // PROVIDER_PEER_ID
@@ -929,6 +971,46 @@ class STF extends Table
     public static function addRECOMMENDED_RETENTION(FlatBufferBuilder $builder, $RECOMMENDED_RETENTION)
     {
         $builder->addSbyteX(29, $RECOMMENDED_RETENTION, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSIGNATURE_ALGORITHM(FlatBufferBuilder $builder, $SIGNATURE_ALGORITHM)
+    {
+        $builder->addOffsetX(30, $SIGNATURE_ALGORITHM, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param ulong
+     * @return void
+     */
+    public static function addREVISION_SEQ(FlatBufferBuilder $builder, $REVISION_SEQ)
+    {
+        $builder->addUlongX(31, $REVISION_SEQ, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addREVOKED(FlatBufferBuilder $builder, $REVOKED)
+    {
+        $builder->addBoolX(32, $REVOKED, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param ulong
+     * @return void
+     */
+    public static function addREVOKED_AT_MS(FlatBufferBuilder $builder, $REVOKED_AT_MS)
+    {
+        $builder->addUlongX(33, $REVOKED_AT_MS, 0);
     }
 
     /**

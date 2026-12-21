@@ -11,6 +11,15 @@ using global::Google.FlatBuffers;
 /// TNR records preserve isolated trust graph nodes that do not currently have
 /// an active trust edge. The current graph is a projection over the latest TNR
 /// and TRE records, where deleted records are tombstones.
+///
+/// CANONICAL SIGNING PREIMAGE (normative, `PROVIDER_SIGNATURE` under
+/// `SIGNATURE_ALGORITHM`; absent algorithm means ed25519 for legacy records):
+///   UTF-8 prefix `"SDN-TNR-V1\n"` concatenated with the RFC 8785 (JCS) JSON
+///   object over exact IDL `UPPER_SNAKE_CASE` keys excluding
+///   `PROVIDER_SIGNATURE`: `NODE_ID`, `CREATED_AT`, `UPDATED_AT`, `DELETED`,
+///   `PROVIDER_PEER_ID`, `SIGNATURE_ALGORITHM`, `EXPIRES_AT_MS`,
+///   `REVISION_SEQ`, `SCOPE`. Empty/whitespace-only strings, zero uint64
+///   fields, and `false` booleans are omitted.
 public struct TNR : IFlatbufferObject
 {
   private Table __p;
@@ -54,6 +63,28 @@ public struct TNR : IFlatbufferObject
   public ArraySegment<byte>? GetPROVIDER_SIGNATUREBytes() { return __p.__vector_as_arraysegment(14); }
 #endif
   public byte[] GetPROVIDER_SIGNATUREArray() { return __p.__vector_as_array<byte>(14); }
+  /// Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519",
+  /// "ml-dsa-65"). Absent means ed25519 for legacy records.
+  public string SIGNATURE_ALGORITHM { get { int o = __p.__offset(16); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSIGNATURE_ALGORITHMBytes() { return __p.__vector_as_span<byte>(16, 1); }
+#else
+  public ArraySegment<byte>? GetSIGNATURE_ALGORITHMBytes() { return __p.__vector_as_arraysegment(16); }
+#endif
+  public byte[] GetSIGNATURE_ALGORITHMArray() { return __p.__vector_as_array<byte>(16); }
+  /// Unix timestamp in milliseconds after which this trust node assertion
+  /// expires; 0 = no expiry stated.
+  public ulong EXPIRES_AT_MS { get { int o = __p.__offset(18); return o != 0 ? __p.bb.GetUlong(o + __p.bb_pos) : (ulong)0; } }
+  /// Monotonically increasing revision sequence number for anti-rollback enforcement.
+  public ulong REVISION_SEQ { get { int o = __p.__offset(20); return o != 0 ? __p.bb.GetUlong(o + __p.bb_pos) : (ulong)0; } }
+  /// Trust domain / scope identifier this node assertion applies to; empty = default global scope.
+  public string SCOPE { get { int o = __p.__offset(22); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSCOPEBytes() { return __p.__vector_as_span<byte>(22, 1); }
+#else
+  public ArraySegment<byte>? GetSCOPEBytes() { return __p.__vector_as_arraysegment(22); }
+#endif
+  public byte[] GetSCOPEArray() { return __p.__vector_as_array<byte>(22); }
 
   public static Offset<TNR> CreateTNR(FlatBufferBuilder builder,
       StringOffset NODE_IDOffset = default(StringOffset),
@@ -61,10 +92,18 @@ public struct TNR : IFlatbufferObject
       ulong UPDATED_AT = 0,
       bool DELETED = false,
       StringOffset PROVIDER_PEER_IDOffset = default(StringOffset),
-      VectorOffset PROVIDER_SIGNATUREOffset = default(VectorOffset)) {
-    builder.StartTable(6);
+      VectorOffset PROVIDER_SIGNATUREOffset = default(VectorOffset),
+      StringOffset SIGNATURE_ALGORITHMOffset = default(StringOffset),
+      ulong EXPIRES_AT_MS = 0,
+      ulong REVISION_SEQ = 0,
+      StringOffset SCOPEOffset = default(StringOffset)) {
+    builder.StartTable(10);
+    TNR.AddREVISION_SEQ(builder, REVISION_SEQ);
+    TNR.AddEXPIRES_AT_MS(builder, EXPIRES_AT_MS);
     TNR.AddUPDATED_AT(builder, UPDATED_AT);
     TNR.AddCREATED_AT(builder, CREATED_AT);
+    TNR.AddSCOPE(builder, SCOPEOffset);
+    TNR.AddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHMOffset);
     TNR.AddPROVIDER_SIGNATURE(builder, PROVIDER_SIGNATUREOffset);
     TNR.AddPROVIDER_PEER_ID(builder, PROVIDER_PEER_IDOffset);
     TNR.AddNODE_ID(builder, NODE_IDOffset);
@@ -72,7 +111,7 @@ public struct TNR : IFlatbufferObject
     return TNR.EndTNR(builder);
   }
 
-  public static void StartTNR(FlatBufferBuilder builder) { builder.StartTable(6); }
+  public static void StartTNR(FlatBufferBuilder builder) { builder.StartTable(10); }
   public static void AddNODE_ID(FlatBufferBuilder builder, StringOffset NODE_IDOffset) { builder.AddOffset(0, NODE_IDOffset.Value, 0); }
   public static void AddCREATED_AT(FlatBufferBuilder builder, ulong CREATED_AT) { builder.AddUlong(1, CREATED_AT, 0); }
   public static void AddUPDATED_AT(FlatBufferBuilder builder, ulong UPDATED_AT) { builder.AddUlong(2, UPDATED_AT, 0); }
@@ -84,6 +123,10 @@ public struct TNR : IFlatbufferObject
   public static VectorOffset CreatePROVIDER_SIGNATUREVectorBlock(FlatBufferBuilder builder, ArraySegment<byte> data) { builder.StartVector(1, data.Count, 1); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreatePROVIDER_SIGNATUREVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<byte>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartPROVIDER_SIGNATUREVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
+  public static void AddSIGNATURE_ALGORITHM(FlatBufferBuilder builder, StringOffset SIGNATURE_ALGORITHMOffset) { builder.AddOffset(6, SIGNATURE_ALGORITHMOffset.Value, 0); }
+  public static void AddEXPIRES_AT_MS(FlatBufferBuilder builder, ulong EXPIRES_AT_MS) { builder.AddUlong(7, EXPIRES_AT_MS, 0); }
+  public static void AddREVISION_SEQ(FlatBufferBuilder builder, ulong REVISION_SEQ) { builder.AddUlong(8, REVISION_SEQ, 0); }
+  public static void AddSCOPE(FlatBufferBuilder builder, StringOffset SCOPEOffset) { builder.AddOffset(9, SCOPEOffset.Value, 0); }
   public static Offset<TNR> EndTNR(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // NODE_ID
@@ -104,6 +147,10 @@ public struct TNR : IFlatbufferObject
     _o.PROVIDER_PEER_ID = this.PROVIDER_PEER_ID;
     _o.PROVIDER_SIGNATURE = new List<byte>();
     for (var _j = 0; _j < this.PROVIDER_SIGNATURELength; ++_j) {_o.PROVIDER_SIGNATURE.Add(this.PROVIDER_SIGNATURE(_j));}
+    _o.SIGNATURE_ALGORITHM = this.SIGNATURE_ALGORITHM;
+    _o.EXPIRES_AT_MS = this.EXPIRES_AT_MS;
+    _o.REVISION_SEQ = this.REVISION_SEQ;
+    _o.SCOPE = this.SCOPE;
   }
   public static Offset<TNR> Pack(FlatBufferBuilder builder, TNRT _o) {
     if (_o == null) return default(Offset<TNR>);
@@ -114,6 +161,8 @@ public struct TNR : IFlatbufferObject
       var __PROVIDER_SIGNATURE = _o.PROVIDER_SIGNATURE.ToArray();
       _PROVIDER_SIGNATURE = CreatePROVIDER_SIGNATUREVector(builder, __PROVIDER_SIGNATURE);
     }
+    var _SIGNATURE_ALGORITHM = _o.SIGNATURE_ALGORITHM == null ? default(StringOffset) : builder.CreateString(_o.SIGNATURE_ALGORITHM);
+    var _SCOPE = _o.SCOPE == null ? default(StringOffset) : builder.CreateString(_o.SCOPE);
     return CreateTNR(
       builder,
       _NODE_ID,
@@ -121,7 +170,11 @@ public struct TNR : IFlatbufferObject
       _o.UPDATED_AT,
       _o.DELETED,
       _PROVIDER_PEER_ID,
-      _PROVIDER_SIGNATURE);
+      _PROVIDER_SIGNATURE,
+      _SIGNATURE_ALGORITHM,
+      _o.EXPIRES_AT_MS,
+      _o.REVISION_SEQ,
+      _SCOPE);
   }
 }
 
@@ -133,6 +186,10 @@ public class TNRT
   public bool DELETED { get; set; }
   public string PROVIDER_PEER_ID { get; set; }
   public List<byte> PROVIDER_SIGNATURE { get; set; }
+  public string SIGNATURE_ALGORITHM { get; set; }
+  public ulong EXPIRES_AT_MS { get; set; }
+  public ulong REVISION_SEQ { get; set; }
+  public string SCOPE { get; set; }
 
   public TNRT() {
     this.NODE_ID = null;
@@ -141,6 +198,10 @@ public class TNRT
     this.DELETED = false;
     this.PROVIDER_PEER_ID = null;
     this.PROVIDER_SIGNATURE = null;
+    this.SIGNATURE_ALGORITHM = null;
+    this.EXPIRES_AT_MS = 0;
+    this.REVISION_SEQ = 0;
+    this.SCOPE = null;
   }
   public static TNRT DeserializeFromBinary(byte[] fbBuffer) {
     return TNR.GetRootAsTNR(new ByteBuffer(fbBuffer)).UnPack();
@@ -164,6 +225,10 @@ static public class TNRVerify
       && verifier.VerifyField(tablePos, 10 /*DELETED*/, 1 /*bool*/, 1, false)
       && verifier.VerifyString(tablePos, 12 /*PROVIDER_PEER_ID*/, false)
       && verifier.VerifyVectorOfData(tablePos, 14 /*PROVIDER_SIGNATURE*/, 1 /*byte*/, false)
+      && verifier.VerifyString(tablePos, 16 /*SIGNATURE_ALGORITHM*/, false)
+      && verifier.VerifyField(tablePos, 18 /*EXPIRES_AT_MS*/, 8 /*ulong*/, 8, false)
+      && verifier.VerifyField(tablePos, 20 /*REVISION_SEQ*/, 8 /*ulong*/, 8, false)
+      && verifier.VerifyString(tablePos, 22 /*SCOPE*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

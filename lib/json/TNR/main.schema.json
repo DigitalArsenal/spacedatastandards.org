@@ -3,7 +3,7 @@
   "definitions": {
     "TNR" : {
       "type" : "object",
-      "description" : "Trust Node Record - Durable node membership state for an SDN trust graph.\n\nTNR records preserve isolated trust graph nodes that do not currently have\nan active trust edge. The current graph is a projection over the latest TNR\nand TRE records, where deleted records are tombstones.",
+      "description" : "Trust Node Record - Durable node membership state for an SDN trust graph.\n\nTNR records preserve isolated trust graph nodes that do not currently have\nan active trust edge. The current graph is a projection over the latest TNR\nand TRE records, where deleted records are tombstones.\n\nCANONICAL SIGNING PREIMAGE (normative, `PROVIDER_SIGNATURE` under\n`SIGNATURE_ALGORITHM`; absent algorithm means ed25519 for legacy records):\nUTF-8 prefix `\"SDN-TNR-V1\\n\"` concatenated with the RFC 8785 (JCS) JSON\nobject over exact IDL `UPPER_SNAKE_CASE` keys excluding\n`PROVIDER_SIGNATURE`: `NODE_ID`, `CREATED_AT`, `UPDATED_AT`, `DELETED`,\n`PROVIDER_PEER_ID`, `SIGNATURE_ALGORITHM`, `EXPIRES_AT_MS`,\n`REVISION_SEQ`, `SCOPE`. Empty/whitespace-only strings, zero uint64\nfields, and `false` booleans are omitted.",
       "properties" : {
         "NODE_ID" : {
                 "type" : "string",
@@ -28,6 +28,22 @@
         "PROVIDER_SIGNATURE" : {
                 "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
                 "description" : "Provider signature over the trust node record."
+              },
+        "SIGNATURE_ALGORITHM" : {
+                "type" : "string",
+                "description" : "Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., \"ed25519\",\n\"ml-dsa-65\"). Absent means ed25519 for legacy records."
+              },
+        "EXPIRES_AT_MS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Unix timestamp in milliseconds after which this trust node assertion\nexpires; 0 = no expiry stated."
+              },
+        "REVISION_SEQ" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Monotonically increasing revision sequence number for anti-rollback enforcement."
+              },
+        "SCOPE" : {
+                "type" : "string",
+                "description" : "Trust domain / scope identifier this node assertion applies to; empty = default global scope."
               }
       },
       "required" : ["NODE_ID"],

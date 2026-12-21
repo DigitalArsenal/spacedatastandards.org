@@ -113,13 +113,59 @@ class ACL : flatbuffers.handle
     def FIELD_STREAM_POLICY() -> GrantFieldStreamPolicy?:
         let o = flatbuffers.field_table(buf_, pos_, 64)
         return if o: GrantFieldStreamPolicy { buf_, o } else: nil
+    /// Payment gateway / processor identifier for Gateway Token Mode fiat settlement.
+    def PAYMENT_PROVIDER_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 66)
+    /// Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+    /// Absent means ed25519 for legacy grants.
+    def SIGNATURE_ALGORITHM() -> string:
+        return flatbuffers.field_string(buf_, pos_, 68)
+    /// Monotonically increasing revision sequence number for anti-rollback enforcement.
+    def REVISION_SEQ() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 70, 0)
+    /// Unix timestamp in milliseconds when this grant was revoked; 0 = not revoked.
+    def REVOKED_AT_MS() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 72, 0)
+    /// Explicit-status guard defeating the fail-open FlatBuffers vtable default
+    /// `STATUS: grantLifecycleStatus = Active` (ordinal 0). Stage-1 verifiers
+    /// MUST require `STATUS_EXPLICIT == true` before honoring `STATUS == Active`;
+    /// any record with `STATUS_EXPLICIT == false` (absent or unset) MUST fail closed.
+    def STATUS_EXPLICIT() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 74, 0))
+    /// Unique identifier of an organization pre-enrollment / seat invite claim.
+    def INVITE_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 76)
+    /// Single-use high-entropy invite nonce (no raw or unsalted email hashes).
+    def INVITE_NONCE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 78)
+    /// Organization admin signature over the invite commitment (`INVITE_ID`,
+    /// `INVITE_NONCE`, `GROUP_ID`, `SEAT_LIMIT`, `EXPIRES_AT`, `REVISION_SEQ`).
+    def ORG_INVITE_SIGNATURE(i:int) -> int:
+        return read_uint8_le(buf_, buf_.flatbuffers.field_vector(pos_, 80) + i * 1)
+    def ORG_INVITE_SIGNATURE_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 80)
+    /// IPFS CID of the claimant user's signed `$EPM` claiming the invite.
+    def CLAIMANT_EPM_CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 82)
+    /// Claimant's counter-signature binding `CLAIMANT_EPM_CID` to `INVITE_ID`
+    /// and `INVITE_NONCE` (completes the double-signed pre-enrollment claim).
+    def CLAIMANT_SIGNATURE(i:int) -> int:
+        return read_uint8_le(buf_, buf_.flatbuffers.field_vector(pos_, 84) + i * 1)
+    def CLAIMANT_SIGNATURE_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 84)
+    /// Target hierarchical org group identifier (`$OGR.GROUP_ID`) bound to this grant.
+    def GROUP_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 86)
+    /// Maximum concurrent seat allocation authorized by this grant; 0 = single/unspecified.
+    def SEAT_LIMIT() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 88, 0)
 
 def GetRootAsACL(buf:string): return ACL { buf, flatbuffers.indirect(buf, 0) }
 
 struct ACLBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(31)
+        b_.StartObject(43)
         return this
     def add_GRANT_ID(GRANT_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, GRANT_ID)
@@ -214,6 +260,42 @@ struct ACLBuilder:
     def add_FIELD_STREAM_POLICY(FIELD_STREAM_POLICY:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(30, FIELD_STREAM_POLICY)
         return this
+    def add_PAYMENT_PROVIDER_ID(PAYMENT_PROVIDER_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(31, PAYMENT_PROVIDER_ID)
+        return this
+    def add_SIGNATURE_ALGORITHM(SIGNATURE_ALGORITHM:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(32, SIGNATURE_ALGORITHM)
+        return this
+    def add_REVISION_SEQ(REVISION_SEQ:int):
+        b_.PrependUint64Slot(33, REVISION_SEQ, 0)
+        return this
+    def add_REVOKED_AT_MS(REVOKED_AT_MS:int):
+        b_.PrependUint64Slot(34, REVOKED_AT_MS, 0)
+        return this
+    def add_STATUS_EXPLICIT(STATUS_EXPLICIT:bool):
+        b_.PrependBoolSlot(35, STATUS_EXPLICIT, 0)
+        return this
+    def add_INVITE_ID(INVITE_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(36, INVITE_ID)
+        return this
+    def add_INVITE_NONCE(INVITE_NONCE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(37, INVITE_NONCE)
+        return this
+    def add_ORG_INVITE_SIGNATURE(ORG_INVITE_SIGNATURE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(38, ORG_INVITE_SIGNATURE)
+        return this
+    def add_CLAIMANT_EPM_CID(CLAIMANT_EPM_CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(39, CLAIMANT_EPM_CID)
+        return this
+    def add_CLAIMANT_SIGNATURE(CLAIMANT_SIGNATURE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(40, CLAIMANT_SIGNATURE)
+        return this
+    def add_GROUP_ID(GROUP_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(41, GROUP_ID)
+        return this
+    def add_SEAT_LIMIT(SEAT_LIMIT:int):
+        b_.PrependUint32Slot(42, SEAT_LIMIT, 0)
+        return this
     def end():
         return b_.EndObject()
 
@@ -227,6 +309,20 @@ def ACLCreateBUYERENCRYPTIONPUBKEYVector(b_:flatbuffers.builder, v_:[int]):
 def ACLStartPROVIDERSIGNATUREVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(1, n_, 1)
 def ACLCreatePROVIDERSIGNATUREVector(b_:flatbuffers.builder, v_:[int]):
+    b_.StartVector(1, v_.length, 1)
+    reverse(v_) e_: b_.PrependUint8(e_)
+    return b_.EndVector(v_.length)
+
+def ACLStartORGINVITESIGNATUREVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(1, n_, 1)
+def ACLCreateORGINVITESIGNATUREVector(b_:flatbuffers.builder, v_:[int]):
+    b_.StartVector(1, v_.length, 1)
+    reverse(v_) e_: b_.PrependUint8(e_)
+    return b_.EndVector(v_.length)
+
+def ACLStartCLAIMANTSIGNATUREVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(1, n_, 1)
+def ACLCreateCLAIMANTSIGNATUREVector(b_:flatbuffers.builder, v_:[int]):
     b_.StartVector(1, v_.length, 1)
     reverse(v_) e_: b_.PrependUint8(e_)
     return b_.EndVector(v_.length)

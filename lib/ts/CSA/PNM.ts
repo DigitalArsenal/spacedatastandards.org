@@ -163,8 +163,46 @@ TIMESTAMP_SIGNATURE_TYPE(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Normative scope covered by `SIGNATURE`.
+ * - Absent or `"cid-only"`: legacy announcement where `SIGNATURE` covers
+ *   only `CID` and `TIMESTAMP_SIGNATURE` covers `PUBLISH_TIMESTAMP`.
+ * - `"full-envelope-v1"`: `SIGNATURE` covers the full canonical envelope
+ *   preimage `"SDN-PNM-ENVELOPE-V1\n" || JCS(object)` binding `FILE_ID`,
+ *   `CID`, `MULTIFORMAT_ADDRESS`, `PUBLISH_TIMESTAMP`, `PUBLISHER_PEER_ID`,
+ *   `EXPIRES_AT_MS`, `FILE_NAME`, `SIGNATURE_TYPE`, and `SIGNATURE_SCOPE`
+ *   (exact IDL `UPPER_SNAKE_CASE` keys; empty strings and zero `EXPIRES_AT_MS`
+ *   omitted; `SIGNATURE` and `TIMESTAMP_SIGNATURE` excluded). This defeats
+ *   cross-field substitution / mix-and-match attacks across announcements.
+ */
+SIGNATURE_SCOPE():string|null
+SIGNATURE_SCOPE(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SIGNATURE_SCOPE(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 22);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * libp2p peer ID of the publisher that issued this announcement.
+ */
+PUBLISHER_PEER_ID():string|null
+PUBLISHER_PEER_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+PUBLISHER_PEER_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 24);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Unix timestamp in milliseconds after which this announcement expires;
+ * 0 = no expiry stated.
+ */
+EXPIRES_AT_MS():bigint {
+  const offset = this.bb!.__offset(this.bb_pos, 26);
+  return offset ? this.bb!.readUint64(this.bb_pos + offset) : BigInt('0');
+}
+
 static startPNM(builder:flatbuffers.Builder) {
-  builder.startObject(9);
+  builder.startObject(12);
 }
 
 static addMultiformatAddress(builder:flatbuffers.Builder, MULTIFORMAT_ADDRESSOffset:flatbuffers.Offset) {
@@ -203,6 +241,18 @@ static addTimestampSignatureType(builder:flatbuffers.Builder, TIMESTAMP_SIGNATUR
   builder.addFieldOffset(8, TIMESTAMP_SIGNATURE_TYPEOffset, 0);
 }
 
+static addSignatureScope(builder:flatbuffers.Builder, SIGNATURE_SCOPEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(9, SIGNATURE_SCOPEOffset, 0);
+}
+
+static addPublisherPeerId(builder:flatbuffers.Builder, PUBLISHER_PEER_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(10, PUBLISHER_PEER_IDOffset, 0);
+}
+
+static addExpiresAtMs(builder:flatbuffers.Builder, EXPIRES_AT_MS:bigint) {
+  builder.addFieldInt64(11, EXPIRES_AT_MS, BigInt('0'));
+}
+
 static endPNM(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -216,7 +266,7 @@ static finishSizePrefixedPNMBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$PNM', true);
 }
 
-static createPNM(builder:flatbuffers.Builder, MULTIFORMAT_ADDRESSOffset:flatbuffers.Offset, PUBLISH_TIMESTAMPOffset:flatbuffers.Offset, CIDOffset:flatbuffers.Offset, FILE_NAMEOffset:flatbuffers.Offset, FILE_IDOffset:flatbuffers.Offset, SIGNATUREOffset:flatbuffers.Offset, TIMESTAMP_SIGNATUREOffset:flatbuffers.Offset, SIGNATURE_TYPEOffset:flatbuffers.Offset, TIMESTAMP_SIGNATURE_TYPEOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createPNM(builder:flatbuffers.Builder, MULTIFORMAT_ADDRESSOffset:flatbuffers.Offset, PUBLISH_TIMESTAMPOffset:flatbuffers.Offset, CIDOffset:flatbuffers.Offset, FILE_NAMEOffset:flatbuffers.Offset, FILE_IDOffset:flatbuffers.Offset, SIGNATUREOffset:flatbuffers.Offset, TIMESTAMP_SIGNATUREOffset:flatbuffers.Offset, SIGNATURE_TYPEOffset:flatbuffers.Offset, TIMESTAMP_SIGNATURE_TYPEOffset:flatbuffers.Offset, SIGNATURE_SCOPEOffset:flatbuffers.Offset, PUBLISHER_PEER_IDOffset:flatbuffers.Offset, EXPIRES_AT_MS:bigint):flatbuffers.Offset {
   PNM.startPNM(builder);
   PNM.addMultiformatAddress(builder, MULTIFORMAT_ADDRESSOffset);
   PNM.addPublishTimestamp(builder, PUBLISH_TIMESTAMPOffset);
@@ -227,6 +277,9 @@ static createPNM(builder:flatbuffers.Builder, MULTIFORMAT_ADDRESSOffset:flatbuff
   PNM.addTimestampSignature(builder, TIMESTAMP_SIGNATUREOffset);
   PNM.addSignatureType(builder, SIGNATURE_TYPEOffset);
   PNM.addTimestampSignatureType(builder, TIMESTAMP_SIGNATURE_TYPEOffset);
+  PNM.addSignatureScope(builder, SIGNATURE_SCOPEOffset);
+  PNM.addPublisherPeerId(builder, PUBLISHER_PEER_IDOffset);
+  PNM.addExpiresAtMs(builder, EXPIRES_AT_MS);
   return PNM.endPNM(builder);
 }
 
@@ -240,7 +293,10 @@ unpack(): PNMT {
     this.SIGNATURE(),
     this.TIMESTAMP_SIGNATURE(),
     this.SIGNATURE_TYPE(),
-    this.TIMESTAMP_SIGNATURE_TYPE()
+    this.TIMESTAMP_SIGNATURE_TYPE(),
+    this.SIGNATURE_SCOPE(),
+    this.PUBLISHER_PEER_ID(),
+    this.EXPIRES_AT_MS()
   );
 }
 
@@ -255,6 +311,9 @@ unpackTo(_o: PNMT): void {
   _o.TIMESTAMP_SIGNATURE = this.TIMESTAMP_SIGNATURE();
   _o.SIGNATURE_TYPE = this.SIGNATURE_TYPE();
   _o.TIMESTAMP_SIGNATURE_TYPE = this.TIMESTAMP_SIGNATURE_TYPE();
+  _o.SIGNATURE_SCOPE = this.SIGNATURE_SCOPE();
+  _o.PUBLISHER_PEER_ID = this.PUBLISHER_PEER_ID();
+  _o.EXPIRES_AT_MS = this.EXPIRES_AT_MS();
 }
 }
 
@@ -268,7 +327,10 @@ constructor(
   public SIGNATURE: string|Uint8Array|null = null,
   public TIMESTAMP_SIGNATURE: string|Uint8Array|null = null,
   public SIGNATURE_TYPE: string|Uint8Array|null = null,
-  public TIMESTAMP_SIGNATURE_TYPE: string|Uint8Array|null = null
+  public TIMESTAMP_SIGNATURE_TYPE: string|Uint8Array|null = null,
+  public SIGNATURE_SCOPE: string|Uint8Array|null = null,
+  public PUBLISHER_PEER_ID: string|Uint8Array|null = null,
+  public EXPIRES_AT_MS: bigint = BigInt('0')
 ){}
 
 
@@ -282,6 +344,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const TIMESTAMP_SIGNATURE = (this.TIMESTAMP_SIGNATURE !== null ? builder.createString(this.TIMESTAMP_SIGNATURE!) : 0);
   const SIGNATURE_TYPE = (this.SIGNATURE_TYPE !== null ? builder.createString(this.SIGNATURE_TYPE!) : 0);
   const TIMESTAMP_SIGNATURE_TYPE = (this.TIMESTAMP_SIGNATURE_TYPE !== null ? builder.createString(this.TIMESTAMP_SIGNATURE_TYPE!) : 0);
+  const SIGNATURE_SCOPE = (this.SIGNATURE_SCOPE !== null ? builder.createString(this.SIGNATURE_SCOPE!) : 0);
+  const PUBLISHER_PEER_ID = (this.PUBLISHER_PEER_ID !== null ? builder.createString(this.PUBLISHER_PEER_ID!) : 0);
 
   return PNM.createPNM(builder,
     MULTIFORMAT_ADDRESS,
@@ -292,7 +356,10 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     SIGNATURE,
     TIMESTAMP_SIGNATURE,
     SIGNATURE_TYPE,
-    TIMESTAMP_SIGNATURE_TYPE
+    TIMESTAMP_SIGNATURE_TYPE,
+    SIGNATURE_SCOPE,
+    PUBLISHER_PEER_ID,
+    this.EXPIRES_AT_MS
   );
 }
 }

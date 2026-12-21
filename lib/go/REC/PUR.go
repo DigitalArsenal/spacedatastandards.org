@@ -704,8 +704,78 @@ func (rcv *PUR) MutateProviderSignature(j int, n byte) bool {
 	return rcv.MutatePROVIDER_SIGNATURE(j, n)
 }
 
+/// Payment gateway / processor identifier (e.g., "stripe", "adyen", "paypal")
+/// for Gateway Token Mode fiat settlement.
+func (rcv *PUR) PAYMENT_PROVIDER_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(68))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *PUR) PaymentProviderId() []byte {
+	return rcv.PAYMENT_PROVIDER_ID()
+}
+
+/// Payment gateway / processor identifier (e.g., "stripe", "adyen", "paypal")
+/// for Gateway Token Mode fiat settlement.
+/// Signature algorithm that produced `BUYER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+/// Absent means ed25519 for legacy purchase requests.
+func (rcv *PUR) BUYER_SIGNATURE_ALGORITHM() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(70))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *PUR) BuyerSignatureAlgorithm() []byte {
+	return rcv.BUYER_SIGNATURE_ALGORITHM()
+}
+
+/// Signature algorithm that produced `BUYER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+/// Absent means ed25519 for legacy purchase requests.
+/// Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+/// Absent means ed25519 for legacy purchase responses.
+func (rcv *PUR) PROVIDER_SIGNATURE_ALGORITHM() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(72))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *PUR) ProviderSignatureAlgorithm() []byte {
+	return rcv.PROVIDER_SIGNATURE_ALGORITHM()
+}
+
+/// Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+/// Absent means ed25519 for legacy purchase responses.
+/// Monotonically increasing revision sequence number for anti-rollback enforcement.
+func (rcv *PUR) REVISION_SEQ() uint64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(74))
+	if o != 0 {
+		return rcv._tab.GetUint64(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *PUR) RevisionSeq() uint64 {
+	return rcv.REVISION_SEQ()
+}
+
+/// Monotonically increasing revision sequence number for anti-rollback enforcement.
+func (rcv *PUR) MutateREVISION_SEQ(n uint64) bool {
+	return rcv._tab.MutateUint64Slot(74, n)
+}
+
+func (rcv *PUR) MutateRevisionSeq(n uint64) bool {
+	return rcv.MutateREVISION_SEQ(n)
+}
+
 func PURStart(builder *flatbuffers.Builder) {
-	builder.StartObject(32)
+	builder.StartObject(36)
 }
 func PURAddREQUEST_ID(builder *flatbuffers.Builder, REQUEST_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(REQUEST_ID), 0)
@@ -916,6 +986,30 @@ func PURStartPROVIDER_SIGNATUREVector(builder *flatbuffers.Builder, numElems int
 }
 func PURStartProviderSignatureVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return PURStartPROVIDER_SIGNATUREVector(builder, numElems)
+}
+func PURAddPAYMENT_PROVIDER_ID(builder *flatbuffers.Builder, PAYMENT_PROVIDER_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(32, flatbuffers.UOffsetT(PAYMENT_PROVIDER_ID), 0)
+}
+func PURAddPaymentProviderId(builder *flatbuffers.Builder, PAYMENT_PROVIDER_ID flatbuffers.UOffsetT) {
+	PURAddPAYMENT_PROVIDER_ID(builder, PAYMENT_PROVIDER_ID)
+}
+func PURAddBUYER_SIGNATURE_ALGORITHM(builder *flatbuffers.Builder, BUYER_SIGNATURE_ALGORITHM flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(33, flatbuffers.UOffsetT(BUYER_SIGNATURE_ALGORITHM), 0)
+}
+func PURAddBuyerSignatureAlgorithm(builder *flatbuffers.Builder, BUYER_SIGNATURE_ALGORITHM flatbuffers.UOffsetT) {
+	PURAddBUYER_SIGNATURE_ALGORITHM(builder, BUYER_SIGNATURE_ALGORITHM)
+}
+func PURAddPROVIDER_SIGNATURE_ALGORITHM(builder *flatbuffers.Builder, PROVIDER_SIGNATURE_ALGORITHM flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(34, flatbuffers.UOffsetT(PROVIDER_SIGNATURE_ALGORITHM), 0)
+}
+func PURAddProviderSignatureAlgorithm(builder *flatbuffers.Builder, PROVIDER_SIGNATURE_ALGORITHM flatbuffers.UOffsetT) {
+	PURAddPROVIDER_SIGNATURE_ALGORITHM(builder, PROVIDER_SIGNATURE_ALGORITHM)
+}
+func PURAddREVISION_SEQ(builder *flatbuffers.Builder, REVISION_SEQ uint64) {
+	builder.PrependUint64Slot(35, REVISION_SEQ, 0)
+}
+func PURAddRevisionSeq(builder *flatbuffers.Builder, REVISION_SEQ uint64) {
+	PURAddREVISION_SEQ(builder, REVISION_SEQ)
 }
 func PUREnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

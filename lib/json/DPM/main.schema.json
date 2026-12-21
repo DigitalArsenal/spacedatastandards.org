@@ -11,7 +11,7 @@
     },
     "pvnSourceKind" : {
       "type" : "string",
-      "enum": ["Unspecified", "ElementSet", "Ephemeris", "Observation", "Reference"]
+      "enum": ["Unspecified", "ElementSet", "Ephemeris", "Observation", "Reference", "Forecast", "Model"]
     },
     "pvnLicenseClass" : {
       "type" : "string",
@@ -24,6 +24,14 @@
     "dpmTransportKind" : {
       "type" : "string",
       "enum": ["CONTENT_ADDRESS", "SDN_QUERY", "OTHER"]
+    },
+    "dpmStorageBackend" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "KUBO", "R2", "S3", "CDN_GATEWAY", "GOOGLE_DRIVE", "PEER_NODE"]
+    },
+    "dpmAccessPolicy" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "PRIVATE_E2EE", "ORG_CLUSTER", "ACL_GRANTED", "PUBLIC_GATEWAY"]
     },
     "CVR" : {
       "type" : "object",
@@ -575,6 +583,26 @@
         "SIGNATURE_TYPE" : {
                 "type" : "string",
                 "description" : "Signature algorithm, e.g. Ed25519."
+              },
+        "STORAGE_BACKEND" : {
+                "$ref" : "#/definitions/dpmStorageBackend",
+                "description" : "Pluggable storage backend hosting the manifest's artifacts."
+              },
+        "ACCESS_POLICY" : {
+                "$ref" : "#/definitions/dpmAccessPolicy",
+                "description" : "Access policy governing artifact retrieval and decryption."
+              },
+        "EXPIRES_AT_MS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Unix timestamp in milliseconds after which this manifest expires; 0 = unset."
+              },
+        "REVISION_SEQ" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Monotonically increasing publication revision sequence number (anti-rollback)."
+              },
+        "REVOKED" : {
+                "type" : "boolean",
+                "description" : "True when this manifest revision explicitly revokes/withdraws the update."
               }
       },
       "required" : ["DATASET_ID", "UPDATE_ID", "PROVIDER_PEER_ID", "PUBLISH_TIMESTAMP"],

@@ -1369,7 +1369,12 @@
         "Fiat_Stripe",
         "Free",
         "UsageBased",
-        "Enterprise"
+        "Enterprise",
+        "Fiat_ApplePay",
+        "Fiat_GooglePay",
+        "Fiat_SamsungPay",
+        "Fiat_PayPal",
+        "Fiat_Card"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -1405,6 +1410,26 @@
         "Enterprise": {
           "value": 7,
           "description": "Enterprise/offline invoicing"
+        },
+        "Fiat_ApplePay": {
+          "value": 8,
+          "description": "Fiat payment via Apple Pay (strictly Gateway Token Mode)"
+        },
+        "Fiat_GooglePay": {
+          "value": 9,
+          "description": "Fiat payment via Google Pay (strictly Gateway Token Mode)"
+        },
+        "Fiat_SamsungPay": {
+          "value": 10,
+          "description": "Fiat payment via Samsung Pay (strictly Gateway Token Mode)"
+        },
+        "Fiat_PayPal": {
+          "value": 11,
+          "description": "Fiat payment via PayPal (strictly Gateway Token Mode)"
+        },
+        "Fiat_Card": {
+          "value": 12,
+          "description": "Fiat payment via tokenized payment card (strictly Gateway Token Mode)"
         }
       }
     },
@@ -1735,7 +1760,9 @@
         "Limited",
         "Standard",
         "Trusted",
-        "Admin"
+        "Admin",
+        "Ultimate",
+        "Never"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -1754,6 +1781,14 @@
         },
         "Admin": {
           "value": 4
+        },
+        "Ultimate": {
+          "value": 5,
+          "description": "Ultimate/root trust (node's own identity or hardware-attested Tier 5)."
+        },
+        "Never": {
+          "value": 6,
+          "description": "Deliberate explicit distrust (PGP ownertrust \"n\"): hard fail-closed veto."
         }
       }
     },
@@ -2077,7 +2112,9 @@
         "ElementSet",
         "Ephemeris",
         "Observation",
-        "Reference"
+        "Reference",
+        "Forecast",
+        "Model"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -2101,6 +2138,14 @@
         "Reference": {
           "value": 4,
           "description": "Reference registers of sites and facilities (status, dates, identity)"
+        },
+        "Forecast": {
+          "value": 5,
+          "description": "Forecasts: values a centre predicts for a time not yet observed. A record that holds any forecast value is at most Forecast, never Observation."
+        },
+        "Model": {
+          "value": 6,
+          "description": "Modelled values: worked out from other values or a long mean, not measured and not forecast by a centre. A record that holds any such value is Model. The least observed kind a record holds names it."
         }
       }
     },
@@ -7740,6 +7785,40 @@
         }
       }
     },
+    "epmKeyRole": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "TRANSPORT_PEER_ID",
+        "IDENTITY_SIGNING",
+        "ENCRYPTION",
+        "PUBLICATION_SIGNING"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated (legacy records predating KEY_ROLE)"
+        },
+        "TRANSPORT_PEER_ID": {
+          "value": 1,
+          "description": "Classical libp2p transport PeerID key"
+        },
+        "IDENTITY_SIGNING": {
+          "value": 2,
+          "description": "Root entity identity signing key (e.g., ML-DSA-65 or Ed25519)"
+        },
+        "ENCRYPTION": {
+          "value": 3,
+          "description": "Entity encryption / key-encapsulation key (e.g., X25519+ML-KEM-768)"
+        },
+        "PUBLICATION_SIGNING": {
+          "value": 4,
+          "description": "Dedicated dataset/record publication signing key"
+        }
+      }
+    },
     "CelestialFrame": {
       "type": "string",
       "enum": [
@@ -12260,6 +12339,50 @@
         }
       }
     },
+    "spwIndexDataType": {
+      "type": "string",
+      "enum": [
+        "NOT_STATED",
+        "OBS",
+        "INT",
+        "PRD",
+        "PRM",
+        "DERIVED",
+        "MEAN"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "NOT_STATED": {
+          "value": 0,
+          "description": "Not stated. Never read as observed."
+        },
+        "OBS": {
+          "value": 1,
+          "description": "Observed (the index centre's final or nowcast value)"
+        },
+        "INT": {
+          "value": 2,
+          "description": "Provider interpolation across a gap"
+        },
+        "PRD": {
+          "value": 3,
+          "description": "Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp forecast"
+        },
+        "PRM": {
+          "value": 4,
+          "description": "Predicted from a monthly or longer-range model"
+        },
+        "DERIVED": {
+          "value": 5,
+          "description": "Worked out from another index, as Kp from Ap through the Kp-ap table"
+        },
+        "MEAN": {
+          "value": 6,
+          "description": "A long mean (climatology) standing in for the day, as a 365-day mean Ap"
+        }
+      }
+    },
     "evlLocatorClass": {
       "type": "string",
       "enum": [
@@ -16659,6 +16782,84 @@
         "OTHER": {
           "value": 2,
           "description": "Asset bytes are resolved by another protocol named in TRANSPORT_PROTOCOL."
+        }
+      }
+    },
+    "dpmStorageBackend": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "KUBO",
+        "R2",
+        "S3",
+        "CDN_GATEWAY",
+        "GOOGLE_DRIVE",
+        "PEER_NODE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated (legacy manifests or transport-inferred)"
+        },
+        "KUBO": {
+          "value": 1,
+          "description": "IPFS Kubo / IPLD blockstore node"
+        },
+        "R2": {
+          "value": 2,
+          "description": "Cloudflare R2 object storage"
+        },
+        "S3": {
+          "value": 3,
+          "description": "S3-compatible object storage"
+        },
+        "CDN_GATEWAY": {
+          "value": 4,
+          "description": "HTTP/HTTPS CDN gateway"
+        },
+        "GOOGLE_DRIVE": {
+          "value": 5,
+          "description": "Google Drive backend"
+        },
+        "PEER_NODE": {
+          "value": 6,
+          "description": "Direct SDN peer node storage"
+        }
+      }
+    },
+    "dpmAccessPolicy": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "PRIVATE_E2EE",
+        "ORG_CLUSTER",
+        "ACL_GRANTED",
+        "PUBLIC_GATEWAY"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated (legacy manifests)"
+        },
+        "PRIVATE_E2EE": {
+          "value": 1,
+          "description": "Private end-to-end encrypted (keyed only to named recipients)"
+        },
+        "ORG_CLUSTER": {
+          "value": 2,
+          "description": "Organization cluster / TreeKEM group access ($OGR)"
+        },
+        "ACL_GRANTED": {
+          "value": 3,
+          "description": "Marketplace / grant-mediated access ($ACL)"
+        },
+        "PUBLIC_GATEWAY": {
+          "value": 4,
+          "description": "Publicly retrievable via open gateway"
         }
       }
     },
@@ -25680,6 +25881,54 @@
         }
       }
     },
+    "ogrRecordKind": {
+      "type": "string",
+      "enum": [
+        "GROUP_DEF",
+        "GROUP_EDGE",
+        "GROUP_EPOCH"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "GROUP_DEF": {
+          "value": 0,
+          "description": "Group definition (root org group or sub-group node metadata and seat cap)."
+        },
+        "GROUP_EDGE": {
+          "value": 1,
+          "description": "Directed membership or hierarchy edge (parent group / member role binding)."
+        },
+        "GROUP_EPOCH": {
+          "value": 2,
+          "description": "TreeKEM / group KEK epoch rotation publishing wrapped epoch key material."
+        }
+      }
+    },
+    "ogrMemberRole": {
+      "type": "string",
+      "enum": [
+        "MEMBER",
+        "GROUP_ADMIN",
+        "ORG_ADMIN"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "MEMBER": {
+          "value": 0,
+          "description": "Standard group member with group decryption/access privileges."
+        },
+        "GROUP_ADMIN": {
+          "value": 1,
+          "description": "Administrator authorized to manage this group and its sub-groups."
+        },
+        "ORG_ADMIN": {
+          "value": 2,
+          "description": "Organization-wide administrator authorized across the full org hierarchy."
+        }
+      }
+    },
     "oilLinkStatus": {
       "type": "string",
       "enum": [
@@ -26864,7 +27113,10 @@
         "STOREFRONT",
         "ASSET_MODEL",
         "SITE_ASSET",
-        "PROFILE_PHOTO"
+        "PROFILE_PHOTO",
+        "PEER_EPM_CACHE",
+        "ROOM_DAG",
+        "ORG_CLUSTER"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "ubyte",
@@ -26908,6 +27160,18 @@
         "PROFILE_PHOTO": {
           "value": 9,
           "description": "Profile photos of the node and its accounts."
+        },
+        "PEER_EPM_CACHE": {
+          "value": 10,
+          "description": "Cached `$EPM` profiles of peers encountered on the network."
+        },
+        "ROOM_DAG": {
+          "value": 11,
+          "description": "Room DAG / encrypted collaboration state (`$SRM` / `$ORD` / `$ADJ`)."
+        },
+        "ORG_CLUSTER": {
+          "value": 12,
+          "description": "Organization cluster datasets and group hierarchy state (`$OGR`)."
         }
       }
     },
@@ -27753,7 +28017,8 @@
         "Gt",
         "Gte",
         "Contains",
-        "In"
+        "In",
+        "Prefix"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -27781,6 +28046,10 @@
         },
         "In": {
           "value": 7
+        },
+        "Prefix": {
+          "value": 8,
+          "description": "Prefix match (e.g., binary routing-tag prefix lookup)."
         }
       }
     },
@@ -39005,7 +39274,8 @@
         "DVA",
         "OPS",
         "ORD",
-        "WRS"
+        "WRS",
+        "OGR"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "ushort",
@@ -39297,6 +39567,9 @@
         },
         "WRS": {
           "value": 350
+        },
+        "OGR": {
+          "value": 351
         }
       }
     },
@@ -44811,6 +45084,31 @@
             }
           },
           "x-flatbuffer-default": "ReplaceCurrent"
+        },
+        "SIGNATURE_ALGORITHM": {
+          "type": "string",
+          "description": "Signature algorithm that produced `SIGNATURE` (e.g., \"ed25519\", \"ml-dsa-65\").\nAbsent means ed25519 for legacy listings.",
+          "x-flatbuffer-type": "string"
+        },
+        "REVISION_SEQ": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Monotonically increasing revision sequence number for anti-rollback enforcement.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "REVOKED": {
+          "type": "boolean",
+          "description": "True when this listing revision explicitly revokes/delists the offering.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "REVOKED_AT_MS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Unix timestamp in milliseconds when the listing was revoked; 0 = not revoked.",
+          "x-flatbuffer-type": "uint64"
         }
       },
       "required": [
@@ -44937,6 +45235,26 @@
             "Enterprise": {
               "value": 7,
               "description": "Enterprise/offline invoicing"
+            },
+            "Fiat_ApplePay": {
+              "value": 8,
+              "description": "Fiat payment via Apple Pay (strictly Gateway Token Mode)"
+            },
+            "Fiat_GooglePay": {
+              "value": 9,
+              "description": "Fiat payment via Google Pay (strictly Gateway Token Mode)"
+            },
+            "Fiat_SamsungPay": {
+              "value": 10,
+              "description": "Fiat payment via Samsung Pay (strictly Gateway Token Mode)"
+            },
+            "Fiat_PayPal": {
+              "value": 11,
+              "description": "Fiat payment via PayPal (strictly Gateway Token Mode)"
+            },
+            "Fiat_Card": {
+              "value": 12,
+              "description": "Fiat payment via tokenized payment card (strictly Gateway Token Mode)"
             }
           }
         },
@@ -45087,6 +45405,83 @@
           "$ref": "#/definitions/GrantFieldStreamPolicy",
           "description": "Field-level stream policy bound to this grant",
           "x-flatbuffer-type": "GrantFieldStreamPolicy"
+        },
+        "PAYMENT_PROVIDER_ID": {
+          "type": "string",
+          "description": "Payment gateway / processor identifier for Gateway Token Mode fiat settlement.",
+          "x-flatbuffer-type": "string"
+        },
+        "SIGNATURE_ALGORITHM": {
+          "type": "string",
+          "description": "Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., \"ed25519\", \"ml-dsa-65\").\nAbsent means ed25519 for legacy grants.",
+          "x-flatbuffer-type": "string"
+        },
+        "REVISION_SEQ": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Monotonically increasing revision sequence number for anti-rollback enforcement.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "REVOKED_AT_MS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Unix timestamp in milliseconds when this grant was revoked; 0 = not revoked.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "STATUS_EXPLICIT": {
+          "type": "boolean",
+          "description": "Explicit-status guard defeating the fail-open FlatBuffers vtable default\n`STATUS: grantLifecycleStatus = Active` (ordinal 0). Stage-1 verifiers\nMUST require `STATUS_EXPLICIT == true` before honoring `STATUS == Active`;\nany record with `STATUS_EXPLICIT == false` (absent or unset) MUST fail closed.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "INVITE_ID": {
+          "type": "string",
+          "description": "Unique identifier of an organization pre-enrollment / seat invite claim.",
+          "x-flatbuffer-type": "string"
+        },
+        "INVITE_NONCE": {
+          "type": "string",
+          "description": "Single-use high-entropy invite nonce (no raw or unsalted email hashes).",
+          "x-flatbuffer-type": "string"
+        },
+        "ORG_INVITE_SIGNATURE": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Organization admin signature over the invite commitment (`INVITE_ID`,\n`INVITE_NONCE`, `GROUP_ID`, `SEAT_LIMIT`, `EXPIRES_AT`, `REVISION_SEQ`).",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "CLAIMANT_EPM_CID": {
+          "type": "string",
+          "description": "IPFS CID of the claimant user's signed `$EPM` claiming the invite.",
+          "x-flatbuffer-type": "string"
+        },
+        "CLAIMANT_SIGNATURE": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Claimant's counter-signature binding `CLAIMANT_EPM_CID` to `INVITE_ID`\nand `INVITE_NONCE` (completes the double-signed pre-enrollment claim).",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "GROUP_ID": {
+          "type": "string",
+          "description": "Target hierarchical org group identifier (`$OGR.GROUP_ID`) bound to this grant.",
+          "x-flatbuffer-type": "string"
+        },
+        "SEAT_LIMIT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Maximum concurrent seat allocation authorized by this grant; 0 = single/unspecified.",
+          "x-flatbuffer-type": "uint32"
         }
       },
       "required": [
@@ -46165,6 +46560,14 @@
             },
             "Admin": {
               "value": 4
+            },
+            "Ultimate": {
+              "value": 5,
+              "description": "Ultimate/root trust (node's own identity or hardware-attested Tier 5)."
+            },
+            "Never": {
+              "value": 6,
+              "description": "Deliberate explicit distrust (PGP ownertrust \"n\"): hard fail-closed veto."
             }
           },
           "x-flatbuffer-default": "Standard"
@@ -46396,6 +46799,14 @@
             },
             "Admin": {
               "value": 4
+            },
+            "Ultimate": {
+              "value": 5,
+              "description": "Ultimate/root trust (node's own identity or hardware-attested Tier 5)."
+            },
+            "Never": {
+              "value": 6,
+              "description": "Deliberate explicit distrust (PGP ownertrust \"n\"): hard fail-closed veto."
             }
           }
         },
@@ -47547,6 +47958,14 @@
             "Reference": {
               "value": 4,
               "description": "Reference registers of sites and facilities (status, dates, identity)"
+            },
+            "Forecast": {
+              "value": 5,
+              "description": "Forecasts: values a centre predicts for a time not yet observed. A record that holds any forecast value is at most Forecast, never Observation."
+            },
+            "Model": {
+              "value": 6,
+              "description": "Modelled values: worked out from other values or a long mean, not measured and not forecast by a centre. A record that holds any such value is Model. The least observed kind a record holds names it."
             }
           },
           "x-flatbuffer-default": "Unspecified"
@@ -62751,6 +63170,23 @@
           "type": "string",
           "description": "Type of Cryptographic Signature Used for Timestamp\nSpecifies the type of cryptographic signature used for the TIMESTAMP_SIGNATURE field, indicating the specific blockchain technology, such as Ethereum or BTC.\nTakes the same post-quantum identifiers as SIGNATURE_TYPE.",
           "x-flatbuffer-type": "string"
+        },
+        "SIGNATURE_SCOPE": {
+          "type": "string",
+          "description": "Normative scope covered by `SIGNATURE`.\n- Absent or `\"cid-only\"`: legacy announcement where `SIGNATURE` covers\nonly `CID` and `TIMESTAMP_SIGNATURE` covers `PUBLISH_TIMESTAMP`.\n- `\"full-envelope-v1\"`: `SIGNATURE` covers the full canonical envelope\npreimage `\"SDN-PNM-ENVELOPE-V1\\n\" || JCS(object)` binding `FILE_ID`,\n`CID`, `MULTIFORMAT_ADDRESS`, `PUBLISH_TIMESTAMP`, `PUBLISHER_PEER_ID`,\n`EXPIRES_AT_MS`, `FILE_NAME`, `SIGNATURE_TYPE`, and `SIGNATURE_SCOPE`\n(exact IDL `UPPER_SNAKE_CASE` keys; empty strings and zero `EXPIRES_AT_MS`\nomitted; `SIGNATURE` and `TIMESTAMP_SIGNATURE` excluded). This defeats\ncross-field substitution / mix-and-match attacks across announcements.",
+          "x-flatbuffer-type": "string"
+        },
+        "PUBLISHER_PEER_ID": {
+          "type": "string",
+          "description": "libp2p peer ID of the publisher that issued this announcement.",
+          "x-flatbuffer-type": "string"
+        },
+        "EXPIRES_AT_MS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Unix timestamp in milliseconds after which this announcement expires;\n0 = no expiry stated.",
+          "x-flatbuffer-type": "uint64"
         }
       },
       "additionalProperties": false
@@ -62817,6 +63253,35 @@
           "type": "string",
           "description": "Signature encoding format produced by this key (e.g., \"raw-ed25519\",\n\"der\"). ABSENT means the canonical encoding of ALGORITHM: raw-ed25519\nfor ed25519 (64 bytes over the content itself); der for secp256k1, a\nstrict DER ECDSA signature over ONE SHA-256 of the canonical signing\ncontent (CANONICAL_SERIALIZATION.md section 4). The signer passes the\ncontent to a hashing signer, or its single SHA-256 to a digest signer,\nnever a digest to a hashing signer: ECDSA over SHA-256(SHA-256(content))\ndoes not verify. \"compact\" (65-byte header||r||s) is a ChainProof\nencoding only, never the EPM signature's. Post-quantum keys use\n\"raw-ml-dsa-65\", \"raw-ml-dsa-87\", \"raw-slh-dsa-sha2-256s\" (the FIPS 204 /\nFIPS 205 signature bytes over the content itself, empty context string)\nand \"raw-x25519-ml-kem-768\", \"raw-ml-kem-768\", \"raw-ml-kem-1024\" (the\nraw public key encoding of a KEM key)",
           "x-flatbuffer-type": "string"
+        },
+        "KEY_ROLE": {
+          "$ref": "#/definitions/epmKeyRole",
+          "description": "Functional role of this key within the entity profile (separates\ntransport PeerID, root identity signing, encryption, and publication\nsigning keys). UNSPECIFIED when absent on legacy records.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated (legacy records predating KEY_ROLE)"
+            },
+            "TRANSPORT_PEER_ID": {
+              "value": 1,
+              "description": "Classical libp2p transport PeerID key"
+            },
+            "IDENTITY_SIGNING": {
+              "value": 2,
+              "description": "Root entity identity signing key (e.g., ML-DSA-65 or Ed25519)"
+            },
+            "ENCRYPTION": {
+              "value": 3,
+              "description": "Entity encryption / key-encapsulation key (e.g., X25519+ML-KEM-768)"
+            },
+            "PUBLICATION_SIGNING": {
+              "value": 4,
+              "description": "Dedicated dataset/record publication signing key"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
         }
       },
       "additionalProperties": false
@@ -63311,6 +63776,46 @@
           },
           "description": "Further ways to reach the entity (sales, press, support, security, per\nregion). EMAIL, TELEPHONE and ADDRESS stay the primary contact. Offices\nand factories with their own location are $SIT records whose\nPARTIES[].ORGANIZATION_ID names this record, not contact points",
           "x-flatbuffer-type": "[EPMContactPoint]"
+        },
+        "REVISION_SEQ": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Monotonically increasing revision sequence number for this entity's EPM\n(anti-rollback). 0 means unset (legacy records).",
+          "x-flatbuffer-type": "uint64"
+        },
+        "PREVIOUS_EPM_CID": {
+          "type": "string",
+          "description": "IPFS CID of the immediately preceding EPM revision in this entity's\nhash-chained identity history. Empty for initial/legacy records.",
+          "x-flatbuffer-type": "string"
+        },
+        "EXPIRES_AT_MS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Unix timestamp in milliseconds after which this EPM revision MUST NOT be\ntreated as current without republication; 0 = no expiry stated.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "REVOKED": {
+          "type": "boolean",
+          "description": "True when this EPM revision explicitly revokes the entity identity / key\nset (tombstone). Verifiers reject revoked identities fail-closed.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "TRANSPORT_BINDING_SIGNATURE": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Dual cross-signature binding the classical libp2p transport PeerID key\n(`KEY_ROLE == TRANSPORT_PEER_ID`) to the root identity signing key\n(`KEY_ROLE == IDENTITY_SIGNING`, e.g., ML-DSA-65). Computed prior to outer\n`EPM.SIGNATURE` and included in the canonical JCS preimage when non-empty.",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "PHOTO_CID": {
+          "type": "string",
+          "description": "IPFS CID of the entity's profile photo or logo, decoupling large images\nfrom inline `PHOTO` data URIs to avoid 64 KiB transport payload limits.",
+          "x-flatbuffer-type": "string"
         }
       },
       "additionalProperties": false
@@ -76416,6 +76921,651 @@
           "$ref": "#/definitions/PVN",
           "description": "Per-record source, provider, software, license terms and lineage.",
           "x-flatbuffer-type": "PVN"
+        },
+        "KP1_TYPE": {
+          "$ref": "#/definitions/spwIndexDataType",
+          "description": "What KP1 is. Not stated when unset.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NOT_STATED": {
+              "value": 0,
+              "description": "Not stated. Never read as observed."
+            },
+            "OBS": {
+              "value": 1,
+              "description": "Observed (the index centre's final or nowcast value)"
+            },
+            "INT": {
+              "value": 2,
+              "description": "Provider interpolation across a gap"
+            },
+            "PRD": {
+              "value": 3,
+              "description": "Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp forecast"
+            },
+            "PRM": {
+              "value": 4,
+              "description": "Predicted from a monthly or longer-range model"
+            },
+            "DERIVED": {
+              "value": 5,
+              "description": "Worked out from another index, as Kp from Ap through the Kp-ap table"
+            },
+            "MEAN": {
+              "value": 6,
+              "description": "A long mean (climatology) standing in for the day, as a 365-day mean Ap"
+            }
+          },
+          "x-flatbuffer-default": "NOT_STATED"
+        },
+        "KP2_TYPE": {
+          "$ref": "#/definitions/spwIndexDataType",
+          "description": "What KP2 is. Not stated when unset.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NOT_STATED": {
+              "value": 0,
+              "description": "Not stated. Never read as observed."
+            },
+            "OBS": {
+              "value": 1,
+              "description": "Observed (the index centre's final or nowcast value)"
+            },
+            "INT": {
+              "value": 2,
+              "description": "Provider interpolation across a gap"
+            },
+            "PRD": {
+              "value": 3,
+              "description": "Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp forecast"
+            },
+            "PRM": {
+              "value": 4,
+              "description": "Predicted from a monthly or longer-range model"
+            },
+            "DERIVED": {
+              "value": 5,
+              "description": "Worked out from another index, as Kp from Ap through the Kp-ap table"
+            },
+            "MEAN": {
+              "value": 6,
+              "description": "A long mean (climatology) standing in for the day, as a 365-day mean Ap"
+            }
+          },
+          "x-flatbuffer-default": "NOT_STATED"
+        },
+        "KP3_TYPE": {
+          "$ref": "#/definitions/spwIndexDataType",
+          "description": "What KP3 is. Not stated when unset.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NOT_STATED": {
+              "value": 0,
+              "description": "Not stated. Never read as observed."
+            },
+            "OBS": {
+              "value": 1,
+              "description": "Observed (the index centre's final or nowcast value)"
+            },
+            "INT": {
+              "value": 2,
+              "description": "Provider interpolation across a gap"
+            },
+            "PRD": {
+              "value": 3,
+              "description": "Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp forecast"
+            },
+            "PRM": {
+              "value": 4,
+              "description": "Predicted from a monthly or longer-range model"
+            },
+            "DERIVED": {
+              "value": 5,
+              "description": "Worked out from another index, as Kp from Ap through the Kp-ap table"
+            },
+            "MEAN": {
+              "value": 6,
+              "description": "A long mean (climatology) standing in for the day, as a 365-day mean Ap"
+            }
+          },
+          "x-flatbuffer-default": "NOT_STATED"
+        },
+        "KP4_TYPE": {
+          "$ref": "#/definitions/spwIndexDataType",
+          "description": "What KP4 is. Not stated when unset.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NOT_STATED": {
+              "value": 0,
+              "description": "Not stated. Never read as observed."
+            },
+            "OBS": {
+              "value": 1,
+              "description": "Observed (the index centre's final or nowcast value)"
+            },
+            "INT": {
+              "value": 2,
+              "description": "Provider interpolation across a gap"
+            },
+            "PRD": {
+              "value": 3,
+              "description": "Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp forecast"
+            },
+            "PRM": {
+              "value": 4,
+              "description": "Predicted from a monthly or longer-range model"
+            },
+            "DERIVED": {
+              "value": 5,
+              "description": "Worked out from another index, as Kp from Ap through the Kp-ap table"
+            },
+            "MEAN": {
+              "value": 6,
+              "description": "A long mean (climatology) standing in for the day, as a 365-day mean Ap"
+            }
+          },
+          "x-flatbuffer-default": "NOT_STATED"
+        },
+        "KP5_TYPE": {
+          "$ref": "#/definitions/spwIndexDataType",
+          "description": "What KP5 is. Not stated when unset.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NOT_STATED": {
+              "value": 0,
+              "description": "Not stated. Never read as observed."
+            },
+            "OBS": {
+              "value": 1,
+              "description": "Observed (the index centre's final or nowcast value)"
+            },
+            "INT": {
+              "value": 2,
+              "description": "Provider interpolation across a gap"
+            },
+            "PRD": {
+              "value": 3,
+              "description": "Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp forecast"
+            },
+            "PRM": {
+              "value": 4,
+              "description": "Predicted from a monthly or longer-range model"
+            },
+            "DERIVED": {
+              "value": 5,
+              "description": "Worked out from another index, as Kp from Ap through the Kp-ap table"
+            },
+            "MEAN": {
+              "value": 6,
+              "description": "A long mean (climatology) standing in for the day, as a 365-day mean Ap"
+            }
+          },
+          "x-flatbuffer-default": "NOT_STATED"
+        },
+        "KP6_TYPE": {
+          "$ref": "#/definitions/spwIndexDataType",
+          "description": "What KP6 is. Not stated when unset.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NOT_STATED": {
+              "value": 0,
+              "description": "Not stated. Never read as observed."
+            },
+            "OBS": {
+              "value": 1,
+              "description": "Observed (the index centre's final or nowcast value)"
+            },
+            "INT": {
+              "value": 2,
+              "description": "Provider interpolation across a gap"
+            },
+            "PRD": {
+              "value": 3,
+              "description": "Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp forecast"
+            },
+            "PRM": {
+              "value": 4,
+              "description": "Predicted from a monthly or longer-range model"
+            },
+            "DERIVED": {
+              "value": 5,
+              "description": "Worked out from another index, as Kp from Ap through the Kp-ap table"
+            },
+            "MEAN": {
+              "value": 6,
+              "description": "A long mean (climatology) standing in for the day, as a 365-day mean Ap"
+            }
+          },
+          "x-flatbuffer-default": "NOT_STATED"
+        },
+        "KP7_TYPE": {
+          "$ref": "#/definitions/spwIndexDataType",
+          "description": "What KP7 is. Not stated when unset.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NOT_STATED": {
+              "value": 0,
+              "description": "Not stated. Never read as observed."
+            },
+            "OBS": {
+              "value": 1,
+              "description": "Observed (the index centre's final or nowcast value)"
+            },
+            "INT": {
+              "value": 2,
+              "description": "Provider interpolation across a gap"
+            },
+            "PRD": {
+              "value": 3,
+              "description": "Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp forecast"
+            },
+            "PRM": {
+              "value": 4,
+              "description": "Predicted from a monthly or longer-range model"
+            },
+            "DERIVED": {
+              "value": 5,
+              "description": "Worked out from another index, as Kp from Ap through the Kp-ap table"
+            },
+            "MEAN": {
+              "value": 6,
+              "description": "A long mean (climatology) standing in for the day, as a 365-day mean Ap"
+            }
+          },
+          "x-flatbuffer-default": "NOT_STATED"
+        },
+        "KP8_TYPE": {
+          "$ref": "#/definitions/spwIndexDataType",
+          "description": "What KP8 is. Not stated when unset.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NOT_STATED": {
+              "value": 0,
+              "description": "Not stated. Never read as observed."
+            },
+            "OBS": {
+              "value": 1,
+              "description": "Observed (the index centre's final or nowcast value)"
+            },
+            "INT": {
+              "value": 2,
+              "description": "Provider interpolation across a gap"
+            },
+            "PRD": {
+              "value": 3,
+              "description": "Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp forecast"
+            },
+            "PRM": {
+              "value": 4,
+              "description": "Predicted from a monthly or longer-range model"
+            },
+            "DERIVED": {
+              "value": 5,
+              "description": "Worked out from another index, as Kp from Ap through the Kp-ap table"
+            },
+            "MEAN": {
+              "value": 6,
+              "description": "A long mean (climatology) standing in for the day, as a 365-day mean Ap"
+            }
+          },
+          "x-flatbuffer-default": "NOT_STATED"
+        },
+        "AP1_TYPE": {
+          "$ref": "#/definitions/spwIndexDataType",
+          "description": "What AP1 is. Not stated when unset.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NOT_STATED": {
+              "value": 0,
+              "description": "Not stated. Never read as observed."
+            },
+            "OBS": {
+              "value": 1,
+              "description": "Observed (the index centre's final or nowcast value)"
+            },
+            "INT": {
+              "value": 2,
+              "description": "Provider interpolation across a gap"
+            },
+            "PRD": {
+              "value": 3,
+              "description": "Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp forecast"
+            },
+            "PRM": {
+              "value": 4,
+              "description": "Predicted from a monthly or longer-range model"
+            },
+            "DERIVED": {
+              "value": 5,
+              "description": "Worked out from another index, as Kp from Ap through the Kp-ap table"
+            },
+            "MEAN": {
+              "value": 6,
+              "description": "A long mean (climatology) standing in for the day, as a 365-day mean Ap"
+            }
+          },
+          "x-flatbuffer-default": "NOT_STATED"
+        },
+        "AP2_TYPE": {
+          "$ref": "#/definitions/spwIndexDataType",
+          "description": "What AP2 is. Not stated when unset.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NOT_STATED": {
+              "value": 0,
+              "description": "Not stated. Never read as observed."
+            },
+            "OBS": {
+              "value": 1,
+              "description": "Observed (the index centre's final or nowcast value)"
+            },
+            "INT": {
+              "value": 2,
+              "description": "Provider interpolation across a gap"
+            },
+            "PRD": {
+              "value": 3,
+              "description": "Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp forecast"
+            },
+            "PRM": {
+              "value": 4,
+              "description": "Predicted from a monthly or longer-range model"
+            },
+            "DERIVED": {
+              "value": 5,
+              "description": "Worked out from another index, as Kp from Ap through the Kp-ap table"
+            },
+            "MEAN": {
+              "value": 6,
+              "description": "A long mean (climatology) standing in for the day, as a 365-day mean Ap"
+            }
+          },
+          "x-flatbuffer-default": "NOT_STATED"
+        },
+        "AP3_TYPE": {
+          "$ref": "#/definitions/spwIndexDataType",
+          "description": "What AP3 is. Not stated when unset.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NOT_STATED": {
+              "value": 0,
+              "description": "Not stated. Never read as observed."
+            },
+            "OBS": {
+              "value": 1,
+              "description": "Observed (the index centre's final or nowcast value)"
+            },
+            "INT": {
+              "value": 2,
+              "description": "Provider interpolation across a gap"
+            },
+            "PRD": {
+              "value": 3,
+              "description": "Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp forecast"
+            },
+            "PRM": {
+              "value": 4,
+              "description": "Predicted from a monthly or longer-range model"
+            },
+            "DERIVED": {
+              "value": 5,
+              "description": "Worked out from another index, as Kp from Ap through the Kp-ap table"
+            },
+            "MEAN": {
+              "value": 6,
+              "description": "A long mean (climatology) standing in for the day, as a 365-day mean Ap"
+            }
+          },
+          "x-flatbuffer-default": "NOT_STATED"
+        },
+        "AP4_TYPE": {
+          "$ref": "#/definitions/spwIndexDataType",
+          "description": "What AP4 is. Not stated when unset.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NOT_STATED": {
+              "value": 0,
+              "description": "Not stated. Never read as observed."
+            },
+            "OBS": {
+              "value": 1,
+              "description": "Observed (the index centre's final or nowcast value)"
+            },
+            "INT": {
+              "value": 2,
+              "description": "Provider interpolation across a gap"
+            },
+            "PRD": {
+              "value": 3,
+              "description": "Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp forecast"
+            },
+            "PRM": {
+              "value": 4,
+              "description": "Predicted from a monthly or longer-range model"
+            },
+            "DERIVED": {
+              "value": 5,
+              "description": "Worked out from another index, as Kp from Ap through the Kp-ap table"
+            },
+            "MEAN": {
+              "value": 6,
+              "description": "A long mean (climatology) standing in for the day, as a 365-day mean Ap"
+            }
+          },
+          "x-flatbuffer-default": "NOT_STATED"
+        },
+        "AP5_TYPE": {
+          "$ref": "#/definitions/spwIndexDataType",
+          "description": "What AP5 is. Not stated when unset.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NOT_STATED": {
+              "value": 0,
+              "description": "Not stated. Never read as observed."
+            },
+            "OBS": {
+              "value": 1,
+              "description": "Observed (the index centre's final or nowcast value)"
+            },
+            "INT": {
+              "value": 2,
+              "description": "Provider interpolation across a gap"
+            },
+            "PRD": {
+              "value": 3,
+              "description": "Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp forecast"
+            },
+            "PRM": {
+              "value": 4,
+              "description": "Predicted from a monthly or longer-range model"
+            },
+            "DERIVED": {
+              "value": 5,
+              "description": "Worked out from another index, as Kp from Ap through the Kp-ap table"
+            },
+            "MEAN": {
+              "value": 6,
+              "description": "A long mean (climatology) standing in for the day, as a 365-day mean Ap"
+            }
+          },
+          "x-flatbuffer-default": "NOT_STATED"
+        },
+        "AP6_TYPE": {
+          "$ref": "#/definitions/spwIndexDataType",
+          "description": "What AP6 is. Not stated when unset.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NOT_STATED": {
+              "value": 0,
+              "description": "Not stated. Never read as observed."
+            },
+            "OBS": {
+              "value": 1,
+              "description": "Observed (the index centre's final or nowcast value)"
+            },
+            "INT": {
+              "value": 2,
+              "description": "Provider interpolation across a gap"
+            },
+            "PRD": {
+              "value": 3,
+              "description": "Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp forecast"
+            },
+            "PRM": {
+              "value": 4,
+              "description": "Predicted from a monthly or longer-range model"
+            },
+            "DERIVED": {
+              "value": 5,
+              "description": "Worked out from another index, as Kp from Ap through the Kp-ap table"
+            },
+            "MEAN": {
+              "value": 6,
+              "description": "A long mean (climatology) standing in for the day, as a 365-day mean Ap"
+            }
+          },
+          "x-flatbuffer-default": "NOT_STATED"
+        },
+        "AP7_TYPE": {
+          "$ref": "#/definitions/spwIndexDataType",
+          "description": "What AP7 is. Not stated when unset.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NOT_STATED": {
+              "value": 0,
+              "description": "Not stated. Never read as observed."
+            },
+            "OBS": {
+              "value": 1,
+              "description": "Observed (the index centre's final or nowcast value)"
+            },
+            "INT": {
+              "value": 2,
+              "description": "Provider interpolation across a gap"
+            },
+            "PRD": {
+              "value": 3,
+              "description": "Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp forecast"
+            },
+            "PRM": {
+              "value": 4,
+              "description": "Predicted from a monthly or longer-range model"
+            },
+            "DERIVED": {
+              "value": 5,
+              "description": "Worked out from another index, as Kp from Ap through the Kp-ap table"
+            },
+            "MEAN": {
+              "value": 6,
+              "description": "A long mean (climatology) standing in for the day, as a 365-day mean Ap"
+            }
+          },
+          "x-flatbuffer-default": "NOT_STATED"
+        },
+        "AP8_TYPE": {
+          "$ref": "#/definitions/spwIndexDataType",
+          "description": "What AP8 is. Not stated when unset.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NOT_STATED": {
+              "value": 0,
+              "description": "Not stated. Never read as observed."
+            },
+            "OBS": {
+              "value": 1,
+              "description": "Observed (the index centre's final or nowcast value)"
+            },
+            "INT": {
+              "value": 2,
+              "description": "Provider interpolation across a gap"
+            },
+            "PRD": {
+              "value": 3,
+              "description": "Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp forecast"
+            },
+            "PRM": {
+              "value": 4,
+              "description": "Predicted from a monthly or longer-range model"
+            },
+            "DERIVED": {
+              "value": 5,
+              "description": "Worked out from another index, as Kp from Ap through the Kp-ap table"
+            },
+            "MEAN": {
+              "value": 6,
+              "description": "A long mean (climatology) standing in for the day, as a 365-day mean Ap"
+            }
+          },
+          "x-flatbuffer-default": "NOT_STATED"
+        },
+        "AP_AVG_TYPE": {
+          "$ref": "#/definitions/spwIndexDataType",
+          "description": "What AP_AVG is. A daily Ap that is a forecast or a mean says so here.\nKP_SUM has no type of its own: it is the sum of KP1..KP8 and is typed by them.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NOT_STATED": {
+              "value": 0,
+              "description": "Not stated. Never read as observed."
+            },
+            "OBS": {
+              "value": 1,
+              "description": "Observed (the index centre's final or nowcast value)"
+            },
+            "INT": {
+              "value": 2,
+              "description": "Provider interpolation across a gap"
+            },
+            "PRD": {
+              "value": 3,
+              "description": "Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp forecast"
+            },
+            "PRM": {
+              "value": 4,
+              "description": "Predicted from a monthly or longer-range model"
+            },
+            "DERIVED": {
+              "value": 5,
+              "description": "Worked out from another index, as Kp from Ap through the Kp-ap table"
+            },
+            "MEAN": {
+              "value": 6,
+              "description": "A long mean (climatology) standing in for the day, as a 365-day mean Ap"
+            }
+          },
+          "x-flatbuffer-default": "NOT_STATED"
+        },
+        "F107_CENTER81_OBS_DAYS": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "How many of the 81 days of the F107_*_CENTER81 window are measured\n(F107_DATA_TYPE OBS or INT). Fewer than 81 means the mean includes\nforecast or predicted flux; a day outside the lane is not counted.\n-1: not stated.",
+          "x-flatbuffer-type": "int",
+          "x-flatbuffer-default": "-1"
+        },
+        "F107_LAST81_OBS_DAYS": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "How many of the 81 days of the F107_*_LAST81 window are measured\n(F107_DATA_TYPE OBS or INT). -1: not stated.",
+          "x-flatbuffer-type": "int",
+          "x-flatbuffer-default": "-1"
         }
       },
       "additionalProperties": false
@@ -98933,6 +100083,92 @@
           "type": "string",
           "description": "Signature algorithm, e.g. Ed25519.",
           "x-flatbuffer-type": "string"
+        },
+        "STORAGE_BACKEND": {
+          "$ref": "#/definitions/dpmStorageBackend",
+          "description": "Pluggable storage backend hosting the manifest's artifacts.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated (legacy manifests or transport-inferred)"
+            },
+            "KUBO": {
+              "value": 1,
+              "description": "IPFS Kubo / IPLD blockstore node"
+            },
+            "R2": {
+              "value": 2,
+              "description": "Cloudflare R2 object storage"
+            },
+            "S3": {
+              "value": 3,
+              "description": "S3-compatible object storage"
+            },
+            "CDN_GATEWAY": {
+              "value": 4,
+              "description": "HTTP/HTTPS CDN gateway"
+            },
+            "GOOGLE_DRIVE": {
+              "value": 5,
+              "description": "Google Drive backend"
+            },
+            "PEER_NODE": {
+              "value": 6,
+              "description": "Direct SDN peer node storage"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "ACCESS_POLICY": {
+          "$ref": "#/definitions/dpmAccessPolicy",
+          "description": "Access policy governing artifact retrieval and decryption.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated (legacy manifests)"
+            },
+            "PRIVATE_E2EE": {
+              "value": 1,
+              "description": "Private end-to-end encrypted (keyed only to named recipients)"
+            },
+            "ORG_CLUSTER": {
+              "value": 2,
+              "description": "Organization cluster / TreeKEM group access ($OGR)"
+            },
+            "ACL_GRANTED": {
+              "value": 3,
+              "description": "Marketplace / grant-mediated access ($ACL)"
+            },
+            "PUBLIC_GATEWAY": {
+              "value": 4,
+              "description": "Publicly retrievable via open gateway"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "EXPIRES_AT_MS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Unix timestamp in milliseconds after which this manifest expires; 0 = unset.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "REVISION_SEQ": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Monotonically increasing publication revision sequence number (anti-rollback).",
+          "x-flatbuffer-type": "uint64"
+        },
+        "REVOKED": {
+          "type": "boolean",
+          "description": "True when this manifest revision explicitly revokes/withdraws the update.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
         }
       },
       "required": [
@@ -139031,6 +140267,206 @@
       ],
       "additionalProperties": false
     },
+    "OGRTreeNode": {
+      "type": "object",
+      "description": "One public node / wrapped epoch key entry in a TreeKEM group key epoch.",
+      "properties": {
+        "NODE_INDEX": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "TreeKEM node index in the group ratchet tree.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "PUBLIC_KEY": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Node KEM public key bytes (e.g., X25519+ML-KEM-768).",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "WRAPPED_EPOCH_KEY": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Epoch secret wrapped to this node's public key.",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "RECIPIENT_KEY_ID": {
+          "type": "string",
+          "description": "Identifier of the recipient key or member key slot this entry targets.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "OGR": {
+      "type": "object",
+      "description": "Signed Hierarchical Organization Group Record.",
+      "properties": {
+        "RECORD_ID": {
+          "type": "string",
+          "description": "Globally unique identifier for this specific group record / mutation.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "KIND": {
+          "$ref": "#/definitions/ogrRecordKind",
+          "description": "Record kind: group definition, hierarchy/membership edge, or key epoch.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "GROUP_DEF": {
+              "value": 0,
+              "description": "Group definition (root org group or sub-group node metadata and seat cap)."
+            },
+            "GROUP_EDGE": {
+              "value": 1,
+              "description": "Directed membership or hierarchy edge (parent group / member role binding)."
+            },
+            "GROUP_EPOCH": {
+              "value": 2,
+              "description": "TreeKEM / group KEK epoch rotation publishing wrapped epoch key material."
+            }
+          },
+          "x-flatbuffer-default": "GROUP_DEF"
+        },
+        "GROUP_ID": {
+          "type": "string",
+          "description": "Stable identifier of the organization group (`Org / Division / Team / Sub-team`).",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "PARENT_GROUP_ID": {
+          "type": "string",
+          "description": "Parent `GROUP_ID` in the hierarchy; empty for the root organization group.",
+          "x-flatbuffer-type": "string"
+        },
+        "ORG_EPM_CID": {
+          "type": "string",
+          "description": "IPFS CID of the owning organization's signed `$EPM` (`ENTITY_TYPE == Organization`).",
+          "x-flatbuffer-type": "string"
+        },
+        "MEMBER_EPM_CID": {
+          "type": "string",
+          "description": "IPFS CID of the target member's signed `$EPM` (populated for `GROUP_EDGE`).",
+          "x-flatbuffer-type": "string"
+        },
+        "MEMBER_ROLE": {
+          "$ref": "#/definitions/ogrMemberRole",
+          "description": "Role granted to `MEMBER_EPM_CID` within `GROUP_ID`.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "MEMBER": {
+              "value": 0,
+              "description": "Standard group member with group decryption/access privileges."
+            },
+            "GROUP_ADMIN": {
+              "value": 1,
+              "description": "Administrator authorized to manage this group and its sub-groups."
+            },
+            "ORG_ADMIN": {
+              "value": 2,
+              "description": "Organization-wide administrator authorized across the full org hierarchy."
+            }
+          },
+          "x-flatbuffer-default": "MEMBER"
+        },
+        "DISPLAY_NAME": {
+          "type": "string",
+          "description": "Human-readable display name of the group (e.g., \"Flight Dynamics Team\").",
+          "x-flatbuffer-type": "string"
+        },
+        "REVISION_SEQ": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Monotonically increasing revision sequence number per `(GROUP_ID, KIND)` (anti-rollback).",
+          "x-flatbuffer-type": "uint64"
+        },
+        "REVOKED": {
+          "type": "boolean",
+          "description": "True when this record explicitly revokes the group, edge, or epoch (tombstone).",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "REVOKED_AT_MS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Unix timestamp in milliseconds when revocation took effect; 0 = not revoked.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "SEAT_LIMIT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Maximum concurrent seat/member cap for this group; 0 = inherited/unspecified.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "KEY_EPOCH": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Monotonically increasing TreeKEM key epoch number (0 when not an epoch record).",
+          "x-flatbuffer-type": "uint64"
+        },
+        "TREEKEM_NODES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/OGRTreeNode"
+          },
+          "description": "TreeKEM / KEK node public keys and wrapped epoch keys for `KEY_EPOCH`.",
+          "x-flatbuffer-type": "[OGRTreeNode]"
+        },
+        "CREATED_AT_MS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Unix timestamp in milliseconds when this record was created.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "EXPIRES_AT_MS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Unix timestamp in milliseconds when this record expires; 0 = no expiry stated.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "SIGNER_EPM_CID": {
+          "type": "string",
+          "description": "IPFS CID of the signing admin's `$EPM` (`ORG_ADMIN` or `GROUP_ADMIN`).",
+          "x-flatbuffer-type": "string"
+        },
+        "SIGNATURE_ALGORITHM": {
+          "type": "string",
+          "description": "Signature algorithm that produced `SIGNATURE` (e.g., \"ml-dsa-65\", \"ed25519\").",
+          "x-flatbuffer-type": "string"
+        },
+        "SIGNATURE": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Cryptographic signature over the canonical `$OGR` signing preimage.",
+          "x-flatbuffer-type": "[ubyte]"
+        }
+      },
+      "required": [
+        "RECORD_ID",
+        "GROUP_ID"
+      ],
+      "additionalProperties": false
+    },
     "OILIdentifier": {
       "type": "object",
       "description": "One object identifier in one namespace.",
@@ -143100,6 +144536,18 @@
             "PROFILE_PHOTO": {
               "value": 9,
               "description": "Profile photos of the node and its accounts."
+            },
+            "PEER_EPM_CACHE": {
+              "value": 10,
+              "description": "Cached `$EPM` profiles of peers encountered on the network."
+            },
+            "ROOM_DAG": {
+              "value": 11,
+              "description": "Room DAG / encrypted collaboration state (`$SRM` / `$ORD` / `$ADJ`)."
+            },
+            "ORG_CLUSTER": {
+              "value": 12,
+              "description": "Organization cluster datasets and group hierarchy state (`$OGR`)."
             }
           },
           "x-flatbuffer-default": "NODE_EPM"
@@ -143132,6 +144580,20 @@
           "maximum": 18446744073709551615,
           "description": "Bytes the node holds pinned under the rule.",
           "x-flatbuffer-type": "ulong"
+        },
+        "TTL_SECONDS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Optional pin time-to-live in seconds; 0 = no automatic expiry.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "MAX_BYTES": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Optional maximum pinned byte quota for this rule; 0 = unbounded.",
+          "x-flatbuffer-type": "uint64"
         }
       },
       "additionalProperties": false
@@ -143152,6 +144614,21 @@
           "maximum": 18446744073709551615,
           "description": "Unix milliseconds of the last change to the policy; 0 = never changed.",
           "x-flatbuffer-type": "ulong"
+        },
+        "SIGNATURE_ALGORITHM": {
+          "type": "string",
+          "description": "Signature algorithm that produced `SIGNATURE` (e.g., \"ed25519\", \"ml-dsa-65\").",
+          "x-flatbuffer-type": "string"
+        },
+        "SIGNATURE": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Cryptographic signature over the canonical pin policy record.",
+          "x-flatbuffer-type": "[ubyte]"
         }
       },
       "additionalProperties": false
@@ -146576,6 +148053,26 @@
             "Enterprise": {
               "value": 7,
               "description": "Enterprise/offline invoicing"
+            },
+            "Fiat_ApplePay": {
+              "value": 8,
+              "description": "Fiat payment via Apple Pay (strictly Gateway Token Mode)"
+            },
+            "Fiat_GooglePay": {
+              "value": 9,
+              "description": "Fiat payment via Google Pay (strictly Gateway Token Mode)"
+            },
+            "Fiat_SamsungPay": {
+              "value": 10,
+              "description": "Fiat payment via Samsung Pay (strictly Gateway Token Mode)"
+            },
+            "Fiat_PayPal": {
+              "value": 11,
+              "description": "Fiat payment via PayPal (strictly Gateway Token Mode)"
+            },
+            "Fiat_Card": {
+              "value": 12,
+              "description": "Fiat payment via tokenized payment card (strictly Gateway Token Mode)"
             }
           }
         },
@@ -146766,6 +148263,28 @@
           },
           "description": "Ed25519 signature from provider",
           "x-flatbuffer-type": "[ubyte]"
+        },
+        "PAYMENT_PROVIDER_ID": {
+          "type": "string",
+          "description": "Payment gateway / processor identifier (e.g., \"stripe\", \"adyen\", \"paypal\")\nfor Gateway Token Mode fiat settlement.",
+          "x-flatbuffer-type": "string"
+        },
+        "BUYER_SIGNATURE_ALGORITHM": {
+          "type": "string",
+          "description": "Signature algorithm that produced `BUYER_SIGNATURE` (e.g., \"ed25519\", \"ml-dsa-65\").\nAbsent means ed25519 for legacy purchase requests.",
+          "x-flatbuffer-type": "string"
+        },
+        "PROVIDER_SIGNATURE_ALGORITHM": {
+          "type": "string",
+          "description": "Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., \"ed25519\", \"ml-dsa-65\").\nAbsent means ed25519 for legacy purchase responses.",
+          "x-flatbuffer-type": "string"
+        },
+        "REVISION_SEQ": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Monotonically increasing revision sequence number for anti-rollback enforcement.",
+          "x-flatbuffer-type": "uint64"
         }
       },
       "required": [
@@ -146959,6 +148478,10 @@
             },
             "In": {
               "value": 7
+            },
+            "Prefix": {
+              "value": 8,
+              "description": "Prefix match (e.g., binary routing-tag prefix lookup)."
             }
           },
           "x-flatbuffer-default": "Eq"
@@ -147109,6 +148632,46 @@
           },
           "description": "Columns of the table.",
           "x-flatbuffer-type": "[QRPColumn]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "QRPRoutingTag": {
+      "type": "object",
+      "description": "Authenticated binary routing entry for account/home-node discovery.\nBinds a binary lookup tag to a user-signed routing lease and home-node hints\nso backbone routers reject unauthenticated or hijacked shards and clients\nverify routing replies cryptographically.",
+      "properties": {
+        "TAG": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Binary routing tag or prefix (e.g., keyed/salted lookup tag bytes).",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "LEASE_BYTES": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "User-signed routing lease bytes (`UserSignedRoutingLease`), verifiable\nagainst the account's root `$EPM`.",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "HOME_NODE_EPM_CID": {
+          "type": "string",
+          "description": "IPFS CID of the home node's signed `$EPM`.",
+          "x-flatbuffer-type": "string"
+        },
+        "MULTIADDRS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Known libp2p multiaddresses for reaching the home node.",
+          "x-flatbuffer-type": "[string]"
         }
       },
       "additionalProperties": false
@@ -147492,6 +149055,46 @@
           "type": "boolean",
           "description": "True requests that the server keep the stream open after sending stored\nrecords and send further records as they are stored, within the credit\ngranted by later request messages on the same stream. False by default.",
           "x-flatbuffer-type": "bool"
+        },
+        "ROUTING_TAGS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/QRPRoutingTag"
+          },
+          "description": "Authenticated binary routing tags and user-signed routing leases for\naccount/home-node lookup requests and signed routing replies.",
+          "x-flatbuffer-type": "[QRPRoutingTag]"
+        },
+        "NONCE": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Random anti-replay challenge nonce bound into `SIGNATURE`.",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "EXPIRES_AT_MS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Unix timestamp in milliseconds after which this signed frame expires;\n0 = no expiry stated.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "SIGNATURE_ALGORITHM": {
+          "type": "string",
+          "description": "Signature algorithm that produced `SIGNATURE` (e.g., \"ed25519\", \"ml-dsa-65\").",
+          "x-flatbuffer-type": "string"
+        },
+        "SIGNATURE": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Cryptographic signature over the canonical QRP frame.",
+          "x-flatbuffer-type": "[ubyte]"
         }
       },
       "additionalProperties": false
@@ -180747,7 +182350,7 @@
     },
     "TNR": {
       "type": "object",
-      "description": "Trust Node Record - Durable node membership state for an SDN trust graph.\n\nTNR records preserve isolated trust graph nodes that do not currently have\nan active trust edge. The current graph is a projection over the latest TNR\nand TRE records, where deleted records are tombstones.",
+      "description": "Trust Node Record - Durable node membership state for an SDN trust graph.\n\nTNR records preserve isolated trust graph nodes that do not currently have\nan active trust edge. The current graph is a projection over the latest TNR\nand TRE records, where deleted records are tombstones.\n\nCANONICAL SIGNING PREIMAGE (normative, `PROVIDER_SIGNATURE` under\n`SIGNATURE_ALGORITHM`; absent algorithm means ed25519 for legacy records):\nUTF-8 prefix `\"SDN-TNR-V1\\n\"` concatenated with the RFC 8785 (JCS) JSON\nobject over exact IDL `UPPER_SNAKE_CASE` keys excluding\n`PROVIDER_SIGNATURE`: `NODE_ID`, `CREATED_AT`, `UPDATED_AT`, `DELETED`,\n`PROVIDER_PEER_ID`, `SIGNATURE_ALGORITHM`, `EXPIRES_AT_MS`,\n`REVISION_SEQ`, `SCOPE`. Empty/whitespace-only strings, zero uint64\nfields, and `false` booleans are omitted.",
       "properties": {
         "NODE_ID": {
           "type": "string",
@@ -180788,6 +182391,30 @@
           },
           "description": "Provider signature over the trust node record.",
           "x-flatbuffer-type": "[ubyte]"
+        },
+        "SIGNATURE_ALGORITHM": {
+          "type": "string",
+          "description": "Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., \"ed25519\",\n\"ml-dsa-65\"). Absent means ed25519 for legacy records.",
+          "x-flatbuffer-type": "string"
+        },
+        "EXPIRES_AT_MS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Unix timestamp in milliseconds after which this trust node assertion\nexpires; 0 = no expiry stated.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "REVISION_SEQ": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Monotonically increasing revision sequence number for anti-rollback enforcement.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "SCOPE": {
+          "type": "string",
+          "description": "Trust domain / scope identifier this node assertion applies to; empty = default global scope.",
+          "x-flatbuffer-type": "string"
         }
       },
       "required": [
@@ -180853,7 +182480,7 @@
     },
     "TRE": {
       "type": "object",
-      "description": "Trust Edge Record - Durable directed trust assertion for an SDN trust graph.\n\nA TRE records one directed truster -> trustee assertion. The current trust\ngraph is a projection over the latest TRE records by EDGE_ID, with deleted\nrecords acting as tombstones. Implementations must still validate the\nprojected graph for acyclicity before accepting it.",
+      "description": "Trust Edge Record - Durable directed trust assertion for an SDN trust graph.\n\nA TRE records one directed truster -> trustee assertion. The current trust\ngraph is a projection over the latest TRE records by EDGE_ID, with deleted\nrecords acting as tombstones. Implementations must still validate the\nprojected graph for acyclicity before accepting it.\n\nCANONICAL SIGNING PREIMAGE (normative, `PROVIDER_SIGNATURE` under\n`SIGNATURE_ALGORITHM`; absent algorithm means ed25519 for legacy records):\nEvery producer and verifier (Go, JS/TS, WASM modules, wallet) MUST sign\nand verify the exact UTF-8 bytes:\n`\"SDN-TRE-V1\\n\" || JCS(object)`\nwhere `JCS(object)` is the RFC 8785 canonical JSON serialization using\nexact IDL `UPPER_SNAKE_CASE` keys (excluding `PROVIDER_SIGNATURE`):\n- `EDGE_ID`, `TRUSTER_ID`, `TRUSTEE_ID`, `PROVIDER_PEER_ID`,\n`SIGNATURE_ALGORITHM`, `SCOPE`: Unicode-trimmed strings, omitted when empty.\n- `WEIGHT`: always included as an RFC 8785 finite JSON number in `[0, 1]`\n(NaN/Infinity MUST be rejected).\n- `UPDATED_AT`, `EXPIRES_AT_MS`, `REVISION_SEQ`: JSON integers when\nnonzero, omitted when `0`.\n- `DELETED`: JSON boolean `true` when `true`, omitted when `false`.\nVerifiers MUST reject expired records (`EXPIRES_AT_MS > 0 && now > EXPIRES_AT_MS`),\nreplayed lower `REVISION_SEQ` values for the same `(EDGE_ID, SCOPE)`, and\nunknown `SIGNATURE_ALGORITHM` identifiers (fail-closed).",
       "properties": {
         "EDGE_ID": {
           "type": "string",
@@ -180903,6 +182530,30 @@
           },
           "description": "Provider signature over the trust edge record.",
           "x-flatbuffer-type": "[ubyte]"
+        },
+        "SIGNATURE_ALGORITHM": {
+          "type": "string",
+          "description": "Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., \"ed25519\",\n\"ml-dsa-65\"). Absent means ed25519 for legacy records.",
+          "x-flatbuffer-type": "string"
+        },
+        "EXPIRES_AT_MS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Unix timestamp in milliseconds after which this trust edge assertion\nexpires; 0 = no expiry stated.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "REVISION_SEQ": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Monotonically increasing revision sequence number for anti-rollback enforcement.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "SCOPE": {
+          "type": "string",
+          "description": "Trust domain / scope identifier this directed trust edge applies to;\nempty = default global scope.",
+          "x-flatbuffer-type": "string"
         }
       },
       "required": [
@@ -191758,7 +193409,7 @@
     },
     "Record": {
       "type": "object",
-      "description": "Individual record wrapper for any standard type",
+      "description": "Individual record wrapper for any standard type.\nA record is carried in one of two forms, never both:\n- BY ITS OWN BYTES, for any standard, narrow or wide: EXTENDED_VALUE holds\nthe record's root FlatBuffer exactly as written (file identifier at\nbytes 4-7, no size prefix, never re-encoded), standard holds its code,\nEXTENDED_TYPE is its RecordTypeExtended ordinal when the standard is wide\nand NONE when it is a union RecordType member, and value is NONE. A wide\nstandard has only this form. A record that any record cites by CID\n(XRCArtifact) is carried only in this form.\n- IN THE UNION, for a union RecordType member that nothing cites by CID:\nvalue holds it as a table of this buffer; EXTENDED_VALUE is absent.\nA reader checks a record with a non-empty EXTENDED_VALUE as follows, and\nrefuses it if any check fails: value is NONE; bytes 4-7 are \"$\" + standard;\nEXTENDED_TYPE is RecordTypeExtended[standard] for a wide standard and NONE\nfor any other. Its CID is CIDv1, raw codec (0x55), sha2-256, over the\nEXTENDED_VALUE bytes as stored. It matches an XRCArtifact whose CID and\nSTANDARD are equal. A reader never hashes or re-encodes a union value to\nmatch a CID. A cited CID with no matching record is unchecked.",
       "properties": {
         "value_type": {
           "$ref": "#/definitions/RecordType"
@@ -192531,17 +194182,17 @@
               "$ref": "#/definitions/ETS"
             }
           ],
-          "description": "The record data (union of all supported standards)",
+          "description": "The record as a union table, for a union RecordType member that nothing\ncites by CID; NONE when EXTENDED_VALUE is set",
           "x-flatbuffer-type": "RecordType"
         },
         "standard": {
           "type": "string",
-          "description": "Standard identifier (e.g., \"OMM\", \"CDM\", \"CAT\")",
+          "description": "Standard identifier (e.g., \"OMM\", \"CDM\", \"CAT\"), set in both forms",
           "x-flatbuffer-type": "string"
         },
         "EXTENDED_TYPE": {
           "$ref": "#/definitions/RecordTypeExtended",
-          "description": "Wide record type, for a standard numbered in RecordTypeExtended\n(ordinals 256 and up) because union RecordType has no room for it.\nvalue is then NONE. Readers dispatch on standard or EXTENDED_TYPE.",
+          "description": "Wide record type, for a standard numbered in RecordTypeExtended\n(ordinals 256 and up) because union RecordType has no room for it.\nNONE for a union RecordType member carried by its own bytes.\nReaders dispatch on standard.",
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "ushort",
           "x-flatbuffer-enum-values": {
@@ -192832,6 +194483,9 @@
             },
             "WRS": {
               "value": 350
+            },
+            "OGR": {
+              "value": 351
             }
           },
           "x-flatbuffer-default": "NONE"
@@ -192843,7 +194497,7 @@
             "minimum": 0,
             "maximum": 255
           },
-          "description": "The record's root FlatBuffer, with its file identifier, when\nEXTENDED_TYPE is set.",
+          "description": "The record's own root FlatBuffer, with its file identifier, exactly as\nwritten: always for a wide standard, and for a union RecordType member\ncarried by its own bytes. A CID that cites the record is of these bytes.",
           "x-flatbuffer-type": "[ubyte]"
         }
       },

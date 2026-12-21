@@ -73,6 +73,23 @@ enum epmContactKind:
     /// Recruiting
     epmContactKind_CAREERS = 7
 
+/// Functional role of a cryptographic key within an EPM. ORDINALS ARE WIRE
+/// VALUES: members are appended only, never reordered or reused. Separates
+/// classical libp2p transport PeerID keys (Ed25519 / Secp256k1) from
+/// post-quantum root identity signing (ML-DSA-65), hybrid encryption
+/// (X25519+ML-KEM-768), and publication signing keys.
+enum epmKeyRole:
+    /// Not stated (legacy records predating KEY_ROLE)
+    epmKeyRole_UNSPECIFIED = 0
+    /// Classical libp2p transport PeerID key
+    epmKeyRole_TRANSPORT_PEER_ID = 1
+    /// Root entity identity signing key (e.g., ML-DSA-65 or Ed25519)
+    epmKeyRole_IDENTITY_SIGNING = 2
+    /// Entity encryption / key-encapsulation key (e.g., X25519+ML-KEM-768)
+    epmKeyRole_ENCRYPTION = 3
+    /// Dedicated dataset/record publication signing key
+    epmKeyRole_PUBLICATION_SIGNING = 4
+
 class CryptoKey
 
 class Address
@@ -179,13 +196,18 @@ class CryptoKey : flatbuffers.handle
     /// raw public key encoding of a KEM key)
     def ENCODING() -> string:
         return flatbuffers.field_string(buf_, pos_, 22)
+    /// Functional role of this key within the entity profile (separates
+    /// transport PeerID, root identity signing, encryption, and publication
+    /// signing keys). UNSPECIFIED when absent on legacy records.
+    def KEY_ROLE() -> epmKeyRole:
+        return epmKeyRole(flatbuffers.field_int8(buf_, pos_, 24, 0))
 
 def GetRootAsCryptoKey(buf:string): return CryptoKey { buf, flatbuffers.indirect(buf, 0) }
 
 struct CryptoKeyBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(10)
+        b_.StartObject(11)
         return this
     def add_PUBLIC_KEY(PUBLIC_KEY:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, PUBLIC_KEY)
@@ -216,6 +238,9 @@ struct CryptoKeyBuilder:
         return this
     def add_ENCODING(ENCODING:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(9, ENCODING)
+        return this
+    def add_KEY_ROLE(KEY_ROLE:epmKeyRole):
+        b_.PrependInt8Slot(10, KEY_ROLE, 0)
         return this
     def end():
         return b_.EndObject()
@@ -702,13 +727,41 @@ class EPM : flatbuffers.handle
         return EPMContactPoint { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 62) + i * 4) }
     def CONTACT_POINTS_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 62)
+    /// Monotonically increasing revision sequence number for this entity's EPM
+    /// (anti-rollback). 0 means unset (legacy records).
+    def REVISION_SEQ() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 64, 0)
+    /// IPFS CID of the immediately preceding EPM revision in this entity's
+    /// hash-chained identity history. Empty for initial/legacy records.
+    def PREVIOUS_EPM_CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 66)
+    /// Unix timestamp in milliseconds after which this EPM revision MUST NOT be
+    /// treated as current without republication; 0 = no expiry stated.
+    def EXPIRES_AT_MS() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 68, 0)
+    /// True when this EPM revision explicitly revokes the entity identity / key
+    /// set (tombstone). Verifiers reject revoked identities fail-closed.
+    def REVOKED() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 70, 0))
+    /// Dual cross-signature binding the classical libp2p transport PeerID key
+    /// (`KEY_ROLE == TRANSPORT_PEER_ID`) to the root identity signing key
+    /// (`KEY_ROLE == IDENTITY_SIGNING`, e.g., ML-DSA-65). Computed prior to outer
+    /// `EPM.SIGNATURE` and included in the canonical JCS preimage when non-empty.
+    def TRANSPORT_BINDING_SIGNATURE(i:int) -> int:
+        return read_uint8_le(buf_, buf_.flatbuffers.field_vector(pos_, 72) + i * 1)
+    def TRANSPORT_BINDING_SIGNATURE_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 72)
+    /// IPFS CID of the entity's profile photo or logo, decoupling large images
+    /// from inline `PHOTO` data URIs to avoid 64 KiB transport payload limits.
+    def PHOTO_CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 74)
 
 def GetRootAsEPM(buf:string): return EPM { buf, flatbuffers.indirect(buf, 0) }
 
 struct EPMBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(30)
+        b_.StartObject(36)
         return this
     def add_DN(DN:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, DN)
@@ -800,6 +853,24 @@ struct EPMBuilder:
     def add_CONTACT_POINTS(CONTACT_POINTS:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(29, CONTACT_POINTS)
         return this
+    def add_REVISION_SEQ(REVISION_SEQ:int):
+        b_.PrependUint64Slot(30, REVISION_SEQ, 0)
+        return this
+    def add_PREVIOUS_EPM_CID(PREVIOUS_EPM_CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(31, PREVIOUS_EPM_CID)
+        return this
+    def add_EXPIRES_AT_MS(EXPIRES_AT_MS:int):
+        b_.PrependUint64Slot(32, EXPIRES_AT_MS, 0)
+        return this
+    def add_REVOKED(REVOKED:bool):
+        b_.PrependBoolSlot(33, REVOKED, 0)
+        return this
+    def add_TRANSPORT_BINDING_SIGNATURE(TRANSPORT_BINDING_SIGNATURE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(34, TRANSPORT_BINDING_SIGNATURE)
+        return this
+    def add_PHOTO_CID(PHOTO_CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(35, PHOTO_CID)
+        return this
     def end():
         return b_.EndObject()
 
@@ -857,4 +928,11 @@ def EPMStartCONTACTPOINTSVector(b_:flatbuffers.builder, n_:int):
 def EPMCreateCONTACTPOINTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def EPMStartTRANSPORTBINDINGSIGNATUREVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(1, n_, 1)
+def EPMCreateTRANSPORTBINDINGSIGNATUREVector(b_:flatbuffers.builder, v_:[int]):
+    b_.StartVector(1, v_.length, 1)
+    reverse(v_) e_: b_.PrependUint8(e_)
     return b_.EndVector(v_.length)

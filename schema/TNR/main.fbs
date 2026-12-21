@@ -1,11 +1,20 @@
-// Hash: 57020fc6d9880ddffbc253c5796c48ebc6310b80bbeecfa97a1d02ddc9561b01
-// Version: 1.144.0
+// Hash: 46440415823db4ae87e53c8e2d47d7efdc2c1dfc4d0229fa9cffa2d7466affd6
+// Version: 1.144.1
 // -----------------------------------END_HEADER
 /// Trust Node Record - Durable node membership state for an SDN trust graph.
 ///
 /// TNR records preserve isolated trust graph nodes that do not currently have
 /// an active trust edge. The current graph is a projection over the latest TNR
 /// and TRE records, where deleted records are tombstones.
+///
+/// CANONICAL SIGNING PREIMAGE (normative, `PROVIDER_SIGNATURE` under
+/// `SIGNATURE_ALGORITHM`; absent algorithm means ed25519 for legacy records):
+///   UTF-8 prefix `"SDN-TNR-V1\n"` concatenated with the RFC 8785 (JCS) JSON
+///   object over exact IDL `UPPER_SNAKE_CASE` keys excluding
+///   `PROVIDER_SIGNATURE`: `NODE_ID`, `CREATED_AT`, `UPDATED_AT`, `DELETED`,
+///   `PROVIDER_PEER_ID`, `SIGNATURE_ALGORITHM`, `EXPIRES_AT_MS`,
+///   `REVISION_SEQ`, `SCOPE`. Empty/whitespace-only strings, zero uint64
+///   fields, and `false` booleans are omitted.
 table TNR {
   /// Stable trust graph node identifier, normally an SDN peer ID or account id.
   NODE_ID: string (required);
@@ -19,6 +28,16 @@ table TNR {
   PROVIDER_PEER_ID: string;
   /// Provider signature over the trust node record.
   PROVIDER_SIGNATURE: [ubyte];
+  /// Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519",
+  /// "ml-dsa-65"). Absent means ed25519 for legacy records.
+  SIGNATURE_ALGORITHM: string;
+  /// Unix timestamp in milliseconds after which this trust node assertion
+  /// expires; 0 = no expiry stated.
+  EXPIRES_AT_MS: uint64;
+  /// Monotonically increasing revision sequence number for anti-rollback enforcement.
+  REVISION_SEQ: uint64;
+  /// Trust domain / scope identifier this node assertion applies to; empty = default global scope.
+  SCOPE: string;
 }
 
 root_type TNR;

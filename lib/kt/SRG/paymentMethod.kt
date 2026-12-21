@@ -38,5 +38,25 @@ class paymentMethod private constructor() {
          * Enterprise/offline invoicing
          */
         const val Enterprise: Byte = 7
+        /**
+         * Fiat payment via Apple Pay (strictly Gateway Token Mode)
+         */
+        const val Fiat_ApplePay: Byte = 8
+        /**
+         * Fiat payment via Google Pay (strictly Gateway Token Mode)
+         */
+        const val Fiat_GooglePay: Byte = 9
+        /**
+         * Fiat payment via Samsung Pay (strictly Gateway Token Mode)
+         */
+        const val Fiat_SamsungPay: Byte = 10
+        /**
+         * Fiat payment via PayPal (strictly Gateway Token Mode)
+         */
+        const val Fiat_PayPal: Byte = 11
+        /**
+         * Fiat payment via tokenized payment card (strictly Gateway Token Mode)
+         */
+        const val Fiat_Card: Byte = 12
     }
 }

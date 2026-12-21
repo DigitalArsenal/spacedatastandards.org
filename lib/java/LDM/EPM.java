@@ -242,6 +242,47 @@ public final class EPM extends com.google.flatbuffers.Table {
   public int CONTACT_POINTSLength() { int o = __offset(62); return o != 0 ? __vector_len(o) : 0; }
   public EPMContactPoint.Vector contactPointsVector() { return contactPointsVector(new EPMContactPoint.Vector()); }
   public EPMContactPoint.Vector contactPointsVector(EPMContactPoint.Vector obj) { int o = __offset(62); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Monotonically increasing revision sequence number for this entity's EPM
+   * (anti-rollback). 0 means unset (legacy records).
+   */
+  public long REVISION_SEQ() { int o = __offset(64); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  /**
+   * IPFS CID of the immediately preceding EPM revision in this entity's
+   * hash-chained identity history. Empty for initial/legacy records.
+   */
+  public String PREVIOUS_EPM_CID() { int o = __offset(66); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer PREVIOUS_EPM_CIDAsByteBuffer() { return __vector_as_bytebuffer(66, 1); }
+  public ByteBuffer PREVIOUS_EPM_CIDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 66, 1); }
+  /**
+   * Unix timestamp in milliseconds after which this EPM revision MUST NOT be
+   * treated as current without republication; 0 = no expiry stated.
+   */
+  public long EXPIRES_AT_MS() { int o = __offset(68); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  /**
+   * True when this EPM revision explicitly revokes the entity identity / key
+   * set (tombstone). Verifiers reject revoked identities fail-closed.
+   */
+  public boolean REVOKED() { int o = __offset(70); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * Dual cross-signature binding the classical libp2p transport PeerID key
+   * (`KEY_ROLE == TRANSPORT_PEER_ID`) to the root identity signing key
+   * (`KEY_ROLE == IDENTITY_SIGNING`, e.g., ML-DSA-65). Computed prior to outer
+   * `EPM.SIGNATURE` and included in the canonical JCS preimage when non-empty.
+   */
+  public int TRANSPORT_BINDING_SIGNATURE(int j) { int o = __offset(72); return o != 0 ? bb.get(__vector(o) + j * 1) & 0xFF : 0; }
+  public int TRANSPORT_BINDING_SIGNATURELength() { int o = __offset(72); return o != 0 ? __vector_len(o) : 0; }
+  public ByteVector transportBindingSignatureVector() { return transportBindingSignatureVector(new ByteVector()); }
+  public ByteVector transportBindingSignatureVector(ByteVector obj) { int o = __offset(72); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer TRANSPORT_BINDING_SIGNATUREAsByteBuffer() { return __vector_as_bytebuffer(72, 1); }
+  public ByteBuffer TRANSPORT_BINDING_SIGNATUREInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 72, 1); }
+  /**
+   * IPFS CID of the entity's profile photo or logo, decoupling large images
+   * from inline `PHOTO` data URIs to avoid 64 KiB transport payload limits.
+   */
+  public String PHOTO_CID() { int o = __offset(74); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer PHOTO_CIDAsByteBuffer() { return __vector_as_bytebuffer(74, 1); }
+  public ByteBuffer PHOTO_CIDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 74, 1); }
 
   public static int createEPM(FlatBufferBuilder builder,
       int DNOffset,
@@ -273,9 +314,20 @@ public final class EPM extends com.google.flatbuffers.Table {
       int PARENT_ORGANIZATION_IDOffset,
       byte ORGANIZATION_STATUS,
       int LOGO_PROVENANCEOffset,
-      int CONTACT_POINTSOffset) {
-    builder.startTable(30);
+      int CONTACT_POINTSOffset,
+      long REVISION_SEQ,
+      int PREVIOUS_EPM_CIDOffset,
+      long EXPIRES_AT_MS,
+      boolean REVOKED,
+      int TRANSPORT_BINDING_SIGNATUREOffset,
+      int PHOTO_CIDOffset) {
+    builder.startTable(36);
+    EPM.addExpiresAtMs(builder, EXPIRES_AT_MS);
+    EPM.addRevisionSeq(builder, REVISION_SEQ);
     EPM.addSignatureTimestamp(builder, SIGNATURE_TIMESTAMP);
+    EPM.addPhotoCid(builder, PHOTO_CIDOffset);
+    EPM.addTransportBindingSignature(builder, TRANSPORT_BINDING_SIGNATUREOffset);
+    EPM.addPreviousEpmCid(builder, PREVIOUS_EPM_CIDOffset);
     EPM.addContactPoints(builder, CONTACT_POINTSOffset);
     EPM.addLogoProvenance(builder, LOGO_PROVENANCEOffset);
     EPM.addParentOrganizationId(builder, PARENT_ORGANIZATION_IDOffset);
@@ -303,12 +355,13 @@ public final class EPM extends com.google.flatbuffers.Table {
     EPM.addFamilyName(builder, FAMILY_NAMEOffset);
     EPM.addLegalName(builder, LEGAL_NAMEOffset);
     EPM.addDn(builder, DNOffset);
+    EPM.addRevoked(builder, REVOKED);
     EPM.addOrganizationStatus(builder, ORGANIZATION_STATUS);
     EPM.addEntityType(builder, ENTITY_TYPE);
     return EPM.endEPM(builder);
   }
 
-  public static void startEPM(FlatBufferBuilder builder) { builder.startTable(30); }
+  public static void startEPM(FlatBufferBuilder builder) { builder.startTable(36); }
   public static void addDn(FlatBufferBuilder builder, int DNOffset) { builder.addOffset(0, DNOffset, 0); }
   public static void addLegalName(FlatBufferBuilder builder, int LEGAL_NAMEOffset) { builder.addOffset(1, LEGAL_NAMEOffset, 0); }
   public static void addFamilyName(FlatBufferBuilder builder, int FAMILY_NAMEOffset) { builder.addOffset(2, FAMILY_NAMEOffset, 0); }
@@ -356,6 +409,15 @@ public final class EPM extends com.google.flatbuffers.Table {
   public static void addContactPoints(FlatBufferBuilder builder, int CONTACT_POINTSOffset) { builder.addOffset(29, CONTACT_POINTSOffset, 0); }
   public static int createContactPointsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startContactPointsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addRevisionSeq(FlatBufferBuilder builder, long REVISION_SEQ) { builder.addLong(30, REVISION_SEQ, 0L); }
+  public static void addPreviousEpmCid(FlatBufferBuilder builder, int PREVIOUS_EPM_CIDOffset) { builder.addOffset(31, PREVIOUS_EPM_CIDOffset, 0); }
+  public static void addExpiresAtMs(FlatBufferBuilder builder, long EXPIRES_AT_MS) { builder.addLong(32, EXPIRES_AT_MS, 0L); }
+  public static void addRevoked(FlatBufferBuilder builder, boolean REVOKED) { builder.addBoolean(33, REVOKED, false); }
+  public static void addTransportBindingSignature(FlatBufferBuilder builder, int TRANSPORT_BINDING_SIGNATUREOffset) { builder.addOffset(34, TRANSPORT_BINDING_SIGNATUREOffset, 0); }
+  public static int createTransportBindingSignatureVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
+  public static int createTransportBindingSignatureVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
+  public static void startTransportBindingSignatureVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
+  public static void addPhotoCid(FlatBufferBuilder builder, int PHOTO_CIDOffset) { builder.addOffset(35, PHOTO_CIDOffset, 0); }
   public static int endEPM(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

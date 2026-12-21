@@ -98,6 +98,62 @@ inline const char *EnumNameF107DataType(F107DataType e) {
   return EnumNamesF107DataType()[index];
 }
 
+/// What a Kp, Ap or ap value is. Not stated is 0, so a record that predates the
+/// field, or a producer that does not know, never reads as observed. The words
+/// are those of F107DataType, plus two for values no source measured.
+enum spwIndexDataType : int8_t {
+  /// Not stated. Never read as observed.
+  spwIndexDataType_NOT_STATED = 0,
+  /// Observed (the index centre's final or nowcast value)
+  spwIndexDataType_OBS = 1,
+  /// Provider interpolation across a gap
+  spwIndexDataType_INT = 2,
+  /// Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp
+  /// forecast
+  spwIndexDataType_PRD = 3,
+  /// Predicted from a monthly or longer-range model
+  spwIndexDataType_PRM = 4,
+  /// Worked out from another index, as Kp from Ap through the Kp-ap table
+  spwIndexDataType_DERIVED = 5,
+  /// A long mean (climatology) standing in for the day, as a 365-day mean Ap
+  spwIndexDataType_MEAN = 6,
+  spwIndexDataType_MIN = spwIndexDataType_NOT_STATED,
+  spwIndexDataType_MAX = spwIndexDataType_MEAN
+};
+
+inline const spwIndexDataType (&EnumValuesspwIndexDataType())[7] {
+  static const spwIndexDataType values[] = {
+    spwIndexDataType_NOT_STATED,
+    spwIndexDataType_OBS,
+    spwIndexDataType_INT,
+    spwIndexDataType_PRD,
+    spwIndexDataType_PRM,
+    spwIndexDataType_DERIVED,
+    spwIndexDataType_MEAN
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesspwIndexDataType() {
+  static const char * const names[8] = {
+    "NOT_STATED",
+    "OBS",
+    "INT",
+    "PRD",
+    "PRM",
+    "DERIVED",
+    "MEAN",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamespwIndexDataType(spwIndexDataType e) {
+  if (::flatbuffers::IsOutRange(e, spwIndexDataType_NOT_STATED, spwIndexDataType_MEAN)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesspwIndexDataType()[index];
+}
+
 /// Space Weather Data Record
 struct SPW FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef SPWBuilder Builder;
@@ -133,7 +189,26 @@ struct SPW FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_F107_OBS_LAST81 = 60,
     VT_F107_ADJ_CENTER81 = 62,
     VT_F107_ADJ_LAST81 = 64,
-    VT_PROVENANCE = 66
+    VT_PROVENANCE = 66,
+    VT_KP1_TYPE = 68,
+    VT_KP2_TYPE = 70,
+    VT_KP3_TYPE = 72,
+    VT_KP4_TYPE = 74,
+    VT_KP5_TYPE = 76,
+    VT_KP6_TYPE = 78,
+    VT_KP7_TYPE = 80,
+    VT_KP8_TYPE = 82,
+    VT_AP1_TYPE = 84,
+    VT_AP2_TYPE = 86,
+    VT_AP3_TYPE = 88,
+    VT_AP4_TYPE = 90,
+    VT_AP5_TYPE = 92,
+    VT_AP6_TYPE = 94,
+    VT_AP7_TYPE = 96,
+    VT_AP8_TYPE = 98,
+    VT_AP_AVG_TYPE = 100,
+    VT_F107_CENTER81_OBS_DAYS = 102,
+    VT_F107_LAST81_OBS_DAYS = 104
   };
   /// Date in ISO 8601 format
   const ::flatbuffers::String *DATE() const {
@@ -263,6 +338,87 @@ struct SPW FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const PVN *PROVENANCE() const {
     return GetPointer<const PVN *>(VT_PROVENANCE);
   }
+  /// What KP1 is. Not stated when unset.
+  spwIndexDataType KP1_TYPE() const {
+    return static_cast<spwIndexDataType>(GetField<int8_t>(VT_KP1_TYPE, 0));
+  }
+  /// What KP2 is. Not stated when unset.
+  spwIndexDataType KP2_TYPE() const {
+    return static_cast<spwIndexDataType>(GetField<int8_t>(VT_KP2_TYPE, 0));
+  }
+  /// What KP3 is. Not stated when unset.
+  spwIndexDataType KP3_TYPE() const {
+    return static_cast<spwIndexDataType>(GetField<int8_t>(VT_KP3_TYPE, 0));
+  }
+  /// What KP4 is. Not stated when unset.
+  spwIndexDataType KP4_TYPE() const {
+    return static_cast<spwIndexDataType>(GetField<int8_t>(VT_KP4_TYPE, 0));
+  }
+  /// What KP5 is. Not stated when unset.
+  spwIndexDataType KP5_TYPE() const {
+    return static_cast<spwIndexDataType>(GetField<int8_t>(VT_KP5_TYPE, 0));
+  }
+  /// What KP6 is. Not stated when unset.
+  spwIndexDataType KP6_TYPE() const {
+    return static_cast<spwIndexDataType>(GetField<int8_t>(VT_KP6_TYPE, 0));
+  }
+  /// What KP7 is. Not stated when unset.
+  spwIndexDataType KP7_TYPE() const {
+    return static_cast<spwIndexDataType>(GetField<int8_t>(VT_KP7_TYPE, 0));
+  }
+  /// What KP8 is. Not stated when unset.
+  spwIndexDataType KP8_TYPE() const {
+    return static_cast<spwIndexDataType>(GetField<int8_t>(VT_KP8_TYPE, 0));
+  }
+  /// What AP1 is. Not stated when unset.
+  spwIndexDataType AP1_TYPE() const {
+    return static_cast<spwIndexDataType>(GetField<int8_t>(VT_AP1_TYPE, 0));
+  }
+  /// What AP2 is. Not stated when unset.
+  spwIndexDataType AP2_TYPE() const {
+    return static_cast<spwIndexDataType>(GetField<int8_t>(VT_AP2_TYPE, 0));
+  }
+  /// What AP3 is. Not stated when unset.
+  spwIndexDataType AP3_TYPE() const {
+    return static_cast<spwIndexDataType>(GetField<int8_t>(VT_AP3_TYPE, 0));
+  }
+  /// What AP4 is. Not stated when unset.
+  spwIndexDataType AP4_TYPE() const {
+    return static_cast<spwIndexDataType>(GetField<int8_t>(VT_AP4_TYPE, 0));
+  }
+  /// What AP5 is. Not stated when unset.
+  spwIndexDataType AP5_TYPE() const {
+    return static_cast<spwIndexDataType>(GetField<int8_t>(VT_AP5_TYPE, 0));
+  }
+  /// What AP6 is. Not stated when unset.
+  spwIndexDataType AP6_TYPE() const {
+    return static_cast<spwIndexDataType>(GetField<int8_t>(VT_AP6_TYPE, 0));
+  }
+  /// What AP7 is. Not stated when unset.
+  spwIndexDataType AP7_TYPE() const {
+    return static_cast<spwIndexDataType>(GetField<int8_t>(VT_AP7_TYPE, 0));
+  }
+  /// What AP8 is. Not stated when unset.
+  spwIndexDataType AP8_TYPE() const {
+    return static_cast<spwIndexDataType>(GetField<int8_t>(VT_AP8_TYPE, 0));
+  }
+  /// What AP_AVG is. A daily Ap that is a forecast or a mean says so here.
+  /// KP_SUM has no type of its own: it is the sum of KP1..KP8 and is typed by them.
+  spwIndexDataType AP_AVG_TYPE() const {
+    return static_cast<spwIndexDataType>(GetField<int8_t>(VT_AP_AVG_TYPE, 0));
+  }
+  /// How many of the 81 days of the F107_*_CENTER81 window are measured
+  /// (F107_DATA_TYPE OBS or INT). Fewer than 81 means the mean includes
+  /// forecast or predicted flux; a day outside the lane is not counted.
+  /// -1: not stated.
+  int32_t F107_CENTER81_OBS_DAYS() const {
+    return GetField<int32_t>(VT_F107_CENTER81_OBS_DAYS, -1);
+  }
+  /// How many of the 81 days of the F107_*_LAST81 window are measured
+  /// (F107_DATA_TYPE OBS or INT). -1: not stated.
+  int32_t F107_LAST81_OBS_DAYS() const {
+    return GetField<int32_t>(VT_F107_LAST81_OBS_DAYS, -1);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -300,6 +456,25 @@ struct SPW FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<float>(verifier, VT_F107_ADJ_LAST81, 4) &&
            VerifyOffset(verifier, VT_PROVENANCE) &&
            verifier.VerifyTable(PROVENANCE()) &&
+           VerifyField<int8_t>(verifier, VT_KP1_TYPE, 1) &&
+           VerifyField<int8_t>(verifier, VT_KP2_TYPE, 1) &&
+           VerifyField<int8_t>(verifier, VT_KP3_TYPE, 1) &&
+           VerifyField<int8_t>(verifier, VT_KP4_TYPE, 1) &&
+           VerifyField<int8_t>(verifier, VT_KP5_TYPE, 1) &&
+           VerifyField<int8_t>(verifier, VT_KP6_TYPE, 1) &&
+           VerifyField<int8_t>(verifier, VT_KP7_TYPE, 1) &&
+           VerifyField<int8_t>(verifier, VT_KP8_TYPE, 1) &&
+           VerifyField<int8_t>(verifier, VT_AP1_TYPE, 1) &&
+           VerifyField<int8_t>(verifier, VT_AP2_TYPE, 1) &&
+           VerifyField<int8_t>(verifier, VT_AP3_TYPE, 1) &&
+           VerifyField<int8_t>(verifier, VT_AP4_TYPE, 1) &&
+           VerifyField<int8_t>(verifier, VT_AP5_TYPE, 1) &&
+           VerifyField<int8_t>(verifier, VT_AP6_TYPE, 1) &&
+           VerifyField<int8_t>(verifier, VT_AP7_TYPE, 1) &&
+           VerifyField<int8_t>(verifier, VT_AP8_TYPE, 1) &&
+           VerifyField<int8_t>(verifier, VT_AP_AVG_TYPE, 1) &&
+           VerifyField<int32_t>(verifier, VT_F107_CENTER81_OBS_DAYS, 4) &&
+           VerifyField<int32_t>(verifier, VT_F107_LAST81_OBS_DAYS, 4) &&
            verifier.EndTable();
   }
 };
@@ -404,6 +579,63 @@ struct SPWBuilder {
   void add_PROVENANCE(::flatbuffers::Offset<PVN> PROVENANCE) {
     fbb_.AddOffset(SPW::VT_PROVENANCE, PROVENANCE);
   }
+  void add_KP1_TYPE(spwIndexDataType KP1_TYPE) {
+    fbb_.AddElement<int8_t>(SPW::VT_KP1_TYPE, static_cast<int8_t>(KP1_TYPE), 0);
+  }
+  void add_KP2_TYPE(spwIndexDataType KP2_TYPE) {
+    fbb_.AddElement<int8_t>(SPW::VT_KP2_TYPE, static_cast<int8_t>(KP2_TYPE), 0);
+  }
+  void add_KP3_TYPE(spwIndexDataType KP3_TYPE) {
+    fbb_.AddElement<int8_t>(SPW::VT_KP3_TYPE, static_cast<int8_t>(KP3_TYPE), 0);
+  }
+  void add_KP4_TYPE(spwIndexDataType KP4_TYPE) {
+    fbb_.AddElement<int8_t>(SPW::VT_KP4_TYPE, static_cast<int8_t>(KP4_TYPE), 0);
+  }
+  void add_KP5_TYPE(spwIndexDataType KP5_TYPE) {
+    fbb_.AddElement<int8_t>(SPW::VT_KP5_TYPE, static_cast<int8_t>(KP5_TYPE), 0);
+  }
+  void add_KP6_TYPE(spwIndexDataType KP6_TYPE) {
+    fbb_.AddElement<int8_t>(SPW::VT_KP6_TYPE, static_cast<int8_t>(KP6_TYPE), 0);
+  }
+  void add_KP7_TYPE(spwIndexDataType KP7_TYPE) {
+    fbb_.AddElement<int8_t>(SPW::VT_KP7_TYPE, static_cast<int8_t>(KP7_TYPE), 0);
+  }
+  void add_KP8_TYPE(spwIndexDataType KP8_TYPE) {
+    fbb_.AddElement<int8_t>(SPW::VT_KP8_TYPE, static_cast<int8_t>(KP8_TYPE), 0);
+  }
+  void add_AP1_TYPE(spwIndexDataType AP1_TYPE) {
+    fbb_.AddElement<int8_t>(SPW::VT_AP1_TYPE, static_cast<int8_t>(AP1_TYPE), 0);
+  }
+  void add_AP2_TYPE(spwIndexDataType AP2_TYPE) {
+    fbb_.AddElement<int8_t>(SPW::VT_AP2_TYPE, static_cast<int8_t>(AP2_TYPE), 0);
+  }
+  void add_AP3_TYPE(spwIndexDataType AP3_TYPE) {
+    fbb_.AddElement<int8_t>(SPW::VT_AP3_TYPE, static_cast<int8_t>(AP3_TYPE), 0);
+  }
+  void add_AP4_TYPE(spwIndexDataType AP4_TYPE) {
+    fbb_.AddElement<int8_t>(SPW::VT_AP4_TYPE, static_cast<int8_t>(AP4_TYPE), 0);
+  }
+  void add_AP5_TYPE(spwIndexDataType AP5_TYPE) {
+    fbb_.AddElement<int8_t>(SPW::VT_AP5_TYPE, static_cast<int8_t>(AP5_TYPE), 0);
+  }
+  void add_AP6_TYPE(spwIndexDataType AP6_TYPE) {
+    fbb_.AddElement<int8_t>(SPW::VT_AP6_TYPE, static_cast<int8_t>(AP6_TYPE), 0);
+  }
+  void add_AP7_TYPE(spwIndexDataType AP7_TYPE) {
+    fbb_.AddElement<int8_t>(SPW::VT_AP7_TYPE, static_cast<int8_t>(AP7_TYPE), 0);
+  }
+  void add_AP8_TYPE(spwIndexDataType AP8_TYPE) {
+    fbb_.AddElement<int8_t>(SPW::VT_AP8_TYPE, static_cast<int8_t>(AP8_TYPE), 0);
+  }
+  void add_AP_AVG_TYPE(spwIndexDataType AP_AVG_TYPE) {
+    fbb_.AddElement<int8_t>(SPW::VT_AP_AVG_TYPE, static_cast<int8_t>(AP_AVG_TYPE), 0);
+  }
+  void add_F107_CENTER81_OBS_DAYS(int32_t F107_CENTER81_OBS_DAYS) {
+    fbb_.AddElement<int32_t>(SPW::VT_F107_CENTER81_OBS_DAYS, F107_CENTER81_OBS_DAYS, -1);
+  }
+  void add_F107_LAST81_OBS_DAYS(int32_t F107_LAST81_OBS_DAYS) {
+    fbb_.AddElement<int32_t>(SPW::VT_F107_LAST81_OBS_DAYS, F107_LAST81_OBS_DAYS, -1);
+  }
   explicit SPWBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -448,8 +680,29 @@ inline ::flatbuffers::Offset<SPW> CreateSPW(
     float F107_OBS_LAST81 = 0.0f,
     float F107_ADJ_CENTER81 = 0.0f,
     float F107_ADJ_LAST81 = 0.0f,
-    ::flatbuffers::Offset<PVN> PROVENANCE = 0) {
+    ::flatbuffers::Offset<PVN> PROVENANCE = 0,
+    spwIndexDataType KP1_TYPE = spwIndexDataType_NOT_STATED,
+    spwIndexDataType KP2_TYPE = spwIndexDataType_NOT_STATED,
+    spwIndexDataType KP3_TYPE = spwIndexDataType_NOT_STATED,
+    spwIndexDataType KP4_TYPE = spwIndexDataType_NOT_STATED,
+    spwIndexDataType KP5_TYPE = spwIndexDataType_NOT_STATED,
+    spwIndexDataType KP6_TYPE = spwIndexDataType_NOT_STATED,
+    spwIndexDataType KP7_TYPE = spwIndexDataType_NOT_STATED,
+    spwIndexDataType KP8_TYPE = spwIndexDataType_NOT_STATED,
+    spwIndexDataType AP1_TYPE = spwIndexDataType_NOT_STATED,
+    spwIndexDataType AP2_TYPE = spwIndexDataType_NOT_STATED,
+    spwIndexDataType AP3_TYPE = spwIndexDataType_NOT_STATED,
+    spwIndexDataType AP4_TYPE = spwIndexDataType_NOT_STATED,
+    spwIndexDataType AP5_TYPE = spwIndexDataType_NOT_STATED,
+    spwIndexDataType AP6_TYPE = spwIndexDataType_NOT_STATED,
+    spwIndexDataType AP7_TYPE = spwIndexDataType_NOT_STATED,
+    spwIndexDataType AP8_TYPE = spwIndexDataType_NOT_STATED,
+    spwIndexDataType AP_AVG_TYPE = spwIndexDataType_NOT_STATED,
+    int32_t F107_CENTER81_OBS_DAYS = -1,
+    int32_t F107_LAST81_OBS_DAYS = -1) {
   SPWBuilder builder_(_fbb);
+  builder_.add_F107_LAST81_OBS_DAYS(F107_LAST81_OBS_DAYS);
+  builder_.add_F107_CENTER81_OBS_DAYS(F107_CENTER81_OBS_DAYS);
   builder_.add_PROVENANCE(PROVENANCE);
   builder_.add_F107_ADJ_LAST81(F107_ADJ_LAST81);
   builder_.add_F107_ADJ_CENTER81(F107_ADJ_CENTER81);
@@ -481,6 +734,23 @@ inline ::flatbuffers::Offset<SPW> CreateSPW(
   builder_.add_ND(ND);
   builder_.add_BSRN(BSRN);
   builder_.add_DATE(DATE);
+  builder_.add_AP_AVG_TYPE(AP_AVG_TYPE);
+  builder_.add_AP8_TYPE(AP8_TYPE);
+  builder_.add_AP7_TYPE(AP7_TYPE);
+  builder_.add_AP6_TYPE(AP6_TYPE);
+  builder_.add_AP5_TYPE(AP5_TYPE);
+  builder_.add_AP4_TYPE(AP4_TYPE);
+  builder_.add_AP3_TYPE(AP3_TYPE);
+  builder_.add_AP2_TYPE(AP2_TYPE);
+  builder_.add_AP1_TYPE(AP1_TYPE);
+  builder_.add_KP8_TYPE(KP8_TYPE);
+  builder_.add_KP7_TYPE(KP7_TYPE);
+  builder_.add_KP6_TYPE(KP6_TYPE);
+  builder_.add_KP5_TYPE(KP5_TYPE);
+  builder_.add_KP4_TYPE(KP4_TYPE);
+  builder_.add_KP3_TYPE(KP3_TYPE);
+  builder_.add_KP2_TYPE(KP2_TYPE);
+  builder_.add_KP1_TYPE(KP1_TYPE);
   builder_.add_F107_DATA_TYPE(F107_DATA_TYPE);
   return builder_.Finish();
 }
@@ -518,7 +788,26 @@ inline ::flatbuffers::Offset<SPW> CreateSPWDirect(
     float F107_OBS_LAST81 = 0.0f,
     float F107_ADJ_CENTER81 = 0.0f,
     float F107_ADJ_LAST81 = 0.0f,
-    ::flatbuffers::Offset<PVN> PROVENANCE = 0) {
+    ::flatbuffers::Offset<PVN> PROVENANCE = 0,
+    spwIndexDataType KP1_TYPE = spwIndexDataType_NOT_STATED,
+    spwIndexDataType KP2_TYPE = spwIndexDataType_NOT_STATED,
+    spwIndexDataType KP3_TYPE = spwIndexDataType_NOT_STATED,
+    spwIndexDataType KP4_TYPE = spwIndexDataType_NOT_STATED,
+    spwIndexDataType KP5_TYPE = spwIndexDataType_NOT_STATED,
+    spwIndexDataType KP6_TYPE = spwIndexDataType_NOT_STATED,
+    spwIndexDataType KP7_TYPE = spwIndexDataType_NOT_STATED,
+    spwIndexDataType KP8_TYPE = spwIndexDataType_NOT_STATED,
+    spwIndexDataType AP1_TYPE = spwIndexDataType_NOT_STATED,
+    spwIndexDataType AP2_TYPE = spwIndexDataType_NOT_STATED,
+    spwIndexDataType AP3_TYPE = spwIndexDataType_NOT_STATED,
+    spwIndexDataType AP4_TYPE = spwIndexDataType_NOT_STATED,
+    spwIndexDataType AP5_TYPE = spwIndexDataType_NOT_STATED,
+    spwIndexDataType AP6_TYPE = spwIndexDataType_NOT_STATED,
+    spwIndexDataType AP7_TYPE = spwIndexDataType_NOT_STATED,
+    spwIndexDataType AP8_TYPE = spwIndexDataType_NOT_STATED,
+    spwIndexDataType AP_AVG_TYPE = spwIndexDataType_NOT_STATED,
+    int32_t F107_CENTER81_OBS_DAYS = -1,
+    int32_t F107_LAST81_OBS_DAYS = -1) {
   auto DATE__ = DATE ? _fbb.CreateString(DATE) : 0;
   return CreateSPW(
       _fbb,
@@ -553,7 +842,26 @@ inline ::flatbuffers::Offset<SPW> CreateSPWDirect(
       F107_OBS_LAST81,
       F107_ADJ_CENTER81,
       F107_ADJ_LAST81,
-      PROVENANCE);
+      PROVENANCE,
+      KP1_TYPE,
+      KP2_TYPE,
+      KP3_TYPE,
+      KP4_TYPE,
+      KP5_TYPE,
+      KP6_TYPE,
+      KP7_TYPE,
+      KP8_TYPE,
+      AP1_TYPE,
+      AP2_TYPE,
+      AP3_TYPE,
+      AP4_TYPE,
+      AP5_TYPE,
+      AP6_TYPE,
+      AP7_TYPE,
+      AP8_TYPE,
+      AP_AVG_TYPE,
+      F107_CENTER81_OBS_DAYS,
+      F107_LAST81_OBS_DAYS);
 }
 
 struct SPWCOLLECTION FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {

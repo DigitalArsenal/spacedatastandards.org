@@ -143,6 +143,12 @@ public final class CryptoKey extends com.google.flatbuffers.Table {
   public String ENCODING() { int o = __offset(22); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer ENCODINGAsByteBuffer() { return __vector_as_bytebuffer(22, 1); }
   public ByteBuffer ENCODINGInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 22, 1); }
+  /**
+   * Functional role of this key within the entity profile (separates
+   * transport PeerID, root identity signing, encryption, and publication
+   * signing keys). UNSPECIFIED when absent on legacy records.
+   */
+  public byte KEY_ROLE() { int o = __offset(24); return o != 0 ? bb.get(o + bb_pos) : 0; }
 
   public static int createCryptoKey(FlatBufferBuilder builder,
       int PUBLIC_KEYOffset,
@@ -154,8 +160,9 @@ public final class CryptoKey extends com.google.flatbuffers.Table {
       byte KEY_TYPE,
       int KEY_PATHOffset,
       int ALGORITHMOffset,
-      int ENCODINGOffset) {
-    builder.startTable(10);
+      int ENCODINGOffset,
+      byte KEY_ROLE) {
+    builder.startTable(11);
     CryptoKey.addEncoding(builder, ENCODINGOffset);
     CryptoKey.addAlgorithm(builder, ALGORITHMOffset);
     CryptoKey.addKeyPath(builder, KEY_PATHOffset);
@@ -165,11 +172,12 @@ public final class CryptoKey extends com.google.flatbuffers.Table {
     CryptoKey.addPrivateKey(builder, PRIVATE_KEYOffset);
     CryptoKey.addXpub(builder, XPUBOffset);
     CryptoKey.addPublicKey(builder, PUBLIC_KEYOffset);
+    CryptoKey.addKeyRole(builder, KEY_ROLE);
     CryptoKey.addKeyType(builder, KEY_TYPE);
     return CryptoKey.endCryptoKey(builder);
   }
 
-  public static void startCryptoKey(FlatBufferBuilder builder) { builder.startTable(10); }
+  public static void startCryptoKey(FlatBufferBuilder builder) { builder.startTable(11); }
   public static void addPublicKey(FlatBufferBuilder builder, int PUBLIC_KEYOffset) { builder.addOffset(0, PUBLIC_KEYOffset, 0); }
   public static void addXpub(FlatBufferBuilder builder, int XPUBOffset) { builder.addOffset(1, XPUBOffset, 0); }
   public static void addPrivateKey(FlatBufferBuilder builder, int PRIVATE_KEYOffset) { builder.addOffset(2, PRIVATE_KEYOffset, 0); }
@@ -180,6 +188,7 @@ public final class CryptoKey extends com.google.flatbuffers.Table {
   public static void addKeyPath(FlatBufferBuilder builder, int KEY_PATHOffset) { builder.addOffset(7, KEY_PATHOffset, 0); }
   public static void addAlgorithm(FlatBufferBuilder builder, int ALGORITHMOffset) { builder.addOffset(8, ALGORITHMOffset, 0); }
   public static void addEncoding(FlatBufferBuilder builder, int ENCODINGOffset) { builder.addOffset(9, ENCODINGOffset, 0); }
+  public static void addKeyRole(FlatBufferBuilder builder, byte KEY_ROLE) { builder.addByte(10, KEY_ROLE, 0); }
   public static int endCryptoKey(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

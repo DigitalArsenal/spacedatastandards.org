@@ -105,7 +105,11 @@ struct PUR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_PROVIDER_ACKNOWLEDGED_AT = 60,
     VT_PREFERRED_DELIVERY_METHOD = 62,
     VT_WEBHOOK_URL = 64,
-    VT_PROVIDER_SIGNATURE = 66
+    VT_PROVIDER_SIGNATURE = 66,
+    VT_PAYMENT_PROVIDER_ID = 68,
+    VT_BUYER_SIGNATURE_ALGORITHM = 70,
+    VT_PROVIDER_SIGNATURE_ALGORITHM = 72,
+    VT_REVISION_SEQ = 74
   };
   /// Unique identifier for this purchase request
   const ::flatbuffers::String *REQUEST_ID() const {
@@ -235,6 +239,25 @@ struct PUR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<uint8_t> *PROVIDER_SIGNATURE() const {
     return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_PROVIDER_SIGNATURE);
   }
+  /// Payment gateway / processor identifier (e.g., "stripe", "adyen", "paypal")
+  /// for Gateway Token Mode fiat settlement.
+  const ::flatbuffers::String *PAYMENT_PROVIDER_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PAYMENT_PROVIDER_ID);
+  }
+  /// Signature algorithm that produced `BUYER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+  /// Absent means ed25519 for legacy purchase requests.
+  const ::flatbuffers::String *BUYER_SIGNATURE_ALGORITHM() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_BUYER_SIGNATURE_ALGORITHM);
+  }
+  /// Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+  /// Absent means ed25519 for legacy purchase responses.
+  const ::flatbuffers::String *PROVIDER_SIGNATURE_ALGORITHM() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PROVIDER_SIGNATURE_ALGORITHM);
+  }
+  /// Monotonically increasing revision sequence number for anti-rollback enforcement.
+  uint64_t REVISION_SEQ() const {
+    return GetField<uint64_t>(VT_REVISION_SEQ, 0);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -291,6 +314,13 @@ struct PUR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(WEBHOOK_URL()) &&
            VerifyOffset(verifier, VT_PROVIDER_SIGNATURE) &&
            verifier.VerifyVector(PROVIDER_SIGNATURE()) &&
+           VerifyOffset(verifier, VT_PAYMENT_PROVIDER_ID) &&
+           verifier.VerifyString(PAYMENT_PROVIDER_ID()) &&
+           VerifyOffset(verifier, VT_BUYER_SIGNATURE_ALGORITHM) &&
+           verifier.VerifyString(BUYER_SIGNATURE_ALGORITHM()) &&
+           VerifyOffset(verifier, VT_PROVIDER_SIGNATURE_ALGORITHM) &&
+           verifier.VerifyString(PROVIDER_SIGNATURE_ALGORITHM()) &&
+           VerifyField<uint64_t>(verifier, VT_REVISION_SEQ, 8) &&
            verifier.EndTable();
   }
 };
@@ -395,6 +425,18 @@ struct PURBuilder {
   void add_PROVIDER_SIGNATURE(::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> PROVIDER_SIGNATURE) {
     fbb_.AddOffset(PUR::VT_PROVIDER_SIGNATURE, PROVIDER_SIGNATURE);
   }
+  void add_PAYMENT_PROVIDER_ID(::flatbuffers::Offset<::flatbuffers::String> PAYMENT_PROVIDER_ID) {
+    fbb_.AddOffset(PUR::VT_PAYMENT_PROVIDER_ID, PAYMENT_PROVIDER_ID);
+  }
+  void add_BUYER_SIGNATURE_ALGORITHM(::flatbuffers::Offset<::flatbuffers::String> BUYER_SIGNATURE_ALGORITHM) {
+    fbb_.AddOffset(PUR::VT_BUYER_SIGNATURE_ALGORITHM, BUYER_SIGNATURE_ALGORITHM);
+  }
+  void add_PROVIDER_SIGNATURE_ALGORITHM(::flatbuffers::Offset<::flatbuffers::String> PROVIDER_SIGNATURE_ALGORITHM) {
+    fbb_.AddOffset(PUR::VT_PROVIDER_SIGNATURE_ALGORITHM, PROVIDER_SIGNATURE_ALGORITHM);
+  }
+  void add_REVISION_SEQ(uint64_t REVISION_SEQ) {
+    fbb_.AddElement<uint64_t>(PUR::VT_REVISION_SEQ, REVISION_SEQ, 0);
+  }
   explicit PURBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -443,8 +485,13 @@ inline ::flatbuffers::Offset<PUR> CreatePUR(
     uint64_t PROVIDER_ACKNOWLEDGED_AT = 0,
     ::flatbuffers::Offset<::flatbuffers::String> PREFERRED_DELIVERY_METHOD = 0,
     ::flatbuffers::Offset<::flatbuffers::String> WEBHOOK_URL = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> PROVIDER_SIGNATURE = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> PROVIDER_SIGNATURE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PAYMENT_PROVIDER_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> BUYER_SIGNATURE_ALGORITHM = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PROVIDER_SIGNATURE_ALGORITHM = 0,
+    uint64_t REVISION_SEQ = 0) {
   PURBuilder builder_(_fbb);
+  builder_.add_REVISION_SEQ(REVISION_SEQ);
   builder_.add_PROVIDER_ACKNOWLEDGED_AT(PROVIDER_ACKNOWLEDGED_AT);
   builder_.add_GRANT_ISSUED_AT(GRANT_ISSUED_AT);
   builder_.add_PAYMENT_CONFIRMED_AT(PAYMENT_CONFIRMED_AT);
@@ -454,6 +501,9 @@ inline ::flatbuffers::Offset<PUR> CreatePUR(
   builder_.add_CONFIRMATION_BLOCK(CONFIRMATION_BLOCK);
   builder_.add_TIMESTAMP(TIMESTAMP);
   builder_.add_PAYMENT_AMOUNT(PAYMENT_AMOUNT);
+  builder_.add_PROVIDER_SIGNATURE_ALGORITHM(PROVIDER_SIGNATURE_ALGORITHM);
+  builder_.add_BUYER_SIGNATURE_ALGORITHM(BUYER_SIGNATURE_ALGORITHM);
+  builder_.add_PAYMENT_PROVIDER_ID(PAYMENT_PROVIDER_ID);
   builder_.add_PROVIDER_SIGNATURE(PROVIDER_SIGNATURE);
   builder_.add_WEBHOOK_URL(WEBHOOK_URL);
   builder_.add_PREFERRED_DELIVERY_METHOD(PREFERRED_DELIVERY_METHOD);
@@ -513,7 +563,11 @@ inline ::flatbuffers::Offset<PUR> CreatePURDirect(
     uint64_t PROVIDER_ACKNOWLEDGED_AT = 0,
     const char *PREFERRED_DELIVERY_METHOD = nullptr,
     const char *WEBHOOK_URL = nullptr,
-    const std::vector<uint8_t> *PROVIDER_SIGNATURE = nullptr) {
+    const std::vector<uint8_t> *PROVIDER_SIGNATURE = nullptr,
+    const char *PAYMENT_PROVIDER_ID = nullptr,
+    const char *BUYER_SIGNATURE_ALGORITHM = nullptr,
+    const char *PROVIDER_SIGNATURE_ALGORITHM = nullptr,
+    uint64_t REVISION_SEQ = 0) {
   auto REQUEST_ID__ = REQUEST_ID ? _fbb.CreateString(REQUEST_ID) : 0;
   auto LISTING_ID__ = LISTING_ID ? _fbb.CreateString(LISTING_ID) : 0;
   auto TIER_NAME__ = TIER_NAME ? _fbb.CreateString(TIER_NAME) : 0;
@@ -535,6 +589,9 @@ inline ::flatbuffers::Offset<PUR> CreatePURDirect(
   auto PREFERRED_DELIVERY_METHOD__ = PREFERRED_DELIVERY_METHOD ? _fbb.CreateString(PREFERRED_DELIVERY_METHOD) : 0;
   auto WEBHOOK_URL__ = WEBHOOK_URL ? _fbb.CreateString(WEBHOOK_URL) : 0;
   auto PROVIDER_SIGNATURE__ = PROVIDER_SIGNATURE ? _fbb.CreateVector<uint8_t>(*PROVIDER_SIGNATURE) : 0;
+  auto PAYMENT_PROVIDER_ID__ = PAYMENT_PROVIDER_ID ? _fbb.CreateString(PAYMENT_PROVIDER_ID) : 0;
+  auto BUYER_SIGNATURE_ALGORITHM__ = BUYER_SIGNATURE_ALGORITHM ? _fbb.CreateString(BUYER_SIGNATURE_ALGORITHM) : 0;
+  auto PROVIDER_SIGNATURE_ALGORITHM__ = PROVIDER_SIGNATURE_ALGORITHM ? _fbb.CreateString(PROVIDER_SIGNATURE_ALGORITHM) : 0;
   return CreatePUR(
       _fbb,
       REQUEST_ID__,
@@ -568,7 +625,11 @@ inline ::flatbuffers::Offset<PUR> CreatePURDirect(
       PROVIDER_ACKNOWLEDGED_AT,
       PREFERRED_DELIVERY_METHOD__,
       WEBHOOK_URL__,
-      PROVIDER_SIGNATURE__);
+      PROVIDER_SIGNATURE__,
+      PAYMENT_PROVIDER_ID__,
+      BUYER_SIGNATURE_ALGORITHM__,
+      PROVIDER_SIGNATURE_ALGORITHM__,
+      REVISION_SEQ);
 }
 
 inline const PUR *GetPUR(const void *buf) {

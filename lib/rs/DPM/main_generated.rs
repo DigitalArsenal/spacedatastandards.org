@@ -249,6 +249,244 @@ impl<'a> ::flatbuffers::Verifiable for dpmTransportKind {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for dpmTransportKind {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_DPM_STORAGE_BACKEND: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_DPM_STORAGE_BACKEND: i8 = 6;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_DPM_STORAGE_BACKEND: [dpmStorageBackend; 7] = [
+    dpmStorageBackend::UNSPECIFIED,
+    dpmStorageBackend::KUBO,
+    dpmStorageBackend::R2,
+    dpmStorageBackend::S3,
+    dpmStorageBackend::CDN_GATEWAY,
+    dpmStorageBackend::GOOGLE_DRIVE,
+    dpmStorageBackend::PEER_NODE,
+];
+
+/// Pluggable storage backend hosting the dataset publication artifacts.
+/// ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct dpmStorageBackend(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl dpmStorageBackend {
+    /// Not stated (legacy manifests or transport-inferred)
+    pub const UNSPECIFIED: Self = Self(0);
+    /// IPFS Kubo / IPLD blockstore node
+    pub const KUBO: Self = Self(1);
+    /// Cloudflare R2 object storage
+    pub const R2: Self = Self(2);
+    /// S3-compatible object storage
+    pub const S3: Self = Self(3);
+    /// HTTP/HTTPS CDN gateway
+    pub const CDN_GATEWAY: Self = Self(4);
+    /// Google Drive backend
+    pub const GOOGLE_DRIVE: Self = Self(5);
+    /// Direct SDN peer node storage
+    pub const PEER_NODE: Self = Self(6);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 6;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::KUBO,
+        Self::R2,
+        Self::S3,
+        Self::CDN_GATEWAY,
+        Self::GOOGLE_DRIVE,
+        Self::PEER_NODE,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::KUBO => Some("KUBO"),
+            Self::R2 => Some("R2"),
+            Self::S3 => Some("S3"),
+            Self::CDN_GATEWAY => Some("CDN_GATEWAY"),
+            Self::GOOGLE_DRIVE => Some("GOOGLE_DRIVE"),
+            Self::PEER_NODE => Some("PEER_NODE"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for dpmStorageBackend {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for dpmStorageBackend {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for dpmStorageBackend {
+    type Output = dpmStorageBackend;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for dpmStorageBackend {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for dpmStorageBackend {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for dpmStorageBackend {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_DPM_ACCESS_POLICY: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_DPM_ACCESS_POLICY: i8 = 4;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_DPM_ACCESS_POLICY: [dpmAccessPolicy; 5] = [
+    dpmAccessPolicy::UNSPECIFIED,
+    dpmAccessPolicy::PRIVATE_E2EE,
+    dpmAccessPolicy::ORG_CLUSTER,
+    dpmAccessPolicy::ACL_GRANTED,
+    dpmAccessPolicy::PUBLIC_GATEWAY,
+];
+
+/// Access policy governing who may fetch or decrypt the publication artifacts.
+/// ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct dpmAccessPolicy(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl dpmAccessPolicy {
+    /// Not stated (legacy manifests)
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Private end-to-end encrypted (keyed only to named recipients)
+    pub const PRIVATE_E2EE: Self = Self(1);
+    /// Organization cluster / TreeKEM group access ($OGR)
+    pub const ORG_CLUSTER: Self = Self(2);
+    /// Marketplace / grant-mediated access ($ACL)
+    pub const ACL_GRANTED: Self = Self(3);
+    /// Publicly retrievable via open gateway
+    pub const PUBLIC_GATEWAY: Self = Self(4);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 4;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::PRIVATE_E2EE,
+        Self::ORG_CLUSTER,
+        Self::ACL_GRANTED,
+        Self::PUBLIC_GATEWAY,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::PRIVATE_E2EE => Some("PRIVATE_E2EE"),
+            Self::ORG_CLUSTER => Some("ORG_CLUSTER"),
+            Self::ACL_GRANTED => Some("ACL_GRANTED"),
+            Self::PUBLIC_GATEWAY => Some("PUBLIC_GATEWAY"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for dpmAccessPolicy {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for dpmAccessPolicy {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for dpmAccessPolicy {
+    type Output = dpmAccessPolicy;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for dpmAccessPolicy {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for dpmAccessPolicy {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for dpmAccessPolicy {}
+
 pub enum DPMCompletenessIndexOffset {}
 
 /// Completeness-capable signed index over a dataset update.
@@ -2941,6 +3179,11 @@ impl<'a> DPM<'a> {
     pub const VT_ENCRYPTION: ::flatbuffers::VOffsetT = 26;
     pub const VT_PROVIDER_SIGNATURE: ::flatbuffers::VOffsetT = 28;
     pub const VT_SIGNATURE_TYPE: ::flatbuffers::VOffsetT = 30;
+    pub const VT_STORAGE_BACKEND: ::flatbuffers::VOffsetT = 32;
+    pub const VT_ACCESS_POLICY: ::flatbuffers::VOffsetT = 34;
+    pub const VT_EXPIRES_AT_MS: ::flatbuffers::VOffsetT = 36;
+    pub const VT_REVISION_SEQ: ::flatbuffers::VOffsetT = 38;
+    pub const VT_REVOKED: ::flatbuffers::VOffsetT = 40;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -2953,6 +3196,8 @@ impl<'a> DPM<'a> {
         args: &'args DPMArgs<'args>
     ) -> ::flatbuffers::WIPOffset<DPM<'bldr>> {
         let mut builder = DPMBuilder::new(_fbb);
+        builder.add_REVISION_SEQ(args.REVISION_SEQ);
+        builder.add_EXPIRES_AT_MS(args.EXPIRES_AT_MS);
         if let Some(x) = args.SIGNATURE_TYPE { builder.add_SIGNATURE_TYPE(x); }
         if let Some(x) = args.PROVIDER_SIGNATURE { builder.add_PROVIDER_SIGNATURE(x); }
         if let Some(x) = args.ENCRYPTION { builder.add_ENCRYPTION(x); }
@@ -2967,6 +3212,9 @@ impl<'a> DPM<'a> {
         if let Some(x) = args.UPDATE_ID { builder.add_UPDATE_ID(x); }
         if let Some(x) = args.DATASET_ID { builder.add_DATASET_ID(x); }
         if let Some(x) = args.VERSION { builder.add_VERSION(x); }
+        builder.add_REVOKED(args.REVOKED);
+        builder.add_ACCESS_POLICY(args.ACCESS_POLICY);
+        builder.add_STORAGE_BACKEND(args.STORAGE_BACKEND);
         builder.finish()
     }
 
@@ -3017,6 +3265,11 @@ impl<'a> DPM<'a> {
         let SIGNATURE_TYPE = self.SIGNATURE_TYPE().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let STORAGE_BACKEND = self.STORAGE_BACKEND();
+        let ACCESS_POLICY = self.ACCESS_POLICY();
+        let EXPIRES_AT_MS = self.EXPIRES_AT_MS();
+        let REVISION_SEQ = self.REVISION_SEQ();
+        let REVOKED = self.REVOKED();
         DPMT {
             VERSION,
             DATASET_ID,
@@ -3032,6 +3285,11 @@ impl<'a> DPM<'a> {
             ENCRYPTION,
             PROVIDER_SIGNATURE,
             SIGNATURE_TYPE,
+            STORAGE_BACKEND,
+            ACCESS_POLICY,
+            EXPIRES_AT_MS,
+            REVISION_SEQ,
+            REVOKED,
         }
     }
 
@@ -3172,6 +3430,51 @@ impl<'a> DPM<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(DPM::VT_SIGNATURE_TYPE, None)}
     }
+
+    /// Pluggable storage backend hosting the manifest's artifacts.
+    #[inline]
+    pub fn STORAGE_BACKEND(&self) -> dpmStorageBackend {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<dpmStorageBackend>(DPM::VT_STORAGE_BACKEND, Some(dpmStorageBackend::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Access policy governing artifact retrieval and decryption.
+    #[inline]
+    pub fn ACCESS_POLICY(&self) -> dpmAccessPolicy {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<dpmAccessPolicy>(DPM::VT_ACCESS_POLICY, Some(dpmAccessPolicy::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Unix timestamp in milliseconds after which this manifest expires; 0 = unset.
+    #[inline]
+    pub fn EXPIRES_AT_MS(&self) -> u64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u64>(DPM::VT_EXPIRES_AT_MS, Some(0)).unwrap()}
+    }
+
+    /// Monotonically increasing publication revision sequence number (anti-rollback).
+    #[inline]
+    pub fn REVISION_SEQ(&self) -> u64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u64>(DPM::VT_REVISION_SEQ, Some(0)).unwrap()}
+    }
+
+    /// True when this manifest revision explicitly revokes/withdraws the update.
+    #[inline]
+    pub fn REVOKED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(DPM::VT_REVOKED, Some(false)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for DPM<'_> {
@@ -3194,6 +3497,11 @@ impl ::flatbuffers::Verifiable for DPM<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<DPMEncryptionBinding>>("ENCRYPTION", Self::VT_ENCRYPTION, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("PROVIDER_SIGNATURE", Self::VT_PROVIDER_SIGNATURE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SIGNATURE_TYPE", Self::VT_SIGNATURE_TYPE, false)?
+            .visit_field::<dpmStorageBackend>("STORAGE_BACKEND", Self::VT_STORAGE_BACKEND, false)?
+            .visit_field::<dpmAccessPolicy>("ACCESS_POLICY", Self::VT_ACCESS_POLICY, false)?
+            .visit_field::<u64>("EXPIRES_AT_MS", Self::VT_EXPIRES_AT_MS, false)?
+            .visit_field::<u64>("REVISION_SEQ", Self::VT_REVISION_SEQ, false)?
+            .visit_field::<bool>("REVOKED", Self::VT_REVOKED, false)?
             .finish();
         Ok(())
     }
@@ -3214,6 +3522,11 @@ pub struct DPMArgs<'a> {
     pub ENCRYPTION: Option<::flatbuffers::WIPOffset<DPMEncryptionBinding<'a>>>,
     pub PROVIDER_SIGNATURE: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
     pub SIGNATURE_TYPE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub STORAGE_BACKEND: dpmStorageBackend,
+    pub ACCESS_POLICY: dpmAccessPolicy,
+    pub EXPIRES_AT_MS: u64,
+    pub REVISION_SEQ: u64,
+    pub REVOKED: bool,
 }
 
 impl<'a> Default for DPMArgs<'a> {
@@ -3234,6 +3547,11 @@ impl<'a> Default for DPMArgs<'a> {
             ENCRYPTION: None,
             PROVIDER_SIGNATURE: None,
             SIGNATURE_TYPE: None,
+            STORAGE_BACKEND: dpmStorageBackend::UNSPECIFIED,
+            ACCESS_POLICY: dpmAccessPolicy::UNSPECIFIED,
+            EXPIRES_AT_MS: 0,
+            REVISION_SEQ: 0,
+            REVOKED: false,
         }
     }
 }
@@ -3315,6 +3633,31 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> DPMBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_STORAGE_BACKEND(&mut self, STORAGE_BACKEND: dpmStorageBackend) {
+        self.fbb_.push_slot::<dpmStorageBackend>(DPM::VT_STORAGE_BACKEND, STORAGE_BACKEND, dpmStorageBackend::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_ACCESS_POLICY(&mut self, ACCESS_POLICY: dpmAccessPolicy) {
+        self.fbb_.push_slot::<dpmAccessPolicy>(DPM::VT_ACCESS_POLICY, ACCESS_POLICY, dpmAccessPolicy::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_EXPIRES_AT_MS(&mut self, EXPIRES_AT_MS: u64) {
+        self.fbb_.push_slot::<u64>(DPM::VT_EXPIRES_AT_MS, EXPIRES_AT_MS, 0);
+    }
+
+    #[inline]
+    pub fn add_REVISION_SEQ(&mut self, REVISION_SEQ: u64) {
+        self.fbb_.push_slot::<u64>(DPM::VT_REVISION_SEQ, REVISION_SEQ, 0);
+    }
+
+    #[inline]
+    pub fn add_REVOKED(&mut self, REVOKED: bool) {
+        self.fbb_.push_slot::<bool>(DPM::VT_REVOKED, REVOKED, false);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> DPMBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         DPMBuilder {
@@ -3351,6 +3694,11 @@ impl ::core::fmt::Debug for DPM<'_> {
         ds.field("ENCRYPTION", &self.ENCRYPTION());
         ds.field("PROVIDER_SIGNATURE", &self.PROVIDER_SIGNATURE());
         ds.field("SIGNATURE_TYPE", &self.SIGNATURE_TYPE());
+        ds.field("STORAGE_BACKEND", &self.STORAGE_BACKEND());
+        ds.field("ACCESS_POLICY", &self.ACCESS_POLICY());
+        ds.field("EXPIRES_AT_MS", &self.EXPIRES_AT_MS());
+        ds.field("REVISION_SEQ", &self.REVISION_SEQ());
+        ds.field("REVOKED", &self.REVOKED());
         ds.finish()
     }
 }
@@ -3372,6 +3720,11 @@ pub struct DPMT {
     pub ENCRYPTION: Option<alloc::boxed::Box<DPMEncryptionBindingT>>,
     pub PROVIDER_SIGNATURE: Option<alloc::vec::Vec<u8>>,
     pub SIGNATURE_TYPE: Option<alloc::string::String>,
+    pub STORAGE_BACKEND: dpmStorageBackend,
+    pub ACCESS_POLICY: dpmAccessPolicy,
+    pub EXPIRES_AT_MS: u64,
+    pub REVISION_SEQ: u64,
+    pub REVOKED: bool,
 }
 
 impl Default for DPMT {
@@ -3391,6 +3744,11 @@ impl Default for DPMT {
             ENCRYPTION: None,
             PROVIDER_SIGNATURE: None,
             SIGNATURE_TYPE: None,
+            STORAGE_BACKEND: dpmStorageBackend::UNSPECIFIED,
+            ACCESS_POLICY: dpmAccessPolicy::UNSPECIFIED,
+            EXPIRES_AT_MS: 0,
+            REVISION_SEQ: 0,
+            REVOKED: false,
         }
     }
 }
@@ -3446,6 +3804,11 @@ impl DPMT {
         let SIGNATURE_TYPE = self.SIGNATURE_TYPE.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let STORAGE_BACKEND = self.STORAGE_BACKEND;
+        let ACCESS_POLICY = self.ACCESS_POLICY;
+        let EXPIRES_AT_MS = self.EXPIRES_AT_MS;
+        let REVISION_SEQ = self.REVISION_SEQ;
+        let REVOKED = self.REVOKED;
         DPM::create(_fbb, &DPMArgs{
             VERSION,
             DATASET_ID,
@@ -3461,6 +3824,11 @@ impl DPMT {
             ENCRYPTION,
             PROVIDER_SIGNATURE,
             SIGNATURE_TYPE,
+            STORAGE_BACKEND,
+            ACCESS_POLICY,
+            EXPIRES_AT_MS,
+            REVISION_SEQ,
+            REVOKED,
         })
     }
 }

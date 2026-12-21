@@ -8,7 +8,9 @@
         "Limited",
         "Standard",
         "Trusted",
-        "Admin"
+        "Admin",
+        "Ultimate",
+        "Never"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -27,6 +29,14 @@
         },
         "Admin": {
           "value": 4
+        },
+        "Ultimate": {
+          "value": 5,
+          "description": "Ultimate/root trust (node's own identity or hardware-attested Tier 5)."
+        },
+        "Never": {
+          "value": 6,
+          "description": "Deliberate explicit distrust (PGP ownertrust \"n\"): hard fail-closed veto."
         }
       }
     },
@@ -109,6 +119,14 @@
             },
             "Admin": {
               "value": 4
+            },
+            "Ultimate": {
+              "value": 5,
+              "description": "Ultimate/root trust (node's own identity or hardware-attested Tier 5)."
+            },
+            "Never": {
+              "value": 6,
+              "description": "Deliberate explicit distrust (PGP ownertrust \"n\"): hard fail-closed veto."
             }
           },
           "x-flatbuffer-default": "Standard"
@@ -340,6 +358,14 @@
             },
             "Admin": {
               "value": 4
+            },
+            "Ultimate": {
+              "value": 5,
+              "description": "Ultimate/root trust (node's own identity or hardware-attested Tier 5)."
+            },
+            "Never": {
+              "value": 6,
+              "description": "Deliberate explicit distrust (PGP ownertrust \"n\"): hard fail-closed veto."
             }
           }
         },

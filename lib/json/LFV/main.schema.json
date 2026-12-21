@@ -67,7 +67,7 @@
     },
     "pvnSourceKind" : {
       "type" : "string",
-      "enum": ["Unspecified", "ElementSet", "Ephemeris", "Observation", "Reference"]
+      "enum": ["Unspecified", "ElementSet", "Ephemeris", "Observation", "Reference", "Forecast", "Model"]
     },
     "pvnLicenseClass" : {
       "type" : "string",

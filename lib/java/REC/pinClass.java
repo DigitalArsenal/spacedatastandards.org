@@ -63,8 +63,20 @@ public final class pinClass {
    * Profile photos of the node and its accounts.
    */
   public static final int PROFILE_PHOTO = 9;
+  /**
+   * Cached `$EPM` profiles of peers encountered on the network.
+   */
+  public static final int PEER_EPM_CACHE = 10;
+  /**
+   * Room DAG / encrypted collaboration state (`$SRM` / `$ORD` / `$ADJ`).
+   */
+  public static final int ROOM_DAG = 11;
+  /**
+   * Organization cluster datasets and group hierarchy state (`$OGR`).
+   */
+  public static final int ORG_CLUSTER = 12;
 
-  public static final String[] names = { "NODE_EPM", "ACCOUNT_EPM", "PUBLICATION", "SHARE", "FLOW_ASSET", "TIP", "STOREFRONT", "ASSET_MODEL", "SITE_ASSET", "PROFILE_PHOTO", };
+  public static final String[] names = { "NODE_EPM", "ACCOUNT_EPM", "PUBLICATION", "SHARE", "FLOW_ASSET", "TIP", "STOREFRONT", "ASSET_MODEL", "SITE_ASSET", "PROFILE_PHOTO", "PEER_EPM_CACHE", "ROOM_DAG", "ORG_CLUSTER", };
 
   public static String name(int e) { return names[e]; }
 }

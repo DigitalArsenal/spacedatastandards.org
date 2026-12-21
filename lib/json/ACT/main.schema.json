@@ -3,7 +3,7 @@
   "definitions": {
     "peerRegistryTrustCategory" : {
       "type" : "string",
-      "enum": ["Untrusted", "Limited", "Standard", "Trusted", "Admin"]
+      "enum": ["Untrusted", "Limited", "Standard", "Trusted", "Admin", "Ultimate", "Never"]
     },
     "actKind" : {
       "type" : "string",

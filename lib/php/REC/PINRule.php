@@ -97,28 +97,50 @@ class PINRule extends Table
         return $o != 0 ? $this->bb->getUlong($o + $this->bb_pos) : 0;
     }
 
+    /// Optional pin time-to-live in seconds; 0 = no automatic expiry.
+    /**
+     * @return ulong
+     */
+    public function getTTL_SECONDS()
+    {
+        $o = $this->__offset(16);
+        return $o != 0 ? $this->bb->getUlong($o + $this->bb_pos) : 0;
+    }
+
+    /// Optional maximum pinned byte quota for this rule; 0 = unbounded.
+    /**
+     * @return ulong
+     */
+    public function getMAX_BYTES()
+    {
+        $o = $this->__offset(18);
+        return $o != 0 ? $this->bb->getUlong($o + $this->bb_pos) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPINRule(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(6);
+        $builder->StartObject(8);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return PINRule
      */
-    public static function createPINRule(FlatBufferBuilder $builder, $CLASS, $FEED, $ENABLED, $LOCKED, $PINNED_ROOTS, $PINNED_BYTES)
+    public static function createPINRule(FlatBufferBuilder $builder, $CLASS, $FEED, $ENABLED, $LOCKED, $PINNED_ROOTS, $PINNED_BYTES, $TTL_SECONDS, $MAX_BYTES)
     {
-        $builder->startObject(6);
+        $builder->startObject(8);
         self::addCLASS($builder, $CLASS);
         self::addFEED($builder, $FEED);
         self::addENABLED($builder, $ENABLED);
         self::addLOCKED($builder, $LOCKED);
         self::addPINNED_ROOTS($builder, $PINNED_ROOTS);
         self::addPINNED_BYTES($builder, $PINNED_BYTES);
+        self::addTTL_SECONDS($builder, $TTL_SECONDS);
+        self::addMAX_BYTES($builder, $MAX_BYTES);
         $o = $builder->endObject();
         return $o;
     }
@@ -181,6 +203,26 @@ class PINRule extends Table
     public static function addPINNED_BYTES(FlatBufferBuilder $builder, $PINNED_BYTES)
     {
         $builder->addUlongX(5, $PINNED_BYTES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param ulong
+     * @return void
+     */
+    public static function addTTL_SECONDS(FlatBufferBuilder $builder, $TTL_SECONDS)
+    {
+        $builder->addUlongX(6, $TTL_SECONDS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param ulong
+     * @return void
+     */
+    public static function addMAX_BYTES(FlatBufferBuilder $builder, $MAX_BYTES)
+    {
+        $builder->addUlongX(7, $MAX_BYTES, 0);
     }
 
     /**

@@ -22,6 +22,24 @@ struct TREBuilder;
 /// graph is a projection over the latest TRE records by EDGE_ID, with deleted
 /// records acting as tombstones. Implementations must still validate the
 /// projected graph for acyclicity before accepting it.
+///
+/// CANONICAL SIGNING PREIMAGE (normative, `PROVIDER_SIGNATURE` under
+/// `SIGNATURE_ALGORITHM`; absent algorithm means ed25519 for legacy records):
+///   Every producer and verifier (Go, JS/TS, WASM modules, wallet) MUST sign
+///   and verify the exact UTF-8 bytes:
+///     `"SDN-TRE-V1\n" || JCS(object)`
+///   where `JCS(object)` is the RFC 8785 canonical JSON serialization using
+///   exact IDL `UPPER_SNAKE_CASE` keys (excluding `PROVIDER_SIGNATURE`):
+///     - `EDGE_ID`, `TRUSTER_ID`, `TRUSTEE_ID`, `PROVIDER_PEER_ID`,
+///       `SIGNATURE_ALGORITHM`, `SCOPE`: Unicode-trimmed strings, omitted when empty.
+///     - `WEIGHT`: always included as an RFC 8785 finite JSON number in `[0, 1]`
+///       (NaN/Infinity MUST be rejected).
+///     - `UPDATED_AT`, `EXPIRES_AT_MS`, `REVISION_SEQ`: JSON integers when
+///       nonzero, omitted when `0`.
+///     - `DELETED`: JSON boolean `true` when `true`, omitted when `false`.
+///   Verifiers MUST reject expired records (`EXPIRES_AT_MS > 0 && now > EXPIRES_AT_MS`),
+///   replayed lower `REVISION_SEQ` values for the same `(EDGE_ID, SCOPE)`, and
+///   unknown `SIGNATURE_ALGORITHM` identifiers (fail-closed).
 struct TRE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef TREBuilder Builder;
   enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
@@ -32,7 +50,11 @@ struct TRE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_UPDATED_AT = 12,
     VT_DELETED = 14,
     VT_PROVIDER_PEER_ID = 16,
-    VT_PROVIDER_SIGNATURE = 18
+    VT_PROVIDER_SIGNATURE = 18,
+    VT_SIGNATURE_ALGORITHM = 20,
+    VT_EXPIRES_AT_MS = 22,
+    VT_REVISION_SEQ = 24,
+    VT_SCOPE = 26
   };
   /// Stable edge identifier, normally "truster->trustee".
   const ::flatbuffers::String *EDGE_ID() const {
@@ -66,6 +88,25 @@ struct TRE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<uint8_t> *PROVIDER_SIGNATURE() const {
     return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_PROVIDER_SIGNATURE);
   }
+  /// Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519",
+  /// "ml-dsa-65"). Absent means ed25519 for legacy records.
+  const ::flatbuffers::String *SIGNATURE_ALGORITHM() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SIGNATURE_ALGORITHM);
+  }
+  /// Unix timestamp in milliseconds after which this trust edge assertion
+  /// expires; 0 = no expiry stated.
+  uint64_t EXPIRES_AT_MS() const {
+    return GetField<uint64_t>(VT_EXPIRES_AT_MS, 0);
+  }
+  /// Monotonically increasing revision sequence number for anti-rollback enforcement.
+  uint64_t REVISION_SEQ() const {
+    return GetField<uint64_t>(VT_REVISION_SEQ, 0);
+  }
+  /// Trust domain / scope identifier this directed trust edge applies to;
+  /// empty = default global scope.
+  const ::flatbuffers::String *SCOPE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SCOPE);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -82,6 +123,12 @@ struct TRE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(PROVIDER_PEER_ID()) &&
            VerifyOffset(verifier, VT_PROVIDER_SIGNATURE) &&
            verifier.VerifyVector(PROVIDER_SIGNATURE()) &&
+           VerifyOffset(verifier, VT_SIGNATURE_ALGORITHM) &&
+           verifier.VerifyString(SIGNATURE_ALGORITHM()) &&
+           VerifyField<uint64_t>(verifier, VT_EXPIRES_AT_MS, 8) &&
+           VerifyField<uint64_t>(verifier, VT_REVISION_SEQ, 8) &&
+           VerifyOffset(verifier, VT_SCOPE) &&
+           verifier.VerifyString(SCOPE()) &&
            verifier.EndTable();
   }
 };
@@ -114,6 +161,18 @@ struct TREBuilder {
   void add_PROVIDER_SIGNATURE(::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> PROVIDER_SIGNATURE) {
     fbb_.AddOffset(TRE::VT_PROVIDER_SIGNATURE, PROVIDER_SIGNATURE);
   }
+  void add_SIGNATURE_ALGORITHM(::flatbuffers::Offset<::flatbuffers::String> SIGNATURE_ALGORITHM) {
+    fbb_.AddOffset(TRE::VT_SIGNATURE_ALGORITHM, SIGNATURE_ALGORITHM);
+  }
+  void add_EXPIRES_AT_MS(uint64_t EXPIRES_AT_MS) {
+    fbb_.AddElement<uint64_t>(TRE::VT_EXPIRES_AT_MS, EXPIRES_AT_MS, 0);
+  }
+  void add_REVISION_SEQ(uint64_t REVISION_SEQ) {
+    fbb_.AddElement<uint64_t>(TRE::VT_REVISION_SEQ, REVISION_SEQ, 0);
+  }
+  void add_SCOPE(::flatbuffers::Offset<::flatbuffers::String> SCOPE) {
+    fbb_.AddOffset(TRE::VT_SCOPE, SCOPE);
+  }
   explicit TREBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -136,10 +195,18 @@ inline ::flatbuffers::Offset<TRE> CreateTRE(
     uint64_t UPDATED_AT = 0,
     bool DELETED = false,
     ::flatbuffers::Offset<::flatbuffers::String> PROVIDER_PEER_ID = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> PROVIDER_SIGNATURE = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> PROVIDER_SIGNATURE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SIGNATURE_ALGORITHM = 0,
+    uint64_t EXPIRES_AT_MS = 0,
+    uint64_t REVISION_SEQ = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SCOPE = 0) {
   TREBuilder builder_(_fbb);
+  builder_.add_REVISION_SEQ(REVISION_SEQ);
+  builder_.add_EXPIRES_AT_MS(EXPIRES_AT_MS);
   builder_.add_UPDATED_AT(UPDATED_AT);
   builder_.add_WEIGHT(WEIGHT);
+  builder_.add_SCOPE(SCOPE);
+  builder_.add_SIGNATURE_ALGORITHM(SIGNATURE_ALGORITHM);
   builder_.add_PROVIDER_SIGNATURE(PROVIDER_SIGNATURE);
   builder_.add_PROVIDER_PEER_ID(PROVIDER_PEER_ID);
   builder_.add_TRUSTEE_ID(TRUSTEE_ID);
@@ -158,12 +225,18 @@ inline ::flatbuffers::Offset<TRE> CreateTREDirect(
     uint64_t UPDATED_AT = 0,
     bool DELETED = false,
     const char *PROVIDER_PEER_ID = nullptr,
-    const std::vector<uint8_t> *PROVIDER_SIGNATURE = nullptr) {
+    const std::vector<uint8_t> *PROVIDER_SIGNATURE = nullptr,
+    const char *SIGNATURE_ALGORITHM = nullptr,
+    uint64_t EXPIRES_AT_MS = 0,
+    uint64_t REVISION_SEQ = 0,
+    const char *SCOPE = nullptr) {
   auto EDGE_ID__ = EDGE_ID ? _fbb.CreateString(EDGE_ID) : 0;
   auto TRUSTER_ID__ = TRUSTER_ID ? _fbb.CreateString(TRUSTER_ID) : 0;
   auto TRUSTEE_ID__ = TRUSTEE_ID ? _fbb.CreateString(TRUSTEE_ID) : 0;
   auto PROVIDER_PEER_ID__ = PROVIDER_PEER_ID ? _fbb.CreateString(PROVIDER_PEER_ID) : 0;
   auto PROVIDER_SIGNATURE__ = PROVIDER_SIGNATURE ? _fbb.CreateVector<uint8_t>(*PROVIDER_SIGNATURE) : 0;
+  auto SIGNATURE_ALGORITHM__ = SIGNATURE_ALGORITHM ? _fbb.CreateString(SIGNATURE_ALGORITHM) : 0;
+  auto SCOPE__ = SCOPE ? _fbb.CreateString(SCOPE) : 0;
   return CreateTRE(
       _fbb,
       EDGE_ID__,
@@ -173,7 +246,11 @@ inline ::flatbuffers::Offset<TRE> CreateTREDirect(
       UPDATED_AT,
       DELETED,
       PROVIDER_PEER_ID__,
-      PROVIDER_SIGNATURE__);
+      PROVIDER_SIGNATURE__,
+      SIGNATURE_ALGORITHM__,
+      EXPIRES_AT_MS,
+      REVISION_SEQ,
+      SCOPE__);
 }
 
 inline const TRE *GetTRE(const void *buf) {

@@ -74,13 +74,32 @@ class PNM : flatbuffers.handle
     /// Takes the same post-quantum identifiers as SIGNATURE_TYPE.
     def TIMESTAMP_SIGNATURE_TYPE() -> string:
         return flatbuffers.field_string(buf_, pos_, 20)
+    /// Normative scope covered by `SIGNATURE`.
+    /// - Absent or `"cid-only"`: legacy announcement where `SIGNATURE` covers
+    ///   only `CID` and `TIMESTAMP_SIGNATURE` covers `PUBLISH_TIMESTAMP`.
+    /// - `"full-envelope-v1"`: `SIGNATURE` covers the full canonical envelope
+    ///   preimage `"SDN-PNM-ENVELOPE-V1\n" || JCS(object)` binding `FILE_ID`,
+    ///   `CID`, `MULTIFORMAT_ADDRESS`, `PUBLISH_TIMESTAMP`, `PUBLISHER_PEER_ID`,
+    ///   `EXPIRES_AT_MS`, `FILE_NAME`, `SIGNATURE_TYPE`, and `SIGNATURE_SCOPE`
+    ///   (exact IDL `UPPER_SNAKE_CASE` keys; empty strings and zero `EXPIRES_AT_MS`
+    ///   omitted; `SIGNATURE` and `TIMESTAMP_SIGNATURE` excluded). This defeats
+    ///   cross-field substitution / mix-and-match attacks across announcements.
+    def SIGNATURE_SCOPE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 22)
+    /// libp2p peer ID of the publisher that issued this announcement.
+    def PUBLISHER_PEER_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 24)
+    /// Unix timestamp in milliseconds after which this announcement expires;
+    /// 0 = no expiry stated.
+    def EXPIRES_AT_MS() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 26, 0)
 
 def GetRootAsPNM(buf:string): return PNM { buf, flatbuffers.indirect(buf, 0) }
 
 struct PNMBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(9)
+        b_.StartObject(12)
         return this
     def add_MULTIFORMAT_ADDRESS(MULTIFORMAT_ADDRESS:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, MULTIFORMAT_ADDRESS)
@@ -108,6 +127,15 @@ struct PNMBuilder:
         return this
     def add_TIMESTAMP_SIGNATURE_TYPE(TIMESTAMP_SIGNATURE_TYPE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(8, TIMESTAMP_SIGNATURE_TYPE)
+        return this
+    def add_SIGNATURE_SCOPE(SIGNATURE_SCOPE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(9, SIGNATURE_SCOPE)
+        return this
+    def add_PUBLISHER_PEER_ID(PUBLISHER_PEER_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(10, PUBLISHER_PEER_ID)
+        return this
+    def add_EXPIRES_AT_MS(EXPIRES_AT_MS:int):
+        b_.PrependUint64Slot(11, EXPIRES_AT_MS, 0)
         return this
     def end():
         return b_.EndObject()

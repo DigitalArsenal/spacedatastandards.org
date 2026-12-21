@@ -69,6 +69,54 @@ public enum dpmTransportKind: Int8, FlatbuffersVectorInitializable, Enum, Verifi
 }
 
 
+///  Pluggable storage backend hosting the dataset publication artifacts.
+///  ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+public enum dpmStorageBackend: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated (legacy manifests or transport-inferred)
+  case unspecified = 0
+  ///  IPFS Kubo / IPLD blockstore node
+  case kubo = 1
+  ///  Cloudflare R2 object storage
+  case r2 = 2
+  ///  S3-compatible object storage
+  case s3 = 3
+  ///  HTTP/HTTPS CDN gateway
+  case cdnGateway = 4
+  ///  Google Drive backend
+  case googleDrive = 5
+  ///  Direct SDN peer node storage
+  case peerNode = 6
+
+  public static var max: dpmStorageBackend { return .peerNode }
+  public static var min: dpmStorageBackend { return .unspecified }
+}
+
+
+///  Access policy governing who may fetch or decrypt the publication artifacts.
+///  ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+public enum dpmAccessPolicy: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated (legacy manifests)
+  case unspecified = 0
+  ///  Private end-to-end encrypted (keyed only to named recipients)
+  case privateE2ee = 1
+  ///  Organization cluster / TreeKEM group access ($OGR)
+  case orgCluster = 2
+  ///  Marketplace / grant-mediated access ($ACL)
+  case aclGranted = 3
+  ///  Publicly retrievable via open gateway
+  case publicGateway = 4
+
+  public static var max: dpmAccessPolicy { return .publicGateway }
+  public static var min: dpmAccessPolicy { return .unspecified }
+}
+
+
 ///  Completeness-capable signed index over a dataset update.
 public struct DPMCompletenessIndex: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -854,6 +902,11 @@ public struct DPM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let ENCRYPTION: VOffset = 26
     static let PROVIDER_SIGNATURE: VOffset = 28
     static let SIGNATURE_TYPE: VOffset = 30
+    static let STORAGE_BACKEND: VOffset = 32
+    static let ACCESS_POLICY: VOffset = 34
+    static let EXPIRES_AT_MS: VOffset = 36
+    static let REVISION_SEQ: VOffset = 38
+    static let REVOKED: VOffset = 40
   }
 
   ///  Manifest format version.
@@ -905,7 +958,17 @@ public struct DPM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Signature algorithm, e.g. Ed25519.
   public var SIGNATURE_TYPE: String? { let o = _accessor.offset(VT.SIGNATURE_TYPE); return o == 0 ? nil : _accessor.string(at: o) }
   public var SIGNATURE_TYPESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SIGNATURE_TYPE) }
-  public static func startDPM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 14) }
+  ///  Pluggable storage backend hosting the manifest's artifacts.
+  public var STORAGE_BACKEND: dpmStorageBackend { let o = _accessor.offset(VT.STORAGE_BACKEND); return o == 0 ? .unspecified : dpmStorageBackend(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Access policy governing artifact retrieval and decryption.
+  public var ACCESS_POLICY: dpmAccessPolicy { let o = _accessor.offset(VT.ACCESS_POLICY); return o == 0 ? .unspecified : dpmAccessPolicy(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Unix timestamp in milliseconds after which this manifest expires; 0 = unset.
+  public var EXPIRES_AT_MS: UInt64 { let o = _accessor.offset(VT.EXPIRES_AT_MS); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  ///  Monotonically increasing publication revision sequence number (anti-rollback).
+  public var REVISION_SEQ: UInt64 { let o = _accessor.offset(VT.REVISION_SEQ); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  ///  True when this manifest revision explicitly revokes/withdraws the update.
+  public var REVOKED: Bool { let o = _accessor.offset(VT.REVOKED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startDPM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 19) }
   public static func add(VERSION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VERSION, at: VT.VERSION) }
   public static func add(DATASET_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DATASET_ID, at: VT.DATASET_ID) }
   public static func add(UPDATE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: UPDATE_ID, at: VT.UPDATE_ID) }
@@ -920,6 +983,12 @@ public struct DPM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(ENCRYPTION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ENCRYPTION, at: VT.ENCRYPTION) }
   public static func addVectorOf(PROVIDER_SIGNATURE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVIDER_SIGNATURE, at: VT.PROVIDER_SIGNATURE) }
   public static func add(SIGNATURE_TYPE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SIGNATURE_TYPE, at: VT.SIGNATURE_TYPE) }
+  public static func add(STORAGE_BACKEND: dpmStorageBackend, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STORAGE_BACKEND.rawValue, def: 0, at: VT.STORAGE_BACKEND) }
+  public static func add(ACCESS_POLICY: dpmAccessPolicy, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ACCESS_POLICY.rawValue, def: 0, at: VT.ACCESS_POLICY) }
+  public static func add(EXPIRES_AT_MS: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EXPIRES_AT_MS, def: 0, at: VT.EXPIRES_AT_MS) }
+  public static func add(REVISION_SEQ: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REVISION_SEQ, def: 0, at: VT.REVISION_SEQ) }
+  public static func add(REVOKED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REVOKED, def: false,
+   at: VT.REVOKED) }
   public static func endDPM(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [6, 8, 12, 16]); return end }
   public static func createDPM(
     _ fbb: inout FlatBufferBuilder,
@@ -936,7 +1005,12 @@ public struct DPM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     INDEXESVectorOffset INDEXES: Offset = Offset(),
     ENCRYPTIONOffset ENCRYPTION: Offset = Offset(),
     PROVIDER_SIGNATUREVectorOffset PROVIDER_SIGNATURE: Offset = Offset(),
-    SIGNATURE_TYPEOffset SIGNATURE_TYPE: Offset = Offset()
+    SIGNATURE_TYPEOffset SIGNATURE_TYPE: Offset = Offset(),
+    STORAGE_BACKEND: dpmStorageBackend = .unspecified,
+    ACCESS_POLICY: dpmAccessPolicy = .unspecified,
+    EXPIRES_AT_MS: UInt64 = 0,
+    REVISION_SEQ: UInt64 = 0,
+    REVOKED: Bool = false
   ) -> Offset {
     let __start = DPM.startDPM(&fbb)
     DPM.add(VERSION: VERSION, &fbb)
@@ -953,6 +1027,11 @@ public struct DPM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     DPM.add(ENCRYPTION: ENCRYPTION, &fbb)
     DPM.addVectorOf(PROVIDER_SIGNATURE: PROVIDER_SIGNATURE, &fbb)
     DPM.add(SIGNATURE_TYPE: SIGNATURE_TYPE, &fbb)
+    DPM.add(STORAGE_BACKEND: STORAGE_BACKEND, &fbb)
+    DPM.add(ACCESS_POLICY: ACCESS_POLICY, &fbb)
+    DPM.add(EXPIRES_AT_MS: EXPIRES_AT_MS, &fbb)
+    DPM.add(REVISION_SEQ: REVISION_SEQ, &fbb)
+    DPM.add(REVOKED: REVOKED, &fbb)
     return DPM.endDPM(&fbb, start: __start)
   }
 
@@ -972,6 +1051,11 @@ public struct DPM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.ENCRYPTION, fieldName: "ENCRYPTION", required: false, type: ForwardOffset<DPMEncryptionBinding>.self)
     try _v.visit(field: VT.PROVIDER_SIGNATURE, fieldName: "PROVIDER_SIGNATURE", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
     try _v.visit(field: VT.SIGNATURE_TYPE, fieldName: "SIGNATURE_TYPE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.STORAGE_BACKEND, fieldName: "STORAGE_BACKEND", required: false, type: dpmStorageBackend.self)
+    try _v.visit(field: VT.ACCESS_POLICY, fieldName: "ACCESS_POLICY", required: false, type: dpmAccessPolicy.self)
+    try _v.visit(field: VT.EXPIRES_AT_MS, fieldName: "EXPIRES_AT_MS", required: false, type: UInt64.self)
+    try _v.visit(field: VT.REVISION_SEQ, fieldName: "REVISION_SEQ", required: false, type: UInt64.self)
+    try _v.visit(field: VT.REVOKED, fieldName: "REVOKED", required: false, type: Bool.self)
     _v.finish()
   }
 }

@@ -3,7 +3,7 @@
   "definitions": {
     "pinClass" : {
       "type" : "string",
-      "enum": ["NODE_EPM", "ACCOUNT_EPM", "PUBLICATION", "SHARE", "FLOW_ASSET", "TIP", "STOREFRONT", "ASSET_MODEL", "SITE_ASSET", "PROFILE_PHOTO"]
+      "enum": ["NODE_EPM", "ACCOUNT_EPM", "PUBLICATION", "SHARE", "FLOW_ASSET", "TIP", "STOREFRONT", "ASSET_MODEL", "SITE_ASSET", "PROFILE_PHOTO", "PEER_EPM_CACHE", "ROOM_DAG", "ORG_CLUSTER"]
     },
     "PINRule" : {
       "type" : "object",
@@ -31,6 +31,14 @@
         "PINNED_BYTES" : {
                 "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
                 "description" : "Bytes the node holds pinned under the rule."
+              },
+        "TTL_SECONDS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Optional pin time-to-live in seconds; 0 = no automatic expiry."
+              },
+        "MAX_BYTES" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Optional maximum pinned byte quota for this rule; 0 = unbounded."
               }
       },
       "additionalProperties" : false
@@ -44,6 +52,14 @@
         "UPDATED_AT" : {
                 "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
                 "description" : "Unix milliseconds of the last change to the policy; 0 = never changed."
+              },
+        "SIGNATURE_ALGORITHM" : {
+                "type" : "string",
+                "description" : "Signature algorithm that produced `SIGNATURE` (e.g., \"ed25519\", \"ml-dsa-65\")."
+              },
+        "SIGNATURE" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
+                "description" : "Cryptographic signature over the canonical pin policy record."
               }
       },
       "additionalProperties" : false

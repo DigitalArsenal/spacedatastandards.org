@@ -98,11 +98,21 @@ enum paymentMethod : int8_t {
   paymentMethod_UsageBased = 6,
   /// Enterprise/offline invoicing
   paymentMethod_Enterprise = 7,
+  /// Fiat payment via Apple Pay (strictly Gateway Token Mode)
+  paymentMethod_Fiat_ApplePay = 8,
+  /// Fiat payment via Google Pay (strictly Gateway Token Mode)
+  paymentMethod_Fiat_GooglePay = 9,
+  /// Fiat payment via Samsung Pay (strictly Gateway Token Mode)
+  paymentMethod_Fiat_SamsungPay = 10,
+  /// Fiat payment via PayPal (strictly Gateway Token Mode)
+  paymentMethod_Fiat_PayPal = 11,
+  /// Fiat payment via tokenized payment card (strictly Gateway Token Mode)
+  paymentMethod_Fiat_Card = 12,
   paymentMethod_MIN = paymentMethod_Crypto_ETH,
-  paymentMethod_MAX = paymentMethod_Enterprise
+  paymentMethod_MAX = paymentMethod_Fiat_Card
 };
 
-inline const paymentMethod (&EnumValuespaymentMethod())[8] {
+inline const paymentMethod (&EnumValuespaymentMethod())[13] {
   static const paymentMethod values[] = {
     paymentMethod_Crypto_ETH,
     paymentMethod_Crypto_SOL,
@@ -111,13 +121,18 @@ inline const paymentMethod (&EnumValuespaymentMethod())[8] {
     paymentMethod_Fiat_Stripe,
     paymentMethod_Free,
     paymentMethod_UsageBased,
-    paymentMethod_Enterprise
+    paymentMethod_Enterprise,
+    paymentMethod_Fiat_ApplePay,
+    paymentMethod_Fiat_GooglePay,
+    paymentMethod_Fiat_SamsungPay,
+    paymentMethod_Fiat_PayPal,
+    paymentMethod_Fiat_Card
   };
   return values;
 }
 
 inline const char * const *EnumNamespaymentMethod() {
-  static const char * const names[9] = {
+  static const char * const names[14] = {
     "Crypto_ETH",
     "Crypto_SOL",
     "Crypto_BTC",
@@ -126,13 +141,18 @@ inline const char * const *EnumNamespaymentMethod() {
     "Free",
     "UsageBased",
     "Enterprise",
+    "Fiat_ApplePay",
+    "Fiat_GooglePay",
+    "Fiat_SamsungPay",
+    "Fiat_PayPal",
+    "Fiat_Card",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamepaymentMethod(paymentMethod e) {
-  if (::flatbuffers::IsOutRange(e, paymentMethod_Crypto_ETH, paymentMethod_Enterprise)) return "";
+  if (::flatbuffers::IsOutRange(e, paymentMethod_Crypto_ETH, paymentMethod_Fiat_Card)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamespaymentMethod()[index];
 }
@@ -1155,7 +1175,11 @@ struct STF FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_SOURCE_PEER_ID = 56,
     VT_PRIMARY_CATEGORY = 58,
     VT_CATEGORIES = 60,
-    VT_RECOMMENDED_RETENTION = 62
+    VT_RECOMMENDED_RETENTION = 62,
+    VT_SIGNATURE_ALGORITHM = 64,
+    VT_REVISION_SEQ = 66,
+    VT_REVOKED = 68,
+    VT_REVOKED_AT_MS = 70
   };
   /// Unique identifier for the listing
   const ::flatbuffers::String *LISTING_ID() const {
@@ -1294,6 +1318,23 @@ struct STF FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   stfRetentionPolicy RECOMMENDED_RETENTION() const {
     return static_cast<stfRetentionPolicy>(GetField<int8_t>(VT_RECOMMENDED_RETENTION, 0));
   }
+  /// Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+  /// Absent means ed25519 for legacy listings.
+  const ::flatbuffers::String *SIGNATURE_ALGORITHM() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SIGNATURE_ALGORITHM);
+  }
+  /// Monotonically increasing revision sequence number for anti-rollback enforcement.
+  uint64_t REVISION_SEQ() const {
+    return GetField<uint64_t>(VT_REVISION_SEQ, 0);
+  }
+  /// True when this listing revision explicitly revokes/delists the offering.
+  bool REVOKED() const {
+    return GetField<uint8_t>(VT_REVOKED, 0) != 0;
+  }
+  /// Unix timestamp in milliseconds when the listing was revoked; 0 = not revoked.
+  uint64_t REVOKED_AT_MS() const {
+    return GetField<uint64_t>(VT_REVOKED_AT_MS, 0);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1350,6 +1391,11 @@ struct STF FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_CATEGORIES) &&
            verifier.VerifyVector(CATEGORIES()) &&
            VerifyField<int8_t>(verifier, VT_RECOMMENDED_RETENTION, 1) &&
+           VerifyOffset(verifier, VT_SIGNATURE_ALGORITHM) &&
+           verifier.VerifyString(SIGNATURE_ALGORITHM()) &&
+           VerifyField<uint64_t>(verifier, VT_REVISION_SEQ, 8) &&
+           VerifyField<uint8_t>(verifier, VT_REVOKED, 1) &&
+           VerifyField<uint64_t>(verifier, VT_REVOKED_AT_MS, 8) &&
            verifier.EndTable();
   }
 };
@@ -1448,6 +1494,18 @@ struct STFBuilder {
   void add_RECOMMENDED_RETENTION(stfRetentionPolicy RECOMMENDED_RETENTION) {
     fbb_.AddElement<int8_t>(STF::VT_RECOMMENDED_RETENTION, static_cast<int8_t>(RECOMMENDED_RETENTION), 0);
   }
+  void add_SIGNATURE_ALGORITHM(::flatbuffers::Offset<::flatbuffers::String> SIGNATURE_ALGORITHM) {
+    fbb_.AddOffset(STF::VT_SIGNATURE_ALGORITHM, SIGNATURE_ALGORITHM);
+  }
+  void add_REVISION_SEQ(uint64_t REVISION_SEQ) {
+    fbb_.AddElement<uint64_t>(STF::VT_REVISION_SEQ, REVISION_SEQ, 0);
+  }
+  void add_REVOKED(bool REVOKED) {
+    fbb_.AddElement<uint8_t>(STF::VT_REVOKED, static_cast<uint8_t>(REVOKED), 0);
+  }
+  void add_REVOKED_AT_MS(uint64_t REVOKED_AT_MS) {
+    fbb_.AddElement<uint64_t>(STF::VT_REVOKED_AT_MS, REVOKED_AT_MS, 0);
+  }
   explicit STFBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1493,11 +1551,18 @@ inline ::flatbuffers::Offset<STF> CreateSTF(
     ::flatbuffers::Offset<::flatbuffers::String> SOURCE_PEER_ID = 0,
     capabilityClass PRIMARY_CATEGORY = capabilityClass_UNSPECIFIED,
     ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> CATEGORIES = 0,
-    stfRetentionPolicy RECOMMENDED_RETENTION = stfRetentionPolicy_ReplaceCurrent) {
+    stfRetentionPolicy RECOMMENDED_RETENTION = stfRetentionPolicy_ReplaceCurrent,
+    ::flatbuffers::Offset<::flatbuffers::String> SIGNATURE_ALGORITHM = 0,
+    uint64_t REVISION_SEQ = 0,
+    bool REVOKED = false,
+    uint64_t REVOKED_AT_MS = 0) {
   STFBuilder builder_(_fbb);
+  builder_.add_REVOKED_AT_MS(REVOKED_AT_MS);
+  builder_.add_REVISION_SEQ(REVISION_SEQ);
   builder_.add_EXPIRES_AT(EXPIRES_AT);
   builder_.add_UPDATED_AT(UPDATED_AT);
   builder_.add_CREATED_AT(CREATED_AT);
+  builder_.add_SIGNATURE_ALGORITHM(SIGNATURE_ALGORITHM);
   builder_.add_CATEGORIES(CATEGORIES);
   builder_.add_SOURCE_PEER_ID(SOURCE_PEER_ID);
   builder_.add_LICENSE(LICENSE);
@@ -1519,6 +1584,7 @@ inline ::flatbuffers::Offset<STF> CreateSTF(
   builder_.add_PROVIDER_EPM_CID(PROVIDER_EPM_CID);
   builder_.add_PROVIDER_PEER_ID(PROVIDER_PEER_ID);
   builder_.add_LISTING_ID(LISTING_ID);
+  builder_.add_REVOKED(REVOKED);
   builder_.add_RECOMMENDED_RETENTION(RECOMMENDED_RETENTION);
   builder_.add_PRIMARY_CATEGORY(PRIMARY_CATEGORY);
   builder_.add_LISTING_KIND(LISTING_KIND);
@@ -1559,7 +1625,11 @@ inline ::flatbuffers::Offset<STF> CreateSTFDirect(
     const char *SOURCE_PEER_ID = nullptr,
     capabilityClass PRIMARY_CATEGORY = capabilityClass_UNSPECIFIED,
     const std::vector<uint8_t> *CATEGORIES = nullptr,
-    stfRetentionPolicy RECOMMENDED_RETENTION = stfRetentionPolicy_ReplaceCurrent) {
+    stfRetentionPolicy RECOMMENDED_RETENTION = stfRetentionPolicy_ReplaceCurrent,
+    const char *SIGNATURE_ALGORITHM = nullptr,
+    uint64_t REVISION_SEQ = 0,
+    bool REVOKED = false,
+    uint64_t REVOKED_AT_MS = 0) {
   auto LISTING_ID__ = LISTING_ID ? _fbb.CreateString(LISTING_ID) : 0;
   auto PROVIDER_PEER_ID__ = PROVIDER_PEER_ID ? _fbb.CreateString(PROVIDER_PEER_ID) : 0;
   auto PROVIDER_EPM_CID__ = PROVIDER_EPM_CID ? _fbb.CreateString(PROVIDER_EPM_CID) : 0;
@@ -1576,6 +1646,7 @@ inline ::flatbuffers::Offset<STF> CreateSTFDirect(
   auto LICENSE__ = LICENSE ? _fbb.CreateString(LICENSE) : 0;
   auto SOURCE_PEER_ID__ = SOURCE_PEER_ID ? _fbb.CreateString(SOURCE_PEER_ID) : 0;
   auto CATEGORIES__ = CATEGORIES ? _fbb.CreateVector<uint8_t>(*CATEGORIES) : 0;
+  auto SIGNATURE_ALGORITHM__ = SIGNATURE_ALGORITHM ? _fbb.CreateString(SIGNATURE_ALGORITHM) : 0;
   return CreateSTF(
       _fbb,
       LISTING_ID__,
@@ -1607,7 +1678,11 @@ inline ::flatbuffers::Offset<STF> CreateSTFDirect(
       SOURCE_PEER_ID__,
       PRIMARY_CATEGORY,
       CATEGORIES__,
-      RECOMMENDED_RETENTION);
+      RECOMMENDED_RETENTION,
+      SIGNATURE_ALGORITHM__,
+      REVISION_SEQ,
+      REVOKED,
+      REVOKED_AT_MS);
 }
 
 inline const STF *GetSTF(const void *buf) {

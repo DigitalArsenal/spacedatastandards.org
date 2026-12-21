@@ -32,7 +32,10 @@ enum pinClass {
   STOREFRONT(6),
   ASSET_MODEL(7),
   SITE_ASSET(8),
-  PROFILE_PHOTO(9);
+  PROFILE_PHOTO(9),
+  PEER_EPM_CACHE(10),
+  ROOM_DAG(11),
+  ORG_CLUSTER(12);
 
   final int value;
   const pinClass(this.value);
@@ -49,6 +52,9 @@ enum pinClass {
       case 7: return pinClass.ASSET_MODEL;
       case 8: return pinClass.SITE_ASSET;
       case 9: return pinClass.PROFILE_PHOTO;
+      case 10: return pinClass.PEER_EPM_CACHE;
+      case 11: return pinClass.ROOM_DAG;
+      case 12: return pinClass.ORG_CLUSTER;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -57,7 +63,7 @@ enum pinClass {
       value == null ? null : pinClass.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 9;
+  static const int maxValue = 12;
   static const fb.Reader<pinClass> reader = _pinClassReader();
 }
 
@@ -98,10 +104,16 @@ class PINRule {
   ///  Bytes the node holds pinned under the rule.
   int get PINNED_BYTES => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 14, 0);
   int get pinnedBytes => PINNED_BYTES;
+  ///  Optional pin time-to-live in seconds; 0 = no automatic expiry.
+  int get TTL_SECONDS => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 16, 0);
+  int get ttlSeconds => TTL_SECONDS;
+  ///  Optional maximum pinned byte quota for this rule; 0 = unbounded.
+  int get MAX_BYTES => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 18, 0);
+  int get maxBytes => MAX_BYTES;
 
   @override
   String toString() {
-    return 'PINRule{CLASS: ${CLASS}, FEED: ${FEED}, ENABLED: ${ENABLED}, LOCKED: ${LOCKED}, pinnedRoots: ${pinnedRoots}, pinnedBytes: ${pinnedBytes}}';
+    return 'PINRule{CLASS: ${CLASS}, FEED: ${FEED}, ENABLED: ${ENABLED}, LOCKED: ${LOCKED}, pinnedRoots: ${pinnedRoots}, pinnedBytes: ${pinnedBytes}, ttlSeconds: ${ttlSeconds}, maxBytes: ${maxBytes}}';
   }
 }
 
@@ -119,7 +131,7 @@ class PINRuleBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(6);
+    fbBuilder.startTable(8);
   }
 
   int addClass(pinClass? CLASS) {
@@ -146,6 +158,14 @@ class PINRuleBuilder {
     fbBuilder.addUint64(5, PINNED_BYTES);
     return fbBuilder.offset;
   }
+  int addTtlSeconds(int? TTL_SECONDS) {
+    fbBuilder.addUint64(6, TTL_SECONDS);
+    return fbBuilder.offset;
+  }
+  int addMaxBytes(int? MAX_BYTES) {
+    fbBuilder.addUint64(7, MAX_BYTES);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -159,6 +179,8 @@ class PINRuleObjectBuilder extends fb.ObjectBuilder {
   final bool? _LOCKED;
   final int? _PINNED_ROOTS;
   final int? _PINNED_BYTES;
+  final int? _TTL_SECONDS;
+  final int? _MAX_BYTES;
 
   PINRuleObjectBuilder({
     pinClass? CLASS,
@@ -169,26 +191,34 @@ class PINRuleObjectBuilder extends fb.ObjectBuilder {
     int? pinnedRoots,
     int? PINNED_BYTES,
     int? pinnedBytes,
+    int? TTL_SECONDS,
+    int? ttlSeconds,
+    int? MAX_BYTES,
+    int? maxBytes,
   })
       : _CLASS = CLASS,
         _FEED = FEED,
         _ENABLED = ENABLED,
         _LOCKED = LOCKED,
         _PINNED_ROOTS = pinnedRoots ?? PINNED_ROOTS,
-        _PINNED_BYTES = pinnedBytes ?? PINNED_BYTES;
+        _PINNED_BYTES = pinnedBytes ?? PINNED_BYTES,
+        _TTL_SECONDS = ttlSeconds ?? TTL_SECONDS,
+        _MAX_BYTES = maxBytes ?? MAX_BYTES;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
     final int? FEEDOffset = _FEED == null ? null
         : fbBuilder.writeString(_FEED!);
-    fbBuilder.startTable(6);
+    fbBuilder.startTable(8);
     fbBuilder.addUint8(0, _CLASS?.value);
     fbBuilder.addOffset(1, FEEDOffset);
     fbBuilder.addBool(2, _ENABLED);
     fbBuilder.addBool(3, _LOCKED);
     fbBuilder.addUint64(4, _PINNED_ROOTS);
     fbBuilder.addUint64(5, _PINNED_BYTES);
+    fbBuilder.addUint64(6, _TTL_SECONDS);
+    fbBuilder.addUint64(7, _MAX_BYTES);
     return fbBuilder.endTable();
   }
 
@@ -216,10 +246,15 @@ class PIN {
   ///  Unix milliseconds of the last change to the policy; 0 = never changed.
   int get UPDATED_AT => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 6, 0);
   int get updatedAt => UPDATED_AT;
+  ///  Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+  String? get SIGNATURE_ALGORITHM => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  String? get signatureAlgorithm => SIGNATURE_ALGORITHM;
+  ///  Cryptographic signature over the canonical pin policy record.
+  List<int>? get SIGNATURE => const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 10);
 
   @override
   String toString() {
-    return 'PIN{RULES: ${RULES}, updatedAt: ${updatedAt}}';
+    return 'PIN{RULES: ${RULES}, updatedAt: ${updatedAt}, signatureAlgorithm: ${signatureAlgorithm}, SIGNATURE: ${SIGNATURE}}';
   }
 }
 
@@ -237,7 +272,7 @@ class PINBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(2);
+    fbBuilder.startTable(4);
   }
 
   int addRulesOffset(int? offset) {
@@ -246,6 +281,14 @@ class PINBuilder {
   }
   int addUpdatedAt(int? UPDATED_AT) {
     fbBuilder.addUint64(1, UPDATED_AT);
+    return fbBuilder.offset;
+  }
+  int addSignatureAlgorithmOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addSignatureOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
     return fbBuilder.offset;
   }
 
@@ -257,23 +300,36 @@ class PINBuilder {
 class PINObjectBuilder extends fb.ObjectBuilder {
   final List<PINRuleObjectBuilder>? _RULES;
   final int? _UPDATED_AT;
+  final String? _SIGNATURE_ALGORITHM;
+  final List<int>? _SIGNATURE;
 
   PINObjectBuilder({
     List<PINRuleObjectBuilder>? RULES,
     int? UPDATED_AT,
     int? updatedAt,
+    String? SIGNATURE_ALGORITHM,
+    String? signatureAlgorithm,
+    List<int>? SIGNATURE,
   })
       : _RULES = RULES,
-        _UPDATED_AT = updatedAt ?? UPDATED_AT;
+        _UPDATED_AT = updatedAt ?? UPDATED_AT,
+        _SIGNATURE_ALGORITHM = signatureAlgorithm ?? SIGNATURE_ALGORITHM,
+        _SIGNATURE = SIGNATURE;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
     final int? RULESOffset = _RULES == null ? null
         : fbBuilder.writeList(_RULES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(2);
+    final int? SIGNATURE_ALGORITHMOffset = _SIGNATURE_ALGORITHM == null ? null
+        : fbBuilder.writeString(_SIGNATURE_ALGORITHM!);
+    final int? SIGNATUREOffset = _SIGNATURE == null ? null
+        : fbBuilder.writeListUint8(_SIGNATURE!);
+    fbBuilder.startTable(4);
     fbBuilder.addOffset(0, RULESOffset);
     fbBuilder.addUint64(1, _UPDATED_AT);
+    fbBuilder.addOffset(2, SIGNATURE_ALGORITHMOffset);
+    fbBuilder.addOffset(3, SIGNATUREOffset);
     return fbBuilder.endTable();
   }
 

@@ -32,35 +32,46 @@ enum pvnSourceKind : int8_t {
   pvnSourceKind_Observation = 3,
   /// Reference registers of sites and facilities (status, dates, identity)
   pvnSourceKind_Reference = 4,
+  /// Forecasts: values a centre predicts for a time not yet observed. A record
+  /// that holds any forecast value is at most Forecast, never Observation.
+  pvnSourceKind_Forecast = 5,
+  /// Modelled values: worked out from other values or a long mean, not
+  /// measured and not forecast by a centre. A record that holds any such value
+  /// is Model. The least observed kind a record holds names it.
+  pvnSourceKind_Model = 6,
   pvnSourceKind_MIN = pvnSourceKind_Unspecified,
-  pvnSourceKind_MAX = pvnSourceKind_Reference
+  pvnSourceKind_MAX = pvnSourceKind_Model
 };
 
-inline const pvnSourceKind (&EnumValuespvnSourceKind())[5] {
+inline const pvnSourceKind (&EnumValuespvnSourceKind())[7] {
   static const pvnSourceKind values[] = {
     pvnSourceKind_Unspecified,
     pvnSourceKind_ElementSet,
     pvnSourceKind_Ephemeris,
     pvnSourceKind_Observation,
-    pvnSourceKind_Reference
+    pvnSourceKind_Reference,
+    pvnSourceKind_Forecast,
+    pvnSourceKind_Model
   };
   return values;
 }
 
 inline const char * const *EnumNamespvnSourceKind() {
-  static const char * const names[6] = {
+  static const char * const names[8] = {
     "Unspecified",
     "ElementSet",
     "Ephemeris",
     "Observation",
     "Reference",
+    "Forecast",
+    "Model",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamepvnSourceKind(pvnSourceKind e) {
-  if (::flatbuffers::IsOutRange(e, pvnSourceKind_Unspecified, pvnSourceKind_Reference)) return "";
+  if (::flatbuffers::IsOutRange(e, pvnSourceKind_Unspecified, pvnSourceKind_Model)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamespvnSourceKind()[index];
 }

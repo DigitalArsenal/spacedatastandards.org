@@ -92,7 +92,19 @@ struct ACL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_NOTES = 58,
     VT_PROVIDER_PEER_ID = 60,
     VT_GRANT_RESPONSE_BASE64 = 62,
-    VT_FIELD_STREAM_POLICY = 64
+    VT_FIELD_STREAM_POLICY = 64,
+    VT_PAYMENT_PROVIDER_ID = 66,
+    VT_SIGNATURE_ALGORITHM = 68,
+    VT_REVISION_SEQ = 70,
+    VT_REVOKED_AT_MS = 72,
+    VT_STATUS_EXPLICIT = 74,
+    VT_INVITE_ID = 76,
+    VT_INVITE_NONCE = 78,
+    VT_ORG_INVITE_SIGNATURE = 80,
+    VT_CLAIMANT_EPM_CID = 82,
+    VT_CLAIMANT_SIGNATURE = 84,
+    VT_GROUP_ID = 86,
+    VT_SEAT_LIMIT = 88
   };
   /// Unique identifier for this grant
   const ::flatbuffers::String *GRANT_ID() const {
@@ -218,6 +230,60 @@ struct ACL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const GrantFieldStreamPolicy *FIELD_STREAM_POLICY() const {
     return GetPointer<const GrantFieldStreamPolicy *>(VT_FIELD_STREAM_POLICY);
   }
+  /// Payment gateway / processor identifier for Gateway Token Mode fiat settlement.
+  const ::flatbuffers::String *PAYMENT_PROVIDER_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PAYMENT_PROVIDER_ID);
+  }
+  /// Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+  /// Absent means ed25519 for legacy grants.
+  const ::flatbuffers::String *SIGNATURE_ALGORITHM() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SIGNATURE_ALGORITHM);
+  }
+  /// Monotonically increasing revision sequence number for anti-rollback enforcement.
+  uint64_t REVISION_SEQ() const {
+    return GetField<uint64_t>(VT_REVISION_SEQ, 0);
+  }
+  /// Unix timestamp in milliseconds when this grant was revoked; 0 = not revoked.
+  uint64_t REVOKED_AT_MS() const {
+    return GetField<uint64_t>(VT_REVOKED_AT_MS, 0);
+  }
+  /// Explicit-status guard defeating the fail-open FlatBuffers vtable default
+  /// `STATUS: grantLifecycleStatus = Active` (ordinal 0). Stage-1 verifiers
+  /// MUST require `STATUS_EXPLICIT == true` before honoring `STATUS == Active`;
+  /// any record with `STATUS_EXPLICIT == false` (absent or unset) MUST fail closed.
+  bool STATUS_EXPLICIT() const {
+    return GetField<uint8_t>(VT_STATUS_EXPLICIT, 0) != 0;
+  }
+  /// Unique identifier of an organization pre-enrollment / seat invite claim.
+  const ::flatbuffers::String *INVITE_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_INVITE_ID);
+  }
+  /// Single-use high-entropy invite nonce (no raw or unsalted email hashes).
+  const ::flatbuffers::String *INVITE_NONCE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_INVITE_NONCE);
+  }
+  /// Organization admin signature over the invite commitment (`INVITE_ID`,
+  /// `INVITE_NONCE`, `GROUP_ID`, `SEAT_LIMIT`, `EXPIRES_AT`, `REVISION_SEQ`).
+  const ::flatbuffers::Vector<uint8_t> *ORG_INVITE_SIGNATURE() const {
+    return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_ORG_INVITE_SIGNATURE);
+  }
+  /// IPFS CID of the claimant user's signed `$EPM` claiming the invite.
+  const ::flatbuffers::String *CLAIMANT_EPM_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_CLAIMANT_EPM_CID);
+  }
+  /// Claimant's counter-signature binding `CLAIMANT_EPM_CID` to `INVITE_ID`
+  /// and `INVITE_NONCE` (completes the double-signed pre-enrollment claim).
+  const ::flatbuffers::Vector<uint8_t> *CLAIMANT_SIGNATURE() const {
+    return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_CLAIMANT_SIGNATURE);
+  }
+  /// Target hierarchical org group identifier (`$OGR.GROUP_ID`) bound to this grant.
+  const ::flatbuffers::String *GROUP_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_GROUP_ID);
+  }
+  /// Maximum concurrent seat allocation authorized by this grant; 0 = single/unspecified.
+  uint32_t SEAT_LIMIT() const {
+    return GetField<uint32_t>(VT_SEAT_LIMIT, 0);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -267,6 +333,26 @@ struct ACL FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(GRANT_RESPONSE_BASE64()) &&
            VerifyOffset(verifier, VT_FIELD_STREAM_POLICY) &&
            verifier.VerifyTable(FIELD_STREAM_POLICY()) &&
+           VerifyOffset(verifier, VT_PAYMENT_PROVIDER_ID) &&
+           verifier.VerifyString(PAYMENT_PROVIDER_ID()) &&
+           VerifyOffset(verifier, VT_SIGNATURE_ALGORITHM) &&
+           verifier.VerifyString(SIGNATURE_ALGORITHM()) &&
+           VerifyField<uint64_t>(verifier, VT_REVISION_SEQ, 8) &&
+           VerifyField<uint64_t>(verifier, VT_REVOKED_AT_MS, 8) &&
+           VerifyField<uint8_t>(verifier, VT_STATUS_EXPLICIT, 1) &&
+           VerifyOffset(verifier, VT_INVITE_ID) &&
+           verifier.VerifyString(INVITE_ID()) &&
+           VerifyOffset(verifier, VT_INVITE_NONCE) &&
+           verifier.VerifyString(INVITE_NONCE()) &&
+           VerifyOffset(verifier, VT_ORG_INVITE_SIGNATURE) &&
+           verifier.VerifyVector(ORG_INVITE_SIGNATURE()) &&
+           VerifyOffset(verifier, VT_CLAIMANT_EPM_CID) &&
+           verifier.VerifyString(CLAIMANT_EPM_CID()) &&
+           VerifyOffset(verifier, VT_CLAIMANT_SIGNATURE) &&
+           verifier.VerifyVector(CLAIMANT_SIGNATURE()) &&
+           VerifyOffset(verifier, VT_GROUP_ID) &&
+           verifier.VerifyString(GROUP_ID()) &&
+           VerifyField<uint32_t>(verifier, VT_SEAT_LIMIT, 4) &&
            verifier.EndTable();
   }
 };
@@ -368,6 +454,42 @@ struct ACLBuilder {
   void add_FIELD_STREAM_POLICY(::flatbuffers::Offset<GrantFieldStreamPolicy> FIELD_STREAM_POLICY) {
     fbb_.AddOffset(ACL::VT_FIELD_STREAM_POLICY, FIELD_STREAM_POLICY);
   }
+  void add_PAYMENT_PROVIDER_ID(::flatbuffers::Offset<::flatbuffers::String> PAYMENT_PROVIDER_ID) {
+    fbb_.AddOffset(ACL::VT_PAYMENT_PROVIDER_ID, PAYMENT_PROVIDER_ID);
+  }
+  void add_SIGNATURE_ALGORITHM(::flatbuffers::Offset<::flatbuffers::String> SIGNATURE_ALGORITHM) {
+    fbb_.AddOffset(ACL::VT_SIGNATURE_ALGORITHM, SIGNATURE_ALGORITHM);
+  }
+  void add_REVISION_SEQ(uint64_t REVISION_SEQ) {
+    fbb_.AddElement<uint64_t>(ACL::VT_REVISION_SEQ, REVISION_SEQ, 0);
+  }
+  void add_REVOKED_AT_MS(uint64_t REVOKED_AT_MS) {
+    fbb_.AddElement<uint64_t>(ACL::VT_REVOKED_AT_MS, REVOKED_AT_MS, 0);
+  }
+  void add_STATUS_EXPLICIT(bool STATUS_EXPLICIT) {
+    fbb_.AddElement<uint8_t>(ACL::VT_STATUS_EXPLICIT, static_cast<uint8_t>(STATUS_EXPLICIT), 0);
+  }
+  void add_INVITE_ID(::flatbuffers::Offset<::flatbuffers::String> INVITE_ID) {
+    fbb_.AddOffset(ACL::VT_INVITE_ID, INVITE_ID);
+  }
+  void add_INVITE_NONCE(::flatbuffers::Offset<::flatbuffers::String> INVITE_NONCE) {
+    fbb_.AddOffset(ACL::VT_INVITE_NONCE, INVITE_NONCE);
+  }
+  void add_ORG_INVITE_SIGNATURE(::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> ORG_INVITE_SIGNATURE) {
+    fbb_.AddOffset(ACL::VT_ORG_INVITE_SIGNATURE, ORG_INVITE_SIGNATURE);
+  }
+  void add_CLAIMANT_EPM_CID(::flatbuffers::Offset<::flatbuffers::String> CLAIMANT_EPM_CID) {
+    fbb_.AddOffset(ACL::VT_CLAIMANT_EPM_CID, CLAIMANT_EPM_CID);
+  }
+  void add_CLAIMANT_SIGNATURE(::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> CLAIMANT_SIGNATURE) {
+    fbb_.AddOffset(ACL::VT_CLAIMANT_SIGNATURE, CLAIMANT_SIGNATURE);
+  }
+  void add_GROUP_ID(::flatbuffers::Offset<::flatbuffers::String> GROUP_ID) {
+    fbb_.AddOffset(ACL::VT_GROUP_ID, GROUP_ID);
+  }
+  void add_SEAT_LIMIT(uint32_t SEAT_LIMIT) {
+    fbb_.AddElement<uint32_t>(ACL::VT_SEAT_LIMIT, SEAT_LIMIT, 0);
+  }
   explicit ACLBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -414,8 +536,22 @@ inline ::flatbuffers::Offset<ACL> CreateACL(
     ::flatbuffers::Offset<::flatbuffers::String> NOTES = 0,
     ::flatbuffers::Offset<::flatbuffers::String> PROVIDER_PEER_ID = 0,
     ::flatbuffers::Offset<::flatbuffers::String> GRANT_RESPONSE_BASE64 = 0,
-    ::flatbuffers::Offset<GrantFieldStreamPolicy> FIELD_STREAM_POLICY = 0) {
+    ::flatbuffers::Offset<GrantFieldStreamPolicy> FIELD_STREAM_POLICY = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PAYMENT_PROVIDER_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SIGNATURE_ALGORITHM = 0,
+    uint64_t REVISION_SEQ = 0,
+    uint64_t REVOKED_AT_MS = 0,
+    bool STATUS_EXPLICIT = false,
+    ::flatbuffers::Offset<::flatbuffers::String> INVITE_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> INVITE_NONCE = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> ORG_INVITE_SIGNATURE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> CLAIMANT_EPM_CID = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> CLAIMANT_SIGNATURE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> GROUP_ID = 0,
+    uint32_t SEAT_LIMIT = 0) {
   ACLBuilder builder_(_fbb);
+  builder_.add_REVOKED_AT_MS(REVOKED_AT_MS);
+  builder_.add_REVISION_SEQ(REVISION_SEQ);
   builder_.add_UPDATED_AT(UPDATED_AT);
   builder_.add_CREATED_AT(CREATED_AT);
   builder_.add_LAST_ACCESS(LAST_ACCESS);
@@ -425,6 +561,15 @@ inline ::flatbuffers::Offset<ACL> CreateACL(
   builder_.add_PAYMENT_AMOUNT(PAYMENT_AMOUNT);
   builder_.add_EXPIRES_AT(EXPIRES_AT);
   builder_.add_GRANTED_AT(GRANTED_AT);
+  builder_.add_SEAT_LIMIT(SEAT_LIMIT);
+  builder_.add_GROUP_ID(GROUP_ID);
+  builder_.add_CLAIMANT_SIGNATURE(CLAIMANT_SIGNATURE);
+  builder_.add_CLAIMANT_EPM_CID(CLAIMANT_EPM_CID);
+  builder_.add_ORG_INVITE_SIGNATURE(ORG_INVITE_SIGNATURE);
+  builder_.add_INVITE_NONCE(INVITE_NONCE);
+  builder_.add_INVITE_ID(INVITE_ID);
+  builder_.add_SIGNATURE_ALGORITHM(SIGNATURE_ALGORITHM);
+  builder_.add_PAYMENT_PROVIDER_ID(PAYMENT_PROVIDER_ID);
   builder_.add_FIELD_STREAM_POLICY(FIELD_STREAM_POLICY);
   builder_.add_GRANT_RESPONSE_BASE64(GRANT_RESPONSE_BASE64);
   builder_.add_PROVIDER_PEER_ID(PROVIDER_PEER_ID);
@@ -443,6 +588,7 @@ inline ::flatbuffers::Offset<ACL> CreateACL(
   builder_.add_BUYER_PEER_ID(BUYER_PEER_ID);
   builder_.add_LISTING_ID(LISTING_ID);
   builder_.add_GRANT_ID(GRANT_ID);
+  builder_.add_STATUS_EXPLICIT(STATUS_EXPLICIT);
   builder_.add_AUTO_RENEW(AUTO_RENEW);
   builder_.add_STATUS(STATUS);
   builder_.add_PAYMENT_METHOD(PAYMENT_METHOD);
@@ -482,7 +628,19 @@ inline ::flatbuffers::Offset<ACL> CreateACLDirect(
     const char *NOTES = nullptr,
     const char *PROVIDER_PEER_ID = nullptr,
     const char *GRANT_RESPONSE_BASE64 = nullptr,
-    ::flatbuffers::Offset<GrantFieldStreamPolicy> FIELD_STREAM_POLICY = 0) {
+    ::flatbuffers::Offset<GrantFieldStreamPolicy> FIELD_STREAM_POLICY = 0,
+    const char *PAYMENT_PROVIDER_ID = nullptr,
+    const char *SIGNATURE_ALGORITHM = nullptr,
+    uint64_t REVISION_SEQ = 0,
+    uint64_t REVOKED_AT_MS = 0,
+    bool STATUS_EXPLICIT = false,
+    const char *INVITE_ID = nullptr,
+    const char *INVITE_NONCE = nullptr,
+    const std::vector<uint8_t> *ORG_INVITE_SIGNATURE = nullptr,
+    const char *CLAIMANT_EPM_CID = nullptr,
+    const std::vector<uint8_t> *CLAIMANT_SIGNATURE = nullptr,
+    const char *GROUP_ID = nullptr,
+    uint32_t SEAT_LIMIT = 0) {
   auto GRANT_ID__ = GRANT_ID ? _fbb.CreateString(GRANT_ID) : 0;
   auto LISTING_ID__ = LISTING_ID ? _fbb.CreateString(LISTING_ID) : 0;
   auto BUYER_PEER_ID__ = BUYER_PEER_ID ? _fbb.CreateString(BUYER_PEER_ID) : 0;
@@ -497,6 +655,14 @@ inline ::flatbuffers::Offset<ACL> CreateACLDirect(
   auto NOTES__ = NOTES ? _fbb.CreateString(NOTES) : 0;
   auto PROVIDER_PEER_ID__ = PROVIDER_PEER_ID ? _fbb.CreateString(PROVIDER_PEER_ID) : 0;
   auto GRANT_RESPONSE_BASE64__ = GRANT_RESPONSE_BASE64 ? _fbb.CreateString(GRANT_RESPONSE_BASE64) : 0;
+  auto PAYMENT_PROVIDER_ID__ = PAYMENT_PROVIDER_ID ? _fbb.CreateString(PAYMENT_PROVIDER_ID) : 0;
+  auto SIGNATURE_ALGORITHM__ = SIGNATURE_ALGORITHM ? _fbb.CreateString(SIGNATURE_ALGORITHM) : 0;
+  auto INVITE_ID__ = INVITE_ID ? _fbb.CreateString(INVITE_ID) : 0;
+  auto INVITE_NONCE__ = INVITE_NONCE ? _fbb.CreateString(INVITE_NONCE) : 0;
+  auto ORG_INVITE_SIGNATURE__ = ORG_INVITE_SIGNATURE ? _fbb.CreateVector<uint8_t>(*ORG_INVITE_SIGNATURE) : 0;
+  auto CLAIMANT_EPM_CID__ = CLAIMANT_EPM_CID ? _fbb.CreateString(CLAIMANT_EPM_CID) : 0;
+  auto CLAIMANT_SIGNATURE__ = CLAIMANT_SIGNATURE ? _fbb.CreateVector<uint8_t>(*CLAIMANT_SIGNATURE) : 0;
+  auto GROUP_ID__ = GROUP_ID ? _fbb.CreateString(GROUP_ID) : 0;
   return CreateACL(
       _fbb,
       GRANT_ID__,
@@ -529,7 +695,19 @@ inline ::flatbuffers::Offset<ACL> CreateACLDirect(
       NOTES__,
       PROVIDER_PEER_ID__,
       GRANT_RESPONSE_BASE64__,
-      FIELD_STREAM_POLICY);
+      FIELD_STREAM_POLICY,
+      PAYMENT_PROVIDER_ID__,
+      SIGNATURE_ALGORITHM__,
+      REVISION_SEQ,
+      REVOKED_AT_MS,
+      STATUS_EXPLICIT,
+      INVITE_ID__,
+      INVITE_NONCE__,
+      ORG_INVITE_SIGNATURE__,
+      CLAIMANT_EPM_CID__,
+      CLAIMANT_SIGNATURE__,
+      GROUP_ID__,
+      SEAT_LIMIT);
 }
 
 inline const ACL *GetACL(const void *buf) {

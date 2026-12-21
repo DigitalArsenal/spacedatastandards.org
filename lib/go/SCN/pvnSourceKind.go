@@ -19,6 +19,13 @@ const (
 	pvnSourceKindObservation pvnSourceKind = 3
 	/// Reference registers of sites and facilities (status, dates, identity)
 	pvnSourceKindReference   pvnSourceKind = 4
+	/// Forecasts: values a centre predicts for a time not yet observed. A record
+	/// that holds any forecast value is at most Forecast, never Observation.
+	pvnSourceKindForecast    pvnSourceKind = 5
+	/// Modelled values: worked out from other values or a long mean, not
+	/// measured and not forecast by a centre. A record that holds any such value
+	/// is Model. The least observed kind a record holds names it.
+	pvnSourceKindModel       pvnSourceKind = 6
 )
 
 var EnumNamespvnSourceKind = map[pvnSourceKind]string{
@@ -27,6 +34,8 @@ var EnumNamespvnSourceKind = map[pvnSourceKind]string{
 	pvnSourceKindEphemeris:   "Ephemeris",
 	pvnSourceKindObservation: "Observation",
 	pvnSourceKindReference:   "Reference",
+	pvnSourceKindForecast:    "Forecast",
+	pvnSourceKindModel:       "Model",
 }
 
 var EnumValuespvnSourceKind = map[string]pvnSourceKind{
@@ -35,6 +44,8 @@ var EnumValuespvnSourceKind = map[string]pvnSourceKind{
 	"Ephemeris":   pvnSourceKindEphemeris,
 	"Observation": pvnSourceKindObservation,
 	"Reference":   pvnSourceKindReference,
+	"Forecast":    pvnSourceKindForecast,
+	"Model":       pvnSourceKindModel,
 }
 
 func (v pvnSourceKind) String() string {

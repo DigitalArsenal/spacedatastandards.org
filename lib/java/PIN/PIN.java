@@ -34,21 +34,45 @@ public final class PIN extends com.google.flatbuffers.Table {
    * Unix milliseconds of the last change to the policy; 0 = never changed.
    */
   public long UPDATED_AT() { int o = __offset(6); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  /**
+   * Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+   */
+  public String SIGNATURE_ALGORITHM() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SIGNATURE_ALGORITHMAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
+  public ByteBuffer SIGNATURE_ALGORITHMInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
+  /**
+   * Cryptographic signature over the canonical pin policy record.
+   */
+  public int SIGNATURE(int j) { int o = __offset(10); return o != 0 ? bb.get(__vector(o) + j * 1) & 0xFF : 0; }
+  public int SIGNATURELength() { int o = __offset(10); return o != 0 ? __vector_len(o) : 0; }
+  public ByteVector signatureVector() { return signatureVector(new ByteVector()); }
+  public ByteVector signatureVector(ByteVector obj) { int o = __offset(10); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer SIGNATUREAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
+  public ByteBuffer SIGNATUREInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
 
   public static int createPIN(FlatBufferBuilder builder,
       int RULESOffset,
-      long UPDATED_AT) {
-    builder.startTable(2);
+      long UPDATED_AT,
+      int SIGNATURE_ALGORITHMOffset,
+      int SIGNATUREOffset) {
+    builder.startTable(4);
     PIN.addUpdatedAt(builder, UPDATED_AT);
+    PIN.addSignature(builder, SIGNATUREOffset);
+    PIN.addSignatureAlgorithm(builder, SIGNATURE_ALGORITHMOffset);
     PIN.addRules(builder, RULESOffset);
     return PIN.endPIN(builder);
   }
 
-  public static void startPIN(FlatBufferBuilder builder) { builder.startTable(2); }
+  public static void startPIN(FlatBufferBuilder builder) { builder.startTable(4); }
   public static void addRules(FlatBufferBuilder builder, int RULESOffset) { builder.addOffset(0, RULESOffset, 0); }
   public static int createRulesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startRulesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addUpdatedAt(FlatBufferBuilder builder, long UPDATED_AT) { builder.addLong(1, UPDATED_AT, 0L); }
+  public static void addSignatureAlgorithm(FlatBufferBuilder builder, int SIGNATURE_ALGORITHMOffset) { builder.addOffset(2, SIGNATURE_ALGORITHMOffset, 0); }
+  public static void addSignature(FlatBufferBuilder builder, int SIGNATUREOffset) { builder.addOffset(3, SIGNATUREOffset, 0); }
+  public static int createSignatureVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
+  public static int createSignatureVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
+  public static void startSignatureVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
   public static int endPIN(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

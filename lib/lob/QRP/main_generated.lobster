@@ -49,6 +49,8 @@ enum qrpFilterOp:
     qrpFilterOp_Gte = 5
     qrpFilterOp_Contains = 6
     qrpFilterOp_In = 7
+    /// Prefix match (e.g., binary routing-tag prefix lookup).
+    qrpFilterOp_Prefix = 8
 
 /// How a request selects records in time when the lane holds several
 /// versions of the same object. Append new values only; never reorder or
@@ -98,6 +100,8 @@ class QRPValue
 class QRPRow
 
 class QRPTable
+
+class QRPRoutingTag
 
 class QRP
 
@@ -306,6 +310,74 @@ def QRPTableCreateCOLUMNSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset])
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)
 
+/// Authenticated binary routing entry for account/home-node discovery.
+/// Binds a binary lookup tag to a user-signed routing lease and home-node hints
+/// so backbone routers reject unauthenticated or hijacked shards and clients
+/// verify routing replies cryptographically.
+class QRPRoutingTag : flatbuffers.handle
+    /// Binary routing tag or prefix (e.g., keyed/salted lookup tag bytes).
+    def TAG(i:int) -> int:
+        return read_uint8_le(buf_, buf_.flatbuffers.field_vector(pos_, 4) + i * 1)
+    def TAG_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 4)
+    /// User-signed routing lease bytes (`UserSignedRoutingLease`), verifiable
+    /// against the account's root `$EPM`.
+    def LEASE_BYTES(i:int) -> int:
+        return read_uint8_le(buf_, buf_.flatbuffers.field_vector(pos_, 6) + i * 1)
+    def LEASE_BYTES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 6)
+    /// IPFS CID of the home node's signed `$EPM`.
+    def HOME_NODE_EPM_CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    /// Known libp2p multiaddresses for reaching the home node.
+    def MULTIADDRS(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 10) + i * 4)
+    def MULTIADDRS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 10)
+
+def GetRootAsQRPRoutingTag(buf:string): return QRPRoutingTag { buf, flatbuffers.indirect(buf, 0) }
+
+struct QRPRoutingTagBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(4)
+        return this
+    def add_TAG(TAG:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, TAG)
+        return this
+    def add_LEASE_BYTES(LEASE_BYTES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, LEASE_BYTES)
+        return this
+    def add_HOME_NODE_EPM_CID(HOME_NODE_EPM_CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, HOME_NODE_EPM_CID)
+        return this
+    def add_MULTIADDRS(MULTIADDRS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, MULTIADDRS)
+        return this
+    def end():
+        return b_.EndObject()
+
+def QRPRoutingTagStartTAGVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(1, n_, 1)
+def QRPRoutingTagCreateTAGVector(b_:flatbuffers.builder, v_:[int]):
+    b_.StartVector(1, v_.length, 1)
+    reverse(v_) e_: b_.PrependUint8(e_)
+    return b_.EndVector(v_.length)
+
+def QRPRoutingTagStartLEASEBYTESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(1, n_, 1)
+def QRPRoutingTagCreateLEASEBYTESVector(b_:flatbuffers.builder, v_:[int]):
+    b_.StartVector(1, v_.length, 1)
+    reverse(v_) e_: b_.PrependUint8(e_)
+    return b_.EndVector(v_.length)
+
+def QRPRoutingTagStartMULTIADDRSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def QRPRoutingTagCreateMULTIADDRSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
 /// Query Page - request, page header or error frame.
 class QRP : flatbuffers.handle
     def KIND() -> qrpKind:
@@ -472,13 +544,36 @@ class QRP : flatbuffers.handle
     /// granted by later request messages on the same stream. False by default.
     def FOLLOW() -> bool:
         return bool(flatbuffers.field_int8(buf_, pos_, 104, 0))
+    /// Authenticated binary routing tags and user-signed routing leases for
+    /// account/home-node lookup requests and signed routing replies.
+    def ROUTING_TAGS(i:int) -> QRPRoutingTag:
+        return QRPRoutingTag { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 106) + i * 4) }
+    def ROUTING_TAGS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 106)
+    /// Random anti-replay challenge nonce bound into `SIGNATURE`.
+    def NONCE(i:int) -> int:
+        return read_uint8_le(buf_, buf_.flatbuffers.field_vector(pos_, 108) + i * 1)
+    def NONCE_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 108)
+    /// Unix timestamp in milliseconds after which this signed frame expires;
+    /// 0 = no expiry stated.
+    def EXPIRES_AT_MS() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 110, 0)
+    /// Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+    def SIGNATURE_ALGORITHM() -> string:
+        return flatbuffers.field_string(buf_, pos_, 112)
+    /// Cryptographic signature over the canonical QRP frame.
+    def SIGNATURE(i:int) -> int:
+        return read_uint8_le(buf_, buf_.flatbuffers.field_vector(pos_, 114) + i * 1)
+    def SIGNATURE_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 114)
 
 def GetRootAsQRP(buf:string): return QRP { buf, flatbuffers.indirect(buf, 0) }
 
 struct QRPBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(51)
+        b_.StartObject(56)
         return this
     def add_KIND(KIND:qrpKind):
         b_.PrependInt8Slot(0, KIND, 0)
@@ -633,6 +728,21 @@ struct QRPBuilder:
     def add_FOLLOW(FOLLOW:bool):
         b_.PrependBoolSlot(50, FOLLOW, 0)
         return this
+    def add_ROUTING_TAGS(ROUTING_TAGS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(51, ROUTING_TAGS)
+        return this
+    def add_NONCE(NONCE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(52, NONCE)
+        return this
+    def add_EXPIRES_AT_MS(EXPIRES_AT_MS:int):
+        b_.PrependUint64Slot(53, EXPIRES_AT_MS, 0)
+        return this
+    def add_SIGNATURE_ALGORITHM(SIGNATURE_ALGORITHM:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(54, SIGNATURE_ALGORITHM)
+        return this
+    def add_SIGNATURE(SIGNATURE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(55, SIGNATURE)
+        return this
     def end():
         return b_.EndObject()
 
@@ -669,4 +779,25 @@ def QRPStartTABLESVector(b_:flatbuffers.builder, n_:int):
 def QRPCreateTABLESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def QRPStartROUTINGTAGSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def QRPCreateROUTINGTAGSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def QRPStartNONCEVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(1, n_, 1)
+def QRPCreateNONCEVector(b_:flatbuffers.builder, v_:[int]):
+    b_.StartVector(1, v_.length, 1)
+    reverse(v_) e_: b_.PrependUint8(e_)
+    return b_.EndVector(v_.length)
+
+def QRPStartSIGNATUREVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(1, n_, 1)
+def QRPCreateSIGNATUREVector(b_:flatbuffers.builder, v_:[int]):
+    b_.StartVector(1, v_.length, 1)
+    reverse(v_) e_: b_.PrependUint8(e_)
     return b_.EndVector(v_.length)

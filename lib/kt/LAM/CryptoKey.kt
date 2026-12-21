@@ -221,6 +221,16 @@ class CryptoKey : Table() {
         }
     val encodingAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(22, 1)
     fun encodingInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 22, 1)
+    /**
+     * Functional role of this key within the entity profile (separates
+     * transport PeerID, root identity signing, encryption, and publication
+     * signing keys). UNSPECIFIED when absent on legacy records.
+     */
+    val keyRole : Byte
+        get() {
+            val o = __offset(24)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsCryptoKey(_bb: ByteBuffer): CryptoKey = getRootAsCryptoKey(_bb, CryptoKey())
@@ -228,8 +238,8 @@ class CryptoKey : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createCryptoKey(builder: FlatBufferBuilder, publicKeyOffset: Int, xpubOffset: Int, privateKeyOffset: Int, xprivOffset: Int, keyAddressOffset: Int, addressTypeOffset: Int, keyType: Byte, keyPathOffset: Int, algorithmOffset: Int, encodingOffset: Int) : Int {
-            builder.startTable(10)
+        fun createCryptoKey(builder: FlatBufferBuilder, publicKeyOffset: Int, xpubOffset: Int, privateKeyOffset: Int, xprivOffset: Int, keyAddressOffset: Int, addressTypeOffset: Int, keyType: Byte, keyPathOffset: Int, algorithmOffset: Int, encodingOffset: Int, keyRole: Byte) : Int {
+            builder.startTable(11)
             addENCODING(builder, encodingOffset)
             addALGORITHM(builder, algorithmOffset)
             addKEYPATH(builder, keyPathOffset)
@@ -239,10 +249,11 @@ class CryptoKey : Table() {
             addPRIVATEKEY(builder, privateKeyOffset)
             addXPUB(builder, xpubOffset)
             addPUBLICKEY(builder, publicKeyOffset)
+            addKEYROLE(builder, keyRole)
             addKEYTYPE(builder, keyType)
             return endCryptoKey(builder)
         }
-        fun startCryptoKey(builder: FlatBufferBuilder) = builder.startTable(10)
+        fun startCryptoKey(builder: FlatBufferBuilder) = builder.startTable(11)
         fun addPUBLICKEY(builder: FlatBufferBuilder, publicKey: Int) = builder.addOffset(0, publicKey, 0)
         fun addXPUB(builder: FlatBufferBuilder, xpub: Int) = builder.addOffset(1, xpub, 0)
         fun addPRIVATEKEY(builder: FlatBufferBuilder, privateKey: Int) = builder.addOffset(2, privateKey, 0)
@@ -253,6 +264,7 @@ class CryptoKey : Table() {
         fun addKEYPATH(builder: FlatBufferBuilder, keyPath: Int) = builder.addOffset(7, keyPath, 0)
         fun addALGORITHM(builder: FlatBufferBuilder, algorithm: Int) = builder.addOffset(8, algorithm, 0)
         fun addENCODING(builder: FlatBufferBuilder, encoding: Int) = builder.addOffset(9, encoding, 0)
+        fun addKEYROLE(builder: FlatBufferBuilder, keyRole: Byte) = builder.addByte(10, keyRole, 0)
         fun endCryptoKey(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

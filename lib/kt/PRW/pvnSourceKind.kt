@@ -27,5 +27,16 @@ class pvnSourceKind private constructor() {
          * Reference registers of sites and facilities (status, dates, identity)
          */
         const val Reference: Byte = 4
+        /**
+         * Forecasts: values a centre predicts for a time not yet observed. A record
+         * that holds any forecast value is at most Forecast, never Observation.
+         */
+        const val Forecast: Byte = 5
+        /**
+         * Modelled values: worked out from other values or a long mean, not
+         * measured and not forecast by a centre. A record that holds any such value
+         * is Model. The least observed kind a record holds names it.
+         */
+        const val Model: Byte = 6
     }
 }

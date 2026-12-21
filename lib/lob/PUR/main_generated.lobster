@@ -121,13 +121,28 @@ class PUR : flatbuffers.handle
         return read_uint8_le(buf_, buf_.flatbuffers.field_vector(pos_, 66) + i * 1)
     def PROVIDER_SIGNATURE_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 66)
+    /// Payment gateway / processor identifier (e.g., "stripe", "adyen", "paypal")
+    /// for Gateway Token Mode fiat settlement.
+    def PAYMENT_PROVIDER_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 68)
+    /// Signature algorithm that produced `BUYER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+    /// Absent means ed25519 for legacy purchase requests.
+    def BUYER_SIGNATURE_ALGORITHM() -> string:
+        return flatbuffers.field_string(buf_, pos_, 70)
+    /// Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+    /// Absent means ed25519 for legacy purchase responses.
+    def PROVIDER_SIGNATURE_ALGORITHM() -> string:
+        return flatbuffers.field_string(buf_, pos_, 72)
+    /// Monotonically increasing revision sequence number for anti-rollback enforcement.
+    def REVISION_SEQ() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 74, 0)
 
 def GetRootAsPUR(buf:string): return PUR { buf, flatbuffers.indirect(buf, 0) }
 
 struct PURBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(32)
+        b_.StartObject(36)
         return this
     def add_REQUEST_ID(REQUEST_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, REQUEST_ID)
@@ -224,6 +239,18 @@ struct PURBuilder:
         return this
     def add_PROVIDER_SIGNATURE(PROVIDER_SIGNATURE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(31, PROVIDER_SIGNATURE)
+        return this
+    def add_PAYMENT_PROVIDER_ID(PAYMENT_PROVIDER_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(32, PAYMENT_PROVIDER_ID)
+        return this
+    def add_BUYER_SIGNATURE_ALGORITHM(BUYER_SIGNATURE_ALGORITHM:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(33, BUYER_SIGNATURE_ALGORITHM)
+        return this
+    def add_PROVIDER_SIGNATURE_ALGORITHM(PROVIDER_SIGNATURE_ALGORITHM:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(34, PROVIDER_SIGNATURE_ALGORITHM)
+        return this
+    def add_REVISION_SEQ(REVISION_SEQ:int):
+        b_.PrependUint64Slot(35, REVISION_SEQ, 0)
         return this
     def end():
         return b_.EndObject()

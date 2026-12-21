@@ -709,8 +709,170 @@ func (rcv *EPM) ContactPointsLength() int {
 /// region). EMAIL, TELEPHONE and ADDRESS stay the primary contact. Offices
 /// and factories with their own location are $SIT records whose
 /// PARTIES[].ORGANIZATION_ID names this record, not contact points
+/// Monotonically increasing revision sequence number for this entity's EPM
+/// (anti-rollback). 0 means unset (legacy records).
+func (rcv *EPM) REVISION_SEQ() uint64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(64))
+	if o != 0 {
+		return rcv._tab.GetUint64(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *EPM) RevisionSeq() uint64 {
+	return rcv.REVISION_SEQ()
+}
+
+/// Monotonically increasing revision sequence number for this entity's EPM
+/// (anti-rollback). 0 means unset (legacy records).
+func (rcv *EPM) MutateREVISION_SEQ(n uint64) bool {
+	return rcv._tab.MutateUint64Slot(64, n)
+}
+
+func (rcv *EPM) MutateRevisionSeq(n uint64) bool {
+	return rcv.MutateREVISION_SEQ(n)
+}
+
+/// IPFS CID of the immediately preceding EPM revision in this entity's
+/// hash-chained identity history. Empty for initial/legacy records.
+func (rcv *EPM) PREVIOUS_EPM_CID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(66))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *EPM) PreviousEpmCid() []byte {
+	return rcv.PREVIOUS_EPM_CID()
+}
+
+/// IPFS CID of the immediately preceding EPM revision in this entity's
+/// hash-chained identity history. Empty for initial/legacy records.
+/// Unix timestamp in milliseconds after which this EPM revision MUST NOT be
+/// treated as current without republication; 0 = no expiry stated.
+func (rcv *EPM) EXPIRES_AT_MS() uint64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(68))
+	if o != 0 {
+		return rcv._tab.GetUint64(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *EPM) ExpiresAtMs() uint64 {
+	return rcv.EXPIRES_AT_MS()
+}
+
+/// Unix timestamp in milliseconds after which this EPM revision MUST NOT be
+/// treated as current without republication; 0 = no expiry stated.
+func (rcv *EPM) MutateEXPIRES_AT_MS(n uint64) bool {
+	return rcv._tab.MutateUint64Slot(68, n)
+}
+
+func (rcv *EPM) MutateExpiresAtMs(n uint64) bool {
+	return rcv.MutateEXPIRES_AT_MS(n)
+}
+
+/// True when this EPM revision explicitly revokes the entity identity / key
+/// set (tombstone). Verifiers reject revoked identities fail-closed.
+func (rcv *EPM) REVOKED() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(70))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *EPM) Revoked() bool {
+	return rcv.REVOKED()
+}
+
+/// True when this EPM revision explicitly revokes the entity identity / key
+/// set (tombstone). Verifiers reject revoked identities fail-closed.
+func (rcv *EPM) MutateREVOKED(n bool) bool {
+	return rcv._tab.MutateBoolSlot(70, n)
+}
+
+func (rcv *EPM) MutateRevoked(n bool) bool {
+	return rcv.MutateREVOKED(n)
+}
+
+/// Dual cross-signature binding the classical libp2p transport PeerID key
+/// (`KEY_ROLE == TRANSPORT_PEER_ID`) to the root identity signing key
+/// (`KEY_ROLE == IDENTITY_SIGNING`, e.g., ML-DSA-65). Computed prior to outer
+/// `EPM.SIGNATURE` and included in the canonical JCS preimage when non-empty.
+func (rcv *EPM) TRANSPORT_BINDING_SIGNATURE(j int) byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(72))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.GetByte(a + flatbuffers.UOffsetT(j*1))
+	}
+	return 0
+}
+
+func (rcv *EPM) TransportBindingSignature(j int) byte {
+	return rcv.TRANSPORT_BINDING_SIGNATURE(j)
+}
+
+func (rcv *EPM) TRANSPORT_BINDING_SIGNATURELength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(72))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *EPM) TransportBindingSignatureLength() int {
+	return rcv.TRANSPORT_BINDING_SIGNATURELength()
+}
+
+func (rcv *EPM) TRANSPORT_BINDING_SIGNATUREBytes() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(72))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *EPM) TransportBindingSignatureBytes() []byte {
+	return rcv.TRANSPORT_BINDING_SIGNATUREBytes()
+}
+
+/// Dual cross-signature binding the classical libp2p transport PeerID key
+/// (`KEY_ROLE == TRANSPORT_PEER_ID`) to the root identity signing key
+/// (`KEY_ROLE == IDENTITY_SIGNING`, e.g., ML-DSA-65). Computed prior to outer
+/// `EPM.SIGNATURE` and included in the canonical JCS preimage when non-empty.
+func (rcv *EPM) MutateTRANSPORT_BINDING_SIGNATURE(j int, n byte) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(72))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateByte(a+flatbuffers.UOffsetT(j*1), n)
+	}
+	return false
+}
+
+func (rcv *EPM) MutateTransportBindingSignature(j int, n byte) bool {
+	return rcv.MutateTRANSPORT_BINDING_SIGNATURE(j, n)
+}
+
+/// IPFS CID of the entity's profile photo or logo, decoupling large images
+/// from inline `PHOTO` data URIs to avoid 64 KiB transport payload limits.
+func (rcv *EPM) PHOTO_CID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(74))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *EPM) PhotoCid() []byte {
+	return rcv.PHOTO_CID()
+}
+
+/// IPFS CID of the entity's profile photo or logo, decoupling large images
+/// from inline `PHOTO` data URIs to avoid 64 KiB transport payload limits.
 func EPMStart(builder *flatbuffers.Builder) {
-	builder.StartObject(30)
+	builder.StartObject(36)
 }
 func EPMAddDN(builder *flatbuffers.Builder, DN flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(DN), 0)
@@ -939,6 +1101,48 @@ func EPMStartCONTACT_POINTSVector(builder *flatbuffers.Builder, numElems int) fl
 }
 func EPMStartContactPointsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return EPMStartCONTACT_POINTSVector(builder, numElems)
+}
+func EPMAddREVISION_SEQ(builder *flatbuffers.Builder, REVISION_SEQ uint64) {
+	builder.PrependUint64Slot(30, REVISION_SEQ, 0)
+}
+func EPMAddRevisionSeq(builder *flatbuffers.Builder, REVISION_SEQ uint64) {
+	EPMAddREVISION_SEQ(builder, REVISION_SEQ)
+}
+func EPMAddPREVIOUS_EPM_CID(builder *flatbuffers.Builder, PREVIOUS_EPM_CID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(31, flatbuffers.UOffsetT(PREVIOUS_EPM_CID), 0)
+}
+func EPMAddPreviousEpmCid(builder *flatbuffers.Builder, PREVIOUS_EPM_CID flatbuffers.UOffsetT) {
+	EPMAddPREVIOUS_EPM_CID(builder, PREVIOUS_EPM_CID)
+}
+func EPMAddEXPIRES_AT_MS(builder *flatbuffers.Builder, EXPIRES_AT_MS uint64) {
+	builder.PrependUint64Slot(32, EXPIRES_AT_MS, 0)
+}
+func EPMAddExpiresAtMs(builder *flatbuffers.Builder, EXPIRES_AT_MS uint64) {
+	EPMAddEXPIRES_AT_MS(builder, EXPIRES_AT_MS)
+}
+func EPMAddREVOKED(builder *flatbuffers.Builder, REVOKED bool) {
+	builder.PrependBoolSlot(33, REVOKED, false)
+}
+func EPMAddRevoked(builder *flatbuffers.Builder, REVOKED bool) {
+	EPMAddREVOKED(builder, REVOKED)
+}
+func EPMAddTRANSPORT_BINDING_SIGNATURE(builder *flatbuffers.Builder, TRANSPORT_BINDING_SIGNATURE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(34, flatbuffers.UOffsetT(TRANSPORT_BINDING_SIGNATURE), 0)
+}
+func EPMAddTransportBindingSignature(builder *flatbuffers.Builder, TRANSPORT_BINDING_SIGNATURE flatbuffers.UOffsetT) {
+	EPMAddTRANSPORT_BINDING_SIGNATURE(builder, TRANSPORT_BINDING_SIGNATURE)
+}
+func EPMStartTRANSPORT_BINDING_SIGNATUREVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(1, numElems, 1)
+}
+func EPMStartTransportBindingSignatureVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return EPMStartTRANSPORT_BINDING_SIGNATUREVector(builder, numElems)
+}
+func EPMAddPHOTO_CID(builder *flatbuffers.Builder, PHOTO_CID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(35, flatbuffers.UOffsetT(PHOTO_CID), 0)
+}
+func EPMAddPhotoCid(builder *flatbuffers.Builder, PHOTO_CID flatbuffers.UOffsetT) {
+	EPMAddPHOTO_CID(builder, PHOTO_CID)
 }
 func EPMEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

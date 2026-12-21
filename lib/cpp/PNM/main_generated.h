@@ -41,7 +41,10 @@ struct PNM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_SIGNATURE = 14,
     VT_TIMESTAMP_SIGNATURE = 16,
     VT_SIGNATURE_TYPE = 18,
-    VT_TIMESTAMP_SIGNATURE_TYPE = 20
+    VT_TIMESTAMP_SIGNATURE_TYPE = 20,
+    VT_SIGNATURE_SCOPE = 22,
+    VT_PUBLISHER_PEER_ID = 24,
+    VT_EXPIRES_AT_MS = 26
   };
   /// Multiformat Address
   /// As specified by the multiaddr specification.
@@ -108,6 +111,28 @@ struct PNM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *TIMESTAMP_SIGNATURE_TYPE() const {
     return GetPointer<const ::flatbuffers::String *>(VT_TIMESTAMP_SIGNATURE_TYPE);
   }
+  /// Normative scope covered by `SIGNATURE`.
+  /// - Absent or `"cid-only"`: legacy announcement where `SIGNATURE` covers
+  ///   only `CID` and `TIMESTAMP_SIGNATURE` covers `PUBLISH_TIMESTAMP`.
+  /// - `"full-envelope-v1"`: `SIGNATURE` covers the full canonical envelope
+  ///   preimage `"SDN-PNM-ENVELOPE-V1\n" || JCS(object)` binding `FILE_ID`,
+  ///   `CID`, `MULTIFORMAT_ADDRESS`, `PUBLISH_TIMESTAMP`, `PUBLISHER_PEER_ID`,
+  ///   `EXPIRES_AT_MS`, `FILE_NAME`, `SIGNATURE_TYPE`, and `SIGNATURE_SCOPE`
+  ///   (exact IDL `UPPER_SNAKE_CASE` keys; empty strings and zero `EXPIRES_AT_MS`
+  ///   omitted; `SIGNATURE` and `TIMESTAMP_SIGNATURE` excluded). This defeats
+  ///   cross-field substitution / mix-and-match attacks across announcements.
+  const ::flatbuffers::String *SIGNATURE_SCOPE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SIGNATURE_SCOPE);
+  }
+  /// libp2p peer ID of the publisher that issued this announcement.
+  const ::flatbuffers::String *PUBLISHER_PEER_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PUBLISHER_PEER_ID);
+  }
+  /// Unix timestamp in milliseconds after which this announcement expires;
+  /// 0 = no expiry stated.
+  uint64_t EXPIRES_AT_MS() const {
+    return GetField<uint64_t>(VT_EXPIRES_AT_MS, 0);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -129,6 +154,11 @@ struct PNM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(SIGNATURE_TYPE()) &&
            VerifyOffset(verifier, VT_TIMESTAMP_SIGNATURE_TYPE) &&
            verifier.VerifyString(TIMESTAMP_SIGNATURE_TYPE()) &&
+           VerifyOffset(verifier, VT_SIGNATURE_SCOPE) &&
+           verifier.VerifyString(SIGNATURE_SCOPE()) &&
+           VerifyOffset(verifier, VT_PUBLISHER_PEER_ID) &&
+           verifier.VerifyString(PUBLISHER_PEER_ID()) &&
+           VerifyField<uint64_t>(verifier, VT_EXPIRES_AT_MS, 8) &&
            verifier.EndTable();
   }
 };
@@ -164,6 +194,15 @@ struct PNMBuilder {
   void add_TIMESTAMP_SIGNATURE_TYPE(::flatbuffers::Offset<::flatbuffers::String> TIMESTAMP_SIGNATURE_TYPE) {
     fbb_.AddOffset(PNM::VT_TIMESTAMP_SIGNATURE_TYPE, TIMESTAMP_SIGNATURE_TYPE);
   }
+  void add_SIGNATURE_SCOPE(::flatbuffers::Offset<::flatbuffers::String> SIGNATURE_SCOPE) {
+    fbb_.AddOffset(PNM::VT_SIGNATURE_SCOPE, SIGNATURE_SCOPE);
+  }
+  void add_PUBLISHER_PEER_ID(::flatbuffers::Offset<::flatbuffers::String> PUBLISHER_PEER_ID) {
+    fbb_.AddOffset(PNM::VT_PUBLISHER_PEER_ID, PUBLISHER_PEER_ID);
+  }
+  void add_EXPIRES_AT_MS(uint64_t EXPIRES_AT_MS) {
+    fbb_.AddElement<uint64_t>(PNM::VT_EXPIRES_AT_MS, EXPIRES_AT_MS, 0);
+  }
   explicit PNMBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -185,8 +224,14 @@ inline ::flatbuffers::Offset<PNM> CreatePNM(
     ::flatbuffers::Offset<::flatbuffers::String> SIGNATURE = 0,
     ::flatbuffers::Offset<::flatbuffers::String> TIMESTAMP_SIGNATURE = 0,
     ::flatbuffers::Offset<::flatbuffers::String> SIGNATURE_TYPE = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> TIMESTAMP_SIGNATURE_TYPE = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> TIMESTAMP_SIGNATURE_TYPE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SIGNATURE_SCOPE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PUBLISHER_PEER_ID = 0,
+    uint64_t EXPIRES_AT_MS = 0) {
   PNMBuilder builder_(_fbb);
+  builder_.add_EXPIRES_AT_MS(EXPIRES_AT_MS);
+  builder_.add_PUBLISHER_PEER_ID(PUBLISHER_PEER_ID);
+  builder_.add_SIGNATURE_SCOPE(SIGNATURE_SCOPE);
   builder_.add_TIMESTAMP_SIGNATURE_TYPE(TIMESTAMP_SIGNATURE_TYPE);
   builder_.add_SIGNATURE_TYPE(SIGNATURE_TYPE);
   builder_.add_TIMESTAMP_SIGNATURE(TIMESTAMP_SIGNATURE);
@@ -209,7 +254,10 @@ inline ::flatbuffers::Offset<PNM> CreatePNMDirect(
     const char *SIGNATURE = nullptr,
     const char *TIMESTAMP_SIGNATURE = nullptr,
     const char *SIGNATURE_TYPE = nullptr,
-    const char *TIMESTAMP_SIGNATURE_TYPE = nullptr) {
+    const char *TIMESTAMP_SIGNATURE_TYPE = nullptr,
+    const char *SIGNATURE_SCOPE = nullptr,
+    const char *PUBLISHER_PEER_ID = nullptr,
+    uint64_t EXPIRES_AT_MS = 0) {
   auto MULTIFORMAT_ADDRESS__ = MULTIFORMAT_ADDRESS ? _fbb.CreateString(MULTIFORMAT_ADDRESS) : 0;
   auto PUBLISH_TIMESTAMP__ = PUBLISH_TIMESTAMP ? _fbb.CreateString(PUBLISH_TIMESTAMP) : 0;
   auto CID__ = CID ? _fbb.CreateString(CID) : 0;
@@ -219,6 +267,8 @@ inline ::flatbuffers::Offset<PNM> CreatePNMDirect(
   auto TIMESTAMP_SIGNATURE__ = TIMESTAMP_SIGNATURE ? _fbb.CreateString(TIMESTAMP_SIGNATURE) : 0;
   auto SIGNATURE_TYPE__ = SIGNATURE_TYPE ? _fbb.CreateString(SIGNATURE_TYPE) : 0;
   auto TIMESTAMP_SIGNATURE_TYPE__ = TIMESTAMP_SIGNATURE_TYPE ? _fbb.CreateString(TIMESTAMP_SIGNATURE_TYPE) : 0;
+  auto SIGNATURE_SCOPE__ = SIGNATURE_SCOPE ? _fbb.CreateString(SIGNATURE_SCOPE) : 0;
+  auto PUBLISHER_PEER_ID__ = PUBLISHER_PEER_ID ? _fbb.CreateString(PUBLISHER_PEER_ID) : 0;
   return CreatePNM(
       _fbb,
       MULTIFORMAT_ADDRESS__,
@@ -229,7 +279,10 @@ inline ::flatbuffers::Offset<PNM> CreatePNMDirect(
       SIGNATURE__,
       TIMESTAMP_SIGNATURE__,
       SIGNATURE_TYPE__,
-      TIMESTAMP_SIGNATURE_TYPE__);
+      TIMESTAMP_SIGNATURE_TYPE__,
+      SIGNATURE_SCOPE__,
+      PUBLISHER_PEER_ID__,
+      EXPIRES_AT_MS);
 }
 
 inline const PNM *GetPNM(const void *buf) {

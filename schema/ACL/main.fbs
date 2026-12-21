@@ -1,5 +1,5 @@
-// Hash: dc697e7c688ddc4ed18bf78c63963a0943870750824caea04d03eede1c2f5e3d
-// Version: 1.0.3
+// Hash: 4c256ad1fb29b65aca7d440e0de19f176cf026f02049595a3821cf3058985511
+// Version: 1.0.4
 // -----------------------------------END_HEADER
 include "../STF/main.fbs";
 
@@ -80,6 +80,36 @@ table ACL {
   GRANT_RESPONSE_BASE64: string;
   /// Field-level stream policy bound to this grant
   FIELD_STREAM_POLICY: GrantFieldStreamPolicy;
+  /// Payment gateway / processor identifier for Gateway Token Mode fiat settlement.
+  PAYMENT_PROVIDER_ID: string;
+  /// Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+  /// Absent means ed25519 for legacy grants.
+  SIGNATURE_ALGORITHM: string;
+  /// Monotonically increasing revision sequence number for anti-rollback enforcement.
+  REVISION_SEQ: uint64;
+  /// Unix timestamp in milliseconds when this grant was revoked; 0 = not revoked.
+  REVOKED_AT_MS: uint64;
+  /// Explicit-status guard defeating the fail-open FlatBuffers vtable default
+  /// `STATUS: grantLifecycleStatus = Active` (ordinal 0). Stage-1 verifiers
+  /// MUST require `STATUS_EXPLICIT == true` before honoring `STATUS == Active`;
+  /// any record with `STATUS_EXPLICIT == false` (absent or unset) MUST fail closed.
+  STATUS_EXPLICIT: bool = false;
+  /// Unique identifier of an organization pre-enrollment / seat invite claim.
+  INVITE_ID: string;
+  /// Single-use high-entropy invite nonce (no raw or unsalted email hashes).
+  INVITE_NONCE: string;
+  /// Organization admin signature over the invite commitment (`INVITE_ID`,
+  /// `INVITE_NONCE`, `GROUP_ID`, `SEAT_LIMIT`, `EXPIRES_AT`, `REVISION_SEQ`).
+  ORG_INVITE_SIGNATURE: [ubyte];
+  /// IPFS CID of the claimant user's signed `$EPM` claiming the invite.
+  CLAIMANT_EPM_CID: string;
+  /// Claimant's counter-signature binding `CLAIMANT_EPM_CID` to `INVITE_ID`
+  /// and `INVITE_NONCE` (completes the double-signed pre-enrollment claim).
+  CLAIMANT_SIGNATURE: [ubyte];
+  /// Target hierarchical org group identifier (`$OGR.GROUP_ID`) bound to this grant.
+  GROUP_ID: string;
+  /// Maximum concurrent seat allocation authorized by this grant; 0 = single/unspecified.
+  SEAT_LIMIT: uint32;
 }
 
 root_type ACL;
