@@ -172,8 +172,21 @@ DENSITY_LOG_SIGMA():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
 }
 
+/**
+ * When true, screening events omit per-event CONJUNCTION_MESSAGE,
+ * PRIMARY_STATE, SECONDARY_STATE, PRIMARY_SIGMA_RTN_M, and
+ * SECONDARY_SIGMA_RTN_M payloads while preserving object IDs, names,
+ * NORAD catalog numbers, TCA, miss distance, relative speed, probability
+ * value and kind, dilution threshold, covariance basis, and RTN relative
+ * position and velocity. Default false preserves full per-event details.
+ */
+OMIT_EVENT_DETAILS():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 46);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
 static startCQRScreeningControls(builder:flatbuffers.Builder) {
-  builder.startObject(21);
+  builder.startObject(22);
 }
 
 static addStartEpoch(builder:flatbuffers.Builder, START_EPOCHOffset:flatbuffers.Offset) {
@@ -272,13 +285,17 @@ static addDensityLogSigma(builder:flatbuffers.Builder, DENSITY_LOG_SIGMA:number)
   builder.addFieldFloat64(20, DENSITY_LOG_SIGMA, 0.0);
 }
 
+static addOmitEventDetails(builder:flatbuffers.Builder, OMIT_EVENT_DETAILS:boolean) {
+  builder.addFieldInt8(21, +OMIT_EVENT_DETAILS, +false);
+}
+
 static endCQRScreeningControls(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // START_EPOCH
   return offset;
 }
 
-static createCQRScreeningControls(builder:flatbuffers.Builder, START_EPOCHOffset:flatbuffers.Offset, DURATION_SECONDS:number, THRESHOLD_M:number, REQUESTED_WORKERS:number, COARSE_STEP_SECONDS:number, REFINEMENT_TOLERANCE_SECONDS:number, COMBINED_RADIUS_M:number, USE_KD_TREE:boolean, USE_DYNAMIC_WINDOW:boolean, USE_PERIGEE_FILTER:boolean, PROGRESS_INTERVAL_SECONDS:number, HAS_PROGRESS_INTERVAL_SECONDS:boolean, ALGORITHM:cqrProbabilityAlgorithm, SCREENING:cqrVolumeGeometry, RADIAL_M:number, IN_TRACK_M:number, CROSS_TRACK_M:number, VOLUME_CENTER:cqrVolumeAnchor, VERIFIED_COVARIANCE_PRODUCERSOffset:flatbuffers.Offset, APPLY_DENSITY_CROSS_CORRELATION:boolean, DENSITY_LOG_SIGMA:number):flatbuffers.Offset {
+static createCQRScreeningControls(builder:flatbuffers.Builder, START_EPOCHOffset:flatbuffers.Offset, DURATION_SECONDS:number, THRESHOLD_M:number, REQUESTED_WORKERS:number, COARSE_STEP_SECONDS:number, REFINEMENT_TOLERANCE_SECONDS:number, COMBINED_RADIUS_M:number, USE_KD_TREE:boolean, USE_DYNAMIC_WINDOW:boolean, USE_PERIGEE_FILTER:boolean, PROGRESS_INTERVAL_SECONDS:number, HAS_PROGRESS_INTERVAL_SECONDS:boolean, ALGORITHM:cqrProbabilityAlgorithm, SCREENING:cqrVolumeGeometry, RADIAL_M:number, IN_TRACK_M:number, CROSS_TRACK_M:number, VOLUME_CENTER:cqrVolumeAnchor, VERIFIED_COVARIANCE_PRODUCERSOffset:flatbuffers.Offset, APPLY_DENSITY_CROSS_CORRELATION:boolean, DENSITY_LOG_SIGMA:number, OMIT_EVENT_DETAILS:boolean):flatbuffers.Offset {
   CQRScreeningControls.startCQRScreeningControls(builder);
   CQRScreeningControls.addStartEpoch(builder, START_EPOCHOffset);
   CQRScreeningControls.addDurationSeconds(builder, DURATION_SECONDS);
@@ -301,6 +318,7 @@ static createCQRScreeningControls(builder:flatbuffers.Builder, START_EPOCHOffset
   CQRScreeningControls.addVerifiedCovarianceProducers(builder, VERIFIED_COVARIANCE_PRODUCERSOffset);
   CQRScreeningControls.addApplyDensityCrossCorrelation(builder, APPLY_DENSITY_CROSS_CORRELATION);
   CQRScreeningControls.addDensityLogSigma(builder, DENSITY_LOG_SIGMA);
+  CQRScreeningControls.addOmitEventDetails(builder, OMIT_EVENT_DETAILS);
   return CQRScreeningControls.endCQRScreeningControls(builder);
 }
 
@@ -326,7 +344,8 @@ unpack(): CQRScreeningControlsT {
     this.VOLUME_CENTER(),
     this.bb!.createObjList<CQRVerifiedCovarianceProducer, CQRVerifiedCovarianceProducerT>(this.VERIFIED_COVARIANCE_PRODUCERS.bind(this), this.verifiedCovarianceProducersLength()),
     this.APPLY_DENSITY_CROSS_CORRELATION(),
-    this.DENSITY_LOG_SIGMA()
+    this.DENSITY_LOG_SIGMA(),
+    this.OMIT_EVENT_DETAILS()
   );
 }
 
@@ -353,6 +372,7 @@ unpackTo(_o: CQRScreeningControlsT): void {
   _o.VERIFIED_COVARIANCE_PRODUCERS = this.bb!.createObjList<CQRVerifiedCovarianceProducer, CQRVerifiedCovarianceProducerT>(this.VERIFIED_COVARIANCE_PRODUCERS.bind(this), this.verifiedCovarianceProducersLength());
   _o.APPLY_DENSITY_CROSS_CORRELATION = this.APPLY_DENSITY_CROSS_CORRELATION();
   _o.DENSITY_LOG_SIGMA = this.DENSITY_LOG_SIGMA();
+  _o.OMIT_EVENT_DETAILS = this.OMIT_EVENT_DETAILS();
 }
 }
 
@@ -378,7 +398,8 @@ constructor(
   public VOLUME_CENTER: cqrVolumeAnchor = cqrVolumeAnchor.PRIMARY,
   public VERIFIED_COVARIANCE_PRODUCERS: (CQRVerifiedCovarianceProducerT)[] = [],
   public APPLY_DENSITY_CROSS_CORRELATION: boolean = false,
-  public DENSITY_LOG_SIGMA: number = 0.0
+  public DENSITY_LOG_SIGMA: number = 0.0,
+  public OMIT_EVENT_DETAILS: boolean = false
 ){}
 
 
@@ -407,7 +428,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.VOLUME_CENTER,
     VERIFIED_COVARIANCE_PRODUCERS,
     this.APPLY_DENSITY_CROSS_CORRELATION,
-    this.DENSITY_LOG_SIGMA
+    this.DENSITY_LOG_SIGMA,
+    this.OMIT_EVENT_DETAILS
   );
 }
 }

@@ -252,22 +252,37 @@ class CQRScreeningControls extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
     }
 
+    /// When true, screening events omit per-event CONJUNCTION_MESSAGE,
+    /// PRIMARY_STATE, SECONDARY_STATE, PRIMARY_SIGMA_RTN_M, and
+    /// SECONDARY_SIGMA_RTN_M payloads while preserving object IDs, names,
+    /// NORAD catalog numbers, TCA, miss distance, relative speed, probability
+    /// value and kind, dilution threshold, covariance basis, and RTN relative
+    /// position and velocity. Default false preserves full per-event details.
+    /**
+     * @return bool
+     */
+    public function getOMIT_EVENT_DETAILS()
+    {
+        $o = $this->__offset(46);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startCQRScreeningControls(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(21);
+        $builder->StartObject(22);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return CQRScreeningControls
      */
-    public static function createCQRScreeningControls(FlatBufferBuilder $builder, $START_EPOCH, $DURATION_SECONDS, $THRESHOLD_M, $REQUESTED_WORKERS, $COARSE_STEP_SECONDS, $REFINEMENT_TOLERANCE_SECONDS, $COMBINED_RADIUS_M, $USE_KD_TREE, $USE_DYNAMIC_WINDOW, $USE_PERIGEE_FILTER, $PROGRESS_INTERVAL_SECONDS, $HAS_PROGRESS_INTERVAL_SECONDS, $ALGORITHM, $SCREENING, $RADIAL_M, $IN_TRACK_M, $CROSS_TRACK_M, $VOLUME_CENTER, $VERIFIED_COVARIANCE_PRODUCERS, $APPLY_DENSITY_CROSS_CORRELATION, $DENSITY_LOG_SIGMA)
+    public static function createCQRScreeningControls(FlatBufferBuilder $builder, $START_EPOCH, $DURATION_SECONDS, $THRESHOLD_M, $REQUESTED_WORKERS, $COARSE_STEP_SECONDS, $REFINEMENT_TOLERANCE_SECONDS, $COMBINED_RADIUS_M, $USE_KD_TREE, $USE_DYNAMIC_WINDOW, $USE_PERIGEE_FILTER, $PROGRESS_INTERVAL_SECONDS, $HAS_PROGRESS_INTERVAL_SECONDS, $ALGORITHM, $SCREENING, $RADIAL_M, $IN_TRACK_M, $CROSS_TRACK_M, $VOLUME_CENTER, $VERIFIED_COVARIANCE_PRODUCERS, $APPLY_DENSITY_CROSS_CORRELATION, $DENSITY_LOG_SIGMA, $OMIT_EVENT_DETAILS)
     {
-        $builder->startObject(21);
+        $builder->startObject(22);
         self::addSTART_EPOCH($builder, $START_EPOCH);
         self::addDURATION_SECONDS($builder, $DURATION_SECONDS);
         self::addTHRESHOLD_M($builder, $THRESHOLD_M);
@@ -289,6 +304,7 @@ class CQRScreeningControls extends Table
         self::addVERIFIED_COVARIANCE_PRODUCERS($builder, $VERIFIED_COVARIANCE_PRODUCERS);
         self::addAPPLY_DENSITY_CROSS_CORRELATION($builder, $APPLY_DENSITY_CROSS_CORRELATION);
         self::addDENSITY_LOG_SIGMA($builder, $DENSITY_LOG_SIGMA);
+        self::addOMIT_EVENT_DETAILS($builder, $OMIT_EVENT_DETAILS);
         $o = $builder->endObject();
         $builder->required($o, 4);  // START_EPOCH
         return $o;
@@ -526,6 +542,16 @@ class CQRScreeningControls extends Table
     public static function addDENSITY_LOG_SIGMA(FlatBufferBuilder $builder, $DENSITY_LOG_SIGMA)
     {
         $builder->addDoubleX(20, $DENSITY_LOG_SIGMA, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addOMIT_EVENT_DETAILS(FlatBufferBuilder $builder, $OMIT_EVENT_DETAILS)
+    {
+        $builder->addBoolX(21, $OMIT_EVENT_DETAILS, false);
     }
 
     /**

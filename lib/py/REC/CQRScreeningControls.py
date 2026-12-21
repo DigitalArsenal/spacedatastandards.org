@@ -212,8 +212,21 @@ class CQRScreeningControls(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return 0.0
 
+    # When true, screening events omit per-event CONJUNCTION_MESSAGE,
+    # PRIMARY_STATE, SECONDARY_STATE, PRIMARY_SIGMA_RTN_M, and
+    # SECONDARY_SIGMA_RTN_M payloads while preserving object IDs, names,
+    # NORAD catalog numbers, TCA, miss distance, relative speed, probability
+    # value and kind, dilution threshold, covariance basis, and RTN relative
+    # position and velocity. Default false preserves full per-event details.
+    # CQRScreeningControls
+    def OMIT_EVENT_DETAILS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
 def CQRScreeningControlsStart(builder):
-    builder.StartObject(21)
+    builder.StartObject(22)
 
 def Start(builder):
     CQRScreeningControlsStart(builder)
@@ -356,6 +369,12 @@ def CQRScreeningControlsAddDENSITY_LOG_SIGMA(builder, DENSITY_LOG_SIGMA):
 def AddDENSITY_LOG_SIGMA(builder, DENSITY_LOG_SIGMA):
     CQRScreeningControlsAddDENSITY_LOG_SIGMA(builder, DENSITY_LOG_SIGMA)
 
+def CQRScreeningControlsAddOMIT_EVENT_DETAILS(builder, OMIT_EVENT_DETAILS):
+    builder.PrependBoolSlot(21, OMIT_EVENT_DETAILS, 0)
+
+def AddOMIT_EVENT_DETAILS(builder, OMIT_EVENT_DETAILS):
+    CQRScreeningControlsAddOMIT_EVENT_DETAILS(builder, OMIT_EVENT_DETAILS)
+
 def CQRScreeningControlsEnd(builder):
     return builder.EndObject()
 
@@ -395,6 +414,7 @@ class CQRScreeningControlsT(object):
         VERIFIED_COVARIANCE_PRODUCERS = None,
         APPLY_DENSITY_CROSS_CORRELATION = False,
         DENSITY_LOG_SIGMA = 0.0,
+        OMIT_EVENT_DETAILS = False,
     ):
         self.START_EPOCH = START_EPOCH  # type: Optional[TIMInstant.TIMInstantT]
         self.DURATION_SECONDS = DURATION_SECONDS  # type: float
@@ -417,6 +437,7 @@ class CQRScreeningControlsT(object):
         self.VERIFIED_COVARIANCE_PRODUCERS = VERIFIED_COVARIANCE_PRODUCERS  # type: Optional[List[CQRVerifiedCovarianceProducer.CQRVerifiedCovarianceProducerT]]
         self.APPLY_DENSITY_CROSS_CORRELATION = APPLY_DENSITY_CROSS_CORRELATION  # type: bool
         self.DENSITY_LOG_SIGMA = DENSITY_LOG_SIGMA  # type: float
+        self.OMIT_EVENT_DETAILS = OMIT_EVENT_DETAILS  # type: bool
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -468,6 +489,7 @@ class CQRScreeningControlsT(object):
                     self.VERIFIED_COVARIANCE_PRODUCERS.append(cQRVerifiedCovarianceProducer_)
         self.APPLY_DENSITY_CROSS_CORRELATION = CQRScreeningControls.APPLY_DENSITY_CROSS_CORRELATION()
         self.DENSITY_LOG_SIGMA = CQRScreeningControls.DENSITY_LOG_SIGMA()
+        self.OMIT_EVENT_DETAILS = CQRScreeningControls.OMIT_EVENT_DETAILS()
 
     # CQRScreeningControlsT
     def Pack(self, builder):
@@ -505,5 +527,6 @@ class CQRScreeningControlsT(object):
             CQRScreeningControlsAddVERIFIED_COVARIANCE_PRODUCERS(builder, VERIFIED_COVARIANCE_PRODUCERS)
         CQRScreeningControlsAddAPPLY_DENSITY_CROSS_CORRELATION(builder, self.APPLY_DENSITY_CROSS_CORRELATION)
         CQRScreeningControlsAddDENSITY_LOG_SIGMA(builder, self.DENSITY_LOG_SIGMA)
+        CQRScreeningControlsAddOMIT_EVENT_DETAILS(builder, self.OMIT_EVENT_DETAILS)
         CQRScreeningControls = CQRScreeningControlsEnd(builder)
         return CQRScreeningControls

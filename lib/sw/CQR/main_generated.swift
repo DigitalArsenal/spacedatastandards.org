@@ -636,6 +636,7 @@ public struct CQRScreeningControls: FlatBufferVerifiableTable, FlatbuffersVector
     static let VERIFIED_COVARIANCE_PRODUCERS: VOffset = 40
     static let APPLY_DENSITY_CROSS_CORRELATION: VOffset = 42
     static let DENSITY_LOG_SIGMA: VOffset = 44
+    static let OMIT_EVENT_DETAILS: VOffset = 46
   }
 
   public var START_EPOCH: TIMInstant! { let o = _accessor.offset(VT.START_EPOCH); return TIMInstant(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
@@ -673,7 +674,14 @@ public struct CQRScreeningControls: FlatBufferVerifiableTable, FlatbuffersVector
   public var APPLY_DENSITY_CROSS_CORRELATION: Bool { let o = _accessor.offset(VT.APPLY_DENSITY_CROSS_CORRELATION); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
   ///  Dimensionless 1-sigma common-mode log-density uncertainty (sigma_s); 0 disables.
   public var DENSITY_LOG_SIGMA: Double { let o = _accessor.offset(VT.DENSITY_LOG_SIGMA); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startCQRScreeningControls(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 21) }
+  ///  When true, screening events omit per-event CONJUNCTION_MESSAGE,
+  ///  PRIMARY_STATE, SECONDARY_STATE, PRIMARY_SIGMA_RTN_M, and
+  ///  SECONDARY_SIGMA_RTN_M payloads while preserving object IDs, names,
+  ///  NORAD catalog numbers, TCA, miss distance, relative speed, probability
+  ///  value and kind, dilution threshold, covariance basis, and RTN relative
+  ///  position and velocity. Default false preserves full per-event details.
+  public var OMIT_EVENT_DETAILS: Bool { let o = _accessor.offset(VT.OMIT_EVENT_DETAILS); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startCQRScreeningControls(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 22) }
   public static func add(START_EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: START_EPOCH, at: VT.START_EPOCH) }
   public static func add(DURATION_SECONDS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DURATION_SECONDS, def: 604800.0, at: VT.DURATION_SECONDS) }
   public static func add(THRESHOLD_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: THRESHOLD_M, def: 5000.0, at: VT.THRESHOLD_M) }
@@ -700,6 +708,8 @@ public struct CQRScreeningControls: FlatBufferVerifiableTable, FlatbuffersVector
   public static func add(APPLY_DENSITY_CROSS_CORRELATION: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: APPLY_DENSITY_CROSS_CORRELATION, def: false,
    at: VT.APPLY_DENSITY_CROSS_CORRELATION) }
   public static func add(DENSITY_LOG_SIGMA: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DENSITY_LOG_SIGMA, def: 0.0, at: VT.DENSITY_LOG_SIGMA) }
+  public static func add(OMIT_EVENT_DETAILS: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OMIT_EVENT_DETAILS, def: false,
+   at: VT.OMIT_EVENT_DETAILS) }
   public static func endCQRScreeningControls(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
   public static func createCQRScreeningControls(
     _ fbb: inout FlatBufferBuilder,
@@ -723,7 +733,8 @@ public struct CQRScreeningControls: FlatBufferVerifiableTable, FlatbuffersVector
     VOLUME_CENTER: cqrVolumeAnchor = .primary,
     VERIFIED_COVARIANCE_PRODUCERSVectorOffset VERIFIED_COVARIANCE_PRODUCERS: Offset = Offset(),
     APPLY_DENSITY_CROSS_CORRELATION: Bool = false,
-    DENSITY_LOG_SIGMA: Double = 0.0
+    DENSITY_LOG_SIGMA: Double = 0.0,
+    OMIT_EVENT_DETAILS: Bool = false
   ) -> Offset {
     let __start = CQRScreeningControls.startCQRScreeningControls(&fbb)
     CQRScreeningControls.add(START_EPOCH: START_EPOCH, &fbb)
@@ -747,6 +758,7 @@ public struct CQRScreeningControls: FlatBufferVerifiableTable, FlatbuffersVector
     CQRScreeningControls.addVectorOf(VERIFIED_COVARIANCE_PRODUCERS: VERIFIED_COVARIANCE_PRODUCERS, &fbb)
     CQRScreeningControls.add(APPLY_DENSITY_CROSS_CORRELATION: APPLY_DENSITY_CROSS_CORRELATION, &fbb)
     CQRScreeningControls.add(DENSITY_LOG_SIGMA: DENSITY_LOG_SIGMA, &fbb)
+    CQRScreeningControls.add(OMIT_EVENT_DETAILS: OMIT_EVENT_DETAILS, &fbb)
     return CQRScreeningControls.endCQRScreeningControls(&fbb, start: __start)
   }
 
@@ -773,6 +785,7 @@ public struct CQRScreeningControls: FlatBufferVerifiableTable, FlatbuffersVector
     try _v.visit(field: VT.VERIFIED_COVARIANCE_PRODUCERS, fieldName: "VERIFIED_COVARIANCE_PRODUCERS", required: false, type: ForwardOffset<Vector<ForwardOffset<CQRVerifiedCovarianceProducer>, CQRVerifiedCovarianceProducer>>.self)
     try _v.visit(field: VT.APPLY_DENSITY_CROSS_CORRELATION, fieldName: "APPLY_DENSITY_CROSS_CORRELATION", required: false, type: Bool.self)
     try _v.visit(field: VT.DENSITY_LOG_SIGMA, fieldName: "DENSITY_LOG_SIGMA", required: false, type: Double.self)
+    try _v.visit(field: VT.OMIT_EVENT_DETAILS, fieldName: "OMIT_EVENT_DETAILS", required: false, type: Bool.self)
     _v.finish()
   }
 }

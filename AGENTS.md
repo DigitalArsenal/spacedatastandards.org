@@ -731,3 +731,9 @@ Strictly append-only additive extensions across `$DTT`, `$LDM`, `$SCN`, `$PLG`, 
 - **`$PLG` (`1.0.19 -> 1.0.20`, `#2386`):** Appends `pluginCategory.DataProxy` (22) for pass-through proxy modules distinct from ingest `DataSource` (migrates forward to `DATA_SOURCES_AND_INGEST`).
 - **`$OEM` (`1.1.7 -> 1.1.8`) & `$CQR` (`1.219.5 -> 1.219.6`, `#106`):** Includes `$PVN` and appends `COVARIANCE_PROVENANCE: PVN` on `ephemerisDataBlock` (`$OEM`) and `CQRObjectSource` (`$CQR`), carrying `PVN.PRODUCER` and `PVN.PRODUCER_SHA256` for the verified-covariance-producer gate in `conjunction-assessment` (`screen_catalog`). Absent covariance provenance keeps existing operator-file behavior.
 E2E: `scripts/e2e/additive-wave-1367.mjs`.
+
+### Minimized Conjunction Screening Events on `$CQR` (package 1.368.0, `#3502`, `#1392`)
+
+Strictly append-only additive extension on `$CQR` (`1.219.6 -> 1.219.7`), zero new standard codes and zero changes to existing ordinals or field slots:
+- **`CQRScreeningControls`:** Appends `OMIT_EVENT_DETAILS: bool = false`. When `true`, screening providers omit per-event `CONJUNCTION_MESSAGE`, `PRIMARY_STATE`, `SECONDARY_STATE`, `PRIMARY_SIGMA_RTN_M`, and `SECONDARY_SIGMA_RTN_M` payloads while preserving IDs, names, NORAD catalog numbers, TCA, miss distance, relative speed, probability value/kind, dilution threshold, covariance basis, and RTN relative position/velocity. Default `false` preserves full per-event payloads.
+E2E: `scripts/e2e/cqr-omit-event-details.mjs`.

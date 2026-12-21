@@ -176,6 +176,19 @@ class CQRScreeningControls : Table() {
             val o = __offset(44)
             return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
         }
+    /**
+     * When true, screening events omit per-event CONJUNCTION_MESSAGE,
+     * PRIMARY_STATE, SECONDARY_STATE, PRIMARY_SIGMA_RTN_M, and
+     * SECONDARY_SIGMA_RTN_M payloads while preserving object IDs, names,
+     * NORAD catalog numbers, TCA, miss distance, relative speed, probability
+     * value and kind, dilution threshold, covariance basis, and RTN relative
+     * position and velocity. Default false preserves full per-event details.
+     */
+    val omitEventDetails : Boolean
+        get() {
+            val o = __offset(46)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsCQRScreeningControls(_bb: ByteBuffer): CQRScreeningControls = getRootAsCQRScreeningControls(_bb, CQRScreeningControls())
@@ -183,8 +196,8 @@ class CQRScreeningControls : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createCQRScreeningControls(builder: FlatBufferBuilder, startEpochOffset: Int, durationSeconds: Double, thresholdM: Double, requestedWorkers: UInt, coarseStepSeconds: Double, refinementToleranceSeconds: Double, combinedRadiusM: Double, useKdTree: Boolean, useDynamicWindow: Boolean, usePerigeeFilter: Boolean, progressIntervalSeconds: Double, hasProgressIntervalSeconds: Boolean, algorithm: UByte, screening: UByte, radialM: Double, inTrackM: Double, crossTrackM: Double, volumeCenter: UByte, verifiedCovarianceProducersOffset: Int, applyDensityCrossCorrelation: Boolean, densityLogSigma: Double) : Int {
-            builder.startTable(21)
+        fun createCQRScreeningControls(builder: FlatBufferBuilder, startEpochOffset: Int, durationSeconds: Double, thresholdM: Double, requestedWorkers: UInt, coarseStepSeconds: Double, refinementToleranceSeconds: Double, combinedRadiusM: Double, useKdTree: Boolean, useDynamicWindow: Boolean, usePerigeeFilter: Boolean, progressIntervalSeconds: Double, hasProgressIntervalSeconds: Boolean, algorithm: UByte, screening: UByte, radialM: Double, inTrackM: Double, crossTrackM: Double, volumeCenter: UByte, verifiedCovarianceProducersOffset: Int, applyDensityCrossCorrelation: Boolean, densityLogSigma: Double, omitEventDetails: Boolean) : Int {
+            builder.startTable(22)
             addDENSITYLOGSIGMA(builder, densityLogSigma)
             addCROSSTRACKM(builder, crossTrackM)
             addINTRACKM(builder, inTrackM)
@@ -198,6 +211,7 @@ class CQRScreeningControls : Table() {
             addVERIFIEDCOVARIANCEPRODUCERS(builder, verifiedCovarianceProducersOffset)
             addREQUESTEDWORKERS(builder, requestedWorkers)
             addSTARTEPOCH(builder, startEpochOffset)
+            addOMITEVENTDETAILS(builder, omitEventDetails)
             addAPPLYDENSITYCROSSCORRELATION(builder, applyDensityCrossCorrelation)
             addVOLUMECENTER(builder, volumeCenter)
             addSCREENING(builder, screening)
@@ -208,7 +222,7 @@ class CQRScreeningControls : Table() {
             addUSEKDTREE(builder, useKdTree)
             return endCQRScreeningControls(builder)
         }
-        fun startCQRScreeningControls(builder: FlatBufferBuilder) = builder.startTable(21)
+        fun startCQRScreeningControls(builder: FlatBufferBuilder) = builder.startTable(22)
         fun addSTARTEPOCH(builder: FlatBufferBuilder, startEpoch: Int) = builder.addOffset(0, startEpoch, 0)
         fun addDURATIONSECONDS(builder: FlatBufferBuilder, durationSeconds: Double) = builder.addDouble(1, durationSeconds, 604800.0)
         fun addTHRESHOLDM(builder: FlatBufferBuilder, thresholdM: Double) = builder.addDouble(2, thresholdM, 5000.0)
@@ -238,6 +252,7 @@ class CQRScreeningControls : Table() {
         fun startVerifiedCovarianceProducersVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun addAPPLYDENSITYCROSSCORRELATION(builder: FlatBufferBuilder, applyDensityCrossCorrelation: Boolean) = builder.addBoolean(19, applyDensityCrossCorrelation, false)
         fun addDENSITYLOGSIGMA(builder: FlatBufferBuilder, densityLogSigma: Double) = builder.addDouble(20, densityLogSigma, 0.0)
+        fun addOMITEVENTDETAILS(builder: FlatBufferBuilder, omitEventDetails: Boolean) = builder.addBoolean(21, omitEventDetails, false)
         fun endCQRScreeningControls(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

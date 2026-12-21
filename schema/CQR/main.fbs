@@ -1,5 +1,5 @@
-// Hash: d02cea02d0b8040a84eda2674b6595906c88cd9d55acbc063858ead6ddb36aa3
-// Version: 1.219.6
+// Hash: 484d5efffa05f0d54f5597f857755cb1b2edc11f0a1d526524de3cee984bd1df
+// Version: 1.219.7
 // -----------------------------------END_HEADER
 include "../PRW/main.fbs";
 include "../OMM/main.fbs";
@@ -210,6 +210,13 @@ table CQRScreeningControls {
   APPLY_DENSITY_CROSS_CORRELATION:bool = false;
   /// Dimensionless 1-sigma common-mode log-density uncertainty (sigma_s); 0 disables.
   DENSITY_LOG_SIGMA:double = 0;
+  /// When true, screening events omit per-event CONJUNCTION_MESSAGE,
+  /// PRIMARY_STATE, SECONDARY_STATE, PRIMARY_SIGMA_RTN_M, and
+  /// SECONDARY_SIGMA_RTN_M payloads while preserving object IDs, names,
+  /// NORAD catalog numbers, TCA, miss distance, relative speed, probability
+  /// value and kind, dilution threshold, covariance basis, and RTN relative
+  /// position and velocity. Default false preserves full per-event details.
+  OMIT_EVENT_DETAILS:bool = false;
 }
 
 /// CONTROLS.COMBINED_RADIUS_M must equal PRIMARY_RADIUS_M + SECONDARY_RADIUS_M.

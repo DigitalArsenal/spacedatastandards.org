@@ -1294,7 +1294,8 @@ struct CQRScreeningControls FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Tab
     VT_VOLUME_CENTER = 38,
     VT_VERIFIED_COVARIANCE_PRODUCERS = 40,
     VT_APPLY_DENSITY_CROSS_CORRELATION = 42,
-    VT_DENSITY_LOG_SIGMA = 44
+    VT_DENSITY_LOG_SIGMA = 44,
+    VT_OMIT_EVENT_DETAILS = 46
   };
   const TIMInstant *START_EPOCH() const {
     return GetPointer<const TIMInstant *>(VT_START_EPOCH);
@@ -1373,6 +1374,15 @@ struct CQRScreeningControls FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Tab
   double DENSITY_LOG_SIGMA() const {
     return GetField<double>(VT_DENSITY_LOG_SIGMA, 0.0);
   }
+  /// When true, screening events omit per-event CONJUNCTION_MESSAGE,
+  /// PRIMARY_STATE, SECONDARY_STATE, PRIMARY_SIGMA_RTN_M, and
+  /// SECONDARY_SIGMA_RTN_M payloads while preserving object IDs, names,
+  /// NORAD catalog numbers, TCA, miss distance, relative speed, probability
+  /// value and kind, dilution threshold, covariance basis, and RTN relative
+  /// position and velocity. Default false preserves full per-event details.
+  bool OMIT_EVENT_DETAILS() const {
+    return GetField<uint8_t>(VT_OMIT_EVENT_DETAILS, 0) != 0;
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1400,6 +1410,7 @@ struct CQRScreeningControls FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Tab
            verifier.VerifyVectorOfTables(VERIFIED_COVARIANCE_PRODUCERS()) &&
            VerifyField<uint8_t>(verifier, VT_APPLY_DENSITY_CROSS_CORRELATION, 1) &&
            VerifyField<double>(verifier, VT_DENSITY_LOG_SIGMA, 8) &&
+           VerifyField<uint8_t>(verifier, VT_OMIT_EVENT_DETAILS, 1) &&
            verifier.EndTable();
   }
 };
@@ -1471,6 +1482,9 @@ struct CQRScreeningControlsBuilder {
   void add_DENSITY_LOG_SIGMA(double DENSITY_LOG_SIGMA) {
     fbb_.AddElement<double>(CQRScreeningControls::VT_DENSITY_LOG_SIGMA, DENSITY_LOG_SIGMA, 0.0);
   }
+  void add_OMIT_EVENT_DETAILS(bool OMIT_EVENT_DETAILS) {
+    fbb_.AddElement<uint8_t>(CQRScreeningControls::VT_OMIT_EVENT_DETAILS, static_cast<uint8_t>(OMIT_EVENT_DETAILS), 0);
+  }
   explicit CQRScreeningControlsBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1505,7 +1519,8 @@ inline ::flatbuffers::Offset<CQRScreeningControls> CreateCQRScreeningControls(
     cqrVolumeAnchor VOLUME_CENTER = cqrVolumeAnchor_PRIMARY,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<CQRVerifiedCovarianceProducer>>> VERIFIED_COVARIANCE_PRODUCERS = 0,
     bool APPLY_DENSITY_CROSS_CORRELATION = false,
-    double DENSITY_LOG_SIGMA = 0.0) {
+    double DENSITY_LOG_SIGMA = 0.0,
+    bool OMIT_EVENT_DETAILS = false) {
   CQRScreeningControlsBuilder builder_(_fbb);
   builder_.add_DENSITY_LOG_SIGMA(DENSITY_LOG_SIGMA);
   builder_.add_CROSS_TRACK_M(CROSS_TRACK_M);
@@ -1520,6 +1535,7 @@ inline ::flatbuffers::Offset<CQRScreeningControls> CreateCQRScreeningControls(
   builder_.add_VERIFIED_COVARIANCE_PRODUCERS(VERIFIED_COVARIANCE_PRODUCERS);
   builder_.add_REQUESTED_WORKERS(REQUESTED_WORKERS);
   builder_.add_START_EPOCH(START_EPOCH);
+  builder_.add_OMIT_EVENT_DETAILS(OMIT_EVENT_DETAILS);
   builder_.add_APPLY_DENSITY_CROSS_CORRELATION(APPLY_DENSITY_CROSS_CORRELATION);
   builder_.add_VOLUME_CENTER(VOLUME_CENTER);
   builder_.add_SCREENING(SCREENING);
@@ -1553,7 +1569,8 @@ inline ::flatbuffers::Offset<CQRScreeningControls> CreateCQRScreeningControlsDir
     cqrVolumeAnchor VOLUME_CENTER = cqrVolumeAnchor_PRIMARY,
     const std::vector<::flatbuffers::Offset<CQRVerifiedCovarianceProducer>> *VERIFIED_COVARIANCE_PRODUCERS = nullptr,
     bool APPLY_DENSITY_CROSS_CORRELATION = false,
-    double DENSITY_LOG_SIGMA = 0.0) {
+    double DENSITY_LOG_SIGMA = 0.0,
+    bool OMIT_EVENT_DETAILS = false) {
   auto VERIFIED_COVARIANCE_PRODUCERS__ = VERIFIED_COVARIANCE_PRODUCERS ? _fbb.CreateVector<::flatbuffers::Offset<CQRVerifiedCovarianceProducer>>(*VERIFIED_COVARIANCE_PRODUCERS) : 0;
   return CreateCQRScreeningControls(
       _fbb,
@@ -1577,7 +1594,8 @@ inline ::flatbuffers::Offset<CQRScreeningControls> CreateCQRScreeningControlsDir
       VOLUME_CENTER,
       VERIFIED_COVARIANCE_PRODUCERS__,
       APPLY_DENSITY_CROSS_CORRELATION,
-      DENSITY_LOG_SIGMA);
+      DENSITY_LOG_SIGMA,
+      OMIT_EVENT_DETAILS);
 }
 
 /// CONTROLS.COMBINED_RADIUS_M must equal PRIMARY_RADIUS_M + SECONDARY_RADIUS_M.

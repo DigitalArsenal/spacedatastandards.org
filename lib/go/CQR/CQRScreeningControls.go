@@ -498,8 +498,40 @@ func (rcv *CQRScreeningControls) MutateDensityLogSigma(n float64) bool {
 	return rcv.MutateDENSITY_LOG_SIGMA(n)
 }
 
+/// When true, screening events omit per-event CONJUNCTION_MESSAGE,
+/// PRIMARY_STATE, SECONDARY_STATE, PRIMARY_SIGMA_RTN_M, and
+/// SECONDARY_SIGMA_RTN_M payloads while preserving object IDs, names,
+/// NORAD catalog numbers, TCA, miss distance, relative speed, probability
+/// value and kind, dilution threshold, covariance basis, and RTN relative
+/// position and velocity. Default false preserves full per-event details.
+func (rcv *CQRScreeningControls) OMIT_EVENT_DETAILS() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *CQRScreeningControls) OmitEventDetails() bool {
+	return rcv.OMIT_EVENT_DETAILS()
+}
+
+/// When true, screening events omit per-event CONJUNCTION_MESSAGE,
+/// PRIMARY_STATE, SECONDARY_STATE, PRIMARY_SIGMA_RTN_M, and
+/// SECONDARY_SIGMA_RTN_M payloads while preserving object IDs, names,
+/// NORAD catalog numbers, TCA, miss distance, relative speed, probability
+/// value and kind, dilution threshold, covariance basis, and RTN relative
+/// position and velocity. Default false preserves full per-event details.
+func (rcv *CQRScreeningControls) MutateOMIT_EVENT_DETAILS(n bool) bool {
+	return rcv._tab.MutateBoolSlot(46, n)
+}
+
+func (rcv *CQRScreeningControls) MutateOmitEventDetails(n bool) bool {
+	return rcv.MutateOMIT_EVENT_DETAILS(n)
+}
+
 func CQRScreeningControlsStart(builder *flatbuffers.Builder) {
-	builder.StartObject(21)
+	builder.StartObject(22)
 }
 func CQRScreeningControlsAddSTART_EPOCH(builder *flatbuffers.Builder, START_EPOCH flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(START_EPOCH), 0)
@@ -632,6 +664,12 @@ func CQRScreeningControlsAddDENSITY_LOG_SIGMA(builder *flatbuffers.Builder, DENS
 }
 func CQRScreeningControlsAddDensityLogSigma(builder *flatbuffers.Builder, DENSITY_LOG_SIGMA float64) {
 	CQRScreeningControlsAddDENSITY_LOG_SIGMA(builder, DENSITY_LOG_SIGMA)
+}
+func CQRScreeningControlsAddOMIT_EVENT_DETAILS(builder *flatbuffers.Builder, OMIT_EVENT_DETAILS bool) {
+	builder.PrependBoolSlot(21, OMIT_EVENT_DETAILS, false)
+}
+func CQRScreeningControlsAddOmitEventDetails(builder *flatbuffers.Builder, OMIT_EVENT_DETAILS bool) {
+	CQRScreeningControlsAddOMIT_EVENT_DETAILS(builder, OMIT_EVENT_DETAILS)
 }
 func CQRScreeningControlsEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

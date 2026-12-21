@@ -53,6 +53,13 @@ public struct CQRScreeningControls : IFlatbufferObject
   public bool APPLY_DENSITY_CROSS_CORRELATION { get { int o = __p.__offset(42); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
   /// Dimensionless 1-sigma common-mode log-density uncertainty (sigma_s); 0 disables.
   public double DENSITY_LOG_SIGMA { get { int o = __p.__offset(44); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  /// When true, screening events omit per-event CONJUNCTION_MESSAGE,
+  /// PRIMARY_STATE, SECONDARY_STATE, PRIMARY_SIGMA_RTN_M, and
+  /// SECONDARY_SIGMA_RTN_M payloads while preserving object IDs, names,
+  /// NORAD catalog numbers, TCA, miss distance, relative speed, probability
+  /// value and kind, dilution threshold, covariance basis, and RTN relative
+  /// position and velocity. Default false preserves full per-event details.
+  public bool OMIT_EVENT_DETAILS { get { int o = __p.__offset(46); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
 
   public static Offset<CQRScreeningControls> CreateCQRScreeningControls(FlatBufferBuilder builder,
       Offset<TIMInstant> START_EPOCHOffset = default(Offset<TIMInstant>),
@@ -75,8 +82,9 @@ public struct CQRScreeningControls : IFlatbufferObject
       cqrVolumeAnchor VOLUME_CENTER = cqrVolumeAnchor.PRIMARY,
       VectorOffset VERIFIED_COVARIANCE_PRODUCERSOffset = default(VectorOffset),
       bool APPLY_DENSITY_CROSS_CORRELATION = false,
-      double DENSITY_LOG_SIGMA = 0.0) {
-    builder.StartTable(21);
+      double DENSITY_LOG_SIGMA = 0.0,
+      bool OMIT_EVENT_DETAILS = false) {
+    builder.StartTable(22);
     CQRScreeningControls.AddDENSITY_LOG_SIGMA(builder, DENSITY_LOG_SIGMA);
     CQRScreeningControls.AddCROSS_TRACK_M(builder, CROSS_TRACK_M);
     CQRScreeningControls.AddIN_TRACK_M(builder, IN_TRACK_M);
@@ -90,6 +98,7 @@ public struct CQRScreeningControls : IFlatbufferObject
     CQRScreeningControls.AddVERIFIED_COVARIANCE_PRODUCERS(builder, VERIFIED_COVARIANCE_PRODUCERSOffset);
     CQRScreeningControls.AddREQUESTED_WORKERS(builder, REQUESTED_WORKERS);
     CQRScreeningControls.AddSTART_EPOCH(builder, START_EPOCHOffset);
+    CQRScreeningControls.AddOMIT_EVENT_DETAILS(builder, OMIT_EVENT_DETAILS);
     CQRScreeningControls.AddAPPLY_DENSITY_CROSS_CORRELATION(builder, APPLY_DENSITY_CROSS_CORRELATION);
     CQRScreeningControls.AddVOLUME_CENTER(builder, VOLUME_CENTER);
     CQRScreeningControls.AddSCREENING(builder, SCREENING);
@@ -101,7 +110,7 @@ public struct CQRScreeningControls : IFlatbufferObject
     return CQRScreeningControls.EndCQRScreeningControls(builder);
   }
 
-  public static void StartCQRScreeningControls(FlatBufferBuilder builder) { builder.StartTable(21); }
+  public static void StartCQRScreeningControls(FlatBufferBuilder builder) { builder.StartTable(22); }
   public static void AddSTART_EPOCH(FlatBufferBuilder builder, Offset<TIMInstant> START_EPOCHOffset) { builder.AddOffset(0, START_EPOCHOffset.Value, 0); }
   public static void AddDURATION_SECONDS(FlatBufferBuilder builder, double DURATION_SECONDS) { builder.AddDouble(1, DURATION_SECONDS, 604800.0); }
   public static void AddTHRESHOLD_M(FlatBufferBuilder builder, double THRESHOLD_M) { builder.AddDouble(2, THRESHOLD_M, 5000.0); }
@@ -128,6 +137,7 @@ public struct CQRScreeningControls : IFlatbufferObject
   public static void StartVERIFIED_COVARIANCE_PRODUCERSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddAPPLY_DENSITY_CROSS_CORRELATION(FlatBufferBuilder builder, bool APPLY_DENSITY_CROSS_CORRELATION) { builder.AddBool(19, APPLY_DENSITY_CROSS_CORRELATION, false); }
   public static void AddDENSITY_LOG_SIGMA(FlatBufferBuilder builder, double DENSITY_LOG_SIGMA) { builder.AddDouble(20, DENSITY_LOG_SIGMA, 0.0); }
+  public static void AddOMIT_EVENT_DETAILS(FlatBufferBuilder builder, bool OMIT_EVENT_DETAILS) { builder.AddBool(21, OMIT_EVENT_DETAILS, false); }
   public static Offset<CQRScreeningControls> EndCQRScreeningControls(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // START_EPOCH
@@ -161,6 +171,7 @@ public struct CQRScreeningControls : IFlatbufferObject
     for (var _j = 0; _j < this.VERIFIED_COVARIANCE_PRODUCERSLength; ++_j) {_o.VERIFIED_COVARIANCE_PRODUCERS.Add(this.VERIFIED_COVARIANCE_PRODUCERS(_j).HasValue ? this.VERIFIED_COVARIANCE_PRODUCERS(_j).Value.UnPack() : null);}
     _o.APPLY_DENSITY_CROSS_CORRELATION = this.APPLY_DENSITY_CROSS_CORRELATION;
     _o.DENSITY_LOG_SIGMA = this.DENSITY_LOG_SIGMA;
+    _o.OMIT_EVENT_DETAILS = this.OMIT_EVENT_DETAILS;
   }
   public static Offset<CQRScreeningControls> Pack(FlatBufferBuilder builder, CQRScreeningControlsT _o) {
     if (_o == null) return default(Offset<CQRScreeningControls>);
@@ -193,7 +204,8 @@ public struct CQRScreeningControls : IFlatbufferObject
       _o.VOLUME_CENTER,
       _VERIFIED_COVARIANCE_PRODUCERS,
       _o.APPLY_DENSITY_CROSS_CORRELATION,
-      _o.DENSITY_LOG_SIGMA);
+      _o.DENSITY_LOG_SIGMA,
+      _o.OMIT_EVENT_DETAILS);
   }
 }
 
@@ -220,6 +232,7 @@ public class CQRScreeningControlsT
   public List<CQRVerifiedCovarianceProducerT> VERIFIED_COVARIANCE_PRODUCERS { get; set; }
   public bool APPLY_DENSITY_CROSS_CORRELATION { get; set; }
   public double DENSITY_LOG_SIGMA { get; set; }
+  public bool OMIT_EVENT_DETAILS { get; set; }
 
   public CQRScreeningControlsT() {
     this.START_EPOCH = null;
@@ -243,6 +256,7 @@ public class CQRScreeningControlsT
     this.VERIFIED_COVARIANCE_PRODUCERS = null;
     this.APPLY_DENSITY_CROSS_CORRELATION = false;
     this.DENSITY_LOG_SIGMA = 0.0;
+    this.OMIT_EVENT_DETAILS = false;
   }
 }
 
@@ -273,6 +287,7 @@ static public class CQRScreeningControlsVerify
       && verifier.VerifyVectorOfTables(tablePos, 40 /*VERIFIED_COVARIANCE_PRODUCERS*/, CQRVerifiedCovarianceProducerVerify.Verify, false)
       && verifier.VerifyField(tablePos, 42 /*APPLY_DENSITY_CROSS_CORRELATION*/, 1 /*bool*/, 1, false)
       && verifier.VerifyField(tablePos, 44 /*DENSITY_LOG_SIGMA*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 46 /*OMIT_EVENT_DETAILS*/, 1 /*bool*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

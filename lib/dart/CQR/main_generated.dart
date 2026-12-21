@@ -1280,10 +1280,18 @@ class CQRScreeningControls {
   ///  Dimensionless 1-sigma common-mode log-density uncertainty (sigma_s); 0 disables.
   double get DENSITY_LOG_SIGMA => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 44, 0.0);
   double get densityLogSigma => DENSITY_LOG_SIGMA;
+  ///  When true, screening events omit per-event CONJUNCTION_MESSAGE,
+  ///  PRIMARY_STATE, SECONDARY_STATE, PRIMARY_SIGMA_RTN_M, and
+  ///  SECONDARY_SIGMA_RTN_M payloads while preserving object IDs, names,
+  ///  NORAD catalog numbers, TCA, miss distance, relative speed, probability
+  ///  value and kind, dilution threshold, covariance basis, and RTN relative
+  ///  position and velocity. Default false preserves full per-event details.
+  bool get OMIT_EVENT_DETAILS => const fb.BoolReader().vTableGet(_bc, _bcOffset, 46, false);
+  bool get omitEventDetails => OMIT_EVENT_DETAILS;
 
   @override
   String toString() {
-    return 'CQRScreeningControls{startEpoch: ${startEpoch}, durationSeconds: ${durationSeconds}, thresholdM: ${thresholdM}, requestedWorkers: ${requestedWorkers}, coarseStepSeconds: ${coarseStepSeconds}, refinementToleranceSeconds: ${refinementToleranceSeconds}, combinedRadiusM: ${combinedRadiusM}, useKdTree: ${useKdTree}, useDynamicWindow: ${useDynamicWindow}, usePerigeeFilter: ${usePerigeeFilter}, progressIntervalSeconds: ${progressIntervalSeconds}, hasProgressIntervalSeconds: ${hasProgressIntervalSeconds}, ALGORITHM: ${ALGORITHM}, SCREENING: ${SCREENING}, radialM: ${radialM}, inTrackM: ${inTrackM}, crossTrackM: ${crossTrackM}, volumeCenter: ${volumeCenter}, verifiedCovarianceProducers: ${verifiedCovarianceProducers}, applyDensityCrossCorrelation: ${applyDensityCrossCorrelation}, densityLogSigma: ${densityLogSigma}}';
+    return 'CQRScreeningControls{startEpoch: ${startEpoch}, durationSeconds: ${durationSeconds}, thresholdM: ${thresholdM}, requestedWorkers: ${requestedWorkers}, coarseStepSeconds: ${coarseStepSeconds}, refinementToleranceSeconds: ${refinementToleranceSeconds}, combinedRadiusM: ${combinedRadiusM}, useKdTree: ${useKdTree}, useDynamicWindow: ${useDynamicWindow}, usePerigeeFilter: ${usePerigeeFilter}, progressIntervalSeconds: ${progressIntervalSeconds}, hasProgressIntervalSeconds: ${hasProgressIntervalSeconds}, ALGORITHM: ${ALGORITHM}, SCREENING: ${SCREENING}, radialM: ${radialM}, inTrackM: ${inTrackM}, crossTrackM: ${crossTrackM}, volumeCenter: ${volumeCenter}, verifiedCovarianceProducers: ${verifiedCovarianceProducers}, applyDensityCrossCorrelation: ${applyDensityCrossCorrelation}, densityLogSigma: ${densityLogSigma}, omitEventDetails: ${omitEventDetails}}';
   }
 }
 
@@ -1301,7 +1309,7 @@ class CQRScreeningControlsBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(21);
+    fbBuilder.startTable(22);
   }
 
   int addStartEpochOffset(int? offset) {
@@ -1388,6 +1396,10 @@ class CQRScreeningControlsBuilder {
     fbBuilder.addFloat64(20, DENSITY_LOG_SIGMA);
     return fbBuilder.offset;
   }
+  int addOmitEventDetails(bool? OMIT_EVENT_DETAILS) {
+    fbBuilder.addBool(21, OMIT_EVENT_DETAILS);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1416,6 +1428,7 @@ class CQRScreeningControlsObjectBuilder extends fb.ObjectBuilder {
   final List<CQRVerifiedCovarianceProducerObjectBuilder>? _VERIFIED_COVARIANCE_PRODUCERS;
   final bool? _APPLY_DENSITY_CROSS_CORRELATION;
   final double? _DENSITY_LOG_SIGMA;
+  final bool? _OMIT_EVENT_DETAILS;
 
   CQRScreeningControlsObjectBuilder({
     TIMInstantObjectBuilder? START_EPOCH,
@@ -1458,6 +1471,8 @@ class CQRScreeningControlsObjectBuilder extends fb.ObjectBuilder {
     bool? applyDensityCrossCorrelation,
     double? DENSITY_LOG_SIGMA,
     double? densityLogSigma,
+    bool? OMIT_EVENT_DETAILS,
+    bool? omitEventDetails,
   })
       : _START_EPOCH = startEpoch ?? START_EPOCH,
         _DURATION_SECONDS = durationSeconds ?? DURATION_SECONDS,
@@ -1479,7 +1494,8 @@ class CQRScreeningControlsObjectBuilder extends fb.ObjectBuilder {
         _VOLUME_CENTER = volumeCenter ?? VOLUME_CENTER,
         _VERIFIED_COVARIANCE_PRODUCERS = verifiedCovarianceProducers ?? VERIFIED_COVARIANCE_PRODUCERS,
         _APPLY_DENSITY_CROSS_CORRELATION = applyDensityCrossCorrelation ?? APPLY_DENSITY_CROSS_CORRELATION,
-        _DENSITY_LOG_SIGMA = densityLogSigma ?? DENSITY_LOG_SIGMA;
+        _DENSITY_LOG_SIGMA = densityLogSigma ?? DENSITY_LOG_SIGMA,
+        _OMIT_EVENT_DETAILS = omitEventDetails ?? OMIT_EVENT_DETAILS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1487,7 +1503,7 @@ class CQRScreeningControlsObjectBuilder extends fb.ObjectBuilder {
     final int? START_EPOCHOffset = _START_EPOCH?.getOrCreateOffset(fbBuilder);
     final int? VERIFIED_COVARIANCE_PRODUCERSOffset = _VERIFIED_COVARIANCE_PRODUCERS == null ? null
         : fbBuilder.writeList(_VERIFIED_COVARIANCE_PRODUCERS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(21);
+    fbBuilder.startTable(22);
     fbBuilder.addOffset(0, START_EPOCHOffset);
     fbBuilder.addFloat64(1, _DURATION_SECONDS);
     fbBuilder.addFloat64(2, _THRESHOLD_M);
@@ -1509,6 +1525,7 @@ class CQRScreeningControlsObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(18, VERIFIED_COVARIANCE_PRODUCERSOffset);
     fbBuilder.addBool(19, _APPLY_DENSITY_CROSS_CORRELATION);
     fbBuilder.addFloat64(20, _DENSITY_LOG_SIGMA);
+    fbBuilder.addBool(21, _OMIT_EVENT_DETAILS);
     return fbBuilder.endTable();
   }
 

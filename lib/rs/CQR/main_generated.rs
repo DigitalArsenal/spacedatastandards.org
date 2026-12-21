@@ -2856,6 +2856,7 @@ impl<'a> CQRScreeningControls<'a> {
     pub const VT_VERIFIED_COVARIANCE_PRODUCERS: ::flatbuffers::VOffsetT = 40;
     pub const VT_APPLY_DENSITY_CROSS_CORRELATION: ::flatbuffers::VOffsetT = 42;
     pub const VT_DENSITY_LOG_SIGMA: ::flatbuffers::VOffsetT = 44;
+    pub const VT_OMIT_EVENT_DETAILS: ::flatbuffers::VOffsetT = 46;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -2881,6 +2882,7 @@ impl<'a> CQRScreeningControls<'a> {
         if let Some(x) = args.VERIFIED_COVARIANCE_PRODUCERS { builder.add_VERIFIED_COVARIANCE_PRODUCERS(x); }
         builder.add_REQUESTED_WORKERS(args.REQUESTED_WORKERS);
         if let Some(x) = args.START_EPOCH { builder.add_START_EPOCH(x); }
+        builder.add_OMIT_EVENT_DETAILS(args.OMIT_EVENT_DETAILS);
         builder.add_APPLY_DENSITY_CROSS_CORRELATION(args.APPLY_DENSITY_CROSS_CORRELATION);
         builder.add_VOLUME_CENTER(args.VOLUME_CENTER);
         builder.add_SCREENING(args.SCREENING);
@@ -2919,6 +2921,7 @@ impl<'a> CQRScreeningControls<'a> {
         });
         let APPLY_DENSITY_CROSS_CORRELATION = self.APPLY_DENSITY_CROSS_CORRELATION();
         let DENSITY_LOG_SIGMA = self.DENSITY_LOG_SIGMA();
+        let OMIT_EVENT_DETAILS = self.OMIT_EVENT_DETAILS();
         CQRScreeningControlsT {
             START_EPOCH,
             DURATION_SECONDS,
@@ -2941,6 +2944,7 @@ impl<'a> CQRScreeningControls<'a> {
             VERIFIED_COVARIANCE_PRODUCERS,
             APPLY_DENSITY_CROSS_CORRELATION,
             DENSITY_LOG_SIGMA,
+            OMIT_EVENT_DETAILS,
         }
     }
 
@@ -3125,6 +3129,20 @@ impl<'a> CQRScreeningControls<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(CQRScreeningControls::VT_DENSITY_LOG_SIGMA, Some(0.0)).unwrap()}
     }
+
+    /// When true, screening events omit per-event CONJUNCTION_MESSAGE,
+    /// PRIMARY_STATE, SECONDARY_STATE, PRIMARY_SIGMA_RTN_M, and
+    /// SECONDARY_SIGMA_RTN_M payloads while preserving object IDs, names,
+    /// NORAD catalog numbers, TCA, miss distance, relative speed, probability
+    /// value and kind, dilution threshold, covariance basis, and RTN relative
+    /// position and velocity. Default false preserves full per-event details.
+    #[inline]
+    pub fn OMIT_EVENT_DETAILS(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(CQRScreeningControls::VT_OMIT_EVENT_DETAILS, Some(false)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for CQRScreeningControls<'_> {
@@ -3154,6 +3172,7 @@ impl ::flatbuffers::Verifiable for CQRScreeningControls<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<CQRVerifiedCovarianceProducer>>>>("VERIFIED_COVARIANCE_PRODUCERS", Self::VT_VERIFIED_COVARIANCE_PRODUCERS, false)?
             .visit_field::<bool>("APPLY_DENSITY_CROSS_CORRELATION", Self::VT_APPLY_DENSITY_CROSS_CORRELATION, false)?
             .visit_field::<f64>("DENSITY_LOG_SIGMA", Self::VT_DENSITY_LOG_SIGMA, false)?
+            .visit_field::<bool>("OMIT_EVENT_DETAILS", Self::VT_OMIT_EVENT_DETAILS, false)?
             .finish();
         Ok(())
     }
@@ -3181,6 +3200,7 @@ pub struct CQRScreeningControlsArgs<'a> {
     pub VERIFIED_COVARIANCE_PRODUCERS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<CQRVerifiedCovarianceProducer<'a>>>>>,
     pub APPLY_DENSITY_CROSS_CORRELATION: bool,
     pub DENSITY_LOG_SIGMA: f64,
+    pub OMIT_EVENT_DETAILS: bool,
 }
 
 impl<'a> Default for CQRScreeningControlsArgs<'a> {
@@ -3208,6 +3228,7 @@ impl<'a> Default for CQRScreeningControlsArgs<'a> {
             VERIFIED_COVARIANCE_PRODUCERS: None,
             APPLY_DENSITY_CROSS_CORRELATION: false,
             DENSITY_LOG_SIGMA: 0.0,
+            OMIT_EVENT_DETAILS: false,
         }
     }
 }
@@ -3324,6 +3345,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> CQRScreeningControlsBuilder<'
     }
 
     #[inline]
+    pub fn add_OMIT_EVENT_DETAILS(&mut self, OMIT_EVENT_DETAILS: bool) {
+        self.fbb_.push_slot::<bool>(CQRScreeningControls::VT_OMIT_EVENT_DETAILS, OMIT_EVENT_DETAILS, false);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> CQRScreeningControlsBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         CQRScreeningControlsBuilder {
@@ -3364,6 +3390,7 @@ impl ::core::fmt::Debug for CQRScreeningControls<'_> {
         ds.field("VERIFIED_COVARIANCE_PRODUCERS", &self.VERIFIED_COVARIANCE_PRODUCERS());
         ds.field("APPLY_DENSITY_CROSS_CORRELATION", &self.APPLY_DENSITY_CROSS_CORRELATION());
         ds.field("DENSITY_LOG_SIGMA", &self.DENSITY_LOG_SIGMA());
+        ds.field("OMIT_EVENT_DETAILS", &self.OMIT_EVENT_DETAILS());
         ds.finish()
     }
 }
@@ -3392,6 +3419,7 @@ pub struct CQRScreeningControlsT {
     pub VERIFIED_COVARIANCE_PRODUCERS: Option<alloc::vec::Vec<CQRVerifiedCovarianceProducerT>>,
     pub APPLY_DENSITY_CROSS_CORRELATION: bool,
     pub DENSITY_LOG_SIGMA: f64,
+    pub OMIT_EVENT_DETAILS: bool,
 }
 
 impl Default for CQRScreeningControlsT {
@@ -3418,6 +3446,7 @@ impl Default for CQRScreeningControlsT {
             VERIFIED_COVARIANCE_PRODUCERS: None,
             APPLY_DENSITY_CROSS_CORRELATION: false,
             DENSITY_LOG_SIGMA: 0.0,
+            OMIT_EVENT_DETAILS: false,
         }
     }
 }
@@ -3453,6 +3482,7 @@ impl CQRScreeningControlsT {
         });
         let APPLY_DENSITY_CROSS_CORRELATION = self.APPLY_DENSITY_CROSS_CORRELATION;
         let DENSITY_LOG_SIGMA = self.DENSITY_LOG_SIGMA;
+        let OMIT_EVENT_DETAILS = self.OMIT_EVENT_DETAILS;
         CQRScreeningControls::create(_fbb, &CQRScreeningControlsArgs{
             START_EPOCH,
             DURATION_SECONDS,
@@ -3475,6 +3505,7 @@ impl CQRScreeningControlsT {
             VERIFIED_COVARIANCE_PRODUCERS,
             APPLY_DENSITY_CROSS_CORRELATION,
             DENSITY_LOG_SIGMA,
+            OMIT_EVENT_DETAILS,
         })
     }
 }

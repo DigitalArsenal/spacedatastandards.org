@@ -548,13 +548,21 @@ class CQRScreeningControls : flatbuffers.handle
     /// Dimensionless 1-sigma common-mode log-density uncertainty (sigma_s); 0 disables.
     def DENSITY_LOG_SIGMA() -> float:
         return flatbuffers.field_float64(buf_, pos_, 44, 0.0)
+    /// When true, screening events omit per-event CONJUNCTION_MESSAGE,
+    /// PRIMARY_STATE, SECONDARY_STATE, PRIMARY_SIGMA_RTN_M, and
+    /// SECONDARY_SIGMA_RTN_M payloads while preserving object IDs, names,
+    /// NORAD catalog numbers, TCA, miss distance, relative speed, probability
+    /// value and kind, dilution threshold, covariance basis, and RTN relative
+    /// position and velocity. Default false preserves full per-event details.
+    def OMIT_EVENT_DETAILS() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 46, 0))
 
 def GetRootAsCQRScreeningControls(buf:string): return CQRScreeningControls { buf, flatbuffers.indirect(buf, 0) }
 
 struct CQRScreeningControlsBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(21)
+        b_.StartObject(22)
         return this
     def add_START_EPOCH(START_EPOCH:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, START_EPOCH)
@@ -618,6 +626,9 @@ struct CQRScreeningControlsBuilder:
         return this
     def add_DENSITY_LOG_SIGMA(DENSITY_LOG_SIGMA:float):
         b_.PrependFloat64Slot(20, DENSITY_LOG_SIGMA, 0.0)
+        return this
+    def add_OMIT_EVENT_DETAILS(OMIT_EVENT_DETAILS:bool):
+        b_.PrependBoolSlot(21, OMIT_EVENT_DETAILS, 0)
         return this
     def end():
         return b_.EndObject()
