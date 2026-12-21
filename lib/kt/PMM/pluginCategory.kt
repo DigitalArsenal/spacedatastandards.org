@@ -137,5 +137,10 @@ class pluginCategory private constructor() {
          * member of any family.
          */
         const val Unspecified: Byte = 21
+        /**
+         * Pass-through data proxy module that fetches upstream bytes on demand
+         * without storing records locally (distinct from DataSource ingest).
+         */
+        const val DataProxy: Byte = 22
     }
 }

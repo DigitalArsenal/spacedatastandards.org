@@ -201,7 +201,10 @@ func (rcv *DTT) MutateRowOriginNorth(n bool) bool {
 }
 
 /// Western extent of the tile, decimal degrees on CENTER_NAME's reference
-/// body (WGS 84 for EARTH; planetocentric for any other body).
+/// body (WGS 84 for EARTH; planetocentric for any other body). For a
+/// POLAR_STEREOGRAPHIC_BODY tile the four extents are its latitude and
+/// longitude envelope: -180 to 180 when it holds the pole or crosses the
+/// 180 degree meridian.
 func (rcv *DTT) WEST_DEG() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(18))
 	if o != 0 {
@@ -215,7 +218,10 @@ func (rcv *DTT) WestDeg() float64 {
 }
 
 /// Western extent of the tile, decimal degrees on CENTER_NAME's reference
-/// body (WGS 84 for EARTH; planetocentric for any other body).
+/// body (WGS 84 for EARTH; planetocentric for any other body). For a
+/// POLAR_STEREOGRAPHIC_BODY tile the four extents are its latitude and
+/// longitude envelope: -180 to 180 when it holds the pole or crosses the
+/// 180 degree meridian.
 func (rcv *DTT) MutateWEST_DEG(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(18, n)
 }
@@ -1089,8 +1095,124 @@ func (rcv *DTT) MutateHorizonSectors(n byte) bool {
 	return rcv.MutateHORIZON_SECTORS(n)
 }
 
+/// Latitude of the pole a POLAR_STEREOGRAPHIC_BODY plane is centred on,
+/// decimal degrees: 90 or -90. Added in 1.191.2.
+func (rcv *DTT) PROJECTION_ORIGIN_LATITUDE_DEG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(98))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *DTT) ProjectionOriginLatitudeDeg() float64 {
+	return rcv.PROJECTION_ORIGIN_LATITUDE_DEG()
+}
+
+/// Latitude of the pole a POLAR_STEREOGRAPHIC_BODY plane is centred on,
+/// decimal degrees: 90 or -90. Added in 1.191.2.
+func (rcv *DTT) MutatePROJECTION_ORIGIN_LATITUDE_DEG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(98, n)
+}
+
+func (rcv *DTT) MutateProjectionOriginLatitudeDeg(n float64) bool {
+	return rcv.MutatePROJECTION_ORIGIN_LATITUDE_DEG(n)
+}
+
+/// East longitude, decimal degrees, of the meridian along the plane's Y
+/// axis (lambda0 of POLAR_STEREOGRAPHIC_BODY). Added in 1.191.2.
+func (rcv *DTT) PROJECTION_CENTRAL_MERIDIAN_DEG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(100))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *DTT) ProjectionCentralMeridianDeg() float64 {
+	return rcv.PROJECTION_CENTRAL_MERIDIAN_DEG()
+}
+
+/// East longitude, decimal degrees, of the meridian along the plane's Y
+/// axis (lambda0 of POLAR_STEREOGRAPHIC_BODY). Added in 1.191.2.
+func (rcv *DTT) MutatePROJECTION_CENTRAL_MERIDIAN_DEG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(100, n)
+}
+
+func (rcv *DTT) MutateProjectionCentralMeridianDeg(n float64) bool {
+	return rcv.MutatePROJECTION_CENTRAL_MERIDIAN_DEG(n)
+}
+
+/// Plane X of the level-0 tile's west (-X) edge, metres. Added in 1.191.2.
+func (rcv *DTT) GRID_ORIGIN_X_M() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(102))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *DTT) GridOriginXM() float64 {
+	return rcv.GRID_ORIGIN_X_M()
+}
+
+/// Plane X of the level-0 tile's west (-X) edge, metres. Added in 1.191.2.
+func (rcv *DTT) MutateGRID_ORIGIN_X_M(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(102, n)
+}
+
+func (rcv *DTT) MutateGridOriginXM(n float64) bool {
+	return rcv.MutateGRID_ORIGIN_X_M(n)
+}
+
+/// Plane Y of the level-0 tile's north (+Y) edge, metres. Added in 1.191.2.
+func (rcv *DTT) GRID_ORIGIN_Y_M() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(104))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *DTT) GridOriginYM() float64 {
+	return rcv.GRID_ORIGIN_Y_M()
+}
+
+/// Plane Y of the level-0 tile's north (+Y) edge, metres. Added in 1.191.2.
+func (rcv *DTT) MutateGRID_ORIGIN_Y_M(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(104, n)
+}
+
+func (rcv *DTT) MutateGridOriginYM(n float64) bool {
+	return rcv.MutateGRID_ORIGIN_Y_M(n)
+}
+
+/// Side of the level-0 tile's square in the plane, metres; a level-L tile's
+/// side is GRID_ROOT_SIZE_M / 2^L. Added in 1.191.2.
+func (rcv *DTT) GRID_ROOT_SIZE_M() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(106))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *DTT) GridRootSizeM() float64 {
+	return rcv.GRID_ROOT_SIZE_M()
+}
+
+/// Side of the level-0 tile's square in the plane, metres; a level-L tile's
+/// side is GRID_ROOT_SIZE_M / 2^L. Added in 1.191.2.
+func (rcv *DTT) MutateGRID_ROOT_SIZE_M(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(106, n)
+}
+
+func (rcv *DTT) MutateGridRootSizeM(n float64) bool {
+	return rcv.MutateGRID_ROOT_SIZE_M(n)
+}
+
 func DTTStart(builder *flatbuffers.Builder) {
-	builder.StartObject(47)
+	builder.StartObject(52)
 }
 func DTTAddTILESET_ID(builder *flatbuffers.Builder, TILESET_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(TILESET_ID), 0)
@@ -1373,6 +1495,36 @@ func DTTAddHORIZON_SECTORS(builder *flatbuffers.Builder, HORIZON_SECTORS byte) {
 }
 func DTTAddHorizonSectors(builder *flatbuffers.Builder, HORIZON_SECTORS byte) {
 	DTTAddHORIZON_SECTORS(builder, HORIZON_SECTORS)
+}
+func DTTAddPROJECTION_ORIGIN_LATITUDE_DEG(builder *flatbuffers.Builder, PROJECTION_ORIGIN_LATITUDE_DEG float64) {
+	builder.PrependFloat64Slot(47, PROJECTION_ORIGIN_LATITUDE_DEG, 0.0)
+}
+func DTTAddProjectionOriginLatitudeDeg(builder *flatbuffers.Builder, PROJECTION_ORIGIN_LATITUDE_DEG float64) {
+	DTTAddPROJECTION_ORIGIN_LATITUDE_DEG(builder, PROJECTION_ORIGIN_LATITUDE_DEG)
+}
+func DTTAddPROJECTION_CENTRAL_MERIDIAN_DEG(builder *flatbuffers.Builder, PROJECTION_CENTRAL_MERIDIAN_DEG float64) {
+	builder.PrependFloat64Slot(48, PROJECTION_CENTRAL_MERIDIAN_DEG, 0.0)
+}
+func DTTAddProjectionCentralMeridianDeg(builder *flatbuffers.Builder, PROJECTION_CENTRAL_MERIDIAN_DEG float64) {
+	DTTAddPROJECTION_CENTRAL_MERIDIAN_DEG(builder, PROJECTION_CENTRAL_MERIDIAN_DEG)
+}
+func DTTAddGRID_ORIGIN_X_M(builder *flatbuffers.Builder, GRID_ORIGIN_X_M float64) {
+	builder.PrependFloat64Slot(49, GRID_ORIGIN_X_M, 0.0)
+}
+func DTTAddGridOriginXM(builder *flatbuffers.Builder, GRID_ORIGIN_X_M float64) {
+	DTTAddGRID_ORIGIN_X_M(builder, GRID_ORIGIN_X_M)
+}
+func DTTAddGRID_ORIGIN_Y_M(builder *flatbuffers.Builder, GRID_ORIGIN_Y_M float64) {
+	builder.PrependFloat64Slot(50, GRID_ORIGIN_Y_M, 0.0)
+}
+func DTTAddGridOriginYM(builder *flatbuffers.Builder, GRID_ORIGIN_Y_M float64) {
+	DTTAddGRID_ORIGIN_Y_M(builder, GRID_ORIGIN_Y_M)
+}
+func DTTAddGRID_ROOT_SIZE_M(builder *flatbuffers.Builder, GRID_ROOT_SIZE_M float64) {
+	builder.PrependFloat64Slot(51, GRID_ROOT_SIZE_M, 0.0)
+}
+func DTTAddGridRootSizeM(builder *flatbuffers.Builder, GRID_ROOT_SIZE_M float64) {
+	DTTAddGRID_ROOT_SIZE_M(builder, GRID_ROOT_SIZE_M)
 }
 func DTTEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

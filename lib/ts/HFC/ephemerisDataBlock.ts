@@ -7,6 +7,7 @@ import * as flatbuffers from 'flatbuffers';
 import { CAT, CATT } from './CAT.js';
 import { OEMOrbitDetermination, OEMOrbitDeterminationT } from './OEMOrbitDetermination.js';
 import { PPEPositionRecord, PPEPositionRecordT } from './PPEPositionRecord.js';
+import { PVN, PVNT } from './PVN.js';
 import { RFM, RFMT } from './RFM.js';
 import { covarianceMatrixLine, covarianceMatrixLineT } from './covarianceMatrixLine.js';
 import { ephemerisDataLine, ephemerisDataLineT } from './ephemerisDataLine.js';
@@ -272,8 +273,19 @@ ORBIT_DETERMINATION(obj?:OEMOrbitDetermination):OEMOrbitDetermination|null {
   return offset ? (obj || new OEMOrbitDetermination()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+/**
+ * Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying
+ * PVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer
+ * gate (conjunction-assessment screen_catalog). Absent when no covariance
+ * producer is stated (for example operator files).
+ */
+COVARIANCE_PROVENANCE(obj?:PVN):PVN|null {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? (obj || new PVN()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startephemerisDataBlock(builder:flatbuffers.Builder) {
-  builder.startObject(22);
+  builder.startObject(23);
 }
 
 static addComment(builder:flatbuffers.Builder, COMMENTOffset:flatbuffers.Offset) {
@@ -417,6 +429,10 @@ static addOrbitDetermination(builder:flatbuffers.Builder, ORBIT_DETERMINATIONOff
   builder.addFieldOffset(21, ORBIT_DETERMINATIONOffset, 0);
 }
 
+static addCovarianceProvenance(builder:flatbuffers.Builder, COVARIANCE_PROVENANCEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(22, COVARIANCE_PROVENANCEOffset, 0);
+}
+
 static endephemerisDataBlock(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -446,7 +462,8 @@ unpack(): ephemerisDataBlockT {
     this.bb!.createObjList<PPEPositionRecord, PPEPositionRecordT>(this.POLYNOMIAL_POSITION_RECORDS.bind(this), this.polynomialPositionRecordsLength()),
     this.OBJECT_NAIF_ID(),
     this.CENTER_NAIF_ID(),
-    (this.ORBIT_DETERMINATION() !== null ? this.ORBIT_DETERMINATION()!.unpack() : null)
+    (this.ORBIT_DETERMINATION() !== null ? this.ORBIT_DETERMINATION()!.unpack() : null),
+    (this.COVARIANCE_PROVENANCE() !== null ? this.COVARIANCE_PROVENANCE()!.unpack() : null)
   );
 }
 
@@ -474,6 +491,7 @@ unpackTo(_o: ephemerisDataBlockT): void {
   _o.OBJECT_NAIF_ID = this.OBJECT_NAIF_ID();
   _o.CENTER_NAIF_ID = this.CENTER_NAIF_ID();
   _o.ORBIT_DETERMINATION = (this.ORBIT_DETERMINATION() !== null ? this.ORBIT_DETERMINATION()!.unpack() : null);
+  _o.COVARIANCE_PROVENANCE = (this.COVARIANCE_PROVENANCE() !== null ? this.COVARIANCE_PROVENANCE()!.unpack() : null);
 }
 }
 
@@ -500,7 +518,8 @@ constructor(
   public POLYNOMIAL_POSITION_RECORDS: (PPEPositionRecordT)[] = [],
   public OBJECT_NAIF_ID: number = 0,
   public CENTER_NAIF_ID: number = 0,
-  public ORBIT_DETERMINATION: OEMOrbitDeterminationT|null = null
+  public ORBIT_DETERMINATION: OEMOrbitDeterminationT|null = null,
+  public COVARIANCE_PROVENANCE: PVNT|null = null
 ){}
 
 
@@ -521,6 +540,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const COVARIANCE_MATRIX_LINES = ephemerisDataBlock.createCovarianceMatrixLinesVector(builder, builder.createObjectOffsetList(this.COVARIANCE_MATRIX_LINES));
   const POLYNOMIAL_POSITION_RECORDS = ephemerisDataBlock.createPolynomialPositionRecordsVector(builder, builder.createObjectOffsetList(this.POLYNOMIAL_POSITION_RECORDS));
   const ORBIT_DETERMINATION = (this.ORBIT_DETERMINATION !== null ? this.ORBIT_DETERMINATION!.pack(builder) : 0);
+  const COVARIANCE_PROVENANCE = (this.COVARIANCE_PROVENANCE !== null ? this.COVARIANCE_PROVENANCE!.pack(builder) : 0);
 
   ephemerisDataBlock.startephemerisDataBlock(builder);
   ephemerisDataBlock.addComment(builder, COMMENT);
@@ -545,6 +565,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   ephemerisDataBlock.addObjectNaifId(builder, this.OBJECT_NAIF_ID);
   ephemerisDataBlock.addCenterNaifId(builder, this.CENTER_NAIF_ID);
   ephemerisDataBlock.addOrbitDetermination(builder, ORBIT_DETERMINATION);
+  ephemerisDataBlock.addCovarianceProvenance(builder, COVARIANCE_PROVENANCE);
 
   return ephemerisDataBlock.endephemerisDataBlock(builder);
 }

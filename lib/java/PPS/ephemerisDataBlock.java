@@ -173,6 +173,14 @@ public final class ephemerisDataBlock extends com.google.flatbuffers.Table {
    */
   public OEMOrbitDetermination ORBIT_DETERMINATION() { return ORBIT_DETERMINATION(new OEMOrbitDetermination()); }
   public OEMOrbitDetermination ORBIT_DETERMINATION(OEMOrbitDetermination obj) { int o = __offset(46); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying
+   * PVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer
+   * gate (conjunction-assessment screen_catalog). Absent when no covariance
+   * producer is stated (for example operator files).
+   */
+  public PVN COVARIANCE_PROVENANCE() { return COVARIANCE_PROVENANCE(new PVN()); }
+  public PVN COVARIANCE_PROVENANCE(PVN obj) { int o = __offset(48); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createephemerisDataBlock(FlatBufferBuilder builder,
       int COMMENTOffset,
@@ -196,9 +204,11 @@ public final class ephemerisDataBlock extends com.google.flatbuffers.Table {
       int POLYNOMIAL_POSITION_RECORDSOffset,
       int OBJECT_NAIF_ID,
       int CENTER_NAIF_ID,
-      int ORBIT_DETERMINATIONOffset) {
-    builder.startTable(22);
+      int ORBIT_DETERMINATIONOffset,
+      int COVARIANCE_PROVENANCEOffset) {
+    builder.startTable(23);
     ephemerisDataBlock.addStepSize(builder, STEP_SIZE);
+    ephemerisDataBlock.addCovarianceProvenance(builder, COVARIANCE_PROVENANCEOffset);
     ephemerisDataBlock.addOrbitDetermination(builder, ORBIT_DETERMINATIONOffset);
     ephemerisDataBlock.addCenterNaifId(builder, CENTER_NAIF_ID);
     ephemerisDataBlock.addObjectNaifId(builder, OBJECT_NAIF_ID);
@@ -223,7 +233,7 @@ public final class ephemerisDataBlock extends com.google.flatbuffers.Table {
     return ephemerisDataBlock.endephemerisDataBlock(builder);
   }
 
-  public static void startephemerisDataBlock(FlatBufferBuilder builder) { builder.startTable(22); }
+  public static void startephemerisDataBlock(FlatBufferBuilder builder) { builder.startTable(23); }
   public static void addComment(FlatBufferBuilder builder, int COMMENTOffset) { builder.addOffset(0, COMMENTOffset, 0); }
   public static void addObject(FlatBufferBuilder builder, int OBJECTOffset) { builder.addOffset(1, OBJECTOffset, 0); }
   public static void addCenterName(FlatBufferBuilder builder, int CENTER_NAMEOffset) { builder.addOffset(2, CENTER_NAMEOffset, 0); }
@@ -254,6 +264,7 @@ public final class ephemerisDataBlock extends com.google.flatbuffers.Table {
   public static void addObjectNaifId(FlatBufferBuilder builder, int OBJECT_NAIF_ID) { builder.addInt(19, OBJECT_NAIF_ID, 0); }
   public static void addCenterNaifId(FlatBufferBuilder builder, int CENTER_NAIF_ID) { builder.addInt(20, CENTER_NAIF_ID, 0); }
   public static void addOrbitDetermination(FlatBufferBuilder builder, int ORBIT_DETERMINATIONOffset) { builder.addOffset(21, ORBIT_DETERMINATIONOffset, 0); }
+  public static void addCovarianceProvenance(FlatBufferBuilder builder, int COVARIANCE_PROVENANCEOffset) { builder.addOffset(22, COVARIANCE_PROVENANCEOffset, 0); }
   public static int endephemerisDataBlock(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

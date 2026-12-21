@@ -430,8 +430,77 @@ class LDM(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Launch customer, as the source names it, when that is not the
+    # launching agency (AGENCY_NAME). Empty when the source names none.
+    # LDM
+    def CUSTOMER(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(60))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Pad designator (SLC-4E, LC-39A). SITE is the place; this is the pad.
+    # LDM
+    def PAD(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Why LAUNCH_STATUS changed, in the source's words. Empty when unstated.
+    # LDM
+    def STATUS_REASON(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(64))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Where this status was read. REFERENCES remains the registry record.
+    # LDM
+    def SOURCE_URL(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(66))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # When the source stated it, RFC 3339 UTC. Empty when the source has no
+    # statement time; the ingest provenance still carries when we retrieved it.
+    # LDM
+    def SOURCE_TIMESTAMP(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(68))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # NET before this statement. Empty when the source does not name one.
+    # LDM
+    def PREVIOUS_NET(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(70))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # LAUNCH_STATUS before this statement. Empty when unstated.
+    # LDM
+    def PREVIOUS_STATUS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(72))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Identity shared by every source of this launch: slug(provider) /
+    # slug(vehicle) / slug(mission) / slug(pad). Empty when any part is
+    # unknown. ID stays the publishing registry's own id; this is what joins
+    # a later statement to that record.
+    # LDM
+    def CANONICAL_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(74))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def LDMStart(builder):
-    builder.StartObject(28)
+    builder.StartObject(36)
 
 def Start(builder):
     LDMStart(builder)
@@ -736,6 +805,54 @@ def LDMAddID(builder, ID):
 def AddID(builder, ID):
     LDMAddID(builder, ID)
 
+def LDMAddCUSTOMER(builder, CUSTOMER):
+    builder.PrependUOffsetTRelativeSlot(28, flatbuffers.number_types.UOffsetTFlags.py_type(CUSTOMER), 0)
+
+def AddCUSTOMER(builder, CUSTOMER):
+    LDMAddCUSTOMER(builder, CUSTOMER)
+
+def LDMAddPAD(builder, PAD):
+    builder.PrependUOffsetTRelativeSlot(29, flatbuffers.number_types.UOffsetTFlags.py_type(PAD), 0)
+
+def AddPAD(builder, PAD):
+    LDMAddPAD(builder, PAD)
+
+def LDMAddSTATUS_REASON(builder, STATUS_REASON):
+    builder.PrependUOffsetTRelativeSlot(30, flatbuffers.number_types.UOffsetTFlags.py_type(STATUS_REASON), 0)
+
+def AddSTATUS_REASON(builder, STATUS_REASON):
+    LDMAddSTATUS_REASON(builder, STATUS_REASON)
+
+def LDMAddSOURCE_URL(builder, SOURCE_URL):
+    builder.PrependUOffsetTRelativeSlot(31, flatbuffers.number_types.UOffsetTFlags.py_type(SOURCE_URL), 0)
+
+def AddSOURCE_URL(builder, SOURCE_URL):
+    LDMAddSOURCE_URL(builder, SOURCE_URL)
+
+def LDMAddSOURCE_TIMESTAMP(builder, SOURCE_TIMESTAMP):
+    builder.PrependUOffsetTRelativeSlot(32, flatbuffers.number_types.UOffsetTFlags.py_type(SOURCE_TIMESTAMP), 0)
+
+def AddSOURCE_TIMESTAMP(builder, SOURCE_TIMESTAMP):
+    LDMAddSOURCE_TIMESTAMP(builder, SOURCE_TIMESTAMP)
+
+def LDMAddPREVIOUS_NET(builder, PREVIOUS_NET):
+    builder.PrependUOffsetTRelativeSlot(33, flatbuffers.number_types.UOffsetTFlags.py_type(PREVIOUS_NET), 0)
+
+def AddPREVIOUS_NET(builder, PREVIOUS_NET):
+    LDMAddPREVIOUS_NET(builder, PREVIOUS_NET)
+
+def LDMAddPREVIOUS_STATUS(builder, PREVIOUS_STATUS):
+    builder.PrependUOffsetTRelativeSlot(34, flatbuffers.number_types.UOffsetTFlags.py_type(PREVIOUS_STATUS), 0)
+
+def AddPREVIOUS_STATUS(builder, PREVIOUS_STATUS):
+    LDMAddPREVIOUS_STATUS(builder, PREVIOUS_STATUS)
+
+def LDMAddCANONICAL_ID(builder, CANONICAL_ID):
+    builder.PrependUOffsetTRelativeSlot(35, flatbuffers.number_types.UOffsetTFlags.py_type(CANONICAL_ID), 0)
+
+def AddCANONICAL_ID(builder, CANONICAL_ID):
+    LDMAddCANONICAL_ID(builder, CANONICAL_ID)
+
 def LDMEnd(builder):
     return builder.EndObject()
 
@@ -785,6 +902,14 @@ class LDMT(object):
         ORBITAL_PARAMETERS = None,
         BURN_OUT_VECTORS = None,
         ID = None,
+        CUSTOMER = None,
+        PAD = None,
+        STATUS_REASON = None,
+        SOURCE_URL = None,
+        SOURCE_TIMESTAMP = None,
+        PREVIOUS_NET = None,
+        PREVIOUS_STATUS = None,
+        CANONICAL_ID = None,
     ):
         self.SITE = SITE  # type: Optional[SIT.SITT]
         self.AZIMUTH = AZIMUTH  # type: float
@@ -814,6 +939,14 @@ class LDMT(object):
         self.ORBITAL_PARAMETERS = ORBITAL_PARAMETERS  # type: Optional[List[Optional[str]]]
         self.BURN_OUT_VECTORS = BURN_OUT_VECTORS  # type: Optional[List[BOV.BOVT]]
         self.ID = ID  # type: Optional[str]
+        self.CUSTOMER = CUSTOMER  # type: Optional[str]
+        self.PAD = PAD  # type: Optional[str]
+        self.STATUS_REASON = STATUS_REASON  # type: Optional[str]
+        self.SOURCE_URL = SOURCE_URL  # type: Optional[str]
+        self.SOURCE_TIMESTAMP = SOURCE_TIMESTAMP  # type: Optional[str]
+        self.PREVIOUS_NET = PREVIOUS_NET  # type: Optional[str]
+        self.PREVIOUS_STATUS = PREVIOUS_STATUS  # type: Optional[str]
+        self.CANONICAL_ID = CANONICAL_ID  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -919,6 +1052,14 @@ class LDMT(object):
                     bOV_ = BOV.BOVT.InitFromObj(LDM.BURN_OUT_VECTORS(i))
                     self.BURN_OUT_VECTORS.append(bOV_)
         self.ID = LDM.ID()
+        self.CUSTOMER = LDM.CUSTOMER()
+        self.PAD = LDM.PAD()
+        self.STATUS_REASON = LDM.STATUS_REASON()
+        self.SOURCE_URL = LDM.SOURCE_URL()
+        self.SOURCE_TIMESTAMP = LDM.SOURCE_TIMESTAMP()
+        self.PREVIOUS_NET = LDM.PREVIOUS_NET()
+        self.PREVIOUS_STATUS = LDM.PREVIOUS_STATUS()
+        self.CANONICAL_ID = LDM.CANONICAL_ID()
 
     # LDMT
     def Pack(self, builder):
@@ -1042,6 +1183,22 @@ class LDMT(object):
             BURN_OUT_VECTORS = builder.EndVector()
         if self.ID is not None:
             ID = builder.CreateString(self.ID)
+        if self.CUSTOMER is not None:
+            CUSTOMER = builder.CreateString(self.CUSTOMER)
+        if self.PAD is not None:
+            PAD = builder.CreateString(self.PAD)
+        if self.STATUS_REASON is not None:
+            STATUS_REASON = builder.CreateString(self.STATUS_REASON)
+        if self.SOURCE_URL is not None:
+            SOURCE_URL = builder.CreateString(self.SOURCE_URL)
+        if self.SOURCE_TIMESTAMP is not None:
+            SOURCE_TIMESTAMP = builder.CreateString(self.SOURCE_TIMESTAMP)
+        if self.PREVIOUS_NET is not None:
+            PREVIOUS_NET = builder.CreateString(self.PREVIOUS_NET)
+        if self.PREVIOUS_STATUS is not None:
+            PREVIOUS_STATUS = builder.CreateString(self.PREVIOUS_STATUS)
+        if self.CANONICAL_ID is not None:
+            CANONICAL_ID = builder.CreateString(self.CANONICAL_ID)
         LDMStart(builder)
         if self.SITE is not None:
             LDMAddSITE(builder, SITE)
@@ -1098,5 +1255,21 @@ class LDMT(object):
             LDMAddBURN_OUT_VECTORS(builder, BURN_OUT_VECTORS)
         if self.ID is not None:
             LDMAddID(builder, ID)
+        if self.CUSTOMER is not None:
+            LDMAddCUSTOMER(builder, CUSTOMER)
+        if self.PAD is not None:
+            LDMAddPAD(builder, PAD)
+        if self.STATUS_REASON is not None:
+            LDMAddSTATUS_REASON(builder, STATUS_REASON)
+        if self.SOURCE_URL is not None:
+            LDMAddSOURCE_URL(builder, SOURCE_URL)
+        if self.SOURCE_TIMESTAMP is not None:
+            LDMAddSOURCE_TIMESTAMP(builder, SOURCE_TIMESTAMP)
+        if self.PREVIOUS_NET is not None:
+            LDMAddPREVIOUS_NET(builder, PREVIOUS_NET)
+        if self.PREVIOUS_STATUS is not None:
+            LDMAddPREVIOUS_STATUS(builder, PREVIOUS_STATUS)
+        if self.CANONICAL_ID is not None:
+            LDMAddCANONICAL_ID(builder, CANONICAL_ID)
         LDM = LDMEnd(builder)
         return LDM

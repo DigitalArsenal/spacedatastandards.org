@@ -60,7 +60,8 @@ enum pluginCategory {
   Basilisk(18),
   Maneuver(19),
   Flow(20),
-  Unspecified(21);
+  Unspecified(21),
+  DataProxy(22);
 
   final int value;
   const pluginCategory(this.value);
@@ -89,6 +90,7 @@ enum pluginCategory {
       case 19: return pluginCategory.Maneuver;
       case 20: return pluginCategory.Flow;
       case 21: return pluginCategory.Unspecified;
+      case 22: return pluginCategory.DataProxy;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -97,7 +99,7 @@ enum pluginCategory {
       value == null ? null : pluginCategory.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 21;
+  static const int maxValue = 22;
   static const fb.Reader<pluginCategory> reader = _pluginCategoryReader();
 }
 
@@ -2628,7 +2630,8 @@ class PLG {
   ///    Infrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,
   ///    Storefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,
   ///    Basilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,
-  ///    Flow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED.
+  ///    Flow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED,
+  ///    DataProxy->DATA_SOURCES_AND_INGEST.
   ///  The mapping is one-way: PRIMARY_CATEGORY is never back-derived into
   ///  PLUGIN_TYPE.
   capabilityClass get PRIMARY_CATEGORY => capabilityClass.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 116, 0));

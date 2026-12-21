@@ -453,8 +453,33 @@ func (rcv *CQRObjectSource) MutateDensitySensitivityKm(j int, n float64) bool {
 	return rcv.MutateDENSITY_SENSITIVITY_KM(j, n)
 }
 
+/// Provenance of the covariance supplied with this source, carrying
+/// PVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer
+/// gate (CONTROLS.VERIFIED_COVARIANCE_PRODUCERS). Absent when no covariance
+/// producer is stated (operator files keep existing behavior).
+func (rcv *CQRObjectSource) COVARIANCE_PROVENANCE(obj *PVN) *PVN {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(PVN)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *CQRObjectSource) CovarianceProvenance(obj *PVN) *PVN {
+	return rcv.COVARIANCE_PROVENANCE(obj)
+}
+
+/// Provenance of the covariance supplied with this source, carrying
+/// PVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer
+/// gate (CONTROLS.VERIFIED_COVARIANCE_PRODUCERS). Absent when no covariance
+/// producer is stated (operator files keep existing behavior).
 func CQRObjectSourceStart(builder *flatbuffers.Builder) {
-	builder.StartObject(21)
+	builder.StartObject(22)
 }
 func CQRObjectSourceAddOBJECT_ID(builder *flatbuffers.Builder, OBJECT_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(OBJECT_ID), 0)
@@ -587,6 +612,12 @@ func CQRObjectSourceStartDENSITY_SENSITIVITY_KMVector(builder *flatbuffers.Build
 }
 func CQRObjectSourceStartDensitySensitivityKmVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return CQRObjectSourceStartDENSITY_SENSITIVITY_KMVector(builder, numElems)
+}
+func CQRObjectSourceAddCOVARIANCE_PROVENANCE(builder *flatbuffers.Builder, COVARIANCE_PROVENANCE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(21, flatbuffers.UOffsetT(COVARIANCE_PROVENANCE), 0)
+}
+func CQRObjectSourceAddCovarianceProvenance(builder *flatbuffers.Builder, COVARIANCE_PROVENANCE flatbuffers.UOffsetT) {
+	CQRObjectSourceAddCOVARIANCE_PROVENANCE(builder, COVARIANCE_PROVENANCE)
 }
 func CQRObjectSourceEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

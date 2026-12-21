@@ -58,6 +58,14 @@ impl<'a> LDM<'a> {
     pub const VT_ORBITAL_PARAMETERS: ::flatbuffers::VOffsetT = 54;
     pub const VT_BURN_OUT_VECTORS: ::flatbuffers::VOffsetT = 56;
     pub const VT_ID: ::flatbuffers::VOffsetT = 58;
+    pub const VT_CUSTOMER: ::flatbuffers::VOffsetT = 60;
+    pub const VT_PAD: ::flatbuffers::VOffsetT = 62;
+    pub const VT_STATUS_REASON: ::flatbuffers::VOffsetT = 64;
+    pub const VT_SOURCE_URL: ::flatbuffers::VOffsetT = 66;
+    pub const VT_SOURCE_TIMESTAMP: ::flatbuffers::VOffsetT = 68;
+    pub const VT_PREVIOUS_NET: ::flatbuffers::VOffsetT = 70;
+    pub const VT_PREVIOUS_STATUS: ::flatbuffers::VOffsetT = 72;
+    pub const VT_CANONICAL_ID: ::flatbuffers::VOffsetT = 74;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -70,6 +78,14 @@ impl<'a> LDM<'a> {
         args: &'args LDMArgs<'args>
     ) -> ::flatbuffers::WIPOffset<LDM<'bldr>> {
         let mut builder = LDMBuilder::new(_fbb);
+        if let Some(x) = args.CANONICAL_ID { builder.add_CANONICAL_ID(x); }
+        if let Some(x) = args.PREVIOUS_STATUS { builder.add_PREVIOUS_STATUS(x); }
+        if let Some(x) = args.PREVIOUS_NET { builder.add_PREVIOUS_NET(x); }
+        if let Some(x) = args.SOURCE_TIMESTAMP { builder.add_SOURCE_TIMESTAMP(x); }
+        if let Some(x) = args.SOURCE_URL { builder.add_SOURCE_URL(x); }
+        if let Some(x) = args.STATUS_REASON { builder.add_STATUS_REASON(x); }
+        if let Some(x) = args.PAD { builder.add_PAD(x); }
+        if let Some(x) = args.CUSTOMER { builder.add_CUSTOMER(x); }
         if let Some(x) = args.ID { builder.add_ID(x); }
         if let Some(x) = args.BURN_OUT_VECTORS { builder.add_BURN_OUT_VECTORS(x); }
         if let Some(x) = args.ORBITAL_PARAMETERS { builder.add_ORBITAL_PARAMETERS(x); }
@@ -184,6 +200,30 @@ impl<'a> LDM<'a> {
         let ID = self.ID().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let CUSTOMER = self.CUSTOMER().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let PAD = self.PAD().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let STATUS_REASON = self.STATUS_REASON().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SOURCE_URL = self.SOURCE_URL().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SOURCE_TIMESTAMP = self.SOURCE_TIMESTAMP().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let PREVIOUS_NET = self.PREVIOUS_NET().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let PREVIOUS_STATUS = self.PREVIOUS_STATUS().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let CANONICAL_ID = self.CANONICAL_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         LDMT {
             SITE,
             AZIMUTH,
@@ -213,6 +253,14 @@ impl<'a> LDM<'a> {
             ORBITAL_PARAMETERS,
             BURN_OUT_VECTORS,
             ID,
+            CUSTOMER,
+            PAD,
+            STATUS_REASON,
+            SOURCE_URL,
+            SOURCE_TIMESTAMP,
+            PREVIOUS_NET,
+            PREVIOUS_STATUS,
+            CANONICAL_ID,
         }
     }
 
@@ -468,6 +516,83 @@ impl<'a> LDM<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LDM::VT_ID, None)}
     }
+
+    /// Launch customer, as the source names it, when that is not the
+    /// launching agency (AGENCY_NAME). Empty when the source names none.
+    #[inline]
+    pub fn CUSTOMER(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LDM::VT_CUSTOMER, None)}
+    }
+
+    /// Pad designator (SLC-4E, LC-39A). SITE is the place; this is the pad.
+    #[inline]
+    pub fn PAD(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LDM::VT_PAD, None)}
+    }
+
+    /// Why LAUNCH_STATUS changed, in the source's words. Empty when unstated.
+    #[inline]
+    pub fn STATUS_REASON(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LDM::VT_STATUS_REASON, None)}
+    }
+
+    /// Where this status was read. REFERENCES remains the registry record.
+    #[inline]
+    pub fn SOURCE_URL(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LDM::VT_SOURCE_URL, None)}
+    }
+
+    /// When the source stated it, RFC 3339 UTC. Empty when the source has no
+    /// statement time; the ingest provenance still carries when we retrieved it.
+    #[inline]
+    pub fn SOURCE_TIMESTAMP(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LDM::VT_SOURCE_TIMESTAMP, None)}
+    }
+
+    /// NET before this statement. Empty when the source does not name one.
+    #[inline]
+    pub fn PREVIOUS_NET(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LDM::VT_PREVIOUS_NET, None)}
+    }
+
+    /// LAUNCH_STATUS before this statement. Empty when unstated.
+    #[inline]
+    pub fn PREVIOUS_STATUS(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LDM::VT_PREVIOUS_STATUS, None)}
+    }
+
+    /// Identity shared by every source of this launch: slug(provider) /
+    /// slug(vehicle) / slug(mission) / slug(pad). Empty when any part is
+    /// unknown. ID stays the publishing registry's own id; this is what joins
+    /// a later statement to that record.
+    #[inline]
+    pub fn CANONICAL_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LDM::VT_CANONICAL_ID, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for LDM<'_> {
@@ -504,6 +629,14 @@ impl ::flatbuffers::Verifiable for LDM<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("ORBITAL_PARAMETERS", Self::VT_ORBITAL_PARAMETERS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<BOV>>>>("BURN_OUT_VECTORS", Self::VT_BURN_OUT_VECTORS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ID", Self::VT_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CUSTOMER", Self::VT_CUSTOMER, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PAD", Self::VT_PAD, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("STATUS_REASON", Self::VT_STATUS_REASON, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SOURCE_URL", Self::VT_SOURCE_URL, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SOURCE_TIMESTAMP", Self::VT_SOURCE_TIMESTAMP, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PREVIOUS_NET", Self::VT_PREVIOUS_NET, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PREVIOUS_STATUS", Self::VT_PREVIOUS_STATUS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CANONICAL_ID", Self::VT_CANONICAL_ID, false)?
             .finish();
         Ok(())
     }
@@ -538,6 +671,14 @@ pub struct LDMArgs<'a> {
     pub ORBITAL_PARAMETERS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
     pub BURN_OUT_VECTORS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<BOV<'a>>>>>,
     pub ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub CUSTOMER: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PAD: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub STATUS_REASON: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SOURCE_URL: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SOURCE_TIMESTAMP: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PREVIOUS_NET: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PREVIOUS_STATUS: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub CANONICAL_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for LDMArgs<'a> {
@@ -572,6 +713,14 @@ impl<'a> Default for LDMArgs<'a> {
             ORBITAL_PARAMETERS: None,
             BURN_OUT_VECTORS: None,
             ID: None,
+            CUSTOMER: None,
+            PAD: None,
+            STATUS_REASON: None,
+            SOURCE_URL: None,
+            SOURCE_TIMESTAMP: None,
+            PREVIOUS_NET: None,
+            PREVIOUS_STATUS: None,
+            CANONICAL_ID: None,
         }
     }
 }
@@ -723,6 +872,46 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> LDMBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_CUSTOMER(&mut self, CUSTOMER: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LDM::VT_CUSTOMER, CUSTOMER);
+    }
+
+    #[inline]
+    pub fn add_PAD(&mut self, PAD: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LDM::VT_PAD, PAD);
+    }
+
+    #[inline]
+    pub fn add_STATUS_REASON(&mut self, STATUS_REASON: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LDM::VT_STATUS_REASON, STATUS_REASON);
+    }
+
+    #[inline]
+    pub fn add_SOURCE_URL(&mut self, SOURCE_URL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LDM::VT_SOURCE_URL, SOURCE_URL);
+    }
+
+    #[inline]
+    pub fn add_SOURCE_TIMESTAMP(&mut self, SOURCE_TIMESTAMP: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LDM::VT_SOURCE_TIMESTAMP, SOURCE_TIMESTAMP);
+    }
+
+    #[inline]
+    pub fn add_PREVIOUS_NET(&mut self, PREVIOUS_NET: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LDM::VT_PREVIOUS_NET, PREVIOUS_NET);
+    }
+
+    #[inline]
+    pub fn add_PREVIOUS_STATUS(&mut self, PREVIOUS_STATUS: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LDM::VT_PREVIOUS_STATUS, PREVIOUS_STATUS);
+    }
+
+    #[inline]
+    pub fn add_CANONICAL_ID(&mut self, CANONICAL_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LDM::VT_CANONICAL_ID, CANONICAL_ID);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> LDMBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         LDMBuilder {
@@ -769,6 +958,14 @@ impl ::core::fmt::Debug for LDM<'_> {
         ds.field("ORBITAL_PARAMETERS", &self.ORBITAL_PARAMETERS());
         ds.field("BURN_OUT_VECTORS", &self.BURN_OUT_VECTORS());
         ds.field("ID", &self.ID());
+        ds.field("CUSTOMER", &self.CUSTOMER());
+        ds.field("PAD", &self.PAD());
+        ds.field("STATUS_REASON", &self.STATUS_REASON());
+        ds.field("SOURCE_URL", &self.SOURCE_URL());
+        ds.field("SOURCE_TIMESTAMP", &self.SOURCE_TIMESTAMP());
+        ds.field("PREVIOUS_NET", &self.PREVIOUS_NET());
+        ds.field("PREVIOUS_STATUS", &self.PREVIOUS_STATUS());
+        ds.field("CANONICAL_ID", &self.CANONICAL_ID());
         ds.finish()
     }
 }
@@ -804,6 +1001,14 @@ pub struct LDMT {
     pub ORBITAL_PARAMETERS: Option<alloc::vec::Vec<alloc::string::String>>,
     pub BURN_OUT_VECTORS: Option<alloc::vec::Vec<BOVT>>,
     pub ID: Option<alloc::string::String>,
+    pub CUSTOMER: Option<alloc::string::String>,
+    pub PAD: Option<alloc::string::String>,
+    pub STATUS_REASON: Option<alloc::string::String>,
+    pub SOURCE_URL: Option<alloc::string::String>,
+    pub SOURCE_TIMESTAMP: Option<alloc::string::String>,
+    pub PREVIOUS_NET: Option<alloc::string::String>,
+    pub PREVIOUS_STATUS: Option<alloc::string::String>,
+    pub CANONICAL_ID: Option<alloc::string::String>,
 }
 
 impl Default for LDMT {
@@ -837,6 +1042,14 @@ impl Default for LDMT {
             ORBITAL_PARAMETERS: None,
             BURN_OUT_VECTORS: None,
             ID: None,
+            CUSTOMER: None,
+            PAD: None,
+            STATUS_REASON: None,
+            SOURCE_URL: None,
+            SOURCE_TIMESTAMP: None,
+            PREVIOUS_NET: None,
+            PREVIOUS_STATUS: None,
+            CANONICAL_ID: None,
         }
     }
 }
@@ -928,6 +1141,30 @@ impl LDMT {
         let ID = self.ID.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let CUSTOMER = self.CUSTOMER.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let PAD = self.PAD.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let STATUS_REASON = self.STATUS_REASON.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SOURCE_URL = self.SOURCE_URL.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SOURCE_TIMESTAMP = self.SOURCE_TIMESTAMP.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let PREVIOUS_NET = self.PREVIOUS_NET.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let PREVIOUS_STATUS = self.PREVIOUS_STATUS.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let CANONICAL_ID = self.CANONICAL_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         LDM::create(_fbb, &LDMArgs{
             SITE,
             AZIMUTH,
@@ -957,6 +1194,14 @@ impl LDMT {
             ORBITAL_PARAMETERS,
             BURN_OUT_VECTORS,
             ID,
+            CUSTOMER,
+            PAD,
+            STATUS_REASON,
+            SOURCE_URL,
+            SOURCE_TIMESTAMP,
+            PREVIOUS_NET,
+            PREVIOUS_STATUS,
+            CANONICAL_ID,
         })
     }
 }

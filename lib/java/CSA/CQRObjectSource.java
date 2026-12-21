@@ -97,6 +97,14 @@ public final class CQRObjectSource extends com.google.flatbuffers.Table {
   public DoubleVector densitySensitivityKmVector(DoubleVector obj) { int o = __offset(44); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
   public ByteBuffer DENSITY_SENSITIVITY_KMAsByteBuffer() { return __vector_as_bytebuffer(44, 8); }
   public ByteBuffer DENSITY_SENSITIVITY_KMInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 44, 8); }
+  /**
+   * Provenance of the covariance supplied with this source, carrying
+   * PVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer
+   * gate (CONTROLS.VERIFIED_COVARIANCE_PRODUCERS). Absent when no covariance
+   * producer is stated (operator files keep existing behavior).
+   */
+  public PVN COVARIANCE_PROVENANCE() { return COVARIANCE_PROVENANCE(new PVN()); }
+  public PVN COVARIANCE_PROVENANCE(PVN obj) { int o = __offset(46); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createCQRObjectSource(FlatBufferBuilder builder,
       int OBJECT_IDOffset,
@@ -119,11 +127,13 @@ public final class CQRObjectSource extends com.google.flatbuffers.Table {
       double HARD_BODY_RADIUS_M,
       boolean HAS_HARD_BODY_RADIUS_M,
       int CATALOG_ENTRYOffset,
-      int DENSITY_SENSITIVITY_KMOffset) {
-    builder.startTable(21);
+      int DENSITY_SENSITIVITY_KMOffset,
+      int COVARIANCE_PROVENANCEOffset) {
+    builder.startTable(22);
     CQRObjectSource.addHardBodyRadiusM(builder, HARD_BODY_RADIUS_M);
     CQRObjectSource.addApogeeAltitudeM(builder, APOGEE_ALTITUDE_M);
     CQRObjectSource.addPerigeeAltitudeM(builder, PERIGEE_ALTITUDE_M);
+    CQRObjectSource.addCovarianceProvenance(builder, COVARIANCE_PROVENANCEOffset);
     CQRObjectSource.addDensitySensitivityKm(builder, DENSITY_SENSITIVITY_KMOffset);
     CQRObjectSource.addCatalogEntry(builder, CATALOG_ENTRYOffset);
     CQRObjectSource.addSourceEpoch(builder, SOURCE_EPOCHOffset);
@@ -145,7 +155,7 @@ public final class CQRObjectSource extends com.google.flatbuffers.Table {
     return CQRObjectSource.endCQRObjectSource(builder);
   }
 
-  public static void startCQRObjectSource(FlatBufferBuilder builder) { builder.startTable(21); }
+  public static void startCQRObjectSource(FlatBufferBuilder builder) { builder.startTable(22); }
   public static void addObjectId(FlatBufferBuilder builder, int OBJECT_IDOffset) { builder.addOffset(0, OBJECT_IDOffset, 0); }
   public static void addObjectName(FlatBufferBuilder builder, int OBJECT_NAMEOffset) { builder.addOffset(1, OBJECT_NAMEOffset, 0); }
   public static void addNoradCatalogId(FlatBufferBuilder builder, long NORAD_CATALOG_ID) { builder.addInt(2, (int) NORAD_CATALOG_ID, (int) 0L); }
@@ -169,6 +179,7 @@ public final class CQRObjectSource extends com.google.flatbuffers.Table {
   public static void addDensitySensitivityKm(FlatBufferBuilder builder, int DENSITY_SENSITIVITY_KMOffset) { builder.addOffset(20, DENSITY_SENSITIVITY_KMOffset, 0); }
   public static int createDensitySensitivityKmVector(FlatBufferBuilder builder, double[] data) { builder.startVector(8, data.length, 8); for (int i = data.length - 1; i >= 0; i--) builder.addDouble(data[i]); return builder.endVector(); }
   public static void startDensitySensitivityKmVector(FlatBufferBuilder builder, int numElems) { builder.startVector(8, numElems, 8); }
+  public static void addCovarianceProvenance(FlatBufferBuilder builder, int COVARIANCE_PROVENANCEOffset) { builder.addOffset(21, COVARIANCE_PROVENANCEOffset, 0); }
   public static int endCQRObjectSource(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // OBJECT_ID

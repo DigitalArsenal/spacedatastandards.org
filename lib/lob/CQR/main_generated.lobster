@@ -362,13 +362,20 @@ class CQRObjectSource : flatbuffers.handle
         return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 44) + i * 8)
     def DENSITY_SENSITIVITY_KM_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 44)
+    /// Provenance of the covariance supplied with this source, carrying
+    /// PVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer
+    /// gate (CONTROLS.VERIFIED_COVARIANCE_PRODUCERS). Absent when no covariance
+    /// producer is stated (operator files keep existing behavior).
+    def COVARIANCE_PROVENANCE() -> PVN?:
+        let o = flatbuffers.field_table(buf_, pos_, 46)
+        return if o: PVN { buf_, o } else: nil
 
 def GetRootAsCQRObjectSource(buf:string): return CQRObjectSource { buf, flatbuffers.indirect(buf, 0) }
 
 struct CQRObjectSourceBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(21)
+        b_.StartObject(22)
         return this
     def add_OBJECT_ID(OBJECT_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, OBJECT_ID)
@@ -432,6 +439,9 @@ struct CQRObjectSourceBuilder:
         return this
     def add_DENSITY_SENSITIVITY_KM(DENSITY_SENSITIVITY_KM:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(20, DENSITY_SENSITIVITY_KM)
+        return this
+    def add_COVARIANCE_PROVENANCE(COVARIANCE_PROVENANCE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(21, COVARIANCE_PROVENANCE)
         return this
     def end():
         return b_.EndObject()

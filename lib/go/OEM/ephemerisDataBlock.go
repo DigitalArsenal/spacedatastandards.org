@@ -543,8 +543,33 @@ func (rcv *ephemerisDataBlock) OrbitDetermination(obj *OEMOrbitDetermination) *O
 
 /// Orbit determination this block's states descend from; absent when none
 /// is stated.
+/// Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying
+/// PVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer
+/// gate (conjunction-assessment screen_catalog). Absent when no covariance
+/// producer is stated (for example operator files).
+func (rcv *ephemerisDataBlock) COVARIANCE_PROVENANCE(obj *PVN) *PVN {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(PVN)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *ephemerisDataBlock) CovarianceProvenance(obj *PVN) *PVN {
+	return rcv.COVARIANCE_PROVENANCE(obj)
+}
+
+/// Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying
+/// PVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer
+/// gate (conjunction-assessment screen_catalog). Absent when no covariance
+/// producer is stated (for example operator files).
 func ephemerisDataBlockStart(builder *flatbuffers.Builder) {
-	builder.StartObject(22)
+	builder.StartObject(23)
 }
 func ephemerisDataBlockAddCOMMENT(builder *flatbuffers.Builder, COMMENT flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(COMMENT), 0)
@@ -701,6 +726,12 @@ func ephemerisDataBlockAddORBIT_DETERMINATION(builder *flatbuffers.Builder, ORBI
 }
 func ephemerisDataBlockAddOrbitDetermination(builder *flatbuffers.Builder, ORBIT_DETERMINATION flatbuffers.UOffsetT) {
 	ephemerisDataBlockAddORBIT_DETERMINATION(builder, ORBIT_DETERMINATION)
+}
+func ephemerisDataBlockAddCOVARIANCE_PROVENANCE(builder *flatbuffers.Builder, COVARIANCE_PROVENANCE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(22, flatbuffers.UOffsetT(COVARIANCE_PROVENANCE), 0)
+}
+func ephemerisDataBlockAddCovarianceProvenance(builder *flatbuffers.Builder, COVARIANCE_PROVENANCE flatbuffers.UOffsetT) {
+	ephemerisDataBlockAddCOVARIANCE_PROVENANCE(builder, COVARIANCE_PROVENANCE)
 }
 func ephemerisDataBlockEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

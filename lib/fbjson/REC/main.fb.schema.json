@@ -5664,7 +5664,8 @@
         "Basilisk",
         "Maneuver",
         "Flow",
-        "Unspecified"
+        "Unspecified",
+        "DataProxy"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -5756,6 +5757,10 @@
         "Unspecified": {
           "value": 21,
           "description": "No family stated. Sits at the end of the enum rather than at 0 because this enum is append-only and `Sensor` already holds 0; it exists so a record can distinguish \"the provider did not say\" from \"Sensor\". A consumer MUST render an `Unspecified` module as ungrouped, never as a member of any family."
+        },
+        "DataProxy": {
+          "value": 22,
+          "description": "Pass-through data proxy module that fetches upstream bytes on demand without storing records locally (distinct from DataSource ingest)."
         }
       }
     },
@@ -17234,7 +17239,8 @@
         "GEOGRAPHIC_SINGLE_ROOT",
         "WEB_MERCATOR",
         "CUSTOM",
-        "GEOGRAPHIC_TWO_ROOT_BODY"
+        "GEOGRAPHIC_TWO_ROOT_BODY",
+        "POLAR_STEREOGRAPHIC_BODY"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -17262,6 +17268,10 @@
         "GEOGRAPHIC_TWO_ROOT_BODY": {
           "value": 5,
           "description": "Equirectangular geographic scheme on the reference body named by CENTER_NAME, two root tiles at level 0 covering [-180,0] and [0,180] degrees of planetocentric longitude (GEOGRAPHIC_WGS84's addressing, on any body). The body's shape is REFERENCE_RADII_M. Added in 1.191.0."
+        },
+        "POLAR_STEREOGRAPHIC_BODY": {
+          "value": 6,
+          "description": "Square tiles in a polar stereographic plane on the reference sphere of CENTER_NAME's body (REFERENCE_RADII_M, one value R), true scale at the pole: the plane of the polar products a pole's relief is published in, where a geographic tile is a sliver. A point at planetocentric latitude phi and east longitude lambda lies at rho = 2 R tan(45 - |phi|/2), X = rho sin(lambda - lambda0), Y = -s rho cos(lambda - lambda0), with s +1 on a north-pole plane and -1 on a south-pole one (PROJECTION_ORIGIN_LATITUDE_DEG 90 or -90) and lambda0 PROJECTION_CENTRAL_MERIDIAN_DEG (in the south lambda0 runs up the +Y axis, in the north down the -Y axis, as the polar products draw them). The level-0 tile is the square from GRID_ORIGIN_X_M to GRID_ORIGIN_X_M + GRID_ROOT_SIZE_M in X and from GRID_ORIGIN_Y_M - GRID_ROOT_SIZE_M to GRID_ORIGIN_Y_M in Y; each level halves the side. X counts columns toward +X from GRID_ORIGIN_X_M and Y counts rows toward -Y from GRID_ORIGIN_Y_M (ROW_ORIGIN_NORTH true: row 0 is the +Y edge). A tile whose square holds no published relief is not published. Added in 1.191.2."
         }
       }
     },
@@ -17274,7 +17284,8 @@
         "HEIGHTMAP_FLOAT32",
         "RASTER_GEOTIFF",
         "RASTER_RGB_ENCODED",
-        "CUSTOM"
+        "CUSTOM",
+        "HEIGHTMAP_UINT16_TILE_RANGE"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -17306,6 +17317,10 @@
         "CUSTOM": {
           "value": 6,
           "description": "A format this enum does not model; the publisher states it out of band."
+        },
+        "HEIGHTMAP_UINT16_TILE_RANGE": {
+          "value": 7,
+          "description": "Regular grid of GRID_WIDTH x GRID_HEIGHT 16-bit unsigned little-endian posts, row-major from the north-west post (row 0 on the tile's north edge, the +Y edge of a POLAR_STEREOGRAPHIC_BODY tile; the edge posts lie on the tile's edges). A post v is the height MIN_HEIGHT_M + v (MAX_HEIGHT_M - MIN_HEIGHT_M) / 65535 metres above VERTICAL_DATUM, so the tile's own height range sets the step. Added in 1.191.2."
         }
       }
     },
@@ -59530,6 +59545,10 @@
             "Unspecified": {
               "value": 21,
               "description": "No family stated. Sits at the end of the enum rather than at 0 because this enum is append-only and `Sensor` already holds 0; it exists so a record can distinguish \"the provider did not say\" from \"Sensor\". A consumer MUST render an `Unspecified` module as ungrouped, never as a member of any family."
+            },
+            "DataProxy": {
+              "value": 22,
+              "description": "Pass-through data proxy module that fetches upstream bytes on demand without storing records locally (distinct from DataSource ingest)."
             }
           }
         },
@@ -59916,7 +59935,7 @@
         },
         "PRIMARY_CATEGORY": {
           "$ref": "#/definitions/capabilityClass",
-          "description": "The one ratified $CCT category this module is shelved under. This is the\ncategory a storefront capsule, a library shelf and a breadcrumb show when\nexactly one must be chosen. UNSPECIFIED means the publisher did not\nclassify the module; a consumer renders it ungrouped and never guesses.\n\nThis supersedes PLUGIN_TYPE for all storefront, library and search\nsurfaces. PLUGIN_TYPE remains on the wire and is not removed, but its\n`pluginCategory` vocabulary mixes capability families with node-internal\nplumbing, carries a legacy vendor-derived member, holds a real family at\nordinal 0, and admits only one value. Canonical migration, applied by a\npublisher rewriting an old manifest:\nSensor->SENSORS_AND_COVERAGE, Propagator->PROPAGATION,\nRenderer->VISUALIZATION_AND_RENDERING,\nAnalysis->MISSION_DESIGN_AND_ANALYSIS,\nDataSource->DATA_SOURCES_AND_INGEST, EW->ELECTRONIC_WARFARE,\nComms->RF_AND_COMMUNICATIONS, Physics->SPACE_ENVIRONMENT,\nShader->VISUALIZATION_AND_RENDERING, Parser->DATA_SOURCES_AND_INGEST,\nValidator->DATA_VALIDATION_AND_QUALITY, Interpolator->PROPAGATION,\nExporter->DATA_SOURCES_AND_INGEST, Foundation->FOUNDATION_AND_MATH,\nInfrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,\nStorefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,\nBasilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,\nFlow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED.\nThe mapping is one-way: PRIMARY_CATEGORY is never back-derived into\nPLUGIN_TYPE.",
+          "description": "The one ratified $CCT category this module is shelved under. This is the\ncategory a storefront capsule, a library shelf and a breadcrumb show when\nexactly one must be chosen. UNSPECIFIED means the publisher did not\nclassify the module; a consumer renders it ungrouped and never guesses.\n\nThis supersedes PLUGIN_TYPE for all storefront, library and search\nsurfaces. PLUGIN_TYPE remains on the wire and is not removed, but its\n`pluginCategory` vocabulary mixes capability families with node-internal\nplumbing, carries a legacy vendor-derived member, holds a real family at\nordinal 0, and admits only one value. Canonical migration, applied by a\npublisher rewriting an old manifest:\nSensor->SENSORS_AND_COVERAGE, Propagator->PROPAGATION,\nRenderer->VISUALIZATION_AND_RENDERING,\nAnalysis->MISSION_DESIGN_AND_ANALYSIS,\nDataSource->DATA_SOURCES_AND_INGEST, EW->ELECTRONIC_WARFARE,\nComms->RF_AND_COMMUNICATIONS, Physics->SPACE_ENVIRONMENT,\nShader->VISUALIZATION_AND_RENDERING, Parser->DATA_SOURCES_AND_INGEST,\nValidator->DATA_VALIDATION_AND_QUALITY, Interpolator->PROPAGATION,\nExporter->DATA_SOURCES_AND_INGEST, Foundation->FOUNDATION_AND_MATH,\nInfrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,\nStorefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,\nBasilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,\nFlow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED,\nDataProxy->DATA_SOURCES_AND_INGEST.\nThe mapping is one-way: PRIMARY_CATEGORY is never back-derived into\nPLUGIN_TYPE.",
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "ubyte",
           "x-flatbuffer-enum-values": {
@@ -84418,6 +84437,11 @@
           "$ref": "#/definitions/OEMOrbitDetermination",
           "description": "Orbit determination this block's states descend from; absent when none\nis stated.",
           "x-flatbuffer-type": "OEMOrbitDetermination"
+        },
+        "COVARIANCE_PROVENANCE": {
+          "$ref": "#/definitions/PVN",
+          "description": "Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (conjunction-assessment screen_catalog). Absent when no covariance\nproducer is stated (for example operator files).",
+          "x-flatbuffer-type": "PVN"
         }
       },
       "additionalProperties": false
@@ -87832,6 +87856,11 @@
           },
           "description": "Optional position sensitivity to a unit dimensionless log-density shift\n(dr/ds) in EVALUATION_FRAME, 3 doubles in km. Empty when absent.",
           "x-flatbuffer-type": "[double]"
+        },
+        "COVARIANCE_PROVENANCE": {
+          "$ref": "#/definitions/PVN",
+          "description": "Provenance of the covariance supplied with this source, carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (CONTROLS.VERIFIED_COVARIANCE_PRODUCERS). Absent when no covariance\nproducer is stated (operator files keep existing behavior).",
+          "x-flatbuffer-type": "PVN"
         }
       },
       "required": [
@@ -101748,6 +101777,10 @@
             "GEOGRAPHIC_TWO_ROOT_BODY": {
               "value": 5,
               "description": "Equirectangular geographic scheme on the reference body named by CENTER_NAME, two root tiles at level 0 covering [-180,0] and [0,180] degrees of planetocentric longitude (GEOGRAPHIC_WGS84's addressing, on any body). The body's shape is REFERENCE_RADII_M. Added in 1.191.0."
+            },
+            "POLAR_STEREOGRAPHIC_BODY": {
+              "value": 6,
+              "description": "Square tiles in a polar stereographic plane on the reference sphere of CENTER_NAME's body (REFERENCE_RADII_M, one value R), true scale at the pole: the plane of the polar products a pole's relief is published in, where a geographic tile is a sliver. A point at planetocentric latitude phi and east longitude lambda lies at rho = 2 R tan(45 - |phi|/2), X = rho sin(lambda - lambda0), Y = -s rho cos(lambda - lambda0), with s +1 on a north-pole plane and -1 on a south-pole one (PROJECTION_ORIGIN_LATITUDE_DEG 90 or -90) and lambda0 PROJECTION_CENTRAL_MERIDIAN_DEG (in the south lambda0 runs up the +Y axis, in the north down the -Y axis, as the polar products draw them). The level-0 tile is the square from GRID_ORIGIN_X_M to GRID_ORIGIN_X_M + GRID_ROOT_SIZE_M in X and from GRID_ORIGIN_Y_M - GRID_ROOT_SIZE_M to GRID_ORIGIN_Y_M in Y; each level halves the side. X counts columns toward +X from GRID_ORIGIN_X_M and Y counts rows toward -Y from GRID_ORIGIN_Y_M (ROW_ORIGIN_NORTH true: row 0 is the +Y edge). A tile whose square holds no published relief is not published. Added in 1.191.2."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -101781,7 +101814,7 @@
         },
         "WEST_DEG": {
           "type": "number",
-          "description": "Western extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (WGS 84 for EARTH; planetocentric for any other body).",
+          "description": "Western extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (WGS 84 for EARTH; planetocentric for any other body). For a\nPOLAR_STEREOGRAPHIC_BODY tile the four extents are its latitude and\nlongitude envelope: -180 to 180 when it holds the pole or crosses the\n180 degree meridian.",
           "x-flatbuffer-type": "double"
         },
         "SOUTH_DEG": {
@@ -101842,6 +101875,10 @@
             "CUSTOM": {
               "value": 6,
               "description": "A format this enum does not model; the publisher states it out of band."
+            },
+            "HEIGHTMAP_UINT16_TILE_RANGE": {
+              "value": 7,
+              "description": "Regular grid of GRID_WIDTH x GRID_HEIGHT 16-bit unsigned little-endian posts, row-major from the north-west post (row 0 on the tile's north edge, the +Y edge of a POLAR_STEREOGRAPHIC_BODY tile; the edge posts lie on the tile's edges). A post v is the height MIN_HEIGHT_M + v (MAX_HEIGHT_M - MIN_HEIGHT_M) / 65535 metres above VERTICAL_DATUM, so the tile's own height range sets the step. Added in 1.191.2."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -102132,6 +102169,31 @@
           "maximum": 255,
           "description": "Number of azimuth sectors in HORIZON_ELEVATIONS (0 when it is absent).",
           "x-flatbuffer-type": "uint8"
+        },
+        "PROJECTION_ORIGIN_LATITUDE_DEG": {
+          "type": "number",
+          "description": "Latitude of the pole a POLAR_STEREOGRAPHIC_BODY plane is centred on,\ndecimal degrees: 90 or -90. Added in 1.191.2.",
+          "x-flatbuffer-type": "double"
+        },
+        "PROJECTION_CENTRAL_MERIDIAN_DEG": {
+          "type": "number",
+          "description": "East longitude, decimal degrees, of the meridian along the plane's Y\naxis (lambda0 of POLAR_STEREOGRAPHIC_BODY). Added in 1.191.2.",
+          "x-flatbuffer-type": "double"
+        },
+        "GRID_ORIGIN_X_M": {
+          "type": "number",
+          "description": "Plane X of the level-0 tile's west (-X) edge, metres. Added in 1.191.2.",
+          "x-flatbuffer-type": "double"
+        },
+        "GRID_ORIGIN_Y_M": {
+          "type": "number",
+          "description": "Plane Y of the level-0 tile's north (+Y) edge, metres. Added in 1.191.2.",
+          "x-flatbuffer-type": "double"
+        },
+        "GRID_ROOT_SIZE_M": {
+          "type": "number",
+          "description": "Side of the level-0 tile's square in the plane, metres; a level-L tile's\nside is GRID_ROOT_SIZE_M / 2^L. Added in 1.191.2.",
+          "x-flatbuffer-type": "double"
         }
       },
       "required": [
@@ -126106,6 +126168,46 @@
           "type": "string",
           "description": "APPENDED. Stable identifier of this launch in the registry that\npublished it; unchanged when the launch time or status changes.",
           "x-flatbuffer-type": "string"
+        },
+        "CUSTOMER": {
+          "type": "string",
+          "description": "Launch customer, as the source names it, when that is not the\nlaunching agency (AGENCY_NAME). Empty when the source names none.",
+          "x-flatbuffer-type": "string"
+        },
+        "PAD": {
+          "type": "string",
+          "description": "Pad designator (SLC-4E, LC-39A). SITE is the place; this is the pad.",
+          "x-flatbuffer-type": "string"
+        },
+        "STATUS_REASON": {
+          "type": "string",
+          "description": "Why LAUNCH_STATUS changed, in the source's words. Empty when unstated.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_URL": {
+          "type": "string",
+          "description": "Where this status was read. REFERENCES remains the registry record.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_TIMESTAMP": {
+          "type": "string",
+          "description": "When the source stated it, RFC 3339 UTC. Empty when the source has no\nstatement time; the ingest provenance still carries when we retrieved it.",
+          "x-flatbuffer-type": "string"
+        },
+        "PREVIOUS_NET": {
+          "type": "string",
+          "description": "NET before this statement. Empty when the source does not name one.",
+          "x-flatbuffer-type": "string"
+        },
+        "PREVIOUS_STATUS": {
+          "type": "string",
+          "description": "LAUNCH_STATUS before this statement. Empty when unstated.",
+          "x-flatbuffer-type": "string"
+        },
+        "CANONICAL_ID": {
+          "type": "string",
+          "description": "Identity shared by every source of this launch: slug(provider) /\nslug(vehicle) / slug(mission) / slug(pad). Empty when any part is\nunknown. ID stays the publishing registry's own id; this is what joins\na later statement to that record.",
+          "x-flatbuffer-type": "string"
         }
       },
       "additionalProperties": false
@@ -146656,6 +146758,10 @@
             "Unspecified": {
               "value": 21,
               "description": "No family stated. Sits at the end of the enum rather than at 0 because this enum is append-only and `Sensor` already holds 0; it exists so a record can distinguish \"the provider did not say\" from \"Sensor\". A consumer MUST render an `Unspecified` module as ungrouped, never as a member of any family."
+            },
+            "DataProxy": {
+              "value": 22,
+              "description": "Pass-through data proxy module that fetches upstream bytes on demand without storing records locally (distinct from DataSource ingest)."
             }
           },
           "x-flatbuffer-default": "Unspecified"
@@ -158115,6 +158221,24 @@
           "description": "Camera distance from the centered body's center, in multiples of its\nlargest radius, below which the body's orbit is hidden; the orbit fades in\nbetween 0.8 and 1.2 times that distance; 0 never hides it. Read before\nORBIT_HIDE_KM when both are set.",
           "x-flatbuffer-type": "double",
           "x-flatbuffer-default": "nan"
+        },
+        "SHOW_ARTIFICIAL_SATELLITES": {
+          "$ref": "#/definitions/scnToggle",
+          "description": "The body's artificial satellites that the scenario does not hold, the\nrest of the application's catalog, are drawn. This switch never hides the\nscenario's own references.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSET": {
+              "value": 0
+            },
+            "OFF": {
+              "value": 1
+            },
+            "ON": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "UNSET"
         }
       },
       "additionalProperties": false
@@ -173188,6 +173312,10 @@
             "GEOGRAPHIC_TWO_ROOT_BODY": {
               "value": 5,
               "description": "Equirectangular geographic scheme on the reference body named by CENTER_NAME, two root tiles at level 0 covering [-180,0] and [0,180] degrees of planetocentric longitude (GEOGRAPHIC_WGS84's addressing, on any body). The body's shape is REFERENCE_RADII_M. Added in 1.191.0."
+            },
+            "POLAR_STEREOGRAPHIC_BODY": {
+              "value": 6,
+              "description": "Square tiles in a polar stereographic plane on the reference sphere of CENTER_NAME's body (REFERENCE_RADII_M, one value R), true scale at the pole: the plane of the polar products a pole's relief is published in, where a geographic tile is a sliver. A point at planetocentric latitude phi and east longitude lambda lies at rho = 2 R tan(45 - |phi|/2), X = rho sin(lambda - lambda0), Y = -s rho cos(lambda - lambda0), with s +1 on a north-pole plane and -1 on a south-pole one (PROJECTION_ORIGIN_LATITUDE_DEG 90 or -90) and lambda0 PROJECTION_CENTRAL_MERIDIAN_DEG (in the south lambda0 runs up the +Y axis, in the north down the -Y axis, as the polar products draw them). The level-0 tile is the square from GRID_ORIGIN_X_M to GRID_ORIGIN_X_M + GRID_ROOT_SIZE_M in X and from GRID_ORIGIN_Y_M - GRID_ROOT_SIZE_M to GRID_ORIGIN_Y_M in Y; each level halves the side. X counts columns toward +X from GRID_ORIGIN_X_M and Y counts rows toward -Y from GRID_ORIGIN_Y_M (ROW_ORIGIN_NORTH true: row 0 is the +Y edge). A tile whose square holds no published relief is not published. Added in 1.191.2."
             }
           }
         },

@@ -95,6 +95,9 @@ const (
 	/// consumer MUST render an `Unspecified` module as ungrouped, never as a
 	/// member of any family.
 	pluginCategoryUnspecified    pluginCategory = 21
+	/// Pass-through data proxy module that fetches upstream bytes on demand
+	/// without storing records locally (distinct from DataSource ingest).
+	pluginCategoryDataProxy      pluginCategory = 22
 )
 
 var EnumNamespluginCategory = map[pluginCategory]string{
@@ -120,6 +123,7 @@ var EnumNamespluginCategory = map[pluginCategory]string{
 	pluginCategoryManeuver:       "Maneuver",
 	pluginCategoryFlow:           "Flow",
 	pluginCategoryUnspecified:    "Unspecified",
+	pluginCategoryDataProxy:      "DataProxy",
 }
 
 var EnumValuespluginCategory = map[string]pluginCategory{
@@ -145,6 +149,7 @@ var EnumValuespluginCategory = map[string]pluginCategory{
 	"Maneuver":       pluginCategoryManeuver,
 	"Flow":           pluginCategoryFlow,
 	"Unspecified":    pluginCategoryUnspecified,
+	"DataProxy":      pluginCategoryDataProxy,
 }
 
 func (v pluginCategory) String() string {

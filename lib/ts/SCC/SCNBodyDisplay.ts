@@ -276,8 +276,18 @@ ORBIT_HIDE_RADII():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
+/**
+ * The body's artificial satellites that the scenario does not hold, the
+ * rest of the application's catalog, are drawn. This switch never hides the
+ * scenario's own references.
+ */
+SHOW_ARTIFICIAL_SATELLITES():scnToggle {
+  const offset = this.bb!.__offset(this.bb_pos, 62);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : scnToggle.UNSET;
+}
+
 static startSCNBodyDisplay(builder:flatbuffers.Builder) {
-  builder.startObject(29);
+  builder.startObject(30);
 }
 
 static addNaifId(builder:flatbuffers.Builder, NAIF_ID:number) {
@@ -396,12 +406,16 @@ static addOrbitHideRadii(builder:flatbuffers.Builder, ORBIT_HIDE_RADII:number) {
   builder.addFieldFloat64(28, ORBIT_HIDE_RADII, NaN);
 }
 
+static addShowArtificialSatellites(builder:flatbuffers.Builder, SHOW_ARTIFICIAL_SATELLITES:scnToggle) {
+  builder.addFieldInt8(29, SHOW_ARTIFICIAL_SATELLITES, scnToggle.UNSET);
+}
+
 static endSCNBodyDisplay(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createSCNBodyDisplay(builder:flatbuffers.Builder, NAIF_ID:number, SHOW:scnToggle, SHOW_ORBIT:scnToggle, SHOW_LABEL:scnToggle, ORBIT_HIDE_KM:number, INERTIAL_FRAME:scnToggle, TERRAIN:scnToggle, WATER:scnToggle, LIGHTING:scnToggle, GRID_SYSTEMOffset:flatbuffers.Offset, GRID_LABELS:scnToggle, GRID_OPACITY:number, GRID_LABEL_OPACITY:number, GRID_COLOROffset:flatbuffers.Offset, GRID_LABEL_COLOROffset:flatbuffers.Offset, GRID_COORDINATESOffset:flatbuffers.Offset, SHOW_AXES:scnToggle, AXES_FRAMEOffset:flatbuffers.Offset, AXES_LENGTH_RADII:number, AXES_ARROWS:scnToggle, AXES_THICKNESS:number, PLANE_FRAMEOffset:flatbuffers.Offset, PLANE_XY:scnToggle, PLANE_XZ:scnToggle, PLANE_YZ:scnToggle, PLANE_STYLEOffset:flatbuffers.Offset, PLANE_OPACITY:number, PLANE_SIZE_RADII:number, ORBIT_HIDE_RADII:number):flatbuffers.Offset {
+static createSCNBodyDisplay(builder:flatbuffers.Builder, NAIF_ID:number, SHOW:scnToggle, SHOW_ORBIT:scnToggle, SHOW_LABEL:scnToggle, ORBIT_HIDE_KM:number, INERTIAL_FRAME:scnToggle, TERRAIN:scnToggle, WATER:scnToggle, LIGHTING:scnToggle, GRID_SYSTEMOffset:flatbuffers.Offset, GRID_LABELS:scnToggle, GRID_OPACITY:number, GRID_LABEL_OPACITY:number, GRID_COLOROffset:flatbuffers.Offset, GRID_LABEL_COLOROffset:flatbuffers.Offset, GRID_COORDINATESOffset:flatbuffers.Offset, SHOW_AXES:scnToggle, AXES_FRAMEOffset:flatbuffers.Offset, AXES_LENGTH_RADII:number, AXES_ARROWS:scnToggle, AXES_THICKNESS:number, PLANE_FRAMEOffset:flatbuffers.Offset, PLANE_XY:scnToggle, PLANE_XZ:scnToggle, PLANE_YZ:scnToggle, PLANE_STYLEOffset:flatbuffers.Offset, PLANE_OPACITY:number, PLANE_SIZE_RADII:number, ORBIT_HIDE_RADII:number, SHOW_ARTIFICIAL_SATELLITES:scnToggle):flatbuffers.Offset {
   SCNBodyDisplay.startSCNBodyDisplay(builder);
   SCNBodyDisplay.addNaifId(builder, NAIF_ID);
   SCNBodyDisplay.addShow(builder, SHOW);
@@ -432,6 +446,7 @@ static createSCNBodyDisplay(builder:flatbuffers.Builder, NAIF_ID:number, SHOW:sc
   SCNBodyDisplay.addPlaneOpacity(builder, PLANE_OPACITY);
   SCNBodyDisplay.addPlaneSizeRadii(builder, PLANE_SIZE_RADII);
   SCNBodyDisplay.addOrbitHideRadii(builder, ORBIT_HIDE_RADII);
+  SCNBodyDisplay.addShowArtificialSatellites(builder, SHOW_ARTIFICIAL_SATELLITES);
   return SCNBodyDisplay.endSCNBodyDisplay(builder);
 }
 
@@ -465,7 +480,8 @@ unpack(): SCNBodyDisplayT {
     this.PLANE_STYLE(),
     this.PLANE_OPACITY(),
     this.PLANE_SIZE_RADII(),
-    this.ORBIT_HIDE_RADII()
+    this.ORBIT_HIDE_RADII(),
+    this.SHOW_ARTIFICIAL_SATELLITES()
   );
 }
 
@@ -500,6 +516,7 @@ unpackTo(_o: SCNBodyDisplayT): void {
   _o.PLANE_OPACITY = this.PLANE_OPACITY();
   _o.PLANE_SIZE_RADII = this.PLANE_SIZE_RADII();
   _o.ORBIT_HIDE_RADII = this.ORBIT_HIDE_RADII();
+  _o.SHOW_ARTIFICIAL_SATELLITES = this.SHOW_ARTIFICIAL_SATELLITES();
 }
 }
 
@@ -533,7 +550,8 @@ constructor(
   public PLANE_STYLE: string|Uint8Array|null = null,
   public PLANE_OPACITY: number = NaN,
   public PLANE_SIZE_RADII: number = NaN,
-  public ORBIT_HIDE_RADII: number = NaN
+  public ORBIT_HIDE_RADII: number = NaN,
+  public SHOW_ARTIFICIAL_SATELLITES: scnToggle = scnToggle.UNSET
 ){}
 
 
@@ -575,7 +593,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     PLANE_STYLE,
     this.PLANE_OPACITY,
     this.PLANE_SIZE_RADII,
-    this.ORBIT_HIDE_RADII
+    this.ORBIT_HIDE_RADII,
+    this.SHOW_ARTIFICIAL_SATELLITES
   );
 }
 }

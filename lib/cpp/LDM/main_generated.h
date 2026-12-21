@@ -53,7 +53,15 @@ struct LDM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_COLA_POINTS_OF_CONTACT = 52,
     VT_ORBITAL_PARAMETERS = 54,
     VT_BURN_OUT_VECTORS = 56,
-    VT_ID = 58
+    VT_ID = 58,
+    VT_CUSTOMER = 60,
+    VT_PAD = 62,
+    VT_STATUS_REASON = 64,
+    VT_SOURCE_URL = 66,
+    VT_SOURCE_TIMESTAMP = 68,
+    VT_PREVIOUS_NET = 70,
+    VT_PREVIOUS_STATUS = 72,
+    VT_CANONICAL_ID = 74
   };
   /// Launch Site Information
   const SIT *SITE() const {
@@ -168,6 +176,43 @@ struct LDM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *ID() const {
     return GetPointer<const ::flatbuffers::String *>(VT_ID);
   }
+  /// Launch customer, as the source names it, when that is not the
+  /// launching agency (AGENCY_NAME). Empty when the source names none.
+  const ::flatbuffers::String *CUSTOMER() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_CUSTOMER);
+  }
+  /// Pad designator (SLC-4E, LC-39A). SITE is the place; this is the pad.
+  const ::flatbuffers::String *PAD() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PAD);
+  }
+  /// Why LAUNCH_STATUS changed, in the source's words. Empty when unstated.
+  const ::flatbuffers::String *STATUS_REASON() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_STATUS_REASON);
+  }
+  /// Where this status was read. REFERENCES remains the registry record.
+  const ::flatbuffers::String *SOURCE_URL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SOURCE_URL);
+  }
+  /// When the source stated it, RFC 3339 UTC. Empty when the source has no
+  /// statement time; the ingest provenance still carries when we retrieved it.
+  const ::flatbuffers::String *SOURCE_TIMESTAMP() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SOURCE_TIMESTAMP);
+  }
+  /// NET before this statement. Empty when the source does not name one.
+  const ::flatbuffers::String *PREVIOUS_NET() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PREVIOUS_NET);
+  }
+  /// LAUNCH_STATUS before this statement. Empty when unstated.
+  const ::flatbuffers::String *PREVIOUS_STATUS() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PREVIOUS_STATUS);
+  }
+  /// Identity shared by every source of this launch: slug(provider) /
+  /// slug(vehicle) / slug(mission) / slug(pad). Empty when any part is
+  /// unknown. ID stays the publishing registry's own id; this is what joins
+  /// a later statement to that record.
+  const ::flatbuffers::String *CANONICAL_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_CANONICAL_ID);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -237,6 +282,22 @@ struct LDM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVectorOfTables(BURN_OUT_VECTORS()) &&
            VerifyOffset(verifier, VT_ID) &&
            verifier.VerifyString(ID()) &&
+           VerifyOffset(verifier, VT_CUSTOMER) &&
+           verifier.VerifyString(CUSTOMER()) &&
+           VerifyOffset(verifier, VT_PAD) &&
+           verifier.VerifyString(PAD()) &&
+           VerifyOffset(verifier, VT_STATUS_REASON) &&
+           verifier.VerifyString(STATUS_REASON()) &&
+           VerifyOffset(verifier, VT_SOURCE_URL) &&
+           verifier.VerifyString(SOURCE_URL()) &&
+           VerifyOffset(verifier, VT_SOURCE_TIMESTAMP) &&
+           verifier.VerifyString(SOURCE_TIMESTAMP()) &&
+           VerifyOffset(verifier, VT_PREVIOUS_NET) &&
+           verifier.VerifyString(PREVIOUS_NET()) &&
+           VerifyOffset(verifier, VT_PREVIOUS_STATUS) &&
+           verifier.VerifyString(PREVIOUS_STATUS()) &&
+           VerifyOffset(verifier, VT_CANONICAL_ID) &&
+           verifier.VerifyString(CANONICAL_ID()) &&
            verifier.EndTable();
   }
 };
@@ -329,6 +390,30 @@ struct LDMBuilder {
   void add_ID(::flatbuffers::Offset<::flatbuffers::String> ID) {
     fbb_.AddOffset(LDM::VT_ID, ID);
   }
+  void add_CUSTOMER(::flatbuffers::Offset<::flatbuffers::String> CUSTOMER) {
+    fbb_.AddOffset(LDM::VT_CUSTOMER, CUSTOMER);
+  }
+  void add_PAD(::flatbuffers::Offset<::flatbuffers::String> PAD) {
+    fbb_.AddOffset(LDM::VT_PAD, PAD);
+  }
+  void add_STATUS_REASON(::flatbuffers::Offset<::flatbuffers::String> STATUS_REASON) {
+    fbb_.AddOffset(LDM::VT_STATUS_REASON, STATUS_REASON);
+  }
+  void add_SOURCE_URL(::flatbuffers::Offset<::flatbuffers::String> SOURCE_URL) {
+    fbb_.AddOffset(LDM::VT_SOURCE_URL, SOURCE_URL);
+  }
+  void add_SOURCE_TIMESTAMP(::flatbuffers::Offset<::flatbuffers::String> SOURCE_TIMESTAMP) {
+    fbb_.AddOffset(LDM::VT_SOURCE_TIMESTAMP, SOURCE_TIMESTAMP);
+  }
+  void add_PREVIOUS_NET(::flatbuffers::Offset<::flatbuffers::String> PREVIOUS_NET) {
+    fbb_.AddOffset(LDM::VT_PREVIOUS_NET, PREVIOUS_NET);
+  }
+  void add_PREVIOUS_STATUS(::flatbuffers::Offset<::flatbuffers::String> PREVIOUS_STATUS) {
+    fbb_.AddOffset(LDM::VT_PREVIOUS_STATUS, PREVIOUS_STATUS);
+  }
+  void add_CANONICAL_ID(::flatbuffers::Offset<::flatbuffers::String> CANONICAL_ID) {
+    fbb_.AddOffset(LDM::VT_CANONICAL_ID, CANONICAL_ID);
+  }
   explicit LDMBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -369,8 +454,24 @@ inline ::flatbuffers::Offset<LDM> CreateLDM(
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<EPM>>> COLA_POINTS_OF_CONTACT = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> ORBITAL_PARAMETERS = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<BOV>>> BURN_OUT_VECTORS = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> ID = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> CUSTOMER = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PAD = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> STATUS_REASON = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SOURCE_URL = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SOURCE_TIMESTAMP = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PREVIOUS_NET = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PREVIOUS_STATUS = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> CANONICAL_ID = 0) {
   LDMBuilder builder_(_fbb);
+  builder_.add_CANONICAL_ID(CANONICAL_ID);
+  builder_.add_PREVIOUS_STATUS(PREVIOUS_STATUS);
+  builder_.add_PREVIOUS_NET(PREVIOUS_NET);
+  builder_.add_SOURCE_TIMESTAMP(SOURCE_TIMESTAMP);
+  builder_.add_SOURCE_URL(SOURCE_URL);
+  builder_.add_STATUS_REASON(STATUS_REASON);
+  builder_.add_PAD(PAD);
+  builder_.add_CUSTOMER(CUSTOMER);
   builder_.add_ID(ID);
   builder_.add_BURN_OUT_VECTORS(BURN_OUT_VECTORS);
   builder_.add_ORBITAL_PARAMETERS(ORBITAL_PARAMETERS);
@@ -431,7 +532,15 @@ inline ::flatbuffers::Offset<LDM> CreateLDMDirect(
     const std::vector<::flatbuffers::Offset<EPM>> *COLA_POINTS_OF_CONTACT = nullptr,
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *ORBITAL_PARAMETERS = nullptr,
     const std::vector<::flatbuffers::Offset<BOV>> *BURN_OUT_VECTORS = nullptr,
-    const char *ID = nullptr) {
+    const char *ID = nullptr,
+    const char *CUSTOMER = nullptr,
+    const char *PAD = nullptr,
+    const char *STATUS_REASON = nullptr,
+    const char *SOURCE_URL = nullptr,
+    const char *SOURCE_TIMESTAMP = nullptr,
+    const char *PREVIOUS_NET = nullptr,
+    const char *PREVIOUS_STATUS = nullptr,
+    const char *CANONICAL_ID = nullptr) {
   auto REFERENCES__ = REFERENCES ? _fbb.CreateString(REFERENCES) : 0;
   auto AGENCY_NAME__ = AGENCY_NAME ? _fbb.CreateString(AGENCY_NAME) : 0;
   auto POINTS_OF_CONTACT__ = POINTS_OF_CONTACT ? _fbb.CreateVector<::flatbuffers::Offset<EPM>>(*POINTS_OF_CONTACT) : 0;
@@ -457,6 +566,14 @@ inline ::flatbuffers::Offset<LDM> CreateLDMDirect(
   auto ORBITAL_PARAMETERS__ = ORBITAL_PARAMETERS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*ORBITAL_PARAMETERS) : 0;
   auto BURN_OUT_VECTORS__ = BURN_OUT_VECTORS ? _fbb.CreateVector<::flatbuffers::Offset<BOV>>(*BURN_OUT_VECTORS) : 0;
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
+  auto CUSTOMER__ = CUSTOMER ? _fbb.CreateString(CUSTOMER) : 0;
+  auto PAD__ = PAD ? _fbb.CreateString(PAD) : 0;
+  auto STATUS_REASON__ = STATUS_REASON ? _fbb.CreateString(STATUS_REASON) : 0;
+  auto SOURCE_URL__ = SOURCE_URL ? _fbb.CreateString(SOURCE_URL) : 0;
+  auto SOURCE_TIMESTAMP__ = SOURCE_TIMESTAMP ? _fbb.CreateString(SOURCE_TIMESTAMP) : 0;
+  auto PREVIOUS_NET__ = PREVIOUS_NET ? _fbb.CreateString(PREVIOUS_NET) : 0;
+  auto PREVIOUS_STATUS__ = PREVIOUS_STATUS ? _fbb.CreateString(PREVIOUS_STATUS) : 0;
+  auto CANONICAL_ID__ = CANONICAL_ID ? _fbb.CreateString(CANONICAL_ID) : 0;
   return CreateLDM(
       _fbb,
       SITE,
@@ -486,7 +603,15 @@ inline ::flatbuffers::Offset<LDM> CreateLDMDirect(
       COLA_POINTS_OF_CONTACT__,
       ORBITAL_PARAMETERS__,
       BURN_OUT_VECTORS__,
-      ID__);
+      ID__,
+      CUSTOMER__,
+      PAD__,
+      STATUS_REASON__,
+      SOURCE_URL__,
+      SOURCE_TIMESTAMP__,
+      PREVIOUS_NET__,
+      PREVIOUS_STATUS__,
+      CANONICAL_ID__);
 }
 
 inline const LDM *GetLDM(const void *buf) {

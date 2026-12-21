@@ -158,6 +158,51 @@ export declare class LDM implements flatbuffers.IUnpackableObject<LDMT> {
      */
     ID(): string | null;
     ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Launch customer, as the source names it, when that is not the
+     * launching agency (AGENCY_NAME). Empty when the source names none.
+     */
+    CUSTOMER(): string | null;
+    CUSTOMER(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Pad designator (SLC-4E, LC-39A). SITE is the place; this is the pad.
+     */
+    PAD(): string | null;
+    PAD(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Why LAUNCH_STATUS changed, in the source's words. Empty when unstated.
+     */
+    STATUS_REASON(): string | null;
+    STATUS_REASON(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Where this status was read. REFERENCES remains the registry record.
+     */
+    SOURCE_URL(): string | null;
+    SOURCE_URL(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * When the source stated it, RFC 3339 UTC. Empty when the source has no
+     * statement time; the ingest provenance still carries when we retrieved it.
+     */
+    SOURCE_TIMESTAMP(): string | null;
+    SOURCE_TIMESTAMP(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * NET before this statement. Empty when the source does not name one.
+     */
+    PREVIOUS_NET(): string | null;
+    PREVIOUS_NET(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * LAUNCH_STATUS before this statement. Empty when unstated.
+     */
+    PREVIOUS_STATUS(): string | null;
+    PREVIOUS_STATUS(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Identity shared by every source of this launch: slug(provider) /
+     * slug(vehicle) / slug(mission) / slug(pad). Empty when any part is
+     * unknown. ID stays the publishing registry's own id; this is what joins
+     * a later statement to that record.
+     */
+    CANONICAL_ID(): string | null;
+    CANONICAL_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     static startLDM(builder: flatbuffers.Builder): void;
     static addSite(builder: flatbuffers.Builder, SITEOffset: flatbuffers.Offset): void;
     static addAzimuth(builder: flatbuffers.Builder, AZIMUTH: number): void;
@@ -209,6 +254,14 @@ export declare class LDM implements flatbuffers.IUnpackableObject<LDMT> {
     static createBurnOutVectorsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startBurnOutVectorsVector(builder: flatbuffers.Builder, numElems: number): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
+    static addCustomer(builder: flatbuffers.Builder, CUSTOMEROffset: flatbuffers.Offset): void;
+    static addPad(builder: flatbuffers.Builder, PADOffset: flatbuffers.Offset): void;
+    static addStatusReason(builder: flatbuffers.Builder, STATUS_REASONOffset: flatbuffers.Offset): void;
+    static addSourceUrl(builder: flatbuffers.Builder, SOURCE_URLOffset: flatbuffers.Offset): void;
+    static addSourceTimestamp(builder: flatbuffers.Builder, SOURCE_TIMESTAMPOffset: flatbuffers.Offset): void;
+    static addPreviousNet(builder: flatbuffers.Builder, PREVIOUS_NETOffset: flatbuffers.Offset): void;
+    static addPreviousStatus(builder: flatbuffers.Builder, PREVIOUS_STATUSOffset: flatbuffers.Offset): void;
+    static addCanonicalId(builder: flatbuffers.Builder, CANONICAL_IDOffset: flatbuffers.Offset): void;
     static endLDM(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishLDMBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedLDMBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -244,7 +297,15 @@ export declare class LDMT implements flatbuffers.IGeneratedObject {
     ORBITAL_PARAMETERS: (string)[];
     BURN_OUT_VECTORS: (BOVT)[];
     ID: string | Uint8Array | null;
-    constructor(SITE?: SITT | null, AZIMUTH?: number, REFERENCES?: string | Uint8Array | null, AGENCY_NAME?: string | Uint8Array | null, POINTS_OF_CONTACT?: (EPMT)[], OPERATIONS_POINTS_OF_CONTACT?: (EPMT)[], NET?: string | Uint8Array | null, ROCKET_CONFIGURATION?: ROCT | null, MISSION_NAME?: string | Uint8Array | null, MISSION_DESCRIPTION?: string | Uint8Array | null, MISSION_TYPE?: string | Uint8Array | null, ORBIT_TYPE?: string | Uint8Array | null, WEATHER_CONDITIONS?: string | Uint8Array | null, LAUNCH_STATUS?: string | Uint8Array | null, WEBCAST_URL?: string | Uint8Array | null, MEDIA_LINKS?: (string)[], EARLIEST_LAUNCH_TIMES?: (string)[], LATEST_LAUNCH_TIMES?: (string)[], LCOLA_WINDOW_CLOSURES?: (string)[], OBJECTS?: (CATT)[], TRACKING_REQUIREMENTS?: (string)[], COLA_SCREEN_DURATION?: string | Uint8Array | null, PROBABILITY_OF_COLLISION_THRESHOLD?: string | Uint8Array | null, COLA_RUNS_REQUIRED?: string | Uint8Array | null, COLA_POINTS_OF_CONTACT?: (EPMT)[], ORBITAL_PARAMETERS?: (string)[], BURN_OUT_VECTORS?: (BOVT)[], ID?: string | Uint8Array | null);
+    CUSTOMER: string | Uint8Array | null;
+    PAD: string | Uint8Array | null;
+    STATUS_REASON: string | Uint8Array | null;
+    SOURCE_URL: string | Uint8Array | null;
+    SOURCE_TIMESTAMP: string | Uint8Array | null;
+    PREVIOUS_NET: string | Uint8Array | null;
+    PREVIOUS_STATUS: string | Uint8Array | null;
+    CANONICAL_ID: string | Uint8Array | null;
+    constructor(SITE?: SITT | null, AZIMUTH?: number, REFERENCES?: string | Uint8Array | null, AGENCY_NAME?: string | Uint8Array | null, POINTS_OF_CONTACT?: (EPMT)[], OPERATIONS_POINTS_OF_CONTACT?: (EPMT)[], NET?: string | Uint8Array | null, ROCKET_CONFIGURATION?: ROCT | null, MISSION_NAME?: string | Uint8Array | null, MISSION_DESCRIPTION?: string | Uint8Array | null, MISSION_TYPE?: string | Uint8Array | null, ORBIT_TYPE?: string | Uint8Array | null, WEATHER_CONDITIONS?: string | Uint8Array | null, LAUNCH_STATUS?: string | Uint8Array | null, WEBCAST_URL?: string | Uint8Array | null, MEDIA_LINKS?: (string)[], EARLIEST_LAUNCH_TIMES?: (string)[], LATEST_LAUNCH_TIMES?: (string)[], LCOLA_WINDOW_CLOSURES?: (string)[], OBJECTS?: (CATT)[], TRACKING_REQUIREMENTS?: (string)[], COLA_SCREEN_DURATION?: string | Uint8Array | null, PROBABILITY_OF_COLLISION_THRESHOLD?: string | Uint8Array | null, COLA_RUNS_REQUIRED?: string | Uint8Array | null, COLA_POINTS_OF_CONTACT?: (EPMT)[], ORBITAL_PARAMETERS?: (string)[], BURN_OUT_VECTORS?: (BOVT)[], ID?: string | Uint8Array | null, CUSTOMER?: string | Uint8Array | null, PAD?: string | Uint8Array | null, STATUS_REASON?: string | Uint8Array | null, SOURCE_URL?: string | Uint8Array | null, SOURCE_TIMESTAMP?: string | Uint8Array | null, PREVIOUS_NET?: string | Uint8Array | null, PREVIOUS_STATUS?: string | Uint8Array | null, CANONICAL_ID?: string | Uint8Array | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=LDM.d.ts.map

@@ -15,6 +15,7 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 
 #include "../CAT/main_generated.h"
 #include "../PPE/main_generated.h"
+#include "../PVN/main_generated.h"
 #include "../RFM/main_generated.h"
 #include "../TIM/main_generated.h"
 
@@ -824,7 +825,8 @@ struct ephemerisDataBlock FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table
     VT_POLYNOMIAL_POSITION_RECORDS = 40,
     VT_OBJECT_NAIF_ID = 42,
     VT_CENTER_NAIF_ID = 44,
-    VT_ORBIT_DETERMINATION = 46
+    VT_ORBIT_DETERMINATION = 46,
+    VT_COVARIANCE_PROVENANCE = 48
   };
   /// Plain-Text Comment
   const ::flatbuffers::String *COMMENT() const {
@@ -935,6 +937,13 @@ struct ephemerisDataBlock FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table
   const OEMOrbitDetermination *ORBIT_DETERMINATION() const {
     return GetPointer<const OEMOrbitDetermination *>(VT_ORBIT_DETERMINATION);
   }
+  /// Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying
+  /// PVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer
+  /// gate (conjunction-assessment screen_catalog). Absent when no covariance
+  /// producer is stated (for example operator files).
+  const PVN *COVARIANCE_PROVENANCE() const {
+    return GetPointer<const PVN *>(VT_COVARIANCE_PROVENANCE);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -979,6 +988,8 @@ struct ephemerisDataBlock FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table
            VerifyField<int32_t>(verifier, VT_CENTER_NAIF_ID, 4) &&
            VerifyOffset(verifier, VT_ORBIT_DETERMINATION) &&
            verifier.VerifyTable(ORBIT_DETERMINATION()) &&
+           VerifyOffset(verifier, VT_COVARIANCE_PROVENANCE) &&
+           verifier.VerifyTable(COVARIANCE_PROVENANCE()) &&
            verifier.EndTable();
   }
 };
@@ -1053,6 +1064,9 @@ struct ephemerisDataBlockBuilder {
   void add_ORBIT_DETERMINATION(::flatbuffers::Offset<OEMOrbitDetermination> ORBIT_DETERMINATION) {
     fbb_.AddOffset(ephemerisDataBlock::VT_ORBIT_DETERMINATION, ORBIT_DETERMINATION);
   }
+  void add_COVARIANCE_PROVENANCE(::flatbuffers::Offset<PVN> COVARIANCE_PROVENANCE) {
+    fbb_.AddOffset(ephemerisDataBlock::VT_COVARIANCE_PROVENANCE, COVARIANCE_PROVENANCE);
+  }
   explicit ephemerisDataBlockBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1087,9 +1101,11 @@ inline ::flatbuffers::Offset<ephemerisDataBlock> CreateephemerisDataBlock(
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PPEPositionRecord>>> POLYNOMIAL_POSITION_RECORDS = 0,
     int32_t OBJECT_NAIF_ID = 0,
     int32_t CENTER_NAIF_ID = 0,
-    ::flatbuffers::Offset<OEMOrbitDetermination> ORBIT_DETERMINATION = 0) {
+    ::flatbuffers::Offset<OEMOrbitDetermination> ORBIT_DETERMINATION = 0,
+    ::flatbuffers::Offset<PVN> COVARIANCE_PROVENANCE = 0) {
   ephemerisDataBlockBuilder builder_(_fbb);
   builder_.add_STEP_SIZE(STEP_SIZE);
+  builder_.add_COVARIANCE_PROVENANCE(COVARIANCE_PROVENANCE);
   builder_.add_ORBIT_DETERMINATION(ORBIT_DETERMINATION);
   builder_.add_CENTER_NAIF_ID(CENTER_NAIF_ID);
   builder_.add_OBJECT_NAIF_ID(OBJECT_NAIF_ID);
@@ -1137,7 +1153,8 @@ inline ::flatbuffers::Offset<ephemerisDataBlock> CreateephemerisDataBlockDirect(
     const std::vector<::flatbuffers::Offset<PPEPositionRecord>> *POLYNOMIAL_POSITION_RECORDS = nullptr,
     int32_t OBJECT_NAIF_ID = 0,
     int32_t CENTER_NAIF_ID = 0,
-    ::flatbuffers::Offset<OEMOrbitDetermination> ORBIT_DETERMINATION = 0) {
+    ::flatbuffers::Offset<OEMOrbitDetermination> ORBIT_DETERMINATION = 0,
+    ::flatbuffers::Offset<PVN> COVARIANCE_PROVENANCE = 0) {
   auto COMMENT__ = COMMENT ? _fbb.CreateString(COMMENT) : 0;
   auto CENTER_NAME__ = CENTER_NAME ? _fbb.CreateString(CENTER_NAME) : 0;
   auto REFERENCE_FRAME_EPOCH__ = REFERENCE_FRAME_EPOCH ? _fbb.CreateString(REFERENCE_FRAME_EPOCH) : 0;
@@ -1173,7 +1190,8 @@ inline ::flatbuffers::Offset<ephemerisDataBlock> CreateephemerisDataBlockDirect(
       POLYNOMIAL_POSITION_RECORDS__,
       OBJECT_NAIF_ID,
       CENTER_NAIF_ID,
-      ORBIT_DETERMINATION);
+      ORBIT_DETERMINATION,
+      COVARIANCE_PROVENANCE);
 }
 
 /// Orbit Ephemeris Message

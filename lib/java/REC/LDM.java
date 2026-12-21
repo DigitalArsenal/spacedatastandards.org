@@ -209,6 +209,59 @@ public final class LDM extends com.google.flatbuffers.Table {
   public String ID() { int o = __offset(58); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer IDAsByteBuffer() { return __vector_as_bytebuffer(58, 1); }
   public ByteBuffer IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 58, 1); }
+  /**
+   * Launch customer, as the source names it, when that is not the
+   * launching agency (AGENCY_NAME). Empty when the source names none.
+   */
+  public String CUSTOMER() { int o = __offset(60); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer CUSTOMERAsByteBuffer() { return __vector_as_bytebuffer(60, 1); }
+  public ByteBuffer CUSTOMERInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 60, 1); }
+  /**
+   * Pad designator (SLC-4E, LC-39A). SITE is the place; this is the pad.
+   */
+  public String PAD() { int o = __offset(62); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer PADAsByteBuffer() { return __vector_as_bytebuffer(62, 1); }
+  public ByteBuffer PADInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 62, 1); }
+  /**
+   * Why LAUNCH_STATUS changed, in the source's words. Empty when unstated.
+   */
+  public String STATUS_REASON() { int o = __offset(64); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer STATUS_REASONAsByteBuffer() { return __vector_as_bytebuffer(64, 1); }
+  public ByteBuffer STATUS_REASONInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 64, 1); }
+  /**
+   * Where this status was read. REFERENCES remains the registry record.
+   */
+  public String SOURCE_URL() { int o = __offset(66); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SOURCE_URLAsByteBuffer() { return __vector_as_bytebuffer(66, 1); }
+  public ByteBuffer SOURCE_URLInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 66, 1); }
+  /**
+   * When the source stated it, RFC 3339 UTC. Empty when the source has no
+   * statement time; the ingest provenance still carries when we retrieved it.
+   */
+  public String SOURCE_TIMESTAMP() { int o = __offset(68); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SOURCE_TIMESTAMPAsByteBuffer() { return __vector_as_bytebuffer(68, 1); }
+  public ByteBuffer SOURCE_TIMESTAMPInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 68, 1); }
+  /**
+   * NET before this statement. Empty when the source does not name one.
+   */
+  public String PREVIOUS_NET() { int o = __offset(70); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer PREVIOUS_NETAsByteBuffer() { return __vector_as_bytebuffer(70, 1); }
+  public ByteBuffer PREVIOUS_NETInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 70, 1); }
+  /**
+   * LAUNCH_STATUS before this statement. Empty when unstated.
+   */
+  public String PREVIOUS_STATUS() { int o = __offset(72); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer PREVIOUS_STATUSAsByteBuffer() { return __vector_as_bytebuffer(72, 1); }
+  public ByteBuffer PREVIOUS_STATUSInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 72, 1); }
+  /**
+   * Identity shared by every source of this launch: slug(provider) /
+   * slug(vehicle) / slug(mission) / slug(pad). Empty when any part is
+   * unknown. ID stays the publishing registry's own id; this is what joins
+   * a later statement to that record.
+   */
+  public String CANONICAL_ID() { int o = __offset(74); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer CANONICAL_IDAsByteBuffer() { return __vector_as_bytebuffer(74, 1); }
+  public ByteBuffer CANONICAL_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 74, 1); }
 
   public static int createLDM(FlatBufferBuilder builder,
       int SITEOffset,
@@ -238,8 +291,24 @@ public final class LDM extends com.google.flatbuffers.Table {
       int COLA_POINTS_OF_CONTACTOffset,
       int ORBITAL_PARAMETERSOffset,
       int BURN_OUT_VECTORSOffset,
-      int IDOffset) {
-    builder.startTable(28);
+      int IDOffset,
+      int CUSTOMEROffset,
+      int PADOffset,
+      int STATUS_REASONOffset,
+      int SOURCE_URLOffset,
+      int SOURCE_TIMESTAMPOffset,
+      int PREVIOUS_NETOffset,
+      int PREVIOUS_STATUSOffset,
+      int CANONICAL_IDOffset) {
+    builder.startTable(36);
+    LDM.addCanonicalId(builder, CANONICAL_IDOffset);
+    LDM.addPreviousStatus(builder, PREVIOUS_STATUSOffset);
+    LDM.addPreviousNet(builder, PREVIOUS_NETOffset);
+    LDM.addSourceTimestamp(builder, SOURCE_TIMESTAMPOffset);
+    LDM.addSourceUrl(builder, SOURCE_URLOffset);
+    LDM.addStatusReason(builder, STATUS_REASONOffset);
+    LDM.addPad(builder, PADOffset);
+    LDM.addCustomer(builder, CUSTOMEROffset);
     LDM.addId(builder, IDOffset);
     LDM.addBurnOutVectors(builder, BURN_OUT_VECTORSOffset);
     LDM.addOrbitalParameters(builder, ORBITAL_PARAMETERSOffset);
@@ -271,7 +340,7 @@ public final class LDM extends com.google.flatbuffers.Table {
     return LDM.endLDM(builder);
   }
 
-  public static void startLDM(FlatBufferBuilder builder) { builder.startTable(28); }
+  public static void startLDM(FlatBufferBuilder builder) { builder.startTable(36); }
   public static void addSite(FlatBufferBuilder builder, int SITEOffset) { builder.addOffset(0, SITEOffset, 0); }
   public static void addAzimuth(FlatBufferBuilder builder, float AZIMUTH) { builder.addFloat(1, AZIMUTH, 0.0f); }
   public static void addReferences(FlatBufferBuilder builder, int REFERENCESOffset) { builder.addOffset(2, REFERENCESOffset, 0); }
@@ -322,6 +391,14 @@ public final class LDM extends com.google.flatbuffers.Table {
   public static int createBurnOutVectorsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startBurnOutVectorsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(27, IDOffset, 0); }
+  public static void addCustomer(FlatBufferBuilder builder, int CUSTOMEROffset) { builder.addOffset(28, CUSTOMEROffset, 0); }
+  public static void addPad(FlatBufferBuilder builder, int PADOffset) { builder.addOffset(29, PADOffset, 0); }
+  public static void addStatusReason(FlatBufferBuilder builder, int STATUS_REASONOffset) { builder.addOffset(30, STATUS_REASONOffset, 0); }
+  public static void addSourceUrl(FlatBufferBuilder builder, int SOURCE_URLOffset) { builder.addOffset(31, SOURCE_URLOffset, 0); }
+  public static void addSourceTimestamp(FlatBufferBuilder builder, int SOURCE_TIMESTAMPOffset) { builder.addOffset(32, SOURCE_TIMESTAMPOffset, 0); }
+  public static void addPreviousNet(FlatBufferBuilder builder, int PREVIOUS_NETOffset) { builder.addOffset(33, PREVIOUS_NETOffset, 0); }
+  public static void addPreviousStatus(FlatBufferBuilder builder, int PREVIOUS_STATUSOffset) { builder.addOffset(34, PREVIOUS_STATUSOffset, 0); }
+  public static void addCanonicalId(FlatBufferBuilder builder, int CANONICAL_IDOffset) { builder.addOffset(35, CANONICAL_IDOffset, 0); }
   public static int endLDM(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

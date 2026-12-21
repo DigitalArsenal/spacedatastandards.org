@@ -5998,6 +5998,10 @@
         "ORBIT_DETERMINATION" : {
                 "$ref" : "#/definitions/OEMOrbitDetermination",
                 "description" : "Orbit determination this block's states descend from; absent when none\nis stated."
+              },
+        "COVARIANCE_PROVENANCE" : {
+                "$ref" : "#/definitions/PVN",
+                "description" : "Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (conjunction-assessment screen_catalog). Absent when no covariance\nproducer is stated (for example operator files)."
               }
       },
       "additionalProperties" : false
@@ -8910,6 +8914,10 @@
         "DENSITY_SENSITIVITY_KM" : {
                 "type" : "array", "items" : {"type" : "number"},
                 "description" : "Optional position sensitivity to a unit dimensionless log-density shift\n(dr/ds) in EVALUATION_FRAME, 3 doubles in km. Empty when absent."
+              },
+        "COVARIANCE_PROVENANCE" : {
+                "$ref" : "#/definitions/PVN",
+                "description" : "Provenance of the covariance supplied with this source, carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (CONTROLS.VERIFIED_COVARIANCE_PRODUCERS). Absent when no covariance\nproducer is stated (operator files keep existing behavior)."
               }
       },
       "required" : ["OBJECT_ID"],

@@ -19,6 +19,7 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 #include "../OEM/main_generated.h"
 #include "../OMM/main_generated.h"
 #include "../PRW/main_generated.h"
+#include "../PVN/main_generated.h"
 
 struct CQRSourceProvenance;
 struct CQRSourceProvenanceBuilder;
@@ -867,7 +868,8 @@ struct CQRObjectSource FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_HARD_BODY_RADIUS_M = 38,
     VT_HAS_HARD_BODY_RADIUS_M = 40,
     VT_CATALOG_ENTRY = 42,
-    VT_DENSITY_SENSITIVITY_KM = 44
+    VT_DENSITY_SENSITIVITY_KM = 44,
+    VT_COVARIANCE_PROVENANCE = 46
   };
   const ::flatbuffers::String *OBJECT_ID() const {
     return GetPointer<const ::flatbuffers::String *>(VT_OBJECT_ID);
@@ -943,6 +945,13 @@ struct CQRObjectSource FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<double> *DENSITY_SENSITIVITY_KM() const {
     return GetPointer<const ::flatbuffers::Vector<double> *>(VT_DENSITY_SENSITIVITY_KM);
   }
+  /// Provenance of the covariance supplied with this source, carrying
+  /// PVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer
+  /// gate (CONTROLS.VERIFIED_COVARIANCE_PRODUCERS). Absent when no covariance
+  /// producer is stated (operator files keep existing behavior).
+  const PVN *COVARIANCE_PROVENANCE() const {
+    return GetPointer<const PVN *>(VT_COVARIANCE_PROVENANCE);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -980,6 +989,8 @@ struct CQRObjectSource FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyTable(CATALOG_ENTRY()) &&
            VerifyOffset(verifier, VT_DENSITY_SENSITIVITY_KM) &&
            verifier.VerifyVector(DENSITY_SENSITIVITY_KM()) &&
+           VerifyOffset(verifier, VT_COVARIANCE_PROVENANCE) &&
+           verifier.VerifyTable(COVARIANCE_PROVENANCE()) &&
            verifier.EndTable();
   }
 };
@@ -1051,6 +1062,9 @@ struct CQRObjectSourceBuilder {
   void add_DENSITY_SENSITIVITY_KM(::flatbuffers::Offset<::flatbuffers::Vector<double>> DENSITY_SENSITIVITY_KM) {
     fbb_.AddOffset(CQRObjectSource::VT_DENSITY_SENSITIVITY_KM, DENSITY_SENSITIVITY_KM);
   }
+  void add_COVARIANCE_PROVENANCE(::flatbuffers::Offset<PVN> COVARIANCE_PROVENANCE) {
+    fbb_.AddOffset(CQRObjectSource::VT_COVARIANCE_PROVENANCE, COVARIANCE_PROVENANCE);
+  }
   explicit CQRObjectSourceBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1085,11 +1099,13 @@ inline ::flatbuffers::Offset<CQRObjectSource> CreateCQRObjectSource(
     double HARD_BODY_RADIUS_M = 0.0,
     bool HAS_HARD_BODY_RADIUS_M = false,
     ::flatbuffers::Offset<CAT> CATALOG_ENTRY = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<double>> DENSITY_SENSITIVITY_KM = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> DENSITY_SENSITIVITY_KM = 0,
+    ::flatbuffers::Offset<PVN> COVARIANCE_PROVENANCE = 0) {
   CQRObjectSourceBuilder builder_(_fbb);
   builder_.add_HARD_BODY_RADIUS_M(HARD_BODY_RADIUS_M);
   builder_.add_APOGEE_ALTITUDE_M(APOGEE_ALTITUDE_M);
   builder_.add_PERIGEE_ALTITUDE_M(PERIGEE_ALTITUDE_M);
+  builder_.add_COVARIANCE_PROVENANCE(COVARIANCE_PROVENANCE);
   builder_.add_DENSITY_SENSITIVITY_KM(DENSITY_SENSITIVITY_KM);
   builder_.add_CATALOG_ENTRY(CATALOG_ENTRY);
   builder_.add_SOURCE_EPOCH(SOURCE_EPOCH);
@@ -1133,7 +1149,8 @@ inline ::flatbuffers::Offset<CQRObjectSource> CreateCQRObjectSourceDirect(
     double HARD_BODY_RADIUS_M = 0.0,
     bool HAS_HARD_BODY_RADIUS_M = false,
     ::flatbuffers::Offset<CAT> CATALOG_ENTRY = 0,
-    const std::vector<double> *DENSITY_SENSITIVITY_KM = nullptr) {
+    const std::vector<double> *DENSITY_SENSITIVITY_KM = nullptr,
+    ::flatbuffers::Offset<PVN> COVARIANCE_PROVENANCE = 0) {
   auto OBJECT_ID__ = OBJECT_ID ? _fbb.CreateString(OBJECT_ID) : 0;
   auto OBJECT_NAME__ = OBJECT_NAME ? _fbb.CreateString(OBJECT_NAME) : 0;
   auto PROPAGATOR_PORT_ID__ = PROPAGATOR_PORT_ID ? _fbb.CreateString(PROPAGATOR_PORT_ID) : 0;
@@ -1160,7 +1177,8 @@ inline ::flatbuffers::Offset<CQRObjectSource> CreateCQRObjectSourceDirect(
       HARD_BODY_RADIUS_M,
       HAS_HARD_BODY_RADIUS_M,
       CATALOG_ENTRY,
-      DENSITY_SENSITIVITY_KM__);
+      DENSITY_SENSITIVITY_KM__,
+      COVARIANCE_PROVENANCE);
 }
 
 /// One covariance-producing build whose covariance realism was verified. A

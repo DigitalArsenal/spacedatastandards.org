@@ -245,8 +245,23 @@ class CQRObjectSource(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(44))
         return o == 0
 
+    # Provenance of the covariance supplied with this source, carrying
+    # PVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer
+    # gate (CONTROLS.VERIFIED_COVARIANCE_PRODUCERS). Absent when no covariance
+    # producer is stated (operator files keep existing behavior).
+    # CQRObjectSource
+    def COVARIANCE_PROVENANCE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from PVN import PVN
+            obj = PVN()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def CQRObjectSourceStart(builder):
-    builder.StartObject(21)
+    builder.StartObject(22)
 
 def Start(builder):
     CQRObjectSourceStart(builder)
@@ -393,6 +408,12 @@ def CQRObjectSourceCreateDENSITY_SENSITIVITY_KMVector(builder, data):
 def CreateDENSITY_SENSITIVITY_KMVector(builder, data):
     return CQRObjectSourceCreateDENSITY_SENSITIVITY_KMVector(builder, data)
 
+def CQRObjectSourceAddCOVARIANCE_PROVENANCE(builder, COVARIANCE_PROVENANCE):
+    builder.PrependUOffsetTRelativeSlot(21, flatbuffers.number_types.UOffsetTFlags.py_type(COVARIANCE_PROVENANCE), 0)
+
+def AddCOVARIANCE_PROVENANCE(builder, COVARIANCE_PROVENANCE):
+    CQRObjectSourceAddCOVARIANCE_PROVENANCE(builder, COVARIANCE_PROVENANCE)
+
 def CQRObjectSourceEnd(builder):
     return builder.EndObject()
 
@@ -407,6 +428,7 @@ import OMM
 import PPE
 import PRWInstance
 import PRWTleLines
+import PVN
 import TIMInstant
 try:
     from typing import List, Optional
@@ -439,6 +461,7 @@ class CQRObjectSourceT(object):
         HAS_HARD_BODY_RADIUS_M = False,
         CATALOG_ENTRY = None,
         DENSITY_SENSITIVITY_KM = None,
+        COVARIANCE_PROVENANCE = None,
     ):
         self.OBJECT_ID = OBJECT_ID  # type: Optional[str]
         self.OBJECT_NAME = OBJECT_NAME  # type: Optional[str]
@@ -461,6 +484,7 @@ class CQRObjectSourceT(object):
         self.HAS_HARD_BODY_RADIUS_M = HAS_HARD_BODY_RADIUS_M  # type: bool
         self.CATALOG_ENTRY = CATALOG_ENTRY  # type: Optional[CAT.CATT]
         self.DENSITY_SENSITIVITY_KM = DENSITY_SENSITIVITY_KM  # type: Optional[List[float]]
+        self.COVARIANCE_PROVENANCE = COVARIANCE_PROVENANCE  # type: Optional[PVN.PVNT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -519,6 +543,8 @@ class CQRObjectSourceT(object):
                     self.DENSITY_SENSITIVITY_KM.append(CQRObjectSource.DENSITY_SENSITIVITY_KM(i))
             else:
                 self.DENSITY_SENSITIVITY_KM = CQRObjectSource.DENSITY_SENSITIVITY_KMAsNumpy()
+        if CQRObjectSource.COVARIANCE_PROVENANCE() is not None:
+            self.COVARIANCE_PROVENANCE = PVN.PVNT.InitFromObj(CQRObjectSource.COVARIANCE_PROVENANCE())
 
     # CQRObjectSourceT
     def Pack(self, builder):
@@ -554,6 +580,8 @@ class CQRObjectSourceT(object):
                 for i in reversed(range(len(self.DENSITY_SENSITIVITY_KM))):
                     builder.PrependFloat64(self.DENSITY_SENSITIVITY_KM[i])
                 DENSITY_SENSITIVITY_KM = builder.EndVector()
+        if self.COVARIANCE_PROVENANCE is not None:
+            COVARIANCE_PROVENANCE = self.COVARIANCE_PROVENANCE.Pack(builder)
         CQRObjectSourceStart(builder)
         if self.OBJECT_ID is not None:
             CQRObjectSourceAddOBJECT_ID(builder, OBJECT_ID)
@@ -589,5 +617,7 @@ class CQRObjectSourceT(object):
             CQRObjectSourceAddCATALOG_ENTRY(builder, CATALOG_ENTRY)
         if self.DENSITY_SENSITIVITY_KM is not None:
             CQRObjectSourceAddDENSITY_SENSITIVITY_KM(builder, DENSITY_SENSITIVITY_KM)
+        if self.COVARIANCE_PROVENANCE is not None:
+            CQRObjectSourceAddCOVARIANCE_PROVENANCE(builder, COVARIANCE_PROVENANCE)
         CQRObjectSource = CQRObjectSourceEnd(builder)
         return CQRObjectSource

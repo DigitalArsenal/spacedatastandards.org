@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.366.0+1797848777726",
+  version: "1.367.0+1797853782693",
   STANDARDS: {
     ABA: {
       IDL: `// Hash: 9d633afa99738792ffe6908aa6d8bce866f664c47c1e54e00cff64d65d4073aa
@@ -6300,8 +6300,8 @@ file_identifier "$CPS";`,
       ]
     },
     CQR: {
-      IDL: `// Hash: 96539c8a59b644b6288ba9cdaaafdd2980491f1a9cb19dd90b66a547ce9cb062
-// Version: 1.219.5
+      IDL: `// Hash: d02cea02d0b8040a84eda2674b6595906c88cd9d55acbc063858ead6ddb36aa3
+// Version: 1.219.6
 // -----------------------------------END_HEADER
 include "../PRW/main.fbs";
 include "../OMM/main.fbs";
@@ -6309,6 +6309,7 @@ include "../OEM/main.fbs";
 include "../OCM/main.fbs";
 include "../CDM/main.fbs";
 include "../CSM/main.fbs";
+include "../PVN/main.fbs";
 
 /// Conjunction request/result semantics (normative): use exactly one payload
 /// arm consistent with PIV.METHOD_ID. Errors belong in PIV status/error fields;
@@ -6439,6 +6440,11 @@ table CQRObjectSource {
   /// Optional position sensitivity to a unit dimensionless log-density shift
   /// (dr/ds) in EVALUATION_FRAME, 3 doubles in km. Empty when absent.
   DENSITY_SENSITIVITY_KM:[double];
+  /// Provenance of the covariance supplied with this source, carrying
+  /// PVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer
+  /// gate (CONTROLS.VERIFIED_COVARIANCE_PRODUCERS). Absent when no covariance
+  /// producer is stated (operator files keep existing behavior).
+  COVARIANCE_PROVENANCE:PVN;
 }
 
 /// On-orbit screening geometry; dimensions are metres.
@@ -10012,8 +10018,8 @@ file_identifier "$DSS";`,
       ]
     },
     DTT: {
-      IDL: `// Hash: ac6c7610099a25322059064b5a706e6549dac6ecae1d8ffbc31dc8d69ff2f3c6
-// Version: 1.191.1
+      IDL: `// Hash: 549957be31927674878f175054a29954acf07678a9c2f4d76ebfd326d6ff496c
+// Version: 1.191.2
 // -----------------------------------END_HEADER
 /// Scheme that maps a LEVEL/X/Y address to a region of the ellipsoid. The
 /// scheme is stated, never inferred from tile counts. Ordinals are wire
@@ -10036,7 +10042,25 @@ enum dttTilingScheme : byte {
   /// CENTER_NAME, two root tiles at level 0 covering [-180,0] and [0,180]
   /// degrees of planetocentric longitude (GEOGRAPHIC_WGS84's addressing, on any
   /// body). The body's shape is REFERENCE_RADII_M. Added in 1.191.0.
-  GEOGRAPHIC_TWO_ROOT_BODY
+  GEOGRAPHIC_TWO_ROOT_BODY,
+  /// Square tiles in a polar stereographic plane on the reference sphere of
+  /// CENTER_NAME's body (REFERENCE_RADII_M, one value R), true scale at the
+  /// pole: the plane of the polar products a pole's relief is published in,
+  /// where a geographic tile is a sliver. A point at planetocentric latitude
+  /// phi and east longitude lambda lies at rho = 2 R tan(45 - |phi|/2),
+  /// X = rho sin(lambda - lambda0), Y = -s rho cos(lambda - lambda0), with s
+  /// +1 on a north-pole plane and -1 on a south-pole one
+  /// (PROJECTION_ORIGIN_LATITUDE_DEG 90 or -90) and lambda0
+  /// PROJECTION_CENTRAL_MERIDIAN_DEG (in the south lambda0 runs up the +Y
+  /// axis, in the north down the -Y axis, as the polar products draw them).
+  /// The level-0 tile is the square from GRID_ORIGIN_X_M to GRID_ORIGIN_X_M +
+  /// GRID_ROOT_SIZE_M in X and from GRID_ORIGIN_Y_M - GRID_ROOT_SIZE_M to
+  /// GRID_ORIGIN_Y_M in Y; each level halves the side. X counts columns
+  /// toward +X from GRID_ORIGIN_X_M and Y counts rows toward -Y from
+  /// GRID_ORIGIN_Y_M (ROW_ORIGIN_NORTH true: row 0 is the +Y edge). A tile
+  /// whose square holds no published relief is not published. Added in
+  /// 1.191.2.
+  POLAR_STEREOGRAPHIC_BODY
 }
 
 /// Encoding of the tile payload bytes. The format determines how a consumer
@@ -10058,7 +10082,14 @@ enum dttPayloadFormat : byte {
   /// Lossless RGB image raster whose channels encode elevation.
   RASTER_RGB_ENCODED,
   /// A format this enum does not model; the publisher states it out of band.
-  CUSTOM
+  CUSTOM,
+  /// Regular grid of GRID_WIDTH x GRID_HEIGHT 16-bit unsigned little-endian
+  /// posts, row-major from the north-west post (row 0 on the tile's north
+  /// edge, the +Y edge of a POLAR_STEREOGRAPHIC_BODY tile; the edge posts lie
+  /// on the tile's edges). A post v is the height MIN_HEIGHT_M + v
+  /// (MAX_HEIGHT_M - MIN_HEIGHT_M) / 65535 metres above VERTICAL_DATUM, so the
+  /// tile's own height range sets the step. Added in 1.191.2.
+  HEIGHTMAP_UINT16_TILE_RANGE
 }
 
 /// Surface the tile's heights are measured from. A DEM whose datum is unstated
@@ -10260,7 +10291,10 @@ table DTT {
   /// at the south edge.
   ROW_ORIGIN_NORTH:bool = false;
   /// Western extent of the tile, decimal degrees on CENTER_NAME's reference
-  /// body (WGS 84 for EARTH; planetocentric for any other body).
+  /// body (WGS 84 for EARTH; planetocentric for any other body). For a
+  /// POLAR_STEREOGRAPHIC_BODY tile the four extents are its latitude and
+  /// longitude envelope: -180 to 180 when it holds the pole or crosses the
+  /// 180 degree meridian.
   WEST_DEG:double;
   /// Southern extent of the tile, decimal degrees on CENTER_NAME's reference
   /// body (planetocentric for any body other than EARTH).
@@ -10377,6 +10411,19 @@ table DTT {
   HORIZON_ELEVATIONS:DTTPayloadRef;
   /// Number of azimuth sectors in HORIZON_ELEVATIONS (0 when it is absent).
   HORIZON_SECTORS:uint8;
+  /// Latitude of the pole a POLAR_STEREOGRAPHIC_BODY plane is centred on,
+  /// decimal degrees: 90 or -90. Added in 1.191.2.
+  PROJECTION_ORIGIN_LATITUDE_DEG:double;
+  /// East longitude, decimal degrees, of the meridian along the plane's Y
+  /// axis (lambda0 of POLAR_STEREOGRAPHIC_BODY). Added in 1.191.2.
+  PROJECTION_CENTRAL_MERIDIAN_DEG:double;
+  /// Plane X of the level-0 tile's west (-X) edge, metres. Added in 1.191.2.
+  GRID_ORIGIN_X_M:double;
+  /// Plane Y of the level-0 tile's north (+Y) edge, metres. Added in 1.191.2.
+  GRID_ORIGIN_Y_M:double;
+  /// Side of the level-0 tile's square in the plane, metres; a level-L tile's
+  /// side is GRID_ROOT_SIZE_M / 2^L. Added in 1.191.2.
+  GRID_ROOT_SIZE_M:double;
 }
 
 root_type DTT;
@@ -17189,7 +17236,136 @@ file_identifier "$LCH";`,
       ]
     },
     LDM: {
-      IDL: '// Hash: 57ef70999d639c66c452ad352792d0415b2023861963a82a63887b0b86821fbe\n// Version: 1.0.2\n// -----------------------------------END_HEADER\ninclude "../SIT/main.fbs";\ninclude "../EPM/main.fbs";\ninclude "../CAT/main.fbs";\ninclude "../ROC/main.fbs"; // For Rocket Configuration\ninclude "../BOV/main.fbs"; \n\n/// Launch Data Message\ntable LDM {\n  /// Launch Site Information\n  SITE: SIT;\n\n  /// Azimuth at Launch (in Degrees)\n  AZIMUTH: float;\n\n  /// References for Launch Data\n  REFERENCES: string;\n\n  /// Launching Agency Name\n  AGENCY_NAME: string;\n\n  /// Points of Contact for Launch\n  POINTS_OF_CONTACT: [EPM];\n\n  /// Operations Points of Contact for Launch\n  OPERATIONS_POINTS_OF_CONTACT: [EPM];\n\n  /// Net Launch Time (UTC Format)\n  NET: string;\n\n  /// Rocket Configuration Details\n  ROCKET_CONFIGURATION: ROC;\n\n  /// Mission Name\n  MISSION_NAME: string;\n\n  /// Description of the Mission\n  MISSION_DESCRIPTION: string;\n\n  /// Type of the Mission (e.g., Test Flight, Satellite Deployment)\n  MISSION_TYPE: string;\n\n  /// Target Orbit Type (e.g., LEO, GEO)\n  ORBIT_TYPE: string;\n\n  /// Weather and Environmental Conditions at Launch\n  WEATHER_CONDITIONS: string;\n\n  /// Launch Outcome and Status (e.g., Successful, Failed)\n  LAUNCH_STATUS: string;\n\n  /// Webcast URL for the Launch\n  WEBCAST_URL: string;\n\n  /// Media Links Related to the Launch\n  MEDIA_LINKS: [string];\n\n  /// Earliest Possible Launch Times\n  EARLIEST_LAUNCH_TIMES: [string];\n\n  /// Latest Possible Launch Times\n  LATEST_LAUNCH_TIMES: [string];\n\n  /// Launch Collision Avoidance Information\n  LCOLA_WINDOW_CLOSURES: [string];\n\n  /// Payload Information (Catalog Entities)\n  OBJECTS: [CAT];\n\n  /// Tracking and Collision Avoidance Requirements\n  TRACKING_REQUIREMENTS: [string];\n\n  /// Duration of Collision Avoidance Screen (in Seconds)\n  COLA_SCREEN_DURATION: string;\n\n  /// Probability of Collision Threshold (Percentage)\n  PROBABILITY_OF_COLLISION_THRESHOLD: string;\n\n  /// Number of Required Collision Avoidance Runs\n  COLA_RUNS_REQUIRED: string;\n\n  /// Points of Contact for Collision Avoidance\n  COLA_POINTS_OF_CONTACT: [EPM];\n\n  /// Orbital Parameters of the Launch\n  ORBITAL_PARAMETERS: [string];\n\n  /// Burn Out Vectors for the Launch\n  BURN_OUT_VECTORS: [BOV];\n\n  /// APPENDED. Stable identifier of this launch in the registry that\n  /// published it; unchanged when the launch time or status changes.\n  ID: string;\n}\n\n// Collection of Launch Data Messages\n\nroot_type LDM;\nfile_identifier "$LDM";',
+      IDL: `// Hash: bd710caf6e67acb034c3db435db53e29015b6c89a65df6d5eefcee13fc848a4c
+// Version: 1.0.3
+// -----------------------------------END_HEADER
+include "../SIT/main.fbs";
+include "../EPM/main.fbs";
+include "../CAT/main.fbs";
+include "../ROC/main.fbs"; // For Rocket Configuration
+include "../BOV/main.fbs"; 
+
+/// Launch Data Message
+table LDM {
+  /// Launch Site Information
+  SITE: SIT;
+
+  /// Azimuth at Launch (in Degrees)
+  AZIMUTH: float;
+
+  /// References for Launch Data
+  REFERENCES: string;
+
+  /// Launching Agency Name
+  AGENCY_NAME: string;
+
+  /// Points of Contact for Launch
+  POINTS_OF_CONTACT: [EPM];
+
+  /// Operations Points of Contact for Launch
+  OPERATIONS_POINTS_OF_CONTACT: [EPM];
+
+  /// Net Launch Time (UTC Format)
+  NET: string;
+
+  /// Rocket Configuration Details
+  ROCKET_CONFIGURATION: ROC;
+
+  /// Mission Name
+  MISSION_NAME: string;
+
+  /// Description of the Mission
+  MISSION_DESCRIPTION: string;
+
+  /// Type of the Mission (e.g., Test Flight, Satellite Deployment)
+  MISSION_TYPE: string;
+
+  /// Target Orbit Type (e.g., LEO, GEO)
+  ORBIT_TYPE: string;
+
+  /// Weather and Environmental Conditions at Launch
+  WEATHER_CONDITIONS: string;
+
+  /// Launch Outcome and Status (e.g., Successful, Failed)
+  LAUNCH_STATUS: string;
+
+  /// Webcast URL for the Launch
+  WEBCAST_URL: string;
+
+  /// Media Links Related to the Launch
+  MEDIA_LINKS: [string];
+
+  /// Earliest Possible Launch Times
+  EARLIEST_LAUNCH_TIMES: [string];
+
+  /// Latest Possible Launch Times
+  LATEST_LAUNCH_TIMES: [string];
+
+  /// Launch Collision Avoidance Information
+  LCOLA_WINDOW_CLOSURES: [string];
+
+  /// Payload Information (Catalog Entities)
+  OBJECTS: [CAT];
+
+  /// Tracking and Collision Avoidance Requirements
+  TRACKING_REQUIREMENTS: [string];
+
+  /// Duration of Collision Avoidance Screen (in Seconds)
+  COLA_SCREEN_DURATION: string;
+
+  /// Probability of Collision Threshold (Percentage)
+  PROBABILITY_OF_COLLISION_THRESHOLD: string;
+
+  /// Number of Required Collision Avoidance Runs
+  COLA_RUNS_REQUIRED: string;
+
+  /// Points of Contact for Collision Avoidance
+  COLA_POINTS_OF_CONTACT: [EPM];
+
+  /// Orbital Parameters of the Launch
+  ORBITAL_PARAMETERS: [string];
+
+  /// Burn Out Vectors for the Launch
+  BURN_OUT_VECTORS: [BOV];
+
+  /// APPENDED. Stable identifier of this launch in the registry that
+  /// published it; unchanged when the launch time or status changes.
+  ID: string;
+
+  /// Launch customer, as the source names it, when that is not the
+  /// launching agency (AGENCY_NAME). Empty when the source names none.
+  CUSTOMER: string;
+
+  /// Pad designator (SLC-4E, LC-39A). SITE is the place; this is the pad.
+  PAD: string;
+
+  /// Why LAUNCH_STATUS changed, in the source's words. Empty when unstated.
+  STATUS_REASON: string;
+
+  /// Where this status was read. REFERENCES remains the registry record.
+  SOURCE_URL: string;
+
+  /// When the source stated it, RFC 3339 UTC. Empty when the source has no
+  /// statement time; the ingest provenance still carries when we retrieved it.
+  SOURCE_TIMESTAMP: string;
+
+  /// NET before this statement. Empty when the source does not name one.
+  PREVIOUS_NET: string;
+
+  /// LAUNCH_STATUS before this statement. Empty when unstated.
+  PREVIOUS_STATUS: string;
+
+  /// Identity shared by every source of this launch: slug(provider) /
+  /// slug(vehicle) / slug(mission) / slug(pad). Empty when any part is
+  /// unknown. ID stays the publishing registry's own id; this is what joins
+  /// a later statement to that record.
+  CANONICAL_ID: string;
+}
+
+// Collection of Launch Data Messages
+
+root_type LDM;
+file_identifier "$LDM";`,
       files: [
         "./dist/LDM/LDM.cpp.tar.gz",
         "./dist/LDM/LDM.cs.tar.gz",
@@ -24144,13 +24320,14 @@ file_identifier "$OCM";`,
       ]
     },
     OEM: {
-      IDL: `// Hash: d39568ddd457fbae2e3f38c8e64b30153009d9817640d86a78b5ab276c98b5a0
-// Version: 1.1.7
+      IDL: `// Hash: 4d19f780507e740d450e479e9ddf407091f8e1b77574d1aed903b13c49c21d3d
+// Version: 1.1.8
 // -----------------------------------END_HEADER
 include "../RFM/main.fbs";
 include "../TIM/main.fbs";
 include "../CAT/main.fbs";
 include "../PPE/main.fbs";
+include "../PVN/main.fbs";
 
 // Orbit Ephemeris Message (OEM)
 // Description
@@ -24484,6 +24661,11 @@ table ephemerisDataBlock {
   /// Orbit determination this block's states descend from; absent when none
   /// is stated.
   ORBIT_DETERMINATION:OEMOrbitDetermination;
+  /// Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying
+  /// PVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer
+  /// gate (conjunction-assessment screen_catalog). Absent when no covariance
+  /// producer is stated (for example operator files).
+  COVARIANCE_PROVENANCE:PVN;
 }
 
 /// Orbit Ephemeris Message
@@ -28115,7 +28297,7 @@ file_identifier "$PCF";`,
       ]
     },
     PLG: {
-      IDL: '// Hash: e0fe80d5fca20f7a32325bf27ae81f6650d8a307aab9db148999227eacfd69d5\n// Version: 1.0.19\n// -----------------------------------END_HEADER\ninclude "../TAB/main.fbs";\ninclude "../CCT/main.fbs";\n\n/// Plugin type category.\n///\n/// DEPRECATED as a classification vocabulary \u2014 superseded by `$CCT`\n/// `capabilityClass`, read through `PLG.PRIMARY_CATEGORY` / `PLG.CATEGORIES`.\n/// The enum and the `PLUGIN_TYPE` field remain on the wire permanently\n/// (ordinals are wire values and published manifests decode against them);\n/// only their use as the grouping vocabulary is retired.\n///\n/// It cannot be repaired in place, which is why it is superseded rather than\n/// extended:\n///   - it is SINGLE-VALUED, and a storefront browse surface classifies one\n///     unit under several categories;\n///   - ordinal 0 is `Sensor`, a REAL family, so an unset or zero-filled value\n///     decodes as a category the publisher never stated \u2014 the reason\n///     `Unspecified` had to be appended at the tail instead of held at 0;\n///   - it mixes capability families with node-internal plumbing\n///     (`Infrastructure`, `Licensing`, `Storefront`, `Publisher`), which are\n///     not shelves a catalogue consumer browses;\n///   - it carries `Basilisk`, a vendor-derived member that owner law\n///     2026-08-06 (no vendor/site/org names in standards) forbids;\n///   - a `byte` enum cannot carry the display name, summary, route slug,\n///     ordering or icon a storefront must render, and `$CCT` publishes all of\n///     them alongside the code.\n///\n/// MIGRATION: publishers SHOULD populate `PRIMARY_CATEGORY`/`CATEGORIES` and\n/// SHOULD continue to populate `PLUGIN_TYPE` for consumers pinned before the\n/// taxonomy existed. The per-member forward mapping is normative and is stated\n/// on `PLG.PRIMARY_CATEGORY`. Consumers that can read `PRIMARY_CATEGORY` MUST\n/// prefer it; `PLUGIN_TYPE` is a fallback only when `PRIMARY_CATEGORY` is\n/// `UNSPECIFIED`.\nenum pluginCategory : byte {\n  /// Sensor simulation and analysis\n  Sensor,\n  /// Orbital propagation algorithms\n  Propagator,\n  /// Custom rendering/visualization\n  Renderer,\n  /// Data analysis and processing\n  Analysis,\n  /// External data source integration\n  DataSource,\n  /// Electronic warfare simulation\n  EW,\n  /// Communications modeling\n  Comms,\n  /// Physics simulation\n  Physics,\n  /// GLSL shader plugins for custom visualization\n  Shader,\n  /// Parses raw upstream bytes into canonical SDS records\n  Parser,\n  /// Validates records (integrity, physical bounds, continuity)\n  Validator,\n  /// Interpolates ephemeris / state-vector records\n  Interpolator,\n  /// Exports records to external formats (CSV, etc.)\n  Exporter,\n  /// Foundational math / utility library module\n  Foundation,\n  /// Node infrastructure (runtime, delivery, registry)\n  Infrastructure,\n  /// Module-delivery licensing / key authority\n  Licensing,\n  /// Storefront listing / discovery\n  Storefront,\n  /// Publication: PNM signing + pub/sub announcement\n  Publisher,\n  /// DEPRECATED \u2014 owner law 2026-08-06 forbids vendor/org-derived names in a\n  /// standard\'s vocabulary, and this member is one. Its ordinal is wire data\n  /// and is therefore NEVER removed or reused, and renaming it in place would\n  /// still be a breaking change for every published manifest; the sanctioned\n  /// repair is to stop publishing it. Publishers MUST migrate to\n  /// `PRIMARY_CATEGORY: PROPAGATION` (astrodynamics simulation and\n  /// dynamics-modelling) and MUST NOT set `PLUGIN_TYPE: Basilisk` on new\n  /// manifests. Consumers MUST render an existing record carrying it as\n  /// `Propagation` and MUST NOT surface the member identifier in any user-\n  /// facing label.\n  Basilisk,\n  /// Maneuver planning, targeting and trajectory optimization\n  Maneuver,\n  /// A composed flow published as a single loadable module. The unit is a\n  /// graph of other modules, not a leaf algorithm.\n  Flow,\n  /// No family stated. Sits at the end of the enum rather than at 0 because\n  /// this enum is append-only and `Sensor` already holds 0; it exists so a\n  /// record can distinguish "the provider did not say" from "Sensor". A\n  /// consumer MUST render an `Unspecified` module as ungrouped, never as a\n  /// member of any family.\n  Unspecified\n}\n\n/// Storefront payment model for the plugin listing\nenum purchaseTier : byte {\n  /// No payment required\n  Free,\n  /// Single one-time purchase\n  OneTime,\n  /// Recurring subscription purchase\n  Subscription\n}\n\n/// Publication visibility for the plugin listing\nenum publicationState : byte {\n  /// Discoverable in public storefront listings\n  Public,\n  /// Addressable directly but hidden from public browse surfaces\n  Unlisted,\n  /// No longer offered for new installs or purchases\n  Retired\n}\n\n/// Plugin capability declaration\ntable PluginCapability {\n  /// Capability name, e.g., "gpu_compute", "wasm_simd"\n  NAME: string;\n  /// Capability version\n  VERSION: string;\n  /// Whether this capability is required\n  REQUIRED: bool;\n}\n\n/// Canonical invoke surfaces a plugin artifact can expose. A single\n/// artifact can support multiple.\nenum invokeSurfaceKind : ubyte {\n  /// Direct ABI \u2014 host calls `plugin_invoke_stream` in-process.\n  DIRECT,\n  /// Command surface \u2014 envelope is queued by a runtime host.\n  COMMAND\n}\n\n/// Drain semantics for a method that operates over queued stream frames.\n/// Enum name is deliberately distinct from any camelCase field name\n/// (`DRAIN_POLICY` would collide otherwise).\nenum drainBehavior : ubyte {\n  /// One invocation consumes exactly one input frame.\n  SINGLE_SHOT,\n  /// Invocation drains queued work until it voluntarily yields.\n  DRAIN_UNTIL_YIELD,\n  /// Invocation drains to empty before returning.\n  DRAIN_TO_EMPTY\n}\n\n/// Host capability classes a plugin may request. Extends the simpler\n/// `PluginCapability` (which is name+version metadata) with the richer\n/// enum-based surface that runtime hosts gate on.\nenum hostCapabilityKind : ushort {\n  CLOCK,\n  RANDOM,\n  LOGGING,\n  TIMERS,\n  PUBSUB,\n  PROTOCOL_DIAL,\n  PROTOCOL_HANDLE,\n  STORAGE_QUERY,\n  SCENE_ACCESS,\n  ENTITY_ACCESS,\n  RENDER_HOOKS,\n  HTTP,\n  FILESYSTEM,\n  PIPE,\n  NETWORK,\n  DATABASE,\n  STORAGE_ADAPTER,\n  STORAGE_WRITE,\n  WALLET_SIGN,\n  IPFS,\n  TLS,\n  MQTT,\n  WEBSOCKET,\n  TCP,\n  UDP,\n  PROCESS_EXEC,\n  CONTEXT_READ,\n  CONTEXT_WRITE,\n  CRYPTO_HASH,\n  CRYPTO_SIGN,\n  CRYPTO_VERIFY,\n  CRYPTO_ENCRYPT,\n  CRYPTO_DECRYPT,\n  CRYPTO_KEY_AGREEMENT,\n  CRYPTO_KDF,\n  SCHEDULE_CRON,\n  /// Batch record ingest with source provenance tags (provider id, source\n  /// name/url, batch id) \u2014 distinct from STORAGE_WRITE, which stores a\n  /// single record without source attribution. Hosts gate\n  /// storage.ingest_with_source on this capability specifically.\n  STORAGE_INGEST,\n  /// Read the node\'s view of its peer-to-peer network: known peers, the\n  /// publication notices it has received and verified, and the latest\n  /// dataset of a lane (p2p.* host operations).\n  P2P_READ,\n  /// Read the node\'s own health: uptime, service state, storage and network\n  /// figures (node_status_read.status).\n  NODE_STATUS_READ,\n  /// Read the node\'s event log (node_activity_read.activity).\n  NODE_ACTIVITY_READ,\n  /// Read and write operator-held secrets by identifier (credentials for\n  /// upstream sources); the secret value is never persisted in a record.\n  SECRETS\n}\n\n/// Accepted schema family for a port. When a port accepts multiple wire\n/// formats (canonical FlatBuffer + aligned-binary), each ALLOWED_TYPE\n/// entry carries its own TAB.FlatBufferTypeRef with the schema identity,\n/// and the enclosing PLGPortManifest advertises both wire formats via\n/// ALLOWED_WIRE_FORMATS. Per SDK contract: a port that advertises\n/// aligned-binary MUST also advertise the canonical flatbuffer fallback\n/// for the same schema and file identifier in the same set.\ntable PLGAcceptedTypeSet {\n  /// Stable type-set identifier within the port.\n  SET_ID: string (required);\n  /// Specific FlatBuffer types accepted by the set.\n  ALLOWED_TYPES: [FlatBufferTypeRef];\n  /// Wire formats this set accepts. If ALIGNED_BINARY is present,\n  /// FLATBUFFER MUST also be present for the same schemas.\n  ALLOWED_WIRE_FORMATS: [payloadWireFormat];\n  /// Human-readable explanation of the accepted schema family.\n  DESCRIPTION: string;\n}\n\n/// One input or output port on a method.\ntable PLGPortManifest {\n  /// Stable port identifier within the method.\n  PORT_ID: string (required);\n  /// Human-readable name for UIs.\n  DISPLAY_NAME: string;\n  /// Type sets accepted on this port.\n  ACCEPTED_TYPE_SETS: [PLGAcceptedTypeSet];\n  /// Minimum number of streams that must be connected.\n  MIN_STREAMS: uint16 = 1;\n  /// Maximum number of streams that may be connected.\n  MAX_STREAMS: uint16 = 1;\n  /// Whether the port must be connected for invocation.\n  REQUIRED: bool = true;\n  /// Optional human-readable description.\n  DESCRIPTION: string;\n}\n\n/// One host capability dependency (richer form of PluginCapability).\ntable PLGHostCapability {\n  CAPABILITY: hostCapabilityKind;\n  SCOPE: string;\n  REQUIRED: bool = true;\n  DESCRIPTION: string;\n}\n\n/// Timer entry declared by a plugin.\ntable PLGTimerSpec {\n  TIMER_ID: string (required);\n  METHOD_ID: string (required);\n  INPUT_PORT_ID: string;\n  DEFAULT_INTERVAL_MS: uint64;\n  DESCRIPTION: string;\n}\n\n/// Protocol handler declared by a plugin.\ntable PLGProtocolSpec {\n  PROTOCOL_ID: string (required);\n  METHOD_ID: string (required);\n  INPUT_PORT_ID: string;\n  OUTPUT_PORT_ID: string;\n  DESCRIPTION: string;\n  WIRE_ID: string;\n  TRANSPORT_KIND: string;\n  ROLE: string;\n  SPEC_URI: string;\n  AUTO_INSTALL: bool = true;\n  ADVERTISE: bool = false;\n  DISCOVERY_KEY: string;\n  DEFAULT_PORT: uint16;\n  REQUIRE_SECURE_TRANSPORT: bool = false;\n}\n\n/// Build artifact emitted by the plugin toolchain.\ntable PLGBuildArtifact {\n  ARTIFACT_ID: string (required);\n  KIND: string;\n  PATH: string (required);\n  TARGET: string;\n  ENTRY_SYMBOL: string;\n}\n\n/// Canonical method declaration.\ntable PLGMethodManifest {\n  METHOD_ID: string (required);\n  DISPLAY_NAME: string;\n  INPUT_PORTS: [PLGPortManifest];\n  OUTPUT_PORTS: [PLGPortManifest];\n  MAX_BATCH: uint32 = 1;\n  DRAIN_POLICY: drainBehavior = DRAIN_UNTIL_YIELD;\n  DESCRIPTION: string;\n}\n\n/// Plugin dependency on another plugin\ntable PluginDependency {\n  /// Plugin ID of the dependency\n  PLUGIN_ID: string;\n  /// Minimum version required (semver)\n  MIN_VERSION: string;\n  /// Maximum version allowed (optional)\n  MAX_VERSION: string;\n}\n\n/// Plugin entry point function definition\ntable EntryFunction {\n  /// Function name as exported from WASM\n  NAME: string (required);\n  /// Human-readable description\n  DESCRIPTION: string;\n  /// Input parameter types (FlatBuffer schema names)\n  INPUT_SCHEMAS: [string];\n  /// Output type (FlatBuffer schema name)\n  OUTPUT_SCHEMA: string;\n}\n\n/// One node in a composed flow graph. A degenerate flow IS a module: a leaf\n/// module leaves the flow-graph fields on PLG empty; a composed flow populates\n/// them. This is how flows reuse the module schema rather than a separate one.\ntable PLGFlowNode {\n  /// Stable node identifier within this flow\n  NODE_ID: string (required);\n  /// Plugin id of the module this node invokes\n  PLUGIN_ID: string (required);\n  /// Method id invoked on the module\n  METHOD_ID: string;\n  /// Node kind, e.g. "transform", "trigger", "capability"\n  KIND: string;\n  /// Dispatch model: empty = linked-direct (in-wasm), "isomorphic" = an\n  /// independently instantiated signed WASM node, and "host-capability" = a\n  /// generic host adapter.\n  DISPATCH_MODEL: string;\n  /// Opaque per-node configuration (FlatBuffer or raw bytes; never JSON)\n  CONFIG: [ubyte];\n  /// Editor layout X position\n  UI_X: float;\n  /// Editor layout Y position\n  UI_Y: float;\n}\n\n/// Compile-time routing decision for an edge. The aligned option is legal only\n/// when the producer and consumer share the declared arena and the runtime can\n/// prove bounds, alignment, ownership, mutability, and lifetime.\nenum flowEdgeRoutePolicy : ubyte {\n  CANONICAL_ONLY,\n  ALIGNED_SHARED_ARENA_OR_CANONICAL\n}\n\n/// Exact validated SDS and representation contract bound into a signed flow\n/// edge. CANONICAL_TYPE and ALIGNED_TYPE describe the same logical schema;\n/// ALIGNED_TYPE carries its fixed layout in TAB.FlatBufferTypeRef.\ntable PLGFlowEdgeContract {\n  /// Canonical SDS identity carried by the edge. NOT `required`: an edge may\n  /// be opaque by design (see OPAQUE), and a signer must never be forced to\n  /// invent an identity to satisfy the schema. A contract MUST carry exactly\n  /// one of CANONICAL_TYPE or OPAQUE = true; a contract with neither, or with\n  /// both, is invalid and MUST be rejected by the compiler that signs the flow.\n  CANONICAL_TYPE: FlatBufferTypeRef;\n  ALIGNED_TYPE: FlatBufferTypeRef;\n  CANONICAL_FALLBACK_AVAILABLE: bool = true;\n  ALIGNED_ELIGIBLE: bool = false;\n  ROUTE_POLICY: flowEdgeRoutePolicy = CANONICAL_ONLY;\n  /// The edge carries bytes with no SDS identity BY DESIGN \u2014 an\n  /// application-blind host-capability adapter (an HTTP body, a raw file\n  /// chunk) or a timer TICK frame with no payload at all. This is a deliberate\n  /// signed assertion of opacity, which is why it is an explicit flag rather\n  /// than an absent CANONICAL_TYPE: a missing type must stay distinguishable\n  /// from a declared-opaque one. An opaque edge is ineligible for the aligned\n  /// route, so ALIGNED_ELIGIBLE MUST be false when OPAQUE is true.\n  OPAQUE: bool = false;\n}\n\n/// One directed edge wiring a producer output port to a consumer input port.\ntable PLGFlowEdge {\n  /// Stable edge identifier\n  EDGE_ID: string;\n  /// Source node id\n  FROM_NODE_ID: string (required);\n  /// Source output port id\n  FROM_PORT_ID: string (required);\n  /// Destination node id\n  TO_NODE_ID: string (required);\n  /// Destination input port id\n  TO_PORT_ID: string (required);\n  /// Exact identity/layout and compile-time representation policy. NOT\n  /// `required`: marking a NEW field of an EXISTING table required makes the\n  /// FlatBuffers verifier reject every $PLG buffer written before 1.0.13,\n  /// which is a breaking change to a ratified standard. Presence is enforced\n  /// where it belongs \u2014 the flow compiler MUST refuse to SIGN a flow whose\n  /// edges lack a CONTRACT, and a verifier MUST reject a signed flow edge\n  /// without one. Buffers predating 1.0.13 stay readable and stay unsigned.\n  CONTRACT: PLGFlowEdgeContract;\n}\n\n/// One flow trigger (e.g. a host timer or HTTP route) that starts a drain.\ntable PLGFlowTrigger {\n  /// Stable trigger identifier\n  TRIGGER_ID: string (required);\n  /// Trigger kind, e.g. "timer", "http"\n  KIND: string;\n  /// Trigger source, e.g. "host-cron"\n  SOURCE: string;\n  /// Default firing interval in milliseconds (timer triggers)\n  DEFAULT_INTERVAL_MS: uint64;\n  /// Mounted HTTP path (http triggers)\n  HTTP_PATH: string;\n}\n\n/// Binds a trigger to the node + input port it delivers its frame to.\ntable PLGFlowTriggerBinding {\n  /// Trigger identifier\n  TRIGGER_ID: string (required);\n  /// Target node id\n  TARGET_NODE_ID: string (required);\n  /// Target input port id\n  TARGET_PORT_ID: string (required);\n}\n\n/// Plugin Manifest - canonical signed storefront and WASM distribution record\ntable PLG {\n  /// Unique identifier for the plugin\n  PLUGIN_ID: string (required);\n  /// Human-readable plugin name\n  NAME: string (required);\n  /// Plugin version (semver format)\n  VERSION: string (required);\n  /// Detailed description of plugin functionality\n  DESCRIPTION: string;\n  /// Short marketing summary shown in storefront listings\n  TAGLINE: string;\n  /// Type/category of the plugin\n  PLUGIN_TYPE: pluginCategory;\n  /// Human-readable publisher or organization name\n  PUBLISHER_NAME: string;\n  /// Publisher handle or username\n  PUBLISHER_HANDLE: string;\n  /// Canonical publisher website\n  PUBLISHER_URL: string;\n  /// Support or helpdesk URL for this plugin\n  SUPPORT_URL: string;\n  /// Search and categorization tags for discovery\n  TAGS: [string];\n  /// Short feature bullets highlighted in storefront listings\n  FEATURES: [string];\n  /// Screenshot URLs showing the plugin in use\n  SCREENSHOT_URLS: [string];\n  /// Optional hero/banner image URL for the listing\n  BANNER_URL: string;\n\n  /// ABI version for compatibility checking\n  ABI_VERSION: uint32 = 1;\n\n  /// SHA256 hash of the decrypted WASM binary\n  WASM_HASH: [ubyte];\n  /// Size of decrypted WASM binary in bytes\n  WASM_SIZE: uint64;\n  /// IPFS CID of the encrypted WASM binary\n  WASM_CID: string;\n  /// SHA256 hash of the encrypted delivery artifact bytes\n  ENCRYPTED_WASM_HASH: [ubyte];\n  /// Size of the encrypted delivery artifact in bytes\n  ENCRYPTED_WASM_SIZE: uint64;\n\n  /// Entry point functions exported by the plugin\n  ENTRY_FUNCTIONS: [EntryFunction];\n  /// FlatBuffer schemas required by this plugin\n  REQUIRED_SCHEMAS: [string];\n  /// Other plugins this depends on\n  DEPENDENCIES: [PluginDependency];\n  /// Capabilities provided by this plugin\n  CAPABILITIES: [PluginCapability];\n\n  /// Peer ID of the plugin provider\n  PROVIDER_PEER_ID: string;\n  /// IPFS CID of provider\'s EPM (Entity Profile Message)\n  PROVIDER_EPM_CID: string;\n\n  /// Whether the WASM binary is encrypted\n  ENCRYPTED: bool = true;\n  /// Canonical required scope for grant issuance\n  REQUIRED_SCOPE: string;\n  /// Provider-local identifier for the module content key\n  KEY_ID: string;\n  /// Maximum grant timeout allowed for this module publication\n  MAX_GRANT_TIMEOUT_MS: uint64;\n  /// Minimum permissions required to run\n  MIN_PERMISSIONS: [string];\n\n  /// Unix timestamp when plugin was created\n  CREATED_AT: uint64;\n  /// Unix timestamp when plugin was last updated\n  UPDATED_AT: uint64;\n  /// URL to plugin documentation\n  DOCUMENTATION_URL: string;\n  /// URL to plugin changelog or release notes\n  CHANGELOG_URL: string;\n  /// URL to plugin icon/logo\n  ICON_URL: string;\n  /// License identifier (SPDX format)\n  LICENSE: string;\n  /// Commercial model used for storefront purchase flows\n  PAYMENT_MODEL: purchaseTier = Free;\n  /// Price in USD cents for one-time purchase or subscription period\n  PRICE_USD_CENTS: uint32;\n  /// Subscription billing period length in days\n  SUBSCRIPTION_PERIOD_DAYS: uint32;\n  /// Accepted payment methods, e.g. "stripe", "sol", "usdc"\n  ACCEPTED_PAYMENT_METHODS: [string];\n  /// Storefront publication state for this manifest version\n  LISTING_STATUS: publicationState = Public;\n\n  /// Signature from provider over manifest, under SIGNATURE_ALGORITHM\n  /// (absent = Ed25519)\n  SIGNATURE: [ubyte];\n\n  /// Canonical invoke surfaces this artifact exposes. A single plugin\n  /// MAY list both DIRECT and COMMAND when it supports both.\n  INVOKE_SURFACES: [invokeSurfaceKind];\n  /// Rich per-method invoke manifests (port shape, drain semantics,\n  /// accepted wire formats). ENTRY_FUNCTIONS retains the slim\n  /// name+input_schemas+output_schema summary; METHODS carries the full\n  /// invoke-surface detail including aligned-binary advertisement.\n  METHODS: [PLGMethodManifest];\n  /// Enum-typed host capability dependencies (richer than CAPABILITIES,\n  /// which is string-tagged metadata).\n  HOST_CAPABILITIES: [PLGHostCapability];\n  /// Timer declarations for scheduled invocations.\n  TIMERS: [PLGTimerSpec];\n  /// Protocol handler declarations.\n  PROTOCOLS: [PLGProtocolSpec];\n  /// FlatBuffer schemas this plugin depends on at the invoke surface.\n  SCHEMAS_USED: [FlatBufferTypeRef];\n  /// Build artifacts emitted by the toolchain (WASM, bindings, etc.).\n  BUILD_ARTIFACTS: [PLGBuildArtifact];\n  /// Opaque runtime-target tags (e.g. "wasmtime", "wasmedge", "browser").\n  RUNTIME_TARGETS: [string];\n  /// Allowed requester xpub identities (BIP-32 account xpubs) for module grants:\n  /// a requester whose verified EPM binds an xpub in this list is granted (PKI\n  /// identity authorization). Empty list = no xpub allowlist gate.\n  ALLOWED_XPUBS: [string];\n\n  /// Composition graph (a degenerate flow is a module): the nodes this flow\n  /// invokes. Empty for a leaf module; populated for a composed flow. The flow\n  /// definition is this PLG FlatBuffer, not a bespoke JSON graph.\n  FLOW_NODES: [PLGFlowNode];\n  /// Composition-graph edges wiring node output ports to input ports.\n  FLOW_EDGES: [PLGFlowEdge];\n  /// Flow triggers (timer/http) that start a drain.\n  FLOW_TRIGGERS: [PLGFlowTrigger];\n  /// Bindings from triggers to the node + input port they deliver to.\n  FLOW_TRIGGER_BINDINGS: [PLGFlowTriggerBinding];\n\n  /// The one ratified $CCT category this module is shelved under. This is the\n  /// category a storefront capsule, a library shelf and a breadcrumb show when\n  /// exactly one must be chosen. UNSPECIFIED means the publisher did not\n  /// classify the module; a consumer renders it ungrouped and never guesses.\n  ///\n  /// This supersedes PLUGIN_TYPE for all storefront, library and search\n  /// surfaces. PLUGIN_TYPE remains on the wire and is not removed, but its\n  /// `pluginCategory` vocabulary mixes capability families with node-internal\n  /// plumbing, carries a legacy vendor-derived member, holds a real family at\n  /// ordinal 0, and admits only one value. Canonical migration, applied by a\n  /// publisher rewriting an old manifest:\n  ///   Sensor->SENSORS_AND_COVERAGE, Propagator->PROPAGATION,\n  ///   Renderer->VISUALIZATION_AND_RENDERING,\n  ///   Analysis->MISSION_DESIGN_AND_ANALYSIS,\n  ///   DataSource->DATA_SOURCES_AND_INGEST, EW->ELECTRONIC_WARFARE,\n  ///   Comms->RF_AND_COMMUNICATIONS, Physics->SPACE_ENVIRONMENT,\n  ///   Shader->VISUALIZATION_AND_RENDERING, Parser->DATA_SOURCES_AND_INGEST,\n  ///   Validator->DATA_VALIDATION_AND_QUALITY, Interpolator->PROPAGATION,\n  ///   Exporter->DATA_SOURCES_AND_INGEST, Foundation->FOUNDATION_AND_MATH,\n  ///   Infrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,\n  ///   Storefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,\n  ///   Basilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,\n  ///   Flow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED.\n  /// The mapping is one-way: PRIMARY_CATEGORY is never back-derived into\n  /// PLUGIN_TYPE.\n  PRIMARY_CATEGORY: capabilityClass = UNSPECIFIED;\n  /// Every ratified $CCT category this module belongs to, for browse, filter\n  /// and per-category counting. A module MAY carry several. If nonempty it\n  /// MUST include PRIMARY_CATEGORY. Codes MUST NOT repeat. An empty list with\n  /// a set PRIMARY_CATEGORY means the module belongs to that one category.\n  CATEGORIES: [capabilityClass];\n  /// Signature algorithm of the manifest signature. ABSENT means legacy\n  /// "ed25519", so every manifest signed before this field existed verifies\n  /// unchanged. Post-quantum manifests name "ml-dsa-65" (FIPS 204, the\n  /// primary), "ml-dsa-87" or "slh-dsa-sha2-256s" (FIPS 205); see\n  /// schema/EPM/CANONICAL_SERIALIZATION.md section 6 for the identifiers.\n  SIGNATURE_ALGORITHM: string;\n}\n\nroot_type PLG;\nfile_identifier "$PLG";',
+      IDL: '// Hash: ab41be77573764c7ab1df14714b65d232bb7d72fb26b74851455a9d4fba9cde9\n// Version: 1.0.20\n// -----------------------------------END_HEADER\ninclude "../TAB/main.fbs";\ninclude "../CCT/main.fbs";\n\n/// Plugin type category.\n///\n/// DEPRECATED as a classification vocabulary \u2014 superseded by `$CCT`\n/// `capabilityClass`, read through `PLG.PRIMARY_CATEGORY` / `PLG.CATEGORIES`.\n/// The enum and the `PLUGIN_TYPE` field remain on the wire permanently\n/// (ordinals are wire values and published manifests decode against them);\n/// only their use as the grouping vocabulary is retired.\n///\n/// It cannot be repaired in place, which is why it is superseded rather than\n/// extended:\n///   - it is SINGLE-VALUED, and a storefront browse surface classifies one\n///     unit under several categories;\n///   - ordinal 0 is `Sensor`, a REAL family, so an unset or zero-filled value\n///     decodes as a category the publisher never stated \u2014 the reason\n///     `Unspecified` had to be appended at the tail instead of held at 0;\n///   - it mixes capability families with node-internal plumbing\n///     (`Infrastructure`, `Licensing`, `Storefront`, `Publisher`), which are\n///     not shelves a catalogue consumer browses;\n///   - it carries `Basilisk`, a vendor-derived member that owner law\n///     2026-08-06 (no vendor/site/org names in standards) forbids;\n///   - a `byte` enum cannot carry the display name, summary, route slug,\n///     ordering or icon a storefront must render, and `$CCT` publishes all of\n///     them alongside the code.\n///\n/// MIGRATION: publishers SHOULD populate `PRIMARY_CATEGORY`/`CATEGORIES` and\n/// SHOULD continue to populate `PLUGIN_TYPE` for consumers pinned before the\n/// taxonomy existed. The per-member forward mapping is normative and is stated\n/// on `PLG.PRIMARY_CATEGORY`. Consumers that can read `PRIMARY_CATEGORY` MUST\n/// prefer it; `PLUGIN_TYPE` is a fallback only when `PRIMARY_CATEGORY` is\n/// `UNSPECIFIED`.\nenum pluginCategory : byte {\n  /// Sensor simulation and analysis\n  Sensor,\n  /// Orbital propagation algorithms\n  Propagator,\n  /// Custom rendering/visualization\n  Renderer,\n  /// Data analysis and processing\n  Analysis,\n  /// External data source integration\n  DataSource,\n  /// Electronic warfare simulation\n  EW,\n  /// Communications modeling\n  Comms,\n  /// Physics simulation\n  Physics,\n  /// GLSL shader plugins for custom visualization\n  Shader,\n  /// Parses raw upstream bytes into canonical SDS records\n  Parser,\n  /// Validates records (integrity, physical bounds, continuity)\n  Validator,\n  /// Interpolates ephemeris / state-vector records\n  Interpolator,\n  /// Exports records to external formats (CSV, etc.)\n  Exporter,\n  /// Foundational math / utility library module\n  Foundation,\n  /// Node infrastructure (runtime, delivery, registry)\n  Infrastructure,\n  /// Module-delivery licensing / key authority\n  Licensing,\n  /// Storefront listing / discovery\n  Storefront,\n  /// Publication: PNM signing + pub/sub announcement\n  Publisher,\n  /// DEPRECATED \u2014 owner law 2026-08-06 forbids vendor/org-derived names in a\n  /// standard\'s vocabulary, and this member is one. Its ordinal is wire data\n  /// and is therefore NEVER removed or reused, and renaming it in place would\n  /// still be a breaking change for every published manifest; the sanctioned\n  /// repair is to stop publishing it. Publishers MUST migrate to\n  /// `PRIMARY_CATEGORY: PROPAGATION` (astrodynamics simulation and\n  /// dynamics-modelling) and MUST NOT set `PLUGIN_TYPE: Basilisk` on new\n  /// manifests. Consumers MUST render an existing record carrying it as\n  /// `Propagation` and MUST NOT surface the member identifier in any user-\n  /// facing label.\n  Basilisk,\n  /// Maneuver planning, targeting and trajectory optimization\n  Maneuver,\n  /// A composed flow published as a single loadable module. The unit is a\n  /// graph of other modules, not a leaf algorithm.\n  Flow,\n  /// No family stated. Sits at the end of the enum rather than at 0 because\n  /// this enum is append-only and `Sensor` already holds 0; it exists so a\n  /// record can distinguish "the provider did not say" from "Sensor". A\n  /// consumer MUST render an `Unspecified` module as ungrouped, never as a\n  /// member of any family.\n  Unspecified,\n  /// Pass-through data proxy module that fetches upstream bytes on demand\n  /// without storing records locally (distinct from DataSource ingest).\n  DataProxy\n}\n\n/// Storefront payment model for the plugin listing\nenum purchaseTier : byte {\n  /// No payment required\n  Free,\n  /// Single one-time purchase\n  OneTime,\n  /// Recurring subscription purchase\n  Subscription\n}\n\n/// Publication visibility for the plugin listing\nenum publicationState : byte {\n  /// Discoverable in public storefront listings\n  Public,\n  /// Addressable directly but hidden from public browse surfaces\n  Unlisted,\n  /// No longer offered for new installs or purchases\n  Retired\n}\n\n/// Plugin capability declaration\ntable PluginCapability {\n  /// Capability name, e.g., "gpu_compute", "wasm_simd"\n  NAME: string;\n  /// Capability version\n  VERSION: string;\n  /// Whether this capability is required\n  REQUIRED: bool;\n}\n\n/// Canonical invoke surfaces a plugin artifact can expose. A single\n/// artifact can support multiple.\nenum invokeSurfaceKind : ubyte {\n  /// Direct ABI \u2014 host calls `plugin_invoke_stream` in-process.\n  DIRECT,\n  /// Command surface \u2014 envelope is queued by a runtime host.\n  COMMAND\n}\n\n/// Drain semantics for a method that operates over queued stream frames.\n/// Enum name is deliberately distinct from any camelCase field name\n/// (`DRAIN_POLICY` would collide otherwise).\nenum drainBehavior : ubyte {\n  /// One invocation consumes exactly one input frame.\n  SINGLE_SHOT,\n  /// Invocation drains queued work until it voluntarily yields.\n  DRAIN_UNTIL_YIELD,\n  /// Invocation drains to empty before returning.\n  DRAIN_TO_EMPTY\n}\n\n/// Host capability classes a plugin may request. Extends the simpler\n/// `PluginCapability` (which is name+version metadata) with the richer\n/// enum-based surface that runtime hosts gate on.\nenum hostCapabilityKind : ushort {\n  CLOCK,\n  RANDOM,\n  LOGGING,\n  TIMERS,\n  PUBSUB,\n  PROTOCOL_DIAL,\n  PROTOCOL_HANDLE,\n  STORAGE_QUERY,\n  SCENE_ACCESS,\n  ENTITY_ACCESS,\n  RENDER_HOOKS,\n  HTTP,\n  FILESYSTEM,\n  PIPE,\n  NETWORK,\n  DATABASE,\n  STORAGE_ADAPTER,\n  STORAGE_WRITE,\n  WALLET_SIGN,\n  IPFS,\n  TLS,\n  MQTT,\n  WEBSOCKET,\n  TCP,\n  UDP,\n  PROCESS_EXEC,\n  CONTEXT_READ,\n  CONTEXT_WRITE,\n  CRYPTO_HASH,\n  CRYPTO_SIGN,\n  CRYPTO_VERIFY,\n  CRYPTO_ENCRYPT,\n  CRYPTO_DECRYPT,\n  CRYPTO_KEY_AGREEMENT,\n  CRYPTO_KDF,\n  SCHEDULE_CRON,\n  /// Batch record ingest with source provenance tags (provider id, source\n  /// name/url, batch id) \u2014 distinct from STORAGE_WRITE, which stores a\n  /// single record without source attribution. Hosts gate\n  /// storage.ingest_with_source on this capability specifically.\n  STORAGE_INGEST,\n  /// Read the node\'s view of its peer-to-peer network: known peers, the\n  /// publication notices it has received and verified, and the latest\n  /// dataset of a lane (p2p.* host operations).\n  P2P_READ,\n  /// Read the node\'s own health: uptime, service state, storage and network\n  /// figures (node_status_read.status).\n  NODE_STATUS_READ,\n  /// Read the node\'s event log (node_activity_read.activity).\n  NODE_ACTIVITY_READ,\n  /// Read and write operator-held secrets by identifier (credentials for\n  /// upstream sources); the secret value is never persisted in a record.\n  SECRETS\n}\n\n/// Accepted schema family for a port. When a port accepts multiple wire\n/// formats (canonical FlatBuffer + aligned-binary), each ALLOWED_TYPE\n/// entry carries its own TAB.FlatBufferTypeRef with the schema identity,\n/// and the enclosing PLGPortManifest advertises both wire formats via\n/// ALLOWED_WIRE_FORMATS. Per SDK contract: a port that advertises\n/// aligned-binary MUST also advertise the canonical flatbuffer fallback\n/// for the same schema and file identifier in the same set.\ntable PLGAcceptedTypeSet {\n  /// Stable type-set identifier within the port.\n  SET_ID: string (required);\n  /// Specific FlatBuffer types accepted by the set.\n  ALLOWED_TYPES: [FlatBufferTypeRef];\n  /// Wire formats this set accepts. If ALIGNED_BINARY is present,\n  /// FLATBUFFER MUST also be present for the same schemas.\n  ALLOWED_WIRE_FORMATS: [payloadWireFormat];\n  /// Human-readable explanation of the accepted schema family.\n  DESCRIPTION: string;\n}\n\n/// One input or output port on a method.\ntable PLGPortManifest {\n  /// Stable port identifier within the method.\n  PORT_ID: string (required);\n  /// Human-readable name for UIs.\n  DISPLAY_NAME: string;\n  /// Type sets accepted on this port.\n  ACCEPTED_TYPE_SETS: [PLGAcceptedTypeSet];\n  /// Minimum number of streams that must be connected.\n  MIN_STREAMS: uint16 = 1;\n  /// Maximum number of streams that may be connected.\n  MAX_STREAMS: uint16 = 1;\n  /// Whether the port must be connected for invocation.\n  REQUIRED: bool = true;\n  /// Optional human-readable description.\n  DESCRIPTION: string;\n}\n\n/// One host capability dependency (richer form of PluginCapability).\ntable PLGHostCapability {\n  CAPABILITY: hostCapabilityKind;\n  SCOPE: string;\n  REQUIRED: bool = true;\n  DESCRIPTION: string;\n}\n\n/// Timer entry declared by a plugin.\ntable PLGTimerSpec {\n  TIMER_ID: string (required);\n  METHOD_ID: string (required);\n  INPUT_PORT_ID: string;\n  DEFAULT_INTERVAL_MS: uint64;\n  DESCRIPTION: string;\n}\n\n/// Protocol handler declared by a plugin.\ntable PLGProtocolSpec {\n  PROTOCOL_ID: string (required);\n  METHOD_ID: string (required);\n  INPUT_PORT_ID: string;\n  OUTPUT_PORT_ID: string;\n  DESCRIPTION: string;\n  WIRE_ID: string;\n  TRANSPORT_KIND: string;\n  ROLE: string;\n  SPEC_URI: string;\n  AUTO_INSTALL: bool = true;\n  ADVERTISE: bool = false;\n  DISCOVERY_KEY: string;\n  DEFAULT_PORT: uint16;\n  REQUIRE_SECURE_TRANSPORT: bool = false;\n}\n\n/// Build artifact emitted by the plugin toolchain.\ntable PLGBuildArtifact {\n  ARTIFACT_ID: string (required);\n  KIND: string;\n  PATH: string (required);\n  TARGET: string;\n  ENTRY_SYMBOL: string;\n}\n\n/// Canonical method declaration.\ntable PLGMethodManifest {\n  METHOD_ID: string (required);\n  DISPLAY_NAME: string;\n  INPUT_PORTS: [PLGPortManifest];\n  OUTPUT_PORTS: [PLGPortManifest];\n  MAX_BATCH: uint32 = 1;\n  DRAIN_POLICY: drainBehavior = DRAIN_UNTIL_YIELD;\n  DESCRIPTION: string;\n}\n\n/// Plugin dependency on another plugin\ntable PluginDependency {\n  /// Plugin ID of the dependency\n  PLUGIN_ID: string;\n  /// Minimum version required (semver)\n  MIN_VERSION: string;\n  /// Maximum version allowed (optional)\n  MAX_VERSION: string;\n}\n\n/// Plugin entry point function definition\ntable EntryFunction {\n  /// Function name as exported from WASM\n  NAME: string (required);\n  /// Human-readable description\n  DESCRIPTION: string;\n  /// Input parameter types (FlatBuffer schema names)\n  INPUT_SCHEMAS: [string];\n  /// Output type (FlatBuffer schema name)\n  OUTPUT_SCHEMA: string;\n}\n\n/// One node in a composed flow graph. A degenerate flow IS a module: a leaf\n/// module leaves the flow-graph fields on PLG empty; a composed flow populates\n/// them. This is how flows reuse the module schema rather than a separate one.\ntable PLGFlowNode {\n  /// Stable node identifier within this flow\n  NODE_ID: string (required);\n  /// Plugin id of the module this node invokes\n  PLUGIN_ID: string (required);\n  /// Method id invoked on the module\n  METHOD_ID: string;\n  /// Node kind, e.g. "transform", "trigger", "capability"\n  KIND: string;\n  /// Dispatch model: empty = linked-direct (in-wasm), "isomorphic" = an\n  /// independently instantiated signed WASM node, and "host-capability" = a\n  /// generic host adapter.\n  DISPATCH_MODEL: string;\n  /// Opaque per-node configuration (FlatBuffer or raw bytes; never JSON)\n  CONFIG: [ubyte];\n  /// Editor layout X position\n  UI_X: float;\n  /// Editor layout Y position\n  UI_Y: float;\n}\n\n/// Compile-time routing decision for an edge. The aligned option is legal only\n/// when the producer and consumer share the declared arena and the runtime can\n/// prove bounds, alignment, ownership, mutability, and lifetime.\nenum flowEdgeRoutePolicy : ubyte {\n  CANONICAL_ONLY,\n  ALIGNED_SHARED_ARENA_OR_CANONICAL\n}\n\n/// Exact validated SDS and representation contract bound into a signed flow\n/// edge. CANONICAL_TYPE and ALIGNED_TYPE describe the same logical schema;\n/// ALIGNED_TYPE carries its fixed layout in TAB.FlatBufferTypeRef.\ntable PLGFlowEdgeContract {\n  /// Canonical SDS identity carried by the edge. NOT `required`: an edge may\n  /// be opaque by design (see OPAQUE), and a signer must never be forced to\n  /// invent an identity to satisfy the schema. A contract MUST carry exactly\n  /// one of CANONICAL_TYPE or OPAQUE = true; a contract with neither, or with\n  /// both, is invalid and MUST be rejected by the compiler that signs the flow.\n  CANONICAL_TYPE: FlatBufferTypeRef;\n  ALIGNED_TYPE: FlatBufferTypeRef;\n  CANONICAL_FALLBACK_AVAILABLE: bool = true;\n  ALIGNED_ELIGIBLE: bool = false;\n  ROUTE_POLICY: flowEdgeRoutePolicy = CANONICAL_ONLY;\n  /// The edge carries bytes with no SDS identity BY DESIGN \u2014 an\n  /// application-blind host-capability adapter (an HTTP body, a raw file\n  /// chunk) or a timer TICK frame with no payload at all. This is a deliberate\n  /// signed assertion of opacity, which is why it is an explicit flag rather\n  /// than an absent CANONICAL_TYPE: a missing type must stay distinguishable\n  /// from a declared-opaque one. An opaque edge is ineligible for the aligned\n  /// route, so ALIGNED_ELIGIBLE MUST be false when OPAQUE is true.\n  OPAQUE: bool = false;\n}\n\n/// One directed edge wiring a producer output port to a consumer input port.\ntable PLGFlowEdge {\n  /// Stable edge identifier\n  EDGE_ID: string;\n  /// Source node id\n  FROM_NODE_ID: string (required);\n  /// Source output port id\n  FROM_PORT_ID: string (required);\n  /// Destination node id\n  TO_NODE_ID: string (required);\n  /// Destination input port id\n  TO_PORT_ID: string (required);\n  /// Exact identity/layout and compile-time representation policy. NOT\n  /// `required`: marking a NEW field of an EXISTING table required makes the\n  /// FlatBuffers verifier reject every $PLG buffer written before 1.0.13,\n  /// which is a breaking change to a ratified standard. Presence is enforced\n  /// where it belongs \u2014 the flow compiler MUST refuse to SIGN a flow whose\n  /// edges lack a CONTRACT, and a verifier MUST reject a signed flow edge\n  /// without one. Buffers predating 1.0.13 stay readable and stay unsigned.\n  CONTRACT: PLGFlowEdgeContract;\n}\n\n/// One flow trigger (e.g. a host timer or HTTP route) that starts a drain.\ntable PLGFlowTrigger {\n  /// Stable trigger identifier\n  TRIGGER_ID: string (required);\n  /// Trigger kind, e.g. "timer", "http"\n  KIND: string;\n  /// Trigger source, e.g. "host-cron"\n  SOURCE: string;\n  /// Default firing interval in milliseconds (timer triggers)\n  DEFAULT_INTERVAL_MS: uint64;\n  /// Mounted HTTP path (http triggers)\n  HTTP_PATH: string;\n}\n\n/// Binds a trigger to the node + input port it delivers its frame to.\ntable PLGFlowTriggerBinding {\n  /// Trigger identifier\n  TRIGGER_ID: string (required);\n  /// Target node id\n  TARGET_NODE_ID: string (required);\n  /// Target input port id\n  TARGET_PORT_ID: string (required);\n}\n\n/// Plugin Manifest - canonical signed storefront and WASM distribution record\ntable PLG {\n  /// Unique identifier for the plugin\n  PLUGIN_ID: string (required);\n  /// Human-readable plugin name\n  NAME: string (required);\n  /// Plugin version (semver format)\n  VERSION: string (required);\n  /// Detailed description of plugin functionality\n  DESCRIPTION: string;\n  /// Short marketing summary shown in storefront listings\n  TAGLINE: string;\n  /// Type/category of the plugin\n  PLUGIN_TYPE: pluginCategory;\n  /// Human-readable publisher or organization name\n  PUBLISHER_NAME: string;\n  /// Publisher handle or username\n  PUBLISHER_HANDLE: string;\n  /// Canonical publisher website\n  PUBLISHER_URL: string;\n  /// Support or helpdesk URL for this plugin\n  SUPPORT_URL: string;\n  /// Search and categorization tags for discovery\n  TAGS: [string];\n  /// Short feature bullets highlighted in storefront listings\n  FEATURES: [string];\n  /// Screenshot URLs showing the plugin in use\n  SCREENSHOT_URLS: [string];\n  /// Optional hero/banner image URL for the listing\n  BANNER_URL: string;\n\n  /// ABI version for compatibility checking\n  ABI_VERSION: uint32 = 1;\n\n  /// SHA256 hash of the decrypted WASM binary\n  WASM_HASH: [ubyte];\n  /// Size of decrypted WASM binary in bytes\n  WASM_SIZE: uint64;\n  /// IPFS CID of the encrypted WASM binary\n  WASM_CID: string;\n  /// SHA256 hash of the encrypted delivery artifact bytes\n  ENCRYPTED_WASM_HASH: [ubyte];\n  /// Size of the encrypted delivery artifact in bytes\n  ENCRYPTED_WASM_SIZE: uint64;\n\n  /// Entry point functions exported by the plugin\n  ENTRY_FUNCTIONS: [EntryFunction];\n  /// FlatBuffer schemas required by this plugin\n  REQUIRED_SCHEMAS: [string];\n  /// Other plugins this depends on\n  DEPENDENCIES: [PluginDependency];\n  /// Capabilities provided by this plugin\n  CAPABILITIES: [PluginCapability];\n\n  /// Peer ID of the plugin provider\n  PROVIDER_PEER_ID: string;\n  /// IPFS CID of provider\'s EPM (Entity Profile Message)\n  PROVIDER_EPM_CID: string;\n\n  /// Whether the WASM binary is encrypted\n  ENCRYPTED: bool = true;\n  /// Canonical required scope for grant issuance\n  REQUIRED_SCOPE: string;\n  /// Provider-local identifier for the module content key\n  KEY_ID: string;\n  /// Maximum grant timeout allowed for this module publication\n  MAX_GRANT_TIMEOUT_MS: uint64;\n  /// Minimum permissions required to run\n  MIN_PERMISSIONS: [string];\n\n  /// Unix timestamp when plugin was created\n  CREATED_AT: uint64;\n  /// Unix timestamp when plugin was last updated\n  UPDATED_AT: uint64;\n  /// URL to plugin documentation\n  DOCUMENTATION_URL: string;\n  /// URL to plugin changelog or release notes\n  CHANGELOG_URL: string;\n  /// URL to plugin icon/logo\n  ICON_URL: string;\n  /// License identifier (SPDX format)\n  LICENSE: string;\n  /// Commercial model used for storefront purchase flows\n  PAYMENT_MODEL: purchaseTier = Free;\n  /// Price in USD cents for one-time purchase or subscription period\n  PRICE_USD_CENTS: uint32;\n  /// Subscription billing period length in days\n  SUBSCRIPTION_PERIOD_DAYS: uint32;\n  /// Accepted payment methods, e.g. "stripe", "sol", "usdc"\n  ACCEPTED_PAYMENT_METHODS: [string];\n  /// Storefront publication state for this manifest version\n  LISTING_STATUS: publicationState = Public;\n\n  /// Signature from provider over manifest, under SIGNATURE_ALGORITHM\n  /// (absent = Ed25519)\n  SIGNATURE: [ubyte];\n\n  /// Canonical invoke surfaces this artifact exposes. A single plugin\n  /// MAY list both DIRECT and COMMAND when it supports both.\n  INVOKE_SURFACES: [invokeSurfaceKind];\n  /// Rich per-method invoke manifests (port shape, drain semantics,\n  /// accepted wire formats). ENTRY_FUNCTIONS retains the slim\n  /// name+input_schemas+output_schema summary; METHODS carries the full\n  /// invoke-surface detail including aligned-binary advertisement.\n  METHODS: [PLGMethodManifest];\n  /// Enum-typed host capability dependencies (richer than CAPABILITIES,\n  /// which is string-tagged metadata).\n  HOST_CAPABILITIES: [PLGHostCapability];\n  /// Timer declarations for scheduled invocations.\n  TIMERS: [PLGTimerSpec];\n  /// Protocol handler declarations.\n  PROTOCOLS: [PLGProtocolSpec];\n  /// FlatBuffer schemas this plugin depends on at the invoke surface.\n  SCHEMAS_USED: [FlatBufferTypeRef];\n  /// Build artifacts emitted by the toolchain (WASM, bindings, etc.).\n  BUILD_ARTIFACTS: [PLGBuildArtifact];\n  /// Opaque runtime-target tags (e.g. "wasmtime", "wasmedge", "browser").\n  RUNTIME_TARGETS: [string];\n  /// Allowed requester xpub identities (BIP-32 account xpubs) for module grants:\n  /// a requester whose verified EPM binds an xpub in this list is granted (PKI\n  /// identity authorization). Empty list = no xpub allowlist gate.\n  ALLOWED_XPUBS: [string];\n\n  /// Composition graph (a degenerate flow is a module): the nodes this flow\n  /// invokes. Empty for a leaf module; populated for a composed flow. The flow\n  /// definition is this PLG FlatBuffer, not a bespoke JSON graph.\n  FLOW_NODES: [PLGFlowNode];\n  /// Composition-graph edges wiring node output ports to input ports.\n  FLOW_EDGES: [PLGFlowEdge];\n  /// Flow triggers (timer/http) that start a drain.\n  FLOW_TRIGGERS: [PLGFlowTrigger];\n  /// Bindings from triggers to the node + input port they deliver to.\n  FLOW_TRIGGER_BINDINGS: [PLGFlowTriggerBinding];\n\n  /// The one ratified $CCT category this module is shelved under. This is the\n  /// category a storefront capsule, a library shelf and a breadcrumb show when\n  /// exactly one must be chosen. UNSPECIFIED means the publisher did not\n  /// classify the module; a consumer renders it ungrouped and never guesses.\n  ///\n  /// This supersedes PLUGIN_TYPE for all storefront, library and search\n  /// surfaces. PLUGIN_TYPE remains on the wire and is not removed, but its\n  /// `pluginCategory` vocabulary mixes capability families with node-internal\n  /// plumbing, carries a legacy vendor-derived member, holds a real family at\n  /// ordinal 0, and admits only one value. Canonical migration, applied by a\n  /// publisher rewriting an old manifest:\n  ///   Sensor->SENSORS_AND_COVERAGE, Propagator->PROPAGATION,\n  ///   Renderer->VISUALIZATION_AND_RENDERING,\n  ///   Analysis->MISSION_DESIGN_AND_ANALYSIS,\n  ///   DataSource->DATA_SOURCES_AND_INGEST, EW->ELECTRONIC_WARFARE,\n  ///   Comms->RF_AND_COMMUNICATIONS, Physics->SPACE_ENVIRONMENT,\n  ///   Shader->VISUALIZATION_AND_RENDERING, Parser->DATA_SOURCES_AND_INGEST,\n  ///   Validator->DATA_VALIDATION_AND_QUALITY, Interpolator->PROPAGATION,\n  ///   Exporter->DATA_SOURCES_AND_INGEST, Foundation->FOUNDATION_AND_MATH,\n  ///   Infrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,\n  ///   Storefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,\n  ///   Basilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,\n  ///   Flow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED,\n  ///   DataProxy->DATA_SOURCES_AND_INGEST.\n  /// The mapping is one-way: PRIMARY_CATEGORY is never back-derived into\n  /// PLUGIN_TYPE.\n  PRIMARY_CATEGORY: capabilityClass = UNSPECIFIED;\n  /// Every ratified $CCT category this module belongs to, for browse, filter\n  /// and per-category counting. A module MAY carry several. If nonempty it\n  /// MUST include PRIMARY_CATEGORY. Codes MUST NOT repeat. An empty list with\n  /// a set PRIMARY_CATEGORY means the module belongs to that one category.\n  CATEGORIES: [capabilityClass];\n  /// Signature algorithm of the manifest signature. ABSENT means legacy\n  /// "ed25519", so every manifest signed before this field existed verifies\n  /// unchanged. Post-quantum manifests name "ml-dsa-65" (FIPS 204, the\n  /// primary), "ml-dsa-87" or "slh-dsa-sha2-256s" (FIPS 205); see\n  /// schema/EPM/CANONICAL_SERIALIZATION.md section 6 for the identifiers.\n  SIGNATURE_ALGORITHM: string;\n}\n\nroot_type PLG;\nfile_identifier "$PLG";',
       files: [
         "./dist/PLG/PLG.cpp.tar.gz",
         "./dist/PLG/PLG.cs.tar.gz",
@@ -33262,8 +33444,8 @@ file_identifier "$SCM";`,
       ]
     },
     SCN: {
-      IDL: `// Hash: a0ecae52940ada4fde44484c665599aa78cc8995481d2881402a2be094e0ebdd
-// Version: 1.136.18
+      IDL: `// Hash: f2166e9f935f0b3164eb1ebdbbd27c445a542d50b2b61f7e2c8215c87c502f17
+// Version: 1.136.19
 // -----------------------------------END_HEADER
 include "../EOO/main.fbs";
 include "../RDO/main.fbs";
@@ -33769,6 +33951,10 @@ table SCNBodyDisplay {
   /// between 0.8 and 1.2 times that distance; 0 never hides it. Read before
   /// ORBIT_HIDE_KM when both are set.
   ORBIT_HIDE_RADII:double = nan;
+  /// The body's artificial satellites that the scenario does not hold, the
+  /// rest of the application's catalog, are drawn. This switch never hides the
+  /// scenario's own references.
+  SHOW_ARTIFICIAL_SATELLITES:scnToggle = UNSET;
 }
 
 /// A scenario's display of the solar system and the globe: what the scenario
@@ -61730,7 +61916,8 @@ serves the request, e.g. "bulk", "query", "status", "activity",
             "Basilisk",
             "Maneuver",
             "Flow",
-            "Unspecified"
+            "Unspecified",
+            "DataProxy"
           ]
         },
         purchaseTier: {
@@ -62900,7 +63087,7 @@ serves the request, e.g. "bulk", "query", "status", "activity",
             },
             PRIMARY_CATEGORY: {
               $ref: "#/definitions/capabilityClass",
-              description: "The one ratified $CCT category this module is shelved under. This is the\ncategory a storefront capsule, a library shelf and a breadcrumb show when\nexactly one must be chosen. UNSPECIFIED means the publisher did not\nclassify the module; a consumer renders it ungrouped and never guesses.\n\nThis supersedes PLUGIN_TYPE for all storefront, library and search\nsurfaces. PLUGIN_TYPE remains on the wire and is not removed, but its\n`pluginCategory` vocabulary mixes capability families with node-internal\nplumbing, carries a legacy vendor-derived member, holds a real family at\nordinal 0, and admits only one value. Canonical migration, applied by a\npublisher rewriting an old manifest:\nSensor->SENSORS_AND_COVERAGE, Propagator->PROPAGATION,\nRenderer->VISUALIZATION_AND_RENDERING,\nAnalysis->MISSION_DESIGN_AND_ANALYSIS,\nDataSource->DATA_SOURCES_AND_INGEST, EW->ELECTRONIC_WARFARE,\nComms->RF_AND_COMMUNICATIONS, Physics->SPACE_ENVIRONMENT,\nShader->VISUALIZATION_AND_RENDERING, Parser->DATA_SOURCES_AND_INGEST,\nValidator->DATA_VALIDATION_AND_QUALITY, Interpolator->PROPAGATION,\nExporter->DATA_SOURCES_AND_INGEST, Foundation->FOUNDATION_AND_MATH,\nInfrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,\nStorefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,\nBasilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,\nFlow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED.\nThe mapping is one-way: PRIMARY_CATEGORY is never back-derived into\nPLUGIN_TYPE."
+              description: "The one ratified $CCT category this module is shelved under. This is the\ncategory a storefront capsule, a library shelf and a breadcrumb show when\nexactly one must be chosen. UNSPECIFIED means the publisher did not\nclassify the module; a consumer renders it ungrouped and never guesses.\n\nThis supersedes PLUGIN_TYPE for all storefront, library and search\nsurfaces. PLUGIN_TYPE remains on the wire and is not removed, but its\n`pluginCategory` vocabulary mixes capability families with node-internal\nplumbing, carries a legacy vendor-derived member, holds a real family at\nordinal 0, and admits only one value. Canonical migration, applied by a\npublisher rewriting an old manifest:\nSensor->SENSORS_AND_COVERAGE, Propagator->PROPAGATION,\nRenderer->VISUALIZATION_AND_RENDERING,\nAnalysis->MISSION_DESIGN_AND_ANALYSIS,\nDataSource->DATA_SOURCES_AND_INGEST, EW->ELECTRONIC_WARFARE,\nComms->RF_AND_COMMUNICATIONS, Physics->SPACE_ENVIRONMENT,\nShader->VISUALIZATION_AND_RENDERING, Parser->DATA_SOURCES_AND_INGEST,\nValidator->DATA_VALIDATION_AND_QUALITY, Interpolator->PROPAGATION,\nExporter->DATA_SOURCES_AND_INGEST, Foundation->FOUNDATION_AND_MATH,\nInfrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,\nStorefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,\nBasilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,\nFlow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED,\nDataProxy->DATA_SOURCES_AND_INGEST.\nThe mapping is one-way: PRIMARY_CATEGORY is never back-derived into\nPLUGIN_TYPE."
             },
             CATEGORIES: {
               type: "array",
@@ -80672,6 +80859,10 @@ empty = the provider's native frame.`
             ORBIT_DETERMINATION: {
               $ref: "#/definitions/OEMOrbitDetermination",
               description: "Orbit determination this block's states descend from; absent when none\nis stated."
+            },
+            COVARIANCE_PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (conjunction-assessment screen_catalog). Absent when no covariance\nproducer is stated (for example operator files)."
             }
           },
           additionalProperties: false
@@ -83980,6 +84171,10 @@ compressed). Nothing hashes the payload before the protocol hash.`
                 type: "number"
               },
               description: "Optional position sensitivity to a unit dimensionless log-density shift\n(dr/ds) in EVALUATION_FRAME, 3 doubles in km. Empty when absent."
+            },
+            COVARIANCE_PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Provenance of the covariance supplied with this source, carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (CONTROLS.VERIFIED_COVARIANCE_PRODUCERS). Absent when no covariance\nproducer is stated (operator files keep existing behavior)."
             }
           },
           required: [
@@ -96371,6 +96566,10 @@ empty = the provider's native frame.`
             ORBIT_DETERMINATION: {
               $ref: "#/definitions/OEMOrbitDetermination",
               description: "Orbit determination this block's states descend from; absent when none\nis stated."
+            },
+            COVARIANCE_PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (conjunction-assessment screen_catalog). Absent when no covariance\nproducer is stated (for example operator files)."
             }
           },
           additionalProperties: false
@@ -99679,6 +99878,10 @@ compressed). Nothing hashes the payload before the protocol hash.`
                 type: "number"
               },
               description: "Optional position sensitivity to a unit dimensionless log-density shift\n(dr/ds) in EVALUATION_FRAME, 3 doubles in km. Empty when absent."
+            },
+            COVARIANCE_PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Provenance of the covariance supplied with this source, carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (CONTROLS.VERIFIED_COVARIANCE_PRODUCERS). Absent when no covariance\nproducer is stated (operator files keep existing behavior)."
             }
           },
           required: [
@@ -120552,6 +120755,10 @@ empty = the provider's native frame.`
             ORBIT_DETERMINATION: {
               $ref: "#/definitions/OEMOrbitDetermination",
               description: "Orbit determination this block's states descend from; absent when none\nis stated."
+            },
+            COVARIANCE_PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (conjunction-assessment screen_catalog). Absent when no covariance\nproducer is stated (for example operator files)."
             }
           },
           additionalProperties: false
@@ -123562,7 +123769,8 @@ header, e.g. "1.324.2".`
             "GEOGRAPHIC_SINGLE_ROOT",
             "WEB_MERCATOR",
             "CUSTOM",
-            "GEOGRAPHIC_TWO_ROOT_BODY"
+            "GEOGRAPHIC_TWO_ROOT_BODY",
+            "POLAR_STEREOGRAPHIC_BODY"
           ]
         },
         dttPayloadFormat: {
@@ -123574,7 +123782,8 @@ header, e.g. "1.324.2".`
             "HEIGHTMAP_FLOAT32",
             "RASTER_GEOTIFF",
             "RASTER_RGB_ENCODED",
-            "CUSTOM"
+            "CUSTOM",
+            "HEIGHTMAP_UINT16_TILE_RANGE"
           ]
         },
         dttVerticalDatum: {
@@ -123770,7 +123979,7 @@ header, e.g. "1.324.2".`
             },
             WEST_DEG: {
               type: "number",
-              description: "Western extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (WGS 84 for EARTH; planetocentric for any other body)."
+              description: "Western extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (WGS 84 for EARTH; planetocentric for any other body). For a\nPOLAR_STEREOGRAPHIC_BODY tile the four extents are its latitude and\nlongitude envelope: -180 to 180 when it holds the pole or crosses the\n180 degree meridian."
             },
             SOUTH_DEG: {
               type: "number",
@@ -123943,6 +124152,26 @@ header, e.g. "1.324.2".`
               minimum: 0,
               maximum: 255,
               description: "Number of azimuth sectors in HORIZON_ELEVATIONS (0 when it is absent)."
+            },
+            PROJECTION_ORIGIN_LATITUDE_DEG: {
+              type: "number",
+              description: "Latitude of the pole a POLAR_STEREOGRAPHIC_BODY plane is centred on,\ndecimal degrees: 90 or -90. Added in 1.191.2."
+            },
+            PROJECTION_CENTRAL_MERIDIAN_DEG: {
+              type: "number",
+              description: "East longitude, decimal degrees, of the meridian along the plane's Y\naxis (lambda0 of POLAR_STEREOGRAPHIC_BODY). Added in 1.191.2."
+            },
+            GRID_ORIGIN_X_M: {
+              type: "number",
+              description: "Plane X of the level-0 tile's west (-X) edge, metres. Added in 1.191.2."
+            },
+            GRID_ORIGIN_Y_M: {
+              type: "number",
+              description: "Plane Y of the level-0 tile's north (+Y) edge, metres. Added in 1.191.2."
+            },
+            GRID_ROOT_SIZE_M: {
+              type: "number",
+              description: "Side of the level-0 tile's square in the plane, metres; a level-L tile's\nside is GRID_ROOT_SIZE_M / 2^L. Added in 1.191.2."
             }
           },
           required: [
@@ -152638,6 +152867,10 @@ matching short name never shows that two records describe one object.`
             ORBIT_DETERMINATION: {
               $ref: "#/definitions/OEMOrbitDetermination",
               description: "Orbit determination this block's states descend from; absent when none\nis stated."
+            },
+            COVARIANCE_PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (conjunction-assessment screen_catalog). Absent when no covariance\nproducer is stated (for example operator files)."
             }
           },
           additionalProperties: false
@@ -168114,6 +168347,10 @@ matching short name never shows that two records describe one object.`
             ORBIT_DETERMINATION: {
               $ref: "#/definitions/OEMOrbitDetermination",
               description: "Orbit determination this block's states descend from; absent when none\nis stated."
+            },
+            COVARIANCE_PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (conjunction-assessment screen_catalog). Absent when no covariance\nproducer is stated (for example operator files)."
             }
           },
           additionalProperties: false
@@ -176022,6 +176259,38 @@ compressed). Nothing hashes the payload before the protocol hash.`
             ID: {
               type: "string",
               description: "APPENDED. Stable identifier of this launch in the registry that\npublished it; unchanged when the launch time or status changes."
+            },
+            CUSTOMER: {
+              type: "string",
+              description: "Launch customer, as the source names it, when that is not the\nlaunching agency (AGENCY_NAME). Empty when the source names none."
+            },
+            PAD: {
+              type: "string",
+              description: "Pad designator (SLC-4E, LC-39A). SITE is the place; this is the pad."
+            },
+            STATUS_REASON: {
+              type: "string",
+              description: "Why LAUNCH_STATUS changed, in the source's words. Empty when unstated."
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Where this status was read. REFERENCES remains the registry record."
+            },
+            SOURCE_TIMESTAMP: {
+              type: "string",
+              description: "When the source stated it, RFC 3339 UTC. Empty when the source has no\nstatement time; the ingest provenance still carries when we retrieved it."
+            },
+            PREVIOUS_NET: {
+              type: "string",
+              description: "NET before this statement. Empty when the source does not name one."
+            },
+            PREVIOUS_STATUS: {
+              type: "string",
+              description: "LAUNCH_STATUS before this statement. Empty when unstated."
+            },
+            CANONICAL_ID: {
+              type: "string",
+              description: "Identity shared by every source of this launch: slug(provider) /\nslug(vehicle) / slug(mission) / slug(pad). Empty when any part is\nunknown. ID stays the publishing registry's own id; this is what joins\na later statement to that record."
             }
           },
           additionalProperties: false
@@ -180404,6 +180673,38 @@ matching short name never shows that two records describe one object.`
             ID: {
               type: "string",
               description: "APPENDED. Stable identifier of this launch in the registry that\npublished it; unchanged when the launch time or status changes."
+            },
+            CUSTOMER: {
+              type: "string",
+              description: "Launch customer, as the source names it, when that is not the\nlaunching agency (AGENCY_NAME). Empty when the source names none."
+            },
+            PAD: {
+              type: "string",
+              description: "Pad designator (SLC-4E, LC-39A). SITE is the place; this is the pad."
+            },
+            STATUS_REASON: {
+              type: "string",
+              description: "Why LAUNCH_STATUS changed, in the source's words. Empty when unstated."
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Where this status was read. REFERENCES remains the registry record."
+            },
+            SOURCE_TIMESTAMP: {
+              type: "string",
+              description: "When the source stated it, RFC 3339 UTC. Empty when the source has no\nstatement time; the ingest provenance still carries when we retrieved it."
+            },
+            PREVIOUS_NET: {
+              type: "string",
+              description: "NET before this statement. Empty when the source does not name one."
+            },
+            PREVIOUS_STATUS: {
+              type: "string",
+              description: "LAUNCH_STATUS before this statement. Empty when unstated."
+            },
+            CANONICAL_ID: {
+              type: "string",
+              description: "Identity shared by every source of this launch: slug(provider) /\nslug(vehicle) / slug(mission) / slug(pad). Empty when any part is\nunknown. ID stays the publishing registry's own id; this is what joins\na later statement to that record."
             }
           },
           additionalProperties: false
@@ -182167,7 +182468,8 @@ matching short name never shows that two records describe one object.`
             "Basilisk",
             "Maneuver",
             "Flow",
-            "Unspecified"
+            "Unspecified",
+            "DataProxy"
           ]
         },
         purchaseTier: {
@@ -183339,7 +183641,7 @@ matching short name never shows that two records describe one object.`
             },
             PRIMARY_CATEGORY: {
               $ref: "#/definitions/capabilityClass",
-              description: "The one ratified $CCT category this module is shelved under. This is the\ncategory a storefront capsule, a library shelf and a breadcrumb show when\nexactly one must be chosen. UNSPECIFIED means the publisher did not\nclassify the module; a consumer renders it ungrouped and never guesses.\n\nThis supersedes PLUGIN_TYPE for all storefront, library and search\nsurfaces. PLUGIN_TYPE remains on the wire and is not removed, but its\n`pluginCategory` vocabulary mixes capability families with node-internal\nplumbing, carries a legacy vendor-derived member, holds a real family at\nordinal 0, and admits only one value. Canonical migration, applied by a\npublisher rewriting an old manifest:\nSensor->SENSORS_AND_COVERAGE, Propagator->PROPAGATION,\nRenderer->VISUALIZATION_AND_RENDERING,\nAnalysis->MISSION_DESIGN_AND_ANALYSIS,\nDataSource->DATA_SOURCES_AND_INGEST, EW->ELECTRONIC_WARFARE,\nComms->RF_AND_COMMUNICATIONS, Physics->SPACE_ENVIRONMENT,\nShader->VISUALIZATION_AND_RENDERING, Parser->DATA_SOURCES_AND_INGEST,\nValidator->DATA_VALIDATION_AND_QUALITY, Interpolator->PROPAGATION,\nExporter->DATA_SOURCES_AND_INGEST, Foundation->FOUNDATION_AND_MATH,\nInfrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,\nStorefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,\nBasilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,\nFlow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED.\nThe mapping is one-way: PRIMARY_CATEGORY is never back-derived into\nPLUGIN_TYPE."
+              description: "The one ratified $CCT category this module is shelved under. This is the\ncategory a storefront capsule, a library shelf and a breadcrumb show when\nexactly one must be chosen. UNSPECIFIED means the publisher did not\nclassify the module; a consumer renders it ungrouped and never guesses.\n\nThis supersedes PLUGIN_TYPE for all storefront, library and search\nsurfaces. PLUGIN_TYPE remains on the wire and is not removed, but its\n`pluginCategory` vocabulary mixes capability families with node-internal\nplumbing, carries a legacy vendor-derived member, holds a real family at\nordinal 0, and admits only one value. Canonical migration, applied by a\npublisher rewriting an old manifest:\nSensor->SENSORS_AND_COVERAGE, Propagator->PROPAGATION,\nRenderer->VISUALIZATION_AND_RENDERING,\nAnalysis->MISSION_DESIGN_AND_ANALYSIS,\nDataSource->DATA_SOURCES_AND_INGEST, EW->ELECTRONIC_WARFARE,\nComms->RF_AND_COMMUNICATIONS, Physics->SPACE_ENVIRONMENT,\nShader->VISUALIZATION_AND_RENDERING, Parser->DATA_SOURCES_AND_INGEST,\nValidator->DATA_VALIDATION_AND_QUALITY, Interpolator->PROPAGATION,\nExporter->DATA_SOURCES_AND_INGEST, Foundation->FOUNDATION_AND_MATH,\nInfrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,\nStorefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,\nBasilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,\nFlow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED,\nDataProxy->DATA_SOURCES_AND_INGEST.\nThe mapping is one-way: PRIMARY_CATEGORY is never back-derived into\nPLUGIN_TYPE."
             },
             CATEGORIES: {
               type: "array",
@@ -194622,6 +194924,10 @@ matching short name never shows that two records describe one object.`
             ORBIT_DETERMINATION: {
               $ref: "#/definitions/OEMOrbitDetermination",
               description: "Orbit determination this block's states descend from; absent when none\nis stated."
+            },
+            COVARIANCE_PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (conjunction-assessment screen_catalog). Absent when no covariance\nproducer is stated (for example operator files)."
             }
           },
           additionalProperties: false
@@ -219091,6 +219397,10 @@ matching short name never shows that two records describe one object.`
             ORBIT_DETERMINATION: {
               $ref: "#/definitions/OEMOrbitDetermination",
               description: "Orbit determination this block's states descend from; absent when none\nis stated."
+            },
+            COVARIANCE_PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (conjunction-assessment screen_catalog). Absent when no covariance\nproducer is stated (for example operator files)."
             }
           },
           additionalProperties: false
@@ -231490,7 +231800,8 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`
             "Basilisk",
             "Maneuver",
             "Flow",
-            "Unspecified"
+            "Unspecified",
+            "DataProxy"
           ]
         },
         purchaseTier: {
@@ -232628,7 +232939,7 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`
             },
             PRIMARY_CATEGORY: {
               $ref: "#/definitions/capabilityClass",
-              description: "The one ratified $CCT category this module is shelved under. This is the\ncategory a storefront capsule, a library shelf and a breadcrumb show when\nexactly one must be chosen. UNSPECIFIED means the publisher did not\nclassify the module; a consumer renders it ungrouped and never guesses.\n\nThis supersedes PLUGIN_TYPE for all storefront, library and search\nsurfaces. PLUGIN_TYPE remains on the wire and is not removed, but its\n`pluginCategory` vocabulary mixes capability families with node-internal\nplumbing, carries a legacy vendor-derived member, holds a real family at\nordinal 0, and admits only one value. Canonical migration, applied by a\npublisher rewriting an old manifest:\nSensor->SENSORS_AND_COVERAGE, Propagator->PROPAGATION,\nRenderer->VISUALIZATION_AND_RENDERING,\nAnalysis->MISSION_DESIGN_AND_ANALYSIS,\nDataSource->DATA_SOURCES_AND_INGEST, EW->ELECTRONIC_WARFARE,\nComms->RF_AND_COMMUNICATIONS, Physics->SPACE_ENVIRONMENT,\nShader->VISUALIZATION_AND_RENDERING, Parser->DATA_SOURCES_AND_INGEST,\nValidator->DATA_VALIDATION_AND_QUALITY, Interpolator->PROPAGATION,\nExporter->DATA_SOURCES_AND_INGEST, Foundation->FOUNDATION_AND_MATH,\nInfrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,\nStorefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,\nBasilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,\nFlow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED.\nThe mapping is one-way: PRIMARY_CATEGORY is never back-derived into\nPLUGIN_TYPE."
+              description: "The one ratified $CCT category this module is shelved under. This is the\ncategory a storefront capsule, a library shelf and a breadcrumb show when\nexactly one must be chosen. UNSPECIFIED means the publisher did not\nclassify the module; a consumer renders it ungrouped and never guesses.\n\nThis supersedes PLUGIN_TYPE for all storefront, library and search\nsurfaces. PLUGIN_TYPE remains on the wire and is not removed, but its\n`pluginCategory` vocabulary mixes capability families with node-internal\nplumbing, carries a legacy vendor-derived member, holds a real family at\nordinal 0, and admits only one value. Canonical migration, applied by a\npublisher rewriting an old manifest:\nSensor->SENSORS_AND_COVERAGE, Propagator->PROPAGATION,\nRenderer->VISUALIZATION_AND_RENDERING,\nAnalysis->MISSION_DESIGN_AND_ANALYSIS,\nDataSource->DATA_SOURCES_AND_INGEST, EW->ELECTRONIC_WARFARE,\nComms->RF_AND_COMMUNICATIONS, Physics->SPACE_ENVIRONMENT,\nShader->VISUALIZATION_AND_RENDERING, Parser->DATA_SOURCES_AND_INGEST,\nValidator->DATA_VALIDATION_AND_QUALITY, Interpolator->PROPAGATION,\nExporter->DATA_SOURCES_AND_INGEST, Foundation->FOUNDATION_AND_MATH,\nInfrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,\nStorefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,\nBasilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,\nFlow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED,\nDataProxy->DATA_SOURCES_AND_INGEST.\nThe mapping is one-way: PRIMARY_CATEGORY is never back-derived into\nPLUGIN_TYPE."
             },
             CATEGORIES: {
               type: "array",
@@ -233587,7 +233898,8 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`
             "Basilisk",
             "Maneuver",
             "Flow",
-            "Unspecified"
+            "Unspecified",
+            "DataProxy"
           ]
         },
         purchaseTier: {
@@ -235288,7 +235600,7 @@ compressed). Nothing hashes the payload before the protocol hash.`
             },
             PRIMARY_CATEGORY: {
               $ref: "#/definitions/capabilityClass",
-              description: "The one ratified $CCT category this module is shelved under. This is the\ncategory a storefront capsule, a library shelf and a breadcrumb show when\nexactly one must be chosen. UNSPECIFIED means the publisher did not\nclassify the module; a consumer renders it ungrouped and never guesses.\n\nThis supersedes PLUGIN_TYPE for all storefront, library and search\nsurfaces. PLUGIN_TYPE remains on the wire and is not removed, but its\n`pluginCategory` vocabulary mixes capability families with node-internal\nplumbing, carries a legacy vendor-derived member, holds a real family at\nordinal 0, and admits only one value. Canonical migration, applied by a\npublisher rewriting an old manifest:\nSensor->SENSORS_AND_COVERAGE, Propagator->PROPAGATION,\nRenderer->VISUALIZATION_AND_RENDERING,\nAnalysis->MISSION_DESIGN_AND_ANALYSIS,\nDataSource->DATA_SOURCES_AND_INGEST, EW->ELECTRONIC_WARFARE,\nComms->RF_AND_COMMUNICATIONS, Physics->SPACE_ENVIRONMENT,\nShader->VISUALIZATION_AND_RENDERING, Parser->DATA_SOURCES_AND_INGEST,\nValidator->DATA_VALIDATION_AND_QUALITY, Interpolator->PROPAGATION,\nExporter->DATA_SOURCES_AND_INGEST, Foundation->FOUNDATION_AND_MATH,\nInfrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,\nStorefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,\nBasilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,\nFlow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED.\nThe mapping is one-way: PRIMARY_CATEGORY is never back-derived into\nPLUGIN_TYPE."
+              description: "The one ratified $CCT category this module is shelved under. This is the\ncategory a storefront capsule, a library shelf and a breadcrumb show when\nexactly one must be chosen. UNSPECIFIED means the publisher did not\nclassify the module; a consumer renders it ungrouped and never guesses.\n\nThis supersedes PLUGIN_TYPE for all storefront, library and search\nsurfaces. PLUGIN_TYPE remains on the wire and is not removed, but its\n`pluginCategory` vocabulary mixes capability families with node-internal\nplumbing, carries a legacy vendor-derived member, holds a real family at\nordinal 0, and admits only one value. Canonical migration, applied by a\npublisher rewriting an old manifest:\nSensor->SENSORS_AND_COVERAGE, Propagator->PROPAGATION,\nRenderer->VISUALIZATION_AND_RENDERING,\nAnalysis->MISSION_DESIGN_AND_ANALYSIS,\nDataSource->DATA_SOURCES_AND_INGEST, EW->ELECTRONIC_WARFARE,\nComms->RF_AND_COMMUNICATIONS, Physics->SPACE_ENVIRONMENT,\nShader->VISUALIZATION_AND_RENDERING, Parser->DATA_SOURCES_AND_INGEST,\nValidator->DATA_VALIDATION_AND_QUALITY, Interpolator->PROPAGATION,\nExporter->DATA_SOURCES_AND_INGEST, Foundation->FOUNDATION_AND_MATH,\nInfrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,\nStorefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,\nBasilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,\nFlow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED,\nDataProxy->DATA_SOURCES_AND_INGEST.\nThe mapping is one-way: PRIMARY_CATEGORY is never back-derived into\nPLUGIN_TYPE."
             },
             CATEGORIES: {
               type: "array",
@@ -241181,6 +241493,10 @@ matching short name never shows that two records describe one object.`
             ORBIT_DETERMINATION: {
               $ref: "#/definitions/OEMOrbitDetermination",
               description: "Orbit determination this block's states descend from; absent when none\nis stated."
+            },
+            COVARIANCE_PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (conjunction-assessment screen_catalog). Absent when no covariance\nproducer is stated (for example operator files)."
             }
           },
           additionalProperties: false
@@ -255248,7 +255564,8 @@ empty = the provider's native frame.`
             "Basilisk",
             "Maneuver",
             "Flow",
-            "Unspecified"
+            "Unspecified",
+            "DataProxy"
           ]
         },
         purchaseTier: {
@@ -258619,7 +258936,8 @@ empty = the provider's native frame.`
             "GEOGRAPHIC_SINGLE_ROOT",
             "WEB_MERCATOR",
             "CUSTOM",
-            "GEOGRAPHIC_TWO_ROOT_BODY"
+            "GEOGRAPHIC_TWO_ROOT_BODY",
+            "POLAR_STEREOGRAPHIC_BODY"
           ]
         },
         dttPayloadFormat: {
@@ -258631,7 +258949,8 @@ empty = the provider's native frame.`
             "HEIGHTMAP_FLOAT32",
             "RASTER_GEOTIFF",
             "RASTER_RGB_ENCODED",
-            "CUSTOM"
+            "CUSTOM",
+            "HEIGHTMAP_UINT16_TILE_RANGE"
           ]
         },
         dttVerticalDatum: {
@@ -277670,7 +277989,7 @@ serves the request, e.g. "bulk", "query", "status", "activity",
             },
             PRIMARY_CATEGORY: {
               $ref: "#/definitions/capabilityClass",
-              description: "The one ratified $CCT category this module is shelved under. This is the\ncategory a storefront capsule, a library shelf and a breadcrumb show when\nexactly one must be chosen. UNSPECIFIED means the publisher did not\nclassify the module; a consumer renders it ungrouped and never guesses.\n\nThis supersedes PLUGIN_TYPE for all storefront, library and search\nsurfaces. PLUGIN_TYPE remains on the wire and is not removed, but its\n`pluginCategory` vocabulary mixes capability families with node-internal\nplumbing, carries a legacy vendor-derived member, holds a real family at\nordinal 0, and admits only one value. Canonical migration, applied by a\npublisher rewriting an old manifest:\nSensor->SENSORS_AND_COVERAGE, Propagator->PROPAGATION,\nRenderer->VISUALIZATION_AND_RENDERING,\nAnalysis->MISSION_DESIGN_AND_ANALYSIS,\nDataSource->DATA_SOURCES_AND_INGEST, EW->ELECTRONIC_WARFARE,\nComms->RF_AND_COMMUNICATIONS, Physics->SPACE_ENVIRONMENT,\nShader->VISUALIZATION_AND_RENDERING, Parser->DATA_SOURCES_AND_INGEST,\nValidator->DATA_VALIDATION_AND_QUALITY, Interpolator->PROPAGATION,\nExporter->DATA_SOURCES_AND_INGEST, Foundation->FOUNDATION_AND_MATH,\nInfrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,\nStorefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,\nBasilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,\nFlow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED.\nThe mapping is one-way: PRIMARY_CATEGORY is never back-derived into\nPLUGIN_TYPE."
+              description: "The one ratified $CCT category this module is shelved under. This is the\ncategory a storefront capsule, a library shelf and a breadcrumb show when\nexactly one must be chosen. UNSPECIFIED means the publisher did not\nclassify the module; a consumer renders it ungrouped and never guesses.\n\nThis supersedes PLUGIN_TYPE for all storefront, library and search\nsurfaces. PLUGIN_TYPE remains on the wire and is not removed, but its\n`pluginCategory` vocabulary mixes capability families with node-internal\nplumbing, carries a legacy vendor-derived member, holds a real family at\nordinal 0, and admits only one value. Canonical migration, applied by a\npublisher rewriting an old manifest:\nSensor->SENSORS_AND_COVERAGE, Propagator->PROPAGATION,\nRenderer->VISUALIZATION_AND_RENDERING,\nAnalysis->MISSION_DESIGN_AND_ANALYSIS,\nDataSource->DATA_SOURCES_AND_INGEST, EW->ELECTRONIC_WARFARE,\nComms->RF_AND_COMMUNICATIONS, Physics->SPACE_ENVIRONMENT,\nShader->VISUALIZATION_AND_RENDERING, Parser->DATA_SOURCES_AND_INGEST,\nValidator->DATA_VALIDATION_AND_QUALITY, Interpolator->PROPAGATION,\nExporter->DATA_SOURCES_AND_INGEST, Foundation->FOUNDATION_AND_MATH,\nInfrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,\nStorefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,\nBasilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,\nFlow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED,\nDataProxy->DATA_SOURCES_AND_INGEST.\nThe mapping is one-way: PRIMARY_CATEGORY is never back-derived into\nPLUGIN_TYPE."
             },
             CATEGORIES: {
               type: "array",
@@ -288588,6 +288907,10 @@ empty = the provider's native frame.`
             ORBIT_DETERMINATION: {
               $ref: "#/definitions/OEMOrbitDetermination",
               description: "Orbit determination this block's states descend from; absent when none\nis stated."
+            },
+            COVARIANCE_PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (conjunction-assessment screen_catalog). Absent when no covariance\nproducer is stated (for example operator files)."
             }
           },
           additionalProperties: false
@@ -290960,6 +291283,10 @@ stated.`
                 type: "number"
               },
               description: "Optional position sensitivity to a unit dimensionless log-density shift\n(dr/ds) in EVALUATION_FRAME, 3 doubles in km. Empty when absent."
+            },
+            COVARIANCE_PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Provenance of the covariance supplied with this source, carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (CONTROLS.VERIFIED_COVARIANCE_PRODUCERS). Absent when no covariance\nproducer is stated (operator files keep existing behavior)."
             }
           },
           required: [
@@ -299710,7 +300037,7 @@ header, e.g. "1.324.2".`
             },
             WEST_DEG: {
               type: "number",
-              description: "Western extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (WGS 84 for EARTH; planetocentric for any other body)."
+              description: "Western extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (WGS 84 for EARTH; planetocentric for any other body). For a\nPOLAR_STEREOGRAPHIC_BODY tile the four extents are its latitude and\nlongitude envelope: -180 to 180 when it holds the pole or crosses the\n180 degree meridian."
             },
             SOUTH_DEG: {
               type: "number",
@@ -299883,6 +300210,26 @@ header, e.g. "1.324.2".`
               minimum: 0,
               maximum: 255,
               description: "Number of azimuth sectors in HORIZON_ELEVATIONS (0 when it is absent)."
+            },
+            PROJECTION_ORIGIN_LATITUDE_DEG: {
+              type: "number",
+              description: "Latitude of the pole a POLAR_STEREOGRAPHIC_BODY plane is centred on,\ndecimal degrees: 90 or -90. Added in 1.191.2."
+            },
+            PROJECTION_CENTRAL_MERIDIAN_DEG: {
+              type: "number",
+              description: "East longitude, decimal degrees, of the meridian along the plane's Y\naxis (lambda0 of POLAR_STEREOGRAPHIC_BODY). Added in 1.191.2."
+            },
+            GRID_ORIGIN_X_M: {
+              type: "number",
+              description: "Plane X of the level-0 tile's west (-X) edge, metres. Added in 1.191.2."
+            },
+            GRID_ORIGIN_Y_M: {
+              type: "number",
+              description: "Plane Y of the level-0 tile's north (+Y) edge, metres. Added in 1.191.2."
+            },
+            GRID_ROOT_SIZE_M: {
+              type: "number",
+              description: "Side of the level-0 tile's square in the plane, metres; a level-L tile's\nside is GRID_ROOT_SIZE_M / 2^L. Added in 1.191.2."
             }
           },
           required: [
@@ -315994,6 +316341,38 @@ free text.`
             ID: {
               type: "string",
               description: "APPENDED. Stable identifier of this launch in the registry that\npublished it; unchanged when the launch time or status changes."
+            },
+            CUSTOMER: {
+              type: "string",
+              description: "Launch customer, as the source names it, when that is not the\nlaunching agency (AGENCY_NAME). Empty when the source names none."
+            },
+            PAD: {
+              type: "string",
+              description: "Pad designator (SLC-4E, LC-39A). SITE is the place; this is the pad."
+            },
+            STATUS_REASON: {
+              type: "string",
+              description: "Why LAUNCH_STATUS changed, in the source's words. Empty when unstated."
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Where this status was read. REFERENCES remains the registry record."
+            },
+            SOURCE_TIMESTAMP: {
+              type: "string",
+              description: "When the source stated it, RFC 3339 UTC. Empty when the source has no\nstatement time; the ingest provenance still carries when we retrieved it."
+            },
+            PREVIOUS_NET: {
+              type: "string",
+              description: "NET before this statement. Empty when the source does not name one."
+            },
+            PREVIOUS_STATUS: {
+              type: "string",
+              description: "LAUNCH_STATUS before this statement. Empty when unstated."
+            },
+            CANONICAL_ID: {
+              type: "string",
+              description: "Identity shared by every source of this launch: slug(provider) /\nslug(vehicle) / slug(mission) / slug(pad). Empty when any part is\nunknown. ID stays the publishing registry's own id; this is what joins\na later statement to that record."
             }
           },
           additionalProperties: false
@@ -337095,6 +337474,10 @@ observations, e.g. "batch least squares". Empty: not fitted, or not stated.`
             ORBIT_HIDE_RADII: {
               type: "number",
               description: "Camera distance from the centered body's center, in multiples of its\nlargest radius, below which the body's orbit is hidden; the orbit fades in\nbetween 0.8 and 1.2 times that distance; 0 never hides it. Read before\nORBIT_HIDE_KM when both are set."
+            },
+            SHOW_ARTIFICIAL_SATELLITES: {
+              $ref: "#/definitions/scnToggle",
+              description: "The body's artificial satellites that the scenario does not hold, the\nrest of the application's catalog, are drawn. This switch never hides the\nscenario's own references."
             }
           },
           additionalProperties: false
@@ -363044,6 +363427,10 @@ matching short name never shows that two records describe one object.`
             ORBIT_DETERMINATION: {
               $ref: "#/definitions/OEMOrbitDetermination",
               description: "Orbit determination this block's states descend from; absent when none\nis stated."
+            },
+            COVARIANCE_PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (conjunction-assessment screen_catalog). Absent when no covariance\nproducer is stated (for example operator files)."
             }
           },
           additionalProperties: false
@@ -393584,6 +393971,10 @@ free text.`
             ORBIT_HIDE_RADII: {
               type: "number",
               description: "Camera distance from the centered body's center, in multiples of its\nlargest radius, below which the body's orbit is hidden; the orbit fades in\nbetween 0.8 and 1.2 times that distance; 0 never hides it. Read before\nORBIT_HIDE_KM when both are set."
+            },
+            SHOW_ARTIFICIAL_SATELLITES: {
+              $ref: "#/definitions/scnToggle",
+              description: "The body's artificial satellites that the scenario does not hold, the\nrest of the application's catalog, are drawn. This switch never hides the\nscenario's own references."
             }
           },
           additionalProperties: false
@@ -399017,6 +399408,10 @@ free text.`
             ORBIT_HIDE_RADII: {
               type: "number",
               description: "Camera distance from the centered body's center, in multiples of its\nlargest radius, below which the body's orbit is hidden; the orbit fades in\nbetween 0.8 and 1.2 times that distance; 0 never hides it. Read before\nORBIT_HIDE_KM when both are set."
+            },
+            SHOW_ARTIFICIAL_SATELLITES: {
+              $ref: "#/definitions/scnToggle",
+              description: "The body's artificial satellites that the scenario does not hold, the\nrest of the application's catalog, are drawn. This switch never hides the\nscenario's own references."
             }
           },
           additionalProperties: false
@@ -419716,7 +420111,8 @@ Bound into every member's KEY_WRAP_ENC.CONTEXT to prevent split-key attacks.`
             "GEOGRAPHIC_SINGLE_ROOT",
             "WEB_MERCATOR",
             "CUSTOM",
-            "GEOGRAPHIC_TWO_ROOT_BODY"
+            "GEOGRAPHIC_TWO_ROOT_BODY",
+            "POLAR_STEREOGRAPHIC_BODY"
           ]
         },
         dttPayloadFormat: {
@@ -419728,7 +420124,8 @@ Bound into every member's KEY_WRAP_ENC.CONTEXT to prevent split-key attacks.`
             "HEIGHTMAP_FLOAT32",
             "RASTER_GEOTIFF",
             "RASTER_RGB_ENCODED",
-            "CUSTOM"
+            "CUSTOM",
+            "HEIGHTMAP_UINT16_TILE_RANGE"
           ]
         },
         dttVerticalDatum: {
@@ -419964,7 +420361,7 @@ Bound into every member's KEY_WRAP_ENC.CONTEXT to prevent split-key attacks.`
             },
             WEST_DEG: {
               type: "number",
-              description: "Western extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (WGS 84 for EARTH; planetocentric for any other body)."
+              description: "Western extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (WGS 84 for EARTH; planetocentric for any other body). For a\nPOLAR_STEREOGRAPHIC_BODY tile the four extents are its latitude and\nlongitude envelope: -180 to 180 when it holds the pole or crosses the\n180 degree meridian."
             },
             SOUTH_DEG: {
               type: "number",
@@ -420137,6 +420534,26 @@ Bound into every member's KEY_WRAP_ENC.CONTEXT to prevent split-key attacks.`
               minimum: 0,
               maximum: 255,
               description: "Number of azimuth sectors in HORIZON_ELEVATIONS (0 when it is absent)."
+            },
+            PROJECTION_ORIGIN_LATITUDE_DEG: {
+              type: "number",
+              description: "Latitude of the pole a POLAR_STEREOGRAPHIC_BODY plane is centred on,\ndecimal degrees: 90 or -90. Added in 1.191.2."
+            },
+            PROJECTION_CENTRAL_MERIDIAN_DEG: {
+              type: "number",
+              description: "East longitude, decimal degrees, of the meridian along the plane's Y\naxis (lambda0 of POLAR_STEREOGRAPHIC_BODY). Added in 1.191.2."
+            },
+            GRID_ORIGIN_X_M: {
+              type: "number",
+              description: "Plane X of the level-0 tile's west (-X) edge, metres. Added in 1.191.2."
+            },
+            GRID_ORIGIN_Y_M: {
+              type: "number",
+              description: "Plane Y of the level-0 tile's north (+Y) edge, metres. Added in 1.191.2."
+            },
+            GRID_ROOT_SIZE_M: {
+              type: "number",
+              description: "Side of the level-0 tile's square in the plane, metres; a level-L tile's\nside is GRID_ROOT_SIZE_M / 2^L. Added in 1.191.2."
             }
           },
           required: [
@@ -429590,6 +430007,10 @@ matching short name never shows that two records describe one object.`
             ORBIT_DETERMINATION: {
               $ref: "#/definitions/OEMOrbitDetermination",
               description: "Orbit determination this block's states descend from; absent when none\nis stated."
+            },
+            COVARIANCE_PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (conjunction-assessment screen_catalog). Absent when no covariance\nproducer is stated (for example operator files)."
             }
           },
           additionalProperties: false
@@ -496146,7 +496567,8 @@ serves the request, e.g. "bulk", "query", "status", "activity",
             "Basilisk",
             "Maneuver",
             "Flow",
-            "Unspecified"
+            "Unspecified",
+            "DataProxy"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -496238,6 +496660,10 @@ serves the request, e.g. "bulk", "query", "status", "activity",
             Unspecified: {
               value: 21,
               description: 'No family stated. Sits at the end of the enum rather than at 0 because this enum is append-only and `Sensor` already holds 0; it exists so a record can distinguish "the provider did not say" from "Sensor". A consumer MUST render an `Unspecified` module as ungrouped, never as a member of any family.'
+            },
+            DataProxy: {
+              value: 22,
+              description: "Pass-through data proxy module that fetches upstream bytes on demand without storing records locally (distinct from DataSource ingest)."
             }
           }
         },
@@ -498172,6 +498598,10 @@ serves the request, e.g. "bulk", "query", "status", "activity",
                 Unspecified: {
                   value: 21,
                   description: 'No family stated. Sits at the end of the enum rather than at 0 because this enum is append-only and `Sensor` already holds 0; it exists so a record can distinguish "the provider did not say" from "Sensor". A consumer MUST render an `Unspecified` module as ungrouped, never as a member of any family.'
+                },
+                DataProxy: {
+                  value: 22,
+                  description: "Pass-through data proxy module that fetches upstream bytes on demand without storing records locally (distinct from DataSource ingest)."
                 }
               }
             },
@@ -498558,7 +498988,7 @@ serves the request, e.g. "bulk", "query", "status", "activity",
             },
             PRIMARY_CATEGORY: {
               $ref: "#/definitions/capabilityClass",
-              description: "The one ratified $CCT category this module is shelved under. This is the\ncategory a storefront capsule, a library shelf and a breadcrumb show when\nexactly one must be chosen. UNSPECIFIED means the publisher did not\nclassify the module; a consumer renders it ungrouped and never guesses.\n\nThis supersedes PLUGIN_TYPE for all storefront, library and search\nsurfaces. PLUGIN_TYPE remains on the wire and is not removed, but its\n`pluginCategory` vocabulary mixes capability families with node-internal\nplumbing, carries a legacy vendor-derived member, holds a real family at\nordinal 0, and admits only one value. Canonical migration, applied by a\npublisher rewriting an old manifest:\nSensor->SENSORS_AND_COVERAGE, Propagator->PROPAGATION,\nRenderer->VISUALIZATION_AND_RENDERING,\nAnalysis->MISSION_DESIGN_AND_ANALYSIS,\nDataSource->DATA_SOURCES_AND_INGEST, EW->ELECTRONIC_WARFARE,\nComms->RF_AND_COMMUNICATIONS, Physics->SPACE_ENVIRONMENT,\nShader->VISUALIZATION_AND_RENDERING, Parser->DATA_SOURCES_AND_INGEST,\nValidator->DATA_VALIDATION_AND_QUALITY, Interpolator->PROPAGATION,\nExporter->DATA_SOURCES_AND_INGEST, Foundation->FOUNDATION_AND_MATH,\nInfrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,\nStorefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,\nBasilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,\nFlow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED.\nThe mapping is one-way: PRIMARY_CATEGORY is never back-derived into\nPLUGIN_TYPE.",
+              description: "The one ratified $CCT category this module is shelved under. This is the\ncategory a storefront capsule, a library shelf and a breadcrumb show when\nexactly one must be chosen. UNSPECIFIED means the publisher did not\nclassify the module; a consumer renders it ungrouped and never guesses.\n\nThis supersedes PLUGIN_TYPE for all storefront, library and search\nsurfaces. PLUGIN_TYPE remains on the wire and is not removed, but its\n`pluginCategory` vocabulary mixes capability families with node-internal\nplumbing, carries a legacy vendor-derived member, holds a real family at\nordinal 0, and admits only one value. Canonical migration, applied by a\npublisher rewriting an old manifest:\nSensor->SENSORS_AND_COVERAGE, Propagator->PROPAGATION,\nRenderer->VISUALIZATION_AND_RENDERING,\nAnalysis->MISSION_DESIGN_AND_ANALYSIS,\nDataSource->DATA_SOURCES_AND_INGEST, EW->ELECTRONIC_WARFARE,\nComms->RF_AND_COMMUNICATIONS, Physics->SPACE_ENVIRONMENT,\nShader->VISUALIZATION_AND_RENDERING, Parser->DATA_SOURCES_AND_INGEST,\nValidator->DATA_VALIDATION_AND_QUALITY, Interpolator->PROPAGATION,\nExporter->DATA_SOURCES_AND_INGEST, Foundation->FOUNDATION_AND_MATH,\nInfrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,\nStorefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,\nBasilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,\nFlow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED,\nDataProxy->DATA_SOURCES_AND_INGEST.\nThe mapping is one-way: PRIMARY_CATEGORY is never back-derived into\nPLUGIN_TYPE.",
               "x-flatbuffer-type": "enum",
               "x-flatbuffer-enum-type": "ubyte",
               "x-flatbuffer-enum-values": {
@@ -546423,6 +546853,11 @@ empty = the provider's native frame.`,
               $ref: "#/definitions/OEMOrbitDetermination",
               description: "Orbit determination this block's states descend from; absent when none\nis stated.",
               "x-flatbuffer-type": "OEMOrbitDetermination"
+            },
+            COVARIANCE_PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (conjunction-assessment screen_catalog). Absent when no covariance\nproducer is stated (for example operator files).",
+              "x-flatbuffer-type": "PVN"
             }
           },
           additionalProperties: false
@@ -551239,6 +551674,11 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               },
               description: "Optional position sensitivity to a unit dimensionless log-density shift\n(dr/ds) in EVALUATION_FRAME, 3 doubles in km. Empty when absent.",
               "x-flatbuffer-type": "[double]"
+            },
+            COVARIANCE_PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Provenance of the covariance supplied with this source, carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (CONTROLS.VERIFIED_COVARIANCE_PRODUCERS). Absent when no covariance\nproducer is stated (operator files keep existing behavior).",
+              "x-flatbuffer-type": "PVN"
             }
           },
           required: [
@@ -583794,6 +584234,11 @@ empty = the provider's native frame.`,
               $ref: "#/definitions/OEMOrbitDetermination",
               description: "Orbit determination this block's states descend from; absent when none\nis stated.",
               "x-flatbuffer-type": "OEMOrbitDetermination"
+            },
+            COVARIANCE_PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (conjunction-assessment screen_catalog). Absent when no covariance\nproducer is stated (for example operator files).",
+              "x-flatbuffer-type": "PVN"
             }
           },
           additionalProperties: false
@@ -588610,6 +589055,11 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               },
               description: "Optional position sensitivity to a unit dimensionless log-density shift\n(dr/ds) in EVALUATION_FRAME, 3 doubles in km. Empty when absent.",
               "x-flatbuffer-type": "[double]"
+            },
+            COVARIANCE_PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Provenance of the covariance supplied with this source, carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (CONTROLS.VERIFIED_COVARIANCE_PRODUCERS). Absent when no covariance\nproducer is stated (operator files keep existing behavior).",
+              "x-flatbuffer-type": "PVN"
             }
           },
           required: [
@@ -640286,6 +640736,11 @@ empty = the provider's native frame.`,
               $ref: "#/definitions/OEMOrbitDetermination",
               description: "Orbit determination this block's states descend from; absent when none\nis stated.",
               "x-flatbuffer-type": "OEMOrbitDetermination"
+            },
+            COVARIANCE_PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (conjunction-assessment screen_catalog). Absent when no covariance\nproducer is stated (for example operator files).",
+              "x-flatbuffer-type": "PVN"
             }
           },
           additionalProperties: false
@@ -645337,7 +645792,8 @@ header, e.g. "1.324.2".`,
             "GEOGRAPHIC_SINGLE_ROOT",
             "WEB_MERCATOR",
             "CUSTOM",
-            "GEOGRAPHIC_TWO_ROOT_BODY"
+            "GEOGRAPHIC_TWO_ROOT_BODY",
+            "POLAR_STEREOGRAPHIC_BODY"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -645365,6 +645821,10 @@ header, e.g. "1.324.2".`,
             GEOGRAPHIC_TWO_ROOT_BODY: {
               value: 5,
               description: "Equirectangular geographic scheme on the reference body named by CENTER_NAME, two root tiles at level 0 covering [-180,0] and [0,180] degrees of planetocentric longitude (GEOGRAPHIC_WGS84's addressing, on any body). The body's shape is REFERENCE_RADII_M. Added in 1.191.0."
+            },
+            POLAR_STEREOGRAPHIC_BODY: {
+              value: 6,
+              description: "Square tiles in a polar stereographic plane on the reference sphere of CENTER_NAME's body (REFERENCE_RADII_M, one value R), true scale at the pole: the plane of the polar products a pole's relief is published in, where a geographic tile is a sliver. A point at planetocentric latitude phi and east longitude lambda lies at rho = 2 R tan(45 - |phi|/2), X = rho sin(lambda - lambda0), Y = -s rho cos(lambda - lambda0), with s +1 on a north-pole plane and -1 on a south-pole one (PROJECTION_ORIGIN_LATITUDE_DEG 90 or -90) and lambda0 PROJECTION_CENTRAL_MERIDIAN_DEG (in the south lambda0 runs up the +Y axis, in the north down the -Y axis, as the polar products draw them). The level-0 tile is the square from GRID_ORIGIN_X_M to GRID_ORIGIN_X_M + GRID_ROOT_SIZE_M in X and from GRID_ORIGIN_Y_M - GRID_ROOT_SIZE_M to GRID_ORIGIN_Y_M in Y; each level halves the side. X counts columns toward +X from GRID_ORIGIN_X_M and Y counts rows toward -Y from GRID_ORIGIN_Y_M (ROW_ORIGIN_NORTH true: row 0 is the +Y edge). A tile whose square holds no published relief is not published. Added in 1.191.2."
             }
           }
         },
@@ -645377,7 +645837,8 @@ header, e.g. "1.324.2".`,
             "HEIGHTMAP_FLOAT32",
             "RASTER_GEOTIFF",
             "RASTER_RGB_ENCODED",
-            "CUSTOM"
+            "CUSTOM",
+            "HEIGHTMAP_UINT16_TILE_RANGE"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -645409,6 +645870,10 @@ header, e.g. "1.324.2".`,
             CUSTOM: {
               value: 6,
               description: "A format this enum does not model; the publisher states it out of band."
+            },
+            HEIGHTMAP_UINT16_TILE_RANGE: {
+              value: 7,
+              description: "Regular grid of GRID_WIDTH x GRID_HEIGHT 16-bit unsigned little-endian posts, row-major from the north-west post (row 0 on the tile's north edge, the +Y edge of a POLAR_STEREOGRAPHIC_BODY tile; the edge posts lie on the tile's edges). A post v is the height MIN_HEIGHT_M + v (MAX_HEIGHT_M - MIN_HEIGHT_M) / 65535 metres above VERTICAL_DATUM, so the tile's own height range sets the step. Added in 1.191.2."
             }
           }
         },
@@ -645741,6 +646206,10 @@ header, e.g. "1.324.2".`,
                 GEOGRAPHIC_TWO_ROOT_BODY: {
                   value: 5,
                   description: "Equirectangular geographic scheme on the reference body named by CENTER_NAME, two root tiles at level 0 covering [-180,0] and [0,180] degrees of planetocentric longitude (GEOGRAPHIC_WGS84's addressing, on any body). The body's shape is REFERENCE_RADII_M. Added in 1.191.0."
+                },
+                POLAR_STEREOGRAPHIC_BODY: {
+                  value: 6,
+                  description: "Square tiles in a polar stereographic plane on the reference sphere of CENTER_NAME's body (REFERENCE_RADII_M, one value R), true scale at the pole: the plane of the polar products a pole's relief is published in, where a geographic tile is a sliver. A point at planetocentric latitude phi and east longitude lambda lies at rho = 2 R tan(45 - |phi|/2), X = rho sin(lambda - lambda0), Y = -s rho cos(lambda - lambda0), with s +1 on a north-pole plane and -1 on a south-pole one (PROJECTION_ORIGIN_LATITUDE_DEG 90 or -90) and lambda0 PROJECTION_CENTRAL_MERIDIAN_DEG (in the south lambda0 runs up the +Y axis, in the north down the -Y axis, as the polar products draw them). The level-0 tile is the square from GRID_ORIGIN_X_M to GRID_ORIGIN_X_M + GRID_ROOT_SIZE_M in X and from GRID_ORIGIN_Y_M - GRID_ROOT_SIZE_M to GRID_ORIGIN_Y_M in Y; each level halves the side. X counts columns toward +X from GRID_ORIGIN_X_M and Y counts rows toward -Y from GRID_ORIGIN_Y_M (ROW_ORIGIN_NORTH true: row 0 is the +Y edge). A tile whose square holds no published relief is not published. Added in 1.191.2."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -645774,7 +646243,7 @@ header, e.g. "1.324.2".`,
             },
             WEST_DEG: {
               type: "number",
-              description: "Western extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (WGS 84 for EARTH; planetocentric for any other body).",
+              description: "Western extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (WGS 84 for EARTH; planetocentric for any other body). For a\nPOLAR_STEREOGRAPHIC_BODY tile the four extents are its latitude and\nlongitude envelope: -180 to 180 when it holds the pole or crosses the\n180 degree meridian.",
               "x-flatbuffer-type": "double"
             },
             SOUTH_DEG: {
@@ -645835,6 +646304,10 @@ header, e.g. "1.324.2".`,
                 CUSTOM: {
                   value: 6,
                   description: "A format this enum does not model; the publisher states it out of band."
+                },
+                HEIGHTMAP_UINT16_TILE_RANGE: {
+                  value: 7,
+                  description: "Regular grid of GRID_WIDTH x GRID_HEIGHT 16-bit unsigned little-endian posts, row-major from the north-west post (row 0 on the tile's north edge, the +Y edge of a POLAR_STEREOGRAPHIC_BODY tile; the edge posts lie on the tile's edges). A post v is the height MIN_HEIGHT_M + v (MAX_HEIGHT_M - MIN_HEIGHT_M) / 65535 metres above VERTICAL_DATUM, so the tile's own height range sets the step. Added in 1.191.2."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -646125,6 +646598,31 @@ header, e.g. "1.324.2".`,
               maximum: 255,
               description: "Number of azimuth sectors in HORIZON_ELEVATIONS (0 when it is absent).",
               "x-flatbuffer-type": "uint8"
+            },
+            PROJECTION_ORIGIN_LATITUDE_DEG: {
+              type: "number",
+              description: "Latitude of the pole a POLAR_STEREOGRAPHIC_BODY plane is centred on,\ndecimal degrees: 90 or -90. Added in 1.191.2.",
+              "x-flatbuffer-type": "double"
+            },
+            PROJECTION_CENTRAL_MERIDIAN_DEG: {
+              type: "number",
+              description: "East longitude, decimal degrees, of the meridian along the plane's Y\naxis (lambda0 of POLAR_STEREOGRAPHIC_BODY). Added in 1.191.2.",
+              "x-flatbuffer-type": "double"
+            },
+            GRID_ORIGIN_X_M: {
+              type: "number",
+              description: "Plane X of the level-0 tile's west (-X) edge, metres. Added in 1.191.2.",
+              "x-flatbuffer-type": "double"
+            },
+            GRID_ORIGIN_Y_M: {
+              type: "number",
+              description: "Plane Y of the level-0 tile's north (+Y) edge, metres. Added in 1.191.2.",
+              "x-flatbuffer-type": "double"
+            },
+            GRID_ROOT_SIZE_M: {
+              type: "number",
+              description: "Side of the level-0 tile's square in the plane, metres; a level-L tile's\nside is GRID_ROOT_SIZE_M / 2^L. Added in 1.191.2.",
+              "x-flatbuffer-type": "double"
             }
           },
           required: [
@@ -711129,6 +711627,11 @@ matching short name never shows that two records describe one object.`,
               $ref: "#/definitions/OEMOrbitDetermination",
               description: "Orbit determination this block's states descend from; absent when none\nis stated.",
               "x-flatbuffer-type": "OEMOrbitDetermination"
+            },
+            COVARIANCE_PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (conjunction-assessment screen_catalog). Absent when no covariance\nproducer is stated (for example operator files).",
+              "x-flatbuffer-type": "PVN"
             }
           },
           additionalProperties: false
@@ -748546,6 +749049,11 @@ matching short name never shows that two records describe one object.`,
               $ref: "#/definitions/OEMOrbitDetermination",
               description: "Orbit determination this block's states descend from; absent when none\nis stated.",
               "x-flatbuffer-type": "OEMOrbitDetermination"
+            },
+            COVARIANCE_PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (conjunction-assessment screen_catalog). Absent when no covariance\nproducer is stated (for example operator files).",
+              "x-flatbuffer-type": "PVN"
             }
           },
           additionalProperties: false
@@ -766492,6 +767000,46 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               type: "string",
               description: "APPENDED. Stable identifier of this launch in the registry that\npublished it; unchanged when the launch time or status changes.",
               "x-flatbuffer-type": "string"
+            },
+            CUSTOMER: {
+              type: "string",
+              description: "Launch customer, as the source names it, when that is not the\nlaunching agency (AGENCY_NAME). Empty when the source names none.",
+              "x-flatbuffer-type": "string"
+            },
+            PAD: {
+              type: "string",
+              description: "Pad designator (SLC-4E, LC-39A). SITE is the place; this is the pad.",
+              "x-flatbuffer-type": "string"
+            },
+            STATUS_REASON: {
+              type: "string",
+              description: "Why LAUNCH_STATUS changed, in the source's words. Empty when unstated.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Where this status was read. REFERENCES remains the registry record.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_TIMESTAMP: {
+              type: "string",
+              description: "When the source stated it, RFC 3339 UTC. Empty when the source has no\nstatement time; the ingest provenance still carries when we retrieved it.",
+              "x-flatbuffer-type": "string"
+            },
+            PREVIOUS_NET: {
+              type: "string",
+              description: "NET before this statement. Empty when the source does not name one.",
+              "x-flatbuffer-type": "string"
+            },
+            PREVIOUS_STATUS: {
+              type: "string",
+              description: "LAUNCH_STATUS before this statement. Empty when unstated.",
+              "x-flatbuffer-type": "string"
+            },
+            CANONICAL_ID: {
+              type: "string",
+              description: "Identity shared by every source of this launch: slug(provider) /\nslug(vehicle) / slug(mission) / slug(pad). Empty when any part is\nunknown. ID stays the publishing registry's own id; this is what joins\na later statement to that record.",
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -778125,6 +778673,46 @@ matching short name never shows that two records describe one object.`,
               type: "string",
               description: "APPENDED. Stable identifier of this launch in the registry that\npublished it; unchanged when the launch time or status changes.",
               "x-flatbuffer-type": "string"
+            },
+            CUSTOMER: {
+              type: "string",
+              description: "Launch customer, as the source names it, when that is not the\nlaunching agency (AGENCY_NAME). Empty when the source names none.",
+              "x-flatbuffer-type": "string"
+            },
+            PAD: {
+              type: "string",
+              description: "Pad designator (SLC-4E, LC-39A). SITE is the place; this is the pad.",
+              "x-flatbuffer-type": "string"
+            },
+            STATUS_REASON: {
+              type: "string",
+              description: "Why LAUNCH_STATUS changed, in the source's words. Empty when unstated.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Where this status was read. REFERENCES remains the registry record.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_TIMESTAMP: {
+              type: "string",
+              description: "When the source stated it, RFC 3339 UTC. Empty when the source has no\nstatement time; the ingest provenance still carries when we retrieved it.",
+              "x-flatbuffer-type": "string"
+            },
+            PREVIOUS_NET: {
+              type: "string",
+              description: "NET before this statement. Empty when the source does not name one.",
+              "x-flatbuffer-type": "string"
+            },
+            PREVIOUS_STATUS: {
+              type: "string",
+              description: "LAUNCH_STATUS before this statement. Empty when unstated.",
+              "x-flatbuffer-type": "string"
+            },
+            CANONICAL_ID: {
+              type: "string",
+              description: "Identity shared by every source of this launch: slug(provider) /\nslug(vehicle) / slug(mission) / slug(pad). Empty when any part is\nunknown. ID stays the publishing registry's own id; this is what joins\na later statement to that record.",
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -782482,7 +783070,8 @@ matching short name never shows that two records describe one object.`,
             "Basilisk",
             "Maneuver",
             "Flow",
-            "Unspecified"
+            "Unspecified",
+            "DataProxy"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -782574,6 +783163,10 @@ matching short name never shows that two records describe one object.`,
             Unspecified: {
               value: 21,
               description: 'No family stated. Sits at the end of the enum rather than at 0 because this enum is append-only and `Sensor` already holds 0; it exists so a record can distinguish "the provider did not say" from "Sensor". A consumer MUST render an `Unspecified` module as ungrouped, never as a member of any family.'
+            },
+            DataProxy: {
+              value: 22,
+              description: "Pass-through data proxy module that fetches upstream bytes on demand without storing records locally (distinct from DataSource ingest)."
             }
           }
         },
@@ -784494,6 +785087,10 @@ matching short name never shows that two records describe one object.`,
                 Unspecified: {
                   value: 21,
                   description: 'No family stated. Sits at the end of the enum rather than at 0 because this enum is append-only and `Sensor` already holds 0; it exists so a record can distinguish "the provider did not say" from "Sensor". A consumer MUST render an `Unspecified` module as ungrouped, never as a member of any family.'
+                },
+                DataProxy: {
+                  value: 22,
+                  description: "Pass-through data proxy module that fetches upstream bytes on demand without storing records locally (distinct from DataSource ingest)."
                 }
               }
             },
@@ -784880,7 +785477,7 @@ matching short name never shows that two records describe one object.`,
             },
             PRIMARY_CATEGORY: {
               $ref: "#/definitions/capabilityClass",
-              description: "The one ratified $CCT category this module is shelved under. This is the\ncategory a storefront capsule, a library shelf and a breadcrumb show when\nexactly one must be chosen. UNSPECIFIED means the publisher did not\nclassify the module; a consumer renders it ungrouped and never guesses.\n\nThis supersedes PLUGIN_TYPE for all storefront, library and search\nsurfaces. PLUGIN_TYPE remains on the wire and is not removed, but its\n`pluginCategory` vocabulary mixes capability families with node-internal\nplumbing, carries a legacy vendor-derived member, holds a real family at\nordinal 0, and admits only one value. Canonical migration, applied by a\npublisher rewriting an old manifest:\nSensor->SENSORS_AND_COVERAGE, Propagator->PROPAGATION,\nRenderer->VISUALIZATION_AND_RENDERING,\nAnalysis->MISSION_DESIGN_AND_ANALYSIS,\nDataSource->DATA_SOURCES_AND_INGEST, EW->ELECTRONIC_WARFARE,\nComms->RF_AND_COMMUNICATIONS, Physics->SPACE_ENVIRONMENT,\nShader->VISUALIZATION_AND_RENDERING, Parser->DATA_SOURCES_AND_INGEST,\nValidator->DATA_VALIDATION_AND_QUALITY, Interpolator->PROPAGATION,\nExporter->DATA_SOURCES_AND_INGEST, Foundation->FOUNDATION_AND_MATH,\nInfrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,\nStorefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,\nBasilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,\nFlow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED.\nThe mapping is one-way: PRIMARY_CATEGORY is never back-derived into\nPLUGIN_TYPE.",
+              description: "The one ratified $CCT category this module is shelved under. This is the\ncategory a storefront capsule, a library shelf and a breadcrumb show when\nexactly one must be chosen. UNSPECIFIED means the publisher did not\nclassify the module; a consumer renders it ungrouped and never guesses.\n\nThis supersedes PLUGIN_TYPE for all storefront, library and search\nsurfaces. PLUGIN_TYPE remains on the wire and is not removed, but its\n`pluginCategory` vocabulary mixes capability families with node-internal\nplumbing, carries a legacy vendor-derived member, holds a real family at\nordinal 0, and admits only one value. Canonical migration, applied by a\npublisher rewriting an old manifest:\nSensor->SENSORS_AND_COVERAGE, Propagator->PROPAGATION,\nRenderer->VISUALIZATION_AND_RENDERING,\nAnalysis->MISSION_DESIGN_AND_ANALYSIS,\nDataSource->DATA_SOURCES_AND_INGEST, EW->ELECTRONIC_WARFARE,\nComms->RF_AND_COMMUNICATIONS, Physics->SPACE_ENVIRONMENT,\nShader->VISUALIZATION_AND_RENDERING, Parser->DATA_SOURCES_AND_INGEST,\nValidator->DATA_VALIDATION_AND_QUALITY, Interpolator->PROPAGATION,\nExporter->DATA_SOURCES_AND_INGEST, Foundation->FOUNDATION_AND_MATH,\nInfrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,\nStorefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,\nBasilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,\nFlow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED,\nDataProxy->DATA_SOURCES_AND_INGEST.\nThe mapping is one-way: PRIMARY_CATEGORY is never back-derived into\nPLUGIN_TYPE.",
               "x-flatbuffer-type": "enum",
               "x-flatbuffer-enum-type": "ubyte",
               "x-flatbuffer-enum-values": {
@@ -809379,6 +809976,11 @@ matching short name never shows that two records describe one object.`,
               $ref: "#/definitions/OEMOrbitDetermination",
               description: "Orbit determination this block's states descend from; absent when none\nis stated.",
               "x-flatbuffer-type": "OEMOrbitDetermination"
+            },
+            COVARIANCE_PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (conjunction-assessment screen_catalog). Absent when no covariance\nproducer is stated (for example operator files).",
+              "x-flatbuffer-type": "PVN"
             }
           },
           additionalProperties: false
@@ -871260,6 +871862,11 @@ matching short name never shows that two records describe one object.`,
               $ref: "#/definitions/OEMOrbitDetermination",
               description: "Orbit determination this block's states descend from; absent when none\nis stated.",
               "x-flatbuffer-type": "OEMOrbitDetermination"
+            },
+            COVARIANCE_PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (conjunction-assessment screen_catalog). Absent when no covariance\nproducer is stated (for example operator files).",
+              "x-flatbuffer-type": "PVN"
             }
           },
           additionalProperties: false
@@ -908661,7 +909268,8 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`,
             "Basilisk",
             "Maneuver",
             "Flow",
-            "Unspecified"
+            "Unspecified",
+            "DataProxy"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -908753,6 +909361,10 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`,
             Unspecified: {
               value: 21,
               description: 'No family stated. Sits at the end of the enum rather than at 0 because this enum is append-only and `Sensor` already holds 0; it exists so a record can distinguish "the provider did not say" from "Sensor". A consumer MUST render an `Unspecified` module as ungrouped, never as a member of any family.'
+            },
+            DataProxy: {
+              value: 22,
+              description: "Pass-through data proxy module that fetches upstream bytes on demand without storing records locally (distinct from DataSource ingest)."
             }
           }
         },
@@ -910575,6 +911187,10 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`,
                 Unspecified: {
                   value: 21,
                   description: 'No family stated. Sits at the end of the enum rather than at 0 because this enum is append-only and `Sensor` already holds 0; it exists so a record can distinguish "the provider did not say" from "Sensor". A consumer MUST render an `Unspecified` module as ungrouped, never as a member of any family.'
+                },
+                DataProxy: {
+                  value: 22,
+                  description: "Pass-through data proxy module that fetches upstream bytes on demand without storing records locally (distinct from DataSource ingest)."
                 }
               }
             },
@@ -910961,7 +911577,7 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`,
             },
             PRIMARY_CATEGORY: {
               $ref: "#/definitions/capabilityClass",
-              description: "The one ratified $CCT category this module is shelved under. This is the\ncategory a storefront capsule, a library shelf and a breadcrumb show when\nexactly one must be chosen. UNSPECIFIED means the publisher did not\nclassify the module; a consumer renders it ungrouped and never guesses.\n\nThis supersedes PLUGIN_TYPE for all storefront, library and search\nsurfaces. PLUGIN_TYPE remains on the wire and is not removed, but its\n`pluginCategory` vocabulary mixes capability families with node-internal\nplumbing, carries a legacy vendor-derived member, holds a real family at\nordinal 0, and admits only one value. Canonical migration, applied by a\npublisher rewriting an old manifest:\nSensor->SENSORS_AND_COVERAGE, Propagator->PROPAGATION,\nRenderer->VISUALIZATION_AND_RENDERING,\nAnalysis->MISSION_DESIGN_AND_ANALYSIS,\nDataSource->DATA_SOURCES_AND_INGEST, EW->ELECTRONIC_WARFARE,\nComms->RF_AND_COMMUNICATIONS, Physics->SPACE_ENVIRONMENT,\nShader->VISUALIZATION_AND_RENDERING, Parser->DATA_SOURCES_AND_INGEST,\nValidator->DATA_VALIDATION_AND_QUALITY, Interpolator->PROPAGATION,\nExporter->DATA_SOURCES_AND_INGEST, Foundation->FOUNDATION_AND_MATH,\nInfrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,\nStorefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,\nBasilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,\nFlow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED.\nThe mapping is one-way: PRIMARY_CATEGORY is never back-derived into\nPLUGIN_TYPE.",
+              description: "The one ratified $CCT category this module is shelved under. This is the\ncategory a storefront capsule, a library shelf and a breadcrumb show when\nexactly one must be chosen. UNSPECIFIED means the publisher did not\nclassify the module; a consumer renders it ungrouped and never guesses.\n\nThis supersedes PLUGIN_TYPE for all storefront, library and search\nsurfaces. PLUGIN_TYPE remains on the wire and is not removed, but its\n`pluginCategory` vocabulary mixes capability families with node-internal\nplumbing, carries a legacy vendor-derived member, holds a real family at\nordinal 0, and admits only one value. Canonical migration, applied by a\npublisher rewriting an old manifest:\nSensor->SENSORS_AND_COVERAGE, Propagator->PROPAGATION,\nRenderer->VISUALIZATION_AND_RENDERING,\nAnalysis->MISSION_DESIGN_AND_ANALYSIS,\nDataSource->DATA_SOURCES_AND_INGEST, EW->ELECTRONIC_WARFARE,\nComms->RF_AND_COMMUNICATIONS, Physics->SPACE_ENVIRONMENT,\nShader->VISUALIZATION_AND_RENDERING, Parser->DATA_SOURCES_AND_INGEST,\nValidator->DATA_VALIDATION_AND_QUALITY, Interpolator->PROPAGATION,\nExporter->DATA_SOURCES_AND_INGEST, Foundation->FOUNDATION_AND_MATH,\nInfrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,\nStorefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,\nBasilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,\nFlow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED,\nDataProxy->DATA_SOURCES_AND_INGEST.\nThe mapping is one-way: PRIMARY_CATEGORY is never back-derived into\nPLUGIN_TYPE.",
               "x-flatbuffer-type": "enum",
               "x-flatbuffer-enum-type": "ubyte",
               "x-flatbuffer-enum-values": {
@@ -912910,7 +913526,8 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`,
             "Basilisk",
             "Maneuver",
             "Flow",
-            "Unspecified"
+            "Unspecified",
+            "DataProxy"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -913002,6 +913619,10 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`,
             Unspecified: {
               value: 21,
               description: 'No family stated. Sits at the end of the enum rather than at 0 because this enum is append-only and `Sensor` already holds 0; it exists so a record can distinguish "the provider did not say" from "Sensor". A consumer MUST render an `Unspecified` module as ungrouped, never as a member of any family.'
+            },
+            DataProxy: {
+              value: 22,
+              description: "Pass-through data proxy module that fetches upstream bytes on demand without storing records locally (distinct from DataSource ingest)."
             }
           }
         },
@@ -915704,6 +916325,10 @@ compressed). Nothing hashes the payload before the protocol hash.`,
                 Unspecified: {
                   value: 21,
                   description: 'No family stated. Sits at the end of the enum rather than at 0 because this enum is append-only and `Sensor` already holds 0; it exists so a record can distinguish "the provider did not say" from "Sensor". A consumer MUST render an `Unspecified` module as ungrouped, never as a member of any family.'
+                },
+                DataProxy: {
+                  value: 22,
+                  description: "Pass-through data proxy module that fetches upstream bytes on demand without storing records locally (distinct from DataSource ingest)."
                 }
               }
             },
@@ -916090,7 +916715,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             },
             PRIMARY_CATEGORY: {
               $ref: "#/definitions/capabilityClass",
-              description: "The one ratified $CCT category this module is shelved under. This is the\ncategory a storefront capsule, a library shelf and a breadcrumb show when\nexactly one must be chosen. UNSPECIFIED means the publisher did not\nclassify the module; a consumer renders it ungrouped and never guesses.\n\nThis supersedes PLUGIN_TYPE for all storefront, library and search\nsurfaces. PLUGIN_TYPE remains on the wire and is not removed, but its\n`pluginCategory` vocabulary mixes capability families with node-internal\nplumbing, carries a legacy vendor-derived member, holds a real family at\nordinal 0, and admits only one value. Canonical migration, applied by a\npublisher rewriting an old manifest:\nSensor->SENSORS_AND_COVERAGE, Propagator->PROPAGATION,\nRenderer->VISUALIZATION_AND_RENDERING,\nAnalysis->MISSION_DESIGN_AND_ANALYSIS,\nDataSource->DATA_SOURCES_AND_INGEST, EW->ELECTRONIC_WARFARE,\nComms->RF_AND_COMMUNICATIONS, Physics->SPACE_ENVIRONMENT,\nShader->VISUALIZATION_AND_RENDERING, Parser->DATA_SOURCES_AND_INGEST,\nValidator->DATA_VALIDATION_AND_QUALITY, Interpolator->PROPAGATION,\nExporter->DATA_SOURCES_AND_INGEST, Foundation->FOUNDATION_AND_MATH,\nInfrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,\nStorefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,\nBasilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,\nFlow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED.\nThe mapping is one-way: PRIMARY_CATEGORY is never back-derived into\nPLUGIN_TYPE.",
+              description: "The one ratified $CCT category this module is shelved under. This is the\ncategory a storefront capsule, a library shelf and a breadcrumb show when\nexactly one must be chosen. UNSPECIFIED means the publisher did not\nclassify the module; a consumer renders it ungrouped and never guesses.\n\nThis supersedes PLUGIN_TYPE for all storefront, library and search\nsurfaces. PLUGIN_TYPE remains on the wire and is not removed, but its\n`pluginCategory` vocabulary mixes capability families with node-internal\nplumbing, carries a legacy vendor-derived member, holds a real family at\nordinal 0, and admits only one value. Canonical migration, applied by a\npublisher rewriting an old manifest:\nSensor->SENSORS_AND_COVERAGE, Propagator->PROPAGATION,\nRenderer->VISUALIZATION_AND_RENDERING,\nAnalysis->MISSION_DESIGN_AND_ANALYSIS,\nDataSource->DATA_SOURCES_AND_INGEST, EW->ELECTRONIC_WARFARE,\nComms->RF_AND_COMMUNICATIONS, Physics->SPACE_ENVIRONMENT,\nShader->VISUALIZATION_AND_RENDERING, Parser->DATA_SOURCES_AND_INGEST,\nValidator->DATA_VALIDATION_AND_QUALITY, Interpolator->PROPAGATION,\nExporter->DATA_SOURCES_AND_INGEST, Foundation->FOUNDATION_AND_MATH,\nInfrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,\nStorefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,\nBasilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,\nFlow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED,\nDataProxy->DATA_SOURCES_AND_INGEST.\nThe mapping is one-way: PRIMARY_CATEGORY is never back-derived into\nPLUGIN_TYPE.",
               "x-flatbuffer-type": "enum",
               "x-flatbuffer-enum-type": "ubyte",
               "x-flatbuffer-enum-values": {
@@ -916581,6 +917206,10 @@ compressed). Nothing hashes the payload before the protocol hash.`,
                 Unspecified: {
                   value: 21,
                   description: 'No family stated. Sits at the end of the enum rather than at 0 because this enum is append-only and `Sensor` already holds 0; it exists so a record can distinguish "the provider did not say" from "Sensor". A consumer MUST render an `Unspecified` module as ungrouped, never as a member of any family.'
+                },
+                DataProxy: {
+                  value: 22,
+                  description: "Pass-through data proxy module that fetches upstream bytes on demand without storing records locally (distinct from DataSource ingest)."
                 }
               },
               "x-flatbuffer-default": "Unspecified"
@@ -932758,6 +933387,11 @@ matching short name never shows that two records describe one object.`,
               $ref: "#/definitions/OEMOrbitDetermination",
               description: "Orbit determination this block's states descend from; absent when none\nis stated.",
               "x-flatbuffer-type": "OEMOrbitDetermination"
+            },
+            COVARIANCE_PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (conjunction-assessment screen_catalog). Absent when no covariance\nproducer is stated (for example operator files).",
+              "x-flatbuffer-type": "PVN"
             }
           },
           additionalProperties: false
@@ -970279,7 +970913,8 @@ empty = the provider's native frame.`,
             "Basilisk",
             "Maneuver",
             "Flow",
-            "Unspecified"
+            "Unspecified",
+            "DataProxy"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -970371,6 +971006,10 @@ empty = the provider's native frame.`,
             Unspecified: {
               value: 21,
               description: 'No family stated. Sits at the end of the enum rather than at 0 because this enum is append-only and `Sensor` already holds 0; it exists so a record can distinguish "the provider did not say" from "Sensor". A consumer MUST render an `Unspecified` module as ungrouped, never as a member of any family.'
+            },
+            DataProxy: {
+              value: 22,
+              description: "Pass-through data proxy module that fetches upstream bytes on demand without storing records locally (distinct from DataSource ingest)."
             }
           }
         },
@@ -981849,7 +982488,8 @@ empty = the provider's native frame.`,
             "GEOGRAPHIC_SINGLE_ROOT",
             "WEB_MERCATOR",
             "CUSTOM",
-            "GEOGRAPHIC_TWO_ROOT_BODY"
+            "GEOGRAPHIC_TWO_ROOT_BODY",
+            "POLAR_STEREOGRAPHIC_BODY"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -981877,6 +982517,10 @@ empty = the provider's native frame.`,
             GEOGRAPHIC_TWO_ROOT_BODY: {
               value: 5,
               description: "Equirectangular geographic scheme on the reference body named by CENTER_NAME, two root tiles at level 0 covering [-180,0] and [0,180] degrees of planetocentric longitude (GEOGRAPHIC_WGS84's addressing, on any body). The body's shape is REFERENCE_RADII_M. Added in 1.191.0."
+            },
+            POLAR_STEREOGRAPHIC_BODY: {
+              value: 6,
+              description: "Square tiles in a polar stereographic plane on the reference sphere of CENTER_NAME's body (REFERENCE_RADII_M, one value R), true scale at the pole: the plane of the polar products a pole's relief is published in, where a geographic tile is a sliver. A point at planetocentric latitude phi and east longitude lambda lies at rho = 2 R tan(45 - |phi|/2), X = rho sin(lambda - lambda0), Y = -s rho cos(lambda - lambda0), with s +1 on a north-pole plane and -1 on a south-pole one (PROJECTION_ORIGIN_LATITUDE_DEG 90 or -90) and lambda0 PROJECTION_CENTRAL_MERIDIAN_DEG (in the south lambda0 runs up the +Y axis, in the north down the -Y axis, as the polar products draw them). The level-0 tile is the square from GRID_ORIGIN_X_M to GRID_ORIGIN_X_M + GRID_ROOT_SIZE_M in X and from GRID_ORIGIN_Y_M - GRID_ROOT_SIZE_M to GRID_ORIGIN_Y_M in Y; each level halves the side. X counts columns toward +X from GRID_ORIGIN_X_M and Y counts rows toward -Y from GRID_ORIGIN_Y_M (ROW_ORIGIN_NORTH true: row 0 is the +Y edge). A tile whose square holds no published relief is not published. Added in 1.191.2."
             }
           }
         },
@@ -981889,7 +982533,8 @@ empty = the provider's native frame.`,
             "HEIGHTMAP_FLOAT32",
             "RASTER_GEOTIFF",
             "RASTER_RGB_ENCODED",
-            "CUSTOM"
+            "CUSTOM",
+            "HEIGHTMAP_UINT16_TILE_RANGE"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -981921,6 +982566,10 @@ empty = the provider's native frame.`,
             CUSTOM: {
               value: 6,
               description: "A format this enum does not model; the publisher states it out of band."
+            },
+            HEIGHTMAP_UINT16_TILE_RANGE: {
+              value: 7,
+              description: "Regular grid of GRID_WIDTH x GRID_HEIGHT 16-bit unsigned little-endian posts, row-major from the north-west post (row 0 on the tile's north edge, the +Y edge of a POLAR_STEREOGRAPHIC_BODY tile; the edge posts lie on the tile's edges). A post v is the height MIN_HEIGHT_M + v (MAX_HEIGHT_M - MIN_HEIGHT_M) / 65535 metres above VERTICAL_DATUM, so the tile's own height range sets the step. Added in 1.191.2."
             }
           }
         },
@@ -1024174,6 +1024823,10 @@ serves the request, e.g. "bulk", "query", "status", "activity",
                 Unspecified: {
                   value: 21,
                   description: 'No family stated. Sits at the end of the enum rather than at 0 because this enum is append-only and `Sensor` already holds 0; it exists so a record can distinguish "the provider did not say" from "Sensor". A consumer MUST render an `Unspecified` module as ungrouped, never as a member of any family.'
+                },
+                DataProxy: {
+                  value: 22,
+                  description: "Pass-through data proxy module that fetches upstream bytes on demand without storing records locally (distinct from DataSource ingest)."
                 }
               }
             },
@@ -1024560,7 +1025213,7 @@ serves the request, e.g. "bulk", "query", "status", "activity",
             },
             PRIMARY_CATEGORY: {
               $ref: "#/definitions/capabilityClass",
-              description: "The one ratified $CCT category this module is shelved under. This is the\ncategory a storefront capsule, a library shelf and a breadcrumb show when\nexactly one must be chosen. UNSPECIFIED means the publisher did not\nclassify the module; a consumer renders it ungrouped and never guesses.\n\nThis supersedes PLUGIN_TYPE for all storefront, library and search\nsurfaces. PLUGIN_TYPE remains on the wire and is not removed, but its\n`pluginCategory` vocabulary mixes capability families with node-internal\nplumbing, carries a legacy vendor-derived member, holds a real family at\nordinal 0, and admits only one value. Canonical migration, applied by a\npublisher rewriting an old manifest:\nSensor->SENSORS_AND_COVERAGE, Propagator->PROPAGATION,\nRenderer->VISUALIZATION_AND_RENDERING,\nAnalysis->MISSION_DESIGN_AND_ANALYSIS,\nDataSource->DATA_SOURCES_AND_INGEST, EW->ELECTRONIC_WARFARE,\nComms->RF_AND_COMMUNICATIONS, Physics->SPACE_ENVIRONMENT,\nShader->VISUALIZATION_AND_RENDERING, Parser->DATA_SOURCES_AND_INGEST,\nValidator->DATA_VALIDATION_AND_QUALITY, Interpolator->PROPAGATION,\nExporter->DATA_SOURCES_AND_INGEST, Foundation->FOUNDATION_AND_MATH,\nInfrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,\nStorefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,\nBasilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,\nFlow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED.\nThe mapping is one-way: PRIMARY_CATEGORY is never back-derived into\nPLUGIN_TYPE.",
+              description: "The one ratified $CCT category this module is shelved under. This is the\ncategory a storefront capsule, a library shelf and a breadcrumb show when\nexactly one must be chosen. UNSPECIFIED means the publisher did not\nclassify the module; a consumer renders it ungrouped and never guesses.\n\nThis supersedes PLUGIN_TYPE for all storefront, library and search\nsurfaces. PLUGIN_TYPE remains on the wire and is not removed, but its\n`pluginCategory` vocabulary mixes capability families with node-internal\nplumbing, carries a legacy vendor-derived member, holds a real family at\nordinal 0, and admits only one value. Canonical migration, applied by a\npublisher rewriting an old manifest:\nSensor->SENSORS_AND_COVERAGE, Propagator->PROPAGATION,\nRenderer->VISUALIZATION_AND_RENDERING,\nAnalysis->MISSION_DESIGN_AND_ANALYSIS,\nDataSource->DATA_SOURCES_AND_INGEST, EW->ELECTRONIC_WARFARE,\nComms->RF_AND_COMMUNICATIONS, Physics->SPACE_ENVIRONMENT,\nShader->VISUALIZATION_AND_RENDERING, Parser->DATA_SOURCES_AND_INGEST,\nValidator->DATA_VALIDATION_AND_QUALITY, Interpolator->PROPAGATION,\nExporter->DATA_SOURCES_AND_INGEST, Foundation->FOUNDATION_AND_MATH,\nInfrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,\nStorefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,\nBasilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,\nFlow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED,\nDataProxy->DATA_SOURCES_AND_INGEST.\nThe mapping is one-way: PRIMARY_CATEGORY is never back-derived into\nPLUGIN_TYPE.",
               "x-flatbuffer-type": "enum",
               "x-flatbuffer-enum-type": "ubyte",
               "x-flatbuffer-enum-values": {
@@ -1049102,6 +1049755,11 @@ empty = the provider's native frame.`,
               $ref: "#/definitions/OEMOrbitDetermination",
               description: "Orbit determination this block's states descend from; absent when none\nis stated.",
               "x-flatbuffer-type": "OEMOrbitDetermination"
+            },
+            COVARIANCE_PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (conjunction-assessment screen_catalog). Absent when no covariance\nproducer is stated (for example operator files).",
+              "x-flatbuffer-type": "PVN"
             }
           },
           additionalProperties: false
@@ -1052529,6 +1053187,11 @@ stated.`,
               },
               description: "Optional position sensitivity to a unit dimensionless log-density shift\n(dr/ds) in EVALUATION_FRAME, 3 doubles in km. Empty when absent.",
               "x-flatbuffer-type": "[double]"
+            },
+            COVARIANCE_PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Provenance of the covariance supplied with this source, carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (CONTROLS.VERIFIED_COVARIANCE_PRODUCERS). Absent when no covariance\nproducer is stated (operator files keep existing behavior).",
+              "x-flatbuffer-type": "PVN"
             }
           },
           required: [
@@ -1066454,6 +1067117,10 @@ header, e.g. "1.324.2".`,
                 GEOGRAPHIC_TWO_ROOT_BODY: {
                   value: 5,
                   description: "Equirectangular geographic scheme on the reference body named by CENTER_NAME, two root tiles at level 0 covering [-180,0] and [0,180] degrees of planetocentric longitude (GEOGRAPHIC_WGS84's addressing, on any body). The body's shape is REFERENCE_RADII_M. Added in 1.191.0."
+                },
+                POLAR_STEREOGRAPHIC_BODY: {
+                  value: 6,
+                  description: "Square tiles in a polar stereographic plane on the reference sphere of CENTER_NAME's body (REFERENCE_RADII_M, one value R), true scale at the pole: the plane of the polar products a pole's relief is published in, where a geographic tile is a sliver. A point at planetocentric latitude phi and east longitude lambda lies at rho = 2 R tan(45 - |phi|/2), X = rho sin(lambda - lambda0), Y = -s rho cos(lambda - lambda0), with s +1 on a north-pole plane and -1 on a south-pole one (PROJECTION_ORIGIN_LATITUDE_DEG 90 or -90) and lambda0 PROJECTION_CENTRAL_MERIDIAN_DEG (in the south lambda0 runs up the +Y axis, in the north down the -Y axis, as the polar products draw them). The level-0 tile is the square from GRID_ORIGIN_X_M to GRID_ORIGIN_X_M + GRID_ROOT_SIZE_M in X and from GRID_ORIGIN_Y_M - GRID_ROOT_SIZE_M to GRID_ORIGIN_Y_M in Y; each level halves the side. X counts columns toward +X from GRID_ORIGIN_X_M and Y counts rows toward -Y from GRID_ORIGIN_Y_M (ROW_ORIGIN_NORTH true: row 0 is the +Y edge). A tile whose square holds no published relief is not published. Added in 1.191.2."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -1066487,7 +1067154,7 @@ header, e.g. "1.324.2".`,
             },
             WEST_DEG: {
               type: "number",
-              description: "Western extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (WGS 84 for EARTH; planetocentric for any other body).",
+              description: "Western extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (WGS 84 for EARTH; planetocentric for any other body). For a\nPOLAR_STEREOGRAPHIC_BODY tile the four extents are its latitude and\nlongitude envelope: -180 to 180 when it holds the pole or crosses the\n180 degree meridian.",
               "x-flatbuffer-type": "double"
             },
             SOUTH_DEG: {
@@ -1066548,6 +1067215,10 @@ header, e.g. "1.324.2".`,
                 CUSTOM: {
                   value: 6,
                   description: "A format this enum does not model; the publisher states it out of band."
+                },
+                HEIGHTMAP_UINT16_TILE_RANGE: {
+                  value: 7,
+                  description: "Regular grid of GRID_WIDTH x GRID_HEIGHT 16-bit unsigned little-endian posts, row-major from the north-west post (row 0 on the tile's north edge, the +Y edge of a POLAR_STEREOGRAPHIC_BODY tile; the edge posts lie on the tile's edges). A post v is the height MIN_HEIGHT_M + v (MAX_HEIGHT_M - MIN_HEIGHT_M) / 65535 metres above VERTICAL_DATUM, so the tile's own height range sets the step. Added in 1.191.2."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -1066838,6 +1067509,31 @@ header, e.g. "1.324.2".`,
               maximum: 255,
               description: "Number of azimuth sectors in HORIZON_ELEVATIONS (0 when it is absent).",
               "x-flatbuffer-type": "uint8"
+            },
+            PROJECTION_ORIGIN_LATITUDE_DEG: {
+              type: "number",
+              description: "Latitude of the pole a POLAR_STEREOGRAPHIC_BODY plane is centred on,\ndecimal degrees: 90 or -90. Added in 1.191.2.",
+              "x-flatbuffer-type": "double"
+            },
+            PROJECTION_CENTRAL_MERIDIAN_DEG: {
+              type: "number",
+              description: "East longitude, decimal degrees, of the meridian along the plane's Y\naxis (lambda0 of POLAR_STEREOGRAPHIC_BODY). Added in 1.191.2.",
+              "x-flatbuffer-type": "double"
+            },
+            GRID_ORIGIN_X_M: {
+              type: "number",
+              description: "Plane X of the level-0 tile's west (-X) edge, metres. Added in 1.191.2.",
+              "x-flatbuffer-type": "double"
+            },
+            GRID_ORIGIN_Y_M: {
+              type: "number",
+              description: "Plane Y of the level-0 tile's north (+Y) edge, metres. Added in 1.191.2.",
+              "x-flatbuffer-type": "double"
+            },
+            GRID_ROOT_SIZE_M: {
+              type: "number",
+              description: "Side of the level-0 tile's square in the plane, metres; a level-L tile's\nside is GRID_ROOT_SIZE_M / 2^L. Added in 1.191.2.",
+              "x-flatbuffer-type": "double"
             }
           },
           required: [
@@ -1090821,6 +1091517,46 @@ free text.`,
               type: "string",
               description: "APPENDED. Stable identifier of this launch in the registry that\npublished it; unchanged when the launch time or status changes.",
               "x-flatbuffer-type": "string"
+            },
+            CUSTOMER: {
+              type: "string",
+              description: "Launch customer, as the source names it, when that is not the\nlaunching agency (AGENCY_NAME). Empty when the source names none.",
+              "x-flatbuffer-type": "string"
+            },
+            PAD: {
+              type: "string",
+              description: "Pad designator (SLC-4E, LC-39A). SITE is the place; this is the pad.",
+              "x-flatbuffer-type": "string"
+            },
+            STATUS_REASON: {
+              type: "string",
+              description: "Why LAUNCH_STATUS changed, in the source's words. Empty when unstated.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Where this status was read. REFERENCES remains the registry record.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_TIMESTAMP: {
+              type: "string",
+              description: "When the source stated it, RFC 3339 UTC. Empty when the source has no\nstatement time; the ingest provenance still carries when we retrieved it.",
+              "x-flatbuffer-type": "string"
+            },
+            PREVIOUS_NET: {
+              type: "string",
+              description: "NET before this statement. Empty when the source does not name one.",
+              "x-flatbuffer-type": "string"
+            },
+            PREVIOUS_STATUS: {
+              type: "string",
+              description: "LAUNCH_STATUS before this statement. Empty when unstated.",
+              "x-flatbuffer-type": "string"
+            },
+            CANONICAL_ID: {
+              type: "string",
+              description: "Identity shared by every source of this launch: slug(provider) /\nslug(vehicle) / slug(mission) / slug(pad). Empty when any part is\nunknown. ID stays the publishing registry's own id; this is what joins\na later statement to that record.",
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -1111392,6 +1112128,10 @@ turned into a number.`,
                 Unspecified: {
                   value: 21,
                   description: 'No family stated. Sits at the end of the enum rather than at 0 because this enum is append-only and `Sensor` already holds 0; it exists so a record can distinguish "the provider did not say" from "Sensor". A consumer MUST render an `Unspecified` module as ungrouped, never as a member of any family.'
+                },
+                DataProxy: {
+                  value: 22,
+                  description: "Pass-through data proxy module that fetches upstream bytes on demand without storing records locally (distinct from DataSource ingest)."
                 }
               },
               "x-flatbuffer-default": "Unspecified"
@@ -1122856,6 +1123596,24 @@ observations, e.g. "batch least squares". Empty: not fitted, or not stated.`,
               description: "Camera distance from the centered body's center, in multiples of its\nlargest radius, below which the body's orbit is hidden; the orbit fades in\nbetween 0.8 and 1.2 times that distance; 0 never hides it. Read before\nORBIT_HIDE_KM when both are set.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
+            },
+            SHOW_ARTIFICIAL_SATELLITES: {
+              $ref: "#/definitions/scnToggle",
+              description: "The body's artificial satellites that the scenario does not hold, the\nrest of the application's catalog, are drawn. This switch never hides the\nscenario's own references.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSET: {
+                  value: 0
+                },
+                OFF: {
+                  value: 1
+                },
+                ON: {
+                  value: 2
+                }
+              },
+              "x-flatbuffer-default": "UNSET"
             }
           },
           additionalProperties: false
@@ -1137954,6 +1138712,10 @@ Bound into every member's KEY_WRAP_ENC.CONTEXT to prevent split-key attacks.`,
                 GEOGRAPHIC_TWO_ROOT_BODY: {
                   value: 5,
                   description: "Equirectangular geographic scheme on the reference body named by CENTER_NAME, two root tiles at level 0 covering [-180,0] and [0,180] degrees of planetocentric longitude (GEOGRAPHIC_WGS84's addressing, on any body). The body's shape is REFERENCE_RADII_M. Added in 1.191.0."
+                },
+                POLAR_STEREOGRAPHIC_BODY: {
+                  value: 6,
+                  description: "Square tiles in a polar stereographic plane on the reference sphere of CENTER_NAME's body (REFERENCE_RADII_M, one value R), true scale at the pole: the plane of the polar products a pole's relief is published in, where a geographic tile is a sliver. A point at planetocentric latitude phi and east longitude lambda lies at rho = 2 R tan(45 - |phi|/2), X = rho sin(lambda - lambda0), Y = -s rho cos(lambda - lambda0), with s +1 on a north-pole plane and -1 on a south-pole one (PROJECTION_ORIGIN_LATITUDE_DEG 90 or -90) and lambda0 PROJECTION_CENTRAL_MERIDIAN_DEG (in the south lambda0 runs up the +Y axis, in the north down the -Y axis, as the polar products draw them). The level-0 tile is the square from GRID_ORIGIN_X_M to GRID_ORIGIN_X_M + GRID_ROOT_SIZE_M in X and from GRID_ORIGIN_Y_M - GRID_ROOT_SIZE_M to GRID_ORIGIN_Y_M in Y; each level halves the side. X counts columns toward +X from GRID_ORIGIN_X_M and Y counts rows toward -Y from GRID_ORIGIN_Y_M (ROW_ORIGIN_NORTH true: row 0 is the +Y edge). A tile whose square holds no published relief is not published. Added in 1.191.2."
                 }
               }
             },
@@ -1171430,6 +1172192,11 @@ matching short name never shows that two records describe one object.`,
               $ref: "#/definitions/OEMOrbitDetermination",
               description: "Orbit determination this block's states descend from; absent when none\nis stated.",
               "x-flatbuffer-type": "OEMOrbitDetermination"
+            },
+            COVARIANCE_PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (conjunction-assessment screen_catalog). Absent when no covariance\nproducer is stated (for example operator files).",
+              "x-flatbuffer-type": "PVN"
             }
           },
           additionalProperties: false
@@ -1243325,6 +1244092,24 @@ free text.`,
               description: "Camera distance from the centered body's center, in multiples of its\nlargest radius, below which the body's orbit is hidden; the orbit fades in\nbetween 0.8 and 1.2 times that distance; 0 never hides it. Read before\nORBIT_HIDE_KM when both are set.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
+            },
+            SHOW_ARTIFICIAL_SATELLITES: {
+              $ref: "#/definitions/scnToggle",
+              description: "The body's artificial satellites that the scenario does not hold, the\nrest of the application's catalog, are drawn. This switch never hides the\nscenario's own references.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSET: {
+                  value: 0
+                },
+                OFF: {
+                  value: 1
+                },
+                ON: {
+                  value: 2
+                }
+              },
+              "x-flatbuffer-default": "UNSET"
             }
           },
           additionalProperties: false
@@ -1254453,6 +1255238,24 @@ free text.`,
               description: "Camera distance from the centered body's center, in multiples of its\nlargest radius, below which the body's orbit is hidden; the orbit fades in\nbetween 0.8 and 1.2 times that distance; 0 never hides it. Read before\nORBIT_HIDE_KM when both are set.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
+            },
+            SHOW_ARTIFICIAL_SATELLITES: {
+              $ref: "#/definitions/scnToggle",
+              description: "The body's artificial satellites that the scenario does not hold, the\nrest of the application's catalog, are drawn. This switch never hides the\nscenario's own references.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNSET: {
+                  value: 0
+                },
+                OFF: {
+                  value: 1
+                },
+                ON: {
+                  value: 2
+                }
+              },
+              "x-flatbuffer-default": "UNSET"
             }
           },
           additionalProperties: false
@@ -1303189,7 +1303992,8 @@ Bound into every member's KEY_WRAP_ENC.CONTEXT to prevent split-key attacks.`,
             "GEOGRAPHIC_SINGLE_ROOT",
             "WEB_MERCATOR",
             "CUSTOM",
-            "GEOGRAPHIC_TWO_ROOT_BODY"
+            "GEOGRAPHIC_TWO_ROOT_BODY",
+            "POLAR_STEREOGRAPHIC_BODY"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1303217,6 +1304021,10 @@ Bound into every member's KEY_WRAP_ENC.CONTEXT to prevent split-key attacks.`,
             GEOGRAPHIC_TWO_ROOT_BODY: {
               value: 5,
               description: "Equirectangular geographic scheme on the reference body named by CENTER_NAME, two root tiles at level 0 covering [-180,0] and [0,180] degrees of planetocentric longitude (GEOGRAPHIC_WGS84's addressing, on any body). The body's shape is REFERENCE_RADII_M. Added in 1.191.0."
+            },
+            POLAR_STEREOGRAPHIC_BODY: {
+              value: 6,
+              description: "Square tiles in a polar stereographic plane on the reference sphere of CENTER_NAME's body (REFERENCE_RADII_M, one value R), true scale at the pole: the plane of the polar products a pole's relief is published in, where a geographic tile is a sliver. A point at planetocentric latitude phi and east longitude lambda lies at rho = 2 R tan(45 - |phi|/2), X = rho sin(lambda - lambda0), Y = -s rho cos(lambda - lambda0), with s +1 on a north-pole plane and -1 on a south-pole one (PROJECTION_ORIGIN_LATITUDE_DEG 90 or -90) and lambda0 PROJECTION_CENTRAL_MERIDIAN_DEG (in the south lambda0 runs up the +Y axis, in the north down the -Y axis, as the polar products draw them). The level-0 tile is the square from GRID_ORIGIN_X_M to GRID_ORIGIN_X_M + GRID_ROOT_SIZE_M in X and from GRID_ORIGIN_Y_M - GRID_ROOT_SIZE_M to GRID_ORIGIN_Y_M in Y; each level halves the side. X counts columns toward +X from GRID_ORIGIN_X_M and Y counts rows toward -Y from GRID_ORIGIN_Y_M (ROW_ORIGIN_NORTH true: row 0 is the +Y edge). A tile whose square holds no published relief is not published. Added in 1.191.2."
             }
           }
         },
@@ -1303229,7 +1304037,8 @@ Bound into every member's KEY_WRAP_ENC.CONTEXT to prevent split-key attacks.`,
             "HEIGHTMAP_FLOAT32",
             "RASTER_GEOTIFF",
             "RASTER_RGB_ENCODED",
-            "CUSTOM"
+            "CUSTOM",
+            "HEIGHTMAP_UINT16_TILE_RANGE"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
@@ -1303261,6 +1304070,10 @@ Bound into every member's KEY_WRAP_ENC.CONTEXT to prevent split-key attacks.`,
             CUSTOM: {
               value: 6,
               description: "A format this enum does not model; the publisher states it out of band."
+            },
+            HEIGHTMAP_UINT16_TILE_RANGE: {
+              value: 7,
+              description: "Regular grid of GRID_WIDTH x GRID_HEIGHT 16-bit unsigned little-endian posts, row-major from the north-west post (row 0 on the tile's north edge, the +Y edge of a POLAR_STEREOGRAPHIC_BODY tile; the edge posts lie on the tile's edges). A post v is the height MIN_HEIGHT_M + v (MAX_HEIGHT_M - MIN_HEIGHT_M) / 65535 metres above VERTICAL_DATUM, so the tile's own height range sets the step. Added in 1.191.2."
             }
           }
         },
@@ -1303718,6 +1304531,10 @@ Bound into every member's KEY_WRAP_ENC.CONTEXT to prevent split-key attacks.`,
                 GEOGRAPHIC_TWO_ROOT_BODY: {
                   value: 5,
                   description: "Equirectangular geographic scheme on the reference body named by CENTER_NAME, two root tiles at level 0 covering [-180,0] and [0,180] degrees of planetocentric longitude (GEOGRAPHIC_WGS84's addressing, on any body). The body's shape is REFERENCE_RADII_M. Added in 1.191.0."
+                },
+                POLAR_STEREOGRAPHIC_BODY: {
+                  value: 6,
+                  description: "Square tiles in a polar stereographic plane on the reference sphere of CENTER_NAME's body (REFERENCE_RADII_M, one value R), true scale at the pole: the plane of the polar products a pole's relief is published in, where a geographic tile is a sliver. A point at planetocentric latitude phi and east longitude lambda lies at rho = 2 R tan(45 - |phi|/2), X = rho sin(lambda - lambda0), Y = -s rho cos(lambda - lambda0), with s +1 on a north-pole plane and -1 on a south-pole one (PROJECTION_ORIGIN_LATITUDE_DEG 90 or -90) and lambda0 PROJECTION_CENTRAL_MERIDIAN_DEG (in the south lambda0 runs up the +Y axis, in the north down the -Y axis, as the polar products draw them). The level-0 tile is the square from GRID_ORIGIN_X_M to GRID_ORIGIN_X_M + GRID_ROOT_SIZE_M in X and from GRID_ORIGIN_Y_M - GRID_ROOT_SIZE_M to GRID_ORIGIN_Y_M in Y; each level halves the side. X counts columns toward +X from GRID_ORIGIN_X_M and Y counts rows toward -Y from GRID_ORIGIN_Y_M (ROW_ORIGIN_NORTH true: row 0 is the +Y edge). A tile whose square holds no published relief is not published. Added in 1.191.2."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -1303751,7 +1304568,7 @@ Bound into every member's KEY_WRAP_ENC.CONTEXT to prevent split-key attacks.`,
             },
             WEST_DEG: {
               type: "number",
-              description: "Western extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (WGS 84 for EARTH; planetocentric for any other body).",
+              description: "Western extent of the tile, decimal degrees on CENTER_NAME's reference\nbody (WGS 84 for EARTH; planetocentric for any other body). For a\nPOLAR_STEREOGRAPHIC_BODY tile the four extents are its latitude and\nlongitude envelope: -180 to 180 when it holds the pole or crosses the\n180 degree meridian.",
               "x-flatbuffer-type": "double"
             },
             SOUTH_DEG: {
@@ -1303812,6 +1304629,10 @@ Bound into every member's KEY_WRAP_ENC.CONTEXT to prevent split-key attacks.`,
                 CUSTOM: {
                   value: 6,
                   description: "A format this enum does not model; the publisher states it out of band."
+                },
+                HEIGHTMAP_UINT16_TILE_RANGE: {
+                  value: 7,
+                  description: "Regular grid of GRID_WIDTH x GRID_HEIGHT 16-bit unsigned little-endian posts, row-major from the north-west post (row 0 on the tile's north edge, the +Y edge of a POLAR_STEREOGRAPHIC_BODY tile; the edge posts lie on the tile's edges). A post v is the height MIN_HEIGHT_M + v (MAX_HEIGHT_M - MIN_HEIGHT_M) / 65535 metres above VERTICAL_DATUM, so the tile's own height range sets the step. Added in 1.191.2."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -1304102,6 +1304923,31 @@ Bound into every member's KEY_WRAP_ENC.CONTEXT to prevent split-key attacks.`,
               maximum: 255,
               description: "Number of azimuth sectors in HORIZON_ELEVATIONS (0 when it is absent).",
               "x-flatbuffer-type": "uint8"
+            },
+            PROJECTION_ORIGIN_LATITUDE_DEG: {
+              type: "number",
+              description: "Latitude of the pole a POLAR_STEREOGRAPHIC_BODY plane is centred on,\ndecimal degrees: 90 or -90. Added in 1.191.2.",
+              "x-flatbuffer-type": "double"
+            },
+            PROJECTION_CENTRAL_MERIDIAN_DEG: {
+              type: "number",
+              description: "East longitude, decimal degrees, of the meridian along the plane's Y\naxis (lambda0 of POLAR_STEREOGRAPHIC_BODY). Added in 1.191.2.",
+              "x-flatbuffer-type": "double"
+            },
+            GRID_ORIGIN_X_M: {
+              type: "number",
+              description: "Plane X of the level-0 tile's west (-X) edge, metres. Added in 1.191.2.",
+              "x-flatbuffer-type": "double"
+            },
+            GRID_ORIGIN_Y_M: {
+              type: "number",
+              description: "Plane Y of the level-0 tile's north (+Y) edge, metres. Added in 1.191.2.",
+              "x-flatbuffer-type": "double"
+            },
+            GRID_ROOT_SIZE_M: {
+              type: "number",
+              description: "Side of the level-0 tile's square in the plane, metres; a level-L tile's\nside is GRID_ROOT_SIZE_M / 2^L. Added in 1.191.2.",
+              "x-flatbuffer-type": "double"
             }
           },
           required: [
@@ -1304327,6 +1305173,10 @@ Bound into every member's KEY_WRAP_ENC.CONTEXT to prevent split-key attacks.`,
                 GEOGRAPHIC_TWO_ROOT_BODY: {
                   value: 5,
                   description: "Equirectangular geographic scheme on the reference body named by CENTER_NAME, two root tiles at level 0 covering [-180,0] and [0,180] degrees of planetocentric longitude (GEOGRAPHIC_WGS84's addressing, on any body). The body's shape is REFERENCE_RADII_M. Added in 1.191.0."
+                },
+                POLAR_STEREOGRAPHIC_BODY: {
+                  value: 6,
+                  description: "Square tiles in a polar stereographic plane on the reference sphere of CENTER_NAME's body (REFERENCE_RADII_M, one value R), true scale at the pole: the plane of the polar products a pole's relief is published in, where a geographic tile is a sliver. A point at planetocentric latitude phi and east longitude lambda lies at rho = 2 R tan(45 - |phi|/2), X = rho sin(lambda - lambda0), Y = -s rho cos(lambda - lambda0), with s +1 on a north-pole plane and -1 on a south-pole one (PROJECTION_ORIGIN_LATITUDE_DEG 90 or -90) and lambda0 PROJECTION_CENTRAL_MERIDIAN_DEG (in the south lambda0 runs up the +Y axis, in the north down the -Y axis, as the polar products draw them). The level-0 tile is the square from GRID_ORIGIN_X_M to GRID_ORIGIN_X_M + GRID_ROOT_SIZE_M in X and from GRID_ORIGIN_Y_M - GRID_ROOT_SIZE_M to GRID_ORIGIN_Y_M in Y; each level halves the side. X counts columns toward +X from GRID_ORIGIN_X_M and Y counts rows toward -Y from GRID_ORIGIN_Y_M (ROW_ORIGIN_NORTH true: row 0 is the +Y edge). A tile whose square holds no published relief is not published. Added in 1.191.2."
                 }
               }
             },
@@ -1327614,6 +1328464,11 @@ matching short name never shows that two records describe one object.`,
               $ref: "#/definitions/OEMOrbitDetermination",
               description: "Orbit determination this block's states descend from; absent when none\nis stated.",
               "x-flatbuffer-type": "OEMOrbitDetermination"
+            },
+            COVARIANCE_PROVENANCE: {
+              $ref: "#/definitions/PVN",
+              description: "Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying\nPVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer\ngate (conjunction-assessment screen_catalog). Absent when no covariance\nproducer is stated (for example operator files).",
+              "x-flatbuffer-type": "PVN"
             }
           },
           additionalProperties: false

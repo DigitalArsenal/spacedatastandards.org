@@ -6,17 +6,18 @@ extern crate alloc;
 pub const ENUM_MIN_DTT_TILING_SCHEME: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_DTT_TILING_SCHEME: i8 = 5;
+pub const ENUM_MAX_DTT_TILING_SCHEME: i8 = 6;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_DTT_TILING_SCHEME: [dttTilingScheme; 6] = [
+pub const ENUM_VALUES_DTT_TILING_SCHEME: [dttTilingScheme; 7] = [
     dttTilingScheme::UNSPECIFIED,
     dttTilingScheme::GEOGRAPHIC_WGS84,
     dttTilingScheme::GEOGRAPHIC_SINGLE_ROOT,
     dttTilingScheme::WEB_MERCATOR,
     dttTilingScheme::CUSTOM,
     dttTilingScheme::GEOGRAPHIC_TWO_ROOT_BODY,
+    dttTilingScheme::POLAR_STEREOGRAPHIC_BODY,
 ];
 
 /// Scheme that maps a LEVEL/X/Y address to a region of the ellipsoid. The
@@ -46,9 +47,27 @@ impl dttTilingScheme {
     /// degrees of planetocentric longitude (GEOGRAPHIC_WGS84's addressing, on any
     /// body). The body's shape is REFERENCE_RADII_M. Added in 1.191.0.
     pub const GEOGRAPHIC_TWO_ROOT_BODY: Self = Self(5);
+    /// Square tiles in a polar stereographic plane on the reference sphere of
+    /// CENTER_NAME's body (REFERENCE_RADII_M, one value R), true scale at the
+    /// pole: the plane of the polar products a pole's relief is published in,
+    /// where a geographic tile is a sliver. A point at planetocentric latitude
+    /// phi and east longitude lambda lies at rho = 2 R tan(45 - |phi|/2),
+    /// X = rho sin(lambda - lambda0), Y = -s rho cos(lambda - lambda0), with s
+    /// +1 on a north-pole plane and -1 on a south-pole one
+    /// (PROJECTION_ORIGIN_LATITUDE_DEG 90 or -90) and lambda0
+    /// PROJECTION_CENTRAL_MERIDIAN_DEG (in the south lambda0 runs up the +Y
+    /// axis, in the north down the -Y axis, as the polar products draw them).
+    /// The level-0 tile is the square from GRID_ORIGIN_X_M to GRID_ORIGIN_X_M +
+    /// GRID_ROOT_SIZE_M in X and from GRID_ORIGIN_Y_M - GRID_ROOT_SIZE_M to
+    /// GRID_ORIGIN_Y_M in Y; each level halves the side. X counts columns
+    /// toward +X from GRID_ORIGIN_X_M and Y counts rows toward -Y from
+    /// GRID_ORIGIN_Y_M (ROW_ORIGIN_NORTH true: row 0 is the +Y edge). A tile
+    /// whose square holds no published relief is not published. Added in
+    /// 1.191.2.
+    pub const POLAR_STEREOGRAPHIC_BODY: Self = Self(6);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 5;
+    pub const ENUM_MAX: i8 = 6;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::GEOGRAPHIC_WGS84,
@@ -56,6 +75,7 @@ impl dttTilingScheme {
         Self::WEB_MERCATOR,
         Self::CUSTOM,
         Self::GEOGRAPHIC_TWO_ROOT_BODY,
+        Self::POLAR_STEREOGRAPHIC_BODY,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -67,6 +87,7 @@ impl dttTilingScheme {
             Self::WEB_MERCATOR => Some("WEB_MERCATOR"),
             Self::CUSTOM => Some("CUSTOM"),
             Self::GEOGRAPHIC_TWO_ROOT_BODY => Some("GEOGRAPHIC_TWO_ROOT_BODY"),
+            Self::POLAR_STEREOGRAPHIC_BODY => Some("POLAR_STEREOGRAPHIC_BODY"),
             _ => None,
         }
     }
@@ -132,11 +153,11 @@ impl ::flatbuffers::SimpleToVerifyInSlice for dttTilingScheme {}
 pub const ENUM_MIN_DTT_PAYLOAD_FORMAT: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_DTT_PAYLOAD_FORMAT: i8 = 6;
+pub const ENUM_MAX_DTT_PAYLOAD_FORMAT: i8 = 7;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_DTT_PAYLOAD_FORMAT: [dttPayloadFormat; 7] = [
+pub const ENUM_VALUES_DTT_PAYLOAD_FORMAT: [dttPayloadFormat; 8] = [
     dttPayloadFormat::UNSPECIFIED,
     dttPayloadFormat::QUANTIZED_MESH,
     dttPayloadFormat::HEIGHTMAP_UINT16,
@@ -144,6 +165,7 @@ pub const ENUM_VALUES_DTT_PAYLOAD_FORMAT: [dttPayloadFormat; 7] = [
     dttPayloadFormat::RASTER_GEOTIFF,
     dttPayloadFormat::RASTER_RGB_ENCODED,
     dttPayloadFormat::CUSTOM,
+    dttPayloadFormat::HEIGHTMAP_UINT16_TILE_RANGE,
 ];
 
 /// Encoding of the tile payload bytes. The format determines how a consumer
@@ -171,9 +193,16 @@ impl dttPayloadFormat {
     pub const RASTER_RGB_ENCODED: Self = Self(5);
     /// A format this enum does not model; the publisher states it out of band.
     pub const CUSTOM: Self = Self(6);
+    /// Regular grid of GRID_WIDTH x GRID_HEIGHT 16-bit unsigned little-endian
+    /// posts, row-major from the north-west post (row 0 on the tile's north
+    /// edge, the +Y edge of a POLAR_STEREOGRAPHIC_BODY tile; the edge posts lie
+    /// on the tile's edges). A post v is the height MIN_HEIGHT_M + v
+    /// (MAX_HEIGHT_M - MIN_HEIGHT_M) / 65535 metres above VERTICAL_DATUM, so the
+    /// tile's own height range sets the step. Added in 1.191.2.
+    pub const HEIGHTMAP_UINT16_TILE_RANGE: Self = Self(7);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 6;
+    pub const ENUM_MAX: i8 = 7;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::QUANTIZED_MESH,
@@ -182,6 +211,7 @@ impl dttPayloadFormat {
         Self::RASTER_GEOTIFF,
         Self::RASTER_RGB_ENCODED,
         Self::CUSTOM,
+        Self::HEIGHTMAP_UINT16_TILE_RANGE,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -194,6 +224,7 @@ impl dttPayloadFormat {
             Self::RASTER_GEOTIFF => Some("RASTER_GEOTIFF"),
             Self::RASTER_RGB_ENCODED => Some("RASTER_RGB_ENCODED"),
             Self::CUSTOM => Some("CUSTOM"),
+            Self::HEIGHTMAP_UINT16_TILE_RANGE => Some("HEIGHTMAP_UINT16_TILE_RANGE"),
             _ => None,
         }
     }
@@ -1652,6 +1683,11 @@ impl<'a> DTT<'a> {
     pub const VT_REFERENCE_RADII_M: ::flatbuffers::VOffsetT = 92;
     pub const VT_HORIZON_ELEVATIONS: ::flatbuffers::VOffsetT = 94;
     pub const VT_HORIZON_SECTORS: ::flatbuffers::VOffsetT = 96;
+    pub const VT_PROJECTION_ORIGIN_LATITUDE_DEG: ::flatbuffers::VOffsetT = 98;
+    pub const VT_PROJECTION_CENTRAL_MERIDIAN_DEG: ::flatbuffers::VOffsetT = 100;
+    pub const VT_GRID_ORIGIN_X_M: ::flatbuffers::VOffsetT = 102;
+    pub const VT_GRID_ORIGIN_Y_M: ::flatbuffers::VOffsetT = 104;
+    pub const VT_GRID_ROOT_SIZE_M: ::flatbuffers::VOffsetT = 106;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1664,6 +1700,11 @@ impl<'a> DTT<'a> {
         args: &'args DTTArgs<'args>
     ) -> ::flatbuffers::WIPOffset<DTT<'bldr>> {
         let mut builder = DTTBuilder::new(_fbb);
+        builder.add_GRID_ROOT_SIZE_M(args.GRID_ROOT_SIZE_M);
+        builder.add_GRID_ORIGIN_Y_M(args.GRID_ORIGIN_Y_M);
+        builder.add_GRID_ORIGIN_X_M(args.GRID_ORIGIN_X_M);
+        builder.add_PROJECTION_CENTRAL_MERIDIAN_DEG(args.PROJECTION_CENTRAL_MERIDIAN_DEG);
+        builder.add_PROJECTION_ORIGIN_LATITUDE_DEG(args.PROJECTION_ORIGIN_LATITUDE_DEG);
         builder.add_NO_DATA_VALUE(args.NO_DATA_VALUE);
         builder.add_DATA_COVERAGE_FRACTION(args.DATA_COVERAGE_FRACTION);
         builder.add_HORIZONTAL_ACCURACY_M(args.HORIZONTAL_ACCURACY_M);
@@ -1801,6 +1842,11 @@ impl<'a> DTT<'a> {
             alloc::boxed::Box::new(x.unpack())
         });
         let HORIZON_SECTORS = self.HORIZON_SECTORS();
+        let PROJECTION_ORIGIN_LATITUDE_DEG = self.PROJECTION_ORIGIN_LATITUDE_DEG();
+        let PROJECTION_CENTRAL_MERIDIAN_DEG = self.PROJECTION_CENTRAL_MERIDIAN_DEG();
+        let GRID_ORIGIN_X_M = self.GRID_ORIGIN_X_M();
+        let GRID_ORIGIN_Y_M = self.GRID_ORIGIN_Y_M();
+        let GRID_ROOT_SIZE_M = self.GRID_ROOT_SIZE_M();
         DTTT {
             TILESET_ID,
             TILESET_NAME,
@@ -1849,6 +1895,11 @@ impl<'a> DTT<'a> {
             REFERENCE_RADII_M,
             HORIZON_ELEVATIONS,
             HORIZON_SECTORS,
+            PROJECTION_ORIGIN_LATITUDE_DEG,
+            PROJECTION_CENTRAL_MERIDIAN_DEG,
+            GRID_ORIGIN_X_M,
+            GRID_ORIGIN_Y_M,
+            GRID_ROOT_SIZE_M,
         }
     }
 
@@ -1919,7 +1970,10 @@ impl<'a> DTT<'a> {
     }
 
     /// Western extent of the tile, decimal degrees on CENTER_NAME's reference
-    /// body (WGS 84 for EARTH; planetocentric for any other body).
+    /// body (WGS 84 for EARTH; planetocentric for any other body). For a
+    /// POLAR_STEREOGRAPHIC_BODY tile the four extents are its latitude and
+    /// longitude envelope: -180 to 180 when it holds the pole or crosses the
+    /// 180 degree meridian.
     #[inline]
     pub fn WEST_DEG(&self) -> f64 {
         // Safety:
@@ -2315,6 +2369,54 @@ impl<'a> DTT<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<u8>(DTT::VT_HORIZON_SECTORS, Some(0)).unwrap()}
     }
+
+    /// Latitude of the pole a POLAR_STEREOGRAPHIC_BODY plane is centred on,
+    /// decimal degrees: 90 or -90. Added in 1.191.2.
+    #[inline]
+    pub fn PROJECTION_ORIGIN_LATITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(DTT::VT_PROJECTION_ORIGIN_LATITUDE_DEG, Some(0.0)).unwrap()}
+    }
+
+    /// East longitude, decimal degrees, of the meridian along the plane's Y
+    /// axis (lambda0 of POLAR_STEREOGRAPHIC_BODY). Added in 1.191.2.
+    #[inline]
+    pub fn PROJECTION_CENTRAL_MERIDIAN_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(DTT::VT_PROJECTION_CENTRAL_MERIDIAN_DEG, Some(0.0)).unwrap()}
+    }
+
+    /// Plane X of the level-0 tile's west (-X) edge, metres. Added in 1.191.2.
+    #[inline]
+    pub fn GRID_ORIGIN_X_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(DTT::VT_GRID_ORIGIN_X_M, Some(0.0)).unwrap()}
+    }
+
+    /// Plane Y of the level-0 tile's north (+Y) edge, metres. Added in 1.191.2.
+    #[inline]
+    pub fn GRID_ORIGIN_Y_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(DTT::VT_GRID_ORIGIN_Y_M, Some(0.0)).unwrap()}
+    }
+
+    /// Side of the level-0 tile's square in the plane, metres; a level-L tile's
+    /// side is GRID_ROOT_SIZE_M / 2^L. Added in 1.191.2.
+    #[inline]
+    pub fn GRID_ROOT_SIZE_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(DTT::VT_GRID_ROOT_SIZE_M, Some(0.0)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for DTT<'_> {
@@ -2370,6 +2472,11 @@ impl ::flatbuffers::Verifiable for DTT<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("REFERENCE_RADII_M", Self::VT_REFERENCE_RADII_M, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<DTTPayloadRef>>("HORIZON_ELEVATIONS", Self::VT_HORIZON_ELEVATIONS, false)?
             .visit_field::<u8>("HORIZON_SECTORS", Self::VT_HORIZON_SECTORS, false)?
+            .visit_field::<f64>("PROJECTION_ORIGIN_LATITUDE_DEG", Self::VT_PROJECTION_ORIGIN_LATITUDE_DEG, false)?
+            .visit_field::<f64>("PROJECTION_CENTRAL_MERIDIAN_DEG", Self::VT_PROJECTION_CENTRAL_MERIDIAN_DEG, false)?
+            .visit_field::<f64>("GRID_ORIGIN_X_M", Self::VT_GRID_ORIGIN_X_M, false)?
+            .visit_field::<f64>("GRID_ORIGIN_Y_M", Self::VT_GRID_ORIGIN_Y_M, false)?
+            .visit_field::<f64>("GRID_ROOT_SIZE_M", Self::VT_GRID_ROOT_SIZE_M, false)?
             .finish();
         Ok(())
     }
@@ -2423,6 +2530,11 @@ pub struct DTTArgs<'a> {
     pub REFERENCE_RADII_M: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
     pub HORIZON_ELEVATIONS: Option<::flatbuffers::WIPOffset<DTTPayloadRef<'a>>>,
     pub HORIZON_SECTORS: u8,
+    pub PROJECTION_ORIGIN_LATITUDE_DEG: f64,
+    pub PROJECTION_CENTRAL_MERIDIAN_DEG: f64,
+    pub GRID_ORIGIN_X_M: f64,
+    pub GRID_ORIGIN_Y_M: f64,
+    pub GRID_ROOT_SIZE_M: f64,
 }
 
 impl<'a> Default for DTTArgs<'a> {
@@ -2476,6 +2588,11 @@ impl<'a> Default for DTTArgs<'a> {
             REFERENCE_RADII_M: None,
             HORIZON_ELEVATIONS: None,
             HORIZON_SECTORS: 0,
+            PROJECTION_ORIGIN_LATITUDE_DEG: 0.0,
+            PROJECTION_CENTRAL_MERIDIAN_DEG: 0.0,
+            GRID_ORIGIN_X_M: 0.0,
+            GRID_ORIGIN_Y_M: 0.0,
+            GRID_ROOT_SIZE_M: 0.0,
         }
     }
 }
@@ -2722,6 +2839,31 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> DTTBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_PROJECTION_ORIGIN_LATITUDE_DEG(&mut self, PROJECTION_ORIGIN_LATITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(DTT::VT_PROJECTION_ORIGIN_LATITUDE_DEG, PROJECTION_ORIGIN_LATITUDE_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_PROJECTION_CENTRAL_MERIDIAN_DEG(&mut self, PROJECTION_CENTRAL_MERIDIAN_DEG: f64) {
+        self.fbb_.push_slot::<f64>(DTT::VT_PROJECTION_CENTRAL_MERIDIAN_DEG, PROJECTION_CENTRAL_MERIDIAN_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_GRID_ORIGIN_X_M(&mut self, GRID_ORIGIN_X_M: f64) {
+        self.fbb_.push_slot::<f64>(DTT::VT_GRID_ORIGIN_X_M, GRID_ORIGIN_X_M, 0.0);
+    }
+
+    #[inline]
+    pub fn add_GRID_ORIGIN_Y_M(&mut self, GRID_ORIGIN_Y_M: f64) {
+        self.fbb_.push_slot::<f64>(DTT::VT_GRID_ORIGIN_Y_M, GRID_ORIGIN_Y_M, 0.0);
+    }
+
+    #[inline]
+    pub fn add_GRID_ROOT_SIZE_M(&mut self, GRID_ROOT_SIZE_M: f64) {
+        self.fbb_.push_slot::<f64>(DTT::VT_GRID_ROOT_SIZE_M, GRID_ROOT_SIZE_M, 0.0);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> DTTBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         DTTBuilder {
@@ -2790,6 +2932,11 @@ impl ::core::fmt::Debug for DTT<'_> {
         ds.field("REFERENCE_RADII_M", &self.REFERENCE_RADII_M());
         ds.field("HORIZON_ELEVATIONS", &self.HORIZON_ELEVATIONS());
         ds.field("HORIZON_SECTORS", &self.HORIZON_SECTORS());
+        ds.field("PROJECTION_ORIGIN_LATITUDE_DEG", &self.PROJECTION_ORIGIN_LATITUDE_DEG());
+        ds.field("PROJECTION_CENTRAL_MERIDIAN_DEG", &self.PROJECTION_CENTRAL_MERIDIAN_DEG());
+        ds.field("GRID_ORIGIN_X_M", &self.GRID_ORIGIN_X_M());
+        ds.field("GRID_ORIGIN_Y_M", &self.GRID_ORIGIN_Y_M());
+        ds.field("GRID_ROOT_SIZE_M", &self.GRID_ROOT_SIZE_M());
         ds.finish()
     }
 }
@@ -2844,6 +2991,11 @@ pub struct DTTT {
     pub REFERENCE_RADII_M: Option<alloc::vec::Vec<f64>>,
     pub HORIZON_ELEVATIONS: Option<alloc::boxed::Box<DTTPayloadRefT>>,
     pub HORIZON_SECTORS: u8,
+    pub PROJECTION_ORIGIN_LATITUDE_DEG: f64,
+    pub PROJECTION_CENTRAL_MERIDIAN_DEG: f64,
+    pub GRID_ORIGIN_X_M: f64,
+    pub GRID_ORIGIN_Y_M: f64,
+    pub GRID_ROOT_SIZE_M: f64,
 }
 
 impl Default for DTTT {
@@ -2896,6 +3048,11 @@ impl Default for DTTT {
             REFERENCE_RADII_M: None,
             HORIZON_ELEVATIONS: None,
             HORIZON_SECTORS: 0,
+            PROJECTION_ORIGIN_LATITUDE_DEG: 0.0,
+            PROJECTION_CENTRAL_MERIDIAN_DEG: 0.0,
+            GRID_ORIGIN_X_M: 0.0,
+            GRID_ORIGIN_Y_M: 0.0,
+            GRID_ROOT_SIZE_M: 0.0,
         }
     }
 }
@@ -2991,6 +3148,11 @@ impl DTTT {
             x.pack(_fbb)
         });
         let HORIZON_SECTORS = self.HORIZON_SECTORS;
+        let PROJECTION_ORIGIN_LATITUDE_DEG = self.PROJECTION_ORIGIN_LATITUDE_DEG;
+        let PROJECTION_CENTRAL_MERIDIAN_DEG = self.PROJECTION_CENTRAL_MERIDIAN_DEG;
+        let GRID_ORIGIN_X_M = self.GRID_ORIGIN_X_M;
+        let GRID_ORIGIN_Y_M = self.GRID_ORIGIN_Y_M;
+        let GRID_ROOT_SIZE_M = self.GRID_ROOT_SIZE_M;
         DTT::create(_fbb, &DTTArgs{
             TILESET_ID,
             TILESET_NAME,
@@ -3039,6 +3201,11 @@ impl DTTT {
             REFERENCE_RADII_M,
             HORIZON_ELEVATIONS,
             HORIZON_SECTORS,
+            PROJECTION_ORIGIN_LATITUDE_DEG,
+            PROJECTION_CENTRAL_MERIDIAN_DEG,
+            GRID_ORIGIN_X_M,
+            GRID_ORIGIN_Y_M,
+            GRID_ROOT_SIZE_M,
         })
     }
 }

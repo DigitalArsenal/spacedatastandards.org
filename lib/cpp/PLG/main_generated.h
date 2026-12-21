@@ -153,11 +153,14 @@ enum pluginCategory : int8_t {
   /// consumer MUST render an `Unspecified` module as ungrouped, never as a
   /// member of any family.
   pluginCategory_Unspecified = 21,
+  /// Pass-through data proxy module that fetches upstream bytes on demand
+  /// without storing records locally (distinct from DataSource ingest).
+  pluginCategory_DataProxy = 22,
   pluginCategory_MIN = pluginCategory_Sensor,
-  pluginCategory_MAX = pluginCategory_Unspecified
+  pluginCategory_MAX = pluginCategory_DataProxy
 };
 
-inline const pluginCategory (&EnumValuespluginCategory())[22] {
+inline const pluginCategory (&EnumValuespluginCategory())[23] {
   static const pluginCategory values[] = {
     pluginCategory_Sensor,
     pluginCategory_Propagator,
@@ -180,13 +183,14 @@ inline const pluginCategory (&EnumValuespluginCategory())[22] {
     pluginCategory_Basilisk,
     pluginCategory_Maneuver,
     pluginCategory_Flow,
-    pluginCategory_Unspecified
+    pluginCategory_Unspecified,
+    pluginCategory_DataProxy
   };
   return values;
 }
 
 inline const char * const *EnumNamespluginCategory() {
-  static const char * const names[23] = {
+  static const char * const names[24] = {
     "Sensor",
     "Propagator",
     "Renderer",
@@ -209,13 +213,14 @@ inline const char * const *EnumNamespluginCategory() {
     "Maneuver",
     "Flow",
     "Unspecified",
+    "DataProxy",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamepluginCategory(pluginCategory e) {
-  if (::flatbuffers::IsOutRange(e, pluginCategory_Sensor, pluginCategory_Unspecified)) return "";
+  if (::flatbuffers::IsOutRange(e, pluginCategory_Sensor, pluginCategory_DataProxy)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamespluginCategory()[index];
 }
@@ -2681,7 +2686,8 @@ struct PLG FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   ///   Infrastructure->NODE_INFRASTRUCTURE, Licensing->COMMERCE_AND_LICENSING,
   ///   Storefront->COMMERCE_AND_LICENSING, Publisher->NODE_INFRASTRUCTURE,
   ///   Basilisk->PROPAGATION, Maneuver->MANEUVER_PLANNING,
-  ///   Flow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED.
+  ///   Flow->FLOW_AND_COMPOSITION, Unspecified->UNSPECIFIED,
+  ///   DataProxy->DATA_SOURCES_AND_INGEST.
   /// The mapping is one-way: PRIMARY_CATEGORY is never back-derived into
   /// PLUGIN_TYPE.
   capabilityClass PRIMARY_CATEGORY() const {

@@ -171,6 +171,75 @@ public struct LDM : IFlatbufferObject
   public ArraySegment<byte>? GetIDBytes() { return __p.__vector_as_arraysegment(58); }
 #endif
   public byte[] GetIDArray() { return __p.__vector_as_array<byte>(58); }
+  /// Launch customer, as the source names it, when that is not the
+  /// launching agency (AGENCY_NAME). Empty when the source names none.
+  public string CUSTOMER { get { int o = __p.__offset(60); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetCUSTOMERBytes() { return __p.__vector_as_span<byte>(60, 1); }
+#else
+  public ArraySegment<byte>? GetCUSTOMERBytes() { return __p.__vector_as_arraysegment(60); }
+#endif
+  public byte[] GetCUSTOMERArray() { return __p.__vector_as_array<byte>(60); }
+  /// Pad designator (SLC-4E, LC-39A). SITE is the place; this is the pad.
+  public string PAD { get { int o = __p.__offset(62); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetPADBytes() { return __p.__vector_as_span<byte>(62, 1); }
+#else
+  public ArraySegment<byte>? GetPADBytes() { return __p.__vector_as_arraysegment(62); }
+#endif
+  public byte[] GetPADArray() { return __p.__vector_as_array<byte>(62); }
+  /// Why LAUNCH_STATUS changed, in the source's words. Empty when unstated.
+  public string STATUS_REASON { get { int o = __p.__offset(64); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSTATUS_REASONBytes() { return __p.__vector_as_span<byte>(64, 1); }
+#else
+  public ArraySegment<byte>? GetSTATUS_REASONBytes() { return __p.__vector_as_arraysegment(64); }
+#endif
+  public byte[] GetSTATUS_REASONArray() { return __p.__vector_as_array<byte>(64); }
+  /// Where this status was read. REFERENCES remains the registry record.
+  public string SOURCE_URL { get { int o = __p.__offset(66); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSOURCE_URLBytes() { return __p.__vector_as_span<byte>(66, 1); }
+#else
+  public ArraySegment<byte>? GetSOURCE_URLBytes() { return __p.__vector_as_arraysegment(66); }
+#endif
+  public byte[] GetSOURCE_URLArray() { return __p.__vector_as_array<byte>(66); }
+  /// When the source stated it, RFC 3339 UTC. Empty when the source has no
+  /// statement time; the ingest provenance still carries when we retrieved it.
+  public string SOURCE_TIMESTAMP { get { int o = __p.__offset(68); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSOURCE_TIMESTAMPBytes() { return __p.__vector_as_span<byte>(68, 1); }
+#else
+  public ArraySegment<byte>? GetSOURCE_TIMESTAMPBytes() { return __p.__vector_as_arraysegment(68); }
+#endif
+  public byte[] GetSOURCE_TIMESTAMPArray() { return __p.__vector_as_array<byte>(68); }
+  /// NET before this statement. Empty when the source does not name one.
+  public string PREVIOUS_NET { get { int o = __p.__offset(70); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetPREVIOUS_NETBytes() { return __p.__vector_as_span<byte>(70, 1); }
+#else
+  public ArraySegment<byte>? GetPREVIOUS_NETBytes() { return __p.__vector_as_arraysegment(70); }
+#endif
+  public byte[] GetPREVIOUS_NETArray() { return __p.__vector_as_array<byte>(70); }
+  /// LAUNCH_STATUS before this statement. Empty when unstated.
+  public string PREVIOUS_STATUS { get { int o = __p.__offset(72); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetPREVIOUS_STATUSBytes() { return __p.__vector_as_span<byte>(72, 1); }
+#else
+  public ArraySegment<byte>? GetPREVIOUS_STATUSBytes() { return __p.__vector_as_arraysegment(72); }
+#endif
+  public byte[] GetPREVIOUS_STATUSArray() { return __p.__vector_as_array<byte>(72); }
+  /// Identity shared by every source of this launch: slug(provider) /
+  /// slug(vehicle) / slug(mission) / slug(pad). Empty when any part is
+  /// unknown. ID stays the publishing registry's own id; this is what joins
+  /// a later statement to that record.
+  public string CANONICAL_ID { get { int o = __p.__offset(74); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetCANONICAL_IDBytes() { return __p.__vector_as_span<byte>(74, 1); }
+#else
+  public ArraySegment<byte>? GetCANONICAL_IDBytes() { return __p.__vector_as_arraysegment(74); }
+#endif
+  public byte[] GetCANONICAL_IDArray() { return __p.__vector_as_array<byte>(74); }
 
   public static Offset<LDM> CreateLDM(FlatBufferBuilder builder,
       Offset<SIT> SITEOffset = default(Offset<SIT>),
@@ -200,8 +269,24 @@ public struct LDM : IFlatbufferObject
       VectorOffset COLA_POINTS_OF_CONTACTOffset = default(VectorOffset),
       VectorOffset ORBITAL_PARAMETERSOffset = default(VectorOffset),
       VectorOffset BURN_OUT_VECTORSOffset = default(VectorOffset),
-      StringOffset IDOffset = default(StringOffset)) {
-    builder.StartTable(28);
+      StringOffset IDOffset = default(StringOffset),
+      StringOffset CUSTOMEROffset = default(StringOffset),
+      StringOffset PADOffset = default(StringOffset),
+      StringOffset STATUS_REASONOffset = default(StringOffset),
+      StringOffset SOURCE_URLOffset = default(StringOffset),
+      StringOffset SOURCE_TIMESTAMPOffset = default(StringOffset),
+      StringOffset PREVIOUS_NETOffset = default(StringOffset),
+      StringOffset PREVIOUS_STATUSOffset = default(StringOffset),
+      StringOffset CANONICAL_IDOffset = default(StringOffset)) {
+    builder.StartTable(36);
+    LDM.AddCANONICAL_ID(builder, CANONICAL_IDOffset);
+    LDM.AddPREVIOUS_STATUS(builder, PREVIOUS_STATUSOffset);
+    LDM.AddPREVIOUS_NET(builder, PREVIOUS_NETOffset);
+    LDM.AddSOURCE_TIMESTAMP(builder, SOURCE_TIMESTAMPOffset);
+    LDM.AddSOURCE_URL(builder, SOURCE_URLOffset);
+    LDM.AddSTATUS_REASON(builder, STATUS_REASONOffset);
+    LDM.AddPAD(builder, PADOffset);
+    LDM.AddCUSTOMER(builder, CUSTOMEROffset);
     LDM.AddID(builder, IDOffset);
     LDM.AddBURN_OUT_VECTORS(builder, BURN_OUT_VECTORSOffset);
     LDM.AddORBITAL_PARAMETERS(builder, ORBITAL_PARAMETERSOffset);
@@ -233,7 +318,7 @@ public struct LDM : IFlatbufferObject
     return LDM.EndLDM(builder);
   }
 
-  public static void StartLDM(FlatBufferBuilder builder) { builder.StartTable(28); }
+  public static void StartLDM(FlatBufferBuilder builder) { builder.StartTable(36); }
   public static void AddSITE(FlatBufferBuilder builder, Offset<SIT> SITEOffset) { builder.AddOffset(0, SITEOffset.Value, 0); }
   public static void AddAZIMUTH(FlatBufferBuilder builder, float AZIMUTH) { builder.AddFloat(1, AZIMUTH, 0.0f); }
   public static void AddREFERENCES(FlatBufferBuilder builder, StringOffset REFERENCESOffset) { builder.AddOffset(2, REFERENCESOffset.Value, 0); }
@@ -317,6 +402,14 @@ public struct LDM : IFlatbufferObject
   public static VectorOffset CreateBURN_OUT_VECTORSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<BOV>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartBURN_OUT_VECTORSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(27, IDOffset.Value, 0); }
+  public static void AddCUSTOMER(FlatBufferBuilder builder, StringOffset CUSTOMEROffset) { builder.AddOffset(28, CUSTOMEROffset.Value, 0); }
+  public static void AddPAD(FlatBufferBuilder builder, StringOffset PADOffset) { builder.AddOffset(29, PADOffset.Value, 0); }
+  public static void AddSTATUS_REASON(FlatBufferBuilder builder, StringOffset STATUS_REASONOffset) { builder.AddOffset(30, STATUS_REASONOffset.Value, 0); }
+  public static void AddSOURCE_URL(FlatBufferBuilder builder, StringOffset SOURCE_URLOffset) { builder.AddOffset(31, SOURCE_URLOffset.Value, 0); }
+  public static void AddSOURCE_TIMESTAMP(FlatBufferBuilder builder, StringOffset SOURCE_TIMESTAMPOffset) { builder.AddOffset(32, SOURCE_TIMESTAMPOffset.Value, 0); }
+  public static void AddPREVIOUS_NET(FlatBufferBuilder builder, StringOffset PREVIOUS_NETOffset) { builder.AddOffset(33, PREVIOUS_NETOffset.Value, 0); }
+  public static void AddPREVIOUS_STATUS(FlatBufferBuilder builder, StringOffset PREVIOUS_STATUSOffset) { builder.AddOffset(34, PREVIOUS_STATUSOffset.Value, 0); }
+  public static void AddCANONICAL_ID(FlatBufferBuilder builder, StringOffset CANONICAL_IDOffset) { builder.AddOffset(35, CANONICAL_IDOffset.Value, 0); }
   public static Offset<LDM> EndLDM(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<LDM>(o);
@@ -368,6 +461,14 @@ public struct LDM : IFlatbufferObject
     _o.BURN_OUT_VECTORS = new List<BOVT>();
     for (var _j = 0; _j < this.BURN_OUT_VECTORSLength; ++_j) {_o.BURN_OUT_VECTORS.Add(this.BURN_OUT_VECTORS(_j).HasValue ? this.BURN_OUT_VECTORS(_j).Value.UnPack() : null);}
     _o.ID = this.ID;
+    _o.CUSTOMER = this.CUSTOMER;
+    _o.PAD = this.PAD;
+    _o.STATUS_REASON = this.STATUS_REASON;
+    _o.SOURCE_URL = this.SOURCE_URL;
+    _o.SOURCE_TIMESTAMP = this.SOURCE_TIMESTAMP;
+    _o.PREVIOUS_NET = this.PREVIOUS_NET;
+    _o.PREVIOUS_STATUS = this.PREVIOUS_STATUS;
+    _o.CANONICAL_ID = this.CANONICAL_ID;
   }
   public static Offset<LDM> Pack(FlatBufferBuilder builder, LDMT _o) {
     if (_o == null) return default(Offset<LDM>);
@@ -453,6 +554,14 @@ public struct LDM : IFlatbufferObject
       _BURN_OUT_VECTORS = CreateBURN_OUT_VECTORSVector(builder, __BURN_OUT_VECTORS);
     }
     var _ID = _o.ID == null ? default(StringOffset) : builder.CreateString(_o.ID);
+    var _CUSTOMER = _o.CUSTOMER == null ? default(StringOffset) : builder.CreateString(_o.CUSTOMER);
+    var _PAD = _o.PAD == null ? default(StringOffset) : builder.CreateString(_o.PAD);
+    var _STATUS_REASON = _o.STATUS_REASON == null ? default(StringOffset) : builder.CreateString(_o.STATUS_REASON);
+    var _SOURCE_URL = _o.SOURCE_URL == null ? default(StringOffset) : builder.CreateString(_o.SOURCE_URL);
+    var _SOURCE_TIMESTAMP = _o.SOURCE_TIMESTAMP == null ? default(StringOffset) : builder.CreateString(_o.SOURCE_TIMESTAMP);
+    var _PREVIOUS_NET = _o.PREVIOUS_NET == null ? default(StringOffset) : builder.CreateString(_o.PREVIOUS_NET);
+    var _PREVIOUS_STATUS = _o.PREVIOUS_STATUS == null ? default(StringOffset) : builder.CreateString(_o.PREVIOUS_STATUS);
+    var _CANONICAL_ID = _o.CANONICAL_ID == null ? default(StringOffset) : builder.CreateString(_o.CANONICAL_ID);
     return CreateLDM(
       builder,
       _SITE,
@@ -482,7 +591,15 @@ public struct LDM : IFlatbufferObject
       _COLA_POINTS_OF_CONTACT,
       _ORBITAL_PARAMETERS,
       _BURN_OUT_VECTORS,
-      _ID);
+      _ID,
+      _CUSTOMER,
+      _PAD,
+      _STATUS_REASON,
+      _SOURCE_URL,
+      _SOURCE_TIMESTAMP,
+      _PREVIOUS_NET,
+      _PREVIOUS_STATUS,
+      _CANONICAL_ID);
   }
 }
 
@@ -516,6 +633,14 @@ public class LDMT
   public List<string> ORBITAL_PARAMETERS { get; set; }
   public List<BOVT> BURN_OUT_VECTORS { get; set; }
   public string ID { get; set; }
+  public string CUSTOMER { get; set; }
+  public string PAD { get; set; }
+  public string STATUS_REASON { get; set; }
+  public string SOURCE_URL { get; set; }
+  public string SOURCE_TIMESTAMP { get; set; }
+  public string PREVIOUS_NET { get; set; }
+  public string PREVIOUS_STATUS { get; set; }
+  public string CANONICAL_ID { get; set; }
 
   public LDMT() {
     this.SITE = null;
@@ -546,6 +671,14 @@ public class LDMT
     this.ORBITAL_PARAMETERS = null;
     this.BURN_OUT_VECTORS = null;
     this.ID = null;
+    this.CUSTOMER = null;
+    this.PAD = null;
+    this.STATUS_REASON = null;
+    this.SOURCE_URL = null;
+    this.SOURCE_TIMESTAMP = null;
+    this.PREVIOUS_NET = null;
+    this.PREVIOUS_STATUS = null;
+    this.CANONICAL_ID = null;
   }
   public static LDMT DeserializeFromBinary(byte[] fbBuffer) {
     return LDM.GetRootAsLDM(new ByteBuffer(fbBuffer)).UnPack();
@@ -591,6 +724,14 @@ static public class LDMVerify
       && verifier.VerifyVectorOfStrings(tablePos, 54 /*ORBITAL_PARAMETERS*/, false)
       && verifier.VerifyVectorOfTables(tablePos, 56 /*BURN_OUT_VECTORS*/, BOVVerify.Verify, false)
       && verifier.VerifyString(tablePos, 58 /*ID*/, false)
+      && verifier.VerifyString(tablePos, 60 /*CUSTOMER*/, false)
+      && verifier.VerifyString(tablePos, 62 /*PAD*/, false)
+      && verifier.VerifyString(tablePos, 64 /*STATUS_REASON*/, false)
+      && verifier.VerifyString(tablePos, 66 /*SOURCE_URL*/, false)
+      && verifier.VerifyString(tablePos, 68 /*SOURCE_TIMESTAMP*/, false)
+      && verifier.VerifyString(tablePos, 70 /*PREVIOUS_NET*/, false)
+      && verifier.VerifyString(tablePos, 72 /*PREVIOUS_STATUS*/, false)
+      && verifier.VerifyString(tablePos, 74 /*CANONICAL_ID*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

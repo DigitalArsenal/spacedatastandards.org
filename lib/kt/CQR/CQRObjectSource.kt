@@ -226,6 +226,21 @@ class CQRObjectSource : Table() {
         }
     val densitySensitivityKmAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(44, 8)
     fun densitySensitivityKmInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 44, 8)
+    /**
+     * Provenance of the covariance supplied with this source, carrying
+     * PVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer
+     * gate (CONTROLS.VERIFIED_COVARIANCE_PRODUCERS). Absent when no covariance
+     * producer is stated (operator files keep existing behavior).
+     */
+    val covarianceProvenance : PVN? get() = covarianceProvenance(PVN())
+    fun covarianceProvenance(obj: PVN) : PVN? {
+        val o = __offset(46)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsCQRObjectSource(_bb: ByteBuffer): CQRObjectSource = getRootAsCQRObjectSource(_bb, CQRObjectSource())
@@ -233,11 +248,12 @@ class CQRObjectSource : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createCQRObjectSource(builder: FlatBufferBuilder, objectIdOffset: Int, objectNameOffset: Int, noradCatalogId: UInt, instanceOffset: Int, sourceHandle: UInt, propagatorPortIdOffset: Int, meanElementsOffset: Int, ephemerisOffset: Int, comprehensiveOrbitOffset: Int, polynomialEphemerisOffset: Int, tleLinesOffset: Int, provenanceOffset: Int, sourceEpochOffset: Int, perigeeAltitudeM: Double, hasPerigeeAltitudeM: Boolean, apogeeAltitudeM: Double, hasApogeeAltitudeM: Boolean, hardBodyRadiusM: Double, hasHardBodyRadiusM: Boolean, catalogEntryOffset: Int, densitySensitivityKmOffset: Int) : Int {
-            builder.startTable(21)
+        fun createCQRObjectSource(builder: FlatBufferBuilder, objectIdOffset: Int, objectNameOffset: Int, noradCatalogId: UInt, instanceOffset: Int, sourceHandle: UInt, propagatorPortIdOffset: Int, meanElementsOffset: Int, ephemerisOffset: Int, comprehensiveOrbitOffset: Int, polynomialEphemerisOffset: Int, tleLinesOffset: Int, provenanceOffset: Int, sourceEpochOffset: Int, perigeeAltitudeM: Double, hasPerigeeAltitudeM: Boolean, apogeeAltitudeM: Double, hasApogeeAltitudeM: Boolean, hardBodyRadiusM: Double, hasHardBodyRadiusM: Boolean, catalogEntryOffset: Int, densitySensitivityKmOffset: Int, covarianceProvenanceOffset: Int) : Int {
+            builder.startTable(22)
             addHARDBODYRADIUSM(builder, hardBodyRadiusM)
             addAPOGEEALTITUDEM(builder, apogeeAltitudeM)
             addPERIGEEALTITUDEM(builder, perigeeAltitudeM)
+            addCOVARIANCEPROVENANCE(builder, covarianceProvenanceOffset)
             addDENSITYSENSITIVITYKM(builder, densitySensitivityKmOffset)
             addCATALOGENTRY(builder, catalogEntryOffset)
             addSOURCEEPOCH(builder, sourceEpochOffset)
@@ -258,7 +274,7 @@ class CQRObjectSource : Table() {
             addHASPERIGEEALTITUDEM(builder, hasPerigeeAltitudeM)
             return endCQRObjectSource(builder)
         }
-        fun startCQRObjectSource(builder: FlatBufferBuilder) = builder.startTable(21)
+        fun startCQRObjectSource(builder: FlatBufferBuilder) = builder.startTable(22)
         fun addOBJECTID(builder: FlatBufferBuilder, objectId: Int) = builder.addOffset(0, objectId, 0)
         fun addOBJECTNAME(builder: FlatBufferBuilder, objectName: Int) = builder.addOffset(1, objectName, 0)
         fun addNORADCATALOGID(builder: FlatBufferBuilder, noradCatalogId: UInt) = builder.addInt(2, noradCatalogId.toInt(), 0)
@@ -288,6 +304,7 @@ class CQRObjectSource : Table() {
             return builder.endVector()
         }
         fun startDensitySensitivityKmVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(8, numElems, 8)
+        fun addCOVARIANCEPROVENANCE(builder: FlatBufferBuilder, covarianceProvenance: Int) = builder.addOffset(21, covarianceProvenance, 0)
         fun endCQRObjectSource(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

@@ -460,13 +460,20 @@ class ephemerisDataBlock : flatbuffers.handle
     def ORBIT_DETERMINATION() -> OEMOrbitDetermination?:
         let o = flatbuffers.field_table(buf_, pos_, 46)
         return if o: OEMOrbitDetermination { buf_, o } else: nil
+    /// Provenance of this block's covariance (COVARIANCE_MATRIX_LINES), carrying
+    /// PVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer
+    /// gate (conjunction-assessment screen_catalog). Absent when no covariance
+    /// producer is stated (for example operator files).
+    def COVARIANCE_PROVENANCE() -> PVN?:
+        let o = flatbuffers.field_table(buf_, pos_, 48)
+        return if o: PVN { buf_, o } else: nil
 
 def GetRootAsephemerisDataBlock(buf:string): return ephemerisDataBlock { buf, flatbuffers.indirect(buf, 0) }
 
 struct ephemerisDataBlockBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(22)
+        b_.StartObject(23)
         return this
     def add_COMMENT(COMMENT:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, COMMENT)
@@ -533,6 +540,9 @@ struct ephemerisDataBlockBuilder:
         return this
     def add_ORBIT_DETERMINATION(ORBIT_DETERMINATION:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(21, ORBIT_DETERMINATION)
+        return this
+    def add_COVARIANCE_PROVENANCE(COVARIANCE_PROVENANCE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(22, COVARIANCE_PROVENANCE)
         return this
     def end():
         return b_.EndObject()

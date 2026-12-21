@@ -7,6 +7,7 @@ import { OMM, OMMT } from './OMM.js';
 import { PPE, PPET } from './PPE.js';
 import { PRWInstance, PRWInstanceT } from './PRWInstance.js';
 import { PRWTleLines, PRWTleLinesT } from './PRWTleLines.js';
+import { PVN, PVNT } from './PVN.js';
 import { TIMInstant, TIMInstantT } from './TIMInstant.js';
 /**
  * Exactly one scientific source arm, or a validated instance/source handle.
@@ -72,6 +73,13 @@ export declare class CQRObjectSource implements flatbuffers.IUnpackableObject<CQ
     DENSITY_SENSITIVITY_KM(index: number): number | null;
     densitySensitivityKmLength(): number;
     densitySensitivityKmArray(): Float64Array | null;
+    /**
+     * Provenance of the covariance supplied with this source, carrying
+     * PVN.PRODUCER and PVN.PRODUCER_SHA256 for the verified-covariance-producer
+     * gate (CONTROLS.VERIFIED_COVARIANCE_PRODUCERS). Absent when no covariance
+     * producer is stated (operator files keep existing behavior).
+     */
+    COVARIANCE_PROVENANCE(obj?: PVN): PVN | null;
     static startCQRObjectSource(builder: flatbuffers.Builder): void;
     static addObjectId(builder: flatbuffers.Builder, OBJECT_IDOffset: flatbuffers.Offset): void;
     static addObjectName(builder: flatbuffers.Builder, OBJECT_NAMEOffset: flatbuffers.Offset): void;
@@ -100,6 +108,7 @@ export declare class CQRObjectSource implements flatbuffers.IUnpackableObject<CQ
      */
     static createDensitySensitivityKmVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
     static startDensitySensitivityKmVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addCovarianceProvenance(builder: flatbuffers.Builder, COVARIANCE_PROVENANCEOffset: flatbuffers.Offset): void;
     static endCQRObjectSource(builder: flatbuffers.Builder): flatbuffers.Offset;
     unpack(): CQRObjectSourceT;
     unpackTo(_o: CQRObjectSourceT): void;
@@ -126,7 +135,8 @@ export declare class CQRObjectSourceT implements flatbuffers.IGeneratedObject {
     HAS_HARD_BODY_RADIUS_M: boolean;
     CATALOG_ENTRY: CATT | null;
     DENSITY_SENSITIVITY_KM: (number)[];
-    constructor(OBJECT_ID?: string | Uint8Array | null, OBJECT_NAME?: string | Uint8Array | null, NORAD_CATALOG_ID?: number, INSTANCE?: PRWInstanceT | null, SOURCE_HANDLE?: number, PROPAGATOR_PORT_ID?: string | Uint8Array | null, MEAN_ELEMENTS?: OMMT | null, EPHEMERIS?: OEMT | null, COMPREHENSIVE_ORBIT?: OCMT | null, POLYNOMIAL_EPHEMERIS?: PPET | null, TLE_LINES?: PRWTleLinesT | null, PROVENANCE?: CQRSourceProvenanceT | null, SOURCE_EPOCH?: TIMInstantT | null, PERIGEE_ALTITUDE_M?: number, HAS_PERIGEE_ALTITUDE_M?: boolean, APOGEE_ALTITUDE_M?: number, HAS_APOGEE_ALTITUDE_M?: boolean, HARD_BODY_RADIUS_M?: number, HAS_HARD_BODY_RADIUS_M?: boolean, CATALOG_ENTRY?: CATT | null, DENSITY_SENSITIVITY_KM?: (number)[]);
+    COVARIANCE_PROVENANCE: PVNT | null;
+    constructor(OBJECT_ID?: string | Uint8Array | null, OBJECT_NAME?: string | Uint8Array | null, NORAD_CATALOG_ID?: number, INSTANCE?: PRWInstanceT | null, SOURCE_HANDLE?: number, PROPAGATOR_PORT_ID?: string | Uint8Array | null, MEAN_ELEMENTS?: OMMT | null, EPHEMERIS?: OEMT | null, COMPREHENSIVE_ORBIT?: OCMT | null, POLYNOMIAL_EPHEMERIS?: PPET | null, TLE_LINES?: PRWTleLinesT | null, PROVENANCE?: CQRSourceProvenanceT | null, SOURCE_EPOCH?: TIMInstantT | null, PERIGEE_ALTITUDE_M?: number, HAS_PERIGEE_ALTITUDE_M?: boolean, APOGEE_ALTITUDE_M?: number, HAS_APOGEE_ALTITUDE_M?: boolean, HARD_BODY_RADIUS_M?: number, HAS_HARD_BODY_RADIUS_M?: boolean, CATALOG_ENTRY?: CATT | null, DENSITY_SENSITIVITY_KM?: (number)[], COVARIANCE_PROVENANCE?: PVNT | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=CQRObjectSource.d.ts.map
