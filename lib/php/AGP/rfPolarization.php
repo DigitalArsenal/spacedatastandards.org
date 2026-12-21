@@ -10,6 +10,9 @@ class rfPolarization
     const DUAL = 4;
     const CROSS = 5;
     const UNKNOWN = 6;
+    /// Linear polarization without a fixed horizontal or vertical axis
+    /// (e.g., an orientation-agnostic linearly polarized reference antenna).
+    const LINEAR = 7;
 
     private static $names = array(
         rfPolarization::LHCP=>"LHCP",
@@ -19,6 +22,7 @@ class rfPolarization
         rfPolarization::DUAL=>"DUAL",
         rfPolarization::CROSS=>"CROSS",
         rfPolarization::UNKNOWN=>"UNKNOWN",
+        rfPolarization::LINEAR=>"LINEAR",
     );
 
     public static function Name($e)

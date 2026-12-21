@@ -373,32 +373,45 @@ inline const char *EnumNamegncBindingRole(gncBindingRole e) {
 }
 
 /// The language of the function supplied by the corresponding $FIL.
+/// Append new values only; ordinals are wire values.
 enum gncBindingLanguage : int8_t {
   gncBindingLanguage_UNSPECIFIED = 0,
   gncBindingLanguage_PYTHON_3 = 1,
+  gncBindingLanguage_JAVASCRIPT = 2,
+  gncBindingLanguage_TYPESCRIPT = 3,
+  gncBindingLanguage_C = 4,
+  gncBindingLanguage_CPP = 5,
   gncBindingLanguage_MIN = gncBindingLanguage_UNSPECIFIED,
-  gncBindingLanguage_MAX = gncBindingLanguage_PYTHON_3
+  gncBindingLanguage_MAX = gncBindingLanguage_CPP
 };
 
-inline const gncBindingLanguage (&EnumValuesgncBindingLanguage())[2] {
+inline const gncBindingLanguage (&EnumValuesgncBindingLanguage())[6] {
   static const gncBindingLanguage values[] = {
     gncBindingLanguage_UNSPECIFIED,
-    gncBindingLanguage_PYTHON_3
+    gncBindingLanguage_PYTHON_3,
+    gncBindingLanguage_JAVASCRIPT,
+    gncBindingLanguage_TYPESCRIPT,
+    gncBindingLanguage_C,
+    gncBindingLanguage_CPP
   };
   return values;
 }
 
 inline const char * const *EnumNamesgncBindingLanguage() {
-  static const char * const names[3] = {
+  static const char * const names[7] = {
     "UNSPECIFIED",
     "PYTHON_3",
+    "JAVASCRIPT",
+    "TYPESCRIPT",
+    "C",
+    "CPP",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamegncBindingLanguage(gncBindingLanguage e) {
-  if (::flatbuffers::IsOutRange(e, gncBindingLanguage_UNSPECIFIED, gncBindingLanguage_PYTHON_3)) return "";
+  if (::flatbuffers::IsOutRange(e, gncBindingLanguage_UNSPECIFIED, gncBindingLanguage_CPP)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesgncBindingLanguage()[index];
 }

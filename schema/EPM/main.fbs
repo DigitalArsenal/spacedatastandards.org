@@ -1,5 +1,5 @@
-// Hash: 058fa212f9bad0eb3e0ea3273792d89de4845ae176e30b3e8fbe4a6774c84cab
-// Version: 1.0.14
+// Hash: 053f9237804d99a06de54abbf6f3e2272953f0a54646c4d5df492a2be8e80b6f
+// Version: 1.0.15
 // -----------------------------------END_HEADER
 enum KeyType : byte {
   Signing,
@@ -94,6 +94,75 @@ enum epmKeyRole : byte {
   ENCRYPTION = 3,
   /// Dedicated dataset/record publication signing key
   PUBLICATION_SIGNING = 4
+}
+
+/// Quantitative basis on which an organization's size metric and size tier
+/// are stated. ORDINALS ARE WIRE VALUES: members are appended only, never
+/// reordered or reused.
+enum epmSizeBasis : byte {
+  /// Not stated
+  UNSPECIFIED = 0,
+  /// Employee headcount (whole count of personnel)
+  EMPLOYEES = 1,
+  /// Annual revenue in whole United States dollars (USD)
+  ANNUAL_REVENUE_USD = 2,
+  /// Number of active spacecraft operated by the organization
+  SATELLITES_OPERATED = 3,
+  /// Cumulative orbital launch attempts conducted as launch provider
+  LAUNCHES = 4
+}
+
+/// Coarse organization size tier, ordered strictly small to large.
+/// ORDINALS ARE WIRE VALUES: members are appended only, never reordered or
+/// reused.
+///
+/// A tier MUST be derived from a sourced quantitative metric in
+/// EPMOrganizationSize using these normative thresholds (never guessed;
+/// omit ORGANIZATION_SIZE or leave TIER UNSPECIFIED when no sourced basis
+/// is available):
+/// - EMPLOYEES (headcount):
+///     STARTUP_SEED:    1 to 14
+///     STARTUP_GROWTH:  15 to 49
+///     SMALL:           50 to 499
+///     MID:             500 to 4,999
+///     LARGE:           5,000 to 24,999
+///     PRIME:           25,000 or more
+/// - ANNUAL_REVENUE_USD (whole USD per fiscal year):
+///     STARTUP_SEED:    1 to 1,999,999
+///     STARTUP_GROWTH:  2,000,000 to 9,999,999
+///     SMALL:           10,000,000 to 99,999,999
+///     MID:             100,000,000 to 999,999,999
+///     LARGE:           1,000,000,000 to 9,999,999,999
+///     PRIME:           10,000,000,000 or more
+/// - SATELLITES_OPERATED (active spacecraft):
+///     STARTUP_SEED:    1 to 2
+///     STARTUP_GROWTH:  3 to 9
+///     SMALL:           10 to 29
+///     MID:             30 to 99
+///     LARGE:           100 to 499
+///     PRIME:           500 or more
+/// - LAUNCHES (cumulative orbital launch attempts):
+///     STARTUP_SEED:    1 to 2
+///     STARTUP_GROWTH:  3 to 9
+///     SMALL:           10 to 24
+///     MID:             25 to 99
+///     LARGE:           100 to 499
+///     PRIME:           500 or more
+enum epmSizeTier : byte {
+  /// Not stated or no sourced basis available
+  UNSPECIFIED = 0,
+  /// Seed-stage startup
+  STARTUP_SEED = 1,
+  /// Growth-stage startup
+  STARTUP_GROWTH = 2,
+  /// Small organization
+  SMALL = 3,
+  /// Mid-size organization
+  MID = 4,
+  /// Large organization
+  LARGE = 5,
+  /// Major prime contractor or top-scale enterprise
+  PRIME = 6
 }
 
 /// Represents cryptographic key information.
@@ -316,6 +385,50 @@ table EPMContactPoint {
   SOURCE_URL: string;
 }
 
+/// Sourced organization size assessment: a tier grounded in an explicit
+/// quantitative basis value and its provenance. Every figure MUST come from
+/// a cited public source; absent on EPM when no sourced figure is available.
+table EPMOrganizationSize {
+  /// Coarse size tier derived from BASIS and BASIS_VALUE under the normative
+  /// thresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is
+  /// recorded or when no tier is assigned.
+  TIER: epmSizeTier = UNSPECIFIED;
+  /// Quantitative basis that BASIS_VALUE measures and that determines TIER.
+  BASIS: epmSizeBasis = UNSPECIFIED;
+  /// Numeric sort value in the integer unit of BASIS (headcount, whole USD,
+  /// active spacecraft count, or launch count). 0 means not stated.
+  BASIS_VALUE: uint64 = 0;
+  /// The figure verbatim as the source states it (e.g., "420 employees",
+  /// "$4.2 billion FY2025", "184 active satellites").
+  STATED_VALUE: string;
+  /// Effective date or reporting period the figure describes, ISO 8601
+  /// (e.g., "2025", "2025-12-31", or RFC 3339 UTC timestamp). Empty when the
+  /// source states no effective date.
+  AS_OF: string;
+  /// Exact URL of the public filing, registry record, or official page from
+  /// which the figure was read.
+  SOURCE_URL: string;
+  /// RFC 3339 UTC timestamp when the figure was retrieved from SOURCE_URL.
+  RETRIEVED_AT: string;
+}
+
+/// Sourced founding year of an organization. Absent on EPM when unknown;
+/// never guessed.
+table EPMFounding {
+  /// Four-digit Gregorian calendar year in which the organization was
+  /// founded (e.g., 1958, 2002). 0 means not stated.
+  YEAR: uint16 = 0;
+  /// The founding date or year verbatim as the source states it (e.g.,
+  /// "1958-07-29", "2002").
+  STATED_VALUE: string;
+  /// Exact URL of the corporate registry record, official filing, or
+  /// organization page from which the founding year was read.
+  SOURCE_URL: string;
+  /// RFC 3339 UTC timestamp when the founding year was retrieved from
+  /// SOURCE_URL.
+  RETRIEVED_AT: string;
+}
+
 /// Entity Profile Message
 table EPM {
   /// Distinguished Name of the entity
@@ -425,6 +538,15 @@ table EPM {
   /// IPFS CID of the entity's profile photo or logo, decoupling large images
   /// from inline `PHOTO` data URIs to avoid 64 KiB transport payload limits.
   PHOTO_CID: string;
+  /// Sourced organization size tier and quantitative basis (ENTITY_TYPE
+  /// Organization only). Absent when no sourced size figure is available;
+  /// never guessed. Inside the signed preimage (CANONICAL_SERIALIZATION.md
+  /// rule 10).
+  ORGANIZATION_SIZE: EPMOrganizationSize;
+  /// Sourced organization founding year (ENTITY_TYPE Organization only).
+  /// Absent when unknown; never guessed. Inside the signed preimage
+  /// (CANONICAL_SERIALIZATION.md rule 10).
+  FOUNDING: EPMFounding;
 }
 
 root_type EPM;

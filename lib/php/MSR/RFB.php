@@ -288,22 +288,101 @@ class RFB extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Guaranteed minimum user-received power at the output of the reference
+    /// user receiving antenna under the stated reference conditions (dBW).
+    /// 0.0 when not stated.
+    /**
+     * @return double
+     */
+    public function getRX_POWER_MIN()
+    {
+        $o = $this->__offset(54);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
+    /// Expected maximum user-received power at the output of the reference
+    /// user receiving antenna under the stated reference conditions (dBW).
+    /// 0.0 when not stated.
+    /**
+     * @return double
+     */
+    public function getRX_POWER_MAX()
+    {
+        $o = $this->__offset(56);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
+    /// Reference user receiving antenna gain for RX_POWER_MIN and
+    /// RX_POWER_MAX (dBi).
+    /**
+     * @return double
+     */
+    public function getRX_REF_ANTENNA_GAIN()
+    {
+        $o = $this->__offset(58);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
+    /// Reference user receiving antenna polarization for RX_POWER_MIN and
+    /// RX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization
+    /// ordinal 0 is LHCP.
+    /**
+     * @return sbyte
+     */
+    public function getRX_REF_POLARIZATION()
+    {
+        $o = $this->__offset(60);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \rfPolarization::UNKNOWN;
+    }
+
+    /// Minimum space-vehicle elevation angle above the user horizon for which
+    /// RX_POWER_MIN and RX_POWER_MAX apply (degrees).
+    /**
+     * @return double
+     */
+    public function getRX_MIN_ELEVATION()
+    {
+        $o = $this->__offset(62);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
+    /// Reference receiver passband bandwidth over which RX_POWER_MIN and
+    /// RX_POWER_MAX are stated (MHz).
+    /**
+     * @return double
+     */
+    public function getRX_REF_BANDWIDTH()
+    {
+        $o = $this->__offset(64);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
+    /// Free-text reference conditions under which RX_POWER_MIN and
+    /// RX_POWER_MAX are stated (e.g., "near ground, worst normal
+    /// orientation"). CITATION carries the governing interface specification
+    /// document and section.
+    public function getRX_REF_CONDITIONS()
+    {
+        $o = $this->__offset(66);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startRFB(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(25);
+        $builder->StartObject(32);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return RFB
      */
-    public static function createRFB(FlatBufferBuilder $builder, $ID, $ID_ENTITY, $NAME, $BAND, $MODE, $PURPOSE, $FREQ_MIN, $FREQ_MAX, $CENTER_FREQ, $BANDWIDTH, $PEAK_GAIN, $EDGE_GAIN, $BEAMWIDTH, $POLARIZATION, $ERP, $EIRP, $NORAD_CAT_ID, $ID_TRANSMITTER, $LINK_DIRECTION, $BAUD, $SERVICE, $XMT_STATUS, $INVERT, $IARU_COORDINATION, $CITATION)
+    public static function createRFB(FlatBufferBuilder $builder, $ID, $ID_ENTITY, $NAME, $BAND, $MODE, $PURPOSE, $FREQ_MIN, $FREQ_MAX, $CENTER_FREQ, $BANDWIDTH, $PEAK_GAIN, $EDGE_GAIN, $BEAMWIDTH, $POLARIZATION, $ERP, $EIRP, $NORAD_CAT_ID, $ID_TRANSMITTER, $LINK_DIRECTION, $BAUD, $SERVICE, $XMT_STATUS, $INVERT, $IARU_COORDINATION, $CITATION, $RX_POWER_MIN, $RX_POWER_MAX, $RX_REF_ANTENNA_GAIN, $RX_REF_POLARIZATION, $RX_MIN_ELEVATION, $RX_REF_BANDWIDTH, $RX_REF_CONDITIONS)
     {
-        $builder->startObject(25);
+        $builder->startObject(32);
         self::addID($builder, $ID);
         self::addID_ENTITY($builder, $ID_ENTITY);
         self::addNAME($builder, $NAME);
@@ -329,6 +408,13 @@ class RFB extends Table
         self::addINVERT($builder, $INVERT);
         self::addIARU_COORDINATION($builder, $IARU_COORDINATION);
         self::addCITATION($builder, $CITATION);
+        self::addRX_POWER_MIN($builder, $RX_POWER_MIN);
+        self::addRX_POWER_MAX($builder, $RX_POWER_MAX);
+        self::addRX_REF_ANTENNA_GAIN($builder, $RX_REF_ANTENNA_GAIN);
+        self::addRX_REF_POLARIZATION($builder, $RX_REF_POLARIZATION);
+        self::addRX_MIN_ELEVATION($builder, $RX_MIN_ELEVATION);
+        self::addRX_REF_BANDWIDTH($builder, $RX_REF_BANDWIDTH);
+        self::addRX_REF_CONDITIONS($builder, $RX_REF_CONDITIONS);
         $o = $builder->endObject();
         return $o;
     }
@@ -581,6 +667,76 @@ class RFB extends Table
     public static function addCITATION(FlatBufferBuilder $builder, $CITATION)
     {
         $builder->addOffsetX(24, $CITATION, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addRX_POWER_MIN(FlatBufferBuilder $builder, $RX_POWER_MIN)
+    {
+        $builder->addDoubleX(25, $RX_POWER_MIN, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addRX_POWER_MAX(FlatBufferBuilder $builder, $RX_POWER_MAX)
+    {
+        $builder->addDoubleX(26, $RX_POWER_MAX, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addRX_REF_ANTENNA_GAIN(FlatBufferBuilder $builder, $RX_REF_ANTENNA_GAIN)
+    {
+        $builder->addDoubleX(27, $RX_REF_ANTENNA_GAIN, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addRX_REF_POLARIZATION(FlatBufferBuilder $builder, $RX_REF_POLARIZATION)
+    {
+        $builder->addSbyteX(28, $RX_REF_POLARIZATION, 6);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addRX_MIN_ELEVATION(FlatBufferBuilder $builder, $RX_MIN_ELEVATION)
+    {
+        $builder->addDoubleX(29, $RX_MIN_ELEVATION, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addRX_REF_BANDWIDTH(FlatBufferBuilder $builder, $RX_REF_BANDWIDTH)
+    {
+        $builder->addDoubleX(30, $RX_REF_BANDWIDTH, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addRX_REF_CONDITIONS(FlatBufferBuilder $builder, $RX_REF_CONDITIONS)
+    {
+        $builder->addOffsetX(31, $RX_REF_CONDITIONS, 0);
     }
 
     /**

@@ -516,8 +516,37 @@ class EPM(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Sourced organization size tier and quantitative basis (ENTITY_TYPE
+    # Organization only). Absent when no sourced size figure is available;
+    # never guessed. Inside the signed preimage (CANONICAL_SERIALIZATION.md
+    # rule 10).
+    # EPM
+    def ORGANIZATION_SIZE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(76))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from EPMOrganizationSize import EPMOrganizationSize
+            obj = EPMOrganizationSize()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # Sourced organization founding year (ENTITY_TYPE Organization only).
+    # Absent when unknown; never guessed. Inside the signed preimage
+    # (CANONICAL_SERIALIZATION.md rule 10).
+    # EPM
+    def FOUNDING(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(78))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from EPMFounding import EPMFounding
+            obj = EPMFounding()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def EPMStart(builder):
-    builder.StartObject(36)
+    builder.StartObject(38)
 
 def Start(builder):
     EPMStart(builder)
@@ -854,6 +883,18 @@ def EPMAddPHOTO_CID(builder, PHOTO_CID):
 def AddPHOTO_CID(builder, PHOTO_CID):
     EPMAddPHOTO_CID(builder, PHOTO_CID)
 
+def EPMAddORGANIZATION_SIZE(builder, ORGANIZATION_SIZE):
+    builder.PrependUOffsetTRelativeSlot(36, flatbuffers.number_types.UOffsetTFlags.py_type(ORGANIZATION_SIZE), 0)
+
+def AddORGANIZATION_SIZE(builder, ORGANIZATION_SIZE):
+    EPMAddORGANIZATION_SIZE(builder, ORGANIZATION_SIZE)
+
+def EPMAddFOUNDING(builder, FOUNDING):
+    builder.PrependUOffsetTRelativeSlot(37, flatbuffers.number_types.UOffsetTFlags.py_type(FOUNDING), 0)
+
+def AddFOUNDING(builder, FOUNDING):
+    EPMAddFOUNDING(builder, FOUNDING)
+
 def EPMEnd(builder):
     return builder.EndObject()
 
@@ -866,7 +907,9 @@ import CryptoKey
 import DomainProof
 import EPMContactPoint
 import EPMExternalIdentifier
+import EPMFounding
 import EPMLogoProvenance
+import EPMOrganizationSize
 try:
     from typing import List, Optional
 except:
@@ -913,6 +956,8 @@ class EPMT(object):
         REVOKED = False,
         TRANSPORT_BINDING_SIGNATURE = None,
         PHOTO_CID = None,
+        ORGANIZATION_SIZE = None,
+        FOUNDING = None,
     ):
         self.DN = DN  # type: Optional[str]
         self.LEGAL_NAME = LEGAL_NAME  # type: Optional[str]
@@ -950,6 +995,8 @@ class EPMT(object):
         self.REVOKED = REVOKED  # type: bool
         self.TRANSPORT_BINDING_SIGNATURE = TRANSPORT_BINDING_SIGNATURE  # type: Optional[List[int]]
         self.PHOTO_CID = PHOTO_CID  # type: Optional[str]
+        self.ORGANIZATION_SIZE = ORGANIZATION_SIZE  # type: Optional[EPMOrganizationSize.EPMOrganizationSizeT]
+        self.FOUNDING = FOUNDING  # type: Optional[EPMFounding.EPMFoundingT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -1063,6 +1110,10 @@ class EPMT(object):
             else:
                 self.TRANSPORT_BINDING_SIGNATURE = EPM.TRANSPORT_BINDING_SIGNATUREAsNumpy()
         self.PHOTO_CID = EPM.PHOTO_CID()
+        if EPM.ORGANIZATION_SIZE() is not None:
+            self.ORGANIZATION_SIZE = EPMOrganizationSize.EPMOrganizationSizeT.InitFromObj(EPM.ORGANIZATION_SIZE())
+        if EPM.FOUNDING() is not None:
+            self.FOUNDING = EPMFounding.EPMFoundingT.InitFromObj(EPM.FOUNDING())
 
     # EPMT
     def Pack(self, builder):
@@ -1180,6 +1231,10 @@ class EPMT(object):
                 TRANSPORT_BINDING_SIGNATURE = builder.EndVector()
         if self.PHOTO_CID is not None:
             PHOTO_CID = builder.CreateString(self.PHOTO_CID)
+        if self.ORGANIZATION_SIZE is not None:
+            ORGANIZATION_SIZE = self.ORGANIZATION_SIZE.Pack(builder)
+        if self.FOUNDING is not None:
+            FOUNDING = self.FOUNDING.Pack(builder)
         EPMStart(builder)
         if self.DN is not None:
             EPMAddDN(builder, DN)
@@ -1247,5 +1302,9 @@ class EPMT(object):
             EPMAddTRANSPORT_BINDING_SIGNATURE(builder, TRANSPORT_BINDING_SIGNATURE)
         if self.PHOTO_CID is not None:
             EPMAddPHOTO_CID(builder, PHOTO_CID)
+        if self.ORGANIZATION_SIZE is not None:
+            EPMAddORGANIZATION_SIZE(builder, ORGANIZATION_SIZE)
+        if self.FOUNDING is not None:
+            EPMAddFOUNDING(builder, FOUNDING)
         EPM = EPMEnd(builder)
         return EPM

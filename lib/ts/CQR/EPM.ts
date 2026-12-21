@@ -10,7 +10,9 @@ import { CryptoKey, CryptoKeyT } from './CryptoKey.js';
 import { DomainProof, DomainProofT } from './DomainProof.js';
 import { EPMContactPoint, EPMContactPointT } from './EPMContactPoint.js';
 import { EPMExternalIdentifier, EPMExternalIdentifierT } from './EPMExternalIdentifier.js';
+import { EPMFounding, EPMFoundingT } from './EPMFounding.js';
 import { EPMLogoProvenance, EPMLogoProvenanceT } from './EPMLogoProvenance.js';
+import { EPMOrganizationSize, EPMOrganizationSizeT } from './EPMOrganizationSize.js';
 import { EntityType } from './EntityType.js';
 import { epmOrganizationRole } from './epmOrganizationRole.js';
 import { epmOrganizationStatus } from './epmOrganizationStatus.js';
@@ -461,8 +463,29 @@ PHOTO_CID(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Sourced organization size tier and quantitative basis (ENTITY_TYPE
+ * Organization only). Absent when no sourced size figure is available;
+ * never guessed. Inside the signed preimage (CANONICAL_SERIALIZATION.md
+ * rule 10).
+ */
+ORGANIZATION_SIZE(obj?:EPMOrganizationSize):EPMOrganizationSize|null {
+  const offset = this.bb!.__offset(this.bb_pos, 76);
+  return offset ? (obj || new EPMOrganizationSize()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+/**
+ * Sourced organization founding year (ENTITY_TYPE Organization only).
+ * Absent when unknown; never guessed. Inside the signed preimage
+ * (CANONICAL_SERIALIZATION.md rule 10).
+ */
+FOUNDING(obj?:EPMFounding):EPMFounding|null {
+  const offset = this.bb!.__offset(this.bb_pos, 78);
+  return offset ? (obj || new EPMFounding()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startEPM(builder:flatbuffers.Builder) {
-  builder.startObject(36);
+  builder.startObject(38);
 }
 
 static addDn(builder:flatbuffers.Builder, DNOffset:flatbuffers.Offset) {
@@ -717,6 +740,14 @@ static addPhotoCid(builder:flatbuffers.Builder, PHOTO_CIDOffset:flatbuffers.Offs
   builder.addFieldOffset(35, PHOTO_CIDOffset, 0);
 }
 
+static addOrganizationSize(builder:flatbuffers.Builder, ORGANIZATION_SIZEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(36, ORGANIZATION_SIZEOffset, 0);
+}
+
+static addFounding(builder:flatbuffers.Builder, FOUNDINGOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(37, FOUNDINGOffset, 0);
+}
+
 static endEPM(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -768,7 +799,9 @@ unpack(): EPMT {
     this.EXPIRES_AT_MS(),
     this.REVOKED(),
     this.bb!.createScalarList<number>(this.TRANSPORT_BINDING_SIGNATURE.bind(this), this.transportBindingSignatureLength()),
-    this.PHOTO_CID()
+    this.PHOTO_CID(),
+    (this.ORGANIZATION_SIZE() !== null ? this.ORGANIZATION_SIZE()!.unpack() : null),
+    (this.FOUNDING() !== null ? this.FOUNDING()!.unpack() : null)
   );
 }
 
@@ -810,6 +843,8 @@ unpackTo(_o: EPMT): void {
   _o.REVOKED = this.REVOKED();
   _o.TRANSPORT_BINDING_SIGNATURE = this.bb!.createScalarList<number>(this.TRANSPORT_BINDING_SIGNATURE.bind(this), this.transportBindingSignatureLength());
   _o.PHOTO_CID = this.PHOTO_CID();
+  _o.ORGANIZATION_SIZE = (this.ORGANIZATION_SIZE() !== null ? this.ORGANIZATION_SIZE()!.unpack() : null);
+  _o.FOUNDING = (this.FOUNDING() !== null ? this.FOUNDING()!.unpack() : null);
 }
 }
 
@@ -850,7 +885,9 @@ constructor(
   public EXPIRES_AT_MS: bigint = BigInt('0'),
   public REVOKED: boolean = false,
   public TRANSPORT_BINDING_SIGNATURE: (number)[] = [],
-  public PHOTO_CID: string|Uint8Array|null = null
+  public PHOTO_CID: string|Uint8Array|null = null,
+  public ORGANIZATION_SIZE: EPMOrganizationSizeT|null = null,
+  public FOUNDING: EPMFoundingT|null = null
 ){}
 
 
@@ -885,6 +922,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const PREVIOUS_EPM_CID = (this.PREVIOUS_EPM_CID !== null ? builder.createString(this.PREVIOUS_EPM_CID!) : 0);
   const TRANSPORT_BINDING_SIGNATURE = EPM.createTransportBindingSignatureVector(builder, this.TRANSPORT_BINDING_SIGNATURE);
   const PHOTO_CID = (this.PHOTO_CID !== null ? builder.createString(this.PHOTO_CID!) : 0);
+  const ORGANIZATION_SIZE = (this.ORGANIZATION_SIZE !== null ? this.ORGANIZATION_SIZE!.pack(builder) : 0);
+  const FOUNDING = (this.FOUNDING !== null ? this.FOUNDING!.pack(builder) : 0);
 
   EPM.startEPM(builder);
   EPM.addDn(builder, DN);
@@ -923,6 +962,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   EPM.addRevoked(builder, this.REVOKED);
   EPM.addTransportBindingSignature(builder, TRANSPORT_BINDING_SIGNATURE);
   EPM.addPhotoCid(builder, PHOTO_CID);
+  EPM.addOrganizationSize(builder, ORGANIZATION_SIZE);
+  EPM.addFounding(builder, FOUNDING);
 
   return EPM.endEPM(builder);
 }

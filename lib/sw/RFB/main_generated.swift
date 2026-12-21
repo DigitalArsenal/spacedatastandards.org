@@ -69,8 +69,11 @@ public enum rfPolarization: Int8, FlatbuffersVectorInitializable, Enum, Verifiab
   case dual = 4
   case cross = 5
   case unknown = 6
+  ///  Linear polarization without a fixed horizontal or vertical axis
+  ///  (e.g., an orientation-agnostic linearly polarized reference antenna).
+  case linear = 7
 
-  public static var max: rfPolarization { return .unknown }
+  public static var max: rfPolarization { return .linear }
   public static var min: rfPolarization { return .lhcp }
 }
 
@@ -147,6 +150,13 @@ public struct RFB: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let INVERT: VOffset = 48
     static let IARU_COORDINATION: VOffset = 50
     static let CITATION: VOffset = 52
+    static let RX_POWER_MIN: VOffset = 54
+    static let RX_POWER_MAX: VOffset = 56
+    static let RX_REF_ANTENNA_GAIN: VOffset = 58
+    static let RX_REF_POLARIZATION: VOffset = 60
+    static let RX_MIN_ELEVATION: VOffset = 62
+    static let RX_REF_BANDWIDTH: VOffset = 64
+    static let RX_REF_CONDITIONS: VOffset = 66
   }
 
   ///  Unique identifier
@@ -213,7 +223,34 @@ public struct RFB: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  carry downstream.
   public var CITATION: String? { let o = _accessor.offset(VT.CITATION); return o == 0 ? nil : _accessor.string(at: o) }
   public var CITATIONSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.CITATION) }
-  public static func startRFB(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 25) }
+  ///  Guaranteed minimum user-received power at the output of the reference
+  ///  user receiving antenna under the stated reference conditions (dBW).
+  ///  0.0 when not stated.
+  public var RX_POWER_MIN: Double { let o = _accessor.offset(VT.RX_POWER_MIN); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Expected maximum user-received power at the output of the reference
+  ///  user receiving antenna under the stated reference conditions (dBW).
+  ///  0.0 when not stated.
+  public var RX_POWER_MAX: Double { let o = _accessor.offset(VT.RX_POWER_MAX); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Reference user receiving antenna gain for RX_POWER_MIN and
+  ///  RX_POWER_MAX (dBi).
+  public var RX_REF_ANTENNA_GAIN: Double { let o = _accessor.offset(VT.RX_REF_ANTENNA_GAIN); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Reference user receiving antenna polarization for RX_POWER_MIN and
+  ///  RX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization
+  ///  ordinal 0 is LHCP.
+  public var RX_REF_POLARIZATION: rfPolarization { let o = _accessor.offset(VT.RX_REF_POLARIZATION); return o == 0 ? .unknown : rfPolarization(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unknown }
+  ///  Minimum space-vehicle elevation angle above the user horizon for which
+  ///  RX_POWER_MIN and RX_POWER_MAX apply (degrees).
+  public var RX_MIN_ELEVATION: Double { let o = _accessor.offset(VT.RX_MIN_ELEVATION); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Reference receiver passband bandwidth over which RX_POWER_MIN and
+  ///  RX_POWER_MAX are stated (MHz).
+  public var RX_REF_BANDWIDTH: Double { let o = _accessor.offset(VT.RX_REF_BANDWIDTH); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Free-text reference conditions under which RX_POWER_MIN and
+  ///  RX_POWER_MAX are stated (e.g., "near ground, worst normal
+  ///  orientation"). CITATION carries the governing interface specification
+  ///  document and section.
+  public var RX_REF_CONDITIONS: String? { let o = _accessor.offset(VT.RX_REF_CONDITIONS); return o == 0 ? nil : _accessor.string(at: o) }
+  public var RX_REF_CONDITIONSSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.RX_REF_CONDITIONS) }
+  public static func startRFB(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 32) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(ID_ENTITY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID_ENTITY, at: VT.ID_ENTITY) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
@@ -240,6 +277,13 @@ public struct RFB: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
    at: VT.INVERT) }
   public static func add(IARU_COORDINATION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: IARU_COORDINATION, at: VT.IARU_COORDINATION) }
   public static func add(CITATION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CITATION, at: VT.CITATION) }
+  public static func add(RX_POWER_MIN: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RX_POWER_MIN, def: 0.0, at: VT.RX_POWER_MIN) }
+  public static func add(RX_POWER_MAX: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RX_POWER_MAX, def: 0.0, at: VT.RX_POWER_MAX) }
+  public static func add(RX_REF_ANTENNA_GAIN: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RX_REF_ANTENNA_GAIN, def: 0.0, at: VT.RX_REF_ANTENNA_GAIN) }
+  public static func add(RX_REF_POLARIZATION: rfPolarization, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RX_REF_POLARIZATION.rawValue, def: 6, at: VT.RX_REF_POLARIZATION) }
+  public static func add(RX_MIN_ELEVATION: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RX_MIN_ELEVATION, def: 0.0, at: VT.RX_MIN_ELEVATION) }
+  public static func add(RX_REF_BANDWIDTH: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RX_REF_BANDWIDTH, def: 0.0, at: VT.RX_REF_BANDWIDTH) }
+  public static func add(RX_REF_CONDITIONS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RX_REF_CONDITIONS, at: VT.RX_REF_CONDITIONS) }
   public static func endRFB(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createRFB(
     _ fbb: inout FlatBufferBuilder,
@@ -267,7 +311,14 @@ public struct RFB: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     XMT_STATUS: rfTransmitterState = .unknown,
     INVERT: Bool = false,
     IARU_COORDINATIONOffset IARU_COORDINATION: Offset = Offset(),
-    CITATIONOffset CITATION: Offset = Offset()
+    CITATIONOffset CITATION: Offset = Offset(),
+    RX_POWER_MIN: Double = 0.0,
+    RX_POWER_MAX: Double = 0.0,
+    RX_REF_ANTENNA_GAIN: Double = 0.0,
+    RX_REF_POLARIZATION: rfPolarization = .unknown,
+    RX_MIN_ELEVATION: Double = 0.0,
+    RX_REF_BANDWIDTH: Double = 0.0,
+    RX_REF_CONDITIONSOffset RX_REF_CONDITIONS: Offset = Offset()
   ) -> Offset {
     let __start = RFB.startRFB(&fbb)
     RFB.add(ID: ID, &fbb)
@@ -295,6 +346,13 @@ public struct RFB: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     RFB.add(INVERT: INVERT, &fbb)
     RFB.add(IARU_COORDINATION: IARU_COORDINATION, &fbb)
     RFB.add(CITATION: CITATION, &fbb)
+    RFB.add(RX_POWER_MIN: RX_POWER_MIN, &fbb)
+    RFB.add(RX_POWER_MAX: RX_POWER_MAX, &fbb)
+    RFB.add(RX_REF_ANTENNA_GAIN: RX_REF_ANTENNA_GAIN, &fbb)
+    RFB.add(RX_REF_POLARIZATION: RX_REF_POLARIZATION, &fbb)
+    RFB.add(RX_MIN_ELEVATION: RX_MIN_ELEVATION, &fbb)
+    RFB.add(RX_REF_BANDWIDTH: RX_REF_BANDWIDTH, &fbb)
+    RFB.add(RX_REF_CONDITIONS: RX_REF_CONDITIONS, &fbb)
     return RFB.endRFB(&fbb, start: __start)
   }
 
@@ -325,6 +383,13 @@ public struct RFB: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.INVERT, fieldName: "INVERT", required: false, type: Bool.self)
     try _v.visit(field: VT.IARU_COORDINATION, fieldName: "IARU_COORDINATION", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.CITATION, fieldName: "CITATION", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.RX_POWER_MIN, fieldName: "RX_POWER_MIN", required: false, type: Double.self)
+    try _v.visit(field: VT.RX_POWER_MAX, fieldName: "RX_POWER_MAX", required: false, type: Double.self)
+    try _v.visit(field: VT.RX_REF_ANTENNA_GAIN, fieldName: "RX_REF_ANTENNA_GAIN", required: false, type: Double.self)
+    try _v.visit(field: VT.RX_REF_POLARIZATION, fieldName: "RX_REF_POLARIZATION", required: false, type: rfPolarization.self)
+    try _v.visit(field: VT.RX_MIN_ELEVATION, fieldName: "RX_MIN_ELEVATION", required: false, type: Double.self)
+    try _v.visit(field: VT.RX_REF_BANDWIDTH, fieldName: "RX_REF_BANDWIDTH", required: false, type: Double.self)
+    try _v.visit(field: VT.RX_REF_CONDITIONS, fieldName: "RX_REF_CONDITIONS", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

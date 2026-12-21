@@ -7,9 +7,13 @@ export * from './EPM.js';
 export * from './epmContactKind.js';
 export * from './EPMContactPoint.js';
 export * from './EPMExternalIdentifier.js';
+export * from './EPMFounding.js';
 export * from './epmKeyRole.js';
 export * from './EPMLogoProvenance.js';
 export * from './epmOrganizationRole.js';
+export * from './EPMOrganizationSize.js';
 export * from './epmOrganizationStatus.js';
+export * from './epmSizeBasis.js';
+export * from './epmSizeTier.js';
 export * from './KeyType.js';
 //# sourceMappingURL=main.d.ts.map

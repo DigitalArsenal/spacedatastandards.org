@@ -473,22 +473,43 @@ class EPM extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Sourced organization size tier and quantitative basis (ENTITY_TYPE
+    /// Organization only). Absent when no sourced size figure is available;
+    /// never guessed. Inside the signed preimage (CANONICAL_SERIALIZATION.md
+    /// rule 10).
+    public function getORGANIZATION_SIZE()
+    {
+        $obj = new EPMOrganizationSize();
+        $o = $this->__offset(76);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
+    /// Sourced organization founding year (ENTITY_TYPE Organization only).
+    /// Absent when unknown; never guessed. Inside the signed preimage
+    /// (CANONICAL_SERIALIZATION.md rule 10).
+    public function getFOUNDING()
+    {
+        $obj = new EPMFounding();
+        $o = $this->__offset(78);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startEPM(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(36);
+        $builder->StartObject(38);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return EPM
      */
-    public static function createEPM(FlatBufferBuilder $builder, $DN, $LEGAL_NAME, $FAMILY_NAME, $GIVEN_NAME, $ADDITIONAL_NAME, $HONORIFIC_PREFIX, $HONORIFIC_SUFFIX, $JOB_TITLE, $OCCUPATION, $ADDRESS, $ALTERNATE_NAMES, $EMAIL, $TELEPHONE, $KEYS, $MULTIFORMAT_ADDRESS, $SIGNATURE, $SIGNATURE_TIMESTAMP, $CHAIN_PROOFS, $ENTITY_TYPE, $SIGNATURE_ALGORITHM, $DOMAIN_PROOFS, $PHOTO, $ORGANIZATION_ID, $WEBSITE, $EXTERNAL_IDENTIFIERS, $ORGANIZATION_ROLES, $PARENT_ORGANIZATION_ID, $ORGANIZATION_STATUS, $LOGO_PROVENANCE, $CONTACT_POINTS, $REVISION_SEQ, $PREVIOUS_EPM_CID, $EXPIRES_AT_MS, $REVOKED, $TRANSPORT_BINDING_SIGNATURE, $PHOTO_CID)
+    public static function createEPM(FlatBufferBuilder $builder, $DN, $LEGAL_NAME, $FAMILY_NAME, $GIVEN_NAME, $ADDITIONAL_NAME, $HONORIFIC_PREFIX, $HONORIFIC_SUFFIX, $JOB_TITLE, $OCCUPATION, $ADDRESS, $ALTERNATE_NAMES, $EMAIL, $TELEPHONE, $KEYS, $MULTIFORMAT_ADDRESS, $SIGNATURE, $SIGNATURE_TIMESTAMP, $CHAIN_PROOFS, $ENTITY_TYPE, $SIGNATURE_ALGORITHM, $DOMAIN_PROOFS, $PHOTO, $ORGANIZATION_ID, $WEBSITE, $EXTERNAL_IDENTIFIERS, $ORGANIZATION_ROLES, $PARENT_ORGANIZATION_ID, $ORGANIZATION_STATUS, $LOGO_PROVENANCE, $CONTACT_POINTS, $REVISION_SEQ, $PREVIOUS_EPM_CID, $EXPIRES_AT_MS, $REVOKED, $TRANSPORT_BINDING_SIGNATURE, $PHOTO_CID, $ORGANIZATION_SIZE, $FOUNDING)
     {
-        $builder->startObject(36);
+        $builder->startObject(38);
         self::addDN($builder, $DN);
         self::addLEGAL_NAME($builder, $LEGAL_NAME);
         self::addFAMILY_NAME($builder, $FAMILY_NAME);
@@ -525,6 +546,8 @@ class EPM extends Table
         self::addREVOKED($builder, $REVOKED);
         self::addTRANSPORT_BINDING_SIGNATURE($builder, $TRANSPORT_BINDING_SIGNATURE);
         self::addPHOTO_CID($builder, $PHOTO_CID);
+        self::addORGANIZATION_SIZE($builder, $ORGANIZATION_SIZE);
+        self::addFOUNDING($builder, $FOUNDING);
         $o = $builder->endObject();
         return $o;
     }
@@ -1103,6 +1126,26 @@ class EPM extends Table
     public static function addPHOTO_CID(FlatBufferBuilder $builder, $PHOTO_CID)
     {
         $builder->addOffsetX(35, $PHOTO_CID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addORGANIZATION_SIZE(FlatBufferBuilder $builder, $ORGANIZATION_SIZE)
+    {
+        $builder->addOffsetX(36, $ORGANIZATION_SIZE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addFOUNDING(FlatBufferBuilder $builder, $FOUNDING)
+    {
+        $builder->addOffsetX(37, $FOUNDING, 0);
     }
 
     /**

@@ -170,6 +170,48 @@ public final class RFB extends com.google.flatbuffers.Table {
   public String CITATION() { int o = __offset(52); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer CITATIONAsByteBuffer() { return __vector_as_bytebuffer(52, 1); }
   public ByteBuffer CITATIONInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 52, 1); }
+  /**
+   * Guaranteed minimum user-received power at the output of the reference
+   * user receiving antenna under the stated reference conditions (dBW).
+   * 0.0 when not stated.
+   */
+  public double RX_POWER_MIN() { int o = __offset(54); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * Expected maximum user-received power at the output of the reference
+   * user receiving antenna under the stated reference conditions (dBW).
+   * 0.0 when not stated.
+   */
+  public double RX_POWER_MAX() { int o = __offset(56); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * Reference user receiving antenna gain for RX_POWER_MIN and
+   * RX_POWER_MAX (dBi).
+   */
+  public double RX_REF_ANTENNA_GAIN() { int o = __offset(58); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * Reference user receiving antenna polarization for RX_POWER_MIN and
+   * RX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization
+   * ordinal 0 is LHCP.
+   */
+  public byte RX_REF_POLARIZATION() { int o = __offset(60); return o != 0 ? bb.get(o + bb_pos) : 6; }
+  /**
+   * Minimum space-vehicle elevation angle above the user horizon for which
+   * RX_POWER_MIN and RX_POWER_MAX apply (degrees).
+   */
+  public double RX_MIN_ELEVATION() { int o = __offset(62); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * Reference receiver passband bandwidth over which RX_POWER_MIN and
+   * RX_POWER_MAX are stated (MHz).
+   */
+  public double RX_REF_BANDWIDTH() { int o = __offset(64); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * Free-text reference conditions under which RX_POWER_MIN and
+   * RX_POWER_MAX are stated (e.g., "near ground, worst normal
+   * orientation"). CITATION carries the governing interface specification
+   * document and section.
+   */
+  public String RX_REF_CONDITIONS() { int o = __offset(66); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer RX_REF_CONDITIONSAsByteBuffer() { return __vector_as_bytebuffer(66, 1); }
+  public ByteBuffer RX_REF_CONDITIONSInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 66, 1); }
 
   public static int createRFB(FlatBufferBuilder builder,
       int IDOffset,
@@ -196,8 +238,20 @@ public final class RFB extends com.google.flatbuffers.Table {
       byte XMT_STATUS,
       boolean INVERT,
       int IARU_COORDINATIONOffset,
-      int CITATIONOffset) {
-    builder.startTable(25);
+      int CITATIONOffset,
+      double RX_POWER_MIN,
+      double RX_POWER_MAX,
+      double RX_REF_ANTENNA_GAIN,
+      byte RX_REF_POLARIZATION,
+      double RX_MIN_ELEVATION,
+      double RX_REF_BANDWIDTH,
+      int RX_REF_CONDITIONSOffset) {
+    builder.startTable(32);
+    RFB.addRxRefBandwidth(builder, RX_REF_BANDWIDTH);
+    RFB.addRxMinElevation(builder, RX_MIN_ELEVATION);
+    RFB.addRxRefAntennaGain(builder, RX_REF_ANTENNA_GAIN);
+    RFB.addRxPowerMax(builder, RX_POWER_MAX);
+    RFB.addRxPowerMin(builder, RX_POWER_MIN);
     RFB.addBaud(builder, BAUD);
     RFB.addEirp(builder, EIRP);
     RFB.addErp(builder, ERP);
@@ -208,6 +262,7 @@ public final class RFB extends com.google.flatbuffers.Table {
     RFB.addCenterFreq(builder, CENTER_FREQ);
     RFB.addFreqMax(builder, FREQ_MAX);
     RFB.addFreqMin(builder, FREQ_MIN);
+    RFB.addRxRefConditions(builder, RX_REF_CONDITIONSOffset);
     RFB.addCitation(builder, CITATIONOffset);
     RFB.addIaruCoordination(builder, IARU_COORDINATIONOffset);
     RFB.addService(builder, SERVICEOffset);
@@ -218,6 +273,7 @@ public final class RFB extends com.google.flatbuffers.Table {
     RFB.addName(builder, NAMEOffset);
     RFB.addIdEntity(builder, ID_ENTITYOffset);
     RFB.addId(builder, IDOffset);
+    RFB.addRxRefPolarization(builder, RX_REF_POLARIZATION);
     RFB.addInvert(builder, INVERT);
     RFB.addXmtStatus(builder, XMT_STATUS);
     RFB.addLinkDirection(builder, LINK_DIRECTION);
@@ -226,7 +282,7 @@ public final class RFB extends com.google.flatbuffers.Table {
     return RFB.endRFB(builder);
   }
 
-  public static void startRFB(FlatBufferBuilder builder) { builder.startTable(25); }
+  public static void startRFB(FlatBufferBuilder builder) { builder.startTable(32); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addIdEntity(FlatBufferBuilder builder, int ID_ENTITYOffset) { builder.addOffset(1, ID_ENTITYOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(2, NAMEOffset, 0); }
@@ -252,6 +308,13 @@ public final class RFB extends com.google.flatbuffers.Table {
   public static void addInvert(FlatBufferBuilder builder, boolean INVERT) { builder.addBoolean(22, INVERT, false); }
   public static void addIaruCoordination(FlatBufferBuilder builder, int IARU_COORDINATIONOffset) { builder.addOffset(23, IARU_COORDINATIONOffset, 0); }
   public static void addCitation(FlatBufferBuilder builder, int CITATIONOffset) { builder.addOffset(24, CITATIONOffset, 0); }
+  public static void addRxPowerMin(FlatBufferBuilder builder, double RX_POWER_MIN) { builder.addDouble(25, RX_POWER_MIN, 0.0); }
+  public static void addRxPowerMax(FlatBufferBuilder builder, double RX_POWER_MAX) { builder.addDouble(26, RX_POWER_MAX, 0.0); }
+  public static void addRxRefAntennaGain(FlatBufferBuilder builder, double RX_REF_ANTENNA_GAIN) { builder.addDouble(27, RX_REF_ANTENNA_GAIN, 0.0); }
+  public static void addRxRefPolarization(FlatBufferBuilder builder, byte RX_REF_POLARIZATION) { builder.addByte(28, RX_REF_POLARIZATION, 6); }
+  public static void addRxMinElevation(FlatBufferBuilder builder, double RX_MIN_ELEVATION) { builder.addDouble(29, RX_MIN_ELEVATION, 0.0); }
+  public static void addRxRefBandwidth(FlatBufferBuilder builder, double RX_REF_BANDWIDTH) { builder.addDouble(30, RX_REF_BANDWIDTH, 0.0); }
+  public static void addRxRefConditions(FlatBufferBuilder builder, int RX_REF_CONDITIONSOffset) { builder.addOffset(31, RX_REF_CONDITIONSOffset, 0); }
   public static int endRFB(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

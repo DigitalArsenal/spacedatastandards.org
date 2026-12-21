@@ -5,21 +5,34 @@ package GNC
 import "strconv"
 
 /// The language of the function supplied by the corresponding $FIL.
+/// Append new values only; ordinals are wire values.
 type gncBindingLanguage int8
 
 const (
 	gncBindingLanguageUNSPECIFIED gncBindingLanguage = 0
 	gncBindingLanguagePYTHON_3    gncBindingLanguage = 1
+	gncBindingLanguageJAVASCRIPT  gncBindingLanguage = 2
+	gncBindingLanguageTYPESCRIPT  gncBindingLanguage = 3
+	gncBindingLanguageC           gncBindingLanguage = 4
+	gncBindingLanguageCPP         gncBindingLanguage = 5
 )
 
 var EnumNamesgncBindingLanguage = map[gncBindingLanguage]string{
 	gncBindingLanguageUNSPECIFIED: "UNSPECIFIED",
 	gncBindingLanguagePYTHON_3:    "PYTHON_3",
+	gncBindingLanguageJAVASCRIPT:  "JAVASCRIPT",
+	gncBindingLanguageTYPESCRIPT:  "TYPESCRIPT",
+	gncBindingLanguageC:           "C",
+	gncBindingLanguageCPP:         "CPP",
 }
 
 var EnumValuesgncBindingLanguage = map[string]gncBindingLanguage{
 	"UNSPECIFIED": gncBindingLanguageUNSPECIFIED,
 	"PYTHON_3":    gncBindingLanguagePYTHON_3,
+	"JAVASCRIPT":  gncBindingLanguageJAVASCRIPT,
+	"TYPESCRIPT":  gncBindingLanguageTYPESCRIPT,
+	"C":           gncBindingLanguageC,
+	"CPP":         gncBindingLanguageCPP,
 }
 
 func (v gncBindingLanguage) String() string {

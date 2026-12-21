@@ -253,8 +253,76 @@ class RFB(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Guaranteed minimum user-received power at the output of the reference
+    # user receiving antenna under the stated reference conditions (dBW).
+    # 0.0 when not stated.
+    # RFB
+    def RX_POWER_MIN(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # Expected maximum user-received power at the output of the reference
+    # user receiving antenna under the stated reference conditions (dBW).
+    # 0.0 when not stated.
+    # RFB
+    def RX_POWER_MAX(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # Reference user receiving antenna gain for RX_POWER_MIN and
+    # RX_POWER_MAX (dBi).
+    # RFB
+    def RX_REF_ANTENNA_GAIN(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(58))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # Reference user receiving antenna polarization for RX_POWER_MIN and
+    # RX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization
+    # ordinal 0 is LHCP.
+    # RFB
+    def RX_REF_POLARIZATION(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(60))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 6
+
+    # Minimum space-vehicle elevation angle above the user horizon for which
+    # RX_POWER_MIN and RX_POWER_MAX apply (degrees).
+    # RFB
+    def RX_MIN_ELEVATION(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # Reference receiver passband bandwidth over which RX_POWER_MIN and
+    # RX_POWER_MAX are stated (MHz).
+    # RFB
+    def RX_REF_BANDWIDTH(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(64))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # Free-text reference conditions under which RX_POWER_MIN and
+    # RX_POWER_MAX are stated (e.g., "near ground, worst normal
+    # orientation"). CITATION carries the governing interface specification
+    # document and section.
+    # RFB
+    def RX_REF_CONDITIONS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(66))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def RFBStart(builder):
-    builder.StartObject(25)
+    builder.StartObject(32)
 
 def Start(builder):
     RFBStart(builder)
@@ -409,6 +477,48 @@ def RFBAddCITATION(builder, CITATION):
 def AddCITATION(builder, CITATION):
     RFBAddCITATION(builder, CITATION)
 
+def RFBAddRX_POWER_MIN(builder, RX_POWER_MIN):
+    builder.PrependFloat64Slot(25, RX_POWER_MIN, 0.0)
+
+def AddRX_POWER_MIN(builder, RX_POWER_MIN):
+    RFBAddRX_POWER_MIN(builder, RX_POWER_MIN)
+
+def RFBAddRX_POWER_MAX(builder, RX_POWER_MAX):
+    builder.PrependFloat64Slot(26, RX_POWER_MAX, 0.0)
+
+def AddRX_POWER_MAX(builder, RX_POWER_MAX):
+    RFBAddRX_POWER_MAX(builder, RX_POWER_MAX)
+
+def RFBAddRX_REF_ANTENNA_GAIN(builder, RX_REF_ANTENNA_GAIN):
+    builder.PrependFloat64Slot(27, RX_REF_ANTENNA_GAIN, 0.0)
+
+def AddRX_REF_ANTENNA_GAIN(builder, RX_REF_ANTENNA_GAIN):
+    RFBAddRX_REF_ANTENNA_GAIN(builder, RX_REF_ANTENNA_GAIN)
+
+def RFBAddRX_REF_POLARIZATION(builder, RX_REF_POLARIZATION):
+    builder.PrependInt8Slot(28, RX_REF_POLARIZATION, 6)
+
+def AddRX_REF_POLARIZATION(builder, RX_REF_POLARIZATION):
+    RFBAddRX_REF_POLARIZATION(builder, RX_REF_POLARIZATION)
+
+def RFBAddRX_MIN_ELEVATION(builder, RX_MIN_ELEVATION):
+    builder.PrependFloat64Slot(29, RX_MIN_ELEVATION, 0.0)
+
+def AddRX_MIN_ELEVATION(builder, RX_MIN_ELEVATION):
+    RFBAddRX_MIN_ELEVATION(builder, RX_MIN_ELEVATION)
+
+def RFBAddRX_REF_BANDWIDTH(builder, RX_REF_BANDWIDTH):
+    builder.PrependFloat64Slot(30, RX_REF_BANDWIDTH, 0.0)
+
+def AddRX_REF_BANDWIDTH(builder, RX_REF_BANDWIDTH):
+    RFBAddRX_REF_BANDWIDTH(builder, RX_REF_BANDWIDTH)
+
+def RFBAddRX_REF_CONDITIONS(builder, RX_REF_CONDITIONS):
+    builder.PrependUOffsetTRelativeSlot(31, flatbuffers.number_types.UOffsetTFlags.py_type(RX_REF_CONDITIONS), 0)
+
+def AddRX_REF_CONDITIONS(builder, RX_REF_CONDITIONS):
+    RFBAddRX_REF_CONDITIONS(builder, RX_REF_CONDITIONS)
+
 def RFBEnd(builder):
     return builder.EndObject()
 
@@ -446,6 +556,13 @@ class RFBT(object):
         INVERT = False,
         IARU_COORDINATION = None,
         CITATION = None,
+        RX_POWER_MIN = 0.0,
+        RX_POWER_MAX = 0.0,
+        RX_REF_ANTENNA_GAIN = 0.0,
+        RX_REF_POLARIZATION = 6,
+        RX_MIN_ELEVATION = 0.0,
+        RX_REF_BANDWIDTH = 0.0,
+        RX_REF_CONDITIONS = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.ID_ENTITY = ID_ENTITY  # type: Optional[str]
@@ -472,6 +589,13 @@ class RFBT(object):
         self.INVERT = INVERT  # type: bool
         self.IARU_COORDINATION = IARU_COORDINATION  # type: Optional[str]
         self.CITATION = CITATION  # type: Optional[str]
+        self.RX_POWER_MIN = RX_POWER_MIN  # type: float
+        self.RX_POWER_MAX = RX_POWER_MAX  # type: float
+        self.RX_REF_ANTENNA_GAIN = RX_REF_ANTENNA_GAIN  # type: float
+        self.RX_REF_POLARIZATION = RX_REF_POLARIZATION  # type: int
+        self.RX_MIN_ELEVATION = RX_MIN_ELEVATION  # type: float
+        self.RX_REF_BANDWIDTH = RX_REF_BANDWIDTH  # type: float
+        self.RX_REF_CONDITIONS = RX_REF_CONDITIONS  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -519,6 +643,13 @@ class RFBT(object):
         self.INVERT = RFB.INVERT()
         self.IARU_COORDINATION = RFB.IARU_COORDINATION()
         self.CITATION = RFB.CITATION()
+        self.RX_POWER_MIN = RFB.RX_POWER_MIN()
+        self.RX_POWER_MAX = RFB.RX_POWER_MAX()
+        self.RX_REF_ANTENNA_GAIN = RFB.RX_REF_ANTENNA_GAIN()
+        self.RX_REF_POLARIZATION = RFB.RX_REF_POLARIZATION()
+        self.RX_MIN_ELEVATION = RFB.RX_MIN_ELEVATION()
+        self.RX_REF_BANDWIDTH = RFB.RX_REF_BANDWIDTH()
+        self.RX_REF_CONDITIONS = RFB.RX_REF_CONDITIONS()
 
     # RFBT
     def Pack(self, builder):
@@ -540,6 +671,8 @@ class RFBT(object):
             IARU_COORDINATION = builder.CreateString(self.IARU_COORDINATION)
         if self.CITATION is not None:
             CITATION = builder.CreateString(self.CITATION)
+        if self.RX_REF_CONDITIONS is not None:
+            RX_REF_CONDITIONS = builder.CreateString(self.RX_REF_CONDITIONS)
         RFBStart(builder)
         if self.ID is not None:
             RFBAddID(builder, ID)
@@ -575,5 +708,13 @@ class RFBT(object):
             RFBAddIARU_COORDINATION(builder, IARU_COORDINATION)
         if self.CITATION is not None:
             RFBAddCITATION(builder, CITATION)
+        RFBAddRX_POWER_MIN(builder, self.RX_POWER_MIN)
+        RFBAddRX_POWER_MAX(builder, self.RX_POWER_MAX)
+        RFBAddRX_REF_ANTENNA_GAIN(builder, self.RX_REF_ANTENNA_GAIN)
+        RFBAddRX_REF_POLARIZATION(builder, self.RX_REF_POLARIZATION)
+        RFBAddRX_MIN_ELEVATION(builder, self.RX_MIN_ELEVATION)
+        RFBAddRX_REF_BANDWIDTH(builder, self.RX_REF_BANDWIDTH)
+        if self.RX_REF_CONDITIONS is not None:
+            RFBAddRX_REF_CONDITIONS(builder, RX_REF_CONDITIONS)
         RFB = RFBEnd(builder)
         return RFB

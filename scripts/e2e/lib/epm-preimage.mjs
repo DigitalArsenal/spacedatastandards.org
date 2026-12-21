@@ -1,6 +1,6 @@
-// The $EPM signing preimage as schema/EPM/CANONICAL_SERIALIZATION.md states it (EPM 1.0.14: rules 1-9,
+// The $EPM signing preimage as schema/EPM/CANONICAL_SERIALIZATION.md states it (EPM 1.0.15: rules 1-10,
 // section 3), read from an unpacked EPMT of the generated JS. For the E2E only: the implementations that
-// sign and verify are SDN's Go, the modules' C++ and the wallet (annex sections 7 and 9).
+// sign and verify are SDN's Go, the modules' C++ and the wallet (annex sections 7, 9, and 10).
 //
 // Trim set: space, tab, LF, CR, VT, FF, the set the wallet and the modules trim.
 const trim = (v) => (typeof v === 'string' ? v.replace(/^[ \t\n\r\x0b\f]+/, '').replace(/[ \t\n\r\x0b\f]+$/, '') : '');
@@ -100,6 +100,23 @@ export function projectEPM(epm, M) {
     c.TRANSPORT_BINDING_SIGNATURE = Buffer.from(epm.TRANSPORT_BINDING_SIGNATURE).toString('hex');
   }
   str(c, 'PHOTO_CID', epm.PHOTO_CID);
+  // Rule 10 (EPM 1.0.15 / #3233). Absent/empty in 1.0.12/1.0.13/1.0.14 records, so they project unchanged.
+  if (epm.ORGANIZATION_SIZE) {
+    const o = {};
+    if (epm.ORGANIZATION_SIZE.TIER) o.TIER = named(M.epmSizeTier, epm.ORGANIZATION_SIZE.TIER, 'epmSizeTier');
+    if (epm.ORGANIZATION_SIZE.BASIS) o.BASIS = named(M.epmSizeBasis, epm.ORGANIZATION_SIZE.BASIS, 'epmSizeBasis');
+    const basisVal = Number(epm.ORGANIZATION_SIZE.BASIS_VALUE ?? 0);
+    if (basisVal !== 0) o.BASIS_VALUE = basisVal;
+    for (const k of ['STATED_VALUE', 'AS_OF', 'SOURCE_URL', 'RETRIEVED_AT']) str(o, k, epm.ORGANIZATION_SIZE[k]);
+    if (Object.keys(o).length) c.ORGANIZATION_SIZE = o;
+  }
+  if (epm.FOUNDING) {
+    const o = {};
+    const year = Number(epm.FOUNDING.YEAR ?? 0);
+    if (year !== 0) o.YEAR = year;
+    for (const k of ['STATED_VALUE', 'SOURCE_URL', 'RETRIEVED_AT']) str(o, k, epm.FOUNDING[k]);
+    if (Object.keys(o).length) c.FOUNDING = o;
+  }
   return c;
 }
 

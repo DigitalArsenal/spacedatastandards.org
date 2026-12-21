@@ -10,5 +10,10 @@ class rfPolarization private constructor() {
         const val DUAL: Byte = 4
         const val CROSS: Byte = 5
         const val UNKNOWN: Byte = 6
+        /**
+         * Linear polarization without a fixed horizontal or vertical axis
+         * (e.g., an orientation-agnostic linearly polarized reference antenna).
+         */
+        const val LINEAR: Byte = 7
     }
 }

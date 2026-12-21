@@ -69,6 +69,14 @@
       "type" : "string",
       "enum": ["UNSPECIFIED", "TRANSPORT_PEER_ID", "IDENTITY_SIGNING", "ENCRYPTION", "PUBLICATION_SIGNING"]
     },
+    "epmSizeBasis" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "EMPLOYEES", "ANNUAL_REVENUE_USD", "SATELLITES_OPERATED", "LAUNCHES"]
+    },
+    "epmSizeTier" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "STARTUP_SEED", "STARTUP_GROWTH", "SMALL", "MID", "LARGE", "PRIME"]
+    },
     "CelestialFrame" : {
       "type" : "string",
       "enum": ["GCRF", "ICRF", "J2000", "J2000A", "EME2000", "TEMEOFDATE", "GTOD", "CIRS", "MOD_EARTH", "MOD_CB", "MOD_MOON", "TOD_EARTH", "TOD_CB", "TOD_MOON", "TOE_EARTH", "TOE_CB", "TOE_MOON", "ITRF2000", "ITRF93", "ITRF97", "EFG", "FIXED_CB", "FIXED_EARTH", "WGS84", "DTRFYYYY", "ALIGN_EARTH", "ALIGN_CB", "B1950"]
@@ -869,6 +877,64 @@
       },
       "additionalProperties" : false
     },
+    "EPMOrganizationSize" : {
+      "type" : "object",
+      "description" : "Sourced organization size assessment: a tier grounded in an explicit\nquantitative basis value and its provenance. Every figure MUST come from\na cited public source; absent on EPM when no sourced figure is available.",
+      "properties" : {
+        "TIER" : {
+                "$ref" : "#/definitions/epmSizeTier",
+                "description" : "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned."
+              },
+        "BASIS" : {
+                "$ref" : "#/definitions/epmSizeBasis",
+                "description" : "Quantitative basis that BASIS_VALUE measures and that determines TIER."
+              },
+        "BASIS_VALUE" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated."
+              },
+        "STATED_VALUE" : {
+                "type" : "string",
+                "description" : "The figure verbatim as the source states it (e.g., \"420 employees\",\n\"$4.2 billion FY2025\", \"184 active satellites\")."
+              },
+        "AS_OF" : {
+                "type" : "string",
+                "description" : "Effective date or reporting period the figure describes, ISO 8601\n(e.g., \"2025\", \"2025-12-31\", or RFC 3339 UTC timestamp). Empty when the\nsource states no effective date."
+              },
+        "SOURCE_URL" : {
+                "type" : "string",
+                "description" : "Exact URL of the public filing, registry record, or official page from\nwhich the figure was read."
+              },
+        "RETRIEVED_AT" : {
+                "type" : "string",
+                "description" : "RFC 3339 UTC timestamp when the figure was retrieved from SOURCE_URL."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "EPMFounding" : {
+      "type" : "object",
+      "description" : "Sourced founding year of an organization. Absent on EPM when unknown;\nnever guessed.",
+      "properties" : {
+        "YEAR" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535,
+                "description" : "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated."
+              },
+        "STATED_VALUE" : {
+                "type" : "string",
+                "description" : "The founding date or year verbatim as the source states it (e.g.,\n\"1958-07-29\", \"2002\")."
+              },
+        "SOURCE_URL" : {
+                "type" : "string",
+                "description" : "Exact URL of the corporate registry record, official filing, or\norganization page from which the founding year was read."
+              },
+        "RETRIEVED_AT" : {
+                "type" : "string",
+                "description" : "RFC 3339 UTC timestamp when the founding year was retrieved from\nSOURCE_URL."
+              }
+      },
+      "additionalProperties" : false
+    },
     "EPM" : {
       "type" : "object",
       "description" : "Entity Profile Message",
@@ -1016,6 +1082,14 @@
         "PHOTO_CID" : {
                 "type" : "string",
                 "description" : "IPFS CID of the entity's profile photo or logo, decoupling large images\nfrom inline `PHOTO` data URIs to avoid 64 KiB transport payload limits."
+              },
+        "ORGANIZATION_SIZE" : {
+                "$ref" : "#/definitions/EPMOrganizationSize",
+                "description" : "Sourced organization size tier and quantitative basis (ENTITY_TYPE\nOrganization only). Absent when no sourced size figure is available;\nnever guessed. Inside the signed preimage (CANONICAL_SERIALIZATION.md\nrule 10)."
+              },
+        "FOUNDING" : {
+                "$ref" : "#/definitions/EPMFounding",
+                "description" : "Sourced organization founding year (ENTITY_TYPE Organization only).\nAbsent when unknown; never guessed. Inside the signed preimage\n(CANONICAL_SERIALIZATION.md rule 10)."
               }
       },
       "additionalProperties" : false

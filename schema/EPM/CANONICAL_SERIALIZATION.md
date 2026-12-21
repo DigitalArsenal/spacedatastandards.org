@@ -99,6 +99,21 @@ byte-for-byte reconstruction is achievable only over the JCS projection.
    unchanged. All verifiers (SDN Go, JS/TS, `hd-wallet-wasm`, and C++/WASM
    modules) MUST project rule 9 before signing records that populate
    `SIGNATURE_ALGORITHM`, `DOMAIN_PROOFS`, or any 1.0.14 field.
+10. **Normative inclusion of EPM 1.0.15 sourced organization size and founding
+    year (`#3233`).** Every sourced organization attribute is INSIDE the
+    canonical JCS preimage whenever present / non-default:
+
+    | Field | Projection | Why it is signed |
+    |---|---|---|
+    | `ORGANIZATION_SIZE` | object projecting `TIER` as its `epmSizeTier` enum **name** (`"STARTUP_SEED"`, `"STARTUP_GROWTH"`, `"SMALL"`, `"MID"`, `"LARGE"`, `"PRIME"`), **omitted when `UNSPECIFIED`** (0); `BASIS` as its `epmSizeBasis` enum **name** (`"EMPLOYEES"`, `"ANNUAL_REVENUE_USD"`, `"SATELLITES_OPERATED"`, `"LAUNCHES"`), **omitted when `UNSPECIFIED`** (0); `BASIS_VALUE` as a JSON integer when nonzero (`> 0`), **omitted when `0`**; and `STATED_VALUE`, `AS_OF`, `SOURCE_URL`, `RETRIEVED_AT` under rule 2; the object is **omitted when empty** after projection | Directory sorting, tier filtering, and provenance auditing depend on the publisher's cited size claim; unsigned, a relay could misclassify an organization's scale or swap its provenance URL. Unknown `epmSizeTier` or `epmSizeBasis` ordinals MUST be refused (rule 5). |
+    | `FOUNDING` | object projecting `YEAR` as a JSON integer when nonzero (`> 0`), **omitted when `0`**; and `STATED_VALUE`, `SOURCE_URL`, `RETRIEVED_AT` under rule 2; the object is **omitted when empty** after projection | Corporate founding date and its source URL are identity facts; unsigned, a relay could alter an organization's age or provenance under a valid signature. |
+
+    Because `ORGANIZATION_SIZE` and `FOUNDING` are omitted when absent or empty,
+    every pre-1.0.15 record (1.0.12, 1.0.13, and 1.0.14) produces the **exact
+    same UTF-8 preimage bytes** and verifies unchanged. Under the readers-before-
+    producers rule (section 7), all verifiers (SDN Go, JS/TS, `hd-wallet-wasm`,
+    and C++/WASM modules) MUST project rule 10 before any producer populates
+    `ORGANIZATION_SIZE` or `FOUNDING`.
 
 ## 3. Vector order — the total order, and who it binds
 

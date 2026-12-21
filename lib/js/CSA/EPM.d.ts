@@ -5,7 +5,9 @@ import { CryptoKey, CryptoKeyT } from './CryptoKey.js';
 import { DomainProof, DomainProofT } from './DomainProof.js';
 import { EPMContactPoint, EPMContactPointT } from './EPMContactPoint.js';
 import { EPMExternalIdentifier, EPMExternalIdentifierT } from './EPMExternalIdentifier.js';
+import { EPMFounding, EPMFoundingT } from './EPMFounding.js';
 import { EPMLogoProvenance, EPMLogoProvenanceT } from './EPMLogoProvenance.js';
+import { EPMOrganizationSize, EPMOrganizationSizeT } from './EPMOrganizationSize.js';
 import { EntityType } from './EntityType.js';
 import { epmOrganizationRole } from './epmOrganizationRole.js';
 import { epmOrganizationStatus } from './epmOrganizationStatus.js';
@@ -230,6 +232,19 @@ export declare class EPM implements flatbuffers.IUnpackableObject<EPMT> {
      */
     PHOTO_CID(): string | null;
     PHOTO_CID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Sourced organization size tier and quantitative basis (ENTITY_TYPE
+     * Organization only). Absent when no sourced size figure is available;
+     * never guessed. Inside the signed preimage (CANONICAL_SERIALIZATION.md
+     * rule 10).
+     */
+    ORGANIZATION_SIZE(obj?: EPMOrganizationSize): EPMOrganizationSize | null;
+    /**
+     * Sourced organization founding year (ENTITY_TYPE Organization only).
+     * Absent when unknown; never guessed. Inside the signed preimage
+     * (CANONICAL_SERIALIZATION.md rule 10).
+     */
+    FOUNDING(obj?: EPMFounding): EPMFounding | null;
     static startEPM(builder: flatbuffers.Builder): void;
     static addDn(builder: flatbuffers.Builder, DNOffset: flatbuffers.Offset): void;
     static addLegalName(builder: flatbuffers.Builder, LEGAL_NAMEOffset: flatbuffers.Offset): void;
@@ -285,6 +300,8 @@ export declare class EPM implements flatbuffers.IUnpackableObject<EPMT> {
     static createTransportBindingSignatureVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
     static startTransportBindingSignatureVector(builder: flatbuffers.Builder, numElems: number): void;
     static addPhotoCid(builder: flatbuffers.Builder, PHOTO_CIDOffset: flatbuffers.Offset): void;
+    static addOrganizationSize(builder: flatbuffers.Builder, ORGANIZATION_SIZEOffset: flatbuffers.Offset): void;
+    static addFounding(builder: flatbuffers.Builder, FOUNDINGOffset: flatbuffers.Offset): void;
     static endEPM(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishEPMBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedEPMBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -328,7 +345,9 @@ export declare class EPMT implements flatbuffers.IGeneratedObject {
     REVOKED: boolean;
     TRANSPORT_BINDING_SIGNATURE: (number)[];
     PHOTO_CID: string | Uint8Array | null;
-    constructor(DN?: string | Uint8Array | null, LEGAL_NAME?: string | Uint8Array | null, FAMILY_NAME?: string | Uint8Array | null, GIVEN_NAME?: string | Uint8Array | null, ADDITIONAL_NAME?: string | Uint8Array | null, HONORIFIC_PREFIX?: string | Uint8Array | null, HONORIFIC_SUFFIX?: string | Uint8Array | null, JOB_TITLE?: string | Uint8Array | null, OCCUPATION?: string | Uint8Array | null, ADDRESS?: AddressT | null, ALTERNATE_NAMES?: (string)[], EMAIL?: string | Uint8Array | null, TELEPHONE?: string | Uint8Array | null, KEYS?: (CryptoKeyT)[], MULTIFORMAT_ADDRESS?: (string)[], SIGNATURE?: string | Uint8Array | null, SIGNATURE_TIMESTAMP?: bigint, CHAIN_PROOFS?: (ChainProofT)[], ENTITY_TYPE?: EntityType, SIGNATURE_ALGORITHM?: string | Uint8Array | null, DOMAIN_PROOFS?: (DomainProofT)[], PHOTO?: string | Uint8Array | null, ORGANIZATION_ID?: string | Uint8Array | null, WEBSITE?: string | Uint8Array | null, EXTERNAL_IDENTIFIERS?: (EPMExternalIdentifierT)[], ORGANIZATION_ROLES?: (epmOrganizationRole)[], PARENT_ORGANIZATION_ID?: string | Uint8Array | null, ORGANIZATION_STATUS?: epmOrganizationStatus, LOGO_PROVENANCE?: EPMLogoProvenanceT | null, CONTACT_POINTS?: (EPMContactPointT)[], REVISION_SEQ?: bigint, PREVIOUS_EPM_CID?: string | Uint8Array | null, EXPIRES_AT_MS?: bigint, REVOKED?: boolean, TRANSPORT_BINDING_SIGNATURE?: (number)[], PHOTO_CID?: string | Uint8Array | null);
+    ORGANIZATION_SIZE: EPMOrganizationSizeT | null;
+    FOUNDING: EPMFoundingT | null;
+    constructor(DN?: string | Uint8Array | null, LEGAL_NAME?: string | Uint8Array | null, FAMILY_NAME?: string | Uint8Array | null, GIVEN_NAME?: string | Uint8Array | null, ADDITIONAL_NAME?: string | Uint8Array | null, HONORIFIC_PREFIX?: string | Uint8Array | null, HONORIFIC_SUFFIX?: string | Uint8Array | null, JOB_TITLE?: string | Uint8Array | null, OCCUPATION?: string | Uint8Array | null, ADDRESS?: AddressT | null, ALTERNATE_NAMES?: (string)[], EMAIL?: string | Uint8Array | null, TELEPHONE?: string | Uint8Array | null, KEYS?: (CryptoKeyT)[], MULTIFORMAT_ADDRESS?: (string)[], SIGNATURE?: string | Uint8Array | null, SIGNATURE_TIMESTAMP?: bigint, CHAIN_PROOFS?: (ChainProofT)[], ENTITY_TYPE?: EntityType, SIGNATURE_ALGORITHM?: string | Uint8Array | null, DOMAIN_PROOFS?: (DomainProofT)[], PHOTO?: string | Uint8Array | null, ORGANIZATION_ID?: string | Uint8Array | null, WEBSITE?: string | Uint8Array | null, EXTERNAL_IDENTIFIERS?: (EPMExternalIdentifierT)[], ORGANIZATION_ROLES?: (epmOrganizationRole)[], PARENT_ORGANIZATION_ID?: string | Uint8Array | null, ORGANIZATION_STATUS?: epmOrganizationStatus, LOGO_PROVENANCE?: EPMLogoProvenanceT | null, CONTACT_POINTS?: (EPMContactPointT)[], REVISION_SEQ?: bigint, PREVIOUS_EPM_CID?: string | Uint8Array | null, EXPIRES_AT_MS?: bigint, REVOKED?: boolean, TRANSPORT_BINDING_SIGNATURE?: (number)[], PHOTO_CID?: string | Uint8Array | null, ORGANIZATION_SIZE?: EPMOrganizationSizeT | null, FOUNDING?: EPMFoundingT | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=EPM.d.ts.map

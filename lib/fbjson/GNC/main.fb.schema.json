@@ -276,7 +276,11 @@
       "type": "string",
       "enum": [
         "UNSPECIFIED",
-        "PYTHON_3"
+        "PYTHON_3",
+        "JAVASCRIPT",
+        "TYPESCRIPT",
+        "C",
+        "CPP"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -286,6 +290,18 @@
         },
         "PYTHON_3": {
           "value": 1
+        },
+        "JAVASCRIPT": {
+          "value": 2
+        },
+        "TYPESCRIPT": {
+          "value": 3
+        },
+        "C": {
+          "value": 4
+        },
+        "CPP": {
+          "value": 5
         }
       }
     },
@@ -504,6 +520,18 @@
             },
             "PYTHON_3": {
               "value": 1
+            },
+            "JAVASCRIPT": {
+              "value": 2
+            },
+            "TYPESCRIPT": {
+              "value": 3
+            },
+            "C": {
+              "value": 4
+            },
+            "CPP": {
+              "value": 5
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"

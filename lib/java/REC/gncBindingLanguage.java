@@ -2,14 +2,19 @@
 
 /**
  * The language of the function supplied by the corresponding $FIL.
+ * Append new values only; ordinals are wire values.
  */
 @SuppressWarnings("unused")
 public final class gncBindingLanguage {
   private gncBindingLanguage() { }
   public static final byte UNSPECIFIED = 0;
   public static final byte PYTHON_3 = 1;
+  public static final byte JAVASCRIPT = 2;
+  public static final byte TYPESCRIPT = 3;
+  public static final byte C = 4;
+  public static final byte CPP = 5;
 
-  public static final String[] names = { "UNSPECIFIED", "PYTHON_3", };
+  public static final String[] names = { "UNSPECIFIED", "PYTHON_3", "JAVASCRIPT", "TYPESCRIPT", "C", "CPP", };
 
   public static String name(int e) { return names[e]; }
 }

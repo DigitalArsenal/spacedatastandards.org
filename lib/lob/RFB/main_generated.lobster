@@ -52,6 +52,9 @@ enum rfPolarization:
     rfPolarization_DUAL = 4
     rfPolarization_CROSS = 5
     rfPolarization_UNKNOWN = 6
+    /// Linear polarization without a fixed horizontal or vertical axis
+    /// (e.g., an orientation-agnostic linearly polarized reference antenna).
+    rfPolarization_LINEAR = 7
 
 /// Operational state of a single emitter.
 enum rfTransmitterState:
@@ -163,13 +166,46 @@ class RFB : flatbuffers.handle
     /// carry downstream.
     def CITATION() -> string:
         return flatbuffers.field_string(buf_, pos_, 52)
+    /// Guaranteed minimum user-received power at the output of the reference
+    /// user receiving antenna under the stated reference conditions (dBW).
+    /// 0.0 when not stated.
+    def RX_POWER_MIN() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 54, 0.0)
+    /// Expected maximum user-received power at the output of the reference
+    /// user receiving antenna under the stated reference conditions (dBW).
+    /// 0.0 when not stated.
+    def RX_POWER_MAX() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 56, 0.0)
+    /// Reference user receiving antenna gain for RX_POWER_MIN and
+    /// RX_POWER_MAX (dBi).
+    def RX_REF_ANTENNA_GAIN() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 58, 0.0)
+    /// Reference user receiving antenna polarization for RX_POWER_MIN and
+    /// RX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization
+    /// ordinal 0 is LHCP.
+    def RX_REF_POLARIZATION() -> rfPolarization:
+        return rfPolarization(flatbuffers.field_int8(buf_, pos_, 60, 6))
+    /// Minimum space-vehicle elevation angle above the user horizon for which
+    /// RX_POWER_MIN and RX_POWER_MAX apply (degrees).
+    def RX_MIN_ELEVATION() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 62, 0.0)
+    /// Reference receiver passband bandwidth over which RX_POWER_MIN and
+    /// RX_POWER_MAX are stated (MHz).
+    def RX_REF_BANDWIDTH() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 64, 0.0)
+    /// Free-text reference conditions under which RX_POWER_MIN and
+    /// RX_POWER_MAX are stated (e.g., "near ground, worst normal
+    /// orientation"). CITATION carries the governing interface specification
+    /// document and section.
+    def RX_REF_CONDITIONS() -> string:
+        return flatbuffers.field_string(buf_, pos_, 66)
 
 def GetRootAsRFB(buf:string): return RFB { buf, flatbuffers.indirect(buf, 0) }
 
 struct RFBBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(25)
+        b_.StartObject(32)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -245,6 +281,27 @@ struct RFBBuilder:
         return this
     def add_CITATION(CITATION:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(24, CITATION)
+        return this
+    def add_RX_POWER_MIN(RX_POWER_MIN:float):
+        b_.PrependFloat64Slot(25, RX_POWER_MIN, 0.0)
+        return this
+    def add_RX_POWER_MAX(RX_POWER_MAX:float):
+        b_.PrependFloat64Slot(26, RX_POWER_MAX, 0.0)
+        return this
+    def add_RX_REF_ANTENNA_GAIN(RX_REF_ANTENNA_GAIN:float):
+        b_.PrependFloat64Slot(27, RX_REF_ANTENNA_GAIN, 0.0)
+        return this
+    def add_RX_REF_POLARIZATION(RX_REF_POLARIZATION:rfPolarization):
+        b_.PrependInt8Slot(28, RX_REF_POLARIZATION, 6)
+        return this
+    def add_RX_MIN_ELEVATION(RX_MIN_ELEVATION:float):
+        b_.PrependFloat64Slot(29, RX_MIN_ELEVATION, 0.0)
+        return this
+    def add_RX_REF_BANDWIDTH(RX_REF_BANDWIDTH:float):
+        b_.PrependFloat64Slot(30, RX_REF_BANDWIDTH, 0.0)
+        return this
+    def add_RX_REF_CONDITIONS(RX_REF_CONDITIONS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(31, RX_REF_CONDITIONS)
         return this
     def end():
         return b_.EndObject()

@@ -96,7 +96,7 @@ try {
       ],
       tails: {
         gncBindingPhase: ['UNSPECIFIED=0', 'INITIAL_STATE=1', 'ADVANCE=2', 'RUN_COMPLETE=3'],
-        gncBindingLanguage: ['UNSPECIFIED=0', 'PYTHON_3=1'],
+        gncBindingLanguage: ['UNSPECIFIED=0', 'PYTHON_3=1', 'JAVASCRIPT=2', 'TYPESCRIPT=3', 'C=4', 'CPP=5'],
         gncBindingRole: ['UNSPECIFIED=0', 'ON_START=1', 'ON_STEP=2', 'ON_COMPLETE=3', 'EXTERNAL_FORCE=4', 'EXTERNAL_TORQUE=5', 'EXTERNAL_FORCE_AND_TORQUE=6'],
       },
     },

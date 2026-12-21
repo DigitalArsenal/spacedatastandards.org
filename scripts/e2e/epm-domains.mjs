@@ -190,7 +190,7 @@ try {
 
   // ---- 3 and 4. Round trips: the multi-domain value, then the buffers earlier releases wrote.
   const reachable = closure(model, 'EPM');
-  assert.deepEqual([...reachable].sort(), ['Address', 'ChainProof', 'CryptoKey', 'DomainProof', 'EPM', 'EPMContactPoint', 'EPMExternalIdentifier', 'EPMLogoProvenance'], 'the populated closure of $EPM (EPM 1.0.13 appended the three organization tables)');
+  assert.deepEqual([...reachable].sort(), ['Address', 'ChainProof', 'CryptoKey', 'DomainProof', 'EPM', 'EPMContactPoint', 'EPMExternalIdentifier', 'EPMFounding', 'EPMLogoProvenance', 'EPMOrganizationSize'], 'the populated closure of $EPM (EPM 1.0.13 appended organization tables; EPM 1.0.15 appended EPMFounding and EPMOrganizationSize)');
   const visited = new Set();
   const value = populate(model, M, 'EPM', visited);
   assert.deepEqual([...visited].sort(), [...reachable].sort(), 'every reachable table must be populated');

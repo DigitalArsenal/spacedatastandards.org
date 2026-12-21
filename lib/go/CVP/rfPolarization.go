@@ -14,6 +14,9 @@ const (
 	rfPolarizationDUAL     rfPolarization = 4
 	rfPolarizationCROSS    rfPolarization = 5
 	rfPolarizationUNKNOWN  rfPolarization = 6
+	/// Linear polarization without a fixed horizontal or vertical axis
+	/// (e.g., an orientation-agnostic linearly polarized reference antenna).
+	rfPolarizationLINEAR   rfPolarization = 7
 )
 
 var EnumNamesrfPolarization = map[rfPolarization]string{
@@ -24,6 +27,7 @@ var EnumNamesrfPolarization = map[rfPolarization]string{
 	rfPolarizationDUAL:     "DUAL",
 	rfPolarizationCROSS:    "CROSS",
 	rfPolarizationUNKNOWN:  "UNKNOWN",
+	rfPolarizationLINEAR:   "LINEAR",
 }
 
 var EnumValuesrfPolarization = map[string]rfPolarization{
@@ -34,6 +38,7 @@ var EnumValuesrfPolarization = map[string]rfPolarization{
 	"DUAL":     rfPolarizationDUAL,
 	"CROSS":    rfPolarizationCROSS,
 	"UNKNOWN":  rfPolarizationUNKNOWN,
+	"LINEAR":   rfPolarizationLINEAR,
 }
 
 func (v rfPolarization) String() string {

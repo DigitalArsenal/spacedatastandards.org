@@ -561,8 +561,178 @@ func (rcv *RFB) Citation() []byte {
 
 /// Attribution/citation string the source license requires this record to
 /// carry downstream.
+/// Guaranteed minimum user-received power at the output of the reference
+/// user receiving antenna under the stated reference conditions (dBW).
+/// 0.0 when not stated.
+func (rcv *RFB) RX_POWER_MIN() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(54))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *RFB) RxPowerMin() float64 {
+	return rcv.RX_POWER_MIN()
+}
+
+/// Guaranteed minimum user-received power at the output of the reference
+/// user receiving antenna under the stated reference conditions (dBW).
+/// 0.0 when not stated.
+func (rcv *RFB) MutateRX_POWER_MIN(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(54, n)
+}
+
+func (rcv *RFB) MutateRxPowerMin(n float64) bool {
+	return rcv.MutateRX_POWER_MIN(n)
+}
+
+/// Expected maximum user-received power at the output of the reference
+/// user receiving antenna under the stated reference conditions (dBW).
+/// 0.0 when not stated.
+func (rcv *RFB) RX_POWER_MAX() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(56))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *RFB) RxPowerMax() float64 {
+	return rcv.RX_POWER_MAX()
+}
+
+/// Expected maximum user-received power at the output of the reference
+/// user receiving antenna under the stated reference conditions (dBW).
+/// 0.0 when not stated.
+func (rcv *RFB) MutateRX_POWER_MAX(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(56, n)
+}
+
+func (rcv *RFB) MutateRxPowerMax(n float64) bool {
+	return rcv.MutateRX_POWER_MAX(n)
+}
+
+/// Reference user receiving antenna gain for RX_POWER_MIN and
+/// RX_POWER_MAX (dBi).
+func (rcv *RFB) RX_REF_ANTENNA_GAIN() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(58))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *RFB) RxRefAntennaGain() float64 {
+	return rcv.RX_REF_ANTENNA_GAIN()
+}
+
+/// Reference user receiving antenna gain for RX_POWER_MIN and
+/// RX_POWER_MAX (dBi).
+func (rcv *RFB) MutateRX_REF_ANTENNA_GAIN(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(58, n)
+}
+
+func (rcv *RFB) MutateRxRefAntennaGain(n float64) bool {
+	return rcv.MutateRX_REF_ANTENNA_GAIN(n)
+}
+
+/// Reference user receiving antenna polarization for RX_POWER_MIN and
+/// RX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization
+/// ordinal 0 is LHCP.
+func (rcv *RFB) RX_REF_POLARIZATION() rfPolarization {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(60))
+	if o != 0 {
+		return rfPolarization(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 6
+}
+
+func (rcv *RFB) RxRefPolarization() rfPolarization {
+	return rcv.RX_REF_POLARIZATION()
+}
+
+/// Reference user receiving antenna polarization for RX_POWER_MIN and
+/// RX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization
+/// ordinal 0 is LHCP.
+func (rcv *RFB) MutateRX_REF_POLARIZATION(n rfPolarization) bool {
+	return rcv._tab.MutateInt8Slot(60, int8(n))
+}
+
+func (rcv *RFB) MutateRxRefPolarization(n rfPolarization) bool {
+	return rcv.MutateRX_REF_POLARIZATION(n)
+}
+
+/// Minimum space-vehicle elevation angle above the user horizon for which
+/// RX_POWER_MIN and RX_POWER_MAX apply (degrees).
+func (rcv *RFB) RX_MIN_ELEVATION() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(62))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *RFB) RxMinElevation() float64 {
+	return rcv.RX_MIN_ELEVATION()
+}
+
+/// Minimum space-vehicle elevation angle above the user horizon for which
+/// RX_POWER_MIN and RX_POWER_MAX apply (degrees).
+func (rcv *RFB) MutateRX_MIN_ELEVATION(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(62, n)
+}
+
+func (rcv *RFB) MutateRxMinElevation(n float64) bool {
+	return rcv.MutateRX_MIN_ELEVATION(n)
+}
+
+/// Reference receiver passband bandwidth over which RX_POWER_MIN and
+/// RX_POWER_MAX are stated (MHz).
+func (rcv *RFB) RX_REF_BANDWIDTH() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(64))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *RFB) RxRefBandwidth() float64 {
+	return rcv.RX_REF_BANDWIDTH()
+}
+
+/// Reference receiver passband bandwidth over which RX_POWER_MIN and
+/// RX_POWER_MAX are stated (MHz).
+func (rcv *RFB) MutateRX_REF_BANDWIDTH(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(64, n)
+}
+
+func (rcv *RFB) MutateRxRefBandwidth(n float64) bool {
+	return rcv.MutateRX_REF_BANDWIDTH(n)
+}
+
+/// Free-text reference conditions under which RX_POWER_MIN and
+/// RX_POWER_MAX are stated (e.g., "near ground, worst normal
+/// orientation"). CITATION carries the governing interface specification
+/// document and section.
+func (rcv *RFB) RX_REF_CONDITIONS() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(66))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *RFB) RxRefConditions() []byte {
+	return rcv.RX_REF_CONDITIONS()
+}
+
+/// Free-text reference conditions under which RX_POWER_MIN and
+/// RX_POWER_MAX are stated (e.g., "near ground, worst normal
+/// orientation"). CITATION carries the governing interface specification
+/// document and section.
 func RFBStart(builder *flatbuffers.Builder) {
-	builder.StartObject(25)
+	builder.StartObject(32)
 }
 func RFBAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -713,6 +883,48 @@ func RFBAddCITATION(builder *flatbuffers.Builder, CITATION flatbuffers.UOffsetT)
 }
 func RFBAddCitation(builder *flatbuffers.Builder, CITATION flatbuffers.UOffsetT) {
 	RFBAddCITATION(builder, CITATION)
+}
+func RFBAddRX_POWER_MIN(builder *flatbuffers.Builder, RX_POWER_MIN float64) {
+	builder.PrependFloat64Slot(25, RX_POWER_MIN, 0.0)
+}
+func RFBAddRxPowerMin(builder *flatbuffers.Builder, RX_POWER_MIN float64) {
+	RFBAddRX_POWER_MIN(builder, RX_POWER_MIN)
+}
+func RFBAddRX_POWER_MAX(builder *flatbuffers.Builder, RX_POWER_MAX float64) {
+	builder.PrependFloat64Slot(26, RX_POWER_MAX, 0.0)
+}
+func RFBAddRxPowerMax(builder *flatbuffers.Builder, RX_POWER_MAX float64) {
+	RFBAddRX_POWER_MAX(builder, RX_POWER_MAX)
+}
+func RFBAddRX_REF_ANTENNA_GAIN(builder *flatbuffers.Builder, RX_REF_ANTENNA_GAIN float64) {
+	builder.PrependFloat64Slot(27, RX_REF_ANTENNA_GAIN, 0.0)
+}
+func RFBAddRxRefAntennaGain(builder *flatbuffers.Builder, RX_REF_ANTENNA_GAIN float64) {
+	RFBAddRX_REF_ANTENNA_GAIN(builder, RX_REF_ANTENNA_GAIN)
+}
+func RFBAddRX_REF_POLARIZATION(builder *flatbuffers.Builder, RX_REF_POLARIZATION rfPolarization) {
+	builder.PrependInt8Slot(28, int8(RX_REF_POLARIZATION), 6)
+}
+func RFBAddRxRefPolarization(builder *flatbuffers.Builder, RX_REF_POLARIZATION rfPolarization) {
+	RFBAddRX_REF_POLARIZATION(builder, RX_REF_POLARIZATION)
+}
+func RFBAddRX_MIN_ELEVATION(builder *flatbuffers.Builder, RX_MIN_ELEVATION float64) {
+	builder.PrependFloat64Slot(29, RX_MIN_ELEVATION, 0.0)
+}
+func RFBAddRxMinElevation(builder *flatbuffers.Builder, RX_MIN_ELEVATION float64) {
+	RFBAddRX_MIN_ELEVATION(builder, RX_MIN_ELEVATION)
+}
+func RFBAddRX_REF_BANDWIDTH(builder *flatbuffers.Builder, RX_REF_BANDWIDTH float64) {
+	builder.PrependFloat64Slot(30, RX_REF_BANDWIDTH, 0.0)
+}
+func RFBAddRxRefBandwidth(builder *flatbuffers.Builder, RX_REF_BANDWIDTH float64) {
+	RFBAddRX_REF_BANDWIDTH(builder, RX_REF_BANDWIDTH)
+}
+func RFBAddRX_REF_CONDITIONS(builder *flatbuffers.Builder, RX_REF_CONDITIONS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(31, flatbuffers.UOffsetT(RX_REF_CONDITIONS), 0)
+}
+func RFBAddRxRefConditions(builder *flatbuffers.Builder, RX_REF_CONDITIONS flatbuffers.UOffsetT) {
+	RFBAddRX_REF_CONDITIONS(builder, RX_REF_CONDITIONS)
 }
 func RFBEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

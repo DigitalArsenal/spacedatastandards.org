@@ -307,6 +307,80 @@ class RFB : Table() {
         }
     val citationAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(52, 1)
     fun citationInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 52, 1)
+    /**
+     * Guaranteed minimum user-received power at the output of the reference
+     * user receiving antenna under the stated reference conditions (dBW).
+     * 0.0 when not stated.
+     */
+    val rxPowerMin : Double
+        get() {
+            val o = __offset(54)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+        }
+    /**
+     * Expected maximum user-received power at the output of the reference
+     * user receiving antenna under the stated reference conditions (dBW).
+     * 0.0 when not stated.
+     */
+    val rxPowerMax : Double
+        get() {
+            val o = __offset(56)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+        }
+    /**
+     * Reference user receiving antenna gain for RX_POWER_MIN and
+     * RX_POWER_MAX (dBi).
+     */
+    val rxRefAntennaGain : Double
+        get() {
+            val o = __offset(58)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+        }
+    /**
+     * Reference user receiving antenna polarization for RX_POWER_MIN and
+     * RX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization
+     * ordinal 0 is LHCP.
+     */
+    val rxRefPolarization : Byte
+        get() {
+            val o = __offset(60)
+            return if(o != 0) bb.get(o + bb_pos) else 6
+        }
+    /**
+     * Minimum space-vehicle elevation angle above the user horizon for which
+     * RX_POWER_MIN and RX_POWER_MAX apply (degrees).
+     */
+    val rxMinElevation : Double
+        get() {
+            val o = __offset(62)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+        }
+    /**
+     * Reference receiver passband bandwidth over which RX_POWER_MIN and
+     * RX_POWER_MAX are stated (MHz).
+     */
+    val rxRefBandwidth : Double
+        get() {
+            val o = __offset(64)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+        }
+    /**
+     * Free-text reference conditions under which RX_POWER_MIN and
+     * RX_POWER_MAX are stated (e.g., "near ground, worst normal
+     * orientation"). CITATION carries the governing interface specification
+     * document and section.
+     */
+    val rxRefConditions : String?
+        get() {
+            val o = __offset(66)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val rxRefConditionsAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(66, 1)
+    fun rxRefConditionsInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 66, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsRFB(_bb: ByteBuffer): RFB = getRootAsRFB(_bb, RFB())
@@ -315,8 +389,13 @@ class RFB : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun RFBBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$RFB")
-        fun createRFB(builder: FlatBufferBuilder, idOffset: Int, idEntityOffset: Int, nameOffset: Int, band: Byte, modeOffset: Int, purposeOffset: Int, freqMin: Double, freqMax: Double, centerFreq: Double, bandwidth: Double, peakGain: Double, edgeGain: Double, beamwidth: Double, polarization: Byte, erp: Double, eirp: Double, noradCatId: UInt, idTransmitterOffset: Int, linkDirection: Byte, baud: Double, serviceOffset: Int, xmtStatus: Byte, invert: Boolean, iaruCoordinationOffset: Int, citationOffset: Int) : Int {
-            builder.startTable(25)
+        fun createRFB(builder: FlatBufferBuilder, idOffset: Int, idEntityOffset: Int, nameOffset: Int, band: Byte, modeOffset: Int, purposeOffset: Int, freqMin: Double, freqMax: Double, centerFreq: Double, bandwidth: Double, peakGain: Double, edgeGain: Double, beamwidth: Double, polarization: Byte, erp: Double, eirp: Double, noradCatId: UInt, idTransmitterOffset: Int, linkDirection: Byte, baud: Double, serviceOffset: Int, xmtStatus: Byte, invert: Boolean, iaruCoordinationOffset: Int, citationOffset: Int, rxPowerMin: Double, rxPowerMax: Double, rxRefAntennaGain: Double, rxRefPolarization: Byte, rxMinElevation: Double, rxRefBandwidth: Double, rxRefConditionsOffset: Int) : Int {
+            builder.startTable(32)
+            addRXREFBANDWIDTH(builder, rxRefBandwidth)
+            addRXMINELEVATION(builder, rxMinElevation)
+            addRXREFANTENNAGAIN(builder, rxRefAntennaGain)
+            addRXPOWERMAX(builder, rxPowerMax)
+            addRXPOWERMIN(builder, rxPowerMin)
             addBAUD(builder, baud)
             addEIRP(builder, eirp)
             addERP(builder, erp)
@@ -327,6 +406,7 @@ class RFB : Table() {
             addCENTERFREQ(builder, centerFreq)
             addFREQMAX(builder, freqMax)
             addFREQMIN(builder, freqMin)
+            addRXREFCONDITIONS(builder, rxRefConditionsOffset)
             addCITATION(builder, citationOffset)
             addIARUCOORDINATION(builder, iaruCoordinationOffset)
             addSERVICE(builder, serviceOffset)
@@ -337,6 +417,7 @@ class RFB : Table() {
             addNAME(builder, nameOffset)
             addIDENTITY(builder, idEntityOffset)
             addID(builder, idOffset)
+            addRXREFPOLARIZATION(builder, rxRefPolarization)
             addINVERT(builder, invert)
             addXMTSTATUS(builder, xmtStatus)
             addLINKDIRECTION(builder, linkDirection)
@@ -344,7 +425,7 @@ class RFB : Table() {
             addBAND(builder, band)
             return endRFB(builder)
         }
-        fun startRFB(builder: FlatBufferBuilder) = builder.startTable(25)
+        fun startRFB(builder: FlatBufferBuilder) = builder.startTable(32)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addIDENTITY(builder: FlatBufferBuilder, idEntity: Int) = builder.addOffset(1, idEntity, 0)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(2, name, 0)
@@ -370,6 +451,13 @@ class RFB : Table() {
         fun addINVERT(builder: FlatBufferBuilder, invert: Boolean) = builder.addBoolean(22, invert, false)
         fun addIARUCOORDINATION(builder: FlatBufferBuilder, iaruCoordination: Int) = builder.addOffset(23, iaruCoordination, 0)
         fun addCITATION(builder: FlatBufferBuilder, citation: Int) = builder.addOffset(24, citation, 0)
+        fun addRXPOWERMIN(builder: FlatBufferBuilder, rxPowerMin: Double) = builder.addDouble(25, rxPowerMin, 0.0)
+        fun addRXPOWERMAX(builder: FlatBufferBuilder, rxPowerMax: Double) = builder.addDouble(26, rxPowerMax, 0.0)
+        fun addRXREFANTENNAGAIN(builder: FlatBufferBuilder, rxRefAntennaGain: Double) = builder.addDouble(27, rxRefAntennaGain, 0.0)
+        fun addRXREFPOLARIZATION(builder: FlatBufferBuilder, rxRefPolarization: Byte) = builder.addByte(28, rxRefPolarization, 6)
+        fun addRXMINELEVATION(builder: FlatBufferBuilder, rxMinElevation: Double) = builder.addDouble(29, rxMinElevation, 0.0)
+        fun addRXREFBANDWIDTH(builder: FlatBufferBuilder, rxRefBandwidth: Double) = builder.addDouble(30, rxRefBandwidth, 0.0)
+        fun addRXREFCONDITIONS(builder: FlatBufferBuilder, rxRefConditions: Int) = builder.addOffset(31, rxRefConditions, 0)
         fun endRFB(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

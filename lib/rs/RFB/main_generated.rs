@@ -191,11 +191,11 @@ impl ::flatbuffers::SimpleToVerifyInSlice for rfBandDesignation {}
 pub const ENUM_MIN_RF_POLARIZATION: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_RF_POLARIZATION: i8 = 6;
+pub const ENUM_MAX_RF_POLARIZATION: i8 = 7;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_RF_POLARIZATION: [rfPolarization; 7] = [
+pub const ENUM_VALUES_RF_POLARIZATION: [rfPolarization; 8] = [
     rfPolarization::LHCP,
     rfPolarization::RHCP,
     rfPolarization::LINEAR_H,
@@ -203,6 +203,7 @@ pub const ENUM_VALUES_RF_POLARIZATION: [rfPolarization; 7] = [
     rfPolarization::DUAL,
     rfPolarization::CROSS,
     rfPolarization::UNKNOWN,
+    rfPolarization::LINEAR,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -218,9 +219,12 @@ impl rfPolarization {
     pub const DUAL: Self = Self(4);
     pub const CROSS: Self = Self(5);
     pub const UNKNOWN: Self = Self(6);
+    /// Linear polarization without a fixed horizontal or vertical axis
+    /// (e.g., an orientation-agnostic linearly polarized reference antenna).
+    pub const LINEAR: Self = Self(7);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 6;
+    pub const ENUM_MAX: i8 = 7;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::LHCP,
         Self::RHCP,
@@ -229,6 +233,7 @@ impl rfPolarization {
         Self::DUAL,
         Self::CROSS,
         Self::UNKNOWN,
+        Self::LINEAR,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -241,6 +246,7 @@ impl rfPolarization {
             Self::DUAL => Some("DUAL"),
             Self::CROSS => Some("CROSS"),
             Self::UNKNOWN => Some("UNKNOWN"),
+            Self::LINEAR => Some("LINEAR"),
             _ => None,
         }
     }
@@ -468,6 +474,13 @@ impl<'a> RFB<'a> {
     pub const VT_INVERT: ::flatbuffers::VOffsetT = 48;
     pub const VT_IARU_COORDINATION: ::flatbuffers::VOffsetT = 50;
     pub const VT_CITATION: ::flatbuffers::VOffsetT = 52;
+    pub const VT_RX_POWER_MIN: ::flatbuffers::VOffsetT = 54;
+    pub const VT_RX_POWER_MAX: ::flatbuffers::VOffsetT = 56;
+    pub const VT_RX_REF_ANTENNA_GAIN: ::flatbuffers::VOffsetT = 58;
+    pub const VT_RX_REF_POLARIZATION: ::flatbuffers::VOffsetT = 60;
+    pub const VT_RX_MIN_ELEVATION: ::flatbuffers::VOffsetT = 62;
+    pub const VT_RX_REF_BANDWIDTH: ::flatbuffers::VOffsetT = 64;
+    pub const VT_RX_REF_CONDITIONS: ::flatbuffers::VOffsetT = 66;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -480,6 +493,11 @@ impl<'a> RFB<'a> {
         args: &'args RFBArgs<'args>
     ) -> ::flatbuffers::WIPOffset<RFB<'bldr>> {
         let mut builder = RFBBuilder::new(_fbb);
+        builder.add_RX_REF_BANDWIDTH(args.RX_REF_BANDWIDTH);
+        builder.add_RX_MIN_ELEVATION(args.RX_MIN_ELEVATION);
+        builder.add_RX_REF_ANTENNA_GAIN(args.RX_REF_ANTENNA_GAIN);
+        builder.add_RX_POWER_MAX(args.RX_POWER_MAX);
+        builder.add_RX_POWER_MIN(args.RX_POWER_MIN);
         builder.add_BAUD(args.BAUD);
         builder.add_EIRP(args.EIRP);
         builder.add_ERP(args.ERP);
@@ -490,6 +508,7 @@ impl<'a> RFB<'a> {
         builder.add_CENTER_FREQ(args.CENTER_FREQ);
         builder.add_FREQ_MAX(args.FREQ_MAX);
         builder.add_FREQ_MIN(args.FREQ_MIN);
+        if let Some(x) = args.RX_REF_CONDITIONS { builder.add_RX_REF_CONDITIONS(x); }
         if let Some(x) = args.CITATION { builder.add_CITATION(x); }
         if let Some(x) = args.IARU_COORDINATION { builder.add_IARU_COORDINATION(x); }
         if let Some(x) = args.SERVICE { builder.add_SERVICE(x); }
@@ -500,6 +519,7 @@ impl<'a> RFB<'a> {
         if let Some(x) = args.NAME { builder.add_NAME(x); }
         if let Some(x) = args.ID_ENTITY { builder.add_ID_ENTITY(x); }
         if let Some(x) = args.ID { builder.add_ID(x); }
+        builder.add_RX_REF_POLARIZATION(args.RX_REF_POLARIZATION);
         builder.add_INVERT(args.INVERT);
         builder.add_XMT_STATUS(args.XMT_STATUS);
         builder.add_LINK_DIRECTION(args.LINK_DIRECTION);
@@ -552,6 +572,15 @@ impl<'a> RFB<'a> {
         let CITATION = self.CITATION().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let RX_POWER_MIN = self.RX_POWER_MIN();
+        let RX_POWER_MAX = self.RX_POWER_MAX();
+        let RX_REF_ANTENNA_GAIN = self.RX_REF_ANTENNA_GAIN();
+        let RX_REF_POLARIZATION = self.RX_REF_POLARIZATION();
+        let RX_MIN_ELEVATION = self.RX_MIN_ELEVATION();
+        let RX_REF_BANDWIDTH = self.RX_REF_BANDWIDTH();
+        let RX_REF_CONDITIONS = self.RX_REF_CONDITIONS().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         RFBT {
             ID,
             ID_ENTITY,
@@ -578,6 +607,13 @@ impl<'a> RFB<'a> {
             INVERT,
             IARU_COORDINATION,
             CITATION,
+            RX_POWER_MIN,
+            RX_POWER_MAX,
+            RX_REF_ANTENNA_GAIN,
+            RX_REF_POLARIZATION,
+            RX_MIN_ELEVATION,
+            RX_REF_BANDWIDTH,
+            RX_REF_CONDITIONS,
         }
     }
 
@@ -810,6 +846,81 @@ impl<'a> RFB<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(RFB::VT_CITATION, None)}
     }
+
+    /// Guaranteed minimum user-received power at the output of the reference
+    /// user receiving antenna under the stated reference conditions (dBW).
+    /// 0.0 when not stated.
+    #[inline]
+    pub fn RX_POWER_MIN(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(RFB::VT_RX_POWER_MIN, Some(0.0)).unwrap()}
+    }
+
+    /// Expected maximum user-received power at the output of the reference
+    /// user receiving antenna under the stated reference conditions (dBW).
+    /// 0.0 when not stated.
+    #[inline]
+    pub fn RX_POWER_MAX(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(RFB::VT_RX_POWER_MAX, Some(0.0)).unwrap()}
+    }
+
+    /// Reference user receiving antenna gain for RX_POWER_MIN and
+    /// RX_POWER_MAX (dBi).
+    #[inline]
+    pub fn RX_REF_ANTENNA_GAIN(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(RFB::VT_RX_REF_ANTENNA_GAIN, Some(0.0)).unwrap()}
+    }
+
+    /// Reference user receiving antenna polarization for RX_POWER_MIN and
+    /// RX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization
+    /// ordinal 0 is LHCP.
+    #[inline]
+    pub fn RX_REF_POLARIZATION(&self) -> rfPolarization {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<rfPolarization>(RFB::VT_RX_REF_POLARIZATION, Some(rfPolarization::UNKNOWN)).unwrap()}
+    }
+
+    /// Minimum space-vehicle elevation angle above the user horizon for which
+    /// RX_POWER_MIN and RX_POWER_MAX apply (degrees).
+    #[inline]
+    pub fn RX_MIN_ELEVATION(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(RFB::VT_RX_MIN_ELEVATION, Some(0.0)).unwrap()}
+    }
+
+    /// Reference receiver passband bandwidth over which RX_POWER_MIN and
+    /// RX_POWER_MAX are stated (MHz).
+    #[inline]
+    pub fn RX_REF_BANDWIDTH(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(RFB::VT_RX_REF_BANDWIDTH, Some(0.0)).unwrap()}
+    }
+
+    /// Free-text reference conditions under which RX_POWER_MIN and
+    /// RX_POWER_MAX are stated (e.g., "near ground, worst normal
+    /// orientation"). CITATION carries the governing interface specification
+    /// document and section.
+    #[inline]
+    pub fn RX_REF_CONDITIONS(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(RFB::VT_RX_REF_CONDITIONS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for RFB<'_> {
@@ -843,6 +954,13 @@ impl ::flatbuffers::Verifiable for RFB<'_> {
             .visit_field::<bool>("INVERT", Self::VT_INVERT, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("IARU_COORDINATION", Self::VT_IARU_COORDINATION, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CITATION", Self::VT_CITATION, false)?
+            .visit_field::<f64>("RX_POWER_MIN", Self::VT_RX_POWER_MIN, false)?
+            .visit_field::<f64>("RX_POWER_MAX", Self::VT_RX_POWER_MAX, false)?
+            .visit_field::<f64>("RX_REF_ANTENNA_GAIN", Self::VT_RX_REF_ANTENNA_GAIN, false)?
+            .visit_field::<rfPolarization>("RX_REF_POLARIZATION", Self::VT_RX_REF_POLARIZATION, false)?
+            .visit_field::<f64>("RX_MIN_ELEVATION", Self::VT_RX_MIN_ELEVATION, false)?
+            .visit_field::<f64>("RX_REF_BANDWIDTH", Self::VT_RX_REF_BANDWIDTH, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("RX_REF_CONDITIONS", Self::VT_RX_REF_CONDITIONS, false)?
             .finish();
         Ok(())
     }
@@ -874,6 +992,13 @@ pub struct RFBArgs<'a> {
     pub INVERT: bool,
     pub IARU_COORDINATION: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub CITATION: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub RX_POWER_MIN: f64,
+    pub RX_POWER_MAX: f64,
+    pub RX_REF_ANTENNA_GAIN: f64,
+    pub RX_REF_POLARIZATION: rfPolarization,
+    pub RX_MIN_ELEVATION: f64,
+    pub RX_REF_BANDWIDTH: f64,
+    pub RX_REF_CONDITIONS: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for RFBArgs<'a> {
@@ -905,6 +1030,13 @@ impl<'a> Default for RFBArgs<'a> {
             INVERT: false,
             IARU_COORDINATION: None,
             CITATION: None,
+            RX_POWER_MIN: 0.0,
+            RX_POWER_MAX: 0.0,
+            RX_REF_ANTENNA_GAIN: 0.0,
+            RX_REF_POLARIZATION: rfPolarization::UNKNOWN,
+            RX_MIN_ELEVATION: 0.0,
+            RX_REF_BANDWIDTH: 0.0,
+            RX_REF_CONDITIONS: None,
         }
     }
 }
@@ -1041,6 +1173,41 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> RFBBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_RX_POWER_MIN(&mut self, RX_POWER_MIN: f64) {
+        self.fbb_.push_slot::<f64>(RFB::VT_RX_POWER_MIN, RX_POWER_MIN, 0.0);
+    }
+
+    #[inline]
+    pub fn add_RX_POWER_MAX(&mut self, RX_POWER_MAX: f64) {
+        self.fbb_.push_slot::<f64>(RFB::VT_RX_POWER_MAX, RX_POWER_MAX, 0.0);
+    }
+
+    #[inline]
+    pub fn add_RX_REF_ANTENNA_GAIN(&mut self, RX_REF_ANTENNA_GAIN: f64) {
+        self.fbb_.push_slot::<f64>(RFB::VT_RX_REF_ANTENNA_GAIN, RX_REF_ANTENNA_GAIN, 0.0);
+    }
+
+    #[inline]
+    pub fn add_RX_REF_POLARIZATION(&mut self, RX_REF_POLARIZATION: rfPolarization) {
+        self.fbb_.push_slot::<rfPolarization>(RFB::VT_RX_REF_POLARIZATION, RX_REF_POLARIZATION, rfPolarization::UNKNOWN);
+    }
+
+    #[inline]
+    pub fn add_RX_MIN_ELEVATION(&mut self, RX_MIN_ELEVATION: f64) {
+        self.fbb_.push_slot::<f64>(RFB::VT_RX_MIN_ELEVATION, RX_MIN_ELEVATION, 0.0);
+    }
+
+    #[inline]
+    pub fn add_RX_REF_BANDWIDTH(&mut self, RX_REF_BANDWIDTH: f64) {
+        self.fbb_.push_slot::<f64>(RFB::VT_RX_REF_BANDWIDTH, RX_REF_BANDWIDTH, 0.0);
+    }
+
+    #[inline]
+    pub fn add_RX_REF_CONDITIONS(&mut self, RX_REF_CONDITIONS: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(RFB::VT_RX_REF_CONDITIONS, RX_REF_CONDITIONS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> RFBBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         RFBBuilder {
@@ -1084,6 +1251,13 @@ impl ::core::fmt::Debug for RFB<'_> {
         ds.field("INVERT", &self.INVERT());
         ds.field("IARU_COORDINATION", &self.IARU_COORDINATION());
         ds.field("CITATION", &self.CITATION());
+        ds.field("RX_POWER_MIN", &self.RX_POWER_MIN());
+        ds.field("RX_POWER_MAX", &self.RX_POWER_MAX());
+        ds.field("RX_REF_ANTENNA_GAIN", &self.RX_REF_ANTENNA_GAIN());
+        ds.field("RX_REF_POLARIZATION", &self.RX_REF_POLARIZATION());
+        ds.field("RX_MIN_ELEVATION", &self.RX_MIN_ELEVATION());
+        ds.field("RX_REF_BANDWIDTH", &self.RX_REF_BANDWIDTH());
+        ds.field("RX_REF_CONDITIONS", &self.RX_REF_CONDITIONS());
         ds.finish()
     }
 }
@@ -1116,6 +1290,13 @@ pub struct RFBT {
     pub INVERT: bool,
     pub IARU_COORDINATION: Option<alloc::string::String>,
     pub CITATION: Option<alloc::string::String>,
+    pub RX_POWER_MIN: f64,
+    pub RX_POWER_MAX: f64,
+    pub RX_REF_ANTENNA_GAIN: f64,
+    pub RX_REF_POLARIZATION: rfPolarization,
+    pub RX_MIN_ELEVATION: f64,
+    pub RX_REF_BANDWIDTH: f64,
+    pub RX_REF_CONDITIONS: Option<alloc::string::String>,
 }
 
 impl Default for RFBT {
@@ -1146,6 +1327,13 @@ impl Default for RFBT {
             INVERT: false,
             IARU_COORDINATION: None,
             CITATION: None,
+            RX_POWER_MIN: 0.0,
+            RX_POWER_MAX: 0.0,
+            RX_REF_ANTENNA_GAIN: 0.0,
+            RX_REF_POLARIZATION: rfPolarization::UNKNOWN,
+            RX_MIN_ELEVATION: 0.0,
+            RX_REF_BANDWIDTH: 0.0,
+            RX_REF_CONDITIONS: None,
         }
     }
 }
@@ -1198,6 +1386,15 @@ impl RFBT {
         let CITATION = self.CITATION.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let RX_POWER_MIN = self.RX_POWER_MIN;
+        let RX_POWER_MAX = self.RX_POWER_MAX;
+        let RX_REF_ANTENNA_GAIN = self.RX_REF_ANTENNA_GAIN;
+        let RX_REF_POLARIZATION = self.RX_REF_POLARIZATION;
+        let RX_MIN_ELEVATION = self.RX_MIN_ELEVATION;
+        let RX_REF_BANDWIDTH = self.RX_REF_BANDWIDTH;
+        let RX_REF_CONDITIONS = self.RX_REF_CONDITIONS.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         RFB::create(_fbb, &RFBArgs{
             ID,
             ID_ENTITY,
@@ -1224,6 +1421,13 @@ impl RFBT {
             INVERT,
             IARU_COORDINATION,
             CITATION,
+            RX_POWER_MIN,
+            RX_POWER_MAX,
+            RX_REF_ANTENNA_GAIN,
+            RX_REF_POLARIZATION,
+            RX_MIN_ELEVATION,
+            RX_REF_BANDWIDTH,
+            RX_REF_CONDITIONS,
         })
     }
 }

@@ -128,11 +128,14 @@ enum rfPolarization : int8_t {
   rfPolarization_DUAL = 4,
   rfPolarization_CROSS = 5,
   rfPolarization_UNKNOWN = 6,
+  /// Linear polarization without a fixed horizontal or vertical axis
+  /// (e.g., an orientation-agnostic linearly polarized reference antenna).
+  rfPolarization_LINEAR = 7,
   rfPolarization_MIN = rfPolarization_LHCP,
-  rfPolarization_MAX = rfPolarization_UNKNOWN
+  rfPolarization_MAX = rfPolarization_LINEAR
 };
 
-inline const rfPolarization (&EnumValuesrfPolarization())[7] {
+inline const rfPolarization (&EnumValuesrfPolarization())[8] {
   static const rfPolarization values[] = {
     rfPolarization_LHCP,
     rfPolarization_RHCP,
@@ -140,13 +143,14 @@ inline const rfPolarization (&EnumValuesrfPolarization())[7] {
     rfPolarization_LINEAR_V,
     rfPolarization_DUAL,
     rfPolarization_CROSS,
-    rfPolarization_UNKNOWN
+    rfPolarization_UNKNOWN,
+    rfPolarization_LINEAR
   };
   return values;
 }
 
 inline const char * const *EnumNamesrfPolarization() {
-  static const char * const names[8] = {
+  static const char * const names[9] = {
     "LHCP",
     "RHCP",
     "LINEAR_H",
@@ -154,13 +158,14 @@ inline const char * const *EnumNamesrfPolarization() {
     "DUAL",
     "CROSS",
     "UNKNOWN",
+    "LINEAR",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamerfPolarization(rfPolarization e) {
-  if (::flatbuffers::IsOutRange(e, rfPolarization_LHCP, rfPolarization_UNKNOWN)) return "";
+  if (::flatbuffers::IsOutRange(e, rfPolarization_LHCP, rfPolarization_LINEAR)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesrfPolarization()[index];
 }
@@ -249,7 +254,14 @@ struct RFB FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_XMT_STATUS = 46,
     VT_INVERT = 48,
     VT_IARU_COORDINATION = 50,
-    VT_CITATION = 52
+    VT_CITATION = 52,
+    VT_RX_POWER_MIN = 54,
+    VT_RX_POWER_MAX = 56,
+    VT_RX_REF_ANTENNA_GAIN = 58,
+    VT_RX_REF_POLARIZATION = 60,
+    VT_RX_MIN_ELEVATION = 62,
+    VT_RX_REF_BANDWIDTH = 64,
+    VT_RX_REF_CONDITIONS = 66
   };
   /// Unique identifier
   const ::flatbuffers::String *ID() const {
@@ -356,6 +368,46 @@ struct RFB FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *CITATION() const {
     return GetPointer<const ::flatbuffers::String *>(VT_CITATION);
   }
+  /// Guaranteed minimum user-received power at the output of the reference
+  /// user receiving antenna under the stated reference conditions (dBW).
+  /// 0.0 when not stated.
+  double RX_POWER_MIN() const {
+    return GetField<double>(VT_RX_POWER_MIN, 0.0);
+  }
+  /// Expected maximum user-received power at the output of the reference
+  /// user receiving antenna under the stated reference conditions (dBW).
+  /// 0.0 when not stated.
+  double RX_POWER_MAX() const {
+    return GetField<double>(VT_RX_POWER_MAX, 0.0);
+  }
+  /// Reference user receiving antenna gain for RX_POWER_MIN and
+  /// RX_POWER_MAX (dBi).
+  double RX_REF_ANTENNA_GAIN() const {
+    return GetField<double>(VT_RX_REF_ANTENNA_GAIN, 0.0);
+  }
+  /// Reference user receiving antenna polarization for RX_POWER_MIN and
+  /// RX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization
+  /// ordinal 0 is LHCP.
+  rfPolarization RX_REF_POLARIZATION() const {
+    return static_cast<rfPolarization>(GetField<int8_t>(VT_RX_REF_POLARIZATION, 6));
+  }
+  /// Minimum space-vehicle elevation angle above the user horizon for which
+  /// RX_POWER_MIN and RX_POWER_MAX apply (degrees).
+  double RX_MIN_ELEVATION() const {
+    return GetField<double>(VT_RX_MIN_ELEVATION, 0.0);
+  }
+  /// Reference receiver passband bandwidth over which RX_POWER_MIN and
+  /// RX_POWER_MAX are stated (MHz).
+  double RX_REF_BANDWIDTH() const {
+    return GetField<double>(VT_RX_REF_BANDWIDTH, 0.0);
+  }
+  /// Free-text reference conditions under which RX_POWER_MIN and
+  /// RX_POWER_MAX are stated (e.g., "near ground, worst normal
+  /// orientation"). CITATION carries the governing interface specification
+  /// document and section.
+  const ::flatbuffers::String *RX_REF_CONDITIONS() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_RX_REF_CONDITIONS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -393,6 +445,14 @@ struct RFB FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(IARU_COORDINATION()) &&
            VerifyOffset(verifier, VT_CITATION) &&
            verifier.VerifyString(CITATION()) &&
+           VerifyField<double>(verifier, VT_RX_POWER_MIN, 8) &&
+           VerifyField<double>(verifier, VT_RX_POWER_MAX, 8) &&
+           VerifyField<double>(verifier, VT_RX_REF_ANTENNA_GAIN, 8) &&
+           VerifyField<int8_t>(verifier, VT_RX_REF_POLARIZATION, 1) &&
+           VerifyField<double>(verifier, VT_RX_MIN_ELEVATION, 8) &&
+           VerifyField<double>(verifier, VT_RX_REF_BANDWIDTH, 8) &&
+           VerifyOffset(verifier, VT_RX_REF_CONDITIONS) &&
+           verifier.VerifyString(RX_REF_CONDITIONS()) &&
            verifier.EndTable();
   }
 };
@@ -476,6 +536,27 @@ struct RFBBuilder {
   void add_CITATION(::flatbuffers::Offset<::flatbuffers::String> CITATION) {
     fbb_.AddOffset(RFB::VT_CITATION, CITATION);
   }
+  void add_RX_POWER_MIN(double RX_POWER_MIN) {
+    fbb_.AddElement<double>(RFB::VT_RX_POWER_MIN, RX_POWER_MIN, 0.0);
+  }
+  void add_RX_POWER_MAX(double RX_POWER_MAX) {
+    fbb_.AddElement<double>(RFB::VT_RX_POWER_MAX, RX_POWER_MAX, 0.0);
+  }
+  void add_RX_REF_ANTENNA_GAIN(double RX_REF_ANTENNA_GAIN) {
+    fbb_.AddElement<double>(RFB::VT_RX_REF_ANTENNA_GAIN, RX_REF_ANTENNA_GAIN, 0.0);
+  }
+  void add_RX_REF_POLARIZATION(rfPolarization RX_REF_POLARIZATION) {
+    fbb_.AddElement<int8_t>(RFB::VT_RX_REF_POLARIZATION, static_cast<int8_t>(RX_REF_POLARIZATION), 6);
+  }
+  void add_RX_MIN_ELEVATION(double RX_MIN_ELEVATION) {
+    fbb_.AddElement<double>(RFB::VT_RX_MIN_ELEVATION, RX_MIN_ELEVATION, 0.0);
+  }
+  void add_RX_REF_BANDWIDTH(double RX_REF_BANDWIDTH) {
+    fbb_.AddElement<double>(RFB::VT_RX_REF_BANDWIDTH, RX_REF_BANDWIDTH, 0.0);
+  }
+  void add_RX_REF_CONDITIONS(::flatbuffers::Offset<::flatbuffers::String> RX_REF_CONDITIONS) {
+    fbb_.AddOffset(RFB::VT_RX_REF_CONDITIONS, RX_REF_CONDITIONS);
+  }
   explicit RFBBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -513,8 +594,20 @@ inline ::flatbuffers::Offset<RFB> CreateRFB(
     rfTransmitterState XMT_STATUS = rfTransmitterState_UNKNOWN,
     bool INVERT = false,
     ::flatbuffers::Offset<::flatbuffers::String> IARU_COORDINATION = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> CITATION = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> CITATION = 0,
+    double RX_POWER_MIN = 0.0,
+    double RX_POWER_MAX = 0.0,
+    double RX_REF_ANTENNA_GAIN = 0.0,
+    rfPolarization RX_REF_POLARIZATION = rfPolarization_UNKNOWN,
+    double RX_MIN_ELEVATION = 0.0,
+    double RX_REF_BANDWIDTH = 0.0,
+    ::flatbuffers::Offset<::flatbuffers::String> RX_REF_CONDITIONS = 0) {
   RFBBuilder builder_(_fbb);
+  builder_.add_RX_REF_BANDWIDTH(RX_REF_BANDWIDTH);
+  builder_.add_RX_MIN_ELEVATION(RX_MIN_ELEVATION);
+  builder_.add_RX_REF_ANTENNA_GAIN(RX_REF_ANTENNA_GAIN);
+  builder_.add_RX_POWER_MAX(RX_POWER_MAX);
+  builder_.add_RX_POWER_MIN(RX_POWER_MIN);
   builder_.add_BAUD(BAUD);
   builder_.add_EIRP(EIRP);
   builder_.add_ERP(ERP);
@@ -525,6 +618,7 @@ inline ::flatbuffers::Offset<RFB> CreateRFB(
   builder_.add_CENTER_FREQ(CENTER_FREQ);
   builder_.add_FREQ_MAX(FREQ_MAX);
   builder_.add_FREQ_MIN(FREQ_MIN);
+  builder_.add_RX_REF_CONDITIONS(RX_REF_CONDITIONS);
   builder_.add_CITATION(CITATION);
   builder_.add_IARU_COORDINATION(IARU_COORDINATION);
   builder_.add_SERVICE(SERVICE);
@@ -535,6 +629,7 @@ inline ::flatbuffers::Offset<RFB> CreateRFB(
   builder_.add_NAME(NAME);
   builder_.add_ID_ENTITY(ID_ENTITY);
   builder_.add_ID(ID);
+  builder_.add_RX_REF_POLARIZATION(RX_REF_POLARIZATION);
   builder_.add_INVERT(INVERT);
   builder_.add_XMT_STATUS(XMT_STATUS);
   builder_.add_LINK_DIRECTION(LINK_DIRECTION);
@@ -569,7 +664,14 @@ inline ::flatbuffers::Offset<RFB> CreateRFBDirect(
     rfTransmitterState XMT_STATUS = rfTransmitterState_UNKNOWN,
     bool INVERT = false,
     const char *IARU_COORDINATION = nullptr,
-    const char *CITATION = nullptr) {
+    const char *CITATION = nullptr,
+    double RX_POWER_MIN = 0.0,
+    double RX_POWER_MAX = 0.0,
+    double RX_REF_ANTENNA_GAIN = 0.0,
+    rfPolarization RX_REF_POLARIZATION = rfPolarization_UNKNOWN,
+    double RX_MIN_ELEVATION = 0.0,
+    double RX_REF_BANDWIDTH = 0.0,
+    const char *RX_REF_CONDITIONS = nullptr) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto ID_ENTITY__ = ID_ENTITY ? _fbb.CreateString(ID_ENTITY) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
@@ -579,6 +681,7 @@ inline ::flatbuffers::Offset<RFB> CreateRFBDirect(
   auto SERVICE__ = SERVICE ? _fbb.CreateString(SERVICE) : 0;
   auto IARU_COORDINATION__ = IARU_COORDINATION ? _fbb.CreateString(IARU_COORDINATION) : 0;
   auto CITATION__ = CITATION ? _fbb.CreateString(CITATION) : 0;
+  auto RX_REF_CONDITIONS__ = RX_REF_CONDITIONS ? _fbb.CreateString(RX_REF_CONDITIONS) : 0;
   return CreateRFB(
       _fbb,
       ID__,
@@ -605,7 +708,14 @@ inline ::flatbuffers::Offset<RFB> CreateRFBDirect(
       XMT_STATUS,
       INVERT,
       IARU_COORDINATION__,
-      CITATION__);
+      CITATION__,
+      RX_POWER_MIN,
+      RX_POWER_MAX,
+      RX_REF_ANTENNA_GAIN,
+      RX_REF_POLARIZATION,
+      RX_MIN_ELEVATION,
+      RX_REF_BANDWIDTH,
+      RX_REF_CONDITIONS__);
 }
 
 inline const RFB *GetRFB(const void *buf) {

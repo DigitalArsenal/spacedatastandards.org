@@ -1,5 +1,5 @@
-// Hash: 82291cccdc0e6ef66c967e72835656a1daedff73d8f659386baa6416533073ad
-// Version: 0.0.7
+// Hash: 0fd7eb69644fee76e92a0dd1b737f177d75db35f8d3051a41f99fd8f680a4467
+// Version: 0.0.8
 // -----------------------------------END_HEADER
 include "../LKS/main.fbs";
 
@@ -53,7 +53,10 @@ enum rfPolarization : byte {
   LINEAR_V,
   DUAL,
   CROSS,
-  UNKNOWN
+  UNKNOWN,
+  /// Linear polarization without a fixed horizontal or vertical axis
+  /// (e.g., an orientation-agnostic linearly polarized reference antenna).
+  LINEAR
 }
 
 /// Operational state of a single emitter.
@@ -140,6 +143,32 @@ table RFB {
   /// Attribution/citation string the source license requires this record to
   /// carry downstream.
   CITATION:string;
+  /// Guaranteed minimum user-received power at the output of the reference
+  /// user receiving antenna under the stated reference conditions (dBW).
+  /// 0.0 when not stated.
+  RX_POWER_MIN:double;
+  /// Expected maximum user-received power at the output of the reference
+  /// user receiving antenna under the stated reference conditions (dBW).
+  /// 0.0 when not stated.
+  RX_POWER_MAX:double;
+  /// Reference user receiving antenna gain for RX_POWER_MIN and
+  /// RX_POWER_MAX (dBi).
+  RX_REF_ANTENNA_GAIN:double;
+  /// Reference user receiving antenna polarization for RX_POWER_MIN and
+  /// RX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization
+  /// ordinal 0 is LHCP.
+  RX_REF_POLARIZATION:rfPolarization = UNKNOWN;
+  /// Minimum space-vehicle elevation angle above the user horizon for which
+  /// RX_POWER_MIN and RX_POWER_MAX apply (degrees).
+  RX_MIN_ELEVATION:double;
+  /// Reference receiver passband bandwidth over which RX_POWER_MIN and
+  /// RX_POWER_MAX are stated (MHz).
+  RX_REF_BANDWIDTH:double;
+  /// Free-text reference conditions under which RX_POWER_MIN and
+  /// RX_POWER_MAX are stated (e.g., "near ground, worst normal
+  /// orientation"). CITATION carries the governing interface specification
+  /// document and section.
+  RX_REF_CONDITIONS:string;
 }
 
 root_type RFB;

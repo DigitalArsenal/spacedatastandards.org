@@ -147,6 +147,38 @@ public struct RFB : IFlatbufferObject
   public ArraySegment<byte>? GetCITATIONBytes() { return __p.__vector_as_arraysegment(52); }
 #endif
   public byte[] GetCITATIONArray() { return __p.__vector_as_array<byte>(52); }
+  /// Guaranteed minimum user-received power at the output of the reference
+  /// user receiving antenna under the stated reference conditions (dBW).
+  /// 0.0 when not stated.
+  public double RX_POWER_MIN { get { int o = __p.__offset(54); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  /// Expected maximum user-received power at the output of the reference
+  /// user receiving antenna under the stated reference conditions (dBW).
+  /// 0.0 when not stated.
+  public double RX_POWER_MAX { get { int o = __p.__offset(56); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  /// Reference user receiving antenna gain for RX_POWER_MIN and
+  /// RX_POWER_MAX (dBi).
+  public double RX_REF_ANTENNA_GAIN { get { int o = __p.__offset(58); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  /// Reference user receiving antenna polarization for RX_POWER_MIN and
+  /// RX_POWER_MAX. Defaulted to UNKNOWN explicitly because rfPolarization
+  /// ordinal 0 is LHCP.
+  public rfPolarization RX_REF_POLARIZATION { get { int o = __p.__offset(60); return o != 0 ? (rfPolarization)__p.bb.GetSbyte(o + __p.bb_pos) : rfPolarization.UNKNOWN; } }
+  /// Minimum space-vehicle elevation angle above the user horizon for which
+  /// RX_POWER_MIN and RX_POWER_MAX apply (degrees).
+  public double RX_MIN_ELEVATION { get { int o = __p.__offset(62); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  /// Reference receiver passband bandwidth over which RX_POWER_MIN and
+  /// RX_POWER_MAX are stated (MHz).
+  public double RX_REF_BANDWIDTH { get { int o = __p.__offset(64); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  /// Free-text reference conditions under which RX_POWER_MIN and
+  /// RX_POWER_MAX are stated (e.g., "near ground, worst normal
+  /// orientation"). CITATION carries the governing interface specification
+  /// document and section.
+  public string RX_REF_CONDITIONS { get { int o = __p.__offset(66); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetRX_REF_CONDITIONSBytes() { return __p.__vector_as_span<byte>(66, 1); }
+#else
+  public ArraySegment<byte>? GetRX_REF_CONDITIONSBytes() { return __p.__vector_as_arraysegment(66); }
+#endif
+  public byte[] GetRX_REF_CONDITIONSArray() { return __p.__vector_as_array<byte>(66); }
 
   public static Offset<RFB> CreateRFB(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -173,8 +205,20 @@ public struct RFB : IFlatbufferObject
       rfTransmitterState XMT_STATUS = rfTransmitterState.UNKNOWN,
       bool INVERT = false,
       StringOffset IARU_COORDINATIONOffset = default(StringOffset),
-      StringOffset CITATIONOffset = default(StringOffset)) {
-    builder.StartTable(25);
+      StringOffset CITATIONOffset = default(StringOffset),
+      double RX_POWER_MIN = 0.0,
+      double RX_POWER_MAX = 0.0,
+      double RX_REF_ANTENNA_GAIN = 0.0,
+      rfPolarization RX_REF_POLARIZATION = rfPolarization.UNKNOWN,
+      double RX_MIN_ELEVATION = 0.0,
+      double RX_REF_BANDWIDTH = 0.0,
+      StringOffset RX_REF_CONDITIONSOffset = default(StringOffset)) {
+    builder.StartTable(32);
+    RFB.AddRX_REF_BANDWIDTH(builder, RX_REF_BANDWIDTH);
+    RFB.AddRX_MIN_ELEVATION(builder, RX_MIN_ELEVATION);
+    RFB.AddRX_REF_ANTENNA_GAIN(builder, RX_REF_ANTENNA_GAIN);
+    RFB.AddRX_POWER_MAX(builder, RX_POWER_MAX);
+    RFB.AddRX_POWER_MIN(builder, RX_POWER_MIN);
     RFB.AddBAUD(builder, BAUD);
     RFB.AddEIRP(builder, EIRP);
     RFB.AddERP(builder, ERP);
@@ -185,6 +229,7 @@ public struct RFB : IFlatbufferObject
     RFB.AddCENTER_FREQ(builder, CENTER_FREQ);
     RFB.AddFREQ_MAX(builder, FREQ_MAX);
     RFB.AddFREQ_MIN(builder, FREQ_MIN);
+    RFB.AddRX_REF_CONDITIONS(builder, RX_REF_CONDITIONSOffset);
     RFB.AddCITATION(builder, CITATIONOffset);
     RFB.AddIARU_COORDINATION(builder, IARU_COORDINATIONOffset);
     RFB.AddSERVICE(builder, SERVICEOffset);
@@ -195,6 +240,7 @@ public struct RFB : IFlatbufferObject
     RFB.AddNAME(builder, NAMEOffset);
     RFB.AddID_ENTITY(builder, ID_ENTITYOffset);
     RFB.AddID(builder, IDOffset);
+    RFB.AddRX_REF_POLARIZATION(builder, RX_REF_POLARIZATION);
     RFB.AddINVERT(builder, INVERT);
     RFB.AddXMT_STATUS(builder, XMT_STATUS);
     RFB.AddLINK_DIRECTION(builder, LINK_DIRECTION);
@@ -203,7 +249,7 @@ public struct RFB : IFlatbufferObject
     return RFB.EndRFB(builder);
   }
 
-  public static void StartRFB(FlatBufferBuilder builder) { builder.StartTable(25); }
+  public static void StartRFB(FlatBufferBuilder builder) { builder.StartTable(32); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddID_ENTITY(FlatBufferBuilder builder, StringOffset ID_ENTITYOffset) { builder.AddOffset(1, ID_ENTITYOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(2, NAMEOffset.Value, 0); }
@@ -229,6 +275,13 @@ public struct RFB : IFlatbufferObject
   public static void AddINVERT(FlatBufferBuilder builder, bool INVERT) { builder.AddBool(22, INVERT, false); }
   public static void AddIARU_COORDINATION(FlatBufferBuilder builder, StringOffset IARU_COORDINATIONOffset) { builder.AddOffset(23, IARU_COORDINATIONOffset.Value, 0); }
   public static void AddCITATION(FlatBufferBuilder builder, StringOffset CITATIONOffset) { builder.AddOffset(24, CITATIONOffset.Value, 0); }
+  public static void AddRX_POWER_MIN(FlatBufferBuilder builder, double RX_POWER_MIN) { builder.AddDouble(25, RX_POWER_MIN, 0.0); }
+  public static void AddRX_POWER_MAX(FlatBufferBuilder builder, double RX_POWER_MAX) { builder.AddDouble(26, RX_POWER_MAX, 0.0); }
+  public static void AddRX_REF_ANTENNA_GAIN(FlatBufferBuilder builder, double RX_REF_ANTENNA_GAIN) { builder.AddDouble(27, RX_REF_ANTENNA_GAIN, 0.0); }
+  public static void AddRX_REF_POLARIZATION(FlatBufferBuilder builder, rfPolarization RX_REF_POLARIZATION) { builder.AddSbyte(28, (sbyte)RX_REF_POLARIZATION, 6); }
+  public static void AddRX_MIN_ELEVATION(FlatBufferBuilder builder, double RX_MIN_ELEVATION) { builder.AddDouble(29, RX_MIN_ELEVATION, 0.0); }
+  public static void AddRX_REF_BANDWIDTH(FlatBufferBuilder builder, double RX_REF_BANDWIDTH) { builder.AddDouble(30, RX_REF_BANDWIDTH, 0.0); }
+  public static void AddRX_REF_CONDITIONS(FlatBufferBuilder builder, StringOffset RX_REF_CONDITIONSOffset) { builder.AddOffset(31, RX_REF_CONDITIONSOffset.Value, 0); }
   public static Offset<RFB> EndRFB(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<RFB>(o);
@@ -266,6 +319,13 @@ public struct RFB : IFlatbufferObject
     _o.INVERT = this.INVERT;
     _o.IARU_COORDINATION = this.IARU_COORDINATION;
     _o.CITATION = this.CITATION;
+    _o.RX_POWER_MIN = this.RX_POWER_MIN;
+    _o.RX_POWER_MAX = this.RX_POWER_MAX;
+    _o.RX_REF_ANTENNA_GAIN = this.RX_REF_ANTENNA_GAIN;
+    _o.RX_REF_POLARIZATION = this.RX_REF_POLARIZATION;
+    _o.RX_MIN_ELEVATION = this.RX_MIN_ELEVATION;
+    _o.RX_REF_BANDWIDTH = this.RX_REF_BANDWIDTH;
+    _o.RX_REF_CONDITIONS = this.RX_REF_CONDITIONS;
   }
   public static Offset<RFB> Pack(FlatBufferBuilder builder, RFBT _o) {
     if (_o == null) return default(Offset<RFB>);
@@ -278,6 +338,7 @@ public struct RFB : IFlatbufferObject
     var _SERVICE = _o.SERVICE == null ? default(StringOffset) : builder.CreateString(_o.SERVICE);
     var _IARU_COORDINATION = _o.IARU_COORDINATION == null ? default(StringOffset) : builder.CreateString(_o.IARU_COORDINATION);
     var _CITATION = _o.CITATION == null ? default(StringOffset) : builder.CreateString(_o.CITATION);
+    var _RX_REF_CONDITIONS = _o.RX_REF_CONDITIONS == null ? default(StringOffset) : builder.CreateString(_o.RX_REF_CONDITIONS);
     return CreateRFB(
       builder,
       _ID,
@@ -304,7 +365,14 @@ public struct RFB : IFlatbufferObject
       _o.XMT_STATUS,
       _o.INVERT,
       _IARU_COORDINATION,
-      _CITATION);
+      _CITATION,
+      _o.RX_POWER_MIN,
+      _o.RX_POWER_MAX,
+      _o.RX_REF_ANTENNA_GAIN,
+      _o.RX_REF_POLARIZATION,
+      _o.RX_MIN_ELEVATION,
+      _o.RX_REF_BANDWIDTH,
+      _RX_REF_CONDITIONS);
   }
 }
 
@@ -335,6 +403,13 @@ public class RFBT
   public bool INVERT { get; set; }
   public string IARU_COORDINATION { get; set; }
   public string CITATION { get; set; }
+  public double RX_POWER_MIN { get; set; }
+  public double RX_POWER_MAX { get; set; }
+  public double RX_REF_ANTENNA_GAIN { get; set; }
+  public rfPolarization RX_REF_POLARIZATION { get; set; }
+  public double RX_MIN_ELEVATION { get; set; }
+  public double RX_REF_BANDWIDTH { get; set; }
+  public string RX_REF_CONDITIONS { get; set; }
 
   public RFBT() {
     this.ID = null;
@@ -362,6 +437,13 @@ public class RFBT
     this.INVERT = false;
     this.IARU_COORDINATION = null;
     this.CITATION = null;
+    this.RX_POWER_MIN = 0.0;
+    this.RX_POWER_MAX = 0.0;
+    this.RX_REF_ANTENNA_GAIN = 0.0;
+    this.RX_REF_POLARIZATION = rfPolarization.UNKNOWN;
+    this.RX_MIN_ELEVATION = 0.0;
+    this.RX_REF_BANDWIDTH = 0.0;
+    this.RX_REF_CONDITIONS = null;
   }
   public static RFBT DeserializeFromBinary(byte[] fbBuffer) {
     return RFB.GetRootAsRFB(new ByteBuffer(fbBuffer)).UnPack();
@@ -404,6 +486,13 @@ static public class RFBVerify
       && verifier.VerifyField(tablePos, 48 /*INVERT*/, 1 /*bool*/, 1, false)
       && verifier.VerifyString(tablePos, 50 /*IARU_COORDINATION*/, false)
       && verifier.VerifyString(tablePos, 52 /*CITATION*/, false)
+      && verifier.VerifyField(tablePos, 54 /*RX_POWER_MIN*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 56 /*RX_POWER_MAX*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 58 /*RX_REF_ANTENNA_GAIN*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 60 /*RX_REF_POLARIZATION*/, 1 /*rfPolarization*/, 1, false)
+      && verifier.VerifyField(tablePos, 62 /*RX_MIN_ELEVATION*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 64 /*RX_REF_BANDWIDTH*/, 8 /*double*/, 8, false)
+      && verifier.VerifyString(tablePos, 66 /*RX_REF_CONDITIONS*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }
