@@ -357,6 +357,84 @@ class _ocmStepSelectionReader extends fb.Reader<ocmStepSelection> {
       ocmStepSelection.fromValue(const fb.Uint8Reader().read(bc, offset));
 }
 
+///  Whether the drag atmosphere co-rotates with the central body. Append new
+///  values only.
+enum ocmAtmosphereRotation {
+  UNSPECIFIED(0),
+  NON_ROTATING(1),
+  COROTATING(2);
+
+  final int value;
+  const ocmAtmosphereRotation(this.value);
+
+  factory ocmAtmosphereRotation.fromValue(int value) {
+    switch (value) {
+      case 0: return ocmAtmosphereRotation.UNSPECIFIED;
+      case 1: return ocmAtmosphereRotation.NON_ROTATING;
+      case 2: return ocmAtmosphereRotation.COROTATING;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static ocmAtmosphereRotation? _createOrNull(int? value) =>
+      value == null ? null : ocmAtmosphereRotation.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 2;
+  static const fb.Reader<ocmAtmosphereRotation> reader = _ocmAtmosphereRotationReader();
+}
+
+class _ocmAtmosphereRotationReader extends fb.Reader<ocmAtmosphereRotation> {
+  const _ocmAtmosphereRotationReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  ocmAtmosphereRotation read(fb.BufferContext bc, int offset) =>
+      ocmAtmosphereRotation.fromValue(const fb.Uint8Reader().read(bc, offset));
+}
+
+///  Empirical horizontal neutral-wind model added to the drag relative velocity
+///  (consumed by FFM's plugin_set_drag_options). Append new values only.
+enum ocmHorizontalWindModel {
+  UNSPECIFIED(0),
+  NONE(1),
+  HWM14_QUIET(2),
+  HWM14_TOTAL(3);
+
+  final int value;
+  const ocmHorizontalWindModel(this.value);
+
+  factory ocmHorizontalWindModel.fromValue(int value) {
+    switch (value) {
+      case 0: return ocmHorizontalWindModel.UNSPECIFIED;
+      case 1: return ocmHorizontalWindModel.NONE;
+      case 2: return ocmHorizontalWindModel.HWM14_QUIET;
+      case 3: return ocmHorizontalWindModel.HWM14_TOTAL;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static ocmHorizontalWindModel? _createOrNull(int? value) =>
+      value == null ? null : ocmHorizontalWindModel.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 3;
+  static const fb.Reader<ocmHorizontalWindModel> reader = _ocmHorizontalWindModelReader();
+}
+
+class _ocmHorizontalWindModelReader extends fb.Reader<ocmHorizontalWindModel> {
+  const _ocmHorizontalWindModelReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  ocmHorizontalWindModel read(fb.BufferContext bc, int offset) =>
+      ocmHorizontalWindModel.fromValue(const fb.Uint8Reader().read(bc, offset));
+}
+
 ///  Estimator class that produced an orbit-determination solution
 ///  (batch-vs-filter provenance).
 enum estimatorCategory {
@@ -2388,10 +2466,25 @@ class Perturbations {
   ///  stated.
   int get REDUCTION_THEORY_TERMS => const fb.Uint16Reader().vTableGet(_bc, _bcOffset, 96, 0);
   int get reductionTheoryTerms => REDUCTION_THEORY_TERMS;
+  ///  Harris-Priester atmospheric density diurnal-bulge cosine exponent n
+  ///  (dimensionless, typically 2 for low-inclination orbits through 6 for
+  ///  polar orbits; FFM default 4 when unstated). NaN when not stated.
+  double get HARRIS_PRIESTER_EXPONENT => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 98, double.nan);
+  double get harrisPriesterExponent => HARRIS_PRIESTER_EXPONENT;
+  ///  Whether the drag atmosphere co-rotates with the central body (consumed by
+  ///  FFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default
+  ///  (co-rotating for FFM).
+  ocmAtmosphereRotation get DRAG_COROTATING_ATMOSPHERE => ocmAtmosphereRotation.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 100, 0));
+  ocmAtmosphereRotation get dragCorotatingAtmosphere => DRAG_COROTATING_ATMOSPHERE;
+  ///  Empirical horizontal neutral-wind model added to the drag relative
+  ///  velocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses
+  ///  the propagator's default (no wind for FFM).
+  ocmHorizontalWindModel get HORIZONTAL_WIND_MODEL => ocmHorizontalWindModel.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 102, 0));
+  ocmHorizontalWindModel get horizontalWindModel => HORIZONTAL_WIND_MODEL;
 
   @override
   String toString() {
-    return 'Perturbations{COMMENT: ${COMMENT}, atmosphericModel: ${atmosphericModel}, gravityModel: ${gravityModel}, gravityDegree: ${gravityDegree}, gravityOrder: ${gravityOrder}, GM: ${GM}, nBodyPerturbations: ${nBodyPerturbations}, oceanTidesModel: ${oceanTidesModel}, solidTidesModel: ${solidTidesModel}, atmosphericTidesModel: ${atmosphericTidesModel}, geopotentialModel: ${geopotentialModel}, solarRadPressure: ${solarRadPressure}, ALBEDO: ${ALBEDO}, THERMAL: ${THERMAL}, RELATIVITY: ${RELATIVITY}, atmosphericDrag: ${atmosphericDrag}, fixedGeomagKp: ${fixedGeomagKp}, fixedF10p7: ${fixedF10p7}, fixedF10p7Mean: ${fixedF10p7Mean}, fixedGeomagAp: ${fixedGeomagAp}, atmosphericModelName: ${atmosphericModelName}, equatorialRadius: ${equatorialRadius}, centralBodyRotation: ${centralBodyRotation}, oblateFlattening: ${oblateFlattening}, reductionTheory: ${reductionTheory}, albedoGridSize: ${albedoGridSize}, shadowModel: ${shadowModel}, shadowBodies: ${shadowBodies}, swDataSource: ${swDataSource}, swDataEpoch: ${swDataEpoch}, swInterpMethod: ${swInterpMethod}, fixedGeomagDst: ${fixedGeomagDst}, fixedM10p7: ${fixedM10p7}, fixedM10p7Mean: ${fixedM10p7Mean}, fixedS10p7: ${fixedS10p7}, fixedS10p7Mean: ${fixedS10p7Mean}, fixedY10p7: ${fixedY10p7}, fixedY10p7Mean: ${fixedY10p7Mean}, maximumTesseralDegree: ${maximumTesseralDegree}, maximumZonalDegree: ${maximumZonalDegree}, weatherSource: ${weatherSource}, densityCorrection: ${densityCorrection}, densityCorrectionCid: ${densityCorrectionCid}, spaceWeather: ${spaceWeather}, densityCorrectionNodeTimesMs: ${densityCorrectionNodeTimesMs}, densityCorrectionLogDensityScaleDimensionless: ${densityCorrectionLogDensityScaleDimensionless}, reductionTheoryTerms: ${reductionTheoryTerms}}';
+    return 'Perturbations{COMMENT: ${COMMENT}, atmosphericModel: ${atmosphericModel}, gravityModel: ${gravityModel}, gravityDegree: ${gravityDegree}, gravityOrder: ${gravityOrder}, GM: ${GM}, nBodyPerturbations: ${nBodyPerturbations}, oceanTidesModel: ${oceanTidesModel}, solidTidesModel: ${solidTidesModel}, atmosphericTidesModel: ${atmosphericTidesModel}, geopotentialModel: ${geopotentialModel}, solarRadPressure: ${solarRadPressure}, ALBEDO: ${ALBEDO}, THERMAL: ${THERMAL}, RELATIVITY: ${RELATIVITY}, atmosphericDrag: ${atmosphericDrag}, fixedGeomagKp: ${fixedGeomagKp}, fixedF10p7: ${fixedF10p7}, fixedF10p7Mean: ${fixedF10p7Mean}, fixedGeomagAp: ${fixedGeomagAp}, atmosphericModelName: ${atmosphericModelName}, equatorialRadius: ${equatorialRadius}, centralBodyRotation: ${centralBodyRotation}, oblateFlattening: ${oblateFlattening}, reductionTheory: ${reductionTheory}, albedoGridSize: ${albedoGridSize}, shadowModel: ${shadowModel}, shadowBodies: ${shadowBodies}, swDataSource: ${swDataSource}, swDataEpoch: ${swDataEpoch}, swInterpMethod: ${swInterpMethod}, fixedGeomagDst: ${fixedGeomagDst}, fixedM10p7: ${fixedM10p7}, fixedM10p7Mean: ${fixedM10p7Mean}, fixedS10p7: ${fixedS10p7}, fixedS10p7Mean: ${fixedS10p7Mean}, fixedY10p7: ${fixedY10p7}, fixedY10p7Mean: ${fixedY10p7Mean}, maximumTesseralDegree: ${maximumTesseralDegree}, maximumZonalDegree: ${maximumZonalDegree}, weatherSource: ${weatherSource}, densityCorrection: ${densityCorrection}, densityCorrectionCid: ${densityCorrectionCid}, spaceWeather: ${spaceWeather}, densityCorrectionNodeTimesMs: ${densityCorrectionNodeTimesMs}, densityCorrectionLogDensityScaleDimensionless: ${densityCorrectionLogDensityScaleDimensionless}, reductionTheoryTerms: ${reductionTheoryTerms}, harrisPriesterExponent: ${harrisPriesterExponent}, dragCorotatingAtmosphere: ${dragCorotatingAtmosphere}, horizontalWindModel: ${horizontalWindModel}}';
   }
 }
 
@@ -2409,7 +2502,7 @@ class PerturbationsBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(47);
+    fbBuilder.startTable(50);
   }
 
   int addCommentOffset(int? offset) {
@@ -2600,6 +2693,18 @@ class PerturbationsBuilder {
     fbBuilder.addUint16(46, REDUCTION_THEORY_TERMS);
     return fbBuilder.offset;
   }
+  int addHarrisPriesterExponent(double? HARRIS_PRIESTER_EXPONENT) {
+    fbBuilder.addFloat64(47, HARRIS_PRIESTER_EXPONENT);
+    return fbBuilder.offset;
+  }
+  int addDragCorotatingAtmosphere(ocmAtmosphereRotation? DRAG_COROTATING_ATMOSPHERE) {
+    fbBuilder.addUint8(48, DRAG_COROTATING_ATMOSPHERE?.value);
+    return fbBuilder.offset;
+  }
+  int addHorizontalWindModel(ocmHorizontalWindModel? HORIZONTAL_WIND_MODEL) {
+    fbBuilder.addUint8(49, HORIZONTAL_WIND_MODEL?.value);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -2654,6 +2759,9 @@ class PerturbationsObjectBuilder extends fb.ObjectBuilder {
   final List<int>? _DENSITY_CORRECTION_NODE_TIMES_MS;
   final List<double>? _DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS;
   final int? _REDUCTION_THEORY_TERMS;
+  final double? _HARRIS_PRIESTER_EXPONENT;
+  final ocmAtmosphereRotation? _DRAG_COROTATING_ATMOSPHERE;
+  final ocmHorizontalWindModel? _HORIZONTAL_WIND_MODEL;
 
   PerturbationsObjectBuilder({
     List<String>? COMMENT,
@@ -2745,6 +2853,12 @@ class PerturbationsObjectBuilder extends fb.ObjectBuilder {
     List<double>? densityCorrectionLogDensityScaleDimensionless,
     int? REDUCTION_THEORY_TERMS,
     int? reductionTheoryTerms,
+    double? HARRIS_PRIESTER_EXPONENT,
+    double? harrisPriesterExponent,
+    ocmAtmosphereRotation? DRAG_COROTATING_ATMOSPHERE,
+    ocmAtmosphereRotation? dragCorotatingAtmosphere,
+    ocmHorizontalWindModel? HORIZONTAL_WIND_MODEL,
+    ocmHorizontalWindModel? horizontalWindModel,
   })
       : _COMMENT = COMMENT,
         _ATMOSPHERIC_MODEL = atmosphericModel ?? ATMOSPHERIC_MODEL,
@@ -2792,7 +2906,10 @@ class PerturbationsObjectBuilder extends fb.ObjectBuilder {
         _SPACE_WEATHER = spaceWeather ?? SPACE_WEATHER,
         _DENSITY_CORRECTION_NODE_TIMES_MS = densityCorrectionNodeTimesMs ?? DENSITY_CORRECTION_NODE_TIMES_MS,
         _DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS = densityCorrectionLogDensityScaleDimensionless ?? DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS,
-        _REDUCTION_THEORY_TERMS = reductionTheoryTerms ?? REDUCTION_THEORY_TERMS;
+        _REDUCTION_THEORY_TERMS = reductionTheoryTerms ?? REDUCTION_THEORY_TERMS,
+        _HARRIS_PRIESTER_EXPONENT = harrisPriesterExponent ?? HARRIS_PRIESTER_EXPONENT,
+        _DRAG_COROTATING_ATMOSPHERE = dragCorotatingAtmosphere ?? DRAG_COROTATING_ATMOSPHERE,
+        _HORIZONTAL_WIND_MODEL = horizontalWindModel ?? HORIZONTAL_WIND_MODEL;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -2844,7 +2961,7 @@ class PerturbationsObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeListInt64(_DENSITY_CORRECTION_NODE_TIMES_MS!);
     final int? DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESSOffset = _DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS == null ? null
         : fbBuilder.writeListFloat64(_DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS!);
-    fbBuilder.startTable(47);
+    fbBuilder.startTable(50);
     fbBuilder.addOffset(0, COMMENTOffset);
     fbBuilder.addOffset(1, ATMOSPHERIC_MODELOffset);
     fbBuilder.addOffset(2, GRAVITY_MODELOffset);
@@ -2892,6 +3009,9 @@ class PerturbationsObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(44, DENSITY_CORRECTION_NODE_TIMES_MSOffset);
     fbBuilder.addOffset(45, DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESSOffset);
     fbBuilder.addUint16(46, _REDUCTION_THEORY_TERMS);
+    fbBuilder.addFloat64(47, _HARRIS_PRIESTER_EXPONENT);
+    fbBuilder.addUint8(48, _DRAG_COROTATING_ATMOSPHERE?.value);
+    fbBuilder.addUint8(49, _HORIZONTAL_WIND_MODEL?.value);
     return fbBuilder.endTable();
   }
 
@@ -4505,10 +4625,10 @@ class OCMSeedSetObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
-///  Settings of the numerical integrator that made a solution, as a legacy SP
-///  Vector/Covariance Message states them (SDS addition: CCSDS 502.0-B-3 has no
-///  integrator keywords). Present only on a message made from such a message;
-///  a reader of any other message treats it as absent.
+///  Settings of the numerical integrator that made or propagates a solution
+///  (SDS addition: CCSDS 502.0-B-3 has no integrator keywords). Legacy SP
+///  Vector/Covariance Message fields sit first; ALGORITHM carries the typed
+///  numerical scheme ($PCF pcfIntegratorAlgorithm) for STK HPOP and FFM.
 class OCMIntegrator {
   OCMIntegrator._(this._bc, this._bcOffset);
   factory OCMIntegrator(List<int> bytes) {
@@ -4545,10 +4665,14 @@ class OCMIntegrator {
   ///  stated.
   double get ERROR_CONTROL => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
   double get errorControl => ERROR_CONTROL;
+  ///  Numerical integration algorithm (reusing $PCF's pcfIntegratorAlgorithm
+  ///  for STK HPOP / FFM schemes such as RK4, RK78, DOPRI5, DOPRI853,
+  ///  GAUSS_JACKSON_8, BS). UNSPECIFIED when not stated.
+  pcfIntegratorAlgorithm get ALGORITHM => pcfIntegratorAlgorithm.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 20, 0));
 
   @override
   String toString() {
-    return 'OCMIntegrator{MODE: ${MODE}, coordinateSystem: ${coordinateSystem}, PARTIALS: ${PARTIALS}, stepMode: ${stepMode}, fixedStep: ${fixedStep}, stepSizeSelection: ${stepSizeSelection}, initialStepSeconds: ${initialStepSeconds}, errorControl: ${errorControl}}';
+    return 'OCMIntegrator{MODE: ${MODE}, coordinateSystem: ${coordinateSystem}, PARTIALS: ${PARTIALS}, stepMode: ${stepMode}, fixedStep: ${fixedStep}, stepSizeSelection: ${stepSizeSelection}, initialStepSeconds: ${initialStepSeconds}, errorControl: ${errorControl}, ALGORITHM: ${ALGORITHM}}';
   }
 }
 
@@ -4566,7 +4690,7 @@ class OCMIntegratorBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(8);
+    fbBuilder.startTable(9);
   }
 
   int addMode(ocmIntegratorMode? MODE) {
@@ -4601,6 +4725,10 @@ class OCMIntegratorBuilder {
     fbBuilder.addFloat64(7, ERROR_CONTROL);
     return fbBuilder.offset;
   }
+  int addAlgorithm(pcfIntegratorAlgorithm? ALGORITHM) {
+    fbBuilder.addUint8(8, ALGORITHM?.value);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -4616,6 +4744,7 @@ class OCMIntegratorObjectBuilder extends fb.ObjectBuilder {
   final ocmStepSelection? _STEP_SIZE_SELECTION;
   final double? _INITIAL_STEP_SECONDS;
   final double? _ERROR_CONTROL;
+  final pcfIntegratorAlgorithm? _ALGORITHM;
 
   OCMIntegratorObjectBuilder({
     ocmIntegratorMode? MODE,
@@ -4632,6 +4761,7 @@ class OCMIntegratorObjectBuilder extends fb.ObjectBuilder {
     double? initialStepSeconds,
     double? ERROR_CONTROL,
     double? errorControl,
+    pcfIntegratorAlgorithm? ALGORITHM,
   })
       : _MODE = MODE,
         _COORDINATE_SYSTEM = coordinateSystem ?? COORDINATE_SYSTEM,
@@ -4640,12 +4770,13 @@ class OCMIntegratorObjectBuilder extends fb.ObjectBuilder {
         _FIXED_STEP = fixedStep ?? FIXED_STEP,
         _STEP_SIZE_SELECTION = stepSizeSelection ?? STEP_SIZE_SELECTION,
         _INITIAL_STEP_SECONDS = initialStepSeconds ?? INITIAL_STEP_SECONDS,
-        _ERROR_CONTROL = errorControl ?? ERROR_CONTROL;
+        _ERROR_CONTROL = errorControl ?? ERROR_CONTROL,
+        _ALGORITHM = ALGORITHM;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
-    fbBuilder.startTable(8);
+    fbBuilder.startTable(9);
     fbBuilder.addUint8(0, _MODE?.value);
     fbBuilder.addUint8(1, _COORDINATE_SYSTEM?.value);
     fbBuilder.addUint8(2, _PARTIALS?.value);
@@ -4654,6 +4785,7 @@ class OCMIntegratorObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addUint8(5, _STEP_SIZE_SELECTION?.value);
     fbBuilder.addFloat64(6, _INITIAL_STEP_SECONDS);
     fbBuilder.addFloat64(7, _ERROR_CONTROL);
+    fbBuilder.addUint8(8, _ALGORITHM?.value);
     return fbBuilder.endTable();
   }
 

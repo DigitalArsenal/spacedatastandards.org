@@ -17,10 +17,10 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 
 /**
- * Settings of the numerical integrator that made a solution, as a legacy SP
- * Vector/Covariance Message states them (SDS addition: CCSDS 502.0-B-3 has no
- * integrator keywords). Present only on a message made from such a message;
- * a reader of any other message treats it as absent.
+ * Settings of the numerical integrator that made or propagates a solution
+ * (SDS addition: CCSDS 502.0-B-3 has no integrator keywords). Legacy SP
+ * Vector/Covariance Message fields sit first; ALGORITHM carries the typed
+ * numerical scheme ($PCF pcfIntegratorAlgorithm) for STK HPOP and FFM.
  */
 @SuppressWarnings("unused")
 public final class OCMIntegrator extends com.google.flatbuffers.Table {
@@ -64,6 +64,12 @@ public final class OCMIntegrator extends com.google.flatbuffers.Table {
    * stated.
    */
   public double ERROR_CONTROL() { int o = __offset(18); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Numerical integration algorithm (reusing $PCF's pcfIntegratorAlgorithm
+   * for STK HPOP / FFM schemes such as RK4, RK78, DOPRI5, DOPRI853,
+   * GAUSS_JACKSON_8, BS). UNSPECIFIED when not stated.
+   */
+  public int ALGORITHM() { int o = __offset(20); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
 
   public static int createOCMIntegrator(FlatBufferBuilder builder,
       int MODE,
@@ -73,10 +79,12 @@ public final class OCMIntegrator extends com.google.flatbuffers.Table {
       boolean FIXED_STEP,
       int STEP_SIZE_SELECTION,
       double INITIAL_STEP_SECONDS,
-      double ERROR_CONTROL) {
-    builder.startTable(8);
+      double ERROR_CONTROL,
+      int ALGORITHM) {
+    builder.startTable(9);
     OCMIntegrator.addErrorControl(builder, ERROR_CONTROL);
     OCMIntegrator.addInitialStepSeconds(builder, INITIAL_STEP_SECONDS);
+    OCMIntegrator.addAlgorithm(builder, ALGORITHM);
     OCMIntegrator.addStepSizeSelection(builder, STEP_SIZE_SELECTION);
     OCMIntegrator.addFixedStep(builder, FIXED_STEP);
     OCMIntegrator.addStepMode(builder, STEP_MODE);
@@ -86,7 +94,7 @@ public final class OCMIntegrator extends com.google.flatbuffers.Table {
     return OCMIntegrator.endOCMIntegrator(builder);
   }
 
-  public static void startOCMIntegrator(FlatBufferBuilder builder) { builder.startTable(8); }
+  public static void startOCMIntegrator(FlatBufferBuilder builder) { builder.startTable(9); }
   public static void addMode(FlatBufferBuilder builder, int MODE) { builder.addByte(0, (byte) MODE, (byte) 0); }
   public static void addCoordinateSystem(FlatBufferBuilder builder, int COORDINATE_SYSTEM) { builder.addByte(1, (byte) COORDINATE_SYSTEM, (byte) 0); }
   public static void addPartials(FlatBufferBuilder builder, int PARTIALS) { builder.addByte(2, (byte) PARTIALS, (byte) 0); }
@@ -95,6 +103,7 @@ public final class OCMIntegrator extends com.google.flatbuffers.Table {
   public static void addStepSizeSelection(FlatBufferBuilder builder, int STEP_SIZE_SELECTION) { builder.addByte(5, (byte) STEP_SIZE_SELECTION, (byte) 0); }
   public static void addInitialStepSeconds(FlatBufferBuilder builder, double INITIAL_STEP_SECONDS) { builder.addDouble(6, INITIAL_STEP_SECONDS, Double.NaN); }
   public static void addErrorControl(FlatBufferBuilder builder, double ERROR_CONTROL) { builder.addDouble(7, ERROR_CONTROL, Double.NaN); }
+  public static void addAlgorithm(FlatBufferBuilder builder, int ALGORITHM) { builder.addByte(8, (byte) ALGORITHM, (byte) 0); }
   public static int endOCMIntegrator(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

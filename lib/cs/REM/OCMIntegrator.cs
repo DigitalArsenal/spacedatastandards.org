@@ -6,10 +6,10 @@ using global::System;
 using global::System.Collections.Generic;
 using global::Google.FlatBuffers;
 
-/// Settings of the numerical integrator that made a solution, as a legacy SP
-/// Vector/Covariance Message states them (SDS addition: CCSDS 502.0-B-3 has no
-/// integrator keywords). Present only on a message made from such a message;
-/// a reader of any other message treats it as absent.
+/// Settings of the numerical integrator that made or propagates a solution
+/// (SDS addition: CCSDS 502.0-B-3 has no integrator keywords). Legacy SP
+/// Vector/Covariance Message fields sit first; ALGORITHM carries the typed
+/// numerical scheme ($PCF pcfIntegratorAlgorithm) for STK HPOP and FFM.
 public struct OCMIntegrator : IFlatbufferObject
 {
   private Table __p;
@@ -38,6 +38,10 @@ public struct OCMIntegrator : IFlatbufferObject
   /// ERROR CONTROL, dimensionless, as the SP integrator takes it. NaN when not
   /// stated.
   public double ERROR_CONTROL { get { int o = __p.__offset(18); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Numerical integration algorithm (reusing $PCF's pcfIntegratorAlgorithm
+  /// for STK HPOP / FFM schemes such as RK4, RK78, DOPRI5, DOPRI853,
+  /// GAUSS_JACKSON_8, BS). UNSPECIFIED when not stated.
+  public pcfIntegratorAlgorithm ALGORITHM { get { int o = __p.__offset(20); return o != 0 ? (pcfIntegratorAlgorithm)__p.bb.Get(o + __p.bb_pos) : pcfIntegratorAlgorithm.UNSPECIFIED; } }
 
   public static Offset<OCMIntegrator> CreateOCMIntegrator(FlatBufferBuilder builder,
       ocmIntegratorMode MODE = ocmIntegratorMode.UNSPECIFIED,
@@ -47,10 +51,12 @@ public struct OCMIntegrator : IFlatbufferObject
       bool FIXED_STEP = false,
       ocmStepSelection STEP_SIZE_SELECTION = ocmStepSelection.UNSPECIFIED,
       double INITIAL_STEP_SECONDS = Double.NaN,
-      double ERROR_CONTROL = Double.NaN) {
-    builder.StartTable(8);
+      double ERROR_CONTROL = Double.NaN,
+      pcfIntegratorAlgorithm ALGORITHM = pcfIntegratorAlgorithm.UNSPECIFIED) {
+    builder.StartTable(9);
     OCMIntegrator.AddERROR_CONTROL(builder, ERROR_CONTROL);
     OCMIntegrator.AddINITIAL_STEP_SECONDS(builder, INITIAL_STEP_SECONDS);
+    OCMIntegrator.AddALGORITHM(builder, ALGORITHM);
     OCMIntegrator.AddSTEP_SIZE_SELECTION(builder, STEP_SIZE_SELECTION);
     OCMIntegrator.AddFIXED_STEP(builder, FIXED_STEP);
     OCMIntegrator.AddSTEP_MODE(builder, STEP_MODE);
@@ -60,7 +66,7 @@ public struct OCMIntegrator : IFlatbufferObject
     return OCMIntegrator.EndOCMIntegrator(builder);
   }
 
-  public static void StartOCMIntegrator(FlatBufferBuilder builder) { builder.StartTable(8); }
+  public static void StartOCMIntegrator(FlatBufferBuilder builder) { builder.StartTable(9); }
   public static void AddMODE(FlatBufferBuilder builder, ocmIntegratorMode MODE) { builder.AddByte(0, (byte)MODE, 0); }
   public static void AddCOORDINATE_SYSTEM(FlatBufferBuilder builder, ocmIntegrationFrame COORDINATE_SYSTEM) { builder.AddByte(1, (byte)COORDINATE_SYSTEM, 0); }
   public static void AddPARTIALS(FlatBufferBuilder builder, ocmPartialsMethod PARTIALS) { builder.AddByte(2, (byte)PARTIALS, 0); }
@@ -69,6 +75,7 @@ public struct OCMIntegrator : IFlatbufferObject
   public static void AddSTEP_SIZE_SELECTION(FlatBufferBuilder builder, ocmStepSelection STEP_SIZE_SELECTION) { builder.AddByte(5, (byte)STEP_SIZE_SELECTION, 0); }
   public static void AddINITIAL_STEP_SECONDS(FlatBufferBuilder builder, double INITIAL_STEP_SECONDS) { builder.AddDouble(6, INITIAL_STEP_SECONDS, Double.NaN); }
   public static void AddERROR_CONTROL(FlatBufferBuilder builder, double ERROR_CONTROL) { builder.AddDouble(7, ERROR_CONTROL, Double.NaN); }
+  public static void AddALGORITHM(FlatBufferBuilder builder, pcfIntegratorAlgorithm ALGORITHM) { builder.AddByte(8, (byte)ALGORITHM, 0); }
   public static Offset<OCMIntegrator> EndOCMIntegrator(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<OCMIntegrator>(o);
@@ -87,6 +94,7 @@ public struct OCMIntegrator : IFlatbufferObject
     _o.STEP_SIZE_SELECTION = this.STEP_SIZE_SELECTION;
     _o.INITIAL_STEP_SECONDS = this.INITIAL_STEP_SECONDS;
     _o.ERROR_CONTROL = this.ERROR_CONTROL;
+    _o.ALGORITHM = this.ALGORITHM;
   }
   public static Offset<OCMIntegrator> Pack(FlatBufferBuilder builder, OCMIntegratorT _o) {
     if (_o == null) return default(Offset<OCMIntegrator>);
@@ -99,7 +107,8 @@ public struct OCMIntegrator : IFlatbufferObject
       _o.FIXED_STEP,
       _o.STEP_SIZE_SELECTION,
       _o.INITIAL_STEP_SECONDS,
-      _o.ERROR_CONTROL);
+      _o.ERROR_CONTROL,
+      _o.ALGORITHM);
   }
 }
 
@@ -113,6 +122,7 @@ public class OCMIntegratorT
   public ocmStepSelection STEP_SIZE_SELECTION { get; set; }
   public double INITIAL_STEP_SECONDS { get; set; }
   public double ERROR_CONTROL { get; set; }
+  public pcfIntegratorAlgorithm ALGORITHM { get; set; }
 
   public OCMIntegratorT() {
     this.MODE = ocmIntegratorMode.UNSPECIFIED;
@@ -123,6 +133,7 @@ public class OCMIntegratorT
     this.STEP_SIZE_SELECTION = ocmStepSelection.UNSPECIFIED;
     this.INITIAL_STEP_SECONDS = Double.NaN;
     this.ERROR_CONTROL = Double.NaN;
+    this.ALGORITHM = pcfIntegratorAlgorithm.UNSPECIFIED;
   }
 }
 
@@ -140,6 +151,7 @@ static public class OCMIntegratorVerify
       && verifier.VerifyField(tablePos, 14 /*STEP_SIZE_SELECTION*/, 1 /*ocmStepSelection*/, 1, false)
       && verifier.VerifyField(tablePos, 16 /*INITIAL_STEP_SECONDS*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 18 /*ERROR_CONTROL*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 20 /*ALGORITHM*/, 1 /*pcfIntegratorAlgorithm*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

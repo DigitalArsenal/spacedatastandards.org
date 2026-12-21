@@ -9,13 +9,14 @@ import { ocmIntegratorMode } from './ocmIntegratorMode.js';
 import { ocmPartialsMethod } from './ocmPartialsMethod.js';
 import { ocmStepMode } from './ocmStepMode.js';
 import { ocmStepSelection } from './ocmStepSelection.js';
+import { pcfIntegratorAlgorithm } from './pcfIntegratorAlgorithm.js';
 
 
 /**
- * Settings of the numerical integrator that made a solution, as a legacy SP
- * Vector/Covariance Message states them (SDS addition: CCSDS 502.0-B-3 has no
- * integrator keywords). Present only on a message made from such a message;
- * a reader of any other message treats it as absent.
+ * Settings of the numerical integrator that made or propagates a solution
+ * (SDS addition: CCSDS 502.0-B-3 has no integrator keywords). Legacy SP
+ * Vector/Covariance Message fields sit first; ALGORITHM carries the typed
+ * numerical scheme ($PCF pcfIntegratorAlgorithm) for STK HPOP and FFM.
  */
 export class OCMIntegrator implements flatbuffers.IUnpackableObject<OCMIntegratorT> {
   bb: flatbuffers.ByteBuffer|null = null;
@@ -101,8 +102,18 @@ ERROR_CONTROL():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
+/**
+ * Numerical integration algorithm (reusing $PCF's pcfIntegratorAlgorithm
+ * for STK HPOP / FFM schemes such as RK4, RK78, DOPRI5, DOPRI853,
+ * GAUSS_JACKSON_8, BS). UNSPECIFIED when not stated.
+ */
+ALGORITHM():pcfIntegratorAlgorithm {
+  const offset = this.bb!.__offset(this.bb_pos, 20);
+  return offset ? this.bb!.readUint8(this.bb_pos + offset) : pcfIntegratorAlgorithm.UNSPECIFIED;
+}
+
 static startOCMIntegrator(builder:flatbuffers.Builder) {
-  builder.startObject(8);
+  builder.startObject(9);
 }
 
 static addMode(builder:flatbuffers.Builder, MODE:ocmIntegratorMode) {
@@ -137,12 +148,16 @@ static addErrorControl(builder:flatbuffers.Builder, ERROR_CONTROL:number) {
   builder.addFieldFloat64(7, ERROR_CONTROL, NaN);
 }
 
+static addAlgorithm(builder:flatbuffers.Builder, ALGORITHM:pcfIntegratorAlgorithm) {
+  builder.addFieldInt8(8, ALGORITHM, pcfIntegratorAlgorithm.UNSPECIFIED);
+}
+
 static endOCMIntegrator(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createOCMIntegrator(builder:flatbuffers.Builder, MODE:ocmIntegratorMode, COORDINATE_SYSTEM:ocmIntegrationFrame, PARTIALS:ocmPartialsMethod, STEP_MODE:ocmStepMode, FIXED_STEP:boolean, STEP_SIZE_SELECTION:ocmStepSelection, INITIAL_STEP_SECONDS:number, ERROR_CONTROL:number):flatbuffers.Offset {
+static createOCMIntegrator(builder:flatbuffers.Builder, MODE:ocmIntegratorMode, COORDINATE_SYSTEM:ocmIntegrationFrame, PARTIALS:ocmPartialsMethod, STEP_MODE:ocmStepMode, FIXED_STEP:boolean, STEP_SIZE_SELECTION:ocmStepSelection, INITIAL_STEP_SECONDS:number, ERROR_CONTROL:number, ALGORITHM:pcfIntegratorAlgorithm):flatbuffers.Offset {
   OCMIntegrator.startOCMIntegrator(builder);
   OCMIntegrator.addMode(builder, MODE);
   OCMIntegrator.addCoordinateSystem(builder, COORDINATE_SYSTEM);
@@ -152,6 +167,7 @@ static createOCMIntegrator(builder:flatbuffers.Builder, MODE:ocmIntegratorMode, 
   OCMIntegrator.addStepSizeSelection(builder, STEP_SIZE_SELECTION);
   OCMIntegrator.addInitialStepSeconds(builder, INITIAL_STEP_SECONDS);
   OCMIntegrator.addErrorControl(builder, ERROR_CONTROL);
+  OCMIntegrator.addAlgorithm(builder, ALGORITHM);
   return OCMIntegrator.endOCMIntegrator(builder);
 }
 
@@ -164,7 +180,8 @@ unpack(): OCMIntegratorT {
     this.FIXED_STEP(),
     this.STEP_SIZE_SELECTION(),
     this.INITIAL_STEP_SECONDS(),
-    this.ERROR_CONTROL()
+    this.ERROR_CONTROL(),
+    this.ALGORITHM()
   );
 }
 
@@ -178,6 +195,7 @@ unpackTo(_o: OCMIntegratorT): void {
   _o.STEP_SIZE_SELECTION = this.STEP_SIZE_SELECTION();
   _o.INITIAL_STEP_SECONDS = this.INITIAL_STEP_SECONDS();
   _o.ERROR_CONTROL = this.ERROR_CONTROL();
+  _o.ALGORITHM = this.ALGORITHM();
 }
 }
 
@@ -190,7 +208,8 @@ constructor(
   public FIXED_STEP: boolean = false,
   public STEP_SIZE_SELECTION: ocmStepSelection = ocmStepSelection.UNSPECIFIED,
   public INITIAL_STEP_SECONDS: number = NaN,
-  public ERROR_CONTROL: number = NaN
+  public ERROR_CONTROL: number = NaN,
+  public ALGORITHM: pcfIntegratorAlgorithm = pcfIntegratorAlgorithm.UNSPECIFIED
 ){}
 
 
@@ -203,7 +222,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.FIXED_STEP,
     this.STEP_SIZE_SELECTION,
     this.INITIAL_STEP_SECONDS,
-    this.ERROR_CONTROL
+    this.ERROR_CONTROL,
+    this.ALGORITHM
   );
 }
 }

@@ -29052,6 +29052,23 @@
                         "MANUAL"
                     ]
                 },
+                "ocmAtmosphereRotation": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "NON_ROTATING",
+                        "COROTATING"
+                    ]
+                },
+                "ocmHorizontalWindModel": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "NONE",
+                        "HWM14_QUIET",
+                        "HWM14_TOTAL"
+                    ]
+                },
                 "estimatorCategory": {
                     "type": "string",
                     "enum": [
@@ -36348,6 +36365,18 @@
                             "minimum": 0,
                             "maximum": 65535,
                             "description": "Number of terms of the nutation series REDUCTION_THEORY names that the\nforce model sums (the series of a legacy VCM's \"IAU 1980 NUTAT: ttt TERMS\":\n4, 50 or 106). 0 when the series is not truncated or the count is not\nstated."
+                        },
+                        "HARRIS_PRIESTER_EXPONENT": {
+                            "type": "number",
+                            "description": "Harris-Priester atmospheric density diurnal-bulge cosine exponent n\n(dimensionless, typically 2 for low-inclination orbits through 6 for\npolar orbits; FFM default 4 when unstated). NaN when not stated."
+                        },
+                        "DRAG_COROTATING_ATMOSPHERE": {
+                            "$ref": "#/definitions/ocmAtmosphereRotation",
+                            "description": "Whether the drag atmosphere co-rotates with the central body (consumed by\nFFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default\n(co-rotating for FFM)."
+                        },
+                        "HORIZONTAL_WIND_MODEL": {
+                            "$ref": "#/definitions/ocmHorizontalWindModel",
+                            "description": "Empirical horizontal neutral-wind model added to the drag relative\nvelocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses\nthe propagator's default (no wind for FFM)."
                         }
                     },
                     "additionalProperties": false
@@ -36796,7 +36825,7 @@
                 },
                 "OCMIntegrator": {
                     "type": "object",
-                    "description": "Settings of the numerical integrator that made a solution, as a legacy SP\nVector/Covariance Message states them (SDS addition: CCSDS 502.0-B-3 has no\nintegrator keywords). Present only on a message made from such a message;\na reader of any other message treats it as absent.",
+                    "description": "Settings of the numerical integrator that made or propagates a solution\n(SDS addition: CCSDS 502.0-B-3 has no integrator keywords). Legacy SP\nVector/Covariance Message fields sit first; ALGORITHM carries the typed\nnumerical scheme ($PCF pcfIntegratorAlgorithm) for STK HPOP and FFM.",
                     "properties": {
                         "MODE": {
                             "$ref": "#/definitions/ocmIntegratorMode",
@@ -36829,6 +36858,10 @@
                         "ERROR_CONTROL": {
                             "type": "number",
                             "description": "ERROR CONTROL, dimensionless, as the SP integrator takes it. NaN when not\nstated."
+                        },
+                        "ALGORITHM": {
+                            "$ref": "#/definitions/pcfIntegratorAlgorithm",
+                            "description": "Numerical integration algorithm (reusing $PCF's pcfIntegratorAlgorithm\nfor STK HPOP / FFM schemes such as RK4, RK78, DOPRI5, DOPRI853,\nGAUSS_JACKSON_8, BS). UNSPECIFIED when not stated."
                         }
                     },
                     "additionalProperties": false
@@ -42342,6 +42375,23 @@
                         "UNSPECIFIED",
                         "AUTO",
                         "MANUAL"
+                    ]
+                },
+                "ocmAtmosphereRotation": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "NON_ROTATING",
+                        "COROTATING"
+                    ]
+                },
+                "ocmHorizontalWindModel": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "NONE",
+                        "HWM14_QUIET",
+                        "HWM14_TOTAL"
                     ]
                 },
                 "estimatorCategory": {
@@ -51963,6 +52013,18 @@
                             "minimum": 0,
                             "maximum": 65535,
                             "description": "Number of terms of the nutation series REDUCTION_THEORY names that the\nforce model sums (the series of a legacy VCM's \"IAU 1980 NUTAT: ttt TERMS\":\n4, 50 or 106). 0 when the series is not truncated or the count is not\nstated."
+                        },
+                        "HARRIS_PRIESTER_EXPONENT": {
+                            "type": "number",
+                            "description": "Harris-Priester atmospheric density diurnal-bulge cosine exponent n\n(dimensionless, typically 2 for low-inclination orbits through 6 for\npolar orbits; FFM default 4 when unstated). NaN when not stated."
+                        },
+                        "DRAG_COROTATING_ATMOSPHERE": {
+                            "$ref": "#/definitions/ocmAtmosphereRotation",
+                            "description": "Whether the drag atmosphere co-rotates with the central body (consumed by\nFFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default\n(co-rotating for FFM)."
+                        },
+                        "HORIZONTAL_WIND_MODEL": {
+                            "$ref": "#/definitions/ocmHorizontalWindModel",
+                            "description": "Empirical horizontal neutral-wind model added to the drag relative\nvelocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses\nthe propagator's default (no wind for FFM)."
                         }
                     },
                     "additionalProperties": false
@@ -52411,7 +52473,7 @@
                 },
                 "OCMIntegrator": {
                     "type": "object",
-                    "description": "Settings of the numerical integrator that made a solution, as a legacy SP\nVector/Covariance Message states them (SDS addition: CCSDS 502.0-B-3 has no\nintegrator keywords). Present only on a message made from such a message;\na reader of any other message treats it as absent.",
+                    "description": "Settings of the numerical integrator that made or propagates a solution\n(SDS addition: CCSDS 502.0-B-3 has no integrator keywords). Legacy SP\nVector/Covariance Message fields sit first; ALGORITHM carries the typed\nnumerical scheme ($PCF pcfIntegratorAlgorithm) for STK HPOP and FFM.",
                     "properties": {
                         "MODE": {
                             "$ref": "#/definitions/ocmIntegratorMode",
@@ -52444,6 +52506,10 @@
                         "ERROR_CONTROL": {
                             "type": "number",
                             "description": "ERROR CONTROL, dimensionless, as the SP integrator takes it. NaN when not\nstated."
+                        },
+                        "ALGORITHM": {
+                            "$ref": "#/definitions/pcfIntegratorAlgorithm",
+                            "description": "Numerical integration algorithm (reusing $PCF's pcfIntegratorAlgorithm\nfor STK HPOP / FFM schemes such as RK4, RK78, DOPRI5, DOPRI853,\nGAUSS_JACKSON_8, BS). UNSPECIFIED when not stated."
                         }
                     },
                     "additionalProperties": false
@@ -105496,6 +105562,23 @@
                         "MANUAL"
                     ]
                 },
+                "ocmAtmosphereRotation": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "NON_ROTATING",
+                        "COROTATING"
+                    ]
+                },
+                "ocmHorizontalWindModel": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "NONE",
+                        "HWM14_QUIET",
+                        "HWM14_TOTAL"
+                    ]
+                },
                 "estimatorCategory": {
                     "type": "string",
                     "enum": [
@@ -112353,6 +112436,18 @@
                             "minimum": 0,
                             "maximum": 65535,
                             "description": "Number of terms of the nutation series REDUCTION_THEORY names that the\nforce model sums (the series of a legacy VCM's \"IAU 1980 NUTAT: ttt TERMS\":\n4, 50 or 106). 0 when the series is not truncated or the count is not\nstated."
+                        },
+                        "HARRIS_PRIESTER_EXPONENT": {
+                            "type": "number",
+                            "description": "Harris-Priester atmospheric density diurnal-bulge cosine exponent n\n(dimensionless, typically 2 for low-inclination orbits through 6 for\npolar orbits; FFM default 4 when unstated). NaN when not stated."
+                        },
+                        "DRAG_COROTATING_ATMOSPHERE": {
+                            "$ref": "#/definitions/ocmAtmosphereRotation",
+                            "description": "Whether the drag atmosphere co-rotates with the central body (consumed by\nFFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default\n(co-rotating for FFM)."
+                        },
+                        "HORIZONTAL_WIND_MODEL": {
+                            "$ref": "#/definitions/ocmHorizontalWindModel",
+                            "description": "Empirical horizontal neutral-wind model added to the drag relative\nvelocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses\nthe propagator's default (no wind for FFM)."
                         }
                     },
                     "additionalProperties": false
@@ -112801,7 +112896,7 @@
                 },
                 "OCMIntegrator": {
                     "type": "object",
-                    "description": "Settings of the numerical integrator that made a solution, as a legacy SP\nVector/Covariance Message states them (SDS addition: CCSDS 502.0-B-3 has no\nintegrator keywords). Present only on a message made from such a message;\na reader of any other message treats it as absent.",
+                    "description": "Settings of the numerical integrator that made or propagates a solution\n(SDS addition: CCSDS 502.0-B-3 has no integrator keywords). Legacy SP\nVector/Covariance Message fields sit first; ALGORITHM carries the typed\nnumerical scheme ($PCF pcfIntegratorAlgorithm) for STK HPOP and FFM.",
                     "properties": {
                         "MODE": {
                             "$ref": "#/definitions/ocmIntegratorMode",
@@ -112834,6 +112929,10 @@
                         "ERROR_CONTROL": {
                             "type": "number",
                             "description": "ERROR CONTROL, dimensionless, as the SP integrator takes it. NaN when not\nstated."
+                        },
+                        "ALGORITHM": {
+                            "$ref": "#/definitions/pcfIntegratorAlgorithm",
+                            "description": "Numerical integration algorithm (reusing $PCF's pcfIntegratorAlgorithm\nfor STK HPOP / FFM schemes such as RK4, RK78, DOPRI5, DOPRI853,\nGAUSS_JACKSON_8, BS). UNSPECIFIED when not stated."
                         }
                     },
                     "additionalProperties": false
@@ -120319,6 +120418,23 @@
                         "MANUAL"
                     ]
                 },
+                "ocmAtmosphereRotation": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "NON_ROTATING",
+                        "COROTATING"
+                    ]
+                },
+                "ocmHorizontalWindModel": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "NONE",
+                        "HWM14_QUIET",
+                        "HWM14_TOTAL"
+                    ]
+                },
                 "estimatorCategory": {
                     "type": "string",
                     "enum": [
@@ -127776,6 +127892,18 @@
                             "minimum": 0,
                             "maximum": 65535,
                             "description": "Number of terms of the nutation series REDUCTION_THEORY names that the\nforce model sums (the series of a legacy VCM's \"IAU 1980 NUTAT: ttt TERMS\":\n4, 50 or 106). 0 when the series is not truncated or the count is not\nstated."
+                        },
+                        "HARRIS_PRIESTER_EXPONENT": {
+                            "type": "number",
+                            "description": "Harris-Priester atmospheric density diurnal-bulge cosine exponent n\n(dimensionless, typically 2 for low-inclination orbits through 6 for\npolar orbits; FFM default 4 when unstated). NaN when not stated."
+                        },
+                        "DRAG_COROTATING_ATMOSPHERE": {
+                            "$ref": "#/definitions/ocmAtmosphereRotation",
+                            "description": "Whether the drag atmosphere co-rotates with the central body (consumed by\nFFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default\n(co-rotating for FFM)."
+                        },
+                        "HORIZONTAL_WIND_MODEL": {
+                            "$ref": "#/definitions/ocmHorizontalWindModel",
+                            "description": "Empirical horizontal neutral-wind model added to the drag relative\nvelocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses\nthe propagator's default (no wind for FFM)."
                         }
                     },
                     "additionalProperties": false
@@ -128224,7 +128352,7 @@
                 },
                 "OCMIntegrator": {
                     "type": "object",
-                    "description": "Settings of the numerical integrator that made a solution, as a legacy SP\nVector/Covariance Message states them (SDS addition: CCSDS 502.0-B-3 has no\nintegrator keywords). Present only on a message made from such a message;\na reader of any other message treats it as absent.",
+                    "description": "Settings of the numerical integrator that made or propagates a solution\n(SDS addition: CCSDS 502.0-B-3 has no integrator keywords). Legacy SP\nVector/Covariance Message fields sit first; ALGORITHM carries the typed\nnumerical scheme ($PCF pcfIntegratorAlgorithm) for STK HPOP and FFM.",
                     "properties": {
                         "MODE": {
                             "$ref": "#/definitions/ocmIntegratorMode",
@@ -128257,6 +128385,10 @@
                         "ERROR_CONTROL": {
                             "type": "number",
                             "description": "ERROR CONTROL, dimensionless, as the SP integrator takes it. NaN when not\nstated."
+                        },
+                        "ALGORITHM": {
+                            "$ref": "#/definitions/pcfIntegratorAlgorithm",
+                            "description": "Numerical integration algorithm (reusing $PCF's pcfIntegratorAlgorithm\nfor STK HPOP / FFM schemes such as RK4, RK78, DOPRI5, DOPRI853,\nGAUSS_JACKSON_8, BS). UNSPECIFIED when not stated."
                         }
                     },
                     "additionalProperties": false
@@ -161139,6 +161271,23 @@
                         "MANUAL"
                     ]
                 },
+                "ocmAtmosphereRotation": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "NON_ROTATING",
+                        "COROTATING"
+                    ]
+                },
+                "ocmHorizontalWindModel": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "NONE",
+                        "HWM14_QUIET",
+                        "HWM14_TOTAL"
+                    ]
+                },
                 "estimatorCategory": {
                     "type": "string",
                     "enum": [
@@ -167599,6 +167748,18 @@
                             "minimum": 0,
                             "maximum": 65535,
                             "description": "Number of terms of the nutation series REDUCTION_THEORY names that the\nforce model sums (the series of a legacy VCM's \"IAU 1980 NUTAT: ttt TERMS\":\n4, 50 or 106). 0 when the series is not truncated or the count is not\nstated."
+                        },
+                        "HARRIS_PRIESTER_EXPONENT": {
+                            "type": "number",
+                            "description": "Harris-Priester atmospheric density diurnal-bulge cosine exponent n\n(dimensionless, typically 2 for low-inclination orbits through 6 for\npolar orbits; FFM default 4 when unstated). NaN when not stated."
+                        },
+                        "DRAG_COROTATING_ATMOSPHERE": {
+                            "$ref": "#/definitions/ocmAtmosphereRotation",
+                            "description": "Whether the drag atmosphere co-rotates with the central body (consumed by\nFFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default\n(co-rotating for FFM)."
+                        },
+                        "HORIZONTAL_WIND_MODEL": {
+                            "$ref": "#/definitions/ocmHorizontalWindModel",
+                            "description": "Empirical horizontal neutral-wind model added to the drag relative\nvelocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses\nthe propagator's default (no wind for FFM)."
                         }
                     },
                     "additionalProperties": false
@@ -168047,7 +168208,7 @@
                 },
                 "OCMIntegrator": {
                     "type": "object",
-                    "description": "Settings of the numerical integrator that made a solution, as a legacy SP\nVector/Covariance Message states them (SDS addition: CCSDS 502.0-B-3 has no\nintegrator keywords). Present only on a message made from such a message;\na reader of any other message treats it as absent.",
+                    "description": "Settings of the numerical integrator that made or propagates a solution\n(SDS addition: CCSDS 502.0-B-3 has no integrator keywords). Legacy SP\nVector/Covariance Message fields sit first; ALGORITHM carries the typed\nnumerical scheme ($PCF pcfIntegratorAlgorithm) for STK HPOP and FFM.",
                     "properties": {
                         "MODE": {
                             "$ref": "#/definitions/ocmIntegratorMode",
@@ -168080,6 +168241,10 @@
                         "ERROR_CONTROL": {
                             "type": "number",
                             "description": "ERROR CONTROL, dimensionless, as the SP integrator takes it. NaN when not\nstated."
+                        },
+                        "ALGORITHM": {
+                            "$ref": "#/definitions/pcfIntegratorAlgorithm",
+                            "description": "Numerical integration algorithm (reusing $PCF's pcfIntegratorAlgorithm\nfor STK HPOP / FFM schemes such as RK4, RK78, DOPRI5, DOPRI853,\nGAUSS_JACKSON_8, BS). UNSPECIFIED when not stated."
                         }
                     },
                     "additionalProperties": false
@@ -211951,6 +212116,23 @@
                         "MANUAL"
                     ]
                 },
+                "ocmAtmosphereRotation": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "NON_ROTATING",
+                        "COROTATING"
+                    ]
+                },
+                "ocmHorizontalWindModel": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "NONE",
+                        "HWM14_QUIET",
+                        "HWM14_TOTAL"
+                    ]
+                },
                 "estimatorCategory": {
                     "type": "string",
                     "enum": [
@@ -243612,6 +243794,18 @@
                             "minimum": 0,
                             "maximum": 65535,
                             "description": "Number of terms of the nutation series REDUCTION_THEORY names that the\nforce model sums (the series of a legacy VCM's \"IAU 1980 NUTAT: ttt TERMS\":\n4, 50 or 106). 0 when the series is not truncated or the count is not\nstated."
+                        },
+                        "HARRIS_PRIESTER_EXPONENT": {
+                            "type": "number",
+                            "description": "Harris-Priester atmospheric density diurnal-bulge cosine exponent n\n(dimensionless, typically 2 for low-inclination orbits through 6 for\npolar orbits; FFM default 4 when unstated). NaN when not stated."
+                        },
+                        "DRAG_COROTATING_ATMOSPHERE": {
+                            "$ref": "#/definitions/ocmAtmosphereRotation",
+                            "description": "Whether the drag atmosphere co-rotates with the central body (consumed by\nFFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default\n(co-rotating for FFM)."
+                        },
+                        "HORIZONTAL_WIND_MODEL": {
+                            "$ref": "#/definitions/ocmHorizontalWindModel",
+                            "description": "Empirical horizontal neutral-wind model added to the drag relative\nvelocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses\nthe propagator's default (no wind for FFM)."
                         }
                     },
                     "additionalProperties": false
@@ -244060,7 +244254,7 @@
                 },
                 "OCMIntegrator": {
                     "type": "object",
-                    "description": "Settings of the numerical integrator that made a solution, as a legacy SP\nVector/Covariance Message states them (SDS addition: CCSDS 502.0-B-3 has no\nintegrator keywords). Present only on a message made from such a message;\na reader of any other message treats it as absent.",
+                    "description": "Settings of the numerical integrator that made or propagates a solution\n(SDS addition: CCSDS 502.0-B-3 has no integrator keywords). Legacy SP\nVector/Covariance Message fields sit first; ALGORITHM carries the typed\nnumerical scheme ($PCF pcfIntegratorAlgorithm) for STK HPOP and FFM.",
                     "properties": {
                         "MODE": {
                             "$ref": "#/definitions/ocmIntegratorMode",
@@ -244093,6 +244287,10 @@
                         "ERROR_CONTROL": {
                             "type": "number",
                             "description": "ERROR CONTROL, dimensionless, as the SP integrator takes it. NaN when not\nstated."
+                        },
+                        "ALGORITHM": {
+                            "$ref": "#/definitions/pcfIntegratorAlgorithm",
+                            "description": "Numerical integration algorithm (reusing $PCF's pcfIntegratorAlgorithm\nfor STK HPOP / FFM schemes such as RK4, RK78, DOPRI5, DOPRI853,\nGAUSS_JACKSON_8, BS). UNSPECIFIED when not stated."
                         }
                     },
                     "additionalProperties": false
@@ -315284,6 +315482,23 @@
                         "MANUAL"
                     ]
                 },
+                "ocmAtmosphereRotation": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "NON_ROTATING",
+                        "COROTATING"
+                    ]
+                },
+                "ocmHorizontalWindModel": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "NONE",
+                        "HWM14_QUIET",
+                        "HWM14_TOTAL"
+                    ]
+                },
                 "estimatorCategory": {
                     "type": "string",
                     "enum": [
@@ -322191,6 +322406,18 @@
                             "minimum": 0,
                             "maximum": 65535,
                             "description": "Number of terms of the nutation series REDUCTION_THEORY names that the\nforce model sums (the series of a legacy VCM's \"IAU 1980 NUTAT: ttt TERMS\":\n4, 50 or 106). 0 when the series is not truncated or the count is not\nstated."
+                        },
+                        "HARRIS_PRIESTER_EXPONENT": {
+                            "type": "number",
+                            "description": "Harris-Priester atmospheric density diurnal-bulge cosine exponent n\n(dimensionless, typically 2 for low-inclination orbits through 6 for\npolar orbits; FFM default 4 when unstated). NaN when not stated."
+                        },
+                        "DRAG_COROTATING_ATMOSPHERE": {
+                            "$ref": "#/definitions/ocmAtmosphereRotation",
+                            "description": "Whether the drag atmosphere co-rotates with the central body (consumed by\nFFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default\n(co-rotating for FFM)."
+                        },
+                        "HORIZONTAL_WIND_MODEL": {
+                            "$ref": "#/definitions/ocmHorizontalWindModel",
+                            "description": "Empirical horizontal neutral-wind model added to the drag relative\nvelocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses\nthe propagator's default (no wind for FFM)."
                         }
                     },
                     "additionalProperties": false
@@ -322639,7 +322866,7 @@
                 },
                 "OCMIntegrator": {
                     "type": "object",
-                    "description": "Settings of the numerical integrator that made a solution, as a legacy SP\nVector/Covariance Message states them (SDS addition: CCSDS 502.0-B-3 has no\nintegrator keywords). Present only on a message made from such a message;\na reader of any other message treats it as absent.",
+                    "description": "Settings of the numerical integrator that made or propagates a solution\n(SDS addition: CCSDS 502.0-B-3 has no integrator keywords). Legacy SP\nVector/Covariance Message fields sit first; ALGORITHM carries the typed\nnumerical scheme ($PCF pcfIntegratorAlgorithm) for STK HPOP and FFM.",
                     "properties": {
                         "MODE": {
                             "$ref": "#/definitions/ocmIntegratorMode",
@@ -322672,6 +322899,10 @@
                         "ERROR_CONTROL": {
                             "type": "number",
                             "description": "ERROR CONTROL, dimensionless, as the SP integrator takes it. NaN when not\nstated."
+                        },
+                        "ALGORITHM": {
+                            "$ref": "#/definitions/pcfIntegratorAlgorithm",
+                            "description": "Numerical integration algorithm (reusing $PCF's pcfIntegratorAlgorithm\nfor STK HPOP / FFM schemes such as RK4, RK78, DOPRI5, DOPRI853,\nGAUSS_JACKSON_8, BS). UNSPECIFIED when not stated."
                         }
                     },
                     "additionalProperties": false
@@ -333466,6 +333697,23 @@
                         "MANUAL"
                     ]
                 },
+                "ocmAtmosphereRotation": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "NON_ROTATING",
+                        "COROTATING"
+                    ]
+                },
+                "ocmHorizontalWindModel": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "NONE",
+                        "HWM14_QUIET",
+                        "HWM14_TOTAL"
+                    ]
+                },
                 "estimatorCategory": {
                     "type": "string",
                     "enum": [
@@ -339962,6 +340210,18 @@
                             "minimum": 0,
                             "maximum": 65535,
                             "description": "Number of terms of the nutation series REDUCTION_THEORY names that the\nforce model sums (the series of a legacy VCM's \"IAU 1980 NUTAT: ttt TERMS\":\n4, 50 or 106). 0 when the series is not truncated or the count is not\nstated."
+                        },
+                        "HARRIS_PRIESTER_EXPONENT": {
+                            "type": "number",
+                            "description": "Harris-Priester atmospheric density diurnal-bulge cosine exponent n\n(dimensionless, typically 2 for low-inclination orbits through 6 for\npolar orbits; FFM default 4 when unstated). NaN when not stated."
+                        },
+                        "DRAG_COROTATING_ATMOSPHERE": {
+                            "$ref": "#/definitions/ocmAtmosphereRotation",
+                            "description": "Whether the drag atmosphere co-rotates with the central body (consumed by\nFFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default\n(co-rotating for FFM)."
+                        },
+                        "HORIZONTAL_WIND_MODEL": {
+                            "$ref": "#/definitions/ocmHorizontalWindModel",
+                            "description": "Empirical horizontal neutral-wind model added to the drag relative\nvelocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses\nthe propagator's default (no wind for FFM)."
                         }
                     },
                     "additionalProperties": false
@@ -340410,7 +340670,7 @@
                 },
                 "OCMIntegrator": {
                     "type": "object",
-                    "description": "Settings of the numerical integrator that made a solution, as a legacy SP\nVector/Covariance Message states them (SDS addition: CCSDS 502.0-B-3 has no\nintegrator keywords). Present only on a message made from such a message;\na reader of any other message treats it as absent.",
+                    "description": "Settings of the numerical integrator that made or propagates a solution\n(SDS addition: CCSDS 502.0-B-3 has no integrator keywords). Legacy SP\nVector/Covariance Message fields sit first; ALGORITHM carries the typed\nnumerical scheme ($PCF pcfIntegratorAlgorithm) for STK HPOP and FFM.",
                     "properties": {
                         "MODE": {
                             "$ref": "#/definitions/ocmIntegratorMode",
@@ -340443,6 +340703,10 @@
                         "ERROR_CONTROL": {
                             "type": "number",
                             "description": "ERROR CONTROL, dimensionless, as the SP integrator takes it. NaN when not\nstated."
+                        },
+                        "ALGORITHM": {
+                            "$ref": "#/definitions/pcfIntegratorAlgorithm",
+                            "description": "Numerical integration algorithm (reusing $PCF's pcfIntegratorAlgorithm\nfor STK HPOP / FFM schemes such as RK4, RK78, DOPRI5, DOPRI853,\nGAUSS_JACKSON_8, BS). UNSPECIFIED when not stated."
                         }
                     },
                     "additionalProperties": false

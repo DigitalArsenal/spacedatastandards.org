@@ -6,6 +6,8 @@ import * as flatbuffers from 'flatbuffers';
 
 import { ATM, ATMT } from './ATM.js';
 import { SPW, SPWT } from './SPW.js';
+import { ocmAtmosphereRotation } from './ocmAtmosphereRotation.js';
+import { ocmHorizontalWindModel } from './ocmHorizontalWindModel.js';
 import { pcfDensityCorrection } from './pcfDensityCorrection.js';
 import { pcfWeatherSource } from './pcfWeatherSource.js';
 
@@ -507,8 +509,38 @@ REDUCTION_THEORY_TERMS():number {
   return offset ? this.bb!.readUint16(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Harris-Priester atmospheric density diurnal-bulge cosine exponent n
+ * (dimensionless, typically 2 for low-inclination orbits through 6 for
+ * polar orbits; FFM default 4 when unstated). NaN when not stated.
+ */
+HARRIS_PRIESTER_EXPONENT():number {
+  const offset = this.bb!.__offset(this.bb_pos, 98);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Whether the drag atmosphere co-rotates with the central body (consumed by
+ * FFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default
+ * (co-rotating for FFM).
+ */
+DRAG_COROTATING_ATMOSPHERE():ocmAtmosphereRotation {
+  const offset = this.bb!.__offset(this.bb_pos, 100);
+  return offset ? this.bb!.readUint8(this.bb_pos + offset) : ocmAtmosphereRotation.UNSPECIFIED;
+}
+
+/**
+ * Empirical horizontal neutral-wind model added to the drag relative
+ * velocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses
+ * the propagator's default (no wind for FFM).
+ */
+HORIZONTAL_WIND_MODEL():ocmHorizontalWindModel {
+  const offset = this.bb!.__offset(this.bb_pos, 102);
+  return offset ? this.bb!.readUint8(this.bb_pos + offset) : ocmHorizontalWindModel.UNSPECIFIED;
+}
+
 static startPerturbations(builder:flatbuffers.Builder) {
-  builder.startObject(47);
+  builder.startObject(50);
 }
 
 static addComment(builder:flatbuffers.Builder, COMMENTOffset:flatbuffers.Offset) {
@@ -764,6 +796,18 @@ static addReductionTheoryTerms(builder:flatbuffers.Builder, REDUCTION_THEORY_TER
   builder.addFieldInt16(46, REDUCTION_THEORY_TERMS, 0);
 }
 
+static addHarrisPriesterExponent(builder:flatbuffers.Builder, HARRIS_PRIESTER_EXPONENT:number) {
+  builder.addFieldFloat64(47, HARRIS_PRIESTER_EXPONENT, NaN);
+}
+
+static addDragCorotatingAtmosphere(builder:flatbuffers.Builder, DRAG_COROTATING_ATMOSPHERE:ocmAtmosphereRotation) {
+  builder.addFieldInt8(48, DRAG_COROTATING_ATMOSPHERE, ocmAtmosphereRotation.UNSPECIFIED);
+}
+
+static addHorizontalWindModel(builder:flatbuffers.Builder, HORIZONTAL_WIND_MODEL:ocmHorizontalWindModel) {
+  builder.addFieldInt8(49, HORIZONTAL_WIND_MODEL, ocmHorizontalWindModel.UNSPECIFIED);
+}
+
 static endPerturbations(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -818,7 +862,10 @@ unpack(): PerturbationsT {
     this.bb!.createObjList<SPW, SPWT>(this.SPACE_WEATHER.bind(this), this.spaceWeatherLength()),
     this.bb!.createScalarList<bigint>(this.DENSITY_CORRECTION_NODE_TIMES_MS.bind(this), this.densityCorrectionNodeTimesMsLength()),
     this.bb!.createScalarList<number>(this.DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS.bind(this), this.densityCorrectionLogDensityScaleDimensionlessLength()),
-    this.REDUCTION_THEORY_TERMS()
+    this.REDUCTION_THEORY_TERMS(),
+    this.HARRIS_PRIESTER_EXPONENT(),
+    this.DRAG_COROTATING_ATMOSPHERE(),
+    this.HORIZONTAL_WIND_MODEL()
   );
 }
 
@@ -871,6 +918,9 @@ unpackTo(_o: PerturbationsT): void {
   _o.DENSITY_CORRECTION_NODE_TIMES_MS = this.bb!.createScalarList<bigint>(this.DENSITY_CORRECTION_NODE_TIMES_MS.bind(this), this.densityCorrectionNodeTimesMsLength());
   _o.DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS = this.bb!.createScalarList<number>(this.DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS.bind(this), this.densityCorrectionLogDensityScaleDimensionlessLength());
   _o.REDUCTION_THEORY_TERMS = this.REDUCTION_THEORY_TERMS();
+  _o.HARRIS_PRIESTER_EXPONENT = this.HARRIS_PRIESTER_EXPONENT();
+  _o.DRAG_COROTATING_ATMOSPHERE = this.DRAG_COROTATING_ATMOSPHERE();
+  _o.HORIZONTAL_WIND_MODEL = this.HORIZONTAL_WIND_MODEL();
 }
 }
 
@@ -922,7 +972,10 @@ constructor(
   public SPACE_WEATHER: (SPWT)[] = [],
   public DENSITY_CORRECTION_NODE_TIMES_MS: (bigint)[] = [],
   public DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS: (number)[] = [],
-  public REDUCTION_THEORY_TERMS: number = 0
+  public REDUCTION_THEORY_TERMS: number = 0,
+  public HARRIS_PRIESTER_EXPONENT: number = NaN,
+  public DRAG_COROTATING_ATMOSPHERE: ocmAtmosphereRotation = ocmAtmosphereRotation.UNSPECIFIED,
+  public HORIZONTAL_WIND_MODEL: ocmHorizontalWindModel = ocmHorizontalWindModel.UNSPECIFIED
 ){}
 
 
@@ -1000,6 +1053,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   Perturbations.addDensityCorrectionNodeTimesMs(builder, DENSITY_CORRECTION_NODE_TIMES_MS);
   Perturbations.addDensityCorrectionLogDensityScaleDimensionless(builder, DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS);
   Perturbations.addReductionTheoryTerms(builder, this.REDUCTION_THEORY_TERMS);
+  Perturbations.addHarrisPriesterExponent(builder, this.HARRIS_PRIESTER_EXPONENT);
+  Perturbations.addDragCorotatingAtmosphere(builder, this.DRAG_COROTATING_ATMOSPHERE);
+  Perturbations.addHorizontalWindModel(builder, this.HORIZONTAL_WIND_MODEL);
 
   return Perturbations.endPerturbations(builder);
 }

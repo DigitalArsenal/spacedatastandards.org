@@ -714,3 +714,10 @@ Strictly append-only additive extensions on `$SCN` and `$WXF`, no new standard c
   `COLOR_RAMP_NAME`, `COLOR_RAMP_STOPS: [WXFRampStop]`, and `COMPONENT_VARIABLES: [wxfVariable]` on `table WXF` for values-less
   weather-layer descriptor records (one per lane or layer; `GRID` stays required).
 E2E: `scripts/e2e/scn-wxf-additive.mjs`.
+
+### STK HPOP Integrator & Drag Options on `$OCM` (package 1.366.0, `#3446`)
+
+Strictly append-only additive extensions on `$OCM` (`2.1.12 -> 2.1.13`), no new standard code and zero changes to existing ordinals or slots:
+- **`OCMIntegrator`:** Appends `ALGORITHM: pcfIntegratorAlgorithm = UNSPECIFIED` (reusing `$PCF`'s existing `pcfIntegratorAlgorithm` enum already included by `$OCM`) so STK HPOP / FFM numerical integrators (`RK4`, `RK78`, `DOPRI5`, `DOPRI853`, `GAUSS_JACKSON_8`, `BS`, etc.) travel typed instead of free text.
+- **`Perturbations`:** Adds `enum ocmAtmosphereRotation : ubyte` (`UNSPECIFIED = 0`, `NON_ROTATING = 1`, `COROTATING = 2`) and `enum ocmHorizontalWindModel : ubyte` (`UNSPECIFIED = 0`, `NONE = 1`, `HWM14_QUIET = 2`, `HWM14_TOTAL = 3`), and appends `HARRIS_PRIESTER_EXPONENT: double = nan`, `DRAG_COROTATING_ATMOSPHERE: ocmAtmosphereRotation = UNSPECIFIED`, and `HORIZONTAL_WIND_MODEL: ocmHorizontalWindModel = UNSPECIFIED` for direct consumption by FFM's `plugin_set_force_model_v2` and `plugin_set_drag_options`.
+E2E: `scripts/e2e/ocm-hpop-settings.mjs`.

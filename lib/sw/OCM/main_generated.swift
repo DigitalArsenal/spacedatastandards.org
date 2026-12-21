@@ -194,6 +194,48 @@ public enum ocmStepSelection: UInt8, FlatbuffersVectorInitializable, Enum, Verif
 }
 
 
+///  Whether the drag atmosphere co-rotates with the central body. Append new
+///  values only.
+public enum ocmAtmosphereRotation: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = UInt8
+  public static var byteSize: Int { return MemoryLayout<UInt8>.size }
+  public var value: UInt8 { return self.rawValue }
+  ///  Not stated: the propagator uses its own default (co-rotating for FFM).
+  case unspecified = 0
+  ///  Non-rotating (inertial) atmosphere: central-body rotation velocity is
+  ///  not subtracted from the spacecraft velocity.
+  case nonRotating = 1
+  ///  Atmosphere co-rotates rigidly with the central body
+  ///  (v_rel = v - omega x r).
+  case corotating = 2
+
+  public static var max: ocmAtmosphereRotation { return .corotating }
+  public static var min: ocmAtmosphereRotation { return .unspecified }
+}
+
+
+///  Empirical horizontal neutral-wind model added to the drag relative velocity
+///  (consumed by FFM's plugin_set_drag_options). Append new values only.
+public enum ocmHorizontalWindModel: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = UInt8
+  public static var byteSize: Int { return MemoryLayout<UInt8>.size }
+  public var value: UInt8 { return self.rawValue }
+  ///  Not stated: the propagator uses its own default (no wind for FFM).
+  case unspecified = 0
+  ///  No horizontal neutral wind (co-rotating or inertial background only).
+  case none_ = 1
+  ///  HWM14 quiet-time horizontal neutral winds only (Drob et al. 2015, Earth
+  ///  and Space Science 2, 301-319; DWM07 geomagnetic disturbance omitted).
+  case hwm14Quiet = 2
+  ///  HWM14 total horizontal neutral winds (quiet-time winds plus DWM07
+  ///  geomagnetic disturbance winds driven by 3-hour ap).
+  case hwm14Total = 3
+
+  public static var max: ocmHorizontalWindModel { return .hwm14Total }
+  public static var min: ocmHorizontalWindModel { return .unspecified }
+}
+
+
 ///  Estimator class that produced an orbit-determination solution
 ///  (batch-vs-filter provenance).
 public enum estimatorCategory: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
@@ -1311,6 +1353,9 @@ public struct Perturbations: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     static let DENSITY_CORRECTION_NODE_TIMES_MS: VOffset = 92
     static let DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS: VOffset = 94
     static let REDUCTION_THEORY_TERMS: VOffset = 96
+    static let HARRIS_PRIESTER_EXPONENT: VOffset = 98
+    static let DRAG_COROTATING_ATMOSPHERE: VOffset = 100
+    static let HORIZONTAL_WIND_MODEL: VOffset = 102
   }
 
   ///  Comments in the Perturbations section.
@@ -1460,7 +1505,19 @@ public struct Perturbations: FlatBufferVerifiableTable, FlatbuffersVectorInitial
   ///  4, 50 or 106). 0 when the series is not truncated or the count is not
   ///  stated.
   public var REDUCTION_THEORY_TERMS: UInt16 { let o = _accessor.offset(VT.REDUCTION_THEORY_TERMS); return o == 0 ? 0 : _accessor.readBuffer(of: UInt16.self, at: o) }
-  public static func startPerturbations(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 47) }
+  ///  Harris-Priester atmospheric density diurnal-bulge cosine exponent n
+  ///  (dimensionless, typically 2 for low-inclination orbits through 6 for
+  ///  polar orbits; FFM default 4 when unstated). NaN when not stated.
+  public var HARRIS_PRIESTER_EXPONENT: Double { let o = _accessor.offset(VT.HARRIS_PRIESTER_EXPONENT); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Whether the drag atmosphere co-rotates with the central body (consumed by
+  ///  FFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default
+  ///  (co-rotating for FFM).
+  public var DRAG_COROTATING_ATMOSPHERE: ocmAtmosphereRotation { let o = _accessor.offset(VT.DRAG_COROTATING_ATMOSPHERE); return o == 0 ? .unspecified : ocmAtmosphereRotation(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .unspecified }
+  ///  Empirical horizontal neutral-wind model added to the drag relative
+  ///  velocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses
+  ///  the propagator's default (no wind for FFM).
+  public var HORIZONTAL_WIND_MODEL: ocmHorizontalWindModel { let o = _accessor.offset(VT.HORIZONTAL_WIND_MODEL); return o == 0 ? .unspecified : ocmHorizontalWindModel(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .unspecified }
+  public static func startPerturbations(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 50) }
   public static func addVectorOf(COMMENT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COMMENT, at: VT.COMMENT) }
   public static func add(ATMOSPHERIC_MODEL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ATMOSPHERIC_MODEL, at: VT.ATMOSPHERIC_MODEL) }
   public static func add(GRAVITY_MODEL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GRAVITY_MODEL, at: VT.GRAVITY_MODEL) }
@@ -1508,6 +1565,9 @@ public struct Perturbations: FlatBufferVerifiableTable, FlatbuffersVectorInitial
   public static func addVectorOf(DENSITY_CORRECTION_NODE_TIMES_MS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DENSITY_CORRECTION_NODE_TIMES_MS, at: VT.DENSITY_CORRECTION_NODE_TIMES_MS) }
   public static func addVectorOf(DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS, at: VT.DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS) }
   public static func add(REDUCTION_THEORY_TERMS: UInt16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REDUCTION_THEORY_TERMS, def: 0, at: VT.REDUCTION_THEORY_TERMS) }
+  public static func add(HARRIS_PRIESTER_EXPONENT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HARRIS_PRIESTER_EXPONENT, def: .nan, at: VT.HARRIS_PRIESTER_EXPONENT) }
+  public static func add(DRAG_COROTATING_ATMOSPHERE: ocmAtmosphereRotation, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DRAG_COROTATING_ATMOSPHERE.rawValue, def: 0, at: VT.DRAG_COROTATING_ATMOSPHERE) }
+  public static func add(HORIZONTAL_WIND_MODEL: ocmHorizontalWindModel, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HORIZONTAL_WIND_MODEL.rawValue, def: 0, at: VT.HORIZONTAL_WIND_MODEL) }
   public static func endPerturbations(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createPerturbations(
     _ fbb: inout FlatBufferBuilder,
@@ -1557,7 +1617,10 @@ public struct Perturbations: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     SPACE_WEATHERVectorOffset SPACE_WEATHER: Offset = Offset(),
     DENSITY_CORRECTION_NODE_TIMES_MSVectorOffset DENSITY_CORRECTION_NODE_TIMES_MS: Offset = Offset(),
     DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESSVectorOffset DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS: Offset = Offset(),
-    REDUCTION_THEORY_TERMS: UInt16 = 0
+    REDUCTION_THEORY_TERMS: UInt16 = 0,
+    HARRIS_PRIESTER_EXPONENT: Double = .nan,
+    DRAG_COROTATING_ATMOSPHERE: ocmAtmosphereRotation = .unspecified,
+    HORIZONTAL_WIND_MODEL: ocmHorizontalWindModel = .unspecified
   ) -> Offset {
     let __start = Perturbations.startPerturbations(&fbb)
     Perturbations.addVectorOf(COMMENT: COMMENT, &fbb)
@@ -1607,6 +1670,9 @@ public struct Perturbations: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     Perturbations.addVectorOf(DENSITY_CORRECTION_NODE_TIMES_MS: DENSITY_CORRECTION_NODE_TIMES_MS, &fbb)
     Perturbations.addVectorOf(DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS: DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS, &fbb)
     Perturbations.add(REDUCTION_THEORY_TERMS: REDUCTION_THEORY_TERMS, &fbb)
+    Perturbations.add(HARRIS_PRIESTER_EXPONENT: HARRIS_PRIESTER_EXPONENT, &fbb)
+    Perturbations.add(DRAG_COROTATING_ATMOSPHERE: DRAG_COROTATING_ATMOSPHERE, &fbb)
+    Perturbations.add(HORIZONTAL_WIND_MODEL: HORIZONTAL_WIND_MODEL, &fbb)
     return Perturbations.endPerturbations(&fbb, start: __start)
   }
 
@@ -1659,6 +1725,9 @@ public struct Perturbations: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     try _v.visit(field: VT.DENSITY_CORRECTION_NODE_TIMES_MS, fieldName: "DENSITY_CORRECTION_NODE_TIMES_MS", required: false, type: ForwardOffset<Vector<Int64, Int64>>.self)
     try _v.visit(field: VT.DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS, fieldName: "DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
     try _v.visit(field: VT.REDUCTION_THEORY_TERMS, fieldName: "REDUCTION_THEORY_TERMS", required: false, type: UInt16.self)
+    try _v.visit(field: VT.HARRIS_PRIESTER_EXPONENT, fieldName: "HARRIS_PRIESTER_EXPONENT", required: false, type: Double.self)
+    try _v.visit(field: VT.DRAG_COROTATING_ATMOSPHERE, fieldName: "DRAG_COROTATING_ATMOSPHERE", required: false, type: ocmAtmosphereRotation.self)
+    try _v.visit(field: VT.HORIZONTAL_WIND_MODEL, fieldName: "HORIZONTAL_WIND_MODEL", required: false, type: ocmHorizontalWindModel.self)
     _v.finish()
   }
 }
@@ -2566,10 +2635,10 @@ public struct OCMSeedSet: FlatBufferVerifiableTable, FlatbuffersVectorInitializa
   }
 }
 
-///  Settings of the numerical integrator that made a solution, as a legacy SP
-///  Vector/Covariance Message states them (SDS addition: CCSDS 502.0-B-3 has no
-///  integrator keywords). Present only on a message made from such a message;
-///  a reader of any other message treats it as absent.
+///  Settings of the numerical integrator that made or propagates a solution
+///  (SDS addition: CCSDS 502.0-B-3 has no integrator keywords). Legacy SP
+///  Vector/Covariance Message fields sit first; ALGORITHM carries the typed
+///  numerical scheme ($PCF pcfIntegratorAlgorithm) for STK HPOP and FFM.
 public struct OCMIntegrator: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
   static func validateVersion() { FlatBuffersVersion_25_12_19() }
@@ -2590,6 +2659,7 @@ public struct OCMIntegrator: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     static let STEP_SIZE_SELECTION: VOffset = 14
     static let INITIAL_STEP_SECONDS: VOffset = 16
     static let ERROR_CONTROL: VOffset = 18
+    static let ALGORITHM: VOffset = 20
   }
 
   ///  INTEGRATOR MODE.
@@ -2610,7 +2680,11 @@ public struct OCMIntegrator: FlatBufferVerifiableTable, FlatbuffersVectorInitial
   ///  ERROR CONTROL, dimensionless, as the SP integrator takes it. NaN when not
   ///  stated.
   public var ERROR_CONTROL: Double { let o = _accessor.offset(VT.ERROR_CONTROL); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startOCMIntegrator(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 8) }
+  ///  Numerical integration algorithm (reusing $PCF's pcfIntegratorAlgorithm
+  ///  for STK HPOP / FFM schemes such as RK4, RK78, DOPRI5, DOPRI853,
+  ///  GAUSS_JACKSON_8, BS). UNSPECIFIED when not stated.
+  public var ALGORITHM: pcfIntegratorAlgorithm { let o = _accessor.offset(VT.ALGORITHM); return o == 0 ? .unspecified : pcfIntegratorAlgorithm(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .unspecified }
+  public static func startOCMIntegrator(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 9) }
   public static func add(MODE: ocmIntegratorMode, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MODE.rawValue, def: 0, at: VT.MODE) }
   public static func add(COORDINATE_SYSTEM: ocmIntegrationFrame, _ fbb: inout FlatBufferBuilder) { fbb.add(element: COORDINATE_SYSTEM.rawValue, def: 0, at: VT.COORDINATE_SYSTEM) }
   public static func add(PARTIALS: ocmPartialsMethod, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PARTIALS.rawValue, def: 0, at: VT.PARTIALS) }
@@ -2620,6 +2694,7 @@ public struct OCMIntegrator: FlatBufferVerifiableTable, FlatbuffersVectorInitial
   public static func add(STEP_SIZE_SELECTION: ocmStepSelection, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STEP_SIZE_SELECTION.rawValue, def: 0, at: VT.STEP_SIZE_SELECTION) }
   public static func add(INITIAL_STEP_SECONDS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INITIAL_STEP_SECONDS, def: .nan, at: VT.INITIAL_STEP_SECONDS) }
   public static func add(ERROR_CONTROL: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ERROR_CONTROL, def: .nan, at: VT.ERROR_CONTROL) }
+  public static func add(ALGORITHM: pcfIntegratorAlgorithm, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ALGORITHM.rawValue, def: 0, at: VT.ALGORITHM) }
   public static func endOCMIntegrator(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createOCMIntegrator(
     _ fbb: inout FlatBufferBuilder,
@@ -2630,7 +2705,8 @@ public struct OCMIntegrator: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     FIXED_STEP: Bool = false,
     STEP_SIZE_SELECTION: ocmStepSelection = .unspecified,
     INITIAL_STEP_SECONDS: Double = .nan,
-    ERROR_CONTROL: Double = .nan
+    ERROR_CONTROL: Double = .nan,
+    ALGORITHM: pcfIntegratorAlgorithm = .unspecified
   ) -> Offset {
     let __start = OCMIntegrator.startOCMIntegrator(&fbb)
     OCMIntegrator.add(MODE: MODE, &fbb)
@@ -2641,6 +2717,7 @@ public struct OCMIntegrator: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     OCMIntegrator.add(STEP_SIZE_SELECTION: STEP_SIZE_SELECTION, &fbb)
     OCMIntegrator.add(INITIAL_STEP_SECONDS: INITIAL_STEP_SECONDS, &fbb)
     OCMIntegrator.add(ERROR_CONTROL: ERROR_CONTROL, &fbb)
+    OCMIntegrator.add(ALGORITHM: ALGORITHM, &fbb)
     return OCMIntegrator.endOCMIntegrator(&fbb, start: __start)
   }
 
@@ -2654,6 +2731,7 @@ public struct OCMIntegrator: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     try _v.visit(field: VT.STEP_SIZE_SELECTION, fieldName: "STEP_SIZE_SELECTION", required: false, type: ocmStepSelection.self)
     try _v.visit(field: VT.INITIAL_STEP_SECONDS, fieldName: "INITIAL_STEP_SECONDS", required: false, type: Double.self)
     try _v.visit(field: VT.ERROR_CONTROL, fieldName: "ERROR_CONTROL", required: false, type: Double.self)
+    try _v.visit(field: VT.ALGORITHM, fieldName: "ALGORITHM", required: false, type: pcfIntegratorAlgorithm.self)
     _v.finish()
   }
 }

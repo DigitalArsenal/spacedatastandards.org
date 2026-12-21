@@ -1,6 +1,8 @@
 import * as flatbuffers from 'flatbuffers';
 import { ATM, ATMT } from './ATM.js';
 import { SPW, SPWT } from './SPW.js';
+import { ocmAtmosphereRotation } from './ocmAtmosphereRotation.js';
+import { ocmHorizontalWindModel } from './ocmHorizontalWindModel.js';
 import { pcfDensityCorrection } from './pcfDensityCorrection.js';
 import { pcfWeatherSource } from './pcfWeatherSource.js';
 export declare class Perturbations implements flatbuffers.IUnpackableObject<PerturbationsT> {
@@ -256,6 +258,24 @@ export declare class Perturbations implements flatbuffers.IUnpackableObject<Pert
      * stated.
      */
     REDUCTION_THEORY_TERMS(): number;
+    /**
+     * Harris-Priester atmospheric density diurnal-bulge cosine exponent n
+     * (dimensionless, typically 2 for low-inclination orbits through 6 for
+     * polar orbits; FFM default 4 when unstated). NaN when not stated.
+     */
+    HARRIS_PRIESTER_EXPONENT(): number;
+    /**
+     * Whether the drag atmosphere co-rotates with the central body (consumed by
+     * FFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default
+     * (co-rotating for FFM).
+     */
+    DRAG_COROTATING_ATMOSPHERE(): ocmAtmosphereRotation;
+    /**
+     * Empirical horizontal neutral-wind model added to the drag relative
+     * velocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses
+     * the propagator's default (no wind for FFM).
+     */
+    HORIZONTAL_WIND_MODEL(): ocmHorizontalWindModel;
     static startPerturbations(builder: flatbuffers.Builder): void;
     static addComment(builder: flatbuffers.Builder, COMMENTOffset: flatbuffers.Offset): void;
     static createCommentVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
@@ -318,6 +338,9 @@ export declare class Perturbations implements flatbuffers.IUnpackableObject<Pert
     static createDensityCorrectionLogDensityScaleDimensionlessVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
     static startDensityCorrectionLogDensityScaleDimensionlessVector(builder: flatbuffers.Builder, numElems: number): void;
     static addReductionTheoryTerms(builder: flatbuffers.Builder, REDUCTION_THEORY_TERMS: number): void;
+    static addHarrisPriesterExponent(builder: flatbuffers.Builder, HARRIS_PRIESTER_EXPONENT: number): void;
+    static addDragCorotatingAtmosphere(builder: flatbuffers.Builder, DRAG_COROTATING_ATMOSPHERE: ocmAtmosphereRotation): void;
+    static addHorizontalWindModel(builder: flatbuffers.Builder, HORIZONTAL_WIND_MODEL: ocmHorizontalWindModel): void;
     static endPerturbations(builder: flatbuffers.Builder): flatbuffers.Offset;
     unpack(): PerturbationsT;
     unpackTo(_o: PerturbationsT): void;
@@ -370,7 +393,10 @@ export declare class PerturbationsT implements flatbuffers.IGeneratedObject {
     DENSITY_CORRECTION_NODE_TIMES_MS: (bigint)[];
     DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS: (number)[];
     REDUCTION_THEORY_TERMS: number;
-    constructor(COMMENT?: (string)[], ATMOSPHERIC_MODEL?: ATMT | null, GRAVITY_MODEL?: string | Uint8Array | null, GRAVITY_DEGREE?: number, GRAVITY_ORDER?: number, GM?: number, N_BODY_PERTURBATIONS?: (string)[], OCEAN_TIDES_MODEL?: string | Uint8Array | null, SOLID_TIDES_MODEL?: string | Uint8Array | null, ATMOSPHERIC_TIDES_MODEL?: string | Uint8Array | null, GEOPOTENTIAL_MODEL?: string | Uint8Array | null, SOLAR_RAD_PRESSURE?: string | Uint8Array | null, ALBEDO?: string | Uint8Array | null, THERMAL?: string | Uint8Array | null, RELATIVITY?: string | Uint8Array | null, ATMOSPHERIC_DRAG?: string | Uint8Array | null, FIXED_GEOMAG_KP?: number, FIXED_F10P7?: number, FIXED_F10P7_MEAN?: number, FIXED_GEOMAG_AP?: number, ATMOSPHERIC_MODEL_NAME?: string | Uint8Array | null, EQUATORIAL_RADIUS?: number, CENTRAL_BODY_ROTATION?: number, OBLATE_FLATTENING?: number, REDUCTION_THEORY?: string | Uint8Array | null, ALBEDO_GRID_SIZE?: number, SHADOW_MODEL?: string | Uint8Array | null, SHADOW_BODIES?: string | Uint8Array | null, SW_DATA_SOURCE?: string | Uint8Array | null, SW_DATA_EPOCH?: string | Uint8Array | null, SW_INTERP_METHOD?: string | Uint8Array | null, FIXED_GEOMAG_DST?: number, FIXED_M10P7?: number, FIXED_M10P7_MEAN?: number, FIXED_S10P7?: number, FIXED_S10P7_MEAN?: number, FIXED_Y10P7?: number, FIXED_Y10P7_MEAN?: number, MAXIMUM_TESSERAL_DEGREE?: number, MAXIMUM_ZONAL_DEGREE?: number, WEATHER_SOURCE?: pcfWeatherSource, DENSITY_CORRECTION?: pcfDensityCorrection, DENSITY_CORRECTION_CID?: string | Uint8Array | null, SPACE_WEATHER?: (SPWT)[], DENSITY_CORRECTION_NODE_TIMES_MS?: (bigint)[], DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS?: (number)[], REDUCTION_THEORY_TERMS?: number);
+    HARRIS_PRIESTER_EXPONENT: number;
+    DRAG_COROTATING_ATMOSPHERE: ocmAtmosphereRotation;
+    HORIZONTAL_WIND_MODEL: ocmHorizontalWindModel;
+    constructor(COMMENT?: (string)[], ATMOSPHERIC_MODEL?: ATMT | null, GRAVITY_MODEL?: string | Uint8Array | null, GRAVITY_DEGREE?: number, GRAVITY_ORDER?: number, GM?: number, N_BODY_PERTURBATIONS?: (string)[], OCEAN_TIDES_MODEL?: string | Uint8Array | null, SOLID_TIDES_MODEL?: string | Uint8Array | null, ATMOSPHERIC_TIDES_MODEL?: string | Uint8Array | null, GEOPOTENTIAL_MODEL?: string | Uint8Array | null, SOLAR_RAD_PRESSURE?: string | Uint8Array | null, ALBEDO?: string | Uint8Array | null, THERMAL?: string | Uint8Array | null, RELATIVITY?: string | Uint8Array | null, ATMOSPHERIC_DRAG?: string | Uint8Array | null, FIXED_GEOMAG_KP?: number, FIXED_F10P7?: number, FIXED_F10P7_MEAN?: number, FIXED_GEOMAG_AP?: number, ATMOSPHERIC_MODEL_NAME?: string | Uint8Array | null, EQUATORIAL_RADIUS?: number, CENTRAL_BODY_ROTATION?: number, OBLATE_FLATTENING?: number, REDUCTION_THEORY?: string | Uint8Array | null, ALBEDO_GRID_SIZE?: number, SHADOW_MODEL?: string | Uint8Array | null, SHADOW_BODIES?: string | Uint8Array | null, SW_DATA_SOURCE?: string | Uint8Array | null, SW_DATA_EPOCH?: string | Uint8Array | null, SW_INTERP_METHOD?: string | Uint8Array | null, FIXED_GEOMAG_DST?: number, FIXED_M10P7?: number, FIXED_M10P7_MEAN?: number, FIXED_S10P7?: number, FIXED_S10P7_MEAN?: number, FIXED_Y10P7?: number, FIXED_Y10P7_MEAN?: number, MAXIMUM_TESSERAL_DEGREE?: number, MAXIMUM_ZONAL_DEGREE?: number, WEATHER_SOURCE?: pcfWeatherSource, DENSITY_CORRECTION?: pcfDensityCorrection, DENSITY_CORRECTION_CID?: string | Uint8Array | null, SPACE_WEATHER?: (SPWT)[], DENSITY_CORRECTION_NODE_TIMES_MS?: (bigint)[], DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS?: (number)[], REDUCTION_THEORY_TERMS?: number, HARRIS_PRIESTER_EXPONENT?: number, DRAG_COROTATING_ATMOSPHERE?: ocmAtmosphereRotation, HORIZONTAL_WIND_MODEL?: ocmHorizontalWindModel);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=Perturbations.d.ts.map

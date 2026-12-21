@@ -537,22 +537,58 @@ class Perturbations extends Table
         return $o != 0 ? $this->bb->getUshort($o + $this->bb_pos) : 0;
     }
 
+    /// Harris-Priester atmospheric density diurnal-bulge cosine exponent n
+    /// (dimensionless, typically 2 for low-inclination orbits through 6 for
+    /// polar orbits; FFM default 4 when unstated). NaN when not stated.
+    /**
+     * @return double
+     */
+    public function getHARRIS_PRIESTER_EXPONENT()
+    {
+        $o = $this->__offset(98);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Whether the drag atmosphere co-rotates with the central body (consumed by
+    /// FFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default
+    /// (co-rotating for FFM).
+    /**
+     * @return byte
+     */
+    public function getDRAG_COROTATING_ATMOSPHERE()
+    {
+        $o = $this->__offset(100);
+        return $o != 0 ? $this->bb->getByte($o + $this->bb_pos) : \ocmAtmosphereRotation::UNSPECIFIED;
+    }
+
+    /// Empirical horizontal neutral-wind model added to the drag relative
+    /// velocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses
+    /// the propagator's default (no wind for FFM).
+    /**
+     * @return byte
+     */
+    public function getHORIZONTAL_WIND_MODEL()
+    {
+        $o = $this->__offset(102);
+        return $o != 0 ? $this->bb->getByte($o + $this->bb_pos) : \ocmHorizontalWindModel::UNSPECIFIED;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPerturbations(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(47);
+        $builder->StartObject(50);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return Perturbations
      */
-    public static function createPerturbations(FlatBufferBuilder $builder, $COMMENT, $ATMOSPHERIC_MODEL, $GRAVITY_MODEL, $GRAVITY_DEGREE, $GRAVITY_ORDER, $GM, $N_BODY_PERTURBATIONS, $OCEAN_TIDES_MODEL, $SOLID_TIDES_MODEL, $ATMOSPHERIC_TIDES_MODEL, $GEOPOTENTIAL_MODEL, $SOLAR_RAD_PRESSURE, $ALBEDO, $THERMAL, $RELATIVITY, $ATMOSPHERIC_DRAG, $FIXED_GEOMAG_KP, $FIXED_F10P7, $FIXED_F10P7_MEAN, $FIXED_GEOMAG_AP, $ATMOSPHERIC_MODEL_NAME, $EQUATORIAL_RADIUS, $CENTRAL_BODY_ROTATION, $OBLATE_FLATTENING, $REDUCTION_THEORY, $ALBEDO_GRID_SIZE, $SHADOW_MODEL, $SHADOW_BODIES, $SW_DATA_SOURCE, $SW_DATA_EPOCH, $SW_INTERP_METHOD, $FIXED_GEOMAG_DST, $FIXED_M10P7, $FIXED_M10P7_MEAN, $FIXED_S10P7, $FIXED_S10P7_MEAN, $FIXED_Y10P7, $FIXED_Y10P7_MEAN, $MAXIMUM_TESSERAL_DEGREE, $MAXIMUM_ZONAL_DEGREE, $WEATHER_SOURCE, $DENSITY_CORRECTION, $DENSITY_CORRECTION_CID, $SPACE_WEATHER, $DENSITY_CORRECTION_NODE_TIMES_MS, $DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS, $REDUCTION_THEORY_TERMS)
+    public static function createPerturbations(FlatBufferBuilder $builder, $COMMENT, $ATMOSPHERIC_MODEL, $GRAVITY_MODEL, $GRAVITY_DEGREE, $GRAVITY_ORDER, $GM, $N_BODY_PERTURBATIONS, $OCEAN_TIDES_MODEL, $SOLID_TIDES_MODEL, $ATMOSPHERIC_TIDES_MODEL, $GEOPOTENTIAL_MODEL, $SOLAR_RAD_PRESSURE, $ALBEDO, $THERMAL, $RELATIVITY, $ATMOSPHERIC_DRAG, $FIXED_GEOMAG_KP, $FIXED_F10P7, $FIXED_F10P7_MEAN, $FIXED_GEOMAG_AP, $ATMOSPHERIC_MODEL_NAME, $EQUATORIAL_RADIUS, $CENTRAL_BODY_ROTATION, $OBLATE_FLATTENING, $REDUCTION_THEORY, $ALBEDO_GRID_SIZE, $SHADOW_MODEL, $SHADOW_BODIES, $SW_DATA_SOURCE, $SW_DATA_EPOCH, $SW_INTERP_METHOD, $FIXED_GEOMAG_DST, $FIXED_M10P7, $FIXED_M10P7_MEAN, $FIXED_S10P7, $FIXED_S10P7_MEAN, $FIXED_Y10P7, $FIXED_Y10P7_MEAN, $MAXIMUM_TESSERAL_DEGREE, $MAXIMUM_ZONAL_DEGREE, $WEATHER_SOURCE, $DENSITY_CORRECTION, $DENSITY_CORRECTION_CID, $SPACE_WEATHER, $DENSITY_CORRECTION_NODE_TIMES_MS, $DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS, $REDUCTION_THEORY_TERMS, $HARRIS_PRIESTER_EXPONENT, $DRAG_COROTATING_ATMOSPHERE, $HORIZONTAL_WIND_MODEL)
     {
-        $builder->startObject(47);
+        $builder->startObject(50);
         self::addCOMMENT($builder, $COMMENT);
         self::addATMOSPHERIC_MODEL($builder, $ATMOSPHERIC_MODEL);
         self::addGRAVITY_MODEL($builder, $GRAVITY_MODEL);
@@ -600,6 +636,9 @@ class Perturbations extends Table
         self::addDENSITY_CORRECTION_NODE_TIMES_MS($builder, $DENSITY_CORRECTION_NODE_TIMES_MS);
         self::addDENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS($builder, $DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS);
         self::addREDUCTION_THEORY_TERMS($builder, $REDUCTION_THEORY_TERMS);
+        self::addHARRIS_PRIESTER_EXPONENT($builder, $HARRIS_PRIESTER_EXPONENT);
+        self::addDRAG_COROTATING_ATMOSPHERE($builder, $DRAG_COROTATING_ATMOSPHERE);
+        self::addHORIZONTAL_WIND_MODEL($builder, $HORIZONTAL_WIND_MODEL);
         $o = $builder->endObject();
         return $o;
     }
@@ -1192,6 +1231,36 @@ class Perturbations extends Table
     public static function addREDUCTION_THEORY_TERMS(FlatBufferBuilder $builder, $REDUCTION_THEORY_TERMS)
     {
         $builder->addUshortX(46, $REDUCTION_THEORY_TERMS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addHARRIS_PRIESTER_EXPONENT(FlatBufferBuilder $builder, $HARRIS_PRIESTER_EXPONENT)
+    {
+        $builder->addDoubleX(47, $HARRIS_PRIESTER_EXPONENT, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param byte
+     * @return void
+     */
+    public static function addDRAG_COROTATING_ATMOSPHERE(FlatBufferBuilder $builder, $DRAG_COROTATING_ATMOSPHERE)
+    {
+        $builder->addByteX(48, $DRAG_COROTATING_ATMOSPHERE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param byte
+     * @return void
+     */
+    public static function addHORIZONTAL_WIND_MODEL(FlatBufferBuilder $builder, $HORIZONTAL_WIND_MODEL)
+    {
+        $builder->addByteX(49, $HORIZONTAL_WIND_MODEL, 0);
     }
 
     /**

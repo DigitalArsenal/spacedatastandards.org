@@ -1052,8 +1052,86 @@ func (rcv *Perturbations) MutateReductionTheoryTerms(n uint16) bool {
 	return rcv.MutateREDUCTION_THEORY_TERMS(n)
 }
 
+/// Harris-Priester atmospheric density diurnal-bulge cosine exponent n
+/// (dimensionless, typically 2 for low-inclination orbits through 6 for
+/// polar orbits; FFM default 4 when unstated). NaN when not stated.
+func (rcv *Perturbations) HARRIS_PRIESTER_EXPONENT() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(98))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *Perturbations) HarrisPriesterExponent() float64 {
+	return rcv.HARRIS_PRIESTER_EXPONENT()
+}
+
+/// Harris-Priester atmospheric density diurnal-bulge cosine exponent n
+/// (dimensionless, typically 2 for low-inclination orbits through 6 for
+/// polar orbits; FFM default 4 when unstated). NaN when not stated.
+func (rcv *Perturbations) MutateHARRIS_PRIESTER_EXPONENT(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(98, n)
+}
+
+func (rcv *Perturbations) MutateHarrisPriesterExponent(n float64) bool {
+	return rcv.MutateHARRIS_PRIESTER_EXPONENT(n)
+}
+
+/// Whether the drag atmosphere co-rotates with the central body (consumed by
+/// FFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default
+/// (co-rotating for FFM).
+func (rcv *Perturbations) DRAG_COROTATING_ATMOSPHERE() ocmAtmosphereRotation {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(100))
+	if o != 0 {
+		return ocmAtmosphereRotation(rcv._tab.GetByte(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *Perturbations) DragCorotatingAtmosphere() ocmAtmosphereRotation {
+	return rcv.DRAG_COROTATING_ATMOSPHERE()
+}
+
+/// Whether the drag atmosphere co-rotates with the central body (consumed by
+/// FFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default
+/// (co-rotating for FFM).
+func (rcv *Perturbations) MutateDRAG_COROTATING_ATMOSPHERE(n ocmAtmosphereRotation) bool {
+	return rcv._tab.MutateByteSlot(100, byte(n))
+}
+
+func (rcv *Perturbations) MutateDragCorotatingAtmosphere(n ocmAtmosphereRotation) bool {
+	return rcv.MutateDRAG_COROTATING_ATMOSPHERE(n)
+}
+
+/// Empirical horizontal neutral-wind model added to the drag relative
+/// velocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses
+/// the propagator's default (no wind for FFM).
+func (rcv *Perturbations) HORIZONTAL_WIND_MODEL() ocmHorizontalWindModel {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(102))
+	if o != 0 {
+		return ocmHorizontalWindModel(rcv._tab.GetByte(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *Perturbations) HorizontalWindModel() ocmHorizontalWindModel {
+	return rcv.HORIZONTAL_WIND_MODEL()
+}
+
+/// Empirical horizontal neutral-wind model added to the drag relative
+/// velocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses
+/// the propagator's default (no wind for FFM).
+func (rcv *Perturbations) MutateHORIZONTAL_WIND_MODEL(n ocmHorizontalWindModel) bool {
+	return rcv._tab.MutateByteSlot(102, byte(n))
+}
+
+func (rcv *Perturbations) MutateHorizontalWindModel(n ocmHorizontalWindModel) bool {
+	return rcv.MutateHORIZONTAL_WIND_MODEL(n)
+}
+
 func PerturbationsStart(builder *flatbuffers.Builder) {
-	builder.StartObject(47)
+	builder.StartObject(50)
 }
 func PerturbationsAddCOMMENT(builder *flatbuffers.Builder, COMMENT flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(COMMENT), 0)
@@ -1366,6 +1444,24 @@ func PerturbationsAddREDUCTION_THEORY_TERMS(builder *flatbuffers.Builder, REDUCT
 }
 func PerturbationsAddReductionTheoryTerms(builder *flatbuffers.Builder, REDUCTION_THEORY_TERMS uint16) {
 	PerturbationsAddREDUCTION_THEORY_TERMS(builder, REDUCTION_THEORY_TERMS)
+}
+func PerturbationsAddHARRIS_PRIESTER_EXPONENT(builder *flatbuffers.Builder, HARRIS_PRIESTER_EXPONENT float64) {
+	builder.PrependFloat64Slot(47, HARRIS_PRIESTER_EXPONENT, float64(math.NaN()))
+}
+func PerturbationsAddHarrisPriesterExponent(builder *flatbuffers.Builder, HARRIS_PRIESTER_EXPONENT float64) {
+	PerturbationsAddHARRIS_PRIESTER_EXPONENT(builder, HARRIS_PRIESTER_EXPONENT)
+}
+func PerturbationsAddDRAG_COROTATING_ATMOSPHERE(builder *flatbuffers.Builder, DRAG_COROTATING_ATMOSPHERE ocmAtmosphereRotation) {
+	builder.PrependByteSlot(48, byte(DRAG_COROTATING_ATMOSPHERE), 0)
+}
+func PerturbationsAddDragCorotatingAtmosphere(builder *flatbuffers.Builder, DRAG_COROTATING_ATMOSPHERE ocmAtmosphereRotation) {
+	PerturbationsAddDRAG_COROTATING_ATMOSPHERE(builder, DRAG_COROTATING_ATMOSPHERE)
+}
+func PerturbationsAddHORIZONTAL_WIND_MODEL(builder *flatbuffers.Builder, HORIZONTAL_WIND_MODEL ocmHorizontalWindModel) {
+	builder.PrependByteSlot(49, byte(HORIZONTAL_WIND_MODEL), 0)
+}
+func PerturbationsAddHorizontalWindModel(builder *flatbuffers.Builder, HORIZONTAL_WIND_MODEL ocmHorizontalWindModel) {
+	PerturbationsAddHORIZONTAL_WIND_MODEL(builder, HORIZONTAL_WIND_MODEL)
 }
 func PerturbationsEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

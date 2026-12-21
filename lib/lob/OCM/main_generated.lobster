@@ -142,6 +142,32 @@ enum ocmStepSelection:
     /// INITIAL_STEP_SECONDS states it.
     ocmStepSelection_MANUAL = 2
 
+/// Whether the drag atmosphere co-rotates with the central body. Append new
+/// values only.
+enum ocmAtmosphereRotation:
+    /// Not stated: the propagator uses its own default (co-rotating for FFM).
+    ocmAtmosphereRotation_UNSPECIFIED = 0
+    /// Non-rotating (inertial) atmosphere: central-body rotation velocity is
+    /// not subtracted from the spacecraft velocity.
+    ocmAtmosphereRotation_NON_ROTATING = 1
+    /// Atmosphere co-rotates rigidly with the central body
+    /// (v_rel = v - omega x r).
+    ocmAtmosphereRotation_COROTATING = 2
+
+/// Empirical horizontal neutral-wind model added to the drag relative velocity
+/// (consumed by FFM's plugin_set_drag_options). Append new values only.
+enum ocmHorizontalWindModel:
+    /// Not stated: the propagator uses its own default (no wind for FFM).
+    ocmHorizontalWindModel_UNSPECIFIED = 0
+    /// No horizontal neutral wind (co-rotating or inertial background only).
+    ocmHorizontalWindModel_NONE = 1
+    /// HWM14 quiet-time horizontal neutral winds only (Drob et al. 2015, Earth
+    /// and Space Science 2, 301-319; DWM07 geomagnetic disturbance omitted).
+    ocmHorizontalWindModel_HWM14_QUIET = 2
+    /// HWM14 total horizontal neutral winds (quiet-time winds plus DWM07
+    /// geomagnetic disturbance winds driven by 3-hour ap).
+    ocmHorizontalWindModel_HWM14_TOTAL = 3
+
 /// Estimator class that produced an orbit-determination solution
 /// (batch-vs-filter provenance).
 enum estimatorCategory:
@@ -1224,13 +1250,28 @@ class Perturbations : flatbuffers.handle
     /// stated.
     def REDUCTION_THEORY_TERMS() -> int:
         return flatbuffers.field_uint16(buf_, pos_, 96, 0)
+    /// Harris-Priester atmospheric density diurnal-bulge cosine exponent n
+    /// (dimensionless, typically 2 for low-inclination orbits through 6 for
+    /// polar orbits; FFM default 4 when unstated). NaN when not stated.
+    def HARRIS_PRIESTER_EXPONENT() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 98, nan)
+    /// Whether the drag atmosphere co-rotates with the central body (consumed by
+    /// FFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default
+    /// (co-rotating for FFM).
+    def DRAG_COROTATING_ATMOSPHERE() -> ocmAtmosphereRotation:
+        return ocmAtmosphereRotation(flatbuffers.field_uint8(buf_, pos_, 100, 0))
+    /// Empirical horizontal neutral-wind model added to the drag relative
+    /// velocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses
+    /// the propagator's default (no wind for FFM).
+    def HORIZONTAL_WIND_MODEL() -> ocmHorizontalWindModel:
+        return ocmHorizontalWindModel(flatbuffers.field_uint8(buf_, pos_, 102, 0))
 
 def GetRootAsPerturbations(buf:string): return Perturbations { buf, flatbuffers.indirect(buf, 0) }
 
 struct PerturbationsBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(47)
+        b_.StartObject(50)
         return this
     def add_COMMENT(COMMENT:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, COMMENT)
@@ -1372,6 +1413,15 @@ struct PerturbationsBuilder:
         return this
     def add_REDUCTION_THEORY_TERMS(REDUCTION_THEORY_TERMS:int):
         b_.PrependUint16Slot(46, REDUCTION_THEORY_TERMS, 0)
+        return this
+    def add_HARRIS_PRIESTER_EXPONENT(HARRIS_PRIESTER_EXPONENT:float):
+        b_.PrependFloat64Slot(47, HARRIS_PRIESTER_EXPONENT, nan)
+        return this
+    def add_DRAG_COROTATING_ATMOSPHERE(DRAG_COROTATING_ATMOSPHERE:ocmAtmosphereRotation):
+        b_.PrependUint8Slot(48, DRAG_COROTATING_ATMOSPHERE, 0)
+        return this
+    def add_HORIZONTAL_WIND_MODEL(HORIZONTAL_WIND_MODEL:ocmHorizontalWindModel):
+        b_.PrependUint8Slot(49, HORIZONTAL_WIND_MODEL, 0)
         return this
     def end():
         return b_.EndObject()
@@ -2128,10 +2178,10 @@ struct OCMSeedSetBuilder:
     def end():
         return b_.EndObject()
 
-/// Settings of the numerical integrator that made a solution, as a legacy SP
-/// Vector/Covariance Message states them (SDS addition: CCSDS 502.0-B-3 has no
-/// integrator keywords). Present only on a message made from such a message;
-/// a reader of any other message treats it as absent.
+/// Settings of the numerical integrator that made or propagates a solution
+/// (SDS addition: CCSDS 502.0-B-3 has no integrator keywords). Legacy SP
+/// Vector/Covariance Message fields sit first; ALGORITHM carries the typed
+/// numerical scheme ($PCF pcfIntegratorAlgorithm) for STK HPOP and FFM.
 class OCMIntegrator : flatbuffers.handle
     /// INTEGRATOR MODE.
     def MODE() -> ocmIntegratorMode:
@@ -2159,13 +2209,18 @@ class OCMIntegrator : flatbuffers.handle
     /// stated.
     def ERROR_CONTROL() -> float:
         return flatbuffers.field_float64(buf_, pos_, 18, nan)
+    /// Numerical integration algorithm (reusing $PCF's pcfIntegratorAlgorithm
+    /// for STK HPOP / FFM schemes such as RK4, RK78, DOPRI5, DOPRI853,
+    /// GAUSS_JACKSON_8, BS). UNSPECIFIED when not stated.
+    def ALGORITHM() -> pcfIntegratorAlgorithm:
+        return pcfIntegratorAlgorithm(flatbuffers.field_uint8(buf_, pos_, 20, 0))
 
 def GetRootAsOCMIntegrator(buf:string): return OCMIntegrator { buf, flatbuffers.indirect(buf, 0) }
 
 struct OCMIntegratorBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(8)
+        b_.StartObject(9)
         return this
     def add_MODE(MODE:ocmIntegratorMode):
         b_.PrependUint8Slot(0, MODE, 0)
@@ -2190,6 +2245,9 @@ struct OCMIntegratorBuilder:
         return this
     def add_ERROR_CONTROL(ERROR_CONTROL:float):
         b_.PrependFloat64Slot(7, ERROR_CONTROL, nan)
+        return this
+    def add_ALGORITHM(ALGORITHM:pcfIntegratorAlgorithm):
+        b_.PrependUint8Slot(8, ALGORITHM, 0)
         return this
     def end():
         return b_.EndObject()

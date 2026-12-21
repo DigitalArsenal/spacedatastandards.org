@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.365.0+1797836214157",
+  version: "1.366.0+1797848777726",
   STANDARDS: {
     ABA: {
       IDL: `// Hash: 9d633afa99738792ffe6908aa6d8bce866f664c47c1e54e00cff64d65d4073aa
@@ -22754,8 +22754,8 @@ file_identifier "$OBD";`,
       ]
     },
     OCM: {
-      IDL: `// Hash: c3608998c28dee9d32b9b40c21224f7e46c2caa7303a408ca751eeccd13956a1
-// Version: 2.1.12
+      IDL: `// Hash: 54e2e7ef40e81cb5c7ebd20e832714d37f448a21382eb346900d3117aaa8e24a
+// Version: 2.1.13
 // -----------------------------------END_HEADER
 include "../ATM/main.fbs";
 include "../CVR/main.fbs";
@@ -22925,6 +22925,34 @@ enum ocmStepSelection : ubyte {
   AUTO = 1,
   /// INITIAL_STEP_SECONDS states it.
   MANUAL = 2
+}
+
+/// Whether the drag atmosphere co-rotates with the central body. Append new
+/// values only.
+enum ocmAtmosphereRotation : ubyte {
+  /// Not stated: the propagator uses its own default (co-rotating for FFM).
+  UNSPECIFIED = 0,
+  /// Non-rotating (inertial) atmosphere: central-body rotation velocity is
+  /// not subtracted from the spacecraft velocity.
+  NON_ROTATING = 1,
+  /// Atmosphere co-rotates rigidly with the central body
+  /// (v_rel = v - omega x r).
+  COROTATING = 2
+}
+
+/// Empirical horizontal neutral-wind model added to the drag relative velocity
+/// (consumed by FFM's plugin_set_drag_options). Append new values only.
+enum ocmHorizontalWindModel : ubyte {
+  /// Not stated: the propagator uses its own default (no wind for FFM).
+  UNSPECIFIED = 0,
+  /// No horizontal neutral wind (co-rotating or inertial background only).
+  NONE = 1,
+  /// HWM14 quiet-time horizontal neutral winds only (Drob et al. 2015, Earth
+  /// and Space Science 2, 301-319; DWM07 geomagnetic disturbance omitted).
+  HWM14_QUIET = 2,
+  /// HWM14 total horizontal neutral winds (quiet-time winds plus DWM07
+  /// geomagnetic disturbance winds driven by 3-hour ap).
+  HWM14_TOTAL = 3
 }
 
 table Header {
@@ -23310,6 +23338,18 @@ table Perturbations {
   /// 4, 50 or 106). 0 when the series is not truncated or the count is not
   /// stated.
   REDUCTION_THEORY_TERMS: ushort;
+  /// Harris-Priester atmospheric density diurnal-bulge cosine exponent n
+  /// (dimensionless, typically 2 for low-inclination orbits through 6 for
+  /// polar orbits; FFM default 4 when unstated). NaN when not stated.
+  HARRIS_PRIESTER_EXPONENT: double = nan;
+  /// Whether the drag atmosphere co-rotates with the central body (consumed by
+  /// FFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default
+  /// (co-rotating for FFM).
+  DRAG_COROTATING_ATMOSPHERE: ocmAtmosphereRotation = UNSPECIFIED;
+  /// Empirical horizontal neutral-wind model added to the drag relative
+  /// velocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses
+  /// the propagator's default (no wind for FFM).
+  HORIZONTAL_WIND_MODEL: ocmHorizontalWindModel = UNSPECIFIED;
 }
 
 table Maneuver {
@@ -23566,10 +23606,10 @@ table OCMSeedSet {
   MESSAGE_ID: string;
 }
 
-/// Settings of the numerical integrator that made a solution, as a legacy SP
-/// Vector/Covariance Message states them (SDS addition: CCSDS 502.0-B-3 has no
-/// integrator keywords). Present only on a message made from such a message;
-/// a reader of any other message treats it as absent.
+/// Settings of the numerical integrator that made or propagates a solution
+/// (SDS addition: CCSDS 502.0-B-3 has no integrator keywords). Legacy SP
+/// Vector/Covariance Message fields sit first; ALGORITHM carries the typed
+/// numerical scheme ($PCF pcfIntegratorAlgorithm) for STK HPOP and FFM.
 table OCMIntegrator {
   /// INTEGRATOR MODE.
   MODE: ocmIntegratorMode = UNSPECIFIED;
@@ -23589,6 +23629,10 @@ table OCMIntegrator {
   /// ERROR CONTROL, dimensionless, as the SP integrator takes it. NaN when not
   /// stated.
   ERROR_CONTROL: double = nan;
+  /// Numerical integration algorithm (reusing $PCF's pcfIntegratorAlgorithm
+  /// for STK HPOP / FFM schemes such as RK4, RK78, DOPRI5, DOPRI853,
+  /// GAUSS_JACKSON_8, BS). UNSPECIFIED when not stated.
+  ALGORITHM: pcfIntegratorAlgorithm = UNSPECIFIED;
 }
 
 /// Relative-motion geometry of a chaser about a target on the time grid of the
@@ -74110,6 +74154,23 @@ CONTRACTS \u2014 never by a manual or off-chain settlement step.`,
             "MANUAL"
           ]
         },
+        ocmAtmosphereRotation: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NON_ROTATING",
+            "COROTATING"
+          ]
+        },
+        ocmHorizontalWindModel: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "HWM14_QUIET",
+            "HWM14_TOTAL"
+          ]
+        },
         estimatorCategory: {
           type: "string",
           enum: [
@@ -81426,6 +81487,18 @@ otherwise not stated.`
 force model sums (the series of a legacy VCM's "IAU 1980 NUTAT: ttt TERMS":
 4, 50 or 106). 0 when the series is not truncated or the count is not
 stated.`
+            },
+            HARRIS_PRIESTER_EXPONENT: {
+              type: "number",
+              description: "Harris-Priester atmospheric density diurnal-bulge cosine exponent n\n(dimensionless, typically 2 for low-inclination orbits through 6 for\npolar orbits; FFM default 4 when unstated). NaN when not stated."
+            },
+            DRAG_COROTATING_ATMOSPHERE: {
+              $ref: "#/definitions/ocmAtmosphereRotation",
+              description: "Whether the drag atmosphere co-rotates with the central body (consumed by\nFFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default\n(co-rotating for FFM)."
+            },
+            HORIZONTAL_WIND_MODEL: {
+              $ref: "#/definitions/ocmHorizontalWindModel",
+              description: "Empirical horizontal neutral-wind model added to the drag relative\nvelocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses\nthe propagator's default (no wind for FFM)."
             }
           },
           additionalProperties: false
@@ -81874,7 +81947,7 @@ stated.`
         },
         OCMIntegrator: {
           type: "object",
-          description: "Settings of the numerical integrator that made a solution, as a legacy SP\nVector/Covariance Message states them (SDS addition: CCSDS 502.0-B-3 has no\nintegrator keywords). Present only on a message made from such a message;\na reader of any other message treats it as absent.",
+          description: "Settings of the numerical integrator that made or propagates a solution\n(SDS addition: CCSDS 502.0-B-3 has no integrator keywords). Legacy SP\nVector/Covariance Message fields sit first; ALGORITHM carries the typed\nnumerical scheme ($PCF pcfIntegratorAlgorithm) for STK HPOP and FFM.",
           properties: {
             MODE: {
               $ref: "#/definitions/ocmIntegratorMode",
@@ -81907,6 +81980,10 @@ stated.`
             ERROR_CONTROL: {
               type: "number",
               description: "ERROR CONTROL, dimensionless, as the SP integrator takes it. NaN when not\nstated."
+            },
+            ALGORITHM: {
+              $ref: "#/definitions/pcfIntegratorAlgorithm",
+              description: "Numerical integration algorithm (reusing $PCF's pcfIntegratorAlgorithm\nfor STK HPOP / FFM schemes such as RK4, RK78, DOPRI5, DOPRI853,\nGAUSS_JACKSON_8, BS). UNSPECIFIED when not stated."
             }
           },
           additionalProperties: false
@@ -87451,6 +87528,23 @@ assumptions".`
             "UNSPECIFIED",
             "AUTO",
             "MANUAL"
+          ]
+        },
+        ocmAtmosphereRotation: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NON_ROTATING",
+            "COROTATING"
+          ]
+        },
+        ocmHorizontalWindModel: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "HWM14_QUIET",
+            "HWM14_TOTAL"
           ]
         },
         estimatorCategory: {
@@ -97092,6 +97186,18 @@ otherwise not stated.`
 force model sums (the series of a legacy VCM's "IAU 1980 NUTAT: ttt TERMS":
 4, 50 or 106). 0 when the series is not truncated or the count is not
 stated.`
+            },
+            HARRIS_PRIESTER_EXPONENT: {
+              type: "number",
+              description: "Harris-Priester atmospheric density diurnal-bulge cosine exponent n\n(dimensionless, typically 2 for low-inclination orbits through 6 for\npolar orbits; FFM default 4 when unstated). NaN when not stated."
+            },
+            DRAG_COROTATING_ATMOSPHERE: {
+              $ref: "#/definitions/ocmAtmosphereRotation",
+              description: "Whether the drag atmosphere co-rotates with the central body (consumed by\nFFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default\n(co-rotating for FFM)."
+            },
+            HORIZONTAL_WIND_MODEL: {
+              $ref: "#/definitions/ocmHorizontalWindModel",
+              description: "Empirical horizontal neutral-wind model added to the drag relative\nvelocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses\nthe propagator's default (no wind for FFM)."
             }
           },
           additionalProperties: false
@@ -97540,7 +97646,7 @@ stated.`
         },
         OCMIntegrator: {
           type: "object",
-          description: "Settings of the numerical integrator that made a solution, as a legacy SP\nVector/Covariance Message states them (SDS addition: CCSDS 502.0-B-3 has no\nintegrator keywords). Present only on a message made from such a message;\na reader of any other message treats it as absent.",
+          description: "Settings of the numerical integrator that made or propagates a solution\n(SDS addition: CCSDS 502.0-B-3 has no integrator keywords). Legacy SP\nVector/Covariance Message fields sit first; ALGORITHM carries the typed\nnumerical scheme ($PCF pcfIntegratorAlgorithm) for STK HPOP and FFM.",
           properties: {
             MODE: {
               $ref: "#/definitions/ocmIntegratorMode",
@@ -97573,6 +97679,10 @@ stated.`
             ERROR_CONTROL: {
               type: "number",
               description: "ERROR CONTROL, dimensionless, as the SP integrator takes it. NaN when not\nstated."
+            },
+            ALGORITHM: {
+              $ref: "#/definitions/pcfIntegratorAlgorithm",
+              description: "Numerical integration algorithm (reusing $PCF's pcfIntegratorAlgorithm\nfor STK HPOP / FFM schemes such as RK4, RK78, DOPRI5, DOPRI853,\nGAUSS_JACKSON_8, BS). UNSPECIFIED when not stated."
             }
           },
           additionalProperties: false
@@ -150711,6 +150821,23 @@ Decoding applies the inverses from the last back.`
             "MANUAL"
           ]
         },
+        ocmAtmosphereRotation: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NON_ROTATING",
+            "COROTATING"
+          ]
+        },
+        ocmHorizontalWindModel: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "HWM14_QUIET",
+            "HWM14_TOTAL"
+          ]
+        },
         estimatorCategory: {
           type: "string",
           enum: [
@@ -157588,6 +157715,18 @@ otherwise not stated.`
 force model sums (the series of a legacy VCM's "IAU 1980 NUTAT: ttt TERMS":
 4, 50 or 106). 0 when the series is not truncated or the count is not
 stated.`
+            },
+            HARRIS_PRIESTER_EXPONENT: {
+              type: "number",
+              description: "Harris-Priester atmospheric density diurnal-bulge cosine exponent n\n(dimensionless, typically 2 for low-inclination orbits through 6 for\npolar orbits; FFM default 4 when unstated). NaN when not stated."
+            },
+            DRAG_COROTATING_ATMOSPHERE: {
+              $ref: "#/definitions/ocmAtmosphereRotation",
+              description: "Whether the drag atmosphere co-rotates with the central body (consumed by\nFFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default\n(co-rotating for FFM)."
+            },
+            HORIZONTAL_WIND_MODEL: {
+              $ref: "#/definitions/ocmHorizontalWindModel",
+              description: "Empirical horizontal neutral-wind model added to the drag relative\nvelocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses\nthe propagator's default (no wind for FFM)."
             }
           },
           additionalProperties: false
@@ -158036,7 +158175,7 @@ stated.`
         },
         OCMIntegrator: {
           type: "object",
-          description: "Settings of the numerical integrator that made a solution, as a legacy SP\nVector/Covariance Message states them (SDS addition: CCSDS 502.0-B-3 has no\nintegrator keywords). Present only on a message made from such a message;\na reader of any other message treats it as absent.",
+          description: "Settings of the numerical integrator that made or propagates a solution\n(SDS addition: CCSDS 502.0-B-3 has no integrator keywords). Legacy SP\nVector/Covariance Message fields sit first; ALGORITHM carries the typed\nnumerical scheme ($PCF pcfIntegratorAlgorithm) for STK HPOP and FFM.",
           properties: {
             MODE: {
               $ref: "#/definitions/ocmIntegratorMode",
@@ -158069,6 +158208,10 @@ stated.`
             ERROR_CONTROL: {
               type: "number",
               description: "ERROR CONTROL, dimensionless, as the SP integrator takes it. NaN when not\nstated."
+            },
+            ALGORITHM: {
+              $ref: "#/definitions/pcfIntegratorAlgorithm",
+              description: "Numerical integration algorithm (reusing $PCF's pcfIntegratorAlgorithm\nfor STK HPOP / FFM schemes such as RK4, RK78, DOPRI5, DOPRI853,\nGAUSS_JACKSON_8, BS). UNSPECIFIED when not stated."
             }
           },
           additionalProperties: false
@@ -165554,6 +165697,23 @@ stated.`
             "MANUAL"
           ]
         },
+        ocmAtmosphereRotation: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NON_ROTATING",
+            "COROTATING"
+          ]
+        },
+        ocmHorizontalWindModel: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "HWM14_QUIET",
+            "HWM14_TOTAL"
+          ]
+        },
         estimatorCategory: {
           type: "string",
           enum: [
@@ -173031,6 +173191,18 @@ otherwise not stated.`
 force model sums (the series of a legacy VCM's "IAU 1980 NUTAT: ttt TERMS":
 4, 50 or 106). 0 when the series is not truncated or the count is not
 stated.`
+            },
+            HARRIS_PRIESTER_EXPONENT: {
+              type: "number",
+              description: "Harris-Priester atmospheric density diurnal-bulge cosine exponent n\n(dimensionless, typically 2 for low-inclination orbits through 6 for\npolar orbits; FFM default 4 when unstated). NaN when not stated."
+            },
+            DRAG_COROTATING_ATMOSPHERE: {
+              $ref: "#/definitions/ocmAtmosphereRotation",
+              description: "Whether the drag atmosphere co-rotates with the central body (consumed by\nFFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default\n(co-rotating for FFM)."
+            },
+            HORIZONTAL_WIND_MODEL: {
+              $ref: "#/definitions/ocmHorizontalWindModel",
+              description: "Empirical horizontal neutral-wind model added to the drag relative\nvelocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses\nthe propagator's default (no wind for FFM)."
             }
           },
           additionalProperties: false
@@ -173479,7 +173651,7 @@ stated.`
         },
         OCMIntegrator: {
           type: "object",
-          description: "Settings of the numerical integrator that made a solution, as a legacy SP\nVector/Covariance Message states them (SDS addition: CCSDS 502.0-B-3 has no\nintegrator keywords). Present only on a message made from such a message;\na reader of any other message treats it as absent.",
+          description: "Settings of the numerical integrator that made or propagates a solution\n(SDS addition: CCSDS 502.0-B-3 has no integrator keywords). Legacy SP\nVector/Covariance Message fields sit first; ALGORITHM carries the typed\nnumerical scheme ($PCF pcfIntegratorAlgorithm) for STK HPOP and FFM.",
           properties: {
             MODE: {
               $ref: "#/definitions/ocmIntegratorMode",
@@ -173512,6 +173684,10 @@ stated.`
             ERROR_CONTROL: {
               type: "number",
               description: "ERROR CONTROL, dimensionless, as the SP integrator takes it. NaN when not\nstated."
+            },
+            ALGORITHM: {
+              $ref: "#/definitions/pcfIntegratorAlgorithm",
+              description: "Numerical integration algorithm (reusing $PCF's pcfIntegratorAlgorithm\nfor STK HPOP / FFM schemes such as RK4, RK78, DOPRI5, DOPRI853,\nGAUSS_JACKSON_8, BS). UNSPECIFIED when not stated."
             }
           },
           additionalProperties: false
@@ -206530,6 +206706,23 @@ SOURCE "pinned" the operator's own note. Never a manufactured label.`
             "MANUAL"
           ]
         },
+        ocmAtmosphereRotation: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NON_ROTATING",
+            "COROTATING"
+          ]
+        },
+        ocmHorizontalWindModel: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "HWM14_QUIET",
+            "HWM14_TOTAL"
+          ]
+        },
         estimatorCategory: {
           type: "string",
           enum: [
@@ -213010,6 +213203,18 @@ otherwise not stated.`
 force model sums (the series of a legacy VCM's "IAU 1980 NUTAT: ttt TERMS":
 4, 50 or 106). 0 when the series is not truncated or the count is not
 stated.`
+            },
+            HARRIS_PRIESTER_EXPONENT: {
+              type: "number",
+              description: "Harris-Priester atmospheric density diurnal-bulge cosine exponent n\n(dimensionless, typically 2 for low-inclination orbits through 6 for\npolar orbits; FFM default 4 when unstated). NaN when not stated."
+            },
+            DRAG_COROTATING_ATMOSPHERE: {
+              $ref: "#/definitions/ocmAtmosphereRotation",
+              description: "Whether the drag atmosphere co-rotates with the central body (consumed by\nFFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default\n(co-rotating for FFM)."
+            },
+            HORIZONTAL_WIND_MODEL: {
+              $ref: "#/definitions/ocmHorizontalWindModel",
+              description: "Empirical horizontal neutral-wind model added to the drag relative\nvelocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses\nthe propagator's default (no wind for FFM)."
             }
           },
           additionalProperties: false
@@ -213458,7 +213663,7 @@ stated.`
         },
         OCMIntegrator: {
           type: "object",
-          description: "Settings of the numerical integrator that made a solution, as a legacy SP\nVector/Covariance Message states them (SDS addition: CCSDS 502.0-B-3 has no\nintegrator keywords). Present only on a message made from such a message;\na reader of any other message treats it as absent.",
+          description: "Settings of the numerical integrator that made or propagates a solution\n(SDS addition: CCSDS 502.0-B-3 has no integrator keywords). Legacy SP\nVector/Covariance Message fields sit first; ALGORITHM carries the typed\nnumerical scheme ($PCF pcfIntegratorAlgorithm) for STK HPOP and FFM.",
           properties: {
             MODE: {
               $ref: "#/definitions/ocmIntegratorMode",
@@ -213491,6 +213696,10 @@ stated.`
             ERROR_CONTROL: {
               type: "number",
               description: "ERROR CONTROL, dimensionless, as the SP integrator takes it. NaN when not\nstated."
+            },
+            ALGORITHM: {
+              $ref: "#/definitions/pcfIntegratorAlgorithm",
+              description: "Numerical integration algorithm (reusing $PCF's pcfIntegratorAlgorithm\nfor STK HPOP / FFM schemes such as RK4, RK78, DOPRI5, DOPRI853,\nGAUSS_JACKSON_8, BS). UNSPECIFIED when not stated."
             }
           },
           additionalProperties: false
@@ -257417,6 +257626,23 @@ empty = the provider's native frame.`
             "MANUAL"
           ]
         },
+        ocmAtmosphereRotation: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NON_ROTATING",
+            "COROTATING"
+          ]
+        },
+        ocmHorizontalWindModel: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "HWM14_QUIET",
+            "HWM14_TOTAL"
+          ]
+        },
         estimatorCategory: {
           type: "string",
           enum: [
@@ -289160,6 +289386,18 @@ otherwise not stated.`
 force model sums (the series of a legacy VCM's "IAU 1980 NUTAT: ttt TERMS":
 4, 50 or 106). 0 when the series is not truncated or the count is not
 stated.`
+            },
+            HARRIS_PRIESTER_EXPONENT: {
+              type: "number",
+              description: "Harris-Priester atmospheric density diurnal-bulge cosine exponent n\n(dimensionless, typically 2 for low-inclination orbits through 6 for\npolar orbits; FFM default 4 when unstated). NaN when not stated."
+            },
+            DRAG_COROTATING_ATMOSPHERE: {
+              $ref: "#/definitions/ocmAtmosphereRotation",
+              description: "Whether the drag atmosphere co-rotates with the central body (consumed by\nFFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default\n(co-rotating for FFM)."
+            },
+            HORIZONTAL_WIND_MODEL: {
+              $ref: "#/definitions/ocmHorizontalWindModel",
+              description: "Empirical horizontal neutral-wind model added to the drag relative\nvelocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses\nthe propagator's default (no wind for FFM)."
             }
           },
           additionalProperties: false
@@ -289608,7 +289846,7 @@ stated.`
         },
         OCMIntegrator: {
           type: "object",
-          description: "Settings of the numerical integrator that made a solution, as a legacy SP\nVector/Covariance Message states them (SDS addition: CCSDS 502.0-B-3 has no\nintegrator keywords). Present only on a message made from such a message;\na reader of any other message treats it as absent.",
+          description: "Settings of the numerical integrator that made or propagates a solution\n(SDS addition: CCSDS 502.0-B-3 has no integrator keywords). Legacy SP\nVector/Covariance Message fields sit first; ALGORITHM carries the typed\nnumerical scheme ($PCF pcfIntegratorAlgorithm) for STK HPOP and FFM.",
           properties: {
             MODE: {
               $ref: "#/definitions/ocmIntegratorMode",
@@ -289641,6 +289879,10 @@ stated.`
             ERROR_CONTROL: {
               type: "number",
               description: "ERROR CONTROL, dimensionless, as the SP integrator takes it. NaN when not\nstated."
+            },
+            ALGORITHM: {
+              $ref: "#/definitions/pcfIntegratorAlgorithm",
+              description: "Numerical integration algorithm (reusing $PCF's pcfIntegratorAlgorithm\nfor STK HPOP / FFM schemes such as RK4, RK78, DOPRI5, DOPRI853,\nGAUSS_JACKSON_8, BS). UNSPECIFIED when not stated."
             }
           },
           additionalProperties: false
@@ -360935,6 +361177,23 @@ match a CID. A cited CID with no matching record is unchecked.`,
             "MANUAL"
           ]
         },
+        ocmAtmosphereRotation: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NON_ROTATING",
+            "COROTATING"
+          ]
+        },
+        ocmHorizontalWindModel: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "HWM14_QUIET",
+            "HWM14_TOTAL"
+          ]
+        },
         estimatorCategory: {
           type: "string",
           enum: [
@@ -367862,6 +368121,18 @@ otherwise not stated.`
 force model sums (the series of a legacy VCM's "IAU 1980 NUTAT: ttt TERMS":
 4, 50 or 106). 0 when the series is not truncated or the count is not
 stated.`
+            },
+            HARRIS_PRIESTER_EXPONENT: {
+              type: "number",
+              description: "Harris-Priester atmospheric density diurnal-bulge cosine exponent n\n(dimensionless, typically 2 for low-inclination orbits through 6 for\npolar orbits; FFM default 4 when unstated). NaN when not stated."
+            },
+            DRAG_COROTATING_ATMOSPHERE: {
+              $ref: "#/definitions/ocmAtmosphereRotation",
+              description: "Whether the drag atmosphere co-rotates with the central body (consumed by\nFFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default\n(co-rotating for FFM)."
+            },
+            HORIZONTAL_WIND_MODEL: {
+              $ref: "#/definitions/ocmHorizontalWindModel",
+              description: "Empirical horizontal neutral-wind model added to the drag relative\nvelocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses\nthe propagator's default (no wind for FFM)."
             }
           },
           additionalProperties: false
@@ -368310,7 +368581,7 @@ stated.`
         },
         OCMIntegrator: {
           type: "object",
-          description: "Settings of the numerical integrator that made a solution, as a legacy SP\nVector/Covariance Message states them (SDS addition: CCSDS 502.0-B-3 has no\nintegrator keywords). Present only on a message made from such a message;\na reader of any other message treats it as absent.",
+          description: "Settings of the numerical integrator that made or propagates a solution\n(SDS addition: CCSDS 502.0-B-3 has no integrator keywords). Legacy SP\nVector/Covariance Message fields sit first; ALGORITHM carries the typed\nnumerical scheme ($PCF pcfIntegratorAlgorithm) for STK HPOP and FFM.",
           properties: {
             MODE: {
               $ref: "#/definitions/ocmIntegratorMode",
@@ -368343,6 +368614,10 @@ stated.`
             ERROR_CONTROL: {
               type: "number",
               description: "ERROR CONTROL, dimensionless, as the SP integrator takes it. NaN when not\nstated."
+            },
+            ALGORITHM: {
+              $ref: "#/definitions/pcfIntegratorAlgorithm",
+              description: "Numerical integration algorithm (reusing $PCF's pcfIntegratorAlgorithm\nfor STK HPOP / FFM schemes such as RK4, RK78, DOPRI5, DOPRI853,\nGAUSS_JACKSON_8, BS). UNSPECIFIED when not stated."
             }
           },
           additionalProperties: false
@@ -379137,6 +379412,23 @@ stated.`
             "MANUAL"
           ]
         },
+        ocmAtmosphereRotation: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NON_ROTATING",
+            "COROTATING"
+          ]
+        },
+        ocmHorizontalWindModel: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "HWM14_QUIET",
+            "HWM14_TOTAL"
+          ]
+        },
         estimatorCategory: {
           type: "string",
           enum: [
@@ -385653,6 +385945,18 @@ otherwise not stated.`
 force model sums (the series of a legacy VCM's "IAU 1980 NUTAT: ttt TERMS":
 4, 50 or 106). 0 when the series is not truncated or the count is not
 stated.`
+            },
+            HARRIS_PRIESTER_EXPONENT: {
+              type: "number",
+              description: "Harris-Priester atmospheric density diurnal-bulge cosine exponent n\n(dimensionless, typically 2 for low-inclination orbits through 6 for\npolar orbits; FFM default 4 when unstated). NaN when not stated."
+            },
+            DRAG_COROTATING_ATMOSPHERE: {
+              $ref: "#/definitions/ocmAtmosphereRotation",
+              description: "Whether the drag atmosphere co-rotates with the central body (consumed by\nFFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default\n(co-rotating for FFM)."
+            },
+            HORIZONTAL_WIND_MODEL: {
+              $ref: "#/definitions/ocmHorizontalWindModel",
+              description: "Empirical horizontal neutral-wind model added to the drag relative\nvelocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses\nthe propagator's default (no wind for FFM)."
             }
           },
           additionalProperties: false
@@ -386101,7 +386405,7 @@ stated.`
         },
         OCMIntegrator: {
           type: "object",
-          description: "Settings of the numerical integrator that made a solution, as a legacy SP\nVector/Covariance Message states them (SDS addition: CCSDS 502.0-B-3 has no\nintegrator keywords). Present only on a message made from such a message;\na reader of any other message treats it as absent.",
+          description: "Settings of the numerical integrator that made or propagates a solution\n(SDS addition: CCSDS 502.0-B-3 has no integrator keywords). Legacy SP\nVector/Covariance Message fields sit first; ALGORITHM carries the typed\nnumerical scheme ($PCF pcfIntegratorAlgorithm) for STK HPOP and FFM.",
           properties: {
             MODE: {
               $ref: "#/definitions/ocmIntegratorMode",
@@ -386134,6 +386438,10 @@ stated.`
             ERROR_CONTROL: {
               type: "number",
               description: "ERROR CONTROL, dimensionless, as the SP integrator takes it. NaN when not\nstated."
+            },
+            ALGORITHM: {
+              $ref: "#/definitions/pcfIntegratorAlgorithm",
+              description: "Numerical integration algorithm (reusing $PCF's pcfIntegratorAlgorithm\nfor STK HPOP / FFM schemes such as RK4, RK78, DOPRI5, DOPRI853,\nGAUSS_JACKSON_8, BS). UNSPECIFIED when not stated."
             }
           },
           additionalProperties: false
@@ -527473,6 +527781,59 @@ CONTRACTS \u2014 never by a manual or off-chain settlement step.`,
             }
           }
         },
+        ocmAtmosphereRotation: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NON_ROTATING",
+            "COROTATING"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated: the propagator uses its own default (co-rotating for FFM)."
+            },
+            NON_ROTATING: {
+              value: 1,
+              description: "Non-rotating (inertial) atmosphere: central-body rotation velocity is not subtracted from the spacecraft velocity."
+            },
+            COROTATING: {
+              value: 2,
+              description: "Atmosphere co-rotates rigidly with the central body (v_rel = v - omega x r)."
+            }
+          }
+        },
+        ocmHorizontalWindModel: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "HWM14_QUIET",
+            "HWM14_TOTAL"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated: the propagator uses its own default (no wind for FFM)."
+            },
+            NONE: {
+              value: 1,
+              description: "No horizontal neutral wind (co-rotating or inertial background only)."
+            },
+            HWM14_QUIET: {
+              value: 2,
+              description: "HWM14 quiet-time horizontal neutral winds only (Drob et al. 2015, Earth and Space Science 2, 301-319; DWM07 geomagnetic disturbance omitted)."
+            },
+            HWM14_TOTAL: {
+              value: 3,
+              description: "HWM14 total horizontal neutral winds (quiet-time winds plus DWM07 geomagnetic disturbance winds driven by 3-hour ap)."
+            }
+          }
+        },
         estimatorCategory: {
           type: "string",
           enum: [
@@ -547215,6 +547576,58 @@ force model sums (the series of a legacy VCM's "IAU 1980 NUTAT: ttt TERMS":
 4, 50 or 106). 0 when the series is not truncated or the count is not
 stated.`,
               "x-flatbuffer-type": "ushort"
+            },
+            HARRIS_PRIESTER_EXPONENT: {
+              type: "number",
+              description: "Harris-Priester atmospheric density diurnal-bulge cosine exponent n\n(dimensionless, typically 2 for low-inclination orbits through 6 for\npolar orbits; FFM default 4 when unstated). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DRAG_COROTATING_ATMOSPHERE: {
+              $ref: "#/definitions/ocmAtmosphereRotation",
+              description: "Whether the drag atmosphere co-rotates with the central body (consumed by\nFFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default\n(co-rotating for FFM).",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated: the propagator uses its own default (co-rotating for FFM)."
+                },
+                NON_ROTATING: {
+                  value: 1,
+                  description: "Non-rotating (inertial) atmosphere: central-body rotation velocity is not subtracted from the spacecraft velocity."
+                },
+                COROTATING: {
+                  value: 2,
+                  description: "Atmosphere co-rotates rigidly with the central body (v_rel = v - omega x r)."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            HORIZONTAL_WIND_MODEL: {
+              $ref: "#/definitions/ocmHorizontalWindModel",
+              description: "Empirical horizontal neutral-wind model added to the drag relative\nvelocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses\nthe propagator's default (no wind for FFM).",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated: the propagator uses its own default (no wind for FFM)."
+                },
+                NONE: {
+                  value: 1,
+                  description: "No horizontal neutral wind (co-rotating or inertial background only)."
+                },
+                HWM14_QUIET: {
+                  value: 2,
+                  description: "HWM14 quiet-time horizontal neutral winds only (Drob et al. 2015, Earth and Space Science 2, 301-319; DWM07 geomagnetic disturbance omitted)."
+                },
+                HWM14_TOTAL: {
+                  value: 3,
+                  description: "HWM14 total horizontal neutral winds (quiet-time winds plus DWM07 geomagnetic disturbance winds driven by 3-hour ap)."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
             }
           },
           additionalProperties: false
@@ -547824,7 +548237,7 @@ stated.`,
         },
         OCMIntegrator: {
           type: "object",
-          description: "Settings of the numerical integrator that made a solution, as a legacy SP\nVector/Covariance Message states them (SDS addition: CCSDS 502.0-B-3 has no\nintegrator keywords). Present only on a message made from such a message;\na reader of any other message treats it as absent.",
+          description: "Settings of the numerical integrator that made or propagates a solution\n(SDS addition: CCSDS 502.0-B-3 has no integrator keywords). Legacy SP\nVector/Covariance Message fields sit first; ALGORITHM carries the typed\nnumerical scheme ($PCF pcfIntegratorAlgorithm) for STK HPOP and FFM.",
           properties: {
             MODE: {
               $ref: "#/definitions/ocmIntegratorMode",
@@ -547956,6 +548369,95 @@ stated.`,
               description: "ERROR CONTROL, dimensionless, as the SP integrator takes it. NaN when not\nstated.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
+            },
+            ALGORITHM: {
+              $ref: "#/definitions/pcfIntegratorAlgorithm",
+              description: "Numerical integration algorithm (reusing $PCF's pcfIntegratorAlgorithm\nfor STK HPOP / FFM schemes such as RK4, RK78, DOPRI5, DOPRI853,\nGAUSS_JACKSON_8, BS). UNSPECIFIED when not stated.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "The provider's own algorithm."
+                },
+                RK4: {
+                  value: 1,
+                  description: "Classical fourth-order Runge-Kutta, fixed step INITIAL_STEP_SECONDS."
+                },
+                RKF45: {
+                  value: 2,
+                  description: "Runge-Kutta-Fehlberg 4(5) (Fehlberg 1969, NASA TR R-315), adaptive."
+                },
+                RKF78: {
+                  value: 3,
+                  description: "Runge-Kutta-Fehlberg 7(8) (Fehlberg 1968, NASA TR R-287), adaptive."
+                },
+                RK78: {
+                  value: 4,
+                  description: "The same Fehlberg 7(8) pair under the name the full force model's catalog profile uses, adaptive."
+                },
+                RKDP87: {
+                  value: 5,
+                  description: 'Prince-Dormand 8(7), thirteen stages, "RK8(7)13M" (Prince and Dormand 1981, J. Comput. Appl. Math. 7), adaptive.'
+                },
+                ABM: {
+                  value: 6,
+                  description: "Adams-Bashforth-Moulton predictor-corrector multistep."
+                },
+                BS: {
+                  value: 7,
+                  description: "Gragg-Bulirsch-Stoer extrapolation."
+                },
+                COWELL: {
+                  value: 8,
+                  description: "Cowell's method: Cartesian position and velocity."
+                },
+                ENCKE: {
+                  value: 9,
+                  description: "Encke's method: the deviation from a reference conic."
+                },
+                EQUINOCTIAL_VOP: {
+                  value: 10,
+                  description: "Variation of parameters in equinoctial elements."
+                },
+                DOPRI5: {
+                  value: 11,
+                  description: "Dormand-Prince 5(4), seven stages (Dormand and Prince 1980, J. Comput. Appl. Math. 6)."
+                },
+                RK65: {
+                  value: 12,
+                  description: 'Prince-Dormand 6(5), eight stages, minimized error coefficients, "RK6(5)8M" (Prince and Dormand 1981, J. Comput. Appl. Math. 7).'
+                },
+                RKV98: {
+                  value: 13,
+                  description: "Verner's 9(8) pair, sixteen stages (Verner 2010, Numer. Algorithms 53)."
+                },
+                RKN1210: {
+                  value: 14,
+                  description: "Runge-Kutta-Nystrom 12(10), seventeen stages, for y'' = f(t, y) alone (Dormand, El-Mikkawy and Prince 1987, IMA J. Numer. Anal. 7). The acceleration must not depend on velocity, so a provider refuses it with drag."
+                },
+                GAUSS_JACKSON_8: {
+                  value: 15,
+                  description: "Gauss-Jackson eighth-order summed multistep, predict-evaluate-correct, started by a Runge-Kutta run (Berry and Healy 2004, J. Astronaut. Sci. 52)."
+                },
+                GAUSS_VOP: {
+                  value: 16,
+                  description: "Gauss's variational equations in classical Keplerian elements. Integrates a reduced force model; FFM refuses it by name."
+                },
+                DROMO: {
+                  value: 17,
+                  description: "DROMO, the regularized special-perturbation formulation (Pelaez, Hedo and Rodriguez de Andres 2007, Celest. Mech. Dyn. Astron. 97). FFM refuses it by name: its propagation does not reach the requested epoch to the integration tolerance."
+                },
+                STIEFEL: {
+                  value: 18,
+                  description: "Stiefel-Scheifele regularized formulation in the fictitious time (Stiefel and Scheifele 1971, Linear and Regular Celestial Mechanics). FFM refuses it by name, as DROMO."
+                },
+                DOPRI853: {
+                  value: 19,
+                  description: "Dormand-Prince 8(5,3), twelve stages (Hairer, Norsett and Wanner 1993, Solving Ordinary Differential Equations I)."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
             }
           },
           additionalProperties: false
@@ -560432,6 +560934,59 @@ assumptions".`,
             MANUAL: {
               value: 2,
               description: "INITIAL_STEP_SECONDS states it."
+            }
+          }
+        },
+        ocmAtmosphereRotation: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NON_ROTATING",
+            "COROTATING"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated: the propagator uses its own default (co-rotating for FFM)."
+            },
+            NON_ROTATING: {
+              value: 1,
+              description: "Non-rotating (inertial) atmosphere: central-body rotation velocity is not subtracted from the spacecraft velocity."
+            },
+            COROTATING: {
+              value: 2,
+              description: "Atmosphere co-rotates rigidly with the central body (v_rel = v - omega x r)."
+            }
+          }
+        },
+        ocmHorizontalWindModel: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "HWM14_QUIET",
+            "HWM14_TOTAL"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated: the propagator uses its own default (no wind for FFM)."
+            },
+            NONE: {
+              value: 1,
+              description: "No horizontal neutral wind (co-rotating or inertial background only)."
+            },
+            HWM14_QUIET: {
+              value: 2,
+              description: "HWM14 quiet-time horizontal neutral winds only (Drob et al. 2015, Earth and Space Science 2, 301-319; DWM07 geomagnetic disturbance omitted)."
+            },
+            HWM14_TOTAL: {
+              value: 3,
+              description: "HWM14 total horizontal neutral winds (quiet-time winds plus DWM07 geomagnetic disturbance winds driven by 3-hour ap)."
             }
           }
         },
@@ -584392,6 +584947,58 @@ force model sums (the series of a legacy VCM's "IAU 1980 NUTAT: ttt TERMS":
 4, 50 or 106). 0 when the series is not truncated or the count is not
 stated.`,
               "x-flatbuffer-type": "ushort"
+            },
+            HARRIS_PRIESTER_EXPONENT: {
+              type: "number",
+              description: "Harris-Priester atmospheric density diurnal-bulge cosine exponent n\n(dimensionless, typically 2 for low-inclination orbits through 6 for\npolar orbits; FFM default 4 when unstated). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DRAG_COROTATING_ATMOSPHERE: {
+              $ref: "#/definitions/ocmAtmosphereRotation",
+              description: "Whether the drag atmosphere co-rotates with the central body (consumed by\nFFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default\n(co-rotating for FFM).",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated: the propagator uses its own default (co-rotating for FFM)."
+                },
+                NON_ROTATING: {
+                  value: 1,
+                  description: "Non-rotating (inertial) atmosphere: central-body rotation velocity is not subtracted from the spacecraft velocity."
+                },
+                COROTATING: {
+                  value: 2,
+                  description: "Atmosphere co-rotates rigidly with the central body (v_rel = v - omega x r)."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            HORIZONTAL_WIND_MODEL: {
+              $ref: "#/definitions/ocmHorizontalWindModel",
+              description: "Empirical horizontal neutral-wind model added to the drag relative\nvelocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses\nthe propagator's default (no wind for FFM).",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated: the propagator uses its own default (no wind for FFM)."
+                },
+                NONE: {
+                  value: 1,
+                  description: "No horizontal neutral wind (co-rotating or inertial background only)."
+                },
+                HWM14_QUIET: {
+                  value: 2,
+                  description: "HWM14 quiet-time horizontal neutral winds only (Drob et al. 2015, Earth and Space Science 2, 301-319; DWM07 geomagnetic disturbance omitted)."
+                },
+                HWM14_TOTAL: {
+                  value: 3,
+                  description: "HWM14 total horizontal neutral winds (quiet-time winds plus DWM07 geomagnetic disturbance winds driven by 3-hour ap)."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
             }
           },
           additionalProperties: false
@@ -585001,7 +585608,7 @@ stated.`,
         },
         OCMIntegrator: {
           type: "object",
-          description: "Settings of the numerical integrator that made a solution, as a legacy SP\nVector/Covariance Message states them (SDS addition: CCSDS 502.0-B-3 has no\nintegrator keywords). Present only on a message made from such a message;\na reader of any other message treats it as absent.",
+          description: "Settings of the numerical integrator that made or propagates a solution\n(SDS addition: CCSDS 502.0-B-3 has no integrator keywords). Legacy SP\nVector/Covariance Message fields sit first; ALGORITHM carries the typed\nnumerical scheme ($PCF pcfIntegratorAlgorithm) for STK HPOP and FFM.",
           properties: {
             MODE: {
               $ref: "#/definitions/ocmIntegratorMode",
@@ -585133,6 +585740,95 @@ stated.`,
               description: "ERROR CONTROL, dimensionless, as the SP integrator takes it. NaN when not\nstated.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
+            },
+            ALGORITHM: {
+              $ref: "#/definitions/pcfIntegratorAlgorithm",
+              description: "Numerical integration algorithm (reusing $PCF's pcfIntegratorAlgorithm\nfor STK HPOP / FFM schemes such as RK4, RK78, DOPRI5, DOPRI853,\nGAUSS_JACKSON_8, BS). UNSPECIFIED when not stated.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "The provider's own algorithm."
+                },
+                RK4: {
+                  value: 1,
+                  description: "Classical fourth-order Runge-Kutta, fixed step INITIAL_STEP_SECONDS."
+                },
+                RKF45: {
+                  value: 2,
+                  description: "Runge-Kutta-Fehlberg 4(5) (Fehlberg 1969, NASA TR R-315), adaptive."
+                },
+                RKF78: {
+                  value: 3,
+                  description: "Runge-Kutta-Fehlberg 7(8) (Fehlberg 1968, NASA TR R-287), adaptive."
+                },
+                RK78: {
+                  value: 4,
+                  description: "The same Fehlberg 7(8) pair under the name the full force model's catalog profile uses, adaptive."
+                },
+                RKDP87: {
+                  value: 5,
+                  description: 'Prince-Dormand 8(7), thirteen stages, "RK8(7)13M" (Prince and Dormand 1981, J. Comput. Appl. Math. 7), adaptive.'
+                },
+                ABM: {
+                  value: 6,
+                  description: "Adams-Bashforth-Moulton predictor-corrector multistep."
+                },
+                BS: {
+                  value: 7,
+                  description: "Gragg-Bulirsch-Stoer extrapolation."
+                },
+                COWELL: {
+                  value: 8,
+                  description: "Cowell's method: Cartesian position and velocity."
+                },
+                ENCKE: {
+                  value: 9,
+                  description: "Encke's method: the deviation from a reference conic."
+                },
+                EQUINOCTIAL_VOP: {
+                  value: 10,
+                  description: "Variation of parameters in equinoctial elements."
+                },
+                DOPRI5: {
+                  value: 11,
+                  description: "Dormand-Prince 5(4), seven stages (Dormand and Prince 1980, J. Comput. Appl. Math. 6)."
+                },
+                RK65: {
+                  value: 12,
+                  description: 'Prince-Dormand 6(5), eight stages, minimized error coefficients, "RK6(5)8M" (Prince and Dormand 1981, J. Comput. Appl. Math. 7).'
+                },
+                RKV98: {
+                  value: 13,
+                  description: "Verner's 9(8) pair, sixteen stages (Verner 2010, Numer. Algorithms 53)."
+                },
+                RKN1210: {
+                  value: 14,
+                  description: "Runge-Kutta-Nystrom 12(10), seventeen stages, for y'' = f(t, y) alone (Dormand, El-Mikkawy and Prince 1987, IMA J. Numer. Anal. 7). The acceleration must not depend on velocity, so a provider refuses it with drag."
+                },
+                GAUSS_JACKSON_8: {
+                  value: 15,
+                  description: "Gauss-Jackson eighth-order summed multistep, predict-evaluate-correct, started by a Runge-Kutta run (Berry and Healy 2004, J. Astronaut. Sci. 52)."
+                },
+                GAUSS_VOP: {
+                  value: 16,
+                  description: "Gauss's variational equations in classical Keplerian elements. Integrates a reduced force model; FFM refuses it by name."
+                },
+                DROMO: {
+                  value: 17,
+                  description: "DROMO, the regularized special-perturbation formulation (Pelaez, Hedo and Rodriguez de Andres 2007, Celest. Mech. Dyn. Astron. 97). FFM refuses it by name: its propagation does not reach the requested epoch to the integration tolerance."
+                },
+                STIEFEL: {
+                  value: 18,
+                  description: "Stiefel-Scheifele regularized formulation in the fictitious time (Stiefel and Scheifele 1971, Linear and Regular Celestial Mechanics). FFM refuses it by name, as DROMO."
+                },
+                DOPRI853: {
+                  value: 19,
+                  description: "Dormand-Prince 8(5,3), twelve stages (Hairer, Norsett and Wanner 1993, Solving Ordinary Differential Equations I)."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
             }
           },
           additionalProperties: false
@@ -705280,6 +705976,59 @@ Decoding applies the inverses from the last back.`,
             }
           }
         },
+        ocmAtmosphereRotation: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NON_ROTATING",
+            "COROTATING"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated: the propagator uses its own default (co-rotating for FFM)."
+            },
+            NON_ROTATING: {
+              value: 1,
+              description: "Non-rotating (inertial) atmosphere: central-body rotation velocity is not subtracted from the spacecraft velocity."
+            },
+            COROTATING: {
+              value: 2,
+              description: "Atmosphere co-rotates rigidly with the central body (v_rel = v - omega x r)."
+            }
+          }
+        },
+        ocmHorizontalWindModel: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "HWM14_QUIET",
+            "HWM14_TOTAL"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated: the propagator uses its own default (no wind for FFM)."
+            },
+            NONE: {
+              value: 1,
+              description: "No horizontal neutral wind (co-rotating or inertial background only)."
+            },
+            HWM14_QUIET: {
+              value: 2,
+              description: "HWM14 quiet-time horizontal neutral winds only (Drob et al. 2015, Earth and Space Science 2, 301-319; DWM07 geomagnetic disturbance omitted)."
+            },
+            HWM14_TOTAL: {
+              value: 3,
+              description: "HWM14 total horizontal neutral winds (quiet-time winds plus DWM07 geomagnetic disturbance winds driven by 3-hour ap)."
+            }
+          }
+        },
         estimatorCategory: {
           type: "string",
           enum: [
@@ -723995,6 +724744,58 @@ force model sums (the series of a legacy VCM's "IAU 1980 NUTAT: ttt TERMS":
 4, 50 or 106). 0 when the series is not truncated or the count is not
 stated.`,
               "x-flatbuffer-type": "ushort"
+            },
+            HARRIS_PRIESTER_EXPONENT: {
+              type: "number",
+              description: "Harris-Priester atmospheric density diurnal-bulge cosine exponent n\n(dimensionless, typically 2 for low-inclination orbits through 6 for\npolar orbits; FFM default 4 when unstated). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DRAG_COROTATING_ATMOSPHERE: {
+              $ref: "#/definitions/ocmAtmosphereRotation",
+              description: "Whether the drag atmosphere co-rotates with the central body (consumed by\nFFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default\n(co-rotating for FFM).",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated: the propagator uses its own default (co-rotating for FFM)."
+                },
+                NON_ROTATING: {
+                  value: 1,
+                  description: "Non-rotating (inertial) atmosphere: central-body rotation velocity is not subtracted from the spacecraft velocity."
+                },
+                COROTATING: {
+                  value: 2,
+                  description: "Atmosphere co-rotates rigidly with the central body (v_rel = v - omega x r)."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            HORIZONTAL_WIND_MODEL: {
+              $ref: "#/definitions/ocmHorizontalWindModel",
+              description: "Empirical horizontal neutral-wind model added to the drag relative\nvelocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses\nthe propagator's default (no wind for FFM).",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated: the propagator uses its own default (no wind for FFM)."
+                },
+                NONE: {
+                  value: 1,
+                  description: "No horizontal neutral wind (co-rotating or inertial background only)."
+                },
+                HWM14_QUIET: {
+                  value: 2,
+                  description: "HWM14 quiet-time horizontal neutral winds only (Drob et al. 2015, Earth and Space Science 2, 301-319; DWM07 geomagnetic disturbance omitted)."
+                },
+                HWM14_TOTAL: {
+                  value: 3,
+                  description: "HWM14 total horizontal neutral winds (quiet-time winds plus DWM07 geomagnetic disturbance winds driven by 3-hour ap)."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
             }
           },
           additionalProperties: false
@@ -724604,7 +725405,7 @@ stated.`,
         },
         OCMIntegrator: {
           type: "object",
-          description: "Settings of the numerical integrator that made a solution, as a legacy SP\nVector/Covariance Message states them (SDS addition: CCSDS 502.0-B-3 has no\nintegrator keywords). Present only on a message made from such a message;\na reader of any other message treats it as absent.",
+          description: "Settings of the numerical integrator that made or propagates a solution\n(SDS addition: CCSDS 502.0-B-3 has no integrator keywords). Legacy SP\nVector/Covariance Message fields sit first; ALGORITHM carries the typed\nnumerical scheme ($PCF pcfIntegratorAlgorithm) for STK HPOP and FFM.",
           properties: {
             MODE: {
               $ref: "#/definitions/ocmIntegratorMode",
@@ -724736,6 +725537,95 @@ stated.`,
               description: "ERROR CONTROL, dimensionless, as the SP integrator takes it. NaN when not\nstated.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
+            },
+            ALGORITHM: {
+              $ref: "#/definitions/pcfIntegratorAlgorithm",
+              description: "Numerical integration algorithm (reusing $PCF's pcfIntegratorAlgorithm\nfor STK HPOP / FFM schemes such as RK4, RK78, DOPRI5, DOPRI853,\nGAUSS_JACKSON_8, BS). UNSPECIFIED when not stated.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "The provider's own algorithm."
+                },
+                RK4: {
+                  value: 1,
+                  description: "Classical fourth-order Runge-Kutta, fixed step INITIAL_STEP_SECONDS."
+                },
+                RKF45: {
+                  value: 2,
+                  description: "Runge-Kutta-Fehlberg 4(5) (Fehlberg 1969, NASA TR R-315), adaptive."
+                },
+                RKF78: {
+                  value: 3,
+                  description: "Runge-Kutta-Fehlberg 7(8) (Fehlberg 1968, NASA TR R-287), adaptive."
+                },
+                RK78: {
+                  value: 4,
+                  description: "The same Fehlberg 7(8) pair under the name the full force model's catalog profile uses, adaptive."
+                },
+                RKDP87: {
+                  value: 5,
+                  description: 'Prince-Dormand 8(7), thirteen stages, "RK8(7)13M" (Prince and Dormand 1981, J. Comput. Appl. Math. 7), adaptive.'
+                },
+                ABM: {
+                  value: 6,
+                  description: "Adams-Bashforth-Moulton predictor-corrector multistep."
+                },
+                BS: {
+                  value: 7,
+                  description: "Gragg-Bulirsch-Stoer extrapolation."
+                },
+                COWELL: {
+                  value: 8,
+                  description: "Cowell's method: Cartesian position and velocity."
+                },
+                ENCKE: {
+                  value: 9,
+                  description: "Encke's method: the deviation from a reference conic."
+                },
+                EQUINOCTIAL_VOP: {
+                  value: 10,
+                  description: "Variation of parameters in equinoctial elements."
+                },
+                DOPRI5: {
+                  value: 11,
+                  description: "Dormand-Prince 5(4), seven stages (Dormand and Prince 1980, J. Comput. Appl. Math. 6)."
+                },
+                RK65: {
+                  value: 12,
+                  description: 'Prince-Dormand 6(5), eight stages, minimized error coefficients, "RK6(5)8M" (Prince and Dormand 1981, J. Comput. Appl. Math. 7).'
+                },
+                RKV98: {
+                  value: 13,
+                  description: "Verner's 9(8) pair, sixteen stages (Verner 2010, Numer. Algorithms 53)."
+                },
+                RKN1210: {
+                  value: 14,
+                  description: "Runge-Kutta-Nystrom 12(10), seventeen stages, for y'' = f(t, y) alone (Dormand, El-Mikkawy and Prince 1987, IMA J. Numer. Anal. 7). The acceleration must not depend on velocity, so a provider refuses it with drag."
+                },
+                GAUSS_JACKSON_8: {
+                  value: 15,
+                  description: "Gauss-Jackson eighth-order summed multistep, predict-evaluate-correct, started by a Runge-Kutta run (Berry and Healy 2004, J. Astronaut. Sci. 52)."
+                },
+                GAUSS_VOP: {
+                  value: 16,
+                  description: "Gauss's variational equations in classical Keplerian elements. Integrates a reduced force model; FFM refuses it by name."
+                },
+                DROMO: {
+                  value: 17,
+                  description: "DROMO, the regularized special-perturbation formulation (Pelaez, Hedo and Rodriguez de Andres 2007, Celest. Mech. Dyn. Astron. 97). FFM refuses it by name: its propagation does not reach the requested epoch to the integration tolerance."
+                },
+                STIEFEL: {
+                  value: 18,
+                  description: "Stiefel-Scheifele regularized formulation in the fictitious time (Stiefel and Scheifele 1971, Linear and Regular Celestial Mechanics). FFM refuses it by name, as DROMO."
+                },
+                DOPRI853: {
+                  value: 19,
+                  description: "Dormand-Prince 8(5,3), twelve stages (Hairer, Norsett and Wanner 1993, Solving Ordinary Differential Equations I)."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
             }
           },
           additionalProperties: false
@@ -740856,6 +741746,59 @@ stated.`,
             MANUAL: {
               value: 2,
               description: "INITIAL_STEP_SECONDS states it."
+            }
+          }
+        },
+        ocmAtmosphereRotation: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NON_ROTATING",
+            "COROTATING"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated: the propagator uses its own default (co-rotating for FFM)."
+            },
+            NON_ROTATING: {
+              value: 1,
+              description: "Non-rotating (inertial) atmosphere: central-body rotation velocity is not subtracted from the spacecraft velocity."
+            },
+            COROTATING: {
+              value: 2,
+              description: "Atmosphere co-rotates rigidly with the central body (v_rel = v - omega x r)."
+            }
+          }
+        },
+        ocmHorizontalWindModel: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "HWM14_QUIET",
+            "HWM14_TOTAL"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated: the propagator uses its own default (no wind for FFM)."
+            },
+            NONE: {
+              value: 1,
+              description: "No horizontal neutral wind (co-rotating or inertial background only)."
+            },
+            HWM14_QUIET: {
+              value: 2,
+              description: "HWM14 quiet-time horizontal neutral winds only (Drob et al. 2015, Earth and Space Science 2, 301-319; DWM07 geomagnetic disturbance omitted)."
+            },
+            HWM14_TOTAL: {
+              value: 3,
+              description: "HWM14 total horizontal neutral winds (quiet-time winds plus DWM07 geomagnetic disturbance winds driven by 3-hour ap)."
             }
           }
         },
@@ -761218,6 +762161,58 @@ force model sums (the series of a legacy VCM's "IAU 1980 NUTAT: ttt TERMS":
 4, 50 or 106). 0 when the series is not truncated or the count is not
 stated.`,
               "x-flatbuffer-type": "ushort"
+            },
+            HARRIS_PRIESTER_EXPONENT: {
+              type: "number",
+              description: "Harris-Priester atmospheric density diurnal-bulge cosine exponent n\n(dimensionless, typically 2 for low-inclination orbits through 6 for\npolar orbits; FFM default 4 when unstated). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DRAG_COROTATING_ATMOSPHERE: {
+              $ref: "#/definitions/ocmAtmosphereRotation",
+              description: "Whether the drag atmosphere co-rotates with the central body (consumed by\nFFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default\n(co-rotating for FFM).",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated: the propagator uses its own default (co-rotating for FFM)."
+                },
+                NON_ROTATING: {
+                  value: 1,
+                  description: "Non-rotating (inertial) atmosphere: central-body rotation velocity is not subtracted from the spacecraft velocity."
+                },
+                COROTATING: {
+                  value: 2,
+                  description: "Atmosphere co-rotates rigidly with the central body (v_rel = v - omega x r)."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            HORIZONTAL_WIND_MODEL: {
+              $ref: "#/definitions/ocmHorizontalWindModel",
+              description: "Empirical horizontal neutral-wind model added to the drag relative\nvelocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses\nthe propagator's default (no wind for FFM).",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated: the propagator uses its own default (no wind for FFM)."
+                },
+                NONE: {
+                  value: 1,
+                  description: "No horizontal neutral wind (co-rotating or inertial background only)."
+                },
+                HWM14_QUIET: {
+                  value: 2,
+                  description: "HWM14 quiet-time horizontal neutral winds only (Drob et al. 2015, Earth and Space Science 2, 301-319; DWM07 geomagnetic disturbance omitted)."
+                },
+                HWM14_TOTAL: {
+                  value: 3,
+                  description: "HWM14 total horizontal neutral winds (quiet-time winds plus DWM07 geomagnetic disturbance winds driven by 3-hour ap)."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
             }
           },
           additionalProperties: false
@@ -761827,7 +762822,7 @@ stated.`,
         },
         OCMIntegrator: {
           type: "object",
-          description: "Settings of the numerical integrator that made a solution, as a legacy SP\nVector/Covariance Message states them (SDS addition: CCSDS 502.0-B-3 has no\nintegrator keywords). Present only on a message made from such a message;\na reader of any other message treats it as absent.",
+          description: "Settings of the numerical integrator that made or propagates a solution\n(SDS addition: CCSDS 502.0-B-3 has no integrator keywords). Legacy SP\nVector/Covariance Message fields sit first; ALGORITHM carries the typed\nnumerical scheme ($PCF pcfIntegratorAlgorithm) for STK HPOP and FFM.",
           properties: {
             MODE: {
               $ref: "#/definitions/ocmIntegratorMode",
@@ -761959,6 +762954,95 @@ stated.`,
               description: "ERROR CONTROL, dimensionless, as the SP integrator takes it. NaN when not\nstated.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
+            },
+            ALGORITHM: {
+              $ref: "#/definitions/pcfIntegratorAlgorithm",
+              description: "Numerical integration algorithm (reusing $PCF's pcfIntegratorAlgorithm\nfor STK HPOP / FFM schemes such as RK4, RK78, DOPRI5, DOPRI853,\nGAUSS_JACKSON_8, BS). UNSPECIFIED when not stated.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "The provider's own algorithm."
+                },
+                RK4: {
+                  value: 1,
+                  description: "Classical fourth-order Runge-Kutta, fixed step INITIAL_STEP_SECONDS."
+                },
+                RKF45: {
+                  value: 2,
+                  description: "Runge-Kutta-Fehlberg 4(5) (Fehlberg 1969, NASA TR R-315), adaptive."
+                },
+                RKF78: {
+                  value: 3,
+                  description: "Runge-Kutta-Fehlberg 7(8) (Fehlberg 1968, NASA TR R-287), adaptive."
+                },
+                RK78: {
+                  value: 4,
+                  description: "The same Fehlberg 7(8) pair under the name the full force model's catalog profile uses, adaptive."
+                },
+                RKDP87: {
+                  value: 5,
+                  description: 'Prince-Dormand 8(7), thirteen stages, "RK8(7)13M" (Prince and Dormand 1981, J. Comput. Appl. Math. 7), adaptive.'
+                },
+                ABM: {
+                  value: 6,
+                  description: "Adams-Bashforth-Moulton predictor-corrector multistep."
+                },
+                BS: {
+                  value: 7,
+                  description: "Gragg-Bulirsch-Stoer extrapolation."
+                },
+                COWELL: {
+                  value: 8,
+                  description: "Cowell's method: Cartesian position and velocity."
+                },
+                ENCKE: {
+                  value: 9,
+                  description: "Encke's method: the deviation from a reference conic."
+                },
+                EQUINOCTIAL_VOP: {
+                  value: 10,
+                  description: "Variation of parameters in equinoctial elements."
+                },
+                DOPRI5: {
+                  value: 11,
+                  description: "Dormand-Prince 5(4), seven stages (Dormand and Prince 1980, J. Comput. Appl. Math. 6)."
+                },
+                RK65: {
+                  value: 12,
+                  description: 'Prince-Dormand 6(5), eight stages, minimized error coefficients, "RK6(5)8M" (Prince and Dormand 1981, J. Comput. Appl. Math. 7).'
+                },
+                RKV98: {
+                  value: 13,
+                  description: "Verner's 9(8) pair, sixteen stages (Verner 2010, Numer. Algorithms 53)."
+                },
+                RKN1210: {
+                  value: 14,
+                  description: "Runge-Kutta-Nystrom 12(10), seventeen stages, for y'' = f(t, y) alone (Dormand, El-Mikkawy and Prince 1987, IMA J. Numer. Anal. 7). The acceleration must not depend on velocity, so a provider refuses it with drag."
+                },
+                GAUSS_JACKSON_8: {
+                  value: 15,
+                  description: "Gauss-Jackson eighth-order summed multistep, predict-evaluate-correct, started by a Runge-Kutta run (Berry and Healy 2004, J. Astronaut. Sci. 52)."
+                },
+                GAUSS_VOP: {
+                  value: 16,
+                  description: "Gauss's variational equations in classical Keplerian elements. Integrates a reduced force model; FFM refuses it by name."
+                },
+                DROMO: {
+                  value: 17,
+                  description: "DROMO, the regularized special-perturbation formulation (Pelaez, Hedo and Rodriguez de Andres 2007, Celest. Mech. Dyn. Astron. 97). FFM refuses it by name: its propagation does not reach the requested epoch to the integration tolerance."
+                },
+                STIEFEL: {
+                  value: 18,
+                  description: "Stiefel-Scheifele regularized formulation in the fictitious time (Stiefel and Scheifele 1971, Linear and Regular Celestial Mechanics). FFM refuses it by name, as DROMO."
+                },
+                DOPRI853: {
+                  value: 19,
+                  description: "Dormand-Prince 8(5,3), twelve stages (Hairer, Norsett and Wanner 1993, Solving Ordinary Differential Equations I)."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
             }
           },
           additionalProperties: false
@@ -833338,6 +834422,59 @@ SOURCE "pinned" the operator's own note. Never a manufactured label.`,
             }
           }
         },
+        ocmAtmosphereRotation: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NON_ROTATING",
+            "COROTATING"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated: the propagator uses its own default (co-rotating for FFM)."
+            },
+            NON_ROTATING: {
+              value: 1,
+              description: "Non-rotating (inertial) atmosphere: central-body rotation velocity is not subtracted from the spacecraft velocity."
+            },
+            COROTATING: {
+              value: 2,
+              description: "Atmosphere co-rotates rigidly with the central body (v_rel = v - omega x r)."
+            }
+          }
+        },
+        ocmHorizontalWindModel: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "HWM14_QUIET",
+            "HWM14_TOTAL"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated: the propagator uses its own default (no wind for FFM)."
+            },
+            NONE: {
+              value: 1,
+              description: "No horizontal neutral wind (co-rotating or inertial background only)."
+            },
+            HWM14_QUIET: {
+              value: 2,
+              description: "HWM14 quiet-time horizontal neutral winds only (Drob et al. 2015, Earth and Space Science 2, 301-319; DWM07 geomagnetic disturbance omitted)."
+            },
+            HWM14_TOTAL: {
+              value: 3,
+              description: "HWM14 total horizontal neutral winds (quiet-time winds plus DWM07 geomagnetic disturbance winds driven by 3-hour ap)."
+            }
+          }
+        },
         estimatorCategory: {
           type: "string",
           enum: [
@@ -851458,6 +852595,58 @@ force model sums (the series of a legacy VCM's "IAU 1980 NUTAT: ttt TERMS":
 4, 50 or 106). 0 when the series is not truncated or the count is not
 stated.`,
               "x-flatbuffer-type": "ushort"
+            },
+            HARRIS_PRIESTER_EXPONENT: {
+              type: "number",
+              description: "Harris-Priester atmospheric density diurnal-bulge cosine exponent n\n(dimensionless, typically 2 for low-inclination orbits through 6 for\npolar orbits; FFM default 4 when unstated). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DRAG_COROTATING_ATMOSPHERE: {
+              $ref: "#/definitions/ocmAtmosphereRotation",
+              description: "Whether the drag atmosphere co-rotates with the central body (consumed by\nFFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default\n(co-rotating for FFM).",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated: the propagator uses its own default (co-rotating for FFM)."
+                },
+                NON_ROTATING: {
+                  value: 1,
+                  description: "Non-rotating (inertial) atmosphere: central-body rotation velocity is not subtracted from the spacecraft velocity."
+                },
+                COROTATING: {
+                  value: 2,
+                  description: "Atmosphere co-rotates rigidly with the central body (v_rel = v - omega x r)."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            HORIZONTAL_WIND_MODEL: {
+              $ref: "#/definitions/ocmHorizontalWindModel",
+              description: "Empirical horizontal neutral-wind model added to the drag relative\nvelocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses\nthe propagator's default (no wind for FFM).",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated: the propagator uses its own default (no wind for FFM)."
+                },
+                NONE: {
+                  value: 1,
+                  description: "No horizontal neutral wind (co-rotating or inertial background only)."
+                },
+                HWM14_QUIET: {
+                  value: 2,
+                  description: "HWM14 quiet-time horizontal neutral winds only (Drob et al. 2015, Earth and Space Science 2, 301-319; DWM07 geomagnetic disturbance omitted)."
+                },
+                HWM14_TOTAL: {
+                  value: 3,
+                  description: "HWM14 total horizontal neutral winds (quiet-time winds plus DWM07 geomagnetic disturbance winds driven by 3-hour ap)."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
             }
           },
           additionalProperties: false
@@ -852067,7 +853256,7 @@ stated.`,
         },
         OCMIntegrator: {
           type: "object",
-          description: "Settings of the numerical integrator that made a solution, as a legacy SP\nVector/Covariance Message states them (SDS addition: CCSDS 502.0-B-3 has no\nintegrator keywords). Present only on a message made from such a message;\na reader of any other message treats it as absent.",
+          description: "Settings of the numerical integrator that made or propagates a solution\n(SDS addition: CCSDS 502.0-B-3 has no integrator keywords). Legacy SP\nVector/Covariance Message fields sit first; ALGORITHM carries the typed\nnumerical scheme ($PCF pcfIntegratorAlgorithm) for STK HPOP and FFM.",
           properties: {
             MODE: {
               $ref: "#/definitions/ocmIntegratorMode",
@@ -852199,6 +853388,95 @@ stated.`,
               description: "ERROR CONTROL, dimensionless, as the SP integrator takes it. NaN when not\nstated.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
+            },
+            ALGORITHM: {
+              $ref: "#/definitions/pcfIntegratorAlgorithm",
+              description: "Numerical integration algorithm (reusing $PCF's pcfIntegratorAlgorithm\nfor STK HPOP / FFM schemes such as RK4, RK78, DOPRI5, DOPRI853,\nGAUSS_JACKSON_8, BS). UNSPECIFIED when not stated.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "The provider's own algorithm."
+                },
+                RK4: {
+                  value: 1,
+                  description: "Classical fourth-order Runge-Kutta, fixed step INITIAL_STEP_SECONDS."
+                },
+                RKF45: {
+                  value: 2,
+                  description: "Runge-Kutta-Fehlberg 4(5) (Fehlberg 1969, NASA TR R-315), adaptive."
+                },
+                RKF78: {
+                  value: 3,
+                  description: "Runge-Kutta-Fehlberg 7(8) (Fehlberg 1968, NASA TR R-287), adaptive."
+                },
+                RK78: {
+                  value: 4,
+                  description: "The same Fehlberg 7(8) pair under the name the full force model's catalog profile uses, adaptive."
+                },
+                RKDP87: {
+                  value: 5,
+                  description: 'Prince-Dormand 8(7), thirteen stages, "RK8(7)13M" (Prince and Dormand 1981, J. Comput. Appl. Math. 7), adaptive.'
+                },
+                ABM: {
+                  value: 6,
+                  description: "Adams-Bashforth-Moulton predictor-corrector multistep."
+                },
+                BS: {
+                  value: 7,
+                  description: "Gragg-Bulirsch-Stoer extrapolation."
+                },
+                COWELL: {
+                  value: 8,
+                  description: "Cowell's method: Cartesian position and velocity."
+                },
+                ENCKE: {
+                  value: 9,
+                  description: "Encke's method: the deviation from a reference conic."
+                },
+                EQUINOCTIAL_VOP: {
+                  value: 10,
+                  description: "Variation of parameters in equinoctial elements."
+                },
+                DOPRI5: {
+                  value: 11,
+                  description: "Dormand-Prince 5(4), seven stages (Dormand and Prince 1980, J. Comput. Appl. Math. 6)."
+                },
+                RK65: {
+                  value: 12,
+                  description: 'Prince-Dormand 6(5), eight stages, minimized error coefficients, "RK6(5)8M" (Prince and Dormand 1981, J. Comput. Appl. Math. 7).'
+                },
+                RKV98: {
+                  value: 13,
+                  description: "Verner's 9(8) pair, sixteen stages (Verner 2010, Numer. Algorithms 53)."
+                },
+                RKN1210: {
+                  value: 14,
+                  description: "Runge-Kutta-Nystrom 12(10), seventeen stages, for y'' = f(t, y) alone (Dormand, El-Mikkawy and Prince 1987, IMA J. Numer. Anal. 7). The acceleration must not depend on velocity, so a provider refuses it with drag."
+                },
+                GAUSS_JACKSON_8: {
+                  value: 15,
+                  description: "Gauss-Jackson eighth-order summed multistep, predict-evaluate-correct, started by a Runge-Kutta run (Berry and Healy 2004, J. Astronaut. Sci. 52)."
+                },
+                GAUSS_VOP: {
+                  value: 16,
+                  description: "Gauss's variational equations in classical Keplerian elements. Integrates a reduced force model; FFM refuses it by name."
+                },
+                DROMO: {
+                  value: 17,
+                  description: "DROMO, the regularized special-perturbation formulation (Pelaez, Hedo and Rodriguez de Andres 2007, Celest. Mech. Dyn. Astron. 97). FFM refuses it by name: its propagation does not reach the requested epoch to the integration tolerance."
+                },
+                STIEFEL: {
+                  value: 18,
+                  description: "Stiefel-Scheifele regularized formulation in the fictitious time (Stiefel and Scheifele 1971, Linear and Regular Celestial Mechanics). FFM refuses it by name, as DROMO."
+                },
+                DOPRI853: {
+                  value: 19,
+                  description: "Dormand-Prince 8(5,3), twelve stages (Hairer, Norsett and Wanner 1993, Solving Ordinary Differential Equations I)."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
             }
           },
           additionalProperties: false
@@ -977413,6 +978691,59 @@ empty = the provider's native frame.`,
             }
           }
         },
+        ocmAtmosphereRotation: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NON_ROTATING",
+            "COROTATING"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated: the propagator uses its own default (co-rotating for FFM)."
+            },
+            NON_ROTATING: {
+              value: 1,
+              description: "Non-rotating (inertial) atmosphere: central-body rotation velocity is not subtracted from the spacecraft velocity."
+            },
+            COROTATING: {
+              value: 2,
+              description: "Atmosphere co-rotates rigidly with the central body (v_rel = v - omega x r)."
+            }
+          }
+        },
+        ocmHorizontalWindModel: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "HWM14_QUIET",
+            "HWM14_TOTAL"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated: the propagator uses its own default (no wind for FFM)."
+            },
+            NONE: {
+              value: 1,
+              description: "No horizontal neutral wind (co-rotating or inertial background only)."
+            },
+            HWM14_QUIET: {
+              value: 2,
+              description: "HWM14 quiet-time horizontal neutral winds only (Drob et al. 2015, Earth and Space Science 2, 301-319; DWM07 geomagnetic disturbance omitted)."
+            },
+            HWM14_TOTAL: {
+              value: 3,
+              description: "HWM14 total horizontal neutral winds (quiet-time winds plus DWM07 geomagnetic disturbance winds driven by 3-hour ap)."
+            }
+          }
+        },
         estimatorCategory: {
           type: "string",
           enum: [
@@ -1048834,6 +1050165,58 @@ force model sums (the series of a legacy VCM's "IAU 1980 NUTAT: ttt TERMS":
 4, 50 or 106). 0 when the series is not truncated or the count is not
 stated.`,
               "x-flatbuffer-type": "ushort"
+            },
+            HARRIS_PRIESTER_EXPONENT: {
+              type: "number",
+              description: "Harris-Priester atmospheric density diurnal-bulge cosine exponent n\n(dimensionless, typically 2 for low-inclination orbits through 6 for\npolar orbits; FFM default 4 when unstated). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DRAG_COROTATING_ATMOSPHERE: {
+              $ref: "#/definitions/ocmAtmosphereRotation",
+              description: "Whether the drag atmosphere co-rotates with the central body (consumed by\nFFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default\n(co-rotating for FFM).",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated: the propagator uses its own default (co-rotating for FFM)."
+                },
+                NON_ROTATING: {
+                  value: 1,
+                  description: "Non-rotating (inertial) atmosphere: central-body rotation velocity is not subtracted from the spacecraft velocity."
+                },
+                COROTATING: {
+                  value: 2,
+                  description: "Atmosphere co-rotates rigidly with the central body (v_rel = v - omega x r)."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            HORIZONTAL_WIND_MODEL: {
+              $ref: "#/definitions/ocmHorizontalWindModel",
+              description: "Empirical horizontal neutral-wind model added to the drag relative\nvelocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses\nthe propagator's default (no wind for FFM).",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated: the propagator uses its own default (no wind for FFM)."
+                },
+                NONE: {
+                  value: 1,
+                  description: "No horizontal neutral wind (co-rotating or inertial background only)."
+                },
+                HWM14_QUIET: {
+                  value: 2,
+                  description: "HWM14 quiet-time horizontal neutral winds only (Drob et al. 2015, Earth and Space Science 2, 301-319; DWM07 geomagnetic disturbance omitted)."
+                },
+                HWM14_TOTAL: {
+                  value: 3,
+                  description: "HWM14 total horizontal neutral winds (quiet-time winds plus DWM07 geomagnetic disturbance winds driven by 3-hour ap)."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
             }
           },
           additionalProperties: false
@@ -1049443,7 +1050826,7 @@ stated.`,
         },
         OCMIntegrator: {
           type: "object",
-          description: "Settings of the numerical integrator that made a solution, as a legacy SP\nVector/Covariance Message states them (SDS addition: CCSDS 502.0-B-3 has no\nintegrator keywords). Present only on a message made from such a message;\na reader of any other message treats it as absent.",
+          description: "Settings of the numerical integrator that made or propagates a solution\n(SDS addition: CCSDS 502.0-B-3 has no integrator keywords). Legacy SP\nVector/Covariance Message fields sit first; ALGORITHM carries the typed\nnumerical scheme ($PCF pcfIntegratorAlgorithm) for STK HPOP and FFM.",
           properties: {
             MODE: {
               $ref: "#/definitions/ocmIntegratorMode",
@@ -1049575,6 +1050958,95 @@ stated.`,
               description: "ERROR CONTROL, dimensionless, as the SP integrator takes it. NaN when not\nstated.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
+            },
+            ALGORITHM: {
+              $ref: "#/definitions/pcfIntegratorAlgorithm",
+              description: "Numerical integration algorithm (reusing $PCF's pcfIntegratorAlgorithm\nfor STK HPOP / FFM schemes such as RK4, RK78, DOPRI5, DOPRI853,\nGAUSS_JACKSON_8, BS). UNSPECIFIED when not stated.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "The provider's own algorithm."
+                },
+                RK4: {
+                  value: 1,
+                  description: "Classical fourth-order Runge-Kutta, fixed step INITIAL_STEP_SECONDS."
+                },
+                RKF45: {
+                  value: 2,
+                  description: "Runge-Kutta-Fehlberg 4(5) (Fehlberg 1969, NASA TR R-315), adaptive."
+                },
+                RKF78: {
+                  value: 3,
+                  description: "Runge-Kutta-Fehlberg 7(8) (Fehlberg 1968, NASA TR R-287), adaptive."
+                },
+                RK78: {
+                  value: 4,
+                  description: "The same Fehlberg 7(8) pair under the name the full force model's catalog profile uses, adaptive."
+                },
+                RKDP87: {
+                  value: 5,
+                  description: 'Prince-Dormand 8(7), thirteen stages, "RK8(7)13M" (Prince and Dormand 1981, J. Comput. Appl. Math. 7), adaptive.'
+                },
+                ABM: {
+                  value: 6,
+                  description: "Adams-Bashforth-Moulton predictor-corrector multistep."
+                },
+                BS: {
+                  value: 7,
+                  description: "Gragg-Bulirsch-Stoer extrapolation."
+                },
+                COWELL: {
+                  value: 8,
+                  description: "Cowell's method: Cartesian position and velocity."
+                },
+                ENCKE: {
+                  value: 9,
+                  description: "Encke's method: the deviation from a reference conic."
+                },
+                EQUINOCTIAL_VOP: {
+                  value: 10,
+                  description: "Variation of parameters in equinoctial elements."
+                },
+                DOPRI5: {
+                  value: 11,
+                  description: "Dormand-Prince 5(4), seven stages (Dormand and Prince 1980, J. Comput. Appl. Math. 6)."
+                },
+                RK65: {
+                  value: 12,
+                  description: 'Prince-Dormand 6(5), eight stages, minimized error coefficients, "RK6(5)8M" (Prince and Dormand 1981, J. Comput. Appl. Math. 7).'
+                },
+                RKV98: {
+                  value: 13,
+                  description: "Verner's 9(8) pair, sixteen stages (Verner 2010, Numer. Algorithms 53)."
+                },
+                RKN1210: {
+                  value: 14,
+                  description: "Runge-Kutta-Nystrom 12(10), seventeen stages, for y'' = f(t, y) alone (Dormand, El-Mikkawy and Prince 1987, IMA J. Numer. Anal. 7). The acceleration must not depend on velocity, so a provider refuses it with drag."
+                },
+                GAUSS_JACKSON_8: {
+                  value: 15,
+                  description: "Gauss-Jackson eighth-order summed multistep, predict-evaluate-correct, started by a Runge-Kutta run (Berry and Healy 2004, J. Astronaut. Sci. 52)."
+                },
+                GAUSS_VOP: {
+                  value: 16,
+                  description: "Gauss's variational equations in classical Keplerian elements. Integrates a reduced force model; FFM refuses it by name."
+                },
+                DROMO: {
+                  value: 17,
+                  description: "DROMO, the regularized special-perturbation formulation (Pelaez, Hedo and Rodriguez de Andres 2007, Celest. Mech. Dyn. Astron. 97). FFM refuses it by name: its propagation does not reach the requested epoch to the integration tolerance."
+                },
+                STIEFEL: {
+                  value: 18,
+                  description: "Stiefel-Scheifele regularized formulation in the fictitious time (Stiefel and Scheifele 1971, Linear and Regular Celestial Mechanics). FFM refuses it by name, as DROMO."
+                },
+                DOPRI853: {
+                  value: 19,
+                  description: "Dormand-Prince 8(5,3), twelve stages (Hairer, Norsett and Wanner 1993, Solving Ordinary Differential Equations I)."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
             }
           },
           additionalProperties: false
@@ -1164660,6 +1166132,59 @@ match a CID. A cited CID with no matching record is unchecked.`,
             }
           }
         },
+        ocmAtmosphereRotation: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NON_ROTATING",
+            "COROTATING"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated: the propagator uses its own default (co-rotating for FFM)."
+            },
+            NON_ROTATING: {
+              value: 1,
+              description: "Non-rotating (inertial) atmosphere: central-body rotation velocity is not subtracted from the spacecraft velocity."
+            },
+            COROTATING: {
+              value: 2,
+              description: "Atmosphere co-rotates rigidly with the central body (v_rel = v - omega x r)."
+            }
+          }
+        },
+        ocmHorizontalWindModel: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "HWM14_QUIET",
+            "HWM14_TOTAL"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated: the propagator uses its own default (no wind for FFM)."
+            },
+            NONE: {
+              value: 1,
+              description: "No horizontal neutral wind (co-rotating or inertial background only)."
+            },
+            HWM14_QUIET: {
+              value: 2,
+              description: "HWM14 quiet-time horizontal neutral winds only (Drob et al. 2015, Earth and Space Science 2, 301-319; DWM07 geomagnetic disturbance omitted)."
+            },
+            HWM14_TOTAL: {
+              value: 3,
+              description: "HWM14 total horizontal neutral winds (quiet-time winds plus DWM07 geomagnetic disturbance winds driven by 3-hour ap)."
+            }
+          }
+        },
         estimatorCategory: {
           type: "string",
           enum: [
@@ -1183520,6 +1185045,58 @@ force model sums (the series of a legacy VCM's "IAU 1980 NUTAT: ttt TERMS":
 4, 50 or 106). 0 when the series is not truncated or the count is not
 stated.`,
               "x-flatbuffer-type": "ushort"
+            },
+            HARRIS_PRIESTER_EXPONENT: {
+              type: "number",
+              description: "Harris-Priester atmospheric density diurnal-bulge cosine exponent n\n(dimensionless, typically 2 for low-inclination orbits through 6 for\npolar orbits; FFM default 4 when unstated). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DRAG_COROTATING_ATMOSPHERE: {
+              $ref: "#/definitions/ocmAtmosphereRotation",
+              description: "Whether the drag atmosphere co-rotates with the central body (consumed by\nFFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default\n(co-rotating for FFM).",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated: the propagator uses its own default (co-rotating for FFM)."
+                },
+                NON_ROTATING: {
+                  value: 1,
+                  description: "Non-rotating (inertial) atmosphere: central-body rotation velocity is not subtracted from the spacecraft velocity."
+                },
+                COROTATING: {
+                  value: 2,
+                  description: "Atmosphere co-rotates rigidly with the central body (v_rel = v - omega x r)."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            HORIZONTAL_WIND_MODEL: {
+              $ref: "#/definitions/ocmHorizontalWindModel",
+              description: "Empirical horizontal neutral-wind model added to the drag relative\nvelocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses\nthe propagator's default (no wind for FFM).",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated: the propagator uses its own default (no wind for FFM)."
+                },
+                NONE: {
+                  value: 1,
+                  description: "No horizontal neutral wind (co-rotating or inertial background only)."
+                },
+                HWM14_QUIET: {
+                  value: 2,
+                  description: "HWM14 quiet-time horizontal neutral winds only (Drob et al. 2015, Earth and Space Science 2, 301-319; DWM07 geomagnetic disturbance omitted)."
+                },
+                HWM14_TOTAL: {
+                  value: 3,
+                  description: "HWM14 total horizontal neutral winds (quiet-time winds plus DWM07 geomagnetic disturbance winds driven by 3-hour ap)."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
             }
           },
           additionalProperties: false
@@ -1184129,7 +1185706,7 @@ stated.`,
         },
         OCMIntegrator: {
           type: "object",
-          description: "Settings of the numerical integrator that made a solution, as a legacy SP\nVector/Covariance Message states them (SDS addition: CCSDS 502.0-B-3 has no\nintegrator keywords). Present only on a message made from such a message;\na reader of any other message treats it as absent.",
+          description: "Settings of the numerical integrator that made or propagates a solution\n(SDS addition: CCSDS 502.0-B-3 has no integrator keywords). Legacy SP\nVector/Covariance Message fields sit first; ALGORITHM carries the typed\nnumerical scheme ($PCF pcfIntegratorAlgorithm) for STK HPOP and FFM.",
           properties: {
             MODE: {
               $ref: "#/definitions/ocmIntegratorMode",
@@ -1184261,6 +1185838,95 @@ stated.`,
               description: "ERROR CONTROL, dimensionless, as the SP integrator takes it. NaN when not\nstated.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
+            },
+            ALGORITHM: {
+              $ref: "#/definitions/pcfIntegratorAlgorithm",
+              description: "Numerical integration algorithm (reusing $PCF's pcfIntegratorAlgorithm\nfor STK HPOP / FFM schemes such as RK4, RK78, DOPRI5, DOPRI853,\nGAUSS_JACKSON_8, BS). UNSPECIFIED when not stated.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "The provider's own algorithm."
+                },
+                RK4: {
+                  value: 1,
+                  description: "Classical fourth-order Runge-Kutta, fixed step INITIAL_STEP_SECONDS."
+                },
+                RKF45: {
+                  value: 2,
+                  description: "Runge-Kutta-Fehlberg 4(5) (Fehlberg 1969, NASA TR R-315), adaptive."
+                },
+                RKF78: {
+                  value: 3,
+                  description: "Runge-Kutta-Fehlberg 7(8) (Fehlberg 1968, NASA TR R-287), adaptive."
+                },
+                RK78: {
+                  value: 4,
+                  description: "The same Fehlberg 7(8) pair under the name the full force model's catalog profile uses, adaptive."
+                },
+                RKDP87: {
+                  value: 5,
+                  description: 'Prince-Dormand 8(7), thirteen stages, "RK8(7)13M" (Prince and Dormand 1981, J. Comput. Appl. Math. 7), adaptive.'
+                },
+                ABM: {
+                  value: 6,
+                  description: "Adams-Bashforth-Moulton predictor-corrector multistep."
+                },
+                BS: {
+                  value: 7,
+                  description: "Gragg-Bulirsch-Stoer extrapolation."
+                },
+                COWELL: {
+                  value: 8,
+                  description: "Cowell's method: Cartesian position and velocity."
+                },
+                ENCKE: {
+                  value: 9,
+                  description: "Encke's method: the deviation from a reference conic."
+                },
+                EQUINOCTIAL_VOP: {
+                  value: 10,
+                  description: "Variation of parameters in equinoctial elements."
+                },
+                DOPRI5: {
+                  value: 11,
+                  description: "Dormand-Prince 5(4), seven stages (Dormand and Prince 1980, J. Comput. Appl. Math. 6)."
+                },
+                RK65: {
+                  value: 12,
+                  description: 'Prince-Dormand 6(5), eight stages, minimized error coefficients, "RK6(5)8M" (Prince and Dormand 1981, J. Comput. Appl. Math. 7).'
+                },
+                RKV98: {
+                  value: 13,
+                  description: "Verner's 9(8) pair, sixteen stages (Verner 2010, Numer. Algorithms 53)."
+                },
+                RKN1210: {
+                  value: 14,
+                  description: "Runge-Kutta-Nystrom 12(10), seventeen stages, for y'' = f(t, y) alone (Dormand, El-Mikkawy and Prince 1987, IMA J. Numer. Anal. 7). The acceleration must not depend on velocity, so a provider refuses it with drag."
+                },
+                GAUSS_JACKSON_8: {
+                  value: 15,
+                  description: "Gauss-Jackson eighth-order summed multistep, predict-evaluate-correct, started by a Runge-Kutta run (Berry and Healy 2004, J. Astronaut. Sci. 52)."
+                },
+                GAUSS_VOP: {
+                  value: 16,
+                  description: "Gauss's variational equations in classical Keplerian elements. Integrates a reduced force model; FFM refuses it by name."
+                },
+                DROMO: {
+                  value: 17,
+                  description: "DROMO, the regularized special-perturbation formulation (Pelaez, Hedo and Rodriguez de Andres 2007, Celest. Mech. Dyn. Astron. 97). FFM refuses it by name: its propagation does not reach the requested epoch to the integration tolerance."
+                },
+                STIEFEL: {
+                  value: 18,
+                  description: "Stiefel-Scheifele regularized formulation in the fictitious time (Stiefel and Scheifele 1971, Linear and Regular Celestial Mechanics). FFM refuses it by name, as DROMO."
+                },
+                DOPRI853: {
+                  value: 19,
+                  description: "Dormand-Prince 8(5,3), twelve stages (Hairer, Norsett and Wanner 1993, Solving Ordinary Differential Equations I)."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
             }
           },
           additionalProperties: false
@@ -1208556,6 +1210222,59 @@ stated.`,
             }
           }
         },
+        ocmAtmosphereRotation: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NON_ROTATING",
+            "COROTATING"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated: the propagator uses its own default (co-rotating for FFM)."
+            },
+            NON_ROTATING: {
+              value: 1,
+              description: "Non-rotating (inertial) atmosphere: central-body rotation velocity is not subtracted from the spacecraft velocity."
+            },
+            COROTATING: {
+              value: 2,
+              description: "Atmosphere co-rotates rigidly with the central body (v_rel = v - omega x r)."
+            }
+          }
+        },
+        ocmHorizontalWindModel: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NONE",
+            "HWM14_QUIET",
+            "HWM14_TOTAL"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "Not stated: the propagator uses its own default (no wind for FFM)."
+            },
+            NONE: {
+              value: 1,
+              description: "No horizontal neutral wind (co-rotating or inertial background only)."
+            },
+            HWM14_QUIET: {
+              value: 2,
+              description: "HWM14 quiet-time horizontal neutral winds only (Drob et al. 2015, Earth and Space Science 2, 301-319; DWM07 geomagnetic disturbance omitted)."
+            },
+            HWM14_TOTAL: {
+              value: 3,
+              description: "HWM14 total horizontal neutral winds (quiet-time winds plus DWM07 geomagnetic disturbance winds driven by 3-hour ap)."
+            }
+          }
+        },
         estimatorCategory: {
           type: "string",
           enum: [
@@ -1226792,6 +1228511,58 @@ force model sums (the series of a legacy VCM's "IAU 1980 NUTAT: ttt TERMS":
 4, 50 or 106). 0 when the series is not truncated or the count is not
 stated.`,
               "x-flatbuffer-type": "ushort"
+            },
+            HARRIS_PRIESTER_EXPONENT: {
+              type: "number",
+              description: "Harris-Priester atmospheric density diurnal-bulge cosine exponent n\n(dimensionless, typically 2 for low-inclination orbits through 6 for\npolar orbits; FFM default 4 when unstated). NaN when not stated.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DRAG_COROTATING_ATMOSPHERE: {
+              $ref: "#/definitions/ocmAtmosphereRotation",
+              description: "Whether the drag atmosphere co-rotates with the central body (consumed by\nFFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default\n(co-rotating for FFM).",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated: the propagator uses its own default (co-rotating for FFM)."
+                },
+                NON_ROTATING: {
+                  value: 1,
+                  description: "Non-rotating (inertial) atmosphere: central-body rotation velocity is not subtracted from the spacecraft velocity."
+                },
+                COROTATING: {
+                  value: 2,
+                  description: "Atmosphere co-rotates rigidly with the central body (v_rel = v - omega x r)."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            HORIZONTAL_WIND_MODEL: {
+              $ref: "#/definitions/ocmHorizontalWindModel",
+              description: "Empirical horizontal neutral-wind model added to the drag relative\nvelocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses\nthe propagator's default (no wind for FFM).",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "Not stated: the propagator uses its own default (no wind for FFM)."
+                },
+                NONE: {
+                  value: 1,
+                  description: "No horizontal neutral wind (co-rotating or inertial background only)."
+                },
+                HWM14_QUIET: {
+                  value: 2,
+                  description: "HWM14 quiet-time horizontal neutral winds only (Drob et al. 2015, Earth and Space Science 2, 301-319; DWM07 geomagnetic disturbance omitted)."
+                },
+                HWM14_TOTAL: {
+                  value: 3,
+                  description: "HWM14 total horizontal neutral winds (quiet-time winds plus DWM07 geomagnetic disturbance winds driven by 3-hour ap)."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
             }
           },
           additionalProperties: false
@@ -1227401,7 +1229172,7 @@ stated.`,
         },
         OCMIntegrator: {
           type: "object",
-          description: "Settings of the numerical integrator that made a solution, as a legacy SP\nVector/Covariance Message states them (SDS addition: CCSDS 502.0-B-3 has no\nintegrator keywords). Present only on a message made from such a message;\na reader of any other message treats it as absent.",
+          description: "Settings of the numerical integrator that made or propagates a solution\n(SDS addition: CCSDS 502.0-B-3 has no integrator keywords). Legacy SP\nVector/Covariance Message fields sit first; ALGORITHM carries the typed\nnumerical scheme ($PCF pcfIntegratorAlgorithm) for STK HPOP and FFM.",
           properties: {
             MODE: {
               $ref: "#/definitions/ocmIntegratorMode",
@@ -1227533,6 +1229304,95 @@ stated.`,
               description: "ERROR CONTROL, dimensionless, as the SP integrator takes it. NaN when not\nstated.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "nan"
+            },
+            ALGORITHM: {
+              $ref: "#/definitions/pcfIntegratorAlgorithm",
+              description: "Numerical integration algorithm (reusing $PCF's pcfIntegratorAlgorithm\nfor STK HPOP / FFM schemes such as RK4, RK78, DOPRI5, DOPRI853,\nGAUSS_JACKSON_8, BS). UNSPECIFIED when not stated.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "The provider's own algorithm."
+                },
+                RK4: {
+                  value: 1,
+                  description: "Classical fourth-order Runge-Kutta, fixed step INITIAL_STEP_SECONDS."
+                },
+                RKF45: {
+                  value: 2,
+                  description: "Runge-Kutta-Fehlberg 4(5) (Fehlberg 1969, NASA TR R-315), adaptive."
+                },
+                RKF78: {
+                  value: 3,
+                  description: "Runge-Kutta-Fehlberg 7(8) (Fehlberg 1968, NASA TR R-287), adaptive."
+                },
+                RK78: {
+                  value: 4,
+                  description: "The same Fehlberg 7(8) pair under the name the full force model's catalog profile uses, adaptive."
+                },
+                RKDP87: {
+                  value: 5,
+                  description: 'Prince-Dormand 8(7), thirteen stages, "RK8(7)13M" (Prince and Dormand 1981, J. Comput. Appl. Math. 7), adaptive.'
+                },
+                ABM: {
+                  value: 6,
+                  description: "Adams-Bashforth-Moulton predictor-corrector multistep."
+                },
+                BS: {
+                  value: 7,
+                  description: "Gragg-Bulirsch-Stoer extrapolation."
+                },
+                COWELL: {
+                  value: 8,
+                  description: "Cowell's method: Cartesian position and velocity."
+                },
+                ENCKE: {
+                  value: 9,
+                  description: "Encke's method: the deviation from a reference conic."
+                },
+                EQUINOCTIAL_VOP: {
+                  value: 10,
+                  description: "Variation of parameters in equinoctial elements."
+                },
+                DOPRI5: {
+                  value: 11,
+                  description: "Dormand-Prince 5(4), seven stages (Dormand and Prince 1980, J. Comput. Appl. Math. 6)."
+                },
+                RK65: {
+                  value: 12,
+                  description: 'Prince-Dormand 6(5), eight stages, minimized error coefficients, "RK6(5)8M" (Prince and Dormand 1981, J. Comput. Appl. Math. 7).'
+                },
+                RKV98: {
+                  value: 13,
+                  description: "Verner's 9(8) pair, sixteen stages (Verner 2010, Numer. Algorithms 53)."
+                },
+                RKN1210: {
+                  value: 14,
+                  description: "Runge-Kutta-Nystrom 12(10), seventeen stages, for y'' = f(t, y) alone (Dormand, El-Mikkawy and Prince 1987, IMA J. Numer. Anal. 7). The acceleration must not depend on velocity, so a provider refuses it with drag."
+                },
+                GAUSS_JACKSON_8: {
+                  value: 15,
+                  description: "Gauss-Jackson eighth-order summed multistep, predict-evaluate-correct, started by a Runge-Kutta run (Berry and Healy 2004, J. Astronaut. Sci. 52)."
+                },
+                GAUSS_VOP: {
+                  value: 16,
+                  description: "Gauss's variational equations in classical Keplerian elements. Integrates a reduced force model; FFM refuses it by name."
+                },
+                DROMO: {
+                  value: 17,
+                  description: "DROMO, the regularized special-perturbation formulation (Pelaez, Hedo and Rodriguez de Andres 2007, Celest. Mech. Dyn. Astron. 97). FFM refuses it by name: its propagation does not reach the requested epoch to the integration tolerance."
+                },
+                STIEFEL: {
+                  value: 18,
+                  description: "Stiefel-Scheifele regularized formulation in the fictitious time (Stiefel and Scheifele 1971, Linear and Regular Celestial Mechanics). FFM refuses it by name, as DROMO."
+                },
+                DOPRI853: {
+                  value: 19,
+                  description: "Dormand-Prince 8(5,3), twelve stages (Hairer, Norsett and Wanner 1993, Solving Ordinary Differential Equations I)."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
             }
           },
           additionalProperties: false

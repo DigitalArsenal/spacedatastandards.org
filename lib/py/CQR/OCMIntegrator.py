@@ -6,10 +6,10 @@ import flatbuffers
 from flatbuffers.compat import import_numpy
 np = import_numpy()
 
-# Settings of the numerical integrator that made a solution, as a legacy SP
-# Vector/Covariance Message states them (SDS addition: CCSDS 502.0-B-3 has no
-# integrator keywords). Present only on a message made from such a message;
-# a reader of any other message treats it as absent.
+# Settings of the numerical integrator that made or propagates a solution
+# (SDS addition: CCSDS 502.0-B-3 has no integrator keywords). Legacy SP
+# Vector/Covariance Message fields sit first; ALGORITHM carries the typed
+# numerical scheme ($PCF pcfIntegratorAlgorithm) for STK HPOP and FFM.
 class OCMIntegrator(object):
     __slots__ = ['_tab']
 
@@ -98,8 +98,18 @@ class OCMIntegrator(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return float('nan')
 
+    # Numerical integration algorithm (reusing $PCF's pcfIntegratorAlgorithm
+    # for STK HPOP / FFM schemes such as RK4, RK78, DOPRI5, DOPRI853,
+    # GAUSS_JACKSON_8, BS). UNSPECIFIED when not stated.
+    # OCMIntegrator
+    def ALGORITHM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(20))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint8Flags, o + self._tab.Pos)
+        return 0
+
 def OCMIntegratorStart(builder):
-    builder.StartObject(8)
+    builder.StartObject(9)
 
 def Start(builder):
     OCMIntegratorStart(builder)
@@ -152,6 +162,12 @@ def OCMIntegratorAddERROR_CONTROL(builder, ERROR_CONTROL):
 def AddERROR_CONTROL(builder, ERROR_CONTROL):
     OCMIntegratorAddERROR_CONTROL(builder, ERROR_CONTROL)
 
+def OCMIntegratorAddALGORITHM(builder, ALGORITHM):
+    builder.PrependUint8Slot(8, ALGORITHM, 0)
+
+def AddALGORITHM(builder, ALGORITHM):
+    OCMIntegratorAddALGORITHM(builder, ALGORITHM)
+
 def OCMIntegratorEnd(builder):
     return builder.EndObject()
 
@@ -172,6 +188,7 @@ class OCMIntegratorT(object):
         STEP_SIZE_SELECTION = 0,
         INITIAL_STEP_SECONDS = float('nan'),
         ERROR_CONTROL = float('nan'),
+        ALGORITHM = 0,
     ):
         self.MODE = MODE  # type: int
         self.COORDINATE_SYSTEM = COORDINATE_SYSTEM  # type: int
@@ -181,6 +198,7 @@ class OCMIntegratorT(object):
         self.STEP_SIZE_SELECTION = STEP_SIZE_SELECTION  # type: int
         self.INITIAL_STEP_SECONDS = INITIAL_STEP_SECONDS  # type: float
         self.ERROR_CONTROL = ERROR_CONTROL  # type: float
+        self.ALGORITHM = ALGORITHM  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -211,6 +229,7 @@ class OCMIntegratorT(object):
         self.STEP_SIZE_SELECTION = OCMIntegrator.STEP_SIZE_SELECTION()
         self.INITIAL_STEP_SECONDS = OCMIntegrator.INITIAL_STEP_SECONDS()
         self.ERROR_CONTROL = OCMIntegrator.ERROR_CONTROL()
+        self.ALGORITHM = OCMIntegrator.ALGORITHM()
 
     # OCMIntegratorT
     def Pack(self, builder):
@@ -223,5 +242,6 @@ class OCMIntegratorT(object):
         OCMIntegratorAddSTEP_SIZE_SELECTION(builder, self.STEP_SIZE_SELECTION)
         OCMIntegratorAddINITIAL_STEP_SECONDS(builder, self.INITIAL_STEP_SECONDS)
         OCMIntegratorAddERROR_CONTROL(builder, self.ERROR_CONTROL)
+        OCMIntegratorAddALGORITHM(builder, self.ALGORITHM)
         OCMIntegrator = OCMIntegratorEnd(builder)
         return OCMIntegrator

@@ -935,6 +935,223 @@ impl<'a> ::flatbuffers::Verifiable for ocmStepSelection {
 impl ::flatbuffers::SimpleToVerifyInSlice for ocmStepSelection {}
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_OCM_ATMOSPHERE_ROTATION: u8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_OCM_ATMOSPHERE_ROTATION: u8 = 2;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_OCM_ATMOSPHERE_ROTATION: [ocmAtmosphereRotation; 3] = [
+    ocmAtmosphereRotation::UNSPECIFIED,
+    ocmAtmosphereRotation::NON_ROTATING,
+    ocmAtmosphereRotation::COROTATING,
+];
+
+/// Whether the drag atmosphere co-rotates with the central body. Append new
+/// values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct ocmAtmosphereRotation(pub u8);
+
+#[allow(non_upper_case_globals)]
+impl ocmAtmosphereRotation {
+    /// Not stated: the propagator uses its own default (co-rotating for FFM).
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Non-rotating (inertial) atmosphere: central-body rotation velocity is
+    /// not subtracted from the spacecraft velocity.
+    pub const NON_ROTATING: Self = Self(1);
+    /// Atmosphere co-rotates rigidly with the central body
+    /// (v_rel = v - omega x r).
+    pub const COROTATING: Self = Self(2);
+
+    pub const ENUM_MIN: u8 = 0;
+    pub const ENUM_MAX: u8 = 2;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::NON_ROTATING,
+        Self::COROTATING,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::NON_ROTATING => Some("NON_ROTATING"),
+            Self::COROTATING => Some("COROTATING"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for ocmAtmosphereRotation {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ocmAtmosphereRotation {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<u8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for ocmAtmosphereRotation {
+    type Output = ocmAtmosphereRotation;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<u8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for ocmAtmosphereRotation {
+    type Scalar = u8;
+
+    #[inline]
+    fn to_little_endian(self) -> u8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: u8) -> Self {
+        let b = u8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for ocmAtmosphereRotation {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        u8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for ocmAtmosphereRotation {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_OCM_HORIZONTAL_WIND_MODEL: u8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_OCM_HORIZONTAL_WIND_MODEL: u8 = 3;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_OCM_HORIZONTAL_WIND_MODEL: [ocmHorizontalWindModel; 4] = [
+    ocmHorizontalWindModel::UNSPECIFIED,
+    ocmHorizontalWindModel::NONE,
+    ocmHorizontalWindModel::HWM14_QUIET,
+    ocmHorizontalWindModel::HWM14_TOTAL,
+];
+
+/// Empirical horizontal neutral-wind model added to the drag relative velocity
+/// (consumed by FFM's plugin_set_drag_options). Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct ocmHorizontalWindModel(pub u8);
+
+#[allow(non_upper_case_globals)]
+impl ocmHorizontalWindModel {
+    /// Not stated: the propagator uses its own default (no wind for FFM).
+    pub const UNSPECIFIED: Self = Self(0);
+    /// No horizontal neutral wind (co-rotating or inertial background only).
+    pub const NONE: Self = Self(1);
+    /// HWM14 quiet-time horizontal neutral winds only (Drob et al. 2015, Earth
+    /// and Space Science 2, 301-319; DWM07 geomagnetic disturbance omitted).
+    pub const HWM14_QUIET: Self = Self(2);
+    /// HWM14 total horizontal neutral winds (quiet-time winds plus DWM07
+    /// geomagnetic disturbance winds driven by 3-hour ap).
+    pub const HWM14_TOTAL: Self = Self(3);
+
+    pub const ENUM_MIN: u8 = 0;
+    pub const ENUM_MAX: u8 = 3;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::NONE,
+        Self::HWM14_QUIET,
+        Self::HWM14_TOTAL,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::NONE => Some("NONE"),
+            Self::HWM14_QUIET => Some("HWM14_QUIET"),
+            Self::HWM14_TOTAL => Some("HWM14_TOTAL"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for ocmHorizontalWindModel {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ocmHorizontalWindModel {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<u8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for ocmHorizontalWindModel {
+    type Output = ocmHorizontalWindModel;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<u8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for ocmHorizontalWindModel {
+    type Scalar = u8;
+
+    #[inline]
+    fn to_little_endian(self) -> u8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: u8) -> Self {
+        let b = u8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for ocmHorizontalWindModel {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        u8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for ocmHorizontalWindModel {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_ESTIMATOR_CATEGORY: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
@@ -5034,6 +5251,9 @@ impl<'a> Perturbations<'a> {
     pub const VT_DENSITY_CORRECTION_NODE_TIMES_MS: ::flatbuffers::VOffsetT = 92;
     pub const VT_DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS: ::flatbuffers::VOffsetT = 94;
     pub const VT_REDUCTION_THEORY_TERMS: ::flatbuffers::VOffsetT = 96;
+    pub const VT_HARRIS_PRIESTER_EXPONENT: ::flatbuffers::VOffsetT = 98;
+    pub const VT_DRAG_COROTATING_ATMOSPHERE: ::flatbuffers::VOffsetT = 100;
+    pub const VT_HORIZONTAL_WIND_MODEL: ::flatbuffers::VOffsetT = 102;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -5046,6 +5266,7 @@ impl<'a> Perturbations<'a> {
         args: &'args PerturbationsArgs<'args>
     ) -> ::flatbuffers::WIPOffset<Perturbations<'bldr>> {
         let mut builder = PerturbationsBuilder::new(_fbb);
+        builder.add_HARRIS_PRIESTER_EXPONENT(args.HARRIS_PRIESTER_EXPONENT);
         builder.add_FIXED_Y10P7_MEAN(args.FIXED_Y10P7_MEAN);
         builder.add_FIXED_Y10P7(args.FIXED_Y10P7);
         builder.add_FIXED_S10P7_MEAN(args.FIXED_S10P7_MEAN);
@@ -5091,6 +5312,8 @@ impl<'a> Perturbations<'a> {
         builder.add_REDUCTION_THEORY_TERMS(args.REDUCTION_THEORY_TERMS);
         builder.add_MAXIMUM_ZONAL_DEGREE(args.MAXIMUM_ZONAL_DEGREE);
         builder.add_MAXIMUM_TESSERAL_DEGREE(args.MAXIMUM_TESSERAL_DEGREE);
+        builder.add_HORIZONTAL_WIND_MODEL(args.HORIZONTAL_WIND_MODEL);
+        builder.add_DRAG_COROTATING_ATMOSPHERE(args.DRAG_COROTATING_ATMOSPHERE);
         builder.add_DENSITY_CORRECTION(args.DENSITY_CORRECTION);
         builder.add_WEATHER_SOURCE(args.WEATHER_SOURCE);
         builder.finish()
@@ -5192,6 +5415,9 @@ impl<'a> Perturbations<'a> {
             x.into_iter().collect()
         });
         let REDUCTION_THEORY_TERMS = self.REDUCTION_THEORY_TERMS();
+        let HARRIS_PRIESTER_EXPONENT = self.HARRIS_PRIESTER_EXPONENT();
+        let DRAG_COROTATING_ATMOSPHERE = self.DRAG_COROTATING_ATMOSPHERE();
+        let HORIZONTAL_WIND_MODEL = self.HORIZONTAL_WIND_MODEL();
         PerturbationsT {
             COMMENT,
             ATMOSPHERIC_MODEL,
@@ -5240,6 +5466,9 @@ impl<'a> Perturbations<'a> {
             DENSITY_CORRECTION_NODE_TIMES_MS,
             DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS,
             REDUCTION_THEORY_TERMS,
+            HARRIS_PRIESTER_EXPONENT,
+            DRAG_COROTATING_ATMOSPHERE,
+            HORIZONTAL_WIND_MODEL,
         }
     }
 
@@ -5698,6 +5927,39 @@ impl<'a> Perturbations<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<u16>(Perturbations::VT_REDUCTION_THEORY_TERMS, Some(0)).unwrap()}
     }
+
+    /// Harris-Priester atmospheric density diurnal-bulge cosine exponent n
+    /// (dimensionless, typically 2 for low-inclination orbits through 6 for
+    /// polar orbits; FFM default 4 when unstated). NaN when not stated.
+    #[inline]
+    pub fn HARRIS_PRIESTER_EXPONENT(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(Perturbations::VT_HARRIS_PRIESTER_EXPONENT, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Whether the drag atmosphere co-rotates with the central body (consumed by
+    /// FFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default
+    /// (co-rotating for FFM).
+    #[inline]
+    pub fn DRAG_COROTATING_ATMOSPHERE(&self) -> ocmAtmosphereRotation {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<ocmAtmosphereRotation>(Perturbations::VT_DRAG_COROTATING_ATMOSPHERE, Some(ocmAtmosphereRotation::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Empirical horizontal neutral-wind model added to the drag relative
+    /// velocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses
+    /// the propagator's default (no wind for FFM).
+    #[inline]
+    pub fn HORIZONTAL_WIND_MODEL(&self) -> ocmHorizontalWindModel {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<ocmHorizontalWindModel>(Perturbations::VT_HORIZONTAL_WIND_MODEL, Some(ocmHorizontalWindModel::UNSPECIFIED)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for Perturbations<'_> {
@@ -5753,6 +6015,9 @@ impl ::flatbuffers::Verifiable for Perturbations<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, i64>>>("DENSITY_CORRECTION_NODE_TIMES_MS", Self::VT_DENSITY_CORRECTION_NODE_TIMES_MS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS", Self::VT_DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS, false)?
             .visit_field::<u16>("REDUCTION_THEORY_TERMS", Self::VT_REDUCTION_THEORY_TERMS, false)?
+            .visit_field::<f64>("HARRIS_PRIESTER_EXPONENT", Self::VT_HARRIS_PRIESTER_EXPONENT, false)?
+            .visit_field::<ocmAtmosphereRotation>("DRAG_COROTATING_ATMOSPHERE", Self::VT_DRAG_COROTATING_ATMOSPHERE, false)?
+            .visit_field::<ocmHorizontalWindModel>("HORIZONTAL_WIND_MODEL", Self::VT_HORIZONTAL_WIND_MODEL, false)?
             .finish();
         Ok(())
     }
@@ -5806,6 +6071,9 @@ pub struct PerturbationsArgs<'a> {
     pub DENSITY_CORRECTION_NODE_TIMES_MS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, i64>>>,
     pub DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
     pub REDUCTION_THEORY_TERMS: u16,
+    pub HARRIS_PRIESTER_EXPONENT: f64,
+    pub DRAG_COROTATING_ATMOSPHERE: ocmAtmosphereRotation,
+    pub HORIZONTAL_WIND_MODEL: ocmHorizontalWindModel,
 }
 
 impl<'a> Default for PerturbationsArgs<'a> {
@@ -5859,6 +6127,9 @@ impl<'a> Default for PerturbationsArgs<'a> {
             DENSITY_CORRECTION_NODE_TIMES_MS: None,
             DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS: None,
             REDUCTION_THEORY_TERMS: 0,
+            HARRIS_PRIESTER_EXPONENT: f64::NAN,
+            DRAG_COROTATING_ATMOSPHERE: ocmAtmosphereRotation::UNSPECIFIED,
+            HORIZONTAL_WIND_MODEL: ocmHorizontalWindModel::UNSPECIFIED,
         }
     }
 }
@@ -6105,6 +6376,21 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PerturbationsBuilder<'a, 'b, 
     }
 
     #[inline]
+    pub fn add_HARRIS_PRIESTER_EXPONENT(&mut self, HARRIS_PRIESTER_EXPONENT: f64) {
+        self.fbb_.push_slot::<f64>(Perturbations::VT_HARRIS_PRIESTER_EXPONENT, HARRIS_PRIESTER_EXPONENT, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_DRAG_COROTATING_ATMOSPHERE(&mut self, DRAG_COROTATING_ATMOSPHERE: ocmAtmosphereRotation) {
+        self.fbb_.push_slot::<ocmAtmosphereRotation>(Perturbations::VT_DRAG_COROTATING_ATMOSPHERE, DRAG_COROTATING_ATMOSPHERE, ocmAtmosphereRotation::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_HORIZONTAL_WIND_MODEL(&mut self, HORIZONTAL_WIND_MODEL: ocmHorizontalWindModel) {
+        self.fbb_.push_slot::<ocmHorizontalWindModel>(Perturbations::VT_HORIZONTAL_WIND_MODEL, HORIZONTAL_WIND_MODEL, ocmHorizontalWindModel::UNSPECIFIED);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PerturbationsBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PerturbationsBuilder {
@@ -6170,6 +6456,9 @@ impl ::core::fmt::Debug for Perturbations<'_> {
         ds.field("DENSITY_CORRECTION_NODE_TIMES_MS", &self.DENSITY_CORRECTION_NODE_TIMES_MS());
         ds.field("DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS", &self.DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS());
         ds.field("REDUCTION_THEORY_TERMS", &self.REDUCTION_THEORY_TERMS());
+        ds.field("HARRIS_PRIESTER_EXPONENT", &self.HARRIS_PRIESTER_EXPONENT());
+        ds.field("DRAG_COROTATING_ATMOSPHERE", &self.DRAG_COROTATING_ATMOSPHERE());
+        ds.field("HORIZONTAL_WIND_MODEL", &self.HORIZONTAL_WIND_MODEL());
         ds.finish()
     }
 }
@@ -6224,6 +6513,9 @@ pub struct PerturbationsT {
     pub DENSITY_CORRECTION_NODE_TIMES_MS: Option<alloc::vec::Vec<i64>>,
     pub DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS: Option<alloc::vec::Vec<f64>>,
     pub REDUCTION_THEORY_TERMS: u16,
+    pub HARRIS_PRIESTER_EXPONENT: f64,
+    pub DRAG_COROTATING_ATMOSPHERE: ocmAtmosphereRotation,
+    pub HORIZONTAL_WIND_MODEL: ocmHorizontalWindModel,
 }
 
 impl Default for PerturbationsT {
@@ -6276,6 +6568,9 @@ impl Default for PerturbationsT {
             DENSITY_CORRECTION_NODE_TIMES_MS: None,
             DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS: None,
             REDUCTION_THEORY_TERMS: 0,
+            HARRIS_PRIESTER_EXPONENT: f64::NAN,
+            DRAG_COROTATING_ATMOSPHERE: ocmAtmosphereRotation::UNSPECIFIED,
+            HORIZONTAL_WIND_MODEL: ocmHorizontalWindModel::UNSPECIFIED,
         }
     }
 }
@@ -6380,6 +6675,9 @@ impl PerturbationsT {
             _fbb.create_vector(x)
         });
         let REDUCTION_THEORY_TERMS = self.REDUCTION_THEORY_TERMS;
+        let HARRIS_PRIESTER_EXPONENT = self.HARRIS_PRIESTER_EXPONENT;
+        let DRAG_COROTATING_ATMOSPHERE = self.DRAG_COROTATING_ATMOSPHERE;
+        let HORIZONTAL_WIND_MODEL = self.HORIZONTAL_WIND_MODEL;
         Perturbations::create(_fbb, &PerturbationsArgs{
             COMMENT,
             ATMOSPHERIC_MODEL,
@@ -6428,6 +6726,9 @@ impl PerturbationsT {
             DENSITY_CORRECTION_NODE_TIMES_MS,
             DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESS,
             REDUCTION_THEORY_TERMS,
+            HARRIS_PRIESTER_EXPONENT,
+            DRAG_COROTATING_ATMOSPHERE,
+            HORIZONTAL_WIND_MODEL,
         })
     }
 }
@@ -9780,10 +10081,10 @@ impl OCMSeedSetT {
 
 pub enum OCMIntegratorOffset {}
 
-/// Settings of the numerical integrator that made a solution, as a legacy SP
-/// Vector/Covariance Message states them (SDS addition: CCSDS 502.0-B-3 has no
-/// integrator keywords). Present only on a message made from such a message;
-/// a reader of any other message treats it as absent.
+/// Settings of the numerical integrator that made or propagates a solution
+/// (SDS addition: CCSDS 502.0-B-3 has no integrator keywords). Legacy SP
+/// Vector/Covariance Message fields sit first; ALGORITHM carries the typed
+/// numerical scheme ($PCF pcfIntegratorAlgorithm) for STK HPOP and FFM.
 #[derive(Copy, Clone, PartialEq)]
 pub struct OCMIntegrator<'a> {
     pub _tab: ::flatbuffers::Table<'a>,
@@ -9807,6 +10108,7 @@ impl<'a> OCMIntegrator<'a> {
     pub const VT_STEP_SIZE_SELECTION: ::flatbuffers::VOffsetT = 14;
     pub const VT_INITIAL_STEP_SECONDS: ::flatbuffers::VOffsetT = 16;
     pub const VT_ERROR_CONTROL: ::flatbuffers::VOffsetT = 18;
+    pub const VT_ALGORITHM: ::flatbuffers::VOffsetT = 20;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -9821,6 +10123,7 @@ impl<'a> OCMIntegrator<'a> {
         let mut builder = OCMIntegratorBuilder::new(_fbb);
         builder.add_ERROR_CONTROL(args.ERROR_CONTROL);
         builder.add_INITIAL_STEP_SECONDS(args.INITIAL_STEP_SECONDS);
+        builder.add_ALGORITHM(args.ALGORITHM);
         builder.add_STEP_SIZE_SELECTION(args.STEP_SIZE_SELECTION);
         builder.add_FIXED_STEP(args.FIXED_STEP);
         builder.add_STEP_MODE(args.STEP_MODE);
@@ -9839,6 +10142,7 @@ impl<'a> OCMIntegrator<'a> {
         let STEP_SIZE_SELECTION = self.STEP_SIZE_SELECTION();
         let INITIAL_STEP_SECONDS = self.INITIAL_STEP_SECONDS();
         let ERROR_CONTROL = self.ERROR_CONTROL();
+        let ALGORITHM = self.ALGORITHM();
         OCMIntegratorT {
             MODE,
             COORDINATE_SYSTEM,
@@ -9848,6 +10152,7 @@ impl<'a> OCMIntegrator<'a> {
             STEP_SIZE_SELECTION,
             INITIAL_STEP_SECONDS,
             ERROR_CONTROL,
+            ALGORITHM,
         }
     }
 
@@ -9924,6 +10229,17 @@ impl<'a> OCMIntegrator<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(OCMIntegrator::VT_ERROR_CONTROL, Some(f64::NAN)).unwrap()}
     }
+
+    /// Numerical integration algorithm (reusing $PCF's pcfIntegratorAlgorithm
+    /// for STK HPOP / FFM schemes such as RK4, RK78, DOPRI5, DOPRI853,
+    /// GAUSS_JACKSON_8, BS). UNSPECIFIED when not stated.
+    #[inline]
+    pub fn ALGORITHM(&self) -> pcfIntegratorAlgorithm {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<pcfIntegratorAlgorithm>(OCMIntegrator::VT_ALGORITHM, Some(pcfIntegratorAlgorithm::UNSPECIFIED)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for OCMIntegrator<'_> {
@@ -9940,6 +10256,7 @@ impl ::flatbuffers::Verifiable for OCMIntegrator<'_> {
             .visit_field::<ocmStepSelection>("STEP_SIZE_SELECTION", Self::VT_STEP_SIZE_SELECTION, false)?
             .visit_field::<f64>("INITIAL_STEP_SECONDS", Self::VT_INITIAL_STEP_SECONDS, false)?
             .visit_field::<f64>("ERROR_CONTROL", Self::VT_ERROR_CONTROL, false)?
+            .visit_field::<pcfIntegratorAlgorithm>("ALGORITHM", Self::VT_ALGORITHM, false)?
             .finish();
         Ok(())
     }
@@ -9954,6 +10271,7 @@ pub struct OCMIntegratorArgs {
     pub STEP_SIZE_SELECTION: ocmStepSelection,
     pub INITIAL_STEP_SECONDS: f64,
     pub ERROR_CONTROL: f64,
+    pub ALGORITHM: pcfIntegratorAlgorithm,
 }
 
 impl<'a> Default for OCMIntegratorArgs {
@@ -9968,6 +10286,7 @@ impl<'a> Default for OCMIntegratorArgs {
             STEP_SIZE_SELECTION: ocmStepSelection::UNSPECIFIED,
             INITIAL_STEP_SECONDS: f64::NAN,
             ERROR_CONTROL: f64::NAN,
+            ALGORITHM: pcfIntegratorAlgorithm::UNSPECIFIED,
         }
     }
 }
@@ -10019,6 +10338,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> OCMIntegratorBuilder<'a, 'b, 
     }
 
     #[inline]
+    pub fn add_ALGORITHM(&mut self, ALGORITHM: pcfIntegratorAlgorithm) {
+        self.fbb_.push_slot::<pcfIntegratorAlgorithm>(OCMIntegrator::VT_ALGORITHM, ALGORITHM, pcfIntegratorAlgorithm::UNSPECIFIED);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> OCMIntegratorBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         OCMIntegratorBuilder {
@@ -10045,6 +10369,7 @@ impl ::core::fmt::Debug for OCMIntegrator<'_> {
         ds.field("STEP_SIZE_SELECTION", &self.STEP_SIZE_SELECTION());
         ds.field("INITIAL_STEP_SECONDS", &self.INITIAL_STEP_SECONDS());
         ds.field("ERROR_CONTROL", &self.ERROR_CONTROL());
+        ds.field("ALGORITHM", &self.ALGORITHM());
         ds.finish()
     }
 }
@@ -10060,6 +10385,7 @@ pub struct OCMIntegratorT {
     pub STEP_SIZE_SELECTION: ocmStepSelection,
     pub INITIAL_STEP_SECONDS: f64,
     pub ERROR_CONTROL: f64,
+    pub ALGORITHM: pcfIntegratorAlgorithm,
 }
 
 impl Default for OCMIntegratorT {
@@ -10073,6 +10399,7 @@ impl Default for OCMIntegratorT {
             STEP_SIZE_SELECTION: ocmStepSelection::UNSPECIFIED,
             INITIAL_STEP_SECONDS: f64::NAN,
             ERROR_CONTROL: f64::NAN,
+            ALGORITHM: pcfIntegratorAlgorithm::UNSPECIFIED,
         }
     }
 }
@@ -10090,6 +10417,7 @@ impl OCMIntegratorT {
         let STEP_SIZE_SELECTION = self.STEP_SIZE_SELECTION;
         let INITIAL_STEP_SECONDS = self.INITIAL_STEP_SECONDS;
         let ERROR_CONTROL = self.ERROR_CONTROL;
+        let ALGORITHM = self.ALGORITHM;
         OCMIntegrator::create(_fbb, &OCMIntegratorArgs{
             MODE,
             COORDINATE_SYSTEM,
@@ -10099,6 +10427,7 @@ impl OCMIntegratorT {
             STEP_SIZE_SELECTION,
             INITIAL_STEP_SECONDS,
             ERROR_CONTROL,
+            ALGORITHM,
         })
     }
 }

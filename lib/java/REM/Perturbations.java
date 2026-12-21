@@ -302,6 +302,24 @@ public final class Perturbations extends com.google.flatbuffers.Table {
    * stated.
    */
   public int REDUCTION_THEORY_TERMS() { int o = __offset(96); return o != 0 ? bb.getShort(o + bb_pos) & 0xFFFF : 0; }
+  /**
+   * Harris-Priester atmospheric density diurnal-bulge cosine exponent n
+   * (dimensionless, typically 2 for low-inclination orbits through 6 for
+   * polar orbits; FFM default 4 when unstated). NaN when not stated.
+   */
+  public double HARRIS_PRIESTER_EXPONENT() { int o = __offset(98); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Whether the drag atmosphere co-rotates with the central body (consumed by
+   * FFM's plugin_set_drag_options). UNSPECIFIED uses the propagator's default
+   * (co-rotating for FFM).
+   */
+  public int DRAG_COROTATING_ATMOSPHERE() { int o = __offset(100); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  /**
+   * Empirical horizontal neutral-wind model added to the drag relative
+   * velocity (consumed by FFM's plugin_set_drag_options). UNSPECIFIED uses
+   * the propagator's default (no wind for FFM).
+   */
+  public int HORIZONTAL_WIND_MODEL() { int o = __offset(102); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
 
   public static int createPerturbations(FlatBufferBuilder builder,
       int COMMENTOffset,
@@ -350,8 +368,12 @@ public final class Perturbations extends com.google.flatbuffers.Table {
       int SPACE_WEATHEROffset,
       int DENSITY_CORRECTION_NODE_TIMES_MSOffset,
       int DENSITY_CORRECTION_LOG_DENSITY_SCALE_DIMENSIONLESSOffset,
-      int REDUCTION_THEORY_TERMS) {
-    builder.startTable(47);
+      int REDUCTION_THEORY_TERMS,
+      double HARRIS_PRIESTER_EXPONENT,
+      int DRAG_COROTATING_ATMOSPHERE,
+      int HORIZONTAL_WIND_MODEL) {
+    builder.startTable(50);
+    Perturbations.addHarrisPriesterExponent(builder, HARRIS_PRIESTER_EXPONENT);
     Perturbations.addFixedY10P7Mean(builder, FIXED_Y10P7_MEAN);
     Perturbations.addFixedY10P7(builder, FIXED_Y10P7);
     Perturbations.addFixedS10P7Mean(builder, FIXED_S10P7_MEAN);
@@ -397,12 +419,14 @@ public final class Perturbations extends com.google.flatbuffers.Table {
     Perturbations.addReductionTheoryTerms(builder, REDUCTION_THEORY_TERMS);
     Perturbations.addMaximumZonalDegree(builder, MAXIMUM_ZONAL_DEGREE);
     Perturbations.addMaximumTesseralDegree(builder, MAXIMUM_TESSERAL_DEGREE);
+    Perturbations.addHorizontalWindModel(builder, HORIZONTAL_WIND_MODEL);
+    Perturbations.addDragCorotatingAtmosphere(builder, DRAG_COROTATING_ATMOSPHERE);
     Perturbations.addDensityCorrection(builder, DENSITY_CORRECTION);
     Perturbations.addWeatherSource(builder, WEATHER_SOURCE);
     return Perturbations.endPerturbations(builder);
   }
 
-  public static void startPerturbations(FlatBufferBuilder builder) { builder.startTable(47); }
+  public static void startPerturbations(FlatBufferBuilder builder) { builder.startTable(50); }
   public static void addComment(FlatBufferBuilder builder, int COMMENTOffset) { builder.addOffset(0, COMMENTOffset, 0); }
   public static int createCommentVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startCommentVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
@@ -460,6 +484,9 @@ public final class Perturbations extends com.google.flatbuffers.Table {
   public static int createDensityCorrectionLogDensityScaleDimensionlessVector(FlatBufferBuilder builder, double[] data) { builder.startVector(8, data.length, 8); for (int i = data.length - 1; i >= 0; i--) builder.addDouble(data[i]); return builder.endVector(); }
   public static void startDensityCorrectionLogDensityScaleDimensionlessVector(FlatBufferBuilder builder, int numElems) { builder.startVector(8, numElems, 8); }
   public static void addReductionTheoryTerms(FlatBufferBuilder builder, int REDUCTION_THEORY_TERMS) { builder.addShort(46, (short) REDUCTION_THEORY_TERMS, (short) 0); }
+  public static void addHarrisPriesterExponent(FlatBufferBuilder builder, double HARRIS_PRIESTER_EXPONENT) { builder.addDouble(47, HARRIS_PRIESTER_EXPONENT, Double.NaN); }
+  public static void addDragCorotatingAtmosphere(FlatBufferBuilder builder, int DRAG_COROTATING_ATMOSPHERE) { builder.addByte(48, (byte) DRAG_COROTATING_ATMOSPHERE, (byte) 0); }
+  public static void addHorizontalWindModel(FlatBufferBuilder builder, int HORIZONTAL_WIND_MODEL) { builder.addByte(49, (byte) HORIZONTAL_WIND_MODEL, (byte) 0); }
   public static int endPerturbations(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;
