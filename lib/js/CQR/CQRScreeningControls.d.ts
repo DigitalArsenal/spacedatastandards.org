@@ -65,6 +65,15 @@ export declare class CQRScreeningControls implements flatbuffers.IUnpackableObje
      * Dimensionless 1-sigma common-mode log-density uncertainty (sigma_s); 0 disables.
      */
     DENSITY_LOG_SIGMA(): number;
+    /**
+     * When true, screening events omit per-event CONJUNCTION_MESSAGE,
+     * PRIMARY_STATE, SECONDARY_STATE, PRIMARY_SIGMA_RTN_M, and
+     * SECONDARY_SIGMA_RTN_M payloads while preserving object IDs, names,
+     * NORAD catalog numbers, TCA, miss distance, relative speed, probability
+     * value and kind, dilution threshold, covariance basis, and RTN relative
+     * position and velocity. Default false preserves full per-event details.
+     */
+    OMIT_EVENT_DETAILS(): boolean;
     static startCQRScreeningControls(builder: flatbuffers.Builder): void;
     static addStartEpoch(builder: flatbuffers.Builder, START_EPOCHOffset: flatbuffers.Offset): void;
     static addDurationSeconds(builder: flatbuffers.Builder, DURATION_SECONDS: number): void;
@@ -89,8 +98,9 @@ export declare class CQRScreeningControls implements flatbuffers.IUnpackableObje
     static startVerifiedCovarianceProducersVector(builder: flatbuffers.Builder, numElems: number): void;
     static addApplyDensityCrossCorrelation(builder: flatbuffers.Builder, APPLY_DENSITY_CROSS_CORRELATION: boolean): void;
     static addDensityLogSigma(builder: flatbuffers.Builder, DENSITY_LOG_SIGMA: number): void;
+    static addOmitEventDetails(builder: flatbuffers.Builder, OMIT_EVENT_DETAILS: boolean): void;
     static endCQRScreeningControls(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createCQRScreeningControls(builder: flatbuffers.Builder, START_EPOCHOffset: flatbuffers.Offset, DURATION_SECONDS: number, THRESHOLD_M: number, REQUESTED_WORKERS: number, COARSE_STEP_SECONDS: number, REFINEMENT_TOLERANCE_SECONDS: number, COMBINED_RADIUS_M: number, USE_KD_TREE: boolean, USE_DYNAMIC_WINDOW: boolean, USE_PERIGEE_FILTER: boolean, PROGRESS_INTERVAL_SECONDS: number, HAS_PROGRESS_INTERVAL_SECONDS: boolean, ALGORITHM: cqrProbabilityAlgorithm, SCREENING: cqrVolumeGeometry, RADIAL_M: number, IN_TRACK_M: number, CROSS_TRACK_M: number, VOLUME_CENTER: cqrVolumeAnchor, VERIFIED_COVARIANCE_PRODUCERSOffset: flatbuffers.Offset, APPLY_DENSITY_CROSS_CORRELATION: boolean, DENSITY_LOG_SIGMA: number): flatbuffers.Offset;
+    static createCQRScreeningControls(builder: flatbuffers.Builder, START_EPOCHOffset: flatbuffers.Offset, DURATION_SECONDS: number, THRESHOLD_M: number, REQUESTED_WORKERS: number, COARSE_STEP_SECONDS: number, REFINEMENT_TOLERANCE_SECONDS: number, COMBINED_RADIUS_M: number, USE_KD_TREE: boolean, USE_DYNAMIC_WINDOW: boolean, USE_PERIGEE_FILTER: boolean, PROGRESS_INTERVAL_SECONDS: number, HAS_PROGRESS_INTERVAL_SECONDS: boolean, ALGORITHM: cqrProbabilityAlgorithm, SCREENING: cqrVolumeGeometry, RADIAL_M: number, IN_TRACK_M: number, CROSS_TRACK_M: number, VOLUME_CENTER: cqrVolumeAnchor, VERIFIED_COVARIANCE_PRODUCERSOffset: flatbuffers.Offset, APPLY_DENSITY_CROSS_CORRELATION: boolean, DENSITY_LOG_SIGMA: number, OMIT_EVENT_DETAILS: boolean): flatbuffers.Offset;
     unpack(): CQRScreeningControlsT;
     unpackTo(_o: CQRScreeningControlsT): void;
 }
@@ -116,7 +126,8 @@ export declare class CQRScreeningControlsT implements flatbuffers.IGeneratedObje
     VERIFIED_COVARIANCE_PRODUCERS: (CQRVerifiedCovarianceProducerT)[];
     APPLY_DENSITY_CROSS_CORRELATION: boolean;
     DENSITY_LOG_SIGMA: number;
-    constructor(START_EPOCH?: TIMInstantT | null, DURATION_SECONDS?: number, THRESHOLD_M?: number, REQUESTED_WORKERS?: number, COARSE_STEP_SECONDS?: number, REFINEMENT_TOLERANCE_SECONDS?: number, COMBINED_RADIUS_M?: number, USE_KD_TREE?: boolean, USE_DYNAMIC_WINDOW?: boolean, USE_PERIGEE_FILTER?: boolean, PROGRESS_INTERVAL_SECONDS?: number, HAS_PROGRESS_INTERVAL_SECONDS?: boolean, ALGORITHM?: cqrProbabilityAlgorithm, SCREENING?: cqrVolumeGeometry, RADIAL_M?: number, IN_TRACK_M?: number, CROSS_TRACK_M?: number, VOLUME_CENTER?: cqrVolumeAnchor, VERIFIED_COVARIANCE_PRODUCERS?: (CQRVerifiedCovarianceProducerT)[], APPLY_DENSITY_CROSS_CORRELATION?: boolean, DENSITY_LOG_SIGMA?: number);
+    OMIT_EVENT_DETAILS: boolean;
+    constructor(START_EPOCH?: TIMInstantT | null, DURATION_SECONDS?: number, THRESHOLD_M?: number, REQUESTED_WORKERS?: number, COARSE_STEP_SECONDS?: number, REFINEMENT_TOLERANCE_SECONDS?: number, COMBINED_RADIUS_M?: number, USE_KD_TREE?: boolean, USE_DYNAMIC_WINDOW?: boolean, USE_PERIGEE_FILTER?: boolean, PROGRESS_INTERVAL_SECONDS?: number, HAS_PROGRESS_INTERVAL_SECONDS?: boolean, ALGORITHM?: cqrProbabilityAlgorithm, SCREENING?: cqrVolumeGeometry, RADIAL_M?: number, IN_TRACK_M?: number, CROSS_TRACK_M?: number, VOLUME_CENTER?: cqrVolumeAnchor, VERIFIED_COVARIANCE_PRODUCERS?: (CQRVerifiedCovarianceProducerT)[], APPLY_DENSITY_CROSS_CORRELATION?: boolean, DENSITY_LOG_SIGMA?: number, OMIT_EVENT_DETAILS?: boolean);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=CQRScreeningControls.d.ts.map

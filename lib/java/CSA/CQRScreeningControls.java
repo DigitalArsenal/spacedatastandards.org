@@ -83,6 +83,15 @@ public final class CQRScreeningControls extends com.google.flatbuffers.Table {
    * Dimensionless 1-sigma common-mode log-density uncertainty (sigma_s); 0 disables.
    */
   public double DENSITY_LOG_SIGMA() { int o = __offset(44); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * When true, screening events omit per-event CONJUNCTION_MESSAGE,
+   * PRIMARY_STATE, SECONDARY_STATE, PRIMARY_SIGMA_RTN_M, and
+   * SECONDARY_SIGMA_RTN_M payloads while preserving object IDs, names,
+   * NORAD catalog numbers, TCA, miss distance, relative speed, probability
+   * value and kind, dilution threshold, covariance basis, and RTN relative
+   * position and velocity. Default false preserves full per-event details.
+   */
+  public boolean OMIT_EVENT_DETAILS() { int o = __offset(46); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createCQRScreeningControls(FlatBufferBuilder builder,
       int START_EPOCHOffset,
@@ -105,8 +114,9 @@ public final class CQRScreeningControls extends com.google.flatbuffers.Table {
       int VOLUME_CENTER,
       int VERIFIED_COVARIANCE_PRODUCERSOffset,
       boolean APPLY_DENSITY_CROSS_CORRELATION,
-      double DENSITY_LOG_SIGMA) {
-    builder.startTable(21);
+      double DENSITY_LOG_SIGMA,
+      boolean OMIT_EVENT_DETAILS) {
+    builder.startTable(22);
     CQRScreeningControls.addDensityLogSigma(builder, DENSITY_LOG_SIGMA);
     CQRScreeningControls.addCrossTrackM(builder, CROSS_TRACK_M);
     CQRScreeningControls.addInTrackM(builder, IN_TRACK_M);
@@ -120,6 +130,7 @@ public final class CQRScreeningControls extends com.google.flatbuffers.Table {
     CQRScreeningControls.addVerifiedCovarianceProducers(builder, VERIFIED_COVARIANCE_PRODUCERSOffset);
     CQRScreeningControls.addRequestedWorkers(builder, REQUESTED_WORKERS);
     CQRScreeningControls.addStartEpoch(builder, START_EPOCHOffset);
+    CQRScreeningControls.addOmitEventDetails(builder, OMIT_EVENT_DETAILS);
     CQRScreeningControls.addApplyDensityCrossCorrelation(builder, APPLY_DENSITY_CROSS_CORRELATION);
     CQRScreeningControls.addVolumeCenter(builder, VOLUME_CENTER);
     CQRScreeningControls.addScreening(builder, SCREENING);
@@ -131,7 +142,7 @@ public final class CQRScreeningControls extends com.google.flatbuffers.Table {
     return CQRScreeningControls.endCQRScreeningControls(builder);
   }
 
-  public static void startCQRScreeningControls(FlatBufferBuilder builder) { builder.startTable(21); }
+  public static void startCQRScreeningControls(FlatBufferBuilder builder) { builder.startTable(22); }
   public static void addStartEpoch(FlatBufferBuilder builder, int START_EPOCHOffset) { builder.addOffset(0, START_EPOCHOffset, 0); }
   public static void addDurationSeconds(FlatBufferBuilder builder, double DURATION_SECONDS) { builder.addDouble(1, DURATION_SECONDS, 604800.0); }
   public static void addThresholdM(FlatBufferBuilder builder, double THRESHOLD_M) { builder.addDouble(2, THRESHOLD_M, 5000.0); }
@@ -155,6 +166,7 @@ public final class CQRScreeningControls extends com.google.flatbuffers.Table {
   public static void startVerifiedCovarianceProducersVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addApplyDensityCrossCorrelation(FlatBufferBuilder builder, boolean APPLY_DENSITY_CROSS_CORRELATION) { builder.addBoolean(19, APPLY_DENSITY_CROSS_CORRELATION, false); }
   public static void addDensityLogSigma(FlatBufferBuilder builder, double DENSITY_LOG_SIGMA) { builder.addDouble(20, DENSITY_LOG_SIGMA, 0.0); }
+  public static void addOmitEventDetails(FlatBufferBuilder builder, boolean OMIT_EVENT_DETAILS) { builder.addBoolean(21, OMIT_EVENT_DETAILS, false); }
   public static int endCQRScreeningControls(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // START_EPOCH

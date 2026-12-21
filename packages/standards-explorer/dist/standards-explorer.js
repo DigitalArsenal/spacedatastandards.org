@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.367.0+1797853782693",
+  version: "1.368.0+1797874074063",
   STANDARDS: {
     ABA: {
       IDL: `// Hash: 9d633afa99738792ffe6908aa6d8bce866f664c47c1e54e00cff64d65d4073aa
@@ -6300,8 +6300,8 @@ file_identifier "$CPS";`,
       ]
     },
     CQR: {
-      IDL: `// Hash: d02cea02d0b8040a84eda2674b6595906c88cd9d55acbc063858ead6ddb36aa3
-// Version: 1.219.6
+      IDL: `// Hash: 484d5efffa05f0d54f5597f857755cb1b2edc11f0a1d526524de3cee984bd1df
+// Version: 1.219.7
 // -----------------------------------END_HEADER
 include "../PRW/main.fbs";
 include "../OMM/main.fbs";
@@ -6512,6 +6512,13 @@ table CQRScreeningControls {
   APPLY_DENSITY_CROSS_CORRELATION:bool = false;
   /// Dimensionless 1-sigma common-mode log-density uncertainty (sigma_s); 0 disables.
   DENSITY_LOG_SIGMA:double = 0;
+  /// When true, screening events omit per-event CONJUNCTION_MESSAGE,
+  /// PRIMARY_STATE, SECONDARY_STATE, PRIMARY_SIGMA_RTN_M, and
+  /// SECONDARY_SIGMA_RTN_M payloads while preserving object IDs, names,
+  /// NORAD catalog numbers, TCA, miss distance, relative speed, probability
+  /// value and kind, dilution threshold, covariance basis, and RTN relative
+  /// position and velocity. Default false preserves full per-event details.
+  OMIT_EVENT_DETAILS:bool = false;
 }
 
 /// CONTROLS.COMBINED_RADIUS_M must equal PRIMARY_RADIUS_M + SECONDARY_RADIUS_M.
@@ -84284,6 +84291,10 @@ compressed). Nothing hashes the payload before the protocol hash.`
             DENSITY_LOG_SIGMA: {
               type: "number",
               description: "Dimensionless 1-sigma common-mode log-density uncertainty (sigma_s); 0 disables."
+            },
+            OMIT_EVENT_DETAILS: {
+              type: "boolean",
+              description: "When true, screening events omit per-event CONJUNCTION_MESSAGE,\nPRIMARY_STATE, SECONDARY_STATE, PRIMARY_SIGMA_RTN_M, and\nSECONDARY_SIGMA_RTN_M payloads while preserving object IDs, names,\nNORAD catalog numbers, TCA, miss distance, relative speed, probability\nvalue and kind, dilution threshold, covariance basis, and RTN relative\nposition and velocity. Default false preserves full per-event details."
             }
           },
           required: [
@@ -99991,6 +100002,10 @@ compressed). Nothing hashes the payload before the protocol hash.`
             DENSITY_LOG_SIGMA: {
               type: "number",
               description: "Dimensionless 1-sigma common-mode log-density uncertainty (sigma_s); 0 disables."
+            },
+            OMIT_EVENT_DETAILS: {
+              type: "boolean",
+              description: "When true, screening events omit per-event CONJUNCTION_MESSAGE,\nPRIMARY_STATE, SECONDARY_STATE, PRIMARY_SIGMA_RTN_M, and\nSECONDARY_SIGMA_RTN_M payloads while preserving object IDs, names,\nNORAD catalog numbers, TCA, miss distance, relative speed, probability\nvalue and kind, dilution threshold, covariance basis, and RTN relative\nposition and velocity. Default false preserves full per-event details."
             }
           },
           required: [
@@ -291396,6 +291411,10 @@ stated.`
             DENSITY_LOG_SIGMA: {
               type: "number",
               description: "Dimensionless 1-sigma common-mode log-density uncertainty (sigma_s); 0 disables."
+            },
+            OMIT_EVENT_DETAILS: {
+              type: "boolean",
+              description: "When true, screening events omit per-event CONJUNCTION_MESSAGE,\nPRIMARY_STATE, SECONDARY_STATE, PRIMARY_SIGMA_RTN_M, and\nSECONDARY_SIGMA_RTN_M payloads while preserving object IDs, names,\nNORAD catalog numbers, TCA, miss distance, relative speed, probability\nvalue and kind, dilution threshold, covariance basis, and RTN relative\nposition and velocity. Default false preserves full per-event details."
             }
           },
           required: [
@@ -551869,6 +551888,12 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               description: "Dimensionless 1-sigma common-mode log-density uncertainty (sigma_s); 0 disables.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "0"
+            },
+            OMIT_EVENT_DETAILS: {
+              type: "boolean",
+              description: "When true, screening events omit per-event CONJUNCTION_MESSAGE,\nPRIMARY_STATE, SECONDARY_STATE, PRIMARY_SIGMA_RTN_M, and\nSECONDARY_SIGMA_RTN_M payloads while preserving object IDs, names,\nNORAD catalog numbers, TCA, miss distance, relative speed, probability\nvalue and kind, dilution threshold, covariance basis, and RTN relative\nposition and velocity. Default false preserves full per-event details.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
             }
           },
           required: [
@@ -589250,6 +589275,12 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               description: "Dimensionless 1-sigma common-mode log-density uncertainty (sigma_s); 0 disables.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "0"
+            },
+            OMIT_EVENT_DETAILS: {
+              type: "boolean",
+              description: "When true, screening events omit per-event CONJUNCTION_MESSAGE,\nPRIMARY_STATE, SECONDARY_STATE, PRIMARY_SIGMA_RTN_M, and\nSECONDARY_SIGMA_RTN_M payloads while preserving object IDs, names,\nNORAD catalog numbers, TCA, miss distance, relative speed, probability\nvalue and kind, dilution threshold, covariance basis, and RTN relative\nposition and velocity. Default false preserves full per-event details.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
             }
           },
           required: [
@@ -1053382,6 +1053413,12 @@ stated.`,
               description: "Dimensionless 1-sigma common-mode log-density uncertainty (sigma_s); 0 disables.",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "0"
+            },
+            OMIT_EVENT_DETAILS: {
+              type: "boolean",
+              description: "When true, screening events omit per-event CONJUNCTION_MESSAGE,\nPRIMARY_STATE, SECONDARY_STATE, PRIMARY_SIGMA_RTN_M, and\nSECONDARY_SIGMA_RTN_M payloads while preserving object IDs, names,\nNORAD catalog numbers, TCA, miss distance, relative speed, probability\nvalue and kind, dilution threshold, covariance basis, and RTN relative\nposition and velocity. Default false preserves full per-event details.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
             }
           },
           required: [

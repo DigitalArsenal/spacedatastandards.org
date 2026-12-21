@@ -11027,6 +11027,10 @@
         "DENSITY_LOG_SIGMA" : {
                 "type" : "number",
                 "description" : "Dimensionless 1-sigma common-mode log-density uncertainty (sigma_s); 0 disables."
+              },
+        "OMIT_EVENT_DETAILS" : {
+                "type" : "boolean",
+                "description" : "When true, screening events omit per-event CONJUNCTION_MESSAGE,\nPRIMARY_STATE, SECONDARY_STATE, PRIMARY_SIGMA_RTN_M, and\nSECONDARY_SIGMA_RTN_M payloads while preserving object IDs, names,\nNORAD catalog numbers, TCA, miss distance, relative speed, probability\nvalue and kind, dilution threshold, covariance basis, and RTN relative\nposition and velocity. Default false preserves full per-event details."
               }
       },
       "required" : ["START_EPOCH"],
