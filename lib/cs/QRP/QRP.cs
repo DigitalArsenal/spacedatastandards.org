@@ -235,6 +235,39 @@ public struct QRP : IFlatbufferObject
   /// records and send further records as they are stored, within the credit
   /// granted by later request messages on the same stream. False by default.
   public bool FOLLOW { get { int o = __p.__offset(104); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// Authenticated binary routing tags and user-signed routing leases for
+  /// account/home-node lookup requests and signed routing replies.
+  public QRPRoutingTag? ROUTING_TAGS(int j) { int o = __p.__offset(106); return o != 0 ? (QRPRoutingTag?)(new QRPRoutingTag()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int ROUTING_TAGSLength { get { int o = __p.__offset(106); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Random anti-replay challenge nonce bound into `SIGNATURE`.
+  public byte NONCE(int j) { int o = __p.__offset(108); return o != 0 ? __p.bb.Get(__p.__vector(o) + j * 1) : (byte)0; }
+  public int NONCELength { get { int o = __p.__offset(108); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetNONCEBytes() { return __p.__vector_as_span<byte>(108, 1); }
+#else
+  public ArraySegment<byte>? GetNONCEBytes() { return __p.__vector_as_arraysegment(108); }
+#endif
+  public byte[] GetNONCEArray() { return __p.__vector_as_array<byte>(108); }
+  /// Unix timestamp in milliseconds after which this signed frame expires;
+  /// 0 = no expiry stated.
+  public ulong EXPIRES_AT_MS { get { int o = __p.__offset(110); return o != 0 ? __p.bb.GetUlong(o + __p.bb_pos) : (ulong)0; } }
+  /// Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+  public string SIGNATURE_ALGORITHM { get { int o = __p.__offset(112); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSIGNATURE_ALGORITHMBytes() { return __p.__vector_as_span<byte>(112, 1); }
+#else
+  public ArraySegment<byte>? GetSIGNATURE_ALGORITHMBytes() { return __p.__vector_as_arraysegment(112); }
+#endif
+  public byte[] GetSIGNATURE_ALGORITHMArray() { return __p.__vector_as_array<byte>(112); }
+  /// Cryptographic signature over the canonical QRP frame.
+  public byte SIGNATURE(int j) { int o = __p.__offset(114); return o != 0 ? __p.bb.Get(__p.__vector(o) + j * 1) : (byte)0; }
+  public int SIGNATURELength { get { int o = __p.__offset(114); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSIGNATUREBytes() { return __p.__vector_as_span<byte>(114, 1); }
+#else
+  public ArraySegment<byte>? GetSIGNATUREBytes() { return __p.__vector_as_arraysegment(114); }
+#endif
+  public byte[] GetSIGNATUREArray() { return __p.__vector_as_array<byte>(114); }
 
   public static Offset<QRP> CreateQRP(FlatBufferBuilder builder,
       qrpKind KIND = qrpKind.Request,
@@ -287,8 +320,14 @@ public struct QRP : IFlatbufferObject
       ulong BODY_REF_TOKEN = 0,
       ulong BODY_REF_SIZE = 0,
       StringOffset RESUME_CURSOROffset = default(StringOffset),
-      bool FOLLOW = false) {
-    builder.StartTable(51);
+      bool FOLLOW = false,
+      VectorOffset ROUTING_TAGSOffset = default(VectorOffset),
+      VectorOffset NONCEOffset = default(VectorOffset),
+      ulong EXPIRES_AT_MS = 0,
+      StringOffset SIGNATURE_ALGORITHMOffset = default(StringOffset),
+      VectorOffset SIGNATUREOffset = default(VectorOffset)) {
+    builder.StartTable(56);
+    QRP.AddEXPIRES_AT_MS(builder, EXPIRES_AT_MS);
     QRP.AddBODY_REF_SIZE(builder, BODY_REF_SIZE);
     QRP.AddBODY_REF_TOKEN(builder, BODY_REF_TOKEN);
     QRP.AddMAX_BYTES(builder, MAX_BYTES);
@@ -301,6 +340,10 @@ public struct QRP : IFlatbufferObject
     QRP.AddTOTAL_COUNT(builder, TOTAL_COUNT);
     QRP.AddTO_EPOCH_MS(builder, TO_EPOCH_MS);
     QRP.AddFROM_EPOCH_MS(builder, FROM_EPOCH_MS);
+    QRP.AddSIGNATURE(builder, SIGNATUREOffset);
+    QRP.AddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHMOffset);
+    QRP.AddNONCE(builder, NONCEOffset);
+    QRP.AddROUTING_TAGS(builder, ROUTING_TAGSOffset);
     QRP.AddRESUME_CURSOR(builder, RESUME_CURSOROffset);
     QRP.AddMAX_ELAPSED_MS(builder, MAX_ELAPSED_MS);
     QRP.AddTABLES(builder, TABLESOffset);
@@ -343,7 +386,7 @@ public struct QRP : IFlatbufferObject
     return QRP.EndQRP(builder);
   }
 
-  public static void StartQRP(FlatBufferBuilder builder) { builder.StartTable(51); }
+  public static void StartQRP(FlatBufferBuilder builder) { builder.StartTable(56); }
   public static void AddKIND(FlatBufferBuilder builder, qrpKind KIND) { builder.AddSbyte(0, (sbyte)KIND, 0); }
   public static void AddSTATUS(FlatBufferBuilder builder, qrpStatus STATUS) { builder.AddSbyte(1, (sbyte)STATUS, 0); }
   public static void AddERROR_CODE(FlatBufferBuilder builder, StringOffset ERROR_CODEOffset) { builder.AddOffset(2, ERROR_CODEOffset.Value, 0); }
@@ -420,6 +463,26 @@ public struct QRP : IFlatbufferObject
   public static void AddBODY_REF_SIZE(FlatBufferBuilder builder, ulong BODY_REF_SIZE) { builder.AddUlong(48, BODY_REF_SIZE, 0); }
   public static void AddRESUME_CURSOR(FlatBufferBuilder builder, StringOffset RESUME_CURSOROffset) { builder.AddOffset(49, RESUME_CURSOROffset.Value, 0); }
   public static void AddFOLLOW(FlatBufferBuilder builder, bool FOLLOW) { builder.AddBool(50, FOLLOW, false); }
+  public static void AddROUTING_TAGS(FlatBufferBuilder builder, VectorOffset ROUTING_TAGSOffset) { builder.AddOffset(51, ROUTING_TAGSOffset.Value, 0); }
+  public static VectorOffset CreateROUTING_TAGSVector(FlatBufferBuilder builder, Offset<QRPRoutingTag>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateROUTING_TAGSVectorBlock(FlatBufferBuilder builder, Offset<QRPRoutingTag>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateROUTING_TAGSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<QRPRoutingTag>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateROUTING_TAGSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<QRPRoutingTag>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartROUTING_TAGSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddNONCE(FlatBufferBuilder builder, VectorOffset NONCEOffset) { builder.AddOffset(52, NONCEOffset.Value, 0); }
+  public static VectorOffset CreateNONCEVector(FlatBufferBuilder builder, byte[] data) { builder.StartVector(1, data.Length, 1); for (int i = data.Length - 1; i >= 0; i--) builder.AddByte(data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateNONCEVectorBlock(FlatBufferBuilder builder, byte[] data) { builder.StartVector(1, data.Length, 1); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateNONCEVectorBlock(FlatBufferBuilder builder, ArraySegment<byte> data) { builder.StartVector(1, data.Count, 1); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateNONCEVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<byte>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartNONCEVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
+  public static void AddEXPIRES_AT_MS(FlatBufferBuilder builder, ulong EXPIRES_AT_MS) { builder.AddUlong(53, EXPIRES_AT_MS, 0); }
+  public static void AddSIGNATURE_ALGORITHM(FlatBufferBuilder builder, StringOffset SIGNATURE_ALGORITHMOffset) { builder.AddOffset(54, SIGNATURE_ALGORITHMOffset.Value, 0); }
+  public static void AddSIGNATURE(FlatBufferBuilder builder, VectorOffset SIGNATUREOffset) { builder.AddOffset(55, SIGNATUREOffset.Value, 0); }
+  public static VectorOffset CreateSIGNATUREVector(FlatBufferBuilder builder, byte[] data) { builder.StartVector(1, data.Length, 1); for (int i = data.Length - 1; i >= 0; i--) builder.AddByte(data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateSIGNATUREVectorBlock(FlatBufferBuilder builder, byte[] data) { builder.StartVector(1, data.Length, 1); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSIGNATUREVectorBlock(FlatBufferBuilder builder, ArraySegment<byte> data) { builder.StartVector(1, data.Count, 1); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSIGNATUREVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<byte>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartSIGNATUREVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
   public static Offset<QRP> EndQRP(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<QRP>(o);
@@ -488,6 +551,14 @@ public struct QRP : IFlatbufferObject
     _o.BODY_REF_SIZE = this.BODY_REF_SIZE;
     _o.RESUME_CURSOR = this.RESUME_CURSOR;
     _o.FOLLOW = this.FOLLOW;
+    _o.ROUTING_TAGS = new List<QRPRoutingTagT>();
+    for (var _j = 0; _j < this.ROUTING_TAGSLength; ++_j) {_o.ROUTING_TAGS.Add(this.ROUTING_TAGS(_j).HasValue ? this.ROUTING_TAGS(_j).Value.UnPack() : null);}
+    _o.NONCE = new List<byte>();
+    for (var _j = 0; _j < this.NONCELength; ++_j) {_o.NONCE.Add(this.NONCE(_j));}
+    _o.EXPIRES_AT_MS = this.EXPIRES_AT_MS;
+    _o.SIGNATURE_ALGORITHM = this.SIGNATURE_ALGORITHM;
+    _o.SIGNATURE = new List<byte>();
+    for (var _j = 0; _j < this.SIGNATURELength; ++_j) {_o.SIGNATURE.Add(this.SIGNATURE(_j));}
   }
   public static Offset<QRP> Pack(FlatBufferBuilder builder, QRPT _o) {
     if (_o == null) return default(Offset<QRP>);
@@ -539,6 +610,23 @@ public struct QRP : IFlatbufferObject
       _TABLES = CreateTABLESVector(builder, __TABLES);
     }
     var _RESUME_CURSOR = _o.RESUME_CURSOR == null ? default(StringOffset) : builder.CreateString(_o.RESUME_CURSOR);
+    var _ROUTING_TAGS = default(VectorOffset);
+    if (_o.ROUTING_TAGS != null) {
+      var __ROUTING_TAGS = new Offset<QRPRoutingTag>[_o.ROUTING_TAGS.Count];
+      for (var _j = 0; _j < __ROUTING_TAGS.Length; ++_j) { __ROUTING_TAGS[_j] = QRPRoutingTag.Pack(builder, _o.ROUTING_TAGS[_j]); }
+      _ROUTING_TAGS = CreateROUTING_TAGSVector(builder, __ROUTING_TAGS);
+    }
+    var _NONCE = default(VectorOffset);
+    if (_o.NONCE != null) {
+      var __NONCE = _o.NONCE.ToArray();
+      _NONCE = CreateNONCEVector(builder, __NONCE);
+    }
+    var _SIGNATURE_ALGORITHM = _o.SIGNATURE_ALGORITHM == null ? default(StringOffset) : builder.CreateString(_o.SIGNATURE_ALGORITHM);
+    var _SIGNATURE = default(VectorOffset);
+    if (_o.SIGNATURE != null) {
+      var __SIGNATURE = _o.SIGNATURE.ToArray();
+      _SIGNATURE = CreateSIGNATUREVector(builder, __SIGNATURE);
+    }
     return CreateQRP(
       builder,
       _o.KIND,
@@ -591,7 +679,12 @@ public struct QRP : IFlatbufferObject
       _o.BODY_REF_TOKEN,
       _o.BODY_REF_SIZE,
       _RESUME_CURSOR,
-      _o.FOLLOW);
+      _o.FOLLOW,
+      _ROUTING_TAGS,
+      _NONCE,
+      _o.EXPIRES_AT_MS,
+      _SIGNATURE_ALGORITHM,
+      _SIGNATURE);
   }
 }
 
@@ -648,6 +741,11 @@ public class QRPT
   public ulong BODY_REF_SIZE { get; set; }
   public string RESUME_CURSOR { get; set; }
   public bool FOLLOW { get; set; }
+  public List<QRPRoutingTagT> ROUTING_TAGS { get; set; }
+  public List<byte> NONCE { get; set; }
+  public ulong EXPIRES_AT_MS { get; set; }
+  public string SIGNATURE_ALGORITHM { get; set; }
+  public List<byte> SIGNATURE { get; set; }
 
   public QRPT() {
     this.KIND = qrpKind.Request;
@@ -701,6 +799,11 @@ public class QRPT
     this.BODY_REF_SIZE = 0;
     this.RESUME_CURSOR = null;
     this.FOLLOW = false;
+    this.ROUTING_TAGS = null;
+    this.NONCE = null;
+    this.EXPIRES_AT_MS = 0;
+    this.SIGNATURE_ALGORITHM = null;
+    this.SIGNATURE = null;
   }
   public static QRPT DeserializeFromBinary(byte[] fbBuffer) {
     return QRP.GetRootAsQRP(new ByteBuffer(fbBuffer)).UnPack();
@@ -769,6 +872,11 @@ static public class QRPVerify
       && verifier.VerifyField(tablePos, 100 /*BODY_REF_SIZE*/, 8 /*ulong*/, 8, false)
       && verifier.VerifyString(tablePos, 102 /*RESUME_CURSOR*/, false)
       && verifier.VerifyField(tablePos, 104 /*FOLLOW*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyVectorOfTables(tablePos, 106 /*ROUTING_TAGS*/, QRPRoutingTagVerify.Verify, false)
+      && verifier.VerifyVectorOfData(tablePos, 108 /*NONCE*/, 1 /*byte*/, false)
+      && verifier.VerifyField(tablePos, 110 /*EXPIRES_AT_MS*/, 8 /*ulong*/, 8, false)
+      && verifier.VerifyString(tablePos, 112 /*SIGNATURE_ALGORITHM*/, false)
+      && verifier.VerifyVectorOfData(tablePos, 114 /*SIGNATURE*/, 1 /*byte*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -24,8 +24,15 @@ public enum pvnSourceKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiabl
   case observation = 3
   ///  Reference registers of sites and facilities (status, dates, identity)
   case reference = 4
+  ///  Forecasts: values a centre predicts for a time not yet observed. A record
+  ///  that holds any forecast value is at most Forecast, never Observation.
+  case forecast = 5
+  ///  Modelled values: worked out from other values or a long mean, not
+  ///  measured and not forecast by a centre. A record that holds any such value
+  ///  is Model. The least observed kind a record holds names it.
+  case model = 6
 
-  public static var max: pvnSourceKind { return .reference }
+  public static var max: pvnSourceKind { return .model }
   public static var min: pvnSourceKind { return .unspecified }
 }
 

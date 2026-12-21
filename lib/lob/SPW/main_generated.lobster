@@ -17,6 +17,26 @@ enum F107DataType:
     F107DataType_PRD = 2
     F107DataType_PRM = 3
 
+/// What a Kp, Ap or ap value is. Not stated is 0, so a record that predates the
+/// field, or a producer that does not know, never reads as observed. The words
+/// are those of F107DataType, plus two for values no source measured.
+enum spwIndexDataType:
+    /// Not stated. Never read as observed.
+    spwIndexDataType_NOT_STATED = 0
+    /// Observed (the index centre's final or nowcast value)
+    spwIndexDataType_OBS = 1
+    /// Provider interpolation across a gap
+    spwIndexDataType_INT = 2
+    /// Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp
+    /// forecast
+    spwIndexDataType_PRD = 3
+    /// Predicted from a monthly or longer-range model
+    spwIndexDataType_PRM = 4
+    /// Worked out from another index, as Kp from Ap through the Kp-ap table
+    spwIndexDataType_DERIVED = 5
+    /// A long mean (climatology) standing in for the day, as a 365-day mean Ap
+    spwIndexDataType_MEAN = 6
+
 class SPW
 
 class SPWCOLLECTION
@@ -120,13 +140,75 @@ class SPW : flatbuffers.handle
     def PROVENANCE() -> PVN?:
         let o = flatbuffers.field_table(buf_, pos_, 66)
         return if o: PVN { buf_, o } else: nil
+    /// What KP1 is. Not stated when unset.
+    def KP1_TYPE() -> spwIndexDataType:
+        return spwIndexDataType(flatbuffers.field_int8(buf_, pos_, 68, 0))
+    /// What KP2 is. Not stated when unset.
+    def KP2_TYPE() -> spwIndexDataType:
+        return spwIndexDataType(flatbuffers.field_int8(buf_, pos_, 70, 0))
+    /// What KP3 is. Not stated when unset.
+    def KP3_TYPE() -> spwIndexDataType:
+        return spwIndexDataType(flatbuffers.field_int8(buf_, pos_, 72, 0))
+    /// What KP4 is. Not stated when unset.
+    def KP4_TYPE() -> spwIndexDataType:
+        return spwIndexDataType(flatbuffers.field_int8(buf_, pos_, 74, 0))
+    /// What KP5 is. Not stated when unset.
+    def KP5_TYPE() -> spwIndexDataType:
+        return spwIndexDataType(flatbuffers.field_int8(buf_, pos_, 76, 0))
+    /// What KP6 is. Not stated when unset.
+    def KP6_TYPE() -> spwIndexDataType:
+        return spwIndexDataType(flatbuffers.field_int8(buf_, pos_, 78, 0))
+    /// What KP7 is. Not stated when unset.
+    def KP7_TYPE() -> spwIndexDataType:
+        return spwIndexDataType(flatbuffers.field_int8(buf_, pos_, 80, 0))
+    /// What KP8 is. Not stated when unset.
+    def KP8_TYPE() -> spwIndexDataType:
+        return spwIndexDataType(flatbuffers.field_int8(buf_, pos_, 82, 0))
+    /// What AP1 is. Not stated when unset.
+    def AP1_TYPE() -> spwIndexDataType:
+        return spwIndexDataType(flatbuffers.field_int8(buf_, pos_, 84, 0))
+    /// What AP2 is. Not stated when unset.
+    def AP2_TYPE() -> spwIndexDataType:
+        return spwIndexDataType(flatbuffers.field_int8(buf_, pos_, 86, 0))
+    /// What AP3 is. Not stated when unset.
+    def AP3_TYPE() -> spwIndexDataType:
+        return spwIndexDataType(flatbuffers.field_int8(buf_, pos_, 88, 0))
+    /// What AP4 is. Not stated when unset.
+    def AP4_TYPE() -> spwIndexDataType:
+        return spwIndexDataType(flatbuffers.field_int8(buf_, pos_, 90, 0))
+    /// What AP5 is. Not stated when unset.
+    def AP5_TYPE() -> spwIndexDataType:
+        return spwIndexDataType(flatbuffers.field_int8(buf_, pos_, 92, 0))
+    /// What AP6 is. Not stated when unset.
+    def AP6_TYPE() -> spwIndexDataType:
+        return spwIndexDataType(flatbuffers.field_int8(buf_, pos_, 94, 0))
+    /// What AP7 is. Not stated when unset.
+    def AP7_TYPE() -> spwIndexDataType:
+        return spwIndexDataType(flatbuffers.field_int8(buf_, pos_, 96, 0))
+    /// What AP8 is. Not stated when unset.
+    def AP8_TYPE() -> spwIndexDataType:
+        return spwIndexDataType(flatbuffers.field_int8(buf_, pos_, 98, 0))
+    /// What AP_AVG is. A daily Ap that is a forecast or a mean says so here.
+    /// KP_SUM has no type of its own: it is the sum of KP1..KP8 and is typed by them.
+    def AP_AVG_TYPE() -> spwIndexDataType:
+        return spwIndexDataType(flatbuffers.field_int8(buf_, pos_, 100, 0))
+    /// How many of the 81 days of the F107_*_CENTER81 window are measured
+    /// (F107_DATA_TYPE OBS or INT). Fewer than 81 means the mean includes
+    /// forecast or predicted flux; a day outside the lane is not counted.
+    /// -1: not stated.
+    def F107_CENTER81_OBS_DAYS() -> int:
+        return flatbuffers.field_int32(buf_, pos_, 102, -1)
+    /// How many of the 81 days of the F107_*_LAST81 window are measured
+    /// (F107_DATA_TYPE OBS or INT). -1: not stated.
+    def F107_LAST81_OBS_DAYS() -> int:
+        return flatbuffers.field_int32(buf_, pos_, 104, -1)
 
 def GetRootAsSPW(buf:string): return SPW { buf, flatbuffers.indirect(buf, 0) }
 
 struct SPWBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(32)
+        b_.StartObject(51)
         return this
     def add_DATE(DATE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, DATE)
@@ -223,6 +305,63 @@ struct SPWBuilder:
         return this
     def add_PROVENANCE(PROVENANCE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(31, PROVENANCE)
+        return this
+    def add_KP1_TYPE(KP1_TYPE:spwIndexDataType):
+        b_.PrependInt8Slot(32, KP1_TYPE, 0)
+        return this
+    def add_KP2_TYPE(KP2_TYPE:spwIndexDataType):
+        b_.PrependInt8Slot(33, KP2_TYPE, 0)
+        return this
+    def add_KP3_TYPE(KP3_TYPE:spwIndexDataType):
+        b_.PrependInt8Slot(34, KP3_TYPE, 0)
+        return this
+    def add_KP4_TYPE(KP4_TYPE:spwIndexDataType):
+        b_.PrependInt8Slot(35, KP4_TYPE, 0)
+        return this
+    def add_KP5_TYPE(KP5_TYPE:spwIndexDataType):
+        b_.PrependInt8Slot(36, KP5_TYPE, 0)
+        return this
+    def add_KP6_TYPE(KP6_TYPE:spwIndexDataType):
+        b_.PrependInt8Slot(37, KP6_TYPE, 0)
+        return this
+    def add_KP7_TYPE(KP7_TYPE:spwIndexDataType):
+        b_.PrependInt8Slot(38, KP7_TYPE, 0)
+        return this
+    def add_KP8_TYPE(KP8_TYPE:spwIndexDataType):
+        b_.PrependInt8Slot(39, KP8_TYPE, 0)
+        return this
+    def add_AP1_TYPE(AP1_TYPE:spwIndexDataType):
+        b_.PrependInt8Slot(40, AP1_TYPE, 0)
+        return this
+    def add_AP2_TYPE(AP2_TYPE:spwIndexDataType):
+        b_.PrependInt8Slot(41, AP2_TYPE, 0)
+        return this
+    def add_AP3_TYPE(AP3_TYPE:spwIndexDataType):
+        b_.PrependInt8Slot(42, AP3_TYPE, 0)
+        return this
+    def add_AP4_TYPE(AP4_TYPE:spwIndexDataType):
+        b_.PrependInt8Slot(43, AP4_TYPE, 0)
+        return this
+    def add_AP5_TYPE(AP5_TYPE:spwIndexDataType):
+        b_.PrependInt8Slot(44, AP5_TYPE, 0)
+        return this
+    def add_AP6_TYPE(AP6_TYPE:spwIndexDataType):
+        b_.PrependInt8Slot(45, AP6_TYPE, 0)
+        return this
+    def add_AP7_TYPE(AP7_TYPE:spwIndexDataType):
+        b_.PrependInt8Slot(46, AP7_TYPE, 0)
+        return this
+    def add_AP8_TYPE(AP8_TYPE:spwIndexDataType):
+        b_.PrependInt8Slot(47, AP8_TYPE, 0)
+        return this
+    def add_AP_AVG_TYPE(AP_AVG_TYPE:spwIndexDataType):
+        b_.PrependInt8Slot(48, AP_AVG_TYPE, 0)
+        return this
+    def add_F107_CENTER81_OBS_DAYS(F107_CENTER81_OBS_DAYS:int):
+        b_.PrependInt32Slot(49, F107_CENTER81_OBS_DAYS, -1)
+        return this
+    def add_F107_LAST81_OBS_DAYS(F107_LAST81_OBS_DAYS:int):
+        b_.PrependInt32Slot(50, F107_LAST81_OBS_DAYS, -1)
         return this
     def end():
         return b_.EndObject()

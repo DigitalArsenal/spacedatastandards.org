@@ -174,7 +174,12 @@
         "Fiat_Stripe",
         "Free",
         "UsageBased",
-        "Enterprise"
+        "Enterprise",
+        "Fiat_ApplePay",
+        "Fiat_GooglePay",
+        "Fiat_SamsungPay",
+        "Fiat_PayPal",
+        "Fiat_Card"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -210,6 +215,26 @@
         "Enterprise": {
           "value": 7,
           "description": "Enterprise/offline invoicing"
+        },
+        "Fiat_ApplePay": {
+          "value": 8,
+          "description": "Fiat payment via Apple Pay (strictly Gateway Token Mode)"
+        },
+        "Fiat_GooglePay": {
+          "value": 9,
+          "description": "Fiat payment via Google Pay (strictly Gateway Token Mode)"
+        },
+        "Fiat_SamsungPay": {
+          "value": 10,
+          "description": "Fiat payment via Samsung Pay (strictly Gateway Token Mode)"
+        },
+        "Fiat_PayPal": {
+          "value": 11,
+          "description": "Fiat payment via PayPal (strictly Gateway Token Mode)"
+        },
+        "Fiat_Card": {
+          "value": 12,
+          "description": "Fiat payment via tokenized payment card (strictly Gateway Token Mode)"
         }
       }
     },
@@ -1413,6 +1438,31 @@
             }
           },
           "x-flatbuffer-default": "ReplaceCurrent"
+        },
+        "SIGNATURE_ALGORITHM": {
+          "type": "string",
+          "description": "Signature algorithm that produced `SIGNATURE` (e.g., \"ed25519\", \"ml-dsa-65\").\nAbsent means ed25519 for legacy listings.",
+          "x-flatbuffer-type": "string"
+        },
+        "REVISION_SEQ": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Monotonically increasing revision sequence number for anti-rollback enforcement.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "REVOKED": {
+          "type": "boolean",
+          "description": "True when this listing revision explicitly revokes/delists the offering.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "REVOKED_AT_MS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Unix timestamp in milliseconds when the listing was revoked; 0 = not revoked.",
+          "x-flatbuffer-type": "uint64"
         }
       },
       "required": [
@@ -1539,6 +1589,26 @@
             "Enterprise": {
               "value": 7,
               "description": "Enterprise/offline invoicing"
+            },
+            "Fiat_ApplePay": {
+              "value": 8,
+              "description": "Fiat payment via Apple Pay (strictly Gateway Token Mode)"
+            },
+            "Fiat_GooglePay": {
+              "value": 9,
+              "description": "Fiat payment via Google Pay (strictly Gateway Token Mode)"
+            },
+            "Fiat_SamsungPay": {
+              "value": 10,
+              "description": "Fiat payment via Samsung Pay (strictly Gateway Token Mode)"
+            },
+            "Fiat_PayPal": {
+              "value": 11,
+              "description": "Fiat payment via PayPal (strictly Gateway Token Mode)"
+            },
+            "Fiat_Card": {
+              "value": 12,
+              "description": "Fiat payment via tokenized payment card (strictly Gateway Token Mode)"
             }
           }
         },
@@ -1689,6 +1759,83 @@
           "$ref": "#/definitions/GrantFieldStreamPolicy",
           "description": "Field-level stream policy bound to this grant",
           "x-flatbuffer-type": "GrantFieldStreamPolicy"
+        },
+        "PAYMENT_PROVIDER_ID": {
+          "type": "string",
+          "description": "Payment gateway / processor identifier for Gateway Token Mode fiat settlement.",
+          "x-flatbuffer-type": "string"
+        },
+        "SIGNATURE_ALGORITHM": {
+          "type": "string",
+          "description": "Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., \"ed25519\", \"ml-dsa-65\").\nAbsent means ed25519 for legacy grants.",
+          "x-flatbuffer-type": "string"
+        },
+        "REVISION_SEQ": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Monotonically increasing revision sequence number for anti-rollback enforcement.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "REVOKED_AT_MS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Unix timestamp in milliseconds when this grant was revoked; 0 = not revoked.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "STATUS_EXPLICIT": {
+          "type": "boolean",
+          "description": "Explicit-status guard defeating the fail-open FlatBuffers vtable default\n`STATUS: grantLifecycleStatus = Active` (ordinal 0). Stage-1 verifiers\nMUST require `STATUS_EXPLICIT == true` before honoring `STATUS == Active`;\nany record with `STATUS_EXPLICIT == false` (absent or unset) MUST fail closed.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "INVITE_ID": {
+          "type": "string",
+          "description": "Unique identifier of an organization pre-enrollment / seat invite claim.",
+          "x-flatbuffer-type": "string"
+        },
+        "INVITE_NONCE": {
+          "type": "string",
+          "description": "Single-use high-entropy invite nonce (no raw or unsalted email hashes).",
+          "x-flatbuffer-type": "string"
+        },
+        "ORG_INVITE_SIGNATURE": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Organization admin signature over the invite commitment (`INVITE_ID`,\n`INVITE_NONCE`, `GROUP_ID`, `SEAT_LIMIT`, `EXPIRES_AT`, `REVISION_SEQ`).",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "CLAIMANT_EPM_CID": {
+          "type": "string",
+          "description": "IPFS CID of the claimant user's signed `$EPM` claiming the invite.",
+          "x-flatbuffer-type": "string"
+        },
+        "CLAIMANT_SIGNATURE": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Claimant's counter-signature binding `CLAIMANT_EPM_CID` to `INVITE_ID`\nand `INVITE_NONCE` (completes the double-signed pre-enrollment claim).",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "GROUP_ID": {
+          "type": "string",
+          "description": "Target hierarchical org group identifier (`$OGR.GROUP_ID`) bound to this grant.",
+          "x-flatbuffer-type": "string"
+        },
+        "SEAT_LIMIT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Maximum concurrent seat allocation authorized by this grant; 0 = single/unspecified.",
+          "x-flatbuffer-type": "uint32"
         }
       },
       "required": [

@@ -1,5 +1,5 @@
-// Hash: b61cb59d69ac162ac5a0232271d1265afaebc9273da3f57b073c0efe001719a0
-// Version: 1.0.2
+// Hash: d256e124fe56e1d975953ac8dd47b3ec802b0c48289d65558b1b3c0faa743466
+// Version: 1.0.3
 // -----------------------------------END_HEADER
 include "../STF/main.fbs";
 
@@ -87,6 +87,17 @@ table PUR {
   WEBHOOK_URL: string;
   /// Ed25519 signature from provider
   PROVIDER_SIGNATURE: [ubyte];
+  /// Payment gateway / processor identifier (e.g., "stripe", "adyen", "paypal")
+  /// for Gateway Token Mode fiat settlement.
+  PAYMENT_PROVIDER_ID: string;
+  /// Signature algorithm that produced `BUYER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+  /// Absent means ed25519 for legacy purchase requests.
+  BUYER_SIGNATURE_ALGORITHM: string;
+  /// Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+  /// Absent means ed25519 for legacy purchase responses.
+  PROVIDER_SIGNATURE_ALGORITHM: string;
+  /// Monotonically increasing revision sequence number for anti-rollback enforcement.
+  REVISION_SEQ: uint64;
 }
 
 root_type PUR;

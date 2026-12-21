@@ -24,53 +24,65 @@ type pinClass byte
 
 const (
 	/// The node's own $EPM. Always pinned.
-	pinClassNODE_EPM      pinClass = 0
+	pinClassNODE_EPM       pinClass = 0
 	/// The $EPMs of the node's accounts. Always pinned.
-	pinClassACCOUNT_EPM   pinClass = 1
+	pinClassACCOUNT_EPM    pinClass = 1
 	/// Dataset publications of a lane: manifests, shards, indexes, $PNM and
 	/// CAR archives. FEED is "<standard>/<provider>/<source>".
-	pinClassPUBLICATION   pinClass = 2
+	pinClassPUBLICATION    pinClass = 2
 	/// Records published as open shares (share links).
-	pinClassSHARE         pinClass = 3
+	pinClassSHARE          pinClass = 3
 	/// Files a flow or module pins through its IPFS capability, such as star
 	/// catalogs, error models and ephemerides. FEED is the flow or module id.
-	pinClassFLOW_ASSET    pinClass = 4
+	pinClassFLOW_ASSET     pinClass = 4
 	/// Content announced to the node in pubsub tips. FEED is the topic.
-	pinClassTIP           pinClass = 5
+	pinClassTIP            pinClass = 5
 	/// Storefront listings and their artifacts.
-	pinClassSTOREFRONT    pinClass = 6
+	pinClassSTOREFRONT     pinClass = 6
 	/// 3D asset models.
-	pinClassASSET_MODEL   pinClass = 7
+	pinClassASSET_MODEL    pinClass = 7
 	/// Homepage site assets.
-	pinClassSITE_ASSET    pinClass = 8
+	pinClassSITE_ASSET     pinClass = 8
 	/// Profile photos of the node and its accounts.
-	pinClassPROFILE_PHOTO pinClass = 9
+	pinClassPROFILE_PHOTO  pinClass = 9
+	/// Cached `$EPM` profiles of peers encountered on the network.
+	pinClassPEER_EPM_CACHE pinClass = 10
+	/// Room DAG / encrypted collaboration state (`$SRM` / `$ORD` / `$ADJ`).
+	pinClassROOM_DAG       pinClass = 11
+	/// Organization cluster datasets and group hierarchy state (`$OGR`).
+	pinClassORG_CLUSTER    pinClass = 12
 )
 
 var EnumNamespinClass = map[pinClass]string{
-	pinClassNODE_EPM:      "NODE_EPM",
-	pinClassACCOUNT_EPM:   "ACCOUNT_EPM",
-	pinClassPUBLICATION:   "PUBLICATION",
-	pinClassSHARE:         "SHARE",
-	pinClassFLOW_ASSET:    "FLOW_ASSET",
-	pinClassTIP:           "TIP",
-	pinClassSTOREFRONT:    "STOREFRONT",
-	pinClassASSET_MODEL:   "ASSET_MODEL",
-	pinClassSITE_ASSET:    "SITE_ASSET",
-	pinClassPROFILE_PHOTO: "PROFILE_PHOTO",
+	pinClassNODE_EPM:       "NODE_EPM",
+	pinClassACCOUNT_EPM:    "ACCOUNT_EPM",
+	pinClassPUBLICATION:    "PUBLICATION",
+	pinClassSHARE:          "SHARE",
+	pinClassFLOW_ASSET:     "FLOW_ASSET",
+	pinClassTIP:            "TIP",
+	pinClassSTOREFRONT:     "STOREFRONT",
+	pinClassASSET_MODEL:    "ASSET_MODEL",
+	pinClassSITE_ASSET:     "SITE_ASSET",
+	pinClassPROFILE_PHOTO:  "PROFILE_PHOTO",
+	pinClassPEER_EPM_CACHE: "PEER_EPM_CACHE",
+	pinClassROOM_DAG:       "ROOM_DAG",
+	pinClassORG_CLUSTER:    "ORG_CLUSTER",
 }
 
 var EnumValuespinClass = map[string]pinClass{
-	"NODE_EPM":      pinClassNODE_EPM,
-	"ACCOUNT_EPM":   pinClassACCOUNT_EPM,
-	"PUBLICATION":   pinClassPUBLICATION,
-	"SHARE":         pinClassSHARE,
-	"FLOW_ASSET":    pinClassFLOW_ASSET,
-	"TIP":           pinClassTIP,
-	"STOREFRONT":    pinClassSTOREFRONT,
-	"ASSET_MODEL":   pinClassASSET_MODEL,
-	"SITE_ASSET":    pinClassSITE_ASSET,
-	"PROFILE_PHOTO": pinClassPROFILE_PHOTO,
+	"NODE_EPM":       pinClassNODE_EPM,
+	"ACCOUNT_EPM":    pinClassACCOUNT_EPM,
+	"PUBLICATION":    pinClassPUBLICATION,
+	"SHARE":          pinClassSHARE,
+	"FLOW_ASSET":     pinClassFLOW_ASSET,
+	"TIP":            pinClassTIP,
+	"STOREFRONT":     pinClassSTOREFRONT,
+	"ASSET_MODEL":    pinClassASSET_MODEL,
+	"SITE_ASSET":     pinClassSITE_ASSET,
+	"PROFILE_PHOTO":  pinClassPROFILE_PHOTO,
+	"PEER_EPM_CACHE": pinClassPEER_EPM_CACHE,
+	"ROOM_DAG":       pinClassROOM_DAG,
+	"ORG_CLUSTER":    pinClassORG_CLUSTER,
 }
 
 func (v pinClass) String() string {

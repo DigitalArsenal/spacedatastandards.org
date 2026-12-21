@@ -39,6 +39,34 @@ public enum F107DataType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable
 }
 
 
+///  What a Kp, Ap or ap value is. Not stated is 0, so a record that predates the
+///  field, or a producer that does not know, never reads as observed. The words
+///  are those of F107DataType, plus two for values no source measured.
+public enum spwIndexDataType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated. Never read as observed.
+  case notStated = 0
+  ///  Observed (the index centre's final or nowcast value)
+  case obs = 1
+  ///  Provider interpolation across a gap
+  case int = 2
+  ///  Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp
+  ///  forecast
+  case prd = 3
+  ///  Predicted from a monthly or longer-range model
+  case prm = 4
+  ///  Worked out from another index, as Kp from Ap through the Kp-ap table
+  case derived = 5
+  ///  A long mean (climatology) standing in for the day, as a 365-day mean Ap
+  case mean = 6
+
+  public static var max: spwIndexDataType { return .mean }
+  public static var min: spwIndexDataType { return .notStated }
+}
+
+
 ///  Space Weather Data Record
 public struct SPW: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -84,6 +112,25 @@ public struct SPW: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let F107_ADJ_CENTER81: VOffset = 62
     static let F107_ADJ_LAST81: VOffset = 64
     static let PROVENANCE: VOffset = 66
+    static let KP1_TYPE: VOffset = 68
+    static let KP2_TYPE: VOffset = 70
+    static let KP3_TYPE: VOffset = 72
+    static let KP4_TYPE: VOffset = 74
+    static let KP5_TYPE: VOffset = 76
+    static let KP6_TYPE: VOffset = 78
+    static let KP7_TYPE: VOffset = 80
+    static let KP8_TYPE: VOffset = 82
+    static let AP1_TYPE: VOffset = 84
+    static let AP2_TYPE: VOffset = 86
+    static let AP3_TYPE: VOffset = 88
+    static let AP4_TYPE: VOffset = 90
+    static let AP5_TYPE: VOffset = 92
+    static let AP6_TYPE: VOffset = 94
+    static let AP7_TYPE: VOffset = 96
+    static let AP8_TYPE: VOffset = 98
+    static let AP_AVG_TYPE: VOffset = 100
+    static let F107_CENTER81_OBS_DAYS: VOffset = 102
+    static let F107_LAST81_OBS_DAYS: VOffset = 104
   }
 
   ///  Date in ISO 8601 format
@@ -151,7 +198,50 @@ public struct SPW: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var F107_ADJ_LAST81: Float32 { let o = _accessor.offset(VT.F107_ADJ_LAST81); return o == 0 ? 0.0 : _accessor.readBuffer(of: Float32.self, at: o) }
   ///  Per-record source, provider, software, license terms and lineage.
   public var PROVENANCE: PVN? { let o = _accessor.offset(VT.PROVENANCE); return o == 0 ? nil : PVN(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startSPW(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 32) }
+  ///  What KP1 is. Not stated when unset.
+  public var KP1_TYPE: spwIndexDataType { let o = _accessor.offset(VT.KP1_TYPE); return o == 0 ? .notStated : spwIndexDataType(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .notStated }
+  ///  What KP2 is. Not stated when unset.
+  public var KP2_TYPE: spwIndexDataType { let o = _accessor.offset(VT.KP2_TYPE); return o == 0 ? .notStated : spwIndexDataType(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .notStated }
+  ///  What KP3 is. Not stated when unset.
+  public var KP3_TYPE: spwIndexDataType { let o = _accessor.offset(VT.KP3_TYPE); return o == 0 ? .notStated : spwIndexDataType(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .notStated }
+  ///  What KP4 is. Not stated when unset.
+  public var KP4_TYPE: spwIndexDataType { let o = _accessor.offset(VT.KP4_TYPE); return o == 0 ? .notStated : spwIndexDataType(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .notStated }
+  ///  What KP5 is. Not stated when unset.
+  public var KP5_TYPE: spwIndexDataType { let o = _accessor.offset(VT.KP5_TYPE); return o == 0 ? .notStated : spwIndexDataType(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .notStated }
+  ///  What KP6 is. Not stated when unset.
+  public var KP6_TYPE: spwIndexDataType { let o = _accessor.offset(VT.KP6_TYPE); return o == 0 ? .notStated : spwIndexDataType(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .notStated }
+  ///  What KP7 is. Not stated when unset.
+  public var KP7_TYPE: spwIndexDataType { let o = _accessor.offset(VT.KP7_TYPE); return o == 0 ? .notStated : spwIndexDataType(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .notStated }
+  ///  What KP8 is. Not stated when unset.
+  public var KP8_TYPE: spwIndexDataType { let o = _accessor.offset(VT.KP8_TYPE); return o == 0 ? .notStated : spwIndexDataType(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .notStated }
+  ///  What AP1 is. Not stated when unset.
+  public var AP1_TYPE: spwIndexDataType { let o = _accessor.offset(VT.AP1_TYPE); return o == 0 ? .notStated : spwIndexDataType(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .notStated }
+  ///  What AP2 is. Not stated when unset.
+  public var AP2_TYPE: spwIndexDataType { let o = _accessor.offset(VT.AP2_TYPE); return o == 0 ? .notStated : spwIndexDataType(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .notStated }
+  ///  What AP3 is. Not stated when unset.
+  public var AP3_TYPE: spwIndexDataType { let o = _accessor.offset(VT.AP3_TYPE); return o == 0 ? .notStated : spwIndexDataType(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .notStated }
+  ///  What AP4 is. Not stated when unset.
+  public var AP4_TYPE: spwIndexDataType { let o = _accessor.offset(VT.AP4_TYPE); return o == 0 ? .notStated : spwIndexDataType(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .notStated }
+  ///  What AP5 is. Not stated when unset.
+  public var AP5_TYPE: spwIndexDataType { let o = _accessor.offset(VT.AP5_TYPE); return o == 0 ? .notStated : spwIndexDataType(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .notStated }
+  ///  What AP6 is. Not stated when unset.
+  public var AP6_TYPE: spwIndexDataType { let o = _accessor.offset(VT.AP6_TYPE); return o == 0 ? .notStated : spwIndexDataType(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .notStated }
+  ///  What AP7 is. Not stated when unset.
+  public var AP7_TYPE: spwIndexDataType { let o = _accessor.offset(VT.AP7_TYPE); return o == 0 ? .notStated : spwIndexDataType(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .notStated }
+  ///  What AP8 is. Not stated when unset.
+  public var AP8_TYPE: spwIndexDataType { let o = _accessor.offset(VT.AP8_TYPE); return o == 0 ? .notStated : spwIndexDataType(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .notStated }
+  ///  What AP_AVG is. A daily Ap that is a forecast or a mean says so here.
+  ///  KP_SUM has no type of its own: it is the sum of KP1..KP8 and is typed by them.
+  public var AP_AVG_TYPE: spwIndexDataType { let o = _accessor.offset(VT.AP_AVG_TYPE); return o == 0 ? .notStated : spwIndexDataType(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .notStated }
+  ///  How many of the 81 days of the F107_*_CENTER81 window are measured
+  ///  (F107_DATA_TYPE OBS or INT). Fewer than 81 means the mean includes
+  ///  forecast or predicted flux; a day outside the lane is not counted.
+  ///  -1: not stated.
+  public var F107_CENTER81_OBS_DAYS: Int32 { let o = _accessor.offset(VT.F107_CENTER81_OBS_DAYS); return o == 0 ? -1 : _accessor.readBuffer(of: Int32.self, at: o) }
+  ///  How many of the 81 days of the F107_*_LAST81 window are measured
+  ///  (F107_DATA_TYPE OBS or INT). -1: not stated.
+  public var F107_LAST81_OBS_DAYS: Int32 { let o = _accessor.offset(VT.F107_LAST81_OBS_DAYS); return o == 0 ? -1 : _accessor.readBuffer(of: Int32.self, at: o) }
+  public static func startSPW(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 51) }
   public static func add(DATE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DATE, at: VT.DATE) }
   public static func add(BSRN: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BSRN, def: 0, at: VT.BSRN) }
   public static func add(ND: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ND, def: 0, at: VT.ND) }
@@ -184,6 +274,25 @@ public struct SPW: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(F107_ADJ_CENTER81: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: F107_ADJ_CENTER81, def: 0.0, at: VT.F107_ADJ_CENTER81) }
   public static func add(F107_ADJ_LAST81: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: F107_ADJ_LAST81, def: 0.0, at: VT.F107_ADJ_LAST81) }
   public static func add(PROVENANCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVENANCE, at: VT.PROVENANCE) }
+  public static func add(KP1_TYPE: spwIndexDataType, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KP1_TYPE.rawValue, def: 0, at: VT.KP1_TYPE) }
+  public static func add(KP2_TYPE: spwIndexDataType, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KP2_TYPE.rawValue, def: 0, at: VT.KP2_TYPE) }
+  public static func add(KP3_TYPE: spwIndexDataType, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KP3_TYPE.rawValue, def: 0, at: VT.KP3_TYPE) }
+  public static func add(KP4_TYPE: spwIndexDataType, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KP4_TYPE.rawValue, def: 0, at: VT.KP4_TYPE) }
+  public static func add(KP5_TYPE: spwIndexDataType, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KP5_TYPE.rawValue, def: 0, at: VT.KP5_TYPE) }
+  public static func add(KP6_TYPE: spwIndexDataType, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KP6_TYPE.rawValue, def: 0, at: VT.KP6_TYPE) }
+  public static func add(KP7_TYPE: spwIndexDataType, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KP7_TYPE.rawValue, def: 0, at: VT.KP7_TYPE) }
+  public static func add(KP8_TYPE: spwIndexDataType, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KP8_TYPE.rawValue, def: 0, at: VT.KP8_TYPE) }
+  public static func add(AP1_TYPE: spwIndexDataType, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AP1_TYPE.rawValue, def: 0, at: VT.AP1_TYPE) }
+  public static func add(AP2_TYPE: spwIndexDataType, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AP2_TYPE.rawValue, def: 0, at: VT.AP2_TYPE) }
+  public static func add(AP3_TYPE: spwIndexDataType, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AP3_TYPE.rawValue, def: 0, at: VT.AP3_TYPE) }
+  public static func add(AP4_TYPE: spwIndexDataType, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AP4_TYPE.rawValue, def: 0, at: VT.AP4_TYPE) }
+  public static func add(AP5_TYPE: spwIndexDataType, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AP5_TYPE.rawValue, def: 0, at: VT.AP5_TYPE) }
+  public static func add(AP6_TYPE: spwIndexDataType, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AP6_TYPE.rawValue, def: 0, at: VT.AP6_TYPE) }
+  public static func add(AP7_TYPE: spwIndexDataType, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AP7_TYPE.rawValue, def: 0, at: VT.AP7_TYPE) }
+  public static func add(AP8_TYPE: spwIndexDataType, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AP8_TYPE.rawValue, def: 0, at: VT.AP8_TYPE) }
+  public static func add(AP_AVG_TYPE: spwIndexDataType, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AP_AVG_TYPE.rawValue, def: 0, at: VT.AP_AVG_TYPE) }
+  public static func add(F107_CENTER81_OBS_DAYS: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: F107_CENTER81_OBS_DAYS, def: -1, at: VT.F107_CENTER81_OBS_DAYS) }
+  public static func add(F107_LAST81_OBS_DAYS: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: F107_LAST81_OBS_DAYS, def: -1, at: VT.F107_LAST81_OBS_DAYS) }
   public static func endSPW(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSPW(
     _ fbb: inout FlatBufferBuilder,
@@ -218,7 +327,26 @@ public struct SPW: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     F107_OBS_LAST81: Float32 = 0.0,
     F107_ADJ_CENTER81: Float32 = 0.0,
     F107_ADJ_LAST81: Float32 = 0.0,
-    PROVENANCEOffset PROVENANCE: Offset = Offset()
+    PROVENANCEOffset PROVENANCE: Offset = Offset(),
+    KP1_TYPE: spwIndexDataType = .notStated,
+    KP2_TYPE: spwIndexDataType = .notStated,
+    KP3_TYPE: spwIndexDataType = .notStated,
+    KP4_TYPE: spwIndexDataType = .notStated,
+    KP5_TYPE: spwIndexDataType = .notStated,
+    KP6_TYPE: spwIndexDataType = .notStated,
+    KP7_TYPE: spwIndexDataType = .notStated,
+    KP8_TYPE: spwIndexDataType = .notStated,
+    AP1_TYPE: spwIndexDataType = .notStated,
+    AP2_TYPE: spwIndexDataType = .notStated,
+    AP3_TYPE: spwIndexDataType = .notStated,
+    AP4_TYPE: spwIndexDataType = .notStated,
+    AP5_TYPE: spwIndexDataType = .notStated,
+    AP6_TYPE: spwIndexDataType = .notStated,
+    AP7_TYPE: spwIndexDataType = .notStated,
+    AP8_TYPE: spwIndexDataType = .notStated,
+    AP_AVG_TYPE: spwIndexDataType = .notStated,
+    F107_CENTER81_OBS_DAYS: Int32 = -1,
+    F107_LAST81_OBS_DAYS: Int32 = -1
   ) -> Offset {
     let __start = SPW.startSPW(&fbb)
     SPW.add(DATE: DATE, &fbb)
@@ -253,6 +381,25 @@ public struct SPW: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SPW.add(F107_ADJ_CENTER81: F107_ADJ_CENTER81, &fbb)
     SPW.add(F107_ADJ_LAST81: F107_ADJ_LAST81, &fbb)
     SPW.add(PROVENANCE: PROVENANCE, &fbb)
+    SPW.add(KP1_TYPE: KP1_TYPE, &fbb)
+    SPW.add(KP2_TYPE: KP2_TYPE, &fbb)
+    SPW.add(KP3_TYPE: KP3_TYPE, &fbb)
+    SPW.add(KP4_TYPE: KP4_TYPE, &fbb)
+    SPW.add(KP5_TYPE: KP5_TYPE, &fbb)
+    SPW.add(KP6_TYPE: KP6_TYPE, &fbb)
+    SPW.add(KP7_TYPE: KP7_TYPE, &fbb)
+    SPW.add(KP8_TYPE: KP8_TYPE, &fbb)
+    SPW.add(AP1_TYPE: AP1_TYPE, &fbb)
+    SPW.add(AP2_TYPE: AP2_TYPE, &fbb)
+    SPW.add(AP3_TYPE: AP3_TYPE, &fbb)
+    SPW.add(AP4_TYPE: AP4_TYPE, &fbb)
+    SPW.add(AP5_TYPE: AP5_TYPE, &fbb)
+    SPW.add(AP6_TYPE: AP6_TYPE, &fbb)
+    SPW.add(AP7_TYPE: AP7_TYPE, &fbb)
+    SPW.add(AP8_TYPE: AP8_TYPE, &fbb)
+    SPW.add(AP_AVG_TYPE: AP_AVG_TYPE, &fbb)
+    SPW.add(F107_CENTER81_OBS_DAYS: F107_CENTER81_OBS_DAYS, &fbb)
+    SPW.add(F107_LAST81_OBS_DAYS: F107_LAST81_OBS_DAYS, &fbb)
     return SPW.endSPW(&fbb, start: __start)
   }
 
@@ -290,6 +437,25 @@ public struct SPW: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.F107_ADJ_CENTER81, fieldName: "F107_ADJ_CENTER81", required: false, type: Float32.self)
     try _v.visit(field: VT.F107_ADJ_LAST81, fieldName: "F107_ADJ_LAST81", required: false, type: Float32.self)
     try _v.visit(field: VT.PROVENANCE, fieldName: "PROVENANCE", required: false, type: ForwardOffset<PVN>.self)
+    try _v.visit(field: VT.KP1_TYPE, fieldName: "KP1_TYPE", required: false, type: spwIndexDataType.self)
+    try _v.visit(field: VT.KP2_TYPE, fieldName: "KP2_TYPE", required: false, type: spwIndexDataType.self)
+    try _v.visit(field: VT.KP3_TYPE, fieldName: "KP3_TYPE", required: false, type: spwIndexDataType.self)
+    try _v.visit(field: VT.KP4_TYPE, fieldName: "KP4_TYPE", required: false, type: spwIndexDataType.self)
+    try _v.visit(field: VT.KP5_TYPE, fieldName: "KP5_TYPE", required: false, type: spwIndexDataType.self)
+    try _v.visit(field: VT.KP6_TYPE, fieldName: "KP6_TYPE", required: false, type: spwIndexDataType.self)
+    try _v.visit(field: VT.KP7_TYPE, fieldName: "KP7_TYPE", required: false, type: spwIndexDataType.self)
+    try _v.visit(field: VT.KP8_TYPE, fieldName: "KP8_TYPE", required: false, type: spwIndexDataType.self)
+    try _v.visit(field: VT.AP1_TYPE, fieldName: "AP1_TYPE", required: false, type: spwIndexDataType.self)
+    try _v.visit(field: VT.AP2_TYPE, fieldName: "AP2_TYPE", required: false, type: spwIndexDataType.self)
+    try _v.visit(field: VT.AP3_TYPE, fieldName: "AP3_TYPE", required: false, type: spwIndexDataType.self)
+    try _v.visit(field: VT.AP4_TYPE, fieldName: "AP4_TYPE", required: false, type: spwIndexDataType.self)
+    try _v.visit(field: VT.AP5_TYPE, fieldName: "AP5_TYPE", required: false, type: spwIndexDataType.self)
+    try _v.visit(field: VT.AP6_TYPE, fieldName: "AP6_TYPE", required: false, type: spwIndexDataType.self)
+    try _v.visit(field: VT.AP7_TYPE, fieldName: "AP7_TYPE", required: false, type: spwIndexDataType.self)
+    try _v.visit(field: VT.AP8_TYPE, fieldName: "AP8_TYPE", required: false, type: spwIndexDataType.self)
+    try _v.visit(field: VT.AP_AVG_TYPE, fieldName: "AP_AVG_TYPE", required: false, type: spwIndexDataType.self)
+    try _v.visit(field: VT.F107_CENTER81_OBS_DAYS, fieldName: "F107_CENTER81_OBS_DAYS", required: false, type: Int32.self)
+    try _v.visit(field: VT.F107_LAST81_OBS_DAYS, fieldName: "F107_LAST81_OBS_DAYS", required: false, type: Int32.self)
     _v.finish()
   }
 }

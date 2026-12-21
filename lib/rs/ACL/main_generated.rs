@@ -161,6 +161,18 @@ impl<'a> ACL<'a> {
     pub const VT_PROVIDER_PEER_ID: ::flatbuffers::VOffsetT = 60;
     pub const VT_GRANT_RESPONSE_BASE64: ::flatbuffers::VOffsetT = 62;
     pub const VT_FIELD_STREAM_POLICY: ::flatbuffers::VOffsetT = 64;
+    pub const VT_PAYMENT_PROVIDER_ID: ::flatbuffers::VOffsetT = 66;
+    pub const VT_SIGNATURE_ALGORITHM: ::flatbuffers::VOffsetT = 68;
+    pub const VT_REVISION_SEQ: ::flatbuffers::VOffsetT = 70;
+    pub const VT_REVOKED_AT_MS: ::flatbuffers::VOffsetT = 72;
+    pub const VT_STATUS_EXPLICIT: ::flatbuffers::VOffsetT = 74;
+    pub const VT_INVITE_ID: ::flatbuffers::VOffsetT = 76;
+    pub const VT_INVITE_NONCE: ::flatbuffers::VOffsetT = 78;
+    pub const VT_ORG_INVITE_SIGNATURE: ::flatbuffers::VOffsetT = 80;
+    pub const VT_CLAIMANT_EPM_CID: ::flatbuffers::VOffsetT = 82;
+    pub const VT_CLAIMANT_SIGNATURE: ::flatbuffers::VOffsetT = 84;
+    pub const VT_GROUP_ID: ::flatbuffers::VOffsetT = 86;
+    pub const VT_SEAT_LIMIT: ::flatbuffers::VOffsetT = 88;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -173,6 +185,8 @@ impl<'a> ACL<'a> {
         args: &'args ACLArgs<'args>
     ) -> ::flatbuffers::WIPOffset<ACL<'bldr>> {
         let mut builder = ACLBuilder::new(_fbb);
+        builder.add_REVOKED_AT_MS(args.REVOKED_AT_MS);
+        builder.add_REVISION_SEQ(args.REVISION_SEQ);
         builder.add_UPDATED_AT(args.UPDATED_AT);
         builder.add_CREATED_AT(args.CREATED_AT);
         builder.add_LAST_ACCESS(args.LAST_ACCESS);
@@ -182,6 +196,15 @@ impl<'a> ACL<'a> {
         builder.add_PAYMENT_AMOUNT(args.PAYMENT_AMOUNT);
         builder.add_EXPIRES_AT(args.EXPIRES_AT);
         builder.add_GRANTED_AT(args.GRANTED_AT);
+        builder.add_SEAT_LIMIT(args.SEAT_LIMIT);
+        if let Some(x) = args.GROUP_ID { builder.add_GROUP_ID(x); }
+        if let Some(x) = args.CLAIMANT_SIGNATURE { builder.add_CLAIMANT_SIGNATURE(x); }
+        if let Some(x) = args.CLAIMANT_EPM_CID { builder.add_CLAIMANT_EPM_CID(x); }
+        if let Some(x) = args.ORG_INVITE_SIGNATURE { builder.add_ORG_INVITE_SIGNATURE(x); }
+        if let Some(x) = args.INVITE_NONCE { builder.add_INVITE_NONCE(x); }
+        if let Some(x) = args.INVITE_ID { builder.add_INVITE_ID(x); }
+        if let Some(x) = args.SIGNATURE_ALGORITHM { builder.add_SIGNATURE_ALGORITHM(x); }
+        if let Some(x) = args.PAYMENT_PROVIDER_ID { builder.add_PAYMENT_PROVIDER_ID(x); }
         if let Some(x) = args.FIELD_STREAM_POLICY { builder.add_FIELD_STREAM_POLICY(x); }
         if let Some(x) = args.GRANT_RESPONSE_BASE64 { builder.add_GRANT_RESPONSE_BASE64(x); }
         if let Some(x) = args.PROVIDER_PEER_ID { builder.add_PROVIDER_PEER_ID(x); }
@@ -200,6 +223,7 @@ impl<'a> ACL<'a> {
         if let Some(x) = args.BUYER_PEER_ID { builder.add_BUYER_PEER_ID(x); }
         if let Some(x) = args.LISTING_ID { builder.add_LISTING_ID(x); }
         if let Some(x) = args.GRANT_ID { builder.add_GRANT_ID(x); }
+        builder.add_STATUS_EXPLICIT(args.STATUS_EXPLICIT);
         builder.add_AUTO_RENEW(args.AUTO_RENEW);
         builder.add_STATUS(args.STATUS);
         builder.add_PAYMENT_METHOD(args.PAYMENT_METHOD);
@@ -272,6 +296,34 @@ impl<'a> ACL<'a> {
         let FIELD_STREAM_POLICY = self.FIELD_STREAM_POLICY().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let PAYMENT_PROVIDER_ID = self.PAYMENT_PROVIDER_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SIGNATURE_ALGORITHM = self.SIGNATURE_ALGORITHM().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let REVISION_SEQ = self.REVISION_SEQ();
+        let REVOKED_AT_MS = self.REVOKED_AT_MS();
+        let STATUS_EXPLICIT = self.STATUS_EXPLICIT();
+        let INVITE_ID = self.INVITE_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let INVITE_NONCE = self.INVITE_NONCE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ORG_INVITE_SIGNATURE = self.ORG_INVITE_SIGNATURE().map(|x| {
+            x.into_iter().collect()
+        });
+        let CLAIMANT_EPM_CID = self.CLAIMANT_EPM_CID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let CLAIMANT_SIGNATURE = self.CLAIMANT_SIGNATURE().map(|x| {
+            x.into_iter().collect()
+        });
+        let GROUP_ID = self.GROUP_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SEAT_LIMIT = self.SEAT_LIMIT();
         ACLT {
             GRANT_ID,
             LISTING_ID,
@@ -304,6 +356,18 @@ impl<'a> ACL<'a> {
             PROVIDER_PEER_ID,
             GRANT_RESPONSE_BASE64,
             FIELD_STREAM_POLICY,
+            PAYMENT_PROVIDER_ID,
+            SIGNATURE_ALGORITHM,
+            REVISION_SEQ,
+            REVOKED_AT_MS,
+            STATUS_EXPLICIT,
+            INVITE_ID,
+            INVITE_NONCE,
+            ORG_INVITE_SIGNATURE,
+            CLAIMANT_EPM_CID,
+            CLAIMANT_SIGNATURE,
+            GROUP_ID,
+            SEAT_LIMIT,
         }
     }
 
@@ -585,6 +649,120 @@ impl<'a> ACL<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<GrantFieldStreamPolicy>>(ACL::VT_FIELD_STREAM_POLICY, None)}
     }
+
+    /// Payment gateway / processor identifier for Gateway Token Mode fiat settlement.
+    #[inline]
+    pub fn PAYMENT_PROVIDER_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ACL::VT_PAYMENT_PROVIDER_ID, None)}
+    }
+
+    /// Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+    /// Absent means ed25519 for legacy grants.
+    #[inline]
+    pub fn SIGNATURE_ALGORITHM(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ACL::VT_SIGNATURE_ALGORITHM, None)}
+    }
+
+    /// Monotonically increasing revision sequence number for anti-rollback enforcement.
+    #[inline]
+    pub fn REVISION_SEQ(&self) -> u64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u64>(ACL::VT_REVISION_SEQ, Some(0)).unwrap()}
+    }
+
+    /// Unix timestamp in milliseconds when this grant was revoked; 0 = not revoked.
+    #[inline]
+    pub fn REVOKED_AT_MS(&self) -> u64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u64>(ACL::VT_REVOKED_AT_MS, Some(0)).unwrap()}
+    }
+
+    /// Explicit-status guard defeating the fail-open FlatBuffers vtable default
+    /// `STATUS: grantLifecycleStatus = Active` (ordinal 0). Stage-1 verifiers
+    /// MUST require `STATUS_EXPLICIT == true` before honoring `STATUS == Active`;
+    /// any record with `STATUS_EXPLICIT == false` (absent or unset) MUST fail closed.
+    #[inline]
+    pub fn STATUS_EXPLICIT(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(ACL::VT_STATUS_EXPLICIT, Some(false)).unwrap()}
+    }
+
+    /// Unique identifier of an organization pre-enrollment / seat invite claim.
+    #[inline]
+    pub fn INVITE_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ACL::VT_INVITE_ID, None)}
+    }
+
+    /// Single-use high-entropy invite nonce (no raw or unsalted email hashes).
+    #[inline]
+    pub fn INVITE_NONCE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ACL::VT_INVITE_NONCE, None)}
+    }
+
+    /// Organization admin signature over the invite commitment (`INVITE_ID`,
+    /// `INVITE_NONCE`, `GROUP_ID`, `SEAT_LIMIT`, `EXPIRES_AT`, `REVISION_SEQ`).
+    #[inline]
+    pub fn ORG_INVITE_SIGNATURE(&self) -> Option<::flatbuffers::Vector<'a, u8>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, u8>>>(ACL::VT_ORG_INVITE_SIGNATURE, None)}
+    }
+
+    /// IPFS CID of the claimant user's signed `$EPM` claiming the invite.
+    #[inline]
+    pub fn CLAIMANT_EPM_CID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ACL::VT_CLAIMANT_EPM_CID, None)}
+    }
+
+    /// Claimant's counter-signature binding `CLAIMANT_EPM_CID` to `INVITE_ID`
+    /// and `INVITE_NONCE` (completes the double-signed pre-enrollment claim).
+    #[inline]
+    pub fn CLAIMANT_SIGNATURE(&self) -> Option<::flatbuffers::Vector<'a, u8>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, u8>>>(ACL::VT_CLAIMANT_SIGNATURE, None)}
+    }
+
+    /// Target hierarchical org group identifier (`$OGR.GROUP_ID`) bound to this grant.
+    #[inline]
+    pub fn GROUP_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ACL::VT_GROUP_ID, None)}
+    }
+
+    /// Maximum concurrent seat allocation authorized by this grant; 0 = single/unspecified.
+    #[inline]
+    pub fn SEAT_LIMIT(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(ACL::VT_SEAT_LIMIT, Some(0)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for ACL<'_> {
@@ -624,6 +802,18 @@ impl ::flatbuffers::Verifiable for ACL<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PROVIDER_PEER_ID", Self::VT_PROVIDER_PEER_ID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("GRANT_RESPONSE_BASE64", Self::VT_GRANT_RESPONSE_BASE64, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<GrantFieldStreamPolicy>>("FIELD_STREAM_POLICY", Self::VT_FIELD_STREAM_POLICY, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PAYMENT_PROVIDER_ID", Self::VT_PAYMENT_PROVIDER_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SIGNATURE_ALGORITHM", Self::VT_SIGNATURE_ALGORITHM, false)?
+            .visit_field::<u64>("REVISION_SEQ", Self::VT_REVISION_SEQ, false)?
+            .visit_field::<u64>("REVOKED_AT_MS", Self::VT_REVOKED_AT_MS, false)?
+            .visit_field::<bool>("STATUS_EXPLICIT", Self::VT_STATUS_EXPLICIT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("INVITE_ID", Self::VT_INVITE_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("INVITE_NONCE", Self::VT_INVITE_NONCE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("ORG_INVITE_SIGNATURE", Self::VT_ORG_INVITE_SIGNATURE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CLAIMANT_EPM_CID", Self::VT_CLAIMANT_EPM_CID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("CLAIMANT_SIGNATURE", Self::VT_CLAIMANT_SIGNATURE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("GROUP_ID", Self::VT_GROUP_ID, false)?
+            .visit_field::<u32>("SEAT_LIMIT", Self::VT_SEAT_LIMIT, false)?
             .finish();
         Ok(())
     }
@@ -661,6 +851,18 @@ pub struct ACLArgs<'a> {
     pub PROVIDER_PEER_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub GRANT_RESPONSE_BASE64: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub FIELD_STREAM_POLICY: Option<::flatbuffers::WIPOffset<GrantFieldStreamPolicy<'a>>>,
+    pub PAYMENT_PROVIDER_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SIGNATURE_ALGORITHM: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub REVISION_SEQ: u64,
+    pub REVOKED_AT_MS: u64,
+    pub STATUS_EXPLICIT: bool,
+    pub INVITE_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub INVITE_NONCE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ORG_INVITE_SIGNATURE: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
+    pub CLAIMANT_EPM_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub CLAIMANT_SIGNATURE: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
+    pub GROUP_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SEAT_LIMIT: u32,
 }
 
 impl<'a> Default for ACLArgs<'a> {
@@ -698,6 +900,18 @@ impl<'a> Default for ACLArgs<'a> {
             PROVIDER_PEER_ID: None,
             GRANT_RESPONSE_BASE64: None,
             FIELD_STREAM_POLICY: None,
+            PAYMENT_PROVIDER_ID: None,
+            SIGNATURE_ALGORITHM: None,
+            REVISION_SEQ: 0,
+            REVOKED_AT_MS: 0,
+            STATUS_EXPLICIT: false,
+            INVITE_ID: None,
+            INVITE_NONCE: None,
+            ORG_INVITE_SIGNATURE: None,
+            CLAIMANT_EPM_CID: None,
+            CLAIMANT_SIGNATURE: None,
+            GROUP_ID: None,
+            SEAT_LIMIT: 0,
         }
     }
 }
@@ -864,6 +1078,66 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ACLBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_PAYMENT_PROVIDER_ID(&mut self, PAYMENT_PROVIDER_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACL::VT_PAYMENT_PROVIDER_ID, PAYMENT_PROVIDER_ID);
+    }
+
+    #[inline]
+    pub fn add_SIGNATURE_ALGORITHM(&mut self, SIGNATURE_ALGORITHM: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACL::VT_SIGNATURE_ALGORITHM, SIGNATURE_ALGORITHM);
+    }
+
+    #[inline]
+    pub fn add_REVISION_SEQ(&mut self, REVISION_SEQ: u64) {
+        self.fbb_.push_slot::<u64>(ACL::VT_REVISION_SEQ, REVISION_SEQ, 0);
+    }
+
+    #[inline]
+    pub fn add_REVOKED_AT_MS(&mut self, REVOKED_AT_MS: u64) {
+        self.fbb_.push_slot::<u64>(ACL::VT_REVOKED_AT_MS, REVOKED_AT_MS, 0);
+    }
+
+    #[inline]
+    pub fn add_STATUS_EXPLICIT(&mut self, STATUS_EXPLICIT: bool) {
+        self.fbb_.push_slot::<bool>(ACL::VT_STATUS_EXPLICIT, STATUS_EXPLICIT, false);
+    }
+
+    #[inline]
+    pub fn add_INVITE_ID(&mut self, INVITE_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACL::VT_INVITE_ID, INVITE_ID);
+    }
+
+    #[inline]
+    pub fn add_INVITE_NONCE(&mut self, INVITE_NONCE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACL::VT_INVITE_NONCE, INVITE_NONCE);
+    }
+
+    #[inline]
+    pub fn add_ORG_INVITE_SIGNATURE(&mut self, ORG_INVITE_SIGNATURE: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , u8>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACL::VT_ORG_INVITE_SIGNATURE, ORG_INVITE_SIGNATURE);
+    }
+
+    #[inline]
+    pub fn add_CLAIMANT_EPM_CID(&mut self, CLAIMANT_EPM_CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACL::VT_CLAIMANT_EPM_CID, CLAIMANT_EPM_CID);
+    }
+
+    #[inline]
+    pub fn add_CLAIMANT_SIGNATURE(&mut self, CLAIMANT_SIGNATURE: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , u8>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACL::VT_CLAIMANT_SIGNATURE, CLAIMANT_SIGNATURE);
+    }
+
+    #[inline]
+    pub fn add_GROUP_ID(&mut self, GROUP_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACL::VT_GROUP_ID, GROUP_ID);
+    }
+
+    #[inline]
+    pub fn add_SEAT_LIMIT(&mut self, SEAT_LIMIT: u32) {
+        self.fbb_.push_slot::<u32>(ACL::VT_SEAT_LIMIT, SEAT_LIMIT, 0);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ACLBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         ACLBuilder {
@@ -916,6 +1190,18 @@ impl ::core::fmt::Debug for ACL<'_> {
         ds.field("PROVIDER_PEER_ID", &self.PROVIDER_PEER_ID());
         ds.field("GRANT_RESPONSE_BASE64", &self.GRANT_RESPONSE_BASE64());
         ds.field("FIELD_STREAM_POLICY", &self.FIELD_STREAM_POLICY());
+        ds.field("PAYMENT_PROVIDER_ID", &self.PAYMENT_PROVIDER_ID());
+        ds.field("SIGNATURE_ALGORITHM", &self.SIGNATURE_ALGORITHM());
+        ds.field("REVISION_SEQ", &self.REVISION_SEQ());
+        ds.field("REVOKED_AT_MS", &self.REVOKED_AT_MS());
+        ds.field("STATUS_EXPLICIT", &self.STATUS_EXPLICIT());
+        ds.field("INVITE_ID", &self.INVITE_ID());
+        ds.field("INVITE_NONCE", &self.INVITE_NONCE());
+        ds.field("ORG_INVITE_SIGNATURE", &self.ORG_INVITE_SIGNATURE());
+        ds.field("CLAIMANT_EPM_CID", &self.CLAIMANT_EPM_CID());
+        ds.field("CLAIMANT_SIGNATURE", &self.CLAIMANT_SIGNATURE());
+        ds.field("GROUP_ID", &self.GROUP_ID());
+        ds.field("SEAT_LIMIT", &self.SEAT_LIMIT());
         ds.finish()
     }
 }
@@ -954,6 +1240,18 @@ pub struct ACLT {
     pub PROVIDER_PEER_ID: Option<alloc::string::String>,
     pub GRANT_RESPONSE_BASE64: Option<alloc::string::String>,
     pub FIELD_STREAM_POLICY: Option<alloc::boxed::Box<GrantFieldStreamPolicyT>>,
+    pub PAYMENT_PROVIDER_ID: Option<alloc::string::String>,
+    pub SIGNATURE_ALGORITHM: Option<alloc::string::String>,
+    pub REVISION_SEQ: u64,
+    pub REVOKED_AT_MS: u64,
+    pub STATUS_EXPLICIT: bool,
+    pub INVITE_ID: Option<alloc::string::String>,
+    pub INVITE_NONCE: Option<alloc::string::String>,
+    pub ORG_INVITE_SIGNATURE: Option<alloc::vec::Vec<u8>>,
+    pub CLAIMANT_EPM_CID: Option<alloc::string::String>,
+    pub CLAIMANT_SIGNATURE: Option<alloc::vec::Vec<u8>>,
+    pub GROUP_ID: Option<alloc::string::String>,
+    pub SEAT_LIMIT: u32,
 }
 
 impl Default for ACLT {
@@ -990,6 +1288,18 @@ impl Default for ACLT {
             PROVIDER_PEER_ID: None,
             GRANT_RESPONSE_BASE64: None,
             FIELD_STREAM_POLICY: None,
+            PAYMENT_PROVIDER_ID: None,
+            SIGNATURE_ALGORITHM: None,
+            REVISION_SEQ: 0,
+            REVOKED_AT_MS: 0,
+            STATUS_EXPLICIT: false,
+            INVITE_ID: None,
+            INVITE_NONCE: None,
+            ORG_INVITE_SIGNATURE: None,
+            CLAIMANT_EPM_CID: None,
+            CLAIMANT_SIGNATURE: None,
+            GROUP_ID: None,
+            SEAT_LIMIT: 0,
         }
     }
 }
@@ -1063,6 +1373,34 @@ impl ACLT {
         let FIELD_STREAM_POLICY = self.FIELD_STREAM_POLICY.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let PAYMENT_PROVIDER_ID = self.PAYMENT_PROVIDER_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SIGNATURE_ALGORITHM = self.SIGNATURE_ALGORITHM.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let REVISION_SEQ = self.REVISION_SEQ;
+        let REVOKED_AT_MS = self.REVOKED_AT_MS;
+        let STATUS_EXPLICIT = self.STATUS_EXPLICIT;
+        let INVITE_ID = self.INVITE_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let INVITE_NONCE = self.INVITE_NONCE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ORG_INVITE_SIGNATURE = self.ORG_INVITE_SIGNATURE.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let CLAIMANT_EPM_CID = self.CLAIMANT_EPM_CID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let CLAIMANT_SIGNATURE = self.CLAIMANT_SIGNATURE.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let GROUP_ID = self.GROUP_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SEAT_LIMIT = self.SEAT_LIMIT;
         ACL::create(_fbb, &ACLArgs{
             GRANT_ID,
             LISTING_ID,
@@ -1095,6 +1433,18 @@ impl ACLT {
             PROVIDER_PEER_ID,
             GRANT_RESPONSE_BASE64,
             FIELD_STREAM_POLICY,
+            PAYMENT_PROVIDER_ID,
+            SIGNATURE_ALGORITHM,
+            REVISION_SEQ,
+            REVOKED_AT_MS,
+            STATUS_EXPLICIT,
+            INVITE_ID,
+            INVITE_NONCE,
+            ORG_INVITE_SIGNATURE,
+            CLAIMANT_EPM_CID,
+            CLAIMANT_SIGNATURE,
+            GROUP_ID,
+            SEAT_LIMIT,
         })
     }
 }

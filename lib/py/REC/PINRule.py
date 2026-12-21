@@ -76,8 +76,24 @@ class PINRule(object):
             return self._tab.Get(flatbuffers.number_types.Uint64Flags, o + self._tab.Pos)
         return 0
 
+    # Optional pin time-to-live in seconds; 0 = no automatic expiry.
+    # PINRule
+    def TTL_SECONDS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(16))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint64Flags, o + self._tab.Pos)
+        return 0
+
+    # Optional maximum pinned byte quota for this rule; 0 = unbounded.
+    # PINRule
+    def MAX_BYTES(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(18))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint64Flags, o + self._tab.Pos)
+        return 0
+
 def PINRuleStart(builder):
-    builder.StartObject(6)
+    builder.StartObject(8)
 
 def Start(builder):
     PINRuleStart(builder)
@@ -118,6 +134,18 @@ def PINRuleAddPINNED_BYTES(builder, PINNED_BYTES):
 def AddPINNED_BYTES(builder, PINNED_BYTES):
     PINRuleAddPINNED_BYTES(builder, PINNED_BYTES)
 
+def PINRuleAddTTL_SECONDS(builder, TTL_SECONDS):
+    builder.PrependUint64Slot(6, TTL_SECONDS, 0)
+
+def AddTTL_SECONDS(builder, TTL_SECONDS):
+    PINRuleAddTTL_SECONDS(builder, TTL_SECONDS)
+
+def PINRuleAddMAX_BYTES(builder, MAX_BYTES):
+    builder.PrependUint64Slot(7, MAX_BYTES, 0)
+
+def AddMAX_BYTES(builder, MAX_BYTES):
+    PINRuleAddMAX_BYTES(builder, MAX_BYTES)
+
 def PINRuleEnd(builder):
     return builder.EndObject()
 
@@ -136,6 +164,8 @@ class PINRuleT(object):
         LOCKED = False,
         PINNED_ROOTS = 0,
         PINNED_BYTES = 0,
+        TTL_SECONDS = 0,
+        MAX_BYTES = 0,
     ):
         self.CLASS = CLASS  # type: int
         self.FEED = FEED  # type: Optional[str]
@@ -143,6 +173,8 @@ class PINRuleT(object):
         self.LOCKED = LOCKED  # type: bool
         self.PINNED_ROOTS = PINNED_ROOTS  # type: int
         self.PINNED_BYTES = PINNED_BYTES  # type: int
+        self.TTL_SECONDS = TTL_SECONDS  # type: int
+        self.MAX_BYTES = MAX_BYTES  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -171,6 +203,8 @@ class PINRuleT(object):
         self.LOCKED = PINRule.LOCKED()
         self.PINNED_ROOTS = PINRule.PINNED_ROOTS()
         self.PINNED_BYTES = PINRule.PINNED_BYTES()
+        self.TTL_SECONDS = PINRule.TTL_SECONDS()
+        self.MAX_BYTES = PINRule.MAX_BYTES()
 
     # PINRuleT
     def Pack(self, builder):
@@ -184,5 +218,7 @@ class PINRuleT(object):
         PINRuleAddLOCKED(builder, self.LOCKED)
         PINRuleAddPINNED_ROOTS(builder, self.PINNED_ROOTS)
         PINRuleAddPINNED_BYTES(builder, self.PINNED_BYTES)
+        PINRuleAddTTL_SECONDS(builder, self.TTL_SECONDS)
+        PINRuleAddMAX_BYTES(builder, self.MAX_BYTES)
         PINRule = PINRuleEnd(builder)
         return PINRule

@@ -24,41 +24,57 @@ struct PRRBuilder;
 /// PRR records describe one libp2p peer entry in a node's local peer registry.
 /// The current registry is a projection over the latest PRR records by PEER_ID,
 /// with deleted records acting as tombstones.
+/// Trust category assigned to a peer in the local peer registry.
+/// ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+/// Ordinals 0..4 align with PGP ownertrust: Untrusted (0 / Unknown), Limited
+/// (1 / Marginal), Standard (2), Trusted (3 / Full), Admin (4). Ultimate (5)
+/// represents root/node/hardware-attested Tier 5 trust, and Never (6)
+/// represents explicit fail-closed distrust (hard veto). Producers mapping
+/// internal negative sentinels (such as -1 for Never) MUST serialize Never as
+/// ordinal 6 and NEVER write out-of-domain ordinals into `TRUST_LEVEL`.
 enum peerRegistryTrustCategory : int8_t {
   peerRegistryTrustCategory_Untrusted = 0,
   peerRegistryTrustCategory_Limited = 1,
   peerRegistryTrustCategory_Standard = 2,
   peerRegistryTrustCategory_Trusted = 3,
   peerRegistryTrustCategory_Admin = 4,
+  /// Ultimate/root trust (node's own identity or hardware-attested Tier 5).
+  peerRegistryTrustCategory_Ultimate = 5,
+  /// Deliberate explicit distrust (PGP ownertrust "n"): hard fail-closed veto.
+  peerRegistryTrustCategory_Never = 6,
   peerRegistryTrustCategory_MIN = peerRegistryTrustCategory_Untrusted,
-  peerRegistryTrustCategory_MAX = peerRegistryTrustCategory_Admin
+  peerRegistryTrustCategory_MAX = peerRegistryTrustCategory_Never
 };
 
-inline const peerRegistryTrustCategory (&EnumValuespeerRegistryTrustCategory())[5] {
+inline const peerRegistryTrustCategory (&EnumValuespeerRegistryTrustCategory())[7] {
   static const peerRegistryTrustCategory values[] = {
     peerRegistryTrustCategory_Untrusted,
     peerRegistryTrustCategory_Limited,
     peerRegistryTrustCategory_Standard,
     peerRegistryTrustCategory_Trusted,
-    peerRegistryTrustCategory_Admin
+    peerRegistryTrustCategory_Admin,
+    peerRegistryTrustCategory_Ultimate,
+    peerRegistryTrustCategory_Never
   };
   return values;
 }
 
 inline const char * const *EnumNamespeerRegistryTrustCategory() {
-  static const char * const names[6] = {
+  static const char * const names[8] = {
     "Untrusted",
     "Limited",
     "Standard",
     "Trusted",
     "Admin",
+    "Ultimate",
+    "Never",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamepeerRegistryTrustCategory(peerRegistryTrustCategory e) {
-  if (::flatbuffers::IsOutRange(e, peerRegistryTrustCategory_Untrusted, peerRegistryTrustCategory_Admin)) return "";
+  if (::flatbuffers::IsOutRange(e, peerRegistryTrustCategory_Untrusted, peerRegistryTrustCategory_Never)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamespeerRegistryTrustCategory()[index];
 }

@@ -13,6 +13,14 @@ import FlatBuffers
 ///  PRR records describe one libp2p peer entry in a node's local peer registry.
 ///  The current registry is a projection over the latest PRR records by PEER_ID,
 ///  with deleted records acting as tombstones.
+///  Trust category assigned to a peer in the local peer registry.
+///  ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+///  Ordinals 0..4 align with PGP ownertrust: Untrusted (0 / Unknown), Limited
+///  (1 / Marginal), Standard (2), Trusted (3 / Full), Admin (4). Ultimate (5)
+///  represents root/node/hardware-attested Tier 5 trust, and Never (6)
+///  represents explicit fail-closed distrust (hard veto). Producers mapping
+///  internal negative sentinels (such as -1 for Never) MUST serialize Never as
+///  ordinal 6 and NEVER write out-of-domain ordinals into `TRUST_LEVEL`.
 public enum peerRegistryTrustCategory: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
   public typealias T = Int8
   public static var byteSize: Int { return MemoryLayout<Int8>.size }
@@ -22,8 +30,12 @@ public enum peerRegistryTrustCategory: Int8, FlatbuffersVectorInitializable, Enu
   case standard = 2
   case trusted = 3
   case admin = 4
+  ///  Ultimate/root trust (node's own identity or hardware-attested Tier 5).
+  case ultimate = 5
+  ///  Deliberate explicit distrust (PGP ownertrust "n"): hard fail-closed veto.
+  case never = 6
 
-  public static var max: peerRegistryTrustCategory { return .admin }
+  public static var max: peerRegistryTrustCategory { return .never }
   public static var min: peerRegistryTrustCategory { return .untrusted }
 }
 

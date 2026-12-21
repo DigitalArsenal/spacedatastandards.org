@@ -371,6 +371,162 @@ class ACL : Table() {
             null
         }
     }
+    /**
+     * Payment gateway / processor identifier for Gateway Token Mode fiat settlement.
+     */
+    val paymentProviderId : String?
+        get() {
+            val o = __offset(66)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val paymentProviderIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(66, 1)
+    fun paymentProviderIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 66, 1)
+    /**
+     * Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+     * Absent means ed25519 for legacy grants.
+     */
+    val signatureAlgorithm : String?
+        get() {
+            val o = __offset(68)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val signatureAlgorithmAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(68, 1)
+    fun signatureAlgorithmInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 68, 1)
+    /**
+     * Monotonically increasing revision sequence number for anti-rollback enforcement.
+     */
+    val revisionSeq : ULong
+        get() {
+            val o = __offset(70)
+            return if(o != 0) bb.getLong(o + bb_pos).toULong() else 0UL
+        }
+    /**
+     * Unix timestamp in milliseconds when this grant was revoked; 0 = not revoked.
+     */
+    val revokedAtMs : ULong
+        get() {
+            val o = __offset(72)
+            return if(o != 0) bb.getLong(o + bb_pos).toULong() else 0UL
+        }
+    /**
+     * Explicit-status guard defeating the fail-open FlatBuffers vtable default
+     * `STATUS: grantLifecycleStatus = Active` (ordinal 0). Stage-1 verifiers
+     * MUST require `STATUS_EXPLICIT == true` before honoring `STATUS == Active`;
+     * any record with `STATUS_EXPLICIT == false` (absent or unset) MUST fail closed.
+     */
+    val statusExplicit : Boolean
+        get() {
+            val o = __offset(74)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
+    /**
+     * Unique identifier of an organization pre-enrollment / seat invite claim.
+     */
+    val inviteId : String?
+        get() {
+            val o = __offset(76)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val inviteIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(76, 1)
+    fun inviteIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 76, 1)
+    /**
+     * Single-use high-entropy invite nonce (no raw or unsalted email hashes).
+     */
+    val inviteNonce : String?
+        get() {
+            val o = __offset(78)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val inviteNonceAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(78, 1)
+    fun inviteNonceInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 78, 1)
+    /**
+     * Organization admin signature over the invite commitment (`INVITE_ID`,
+     * `INVITE_NONCE`, `GROUP_ID`, `SEAT_LIMIT`, `EXPIRES_AT`, `REVISION_SEQ`).
+     */
+    fun orgInviteSignature(j: Int) : UByte {
+        val o = __offset(80)
+        return if (o != 0) {
+            bb.get(__vector(o) + j * 1).toUByte()
+        } else {
+            0u
+        }
+    }
+    val orgInviteSignatureLength : Int
+        get() {
+            val o = __offset(80); return if (o != 0) __vector_len(o) else 0
+        }
+    val orgInviteSignatureAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(80, 1)
+    fun orgInviteSignatureInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 80, 1)
+    /**
+     * IPFS CID of the claimant user's signed `$EPM` claiming the invite.
+     */
+    val claimantEpmCid : String?
+        get() {
+            val o = __offset(82)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val claimantEpmCidAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(82, 1)
+    fun claimantEpmCidInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 82, 1)
+    /**
+     * Claimant's counter-signature binding `CLAIMANT_EPM_CID` to `INVITE_ID`
+     * and `INVITE_NONCE` (completes the double-signed pre-enrollment claim).
+     */
+    fun claimantSignature(j: Int) : UByte {
+        val o = __offset(84)
+        return if (o != 0) {
+            bb.get(__vector(o) + j * 1).toUByte()
+        } else {
+            0u
+        }
+    }
+    val claimantSignatureLength : Int
+        get() {
+            val o = __offset(84); return if (o != 0) __vector_len(o) else 0
+        }
+    val claimantSignatureAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(84, 1)
+    fun claimantSignatureInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 84, 1)
+    /**
+     * Target hierarchical org group identifier (`$OGR.GROUP_ID`) bound to this grant.
+     */
+    val groupId : String?
+        get() {
+            val o = __offset(86)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val groupIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(86, 1)
+    fun groupIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 86, 1)
+    /**
+     * Maximum concurrent seat allocation authorized by this grant; 0 = single/unspecified.
+     */
+    val seatLimit : UInt
+        get() {
+            val o = __offset(88)
+            return if(o != 0) bb.getInt(o + bb_pos).toUInt() else 0u
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsACL(_bb: ByteBuffer): ACL = getRootAsACL(_bb, ACL())
@@ -379,8 +535,10 @@ class ACL : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun ACLBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$ACL")
-        fun createACL(builder: FlatBufferBuilder, grantIdOffset: Int, listingIdOffset: Int, buyerPeerIdOffset: Int, buyerEncryptionPubkeyOffset: Int, accessType: Byte, tierNameOffset: Int, grantedAt: ULong, expiresAt: ULong, paymentTxHashOffset: Int, paymentMethod: Byte, providerSignatureOffset: Int, keyAlgorithmOffset: Int, rateLimit: UInt, maxRecordsPerRequest: UInt, status: Byte, paymentAmount: ULong, paymentCurrencyOffset: Int, paymentChainOffset: Int, nextRenewal: ULong, autoRenew: Boolean, renewalCount: UInt, totalRequests: ULong, totalRecords: ULong, lastAccess: ULong, deliveryTopicOffset: Int, createdAt: ULong, updatedAt: ULong, notesOffset: Int, providerPeerIdOffset: Int, grantResponseBase64Offset: Int, fieldStreamPolicyOffset: Int) : Int {
-            builder.startTable(31)
+        fun createACL(builder: FlatBufferBuilder, grantIdOffset: Int, listingIdOffset: Int, buyerPeerIdOffset: Int, buyerEncryptionPubkeyOffset: Int, accessType: Byte, tierNameOffset: Int, grantedAt: ULong, expiresAt: ULong, paymentTxHashOffset: Int, paymentMethod: Byte, providerSignatureOffset: Int, keyAlgorithmOffset: Int, rateLimit: UInt, maxRecordsPerRequest: UInt, status: Byte, paymentAmount: ULong, paymentCurrencyOffset: Int, paymentChainOffset: Int, nextRenewal: ULong, autoRenew: Boolean, renewalCount: UInt, totalRequests: ULong, totalRecords: ULong, lastAccess: ULong, deliveryTopicOffset: Int, createdAt: ULong, updatedAt: ULong, notesOffset: Int, providerPeerIdOffset: Int, grantResponseBase64Offset: Int, fieldStreamPolicyOffset: Int, paymentProviderIdOffset: Int, signatureAlgorithmOffset: Int, revisionSeq: ULong, revokedAtMs: ULong, statusExplicit: Boolean, inviteIdOffset: Int, inviteNonceOffset: Int, orgInviteSignatureOffset: Int, claimantEpmCidOffset: Int, claimantSignatureOffset: Int, groupIdOffset: Int, seatLimit: UInt) : Int {
+            builder.startTable(43)
+            addREVOKEDATMS(builder, revokedAtMs)
+            addREVISIONSEQ(builder, revisionSeq)
             addUPDATEDAT(builder, updatedAt)
             addCREATEDAT(builder, createdAt)
             addLASTACCESS(builder, lastAccess)
@@ -390,6 +548,15 @@ class ACL : Table() {
             addPAYMENTAMOUNT(builder, paymentAmount)
             addEXPIRESAT(builder, expiresAt)
             addGRANTEDAT(builder, grantedAt)
+            addSEATLIMIT(builder, seatLimit)
+            addGROUPID(builder, groupIdOffset)
+            addCLAIMANTSIGNATURE(builder, claimantSignatureOffset)
+            addCLAIMANTEPMCID(builder, claimantEpmCidOffset)
+            addORGINVITESIGNATURE(builder, orgInviteSignatureOffset)
+            addINVITENONCE(builder, inviteNonceOffset)
+            addINVITEID(builder, inviteIdOffset)
+            addSIGNATUREALGORITHM(builder, signatureAlgorithmOffset)
+            addPAYMENTPROVIDERID(builder, paymentProviderIdOffset)
             addFIELDSTREAMPOLICY(builder, fieldStreamPolicyOffset)
             addGRANTRESPONSEBASE64(builder, grantResponseBase64Offset)
             addPROVIDERPEERID(builder, providerPeerIdOffset)
@@ -408,13 +575,14 @@ class ACL : Table() {
             addBUYERPEERID(builder, buyerPeerIdOffset)
             addLISTINGID(builder, listingIdOffset)
             addGRANTID(builder, grantIdOffset)
+            addSTATUSEXPLICIT(builder, statusExplicit)
             addAUTORENEW(builder, autoRenew)
             addSTATUS(builder, status)
             addPAYMENTMETHOD(builder, paymentMethod)
             addACCESSTYPE(builder, accessType)
             return endACL(builder)
         }
-        fun startACL(builder: FlatBufferBuilder) = builder.startTable(31)
+        fun startACL(builder: FlatBufferBuilder) = builder.startTable(43)
         fun addGRANTID(builder: FlatBufferBuilder, grantId: Int) = builder.addOffset(0, grantId, 0)
         fun addLISTINGID(builder: FlatBufferBuilder, listingId: Int) = builder.addOffset(1, listingId, 0)
         fun addBUYERPEERID(builder: FlatBufferBuilder, buyerPeerId: Int) = builder.addOffset(2, buyerPeerId, 0)
@@ -464,6 +632,36 @@ class ACL : Table() {
         fun addPROVIDERPEERID(builder: FlatBufferBuilder, providerPeerId: Int) = builder.addOffset(28, providerPeerId, 0)
         fun addGRANTRESPONSEBASE64(builder: FlatBufferBuilder, grantResponseBase64: Int) = builder.addOffset(29, grantResponseBase64, 0)
         fun addFIELDSTREAMPOLICY(builder: FlatBufferBuilder, fieldStreamPolicy: Int) = builder.addOffset(30, fieldStreamPolicy, 0)
+        fun addPAYMENTPROVIDERID(builder: FlatBufferBuilder, paymentProviderId: Int) = builder.addOffset(31, paymentProviderId, 0)
+        fun addSIGNATUREALGORITHM(builder: FlatBufferBuilder, signatureAlgorithm: Int) = builder.addOffset(32, signatureAlgorithm, 0)
+        fun addREVISIONSEQ(builder: FlatBufferBuilder, revisionSeq: ULong) = builder.addLong(33, revisionSeq.toLong(), 0)
+        fun addREVOKEDATMS(builder: FlatBufferBuilder, revokedAtMs: ULong) = builder.addLong(34, revokedAtMs.toLong(), 0)
+        fun addSTATUSEXPLICIT(builder: FlatBufferBuilder, statusExplicit: Boolean) = builder.addBoolean(35, statusExplicit, false)
+        fun addINVITEID(builder: FlatBufferBuilder, inviteId: Int) = builder.addOffset(36, inviteId, 0)
+        fun addINVITENONCE(builder: FlatBufferBuilder, inviteNonce: Int) = builder.addOffset(37, inviteNonce, 0)
+        fun addORGINVITESIGNATURE(builder: FlatBufferBuilder, orgInviteSignature: Int) = builder.addOffset(38, orgInviteSignature, 0)
+        @kotlin.ExperimentalUnsignedTypes
+        fun createOrgInviteSignatureVector(builder: FlatBufferBuilder, data: UByteArray) : Int {
+            builder.startVector(1, data.size, 1)
+            for (i in data.size - 1 downTo 0) {
+                builder.addByte(data[i].toByte())
+            }
+            return builder.endVector()
+        }
+        fun startOrgInviteSignatureVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
+        fun addCLAIMANTEPMCID(builder: FlatBufferBuilder, claimantEpmCid: Int) = builder.addOffset(39, claimantEpmCid, 0)
+        fun addCLAIMANTSIGNATURE(builder: FlatBufferBuilder, claimantSignature: Int) = builder.addOffset(40, claimantSignature, 0)
+        @kotlin.ExperimentalUnsignedTypes
+        fun createClaimantSignatureVector(builder: FlatBufferBuilder, data: UByteArray) : Int {
+            builder.startVector(1, data.size, 1)
+            for (i in data.size - 1 downTo 0) {
+                builder.addByte(data[i].toByte())
+            }
+            return builder.endVector()
+        }
+        fun startClaimantSignatureVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
+        fun addGROUPID(builder: FlatBufferBuilder, groupId: Int) = builder.addOffset(41, groupId, 0)
+        fun addSEATLIMIT(builder: FlatBufferBuilder, seatLimit: UInt) = builder.addInt(42, seatLimit.toInt(), 0)
         fun endACL(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

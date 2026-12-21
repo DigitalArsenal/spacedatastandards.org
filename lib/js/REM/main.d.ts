@@ -257,6 +257,7 @@ export * from './SpacecraftFrameWrapper.js';
 export * from './spaceObjectClass.js';
 export * from './SPW.js';
 export * from './SPWCOLLECTION.js';
+export * from './spwIndexDataType.js';
 export * from './StateVector.js';
 export * from './StokesParameters.js';
 export * from './survivingDebris.js';

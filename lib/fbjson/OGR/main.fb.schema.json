@@ -1,0 +1,256 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "ogrRecordKind": {
+      "type": "string",
+      "enum": [
+        "GROUP_DEF",
+        "GROUP_EDGE",
+        "GROUP_EPOCH"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "GROUP_DEF": {
+          "value": 0,
+          "description": "Group definition (root org group or sub-group node metadata and seat cap)."
+        },
+        "GROUP_EDGE": {
+          "value": 1,
+          "description": "Directed membership or hierarchy edge (parent group / member role binding)."
+        },
+        "GROUP_EPOCH": {
+          "value": 2,
+          "description": "TreeKEM / group KEK epoch rotation publishing wrapped epoch key material."
+        }
+      }
+    },
+    "ogrMemberRole": {
+      "type": "string",
+      "enum": [
+        "MEMBER",
+        "GROUP_ADMIN",
+        "ORG_ADMIN"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "MEMBER": {
+          "value": 0,
+          "description": "Standard group member with group decryption/access privileges."
+        },
+        "GROUP_ADMIN": {
+          "value": 1,
+          "description": "Administrator authorized to manage this group and its sub-groups."
+        },
+        "ORG_ADMIN": {
+          "value": 2,
+          "description": "Organization-wide administrator authorized across the full org hierarchy."
+        }
+      }
+    },
+    "OGRTreeNode": {
+      "type": "object",
+      "description": "One public node / wrapped epoch key entry in a TreeKEM group key epoch.",
+      "properties": {
+        "NODE_INDEX": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "TreeKEM node index in the group ratchet tree.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "PUBLIC_KEY": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Node KEM public key bytes (e.g., X25519+ML-KEM-768).",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "WRAPPED_EPOCH_KEY": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Epoch secret wrapped to this node's public key.",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "RECIPIENT_KEY_ID": {
+          "type": "string",
+          "description": "Identifier of the recipient key or member key slot this entry targets.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "OGR": {
+      "type": "object",
+      "description": "Signed Hierarchical Organization Group Record.",
+      "properties": {
+        "RECORD_ID": {
+          "type": "string",
+          "description": "Globally unique identifier for this specific group record / mutation.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "KIND": {
+          "$ref": "#/definitions/ogrRecordKind",
+          "description": "Record kind: group definition, hierarchy/membership edge, or key epoch.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "GROUP_DEF": {
+              "value": 0,
+              "description": "Group definition (root org group or sub-group node metadata and seat cap)."
+            },
+            "GROUP_EDGE": {
+              "value": 1,
+              "description": "Directed membership or hierarchy edge (parent group / member role binding)."
+            },
+            "GROUP_EPOCH": {
+              "value": 2,
+              "description": "TreeKEM / group KEK epoch rotation publishing wrapped epoch key material."
+            }
+          },
+          "x-flatbuffer-default": "GROUP_DEF"
+        },
+        "GROUP_ID": {
+          "type": "string",
+          "description": "Stable identifier of the organization group (`Org / Division / Team / Sub-team`).",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "PARENT_GROUP_ID": {
+          "type": "string",
+          "description": "Parent `GROUP_ID` in the hierarchy; empty for the root organization group.",
+          "x-flatbuffer-type": "string"
+        },
+        "ORG_EPM_CID": {
+          "type": "string",
+          "description": "IPFS CID of the owning organization's signed `$EPM` (`ENTITY_TYPE == Organization`).",
+          "x-flatbuffer-type": "string"
+        },
+        "MEMBER_EPM_CID": {
+          "type": "string",
+          "description": "IPFS CID of the target member's signed `$EPM` (populated for `GROUP_EDGE`).",
+          "x-flatbuffer-type": "string"
+        },
+        "MEMBER_ROLE": {
+          "$ref": "#/definitions/ogrMemberRole",
+          "description": "Role granted to `MEMBER_EPM_CID` within `GROUP_ID`.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "MEMBER": {
+              "value": 0,
+              "description": "Standard group member with group decryption/access privileges."
+            },
+            "GROUP_ADMIN": {
+              "value": 1,
+              "description": "Administrator authorized to manage this group and its sub-groups."
+            },
+            "ORG_ADMIN": {
+              "value": 2,
+              "description": "Organization-wide administrator authorized across the full org hierarchy."
+            }
+          },
+          "x-flatbuffer-default": "MEMBER"
+        },
+        "DISPLAY_NAME": {
+          "type": "string",
+          "description": "Human-readable display name of the group (e.g., \"Flight Dynamics Team\").",
+          "x-flatbuffer-type": "string"
+        },
+        "REVISION_SEQ": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Monotonically increasing revision sequence number per `(GROUP_ID, KIND)` (anti-rollback).",
+          "x-flatbuffer-type": "uint64"
+        },
+        "REVOKED": {
+          "type": "boolean",
+          "description": "True when this record explicitly revokes the group, edge, or epoch (tombstone).",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "REVOKED_AT_MS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Unix timestamp in milliseconds when revocation took effect; 0 = not revoked.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "SEAT_LIMIT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Maximum concurrent seat/member cap for this group; 0 = inherited/unspecified.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "KEY_EPOCH": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Monotonically increasing TreeKEM key epoch number (0 when not an epoch record).",
+          "x-flatbuffer-type": "uint64"
+        },
+        "TREEKEM_NODES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/OGRTreeNode"
+          },
+          "description": "TreeKEM / KEK node public keys and wrapped epoch keys for `KEY_EPOCH`.",
+          "x-flatbuffer-type": "[OGRTreeNode]"
+        },
+        "CREATED_AT_MS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Unix timestamp in milliseconds when this record was created.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "EXPIRES_AT_MS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Unix timestamp in milliseconds when this record expires; 0 = no expiry stated.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "SIGNER_EPM_CID": {
+          "type": "string",
+          "description": "IPFS CID of the signing admin's `$EPM` (`ORG_ADMIN` or `GROUP_ADMIN`).",
+          "x-flatbuffer-type": "string"
+        },
+        "SIGNATURE_ALGORITHM": {
+          "type": "string",
+          "description": "Signature algorithm that produced `SIGNATURE` (e.g., \"ml-dsa-65\", \"ed25519\").",
+          "x-flatbuffer-type": "string"
+        },
+        "SIGNATURE": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Cryptographic signature over the canonical `$OGR` signing preimage.",
+          "x-flatbuffer-type": "[ubyte]"
+        }
+      },
+      "required": [
+        "RECORD_ID",
+        "GROUP_ID"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$ref": "#/definitions/OGR",
+  "x-flatbuffer-root-type": "OGR",
+  "x-flatbuffer-file-identifier": "$OGR"
+}

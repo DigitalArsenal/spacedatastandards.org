@@ -11,6 +11,15 @@ import 'package:flat_buffers/flat_buffers.dart' as fb;
 ///  TNR records preserve isolated trust graph nodes that do not currently have
 ///  an active trust edge. The current graph is a projection over the latest TNR
 ///  and TRE records, where deleted records are tombstones.
+///
+///  CANONICAL SIGNING PREIMAGE (normative, `PROVIDER_SIGNATURE` under
+///  `SIGNATURE_ALGORITHM`; absent algorithm means ed25519 for legacy records):
+///    UTF-8 prefix `"SDN-TNR-V1\n"` concatenated with the RFC 8785 (JCS) JSON
+///    object over exact IDL `UPPER_SNAKE_CASE` keys excluding
+///    `PROVIDER_SIGNATURE`: `NODE_ID`, `CREATED_AT`, `UPDATED_AT`, `DELETED`,
+///    `PROVIDER_PEER_ID`, `SIGNATURE_ALGORITHM`, `EXPIRES_AT_MS`,
+///    `REVISION_SEQ`, `SCOPE`. Empty/whitespace-only strings, zero uint64
+///    fields, and `false` booleans are omitted.
 class TNR {
   TNR._(this._bc, this._bcOffset);
   factory TNR(List<int> bytes) {
@@ -40,10 +49,23 @@ class TNR {
   ///  Provider signature over the trust node record.
   List<int>? get PROVIDER_SIGNATURE => const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 14);
   List<int>? get providerSignature => PROVIDER_SIGNATURE;
+  ///  Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519",
+  ///  "ml-dsa-65"). Absent means ed25519 for legacy records.
+  String? get SIGNATURE_ALGORITHM => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 16);
+  String? get signatureAlgorithm => SIGNATURE_ALGORITHM;
+  ///  Unix timestamp in milliseconds after which this trust node assertion
+  ///  expires; 0 = no expiry stated.
+  int get EXPIRES_AT_MS => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 18, 0);
+  int get expiresAtMs => EXPIRES_AT_MS;
+  ///  Monotonically increasing revision sequence number for anti-rollback enforcement.
+  int get REVISION_SEQ => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 20, 0);
+  int get revisionSeq => REVISION_SEQ;
+  ///  Trust domain / scope identifier this node assertion applies to; empty = default global scope.
+  String? get SCOPE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 22);
 
   @override
   String toString() {
-    return 'TNR{nodeId: ${nodeId}, createdAt: ${createdAt}, updatedAt: ${updatedAt}, DELETED: ${DELETED}, providerPeerId: ${providerPeerId}, providerSignature: ${providerSignature}}';
+    return 'TNR{nodeId: ${nodeId}, createdAt: ${createdAt}, updatedAt: ${updatedAt}, DELETED: ${DELETED}, providerPeerId: ${providerPeerId}, providerSignature: ${providerSignature}, signatureAlgorithm: ${signatureAlgorithm}, expiresAtMs: ${expiresAtMs}, revisionSeq: ${revisionSeq}, SCOPE: ${SCOPE}}';
   }
 }
 
@@ -61,7 +83,7 @@ class TNRBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(6);
+    fbBuilder.startTable(10);
   }
 
   int addNodeIdOffset(int? offset) {
@@ -88,6 +110,22 @@ class TNRBuilder {
     fbBuilder.addOffset(5, offset);
     return fbBuilder.offset;
   }
+  int addSignatureAlgorithmOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+  int addExpiresAtMs(int? EXPIRES_AT_MS) {
+    fbBuilder.addUint64(7, EXPIRES_AT_MS);
+    return fbBuilder.offset;
+  }
+  int addRevisionSeq(int? REVISION_SEQ) {
+    fbBuilder.addUint64(8, REVISION_SEQ);
+    return fbBuilder.offset;
+  }
+  int addScopeOffset(int? offset) {
+    fbBuilder.addOffset(9, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -101,6 +139,10 @@ class TNRObjectBuilder extends fb.ObjectBuilder {
   final bool? _DELETED;
   final String? _PROVIDER_PEER_ID;
   final List<int>? _PROVIDER_SIGNATURE;
+  final String? _SIGNATURE_ALGORITHM;
+  final int? _EXPIRES_AT_MS;
+  final int? _REVISION_SEQ;
+  final String? _SCOPE;
 
   TNRObjectBuilder({
     String? NODE_ID,
@@ -114,13 +156,24 @@ class TNRObjectBuilder extends fb.ObjectBuilder {
     String? providerPeerId,
     List<int>? PROVIDER_SIGNATURE,
     List<int>? providerSignature,
+    String? SIGNATURE_ALGORITHM,
+    String? signatureAlgorithm,
+    int? EXPIRES_AT_MS,
+    int? expiresAtMs,
+    int? REVISION_SEQ,
+    int? revisionSeq,
+    String? SCOPE,
   })
       : _NODE_ID = nodeId ?? NODE_ID,
         _CREATED_AT = createdAt ?? CREATED_AT,
         _UPDATED_AT = updatedAt ?? UPDATED_AT,
         _DELETED = DELETED,
         _PROVIDER_PEER_ID = providerPeerId ?? PROVIDER_PEER_ID,
-        _PROVIDER_SIGNATURE = providerSignature ?? PROVIDER_SIGNATURE;
+        _PROVIDER_SIGNATURE = providerSignature ?? PROVIDER_SIGNATURE,
+        _SIGNATURE_ALGORITHM = signatureAlgorithm ?? SIGNATURE_ALGORITHM,
+        _EXPIRES_AT_MS = expiresAtMs ?? EXPIRES_AT_MS,
+        _REVISION_SEQ = revisionSeq ?? REVISION_SEQ,
+        _SCOPE = SCOPE;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -131,13 +184,21 @@ class TNRObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_PROVIDER_PEER_ID!);
     final int? PROVIDER_SIGNATUREOffset = _PROVIDER_SIGNATURE == null ? null
         : fbBuilder.writeListUint8(_PROVIDER_SIGNATURE!);
-    fbBuilder.startTable(6);
+    final int? SIGNATURE_ALGORITHMOffset = _SIGNATURE_ALGORITHM == null ? null
+        : fbBuilder.writeString(_SIGNATURE_ALGORITHM!);
+    final int? SCOPEOffset = _SCOPE == null ? null
+        : fbBuilder.writeString(_SCOPE!);
+    fbBuilder.startTable(10);
     fbBuilder.addOffset(0, NODE_IDOffset);
     fbBuilder.addUint64(1, _CREATED_AT);
     fbBuilder.addUint64(2, _UPDATED_AT);
     fbBuilder.addBool(3, _DELETED);
     fbBuilder.addOffset(4, PROVIDER_PEER_IDOffset);
     fbBuilder.addOffset(5, PROVIDER_SIGNATUREOffset);
+    fbBuilder.addOffset(6, SIGNATURE_ALGORITHMOffset);
+    fbBuilder.addUint64(7, _EXPIRES_AT_MS);
+    fbBuilder.addUint64(8, _REVISION_SEQ);
+    fbBuilder.addOffset(9, SCOPEOffset);
     return fbBuilder.endTable();
   }
 

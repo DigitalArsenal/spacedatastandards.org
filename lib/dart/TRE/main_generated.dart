@@ -12,6 +12,24 @@ import 'package:flat_buffers/flat_buffers.dart' as fb;
 ///  graph is a projection over the latest TRE records by EDGE_ID, with deleted
 ///  records acting as tombstones. Implementations must still validate the
 ///  projected graph for acyclicity before accepting it.
+///
+///  CANONICAL SIGNING PREIMAGE (normative, `PROVIDER_SIGNATURE` under
+///  `SIGNATURE_ALGORITHM`; absent algorithm means ed25519 for legacy records):
+///    Every producer and verifier (Go, JS/TS, WASM modules, wallet) MUST sign
+///    and verify the exact UTF-8 bytes:
+///      `"SDN-TRE-V1\n" || JCS(object)`
+///    where `JCS(object)` is the RFC 8785 canonical JSON serialization using
+///    exact IDL `UPPER_SNAKE_CASE` keys (excluding `PROVIDER_SIGNATURE`):
+///      - `EDGE_ID`, `TRUSTER_ID`, `TRUSTEE_ID`, `PROVIDER_PEER_ID`,
+///        `SIGNATURE_ALGORITHM`, `SCOPE`: Unicode-trimmed strings, omitted when empty.
+///      - `WEIGHT`: always included as an RFC 8785 finite JSON number in `[0, 1]`
+///        (NaN/Infinity MUST be rejected).
+///      - `UPDATED_AT`, `EXPIRES_AT_MS`, `REVISION_SEQ`: JSON integers when
+///        nonzero, omitted when `0`.
+///      - `DELETED`: JSON boolean `true` when `true`, omitted when `false`.
+///    Verifiers MUST reject expired records (`EXPIRES_AT_MS > 0 && now > EXPIRES_AT_MS`),
+///    replayed lower `REVISION_SEQ` values for the same `(EDGE_ID, SCOPE)`, and
+///    unknown `SIGNATURE_ALGORITHM` identifiers (fail-closed).
 class TRE {
   TRE._(this._bc, this._bcOffset);
   factory TRE(List<int> bytes) {
@@ -46,10 +64,24 @@ class TRE {
   ///  Provider signature over the trust edge record.
   List<int>? get PROVIDER_SIGNATURE => const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 18);
   List<int>? get providerSignature => PROVIDER_SIGNATURE;
+  ///  Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519",
+  ///  "ml-dsa-65"). Absent means ed25519 for legacy records.
+  String? get SIGNATURE_ALGORITHM => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 20);
+  String? get signatureAlgorithm => SIGNATURE_ALGORITHM;
+  ///  Unix timestamp in milliseconds after which this trust edge assertion
+  ///  expires; 0 = no expiry stated.
+  int get EXPIRES_AT_MS => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 22, 0);
+  int get expiresAtMs => EXPIRES_AT_MS;
+  ///  Monotonically increasing revision sequence number for anti-rollback enforcement.
+  int get REVISION_SEQ => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 24, 0);
+  int get revisionSeq => REVISION_SEQ;
+  ///  Trust domain / scope identifier this directed trust edge applies to;
+  ///  empty = default global scope.
+  String? get SCOPE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 26);
 
   @override
   String toString() {
-    return 'TRE{edgeId: ${edgeId}, trusterId: ${trusterId}, trusteeId: ${trusteeId}, WEIGHT: ${WEIGHT}, updatedAt: ${updatedAt}, DELETED: ${DELETED}, providerPeerId: ${providerPeerId}, providerSignature: ${providerSignature}}';
+    return 'TRE{edgeId: ${edgeId}, trusterId: ${trusterId}, trusteeId: ${trusteeId}, WEIGHT: ${WEIGHT}, updatedAt: ${updatedAt}, DELETED: ${DELETED}, providerPeerId: ${providerPeerId}, providerSignature: ${providerSignature}, signatureAlgorithm: ${signatureAlgorithm}, expiresAtMs: ${expiresAtMs}, revisionSeq: ${revisionSeq}, SCOPE: ${SCOPE}}';
   }
 }
 
@@ -67,7 +99,7 @@ class TREBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(8);
+    fbBuilder.startTable(12);
   }
 
   int addEdgeIdOffset(int? offset) {
@@ -102,6 +134,22 @@ class TREBuilder {
     fbBuilder.addOffset(7, offset);
     return fbBuilder.offset;
   }
+  int addSignatureAlgorithmOffset(int? offset) {
+    fbBuilder.addOffset(8, offset);
+    return fbBuilder.offset;
+  }
+  int addExpiresAtMs(int? EXPIRES_AT_MS) {
+    fbBuilder.addUint64(9, EXPIRES_AT_MS);
+    return fbBuilder.offset;
+  }
+  int addRevisionSeq(int? REVISION_SEQ) {
+    fbBuilder.addUint64(10, REVISION_SEQ);
+    return fbBuilder.offset;
+  }
+  int addScopeOffset(int? offset) {
+    fbBuilder.addOffset(11, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -117,6 +165,10 @@ class TREObjectBuilder extends fb.ObjectBuilder {
   final bool? _DELETED;
   final String? _PROVIDER_PEER_ID;
   final List<int>? _PROVIDER_SIGNATURE;
+  final String? _SIGNATURE_ALGORITHM;
+  final int? _EXPIRES_AT_MS;
+  final int? _REVISION_SEQ;
+  final String? _SCOPE;
 
   TREObjectBuilder({
     String? EDGE_ID,
@@ -133,6 +185,13 @@ class TREObjectBuilder extends fb.ObjectBuilder {
     String? providerPeerId,
     List<int>? PROVIDER_SIGNATURE,
     List<int>? providerSignature,
+    String? SIGNATURE_ALGORITHM,
+    String? signatureAlgorithm,
+    int? EXPIRES_AT_MS,
+    int? expiresAtMs,
+    int? REVISION_SEQ,
+    int? revisionSeq,
+    String? SCOPE,
   })
       : _EDGE_ID = edgeId ?? EDGE_ID,
         _TRUSTER_ID = trusterId ?? TRUSTER_ID,
@@ -141,7 +200,11 @@ class TREObjectBuilder extends fb.ObjectBuilder {
         _UPDATED_AT = updatedAt ?? UPDATED_AT,
         _DELETED = DELETED,
         _PROVIDER_PEER_ID = providerPeerId ?? PROVIDER_PEER_ID,
-        _PROVIDER_SIGNATURE = providerSignature ?? PROVIDER_SIGNATURE;
+        _PROVIDER_SIGNATURE = providerSignature ?? PROVIDER_SIGNATURE,
+        _SIGNATURE_ALGORITHM = signatureAlgorithm ?? SIGNATURE_ALGORITHM,
+        _EXPIRES_AT_MS = expiresAtMs ?? EXPIRES_AT_MS,
+        _REVISION_SEQ = revisionSeq ?? REVISION_SEQ,
+        _SCOPE = SCOPE;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -156,7 +219,11 @@ class TREObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_PROVIDER_PEER_ID!);
     final int? PROVIDER_SIGNATUREOffset = _PROVIDER_SIGNATURE == null ? null
         : fbBuilder.writeListUint8(_PROVIDER_SIGNATURE!);
-    fbBuilder.startTable(8);
+    final int? SIGNATURE_ALGORITHMOffset = _SIGNATURE_ALGORITHM == null ? null
+        : fbBuilder.writeString(_SIGNATURE_ALGORITHM!);
+    final int? SCOPEOffset = _SCOPE == null ? null
+        : fbBuilder.writeString(_SCOPE!);
+    fbBuilder.startTable(12);
     fbBuilder.addOffset(0, EDGE_IDOffset);
     fbBuilder.addOffset(1, TRUSTER_IDOffset);
     fbBuilder.addOffset(2, TRUSTEE_IDOffset);
@@ -165,6 +232,10 @@ class TREObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addBool(5, _DELETED);
     fbBuilder.addOffset(6, PROVIDER_PEER_IDOffset);
     fbBuilder.addOffset(7, PROVIDER_SIGNATUREOffset);
+    fbBuilder.addOffset(8, SIGNATURE_ALGORITHMOffset);
+    fbBuilder.addUint64(9, _EXPIRES_AT_MS);
+    fbBuilder.addUint64(10, _REVISION_SEQ);
+    fbBuilder.addOffset(11, SCOPEOffset);
     return fbBuilder.endTable();
   }
 

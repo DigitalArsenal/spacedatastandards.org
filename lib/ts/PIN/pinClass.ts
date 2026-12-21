@@ -71,5 +71,20 @@ export enum pinClass {
   /**
    * Profile photos of the node and its accounts.
    */
-  PROFILE_PHOTO = 9
+  PROFILE_PHOTO = 9,
+
+  /**
+   * Cached `$EPM` profiles of peers encountered on the network.
+   */
+  PEER_EPM_CACHE = 10,
+
+  /**
+   * Room DAG / encrypted collaboration state (`$SRM` / `$ORD` / `$ADJ`).
+   */
+  ROOM_DAG = 11,
+
+  /**
+   * Organization cluster datasets and group hierarchy state (`$OGR`).
+   */
+  ORG_CLUSTER = 12
 }

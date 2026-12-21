@@ -96,6 +96,30 @@ export declare class PNM implements flatbuffers.IUnpackableObject<PNMT> {
      */
     TIMESTAMP_SIGNATURE_TYPE(): string | null;
     TIMESTAMP_SIGNATURE_TYPE(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Normative scope covered by `SIGNATURE`.
+     * - Absent or `"cid-only"`: legacy announcement where `SIGNATURE` covers
+     *   only `CID` and `TIMESTAMP_SIGNATURE` covers `PUBLISH_TIMESTAMP`.
+     * - `"full-envelope-v1"`: `SIGNATURE` covers the full canonical envelope
+     *   preimage `"SDN-PNM-ENVELOPE-V1\n" || JCS(object)` binding `FILE_ID`,
+     *   `CID`, `MULTIFORMAT_ADDRESS`, `PUBLISH_TIMESTAMP`, `PUBLISHER_PEER_ID`,
+     *   `EXPIRES_AT_MS`, `FILE_NAME`, `SIGNATURE_TYPE`, and `SIGNATURE_SCOPE`
+     *   (exact IDL `UPPER_SNAKE_CASE` keys; empty strings and zero `EXPIRES_AT_MS`
+     *   omitted; `SIGNATURE` and `TIMESTAMP_SIGNATURE` excluded). This defeats
+     *   cross-field substitution / mix-and-match attacks across announcements.
+     */
+    SIGNATURE_SCOPE(): string | null;
+    SIGNATURE_SCOPE(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * libp2p peer ID of the publisher that issued this announcement.
+     */
+    PUBLISHER_PEER_ID(): string | null;
+    PUBLISHER_PEER_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Unix timestamp in milliseconds after which this announcement expires;
+     * 0 = no expiry stated.
+     */
+    EXPIRES_AT_MS(): bigint;
     static startPNM(builder: flatbuffers.Builder): void;
     static addMultiformatAddress(builder: flatbuffers.Builder, MULTIFORMAT_ADDRESSOffset: flatbuffers.Offset): void;
     static addPublishTimestamp(builder: flatbuffers.Builder, PUBLISH_TIMESTAMPOffset: flatbuffers.Offset): void;
@@ -106,10 +130,13 @@ export declare class PNM implements flatbuffers.IUnpackableObject<PNMT> {
     static addTimestampSignature(builder: flatbuffers.Builder, TIMESTAMP_SIGNATUREOffset: flatbuffers.Offset): void;
     static addSignatureType(builder: flatbuffers.Builder, SIGNATURE_TYPEOffset: flatbuffers.Offset): void;
     static addTimestampSignatureType(builder: flatbuffers.Builder, TIMESTAMP_SIGNATURE_TYPEOffset: flatbuffers.Offset): void;
+    static addSignatureScope(builder: flatbuffers.Builder, SIGNATURE_SCOPEOffset: flatbuffers.Offset): void;
+    static addPublisherPeerId(builder: flatbuffers.Builder, PUBLISHER_PEER_IDOffset: flatbuffers.Offset): void;
+    static addExpiresAtMs(builder: flatbuffers.Builder, EXPIRES_AT_MS: bigint): void;
     static endPNM(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishPNMBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedPNMBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createPNM(builder: flatbuffers.Builder, MULTIFORMAT_ADDRESSOffset: flatbuffers.Offset, PUBLISH_TIMESTAMPOffset: flatbuffers.Offset, CIDOffset: flatbuffers.Offset, FILE_NAMEOffset: flatbuffers.Offset, FILE_IDOffset: flatbuffers.Offset, SIGNATUREOffset: flatbuffers.Offset, TIMESTAMP_SIGNATUREOffset: flatbuffers.Offset, SIGNATURE_TYPEOffset: flatbuffers.Offset, TIMESTAMP_SIGNATURE_TYPEOffset: flatbuffers.Offset): flatbuffers.Offset;
+    static createPNM(builder: flatbuffers.Builder, MULTIFORMAT_ADDRESSOffset: flatbuffers.Offset, PUBLISH_TIMESTAMPOffset: flatbuffers.Offset, CIDOffset: flatbuffers.Offset, FILE_NAMEOffset: flatbuffers.Offset, FILE_IDOffset: flatbuffers.Offset, SIGNATUREOffset: flatbuffers.Offset, TIMESTAMP_SIGNATUREOffset: flatbuffers.Offset, SIGNATURE_TYPEOffset: flatbuffers.Offset, TIMESTAMP_SIGNATURE_TYPEOffset: flatbuffers.Offset, SIGNATURE_SCOPEOffset: flatbuffers.Offset, PUBLISHER_PEER_IDOffset: flatbuffers.Offset, EXPIRES_AT_MS: bigint): flatbuffers.Offset;
     unpack(): PNMT;
     unpackTo(_o: PNMT): void;
 }
@@ -123,7 +150,10 @@ export declare class PNMT implements flatbuffers.IGeneratedObject {
     TIMESTAMP_SIGNATURE: string | Uint8Array | null;
     SIGNATURE_TYPE: string | Uint8Array | null;
     TIMESTAMP_SIGNATURE_TYPE: string | Uint8Array | null;
-    constructor(MULTIFORMAT_ADDRESS?: string | Uint8Array | null, PUBLISH_TIMESTAMP?: string | Uint8Array | null, CID?: string | Uint8Array | null, FILE_NAME?: string | Uint8Array | null, FILE_ID?: string | Uint8Array | null, SIGNATURE?: string | Uint8Array | null, TIMESTAMP_SIGNATURE?: string | Uint8Array | null, SIGNATURE_TYPE?: string | Uint8Array | null, TIMESTAMP_SIGNATURE_TYPE?: string | Uint8Array | null);
+    SIGNATURE_SCOPE: string | Uint8Array | null;
+    PUBLISHER_PEER_ID: string | Uint8Array | null;
+    EXPIRES_AT_MS: bigint;
+    constructor(MULTIFORMAT_ADDRESS?: string | Uint8Array | null, PUBLISH_TIMESTAMP?: string | Uint8Array | null, CID?: string | Uint8Array | null, FILE_NAME?: string | Uint8Array | null, FILE_ID?: string | Uint8Array | null, SIGNATURE?: string | Uint8Array | null, TIMESTAMP_SIGNATURE?: string | Uint8Array | null, SIGNATURE_TYPE?: string | Uint8Array | null, TIMESTAMP_SIGNATURE_TYPE?: string | Uint8Array | null, SIGNATURE_SCOPE?: string | Uint8Array | null, PUBLISHER_PEER_ID?: string | Uint8Array | null, EXPIRES_AT_MS?: bigint);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=PNM.d.ts.map

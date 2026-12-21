@@ -345,8 +345,43 @@ class PUR(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(66))
         return o == 0
 
+    # Payment gateway / processor identifier (e.g., "stripe", "adyen", "paypal")
+    # for Gateway Token Mode fiat settlement.
+    # PUR
+    def PAYMENT_PROVIDER_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(68))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Signature algorithm that produced `BUYER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+    # Absent means ed25519 for legacy purchase requests.
+    # PUR
+    def BUYER_SIGNATURE_ALGORITHM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(70))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+    # Absent means ed25519 for legacy purchase responses.
+    # PUR
+    def PROVIDER_SIGNATURE_ALGORITHM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(72))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Monotonically increasing revision sequence number for anti-rollback enforcement.
+    # PUR
+    def REVISION_SEQ(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(74))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint64Flags, o + self._tab.Pos)
+        return 0
+
 def PURStart(builder):
-    builder.StartObject(32)
+    builder.StartObject(36)
 
 def Start(builder):
     PURStart(builder)
@@ -591,6 +626,30 @@ def PURCreatePROVIDER_SIGNATUREVector(builder, data):
 def CreatePROVIDER_SIGNATUREVector(builder, data):
     return PURCreatePROVIDER_SIGNATUREVector(builder, data)
 
+def PURAddPAYMENT_PROVIDER_ID(builder, PAYMENT_PROVIDER_ID):
+    builder.PrependUOffsetTRelativeSlot(32, flatbuffers.number_types.UOffsetTFlags.py_type(PAYMENT_PROVIDER_ID), 0)
+
+def AddPAYMENT_PROVIDER_ID(builder, PAYMENT_PROVIDER_ID):
+    PURAddPAYMENT_PROVIDER_ID(builder, PAYMENT_PROVIDER_ID)
+
+def PURAddBUYER_SIGNATURE_ALGORITHM(builder, BUYER_SIGNATURE_ALGORITHM):
+    builder.PrependUOffsetTRelativeSlot(33, flatbuffers.number_types.UOffsetTFlags.py_type(BUYER_SIGNATURE_ALGORITHM), 0)
+
+def AddBUYER_SIGNATURE_ALGORITHM(builder, BUYER_SIGNATURE_ALGORITHM):
+    PURAddBUYER_SIGNATURE_ALGORITHM(builder, BUYER_SIGNATURE_ALGORITHM)
+
+def PURAddPROVIDER_SIGNATURE_ALGORITHM(builder, PROVIDER_SIGNATURE_ALGORITHM):
+    builder.PrependUOffsetTRelativeSlot(34, flatbuffers.number_types.UOffsetTFlags.py_type(PROVIDER_SIGNATURE_ALGORITHM), 0)
+
+def AddPROVIDER_SIGNATURE_ALGORITHM(builder, PROVIDER_SIGNATURE_ALGORITHM):
+    PURAddPROVIDER_SIGNATURE_ALGORITHM(builder, PROVIDER_SIGNATURE_ALGORITHM)
+
+def PURAddREVISION_SEQ(builder, REVISION_SEQ):
+    builder.PrependUint64Slot(35, REVISION_SEQ, 0)
+
+def AddREVISION_SEQ(builder, REVISION_SEQ):
+    PURAddREVISION_SEQ(builder, REVISION_SEQ)
+
 def PUREnd(builder):
     return builder.EndObject()
 
@@ -639,6 +698,10 @@ class PURT(object):
         PREFERRED_DELIVERY_METHOD = None,
         WEBHOOK_URL = None,
         PROVIDER_SIGNATURE = None,
+        PAYMENT_PROVIDER_ID = None,
+        BUYER_SIGNATURE_ALGORITHM = None,
+        PROVIDER_SIGNATURE_ALGORITHM = None,
+        REVISION_SEQ = 0,
     ):
         self.REQUEST_ID = REQUEST_ID  # type: Optional[str]
         self.LISTING_ID = LISTING_ID  # type: Optional[str]
@@ -672,6 +735,10 @@ class PURT(object):
         self.PREFERRED_DELIVERY_METHOD = PREFERRED_DELIVERY_METHOD  # type: Optional[str]
         self.WEBHOOK_URL = WEBHOOK_URL  # type: Optional[str]
         self.PROVIDER_SIGNATURE = PROVIDER_SIGNATURE  # type: Optional[List[int]]
+        self.PAYMENT_PROVIDER_ID = PAYMENT_PROVIDER_ID  # type: Optional[str]
+        self.BUYER_SIGNATURE_ALGORITHM = BUYER_SIGNATURE_ALGORITHM  # type: Optional[str]
+        self.PROVIDER_SIGNATURE_ALGORITHM = PROVIDER_SIGNATURE_ALGORITHM  # type: Optional[str]
+        self.REVISION_SEQ = REVISION_SEQ  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -744,6 +811,10 @@ class PURT(object):
                     self.PROVIDER_SIGNATURE.append(PUR.PROVIDER_SIGNATURE(i))
             else:
                 self.PROVIDER_SIGNATURE = PUR.PROVIDER_SIGNATUREAsNumpy()
+        self.PAYMENT_PROVIDER_ID = PUR.PAYMENT_PROVIDER_ID()
+        self.BUYER_SIGNATURE_ALGORITHM = PUR.BUYER_SIGNATURE_ALGORITHM()
+        self.PROVIDER_SIGNATURE_ALGORITHM = PUR.PROVIDER_SIGNATURE_ALGORITHM()
+        self.REVISION_SEQ = PUR.REVISION_SEQ()
 
     # PURT
     def Pack(self, builder):
@@ -807,6 +878,12 @@ class PURT(object):
                 for i in reversed(range(len(self.PROVIDER_SIGNATURE))):
                     builder.PrependUint8(self.PROVIDER_SIGNATURE[i])
                 PROVIDER_SIGNATURE = builder.EndVector()
+        if self.PAYMENT_PROVIDER_ID is not None:
+            PAYMENT_PROVIDER_ID = builder.CreateString(self.PAYMENT_PROVIDER_ID)
+        if self.BUYER_SIGNATURE_ALGORITHM is not None:
+            BUYER_SIGNATURE_ALGORITHM = builder.CreateString(self.BUYER_SIGNATURE_ALGORITHM)
+        if self.PROVIDER_SIGNATURE_ALGORITHM is not None:
+            PROVIDER_SIGNATURE_ALGORITHM = builder.CreateString(self.PROVIDER_SIGNATURE_ALGORITHM)
         PURStart(builder)
         if self.REQUEST_ID is not None:
             PURAddREQUEST_ID(builder, REQUEST_ID)
@@ -861,5 +938,12 @@ class PURT(object):
             PURAddWEBHOOK_URL(builder, WEBHOOK_URL)
         if self.PROVIDER_SIGNATURE is not None:
             PURAddPROVIDER_SIGNATURE(builder, PROVIDER_SIGNATURE)
+        if self.PAYMENT_PROVIDER_ID is not None:
+            PURAddPAYMENT_PROVIDER_ID(builder, PAYMENT_PROVIDER_ID)
+        if self.BUYER_SIGNATURE_ALGORITHM is not None:
+            PURAddBUYER_SIGNATURE_ALGORITHM(builder, BUYER_SIGNATURE_ALGORITHM)
+        if self.PROVIDER_SIGNATURE_ALGORITHM is not None:
+            PURAddPROVIDER_SIGNATURE_ALGORITHM(builder, PROVIDER_SIGNATURE_ALGORITHM)
+        PURAddREVISION_SEQ(builder, self.REVISION_SEQ)
         PUR = PUREnd(builder)
         return PUR

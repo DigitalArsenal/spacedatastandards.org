@@ -22,6 +22,15 @@ import java.nio.ByteOrder;
  * TNR records preserve isolated trust graph nodes that do not currently have
  * an active trust edge. The current graph is a projection over the latest TNR
  * and TRE records, where deleted records are tombstones.
+ *
+ * CANONICAL SIGNING PREIMAGE (normative, `PROVIDER_SIGNATURE` under
+ * `SIGNATURE_ALGORITHM`; absent algorithm means ed25519 for legacy records):
+ *   UTF-8 prefix `"SDN-TNR-V1\n"` concatenated with the RFC 8785 (JCS) JSON
+ *   object over exact IDL `UPPER_SNAKE_CASE` keys excluding
+ *   `PROVIDER_SIGNATURE`: `NODE_ID`, `CREATED_AT`, `UPDATED_AT`, `DELETED`,
+ *   `PROVIDER_PEER_ID`, `SIGNATURE_ALGORITHM`, `EXPIRES_AT_MS`,
+ *   `REVISION_SEQ`, `SCOPE`. Empty/whitespace-only strings, zero uint64
+ *   fields, and `false` booleans are omitted.
  */
 @SuppressWarnings("unused")
 public final class TNR extends com.google.flatbuffers.Table {
@@ -65,6 +74,28 @@ public final class TNR extends com.google.flatbuffers.Table {
   public ByteVector providerSignatureVector(ByteVector obj) { int o = __offset(14); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
   public ByteBuffer PROVIDER_SIGNATUREAsByteBuffer() { return __vector_as_bytebuffer(14, 1); }
   public ByteBuffer PROVIDER_SIGNATUREInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 14, 1); }
+  /**
+   * Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519",
+   * "ml-dsa-65"). Absent means ed25519 for legacy records.
+   */
+  public String SIGNATURE_ALGORITHM() { int o = __offset(16); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SIGNATURE_ALGORITHMAsByteBuffer() { return __vector_as_bytebuffer(16, 1); }
+  public ByteBuffer SIGNATURE_ALGORITHMInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 16, 1); }
+  /**
+   * Unix timestamp in milliseconds after which this trust node assertion
+   * expires; 0 = no expiry stated.
+   */
+  public long EXPIRES_AT_MS() { int o = __offset(18); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  /**
+   * Monotonically increasing revision sequence number for anti-rollback enforcement.
+   */
+  public long REVISION_SEQ() { int o = __offset(20); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  /**
+   * Trust domain / scope identifier this node assertion applies to; empty = default global scope.
+   */
+  public String SCOPE() { int o = __offset(22); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SCOPEAsByteBuffer() { return __vector_as_bytebuffer(22, 1); }
+  public ByteBuffer SCOPEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 22, 1); }
 
   public static int createTNR(FlatBufferBuilder builder,
       int NODE_IDOffset,
@@ -72,10 +103,18 @@ public final class TNR extends com.google.flatbuffers.Table {
       long UPDATED_AT,
       boolean DELETED,
       int PROVIDER_PEER_IDOffset,
-      int PROVIDER_SIGNATUREOffset) {
-    builder.startTable(6);
+      int PROVIDER_SIGNATUREOffset,
+      int SIGNATURE_ALGORITHMOffset,
+      long EXPIRES_AT_MS,
+      long REVISION_SEQ,
+      int SCOPEOffset) {
+    builder.startTable(10);
+    TNR.addRevisionSeq(builder, REVISION_SEQ);
+    TNR.addExpiresAtMs(builder, EXPIRES_AT_MS);
     TNR.addUpdatedAt(builder, UPDATED_AT);
     TNR.addCreatedAt(builder, CREATED_AT);
+    TNR.addScope(builder, SCOPEOffset);
+    TNR.addSignatureAlgorithm(builder, SIGNATURE_ALGORITHMOffset);
     TNR.addProviderSignature(builder, PROVIDER_SIGNATUREOffset);
     TNR.addProviderPeerId(builder, PROVIDER_PEER_IDOffset);
     TNR.addNodeId(builder, NODE_IDOffset);
@@ -83,7 +122,7 @@ public final class TNR extends com.google.flatbuffers.Table {
     return TNR.endTNR(builder);
   }
 
-  public static void startTNR(FlatBufferBuilder builder) { builder.startTable(6); }
+  public static void startTNR(FlatBufferBuilder builder) { builder.startTable(10); }
   public static void addNodeId(FlatBufferBuilder builder, int NODE_IDOffset) { builder.addOffset(0, NODE_IDOffset, 0); }
   public static void addCreatedAt(FlatBufferBuilder builder, long CREATED_AT) { builder.addLong(1, CREATED_AT, 0L); }
   public static void addUpdatedAt(FlatBufferBuilder builder, long UPDATED_AT) { builder.addLong(2, UPDATED_AT, 0L); }
@@ -93,6 +132,10 @@ public final class TNR extends com.google.flatbuffers.Table {
   public static int createProviderSignatureVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
   public static int createProviderSignatureVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startProviderSignatureVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
+  public static void addSignatureAlgorithm(FlatBufferBuilder builder, int SIGNATURE_ALGORITHMOffset) { builder.addOffset(6, SIGNATURE_ALGORITHMOffset, 0); }
+  public static void addExpiresAtMs(FlatBufferBuilder builder, long EXPIRES_AT_MS) { builder.addLong(7, EXPIRES_AT_MS, 0L); }
+  public static void addRevisionSeq(FlatBufferBuilder builder, long REVISION_SEQ) { builder.addLong(8, REVISION_SEQ, 0L); }
+  public static void addScope(FlatBufferBuilder builder, int SCOPEOffset) { builder.addOffset(9, SCOPEOffset, 0); }
   public static int endTNR(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // NODE_ID

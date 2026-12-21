@@ -1,6 +1,7 @@
 import * as flatbuffers from 'flatbuffers';
 import { QRPColumn, QRPColumnT } from './QRPColumn.js';
 import { QRPFilter, QRPFilterT } from './QRPFilter.js';
+import { QRPRoutingTag, QRPRoutingTagT } from './QRPRoutingTag.js';
 import { QRPRow, QRPRowT } from './QRPRow.js';
 import { QRPTable, QRPTableT } from './QRPTable.js';
 import { QRPValue, QRPValueT } from './QRPValue.js';
@@ -224,6 +225,34 @@ export declare class QRP implements flatbuffers.IUnpackableObject<QRPT> {
      * granted by later request messages on the same stream. False by default.
      */
     FOLLOW(): boolean;
+    /**
+     * Authenticated binary routing tags and user-signed routing leases for
+     * account/home-node lookup requests and signed routing replies.
+     */
+    ROUTING_TAGS(index: number, obj?: QRPRoutingTag): QRPRoutingTag | null;
+    routingTagsLength(): number;
+    /**
+     * Random anti-replay challenge nonce bound into `SIGNATURE`.
+     */
+    NONCE(index: number): number | null;
+    nonceLength(): number;
+    nonceArray(): Uint8Array | null;
+    /**
+     * Unix timestamp in milliseconds after which this signed frame expires;
+     * 0 = no expiry stated.
+     */
+    EXPIRES_AT_MS(): bigint;
+    /**
+     * Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+     */
+    SIGNATURE_ALGORITHM(): string | null;
+    SIGNATURE_ALGORITHM(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Cryptographic signature over the canonical QRP frame.
+     */
+    SIGNATURE(index: number): number | null;
+    signatureLength(): number;
+    signatureArray(): Uint8Array | null;
     static startQRP(builder: flatbuffers.Builder): void;
     static addKind(builder: flatbuffers.Builder, KIND: qrpKind): void;
     static addStatus(builder: flatbuffers.Builder, STATUS: qrpStatus): void;
@@ -286,10 +315,21 @@ export declare class QRP implements flatbuffers.IUnpackableObject<QRPT> {
     static addBodyRefSize(builder: flatbuffers.Builder, BODY_REF_SIZE: bigint): void;
     static addResumeCursor(builder: flatbuffers.Builder, RESUME_CURSOROffset: flatbuffers.Offset): void;
     static addFollow(builder: flatbuffers.Builder, FOLLOW: boolean): void;
+    static addRoutingTags(builder: flatbuffers.Builder, ROUTING_TAGSOffset: flatbuffers.Offset): void;
+    static createRoutingTagsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startRoutingTagsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addNonce(builder: flatbuffers.Builder, NONCEOffset: flatbuffers.Offset): void;
+    static createNonceVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
+    static startNonceVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addExpiresAtMs(builder: flatbuffers.Builder, EXPIRES_AT_MS: bigint): void;
+    static addSignatureAlgorithm(builder: flatbuffers.Builder, SIGNATURE_ALGORITHMOffset: flatbuffers.Offset): void;
+    static addSignature(builder: flatbuffers.Builder, SIGNATUREOffset: flatbuffers.Offset): void;
+    static createSignatureVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
+    static startSignatureVector(builder: flatbuffers.Builder, numElems: number): void;
     static endQRP(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishQRPBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedQRPBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createQRP(builder: flatbuffers.Builder, KIND: qrpKind, STATUS: qrpStatus, ERROR_CODEOffset: flatbuffers.Offset, MESSAGEOffset: flatbuffers.Offset, RETRY_AFTER_MS: number, SCHEMA_NAMEOffset: flatbuffers.Offset, FILE_IDENTIFIEROffset: flatbuffers.Offset, SQLOffset: flatbuffers.Offset, SEARCHOffset: flatbuffers.Offset, FILTERSOffset: flatbuffers.Offset, SORT_FIELDOffset: flatbuffers.Offset, SORT_DESC: boolean, PROVIDER_IDOffset: flatbuffers.Offset, SOURCE_NAMEOffset: flatbuffers.Offset, BATCH_IDOffset: flatbuffers.Offset, PRODUCER_PEER_IDOffset: flatbuffers.Offset, ORIGIN_IDOffset: flatbuffers.Offset, FROM_EPOCH_MS: bigint, TO_EPOCH_MS: bigint, PAGE: number, LIMIT: number, CURSOROffset: flatbuffers.Offset, NEXT_CURSOROffset: flatbuffers.Offset, RECORD_COUNT: number, TOTAL_COUNT: bigint, SCANNED: bigint, STORED: bigint, PARTIAL: boolean, TRUNCATED: boolean, AS_OF_MS: bigint, STALE: boolean, ELAPSED_MS: number, GENERATED_AT_MS: bigint, ETAGOffset: flatbuffers.Offset, CIDOffset: flatbuffers.Offset, ARCHIVE_IDOffset: flatbuffers.Offset, COLUMNSOffset: flatbuffers.Offset, TIME_PROFILE: qrpTimeProfile, PROFILE_EPOCH_MS: bigint, REPRESENTATION: qrpRepresentation, PARAMETERSOffset: flatbuffers.Offset, ROWSOffset: flatbuffers.Offset, TABLESOffset: flatbuffers.Offset, MAX_ELAPSED_MS: number, MAX_ROWS: bigint, MAX_BYTES: bigint, HTTP_STATUS: number, BODY_REF_TOKEN: bigint, BODY_REF_SIZE: bigint, RESUME_CURSOROffset: flatbuffers.Offset, FOLLOW: boolean): flatbuffers.Offset;
+    static createQRP(builder: flatbuffers.Builder, KIND: qrpKind, STATUS: qrpStatus, ERROR_CODEOffset: flatbuffers.Offset, MESSAGEOffset: flatbuffers.Offset, RETRY_AFTER_MS: number, SCHEMA_NAMEOffset: flatbuffers.Offset, FILE_IDENTIFIEROffset: flatbuffers.Offset, SQLOffset: flatbuffers.Offset, SEARCHOffset: flatbuffers.Offset, FILTERSOffset: flatbuffers.Offset, SORT_FIELDOffset: flatbuffers.Offset, SORT_DESC: boolean, PROVIDER_IDOffset: flatbuffers.Offset, SOURCE_NAMEOffset: flatbuffers.Offset, BATCH_IDOffset: flatbuffers.Offset, PRODUCER_PEER_IDOffset: flatbuffers.Offset, ORIGIN_IDOffset: flatbuffers.Offset, FROM_EPOCH_MS: bigint, TO_EPOCH_MS: bigint, PAGE: number, LIMIT: number, CURSOROffset: flatbuffers.Offset, NEXT_CURSOROffset: flatbuffers.Offset, RECORD_COUNT: number, TOTAL_COUNT: bigint, SCANNED: bigint, STORED: bigint, PARTIAL: boolean, TRUNCATED: boolean, AS_OF_MS: bigint, STALE: boolean, ELAPSED_MS: number, GENERATED_AT_MS: bigint, ETAGOffset: flatbuffers.Offset, CIDOffset: flatbuffers.Offset, ARCHIVE_IDOffset: flatbuffers.Offset, COLUMNSOffset: flatbuffers.Offset, TIME_PROFILE: qrpTimeProfile, PROFILE_EPOCH_MS: bigint, REPRESENTATION: qrpRepresentation, PARAMETERSOffset: flatbuffers.Offset, ROWSOffset: flatbuffers.Offset, TABLESOffset: flatbuffers.Offset, MAX_ELAPSED_MS: number, MAX_ROWS: bigint, MAX_BYTES: bigint, HTTP_STATUS: number, BODY_REF_TOKEN: bigint, BODY_REF_SIZE: bigint, RESUME_CURSOROffset: flatbuffers.Offset, FOLLOW: boolean, ROUTING_TAGSOffset: flatbuffers.Offset, NONCEOffset: flatbuffers.Offset, EXPIRES_AT_MS: bigint, SIGNATURE_ALGORITHMOffset: flatbuffers.Offset, SIGNATUREOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): QRPT;
     unpackTo(_o: QRPT): void;
 }
@@ -345,7 +385,12 @@ export declare class QRPT implements flatbuffers.IGeneratedObject {
     BODY_REF_SIZE: bigint;
     RESUME_CURSOR: string | Uint8Array | null;
     FOLLOW: boolean;
-    constructor(KIND?: qrpKind, STATUS?: qrpStatus, ERROR_CODE?: string | Uint8Array | null, MESSAGE?: string | Uint8Array | null, RETRY_AFTER_MS?: number, SCHEMA_NAME?: string | Uint8Array | null, FILE_IDENTIFIER?: string | Uint8Array | null, SQL?: string | Uint8Array | null, SEARCH?: string | Uint8Array | null, FILTERS?: (QRPFilterT)[], SORT_FIELD?: string | Uint8Array | null, SORT_DESC?: boolean, PROVIDER_ID?: string | Uint8Array | null, SOURCE_NAME?: string | Uint8Array | null, BATCH_ID?: string | Uint8Array | null, PRODUCER_PEER_ID?: string | Uint8Array | null, ORIGIN_ID?: string | Uint8Array | null, FROM_EPOCH_MS?: bigint, TO_EPOCH_MS?: bigint, PAGE?: number, LIMIT?: number, CURSOR?: string | Uint8Array | null, NEXT_CURSOR?: string | Uint8Array | null, RECORD_COUNT?: number, TOTAL_COUNT?: bigint, SCANNED?: bigint, STORED?: bigint, PARTIAL?: boolean, TRUNCATED?: boolean, AS_OF_MS?: bigint, STALE?: boolean, ELAPSED_MS?: number, GENERATED_AT_MS?: bigint, ETAG?: string | Uint8Array | null, CID?: string | Uint8Array | null, ARCHIVE_ID?: string | Uint8Array | null, COLUMNS?: (QRPColumnT)[], TIME_PROFILE?: qrpTimeProfile, PROFILE_EPOCH_MS?: bigint, REPRESENTATION?: qrpRepresentation, PARAMETERS?: (QRPValueT)[], ROWS?: (QRPRowT)[], TABLES?: (QRPTableT)[], MAX_ELAPSED_MS?: number, MAX_ROWS?: bigint, MAX_BYTES?: bigint, HTTP_STATUS?: number, BODY_REF_TOKEN?: bigint, BODY_REF_SIZE?: bigint, RESUME_CURSOR?: string | Uint8Array | null, FOLLOW?: boolean);
+    ROUTING_TAGS: (QRPRoutingTagT)[];
+    NONCE: (number)[];
+    EXPIRES_AT_MS: bigint;
+    SIGNATURE_ALGORITHM: string | Uint8Array | null;
+    SIGNATURE: (number)[];
+    constructor(KIND?: qrpKind, STATUS?: qrpStatus, ERROR_CODE?: string | Uint8Array | null, MESSAGE?: string | Uint8Array | null, RETRY_AFTER_MS?: number, SCHEMA_NAME?: string | Uint8Array | null, FILE_IDENTIFIER?: string | Uint8Array | null, SQL?: string | Uint8Array | null, SEARCH?: string | Uint8Array | null, FILTERS?: (QRPFilterT)[], SORT_FIELD?: string | Uint8Array | null, SORT_DESC?: boolean, PROVIDER_ID?: string | Uint8Array | null, SOURCE_NAME?: string | Uint8Array | null, BATCH_ID?: string | Uint8Array | null, PRODUCER_PEER_ID?: string | Uint8Array | null, ORIGIN_ID?: string | Uint8Array | null, FROM_EPOCH_MS?: bigint, TO_EPOCH_MS?: bigint, PAGE?: number, LIMIT?: number, CURSOR?: string | Uint8Array | null, NEXT_CURSOR?: string | Uint8Array | null, RECORD_COUNT?: number, TOTAL_COUNT?: bigint, SCANNED?: bigint, STORED?: bigint, PARTIAL?: boolean, TRUNCATED?: boolean, AS_OF_MS?: bigint, STALE?: boolean, ELAPSED_MS?: number, GENERATED_AT_MS?: bigint, ETAG?: string | Uint8Array | null, CID?: string | Uint8Array | null, ARCHIVE_ID?: string | Uint8Array | null, COLUMNS?: (QRPColumnT)[], TIME_PROFILE?: qrpTimeProfile, PROFILE_EPOCH_MS?: bigint, REPRESENTATION?: qrpRepresentation, PARAMETERS?: (QRPValueT)[], ROWS?: (QRPRowT)[], TABLES?: (QRPTableT)[], MAX_ELAPSED_MS?: number, MAX_ROWS?: bigint, MAX_BYTES?: bigint, HTTP_STATUS?: number, BODY_REF_TOKEN?: bigint, BODY_REF_SIZE?: bigint, RESUME_CURSOR?: string | Uint8Array | null, FOLLOW?: boolean, ROUTING_TAGS?: (QRPRoutingTagT)[], NONCE?: (number)[], EXPIRES_AT_MS?: bigint, SIGNATURE_ALGORITHM?: string | Uint8Array | null, SIGNATURE?: (number)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=QRP.d.ts.map

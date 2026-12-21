@@ -674,3 +674,29 @@ other side's coverage is a task of the plan. `PLNTask.MOP_GAP_THRESHOLD_S` (NaN 
 the sweep that gives `LONGEST_GAP_S`, cut at the block's edges, longest first (a tie by `START_TIME`), the first one's length being
 `LONGEST_GAP_S`; empty is no gap when `LONGEST_GAP_S` is 0, else not stated. `GAP_COUNT_OVER_THRESHOLD` counts those at least the task's
 threshold long (-1 not stated). The engine fills them (OrbPro, `#3344`). E2E: `scripts/e2e/plan-side-gaps-records.mjs`.
+
+### Hardened Identity, Routing, Org Groups, Commerce & Storage Schemas (`#3356`, `#3234`)
+
+New wide standard **`$OGR`** (wide ordinal 351) plus strictly append-only hardening extensions across `$EPM`, `$QRP`, `$STF`, `$PUR`,
+`$ACL`, `$TNR`, `$TRE`, `$PNM`, `$DPM`, `$PIN`, and `$PRR`:
+- **`$OGR` (351):** Signed hierarchical Organization User Groups (`Org -> Division -> Team -> Sub-team -> User`) and TreeKEM key epochs
+  (`ogrRecordKind`: `GROUP_DEF`, `GROUP_EDGE`, `GROUP_EPOCH`; `ogrMemberRole`: `MEMBER`, `GROUP_ADMIN`, `ORG_ADMIN`; `OGRTreeNode`
+  ratchet nodes). Explicitly separate from `$EGP` (public orbital/catalog entity grouping).
+- **`$EPM` & `schema/EPM/CANONICAL_SERIALIZATION.md` (`#3234`, `#3356`):** Appends `epmKeyRole` (`CryptoKey.KEY_ROLE`), `REVISION_SEQ`,
+  `PREVIOUS_EPM_CID`, `EXPIRES_AT_MS`, `REVOKED`, `TRANSPORT_BINDING_SIGNATURE`, and `PHOTO_CID`. Annex rule 9 normatively includes
+  `SIGNATURE_ALGORITHM`, `DOMAIN_PROOFS`, `KEYS[].KEY_ROLE`, and all 1.0.14 fields inside the canonical JCS preimage whenever present /
+  non-default, keeping pre-1.0.14 records that omit them byte-identical.
+- **`$QRP`:** Appends `qrpFilterOp.Prefix`, `QRPRoutingTag` (tag, user-signed routing lease, home-node EPM CID, multiaddrs),
+  `ROUTING_TAGS`, `NONCE`, `EXPIRES_AT_MS`, `SIGNATURE_ALGORITHM`, and `SIGNATURE`.
+- **`$STF` / `$PUR` / `$ACL`:** Appends Gateway Token Mode fiat methods (`Fiat_ApplePay`, `Fiat_GooglePay`, `Fiat_SamsungPay`,
+  `Fiat_PayPal`, `Fiat_Card`), `PAYMENT_PROVIDER_ID`, algorithm fields, `REVISION_SEQ`, `REVOKED`/`REVOKED_AT_MS`, fail-closed
+  `$ACL.STATUS_EXPLICIT` guard (defeating the `Active = 0` vtable default), double-signed invite claim fields (`INVITE_ID`,
+  `INVITE_NONCE`, `ORG_INVITE_SIGNATURE`, `CLAIMANT_EPM_CID`, `CLAIMANT_SIGNATURE`), `GROUP_ID`, and `SEAT_LIMIT`.
+- **`$TNR` / `$TRE` / `$PNM`:** Appends `SIGNATURE_ALGORITHM`, `EXPIRES_AT_MS`, `REVISION_SEQ`, `SCOPE` on `$TNR`/`$TRE` with normative
+  canonical signing preimage specs (`SDN-TNR-V1`, `SDN-TRE-V1`), and `SIGNATURE_SCOPE` (`full-envelope-v1`), `PUBLISHER_PEER_ID`,
+  `EXPIRES_AT_MS` on `$PNM`.
+- **`$DPM` / `$PIN` / `$PRR`:** Appends `dpmStorageBackend`, `dpmAccessPolicy`, `EXPIRES_AT_MS`, `REVISION_SEQ`, `REVOKED` on `$DPM`;
+  `pinClass` `PEER_EPM_CACHE = 10`, `ROOM_DAG = 11`, `ORG_CLUSTER = 12`, `PINRule` `TTL_SECONDS`/`MAX_BYTES`, and `PIN`
+  `SIGNATURE_ALGORITHM`/`SIGNATURE`; and `peerRegistryTrustCategory` `Ultimate = 5`, `Never = 6` on `$PRR` so Go never serializes
+  out-of-domain ordinals (`-1`/`5`).
+E2E: `scripts/e2e/rev3-hardened-schemas.mjs`.

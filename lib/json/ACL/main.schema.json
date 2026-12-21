@@ -11,7 +11,7 @@
     },
     "paymentMethod" : {
       "type" : "string",
-      "enum": ["Crypto_ETH", "Crypto_SOL", "Crypto_BTC", "SDN_Credits", "Fiat_Stripe", "Free", "UsageBased", "Enterprise"]
+      "enum": ["Crypto_ETH", "Crypto_SOL", "Crypto_BTC", "SDN_Credits", "Fiat_Stripe", "Free", "UsageBased", "Enterprise", "Fiat_ApplePay", "Fiat_GooglePay", "Fiat_SamsungPay", "Fiat_PayPal", "Fiat_Card"]
     },
     "listingCategory" : {
       "type" : "string",
@@ -465,6 +465,22 @@
         "RECOMMENDED_RETENTION" : {
                 "$ref" : "#/definitions/stfRetentionPolicy",
                 "description" : "Retention rule the publisher recommends to subscribers of a dataset\nlisting: ReplaceCurrent when each publication is a complete current set,\nKeepAll when publications accumulate history the store should keep,\nArchiveAll when that history should also stay pinned."
+              },
+        "SIGNATURE_ALGORITHM" : {
+                "type" : "string",
+                "description" : "Signature algorithm that produced `SIGNATURE` (e.g., \"ed25519\", \"ml-dsa-65\").\nAbsent means ed25519 for legacy listings."
+              },
+        "REVISION_SEQ" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Monotonically increasing revision sequence number for anti-rollback enforcement."
+              },
+        "REVOKED" : {
+                "type" : "boolean",
+                "description" : "True when this listing revision explicitly revokes/delists the offering."
+              },
+        "REVOKED_AT_MS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Unix timestamp in milliseconds when the listing was revoked; 0 = not revoked."
               }
       },
       "required" : ["LISTING_ID", "PROVIDER_PEER_ID", "TITLE"],
@@ -597,6 +613,54 @@
         "FIELD_STREAM_POLICY" : {
                 "$ref" : "#/definitions/GrantFieldStreamPolicy",
                 "description" : "Field-level stream policy bound to this grant"
+              },
+        "PAYMENT_PROVIDER_ID" : {
+                "type" : "string",
+                "description" : "Payment gateway / processor identifier for Gateway Token Mode fiat settlement."
+              },
+        "SIGNATURE_ALGORITHM" : {
+                "type" : "string",
+                "description" : "Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., \"ed25519\", \"ml-dsa-65\").\nAbsent means ed25519 for legacy grants."
+              },
+        "REVISION_SEQ" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Monotonically increasing revision sequence number for anti-rollback enforcement."
+              },
+        "REVOKED_AT_MS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Unix timestamp in milliseconds when this grant was revoked; 0 = not revoked."
+              },
+        "STATUS_EXPLICIT" : {
+                "type" : "boolean",
+                "description" : "Explicit-status guard defeating the fail-open FlatBuffers vtable default\n`STATUS: grantLifecycleStatus = Active` (ordinal 0). Stage-1 verifiers\nMUST require `STATUS_EXPLICIT == true` before honoring `STATUS == Active`;\nany record with `STATUS_EXPLICIT == false` (absent or unset) MUST fail closed."
+              },
+        "INVITE_ID" : {
+                "type" : "string",
+                "description" : "Unique identifier of an organization pre-enrollment / seat invite claim."
+              },
+        "INVITE_NONCE" : {
+                "type" : "string",
+                "description" : "Single-use high-entropy invite nonce (no raw or unsalted email hashes)."
+              },
+        "ORG_INVITE_SIGNATURE" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
+                "description" : "Organization admin signature over the invite commitment (`INVITE_ID`,\n`INVITE_NONCE`, `GROUP_ID`, `SEAT_LIMIT`, `EXPIRES_AT`, `REVISION_SEQ`)."
+              },
+        "CLAIMANT_EPM_CID" : {
+                "type" : "string",
+                "description" : "IPFS CID of the claimant user's signed `$EPM` claiming the invite."
+              },
+        "CLAIMANT_SIGNATURE" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
+                "description" : "Claimant's counter-signature binding `CLAIMANT_EPM_CID` to `INVITE_ID`\nand `INVITE_NONCE` (completes the double-signed pre-enrollment claim)."
+              },
+        "GROUP_ID" : {
+                "type" : "string",
+                "description" : "Target hierarchical org group identifier (`$OGR.GROUP_ID`) bound to this grant."
+              },
+        "SEAT_LIMIT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Maximum concurrent seat allocation authorized by this grant; 0 = single/unspecified."
               }
       },
       "required" : ["GRANT_ID", "LISTING_ID", "BUYER_PEER_ID"],

@@ -243,8 +243,48 @@ class DPM(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Pluggable storage backend hosting the manifest's artifacts.
+    # DPM
+    def STORAGE_BACKEND(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(32))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Access policy governing artifact retrieval and decryption.
+    # DPM
+    def ACCESS_POLICY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(34))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Unix timestamp in milliseconds after which this manifest expires; 0 = unset.
+    # DPM
+    def EXPIRES_AT_MS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(36))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint64Flags, o + self._tab.Pos)
+        return 0
+
+    # Monotonically increasing publication revision sequence number (anti-rollback).
+    # DPM
+    def REVISION_SEQ(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint64Flags, o + self._tab.Pos)
+        return 0
+
+    # True when this manifest revision explicitly revokes/withdraws the update.
+    # DPM
+    def REVOKED(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(40))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
 def DPMStart(builder):
-    builder.StartObject(14)
+    builder.StartObject(19)
 
 def Start(builder):
     DPMStart(builder)
@@ -385,6 +425,36 @@ def DPMAddSIGNATURE_TYPE(builder, SIGNATURE_TYPE):
 def AddSIGNATURE_TYPE(builder, SIGNATURE_TYPE):
     DPMAddSIGNATURE_TYPE(builder, SIGNATURE_TYPE)
 
+def DPMAddSTORAGE_BACKEND(builder, STORAGE_BACKEND):
+    builder.PrependInt8Slot(14, STORAGE_BACKEND, 0)
+
+def AddSTORAGE_BACKEND(builder, STORAGE_BACKEND):
+    DPMAddSTORAGE_BACKEND(builder, STORAGE_BACKEND)
+
+def DPMAddACCESS_POLICY(builder, ACCESS_POLICY):
+    builder.PrependInt8Slot(15, ACCESS_POLICY, 0)
+
+def AddACCESS_POLICY(builder, ACCESS_POLICY):
+    DPMAddACCESS_POLICY(builder, ACCESS_POLICY)
+
+def DPMAddEXPIRES_AT_MS(builder, EXPIRES_AT_MS):
+    builder.PrependUint64Slot(16, EXPIRES_AT_MS, 0)
+
+def AddEXPIRES_AT_MS(builder, EXPIRES_AT_MS):
+    DPMAddEXPIRES_AT_MS(builder, EXPIRES_AT_MS)
+
+def DPMAddREVISION_SEQ(builder, REVISION_SEQ):
+    builder.PrependUint64Slot(17, REVISION_SEQ, 0)
+
+def AddREVISION_SEQ(builder, REVISION_SEQ):
+    DPMAddREVISION_SEQ(builder, REVISION_SEQ)
+
+def DPMAddREVOKED(builder, REVOKED):
+    builder.PrependBoolSlot(18, REVOKED, 0)
+
+def AddREVOKED(builder, REVOKED):
+    DPMAddREVOKED(builder, REVOKED)
+
 def DPMEnd(builder):
     return builder.EndObject()
 
@@ -420,6 +490,11 @@ class DPMT(object):
         ENCRYPTION = None,
         PROVIDER_SIGNATURE = None,
         SIGNATURE_TYPE = None,
+        STORAGE_BACKEND = 0,
+        ACCESS_POLICY = 0,
+        EXPIRES_AT_MS = 0,
+        REVISION_SEQ = 0,
+        REVOKED = False,
     ):
         self.VERSION = VERSION  # type: Optional[str]
         self.DATASET_ID = DATASET_ID  # type: Optional[str]
@@ -435,6 +510,11 @@ class DPMT(object):
         self.ENCRYPTION = ENCRYPTION  # type: Optional[DPMEncryptionBinding.DPMEncryptionBindingT]
         self.PROVIDER_SIGNATURE = PROVIDER_SIGNATURE  # type: Optional[List[int]]
         self.SIGNATURE_TYPE = SIGNATURE_TYPE  # type: Optional[str]
+        self.STORAGE_BACKEND = STORAGE_BACKEND  # type: int
+        self.ACCESS_POLICY = ACCESS_POLICY  # type: int
+        self.EXPIRES_AT_MS = EXPIRES_AT_MS  # type: int
+        self.REVISION_SEQ = REVISION_SEQ  # type: int
+        self.REVOKED = REVOKED  # type: bool
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -500,6 +580,11 @@ class DPMT(object):
             else:
                 self.PROVIDER_SIGNATURE = DPM.PROVIDER_SIGNATUREAsNumpy()
         self.SIGNATURE_TYPE = DPM.SIGNATURE_TYPE()
+        self.STORAGE_BACKEND = DPM.STORAGE_BACKEND()
+        self.ACCESS_POLICY = DPM.ACCESS_POLICY()
+        self.EXPIRES_AT_MS = DPM.EXPIRES_AT_MS()
+        self.REVISION_SEQ = DPM.REVISION_SEQ()
+        self.REVOKED = DPM.REVOKED()
 
     # DPMT
     def Pack(self, builder):
@@ -584,5 +669,10 @@ class DPMT(object):
             DPMAddPROVIDER_SIGNATURE(builder, PROVIDER_SIGNATURE)
         if self.SIGNATURE_TYPE is not None:
             DPMAddSIGNATURE_TYPE(builder, SIGNATURE_TYPE)
+        DPMAddSTORAGE_BACKEND(builder, self.STORAGE_BACKEND)
+        DPMAddACCESS_POLICY(builder, self.ACCESS_POLICY)
+        DPMAddEXPIRES_AT_MS(builder, self.EXPIRES_AT_MS)
+        DPMAddREVISION_SEQ(builder, self.REVISION_SEQ)
+        DPMAddREVOKED(builder, self.REVOKED)
         DPM = DPMEnd(builder)
         return DPM

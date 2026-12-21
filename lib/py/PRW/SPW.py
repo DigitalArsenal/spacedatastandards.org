@@ -289,8 +289,165 @@ class SPW(object):
             return obj
         return None
 
+    # What KP1 is. Not stated when unset.
+    # SPW
+    def KP1_TYPE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(68))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # What KP2 is. Not stated when unset.
+    # SPW
+    def KP2_TYPE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(70))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # What KP3 is. Not stated when unset.
+    # SPW
+    def KP3_TYPE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(72))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # What KP4 is. Not stated when unset.
+    # SPW
+    def KP4_TYPE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(74))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # What KP5 is. Not stated when unset.
+    # SPW
+    def KP5_TYPE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(76))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # What KP6 is. Not stated when unset.
+    # SPW
+    def KP6_TYPE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(78))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # What KP7 is. Not stated when unset.
+    # SPW
+    def KP7_TYPE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(80))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # What KP8 is. Not stated when unset.
+    # SPW
+    def KP8_TYPE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(82))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # What AP1 is. Not stated when unset.
+    # SPW
+    def AP1_TYPE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(84))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # What AP2 is. Not stated when unset.
+    # SPW
+    def AP2_TYPE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(86))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # What AP3 is. Not stated when unset.
+    # SPW
+    def AP3_TYPE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(88))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # What AP4 is. Not stated when unset.
+    # SPW
+    def AP4_TYPE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(90))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # What AP5 is. Not stated when unset.
+    # SPW
+    def AP5_TYPE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(92))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # What AP6 is. Not stated when unset.
+    # SPW
+    def AP6_TYPE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(94))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # What AP7 is. Not stated when unset.
+    # SPW
+    def AP7_TYPE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(96))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # What AP8 is. Not stated when unset.
+    # SPW
+    def AP8_TYPE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(98))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # What AP_AVG is. A daily Ap that is a forecast or a mean says so here.
+    # KP_SUM has no type of its own: it is the sum of KP1..KP8 and is typed by them.
+    # SPW
+    def AP_AVG_TYPE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(100))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # How many of the 81 days of the F107_*_CENTER81 window are measured
+    # (F107_DATA_TYPE OBS or INT). Fewer than 81 means the mean includes
+    # forecast or predicted flux; a day outside the lane is not counted.
+    # -1: not stated.
+    # SPW
+    def F107_CENTER81_OBS_DAYS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(102))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int32Flags, o + self._tab.Pos)
+        return -1
+
+    # How many of the 81 days of the F107_*_LAST81 window are measured
+    # (F107_DATA_TYPE OBS or INT). -1: not stated.
+    # SPW
+    def F107_LAST81_OBS_DAYS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(104))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int32Flags, o + self._tab.Pos)
+        return -1
+
 def SPWStart(builder):
-    builder.StartObject(32)
+    builder.StartObject(51)
 
 def Start(builder):
     SPWStart(builder)
@@ -487,6 +644,120 @@ def SPWAddPROVENANCE(builder, PROVENANCE):
 def AddPROVENANCE(builder, PROVENANCE):
     SPWAddPROVENANCE(builder, PROVENANCE)
 
+def SPWAddKP1_TYPE(builder, KP1_TYPE):
+    builder.PrependInt8Slot(32, KP1_TYPE, 0)
+
+def AddKP1_TYPE(builder, KP1_TYPE):
+    SPWAddKP1_TYPE(builder, KP1_TYPE)
+
+def SPWAddKP2_TYPE(builder, KP2_TYPE):
+    builder.PrependInt8Slot(33, KP2_TYPE, 0)
+
+def AddKP2_TYPE(builder, KP2_TYPE):
+    SPWAddKP2_TYPE(builder, KP2_TYPE)
+
+def SPWAddKP3_TYPE(builder, KP3_TYPE):
+    builder.PrependInt8Slot(34, KP3_TYPE, 0)
+
+def AddKP3_TYPE(builder, KP3_TYPE):
+    SPWAddKP3_TYPE(builder, KP3_TYPE)
+
+def SPWAddKP4_TYPE(builder, KP4_TYPE):
+    builder.PrependInt8Slot(35, KP4_TYPE, 0)
+
+def AddKP4_TYPE(builder, KP4_TYPE):
+    SPWAddKP4_TYPE(builder, KP4_TYPE)
+
+def SPWAddKP5_TYPE(builder, KP5_TYPE):
+    builder.PrependInt8Slot(36, KP5_TYPE, 0)
+
+def AddKP5_TYPE(builder, KP5_TYPE):
+    SPWAddKP5_TYPE(builder, KP5_TYPE)
+
+def SPWAddKP6_TYPE(builder, KP6_TYPE):
+    builder.PrependInt8Slot(37, KP6_TYPE, 0)
+
+def AddKP6_TYPE(builder, KP6_TYPE):
+    SPWAddKP6_TYPE(builder, KP6_TYPE)
+
+def SPWAddKP7_TYPE(builder, KP7_TYPE):
+    builder.PrependInt8Slot(38, KP7_TYPE, 0)
+
+def AddKP7_TYPE(builder, KP7_TYPE):
+    SPWAddKP7_TYPE(builder, KP7_TYPE)
+
+def SPWAddKP8_TYPE(builder, KP8_TYPE):
+    builder.PrependInt8Slot(39, KP8_TYPE, 0)
+
+def AddKP8_TYPE(builder, KP8_TYPE):
+    SPWAddKP8_TYPE(builder, KP8_TYPE)
+
+def SPWAddAP1_TYPE(builder, AP1_TYPE):
+    builder.PrependInt8Slot(40, AP1_TYPE, 0)
+
+def AddAP1_TYPE(builder, AP1_TYPE):
+    SPWAddAP1_TYPE(builder, AP1_TYPE)
+
+def SPWAddAP2_TYPE(builder, AP2_TYPE):
+    builder.PrependInt8Slot(41, AP2_TYPE, 0)
+
+def AddAP2_TYPE(builder, AP2_TYPE):
+    SPWAddAP2_TYPE(builder, AP2_TYPE)
+
+def SPWAddAP3_TYPE(builder, AP3_TYPE):
+    builder.PrependInt8Slot(42, AP3_TYPE, 0)
+
+def AddAP3_TYPE(builder, AP3_TYPE):
+    SPWAddAP3_TYPE(builder, AP3_TYPE)
+
+def SPWAddAP4_TYPE(builder, AP4_TYPE):
+    builder.PrependInt8Slot(43, AP4_TYPE, 0)
+
+def AddAP4_TYPE(builder, AP4_TYPE):
+    SPWAddAP4_TYPE(builder, AP4_TYPE)
+
+def SPWAddAP5_TYPE(builder, AP5_TYPE):
+    builder.PrependInt8Slot(44, AP5_TYPE, 0)
+
+def AddAP5_TYPE(builder, AP5_TYPE):
+    SPWAddAP5_TYPE(builder, AP5_TYPE)
+
+def SPWAddAP6_TYPE(builder, AP6_TYPE):
+    builder.PrependInt8Slot(45, AP6_TYPE, 0)
+
+def AddAP6_TYPE(builder, AP6_TYPE):
+    SPWAddAP6_TYPE(builder, AP6_TYPE)
+
+def SPWAddAP7_TYPE(builder, AP7_TYPE):
+    builder.PrependInt8Slot(46, AP7_TYPE, 0)
+
+def AddAP7_TYPE(builder, AP7_TYPE):
+    SPWAddAP7_TYPE(builder, AP7_TYPE)
+
+def SPWAddAP8_TYPE(builder, AP8_TYPE):
+    builder.PrependInt8Slot(47, AP8_TYPE, 0)
+
+def AddAP8_TYPE(builder, AP8_TYPE):
+    SPWAddAP8_TYPE(builder, AP8_TYPE)
+
+def SPWAddAP_AVG_TYPE(builder, AP_AVG_TYPE):
+    builder.PrependInt8Slot(48, AP_AVG_TYPE, 0)
+
+def AddAP_AVG_TYPE(builder, AP_AVG_TYPE):
+    SPWAddAP_AVG_TYPE(builder, AP_AVG_TYPE)
+
+def SPWAddF107_CENTER81_OBS_DAYS(builder, F107_CENTER81_OBS_DAYS):
+    builder.PrependInt32Slot(49, F107_CENTER81_OBS_DAYS, -1)
+
+def AddF107_CENTER81_OBS_DAYS(builder, F107_CENTER81_OBS_DAYS):
+    SPWAddF107_CENTER81_OBS_DAYS(builder, F107_CENTER81_OBS_DAYS)
+
+def SPWAddF107_LAST81_OBS_DAYS(builder, F107_LAST81_OBS_DAYS):
+    builder.PrependInt32Slot(50, F107_LAST81_OBS_DAYS, -1)
+
+def AddF107_LAST81_OBS_DAYS(builder, F107_LAST81_OBS_DAYS):
+    SPWAddF107_LAST81_OBS_DAYS(builder, F107_LAST81_OBS_DAYS)
+
 def SPWEnd(builder):
     return builder.EndObject()
 
@@ -536,6 +807,25 @@ class SPWT(object):
         F107_ADJ_CENTER81 = 0.0,
         F107_ADJ_LAST81 = 0.0,
         PROVENANCE = None,
+        KP1_TYPE = 0,
+        KP2_TYPE = 0,
+        KP3_TYPE = 0,
+        KP4_TYPE = 0,
+        KP5_TYPE = 0,
+        KP6_TYPE = 0,
+        KP7_TYPE = 0,
+        KP8_TYPE = 0,
+        AP1_TYPE = 0,
+        AP2_TYPE = 0,
+        AP3_TYPE = 0,
+        AP4_TYPE = 0,
+        AP5_TYPE = 0,
+        AP6_TYPE = 0,
+        AP7_TYPE = 0,
+        AP8_TYPE = 0,
+        AP_AVG_TYPE = 0,
+        F107_CENTER81_OBS_DAYS = -1,
+        F107_LAST81_OBS_DAYS = -1,
     ):
         self.DATE = DATE  # type: Optional[str]
         self.BSRN = BSRN  # type: int
@@ -569,6 +859,25 @@ class SPWT(object):
         self.F107_ADJ_CENTER81 = F107_ADJ_CENTER81  # type: float
         self.F107_ADJ_LAST81 = F107_ADJ_LAST81  # type: float
         self.PROVENANCE = PROVENANCE  # type: Optional[PVN.PVNT]
+        self.KP1_TYPE = KP1_TYPE  # type: int
+        self.KP2_TYPE = KP2_TYPE  # type: int
+        self.KP3_TYPE = KP3_TYPE  # type: int
+        self.KP4_TYPE = KP4_TYPE  # type: int
+        self.KP5_TYPE = KP5_TYPE  # type: int
+        self.KP6_TYPE = KP6_TYPE  # type: int
+        self.KP7_TYPE = KP7_TYPE  # type: int
+        self.KP8_TYPE = KP8_TYPE  # type: int
+        self.AP1_TYPE = AP1_TYPE  # type: int
+        self.AP2_TYPE = AP2_TYPE  # type: int
+        self.AP3_TYPE = AP3_TYPE  # type: int
+        self.AP4_TYPE = AP4_TYPE  # type: int
+        self.AP5_TYPE = AP5_TYPE  # type: int
+        self.AP6_TYPE = AP6_TYPE  # type: int
+        self.AP7_TYPE = AP7_TYPE  # type: int
+        self.AP8_TYPE = AP8_TYPE  # type: int
+        self.AP_AVG_TYPE = AP_AVG_TYPE  # type: int
+        self.F107_CENTER81_OBS_DAYS = F107_CENTER81_OBS_DAYS  # type: int
+        self.F107_LAST81_OBS_DAYS = F107_LAST81_OBS_DAYS  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -624,6 +933,25 @@ class SPWT(object):
         self.F107_ADJ_LAST81 = SPW.F107_ADJ_LAST81()
         if SPW.PROVENANCE() is not None:
             self.PROVENANCE = PVN.PVNT.InitFromObj(SPW.PROVENANCE())
+        self.KP1_TYPE = SPW.KP1_TYPE()
+        self.KP2_TYPE = SPW.KP2_TYPE()
+        self.KP3_TYPE = SPW.KP3_TYPE()
+        self.KP4_TYPE = SPW.KP4_TYPE()
+        self.KP5_TYPE = SPW.KP5_TYPE()
+        self.KP6_TYPE = SPW.KP6_TYPE()
+        self.KP7_TYPE = SPW.KP7_TYPE()
+        self.KP8_TYPE = SPW.KP8_TYPE()
+        self.AP1_TYPE = SPW.AP1_TYPE()
+        self.AP2_TYPE = SPW.AP2_TYPE()
+        self.AP3_TYPE = SPW.AP3_TYPE()
+        self.AP4_TYPE = SPW.AP4_TYPE()
+        self.AP5_TYPE = SPW.AP5_TYPE()
+        self.AP6_TYPE = SPW.AP6_TYPE()
+        self.AP7_TYPE = SPW.AP7_TYPE()
+        self.AP8_TYPE = SPW.AP8_TYPE()
+        self.AP_AVG_TYPE = SPW.AP_AVG_TYPE()
+        self.F107_CENTER81_OBS_DAYS = SPW.F107_CENTER81_OBS_DAYS()
+        self.F107_LAST81_OBS_DAYS = SPW.F107_LAST81_OBS_DAYS()
 
     # SPWT
     def Pack(self, builder):
@@ -666,5 +994,24 @@ class SPWT(object):
         SPWAddF107_ADJ_LAST81(builder, self.F107_ADJ_LAST81)
         if self.PROVENANCE is not None:
             SPWAddPROVENANCE(builder, PROVENANCE)
+        SPWAddKP1_TYPE(builder, self.KP1_TYPE)
+        SPWAddKP2_TYPE(builder, self.KP2_TYPE)
+        SPWAddKP3_TYPE(builder, self.KP3_TYPE)
+        SPWAddKP4_TYPE(builder, self.KP4_TYPE)
+        SPWAddKP5_TYPE(builder, self.KP5_TYPE)
+        SPWAddKP6_TYPE(builder, self.KP6_TYPE)
+        SPWAddKP7_TYPE(builder, self.KP7_TYPE)
+        SPWAddKP8_TYPE(builder, self.KP8_TYPE)
+        SPWAddAP1_TYPE(builder, self.AP1_TYPE)
+        SPWAddAP2_TYPE(builder, self.AP2_TYPE)
+        SPWAddAP3_TYPE(builder, self.AP3_TYPE)
+        SPWAddAP4_TYPE(builder, self.AP4_TYPE)
+        SPWAddAP5_TYPE(builder, self.AP5_TYPE)
+        SPWAddAP6_TYPE(builder, self.AP6_TYPE)
+        SPWAddAP7_TYPE(builder, self.AP7_TYPE)
+        SPWAddAP8_TYPE(builder, self.AP8_TYPE)
+        SPWAddAP_AVG_TYPE(builder, self.AP_AVG_TYPE)
+        SPWAddF107_CENTER81_OBS_DAYS(builder, self.F107_CENTER81_OBS_DAYS)
+        SPWAddF107_LAST81_OBS_DAYS(builder, self.F107_LAST81_OBS_DAYS)
         SPW = SPWEnd(builder)
         return SPW

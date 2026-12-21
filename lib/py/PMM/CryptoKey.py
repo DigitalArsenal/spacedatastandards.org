@@ -167,8 +167,18 @@ class CryptoKey(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Functional role of this key within the entity profile (separates
+    # transport PeerID, root identity signing, encryption, and publication
+    # signing keys). UNSPECIFIED when absent on legacy records.
+    # CryptoKey
+    def KEY_ROLE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(24))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
 def CryptoKeyStart(builder):
-    builder.StartObject(10)
+    builder.StartObject(11)
 
 def Start(builder):
     CryptoKeyStart(builder)
@@ -233,6 +243,12 @@ def CryptoKeyAddENCODING(builder, ENCODING):
 def AddENCODING(builder, ENCODING):
     CryptoKeyAddENCODING(builder, ENCODING)
 
+def CryptoKeyAddKEY_ROLE(builder, KEY_ROLE):
+    builder.PrependInt8Slot(10, KEY_ROLE, 0)
+
+def AddKEY_ROLE(builder, KEY_ROLE):
+    CryptoKeyAddKEY_ROLE(builder, KEY_ROLE)
+
 def CryptoKeyEnd(builder):
     return builder.EndObject()
 
@@ -255,6 +271,7 @@ class CryptoKeyT(object):
         KEY_PATH = None,
         ALGORITHM = None,
         ENCODING = None,
+        KEY_ROLE = 0,
     ):
         self.PUBLIC_KEY = PUBLIC_KEY  # type: Optional[str]
         self.XPUB = XPUB  # type: Optional[str]
@@ -266,6 +283,7 @@ class CryptoKeyT(object):
         self.KEY_PATH = KEY_PATH  # type: Optional[str]
         self.ALGORITHM = ALGORITHM  # type: Optional[str]
         self.ENCODING = ENCODING  # type: Optional[str]
+        self.KEY_ROLE = KEY_ROLE  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -298,6 +316,7 @@ class CryptoKeyT(object):
         self.KEY_PATH = CryptoKey.KEY_PATH()
         self.ALGORITHM = CryptoKey.ALGORITHM()
         self.ENCODING = CryptoKey.ENCODING()
+        self.KEY_ROLE = CryptoKey.KEY_ROLE()
 
     # CryptoKeyT
     def Pack(self, builder):
@@ -339,5 +358,6 @@ class CryptoKeyT(object):
             CryptoKeyAddALGORITHM(builder, ALGORITHM)
         if self.ENCODING is not None:
             CryptoKeyAddENCODING(builder, ENCODING)
+        CryptoKeyAddKEY_ROLE(builder, self.KEY_ROLE)
         CryptoKey = CryptoKeyEnd(builder)
         return CryptoKey

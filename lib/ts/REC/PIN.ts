@@ -47,8 +47,36 @@ UPDATED_AT():bigint {
   return offset ? this.bb!.readUint64(this.bb_pos + offset) : BigInt('0');
 }
 
+/**
+ * Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+ */
+SIGNATURE_ALGORITHM():string|null
+SIGNATURE_ALGORITHM(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SIGNATURE_ALGORITHM(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 8);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Cryptographic signature over the canonical pin policy record.
+ */
+SIGNATURE(index: number):number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 10);
+  return offset ? this.bb!.readUint8(this.bb!.__vector(this.bb_pos + offset) + index) : 0;
+}
+
+signatureLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 10);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+signatureArray():Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 10);
+  return offset ? new Uint8Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
 static startPIN(builder:flatbuffers.Builder) {
-  builder.startObject(2);
+  builder.startObject(4);
 }
 
 static addRules(builder:flatbuffers.Builder, RULESOffset:flatbuffers.Offset) {
@@ -71,6 +99,26 @@ static addUpdatedAt(builder:flatbuffers.Builder, UPDATED_AT:bigint) {
   builder.addFieldInt64(1, UPDATED_AT, BigInt('0'));
 }
 
+static addSignatureAlgorithm(builder:flatbuffers.Builder, SIGNATURE_ALGORITHMOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(2, SIGNATURE_ALGORITHMOffset, 0);
+}
+
+static addSignature(builder:flatbuffers.Builder, SIGNATUREOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(3, SIGNATUREOffset, 0);
+}
+
+static createSignatureVector(builder:flatbuffers.Builder, data:number[]|Uint8Array):flatbuffers.Offset {
+  builder.startVector(1, data.length, 1);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addInt8(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startSignatureVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(1, numElems, 1);
+}
+
 static endPIN(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -84,17 +132,21 @@ static finishSizePrefixedPINBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$PIN', true);
 }
 
-static createPIN(builder:flatbuffers.Builder, RULESOffset:flatbuffers.Offset, UPDATED_AT:bigint):flatbuffers.Offset {
+static createPIN(builder:flatbuffers.Builder, RULESOffset:flatbuffers.Offset, UPDATED_AT:bigint, SIGNATURE_ALGORITHMOffset:flatbuffers.Offset, SIGNATUREOffset:flatbuffers.Offset):flatbuffers.Offset {
   PIN.startPIN(builder);
   PIN.addRules(builder, RULESOffset);
   PIN.addUpdatedAt(builder, UPDATED_AT);
+  PIN.addSignatureAlgorithm(builder, SIGNATURE_ALGORITHMOffset);
+  PIN.addSignature(builder, SIGNATUREOffset);
   return PIN.endPIN(builder);
 }
 
 unpack(): PINT {
   return new PINT(
     this.bb!.createObjList<PINRule, PINRuleT>(this.RULES.bind(this), this.rulesLength()),
-    this.UPDATED_AT()
+    this.UPDATED_AT(),
+    this.SIGNATURE_ALGORITHM(),
+    this.bb!.createScalarList<number>(this.SIGNATURE.bind(this), this.signatureLength())
   );
 }
 
@@ -102,22 +154,30 @@ unpack(): PINT {
 unpackTo(_o: PINT): void {
   _o.RULES = this.bb!.createObjList<PINRule, PINRuleT>(this.RULES.bind(this), this.rulesLength());
   _o.UPDATED_AT = this.UPDATED_AT();
+  _o.SIGNATURE_ALGORITHM = this.SIGNATURE_ALGORITHM();
+  _o.SIGNATURE = this.bb!.createScalarList<number>(this.SIGNATURE.bind(this), this.signatureLength());
 }
 }
 
 export class PINT implements flatbuffers.IGeneratedObject {
 constructor(
   public RULES: (PINRuleT)[] = [],
-  public UPDATED_AT: bigint = BigInt('0')
+  public UPDATED_AT: bigint = BigInt('0'),
+  public SIGNATURE_ALGORITHM: string|Uint8Array|null = null,
+  public SIGNATURE: (number)[] = []
 ){}
 
 
 pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const RULES = PIN.createRulesVector(builder, builder.createObjectOffsetList(this.RULES));
+  const SIGNATURE_ALGORITHM = (this.SIGNATURE_ALGORITHM !== null ? builder.createString(this.SIGNATURE_ALGORITHM!) : 0);
+  const SIGNATURE = PIN.createSignatureVector(builder, this.SIGNATURE);
 
   return PIN.createPIN(builder,
     RULES,
-    this.UPDATED_AT
+    this.UPDATED_AT,
+    SIGNATURE_ALGORITHM,
+    SIGNATURE
   );
 }
 }

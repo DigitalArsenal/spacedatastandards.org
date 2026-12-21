@@ -115,11 +115,11 @@ impl ::flatbuffers::SimpleToVerifyInSlice for accessCategory {}
 pub const ENUM_MIN_PAYMENT_METHOD: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_PAYMENT_METHOD: i8 = 7;
+pub const ENUM_MAX_PAYMENT_METHOD: i8 = 12;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_PAYMENT_METHOD: [paymentMethod; 8] = [
+pub const ENUM_VALUES_PAYMENT_METHOD: [paymentMethod; 13] = [
     paymentMethod::Crypto_ETH,
     paymentMethod::Crypto_SOL,
     paymentMethod::Crypto_BTC,
@@ -128,6 +128,11 @@ pub const ENUM_VALUES_PAYMENT_METHOD: [paymentMethod; 8] = [
     paymentMethod::Free,
     paymentMethod::UsageBased,
     paymentMethod::Enterprise,
+    paymentMethod::Fiat_ApplePay,
+    paymentMethod::Fiat_GooglePay,
+    paymentMethod::Fiat_SamsungPay,
+    paymentMethod::Fiat_PayPal,
+    paymentMethod::Fiat_Card,
 ];
 
 /// Payment method accepted
@@ -153,9 +158,19 @@ impl paymentMethod {
     pub const UsageBased: Self = Self(6);
     /// Enterprise/offline invoicing
     pub const Enterprise: Self = Self(7);
+    /// Fiat payment via Apple Pay (strictly Gateway Token Mode)
+    pub const Fiat_ApplePay: Self = Self(8);
+    /// Fiat payment via Google Pay (strictly Gateway Token Mode)
+    pub const Fiat_GooglePay: Self = Self(9);
+    /// Fiat payment via Samsung Pay (strictly Gateway Token Mode)
+    pub const Fiat_SamsungPay: Self = Self(10);
+    /// Fiat payment via PayPal (strictly Gateway Token Mode)
+    pub const Fiat_PayPal: Self = Self(11);
+    /// Fiat payment via tokenized payment card (strictly Gateway Token Mode)
+    pub const Fiat_Card: Self = Self(12);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 7;
+    pub const ENUM_MAX: i8 = 12;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::Crypto_ETH,
         Self::Crypto_SOL,
@@ -165,6 +180,11 @@ impl paymentMethod {
         Self::Free,
         Self::UsageBased,
         Self::Enterprise,
+        Self::Fiat_ApplePay,
+        Self::Fiat_GooglePay,
+        Self::Fiat_SamsungPay,
+        Self::Fiat_PayPal,
+        Self::Fiat_Card,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -178,6 +198,11 @@ impl paymentMethod {
             Self::Free => Some("Free"),
             Self::UsageBased => Some("UsageBased"),
             Self::Enterprise => Some("Enterprise"),
+            Self::Fiat_ApplePay => Some("Fiat_ApplePay"),
+            Self::Fiat_GooglePay => Some("Fiat_GooglePay"),
+            Self::Fiat_SamsungPay => Some("Fiat_SamsungPay"),
+            Self::Fiat_PayPal => Some("Fiat_PayPal"),
+            Self::Fiat_Card => Some("Fiat_Card"),
             _ => None,
         }
     }
@@ -2629,6 +2654,10 @@ impl<'a> STF<'a> {
     pub const VT_PRIMARY_CATEGORY: ::flatbuffers::VOffsetT = 58;
     pub const VT_CATEGORIES: ::flatbuffers::VOffsetT = 60;
     pub const VT_RECOMMENDED_RETENTION: ::flatbuffers::VOffsetT = 62;
+    pub const VT_SIGNATURE_ALGORITHM: ::flatbuffers::VOffsetT = 64;
+    pub const VT_REVISION_SEQ: ::flatbuffers::VOffsetT = 66;
+    pub const VT_REVOKED: ::flatbuffers::VOffsetT = 68;
+    pub const VT_REVOKED_AT_MS: ::flatbuffers::VOffsetT = 70;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -2641,9 +2670,12 @@ impl<'a> STF<'a> {
         args: &'args STFArgs<'args>
     ) -> ::flatbuffers::WIPOffset<STF<'bldr>> {
         let mut builder = STFBuilder::new(_fbb);
+        builder.add_REVOKED_AT_MS(args.REVOKED_AT_MS);
+        builder.add_REVISION_SEQ(args.REVISION_SEQ);
         builder.add_EXPIRES_AT(args.EXPIRES_AT);
         builder.add_UPDATED_AT(args.UPDATED_AT);
         builder.add_CREATED_AT(args.CREATED_AT);
+        if let Some(x) = args.SIGNATURE_ALGORITHM { builder.add_SIGNATURE_ALGORITHM(x); }
         if let Some(x) = args.CATEGORIES { builder.add_CATEGORIES(x); }
         if let Some(x) = args.SOURCE_PEER_ID { builder.add_SOURCE_PEER_ID(x); }
         if let Some(x) = args.LICENSE { builder.add_LICENSE(x); }
@@ -2665,6 +2697,7 @@ impl<'a> STF<'a> {
         if let Some(x) = args.PROVIDER_EPM_CID { builder.add_PROVIDER_EPM_CID(x); }
         if let Some(x) = args.PROVIDER_PEER_ID { builder.add_PROVIDER_PEER_ID(x); }
         if let Some(x) = args.LISTING_ID { builder.add_LISTING_ID(x); }
+        builder.add_REVOKED(args.REVOKED);
         builder.add_RECOMMENDED_RETENTION(args.RECOMMENDED_RETENTION);
         builder.add_PRIMARY_CATEGORY(args.PRIMARY_CATEGORY);
         builder.add_LISTING_KIND(args.LISTING_KIND);
@@ -2746,6 +2779,12 @@ impl<'a> STF<'a> {
             x.into_iter().collect()
         });
         let RECOMMENDED_RETENTION = self.RECOMMENDED_RETENTION();
+        let SIGNATURE_ALGORITHM = self.SIGNATURE_ALGORITHM().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let REVISION_SEQ = self.REVISION_SEQ();
+        let REVOKED = self.REVOKED();
+        let REVOKED_AT_MS = self.REVOKED_AT_MS();
         STFT {
             LISTING_ID,
             PROVIDER_PEER_ID,
@@ -2777,6 +2816,10 @@ impl<'a> STF<'a> {
             PRIMARY_CATEGORY,
             CATEGORIES,
             RECOMMENDED_RETENTION,
+            SIGNATURE_ALGORITHM,
+            REVISION_SEQ,
+            REVOKED,
+            REVOKED_AT_MS,
         }
     }
 
@@ -3066,6 +3109,43 @@ impl<'a> STF<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<stfRetentionPolicy>(STF::VT_RECOMMENDED_RETENTION, Some(stfRetentionPolicy::ReplaceCurrent)).unwrap()}
     }
+
+    /// Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+    /// Absent means ed25519 for legacy listings.
+    #[inline]
+    pub fn SIGNATURE_ALGORITHM(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(STF::VT_SIGNATURE_ALGORITHM, None)}
+    }
+
+    /// Monotonically increasing revision sequence number for anti-rollback enforcement.
+    #[inline]
+    pub fn REVISION_SEQ(&self) -> u64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u64>(STF::VT_REVISION_SEQ, Some(0)).unwrap()}
+    }
+
+    /// True when this listing revision explicitly revokes/delists the offering.
+    #[inline]
+    pub fn REVOKED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(STF::VT_REVOKED, Some(false)).unwrap()}
+    }
+
+    /// Unix timestamp in milliseconds when the listing was revoked; 0 = not revoked.
+    #[inline]
+    pub fn REVOKED_AT_MS(&self) -> u64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u64>(STF::VT_REVOKED_AT_MS, Some(0)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for STF<'_> {
@@ -3104,6 +3184,10 @@ impl ::flatbuffers::Verifiable for STF<'_> {
             .visit_field::<capabilityClass>("PRIMARY_CATEGORY", Self::VT_PRIMARY_CATEGORY, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, capabilityClass>>>("CATEGORIES", Self::VT_CATEGORIES, false)?
             .visit_field::<stfRetentionPolicy>("RECOMMENDED_RETENTION", Self::VT_RECOMMENDED_RETENTION, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SIGNATURE_ALGORITHM", Self::VT_SIGNATURE_ALGORITHM, false)?
+            .visit_field::<u64>("REVISION_SEQ", Self::VT_REVISION_SEQ, false)?
+            .visit_field::<bool>("REVOKED", Self::VT_REVOKED, false)?
+            .visit_field::<u64>("REVOKED_AT_MS", Self::VT_REVOKED_AT_MS, false)?
             .finish();
         Ok(())
     }
@@ -3140,6 +3224,10 @@ pub struct STFArgs<'a> {
     pub PRIMARY_CATEGORY: capabilityClass,
     pub CATEGORIES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, capabilityClass>>>,
     pub RECOMMENDED_RETENTION: stfRetentionPolicy,
+    pub SIGNATURE_ALGORITHM: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub REVISION_SEQ: u64,
+    pub REVOKED: bool,
+    pub REVOKED_AT_MS: u64,
 }
 
 impl<'a> Default for STFArgs<'a> {
@@ -3176,6 +3264,10 @@ impl<'a> Default for STFArgs<'a> {
             PRIMARY_CATEGORY: capabilityClass::UNSPECIFIED,
             CATEGORIES: None,
             RECOMMENDED_RETENTION: stfRetentionPolicy::ReplaceCurrent,
+            SIGNATURE_ALGORITHM: None,
+            REVISION_SEQ: 0,
+            REVOKED: false,
+            REVOKED_AT_MS: 0,
         }
     }
 }
@@ -3337,6 +3429,26 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> STFBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_SIGNATURE_ALGORITHM(&mut self, SIGNATURE_ALGORITHM: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(STF::VT_SIGNATURE_ALGORITHM, SIGNATURE_ALGORITHM);
+    }
+
+    #[inline]
+    pub fn add_REVISION_SEQ(&mut self, REVISION_SEQ: u64) {
+        self.fbb_.push_slot::<u64>(STF::VT_REVISION_SEQ, REVISION_SEQ, 0);
+    }
+
+    #[inline]
+    pub fn add_REVOKED(&mut self, REVOKED: bool) {
+        self.fbb_.push_slot::<bool>(STF::VT_REVOKED, REVOKED, false);
+    }
+
+    #[inline]
+    pub fn add_REVOKED_AT_MS(&mut self, REVOKED_AT_MS: u64) {
+        self.fbb_.push_slot::<u64>(STF::VT_REVOKED_AT_MS, REVOKED_AT_MS, 0);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> STFBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         STFBuilder {
@@ -3388,6 +3500,10 @@ impl ::core::fmt::Debug for STF<'_> {
         ds.field("PRIMARY_CATEGORY", &self.PRIMARY_CATEGORY());
         ds.field("CATEGORIES", &self.CATEGORIES());
         ds.field("RECOMMENDED_RETENTION", &self.RECOMMENDED_RETENTION());
+        ds.field("SIGNATURE_ALGORITHM", &self.SIGNATURE_ALGORITHM());
+        ds.field("REVISION_SEQ", &self.REVISION_SEQ());
+        ds.field("REVOKED", &self.REVOKED());
+        ds.field("REVOKED_AT_MS", &self.REVOKED_AT_MS());
         ds.finish()
     }
 }
@@ -3425,6 +3541,10 @@ pub struct STFT {
     pub PRIMARY_CATEGORY: capabilityClass,
     pub CATEGORIES: Option<alloc::vec::Vec<capabilityClass>>,
     pub RECOMMENDED_RETENTION: stfRetentionPolicy,
+    pub SIGNATURE_ALGORITHM: Option<alloc::string::String>,
+    pub REVISION_SEQ: u64,
+    pub REVOKED: bool,
+    pub REVOKED_AT_MS: u64,
 }
 
 impl Default for STFT {
@@ -3460,6 +3580,10 @@ impl Default for STFT {
             PRIMARY_CATEGORY: capabilityClass::UNSPECIFIED,
             CATEGORIES: None,
             RECOMMENDED_RETENTION: stfRetentionPolicy::ReplaceCurrent,
+            SIGNATURE_ALGORITHM: None,
+            REVISION_SEQ: 0,
+            REVOKED: false,
+            REVOKED_AT_MS: 0,
         }
     }
 }
@@ -3540,6 +3664,12 @@ impl STFT {
             _fbb.create_vector(x)
         });
         let RECOMMENDED_RETENTION = self.RECOMMENDED_RETENTION;
+        let SIGNATURE_ALGORITHM = self.SIGNATURE_ALGORITHM.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let REVISION_SEQ = self.REVISION_SEQ;
+        let REVOKED = self.REVOKED;
+        let REVOKED_AT_MS = self.REVOKED_AT_MS;
         STF::create(_fbb, &STFArgs{
             LISTING_ID,
             PROVIDER_PEER_ID,
@@ -3571,6 +3701,10 @@ impl STFT {
             PRIMARY_CATEGORY,
             CATEGORIES,
             RECOMMENDED_RETENTION,
+            SIGNATURE_ALGORITHM,
+            REVISION_SEQ,
+            REVOKED,
+            REVOKED_AT_MS,
         })
     }
 }

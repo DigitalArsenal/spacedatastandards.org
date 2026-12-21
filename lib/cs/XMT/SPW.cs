@@ -89,6 +89,49 @@ public struct SPW : IFlatbufferObject
   public float F107_ADJ_LAST81 { get { int o = __p.__offset(64); return o != 0 ? __p.bb.GetFloat(o + __p.bb_pos) : (float)0.0f; } }
   /// Per-record source, provider, software, license terms and lineage.
   public PVN? PROVENANCE { get { int o = __p.__offset(66); return o != 0 ? (PVN?)(new PVN()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// What KP1 is. Not stated when unset.
+  public spwIndexDataType KP1_TYPE { get { int o = __p.__offset(68); return o != 0 ? (spwIndexDataType)__p.bb.GetSbyte(o + __p.bb_pos) : spwIndexDataType.NOT_STATED; } }
+  /// What KP2 is. Not stated when unset.
+  public spwIndexDataType KP2_TYPE { get { int o = __p.__offset(70); return o != 0 ? (spwIndexDataType)__p.bb.GetSbyte(o + __p.bb_pos) : spwIndexDataType.NOT_STATED; } }
+  /// What KP3 is. Not stated when unset.
+  public spwIndexDataType KP3_TYPE { get { int o = __p.__offset(72); return o != 0 ? (spwIndexDataType)__p.bb.GetSbyte(o + __p.bb_pos) : spwIndexDataType.NOT_STATED; } }
+  /// What KP4 is. Not stated when unset.
+  public spwIndexDataType KP4_TYPE { get { int o = __p.__offset(74); return o != 0 ? (spwIndexDataType)__p.bb.GetSbyte(o + __p.bb_pos) : spwIndexDataType.NOT_STATED; } }
+  /// What KP5 is. Not stated when unset.
+  public spwIndexDataType KP5_TYPE { get { int o = __p.__offset(76); return o != 0 ? (spwIndexDataType)__p.bb.GetSbyte(o + __p.bb_pos) : spwIndexDataType.NOT_STATED; } }
+  /// What KP6 is. Not stated when unset.
+  public spwIndexDataType KP6_TYPE { get { int o = __p.__offset(78); return o != 0 ? (spwIndexDataType)__p.bb.GetSbyte(o + __p.bb_pos) : spwIndexDataType.NOT_STATED; } }
+  /// What KP7 is. Not stated when unset.
+  public spwIndexDataType KP7_TYPE { get { int o = __p.__offset(80); return o != 0 ? (spwIndexDataType)__p.bb.GetSbyte(o + __p.bb_pos) : spwIndexDataType.NOT_STATED; } }
+  /// What KP8 is. Not stated when unset.
+  public spwIndexDataType KP8_TYPE { get { int o = __p.__offset(82); return o != 0 ? (spwIndexDataType)__p.bb.GetSbyte(o + __p.bb_pos) : spwIndexDataType.NOT_STATED; } }
+  /// What AP1 is. Not stated when unset.
+  public spwIndexDataType AP1_TYPE { get { int o = __p.__offset(84); return o != 0 ? (spwIndexDataType)__p.bb.GetSbyte(o + __p.bb_pos) : spwIndexDataType.NOT_STATED; } }
+  /// What AP2 is. Not stated when unset.
+  public spwIndexDataType AP2_TYPE { get { int o = __p.__offset(86); return o != 0 ? (spwIndexDataType)__p.bb.GetSbyte(o + __p.bb_pos) : spwIndexDataType.NOT_STATED; } }
+  /// What AP3 is. Not stated when unset.
+  public spwIndexDataType AP3_TYPE { get { int o = __p.__offset(88); return o != 0 ? (spwIndexDataType)__p.bb.GetSbyte(o + __p.bb_pos) : spwIndexDataType.NOT_STATED; } }
+  /// What AP4 is. Not stated when unset.
+  public spwIndexDataType AP4_TYPE { get { int o = __p.__offset(90); return o != 0 ? (spwIndexDataType)__p.bb.GetSbyte(o + __p.bb_pos) : spwIndexDataType.NOT_STATED; } }
+  /// What AP5 is. Not stated when unset.
+  public spwIndexDataType AP5_TYPE { get { int o = __p.__offset(92); return o != 0 ? (spwIndexDataType)__p.bb.GetSbyte(o + __p.bb_pos) : spwIndexDataType.NOT_STATED; } }
+  /// What AP6 is. Not stated when unset.
+  public spwIndexDataType AP6_TYPE { get { int o = __p.__offset(94); return o != 0 ? (spwIndexDataType)__p.bb.GetSbyte(o + __p.bb_pos) : spwIndexDataType.NOT_STATED; } }
+  /// What AP7 is. Not stated when unset.
+  public spwIndexDataType AP7_TYPE { get { int o = __p.__offset(96); return o != 0 ? (spwIndexDataType)__p.bb.GetSbyte(o + __p.bb_pos) : spwIndexDataType.NOT_STATED; } }
+  /// What AP8 is. Not stated when unset.
+  public spwIndexDataType AP8_TYPE { get { int o = __p.__offset(98); return o != 0 ? (spwIndexDataType)__p.bb.GetSbyte(o + __p.bb_pos) : spwIndexDataType.NOT_STATED; } }
+  /// What AP_AVG is. A daily Ap that is a forecast or a mean says so here.
+  /// KP_SUM has no type of its own: it is the sum of KP1..KP8 and is typed by them.
+  public spwIndexDataType AP_AVG_TYPE { get { int o = __p.__offset(100); return o != 0 ? (spwIndexDataType)__p.bb.GetSbyte(o + __p.bb_pos) : spwIndexDataType.NOT_STATED; } }
+  /// How many of the 81 days of the F107_*_CENTER81 window are measured
+  /// (F107_DATA_TYPE OBS or INT). Fewer than 81 means the mean includes
+  /// forecast or predicted flux; a day outside the lane is not counted.
+  /// -1: not stated.
+  public int F107_CENTER81_OBS_DAYS { get { int o = __p.__offset(102); return o != 0 ? __p.bb.GetInt(o + __p.bb_pos) : (int)-1; } }
+  /// How many of the 81 days of the F107_*_LAST81 window are measured
+  /// (F107_DATA_TYPE OBS or INT). -1: not stated.
+  public int F107_LAST81_OBS_DAYS { get { int o = __p.__offset(104); return o != 0 ? __p.bb.GetInt(o + __p.bb_pos) : (int)-1; } }
 
   public static Offset<SPW> CreateSPW(FlatBufferBuilder builder,
       StringOffset DATEOffset = default(StringOffset),
@@ -122,8 +165,29 @@ public struct SPW : IFlatbufferObject
       float F107_OBS_LAST81 = 0.0f,
       float F107_ADJ_CENTER81 = 0.0f,
       float F107_ADJ_LAST81 = 0.0f,
-      Offset<PVN> PROVENANCEOffset = default(Offset<PVN>)) {
-    builder.StartTable(32);
+      Offset<PVN> PROVENANCEOffset = default(Offset<PVN>),
+      spwIndexDataType KP1_TYPE = spwIndexDataType.NOT_STATED,
+      spwIndexDataType KP2_TYPE = spwIndexDataType.NOT_STATED,
+      spwIndexDataType KP3_TYPE = spwIndexDataType.NOT_STATED,
+      spwIndexDataType KP4_TYPE = spwIndexDataType.NOT_STATED,
+      spwIndexDataType KP5_TYPE = spwIndexDataType.NOT_STATED,
+      spwIndexDataType KP6_TYPE = spwIndexDataType.NOT_STATED,
+      spwIndexDataType KP7_TYPE = spwIndexDataType.NOT_STATED,
+      spwIndexDataType KP8_TYPE = spwIndexDataType.NOT_STATED,
+      spwIndexDataType AP1_TYPE = spwIndexDataType.NOT_STATED,
+      spwIndexDataType AP2_TYPE = spwIndexDataType.NOT_STATED,
+      spwIndexDataType AP3_TYPE = spwIndexDataType.NOT_STATED,
+      spwIndexDataType AP4_TYPE = spwIndexDataType.NOT_STATED,
+      spwIndexDataType AP5_TYPE = spwIndexDataType.NOT_STATED,
+      spwIndexDataType AP6_TYPE = spwIndexDataType.NOT_STATED,
+      spwIndexDataType AP7_TYPE = spwIndexDataType.NOT_STATED,
+      spwIndexDataType AP8_TYPE = spwIndexDataType.NOT_STATED,
+      spwIndexDataType AP_AVG_TYPE = spwIndexDataType.NOT_STATED,
+      int F107_CENTER81_OBS_DAYS = -1,
+      int F107_LAST81_OBS_DAYS = -1) {
+    builder.StartTable(51);
+    SPW.AddF107_LAST81_OBS_DAYS(builder, F107_LAST81_OBS_DAYS);
+    SPW.AddF107_CENTER81_OBS_DAYS(builder, F107_CENTER81_OBS_DAYS);
     SPW.AddPROVENANCE(builder, PROVENANCEOffset);
     SPW.AddF107_ADJ_LAST81(builder, F107_ADJ_LAST81);
     SPW.AddF107_ADJ_CENTER81(builder, F107_ADJ_CENTER81);
@@ -155,11 +219,28 @@ public struct SPW : IFlatbufferObject
     SPW.AddND(builder, ND);
     SPW.AddBSRN(builder, BSRN);
     SPW.AddDATE(builder, DATEOffset);
+    SPW.AddAP_AVG_TYPE(builder, AP_AVG_TYPE);
+    SPW.AddAP8_TYPE(builder, AP8_TYPE);
+    SPW.AddAP7_TYPE(builder, AP7_TYPE);
+    SPW.AddAP6_TYPE(builder, AP6_TYPE);
+    SPW.AddAP5_TYPE(builder, AP5_TYPE);
+    SPW.AddAP4_TYPE(builder, AP4_TYPE);
+    SPW.AddAP3_TYPE(builder, AP3_TYPE);
+    SPW.AddAP2_TYPE(builder, AP2_TYPE);
+    SPW.AddAP1_TYPE(builder, AP1_TYPE);
+    SPW.AddKP8_TYPE(builder, KP8_TYPE);
+    SPW.AddKP7_TYPE(builder, KP7_TYPE);
+    SPW.AddKP6_TYPE(builder, KP6_TYPE);
+    SPW.AddKP5_TYPE(builder, KP5_TYPE);
+    SPW.AddKP4_TYPE(builder, KP4_TYPE);
+    SPW.AddKP3_TYPE(builder, KP3_TYPE);
+    SPW.AddKP2_TYPE(builder, KP2_TYPE);
+    SPW.AddKP1_TYPE(builder, KP1_TYPE);
     SPW.AddF107_DATA_TYPE(builder, F107_DATA_TYPE);
     return SPW.EndSPW(builder);
   }
 
-  public static void StartSPW(FlatBufferBuilder builder) { builder.StartTable(32); }
+  public static void StartSPW(FlatBufferBuilder builder) { builder.StartTable(51); }
   public static void AddDATE(FlatBufferBuilder builder, StringOffset DATEOffset) { builder.AddOffset(0, DATEOffset.Value, 0); }
   public static void AddBSRN(FlatBufferBuilder builder, int BSRN) { builder.AddInt(1, BSRN, 0); }
   public static void AddND(FlatBufferBuilder builder, int ND) { builder.AddInt(2, ND, 0); }
@@ -192,6 +273,25 @@ public struct SPW : IFlatbufferObject
   public static void AddF107_ADJ_CENTER81(FlatBufferBuilder builder, float F107_ADJ_CENTER81) { builder.AddFloat(29, F107_ADJ_CENTER81, 0.0f); }
   public static void AddF107_ADJ_LAST81(FlatBufferBuilder builder, float F107_ADJ_LAST81) { builder.AddFloat(30, F107_ADJ_LAST81, 0.0f); }
   public static void AddPROVENANCE(FlatBufferBuilder builder, Offset<PVN> PROVENANCEOffset) { builder.AddOffset(31, PROVENANCEOffset.Value, 0); }
+  public static void AddKP1_TYPE(FlatBufferBuilder builder, spwIndexDataType KP1_TYPE) { builder.AddSbyte(32, (sbyte)KP1_TYPE, 0); }
+  public static void AddKP2_TYPE(FlatBufferBuilder builder, spwIndexDataType KP2_TYPE) { builder.AddSbyte(33, (sbyte)KP2_TYPE, 0); }
+  public static void AddKP3_TYPE(FlatBufferBuilder builder, spwIndexDataType KP3_TYPE) { builder.AddSbyte(34, (sbyte)KP3_TYPE, 0); }
+  public static void AddKP4_TYPE(FlatBufferBuilder builder, spwIndexDataType KP4_TYPE) { builder.AddSbyte(35, (sbyte)KP4_TYPE, 0); }
+  public static void AddKP5_TYPE(FlatBufferBuilder builder, spwIndexDataType KP5_TYPE) { builder.AddSbyte(36, (sbyte)KP5_TYPE, 0); }
+  public static void AddKP6_TYPE(FlatBufferBuilder builder, spwIndexDataType KP6_TYPE) { builder.AddSbyte(37, (sbyte)KP6_TYPE, 0); }
+  public static void AddKP7_TYPE(FlatBufferBuilder builder, spwIndexDataType KP7_TYPE) { builder.AddSbyte(38, (sbyte)KP7_TYPE, 0); }
+  public static void AddKP8_TYPE(FlatBufferBuilder builder, spwIndexDataType KP8_TYPE) { builder.AddSbyte(39, (sbyte)KP8_TYPE, 0); }
+  public static void AddAP1_TYPE(FlatBufferBuilder builder, spwIndexDataType AP1_TYPE) { builder.AddSbyte(40, (sbyte)AP1_TYPE, 0); }
+  public static void AddAP2_TYPE(FlatBufferBuilder builder, spwIndexDataType AP2_TYPE) { builder.AddSbyte(41, (sbyte)AP2_TYPE, 0); }
+  public static void AddAP3_TYPE(FlatBufferBuilder builder, spwIndexDataType AP3_TYPE) { builder.AddSbyte(42, (sbyte)AP3_TYPE, 0); }
+  public static void AddAP4_TYPE(FlatBufferBuilder builder, spwIndexDataType AP4_TYPE) { builder.AddSbyte(43, (sbyte)AP4_TYPE, 0); }
+  public static void AddAP5_TYPE(FlatBufferBuilder builder, spwIndexDataType AP5_TYPE) { builder.AddSbyte(44, (sbyte)AP5_TYPE, 0); }
+  public static void AddAP6_TYPE(FlatBufferBuilder builder, spwIndexDataType AP6_TYPE) { builder.AddSbyte(45, (sbyte)AP6_TYPE, 0); }
+  public static void AddAP7_TYPE(FlatBufferBuilder builder, spwIndexDataType AP7_TYPE) { builder.AddSbyte(46, (sbyte)AP7_TYPE, 0); }
+  public static void AddAP8_TYPE(FlatBufferBuilder builder, spwIndexDataType AP8_TYPE) { builder.AddSbyte(47, (sbyte)AP8_TYPE, 0); }
+  public static void AddAP_AVG_TYPE(FlatBufferBuilder builder, spwIndexDataType AP_AVG_TYPE) { builder.AddSbyte(48, (sbyte)AP_AVG_TYPE, 0); }
+  public static void AddF107_CENTER81_OBS_DAYS(FlatBufferBuilder builder, int F107_CENTER81_OBS_DAYS) { builder.AddInt(49, F107_CENTER81_OBS_DAYS, -1); }
+  public static void AddF107_LAST81_OBS_DAYS(FlatBufferBuilder builder, int F107_LAST81_OBS_DAYS) { builder.AddInt(50, F107_LAST81_OBS_DAYS, -1); }
   public static Offset<SPW> EndSPW(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<SPW>(o);
@@ -236,6 +336,25 @@ public struct SPW : IFlatbufferObject
     _o.F107_ADJ_CENTER81 = this.F107_ADJ_CENTER81;
     _o.F107_ADJ_LAST81 = this.F107_ADJ_LAST81;
     _o.PROVENANCE = this.PROVENANCE.HasValue ? this.PROVENANCE.Value.UnPack() : null;
+    _o.KP1_TYPE = this.KP1_TYPE;
+    _o.KP2_TYPE = this.KP2_TYPE;
+    _o.KP3_TYPE = this.KP3_TYPE;
+    _o.KP4_TYPE = this.KP4_TYPE;
+    _o.KP5_TYPE = this.KP5_TYPE;
+    _o.KP6_TYPE = this.KP6_TYPE;
+    _o.KP7_TYPE = this.KP7_TYPE;
+    _o.KP8_TYPE = this.KP8_TYPE;
+    _o.AP1_TYPE = this.AP1_TYPE;
+    _o.AP2_TYPE = this.AP2_TYPE;
+    _o.AP3_TYPE = this.AP3_TYPE;
+    _o.AP4_TYPE = this.AP4_TYPE;
+    _o.AP5_TYPE = this.AP5_TYPE;
+    _o.AP6_TYPE = this.AP6_TYPE;
+    _o.AP7_TYPE = this.AP7_TYPE;
+    _o.AP8_TYPE = this.AP8_TYPE;
+    _o.AP_AVG_TYPE = this.AP_AVG_TYPE;
+    _o.F107_CENTER81_OBS_DAYS = this.F107_CENTER81_OBS_DAYS;
+    _o.F107_LAST81_OBS_DAYS = this.F107_LAST81_OBS_DAYS;
   }
   public static Offset<SPW> Pack(FlatBufferBuilder builder, SPWT _o) {
     if (_o == null) return default(Offset<SPW>);
@@ -274,7 +393,26 @@ public struct SPW : IFlatbufferObject
       _o.F107_OBS_LAST81,
       _o.F107_ADJ_CENTER81,
       _o.F107_ADJ_LAST81,
-      _PROVENANCE);
+      _PROVENANCE,
+      _o.KP1_TYPE,
+      _o.KP2_TYPE,
+      _o.KP3_TYPE,
+      _o.KP4_TYPE,
+      _o.KP5_TYPE,
+      _o.KP6_TYPE,
+      _o.KP7_TYPE,
+      _o.KP8_TYPE,
+      _o.AP1_TYPE,
+      _o.AP2_TYPE,
+      _o.AP3_TYPE,
+      _o.AP4_TYPE,
+      _o.AP5_TYPE,
+      _o.AP6_TYPE,
+      _o.AP7_TYPE,
+      _o.AP8_TYPE,
+      _o.AP_AVG_TYPE,
+      _o.F107_CENTER81_OBS_DAYS,
+      _o.F107_LAST81_OBS_DAYS);
   }
 }
 
@@ -312,6 +450,25 @@ public class SPWT
   public float F107_ADJ_CENTER81 { get; set; }
   public float F107_ADJ_LAST81 { get; set; }
   public PVNT PROVENANCE { get; set; }
+  public spwIndexDataType KP1_TYPE { get; set; }
+  public spwIndexDataType KP2_TYPE { get; set; }
+  public spwIndexDataType KP3_TYPE { get; set; }
+  public spwIndexDataType KP4_TYPE { get; set; }
+  public spwIndexDataType KP5_TYPE { get; set; }
+  public spwIndexDataType KP6_TYPE { get; set; }
+  public spwIndexDataType KP7_TYPE { get; set; }
+  public spwIndexDataType KP8_TYPE { get; set; }
+  public spwIndexDataType AP1_TYPE { get; set; }
+  public spwIndexDataType AP2_TYPE { get; set; }
+  public spwIndexDataType AP3_TYPE { get; set; }
+  public spwIndexDataType AP4_TYPE { get; set; }
+  public spwIndexDataType AP5_TYPE { get; set; }
+  public spwIndexDataType AP6_TYPE { get; set; }
+  public spwIndexDataType AP7_TYPE { get; set; }
+  public spwIndexDataType AP8_TYPE { get; set; }
+  public spwIndexDataType AP_AVG_TYPE { get; set; }
+  public int F107_CENTER81_OBS_DAYS { get; set; }
+  public int F107_LAST81_OBS_DAYS { get; set; }
 
   public SPWT() {
     this.DATE = null;
@@ -346,6 +503,25 @@ public class SPWT
     this.F107_ADJ_CENTER81 = 0.0f;
     this.F107_ADJ_LAST81 = 0.0f;
     this.PROVENANCE = null;
+    this.KP1_TYPE = spwIndexDataType.NOT_STATED;
+    this.KP2_TYPE = spwIndexDataType.NOT_STATED;
+    this.KP3_TYPE = spwIndexDataType.NOT_STATED;
+    this.KP4_TYPE = spwIndexDataType.NOT_STATED;
+    this.KP5_TYPE = spwIndexDataType.NOT_STATED;
+    this.KP6_TYPE = spwIndexDataType.NOT_STATED;
+    this.KP7_TYPE = spwIndexDataType.NOT_STATED;
+    this.KP8_TYPE = spwIndexDataType.NOT_STATED;
+    this.AP1_TYPE = spwIndexDataType.NOT_STATED;
+    this.AP2_TYPE = spwIndexDataType.NOT_STATED;
+    this.AP3_TYPE = spwIndexDataType.NOT_STATED;
+    this.AP4_TYPE = spwIndexDataType.NOT_STATED;
+    this.AP5_TYPE = spwIndexDataType.NOT_STATED;
+    this.AP6_TYPE = spwIndexDataType.NOT_STATED;
+    this.AP7_TYPE = spwIndexDataType.NOT_STATED;
+    this.AP8_TYPE = spwIndexDataType.NOT_STATED;
+    this.AP_AVG_TYPE = spwIndexDataType.NOT_STATED;
+    this.F107_CENTER81_OBS_DAYS = -1;
+    this.F107_LAST81_OBS_DAYS = -1;
   }
   public static SPWT DeserializeFromBinary(byte[] fbBuffer) {
     return SPW.GetRootAsSPW(new ByteBuffer(fbBuffer)).UnPack();
@@ -395,6 +571,25 @@ static public class SPWVerify
       && verifier.VerifyField(tablePos, 62 /*F107_ADJ_CENTER81*/, 4 /*float*/, 4, false)
       && verifier.VerifyField(tablePos, 64 /*F107_ADJ_LAST81*/, 4 /*float*/, 4, false)
       && verifier.VerifyTable(tablePos, 66 /*PROVENANCE*/, PVNVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 68 /*KP1_TYPE*/, 1 /*spwIndexDataType*/, 1, false)
+      && verifier.VerifyField(tablePos, 70 /*KP2_TYPE*/, 1 /*spwIndexDataType*/, 1, false)
+      && verifier.VerifyField(tablePos, 72 /*KP3_TYPE*/, 1 /*spwIndexDataType*/, 1, false)
+      && verifier.VerifyField(tablePos, 74 /*KP4_TYPE*/, 1 /*spwIndexDataType*/, 1, false)
+      && verifier.VerifyField(tablePos, 76 /*KP5_TYPE*/, 1 /*spwIndexDataType*/, 1, false)
+      && verifier.VerifyField(tablePos, 78 /*KP6_TYPE*/, 1 /*spwIndexDataType*/, 1, false)
+      && verifier.VerifyField(tablePos, 80 /*KP7_TYPE*/, 1 /*spwIndexDataType*/, 1, false)
+      && verifier.VerifyField(tablePos, 82 /*KP8_TYPE*/, 1 /*spwIndexDataType*/, 1, false)
+      && verifier.VerifyField(tablePos, 84 /*AP1_TYPE*/, 1 /*spwIndexDataType*/, 1, false)
+      && verifier.VerifyField(tablePos, 86 /*AP2_TYPE*/, 1 /*spwIndexDataType*/, 1, false)
+      && verifier.VerifyField(tablePos, 88 /*AP3_TYPE*/, 1 /*spwIndexDataType*/, 1, false)
+      && verifier.VerifyField(tablePos, 90 /*AP4_TYPE*/, 1 /*spwIndexDataType*/, 1, false)
+      && verifier.VerifyField(tablePos, 92 /*AP5_TYPE*/, 1 /*spwIndexDataType*/, 1, false)
+      && verifier.VerifyField(tablePos, 94 /*AP6_TYPE*/, 1 /*spwIndexDataType*/, 1, false)
+      && verifier.VerifyField(tablePos, 96 /*AP7_TYPE*/, 1 /*spwIndexDataType*/, 1, false)
+      && verifier.VerifyField(tablePos, 98 /*AP8_TYPE*/, 1 /*spwIndexDataType*/, 1, false)
+      && verifier.VerifyField(tablePos, 100 /*AP_AVG_TYPE*/, 1 /*spwIndexDataType*/, 1, false)
+      && verifier.VerifyField(tablePos, 102 /*F107_CENTER81_OBS_DAYS*/, 4 /*int*/, 4, false)
+      && verifier.VerifyField(tablePos, 104 /*F107_LAST81_OBS_DAYS*/, 4 /*int*/, 4, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -10,6 +10,24 @@ pub enum TREOffset {}
 /// graph is a projection over the latest TRE records by EDGE_ID, with deleted
 /// records acting as tombstones. Implementations must still validate the
 /// projected graph for acyclicity before accepting it.
+///
+/// CANONICAL SIGNING PREIMAGE (normative, `PROVIDER_SIGNATURE` under
+/// `SIGNATURE_ALGORITHM`; absent algorithm means ed25519 for legacy records):
+///   Every producer and verifier (Go, JS/TS, WASM modules, wallet) MUST sign
+///   and verify the exact UTF-8 bytes:
+///     `"SDN-TRE-V1\n" || JCS(object)`
+///   where `JCS(object)` is the RFC 8785 canonical JSON serialization using
+///   exact IDL `UPPER_SNAKE_CASE` keys (excluding `PROVIDER_SIGNATURE`):
+///     - `EDGE_ID`, `TRUSTER_ID`, `TRUSTEE_ID`, `PROVIDER_PEER_ID`,
+///       `SIGNATURE_ALGORITHM`, `SCOPE`: Unicode-trimmed strings, omitted when empty.
+///     - `WEIGHT`: always included as an RFC 8785 finite JSON number in `[0, 1]`
+///       (NaN/Infinity MUST be rejected).
+///     - `UPDATED_AT`, `EXPIRES_AT_MS`, `REVISION_SEQ`: JSON integers when
+///       nonzero, omitted when `0`.
+///     - `DELETED`: JSON boolean `true` when `true`, omitted when `false`.
+///   Verifiers MUST reject expired records (`EXPIRES_AT_MS > 0 && now > EXPIRES_AT_MS`),
+///   replayed lower `REVISION_SEQ` values for the same `(EDGE_ID, SCOPE)`, and
+///   unknown `SIGNATURE_ALGORITHM` identifiers (fail-closed).
 #[derive(Copy, Clone, PartialEq)]
 pub struct TRE<'a> {
     pub _tab: ::flatbuffers::Table<'a>,
@@ -33,6 +51,10 @@ impl<'a> TRE<'a> {
     pub const VT_DELETED: ::flatbuffers::VOffsetT = 14;
     pub const VT_PROVIDER_PEER_ID: ::flatbuffers::VOffsetT = 16;
     pub const VT_PROVIDER_SIGNATURE: ::flatbuffers::VOffsetT = 18;
+    pub const VT_SIGNATURE_ALGORITHM: ::flatbuffers::VOffsetT = 20;
+    pub const VT_EXPIRES_AT_MS: ::flatbuffers::VOffsetT = 22;
+    pub const VT_REVISION_SEQ: ::flatbuffers::VOffsetT = 24;
+    pub const VT_SCOPE: ::flatbuffers::VOffsetT = 26;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -45,8 +67,12 @@ impl<'a> TRE<'a> {
         args: &'args TREArgs<'args>
     ) -> ::flatbuffers::WIPOffset<TRE<'bldr>> {
         let mut builder = TREBuilder::new(_fbb);
+        builder.add_REVISION_SEQ(args.REVISION_SEQ);
+        builder.add_EXPIRES_AT_MS(args.EXPIRES_AT_MS);
         builder.add_UPDATED_AT(args.UPDATED_AT);
         builder.add_WEIGHT(args.WEIGHT);
+        if let Some(x) = args.SCOPE { builder.add_SCOPE(x); }
+        if let Some(x) = args.SIGNATURE_ALGORITHM { builder.add_SIGNATURE_ALGORITHM(x); }
         if let Some(x) = args.PROVIDER_SIGNATURE { builder.add_PROVIDER_SIGNATURE(x); }
         if let Some(x) = args.PROVIDER_PEER_ID { builder.add_PROVIDER_PEER_ID(x); }
         if let Some(x) = args.TRUSTEE_ID { builder.add_TRUSTEE_ID(x); }
@@ -77,6 +103,14 @@ impl<'a> TRE<'a> {
         let PROVIDER_SIGNATURE = self.PROVIDER_SIGNATURE().map(|x| {
             x.into_iter().collect()
         });
+        let SIGNATURE_ALGORITHM = self.SIGNATURE_ALGORITHM().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let EXPIRES_AT_MS = self.EXPIRES_AT_MS();
+        let REVISION_SEQ = self.REVISION_SEQ();
+        let SCOPE = self.SCOPE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         TRET {
             EDGE_ID,
             TRUSTER_ID,
@@ -86,6 +120,10 @@ impl<'a> TRE<'a> {
             DELETED,
             PROVIDER_PEER_ID,
             PROVIDER_SIGNATURE,
+            SIGNATURE_ALGORITHM,
+            EXPIRES_AT_MS,
+            REVISION_SEQ,
+            SCOPE,
         }
     }
 
@@ -160,6 +198,45 @@ impl<'a> TRE<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, u8>>>(TRE::VT_PROVIDER_SIGNATURE, None)}
     }
+
+    /// Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519",
+    /// "ml-dsa-65"). Absent means ed25519 for legacy records.
+    #[inline]
+    pub fn SIGNATURE_ALGORITHM(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(TRE::VT_SIGNATURE_ALGORITHM, None)}
+    }
+
+    /// Unix timestamp in milliseconds after which this trust edge assertion
+    /// expires; 0 = no expiry stated.
+    #[inline]
+    pub fn EXPIRES_AT_MS(&self) -> u64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u64>(TRE::VT_EXPIRES_AT_MS, Some(0)).unwrap()}
+    }
+
+    /// Monotonically increasing revision sequence number for anti-rollback enforcement.
+    #[inline]
+    pub fn REVISION_SEQ(&self) -> u64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u64>(TRE::VT_REVISION_SEQ, Some(0)).unwrap()}
+    }
+
+    /// Trust domain / scope identifier this directed trust edge applies to;
+    /// empty = default global scope.
+    #[inline]
+    pub fn SCOPE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(TRE::VT_SCOPE, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for TRE<'_> {
@@ -176,6 +253,10 @@ impl ::flatbuffers::Verifiable for TRE<'_> {
             .visit_field::<bool>("DELETED", Self::VT_DELETED, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PROVIDER_PEER_ID", Self::VT_PROVIDER_PEER_ID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("PROVIDER_SIGNATURE", Self::VT_PROVIDER_SIGNATURE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SIGNATURE_ALGORITHM", Self::VT_SIGNATURE_ALGORITHM, false)?
+            .visit_field::<u64>("EXPIRES_AT_MS", Self::VT_EXPIRES_AT_MS, false)?
+            .visit_field::<u64>("REVISION_SEQ", Self::VT_REVISION_SEQ, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SCOPE", Self::VT_SCOPE, false)?
             .finish();
         Ok(())
     }
@@ -190,6 +271,10 @@ pub struct TREArgs<'a> {
     pub DELETED: bool,
     pub PROVIDER_PEER_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub PROVIDER_SIGNATURE: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
+    pub SIGNATURE_ALGORITHM: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub EXPIRES_AT_MS: u64,
+    pub REVISION_SEQ: u64,
+    pub SCOPE: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for TREArgs<'a> {
@@ -204,6 +289,10 @@ impl<'a> Default for TREArgs<'a> {
             DELETED: false,
             PROVIDER_PEER_ID: None,
             PROVIDER_SIGNATURE: None,
+            SIGNATURE_ALGORITHM: None,
+            EXPIRES_AT_MS: 0,
+            REVISION_SEQ: 0,
+            SCOPE: None,
         }
     }
 }
@@ -255,6 +344,26 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> TREBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_SIGNATURE_ALGORITHM(&mut self, SIGNATURE_ALGORITHM: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(TRE::VT_SIGNATURE_ALGORITHM, SIGNATURE_ALGORITHM);
+    }
+
+    #[inline]
+    pub fn add_EXPIRES_AT_MS(&mut self, EXPIRES_AT_MS: u64) {
+        self.fbb_.push_slot::<u64>(TRE::VT_EXPIRES_AT_MS, EXPIRES_AT_MS, 0);
+    }
+
+    #[inline]
+    pub fn add_REVISION_SEQ(&mut self, REVISION_SEQ: u64) {
+        self.fbb_.push_slot::<u64>(TRE::VT_REVISION_SEQ, REVISION_SEQ, 0);
+    }
+
+    #[inline]
+    pub fn add_SCOPE(&mut self, SCOPE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(TRE::VT_SCOPE, SCOPE);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> TREBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         TREBuilder {
@@ -283,6 +392,10 @@ impl ::core::fmt::Debug for TRE<'_> {
         ds.field("DELETED", &self.DELETED());
         ds.field("PROVIDER_PEER_ID", &self.PROVIDER_PEER_ID());
         ds.field("PROVIDER_SIGNATURE", &self.PROVIDER_SIGNATURE());
+        ds.field("SIGNATURE_ALGORITHM", &self.SIGNATURE_ALGORITHM());
+        ds.field("EXPIRES_AT_MS", &self.EXPIRES_AT_MS());
+        ds.field("REVISION_SEQ", &self.REVISION_SEQ());
+        ds.field("SCOPE", &self.SCOPE());
         ds.finish()
     }
 }
@@ -298,6 +411,10 @@ pub struct TRET {
     pub DELETED: bool,
     pub PROVIDER_PEER_ID: Option<alloc::string::String>,
     pub PROVIDER_SIGNATURE: Option<alloc::vec::Vec<u8>>,
+    pub SIGNATURE_ALGORITHM: Option<alloc::string::String>,
+    pub EXPIRES_AT_MS: u64,
+    pub REVISION_SEQ: u64,
+    pub SCOPE: Option<alloc::string::String>,
 }
 
 impl Default for TRET {
@@ -311,6 +428,10 @@ impl Default for TRET {
             DELETED: false,
             PROVIDER_PEER_ID: None,
             PROVIDER_SIGNATURE: None,
+            SIGNATURE_ALGORITHM: None,
+            EXPIRES_AT_MS: 0,
+            REVISION_SEQ: 0,
+            SCOPE: None,
         }
     }
 }
@@ -340,6 +461,14 @@ impl TRET {
         let PROVIDER_SIGNATURE = self.PROVIDER_SIGNATURE.as_ref().map(|x|{
             _fbb.create_vector(x)
         });
+        let SIGNATURE_ALGORITHM = self.SIGNATURE_ALGORITHM.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let EXPIRES_AT_MS = self.EXPIRES_AT_MS;
+        let REVISION_SEQ = self.REVISION_SEQ;
+        let SCOPE = self.SCOPE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         TRE::create(_fbb, &TREArgs{
             EDGE_ID,
             TRUSTER_ID,
@@ -349,6 +478,10 @@ impl TRET {
             DELETED,
             PROVIDER_PEER_ID,
             PROVIDER_SIGNATURE,
+            SIGNATURE_ALGORITHM,
+            EXPIRES_AT_MS,
+            REVISION_SEQ,
+            SCOPE,
         })
     }
 }

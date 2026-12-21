@@ -564,6 +564,80 @@ class QRP : Table() {
             val o = __offset(104)
             return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
         }
+    /**
+     * Authenticated binary routing tags and user-signed routing leases for
+     * account/home-node lookup requests and signed routing replies.
+     */
+    fun routingTags(j: Int) : QRPRoutingTag? = routingTags(QRPRoutingTag(), j)
+    fun routingTags(obj: QRPRoutingTag, j: Int) : QRPRoutingTag? {
+        val o = __offset(106)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val routingTagsLength : Int
+        get() {
+            val o = __offset(106); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * Random anti-replay challenge nonce bound into `SIGNATURE`.
+     */
+    fun nonce(j: Int) : UByte {
+        val o = __offset(108)
+        return if (o != 0) {
+            bb.get(__vector(o) + j * 1).toUByte()
+        } else {
+            0u
+        }
+    }
+    val nonceLength : Int
+        get() {
+            val o = __offset(108); return if (o != 0) __vector_len(o) else 0
+        }
+    val nonceAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(108, 1)
+    fun nonceInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 108, 1)
+    /**
+     * Unix timestamp in milliseconds after which this signed frame expires;
+     * 0 = no expiry stated.
+     */
+    val expiresAtMs : ULong
+        get() {
+            val o = __offset(110)
+            return if(o != 0) bb.getLong(o + bb_pos).toULong() else 0UL
+        }
+    /**
+     * Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+     */
+    val signatureAlgorithm : String?
+        get() {
+            val o = __offset(112)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val signatureAlgorithmAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(112, 1)
+    fun signatureAlgorithmInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 112, 1)
+    /**
+     * Cryptographic signature over the canonical QRP frame.
+     */
+    fun signature(j: Int) : UByte {
+        val o = __offset(114)
+        return if (o != 0) {
+            bb.get(__vector(o) + j * 1).toUByte()
+        } else {
+            0u
+        }
+    }
+    val signatureLength : Int
+        get() {
+            val o = __offset(114); return if (o != 0) __vector_len(o) else 0
+        }
+    val signatureAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(114, 1)
+    fun signatureInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 114, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsQRP(_bb: ByteBuffer): QRP = getRootAsQRP(_bb, QRP())
@@ -572,8 +646,9 @@ class QRP : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun QRPBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$QRP")
-        fun createQRP(builder: FlatBufferBuilder, kind: Byte, status: Byte, errorCodeOffset: Int, messageOffset: Int, retryAfterMs: UInt, schemaNameOffset: Int, fileIdentifierOffset: Int, sqlOffset: Int, searchOffset: Int, filtersOffset: Int, sortFieldOffset: Int, sortDesc: Boolean, providerIdOffset: Int, sourceNameOffset: Int, batchIdOffset: Int, producerPeerIdOffset: Int, originIdOffset: Int, fromEpochMs: Long, toEpochMs: Long, page: UInt, limit: UInt, cursorOffset: Int, nextCursorOffset: Int, recordCount: UInt, totalCount: ULong, scanned: ULong, stored: ULong, partial: Boolean, truncated: Boolean, asOfMs: Long, stale: Boolean, elapsedMs: UInt, generatedAtMs: Long, etagOffset: Int, cidOffset: Int, archiveIdOffset: Int, columnsOffset: Int, timeProfile: Byte, profileEpochMs: Long, representation: Byte, parametersOffset: Int, rowsOffset: Int, tablesOffset: Int, maxElapsedMs: UInt, maxRows: ULong, maxBytes: ULong, httpStatus: UShort, bodyRefToken: ULong, bodyRefSize: ULong, resumeCursorOffset: Int, follow: Boolean) : Int {
-            builder.startTable(51)
+        fun createQRP(builder: FlatBufferBuilder, kind: Byte, status: Byte, errorCodeOffset: Int, messageOffset: Int, retryAfterMs: UInt, schemaNameOffset: Int, fileIdentifierOffset: Int, sqlOffset: Int, searchOffset: Int, filtersOffset: Int, sortFieldOffset: Int, sortDesc: Boolean, providerIdOffset: Int, sourceNameOffset: Int, batchIdOffset: Int, producerPeerIdOffset: Int, originIdOffset: Int, fromEpochMs: Long, toEpochMs: Long, page: UInt, limit: UInt, cursorOffset: Int, nextCursorOffset: Int, recordCount: UInt, totalCount: ULong, scanned: ULong, stored: ULong, partial: Boolean, truncated: Boolean, asOfMs: Long, stale: Boolean, elapsedMs: UInt, generatedAtMs: Long, etagOffset: Int, cidOffset: Int, archiveIdOffset: Int, columnsOffset: Int, timeProfile: Byte, profileEpochMs: Long, representation: Byte, parametersOffset: Int, rowsOffset: Int, tablesOffset: Int, maxElapsedMs: UInt, maxRows: ULong, maxBytes: ULong, httpStatus: UShort, bodyRefToken: ULong, bodyRefSize: ULong, resumeCursorOffset: Int, follow: Boolean, routingTagsOffset: Int, nonceOffset: Int, expiresAtMs: ULong, signatureAlgorithmOffset: Int, signatureOffset: Int) : Int {
+            builder.startTable(56)
+            addEXPIRESATMS(builder, expiresAtMs)
             addBODYREFSIZE(builder, bodyRefSize)
             addBODYREFTOKEN(builder, bodyRefToken)
             addMAXBYTES(builder, maxBytes)
@@ -586,6 +661,10 @@ class QRP : Table() {
             addTOTALCOUNT(builder, totalCount)
             addTOEPOCHMS(builder, toEpochMs)
             addFROMEPOCHMS(builder, fromEpochMs)
+            addSIGNATURE(builder, signatureOffset)
+            addSIGNATUREALGORITHM(builder, signatureAlgorithmOffset)
+            addNONCE(builder, nonceOffset)
+            addROUTINGTAGS(builder, routingTagsOffset)
             addRESUMECURSOR(builder, resumeCursorOffset)
             addMAXELAPSEDMS(builder, maxElapsedMs)
             addTABLES(builder, tablesOffset)
@@ -627,7 +706,7 @@ class QRP : Table() {
             addKIND(builder, kind)
             return endQRP(builder)
         }
-        fun startQRP(builder: FlatBufferBuilder) = builder.startTable(51)
+        fun startQRP(builder: FlatBufferBuilder) = builder.startTable(56)
         fun addKIND(builder: FlatBufferBuilder, kind: Byte) = builder.addByte(0, kind, 0)
         fun addSTATUS(builder: FlatBufferBuilder, status: Byte) = builder.addByte(1, status, 0)
         fun addERRORCODE(builder: FlatBufferBuilder, errorCode: Int) = builder.addOffset(2, errorCode, 0)
@@ -719,6 +798,37 @@ class QRP : Table() {
         fun addBODYREFSIZE(builder: FlatBufferBuilder, bodyRefSize: ULong) = builder.addLong(48, bodyRefSize.toLong(), 0)
         fun addRESUMECURSOR(builder: FlatBufferBuilder, resumeCursor: Int) = builder.addOffset(49, resumeCursor, 0)
         fun addFOLLOW(builder: FlatBufferBuilder, follow: Boolean) = builder.addBoolean(50, follow, false)
+        fun addROUTINGTAGS(builder: FlatBufferBuilder, routingTags: Int) = builder.addOffset(51, routingTags, 0)
+        fun createRoutingTagsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startRoutingTagsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addNONCE(builder: FlatBufferBuilder, nonce: Int) = builder.addOffset(52, nonce, 0)
+        @kotlin.ExperimentalUnsignedTypes
+        fun createNonceVector(builder: FlatBufferBuilder, data: UByteArray) : Int {
+            builder.startVector(1, data.size, 1)
+            for (i in data.size - 1 downTo 0) {
+                builder.addByte(data[i].toByte())
+            }
+            return builder.endVector()
+        }
+        fun startNonceVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
+        fun addEXPIRESATMS(builder: FlatBufferBuilder, expiresAtMs: ULong) = builder.addLong(53, expiresAtMs.toLong(), 0)
+        fun addSIGNATUREALGORITHM(builder: FlatBufferBuilder, signatureAlgorithm: Int) = builder.addOffset(54, signatureAlgorithm, 0)
+        fun addSIGNATURE(builder: FlatBufferBuilder, signature: Int) = builder.addOffset(55, signature, 0)
+        @kotlin.ExperimentalUnsignedTypes
+        fun createSignatureVector(builder: FlatBufferBuilder, data: UByteArray) : Int {
+            builder.startVector(1, data.size, 1)
+            for (i in data.size - 1 downTo 0) {
+                builder.addByte(data[i].toByte())
+            }
+            return builder.endVector()
+        }
+        fun startSignatureVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
         fun endQRP(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

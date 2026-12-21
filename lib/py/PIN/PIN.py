@@ -61,8 +61,44 @@ class PIN(object):
             return self._tab.Get(flatbuffers.number_types.Uint64Flags, o + self._tab.Pos)
         return 0
 
+    # Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+    # PIN
+    def SIGNATURE_ALGORITHM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(8))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Cryptographic signature over the canonical pin policy record.
+    # PIN
+    def SIGNATURE(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(10))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Uint8Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 1))
+        return 0
+
+    # PIN
+    def SIGNATUREAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(10))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Uint8Flags, o)
+        return 0
+
+    # PIN
+    def SIGNATURELength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(10))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # PIN
+    def SIGNATUREIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(10))
+        return o == 0
+
 def PINStart(builder):
-    builder.StartObject(2)
+    builder.StartObject(4)
 
 def Start(builder):
     PINStart(builder)
@@ -91,6 +127,34 @@ def PINAddUPDATED_AT(builder, UPDATED_AT):
 def AddUPDATED_AT(builder, UPDATED_AT):
     PINAddUPDATED_AT(builder, UPDATED_AT)
 
+def PINAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM):
+    builder.PrependUOffsetTRelativeSlot(2, flatbuffers.number_types.UOffsetTFlags.py_type(SIGNATURE_ALGORITHM), 0)
+
+def AddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM):
+    PINAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM)
+
+def PINAddSIGNATURE(builder, SIGNATURE):
+    builder.PrependUOffsetTRelativeSlot(3, flatbuffers.number_types.UOffsetTFlags.py_type(SIGNATURE), 0)
+
+def AddSIGNATURE(builder, SIGNATURE):
+    PINAddSIGNATURE(builder, SIGNATURE)
+
+def PINStartSIGNATUREVector(builder, numElems):
+    return builder.StartVector(1, numElems, 1)
+
+def StartSIGNATUREVector(builder, numElems):
+    return PINStartSIGNATUREVector(builder, numElems)
+
+def PINCreateSIGNATUREVector(builder, data):
+    data = list(data)
+    builder.StartVector(1, len(data), 1)
+    for item in reversed(data):
+        builder.PrependUint8(item)
+    return builder.EndVector()
+
+def CreateSIGNATUREVector(builder, data):
+    return PINCreateSIGNATUREVector(builder, data)
+
 def PINEnd(builder):
     return builder.EndObject()
 
@@ -110,9 +174,13 @@ class PINT(object):
         self,
         RULES = None,
         UPDATED_AT = 0,
+        SIGNATURE_ALGORITHM = None,
+        SIGNATURE = None,
     ):
         self.RULES = RULES  # type: Optional[List[PINRule.PINRuleT]]
         self.UPDATED_AT = UPDATED_AT  # type: int
+        self.SIGNATURE_ALGORITHM = SIGNATURE_ALGORITHM  # type: Optional[str]
+        self.SIGNATURE = SIGNATURE  # type: Optional[List[int]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -144,6 +212,14 @@ class PINT(object):
                     pINRule_ = PINRule.PINRuleT.InitFromObj(PIN.RULES(i))
                     self.RULES.append(pINRule_)
         self.UPDATED_AT = PIN.UPDATED_AT()
+        self.SIGNATURE_ALGORITHM = PIN.SIGNATURE_ALGORITHM()
+        if not PIN.SIGNATUREIsNone():
+            if np is None:
+                self.SIGNATURE = []
+                for i in range(PIN.SIGNATURELength()):
+                    self.SIGNATURE.append(PIN.SIGNATURE(i))
+            else:
+                self.SIGNATURE = PIN.SIGNATUREAsNumpy()
 
     # PINT
     def Pack(self, builder):
@@ -155,9 +231,23 @@ class PINT(object):
             for i in reversed(range(len(self.RULES))):
                 builder.PrependUOffsetTRelative(RULESlist[i])
             RULES = builder.EndVector()
+        if self.SIGNATURE_ALGORITHM is not None:
+            SIGNATURE_ALGORITHM = builder.CreateString(self.SIGNATURE_ALGORITHM)
+        if self.SIGNATURE is not None:
+            if np is not None and type(self.SIGNATURE) is np.ndarray:
+                SIGNATURE = builder.CreateNumpyVector(self.SIGNATURE)
+            else:
+                PINStartSIGNATUREVector(builder, len(self.SIGNATURE))
+                for i in reversed(range(len(self.SIGNATURE))):
+                    builder.PrependUint8(self.SIGNATURE[i])
+                SIGNATURE = builder.EndVector()
         PINStart(builder)
         if self.RULES is not None:
             PINAddRULES(builder, RULES)
         PINAddUPDATED_AT(builder, self.UPDATED_AT)
+        if self.SIGNATURE_ALGORITHM is not None:
+            PINAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM)
+        if self.SIGNATURE is not None:
+            PINAddSIGNATURE(builder, SIGNATURE)
         PIN = PINEnd(builder)
         return PIN

@@ -9,43 +9,63 @@ type paymentMethod int8
 
 const (
 	/// Ethereum cryptocurrency
-	paymentMethodCrypto_ETH  paymentMethod = 0
+	paymentMethodCrypto_ETH      paymentMethod = 0
 	/// Solana cryptocurrency
-	paymentMethodCrypto_SOL  paymentMethod = 1
+	paymentMethodCrypto_SOL      paymentMethod = 1
 	/// Bitcoin cryptocurrency
-	paymentMethodCrypto_BTC  paymentMethod = 2
+	paymentMethodCrypto_BTC      paymentMethod = 2
 	/// Internal SDN credits system
-	paymentMethodSDN_Credits paymentMethod = 3
+	paymentMethodSDN_Credits     paymentMethod = 3
 	/// Fiat payment via Stripe
-	paymentMethodFiat_Stripe paymentMethod = 4
+	paymentMethodFiat_Stripe     paymentMethod = 4
 	/// Free/open data
-	paymentMethodFree        paymentMethod = 5
+	paymentMethodFree            paymentMethod = 5
 	/// Usage-based billing settled after metered delivery
-	paymentMethodUsageBased  paymentMethod = 6
+	paymentMethodUsageBased      paymentMethod = 6
 	/// Enterprise/offline invoicing
-	paymentMethodEnterprise  paymentMethod = 7
+	paymentMethodEnterprise      paymentMethod = 7
+	/// Fiat payment via Apple Pay (strictly Gateway Token Mode)
+	paymentMethodFiat_ApplePay   paymentMethod = 8
+	/// Fiat payment via Google Pay (strictly Gateway Token Mode)
+	paymentMethodFiat_GooglePay  paymentMethod = 9
+	/// Fiat payment via Samsung Pay (strictly Gateway Token Mode)
+	paymentMethodFiat_SamsungPay paymentMethod = 10
+	/// Fiat payment via PayPal (strictly Gateway Token Mode)
+	paymentMethodFiat_PayPal     paymentMethod = 11
+	/// Fiat payment via tokenized payment card (strictly Gateway Token Mode)
+	paymentMethodFiat_Card       paymentMethod = 12
 )
 
 var EnumNamespaymentMethod = map[paymentMethod]string{
-	paymentMethodCrypto_ETH:  "Crypto_ETH",
-	paymentMethodCrypto_SOL:  "Crypto_SOL",
-	paymentMethodCrypto_BTC:  "Crypto_BTC",
-	paymentMethodSDN_Credits: "SDN_Credits",
-	paymentMethodFiat_Stripe: "Fiat_Stripe",
-	paymentMethodFree:        "Free",
-	paymentMethodUsageBased:  "UsageBased",
-	paymentMethodEnterprise:  "Enterprise",
+	paymentMethodCrypto_ETH:      "Crypto_ETH",
+	paymentMethodCrypto_SOL:      "Crypto_SOL",
+	paymentMethodCrypto_BTC:      "Crypto_BTC",
+	paymentMethodSDN_Credits:     "SDN_Credits",
+	paymentMethodFiat_Stripe:     "Fiat_Stripe",
+	paymentMethodFree:            "Free",
+	paymentMethodUsageBased:      "UsageBased",
+	paymentMethodEnterprise:      "Enterprise",
+	paymentMethodFiat_ApplePay:   "Fiat_ApplePay",
+	paymentMethodFiat_GooglePay:  "Fiat_GooglePay",
+	paymentMethodFiat_SamsungPay: "Fiat_SamsungPay",
+	paymentMethodFiat_PayPal:     "Fiat_PayPal",
+	paymentMethodFiat_Card:       "Fiat_Card",
 }
 
 var EnumValuespaymentMethod = map[string]paymentMethod{
-	"Crypto_ETH":  paymentMethodCrypto_ETH,
-	"Crypto_SOL":  paymentMethodCrypto_SOL,
-	"Crypto_BTC":  paymentMethodCrypto_BTC,
-	"SDN_Credits": paymentMethodSDN_Credits,
-	"Fiat_Stripe": paymentMethodFiat_Stripe,
-	"Free":        paymentMethodFree,
-	"UsageBased":  paymentMethodUsageBased,
-	"Enterprise":  paymentMethodEnterprise,
+	"Crypto_ETH":      paymentMethodCrypto_ETH,
+	"Crypto_SOL":      paymentMethodCrypto_SOL,
+	"Crypto_BTC":      paymentMethodCrypto_BTC,
+	"SDN_Credits":     paymentMethodSDN_Credits,
+	"Fiat_Stripe":     paymentMethodFiat_Stripe,
+	"Free":            paymentMethodFree,
+	"UsageBased":      paymentMethodUsageBased,
+	"Enterprise":      paymentMethodEnterprise,
+	"Fiat_ApplePay":   paymentMethodFiat_ApplePay,
+	"Fiat_GooglePay":  paymentMethodFiat_GooglePay,
+	"Fiat_SamsungPay": paymentMethodFiat_SamsungPay,
+	"Fiat_PayPal":     paymentMethodFiat_PayPal,
+	"Fiat_Card":       paymentMethodFiat_Card,
 }
 
 func (v paymentMethod) String() string {

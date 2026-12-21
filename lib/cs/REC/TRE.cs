@@ -12,6 +12,24 @@ using global::Google.FlatBuffers;
 /// graph is a projection over the latest TRE records by EDGE_ID, with deleted
 /// records acting as tombstones. Implementations must still validate the
 /// projected graph for acyclicity before accepting it.
+///
+/// CANONICAL SIGNING PREIMAGE (normative, `PROVIDER_SIGNATURE` under
+/// `SIGNATURE_ALGORITHM`; absent algorithm means ed25519 for legacy records):
+///   Every producer and verifier (Go, JS/TS, WASM modules, wallet) MUST sign
+///   and verify the exact UTF-8 bytes:
+///     `"SDN-TRE-V1\n" || JCS(object)`
+///   where `JCS(object)` is the RFC 8785 canonical JSON serialization using
+///   exact IDL `UPPER_SNAKE_CASE` keys (excluding `PROVIDER_SIGNATURE`):
+///     - `EDGE_ID`, `TRUSTER_ID`, `TRUSTEE_ID`, `PROVIDER_PEER_ID`,
+///       `SIGNATURE_ALGORITHM`, `SCOPE`: Unicode-trimmed strings, omitted when empty.
+///     - `WEIGHT`: always included as an RFC 8785 finite JSON number in `[0, 1]`
+///       (NaN/Infinity MUST be rejected).
+///     - `UPDATED_AT`, `EXPIRES_AT_MS`, `REVISION_SEQ`: JSON integers when
+///       nonzero, omitted when `0`.
+///     - `DELETED`: JSON boolean `true` when `true`, omitted when `false`.
+///   Verifiers MUST reject expired records (`EXPIRES_AT_MS > 0 && now > EXPIRES_AT_MS`),
+///   replayed lower `REVISION_SEQ` values for the same `(EDGE_ID, SCOPE)`, and
+///   unknown `SIGNATURE_ALGORITHM` identifiers (fail-closed).
 public struct TRE : IFlatbufferObject
 {
   private Table __p;
@@ -71,6 +89,29 @@ public struct TRE : IFlatbufferObject
   public ArraySegment<byte>? GetPROVIDER_SIGNATUREBytes() { return __p.__vector_as_arraysegment(18); }
 #endif
   public byte[] GetPROVIDER_SIGNATUREArray() { return __p.__vector_as_array<byte>(18); }
+  /// Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519",
+  /// "ml-dsa-65"). Absent means ed25519 for legacy records.
+  public string SIGNATURE_ALGORITHM { get { int o = __p.__offset(20); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSIGNATURE_ALGORITHMBytes() { return __p.__vector_as_span<byte>(20, 1); }
+#else
+  public ArraySegment<byte>? GetSIGNATURE_ALGORITHMBytes() { return __p.__vector_as_arraysegment(20); }
+#endif
+  public byte[] GetSIGNATURE_ALGORITHMArray() { return __p.__vector_as_array<byte>(20); }
+  /// Unix timestamp in milliseconds after which this trust edge assertion
+  /// expires; 0 = no expiry stated.
+  public ulong EXPIRES_AT_MS { get { int o = __p.__offset(22); return o != 0 ? __p.bb.GetUlong(o + __p.bb_pos) : (ulong)0; } }
+  /// Monotonically increasing revision sequence number for anti-rollback enforcement.
+  public ulong REVISION_SEQ { get { int o = __p.__offset(24); return o != 0 ? __p.bb.GetUlong(o + __p.bb_pos) : (ulong)0; } }
+  /// Trust domain / scope identifier this directed trust edge applies to;
+  /// empty = default global scope.
+  public string SCOPE { get { int o = __p.__offset(26); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSCOPEBytes() { return __p.__vector_as_span<byte>(26, 1); }
+#else
+  public ArraySegment<byte>? GetSCOPEBytes() { return __p.__vector_as_arraysegment(26); }
+#endif
+  public byte[] GetSCOPEArray() { return __p.__vector_as_array<byte>(26); }
 
   public static Offset<TRE> CreateTRE(FlatBufferBuilder builder,
       StringOffset EDGE_IDOffset = default(StringOffset),
@@ -80,10 +121,18 @@ public struct TRE : IFlatbufferObject
       ulong UPDATED_AT = 0,
       bool DELETED = false,
       StringOffset PROVIDER_PEER_IDOffset = default(StringOffset),
-      VectorOffset PROVIDER_SIGNATUREOffset = default(VectorOffset)) {
-    builder.StartTable(8);
+      VectorOffset PROVIDER_SIGNATUREOffset = default(VectorOffset),
+      StringOffset SIGNATURE_ALGORITHMOffset = default(StringOffset),
+      ulong EXPIRES_AT_MS = 0,
+      ulong REVISION_SEQ = 0,
+      StringOffset SCOPEOffset = default(StringOffset)) {
+    builder.StartTable(12);
+    TRE.AddREVISION_SEQ(builder, REVISION_SEQ);
+    TRE.AddEXPIRES_AT_MS(builder, EXPIRES_AT_MS);
     TRE.AddUPDATED_AT(builder, UPDATED_AT);
     TRE.AddWEIGHT(builder, WEIGHT);
+    TRE.AddSCOPE(builder, SCOPEOffset);
+    TRE.AddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHMOffset);
     TRE.AddPROVIDER_SIGNATURE(builder, PROVIDER_SIGNATUREOffset);
     TRE.AddPROVIDER_PEER_ID(builder, PROVIDER_PEER_IDOffset);
     TRE.AddTRUSTEE_ID(builder, TRUSTEE_IDOffset);
@@ -93,7 +142,7 @@ public struct TRE : IFlatbufferObject
     return TRE.EndTRE(builder);
   }
 
-  public static void StartTRE(FlatBufferBuilder builder) { builder.StartTable(8); }
+  public static void StartTRE(FlatBufferBuilder builder) { builder.StartTable(12); }
   public static void AddEDGE_ID(FlatBufferBuilder builder, StringOffset EDGE_IDOffset) { builder.AddOffset(0, EDGE_IDOffset.Value, 0); }
   public static void AddTRUSTER_ID(FlatBufferBuilder builder, StringOffset TRUSTER_IDOffset) { builder.AddOffset(1, TRUSTER_IDOffset.Value, 0); }
   public static void AddTRUSTEE_ID(FlatBufferBuilder builder, StringOffset TRUSTEE_IDOffset) { builder.AddOffset(2, TRUSTEE_IDOffset.Value, 0); }
@@ -107,6 +156,10 @@ public struct TRE : IFlatbufferObject
   public static VectorOffset CreatePROVIDER_SIGNATUREVectorBlock(FlatBufferBuilder builder, ArraySegment<byte> data) { builder.StartVector(1, data.Count, 1); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreatePROVIDER_SIGNATUREVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<byte>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartPROVIDER_SIGNATUREVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
+  public static void AddSIGNATURE_ALGORITHM(FlatBufferBuilder builder, StringOffset SIGNATURE_ALGORITHMOffset) { builder.AddOffset(8, SIGNATURE_ALGORITHMOffset.Value, 0); }
+  public static void AddEXPIRES_AT_MS(FlatBufferBuilder builder, ulong EXPIRES_AT_MS) { builder.AddUlong(9, EXPIRES_AT_MS, 0); }
+  public static void AddREVISION_SEQ(FlatBufferBuilder builder, ulong REVISION_SEQ) { builder.AddUlong(10, REVISION_SEQ, 0); }
+  public static void AddSCOPE(FlatBufferBuilder builder, StringOffset SCOPEOffset) { builder.AddOffset(11, SCOPEOffset.Value, 0); }
   public static Offset<TRE> EndTRE(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 6);  // TRUSTER_ID
@@ -130,6 +183,10 @@ public struct TRE : IFlatbufferObject
     _o.PROVIDER_PEER_ID = this.PROVIDER_PEER_ID;
     _o.PROVIDER_SIGNATURE = new List<byte>();
     for (var _j = 0; _j < this.PROVIDER_SIGNATURELength; ++_j) {_o.PROVIDER_SIGNATURE.Add(this.PROVIDER_SIGNATURE(_j));}
+    _o.SIGNATURE_ALGORITHM = this.SIGNATURE_ALGORITHM;
+    _o.EXPIRES_AT_MS = this.EXPIRES_AT_MS;
+    _o.REVISION_SEQ = this.REVISION_SEQ;
+    _o.SCOPE = this.SCOPE;
   }
   public static Offset<TRE> Pack(FlatBufferBuilder builder, TRET _o) {
     if (_o == null) return default(Offset<TRE>);
@@ -142,6 +199,8 @@ public struct TRE : IFlatbufferObject
       var __PROVIDER_SIGNATURE = _o.PROVIDER_SIGNATURE.ToArray();
       _PROVIDER_SIGNATURE = CreatePROVIDER_SIGNATUREVector(builder, __PROVIDER_SIGNATURE);
     }
+    var _SIGNATURE_ALGORITHM = _o.SIGNATURE_ALGORITHM == null ? default(StringOffset) : builder.CreateString(_o.SIGNATURE_ALGORITHM);
+    var _SCOPE = _o.SCOPE == null ? default(StringOffset) : builder.CreateString(_o.SCOPE);
     return CreateTRE(
       builder,
       _EDGE_ID,
@@ -151,7 +210,11 @@ public struct TRE : IFlatbufferObject
       _o.UPDATED_AT,
       _o.DELETED,
       _PROVIDER_PEER_ID,
-      _PROVIDER_SIGNATURE);
+      _PROVIDER_SIGNATURE,
+      _SIGNATURE_ALGORITHM,
+      _o.EXPIRES_AT_MS,
+      _o.REVISION_SEQ,
+      _SCOPE);
   }
 }
 
@@ -165,6 +228,10 @@ public class TRET
   public bool DELETED { get; set; }
   public string PROVIDER_PEER_ID { get; set; }
   public List<byte> PROVIDER_SIGNATURE { get; set; }
+  public string SIGNATURE_ALGORITHM { get; set; }
+  public ulong EXPIRES_AT_MS { get; set; }
+  public ulong REVISION_SEQ { get; set; }
+  public string SCOPE { get; set; }
 
   public TRET() {
     this.EDGE_ID = null;
@@ -175,6 +242,10 @@ public class TRET
     this.DELETED = false;
     this.PROVIDER_PEER_ID = null;
     this.PROVIDER_SIGNATURE = null;
+    this.SIGNATURE_ALGORITHM = null;
+    this.EXPIRES_AT_MS = 0;
+    this.REVISION_SEQ = 0;
+    this.SCOPE = null;
   }
   public static TRET DeserializeFromBinary(byte[] fbBuffer) {
     return TRE.GetRootAsTRE(new ByteBuffer(fbBuffer)).UnPack();
@@ -200,6 +271,10 @@ static public class TREVerify
       && verifier.VerifyField(tablePos, 14 /*DELETED*/, 1 /*bool*/, 1, false)
       && verifier.VerifyString(tablePos, 16 /*PROVIDER_PEER_ID*/, false)
       && verifier.VerifyVectorOfData(tablePos, 18 /*PROVIDER_SIGNATURE*/, 1 /*byte*/, false)
+      && verifier.VerifyString(tablePos, 20 /*SIGNATURE_ALGORITHM*/, false)
+      && verifier.VerifyField(tablePos, 22 /*EXPIRES_AT_MS*/, 8 /*ulong*/, 8, false)
+      && verifier.VerifyField(tablePos, 24 /*REVISION_SEQ*/, 8 /*ulong*/, 8, false)
+      && verifier.VerifyString(tablePos, 26 /*SCOPE*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

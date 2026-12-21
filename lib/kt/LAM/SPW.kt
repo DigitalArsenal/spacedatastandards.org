@@ -295,6 +295,163 @@ class SPW : Table() {
             null
         }
     }
+    /**
+     * What KP1 is. Not stated when unset.
+     */
+    val kp1Type : Byte
+        get() {
+            val o = __offset(68)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * What KP2 is. Not stated when unset.
+     */
+    val kp2Type : Byte
+        get() {
+            val o = __offset(70)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * What KP3 is. Not stated when unset.
+     */
+    val kp3Type : Byte
+        get() {
+            val o = __offset(72)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * What KP4 is. Not stated when unset.
+     */
+    val kp4Type : Byte
+        get() {
+            val o = __offset(74)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * What KP5 is. Not stated when unset.
+     */
+    val kp5Type : Byte
+        get() {
+            val o = __offset(76)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * What KP6 is. Not stated when unset.
+     */
+    val kp6Type : Byte
+        get() {
+            val o = __offset(78)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * What KP7 is. Not stated when unset.
+     */
+    val kp7Type : Byte
+        get() {
+            val o = __offset(80)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * What KP8 is. Not stated when unset.
+     */
+    val kp8Type : Byte
+        get() {
+            val o = __offset(82)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * What AP1 is. Not stated when unset.
+     */
+    val ap1Type : Byte
+        get() {
+            val o = __offset(84)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * What AP2 is. Not stated when unset.
+     */
+    val ap2Type : Byte
+        get() {
+            val o = __offset(86)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * What AP3 is. Not stated when unset.
+     */
+    val ap3Type : Byte
+        get() {
+            val o = __offset(88)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * What AP4 is. Not stated when unset.
+     */
+    val ap4Type : Byte
+        get() {
+            val o = __offset(90)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * What AP5 is. Not stated when unset.
+     */
+    val ap5Type : Byte
+        get() {
+            val o = __offset(92)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * What AP6 is. Not stated when unset.
+     */
+    val ap6Type : Byte
+        get() {
+            val o = __offset(94)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * What AP7 is. Not stated when unset.
+     */
+    val ap7Type : Byte
+        get() {
+            val o = __offset(96)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * What AP8 is. Not stated when unset.
+     */
+    val ap8Type : Byte
+        get() {
+            val o = __offset(98)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * What AP_AVG is. A daily Ap that is a forecast or a mean says so here.
+     * KP_SUM has no type of its own: it is the sum of KP1..KP8 and is typed by them.
+     */
+    val apAvgType : Byte
+        get() {
+            val o = __offset(100)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * How many of the 81 days of the F107_*_CENTER81 window are measured
+     * (F107_DATA_TYPE OBS or INT). Fewer than 81 means the mean includes
+     * forecast or predicted flux; a day outside the lane is not counted.
+     * -1: not stated.
+     */
+    val f107Center81ObsDays : Int
+        get() {
+            val o = __offset(102)
+            return if(o != 0) bb.getInt(o + bb_pos) else -1
+        }
+    /**
+     * How many of the 81 days of the F107_*_LAST81 window are measured
+     * (F107_DATA_TYPE OBS or INT). -1: not stated.
+     */
+    val f107Last81ObsDays : Int
+        get() {
+            val o = __offset(104)
+            return if(o != 0) bb.getInt(o + bb_pos) else -1
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSPW(_bb: ByteBuffer): SPW = getRootAsSPW(_bb, SPW())
@@ -303,8 +460,10 @@ class SPW : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun SPWBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$SPW")
-        fun createSPW(builder: FlatBufferBuilder, dateOffset: Int, bsrn: Int, nd: Int, kp1: Int, kp2: Int, kp3: Int, kp4: Int, kp5: Int, kp6: Int, kp7: Int, kp8: Int, kpSum: Int, ap1: Int, ap2: Int, ap3: Int, ap4: Int, ap5: Int, ap6: Int, ap7: Int, ap8: Int, apAvg: Int, cp: Float, c9: Int, isn: Int, f107Obs: Float, f107Adj: Float, f107DataType: Byte, f107ObsCenter81: Float, f107ObsLast81: Float, f107AdjCenter81: Float, f107AdjLast81: Float, provenanceOffset: Int) : Int {
-            builder.startTable(32)
+        fun createSPW(builder: FlatBufferBuilder, dateOffset: Int, bsrn: Int, nd: Int, kp1: Int, kp2: Int, kp3: Int, kp4: Int, kp5: Int, kp6: Int, kp7: Int, kp8: Int, kpSum: Int, ap1: Int, ap2: Int, ap3: Int, ap4: Int, ap5: Int, ap6: Int, ap7: Int, ap8: Int, apAvg: Int, cp: Float, c9: Int, isn: Int, f107Obs: Float, f107Adj: Float, f107DataType: Byte, f107ObsCenter81: Float, f107ObsLast81: Float, f107AdjCenter81: Float, f107AdjLast81: Float, provenanceOffset: Int, kp1Type: Byte, kp2Type: Byte, kp3Type: Byte, kp4Type: Byte, kp5Type: Byte, kp6Type: Byte, kp7Type: Byte, kp8Type: Byte, ap1Type: Byte, ap2Type: Byte, ap3Type: Byte, ap4Type: Byte, ap5Type: Byte, ap6Type: Byte, ap7Type: Byte, ap8Type: Byte, apAvgType: Byte, f107Center81ObsDays: Int, f107Last81ObsDays: Int) : Int {
+            builder.startTable(51)
+            addF107LAST81OBSDAYS(builder, f107Last81ObsDays)
+            addF107CENTER81OBSDAYS(builder, f107Center81ObsDays)
             addPROVENANCE(builder, provenanceOffset)
             addF107ADJLAST81(builder, f107AdjLast81)
             addF107ADJCENTER81(builder, f107AdjCenter81)
@@ -336,10 +495,27 @@ class SPW : Table() {
             addND(builder, nd)
             addBSRN(builder, bsrn)
             addDATE(builder, dateOffset)
+            addAPAVGTYPE(builder, apAvgType)
+            addAP8TYPE(builder, ap8Type)
+            addAP7TYPE(builder, ap7Type)
+            addAP6TYPE(builder, ap6Type)
+            addAP5TYPE(builder, ap5Type)
+            addAP4TYPE(builder, ap4Type)
+            addAP3TYPE(builder, ap3Type)
+            addAP2TYPE(builder, ap2Type)
+            addAP1TYPE(builder, ap1Type)
+            addKP8TYPE(builder, kp8Type)
+            addKP7TYPE(builder, kp7Type)
+            addKP6TYPE(builder, kp6Type)
+            addKP5TYPE(builder, kp5Type)
+            addKP4TYPE(builder, kp4Type)
+            addKP3TYPE(builder, kp3Type)
+            addKP2TYPE(builder, kp2Type)
+            addKP1TYPE(builder, kp1Type)
             addF107DATATYPE(builder, f107DataType)
             return endSPW(builder)
         }
-        fun startSPW(builder: FlatBufferBuilder) = builder.startTable(32)
+        fun startSPW(builder: FlatBufferBuilder) = builder.startTable(51)
         fun addDATE(builder: FlatBufferBuilder, date: Int) = builder.addOffset(0, date, 0)
         fun addBSRN(builder: FlatBufferBuilder, bsrn: Int) = builder.addInt(1, bsrn, 0)
         fun addND(builder: FlatBufferBuilder, nd: Int) = builder.addInt(2, nd, 0)
@@ -372,6 +548,25 @@ class SPW : Table() {
         fun addF107ADJCENTER81(builder: FlatBufferBuilder, f107AdjCenter81: Float) = builder.addFloat(29, f107AdjCenter81, 0.0)
         fun addF107ADJLAST81(builder: FlatBufferBuilder, f107AdjLast81: Float) = builder.addFloat(30, f107AdjLast81, 0.0)
         fun addPROVENANCE(builder: FlatBufferBuilder, provenance: Int) = builder.addOffset(31, provenance, 0)
+        fun addKP1TYPE(builder: FlatBufferBuilder, kp1Type: Byte) = builder.addByte(32, kp1Type, 0)
+        fun addKP2TYPE(builder: FlatBufferBuilder, kp2Type: Byte) = builder.addByte(33, kp2Type, 0)
+        fun addKP3TYPE(builder: FlatBufferBuilder, kp3Type: Byte) = builder.addByte(34, kp3Type, 0)
+        fun addKP4TYPE(builder: FlatBufferBuilder, kp4Type: Byte) = builder.addByte(35, kp4Type, 0)
+        fun addKP5TYPE(builder: FlatBufferBuilder, kp5Type: Byte) = builder.addByte(36, kp5Type, 0)
+        fun addKP6TYPE(builder: FlatBufferBuilder, kp6Type: Byte) = builder.addByte(37, kp6Type, 0)
+        fun addKP7TYPE(builder: FlatBufferBuilder, kp7Type: Byte) = builder.addByte(38, kp7Type, 0)
+        fun addKP8TYPE(builder: FlatBufferBuilder, kp8Type: Byte) = builder.addByte(39, kp8Type, 0)
+        fun addAP1TYPE(builder: FlatBufferBuilder, ap1Type: Byte) = builder.addByte(40, ap1Type, 0)
+        fun addAP2TYPE(builder: FlatBufferBuilder, ap2Type: Byte) = builder.addByte(41, ap2Type, 0)
+        fun addAP3TYPE(builder: FlatBufferBuilder, ap3Type: Byte) = builder.addByte(42, ap3Type, 0)
+        fun addAP4TYPE(builder: FlatBufferBuilder, ap4Type: Byte) = builder.addByte(43, ap4Type, 0)
+        fun addAP5TYPE(builder: FlatBufferBuilder, ap5Type: Byte) = builder.addByte(44, ap5Type, 0)
+        fun addAP6TYPE(builder: FlatBufferBuilder, ap6Type: Byte) = builder.addByte(45, ap6Type, 0)
+        fun addAP7TYPE(builder: FlatBufferBuilder, ap7Type: Byte) = builder.addByte(46, ap7Type, 0)
+        fun addAP8TYPE(builder: FlatBufferBuilder, ap8Type: Byte) = builder.addByte(47, ap8Type, 0)
+        fun addAPAVGTYPE(builder: FlatBufferBuilder, apAvgType: Byte) = builder.addByte(48, apAvgType, 0)
+        fun addF107CENTER81OBSDAYS(builder: FlatBufferBuilder, f107Center81ObsDays: Int) = builder.addInt(49, f107Center81ObsDays, -1)
+        fun addF107LAST81OBSDAYS(builder: FlatBufferBuilder, f107Last81ObsDays: Int) = builder.addInt(50, f107Last81ObsDays, -1)
         fun endSPW(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

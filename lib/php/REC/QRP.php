@@ -548,22 +548,117 @@ class QRP extends Table
         return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
     }
 
+    /// Authenticated binary routing tags and user-signed routing leases for
+    /// account/home-node lookup requests and signed routing replies.
+    /**
+     * @returnVectorOffset
+     */
+    public function getROUTING_TAGS($j)
+    {
+        $o = $this->__offset(106);
+        $obj = new QRPRoutingTag();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getROUTING_TAGSLength()
+    {
+        $o = $this->__offset(106);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Random anti-replay challenge nonce bound into `SIGNATURE`.
+    /**
+     * @param int offset
+     * @return byte
+     */
+    public function getNONCE($j)
+    {
+        $o = $this->__offset(108);
+        return $o != 0 ? $this->bb->getByte($this->__vector($o) + $j * 1) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getNONCELength()
+    {
+        $o = $this->__offset(108);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /**
+     * @return string
+     */
+    public function getNONCEBytes()
+    {
+        return $this->__vector_as_bytes(108);
+    }
+
+    /// Unix timestamp in milliseconds after which this signed frame expires;
+    /// 0 = no expiry stated.
+    /**
+     * @return ulong
+     */
+    public function getEXPIRES_AT_MS()
+    {
+        $o = $this->__offset(110);
+        return $o != 0 ? $this->bb->getUlong($o + $this->bb_pos) : 0;
+    }
+
+    /// Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+    public function getSIGNATURE_ALGORITHM()
+    {
+        $o = $this->__offset(112);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Cryptographic signature over the canonical QRP frame.
+    /**
+     * @param int offset
+     * @return byte
+     */
+    public function getSIGNATURE($j)
+    {
+        $o = $this->__offset(114);
+        return $o != 0 ? $this->bb->getByte($this->__vector($o) + $j * 1) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getSIGNATURELength()
+    {
+        $o = $this->__offset(114);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /**
+     * @return string
+     */
+    public function getSIGNATUREBytes()
+    {
+        return $this->__vector_as_bytes(114);
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startQRP(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(51);
+        $builder->StartObject(56);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return QRP
      */
-    public static function createQRP(FlatBufferBuilder $builder, $KIND, $STATUS, $ERROR_CODE, $MESSAGE, $RETRY_AFTER_MS, $SCHEMA_NAME, $FILE_IDENTIFIER, $SQL, $SEARCH, $FILTERS, $SORT_FIELD, $SORT_DESC, $PROVIDER_ID, $SOURCE_NAME, $BATCH_ID, $PRODUCER_PEER_ID, $ORIGIN_ID, $FROM_EPOCH_MS, $TO_EPOCH_MS, $PAGE, $LIMIT, $CURSOR, $NEXT_CURSOR, $RECORD_COUNT, $TOTAL_COUNT, $SCANNED, $STORED, $PARTIAL, $TRUNCATED, $AS_OF_MS, $STALE, $ELAPSED_MS, $GENERATED_AT_MS, $ETAG, $CID, $ARCHIVE_ID, $COLUMNS, $TIME_PROFILE, $PROFILE_EPOCH_MS, $REPRESENTATION, $PARAMETERS, $ROWS, $TABLES, $MAX_ELAPSED_MS, $MAX_ROWS, $MAX_BYTES, $HTTP_STATUS, $BODY_REF_TOKEN, $BODY_REF_SIZE, $RESUME_CURSOR, $FOLLOW)
+    public static function createQRP(FlatBufferBuilder $builder, $KIND, $STATUS, $ERROR_CODE, $MESSAGE, $RETRY_AFTER_MS, $SCHEMA_NAME, $FILE_IDENTIFIER, $SQL, $SEARCH, $FILTERS, $SORT_FIELD, $SORT_DESC, $PROVIDER_ID, $SOURCE_NAME, $BATCH_ID, $PRODUCER_PEER_ID, $ORIGIN_ID, $FROM_EPOCH_MS, $TO_EPOCH_MS, $PAGE, $LIMIT, $CURSOR, $NEXT_CURSOR, $RECORD_COUNT, $TOTAL_COUNT, $SCANNED, $STORED, $PARTIAL, $TRUNCATED, $AS_OF_MS, $STALE, $ELAPSED_MS, $GENERATED_AT_MS, $ETAG, $CID, $ARCHIVE_ID, $COLUMNS, $TIME_PROFILE, $PROFILE_EPOCH_MS, $REPRESENTATION, $PARAMETERS, $ROWS, $TABLES, $MAX_ELAPSED_MS, $MAX_ROWS, $MAX_BYTES, $HTTP_STATUS, $BODY_REF_TOKEN, $BODY_REF_SIZE, $RESUME_CURSOR, $FOLLOW, $ROUTING_TAGS, $NONCE, $EXPIRES_AT_MS, $SIGNATURE_ALGORITHM, $SIGNATURE)
     {
-        $builder->startObject(51);
+        $builder->startObject(56);
         self::addKIND($builder, $KIND);
         self::addSTATUS($builder, $STATUS);
         self::addERROR_CODE($builder, $ERROR_CODE);
@@ -615,6 +710,11 @@ class QRP extends Table
         self::addBODY_REF_SIZE($builder, $BODY_REF_SIZE);
         self::addRESUME_CURSOR($builder, $RESUME_CURSOR);
         self::addFOLLOW($builder, $FOLLOW);
+        self::addROUTING_TAGS($builder, $ROUTING_TAGS);
+        self::addNONCE($builder, $NONCE);
+        self::addEXPIRES_AT_MS($builder, $EXPIRES_AT_MS);
+        self::addSIGNATURE_ALGORITHM($builder, $SIGNATURE_ALGORITHM);
+        self::addSIGNATURE($builder, $SIGNATURE);
         $o = $builder->endObject();
         return $o;
     }
@@ -1247,6 +1347,128 @@ class QRP extends Table
     public static function addFOLLOW(FlatBufferBuilder $builder, $FOLLOW)
     {
         $builder->addBoolX(50, $FOLLOW, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addROUTING_TAGS(FlatBufferBuilder $builder, $ROUTING_TAGS)
+    {
+        $builder->addOffsetX(51, $ROUTING_TAGS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createROUTING_TAGSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startROUTING_TAGSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addNONCE(FlatBufferBuilder $builder, $NONCE)
+    {
+        $builder->addOffsetX(52, $NONCE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createNONCEVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(1, count($data), 1);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putByte($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startNONCEVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(1, $numElems, 1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param ulong
+     * @return void
+     */
+    public static function addEXPIRES_AT_MS(FlatBufferBuilder $builder, $EXPIRES_AT_MS)
+    {
+        $builder->addUlongX(53, $EXPIRES_AT_MS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSIGNATURE_ALGORITHM(FlatBufferBuilder $builder, $SIGNATURE_ALGORITHM)
+    {
+        $builder->addOffsetX(54, $SIGNATURE_ALGORITHM, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addSIGNATURE(FlatBufferBuilder $builder, $SIGNATURE)
+    {
+        $builder->addOffsetX(55, $SIGNATURE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createSIGNATUREVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(1, count($data), 1);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putByte($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startSIGNATUREVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(1, $numElems, 1);
     }
 
     /**

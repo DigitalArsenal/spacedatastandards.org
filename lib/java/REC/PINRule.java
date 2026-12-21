@@ -50,6 +50,14 @@ public final class PINRule extends com.google.flatbuffers.Table {
    * Bytes the node holds pinned under the rule.
    */
   public long PINNED_BYTES() { int o = __offset(14); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  /**
+   * Optional pin time-to-live in seconds; 0 = no automatic expiry.
+   */
+  public long TTL_SECONDS() { int o = __offset(16); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  /**
+   * Optional maximum pinned byte quota for this rule; 0 = unbounded.
+   */
+  public long MAX_BYTES() { int o = __offset(18); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
 
   public static int createPINRule(FlatBufferBuilder builder,
       int CLASS,
@@ -57,8 +65,12 @@ public final class PINRule extends com.google.flatbuffers.Table {
       boolean ENABLED,
       boolean LOCKED,
       long PINNED_ROOTS,
-      long PINNED_BYTES) {
-    builder.startTable(6);
+      long PINNED_BYTES,
+      long TTL_SECONDS,
+      long MAX_BYTES) {
+    builder.startTable(8);
+    PINRule.addMaxBytes(builder, MAX_BYTES);
+    PINRule.addTtlSeconds(builder, TTL_SECONDS);
     PINRule.addPinnedBytes(builder, PINNED_BYTES);
     PINRule.addPinnedRoots(builder, PINNED_ROOTS);
     PINRule.addFeed(builder, FEEDOffset);
@@ -68,13 +80,15 @@ public final class PINRule extends com.google.flatbuffers.Table {
     return PINRule.endPINRule(builder);
   }
 
-  public static void startPINRule(FlatBufferBuilder builder) { builder.startTable(6); }
+  public static void startPINRule(FlatBufferBuilder builder) { builder.startTable(8); }
   public static void addClass(FlatBufferBuilder builder, int CLASS) { builder.addByte(0, (byte) CLASS, (byte) 0); }
   public static void addFeed(FlatBufferBuilder builder, int FEEDOffset) { builder.addOffset(1, FEEDOffset, 0); }
   public static void addEnabled(FlatBufferBuilder builder, boolean ENABLED) { builder.addBoolean(2, ENABLED, false); }
   public static void addLocked(FlatBufferBuilder builder, boolean LOCKED) { builder.addBoolean(3, LOCKED, false); }
   public static void addPinnedRoots(FlatBufferBuilder builder, long PINNED_ROOTS) { builder.addLong(4, PINNED_ROOTS, 0L); }
   public static void addPinnedBytes(FlatBufferBuilder builder, long PINNED_BYTES) { builder.addLong(5, PINNED_BYTES, 0L); }
+  public static void addTtlSeconds(FlatBufferBuilder builder, long TTL_SECONDS) { builder.addLong(6, TTL_SECONDS, 0L); }
+  public static void addMaxBytes(FlatBufferBuilder builder, long MAX_BYTES) { builder.addLong(7, MAX_BYTES, 0L); }
   public static int endPINRule(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

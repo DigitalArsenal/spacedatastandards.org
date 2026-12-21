@@ -212,6 +212,35 @@ public struct PUR : IFlatbufferObject
   public ArraySegment<byte>? GetPROVIDER_SIGNATUREBytes() { return __p.__vector_as_arraysegment(66); }
 #endif
   public byte[] GetPROVIDER_SIGNATUREArray() { return __p.__vector_as_array<byte>(66); }
+  /// Payment gateway / processor identifier (e.g., "stripe", "adyen", "paypal")
+  /// for Gateway Token Mode fiat settlement.
+  public string PAYMENT_PROVIDER_ID { get { int o = __p.__offset(68); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetPAYMENT_PROVIDER_IDBytes() { return __p.__vector_as_span<byte>(68, 1); }
+#else
+  public ArraySegment<byte>? GetPAYMENT_PROVIDER_IDBytes() { return __p.__vector_as_arraysegment(68); }
+#endif
+  public byte[] GetPAYMENT_PROVIDER_IDArray() { return __p.__vector_as_array<byte>(68); }
+  /// Signature algorithm that produced `BUYER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+  /// Absent means ed25519 for legacy purchase requests.
+  public string BUYER_SIGNATURE_ALGORITHM { get { int o = __p.__offset(70); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetBUYER_SIGNATURE_ALGORITHMBytes() { return __p.__vector_as_span<byte>(70, 1); }
+#else
+  public ArraySegment<byte>? GetBUYER_SIGNATURE_ALGORITHMBytes() { return __p.__vector_as_arraysegment(70); }
+#endif
+  public byte[] GetBUYER_SIGNATURE_ALGORITHMArray() { return __p.__vector_as_array<byte>(70); }
+  /// Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+  /// Absent means ed25519 for legacy purchase responses.
+  public string PROVIDER_SIGNATURE_ALGORITHM { get { int o = __p.__offset(72); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetPROVIDER_SIGNATURE_ALGORITHMBytes() { return __p.__vector_as_span<byte>(72, 1); }
+#else
+  public ArraySegment<byte>? GetPROVIDER_SIGNATURE_ALGORITHMBytes() { return __p.__vector_as_arraysegment(72); }
+#endif
+  public byte[] GetPROVIDER_SIGNATURE_ALGORITHMArray() { return __p.__vector_as_array<byte>(72); }
+  /// Monotonically increasing revision sequence number for anti-rollback enforcement.
+  public ulong REVISION_SEQ { get { int o = __p.__offset(74); return o != 0 ? __p.bb.GetUlong(o + __p.bb_pos) : (ulong)0; } }
 
   public static Offset<PUR> CreatePUR(FlatBufferBuilder builder,
       StringOffset REQUEST_IDOffset = default(StringOffset),
@@ -245,8 +274,13 @@ public struct PUR : IFlatbufferObject
       ulong PROVIDER_ACKNOWLEDGED_AT = 0,
       StringOffset PREFERRED_DELIVERY_METHODOffset = default(StringOffset),
       StringOffset WEBHOOK_URLOffset = default(StringOffset),
-      VectorOffset PROVIDER_SIGNATUREOffset = default(VectorOffset)) {
-    builder.StartTable(32);
+      VectorOffset PROVIDER_SIGNATUREOffset = default(VectorOffset),
+      StringOffset PAYMENT_PROVIDER_IDOffset = default(StringOffset),
+      StringOffset BUYER_SIGNATURE_ALGORITHMOffset = default(StringOffset),
+      StringOffset PROVIDER_SIGNATURE_ALGORITHMOffset = default(StringOffset),
+      ulong REVISION_SEQ = 0) {
+    builder.StartTable(36);
+    PUR.AddREVISION_SEQ(builder, REVISION_SEQ);
     PUR.AddPROVIDER_ACKNOWLEDGED_AT(builder, PROVIDER_ACKNOWLEDGED_AT);
     PUR.AddGRANT_ISSUED_AT(builder, GRANT_ISSUED_AT);
     PUR.AddPAYMENT_CONFIRMED_AT(builder, PAYMENT_CONFIRMED_AT);
@@ -256,6 +290,9 @@ public struct PUR : IFlatbufferObject
     PUR.AddCONFIRMATION_BLOCK(builder, CONFIRMATION_BLOCK);
     PUR.AddTIMESTAMP(builder, TIMESTAMP);
     PUR.AddPAYMENT_AMOUNT(builder, PAYMENT_AMOUNT);
+    PUR.AddPROVIDER_SIGNATURE_ALGORITHM(builder, PROVIDER_SIGNATURE_ALGORITHMOffset);
+    PUR.AddBUYER_SIGNATURE_ALGORITHM(builder, BUYER_SIGNATURE_ALGORITHMOffset);
+    PUR.AddPAYMENT_PROVIDER_ID(builder, PAYMENT_PROVIDER_IDOffset);
     PUR.AddPROVIDER_SIGNATURE(builder, PROVIDER_SIGNATUREOffset);
     PUR.AddWEBHOOK_URL(builder, WEBHOOK_URLOffset);
     PUR.AddPREFERRED_DELIVERY_METHOD(builder, PREFERRED_DELIVERY_METHODOffset);
@@ -282,7 +319,7 @@ public struct PUR : IFlatbufferObject
     return PUR.EndPUR(builder);
   }
 
-  public static void StartPUR(FlatBufferBuilder builder) { builder.StartTable(32); }
+  public static void StartPUR(FlatBufferBuilder builder) { builder.StartTable(36); }
   public static void AddREQUEST_ID(FlatBufferBuilder builder, StringOffset REQUEST_IDOffset) { builder.AddOffset(0, REQUEST_IDOffset.Value, 0); }
   public static void AddLISTING_ID(FlatBufferBuilder builder, StringOffset LISTING_IDOffset) { builder.AddOffset(1, LISTING_IDOffset.Value, 0); }
   public static void AddTIER_NAME(FlatBufferBuilder builder, StringOffset TIER_NAMEOffset) { builder.AddOffset(2, TIER_NAMEOffset.Value, 0); }
@@ -330,6 +367,10 @@ public struct PUR : IFlatbufferObject
   public static VectorOffset CreatePROVIDER_SIGNATUREVectorBlock(FlatBufferBuilder builder, ArraySegment<byte> data) { builder.StartVector(1, data.Count, 1); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreatePROVIDER_SIGNATUREVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<byte>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartPROVIDER_SIGNATUREVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
+  public static void AddPAYMENT_PROVIDER_ID(FlatBufferBuilder builder, StringOffset PAYMENT_PROVIDER_IDOffset) { builder.AddOffset(32, PAYMENT_PROVIDER_IDOffset.Value, 0); }
+  public static void AddBUYER_SIGNATURE_ALGORITHM(FlatBufferBuilder builder, StringOffset BUYER_SIGNATURE_ALGORITHMOffset) { builder.AddOffset(33, BUYER_SIGNATURE_ALGORITHMOffset.Value, 0); }
+  public static void AddPROVIDER_SIGNATURE_ALGORITHM(FlatBufferBuilder builder, StringOffset PROVIDER_SIGNATURE_ALGORITHMOffset) { builder.AddOffset(34, PROVIDER_SIGNATURE_ALGORITHMOffset.Value, 0); }
+  public static void AddREVISION_SEQ(FlatBufferBuilder builder, ulong REVISION_SEQ) { builder.AddUlong(35, REVISION_SEQ, 0); }
   public static Offset<PUR> EndPUR(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // REQUEST_ID
@@ -381,6 +422,10 @@ public struct PUR : IFlatbufferObject
     _o.WEBHOOK_URL = this.WEBHOOK_URL;
     _o.PROVIDER_SIGNATURE = new List<byte>();
     for (var _j = 0; _j < this.PROVIDER_SIGNATURELength; ++_j) {_o.PROVIDER_SIGNATURE.Add(this.PROVIDER_SIGNATURE(_j));}
+    _o.PAYMENT_PROVIDER_ID = this.PAYMENT_PROVIDER_ID;
+    _o.BUYER_SIGNATURE_ALGORITHM = this.BUYER_SIGNATURE_ALGORITHM;
+    _o.PROVIDER_SIGNATURE_ALGORITHM = this.PROVIDER_SIGNATURE_ALGORITHM;
+    _o.REVISION_SEQ = this.REVISION_SEQ;
   }
   public static Offset<PUR> Pack(FlatBufferBuilder builder, PURT _o) {
     if (_o == null) return default(Offset<PUR>);
@@ -417,6 +462,9 @@ public struct PUR : IFlatbufferObject
       var __PROVIDER_SIGNATURE = _o.PROVIDER_SIGNATURE.ToArray();
       _PROVIDER_SIGNATURE = CreatePROVIDER_SIGNATUREVector(builder, __PROVIDER_SIGNATURE);
     }
+    var _PAYMENT_PROVIDER_ID = _o.PAYMENT_PROVIDER_ID == null ? default(StringOffset) : builder.CreateString(_o.PAYMENT_PROVIDER_ID);
+    var _BUYER_SIGNATURE_ALGORITHM = _o.BUYER_SIGNATURE_ALGORITHM == null ? default(StringOffset) : builder.CreateString(_o.BUYER_SIGNATURE_ALGORITHM);
+    var _PROVIDER_SIGNATURE_ALGORITHM = _o.PROVIDER_SIGNATURE_ALGORITHM == null ? default(StringOffset) : builder.CreateString(_o.PROVIDER_SIGNATURE_ALGORITHM);
     return CreatePUR(
       builder,
       _REQUEST_ID,
@@ -450,7 +498,11 @@ public struct PUR : IFlatbufferObject
       _o.PROVIDER_ACKNOWLEDGED_AT,
       _PREFERRED_DELIVERY_METHOD,
       _WEBHOOK_URL,
-      _PROVIDER_SIGNATURE);
+      _PROVIDER_SIGNATURE,
+      _PAYMENT_PROVIDER_ID,
+      _BUYER_SIGNATURE_ALGORITHM,
+      _PROVIDER_SIGNATURE_ALGORITHM,
+      _o.REVISION_SEQ);
   }
 }
 
@@ -488,6 +540,10 @@ public class PURT
   public string PREFERRED_DELIVERY_METHOD { get; set; }
   public string WEBHOOK_URL { get; set; }
   public List<byte> PROVIDER_SIGNATURE { get; set; }
+  public string PAYMENT_PROVIDER_ID { get; set; }
+  public string BUYER_SIGNATURE_ALGORITHM { get; set; }
+  public string PROVIDER_SIGNATURE_ALGORITHM { get; set; }
+  public ulong REVISION_SEQ { get; set; }
 
   public PURT() {
     this.REQUEST_ID = null;
@@ -522,6 +578,10 @@ public class PURT
     this.PREFERRED_DELIVERY_METHOD = null;
     this.WEBHOOK_URL = null;
     this.PROVIDER_SIGNATURE = null;
+    this.PAYMENT_PROVIDER_ID = null;
+    this.BUYER_SIGNATURE_ALGORITHM = null;
+    this.PROVIDER_SIGNATURE_ALGORITHM = null;
+    this.REVISION_SEQ = 0;
   }
   public static PURT DeserializeFromBinary(byte[] fbBuffer) {
     return PUR.GetRootAsPUR(new ByteBuffer(fbBuffer)).UnPack();
@@ -571,6 +631,10 @@ static public class PURVerify
       && verifier.VerifyString(tablePos, 62 /*PREFERRED_DELIVERY_METHOD*/, false)
       && verifier.VerifyString(tablePos, 64 /*WEBHOOK_URL*/, false)
       && verifier.VerifyVectorOfData(tablePos, 66 /*PROVIDER_SIGNATURE*/, 1 /*byte*/, false)
+      && verifier.VerifyString(tablePos, 68 /*PAYMENT_PROVIDER_ID*/, false)
+      && verifier.VerifyString(tablePos, 70 /*BUYER_SIGNATURE_ALGORITHM*/, false)
+      && verifier.VerifyString(tablePos, 72 /*PROVIDER_SIGNATURE_ALGORITHM*/, false)
+      && verifier.VerifyField(tablePos, 74 /*REVISION_SEQ*/, 8 /*ulong*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

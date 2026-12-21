@@ -361,22 +361,56 @@ class PUR extends Table
         return $this->__vector_as_bytes(66);
     }
 
+    /// Payment gateway / processor identifier (e.g., "stripe", "adyen", "paypal")
+    /// for Gateway Token Mode fiat settlement.
+    public function getPAYMENT_PROVIDER_ID()
+    {
+        $o = $this->__offset(68);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Signature algorithm that produced `BUYER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+    /// Absent means ed25519 for legacy purchase requests.
+    public function getBUYER_SIGNATURE_ALGORITHM()
+    {
+        $o = $this->__offset(70);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+    /// Absent means ed25519 for legacy purchase responses.
+    public function getPROVIDER_SIGNATURE_ALGORITHM()
+    {
+        $o = $this->__offset(72);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Monotonically increasing revision sequence number for anti-rollback enforcement.
+    /**
+     * @return ulong
+     */
+    public function getREVISION_SEQ()
+    {
+        $o = $this->__offset(74);
+        return $o != 0 ? $this->bb->getUlong($o + $this->bb_pos) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPUR(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(32);
+        $builder->StartObject(36);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return PUR
      */
-    public static function createPUR(FlatBufferBuilder $builder, $REQUEST_ID, $LISTING_ID, $TIER_NAME, $BUYER_PEER_ID, $BUYER_ENCRYPTION_PUBKEY, $PAYMENT_METHOD, $PAYMENT_AMOUNT, $PAYMENT_CURRENCY, $PAYMENT_TX_HASH, $PAYMENT_CHAIN, $PAYMENT_REFERENCE, $BUYER_SIGNATURE, $TIMESTAMP, $KEY_ALGORITHM, $BUYER_EMAIL, $SENDER_ADDRESS, $CONFIRMATION_BLOCK, $PAYMENT_INTENT_ID, $CREDITS_TRANSACTION_ID, $STATUS, $STATUS_MESSAGE, $CREATED_AT, $UPDATED_AT, $PAYMENT_DEADLINE, $PAYMENT_CONFIRMED_AT, $GRANT_ISSUED_AT, $GRANT_ID, $PROVIDER_PEER_ID, $PROVIDER_ACKNOWLEDGED_AT, $PREFERRED_DELIVERY_METHOD, $WEBHOOK_URL, $PROVIDER_SIGNATURE)
+    public static function createPUR(FlatBufferBuilder $builder, $REQUEST_ID, $LISTING_ID, $TIER_NAME, $BUYER_PEER_ID, $BUYER_ENCRYPTION_PUBKEY, $PAYMENT_METHOD, $PAYMENT_AMOUNT, $PAYMENT_CURRENCY, $PAYMENT_TX_HASH, $PAYMENT_CHAIN, $PAYMENT_REFERENCE, $BUYER_SIGNATURE, $TIMESTAMP, $KEY_ALGORITHM, $BUYER_EMAIL, $SENDER_ADDRESS, $CONFIRMATION_BLOCK, $PAYMENT_INTENT_ID, $CREDITS_TRANSACTION_ID, $STATUS, $STATUS_MESSAGE, $CREATED_AT, $UPDATED_AT, $PAYMENT_DEADLINE, $PAYMENT_CONFIRMED_AT, $GRANT_ISSUED_AT, $GRANT_ID, $PROVIDER_PEER_ID, $PROVIDER_ACKNOWLEDGED_AT, $PREFERRED_DELIVERY_METHOD, $WEBHOOK_URL, $PROVIDER_SIGNATURE, $PAYMENT_PROVIDER_ID, $BUYER_SIGNATURE_ALGORITHM, $PROVIDER_SIGNATURE_ALGORITHM, $REVISION_SEQ)
     {
-        $builder->startObject(32);
+        $builder->startObject(36);
         self::addREQUEST_ID($builder, $REQUEST_ID);
         self::addLISTING_ID($builder, $LISTING_ID);
         self::addTIER_NAME($builder, $TIER_NAME);
@@ -409,6 +443,10 @@ class PUR extends Table
         self::addPREFERRED_DELIVERY_METHOD($builder, $PREFERRED_DELIVERY_METHOD);
         self::addWEBHOOK_URL($builder, $WEBHOOK_URL);
         self::addPROVIDER_SIGNATURE($builder, $PROVIDER_SIGNATURE);
+        self::addPAYMENT_PROVIDER_ID($builder, $PAYMENT_PROVIDER_ID);
+        self::addBUYER_SIGNATURE_ALGORITHM($builder, $BUYER_SIGNATURE_ALGORITHM);
+        self::addPROVIDER_SIGNATURE_ALGORITHM($builder, $PROVIDER_SIGNATURE_ALGORITHM);
+        self::addREVISION_SEQ($builder, $REVISION_SEQ);
         $o = $builder->endObject();
         $builder->required($o, 4);  // REQUEST_ID
         $builder->required($o, 6);  // LISTING_ID
@@ -807,6 +845,46 @@ class PUR extends Table
     public static function startPROVIDER_SIGNATUREVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(1, $numElems, 1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addPAYMENT_PROVIDER_ID(FlatBufferBuilder $builder, $PAYMENT_PROVIDER_ID)
+    {
+        $builder->addOffsetX(32, $PAYMENT_PROVIDER_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addBUYER_SIGNATURE_ALGORITHM(FlatBufferBuilder $builder, $BUYER_SIGNATURE_ALGORITHM)
+    {
+        $builder->addOffsetX(33, $BUYER_SIGNATURE_ALGORITHM, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addPROVIDER_SIGNATURE_ALGORITHM(FlatBufferBuilder $builder, $PROVIDER_SIGNATURE_ALGORITHM)
+    {
+        $builder->addOffsetX(34, $PROVIDER_SIGNATURE_ALGORITHM, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param ulong
+     * @return void
+     */
+    public static function addREVISION_SEQ(FlatBufferBuilder $builder, $REVISION_SEQ)
+    {
+        $builder->addUlongX(35, $REVISION_SEQ, 0);
     }
 
     /**

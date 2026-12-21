@@ -393,22 +393,102 @@ class EPM extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// Monotonically increasing revision sequence number for this entity's EPM
+    /// (anti-rollback). 0 means unset (legacy records).
+    /**
+     * @return ulong
+     */
+    public function getREVISION_SEQ()
+    {
+        $o = $this->__offset(64);
+        return $o != 0 ? $this->bb->getUlong($o + $this->bb_pos) : 0;
+    }
+
+    /// IPFS CID of the immediately preceding EPM revision in this entity's
+    /// hash-chained identity history. Empty for initial/legacy records.
+    public function getPREVIOUS_EPM_CID()
+    {
+        $o = $this->__offset(66);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Unix timestamp in milliseconds after which this EPM revision MUST NOT be
+    /// treated as current without republication; 0 = no expiry stated.
+    /**
+     * @return ulong
+     */
+    public function getEXPIRES_AT_MS()
+    {
+        $o = $this->__offset(68);
+        return $o != 0 ? $this->bb->getUlong($o + $this->bb_pos) : 0;
+    }
+
+    /// True when this EPM revision explicitly revokes the entity identity / key
+    /// set (tombstone). Verifiers reject revoked identities fail-closed.
+    /**
+     * @return bool
+     */
+    public function getREVOKED()
+    {
+        $o = $this->__offset(70);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
+    /// Dual cross-signature binding the classical libp2p transport PeerID key
+    /// (`KEY_ROLE == TRANSPORT_PEER_ID`) to the root identity signing key
+    /// (`KEY_ROLE == IDENTITY_SIGNING`, e.g., ML-DSA-65). Computed prior to outer
+    /// `EPM.SIGNATURE` and included in the canonical JCS preimage when non-empty.
+    /**
+     * @param int offset
+     * @return byte
+     */
+    public function getTRANSPORT_BINDING_SIGNATURE($j)
+    {
+        $o = $this->__offset(72);
+        return $o != 0 ? $this->bb->getByte($this->__vector($o) + $j * 1) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getTRANSPORT_BINDING_SIGNATURELength()
+    {
+        $o = $this->__offset(72);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /**
+     * @return string
+     */
+    public function getTRANSPORT_BINDING_SIGNATUREBytes()
+    {
+        return $this->__vector_as_bytes(72);
+    }
+
+    /// IPFS CID of the entity's profile photo or logo, decoupling large images
+    /// from inline `PHOTO` data URIs to avoid 64 KiB transport payload limits.
+    public function getPHOTO_CID()
+    {
+        $o = $this->__offset(74);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startEPM(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(30);
+        $builder->StartObject(36);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return EPM
      */
-    public static function createEPM(FlatBufferBuilder $builder, $DN, $LEGAL_NAME, $FAMILY_NAME, $GIVEN_NAME, $ADDITIONAL_NAME, $HONORIFIC_PREFIX, $HONORIFIC_SUFFIX, $JOB_TITLE, $OCCUPATION, $ADDRESS, $ALTERNATE_NAMES, $EMAIL, $TELEPHONE, $KEYS, $MULTIFORMAT_ADDRESS, $SIGNATURE, $SIGNATURE_TIMESTAMP, $CHAIN_PROOFS, $ENTITY_TYPE, $SIGNATURE_ALGORITHM, $DOMAIN_PROOFS, $PHOTO, $ORGANIZATION_ID, $WEBSITE, $EXTERNAL_IDENTIFIERS, $ORGANIZATION_ROLES, $PARENT_ORGANIZATION_ID, $ORGANIZATION_STATUS, $LOGO_PROVENANCE, $CONTACT_POINTS)
+    public static function createEPM(FlatBufferBuilder $builder, $DN, $LEGAL_NAME, $FAMILY_NAME, $GIVEN_NAME, $ADDITIONAL_NAME, $HONORIFIC_PREFIX, $HONORIFIC_SUFFIX, $JOB_TITLE, $OCCUPATION, $ADDRESS, $ALTERNATE_NAMES, $EMAIL, $TELEPHONE, $KEYS, $MULTIFORMAT_ADDRESS, $SIGNATURE, $SIGNATURE_TIMESTAMP, $CHAIN_PROOFS, $ENTITY_TYPE, $SIGNATURE_ALGORITHM, $DOMAIN_PROOFS, $PHOTO, $ORGANIZATION_ID, $WEBSITE, $EXTERNAL_IDENTIFIERS, $ORGANIZATION_ROLES, $PARENT_ORGANIZATION_ID, $ORGANIZATION_STATUS, $LOGO_PROVENANCE, $CONTACT_POINTS, $REVISION_SEQ, $PREVIOUS_EPM_CID, $EXPIRES_AT_MS, $REVOKED, $TRANSPORT_BINDING_SIGNATURE, $PHOTO_CID)
     {
-        $builder->startObject(30);
+        $builder->startObject(36);
         self::addDN($builder, $DN);
         self::addLEGAL_NAME($builder, $LEGAL_NAME);
         self::addFAMILY_NAME($builder, $FAMILY_NAME);
@@ -439,6 +519,12 @@ class EPM extends Table
         self::addORGANIZATION_STATUS($builder, $ORGANIZATION_STATUS);
         self::addLOGO_PROVENANCE($builder, $LOGO_PROVENANCE);
         self::addCONTACT_POINTS($builder, $CONTACT_POINTS);
+        self::addREVISION_SEQ($builder, $REVISION_SEQ);
+        self::addPREVIOUS_EPM_CID($builder, $PREVIOUS_EPM_CID);
+        self::addEXPIRES_AT_MS($builder, $EXPIRES_AT_MS);
+        self::addREVOKED($builder, $REVOKED);
+        self::addTRANSPORT_BINDING_SIGNATURE($builder, $TRANSPORT_BINDING_SIGNATURE);
+        self::addPHOTO_CID($builder, $PHOTO_CID);
         $o = $builder->endObject();
         return $o;
     }
@@ -933,6 +1019,90 @@ class EPM extends Table
     public static function startCONTACT_POINTSVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param ulong
+     * @return void
+     */
+    public static function addREVISION_SEQ(FlatBufferBuilder $builder, $REVISION_SEQ)
+    {
+        $builder->addUlongX(30, $REVISION_SEQ, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addPREVIOUS_EPM_CID(FlatBufferBuilder $builder, $PREVIOUS_EPM_CID)
+    {
+        $builder->addOffsetX(31, $PREVIOUS_EPM_CID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param ulong
+     * @return void
+     */
+    public static function addEXPIRES_AT_MS(FlatBufferBuilder $builder, $EXPIRES_AT_MS)
+    {
+        $builder->addUlongX(32, $EXPIRES_AT_MS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addREVOKED(FlatBufferBuilder $builder, $REVOKED)
+    {
+        $builder->addBoolX(33, $REVOKED, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addTRANSPORT_BINDING_SIGNATURE(FlatBufferBuilder $builder, $TRANSPORT_BINDING_SIGNATURE)
+    {
+        $builder->addOffsetX(34, $TRANSPORT_BINDING_SIGNATURE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createTRANSPORT_BINDING_SIGNATUREVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(1, count($data), 1);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putByte($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startTRANSPORT_BINDING_SIGNATUREVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(1, $numElems, 1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addPHOTO_CID(FlatBufferBuilder $builder, $PHOTO_CID)
+    {
+        $builder->addOffsetX(35, $PHOTO_CID, 0);
     }
 
     /**

@@ -1,17 +1,29 @@
-// Hash: 02dd420890310222b88786aa1a99e171422ffa047e85e79e902aaacbcb5b3cbf
-// Version: 1.145.0
+// Hash: 11f4fa7caf8fba618702fc50fce42b8c57b22877182647cbbe2ce029ad0815ab
+// Version: 1.145.1
 // -----------------------------------END_HEADER
 /// Peer Registry Record - Durable trusted-peer registry state for an SDN node.
 ///
 /// PRR records describe one libp2p peer entry in a node's local peer registry.
 /// The current registry is a projection over the latest PRR records by PEER_ID,
 /// with deleted records acting as tombstones.
+/// Trust category assigned to a peer in the local peer registry.
+/// ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+/// Ordinals 0..4 align with PGP ownertrust: Untrusted (0 / Unknown), Limited
+/// (1 / Marginal), Standard (2), Trusted (3 / Full), Admin (4). Ultimate (5)
+/// represents root/node/hardware-attested Tier 5 trust, and Never (6)
+/// represents explicit fail-closed distrust (hard veto). Producers mapping
+/// internal negative sentinels (such as -1 for Never) MUST serialize Never as
+/// ordinal 6 and NEVER write out-of-domain ordinals into `TRUST_LEVEL`.
 enum peerRegistryTrustCategory : byte {
   Untrusted,
   Limited,
   Standard,
   Trusted,
-  Admin
+  Admin,
+  /// Ultimate/root trust (node's own identity or hardware-attested Tier 5).
+  Ultimate = 5,
+  /// Deliberate explicit distrust (PGP ownertrust "n"): hard fail-closed veto.
+  Never = 6
 }
 
 /// String metadata key/value attached to a peer registry entry.

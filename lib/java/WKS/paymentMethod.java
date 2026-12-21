@@ -38,8 +38,28 @@ public final class paymentMethod {
    * Enterprise/offline invoicing
    */
   public static final byte Enterprise = 7;
+  /**
+   * Fiat payment via Apple Pay (strictly Gateway Token Mode)
+   */
+  public static final byte Fiat_ApplePay = 8;
+  /**
+   * Fiat payment via Google Pay (strictly Gateway Token Mode)
+   */
+  public static final byte Fiat_GooglePay = 9;
+  /**
+   * Fiat payment via Samsung Pay (strictly Gateway Token Mode)
+   */
+  public static final byte Fiat_SamsungPay = 10;
+  /**
+   * Fiat payment via PayPal (strictly Gateway Token Mode)
+   */
+  public static final byte Fiat_PayPal = 11;
+  /**
+   * Fiat payment via tokenized payment card (strictly Gateway Token Mode)
+   */
+  public static final byte Fiat_Card = 12;
 
-  public static final String[] names = { "Crypto_ETH", "Crypto_SOL", "Crypto_BTC", "SDN_Credits", "Fiat_Stripe", "Free", "UsageBased", "Enterprise", };
+  public static final String[] names = { "Crypto_ETH", "Crypto_SOL", "Crypto_BTC", "SDN_Credits", "Fiat_Stripe", "Free", "UsageBased", "Enterprise", "Fiat_ApplePay", "Fiat_GooglePay", "Fiat_SamsungPay", "Fiat_PayPal", "Fiat_Card", };
 
   public static String name(int e) { return names[e]; }
 }

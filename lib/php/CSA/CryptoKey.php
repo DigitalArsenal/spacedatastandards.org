@@ -172,22 +172,34 @@ class CryptoKey extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Functional role of this key within the entity profile (separates
+    /// transport PeerID, root identity signing, encryption, and publication
+    /// signing keys). UNSPECIFIED when absent on legacy records.
+    /**
+     * @return sbyte
+     */
+    public function getKEY_ROLE()
+    {
+        $o = $this->__offset(24);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \epmKeyRole::UNSPECIFIED;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startCryptoKey(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(10);
+        $builder->StartObject(11);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return CryptoKey
      */
-    public static function createCryptoKey(FlatBufferBuilder $builder, $PUBLIC_KEY, $XPUB, $PRIVATE_KEY, $XPRIV, $KEY_ADDRESS, $ADDRESS_TYPE, $KEY_TYPE, $KEY_PATH, $ALGORITHM, $ENCODING)
+    public static function createCryptoKey(FlatBufferBuilder $builder, $PUBLIC_KEY, $XPUB, $PRIVATE_KEY, $XPRIV, $KEY_ADDRESS, $ADDRESS_TYPE, $KEY_TYPE, $KEY_PATH, $ALGORITHM, $ENCODING, $KEY_ROLE)
     {
-        $builder->startObject(10);
+        $builder->startObject(11);
         self::addPUBLIC_KEY($builder, $PUBLIC_KEY);
         self::addXPUB($builder, $XPUB);
         self::addPRIVATE_KEY($builder, $PRIVATE_KEY);
@@ -198,6 +210,7 @@ class CryptoKey extends Table
         self::addKEY_PATH($builder, $KEY_PATH);
         self::addALGORITHM($builder, $ALGORITHM);
         self::addENCODING($builder, $ENCODING);
+        self::addKEY_ROLE($builder, $KEY_ROLE);
         $o = $builder->endObject();
         return $o;
     }
@@ -300,6 +313,16 @@ class CryptoKey extends Table
     public static function addENCODING(FlatBufferBuilder $builder, $ENCODING)
     {
         $builder->addOffsetX(9, $ENCODING, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addKEY_ROLE(FlatBufferBuilder $builder, $KEY_ROLE)
+    {
+        $builder->addSbyteX(10, $KEY_ROLE, 0);
     }
 
     /**

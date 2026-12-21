@@ -133,6 +133,34 @@ public struct PNM : IFlatbufferObject
   public ArraySegment<byte>? GetTIMESTAMP_SIGNATURE_TYPEBytes() { return __p.__vector_as_arraysegment(20); }
 #endif
   public byte[] GetTIMESTAMP_SIGNATURE_TYPEArray() { return __p.__vector_as_array<byte>(20); }
+  /// Normative scope covered by `SIGNATURE`.
+  /// - Absent or `"cid-only"`: legacy announcement where `SIGNATURE` covers
+  ///   only `CID` and `TIMESTAMP_SIGNATURE` covers `PUBLISH_TIMESTAMP`.
+  /// - `"full-envelope-v1"`: `SIGNATURE` covers the full canonical envelope
+  ///   preimage `"SDN-PNM-ENVELOPE-V1\n" || JCS(object)` binding `FILE_ID`,
+  ///   `CID`, `MULTIFORMAT_ADDRESS`, `PUBLISH_TIMESTAMP`, `PUBLISHER_PEER_ID`,
+  ///   `EXPIRES_AT_MS`, `FILE_NAME`, `SIGNATURE_TYPE`, and `SIGNATURE_SCOPE`
+  ///   (exact IDL `UPPER_SNAKE_CASE` keys; empty strings and zero `EXPIRES_AT_MS`
+  ///   omitted; `SIGNATURE` and `TIMESTAMP_SIGNATURE` excluded). This defeats
+  ///   cross-field substitution / mix-and-match attacks across announcements.
+  public string SIGNATURE_SCOPE { get { int o = __p.__offset(22); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSIGNATURE_SCOPEBytes() { return __p.__vector_as_span<byte>(22, 1); }
+#else
+  public ArraySegment<byte>? GetSIGNATURE_SCOPEBytes() { return __p.__vector_as_arraysegment(22); }
+#endif
+  public byte[] GetSIGNATURE_SCOPEArray() { return __p.__vector_as_array<byte>(22); }
+  /// libp2p peer ID of the publisher that issued this announcement.
+  public string PUBLISHER_PEER_ID { get { int o = __p.__offset(24); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetPUBLISHER_PEER_IDBytes() { return __p.__vector_as_span<byte>(24, 1); }
+#else
+  public ArraySegment<byte>? GetPUBLISHER_PEER_IDBytes() { return __p.__vector_as_arraysegment(24); }
+#endif
+  public byte[] GetPUBLISHER_PEER_IDArray() { return __p.__vector_as_array<byte>(24); }
+  /// Unix timestamp in milliseconds after which this announcement expires;
+  /// 0 = no expiry stated.
+  public ulong EXPIRES_AT_MS { get { int o = __p.__offset(26); return o != 0 ? __p.bb.GetUlong(o + __p.bb_pos) : (ulong)0; } }
 
   public static Offset<PNM> CreatePNM(FlatBufferBuilder builder,
       StringOffset MULTIFORMAT_ADDRESSOffset = default(StringOffset),
@@ -143,8 +171,14 @@ public struct PNM : IFlatbufferObject
       StringOffset SIGNATUREOffset = default(StringOffset),
       StringOffset TIMESTAMP_SIGNATUREOffset = default(StringOffset),
       StringOffset SIGNATURE_TYPEOffset = default(StringOffset),
-      StringOffset TIMESTAMP_SIGNATURE_TYPEOffset = default(StringOffset)) {
-    builder.StartTable(9);
+      StringOffset TIMESTAMP_SIGNATURE_TYPEOffset = default(StringOffset),
+      StringOffset SIGNATURE_SCOPEOffset = default(StringOffset),
+      StringOffset PUBLISHER_PEER_IDOffset = default(StringOffset),
+      ulong EXPIRES_AT_MS = 0) {
+    builder.StartTable(12);
+    PNM.AddEXPIRES_AT_MS(builder, EXPIRES_AT_MS);
+    PNM.AddPUBLISHER_PEER_ID(builder, PUBLISHER_PEER_IDOffset);
+    PNM.AddSIGNATURE_SCOPE(builder, SIGNATURE_SCOPEOffset);
     PNM.AddTIMESTAMP_SIGNATURE_TYPE(builder, TIMESTAMP_SIGNATURE_TYPEOffset);
     PNM.AddSIGNATURE_TYPE(builder, SIGNATURE_TYPEOffset);
     PNM.AddTIMESTAMP_SIGNATURE(builder, TIMESTAMP_SIGNATUREOffset);
@@ -157,7 +191,7 @@ public struct PNM : IFlatbufferObject
     return PNM.EndPNM(builder);
   }
 
-  public static void StartPNM(FlatBufferBuilder builder) { builder.StartTable(9); }
+  public static void StartPNM(FlatBufferBuilder builder) { builder.StartTable(12); }
   public static void AddMULTIFORMAT_ADDRESS(FlatBufferBuilder builder, StringOffset MULTIFORMAT_ADDRESSOffset) { builder.AddOffset(0, MULTIFORMAT_ADDRESSOffset.Value, 0); }
   public static void AddPUBLISH_TIMESTAMP(FlatBufferBuilder builder, StringOffset PUBLISH_TIMESTAMPOffset) { builder.AddOffset(1, PUBLISH_TIMESTAMPOffset.Value, 0); }
   public static void AddCID(FlatBufferBuilder builder, StringOffset CIDOffset) { builder.AddOffset(2, CIDOffset.Value, 0); }
@@ -167,6 +201,9 @@ public struct PNM : IFlatbufferObject
   public static void AddTIMESTAMP_SIGNATURE(FlatBufferBuilder builder, StringOffset TIMESTAMP_SIGNATUREOffset) { builder.AddOffset(6, TIMESTAMP_SIGNATUREOffset.Value, 0); }
   public static void AddSIGNATURE_TYPE(FlatBufferBuilder builder, StringOffset SIGNATURE_TYPEOffset) { builder.AddOffset(7, SIGNATURE_TYPEOffset.Value, 0); }
   public static void AddTIMESTAMP_SIGNATURE_TYPE(FlatBufferBuilder builder, StringOffset TIMESTAMP_SIGNATURE_TYPEOffset) { builder.AddOffset(8, TIMESTAMP_SIGNATURE_TYPEOffset.Value, 0); }
+  public static void AddSIGNATURE_SCOPE(FlatBufferBuilder builder, StringOffset SIGNATURE_SCOPEOffset) { builder.AddOffset(9, SIGNATURE_SCOPEOffset.Value, 0); }
+  public static void AddPUBLISHER_PEER_ID(FlatBufferBuilder builder, StringOffset PUBLISHER_PEER_IDOffset) { builder.AddOffset(10, PUBLISHER_PEER_IDOffset.Value, 0); }
+  public static void AddEXPIRES_AT_MS(FlatBufferBuilder builder, ulong EXPIRES_AT_MS) { builder.AddUlong(11, EXPIRES_AT_MS, 0); }
   public static Offset<PNM> EndPNM(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<PNM>(o);
@@ -188,6 +225,9 @@ public struct PNM : IFlatbufferObject
     _o.TIMESTAMP_SIGNATURE = this.TIMESTAMP_SIGNATURE;
     _o.SIGNATURE_TYPE = this.SIGNATURE_TYPE;
     _o.TIMESTAMP_SIGNATURE_TYPE = this.TIMESTAMP_SIGNATURE_TYPE;
+    _o.SIGNATURE_SCOPE = this.SIGNATURE_SCOPE;
+    _o.PUBLISHER_PEER_ID = this.PUBLISHER_PEER_ID;
+    _o.EXPIRES_AT_MS = this.EXPIRES_AT_MS;
   }
   public static Offset<PNM> Pack(FlatBufferBuilder builder, PNMT _o) {
     if (_o == null) return default(Offset<PNM>);
@@ -200,6 +240,8 @@ public struct PNM : IFlatbufferObject
     var _TIMESTAMP_SIGNATURE = _o.TIMESTAMP_SIGNATURE == null ? default(StringOffset) : builder.CreateString(_o.TIMESTAMP_SIGNATURE);
     var _SIGNATURE_TYPE = _o.SIGNATURE_TYPE == null ? default(StringOffset) : builder.CreateString(_o.SIGNATURE_TYPE);
     var _TIMESTAMP_SIGNATURE_TYPE = _o.TIMESTAMP_SIGNATURE_TYPE == null ? default(StringOffset) : builder.CreateString(_o.TIMESTAMP_SIGNATURE_TYPE);
+    var _SIGNATURE_SCOPE = _o.SIGNATURE_SCOPE == null ? default(StringOffset) : builder.CreateString(_o.SIGNATURE_SCOPE);
+    var _PUBLISHER_PEER_ID = _o.PUBLISHER_PEER_ID == null ? default(StringOffset) : builder.CreateString(_o.PUBLISHER_PEER_ID);
     return CreatePNM(
       builder,
       _MULTIFORMAT_ADDRESS,
@@ -210,7 +252,10 @@ public struct PNM : IFlatbufferObject
       _SIGNATURE,
       _TIMESTAMP_SIGNATURE,
       _SIGNATURE_TYPE,
-      _TIMESTAMP_SIGNATURE_TYPE);
+      _TIMESTAMP_SIGNATURE_TYPE,
+      _SIGNATURE_SCOPE,
+      _PUBLISHER_PEER_ID,
+      _o.EXPIRES_AT_MS);
   }
 }
 
@@ -225,6 +270,9 @@ public class PNMT
   public string TIMESTAMP_SIGNATURE { get; set; }
   public string SIGNATURE_TYPE { get; set; }
   public string TIMESTAMP_SIGNATURE_TYPE { get; set; }
+  public string SIGNATURE_SCOPE { get; set; }
+  public string PUBLISHER_PEER_ID { get; set; }
+  public ulong EXPIRES_AT_MS { get; set; }
 
   public PNMT() {
     this.MULTIFORMAT_ADDRESS = null;
@@ -236,6 +284,9 @@ public class PNMT
     this.TIMESTAMP_SIGNATURE = null;
     this.SIGNATURE_TYPE = null;
     this.TIMESTAMP_SIGNATURE_TYPE = null;
+    this.SIGNATURE_SCOPE = null;
+    this.PUBLISHER_PEER_ID = null;
+    this.EXPIRES_AT_MS = 0;
   }
   public static PNMT DeserializeFromBinary(byte[] fbBuffer) {
     return PNM.GetRootAsPNM(new ByteBuffer(fbBuffer)).UnPack();
@@ -262,6 +313,9 @@ static public class PNMVerify
       && verifier.VerifyString(tablePos, 16 /*TIMESTAMP_SIGNATURE*/, false)
       && verifier.VerifyString(tablePos, 18 /*SIGNATURE_TYPE*/, false)
       && verifier.VerifyString(tablePos, 20 /*TIMESTAMP_SIGNATURE_TYPE*/, false)
+      && verifier.VerifyString(tablePos, 22 /*SIGNATURE_SCOPE*/, false)
+      && verifier.VerifyString(tablePos, 24 /*PUBLISHER_PEER_ID*/, false)
+      && verifier.VerifyField(tablePos, 26 /*EXPIRES_AT_MS*/, 8 /*ulong*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

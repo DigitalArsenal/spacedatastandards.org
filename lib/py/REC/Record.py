@@ -7,7 +7,24 @@ from flatbuffers.compat import import_numpy
 from FlatbuffersEncryption import FlatbuffersEncryption
 np = import_numpy()
 
-# Individual record wrapper for any standard type
+# Individual record wrapper for any standard type.
+# A record is carried in one of two forms, never both:
+# - BY ITS OWN BYTES, for any standard, narrow or wide: EXTENDED_VALUE holds
+#   the record's root FlatBuffer exactly as written (file identifier at
+#   bytes 4-7, no size prefix, never re-encoded), standard holds its code,
+#   EXTENDED_TYPE is its RecordTypeExtended ordinal when the standard is wide
+#   and NONE when it is a union RecordType member, and value is NONE. A wide
+#   standard has only this form. A record that any record cites by CID
+#   (XRCArtifact) is carried only in this form.
+# - IN THE UNION, for a union RecordType member that nothing cites by CID:
+#   value holds it as a table of this buffer; EXTENDED_VALUE is absent.
+# A reader checks a record with a non-empty EXTENDED_VALUE as follows, and
+# refuses it if any check fails: value is NONE; bytes 4-7 are "$" + standard;
+# EXTENDED_TYPE is RecordTypeExtended[standard] for a wide standard and NONE
+# for any other. Its CID is CIDv1, raw codec (0x55), sha2-256, over the
+# EXTENDED_VALUE bytes as stored. It matches an XRCArtifact whose CID and
+# STANDARD are equal. A reader never hashes or re-encodes a union value to
+# match a CID. A cited CID with no matching record is unchecked.
 class Record(object):
     __slots__ = ['_tab']
 
@@ -58,7 +75,8 @@ class Record(object):
             return self._tab.Get(flatbuffers.number_types.Uint8Flags, o + self._tab.Pos)
         return 0
 
-    # The record data (union of all supported standards)
+    # The record as a union table, for a union RecordType member that nothing
+    # cites by CID; NONE when EXTENDED_VALUE is set
     # Record
     def value(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(6))
@@ -69,7 +87,7 @@ class Record(object):
             return obj
         return None
 
-    # Standard identifier (e.g., "OMM", "CDM", "CAT")
+    # Standard identifier (e.g., "OMM", "CDM", "CAT"), set in both forms
     # Record
     def standard(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(8))
@@ -79,7 +97,8 @@ class Record(object):
 
     # Wide record type, for a standard numbered in RecordTypeExtended
     # (ordinals 256 and up) because union RecordType has no room for it.
-    # value is then NONE. Readers dispatch on standard or EXTENDED_TYPE.
+    # NONE for a union RecordType member carried by its own bytes.
+    # Readers dispatch on standard.
     # Record
     def EXTENDED_TYPE(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(10))
@@ -87,8 +106,9 @@ class Record(object):
             return self._tab.Get(flatbuffers.number_types.Uint16Flags, o + self._tab.Pos)
         return 0
 
-    # The record's root FlatBuffer, with its file identifier, when
-    # EXTENDED_TYPE is set.
+    # The record's own root FlatBuffer, with its file identifier, exactly as
+    # written: always for a wide standard, and for a union RecordType member
+    # carried by its own bytes. A CID that cites the record is of these bytes.
     # Record
     def EXTENDED_VALUE(self, j):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(12))

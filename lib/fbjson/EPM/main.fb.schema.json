@@ -192,6 +192,40 @@
         }
       }
     },
+    "epmKeyRole": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "TRANSPORT_PEER_ID",
+        "IDENTITY_SIGNING",
+        "ENCRYPTION",
+        "PUBLICATION_SIGNING"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated (legacy records predating KEY_ROLE)"
+        },
+        "TRANSPORT_PEER_ID": {
+          "value": 1,
+          "description": "Classical libp2p transport PeerID key"
+        },
+        "IDENTITY_SIGNING": {
+          "value": 2,
+          "description": "Root entity identity signing key (e.g., ML-DSA-65 or Ed25519)"
+        },
+        "ENCRYPTION": {
+          "value": 3,
+          "description": "Entity encryption / key-encapsulation key (e.g., X25519+ML-KEM-768)"
+        },
+        "PUBLICATION_SIGNING": {
+          "value": 4,
+          "description": "Dedicated dataset/record publication signing key"
+        }
+      }
+    },
     "CryptoKey": {
       "type": "object",
       "description": "Represents cryptographic key information.\n\nThe publication paradigm is \"literal public keys, not derivation\nmaterial\": a published EPM carries the PUBLIC_KEY bytes that verify\nthe record's SIGNATURE (signing) or encrypt to the entity (encryption),\nand NOTHING about how those keys were derived. XPUB, KEY_PATH and\nKEY_ADDRESS are PRIVATE / operational \u2014 they belong to the wallet that\nproduced the keys, never to the record a peer resolves.\n\nRequiredness is PROFILE-ENFORCED, never a flatc `(required)` attribute:\na `(required)` on PUBLIC_KEY would make the flatbuffers Verifier reject\nevery pre-flip secp256k1 record that legitimately omitted it (the\n2026-07-27 dual-curve regime allowed xpub-derivation for secp at\nnon-hardened paths). A published record is self-describing instead \u2014\nPUBLIC_KEY present, XPUB/KEY_PATH/KEY_ADDRESS absent \u2014 and a conformance\nchecker asserts that profile (see scripts/check-epm-published-profile.mjs).\n\nRotation is by republish: a new signing or encryption key means a new\nPUBLIC_KEY, a re-signed SIGNATURE, and a re-published EPM at the same\npeer-addressed location. The PeerID (multihash of the libp2p identity\npubkey) is the stable anchor across rotations.",
@@ -254,6 +288,35 @@
           "type": "string",
           "description": "Signature encoding format produced by this key (e.g., \"raw-ed25519\",\n\"der\"). ABSENT means the canonical encoding of ALGORITHM: raw-ed25519\nfor ed25519 (64 bytes over the content itself); der for secp256k1, a\nstrict DER ECDSA signature over ONE SHA-256 of the canonical signing\ncontent (CANONICAL_SERIALIZATION.md section 4). The signer passes the\ncontent to a hashing signer, or its single SHA-256 to a digest signer,\nnever a digest to a hashing signer: ECDSA over SHA-256(SHA-256(content))\ndoes not verify. \"compact\" (65-byte header||r||s) is a ChainProof\nencoding only, never the EPM signature's. Post-quantum keys use\n\"raw-ml-dsa-65\", \"raw-ml-dsa-87\", \"raw-slh-dsa-sha2-256s\" (the FIPS 204 /\nFIPS 205 signature bytes over the content itself, empty context string)\nand \"raw-x25519-ml-kem-768\", \"raw-ml-kem-768\", \"raw-ml-kem-1024\" (the\nraw public key encoding of a KEM key)",
           "x-flatbuffer-type": "string"
+        },
+        "KEY_ROLE": {
+          "$ref": "#/definitions/epmKeyRole",
+          "description": "Functional role of this key within the entity profile (separates\ntransport PeerID, root identity signing, encryption, and publication\nsigning keys). UNSPECIFIED when absent on legacy records.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated (legacy records predating KEY_ROLE)"
+            },
+            "TRANSPORT_PEER_ID": {
+              "value": 1,
+              "description": "Classical libp2p transport PeerID key"
+            },
+            "IDENTITY_SIGNING": {
+              "value": 2,
+              "description": "Root entity identity signing key (e.g., ML-DSA-65 or Ed25519)"
+            },
+            "ENCRYPTION": {
+              "value": 3,
+              "description": "Entity encryption / key-encapsulation key (e.g., X25519+ML-KEM-768)"
+            },
+            "PUBLICATION_SIGNING": {
+              "value": 4,
+              "description": "Dedicated dataset/record publication signing key"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
         }
       },
       "additionalProperties": false
@@ -748,6 +811,46 @@
           },
           "description": "Further ways to reach the entity (sales, press, support, security, per\nregion). EMAIL, TELEPHONE and ADDRESS stay the primary contact. Offices\nand factories with their own location are $SIT records whose\nPARTIES[].ORGANIZATION_ID names this record, not contact points",
           "x-flatbuffer-type": "[EPMContactPoint]"
+        },
+        "REVISION_SEQ": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Monotonically increasing revision sequence number for this entity's EPM\n(anti-rollback). 0 means unset (legacy records).",
+          "x-flatbuffer-type": "uint64"
+        },
+        "PREVIOUS_EPM_CID": {
+          "type": "string",
+          "description": "IPFS CID of the immediately preceding EPM revision in this entity's\nhash-chained identity history. Empty for initial/legacy records.",
+          "x-flatbuffer-type": "string"
+        },
+        "EXPIRES_AT_MS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Unix timestamp in milliseconds after which this EPM revision MUST NOT be\ntreated as current without republication; 0 = no expiry stated.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "REVOKED": {
+          "type": "boolean",
+          "description": "True when this EPM revision explicitly revokes the entity identity / key\nset (tombstone). Verifiers reject revoked identities fail-closed.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "TRANSPORT_BINDING_SIGNATURE": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Dual cross-signature binding the classical libp2p transport PeerID key\n(`KEY_ROLE == TRANSPORT_PEER_ID`) to the root identity signing key\n(`KEY_ROLE == IDENTITY_SIGNING`, e.g., ML-DSA-65). Computed prior to outer\n`EPM.SIGNATURE` and included in the canonical JCS preimage when non-empty.",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "PHOTO_CID": {
+          "type": "string",
+          "description": "IPFS CID of the entity's profile photo or logo, decoupling large images\nfrom inline `PHOTO` data URIs to avoid 64 KiB transport payload limits.",
+          "x-flatbuffer-type": "string"
         }
       },
       "additionalProperties": false

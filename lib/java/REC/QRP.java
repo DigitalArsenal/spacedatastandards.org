@@ -267,6 +267,44 @@ public final class QRP extends com.google.flatbuffers.Table {
    * granted by later request messages on the same stream. False by default.
    */
   public boolean FOLLOW() { int o = __offset(104); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * Authenticated binary routing tags and user-signed routing leases for
+   * account/home-node lookup requests and signed routing replies.
+   */
+  public QRPRoutingTag ROUTING_TAGS(int j) { return ROUTING_TAGS(new QRPRoutingTag(), j); }
+  public QRPRoutingTag ROUTING_TAGS(QRPRoutingTag obj, int j) { int o = __offset(106); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int ROUTING_TAGSLength() { int o = __offset(106); return o != 0 ? __vector_len(o) : 0; }
+  public QRPRoutingTag.Vector routingTagsVector() { return routingTagsVector(new QRPRoutingTag.Vector()); }
+  public QRPRoutingTag.Vector routingTagsVector(QRPRoutingTag.Vector obj) { int o = __offset(106); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Random anti-replay challenge nonce bound into `SIGNATURE`.
+   */
+  public int NONCE(int j) { int o = __offset(108); return o != 0 ? bb.get(__vector(o) + j * 1) & 0xFF : 0; }
+  public int NONCELength() { int o = __offset(108); return o != 0 ? __vector_len(o) : 0; }
+  public ByteVector nonceVector() { return nonceVector(new ByteVector()); }
+  public ByteVector nonceVector(ByteVector obj) { int o = __offset(108); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer NONCEAsByteBuffer() { return __vector_as_bytebuffer(108, 1); }
+  public ByteBuffer NONCEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 108, 1); }
+  /**
+   * Unix timestamp in milliseconds after which this signed frame expires;
+   * 0 = no expiry stated.
+   */
+  public long EXPIRES_AT_MS() { int o = __offset(110); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  /**
+   * Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+   */
+  public String SIGNATURE_ALGORITHM() { int o = __offset(112); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SIGNATURE_ALGORITHMAsByteBuffer() { return __vector_as_bytebuffer(112, 1); }
+  public ByteBuffer SIGNATURE_ALGORITHMInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 112, 1); }
+  /**
+   * Cryptographic signature over the canonical QRP frame.
+   */
+  public int SIGNATURE(int j) { int o = __offset(114); return o != 0 ? bb.get(__vector(o) + j * 1) & 0xFF : 0; }
+  public int SIGNATURELength() { int o = __offset(114); return o != 0 ? __vector_len(o) : 0; }
+  public ByteVector signatureVector() { return signatureVector(new ByteVector()); }
+  public ByteVector signatureVector(ByteVector obj) { int o = __offset(114); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer SIGNATUREAsByteBuffer() { return __vector_as_bytebuffer(114, 1); }
+  public ByteBuffer SIGNATUREInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 114, 1); }
 
   public static int createQRP(FlatBufferBuilder builder,
       byte KIND,
@@ -319,8 +357,14 @@ public final class QRP extends com.google.flatbuffers.Table {
       long BODY_REF_TOKEN,
       long BODY_REF_SIZE,
       int RESUME_CURSOROffset,
-      boolean FOLLOW) {
-    builder.startTable(51);
+      boolean FOLLOW,
+      int ROUTING_TAGSOffset,
+      int NONCEOffset,
+      long EXPIRES_AT_MS,
+      int SIGNATURE_ALGORITHMOffset,
+      int SIGNATUREOffset) {
+    builder.startTable(56);
+    QRP.addExpiresAtMs(builder, EXPIRES_AT_MS);
     QRP.addBodyRefSize(builder, BODY_REF_SIZE);
     QRP.addBodyRefToken(builder, BODY_REF_TOKEN);
     QRP.addMaxBytes(builder, MAX_BYTES);
@@ -333,6 +377,10 @@ public final class QRP extends com.google.flatbuffers.Table {
     QRP.addTotalCount(builder, TOTAL_COUNT);
     QRP.addToEpochMs(builder, TO_EPOCH_MS);
     QRP.addFromEpochMs(builder, FROM_EPOCH_MS);
+    QRP.addSignature(builder, SIGNATUREOffset);
+    QRP.addSignatureAlgorithm(builder, SIGNATURE_ALGORITHMOffset);
+    QRP.addNonce(builder, NONCEOffset);
+    QRP.addRoutingTags(builder, ROUTING_TAGSOffset);
     QRP.addResumeCursor(builder, RESUME_CURSOROffset);
     QRP.addMaxElapsedMs(builder, MAX_ELAPSED_MS);
     QRP.addTables(builder, TABLESOffset);
@@ -375,7 +423,7 @@ public final class QRP extends com.google.flatbuffers.Table {
     return QRP.endQRP(builder);
   }
 
-  public static void startQRP(FlatBufferBuilder builder) { builder.startTable(51); }
+  public static void startQRP(FlatBufferBuilder builder) { builder.startTable(56); }
   public static void addKind(FlatBufferBuilder builder, byte KIND) { builder.addByte(0, KIND, 0); }
   public static void addStatus(FlatBufferBuilder builder, byte STATUS) { builder.addByte(1, STATUS, 0); }
   public static void addErrorCode(FlatBufferBuilder builder, int ERROR_CODEOffset) { builder.addOffset(2, ERROR_CODEOffset, 0); }
@@ -437,6 +485,19 @@ public final class QRP extends com.google.flatbuffers.Table {
   public static void addBodyRefSize(FlatBufferBuilder builder, long BODY_REF_SIZE) { builder.addLong(48, BODY_REF_SIZE, 0L); }
   public static void addResumeCursor(FlatBufferBuilder builder, int RESUME_CURSOROffset) { builder.addOffset(49, RESUME_CURSOROffset, 0); }
   public static void addFollow(FlatBufferBuilder builder, boolean FOLLOW) { builder.addBoolean(50, FOLLOW, false); }
+  public static void addRoutingTags(FlatBufferBuilder builder, int ROUTING_TAGSOffset) { builder.addOffset(51, ROUTING_TAGSOffset, 0); }
+  public static int createRoutingTagsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startRoutingTagsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addNonce(FlatBufferBuilder builder, int NONCEOffset) { builder.addOffset(52, NONCEOffset, 0); }
+  public static int createNonceVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
+  public static int createNonceVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
+  public static void startNonceVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
+  public static void addExpiresAtMs(FlatBufferBuilder builder, long EXPIRES_AT_MS) { builder.addLong(53, EXPIRES_AT_MS, 0L); }
+  public static void addSignatureAlgorithm(FlatBufferBuilder builder, int SIGNATURE_ALGORITHMOffset) { builder.addOffset(54, SIGNATURE_ALGORITHMOffset, 0); }
+  public static void addSignature(FlatBufferBuilder builder, int SIGNATUREOffset) { builder.addOffset(55, SIGNATUREOffset, 0); }
+  public static int createSignatureVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
+  public static int createSignatureVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
+  public static void startSignatureVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
   public static int endQRP(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

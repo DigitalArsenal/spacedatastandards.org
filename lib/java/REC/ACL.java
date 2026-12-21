@@ -187,6 +187,82 @@ public final class ACL extends com.google.flatbuffers.Table {
    */
   public GrantFieldStreamPolicy FIELD_STREAM_POLICY() { return FIELD_STREAM_POLICY(new GrantFieldStreamPolicy()); }
   public GrantFieldStreamPolicy FIELD_STREAM_POLICY(GrantFieldStreamPolicy obj) { int o = __offset(64); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Payment gateway / processor identifier for Gateway Token Mode fiat settlement.
+   */
+  public String PAYMENT_PROVIDER_ID() { int o = __offset(66); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer PAYMENT_PROVIDER_IDAsByteBuffer() { return __vector_as_bytebuffer(66, 1); }
+  public ByteBuffer PAYMENT_PROVIDER_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 66, 1); }
+  /**
+   * Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+   * Absent means ed25519 for legacy grants.
+   */
+  public String SIGNATURE_ALGORITHM() { int o = __offset(68); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SIGNATURE_ALGORITHMAsByteBuffer() { return __vector_as_bytebuffer(68, 1); }
+  public ByteBuffer SIGNATURE_ALGORITHMInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 68, 1); }
+  /**
+   * Monotonically increasing revision sequence number for anti-rollback enforcement.
+   */
+  public long REVISION_SEQ() { int o = __offset(70); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  /**
+   * Unix timestamp in milliseconds when this grant was revoked; 0 = not revoked.
+   */
+  public long REVOKED_AT_MS() { int o = __offset(72); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  /**
+   * Explicit-status guard defeating the fail-open FlatBuffers vtable default
+   * `STATUS: grantLifecycleStatus = Active` (ordinal 0). Stage-1 verifiers
+   * MUST require `STATUS_EXPLICIT == true` before honoring `STATUS == Active`;
+   * any record with `STATUS_EXPLICIT == false` (absent or unset) MUST fail closed.
+   */
+  public boolean STATUS_EXPLICIT() { int o = __offset(74); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * Unique identifier of an organization pre-enrollment / seat invite claim.
+   */
+  public String INVITE_ID() { int o = __offset(76); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer INVITE_IDAsByteBuffer() { return __vector_as_bytebuffer(76, 1); }
+  public ByteBuffer INVITE_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 76, 1); }
+  /**
+   * Single-use high-entropy invite nonce (no raw or unsalted email hashes).
+   */
+  public String INVITE_NONCE() { int o = __offset(78); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer INVITE_NONCEAsByteBuffer() { return __vector_as_bytebuffer(78, 1); }
+  public ByteBuffer INVITE_NONCEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 78, 1); }
+  /**
+   * Organization admin signature over the invite commitment (`INVITE_ID`,
+   * `INVITE_NONCE`, `GROUP_ID`, `SEAT_LIMIT`, `EXPIRES_AT`, `REVISION_SEQ`).
+   */
+  public int ORG_INVITE_SIGNATURE(int j) { int o = __offset(80); return o != 0 ? bb.get(__vector(o) + j * 1) & 0xFF : 0; }
+  public int ORG_INVITE_SIGNATURELength() { int o = __offset(80); return o != 0 ? __vector_len(o) : 0; }
+  public ByteVector orgInviteSignatureVector() { return orgInviteSignatureVector(new ByteVector()); }
+  public ByteVector orgInviteSignatureVector(ByteVector obj) { int o = __offset(80); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer ORG_INVITE_SIGNATUREAsByteBuffer() { return __vector_as_bytebuffer(80, 1); }
+  public ByteBuffer ORG_INVITE_SIGNATUREInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 80, 1); }
+  /**
+   * IPFS CID of the claimant user's signed `$EPM` claiming the invite.
+   */
+  public String CLAIMANT_EPM_CID() { int o = __offset(82); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer CLAIMANT_EPM_CIDAsByteBuffer() { return __vector_as_bytebuffer(82, 1); }
+  public ByteBuffer CLAIMANT_EPM_CIDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 82, 1); }
+  /**
+   * Claimant's counter-signature binding `CLAIMANT_EPM_CID` to `INVITE_ID`
+   * and `INVITE_NONCE` (completes the double-signed pre-enrollment claim).
+   */
+  public int CLAIMANT_SIGNATURE(int j) { int o = __offset(84); return o != 0 ? bb.get(__vector(o) + j * 1) & 0xFF : 0; }
+  public int CLAIMANT_SIGNATURELength() { int o = __offset(84); return o != 0 ? __vector_len(o) : 0; }
+  public ByteVector claimantSignatureVector() { return claimantSignatureVector(new ByteVector()); }
+  public ByteVector claimantSignatureVector(ByteVector obj) { int o = __offset(84); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer CLAIMANT_SIGNATUREAsByteBuffer() { return __vector_as_bytebuffer(84, 1); }
+  public ByteBuffer CLAIMANT_SIGNATUREInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 84, 1); }
+  /**
+   * Target hierarchical org group identifier (`$OGR.GROUP_ID`) bound to this grant.
+   */
+  public String GROUP_ID() { int o = __offset(86); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer GROUP_IDAsByteBuffer() { return __vector_as_bytebuffer(86, 1); }
+  public ByteBuffer GROUP_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 86, 1); }
+  /**
+   * Maximum concurrent seat allocation authorized by this grant; 0 = single/unspecified.
+   */
+  public long SEAT_LIMIT() { int o = __offset(88); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
 
   public static int createACL(FlatBufferBuilder builder,
       int GRANT_IDOffset,
@@ -219,8 +295,22 @@ public final class ACL extends com.google.flatbuffers.Table {
       int NOTESOffset,
       int PROVIDER_PEER_IDOffset,
       int GRANT_RESPONSE_BASE64Offset,
-      int FIELD_STREAM_POLICYOffset) {
-    builder.startTable(31);
+      int FIELD_STREAM_POLICYOffset,
+      int PAYMENT_PROVIDER_IDOffset,
+      int SIGNATURE_ALGORITHMOffset,
+      long REVISION_SEQ,
+      long REVOKED_AT_MS,
+      boolean STATUS_EXPLICIT,
+      int INVITE_IDOffset,
+      int INVITE_NONCEOffset,
+      int ORG_INVITE_SIGNATUREOffset,
+      int CLAIMANT_EPM_CIDOffset,
+      int CLAIMANT_SIGNATUREOffset,
+      int GROUP_IDOffset,
+      long SEAT_LIMIT) {
+    builder.startTable(43);
+    ACL.addRevokedAtMs(builder, REVOKED_AT_MS);
+    ACL.addRevisionSeq(builder, REVISION_SEQ);
     ACL.addUpdatedAt(builder, UPDATED_AT);
     ACL.addCreatedAt(builder, CREATED_AT);
     ACL.addLastAccess(builder, LAST_ACCESS);
@@ -230,6 +320,15 @@ public final class ACL extends com.google.flatbuffers.Table {
     ACL.addPaymentAmount(builder, PAYMENT_AMOUNT);
     ACL.addExpiresAt(builder, EXPIRES_AT);
     ACL.addGrantedAt(builder, GRANTED_AT);
+    ACL.addSeatLimit(builder, SEAT_LIMIT);
+    ACL.addGroupId(builder, GROUP_IDOffset);
+    ACL.addClaimantSignature(builder, CLAIMANT_SIGNATUREOffset);
+    ACL.addClaimantEpmCid(builder, CLAIMANT_EPM_CIDOffset);
+    ACL.addOrgInviteSignature(builder, ORG_INVITE_SIGNATUREOffset);
+    ACL.addInviteNonce(builder, INVITE_NONCEOffset);
+    ACL.addInviteId(builder, INVITE_IDOffset);
+    ACL.addSignatureAlgorithm(builder, SIGNATURE_ALGORITHMOffset);
+    ACL.addPaymentProviderId(builder, PAYMENT_PROVIDER_IDOffset);
     ACL.addFieldStreamPolicy(builder, FIELD_STREAM_POLICYOffset);
     ACL.addGrantResponseBase64(builder, GRANT_RESPONSE_BASE64Offset);
     ACL.addProviderPeerId(builder, PROVIDER_PEER_IDOffset);
@@ -248,6 +347,7 @@ public final class ACL extends com.google.flatbuffers.Table {
     ACL.addBuyerPeerId(builder, BUYER_PEER_IDOffset);
     ACL.addListingId(builder, LISTING_IDOffset);
     ACL.addGrantId(builder, GRANT_IDOffset);
+    ACL.addStatusExplicit(builder, STATUS_EXPLICIT);
     ACL.addAutoRenew(builder, AUTO_RENEW);
     ACL.addStatus(builder, STATUS);
     ACL.addPaymentMethod(builder, PAYMENT_METHOD);
@@ -255,7 +355,7 @@ public final class ACL extends com.google.flatbuffers.Table {
     return ACL.endACL(builder);
   }
 
-  public static void startACL(FlatBufferBuilder builder) { builder.startTable(31); }
+  public static void startACL(FlatBufferBuilder builder) { builder.startTable(43); }
   public static void addGrantId(FlatBufferBuilder builder, int GRANT_IDOffset) { builder.addOffset(0, GRANT_IDOffset, 0); }
   public static void addListingId(FlatBufferBuilder builder, int LISTING_IDOffset) { builder.addOffset(1, LISTING_IDOffset, 0); }
   public static void addBuyerPeerId(FlatBufferBuilder builder, int BUYER_PEER_IDOffset) { builder.addOffset(2, BUYER_PEER_IDOffset, 0); }
@@ -293,6 +393,24 @@ public final class ACL extends com.google.flatbuffers.Table {
   public static void addProviderPeerId(FlatBufferBuilder builder, int PROVIDER_PEER_IDOffset) { builder.addOffset(28, PROVIDER_PEER_IDOffset, 0); }
   public static void addGrantResponseBase64(FlatBufferBuilder builder, int GRANT_RESPONSE_BASE64Offset) { builder.addOffset(29, GRANT_RESPONSE_BASE64Offset, 0); }
   public static void addFieldStreamPolicy(FlatBufferBuilder builder, int FIELD_STREAM_POLICYOffset) { builder.addOffset(30, FIELD_STREAM_POLICYOffset, 0); }
+  public static void addPaymentProviderId(FlatBufferBuilder builder, int PAYMENT_PROVIDER_IDOffset) { builder.addOffset(31, PAYMENT_PROVIDER_IDOffset, 0); }
+  public static void addSignatureAlgorithm(FlatBufferBuilder builder, int SIGNATURE_ALGORITHMOffset) { builder.addOffset(32, SIGNATURE_ALGORITHMOffset, 0); }
+  public static void addRevisionSeq(FlatBufferBuilder builder, long REVISION_SEQ) { builder.addLong(33, REVISION_SEQ, 0L); }
+  public static void addRevokedAtMs(FlatBufferBuilder builder, long REVOKED_AT_MS) { builder.addLong(34, REVOKED_AT_MS, 0L); }
+  public static void addStatusExplicit(FlatBufferBuilder builder, boolean STATUS_EXPLICIT) { builder.addBoolean(35, STATUS_EXPLICIT, false); }
+  public static void addInviteId(FlatBufferBuilder builder, int INVITE_IDOffset) { builder.addOffset(36, INVITE_IDOffset, 0); }
+  public static void addInviteNonce(FlatBufferBuilder builder, int INVITE_NONCEOffset) { builder.addOffset(37, INVITE_NONCEOffset, 0); }
+  public static void addOrgInviteSignature(FlatBufferBuilder builder, int ORG_INVITE_SIGNATUREOffset) { builder.addOffset(38, ORG_INVITE_SIGNATUREOffset, 0); }
+  public static int createOrgInviteSignatureVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
+  public static int createOrgInviteSignatureVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
+  public static void startOrgInviteSignatureVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
+  public static void addClaimantEpmCid(FlatBufferBuilder builder, int CLAIMANT_EPM_CIDOffset) { builder.addOffset(39, CLAIMANT_EPM_CIDOffset, 0); }
+  public static void addClaimantSignature(FlatBufferBuilder builder, int CLAIMANT_SIGNATUREOffset) { builder.addOffset(40, CLAIMANT_SIGNATUREOffset, 0); }
+  public static int createClaimantSignatureVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
+  public static int createClaimantSignatureVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
+  public static void startClaimantSignatureVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
+  public static void addGroupId(FlatBufferBuilder builder, int GROUP_IDOffset) { builder.addOffset(41, GROUP_IDOffset, 0); }
+  public static void addSeatLimit(FlatBufferBuilder builder, long SEAT_LIMIT) { builder.addInt(42, (int) SEAT_LIMIT, (int) 0L); }
   public static int endACL(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // GRANT_ID

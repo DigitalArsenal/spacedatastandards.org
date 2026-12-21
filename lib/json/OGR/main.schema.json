@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "ogrRecordKind" : {
+      "type" : "string",
+      "enum": ["GROUP_DEF", "GROUP_EDGE", "GROUP_EPOCH"]
+    },
+    "ogrMemberRole" : {
+      "type" : "string",
+      "enum": ["MEMBER", "GROUP_ADMIN", "ORG_ADMIN"]
+    },
+    "OGRTreeNode" : {
+      "type" : "object",
+      "description" : "One public node / wrapped epoch key entry in a TreeKEM group key epoch.",
+      "properties" : {
+        "NODE_INDEX" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "TreeKEM node index in the group ratchet tree."
+              },
+        "PUBLIC_KEY" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
+                "description" : "Node KEM public key bytes (e.g., X25519+ML-KEM-768)."
+              },
+        "WRAPPED_EPOCH_KEY" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
+                "description" : "Epoch secret wrapped to this node's public key."
+              },
+        "RECIPIENT_KEY_ID" : {
+                "type" : "string",
+                "description" : "Identifier of the recipient key or member key slot this entry targets."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "OGR" : {
+      "type" : "object",
+      "description" : "Signed Hierarchical Organization Group Record.",
+      "properties" : {
+        "RECORD_ID" : {
+                "type" : "string",
+                "description" : "Globally unique identifier for this specific group record / mutation."
+              },
+        "KIND" : {
+                "$ref" : "#/definitions/ogrRecordKind",
+                "description" : "Record kind: group definition, hierarchy/membership edge, or key epoch."
+              },
+        "GROUP_ID" : {
+                "type" : "string",
+                "description" : "Stable identifier of the organization group (`Org / Division / Team / Sub-team`)."
+              },
+        "PARENT_GROUP_ID" : {
+                "type" : "string",
+                "description" : "Parent `GROUP_ID` in the hierarchy; empty for the root organization group."
+              },
+        "ORG_EPM_CID" : {
+                "type" : "string",
+                "description" : "IPFS CID of the owning organization's signed `$EPM` (`ENTITY_TYPE == Organization`)."
+              },
+        "MEMBER_EPM_CID" : {
+                "type" : "string",
+                "description" : "IPFS CID of the target member's signed `$EPM` (populated for `GROUP_EDGE`)."
+              },
+        "MEMBER_ROLE" : {
+                "$ref" : "#/definitions/ogrMemberRole",
+                "description" : "Role granted to `MEMBER_EPM_CID` within `GROUP_ID`."
+              },
+        "DISPLAY_NAME" : {
+                "type" : "string",
+                "description" : "Human-readable display name of the group (e.g., \"Flight Dynamics Team\")."
+              },
+        "REVISION_SEQ" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Monotonically increasing revision sequence number per `(GROUP_ID, KIND)` (anti-rollback)."
+              },
+        "REVOKED" : {
+                "type" : "boolean",
+                "description" : "True when this record explicitly revokes the group, edge, or epoch (tombstone)."
+              },
+        "REVOKED_AT_MS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Unix timestamp in milliseconds when revocation took effect; 0 = not revoked."
+              },
+        "SEAT_LIMIT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Maximum concurrent seat/member cap for this group; 0 = inherited/unspecified."
+              },
+        "KEY_EPOCH" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Monotonically increasing TreeKEM key epoch number (0 when not an epoch record)."
+              },
+        "TREEKEM_NODES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/OGRTreeNode"},
+                "description" : "TreeKEM / KEK node public keys and wrapped epoch keys for `KEY_EPOCH`."
+              },
+        "CREATED_AT_MS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Unix timestamp in milliseconds when this record was created."
+              },
+        "EXPIRES_AT_MS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Unix timestamp in milliseconds when this record expires; 0 = no expiry stated."
+              },
+        "SIGNER_EPM_CID" : {
+                "type" : "string",
+                "description" : "IPFS CID of the signing admin's `$EPM` (`ORG_ADMIN` or `GROUP_ADMIN`)."
+              },
+        "SIGNATURE_ALGORITHM" : {
+                "type" : "string",
+                "description" : "Signature algorithm that produced `SIGNATURE` (e.g., \"ml-dsa-65\", \"ed25519\")."
+              },
+        "SIGNATURE" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
+                "description" : "Cryptographic signature over the canonical `$OGR` signing preimage."
+              }
+      },
+      "required" : ["RECORD_ID", "GROUP_ID"],
+      "additionalProperties" : false
+    }
+  },
+  "$ref" : "#/definitions/OGR"
+}

@@ -9,6 +9,8 @@ import { DPMCompletenessIndex, DPMCompletenessIndexT } from './DPMCompletenessIn
 import { DPMEncryptionBinding, DPMEncryptionBindingT } from './DPMEncryptionBinding.js';
 import { DPMQueryBinding, DPMQueryBindingT } from './DPMQueryBinding.js';
 import { DPMSourceBatch, DPMSourceBatchT } from './DPMSourceBatch.js';
+import { dpmAccessPolicy } from './dpmAccessPolicy.js';
+import { dpmStorageBackend } from './dpmStorageBackend.js';
 
 
 /**
@@ -209,8 +211,48 @@ SIGNATURE_TYPE(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Pluggable storage backend hosting the manifest's artifacts.
+ */
+STORAGE_BACKEND():dpmStorageBackend {
+  const offset = this.bb!.__offset(this.bb_pos, 32);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : dpmStorageBackend.UNSPECIFIED;
+}
+
+/**
+ * Access policy governing artifact retrieval and decryption.
+ */
+ACCESS_POLICY():dpmAccessPolicy {
+  const offset = this.bb!.__offset(this.bb_pos, 34);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : dpmAccessPolicy.UNSPECIFIED;
+}
+
+/**
+ * Unix timestamp in milliseconds after which this manifest expires; 0 = unset.
+ */
+EXPIRES_AT_MS():bigint {
+  const offset = this.bb!.__offset(this.bb_pos, 36);
+  return offset ? this.bb!.readUint64(this.bb_pos + offset) : BigInt('0');
+}
+
+/**
+ * Monotonically increasing publication revision sequence number (anti-rollback).
+ */
+REVISION_SEQ():bigint {
+  const offset = this.bb!.__offset(this.bb_pos, 38);
+  return offset ? this.bb!.readUint64(this.bb_pos + offset) : BigInt('0');
+}
+
+/**
+ * True when this manifest revision explicitly revokes/withdraws the update.
+ */
+REVOKED():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 40);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
 static startDPM(builder:flatbuffers.Builder) {
-  builder.startObject(14);
+  builder.startObject(19);
 }
 
 static addVersion(builder:flatbuffers.Builder, VERSIONOffset:flatbuffers.Offset) {
@@ -317,6 +359,26 @@ static addSignatureType(builder:flatbuffers.Builder, SIGNATURE_TYPEOffset:flatbu
   builder.addFieldOffset(13, SIGNATURE_TYPEOffset, 0);
 }
 
+static addStorageBackend(builder:flatbuffers.Builder, STORAGE_BACKEND:dpmStorageBackend) {
+  builder.addFieldInt8(14, STORAGE_BACKEND, dpmStorageBackend.UNSPECIFIED);
+}
+
+static addAccessPolicy(builder:flatbuffers.Builder, ACCESS_POLICY:dpmAccessPolicy) {
+  builder.addFieldInt8(15, ACCESS_POLICY, dpmAccessPolicy.UNSPECIFIED);
+}
+
+static addExpiresAtMs(builder:flatbuffers.Builder, EXPIRES_AT_MS:bigint) {
+  builder.addFieldInt64(16, EXPIRES_AT_MS, BigInt('0'));
+}
+
+static addRevisionSeq(builder:flatbuffers.Builder, REVISION_SEQ:bigint) {
+  builder.addFieldInt64(17, REVISION_SEQ, BigInt('0'));
+}
+
+static addRevoked(builder:flatbuffers.Builder, REVOKED:boolean) {
+  builder.addFieldInt8(18, +REVOKED, +false);
+}
+
 static endDPM(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 6) // DATASET_ID
@@ -350,7 +412,12 @@ unpack(): DPMT {
     this.bb!.createObjList<DPMCompletenessIndex, DPMCompletenessIndexT>(this.INDEXES.bind(this), this.indexesLength()),
     (this.ENCRYPTION() !== null ? this.ENCRYPTION()!.unpack() : null),
     this.bb!.createScalarList<number>(this.PROVIDER_SIGNATURE.bind(this), this.providerSignatureLength()),
-    this.SIGNATURE_TYPE()
+    this.SIGNATURE_TYPE(),
+    this.STORAGE_BACKEND(),
+    this.ACCESS_POLICY(),
+    this.EXPIRES_AT_MS(),
+    this.REVISION_SEQ(),
+    this.REVOKED()
   );
 }
 
@@ -370,6 +437,11 @@ unpackTo(_o: DPMT): void {
   _o.ENCRYPTION = (this.ENCRYPTION() !== null ? this.ENCRYPTION()!.unpack() : null);
   _o.PROVIDER_SIGNATURE = this.bb!.createScalarList<number>(this.PROVIDER_SIGNATURE.bind(this), this.providerSignatureLength());
   _o.SIGNATURE_TYPE = this.SIGNATURE_TYPE();
+  _o.STORAGE_BACKEND = this.STORAGE_BACKEND();
+  _o.ACCESS_POLICY = this.ACCESS_POLICY();
+  _o.EXPIRES_AT_MS = this.EXPIRES_AT_MS();
+  _o.REVISION_SEQ = this.REVISION_SEQ();
+  _o.REVOKED = this.REVOKED();
 }
 }
 
@@ -388,7 +460,12 @@ constructor(
   public INDEXES: (DPMCompletenessIndexT)[] = [],
   public ENCRYPTION: DPMEncryptionBindingT|null = null,
   public PROVIDER_SIGNATURE: (number)[] = [],
-  public SIGNATURE_TYPE: string|Uint8Array|null = null
+  public SIGNATURE_TYPE: string|Uint8Array|null = null,
+  public STORAGE_BACKEND: dpmStorageBackend = dpmStorageBackend.UNSPECIFIED,
+  public ACCESS_POLICY: dpmAccessPolicy = dpmAccessPolicy.UNSPECIFIED,
+  public EXPIRES_AT_MS: bigint = BigInt('0'),
+  public REVISION_SEQ: bigint = BigInt('0'),
+  public REVOKED: boolean = false
 ){}
 
 
@@ -423,6 +500,11 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   DPM.addEncryption(builder, ENCRYPTION);
   DPM.addProviderSignature(builder, PROVIDER_SIGNATURE);
   DPM.addSignatureType(builder, SIGNATURE_TYPE);
+  DPM.addStorageBackend(builder, this.STORAGE_BACKEND);
+  DPM.addAccessPolicy(builder, this.ACCESS_POLICY);
+  DPM.addExpiresAtMs(builder, this.EXPIRES_AT_MS);
+  DPM.addRevisionSeq(builder, this.REVISION_SEQ);
+  DPM.addRevoked(builder, this.REVOKED);
 
   return DPM.endDPM(builder);
 }

@@ -14,6 +14,24 @@ import FlatBuffers
 ///  graph is a projection over the latest TRE records by EDGE_ID, with deleted
 ///  records acting as tombstones. Implementations must still validate the
 ///  projected graph for acyclicity before accepting it.
+///
+///  CANONICAL SIGNING PREIMAGE (normative, `PROVIDER_SIGNATURE` under
+///  `SIGNATURE_ALGORITHM`; absent algorithm means ed25519 for legacy records):
+///    Every producer and verifier (Go, JS/TS, WASM modules, wallet) MUST sign
+///    and verify the exact UTF-8 bytes:
+///      `"SDN-TRE-V1\n" || JCS(object)`
+///    where `JCS(object)` is the RFC 8785 canonical JSON serialization using
+///    exact IDL `UPPER_SNAKE_CASE` keys (excluding `PROVIDER_SIGNATURE`):
+///      - `EDGE_ID`, `TRUSTER_ID`, `TRUSTEE_ID`, `PROVIDER_PEER_ID`,
+///        `SIGNATURE_ALGORITHM`, `SCOPE`: Unicode-trimmed strings, omitted when empty.
+///      - `WEIGHT`: always included as an RFC 8785 finite JSON number in `[0, 1]`
+///        (NaN/Infinity MUST be rejected).
+///      - `UPDATED_AT`, `EXPIRES_AT_MS`, `REVISION_SEQ`: JSON integers when
+///        nonzero, omitted when `0`.
+///      - `DELETED`: JSON boolean `true` when `true`, omitted when `false`.
+///    Verifiers MUST reject expired records (`EXPIRES_AT_MS > 0 && now > EXPIRES_AT_MS`),
+///    replayed lower `REVISION_SEQ` values for the same `(EDGE_ID, SCOPE)`, and
+///    unknown `SIGNATURE_ALGORITHM` identifiers (fail-closed).
 public struct TRE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
   static func validateVersion() { FlatBuffersVersion_25_12_19() }
@@ -34,6 +52,10 @@ public struct TRE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let DELETED: VOffset = 14
     static let PROVIDER_PEER_ID: VOffset = 16
     static let PROVIDER_SIGNATURE: VOffset = 18
+    static let SIGNATURE_ALGORITHM: VOffset = 20
+    static let EXPIRES_AT_MS: VOffset = 22
+    static let REVISION_SEQ: VOffset = 24
+    static let SCOPE: VOffset = 26
   }
 
   ///  Stable edge identifier, normally "truster->trustee".
@@ -57,7 +79,20 @@ public struct TRE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Provider signature over the trust edge record.
   public var PROVIDER_SIGNATURE: FlatbufferVector<UInt8> { return _accessor.vector(at: VT.PROVIDER_SIGNATURE, byteSize: 1) }
   public func withUnsafePointerToProviderSignature<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.PROVIDER_SIGNATURE, body: body) }
-  public static func startTRE(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 8) }
+  ///  Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519",
+  ///  "ml-dsa-65"). Absent means ed25519 for legacy records.
+  public var SIGNATURE_ALGORITHM: String? { let o = _accessor.offset(VT.SIGNATURE_ALGORITHM); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SIGNATURE_ALGORITHMSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SIGNATURE_ALGORITHM) }
+  ///  Unix timestamp in milliseconds after which this trust edge assertion
+  ///  expires; 0 = no expiry stated.
+  public var EXPIRES_AT_MS: UInt64 { let o = _accessor.offset(VT.EXPIRES_AT_MS); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  ///  Monotonically increasing revision sequence number for anti-rollback enforcement.
+  public var REVISION_SEQ: UInt64 { let o = _accessor.offset(VT.REVISION_SEQ); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  ///  Trust domain / scope identifier this directed trust edge applies to;
+  ///  empty = default global scope.
+  public var SCOPE: String? { let o = _accessor.offset(VT.SCOPE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SCOPESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SCOPE) }
+  public static func startTRE(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 12) }
   public static func add(EDGE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EDGE_ID, at: VT.EDGE_ID) }
   public static func add(TRUSTER_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TRUSTER_ID, at: VT.TRUSTER_ID) }
   public static func add(TRUSTEE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TRUSTEE_ID, at: VT.TRUSTEE_ID) }
@@ -67,6 +102,10 @@ public struct TRE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
    at: VT.DELETED) }
   public static func add(PROVIDER_PEER_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVIDER_PEER_ID, at: VT.PROVIDER_PEER_ID) }
   public static func addVectorOf(PROVIDER_SIGNATURE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVIDER_SIGNATURE, at: VT.PROVIDER_SIGNATURE) }
+  public static func add(SIGNATURE_ALGORITHM: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SIGNATURE_ALGORITHM, at: VT.SIGNATURE_ALGORITHM) }
+  public static func add(EXPIRES_AT_MS: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EXPIRES_AT_MS, def: 0, at: VT.EXPIRES_AT_MS) }
+  public static func add(REVISION_SEQ: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REVISION_SEQ, def: 0, at: VT.REVISION_SEQ) }
+  public static func add(SCOPE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SCOPE, at: VT.SCOPE) }
   public static func endTRE(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [6, 8]); return end }
   public static func createTRE(
     _ fbb: inout FlatBufferBuilder,
@@ -77,7 +116,11 @@ public struct TRE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     UPDATED_AT: UInt64 = 0,
     DELETED: Bool = false,
     PROVIDER_PEER_IDOffset PROVIDER_PEER_ID: Offset = Offset(),
-    PROVIDER_SIGNATUREVectorOffset PROVIDER_SIGNATURE: Offset = Offset()
+    PROVIDER_SIGNATUREVectorOffset PROVIDER_SIGNATURE: Offset = Offset(),
+    SIGNATURE_ALGORITHMOffset SIGNATURE_ALGORITHM: Offset = Offset(),
+    EXPIRES_AT_MS: UInt64 = 0,
+    REVISION_SEQ: UInt64 = 0,
+    SCOPEOffset SCOPE: Offset = Offset()
   ) -> Offset {
     let __start = TRE.startTRE(&fbb)
     TRE.add(EDGE_ID: EDGE_ID, &fbb)
@@ -88,6 +131,10 @@ public struct TRE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     TRE.add(DELETED: DELETED, &fbb)
     TRE.add(PROVIDER_PEER_ID: PROVIDER_PEER_ID, &fbb)
     TRE.addVectorOf(PROVIDER_SIGNATURE: PROVIDER_SIGNATURE, &fbb)
+    TRE.add(SIGNATURE_ALGORITHM: SIGNATURE_ALGORITHM, &fbb)
+    TRE.add(EXPIRES_AT_MS: EXPIRES_AT_MS, &fbb)
+    TRE.add(REVISION_SEQ: REVISION_SEQ, &fbb)
+    TRE.add(SCOPE: SCOPE, &fbb)
     return TRE.endTRE(&fbb, start: __start)
   }
 
@@ -101,6 +148,10 @@ public struct TRE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.DELETED, fieldName: "DELETED", required: false, type: Bool.self)
     try _v.visit(field: VT.PROVIDER_PEER_ID, fieldName: "PROVIDER_PEER_ID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.PROVIDER_SIGNATURE, fieldName: "PROVIDER_SIGNATURE", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
+    try _v.visit(field: VT.SIGNATURE_ALGORITHM, fieldName: "SIGNATURE_ALGORITHM", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.EXPIRES_AT_MS, fieldName: "EXPIRES_AT_MS", required: false, type: UInt64.self)
+    try _v.visit(field: VT.REVISION_SEQ, fieldName: "REVISION_SEQ", required: false, type: UInt64.self)
+    try _v.visit(field: VT.SCOPE, fieldName: "SCOPE", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

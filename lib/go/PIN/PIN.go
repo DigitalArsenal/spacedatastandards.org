@@ -106,8 +106,74 @@ func (rcv *PIN) MutateUpdatedAt(n uint64) bool {
 	return rcv.MutateUPDATED_AT(n)
 }
 
+/// Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+func (rcv *PIN) SIGNATURE_ALGORITHM() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(8))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *PIN) SignatureAlgorithm() []byte {
+	return rcv.SIGNATURE_ALGORITHM()
+}
+
+/// Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+/// Cryptographic signature over the canonical pin policy record.
+func (rcv *PIN) SIGNATURE(j int) byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(10))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.GetByte(a + flatbuffers.UOffsetT(j*1))
+	}
+	return 0
+}
+
+func (rcv *PIN) Signature(j int) byte {
+	return rcv.SIGNATURE(j)
+}
+
+func (rcv *PIN) SIGNATURELength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(10))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *PIN) SignatureLength() int {
+	return rcv.SIGNATURELength()
+}
+
+func (rcv *PIN) SIGNATUREBytes() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(10))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *PIN) SignatureBytes() []byte {
+	return rcv.SIGNATUREBytes()
+}
+
+/// Cryptographic signature over the canonical pin policy record.
+func (rcv *PIN) MutateSIGNATURE(j int, n byte) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(10))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateByte(a+flatbuffers.UOffsetT(j*1), n)
+	}
+	return false
+}
+
+func (rcv *PIN) MutateSignature(j int, n byte) bool {
+	return rcv.MutateSIGNATURE(j, n)
+}
+
 func PINStart(builder *flatbuffers.Builder) {
-	builder.StartObject(2)
+	builder.StartObject(4)
 }
 func PINAddRULES(builder *flatbuffers.Builder, RULES flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(RULES), 0)
@@ -126,6 +192,24 @@ func PINAddUPDATED_AT(builder *flatbuffers.Builder, UPDATED_AT uint64) {
 }
 func PINAddUpdatedAt(builder *flatbuffers.Builder, UPDATED_AT uint64) {
 	PINAddUPDATED_AT(builder, UPDATED_AT)
+}
+func PINAddSIGNATURE_ALGORITHM(builder *flatbuffers.Builder, SIGNATURE_ALGORITHM flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(2, flatbuffers.UOffsetT(SIGNATURE_ALGORITHM), 0)
+}
+func PINAddSignatureAlgorithm(builder *flatbuffers.Builder, SIGNATURE_ALGORITHM flatbuffers.UOffsetT) {
+	PINAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM)
+}
+func PINAddSIGNATURE(builder *flatbuffers.Builder, SIGNATURE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(3, flatbuffers.UOffsetT(SIGNATURE), 0)
+}
+func PINAddSignature(builder *flatbuffers.Builder, SIGNATURE flatbuffers.UOffsetT) {
+	PINAddSIGNATURE(builder, SIGNATURE)
+}
+func PINStartSIGNATUREVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(1, numElems, 1)
+}
+func PINStartSignatureVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return PINStartSIGNATUREVector(builder, numElems)
 }
 func PINEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

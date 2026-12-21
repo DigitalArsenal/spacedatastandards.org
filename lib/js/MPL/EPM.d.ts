@@ -194,6 +194,42 @@ export declare class EPM implements flatbuffers.IUnpackableObject<EPMT> {
      */
     CONTACT_POINTS(index: number, obj?: EPMContactPoint): EPMContactPoint | null;
     contactPointsLength(): number;
+    /**
+     * Monotonically increasing revision sequence number for this entity's EPM
+     * (anti-rollback). 0 means unset (legacy records).
+     */
+    REVISION_SEQ(): bigint;
+    /**
+     * IPFS CID of the immediately preceding EPM revision in this entity's
+     * hash-chained identity history. Empty for initial/legacy records.
+     */
+    PREVIOUS_EPM_CID(): string | null;
+    PREVIOUS_EPM_CID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Unix timestamp in milliseconds after which this EPM revision MUST NOT be
+     * treated as current without republication; 0 = no expiry stated.
+     */
+    EXPIRES_AT_MS(): bigint;
+    /**
+     * True when this EPM revision explicitly revokes the entity identity / key
+     * set (tombstone). Verifiers reject revoked identities fail-closed.
+     */
+    REVOKED(): boolean;
+    /**
+     * Dual cross-signature binding the classical libp2p transport PeerID key
+     * (`KEY_ROLE == TRANSPORT_PEER_ID`) to the root identity signing key
+     * (`KEY_ROLE == IDENTITY_SIGNING`, e.g., ML-DSA-65). Computed prior to outer
+     * `EPM.SIGNATURE` and included in the canonical JCS preimage when non-empty.
+     */
+    TRANSPORT_BINDING_SIGNATURE(index: number): number | null;
+    transportBindingSignatureLength(): number;
+    transportBindingSignatureArray(): Uint8Array | null;
+    /**
+     * IPFS CID of the entity's profile photo or logo, decoupling large images
+     * from inline `PHOTO` data URIs to avoid 64 KiB transport payload limits.
+     */
+    PHOTO_CID(): string | null;
+    PHOTO_CID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     static startEPM(builder: flatbuffers.Builder): void;
     static addDn(builder: flatbuffers.Builder, DNOffset: flatbuffers.Offset): void;
     static addLegalName(builder: flatbuffers.Builder, LEGAL_NAMEOffset: flatbuffers.Offset): void;
@@ -241,6 +277,14 @@ export declare class EPM implements flatbuffers.IUnpackableObject<EPMT> {
     static addContactPoints(builder: flatbuffers.Builder, CONTACT_POINTSOffset: flatbuffers.Offset): void;
     static createContactPointsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startContactPointsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addRevisionSeq(builder: flatbuffers.Builder, REVISION_SEQ: bigint): void;
+    static addPreviousEpmCid(builder: flatbuffers.Builder, PREVIOUS_EPM_CIDOffset: flatbuffers.Offset): void;
+    static addExpiresAtMs(builder: flatbuffers.Builder, EXPIRES_AT_MS: bigint): void;
+    static addRevoked(builder: flatbuffers.Builder, REVOKED: boolean): void;
+    static addTransportBindingSignature(builder: flatbuffers.Builder, TRANSPORT_BINDING_SIGNATUREOffset: flatbuffers.Offset): void;
+    static createTransportBindingSignatureVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
+    static startTransportBindingSignatureVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addPhotoCid(builder: flatbuffers.Builder, PHOTO_CIDOffset: flatbuffers.Offset): void;
     static endEPM(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishEPMBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedEPMBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -278,7 +322,13 @@ export declare class EPMT implements flatbuffers.IGeneratedObject {
     ORGANIZATION_STATUS: epmOrganizationStatus;
     LOGO_PROVENANCE: EPMLogoProvenanceT | null;
     CONTACT_POINTS: (EPMContactPointT)[];
-    constructor(DN?: string | Uint8Array | null, LEGAL_NAME?: string | Uint8Array | null, FAMILY_NAME?: string | Uint8Array | null, GIVEN_NAME?: string | Uint8Array | null, ADDITIONAL_NAME?: string | Uint8Array | null, HONORIFIC_PREFIX?: string | Uint8Array | null, HONORIFIC_SUFFIX?: string | Uint8Array | null, JOB_TITLE?: string | Uint8Array | null, OCCUPATION?: string | Uint8Array | null, ADDRESS?: AddressT | null, ALTERNATE_NAMES?: (string)[], EMAIL?: string | Uint8Array | null, TELEPHONE?: string | Uint8Array | null, KEYS?: (CryptoKeyT)[], MULTIFORMAT_ADDRESS?: (string)[], SIGNATURE?: string | Uint8Array | null, SIGNATURE_TIMESTAMP?: bigint, CHAIN_PROOFS?: (ChainProofT)[], ENTITY_TYPE?: EntityType, SIGNATURE_ALGORITHM?: string | Uint8Array | null, DOMAIN_PROOFS?: (DomainProofT)[], PHOTO?: string | Uint8Array | null, ORGANIZATION_ID?: string | Uint8Array | null, WEBSITE?: string | Uint8Array | null, EXTERNAL_IDENTIFIERS?: (EPMExternalIdentifierT)[], ORGANIZATION_ROLES?: (epmOrganizationRole)[], PARENT_ORGANIZATION_ID?: string | Uint8Array | null, ORGANIZATION_STATUS?: epmOrganizationStatus, LOGO_PROVENANCE?: EPMLogoProvenanceT | null, CONTACT_POINTS?: (EPMContactPointT)[]);
+    REVISION_SEQ: bigint;
+    PREVIOUS_EPM_CID: string | Uint8Array | null;
+    EXPIRES_AT_MS: bigint;
+    REVOKED: boolean;
+    TRANSPORT_BINDING_SIGNATURE: (number)[];
+    PHOTO_CID: string | Uint8Array | null;
+    constructor(DN?: string | Uint8Array | null, LEGAL_NAME?: string | Uint8Array | null, FAMILY_NAME?: string | Uint8Array | null, GIVEN_NAME?: string | Uint8Array | null, ADDITIONAL_NAME?: string | Uint8Array | null, HONORIFIC_PREFIX?: string | Uint8Array | null, HONORIFIC_SUFFIX?: string | Uint8Array | null, JOB_TITLE?: string | Uint8Array | null, OCCUPATION?: string | Uint8Array | null, ADDRESS?: AddressT | null, ALTERNATE_NAMES?: (string)[], EMAIL?: string | Uint8Array | null, TELEPHONE?: string | Uint8Array | null, KEYS?: (CryptoKeyT)[], MULTIFORMAT_ADDRESS?: (string)[], SIGNATURE?: string | Uint8Array | null, SIGNATURE_TIMESTAMP?: bigint, CHAIN_PROOFS?: (ChainProofT)[], ENTITY_TYPE?: EntityType, SIGNATURE_ALGORITHM?: string | Uint8Array | null, DOMAIN_PROOFS?: (DomainProofT)[], PHOTO?: string | Uint8Array | null, ORGANIZATION_ID?: string | Uint8Array | null, WEBSITE?: string | Uint8Array | null, EXTERNAL_IDENTIFIERS?: (EPMExternalIdentifierT)[], ORGANIZATION_ROLES?: (epmOrganizationRole)[], PARENT_ORGANIZATION_ID?: string | Uint8Array | null, ORGANIZATION_STATUS?: epmOrganizationStatus, LOGO_PROVENANCE?: EPMLogoProvenanceT | null, CONTACT_POINTS?: (EPMContactPointT)[], REVISION_SEQ?: bigint, PREVIOUS_EPM_CID?: string | Uint8Array | null, EXPIRES_AT_MS?: bigint, REVOKED?: boolean, TRANSPORT_BINDING_SIGNATURE?: (number)[], PHOTO_CID?: string | Uint8Array | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=EPM.d.ts.map

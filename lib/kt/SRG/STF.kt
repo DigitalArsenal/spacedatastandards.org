@@ -405,6 +405,45 @@ class STF : Table() {
             val o = __offset(62)
             return if(o != 0) bb.get(o + bb_pos) else 0
         }
+    /**
+     * Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+     * Absent means ed25519 for legacy listings.
+     */
+    val signatureAlgorithm : String?
+        get() {
+            val o = __offset(64)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val signatureAlgorithmAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(64, 1)
+    fun signatureAlgorithmInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 64, 1)
+    /**
+     * Monotonically increasing revision sequence number for anti-rollback enforcement.
+     */
+    val revisionSeq : ULong
+        get() {
+            val o = __offset(66)
+            return if(o != 0) bb.getLong(o + bb_pos).toULong() else 0UL
+        }
+    /**
+     * True when this listing revision explicitly revokes/delists the offering.
+     */
+    val revoked : Boolean
+        get() {
+            val o = __offset(68)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
+    /**
+     * Unix timestamp in milliseconds when the listing was revoked; 0 = not revoked.
+     */
+    val revokedAtMs : ULong
+        get() {
+            val o = __offset(70)
+            return if(o != 0) bb.getLong(o + bb_pos).toULong() else 0UL
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSTF(_bb: ByteBuffer): STF = getRootAsSTF(_bb, STF())
@@ -413,11 +452,14 @@ class STF : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun STFBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$STF")
-        fun createSTF(builder: FlatBufferBuilder, listingIdOffset: Int, providerPeerIdOffset: Int, providerEpmCidOffset: Int, titleOffset: Int, descriptionOffset: Int, dataTypesOffset: Int, coverageOffset: Int, sampleCidOffset: Int, accessType: Byte, encryptionRequired: Boolean, pricingOffset: Int, acceptedPaymentsOffset: Int, createdAt: ULong, updatedAt: ULong, active: Boolean, signatureOffset: Int, listingKind: Byte, tagsOffset: Int, sampleRecordCount: UInt, deliveryMethodsOffset: Int, protectedDeliveryOffset: Int, reputationOffset: Int, version: UInt, expiresAt: ULong, termsCidOffset: Int, licenseOffset: Int, sourcePeerIdOffset: Int, primaryCategory: UByte, categoriesOffset: Int, recommendedRetention: Byte) : Int {
-            builder.startTable(30)
+        fun createSTF(builder: FlatBufferBuilder, listingIdOffset: Int, providerPeerIdOffset: Int, providerEpmCidOffset: Int, titleOffset: Int, descriptionOffset: Int, dataTypesOffset: Int, coverageOffset: Int, sampleCidOffset: Int, accessType: Byte, encryptionRequired: Boolean, pricingOffset: Int, acceptedPaymentsOffset: Int, createdAt: ULong, updatedAt: ULong, active: Boolean, signatureOffset: Int, listingKind: Byte, tagsOffset: Int, sampleRecordCount: UInt, deliveryMethodsOffset: Int, protectedDeliveryOffset: Int, reputationOffset: Int, version: UInt, expiresAt: ULong, termsCidOffset: Int, licenseOffset: Int, sourcePeerIdOffset: Int, primaryCategory: UByte, categoriesOffset: Int, recommendedRetention: Byte, signatureAlgorithmOffset: Int, revisionSeq: ULong, revoked: Boolean, revokedAtMs: ULong) : Int {
+            builder.startTable(34)
+            addREVOKEDATMS(builder, revokedAtMs)
+            addREVISIONSEQ(builder, revisionSeq)
             addEXPIRESAT(builder, expiresAt)
             addUPDATEDAT(builder, updatedAt)
             addCREATEDAT(builder, createdAt)
+            addSIGNATUREALGORITHM(builder, signatureAlgorithmOffset)
             addCATEGORIES(builder, categoriesOffset)
             addSOURCEPEERID(builder, sourcePeerIdOffset)
             addLICENSE(builder, licenseOffset)
@@ -439,6 +481,7 @@ class STF : Table() {
             addPROVIDEREPMCID(builder, providerEpmCidOffset)
             addPROVIDERPEERID(builder, providerPeerIdOffset)
             addLISTINGID(builder, listingIdOffset)
+            addREVOKED(builder, revoked)
             addRECOMMENDEDRETENTION(builder, recommendedRetention)
             addPRIMARYCATEGORY(builder, primaryCategory)
             addLISTINGKIND(builder, listingKind)
@@ -447,7 +490,7 @@ class STF : Table() {
             addACCESSTYPE(builder, accessType)
             return endSTF(builder)
         }
-        fun startSTF(builder: FlatBufferBuilder) = builder.startTable(30)
+        fun startSTF(builder: FlatBufferBuilder) = builder.startTable(34)
         fun addLISTINGID(builder: FlatBufferBuilder, listingId: Int) = builder.addOffset(0, listingId, 0)
         fun addPROVIDERPEERID(builder: FlatBufferBuilder, providerPeerId: Int) = builder.addOffset(1, providerPeerId, 0)
         fun addPROVIDEREPMCID(builder: FlatBufferBuilder, providerEpmCid: Int) = builder.addOffset(2, providerEpmCid, 0)
@@ -536,6 +579,10 @@ class STF : Table() {
         }
         fun startCategoriesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
         fun addRECOMMENDEDRETENTION(builder: FlatBufferBuilder, recommendedRetention: Byte) = builder.addByte(29, recommendedRetention, 0)
+        fun addSIGNATUREALGORITHM(builder: FlatBufferBuilder, signatureAlgorithm: Int) = builder.addOffset(30, signatureAlgorithm, 0)
+        fun addREVISIONSEQ(builder: FlatBufferBuilder, revisionSeq: ULong) = builder.addLong(31, revisionSeq.toLong(), 0)
+        fun addREVOKED(builder: FlatBufferBuilder, revoked: Boolean) = builder.addBoolean(32, revoked, false)
+        fun addREVOKEDATMS(builder: FlatBufferBuilder, revokedAtMs: ULong) = builder.addLong(33, revokedAtMs.toLong(), 0)
         fun endSTF(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

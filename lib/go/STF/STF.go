@@ -770,8 +770,90 @@ func (rcv *STF) MutateRecommendedRetention(n stfRetentionPolicy) bool {
 	return rcv.MutateRECOMMENDED_RETENTION(n)
 }
 
+/// Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+/// Absent means ed25519 for legacy listings.
+func (rcv *STF) SIGNATURE_ALGORITHM() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(64))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *STF) SignatureAlgorithm() []byte {
+	return rcv.SIGNATURE_ALGORITHM()
+}
+
+/// Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+/// Absent means ed25519 for legacy listings.
+/// Monotonically increasing revision sequence number for anti-rollback enforcement.
+func (rcv *STF) REVISION_SEQ() uint64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(66))
+	if o != 0 {
+		return rcv._tab.GetUint64(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *STF) RevisionSeq() uint64 {
+	return rcv.REVISION_SEQ()
+}
+
+/// Monotonically increasing revision sequence number for anti-rollback enforcement.
+func (rcv *STF) MutateREVISION_SEQ(n uint64) bool {
+	return rcv._tab.MutateUint64Slot(66, n)
+}
+
+func (rcv *STF) MutateRevisionSeq(n uint64) bool {
+	return rcv.MutateREVISION_SEQ(n)
+}
+
+/// True when this listing revision explicitly revokes/delists the offering.
+func (rcv *STF) REVOKED() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(68))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *STF) Revoked() bool {
+	return rcv.REVOKED()
+}
+
+/// True when this listing revision explicitly revokes/delists the offering.
+func (rcv *STF) MutateREVOKED(n bool) bool {
+	return rcv._tab.MutateBoolSlot(68, n)
+}
+
+func (rcv *STF) MutateRevoked(n bool) bool {
+	return rcv.MutateREVOKED(n)
+}
+
+/// Unix timestamp in milliseconds when the listing was revoked; 0 = not revoked.
+func (rcv *STF) REVOKED_AT_MS() uint64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(70))
+	if o != 0 {
+		return rcv._tab.GetUint64(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *STF) RevokedAtMs() uint64 {
+	return rcv.REVOKED_AT_MS()
+}
+
+/// Unix timestamp in milliseconds when the listing was revoked; 0 = not revoked.
+func (rcv *STF) MutateREVOKED_AT_MS(n uint64) bool {
+	return rcv._tab.MutateUint64Slot(70, n)
+}
+
+func (rcv *STF) MutateRevokedAtMs(n uint64) bool {
+	return rcv.MutateREVOKED_AT_MS(n)
+}
+
 func STFStart(builder *flatbuffers.Builder) {
-	builder.StartObject(30)
+	builder.StartObject(34)
 }
 func STFAddLISTING_ID(builder *flatbuffers.Builder, LISTING_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(LISTING_ID), 0)
@@ -994,6 +1076,30 @@ func STFAddRECOMMENDED_RETENTION(builder *flatbuffers.Builder, RECOMMENDED_RETEN
 }
 func STFAddRecommendedRetention(builder *flatbuffers.Builder, RECOMMENDED_RETENTION stfRetentionPolicy) {
 	STFAddRECOMMENDED_RETENTION(builder, RECOMMENDED_RETENTION)
+}
+func STFAddSIGNATURE_ALGORITHM(builder *flatbuffers.Builder, SIGNATURE_ALGORITHM flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(30, flatbuffers.UOffsetT(SIGNATURE_ALGORITHM), 0)
+}
+func STFAddSignatureAlgorithm(builder *flatbuffers.Builder, SIGNATURE_ALGORITHM flatbuffers.UOffsetT) {
+	STFAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM)
+}
+func STFAddREVISION_SEQ(builder *flatbuffers.Builder, REVISION_SEQ uint64) {
+	builder.PrependUint64Slot(31, REVISION_SEQ, 0)
+}
+func STFAddRevisionSeq(builder *flatbuffers.Builder, REVISION_SEQ uint64) {
+	STFAddREVISION_SEQ(builder, REVISION_SEQ)
+}
+func STFAddREVOKED(builder *flatbuffers.Builder, REVOKED bool) {
+	builder.PrependBoolSlot(32, REVOKED, false)
+}
+func STFAddRevoked(builder *flatbuffers.Builder, REVOKED bool) {
+	STFAddREVOKED(builder, REVOKED)
+}
+func STFAddREVOKED_AT_MS(builder *flatbuffers.Builder, REVOKED_AT_MS uint64) {
+	builder.PrependUint64Slot(33, REVOKED_AT_MS, 0)
+}
+func STFAddRevokedAtMs(builder *flatbuffers.Builder, REVOKED_AT_MS uint64) {
+	STFAddREVOKED_AT_MS(builder, REVOKED_AT_MS)
 }
 func STFEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

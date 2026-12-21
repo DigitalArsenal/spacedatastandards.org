@@ -355,8 +355,49 @@ providerSignatureArray():Uint8Array|null {
   return offset ? new Uint8Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
 }
 
+/**
+ * Payment gateway / processor identifier (e.g., "stripe", "adyen", "paypal")
+ * for Gateway Token Mode fiat settlement.
+ */
+PAYMENT_PROVIDER_ID():string|null
+PAYMENT_PROVIDER_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+PAYMENT_PROVIDER_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 68);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Signature algorithm that produced `BUYER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+ * Absent means ed25519 for legacy purchase requests.
+ */
+BUYER_SIGNATURE_ALGORITHM():string|null
+BUYER_SIGNATURE_ALGORITHM(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+BUYER_SIGNATURE_ALGORITHM(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 70);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+ * Absent means ed25519 for legacy purchase responses.
+ */
+PROVIDER_SIGNATURE_ALGORITHM():string|null
+PROVIDER_SIGNATURE_ALGORITHM(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+PROVIDER_SIGNATURE_ALGORITHM(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 72);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Monotonically increasing revision sequence number for anti-rollback enforcement.
+ */
+REVISION_SEQ():bigint {
+  const offset = this.bb!.__offset(this.bb_pos, 74);
+  return offset ? this.bb!.readUint64(this.bb_pos + offset) : BigInt('0');
+}
+
 static startPUR(builder:flatbuffers.Builder) {
-  builder.startObject(32);
+  builder.startObject(36);
 }
 
 static addRequestId(builder:flatbuffers.Builder, REQUEST_IDOffset:flatbuffers.Offset) {
@@ -523,6 +564,22 @@ static startProviderSignatureVector(builder:flatbuffers.Builder, numElems:number
   builder.startVector(1, numElems, 1);
 }
 
+static addPaymentProviderId(builder:flatbuffers.Builder, PAYMENT_PROVIDER_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(32, PAYMENT_PROVIDER_IDOffset, 0);
+}
+
+static addBuyerSignatureAlgorithm(builder:flatbuffers.Builder, BUYER_SIGNATURE_ALGORITHMOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(33, BUYER_SIGNATURE_ALGORITHMOffset, 0);
+}
+
+static addProviderSignatureAlgorithm(builder:flatbuffers.Builder, PROVIDER_SIGNATURE_ALGORITHMOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(34, PROVIDER_SIGNATURE_ALGORITHMOffset, 0);
+}
+
+static addRevisionSeq(builder:flatbuffers.Builder, REVISION_SEQ:bigint) {
+  builder.addFieldInt64(35, REVISION_SEQ, BigInt('0'));
+}
+
 static endPUR(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // REQUEST_ID
@@ -540,7 +597,7 @@ static finishSizePrefixedPURBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$PUR', true);
 }
 
-static createPUR(builder:flatbuffers.Builder, REQUEST_IDOffset:flatbuffers.Offset, LISTING_IDOffset:flatbuffers.Offset, TIER_NAMEOffset:flatbuffers.Offset, BUYER_PEER_IDOffset:flatbuffers.Offset, BUYER_ENCRYPTION_PUBKEYOffset:flatbuffers.Offset, PAYMENT_METHOD:paymentMethod, PAYMENT_AMOUNT:bigint, PAYMENT_CURRENCYOffset:flatbuffers.Offset, PAYMENT_TX_HASHOffset:flatbuffers.Offset, PAYMENT_CHAINOffset:flatbuffers.Offset, PAYMENT_REFERENCEOffset:flatbuffers.Offset, BUYER_SIGNATUREOffset:flatbuffers.Offset, TIMESTAMP:bigint, KEY_ALGORITHMOffset:flatbuffers.Offset, BUYER_EMAILOffset:flatbuffers.Offset, SENDER_ADDRESSOffset:flatbuffers.Offset, CONFIRMATION_BLOCK:bigint, PAYMENT_INTENT_IDOffset:flatbuffers.Offset, CREDITS_TRANSACTION_IDOffset:flatbuffers.Offset, STATUS:purchaseLifecycleStatus, STATUS_MESSAGEOffset:flatbuffers.Offset, CREATED_AT:bigint, UPDATED_AT:bigint, PAYMENT_DEADLINE:bigint, PAYMENT_CONFIRMED_AT:bigint, GRANT_ISSUED_AT:bigint, GRANT_IDOffset:flatbuffers.Offset, PROVIDER_PEER_IDOffset:flatbuffers.Offset, PROVIDER_ACKNOWLEDGED_AT:bigint, PREFERRED_DELIVERY_METHODOffset:flatbuffers.Offset, WEBHOOK_URLOffset:flatbuffers.Offset, PROVIDER_SIGNATUREOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createPUR(builder:flatbuffers.Builder, REQUEST_IDOffset:flatbuffers.Offset, LISTING_IDOffset:flatbuffers.Offset, TIER_NAMEOffset:flatbuffers.Offset, BUYER_PEER_IDOffset:flatbuffers.Offset, BUYER_ENCRYPTION_PUBKEYOffset:flatbuffers.Offset, PAYMENT_METHOD:paymentMethod, PAYMENT_AMOUNT:bigint, PAYMENT_CURRENCYOffset:flatbuffers.Offset, PAYMENT_TX_HASHOffset:flatbuffers.Offset, PAYMENT_CHAINOffset:flatbuffers.Offset, PAYMENT_REFERENCEOffset:flatbuffers.Offset, BUYER_SIGNATUREOffset:flatbuffers.Offset, TIMESTAMP:bigint, KEY_ALGORITHMOffset:flatbuffers.Offset, BUYER_EMAILOffset:flatbuffers.Offset, SENDER_ADDRESSOffset:flatbuffers.Offset, CONFIRMATION_BLOCK:bigint, PAYMENT_INTENT_IDOffset:flatbuffers.Offset, CREDITS_TRANSACTION_IDOffset:flatbuffers.Offset, STATUS:purchaseLifecycleStatus, STATUS_MESSAGEOffset:flatbuffers.Offset, CREATED_AT:bigint, UPDATED_AT:bigint, PAYMENT_DEADLINE:bigint, PAYMENT_CONFIRMED_AT:bigint, GRANT_ISSUED_AT:bigint, GRANT_IDOffset:flatbuffers.Offset, PROVIDER_PEER_IDOffset:flatbuffers.Offset, PROVIDER_ACKNOWLEDGED_AT:bigint, PREFERRED_DELIVERY_METHODOffset:flatbuffers.Offset, WEBHOOK_URLOffset:flatbuffers.Offset, PROVIDER_SIGNATUREOffset:flatbuffers.Offset, PAYMENT_PROVIDER_IDOffset:flatbuffers.Offset, BUYER_SIGNATURE_ALGORITHMOffset:flatbuffers.Offset, PROVIDER_SIGNATURE_ALGORITHMOffset:flatbuffers.Offset, REVISION_SEQ:bigint):flatbuffers.Offset {
   PUR.startPUR(builder);
   PUR.addRequestId(builder, REQUEST_IDOffset);
   PUR.addListingId(builder, LISTING_IDOffset);
@@ -574,6 +631,10 @@ static createPUR(builder:flatbuffers.Builder, REQUEST_IDOffset:flatbuffers.Offse
   PUR.addPreferredDeliveryMethod(builder, PREFERRED_DELIVERY_METHODOffset);
   PUR.addWebhookUrl(builder, WEBHOOK_URLOffset);
   PUR.addProviderSignature(builder, PROVIDER_SIGNATUREOffset);
+  PUR.addPaymentProviderId(builder, PAYMENT_PROVIDER_IDOffset);
+  PUR.addBuyerSignatureAlgorithm(builder, BUYER_SIGNATURE_ALGORITHMOffset);
+  PUR.addProviderSignatureAlgorithm(builder, PROVIDER_SIGNATURE_ALGORITHMOffset);
+  PUR.addRevisionSeq(builder, REVISION_SEQ);
   return PUR.endPUR(builder);
 }
 
@@ -610,7 +671,11 @@ unpack(): PURT {
     this.PROVIDER_ACKNOWLEDGED_AT(),
     this.PREFERRED_DELIVERY_METHOD(),
     this.WEBHOOK_URL(),
-    this.bb!.createScalarList<number>(this.PROVIDER_SIGNATURE.bind(this), this.providerSignatureLength())
+    this.bb!.createScalarList<number>(this.PROVIDER_SIGNATURE.bind(this), this.providerSignatureLength()),
+    this.PAYMENT_PROVIDER_ID(),
+    this.BUYER_SIGNATURE_ALGORITHM(),
+    this.PROVIDER_SIGNATURE_ALGORITHM(),
+    this.REVISION_SEQ()
   );
 }
 
@@ -648,6 +713,10 @@ unpackTo(_o: PURT): void {
   _o.PREFERRED_DELIVERY_METHOD = this.PREFERRED_DELIVERY_METHOD();
   _o.WEBHOOK_URL = this.WEBHOOK_URL();
   _o.PROVIDER_SIGNATURE = this.bb!.createScalarList<number>(this.PROVIDER_SIGNATURE.bind(this), this.providerSignatureLength());
+  _o.PAYMENT_PROVIDER_ID = this.PAYMENT_PROVIDER_ID();
+  _o.BUYER_SIGNATURE_ALGORITHM = this.BUYER_SIGNATURE_ALGORITHM();
+  _o.PROVIDER_SIGNATURE_ALGORITHM = this.PROVIDER_SIGNATURE_ALGORITHM();
+  _o.REVISION_SEQ = this.REVISION_SEQ();
 }
 }
 
@@ -684,7 +753,11 @@ constructor(
   public PROVIDER_ACKNOWLEDGED_AT: bigint = BigInt('0'),
   public PREFERRED_DELIVERY_METHOD: string|Uint8Array|null = null,
   public WEBHOOK_URL: string|Uint8Array|null = null,
-  public PROVIDER_SIGNATURE: (number)[] = []
+  public PROVIDER_SIGNATURE: (number)[] = [],
+  public PAYMENT_PROVIDER_ID: string|Uint8Array|null = null,
+  public BUYER_SIGNATURE_ALGORITHM: string|Uint8Array|null = null,
+  public PROVIDER_SIGNATURE_ALGORITHM: string|Uint8Array|null = null,
+  public REVISION_SEQ: bigint = BigInt('0')
 ){}
 
 
@@ -710,6 +783,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const PREFERRED_DELIVERY_METHOD = (this.PREFERRED_DELIVERY_METHOD !== null ? builder.createString(this.PREFERRED_DELIVERY_METHOD!) : 0);
   const WEBHOOK_URL = (this.WEBHOOK_URL !== null ? builder.createString(this.WEBHOOK_URL!) : 0);
   const PROVIDER_SIGNATURE = PUR.createProviderSignatureVector(builder, this.PROVIDER_SIGNATURE);
+  const PAYMENT_PROVIDER_ID = (this.PAYMENT_PROVIDER_ID !== null ? builder.createString(this.PAYMENT_PROVIDER_ID!) : 0);
+  const BUYER_SIGNATURE_ALGORITHM = (this.BUYER_SIGNATURE_ALGORITHM !== null ? builder.createString(this.BUYER_SIGNATURE_ALGORITHM!) : 0);
+  const PROVIDER_SIGNATURE_ALGORITHM = (this.PROVIDER_SIGNATURE_ALGORITHM !== null ? builder.createString(this.PROVIDER_SIGNATURE_ALGORITHM!) : 0);
 
   return PUR.createPUR(builder,
     REQUEST_ID,
@@ -743,7 +819,11 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.PROVIDER_ACKNOWLEDGED_AT,
     PREFERRED_DELIVERY_METHOD,
     WEBHOOK_URL,
-    PROVIDER_SIGNATURE
+    PROVIDER_SIGNATURE,
+    PAYMENT_PROVIDER_ID,
+    BUYER_SIGNATURE_ALGORITHM,
+    PROVIDER_SIGNATURE_ALGORITHM,
+    this.REVISION_SEQ
   );
 }
 }

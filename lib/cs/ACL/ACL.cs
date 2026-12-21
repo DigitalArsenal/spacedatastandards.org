@@ -167,6 +167,86 @@ public struct ACL : IFlatbufferObject
   public byte[] GetGRANT_RESPONSE_BASE64Array() { return __p.__vector_as_array<byte>(62); }
   /// Field-level stream policy bound to this grant
   public GrantFieldStreamPolicy? FIELD_STREAM_POLICY { get { int o = __p.__offset(64); return o != 0 ? (GrantFieldStreamPolicy?)(new GrantFieldStreamPolicy()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Payment gateway / processor identifier for Gateway Token Mode fiat settlement.
+  public string PAYMENT_PROVIDER_ID { get { int o = __p.__offset(66); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetPAYMENT_PROVIDER_IDBytes() { return __p.__vector_as_span<byte>(66, 1); }
+#else
+  public ArraySegment<byte>? GetPAYMENT_PROVIDER_IDBytes() { return __p.__vector_as_arraysegment(66); }
+#endif
+  public byte[] GetPAYMENT_PROVIDER_IDArray() { return __p.__vector_as_array<byte>(66); }
+  /// Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+  /// Absent means ed25519 for legacy grants.
+  public string SIGNATURE_ALGORITHM { get { int o = __p.__offset(68); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSIGNATURE_ALGORITHMBytes() { return __p.__vector_as_span<byte>(68, 1); }
+#else
+  public ArraySegment<byte>? GetSIGNATURE_ALGORITHMBytes() { return __p.__vector_as_arraysegment(68); }
+#endif
+  public byte[] GetSIGNATURE_ALGORITHMArray() { return __p.__vector_as_array<byte>(68); }
+  /// Monotonically increasing revision sequence number for anti-rollback enforcement.
+  public ulong REVISION_SEQ { get { int o = __p.__offset(70); return o != 0 ? __p.bb.GetUlong(o + __p.bb_pos) : (ulong)0; } }
+  /// Unix timestamp in milliseconds when this grant was revoked; 0 = not revoked.
+  public ulong REVOKED_AT_MS { get { int o = __p.__offset(72); return o != 0 ? __p.bb.GetUlong(o + __p.bb_pos) : (ulong)0; } }
+  /// Explicit-status guard defeating the fail-open FlatBuffers vtable default
+  /// `STATUS: grantLifecycleStatus = Active` (ordinal 0). Stage-1 verifiers
+  /// MUST require `STATUS_EXPLICIT == true` before honoring `STATUS == Active`;
+  /// any record with `STATUS_EXPLICIT == false` (absent or unset) MUST fail closed.
+  public bool STATUS_EXPLICIT { get { int o = __p.__offset(74); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// Unique identifier of an organization pre-enrollment / seat invite claim.
+  public string INVITE_ID { get { int o = __p.__offset(76); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetINVITE_IDBytes() { return __p.__vector_as_span<byte>(76, 1); }
+#else
+  public ArraySegment<byte>? GetINVITE_IDBytes() { return __p.__vector_as_arraysegment(76); }
+#endif
+  public byte[] GetINVITE_IDArray() { return __p.__vector_as_array<byte>(76); }
+  /// Single-use high-entropy invite nonce (no raw or unsalted email hashes).
+  public string INVITE_NONCE { get { int o = __p.__offset(78); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetINVITE_NONCEBytes() { return __p.__vector_as_span<byte>(78, 1); }
+#else
+  public ArraySegment<byte>? GetINVITE_NONCEBytes() { return __p.__vector_as_arraysegment(78); }
+#endif
+  public byte[] GetINVITE_NONCEArray() { return __p.__vector_as_array<byte>(78); }
+  /// Organization admin signature over the invite commitment (`INVITE_ID`,
+  /// `INVITE_NONCE`, `GROUP_ID`, `SEAT_LIMIT`, `EXPIRES_AT`, `REVISION_SEQ`).
+  public byte ORG_INVITE_SIGNATURE(int j) { int o = __p.__offset(80); return o != 0 ? __p.bb.Get(__p.__vector(o) + j * 1) : (byte)0; }
+  public int ORG_INVITE_SIGNATURELength { get { int o = __p.__offset(80); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetORG_INVITE_SIGNATUREBytes() { return __p.__vector_as_span<byte>(80, 1); }
+#else
+  public ArraySegment<byte>? GetORG_INVITE_SIGNATUREBytes() { return __p.__vector_as_arraysegment(80); }
+#endif
+  public byte[] GetORG_INVITE_SIGNATUREArray() { return __p.__vector_as_array<byte>(80); }
+  /// IPFS CID of the claimant user's signed `$EPM` claiming the invite.
+  public string CLAIMANT_EPM_CID { get { int o = __p.__offset(82); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetCLAIMANT_EPM_CIDBytes() { return __p.__vector_as_span<byte>(82, 1); }
+#else
+  public ArraySegment<byte>? GetCLAIMANT_EPM_CIDBytes() { return __p.__vector_as_arraysegment(82); }
+#endif
+  public byte[] GetCLAIMANT_EPM_CIDArray() { return __p.__vector_as_array<byte>(82); }
+  /// Claimant's counter-signature binding `CLAIMANT_EPM_CID` to `INVITE_ID`
+  /// and `INVITE_NONCE` (completes the double-signed pre-enrollment claim).
+  public byte CLAIMANT_SIGNATURE(int j) { int o = __p.__offset(84); return o != 0 ? __p.bb.Get(__p.__vector(o) + j * 1) : (byte)0; }
+  public int CLAIMANT_SIGNATURELength { get { int o = __p.__offset(84); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetCLAIMANT_SIGNATUREBytes() { return __p.__vector_as_span<byte>(84, 1); }
+#else
+  public ArraySegment<byte>? GetCLAIMANT_SIGNATUREBytes() { return __p.__vector_as_arraysegment(84); }
+#endif
+  public byte[] GetCLAIMANT_SIGNATUREArray() { return __p.__vector_as_array<byte>(84); }
+  /// Target hierarchical org group identifier (`$OGR.GROUP_ID`) bound to this grant.
+  public string GROUP_ID { get { int o = __p.__offset(86); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetGROUP_IDBytes() { return __p.__vector_as_span<byte>(86, 1); }
+#else
+  public ArraySegment<byte>? GetGROUP_IDBytes() { return __p.__vector_as_arraysegment(86); }
+#endif
+  public byte[] GetGROUP_IDArray() { return __p.__vector_as_array<byte>(86); }
+  /// Maximum concurrent seat allocation authorized by this grant; 0 = single/unspecified.
+  public uint SEAT_LIMIT { get { int o = __p.__offset(88); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
 
   public static Offset<ACL> CreateACL(FlatBufferBuilder builder,
       StringOffset GRANT_IDOffset = default(StringOffset),
@@ -199,8 +279,22 @@ public struct ACL : IFlatbufferObject
       StringOffset NOTESOffset = default(StringOffset),
       StringOffset PROVIDER_PEER_IDOffset = default(StringOffset),
       StringOffset GRANT_RESPONSE_BASE64Offset = default(StringOffset),
-      Offset<GrantFieldStreamPolicy> FIELD_STREAM_POLICYOffset = default(Offset<GrantFieldStreamPolicy>)) {
-    builder.StartTable(31);
+      Offset<GrantFieldStreamPolicy> FIELD_STREAM_POLICYOffset = default(Offset<GrantFieldStreamPolicy>),
+      StringOffset PAYMENT_PROVIDER_IDOffset = default(StringOffset),
+      StringOffset SIGNATURE_ALGORITHMOffset = default(StringOffset),
+      ulong REVISION_SEQ = 0,
+      ulong REVOKED_AT_MS = 0,
+      bool STATUS_EXPLICIT = false,
+      StringOffset INVITE_IDOffset = default(StringOffset),
+      StringOffset INVITE_NONCEOffset = default(StringOffset),
+      VectorOffset ORG_INVITE_SIGNATUREOffset = default(VectorOffset),
+      StringOffset CLAIMANT_EPM_CIDOffset = default(StringOffset),
+      VectorOffset CLAIMANT_SIGNATUREOffset = default(VectorOffset),
+      StringOffset GROUP_IDOffset = default(StringOffset),
+      uint SEAT_LIMIT = 0) {
+    builder.StartTable(43);
+    ACL.AddREVOKED_AT_MS(builder, REVOKED_AT_MS);
+    ACL.AddREVISION_SEQ(builder, REVISION_SEQ);
     ACL.AddUPDATED_AT(builder, UPDATED_AT);
     ACL.AddCREATED_AT(builder, CREATED_AT);
     ACL.AddLAST_ACCESS(builder, LAST_ACCESS);
@@ -210,6 +304,15 @@ public struct ACL : IFlatbufferObject
     ACL.AddPAYMENT_AMOUNT(builder, PAYMENT_AMOUNT);
     ACL.AddEXPIRES_AT(builder, EXPIRES_AT);
     ACL.AddGRANTED_AT(builder, GRANTED_AT);
+    ACL.AddSEAT_LIMIT(builder, SEAT_LIMIT);
+    ACL.AddGROUP_ID(builder, GROUP_IDOffset);
+    ACL.AddCLAIMANT_SIGNATURE(builder, CLAIMANT_SIGNATUREOffset);
+    ACL.AddCLAIMANT_EPM_CID(builder, CLAIMANT_EPM_CIDOffset);
+    ACL.AddORG_INVITE_SIGNATURE(builder, ORG_INVITE_SIGNATUREOffset);
+    ACL.AddINVITE_NONCE(builder, INVITE_NONCEOffset);
+    ACL.AddINVITE_ID(builder, INVITE_IDOffset);
+    ACL.AddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHMOffset);
+    ACL.AddPAYMENT_PROVIDER_ID(builder, PAYMENT_PROVIDER_IDOffset);
     ACL.AddFIELD_STREAM_POLICY(builder, FIELD_STREAM_POLICYOffset);
     ACL.AddGRANT_RESPONSE_BASE64(builder, GRANT_RESPONSE_BASE64Offset);
     ACL.AddPROVIDER_PEER_ID(builder, PROVIDER_PEER_IDOffset);
@@ -228,6 +331,7 @@ public struct ACL : IFlatbufferObject
     ACL.AddBUYER_PEER_ID(builder, BUYER_PEER_IDOffset);
     ACL.AddLISTING_ID(builder, LISTING_IDOffset);
     ACL.AddGRANT_ID(builder, GRANT_IDOffset);
+    ACL.AddSTATUS_EXPLICIT(builder, STATUS_EXPLICIT);
     ACL.AddAUTO_RENEW(builder, AUTO_RENEW);
     ACL.AddSTATUS(builder, STATUS);
     ACL.AddPAYMENT_METHOD(builder, PAYMENT_METHOD);
@@ -235,7 +339,7 @@ public struct ACL : IFlatbufferObject
     return ACL.EndACL(builder);
   }
 
-  public static void StartACL(FlatBufferBuilder builder) { builder.StartTable(31); }
+  public static void StartACL(FlatBufferBuilder builder) { builder.StartTable(43); }
   public static void AddGRANT_ID(FlatBufferBuilder builder, StringOffset GRANT_IDOffset) { builder.AddOffset(0, GRANT_IDOffset.Value, 0); }
   public static void AddLISTING_ID(FlatBufferBuilder builder, StringOffset LISTING_IDOffset) { builder.AddOffset(1, LISTING_IDOffset.Value, 0); }
   public static void AddBUYER_PEER_ID(FlatBufferBuilder builder, StringOffset BUYER_PEER_IDOffset) { builder.AddOffset(2, BUYER_PEER_IDOffset.Value, 0); }
@@ -277,6 +381,28 @@ public struct ACL : IFlatbufferObject
   public static void AddPROVIDER_PEER_ID(FlatBufferBuilder builder, StringOffset PROVIDER_PEER_IDOffset) { builder.AddOffset(28, PROVIDER_PEER_IDOffset.Value, 0); }
   public static void AddGRANT_RESPONSE_BASE64(FlatBufferBuilder builder, StringOffset GRANT_RESPONSE_BASE64Offset) { builder.AddOffset(29, GRANT_RESPONSE_BASE64Offset.Value, 0); }
   public static void AddFIELD_STREAM_POLICY(FlatBufferBuilder builder, Offset<GrantFieldStreamPolicy> FIELD_STREAM_POLICYOffset) { builder.AddOffset(30, FIELD_STREAM_POLICYOffset.Value, 0); }
+  public static void AddPAYMENT_PROVIDER_ID(FlatBufferBuilder builder, StringOffset PAYMENT_PROVIDER_IDOffset) { builder.AddOffset(31, PAYMENT_PROVIDER_IDOffset.Value, 0); }
+  public static void AddSIGNATURE_ALGORITHM(FlatBufferBuilder builder, StringOffset SIGNATURE_ALGORITHMOffset) { builder.AddOffset(32, SIGNATURE_ALGORITHMOffset.Value, 0); }
+  public static void AddREVISION_SEQ(FlatBufferBuilder builder, ulong REVISION_SEQ) { builder.AddUlong(33, REVISION_SEQ, 0); }
+  public static void AddREVOKED_AT_MS(FlatBufferBuilder builder, ulong REVOKED_AT_MS) { builder.AddUlong(34, REVOKED_AT_MS, 0); }
+  public static void AddSTATUS_EXPLICIT(FlatBufferBuilder builder, bool STATUS_EXPLICIT) { builder.AddBool(35, STATUS_EXPLICIT, false); }
+  public static void AddINVITE_ID(FlatBufferBuilder builder, StringOffset INVITE_IDOffset) { builder.AddOffset(36, INVITE_IDOffset.Value, 0); }
+  public static void AddINVITE_NONCE(FlatBufferBuilder builder, StringOffset INVITE_NONCEOffset) { builder.AddOffset(37, INVITE_NONCEOffset.Value, 0); }
+  public static void AddORG_INVITE_SIGNATURE(FlatBufferBuilder builder, VectorOffset ORG_INVITE_SIGNATUREOffset) { builder.AddOffset(38, ORG_INVITE_SIGNATUREOffset.Value, 0); }
+  public static VectorOffset CreateORG_INVITE_SIGNATUREVector(FlatBufferBuilder builder, byte[] data) { builder.StartVector(1, data.Length, 1); for (int i = data.Length - 1; i >= 0; i--) builder.AddByte(data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateORG_INVITE_SIGNATUREVectorBlock(FlatBufferBuilder builder, byte[] data) { builder.StartVector(1, data.Length, 1); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateORG_INVITE_SIGNATUREVectorBlock(FlatBufferBuilder builder, ArraySegment<byte> data) { builder.StartVector(1, data.Count, 1); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateORG_INVITE_SIGNATUREVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<byte>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartORG_INVITE_SIGNATUREVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
+  public static void AddCLAIMANT_EPM_CID(FlatBufferBuilder builder, StringOffset CLAIMANT_EPM_CIDOffset) { builder.AddOffset(39, CLAIMANT_EPM_CIDOffset.Value, 0); }
+  public static void AddCLAIMANT_SIGNATURE(FlatBufferBuilder builder, VectorOffset CLAIMANT_SIGNATUREOffset) { builder.AddOffset(40, CLAIMANT_SIGNATUREOffset.Value, 0); }
+  public static VectorOffset CreateCLAIMANT_SIGNATUREVector(FlatBufferBuilder builder, byte[] data) { builder.StartVector(1, data.Length, 1); for (int i = data.Length - 1; i >= 0; i--) builder.AddByte(data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateCLAIMANT_SIGNATUREVectorBlock(FlatBufferBuilder builder, byte[] data) { builder.StartVector(1, data.Length, 1); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateCLAIMANT_SIGNATUREVectorBlock(FlatBufferBuilder builder, ArraySegment<byte> data) { builder.StartVector(1, data.Count, 1); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateCLAIMANT_SIGNATUREVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<byte>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartCLAIMANT_SIGNATUREVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
+  public static void AddGROUP_ID(FlatBufferBuilder builder, StringOffset GROUP_IDOffset) { builder.AddOffset(41, GROUP_IDOffset.Value, 0); }
+  public static void AddSEAT_LIMIT(FlatBufferBuilder builder, uint SEAT_LIMIT) { builder.AddUint(42, SEAT_LIMIT, 0); }
   public static Offset<ACL> EndACL(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // GRANT_ID
@@ -325,6 +451,20 @@ public struct ACL : IFlatbufferObject
     _o.PROVIDER_PEER_ID = this.PROVIDER_PEER_ID;
     _o.GRANT_RESPONSE_BASE64 = this.GRANT_RESPONSE_BASE64;
     _o.FIELD_STREAM_POLICY = this.FIELD_STREAM_POLICY.HasValue ? this.FIELD_STREAM_POLICY.Value.UnPack() : null;
+    _o.PAYMENT_PROVIDER_ID = this.PAYMENT_PROVIDER_ID;
+    _o.SIGNATURE_ALGORITHM = this.SIGNATURE_ALGORITHM;
+    _o.REVISION_SEQ = this.REVISION_SEQ;
+    _o.REVOKED_AT_MS = this.REVOKED_AT_MS;
+    _o.STATUS_EXPLICIT = this.STATUS_EXPLICIT;
+    _o.INVITE_ID = this.INVITE_ID;
+    _o.INVITE_NONCE = this.INVITE_NONCE;
+    _o.ORG_INVITE_SIGNATURE = new List<byte>();
+    for (var _j = 0; _j < this.ORG_INVITE_SIGNATURELength; ++_j) {_o.ORG_INVITE_SIGNATURE.Add(this.ORG_INVITE_SIGNATURE(_j));}
+    _o.CLAIMANT_EPM_CID = this.CLAIMANT_EPM_CID;
+    _o.CLAIMANT_SIGNATURE = new List<byte>();
+    for (var _j = 0; _j < this.CLAIMANT_SIGNATURELength; ++_j) {_o.CLAIMANT_SIGNATURE.Add(this.CLAIMANT_SIGNATURE(_j));}
+    _o.GROUP_ID = this.GROUP_ID;
+    _o.SEAT_LIMIT = this.SEAT_LIMIT;
   }
   public static Offset<ACL> Pack(FlatBufferBuilder builder, ACLT _o) {
     if (_o == null) return default(Offset<ACL>);
@@ -351,6 +491,22 @@ public struct ACL : IFlatbufferObject
     var _PROVIDER_PEER_ID = _o.PROVIDER_PEER_ID == null ? default(StringOffset) : builder.CreateString(_o.PROVIDER_PEER_ID);
     var _GRANT_RESPONSE_BASE64 = _o.GRANT_RESPONSE_BASE64 == null ? default(StringOffset) : builder.CreateString(_o.GRANT_RESPONSE_BASE64);
     var _FIELD_STREAM_POLICY = _o.FIELD_STREAM_POLICY == null ? default(Offset<GrantFieldStreamPolicy>) : GrantFieldStreamPolicy.Pack(builder, _o.FIELD_STREAM_POLICY);
+    var _PAYMENT_PROVIDER_ID = _o.PAYMENT_PROVIDER_ID == null ? default(StringOffset) : builder.CreateString(_o.PAYMENT_PROVIDER_ID);
+    var _SIGNATURE_ALGORITHM = _o.SIGNATURE_ALGORITHM == null ? default(StringOffset) : builder.CreateString(_o.SIGNATURE_ALGORITHM);
+    var _INVITE_ID = _o.INVITE_ID == null ? default(StringOffset) : builder.CreateString(_o.INVITE_ID);
+    var _INVITE_NONCE = _o.INVITE_NONCE == null ? default(StringOffset) : builder.CreateString(_o.INVITE_NONCE);
+    var _ORG_INVITE_SIGNATURE = default(VectorOffset);
+    if (_o.ORG_INVITE_SIGNATURE != null) {
+      var __ORG_INVITE_SIGNATURE = _o.ORG_INVITE_SIGNATURE.ToArray();
+      _ORG_INVITE_SIGNATURE = CreateORG_INVITE_SIGNATUREVector(builder, __ORG_INVITE_SIGNATURE);
+    }
+    var _CLAIMANT_EPM_CID = _o.CLAIMANT_EPM_CID == null ? default(StringOffset) : builder.CreateString(_o.CLAIMANT_EPM_CID);
+    var _CLAIMANT_SIGNATURE = default(VectorOffset);
+    if (_o.CLAIMANT_SIGNATURE != null) {
+      var __CLAIMANT_SIGNATURE = _o.CLAIMANT_SIGNATURE.ToArray();
+      _CLAIMANT_SIGNATURE = CreateCLAIMANT_SIGNATUREVector(builder, __CLAIMANT_SIGNATURE);
+    }
+    var _GROUP_ID = _o.GROUP_ID == null ? default(StringOffset) : builder.CreateString(_o.GROUP_ID);
     return CreateACL(
       builder,
       _GRANT_ID,
@@ -383,7 +539,19 @@ public struct ACL : IFlatbufferObject
       _NOTES,
       _PROVIDER_PEER_ID,
       _GRANT_RESPONSE_BASE64,
-      _FIELD_STREAM_POLICY);
+      _FIELD_STREAM_POLICY,
+      _PAYMENT_PROVIDER_ID,
+      _SIGNATURE_ALGORITHM,
+      _o.REVISION_SEQ,
+      _o.REVOKED_AT_MS,
+      _o.STATUS_EXPLICIT,
+      _INVITE_ID,
+      _INVITE_NONCE,
+      _ORG_INVITE_SIGNATURE,
+      _CLAIMANT_EPM_CID,
+      _CLAIMANT_SIGNATURE,
+      _GROUP_ID,
+      _o.SEAT_LIMIT);
   }
 }
 
@@ -420,6 +588,18 @@ public class ACLT
   public string PROVIDER_PEER_ID { get; set; }
   public string GRANT_RESPONSE_BASE64 { get; set; }
   public GrantFieldStreamPolicyT FIELD_STREAM_POLICY { get; set; }
+  public string PAYMENT_PROVIDER_ID { get; set; }
+  public string SIGNATURE_ALGORITHM { get; set; }
+  public ulong REVISION_SEQ { get; set; }
+  public ulong REVOKED_AT_MS { get; set; }
+  public bool STATUS_EXPLICIT { get; set; }
+  public string INVITE_ID { get; set; }
+  public string INVITE_NONCE { get; set; }
+  public List<byte> ORG_INVITE_SIGNATURE { get; set; }
+  public string CLAIMANT_EPM_CID { get; set; }
+  public List<byte> CLAIMANT_SIGNATURE { get; set; }
+  public string GROUP_ID { get; set; }
+  public uint SEAT_LIMIT { get; set; }
 
   public ACLT() {
     this.GRANT_ID = null;
@@ -453,6 +633,18 @@ public class ACLT
     this.PROVIDER_PEER_ID = null;
     this.GRANT_RESPONSE_BASE64 = null;
     this.FIELD_STREAM_POLICY = null;
+    this.PAYMENT_PROVIDER_ID = null;
+    this.SIGNATURE_ALGORITHM = null;
+    this.REVISION_SEQ = 0;
+    this.REVOKED_AT_MS = 0;
+    this.STATUS_EXPLICIT = false;
+    this.INVITE_ID = null;
+    this.INVITE_NONCE = null;
+    this.ORG_INVITE_SIGNATURE = null;
+    this.CLAIMANT_EPM_CID = null;
+    this.CLAIMANT_SIGNATURE = null;
+    this.GROUP_ID = null;
+    this.SEAT_LIMIT = 0;
   }
   public static ACLT DeserializeFromBinary(byte[] fbBuffer) {
     return ACL.GetRootAsACL(new ByteBuffer(fbBuffer)).UnPack();
@@ -501,6 +693,18 @@ static public class ACLVerify
       && verifier.VerifyString(tablePos, 60 /*PROVIDER_PEER_ID*/, false)
       && verifier.VerifyString(tablePos, 62 /*GRANT_RESPONSE_BASE64*/, false)
       && verifier.VerifyTable(tablePos, 64 /*FIELD_STREAM_POLICY*/, GrantFieldStreamPolicyVerify.Verify, false)
+      && verifier.VerifyString(tablePos, 66 /*PAYMENT_PROVIDER_ID*/, false)
+      && verifier.VerifyString(tablePos, 68 /*SIGNATURE_ALGORITHM*/, false)
+      && verifier.VerifyField(tablePos, 70 /*REVISION_SEQ*/, 8 /*ulong*/, 8, false)
+      && verifier.VerifyField(tablePos, 72 /*REVOKED_AT_MS*/, 8 /*ulong*/, 8, false)
+      && verifier.VerifyField(tablePos, 74 /*STATUS_EXPLICIT*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyString(tablePos, 76 /*INVITE_ID*/, false)
+      && verifier.VerifyString(tablePos, 78 /*INVITE_NONCE*/, false)
+      && verifier.VerifyVectorOfData(tablePos, 80 /*ORG_INVITE_SIGNATURE*/, 1 /*byte*/, false)
+      && verifier.VerifyString(tablePos, 82 /*CLAIMANT_EPM_CID*/, false)
+      && verifier.VerifyVectorOfData(tablePos, 84 /*CLAIMANT_SIGNATURE*/, 1 /*byte*/, false)
+      && verifier.VerifyString(tablePos, 86 /*GROUP_ID*/, false)
+      && verifier.VerifyField(tablePos, 88 /*SEAT_LIMIT*/, 4 /*uint*/, 4, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

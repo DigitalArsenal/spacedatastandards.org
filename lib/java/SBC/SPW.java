@@ -159,6 +159,87 @@ public final class SPW extends com.google.flatbuffers.Table {
    */
   public PVN PROVENANCE() { return PROVENANCE(new PVN()); }
   public PVN PROVENANCE(PVN obj) { int o = __offset(66); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * What KP1 is. Not stated when unset.
+   */
+  public byte KP1_TYPE() { int o = __offset(68); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * What KP2 is. Not stated when unset.
+   */
+  public byte KP2_TYPE() { int o = __offset(70); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * What KP3 is. Not stated when unset.
+   */
+  public byte KP3_TYPE() { int o = __offset(72); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * What KP4 is. Not stated when unset.
+   */
+  public byte KP4_TYPE() { int o = __offset(74); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * What KP5 is. Not stated when unset.
+   */
+  public byte KP5_TYPE() { int o = __offset(76); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * What KP6 is. Not stated when unset.
+   */
+  public byte KP6_TYPE() { int o = __offset(78); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * What KP7 is. Not stated when unset.
+   */
+  public byte KP7_TYPE() { int o = __offset(80); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * What KP8 is. Not stated when unset.
+   */
+  public byte KP8_TYPE() { int o = __offset(82); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * What AP1 is. Not stated when unset.
+   */
+  public byte AP1_TYPE() { int o = __offset(84); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * What AP2 is. Not stated when unset.
+   */
+  public byte AP2_TYPE() { int o = __offset(86); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * What AP3 is. Not stated when unset.
+   */
+  public byte AP3_TYPE() { int o = __offset(88); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * What AP4 is. Not stated when unset.
+   */
+  public byte AP4_TYPE() { int o = __offset(90); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * What AP5 is. Not stated when unset.
+   */
+  public byte AP5_TYPE() { int o = __offset(92); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * What AP6 is. Not stated when unset.
+   */
+  public byte AP6_TYPE() { int o = __offset(94); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * What AP7 is. Not stated when unset.
+   */
+  public byte AP7_TYPE() { int o = __offset(96); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * What AP8 is. Not stated when unset.
+   */
+  public byte AP8_TYPE() { int o = __offset(98); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * What AP_AVG is. A daily Ap that is a forecast or a mean says so here.
+   * KP_SUM has no type of its own: it is the sum of KP1..KP8 and is typed by them.
+   */
+  public byte AP_AVG_TYPE() { int o = __offset(100); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * How many of the 81 days of the F107_*_CENTER81 window are measured
+   * (F107_DATA_TYPE OBS or INT). Fewer than 81 means the mean includes
+   * forecast or predicted flux; a day outside the lane is not counted.
+   * -1: not stated.
+   */
+  public int F107_CENTER81_OBS_DAYS() { int o = __offset(102); return o != 0 ? bb.getInt(o + bb_pos) : -1; }
+  /**
+   * How many of the 81 days of the F107_*_LAST81 window are measured
+   * (F107_DATA_TYPE OBS or INT). -1: not stated.
+   */
+  public int F107_LAST81_OBS_DAYS() { int o = __offset(104); return o != 0 ? bb.getInt(o + bb_pos) : -1; }
 
   public static int createSPW(FlatBufferBuilder builder,
       int DATEOffset,
@@ -192,8 +273,29 @@ public final class SPW extends com.google.flatbuffers.Table {
       float F107_OBS_LAST81,
       float F107_ADJ_CENTER81,
       float F107_ADJ_LAST81,
-      int PROVENANCEOffset) {
-    builder.startTable(32);
+      int PROVENANCEOffset,
+      byte KP1_TYPE,
+      byte KP2_TYPE,
+      byte KP3_TYPE,
+      byte KP4_TYPE,
+      byte KP5_TYPE,
+      byte KP6_TYPE,
+      byte KP7_TYPE,
+      byte KP8_TYPE,
+      byte AP1_TYPE,
+      byte AP2_TYPE,
+      byte AP3_TYPE,
+      byte AP4_TYPE,
+      byte AP5_TYPE,
+      byte AP6_TYPE,
+      byte AP7_TYPE,
+      byte AP8_TYPE,
+      byte AP_AVG_TYPE,
+      int F107_CENTER81_OBS_DAYS,
+      int F107_LAST81_OBS_DAYS) {
+    builder.startTable(51);
+    SPW.addF107Last81ObsDays(builder, F107_LAST81_OBS_DAYS);
+    SPW.addF107Center81ObsDays(builder, F107_CENTER81_OBS_DAYS);
     SPW.addProvenance(builder, PROVENANCEOffset);
     SPW.addF107AdjLast81(builder, F107_ADJ_LAST81);
     SPW.addF107AdjCenter81(builder, F107_ADJ_CENTER81);
@@ -225,11 +327,28 @@ public final class SPW extends com.google.flatbuffers.Table {
     SPW.addNd(builder, ND);
     SPW.addBsrn(builder, BSRN);
     SPW.addDate(builder, DATEOffset);
+    SPW.addApAvgType(builder, AP_AVG_TYPE);
+    SPW.addAp8Type(builder, AP8_TYPE);
+    SPW.addAp7Type(builder, AP7_TYPE);
+    SPW.addAp6Type(builder, AP6_TYPE);
+    SPW.addAp5Type(builder, AP5_TYPE);
+    SPW.addAp4Type(builder, AP4_TYPE);
+    SPW.addAp3Type(builder, AP3_TYPE);
+    SPW.addAp2Type(builder, AP2_TYPE);
+    SPW.addAp1Type(builder, AP1_TYPE);
+    SPW.addKp8Type(builder, KP8_TYPE);
+    SPW.addKp7Type(builder, KP7_TYPE);
+    SPW.addKp6Type(builder, KP6_TYPE);
+    SPW.addKp5Type(builder, KP5_TYPE);
+    SPW.addKp4Type(builder, KP4_TYPE);
+    SPW.addKp3Type(builder, KP3_TYPE);
+    SPW.addKp2Type(builder, KP2_TYPE);
+    SPW.addKp1Type(builder, KP1_TYPE);
     SPW.addF107DataType(builder, F107_DATA_TYPE);
     return SPW.endSPW(builder);
   }
 
-  public static void startSPW(FlatBufferBuilder builder) { builder.startTable(32); }
+  public static void startSPW(FlatBufferBuilder builder) { builder.startTable(51); }
   public static void addDate(FlatBufferBuilder builder, int DATEOffset) { builder.addOffset(0, DATEOffset, 0); }
   public static void addBsrn(FlatBufferBuilder builder, int BSRN) { builder.addInt(1, BSRN, 0); }
   public static void addNd(FlatBufferBuilder builder, int ND) { builder.addInt(2, ND, 0); }
@@ -262,6 +381,25 @@ public final class SPW extends com.google.flatbuffers.Table {
   public static void addF107AdjCenter81(FlatBufferBuilder builder, float F107_ADJ_CENTER81) { builder.addFloat(29, F107_ADJ_CENTER81, 0.0f); }
   public static void addF107AdjLast81(FlatBufferBuilder builder, float F107_ADJ_LAST81) { builder.addFloat(30, F107_ADJ_LAST81, 0.0f); }
   public static void addProvenance(FlatBufferBuilder builder, int PROVENANCEOffset) { builder.addOffset(31, PROVENANCEOffset, 0); }
+  public static void addKp1Type(FlatBufferBuilder builder, byte KP1_TYPE) { builder.addByte(32, KP1_TYPE, 0); }
+  public static void addKp2Type(FlatBufferBuilder builder, byte KP2_TYPE) { builder.addByte(33, KP2_TYPE, 0); }
+  public static void addKp3Type(FlatBufferBuilder builder, byte KP3_TYPE) { builder.addByte(34, KP3_TYPE, 0); }
+  public static void addKp4Type(FlatBufferBuilder builder, byte KP4_TYPE) { builder.addByte(35, KP4_TYPE, 0); }
+  public static void addKp5Type(FlatBufferBuilder builder, byte KP5_TYPE) { builder.addByte(36, KP5_TYPE, 0); }
+  public static void addKp6Type(FlatBufferBuilder builder, byte KP6_TYPE) { builder.addByte(37, KP6_TYPE, 0); }
+  public static void addKp7Type(FlatBufferBuilder builder, byte KP7_TYPE) { builder.addByte(38, KP7_TYPE, 0); }
+  public static void addKp8Type(FlatBufferBuilder builder, byte KP8_TYPE) { builder.addByte(39, KP8_TYPE, 0); }
+  public static void addAp1Type(FlatBufferBuilder builder, byte AP1_TYPE) { builder.addByte(40, AP1_TYPE, 0); }
+  public static void addAp2Type(FlatBufferBuilder builder, byte AP2_TYPE) { builder.addByte(41, AP2_TYPE, 0); }
+  public static void addAp3Type(FlatBufferBuilder builder, byte AP3_TYPE) { builder.addByte(42, AP3_TYPE, 0); }
+  public static void addAp4Type(FlatBufferBuilder builder, byte AP4_TYPE) { builder.addByte(43, AP4_TYPE, 0); }
+  public static void addAp5Type(FlatBufferBuilder builder, byte AP5_TYPE) { builder.addByte(44, AP5_TYPE, 0); }
+  public static void addAp6Type(FlatBufferBuilder builder, byte AP6_TYPE) { builder.addByte(45, AP6_TYPE, 0); }
+  public static void addAp7Type(FlatBufferBuilder builder, byte AP7_TYPE) { builder.addByte(46, AP7_TYPE, 0); }
+  public static void addAp8Type(FlatBufferBuilder builder, byte AP8_TYPE) { builder.addByte(47, AP8_TYPE, 0); }
+  public static void addApAvgType(FlatBufferBuilder builder, byte AP_AVG_TYPE) { builder.addByte(48, AP_AVG_TYPE, 0); }
+  public static void addF107Center81ObsDays(FlatBufferBuilder builder, int F107_CENTER81_OBS_DAYS) { builder.addInt(49, F107_CENTER81_OBS_DAYS, -1); }
+  public static void addF107Last81ObsDays(FlatBufferBuilder builder, int F107_LAST81_OBS_DAYS) { builder.addInt(50, F107_LAST81_OBS_DAYS, -1); }
   public static int endSPW(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

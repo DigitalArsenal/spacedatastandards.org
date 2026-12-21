@@ -13,6 +13,8 @@ class qrpFilterOp
     const Gte = 5;
     const Contains = 6;
     const In = 7;
+    /// Prefix match (e.g., binary routing-tag prefix lookup).
+    const Prefix = 8;
 
     private static $names = array(
         qrpFilterOp::Eq=>"Eq",
@@ -23,6 +25,7 @@ class qrpFilterOp
         qrpFilterOp::Gte=>"Gte",
         qrpFilterOp::Contains=>"Contains",
         qrpFilterOp::In=>"In",
+        qrpFilterOp::Prefix=>"Prefix",
     );
 
     public static function Name($e)

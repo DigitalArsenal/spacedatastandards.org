@@ -34,6 +34,10 @@ public struct PINRule : IFlatbufferObject
   public ulong PINNED_ROOTS { get { int o = __p.__offset(12); return o != 0 ? __p.bb.GetUlong(o + __p.bb_pos) : (ulong)0; } }
   /// Bytes the node holds pinned under the rule.
   public ulong PINNED_BYTES { get { int o = __p.__offset(14); return o != 0 ? __p.bb.GetUlong(o + __p.bb_pos) : (ulong)0; } }
+  /// Optional pin time-to-live in seconds; 0 = no automatic expiry.
+  public ulong TTL_SECONDS { get { int o = __p.__offset(16); return o != 0 ? __p.bb.GetUlong(o + __p.bb_pos) : (ulong)0; } }
+  /// Optional maximum pinned byte quota for this rule; 0 = unbounded.
+  public ulong MAX_BYTES { get { int o = __p.__offset(18); return o != 0 ? __p.bb.GetUlong(o + __p.bb_pos) : (ulong)0; } }
 
   public static Offset<PINRule> CreatePINRule(FlatBufferBuilder builder,
       pinClass CLASS = pinClass.NODE_EPM,
@@ -41,8 +45,12 @@ public struct PINRule : IFlatbufferObject
       bool ENABLED = false,
       bool LOCKED = false,
       ulong PINNED_ROOTS = 0,
-      ulong PINNED_BYTES = 0) {
-    builder.StartTable(6);
+      ulong PINNED_BYTES = 0,
+      ulong TTL_SECONDS = 0,
+      ulong MAX_BYTES = 0) {
+    builder.StartTable(8);
+    PINRule.AddMAX_BYTES(builder, MAX_BYTES);
+    PINRule.AddTTL_SECONDS(builder, TTL_SECONDS);
     PINRule.AddPINNED_BYTES(builder, PINNED_BYTES);
     PINRule.AddPINNED_ROOTS(builder, PINNED_ROOTS);
     PINRule.AddFEED(builder, FEEDOffset);
@@ -52,13 +60,15 @@ public struct PINRule : IFlatbufferObject
     return PINRule.EndPINRule(builder);
   }
 
-  public static void StartPINRule(FlatBufferBuilder builder) { builder.StartTable(6); }
+  public static void StartPINRule(FlatBufferBuilder builder) { builder.StartTable(8); }
   public static void AddCLASS(FlatBufferBuilder builder, pinClass CLASS) { builder.AddByte(0, (byte)CLASS, 0); }
   public static void AddFEED(FlatBufferBuilder builder, StringOffset FEEDOffset) { builder.AddOffset(1, FEEDOffset.Value, 0); }
   public static void AddENABLED(FlatBufferBuilder builder, bool ENABLED) { builder.AddBool(2, ENABLED, false); }
   public static void AddLOCKED(FlatBufferBuilder builder, bool LOCKED) { builder.AddBool(3, LOCKED, false); }
   public static void AddPINNED_ROOTS(FlatBufferBuilder builder, ulong PINNED_ROOTS) { builder.AddUlong(4, PINNED_ROOTS, 0); }
   public static void AddPINNED_BYTES(FlatBufferBuilder builder, ulong PINNED_BYTES) { builder.AddUlong(5, PINNED_BYTES, 0); }
+  public static void AddTTL_SECONDS(FlatBufferBuilder builder, ulong TTL_SECONDS) { builder.AddUlong(6, TTL_SECONDS, 0); }
+  public static void AddMAX_BYTES(FlatBufferBuilder builder, ulong MAX_BYTES) { builder.AddUlong(7, MAX_BYTES, 0); }
   public static Offset<PINRule> EndPINRule(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<PINRule>(o);
@@ -75,6 +85,8 @@ public struct PINRule : IFlatbufferObject
     _o.LOCKED = this.LOCKED;
     _o.PINNED_ROOTS = this.PINNED_ROOTS;
     _o.PINNED_BYTES = this.PINNED_BYTES;
+    _o.TTL_SECONDS = this.TTL_SECONDS;
+    _o.MAX_BYTES = this.MAX_BYTES;
   }
   public static Offset<PINRule> Pack(FlatBufferBuilder builder, PINRuleT _o) {
     if (_o == null) return default(Offset<PINRule>);
@@ -86,7 +98,9 @@ public struct PINRule : IFlatbufferObject
       _o.ENABLED,
       _o.LOCKED,
       _o.PINNED_ROOTS,
-      _o.PINNED_BYTES);
+      _o.PINNED_BYTES,
+      _o.TTL_SECONDS,
+      _o.MAX_BYTES);
   }
 }
 
@@ -98,6 +112,8 @@ public class PINRuleT
   public bool LOCKED { get; set; }
   public ulong PINNED_ROOTS { get; set; }
   public ulong PINNED_BYTES { get; set; }
+  public ulong TTL_SECONDS { get; set; }
+  public ulong MAX_BYTES { get; set; }
 
   public PINRuleT() {
     this.CLASS = pinClass.NODE_EPM;
@@ -106,6 +122,8 @@ public class PINRuleT
     this.LOCKED = false;
     this.PINNED_ROOTS = 0;
     this.PINNED_BYTES = 0;
+    this.TTL_SECONDS = 0;
+    this.MAX_BYTES = 0;
   }
 }
 
@@ -121,6 +139,8 @@ static public class PINRuleVerify
       && verifier.VerifyField(tablePos, 10 /*LOCKED*/, 1 /*bool*/, 1, false)
       && verifier.VerifyField(tablePos, 12 /*PINNED_ROOTS*/, 8 /*ulong*/, 8, false)
       && verifier.VerifyField(tablePos, 14 /*PINNED_BYTES*/, 8 /*ulong*/, 8, false)
+      && verifier.VerifyField(tablePos, 16 /*TTL_SECONDS*/, 8 /*ulong*/, 8, false)
+      && verifier.VerifyField(tablePos, 18 /*MAX_BYTES*/, 8 /*ulong*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

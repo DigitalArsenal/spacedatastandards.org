@@ -9,6 +9,8 @@ import "strconv"
 /// one byte). Every later standard gets an ordinal here, from 256, and its
 /// records carry it in Record.EXTENDED_TYPE with the record's own
 /// FlatBuffer in Record.EXTENDED_VALUE (Record.value stays NONE).
+/// A union RecordType member is carried by its own bytes the same way,
+/// with EXTENDED_TYPE NONE; see table Record.
 /// Contract: schema/REC/RECORDTYPE_ORDINALS.json (extended_ordinals)
 /// Guard:    node scripts/checkRecordTypeOrdinals.mjs
 type RecordTypeExtended uint16
@@ -110,6 +112,7 @@ const (
 	RecordTypeExtendedOPS  RecordTypeExtended = 348
 	RecordTypeExtendedORD  RecordTypeExtended = 349
 	RecordTypeExtendedWRS  RecordTypeExtended = 350
+	RecordTypeExtendedOGR  RecordTypeExtended = 351
 )
 
 var EnumNamesRecordTypeExtended = map[RecordTypeExtended]string{
@@ -209,6 +212,7 @@ var EnumNamesRecordTypeExtended = map[RecordTypeExtended]string{
 	RecordTypeExtendedOPS:  "OPS",
 	RecordTypeExtendedORD:  "ORD",
 	RecordTypeExtendedWRS:  "WRS",
+	RecordTypeExtendedOGR:  "OGR",
 }
 
 var EnumValuesRecordTypeExtended = map[string]RecordTypeExtended{
@@ -308,6 +312,7 @@ var EnumValuesRecordTypeExtended = map[string]RecordTypeExtended{
 	"OPS":  RecordTypeExtendedOPS,
 	"ORD":  RecordTypeExtendedORD,
 	"WRS":  RecordTypeExtendedWRS,
+	"OGR":  RecordTypeExtendedOGR,
 }
 
 func (v RecordTypeExtended) String() string {

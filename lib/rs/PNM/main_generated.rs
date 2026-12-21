@@ -42,6 +42,9 @@ impl<'a> PNM<'a> {
     pub const VT_TIMESTAMP_SIGNATURE: ::flatbuffers::VOffsetT = 16;
     pub const VT_SIGNATURE_TYPE: ::flatbuffers::VOffsetT = 18;
     pub const VT_TIMESTAMP_SIGNATURE_TYPE: ::flatbuffers::VOffsetT = 20;
+    pub const VT_SIGNATURE_SCOPE: ::flatbuffers::VOffsetT = 22;
+    pub const VT_PUBLISHER_PEER_ID: ::flatbuffers::VOffsetT = 24;
+    pub const VT_EXPIRES_AT_MS: ::flatbuffers::VOffsetT = 26;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -54,6 +57,9 @@ impl<'a> PNM<'a> {
         args: &'args PNMArgs<'args>
     ) -> ::flatbuffers::WIPOffset<PNM<'bldr>> {
         let mut builder = PNMBuilder::new(_fbb);
+        builder.add_EXPIRES_AT_MS(args.EXPIRES_AT_MS);
+        if let Some(x) = args.PUBLISHER_PEER_ID { builder.add_PUBLISHER_PEER_ID(x); }
+        if let Some(x) = args.SIGNATURE_SCOPE { builder.add_SIGNATURE_SCOPE(x); }
         if let Some(x) = args.TIMESTAMP_SIGNATURE_TYPE { builder.add_TIMESTAMP_SIGNATURE_TYPE(x); }
         if let Some(x) = args.SIGNATURE_TYPE { builder.add_SIGNATURE_TYPE(x); }
         if let Some(x) = args.TIMESTAMP_SIGNATURE { builder.add_TIMESTAMP_SIGNATURE(x); }
@@ -94,6 +100,13 @@ impl<'a> PNM<'a> {
         let TIMESTAMP_SIGNATURE_TYPE = self.TIMESTAMP_SIGNATURE_TYPE().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let SIGNATURE_SCOPE = self.SIGNATURE_SCOPE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let PUBLISHER_PEER_ID = self.PUBLISHER_PEER_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let EXPIRES_AT_MS = self.EXPIRES_AT_MS();
         PNMT {
             MULTIFORMAT_ADDRESS,
             PUBLISH_TIMESTAMP,
@@ -104,6 +117,9 @@ impl<'a> PNM<'a> {
             TIMESTAMP_SIGNATURE,
             SIGNATURE_TYPE,
             TIMESTAMP_SIGNATURE_TYPE,
+            SIGNATURE_SCOPE,
+            PUBLISHER_PEER_ID,
+            EXPIRES_AT_MS,
         }
     }
 
@@ -216,6 +232,43 @@ impl<'a> PNM<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PNM::VT_TIMESTAMP_SIGNATURE_TYPE, None)}
     }
+
+    /// Normative scope covered by `SIGNATURE`.
+    /// - Absent or `"cid-only"`: legacy announcement where `SIGNATURE` covers
+    ///   only `CID` and `TIMESTAMP_SIGNATURE` covers `PUBLISH_TIMESTAMP`.
+    /// - `"full-envelope-v1"`: `SIGNATURE` covers the full canonical envelope
+    ///   preimage `"SDN-PNM-ENVELOPE-V1\n" || JCS(object)` binding `FILE_ID`,
+    ///   `CID`, `MULTIFORMAT_ADDRESS`, `PUBLISH_TIMESTAMP`, `PUBLISHER_PEER_ID`,
+    ///   `EXPIRES_AT_MS`, `FILE_NAME`, `SIGNATURE_TYPE`, and `SIGNATURE_SCOPE`
+    ///   (exact IDL `UPPER_SNAKE_CASE` keys; empty strings and zero `EXPIRES_AT_MS`
+    ///   omitted; `SIGNATURE` and `TIMESTAMP_SIGNATURE` excluded). This defeats
+    ///   cross-field substitution / mix-and-match attacks across announcements.
+    #[inline]
+    pub fn SIGNATURE_SCOPE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PNM::VT_SIGNATURE_SCOPE, None)}
+    }
+
+    /// libp2p peer ID of the publisher that issued this announcement.
+    #[inline]
+    pub fn PUBLISHER_PEER_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PNM::VT_PUBLISHER_PEER_ID, None)}
+    }
+
+    /// Unix timestamp in milliseconds after which this announcement expires;
+    /// 0 = no expiry stated.
+    #[inline]
+    pub fn EXPIRES_AT_MS(&self) -> u64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u64>(PNM::VT_EXPIRES_AT_MS, Some(0)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PNM<'_> {
@@ -233,6 +286,9 @@ impl ::flatbuffers::Verifiable for PNM<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TIMESTAMP_SIGNATURE", Self::VT_TIMESTAMP_SIGNATURE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SIGNATURE_TYPE", Self::VT_SIGNATURE_TYPE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TIMESTAMP_SIGNATURE_TYPE", Self::VT_TIMESTAMP_SIGNATURE_TYPE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SIGNATURE_SCOPE", Self::VT_SIGNATURE_SCOPE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PUBLISHER_PEER_ID", Self::VT_PUBLISHER_PEER_ID, false)?
+            .visit_field::<u64>("EXPIRES_AT_MS", Self::VT_EXPIRES_AT_MS, false)?
             .finish();
         Ok(())
     }
@@ -248,6 +304,9 @@ pub struct PNMArgs<'a> {
     pub TIMESTAMP_SIGNATURE: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub SIGNATURE_TYPE: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub TIMESTAMP_SIGNATURE_TYPE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SIGNATURE_SCOPE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PUBLISHER_PEER_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub EXPIRES_AT_MS: u64,
 }
 
 impl<'a> Default for PNMArgs<'a> {
@@ -263,6 +322,9 @@ impl<'a> Default for PNMArgs<'a> {
             TIMESTAMP_SIGNATURE: None,
             SIGNATURE_TYPE: None,
             TIMESTAMP_SIGNATURE_TYPE: None,
+            SIGNATURE_SCOPE: None,
+            PUBLISHER_PEER_ID: None,
+            EXPIRES_AT_MS: 0,
         }
     }
 }
@@ -319,6 +381,21 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PNMBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_SIGNATURE_SCOPE(&mut self, SIGNATURE_SCOPE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PNM::VT_SIGNATURE_SCOPE, SIGNATURE_SCOPE);
+    }
+
+    #[inline]
+    pub fn add_PUBLISHER_PEER_ID(&mut self, PUBLISHER_PEER_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PNM::VT_PUBLISHER_PEER_ID, PUBLISHER_PEER_ID);
+    }
+
+    #[inline]
+    pub fn add_EXPIRES_AT_MS(&mut self, EXPIRES_AT_MS: u64) {
+        self.fbb_.push_slot::<u64>(PNM::VT_EXPIRES_AT_MS, EXPIRES_AT_MS, 0);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PNMBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PNMBuilder {
@@ -346,6 +423,9 @@ impl ::core::fmt::Debug for PNM<'_> {
         ds.field("TIMESTAMP_SIGNATURE", &self.TIMESTAMP_SIGNATURE());
         ds.field("SIGNATURE_TYPE", &self.SIGNATURE_TYPE());
         ds.field("TIMESTAMP_SIGNATURE_TYPE", &self.TIMESTAMP_SIGNATURE_TYPE());
+        ds.field("SIGNATURE_SCOPE", &self.SIGNATURE_SCOPE());
+        ds.field("PUBLISHER_PEER_ID", &self.PUBLISHER_PEER_ID());
+        ds.field("EXPIRES_AT_MS", &self.EXPIRES_AT_MS());
         ds.finish()
     }
 }
@@ -362,6 +442,9 @@ pub struct PNMT {
     pub TIMESTAMP_SIGNATURE: Option<alloc::string::String>,
     pub SIGNATURE_TYPE: Option<alloc::string::String>,
     pub TIMESTAMP_SIGNATURE_TYPE: Option<alloc::string::String>,
+    pub SIGNATURE_SCOPE: Option<alloc::string::String>,
+    pub PUBLISHER_PEER_ID: Option<alloc::string::String>,
+    pub EXPIRES_AT_MS: u64,
 }
 
 impl Default for PNMT {
@@ -376,6 +459,9 @@ impl Default for PNMT {
             TIMESTAMP_SIGNATURE: None,
             SIGNATURE_TYPE: None,
             TIMESTAMP_SIGNATURE_TYPE: None,
+            SIGNATURE_SCOPE: None,
+            PUBLISHER_PEER_ID: None,
+            EXPIRES_AT_MS: 0,
         }
     }
 }
@@ -412,6 +498,13 @@ impl PNMT {
         let TIMESTAMP_SIGNATURE_TYPE = self.TIMESTAMP_SIGNATURE_TYPE.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let SIGNATURE_SCOPE = self.SIGNATURE_SCOPE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let PUBLISHER_PEER_ID = self.PUBLISHER_PEER_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let EXPIRES_AT_MS = self.EXPIRES_AT_MS;
         PNM::create(_fbb, &PNMArgs{
             MULTIFORMAT_ADDRESS,
             PUBLISH_TIMESTAMP,
@@ -422,6 +515,9 @@ impl PNMT {
             TIMESTAMP_SIGNATURE,
             SIGNATURE_TYPE,
             TIMESTAMP_SIGNATURE_TYPE,
+            SIGNATURE_SCOPE,
+            PUBLISHER_PEER_ID,
+            EXPIRES_AT_MS,
         })
     }
 }

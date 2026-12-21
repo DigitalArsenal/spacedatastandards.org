@@ -85,6 +85,53 @@ class _F107DataTypeReader extends fb.Reader<F107DataType> {
       F107DataType.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  What a Kp, Ap or ap value is. Not stated is 0, so a record that predates the
+///  field, or a producer that does not know, never reads as observed. The words
+///  are those of F107DataType, plus two for values no source measured.
+enum spwIndexDataType {
+  NOT_STATED(0),
+  OBS(1),
+  INT(2),
+  PRD(3),
+  PRM(4),
+  DERIVED(5),
+  MEAN(6);
+
+  final int value;
+  const spwIndexDataType(this.value);
+
+  factory spwIndexDataType.fromValue(int value) {
+    switch (value) {
+      case 0: return spwIndexDataType.NOT_STATED;
+      case 1: return spwIndexDataType.OBS;
+      case 2: return spwIndexDataType.INT;
+      case 3: return spwIndexDataType.PRD;
+      case 4: return spwIndexDataType.PRM;
+      case 5: return spwIndexDataType.DERIVED;
+      case 6: return spwIndexDataType.MEAN;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static spwIndexDataType? _createOrNull(int? value) =>
+      value == null ? null : spwIndexDataType.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 6;
+  static const fb.Reader<spwIndexDataType> reader = _spwIndexDataTypeReader();
+}
+
+class _spwIndexDataTypeReader extends fb.Reader<spwIndexDataType> {
+  const _spwIndexDataTypeReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  spwIndexDataType read(fb.BufferContext bc, int offset) =>
+      spwIndexDataType.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  Space Weather Data Record
 class SPW {
   SPW._(this._bc, this._bcOffset);
@@ -171,10 +218,72 @@ class SPW {
   double get f107AdjLast81 => F107_ADJ_LAST81;
   ///  Per-record source, provider, software, license terms and lineage.
   PVN? get PROVENANCE => PVN.reader.vTableGetNullable(_bc, _bcOffset, 66);
+  ///  What KP1 is. Not stated when unset.
+  spwIndexDataType get KP1_TYPE => spwIndexDataType.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 68, 0));
+  spwIndexDataType get kp1Type => KP1_TYPE;
+  ///  What KP2 is. Not stated when unset.
+  spwIndexDataType get KP2_TYPE => spwIndexDataType.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 70, 0));
+  spwIndexDataType get kp2Type => KP2_TYPE;
+  ///  What KP3 is. Not stated when unset.
+  spwIndexDataType get KP3_TYPE => spwIndexDataType.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 72, 0));
+  spwIndexDataType get kp3Type => KP3_TYPE;
+  ///  What KP4 is. Not stated when unset.
+  spwIndexDataType get KP4_TYPE => spwIndexDataType.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 74, 0));
+  spwIndexDataType get kp4Type => KP4_TYPE;
+  ///  What KP5 is. Not stated when unset.
+  spwIndexDataType get KP5_TYPE => spwIndexDataType.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 76, 0));
+  spwIndexDataType get kp5Type => KP5_TYPE;
+  ///  What KP6 is. Not stated when unset.
+  spwIndexDataType get KP6_TYPE => spwIndexDataType.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 78, 0));
+  spwIndexDataType get kp6Type => KP6_TYPE;
+  ///  What KP7 is. Not stated when unset.
+  spwIndexDataType get KP7_TYPE => spwIndexDataType.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 80, 0));
+  spwIndexDataType get kp7Type => KP7_TYPE;
+  ///  What KP8 is. Not stated when unset.
+  spwIndexDataType get KP8_TYPE => spwIndexDataType.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 82, 0));
+  spwIndexDataType get kp8Type => KP8_TYPE;
+  ///  What AP1 is. Not stated when unset.
+  spwIndexDataType get AP1_TYPE => spwIndexDataType.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 84, 0));
+  spwIndexDataType get ap1Type => AP1_TYPE;
+  ///  What AP2 is. Not stated when unset.
+  spwIndexDataType get AP2_TYPE => spwIndexDataType.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 86, 0));
+  spwIndexDataType get ap2Type => AP2_TYPE;
+  ///  What AP3 is. Not stated when unset.
+  spwIndexDataType get AP3_TYPE => spwIndexDataType.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 88, 0));
+  spwIndexDataType get ap3Type => AP3_TYPE;
+  ///  What AP4 is. Not stated when unset.
+  spwIndexDataType get AP4_TYPE => spwIndexDataType.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 90, 0));
+  spwIndexDataType get ap4Type => AP4_TYPE;
+  ///  What AP5 is. Not stated when unset.
+  spwIndexDataType get AP5_TYPE => spwIndexDataType.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 92, 0));
+  spwIndexDataType get ap5Type => AP5_TYPE;
+  ///  What AP6 is. Not stated when unset.
+  spwIndexDataType get AP6_TYPE => spwIndexDataType.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 94, 0));
+  spwIndexDataType get ap6Type => AP6_TYPE;
+  ///  What AP7 is. Not stated when unset.
+  spwIndexDataType get AP7_TYPE => spwIndexDataType.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 96, 0));
+  spwIndexDataType get ap7Type => AP7_TYPE;
+  ///  What AP8 is. Not stated when unset.
+  spwIndexDataType get AP8_TYPE => spwIndexDataType.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 98, 0));
+  spwIndexDataType get ap8Type => AP8_TYPE;
+  ///  What AP_AVG is. A daily Ap that is a forecast or a mean says so here.
+  ///  KP_SUM has no type of its own: it is the sum of KP1..KP8 and is typed by them.
+  spwIndexDataType get AP_AVG_TYPE => spwIndexDataType.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 100, 0));
+  spwIndexDataType get apAvgType => AP_AVG_TYPE;
+  ///  How many of the 81 days of the F107_*_CENTER81 window are measured
+  ///  (F107_DATA_TYPE OBS or INT). Fewer than 81 means the mean includes
+  ///  forecast or predicted flux; a day outside the lane is not counted.
+  ///  -1: not stated.
+  int get F107_CENTER81_OBS_DAYS => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 102, -1);
+  int get f107Center81ObsDays => F107_CENTER81_OBS_DAYS;
+  ///  How many of the 81 days of the F107_*_LAST81 window are measured
+  ///  (F107_DATA_TYPE OBS or INT). -1: not stated.
+  int get F107_LAST81_OBS_DAYS => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 104, -1);
+  int get f107Last81ObsDays => F107_LAST81_OBS_DAYS;
 
   @override
   String toString() {
-    return 'SPW{DATE: ${DATE}, BSRN: ${BSRN}, ND: ${ND}, KP1: ${KP1}, KP2: ${KP2}, KP3: ${KP3}, KP4: ${KP4}, KP5: ${KP5}, KP6: ${KP6}, KP7: ${KP7}, KP8: ${KP8}, kpSum: ${kpSum}, AP1: ${AP1}, AP2: ${AP2}, AP3: ${AP3}, AP4: ${AP4}, AP5: ${AP5}, AP6: ${AP6}, AP7: ${AP7}, AP8: ${AP8}, apAvg: ${apAvg}, CP: ${CP}, C9: ${C9}, ISN: ${ISN}, f107Obs: ${f107Obs}, f107Adj: ${f107Adj}, f107DataType: ${f107DataType}, f107ObsCenter81: ${f107ObsCenter81}, f107ObsLast81: ${f107ObsLast81}, f107AdjCenter81: ${f107AdjCenter81}, f107AdjLast81: ${f107AdjLast81}, PROVENANCE: ${PROVENANCE}}';
+    return 'SPW{DATE: ${DATE}, BSRN: ${BSRN}, ND: ${ND}, KP1: ${KP1}, KP2: ${KP2}, KP3: ${KP3}, KP4: ${KP4}, KP5: ${KP5}, KP6: ${KP6}, KP7: ${KP7}, KP8: ${KP8}, kpSum: ${kpSum}, AP1: ${AP1}, AP2: ${AP2}, AP3: ${AP3}, AP4: ${AP4}, AP5: ${AP5}, AP6: ${AP6}, AP7: ${AP7}, AP8: ${AP8}, apAvg: ${apAvg}, CP: ${CP}, C9: ${C9}, ISN: ${ISN}, f107Obs: ${f107Obs}, f107Adj: ${f107Adj}, f107DataType: ${f107DataType}, f107ObsCenter81: ${f107ObsCenter81}, f107ObsLast81: ${f107ObsLast81}, f107AdjCenter81: ${f107AdjCenter81}, f107AdjLast81: ${f107AdjLast81}, PROVENANCE: ${PROVENANCE}, kp1Type: ${kp1Type}, kp2Type: ${kp2Type}, kp3Type: ${kp3Type}, kp4Type: ${kp4Type}, kp5Type: ${kp5Type}, kp6Type: ${kp6Type}, kp7Type: ${kp7Type}, kp8Type: ${kp8Type}, ap1Type: ${ap1Type}, ap2Type: ${ap2Type}, ap3Type: ${ap3Type}, ap4Type: ${ap4Type}, ap5Type: ${ap5Type}, ap6Type: ${ap6Type}, ap7Type: ${ap7Type}, ap8Type: ${ap8Type}, apAvgType: ${apAvgType}, f107Center81ObsDays: ${f107Center81ObsDays}, f107Last81ObsDays: ${f107Last81ObsDays}}';
   }
 }
 
@@ -192,7 +301,7 @@ class SPWBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(32);
+    fbBuilder.startTable(51);
   }
 
   int addDateOffset(int? offset) {
@@ -323,6 +432,82 @@ class SPWBuilder {
     fbBuilder.addOffset(31, offset);
     return fbBuilder.offset;
   }
+  int addKp1Type(spwIndexDataType? KP1_TYPE) {
+    fbBuilder.addInt8(32, KP1_TYPE?.value);
+    return fbBuilder.offset;
+  }
+  int addKp2Type(spwIndexDataType? KP2_TYPE) {
+    fbBuilder.addInt8(33, KP2_TYPE?.value);
+    return fbBuilder.offset;
+  }
+  int addKp3Type(spwIndexDataType? KP3_TYPE) {
+    fbBuilder.addInt8(34, KP3_TYPE?.value);
+    return fbBuilder.offset;
+  }
+  int addKp4Type(spwIndexDataType? KP4_TYPE) {
+    fbBuilder.addInt8(35, KP4_TYPE?.value);
+    return fbBuilder.offset;
+  }
+  int addKp5Type(spwIndexDataType? KP5_TYPE) {
+    fbBuilder.addInt8(36, KP5_TYPE?.value);
+    return fbBuilder.offset;
+  }
+  int addKp6Type(spwIndexDataType? KP6_TYPE) {
+    fbBuilder.addInt8(37, KP6_TYPE?.value);
+    return fbBuilder.offset;
+  }
+  int addKp7Type(spwIndexDataType? KP7_TYPE) {
+    fbBuilder.addInt8(38, KP7_TYPE?.value);
+    return fbBuilder.offset;
+  }
+  int addKp8Type(spwIndexDataType? KP8_TYPE) {
+    fbBuilder.addInt8(39, KP8_TYPE?.value);
+    return fbBuilder.offset;
+  }
+  int addAp1Type(spwIndexDataType? AP1_TYPE) {
+    fbBuilder.addInt8(40, AP1_TYPE?.value);
+    return fbBuilder.offset;
+  }
+  int addAp2Type(spwIndexDataType? AP2_TYPE) {
+    fbBuilder.addInt8(41, AP2_TYPE?.value);
+    return fbBuilder.offset;
+  }
+  int addAp3Type(spwIndexDataType? AP3_TYPE) {
+    fbBuilder.addInt8(42, AP3_TYPE?.value);
+    return fbBuilder.offset;
+  }
+  int addAp4Type(spwIndexDataType? AP4_TYPE) {
+    fbBuilder.addInt8(43, AP4_TYPE?.value);
+    return fbBuilder.offset;
+  }
+  int addAp5Type(spwIndexDataType? AP5_TYPE) {
+    fbBuilder.addInt8(44, AP5_TYPE?.value);
+    return fbBuilder.offset;
+  }
+  int addAp6Type(spwIndexDataType? AP6_TYPE) {
+    fbBuilder.addInt8(45, AP6_TYPE?.value);
+    return fbBuilder.offset;
+  }
+  int addAp7Type(spwIndexDataType? AP7_TYPE) {
+    fbBuilder.addInt8(46, AP7_TYPE?.value);
+    return fbBuilder.offset;
+  }
+  int addAp8Type(spwIndexDataType? AP8_TYPE) {
+    fbBuilder.addInt8(47, AP8_TYPE?.value);
+    return fbBuilder.offset;
+  }
+  int addApAvgType(spwIndexDataType? AP_AVG_TYPE) {
+    fbBuilder.addInt8(48, AP_AVG_TYPE?.value);
+    return fbBuilder.offset;
+  }
+  int addF107Center81ObsDays(int? F107_CENTER81_OBS_DAYS) {
+    fbBuilder.addInt32(49, F107_CENTER81_OBS_DAYS);
+    return fbBuilder.offset;
+  }
+  int addF107Last81ObsDays(int? F107_LAST81_OBS_DAYS) {
+    fbBuilder.addInt32(50, F107_LAST81_OBS_DAYS);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -362,6 +547,25 @@ class SPWObjectBuilder extends fb.ObjectBuilder {
   final double? _F107_ADJ_CENTER81;
   final double? _F107_ADJ_LAST81;
   final PVNObjectBuilder? _PROVENANCE;
+  final spwIndexDataType? _KP1_TYPE;
+  final spwIndexDataType? _KP2_TYPE;
+  final spwIndexDataType? _KP3_TYPE;
+  final spwIndexDataType? _KP4_TYPE;
+  final spwIndexDataType? _KP5_TYPE;
+  final spwIndexDataType? _KP6_TYPE;
+  final spwIndexDataType? _KP7_TYPE;
+  final spwIndexDataType? _KP8_TYPE;
+  final spwIndexDataType? _AP1_TYPE;
+  final spwIndexDataType? _AP2_TYPE;
+  final spwIndexDataType? _AP3_TYPE;
+  final spwIndexDataType? _AP4_TYPE;
+  final spwIndexDataType? _AP5_TYPE;
+  final spwIndexDataType? _AP6_TYPE;
+  final spwIndexDataType? _AP7_TYPE;
+  final spwIndexDataType? _AP8_TYPE;
+  final spwIndexDataType? _AP_AVG_TYPE;
+  final int? _F107_CENTER81_OBS_DAYS;
+  final int? _F107_LAST81_OBS_DAYS;
 
   SPWObjectBuilder({
     String? DATE,
@@ -405,6 +609,44 @@ class SPWObjectBuilder extends fb.ObjectBuilder {
     double? F107_ADJ_LAST81,
     double? f107AdjLast81,
     PVNObjectBuilder? PROVENANCE,
+    spwIndexDataType? KP1_TYPE,
+    spwIndexDataType? kp1Type,
+    spwIndexDataType? KP2_TYPE,
+    spwIndexDataType? kp2Type,
+    spwIndexDataType? KP3_TYPE,
+    spwIndexDataType? kp3Type,
+    spwIndexDataType? KP4_TYPE,
+    spwIndexDataType? kp4Type,
+    spwIndexDataType? KP5_TYPE,
+    spwIndexDataType? kp5Type,
+    spwIndexDataType? KP6_TYPE,
+    spwIndexDataType? kp6Type,
+    spwIndexDataType? KP7_TYPE,
+    spwIndexDataType? kp7Type,
+    spwIndexDataType? KP8_TYPE,
+    spwIndexDataType? kp8Type,
+    spwIndexDataType? AP1_TYPE,
+    spwIndexDataType? ap1Type,
+    spwIndexDataType? AP2_TYPE,
+    spwIndexDataType? ap2Type,
+    spwIndexDataType? AP3_TYPE,
+    spwIndexDataType? ap3Type,
+    spwIndexDataType? AP4_TYPE,
+    spwIndexDataType? ap4Type,
+    spwIndexDataType? AP5_TYPE,
+    spwIndexDataType? ap5Type,
+    spwIndexDataType? AP6_TYPE,
+    spwIndexDataType? ap6Type,
+    spwIndexDataType? AP7_TYPE,
+    spwIndexDataType? ap7Type,
+    spwIndexDataType? AP8_TYPE,
+    spwIndexDataType? ap8Type,
+    spwIndexDataType? AP_AVG_TYPE,
+    spwIndexDataType? apAvgType,
+    int? F107_CENTER81_OBS_DAYS,
+    int? f107Center81ObsDays,
+    int? F107_LAST81_OBS_DAYS,
+    int? f107Last81ObsDays,
   })
       : _DATE = DATE,
         _BSRN = BSRN,
@@ -437,7 +679,26 @@ class SPWObjectBuilder extends fb.ObjectBuilder {
         _F107_OBS_LAST81 = f107ObsLast81 ?? F107_OBS_LAST81,
         _F107_ADJ_CENTER81 = f107AdjCenter81 ?? F107_ADJ_CENTER81,
         _F107_ADJ_LAST81 = f107AdjLast81 ?? F107_ADJ_LAST81,
-        _PROVENANCE = PROVENANCE;
+        _PROVENANCE = PROVENANCE,
+        _KP1_TYPE = kp1Type ?? KP1_TYPE,
+        _KP2_TYPE = kp2Type ?? KP2_TYPE,
+        _KP3_TYPE = kp3Type ?? KP3_TYPE,
+        _KP4_TYPE = kp4Type ?? KP4_TYPE,
+        _KP5_TYPE = kp5Type ?? KP5_TYPE,
+        _KP6_TYPE = kp6Type ?? KP6_TYPE,
+        _KP7_TYPE = kp7Type ?? KP7_TYPE,
+        _KP8_TYPE = kp8Type ?? KP8_TYPE,
+        _AP1_TYPE = ap1Type ?? AP1_TYPE,
+        _AP2_TYPE = ap2Type ?? AP2_TYPE,
+        _AP3_TYPE = ap3Type ?? AP3_TYPE,
+        _AP4_TYPE = ap4Type ?? AP4_TYPE,
+        _AP5_TYPE = ap5Type ?? AP5_TYPE,
+        _AP6_TYPE = ap6Type ?? AP6_TYPE,
+        _AP7_TYPE = ap7Type ?? AP7_TYPE,
+        _AP8_TYPE = ap8Type ?? AP8_TYPE,
+        _AP_AVG_TYPE = apAvgType ?? AP_AVG_TYPE,
+        _F107_CENTER81_OBS_DAYS = f107Center81ObsDays ?? F107_CENTER81_OBS_DAYS,
+        _F107_LAST81_OBS_DAYS = f107Last81ObsDays ?? F107_LAST81_OBS_DAYS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -445,7 +706,7 @@ class SPWObjectBuilder extends fb.ObjectBuilder {
     final int? DATEOffset = _DATE == null ? null
         : fbBuilder.writeString(_DATE!);
     final int? PROVENANCEOffset = _PROVENANCE?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(32);
+    fbBuilder.startTable(51);
     fbBuilder.addOffset(0, DATEOffset);
     fbBuilder.addInt32(1, _BSRN);
     fbBuilder.addInt32(2, _ND);
@@ -478,6 +739,25 @@ class SPWObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat32(29, _F107_ADJ_CENTER81);
     fbBuilder.addFloat32(30, _F107_ADJ_LAST81);
     fbBuilder.addOffset(31, PROVENANCEOffset);
+    fbBuilder.addInt8(32, _KP1_TYPE?.value);
+    fbBuilder.addInt8(33, _KP2_TYPE?.value);
+    fbBuilder.addInt8(34, _KP3_TYPE?.value);
+    fbBuilder.addInt8(35, _KP4_TYPE?.value);
+    fbBuilder.addInt8(36, _KP5_TYPE?.value);
+    fbBuilder.addInt8(37, _KP6_TYPE?.value);
+    fbBuilder.addInt8(38, _KP7_TYPE?.value);
+    fbBuilder.addInt8(39, _KP8_TYPE?.value);
+    fbBuilder.addInt8(40, _AP1_TYPE?.value);
+    fbBuilder.addInt8(41, _AP2_TYPE?.value);
+    fbBuilder.addInt8(42, _AP3_TYPE?.value);
+    fbBuilder.addInt8(43, _AP4_TYPE?.value);
+    fbBuilder.addInt8(44, _AP5_TYPE?.value);
+    fbBuilder.addInt8(45, _AP6_TYPE?.value);
+    fbBuilder.addInt8(46, _AP7_TYPE?.value);
+    fbBuilder.addInt8(47, _AP8_TYPE?.value);
+    fbBuilder.addInt8(48, _AP_AVG_TYPE?.value);
+    fbBuilder.addInt32(49, _F107_CENTER81_OBS_DAYS);
+    fbBuilder.addInt32(50, _F107_LAST81_OBS_DAYS);
     return fbBuilder.endTable();
   }
 

@@ -164,8 +164,52 @@ func (rcv *PINRule) MutatePinnedBytes(n uint64) bool {
 	return rcv.MutatePINNED_BYTES(n)
 }
 
+/// Optional pin time-to-live in seconds; 0 = no automatic expiry.
+func (rcv *PINRule) TTL_SECONDS() uint64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(16))
+	if o != 0 {
+		return rcv._tab.GetUint64(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *PINRule) TtlSeconds() uint64 {
+	return rcv.TTL_SECONDS()
+}
+
+/// Optional pin time-to-live in seconds; 0 = no automatic expiry.
+func (rcv *PINRule) MutateTTL_SECONDS(n uint64) bool {
+	return rcv._tab.MutateUint64Slot(16, n)
+}
+
+func (rcv *PINRule) MutateTtlSeconds(n uint64) bool {
+	return rcv.MutateTTL_SECONDS(n)
+}
+
+/// Optional maximum pinned byte quota for this rule; 0 = unbounded.
+func (rcv *PINRule) MAX_BYTES() uint64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(18))
+	if o != 0 {
+		return rcv._tab.GetUint64(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *PINRule) MaxBytes() uint64 {
+	return rcv.MAX_BYTES()
+}
+
+/// Optional maximum pinned byte quota for this rule; 0 = unbounded.
+func (rcv *PINRule) MutateMAX_BYTES(n uint64) bool {
+	return rcv._tab.MutateUint64Slot(18, n)
+}
+
+func (rcv *PINRule) MutateMaxBytes(n uint64) bool {
+	return rcv.MutateMAX_BYTES(n)
+}
+
 func PINRuleStart(builder *flatbuffers.Builder) {
-	builder.StartObject(6)
+	builder.StartObject(8)
 }
 func PINRuleAddCLASS(builder *flatbuffers.Builder, CLASS pinClass) {
 	builder.PrependByteSlot(0, byte(CLASS), 0)
@@ -202,6 +246,18 @@ func PINRuleAddPINNED_BYTES(builder *flatbuffers.Builder, PINNED_BYTES uint64) {
 }
 func PINRuleAddPinnedBytes(builder *flatbuffers.Builder, PINNED_BYTES uint64) {
 	PINRuleAddPINNED_BYTES(builder, PINNED_BYTES)
+}
+func PINRuleAddTTL_SECONDS(builder *flatbuffers.Builder, TTL_SECONDS uint64) {
+	builder.PrependUint64Slot(6, TTL_SECONDS, 0)
+}
+func PINRuleAddTtlSeconds(builder *flatbuffers.Builder, TTL_SECONDS uint64) {
+	PINRuleAddTTL_SECONDS(builder, TTL_SECONDS)
+}
+func PINRuleAddMAX_BYTES(builder *flatbuffers.Builder, MAX_BYTES uint64) {
+	builder.PrependUint64Slot(7, MAX_BYTES, 0)
+}
+func PINRuleAddMaxBytes(builder *flatbuffers.Builder, MAX_BYTES uint64) {
+	PINRuleAddMAX_BYTES(builder, MAX_BYTES)
 }
 func PINRuleEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

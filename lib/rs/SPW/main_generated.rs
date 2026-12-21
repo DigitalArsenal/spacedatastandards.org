@@ -215,6 +215,132 @@ impl<'a> ::flatbuffers::Verifiable for F107DataType {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for F107DataType {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_SPW_INDEX_DATA_TYPE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_SPW_INDEX_DATA_TYPE: i8 = 6;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_SPW_INDEX_DATA_TYPE: [spwIndexDataType; 7] = [
+    spwIndexDataType::NOT_STATED,
+    spwIndexDataType::OBS,
+    spwIndexDataType::INT,
+    spwIndexDataType::PRD,
+    spwIndexDataType::PRM,
+    spwIndexDataType::DERIVED,
+    spwIndexDataType::MEAN,
+];
+
+/// What a Kp, Ap or ap value is. Not stated is 0, so a record that predates the
+/// field, or a producer that does not know, never reads as observed. The words
+/// are those of F107DataType, plus two for values no source measured.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct spwIndexDataType(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl spwIndexDataType {
+    /// Not stated. Never read as observed.
+    pub const NOT_STATED: Self = Self(0);
+    /// Observed (the index centre's final or nowcast value)
+    pub const OBS: Self = Self(1);
+    /// Provider interpolation across a gap
+    pub const INT: Self = Self(2);
+    /// Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp
+    /// forecast
+    pub const PRD: Self = Self(3);
+    /// Predicted from a monthly or longer-range model
+    pub const PRM: Self = Self(4);
+    /// Worked out from another index, as Kp from Ap through the Kp-ap table
+    pub const DERIVED: Self = Self(5);
+    /// A long mean (climatology) standing in for the day, as a 365-day mean Ap
+    pub const MEAN: Self = Self(6);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 6;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::NOT_STATED,
+        Self::OBS,
+        Self::INT,
+        Self::PRD,
+        Self::PRM,
+        Self::DERIVED,
+        Self::MEAN,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::NOT_STATED => Some("NOT_STATED"),
+            Self::OBS => Some("OBS"),
+            Self::INT => Some("INT"),
+            Self::PRD => Some("PRD"),
+            Self::PRM => Some("PRM"),
+            Self::DERIVED => Some("DERIVED"),
+            Self::MEAN => Some("MEAN"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for spwIndexDataType {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for spwIndexDataType {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for spwIndexDataType {
+    type Output = spwIndexDataType;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for spwIndexDataType {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for spwIndexDataType {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for spwIndexDataType {}
+
 pub enum SPWOffset {}
 
 /// Space Weather Data Record
@@ -265,6 +391,25 @@ impl<'a> SPW<'a> {
     pub const VT_F107_ADJ_CENTER81: ::flatbuffers::VOffsetT = 62;
     pub const VT_F107_ADJ_LAST81: ::flatbuffers::VOffsetT = 64;
     pub const VT_PROVENANCE: ::flatbuffers::VOffsetT = 66;
+    pub const VT_KP1_TYPE: ::flatbuffers::VOffsetT = 68;
+    pub const VT_KP2_TYPE: ::flatbuffers::VOffsetT = 70;
+    pub const VT_KP3_TYPE: ::flatbuffers::VOffsetT = 72;
+    pub const VT_KP4_TYPE: ::flatbuffers::VOffsetT = 74;
+    pub const VT_KP5_TYPE: ::flatbuffers::VOffsetT = 76;
+    pub const VT_KP6_TYPE: ::flatbuffers::VOffsetT = 78;
+    pub const VT_KP7_TYPE: ::flatbuffers::VOffsetT = 80;
+    pub const VT_KP8_TYPE: ::flatbuffers::VOffsetT = 82;
+    pub const VT_AP1_TYPE: ::flatbuffers::VOffsetT = 84;
+    pub const VT_AP2_TYPE: ::flatbuffers::VOffsetT = 86;
+    pub const VT_AP3_TYPE: ::flatbuffers::VOffsetT = 88;
+    pub const VT_AP4_TYPE: ::flatbuffers::VOffsetT = 90;
+    pub const VT_AP5_TYPE: ::flatbuffers::VOffsetT = 92;
+    pub const VT_AP6_TYPE: ::flatbuffers::VOffsetT = 94;
+    pub const VT_AP7_TYPE: ::flatbuffers::VOffsetT = 96;
+    pub const VT_AP8_TYPE: ::flatbuffers::VOffsetT = 98;
+    pub const VT_AP_AVG_TYPE: ::flatbuffers::VOffsetT = 100;
+    pub const VT_F107_CENTER81_OBS_DAYS: ::flatbuffers::VOffsetT = 102;
+    pub const VT_F107_LAST81_OBS_DAYS: ::flatbuffers::VOffsetT = 104;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -277,6 +422,8 @@ impl<'a> SPW<'a> {
         args: &'args SPWArgs<'args>
     ) -> ::flatbuffers::WIPOffset<SPW<'bldr>> {
         let mut builder = SPWBuilder::new(_fbb);
+        builder.add_F107_LAST81_OBS_DAYS(args.F107_LAST81_OBS_DAYS);
+        builder.add_F107_CENTER81_OBS_DAYS(args.F107_CENTER81_OBS_DAYS);
         if let Some(x) = args.PROVENANCE { builder.add_PROVENANCE(x); }
         builder.add_F107_ADJ_LAST81(args.F107_ADJ_LAST81);
         builder.add_F107_ADJ_CENTER81(args.F107_ADJ_CENTER81);
@@ -308,6 +455,23 @@ impl<'a> SPW<'a> {
         builder.add_ND(args.ND);
         builder.add_BSRN(args.BSRN);
         if let Some(x) = args.DATE { builder.add_DATE(x); }
+        builder.add_AP_AVG_TYPE(args.AP_AVG_TYPE);
+        builder.add_AP8_TYPE(args.AP8_TYPE);
+        builder.add_AP7_TYPE(args.AP7_TYPE);
+        builder.add_AP6_TYPE(args.AP6_TYPE);
+        builder.add_AP5_TYPE(args.AP5_TYPE);
+        builder.add_AP4_TYPE(args.AP4_TYPE);
+        builder.add_AP3_TYPE(args.AP3_TYPE);
+        builder.add_AP2_TYPE(args.AP2_TYPE);
+        builder.add_AP1_TYPE(args.AP1_TYPE);
+        builder.add_KP8_TYPE(args.KP8_TYPE);
+        builder.add_KP7_TYPE(args.KP7_TYPE);
+        builder.add_KP6_TYPE(args.KP6_TYPE);
+        builder.add_KP5_TYPE(args.KP5_TYPE);
+        builder.add_KP4_TYPE(args.KP4_TYPE);
+        builder.add_KP3_TYPE(args.KP3_TYPE);
+        builder.add_KP2_TYPE(args.KP2_TYPE);
+        builder.add_KP1_TYPE(args.KP1_TYPE);
         builder.add_F107_DATA_TYPE(args.F107_DATA_TYPE);
         builder.finish()
     }
@@ -349,6 +513,25 @@ impl<'a> SPW<'a> {
         let PROVENANCE = self.PROVENANCE().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let KP1_TYPE = self.KP1_TYPE();
+        let KP2_TYPE = self.KP2_TYPE();
+        let KP3_TYPE = self.KP3_TYPE();
+        let KP4_TYPE = self.KP4_TYPE();
+        let KP5_TYPE = self.KP5_TYPE();
+        let KP6_TYPE = self.KP6_TYPE();
+        let KP7_TYPE = self.KP7_TYPE();
+        let KP8_TYPE = self.KP8_TYPE();
+        let AP1_TYPE = self.AP1_TYPE();
+        let AP2_TYPE = self.AP2_TYPE();
+        let AP3_TYPE = self.AP3_TYPE();
+        let AP4_TYPE = self.AP4_TYPE();
+        let AP5_TYPE = self.AP5_TYPE();
+        let AP6_TYPE = self.AP6_TYPE();
+        let AP7_TYPE = self.AP7_TYPE();
+        let AP8_TYPE = self.AP8_TYPE();
+        let AP_AVG_TYPE = self.AP_AVG_TYPE();
+        let F107_CENTER81_OBS_DAYS = self.F107_CENTER81_OBS_DAYS();
+        let F107_LAST81_OBS_DAYS = self.F107_LAST81_OBS_DAYS();
         SPWT {
             DATE,
             BSRN,
@@ -382,6 +565,25 @@ impl<'a> SPW<'a> {
             F107_ADJ_CENTER81,
             F107_ADJ_LAST81,
             PROVENANCE,
+            KP1_TYPE,
+            KP2_TYPE,
+            KP3_TYPE,
+            KP4_TYPE,
+            KP5_TYPE,
+            KP6_TYPE,
+            KP7_TYPE,
+            KP8_TYPE,
+            AP1_TYPE,
+            AP2_TYPE,
+            AP3_TYPE,
+            AP4_TYPE,
+            AP5_TYPE,
+            AP6_TYPE,
+            AP7_TYPE,
+            AP8_TYPE,
+            AP_AVG_TYPE,
+            F107_CENTER81_OBS_DAYS,
+            F107_LAST81_OBS_DAYS,
         }
     }
 
@@ -672,6 +874,182 @@ impl<'a> SPW<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<PVN>>(SPW::VT_PROVENANCE, None)}
     }
+
+    /// What KP1 is. Not stated when unset.
+    #[inline]
+    pub fn KP1_TYPE(&self) -> spwIndexDataType {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<spwIndexDataType>(SPW::VT_KP1_TYPE, Some(spwIndexDataType::NOT_STATED)).unwrap()}
+    }
+
+    /// What KP2 is. Not stated when unset.
+    #[inline]
+    pub fn KP2_TYPE(&self) -> spwIndexDataType {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<spwIndexDataType>(SPW::VT_KP2_TYPE, Some(spwIndexDataType::NOT_STATED)).unwrap()}
+    }
+
+    /// What KP3 is. Not stated when unset.
+    #[inline]
+    pub fn KP3_TYPE(&self) -> spwIndexDataType {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<spwIndexDataType>(SPW::VT_KP3_TYPE, Some(spwIndexDataType::NOT_STATED)).unwrap()}
+    }
+
+    /// What KP4 is. Not stated when unset.
+    #[inline]
+    pub fn KP4_TYPE(&self) -> spwIndexDataType {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<spwIndexDataType>(SPW::VT_KP4_TYPE, Some(spwIndexDataType::NOT_STATED)).unwrap()}
+    }
+
+    /// What KP5 is. Not stated when unset.
+    #[inline]
+    pub fn KP5_TYPE(&self) -> spwIndexDataType {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<spwIndexDataType>(SPW::VT_KP5_TYPE, Some(spwIndexDataType::NOT_STATED)).unwrap()}
+    }
+
+    /// What KP6 is. Not stated when unset.
+    #[inline]
+    pub fn KP6_TYPE(&self) -> spwIndexDataType {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<spwIndexDataType>(SPW::VT_KP6_TYPE, Some(spwIndexDataType::NOT_STATED)).unwrap()}
+    }
+
+    /// What KP7 is. Not stated when unset.
+    #[inline]
+    pub fn KP7_TYPE(&self) -> spwIndexDataType {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<spwIndexDataType>(SPW::VT_KP7_TYPE, Some(spwIndexDataType::NOT_STATED)).unwrap()}
+    }
+
+    /// What KP8 is. Not stated when unset.
+    #[inline]
+    pub fn KP8_TYPE(&self) -> spwIndexDataType {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<spwIndexDataType>(SPW::VT_KP8_TYPE, Some(spwIndexDataType::NOT_STATED)).unwrap()}
+    }
+
+    /// What AP1 is. Not stated when unset.
+    #[inline]
+    pub fn AP1_TYPE(&self) -> spwIndexDataType {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<spwIndexDataType>(SPW::VT_AP1_TYPE, Some(spwIndexDataType::NOT_STATED)).unwrap()}
+    }
+
+    /// What AP2 is. Not stated when unset.
+    #[inline]
+    pub fn AP2_TYPE(&self) -> spwIndexDataType {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<spwIndexDataType>(SPW::VT_AP2_TYPE, Some(spwIndexDataType::NOT_STATED)).unwrap()}
+    }
+
+    /// What AP3 is. Not stated when unset.
+    #[inline]
+    pub fn AP3_TYPE(&self) -> spwIndexDataType {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<spwIndexDataType>(SPW::VT_AP3_TYPE, Some(spwIndexDataType::NOT_STATED)).unwrap()}
+    }
+
+    /// What AP4 is. Not stated when unset.
+    #[inline]
+    pub fn AP4_TYPE(&self) -> spwIndexDataType {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<spwIndexDataType>(SPW::VT_AP4_TYPE, Some(spwIndexDataType::NOT_STATED)).unwrap()}
+    }
+
+    /// What AP5 is. Not stated when unset.
+    #[inline]
+    pub fn AP5_TYPE(&self) -> spwIndexDataType {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<spwIndexDataType>(SPW::VT_AP5_TYPE, Some(spwIndexDataType::NOT_STATED)).unwrap()}
+    }
+
+    /// What AP6 is. Not stated when unset.
+    #[inline]
+    pub fn AP6_TYPE(&self) -> spwIndexDataType {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<spwIndexDataType>(SPW::VT_AP6_TYPE, Some(spwIndexDataType::NOT_STATED)).unwrap()}
+    }
+
+    /// What AP7 is. Not stated when unset.
+    #[inline]
+    pub fn AP7_TYPE(&self) -> spwIndexDataType {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<spwIndexDataType>(SPW::VT_AP7_TYPE, Some(spwIndexDataType::NOT_STATED)).unwrap()}
+    }
+
+    /// What AP8 is. Not stated when unset.
+    #[inline]
+    pub fn AP8_TYPE(&self) -> spwIndexDataType {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<spwIndexDataType>(SPW::VT_AP8_TYPE, Some(spwIndexDataType::NOT_STATED)).unwrap()}
+    }
+
+    /// What AP_AVG is. A daily Ap that is a forecast or a mean says so here.
+    /// KP_SUM has no type of its own: it is the sum of KP1..KP8 and is typed by them.
+    #[inline]
+    pub fn AP_AVG_TYPE(&self) -> spwIndexDataType {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<spwIndexDataType>(SPW::VT_AP_AVG_TYPE, Some(spwIndexDataType::NOT_STATED)).unwrap()}
+    }
+
+    /// How many of the 81 days of the F107_*_CENTER81 window are measured
+    /// (F107_DATA_TYPE OBS or INT). Fewer than 81 means the mean includes
+    /// forecast or predicted flux; a day outside the lane is not counted.
+    /// -1: not stated.
+    #[inline]
+    pub fn F107_CENTER81_OBS_DAYS(&self) -> i32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i32>(SPW::VT_F107_CENTER81_OBS_DAYS, Some(-1)).unwrap()}
+    }
+
+    /// How many of the 81 days of the F107_*_LAST81 window are measured
+    /// (F107_DATA_TYPE OBS or INT). -1: not stated.
+    #[inline]
+    pub fn F107_LAST81_OBS_DAYS(&self) -> i32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i32>(SPW::VT_F107_LAST81_OBS_DAYS, Some(-1)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SPW<'_> {
@@ -712,6 +1090,25 @@ impl ::flatbuffers::Verifiable for SPW<'_> {
             .visit_field::<f32>("F107_ADJ_CENTER81", Self::VT_F107_ADJ_CENTER81, false)?
             .visit_field::<f32>("F107_ADJ_LAST81", Self::VT_F107_ADJ_LAST81, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<PVN>>("PROVENANCE", Self::VT_PROVENANCE, false)?
+            .visit_field::<spwIndexDataType>("KP1_TYPE", Self::VT_KP1_TYPE, false)?
+            .visit_field::<spwIndexDataType>("KP2_TYPE", Self::VT_KP2_TYPE, false)?
+            .visit_field::<spwIndexDataType>("KP3_TYPE", Self::VT_KP3_TYPE, false)?
+            .visit_field::<spwIndexDataType>("KP4_TYPE", Self::VT_KP4_TYPE, false)?
+            .visit_field::<spwIndexDataType>("KP5_TYPE", Self::VT_KP5_TYPE, false)?
+            .visit_field::<spwIndexDataType>("KP6_TYPE", Self::VT_KP6_TYPE, false)?
+            .visit_field::<spwIndexDataType>("KP7_TYPE", Self::VT_KP7_TYPE, false)?
+            .visit_field::<spwIndexDataType>("KP8_TYPE", Self::VT_KP8_TYPE, false)?
+            .visit_field::<spwIndexDataType>("AP1_TYPE", Self::VT_AP1_TYPE, false)?
+            .visit_field::<spwIndexDataType>("AP2_TYPE", Self::VT_AP2_TYPE, false)?
+            .visit_field::<spwIndexDataType>("AP3_TYPE", Self::VT_AP3_TYPE, false)?
+            .visit_field::<spwIndexDataType>("AP4_TYPE", Self::VT_AP4_TYPE, false)?
+            .visit_field::<spwIndexDataType>("AP5_TYPE", Self::VT_AP5_TYPE, false)?
+            .visit_field::<spwIndexDataType>("AP6_TYPE", Self::VT_AP6_TYPE, false)?
+            .visit_field::<spwIndexDataType>("AP7_TYPE", Self::VT_AP7_TYPE, false)?
+            .visit_field::<spwIndexDataType>("AP8_TYPE", Self::VT_AP8_TYPE, false)?
+            .visit_field::<spwIndexDataType>("AP_AVG_TYPE", Self::VT_AP_AVG_TYPE, false)?
+            .visit_field::<i32>("F107_CENTER81_OBS_DAYS", Self::VT_F107_CENTER81_OBS_DAYS, false)?
+            .visit_field::<i32>("F107_LAST81_OBS_DAYS", Self::VT_F107_LAST81_OBS_DAYS, false)?
             .finish();
         Ok(())
     }
@@ -750,6 +1147,25 @@ pub struct SPWArgs<'a> {
     pub F107_ADJ_CENTER81: f32,
     pub F107_ADJ_LAST81: f32,
     pub PROVENANCE: Option<::flatbuffers::WIPOffset<PVN<'a>>>,
+    pub KP1_TYPE: spwIndexDataType,
+    pub KP2_TYPE: spwIndexDataType,
+    pub KP3_TYPE: spwIndexDataType,
+    pub KP4_TYPE: spwIndexDataType,
+    pub KP5_TYPE: spwIndexDataType,
+    pub KP6_TYPE: spwIndexDataType,
+    pub KP7_TYPE: spwIndexDataType,
+    pub KP8_TYPE: spwIndexDataType,
+    pub AP1_TYPE: spwIndexDataType,
+    pub AP2_TYPE: spwIndexDataType,
+    pub AP3_TYPE: spwIndexDataType,
+    pub AP4_TYPE: spwIndexDataType,
+    pub AP5_TYPE: spwIndexDataType,
+    pub AP6_TYPE: spwIndexDataType,
+    pub AP7_TYPE: spwIndexDataType,
+    pub AP8_TYPE: spwIndexDataType,
+    pub AP_AVG_TYPE: spwIndexDataType,
+    pub F107_CENTER81_OBS_DAYS: i32,
+    pub F107_LAST81_OBS_DAYS: i32,
 }
 
 impl<'a> Default for SPWArgs<'a> {
@@ -788,6 +1204,25 @@ impl<'a> Default for SPWArgs<'a> {
             F107_ADJ_CENTER81: 0.0,
             F107_ADJ_LAST81: 0.0,
             PROVENANCE: None,
+            KP1_TYPE: spwIndexDataType::NOT_STATED,
+            KP2_TYPE: spwIndexDataType::NOT_STATED,
+            KP3_TYPE: spwIndexDataType::NOT_STATED,
+            KP4_TYPE: spwIndexDataType::NOT_STATED,
+            KP5_TYPE: spwIndexDataType::NOT_STATED,
+            KP6_TYPE: spwIndexDataType::NOT_STATED,
+            KP7_TYPE: spwIndexDataType::NOT_STATED,
+            KP8_TYPE: spwIndexDataType::NOT_STATED,
+            AP1_TYPE: spwIndexDataType::NOT_STATED,
+            AP2_TYPE: spwIndexDataType::NOT_STATED,
+            AP3_TYPE: spwIndexDataType::NOT_STATED,
+            AP4_TYPE: spwIndexDataType::NOT_STATED,
+            AP5_TYPE: spwIndexDataType::NOT_STATED,
+            AP6_TYPE: spwIndexDataType::NOT_STATED,
+            AP7_TYPE: spwIndexDataType::NOT_STATED,
+            AP8_TYPE: spwIndexDataType::NOT_STATED,
+            AP_AVG_TYPE: spwIndexDataType::NOT_STATED,
+            F107_CENTER81_OBS_DAYS: -1,
+            F107_LAST81_OBS_DAYS: -1,
         }
     }
 }
@@ -959,6 +1394,101 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SPWBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_KP1_TYPE(&mut self, KP1_TYPE: spwIndexDataType) {
+        self.fbb_.push_slot::<spwIndexDataType>(SPW::VT_KP1_TYPE, KP1_TYPE, spwIndexDataType::NOT_STATED);
+    }
+
+    #[inline]
+    pub fn add_KP2_TYPE(&mut self, KP2_TYPE: spwIndexDataType) {
+        self.fbb_.push_slot::<spwIndexDataType>(SPW::VT_KP2_TYPE, KP2_TYPE, spwIndexDataType::NOT_STATED);
+    }
+
+    #[inline]
+    pub fn add_KP3_TYPE(&mut self, KP3_TYPE: spwIndexDataType) {
+        self.fbb_.push_slot::<spwIndexDataType>(SPW::VT_KP3_TYPE, KP3_TYPE, spwIndexDataType::NOT_STATED);
+    }
+
+    #[inline]
+    pub fn add_KP4_TYPE(&mut self, KP4_TYPE: spwIndexDataType) {
+        self.fbb_.push_slot::<spwIndexDataType>(SPW::VT_KP4_TYPE, KP4_TYPE, spwIndexDataType::NOT_STATED);
+    }
+
+    #[inline]
+    pub fn add_KP5_TYPE(&mut self, KP5_TYPE: spwIndexDataType) {
+        self.fbb_.push_slot::<spwIndexDataType>(SPW::VT_KP5_TYPE, KP5_TYPE, spwIndexDataType::NOT_STATED);
+    }
+
+    #[inline]
+    pub fn add_KP6_TYPE(&mut self, KP6_TYPE: spwIndexDataType) {
+        self.fbb_.push_slot::<spwIndexDataType>(SPW::VT_KP6_TYPE, KP6_TYPE, spwIndexDataType::NOT_STATED);
+    }
+
+    #[inline]
+    pub fn add_KP7_TYPE(&mut self, KP7_TYPE: spwIndexDataType) {
+        self.fbb_.push_slot::<spwIndexDataType>(SPW::VT_KP7_TYPE, KP7_TYPE, spwIndexDataType::NOT_STATED);
+    }
+
+    #[inline]
+    pub fn add_KP8_TYPE(&mut self, KP8_TYPE: spwIndexDataType) {
+        self.fbb_.push_slot::<spwIndexDataType>(SPW::VT_KP8_TYPE, KP8_TYPE, spwIndexDataType::NOT_STATED);
+    }
+
+    #[inline]
+    pub fn add_AP1_TYPE(&mut self, AP1_TYPE: spwIndexDataType) {
+        self.fbb_.push_slot::<spwIndexDataType>(SPW::VT_AP1_TYPE, AP1_TYPE, spwIndexDataType::NOT_STATED);
+    }
+
+    #[inline]
+    pub fn add_AP2_TYPE(&mut self, AP2_TYPE: spwIndexDataType) {
+        self.fbb_.push_slot::<spwIndexDataType>(SPW::VT_AP2_TYPE, AP2_TYPE, spwIndexDataType::NOT_STATED);
+    }
+
+    #[inline]
+    pub fn add_AP3_TYPE(&mut self, AP3_TYPE: spwIndexDataType) {
+        self.fbb_.push_slot::<spwIndexDataType>(SPW::VT_AP3_TYPE, AP3_TYPE, spwIndexDataType::NOT_STATED);
+    }
+
+    #[inline]
+    pub fn add_AP4_TYPE(&mut self, AP4_TYPE: spwIndexDataType) {
+        self.fbb_.push_slot::<spwIndexDataType>(SPW::VT_AP4_TYPE, AP4_TYPE, spwIndexDataType::NOT_STATED);
+    }
+
+    #[inline]
+    pub fn add_AP5_TYPE(&mut self, AP5_TYPE: spwIndexDataType) {
+        self.fbb_.push_slot::<spwIndexDataType>(SPW::VT_AP5_TYPE, AP5_TYPE, spwIndexDataType::NOT_STATED);
+    }
+
+    #[inline]
+    pub fn add_AP6_TYPE(&mut self, AP6_TYPE: spwIndexDataType) {
+        self.fbb_.push_slot::<spwIndexDataType>(SPW::VT_AP6_TYPE, AP6_TYPE, spwIndexDataType::NOT_STATED);
+    }
+
+    #[inline]
+    pub fn add_AP7_TYPE(&mut self, AP7_TYPE: spwIndexDataType) {
+        self.fbb_.push_slot::<spwIndexDataType>(SPW::VT_AP7_TYPE, AP7_TYPE, spwIndexDataType::NOT_STATED);
+    }
+
+    #[inline]
+    pub fn add_AP8_TYPE(&mut self, AP8_TYPE: spwIndexDataType) {
+        self.fbb_.push_slot::<spwIndexDataType>(SPW::VT_AP8_TYPE, AP8_TYPE, spwIndexDataType::NOT_STATED);
+    }
+
+    #[inline]
+    pub fn add_AP_AVG_TYPE(&mut self, AP_AVG_TYPE: spwIndexDataType) {
+        self.fbb_.push_slot::<spwIndexDataType>(SPW::VT_AP_AVG_TYPE, AP_AVG_TYPE, spwIndexDataType::NOT_STATED);
+    }
+
+    #[inline]
+    pub fn add_F107_CENTER81_OBS_DAYS(&mut self, F107_CENTER81_OBS_DAYS: i32) {
+        self.fbb_.push_slot::<i32>(SPW::VT_F107_CENTER81_OBS_DAYS, F107_CENTER81_OBS_DAYS, -1);
+    }
+
+    #[inline]
+    pub fn add_F107_LAST81_OBS_DAYS(&mut self, F107_LAST81_OBS_DAYS: i32) {
+        self.fbb_.push_slot::<i32>(SPW::VT_F107_LAST81_OBS_DAYS, F107_LAST81_OBS_DAYS, -1);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SPWBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SPWBuilder {
@@ -1009,6 +1539,25 @@ impl ::core::fmt::Debug for SPW<'_> {
         ds.field("F107_ADJ_CENTER81", &self.F107_ADJ_CENTER81());
         ds.field("F107_ADJ_LAST81", &self.F107_ADJ_LAST81());
         ds.field("PROVENANCE", &self.PROVENANCE());
+        ds.field("KP1_TYPE", &self.KP1_TYPE());
+        ds.field("KP2_TYPE", &self.KP2_TYPE());
+        ds.field("KP3_TYPE", &self.KP3_TYPE());
+        ds.field("KP4_TYPE", &self.KP4_TYPE());
+        ds.field("KP5_TYPE", &self.KP5_TYPE());
+        ds.field("KP6_TYPE", &self.KP6_TYPE());
+        ds.field("KP7_TYPE", &self.KP7_TYPE());
+        ds.field("KP8_TYPE", &self.KP8_TYPE());
+        ds.field("AP1_TYPE", &self.AP1_TYPE());
+        ds.field("AP2_TYPE", &self.AP2_TYPE());
+        ds.field("AP3_TYPE", &self.AP3_TYPE());
+        ds.field("AP4_TYPE", &self.AP4_TYPE());
+        ds.field("AP5_TYPE", &self.AP5_TYPE());
+        ds.field("AP6_TYPE", &self.AP6_TYPE());
+        ds.field("AP7_TYPE", &self.AP7_TYPE());
+        ds.field("AP8_TYPE", &self.AP8_TYPE());
+        ds.field("AP_AVG_TYPE", &self.AP_AVG_TYPE());
+        ds.field("F107_CENTER81_OBS_DAYS", &self.F107_CENTER81_OBS_DAYS());
+        ds.field("F107_LAST81_OBS_DAYS", &self.F107_LAST81_OBS_DAYS());
         ds.finish()
     }
 }
@@ -1048,6 +1597,25 @@ pub struct SPWT {
     pub F107_ADJ_CENTER81: f32,
     pub F107_ADJ_LAST81: f32,
     pub PROVENANCE: Option<alloc::boxed::Box<PVNT>>,
+    pub KP1_TYPE: spwIndexDataType,
+    pub KP2_TYPE: spwIndexDataType,
+    pub KP3_TYPE: spwIndexDataType,
+    pub KP4_TYPE: spwIndexDataType,
+    pub KP5_TYPE: spwIndexDataType,
+    pub KP6_TYPE: spwIndexDataType,
+    pub KP7_TYPE: spwIndexDataType,
+    pub KP8_TYPE: spwIndexDataType,
+    pub AP1_TYPE: spwIndexDataType,
+    pub AP2_TYPE: spwIndexDataType,
+    pub AP3_TYPE: spwIndexDataType,
+    pub AP4_TYPE: spwIndexDataType,
+    pub AP5_TYPE: spwIndexDataType,
+    pub AP6_TYPE: spwIndexDataType,
+    pub AP7_TYPE: spwIndexDataType,
+    pub AP8_TYPE: spwIndexDataType,
+    pub AP_AVG_TYPE: spwIndexDataType,
+    pub F107_CENTER81_OBS_DAYS: i32,
+    pub F107_LAST81_OBS_DAYS: i32,
 }
 
 impl Default for SPWT {
@@ -1085,6 +1653,25 @@ impl Default for SPWT {
             F107_ADJ_CENTER81: 0.0,
             F107_ADJ_LAST81: 0.0,
             PROVENANCE: None,
+            KP1_TYPE: spwIndexDataType::NOT_STATED,
+            KP2_TYPE: spwIndexDataType::NOT_STATED,
+            KP3_TYPE: spwIndexDataType::NOT_STATED,
+            KP4_TYPE: spwIndexDataType::NOT_STATED,
+            KP5_TYPE: spwIndexDataType::NOT_STATED,
+            KP6_TYPE: spwIndexDataType::NOT_STATED,
+            KP7_TYPE: spwIndexDataType::NOT_STATED,
+            KP8_TYPE: spwIndexDataType::NOT_STATED,
+            AP1_TYPE: spwIndexDataType::NOT_STATED,
+            AP2_TYPE: spwIndexDataType::NOT_STATED,
+            AP3_TYPE: spwIndexDataType::NOT_STATED,
+            AP4_TYPE: spwIndexDataType::NOT_STATED,
+            AP5_TYPE: spwIndexDataType::NOT_STATED,
+            AP6_TYPE: spwIndexDataType::NOT_STATED,
+            AP7_TYPE: spwIndexDataType::NOT_STATED,
+            AP8_TYPE: spwIndexDataType::NOT_STATED,
+            AP_AVG_TYPE: spwIndexDataType::NOT_STATED,
+            F107_CENTER81_OBS_DAYS: -1,
+            F107_LAST81_OBS_DAYS: -1,
         }
     }
 }
@@ -1130,6 +1717,25 @@ impl SPWT {
         let PROVENANCE = self.PROVENANCE.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let KP1_TYPE = self.KP1_TYPE;
+        let KP2_TYPE = self.KP2_TYPE;
+        let KP3_TYPE = self.KP3_TYPE;
+        let KP4_TYPE = self.KP4_TYPE;
+        let KP5_TYPE = self.KP5_TYPE;
+        let KP6_TYPE = self.KP6_TYPE;
+        let KP7_TYPE = self.KP7_TYPE;
+        let KP8_TYPE = self.KP8_TYPE;
+        let AP1_TYPE = self.AP1_TYPE;
+        let AP2_TYPE = self.AP2_TYPE;
+        let AP3_TYPE = self.AP3_TYPE;
+        let AP4_TYPE = self.AP4_TYPE;
+        let AP5_TYPE = self.AP5_TYPE;
+        let AP6_TYPE = self.AP6_TYPE;
+        let AP7_TYPE = self.AP7_TYPE;
+        let AP8_TYPE = self.AP8_TYPE;
+        let AP_AVG_TYPE = self.AP_AVG_TYPE;
+        let F107_CENTER81_OBS_DAYS = self.F107_CENTER81_OBS_DAYS;
+        let F107_LAST81_OBS_DAYS = self.F107_LAST81_OBS_DAYS;
         SPW::create(_fbb, &SPWArgs{
             DATE,
             BSRN,
@@ -1163,6 +1769,25 @@ impl SPWT {
             F107_ADJ_CENTER81,
             F107_ADJ_LAST81,
             PROVENANCE,
+            KP1_TYPE,
+            KP2_TYPE,
+            KP3_TYPE,
+            KP4_TYPE,
+            KP5_TYPE,
+            KP6_TYPE,
+            KP7_TYPE,
+            KP8_TYPE,
+            AP1_TYPE,
+            AP2_TYPE,
+            AP3_TYPE,
+            AP4_TYPE,
+            AP5_TYPE,
+            AP6_TYPE,
+            AP7_TYPE,
+            AP8_TYPE,
+            AP_AVG_TYPE,
+            F107_CENTER81_OBS_DAYS,
+            F107_LAST81_OBS_DAYS,
         })
     }
 }

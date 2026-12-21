@@ -6,6 +6,7 @@ import * as flatbuffers from 'flatbuffers';
 
 import { QRPColumn, QRPColumnT } from './QRPColumn.js';
 import { QRPFilter, QRPFilterT } from './QRPFilter.js';
+import { QRPRoutingTag, QRPRoutingTagT } from './QRPRoutingTag.js';
 import { QRPRow, QRPRowT } from './QRPRow.js';
 import { QRPTable, QRPTableT } from './QRPTable.js';
 import { QRPValue, QRPValueT } from './QRPValue.js';
@@ -488,8 +489,77 @@ FOLLOW():boolean {
   return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
 }
 
+/**
+ * Authenticated binary routing tags and user-signed routing leases for
+ * account/home-node lookup requests and signed routing replies.
+ */
+ROUTING_TAGS(index: number, obj?:QRPRoutingTag):QRPRoutingTag|null {
+  const offset = this.bb!.__offset(this.bb_pos, 106);
+  return offset ? (obj || new QRPRoutingTag()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+routingTagsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 106);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Random anti-replay challenge nonce bound into `SIGNATURE`.
+ */
+NONCE(index: number):number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 108);
+  return offset ? this.bb!.readUint8(this.bb!.__vector(this.bb_pos + offset) + index) : 0;
+}
+
+nonceLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 108);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+nonceArray():Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 108);
+  return offset ? new Uint8Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
+/**
+ * Unix timestamp in milliseconds after which this signed frame expires;
+ * 0 = no expiry stated.
+ */
+EXPIRES_AT_MS():bigint {
+  const offset = this.bb!.__offset(this.bb_pos, 110);
+  return offset ? this.bb!.readUint64(this.bb_pos + offset) : BigInt('0');
+}
+
+/**
+ * Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+ */
+SIGNATURE_ALGORITHM():string|null
+SIGNATURE_ALGORITHM(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SIGNATURE_ALGORITHM(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 112);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Cryptographic signature over the canonical QRP frame.
+ */
+SIGNATURE(index: number):number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 114);
+  return offset ? this.bb!.readUint8(this.bb!.__vector(this.bb_pos + offset) + index) : 0;
+}
+
+signatureLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 114);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+signatureArray():Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 114);
+  return offset ? new Uint8Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
 static startQRP(builder:flatbuffers.Builder) {
-  builder.startObject(51);
+  builder.startObject(56);
 }
 
 static addKind(builder:flatbuffers.Builder, KIND:qrpKind) {
@@ -756,6 +826,62 @@ static addFollow(builder:flatbuffers.Builder, FOLLOW:boolean) {
   builder.addFieldInt8(50, +FOLLOW, +false);
 }
 
+static addRoutingTags(builder:flatbuffers.Builder, ROUTING_TAGSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(51, ROUTING_TAGSOffset, 0);
+}
+
+static createRoutingTagsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startRoutingTagsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addNonce(builder:flatbuffers.Builder, NONCEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(52, NONCEOffset, 0);
+}
+
+static createNonceVector(builder:flatbuffers.Builder, data:number[]|Uint8Array):flatbuffers.Offset {
+  builder.startVector(1, data.length, 1);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addInt8(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startNonceVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(1, numElems, 1);
+}
+
+static addExpiresAtMs(builder:flatbuffers.Builder, EXPIRES_AT_MS:bigint) {
+  builder.addFieldInt64(53, EXPIRES_AT_MS, BigInt('0'));
+}
+
+static addSignatureAlgorithm(builder:flatbuffers.Builder, SIGNATURE_ALGORITHMOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(54, SIGNATURE_ALGORITHMOffset, 0);
+}
+
+static addSignature(builder:flatbuffers.Builder, SIGNATUREOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(55, SIGNATUREOffset, 0);
+}
+
+static createSignatureVector(builder:flatbuffers.Builder, data:number[]|Uint8Array):flatbuffers.Offset {
+  builder.startVector(1, data.length, 1);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addInt8(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startSignatureVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(1, numElems, 1);
+}
+
 static endQRP(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -769,7 +895,7 @@ static finishSizePrefixedQRPBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$QRP', true);
 }
 
-static createQRP(builder:flatbuffers.Builder, KIND:qrpKind, STATUS:qrpStatus, ERROR_CODEOffset:flatbuffers.Offset, MESSAGEOffset:flatbuffers.Offset, RETRY_AFTER_MS:number, SCHEMA_NAMEOffset:flatbuffers.Offset, FILE_IDENTIFIEROffset:flatbuffers.Offset, SQLOffset:flatbuffers.Offset, SEARCHOffset:flatbuffers.Offset, FILTERSOffset:flatbuffers.Offset, SORT_FIELDOffset:flatbuffers.Offset, SORT_DESC:boolean, PROVIDER_IDOffset:flatbuffers.Offset, SOURCE_NAMEOffset:flatbuffers.Offset, BATCH_IDOffset:flatbuffers.Offset, PRODUCER_PEER_IDOffset:flatbuffers.Offset, ORIGIN_IDOffset:flatbuffers.Offset, FROM_EPOCH_MS:bigint, TO_EPOCH_MS:bigint, PAGE:number, LIMIT:number, CURSOROffset:flatbuffers.Offset, NEXT_CURSOROffset:flatbuffers.Offset, RECORD_COUNT:number, TOTAL_COUNT:bigint, SCANNED:bigint, STORED:bigint, PARTIAL:boolean, TRUNCATED:boolean, AS_OF_MS:bigint, STALE:boolean, ELAPSED_MS:number, GENERATED_AT_MS:bigint, ETAGOffset:flatbuffers.Offset, CIDOffset:flatbuffers.Offset, ARCHIVE_IDOffset:flatbuffers.Offset, COLUMNSOffset:flatbuffers.Offset, TIME_PROFILE:qrpTimeProfile, PROFILE_EPOCH_MS:bigint, REPRESENTATION:qrpRepresentation, PARAMETERSOffset:flatbuffers.Offset, ROWSOffset:flatbuffers.Offset, TABLESOffset:flatbuffers.Offset, MAX_ELAPSED_MS:number, MAX_ROWS:bigint, MAX_BYTES:bigint, HTTP_STATUS:number, BODY_REF_TOKEN:bigint, BODY_REF_SIZE:bigint, RESUME_CURSOROffset:flatbuffers.Offset, FOLLOW:boolean):flatbuffers.Offset {
+static createQRP(builder:flatbuffers.Builder, KIND:qrpKind, STATUS:qrpStatus, ERROR_CODEOffset:flatbuffers.Offset, MESSAGEOffset:flatbuffers.Offset, RETRY_AFTER_MS:number, SCHEMA_NAMEOffset:flatbuffers.Offset, FILE_IDENTIFIEROffset:flatbuffers.Offset, SQLOffset:flatbuffers.Offset, SEARCHOffset:flatbuffers.Offset, FILTERSOffset:flatbuffers.Offset, SORT_FIELDOffset:flatbuffers.Offset, SORT_DESC:boolean, PROVIDER_IDOffset:flatbuffers.Offset, SOURCE_NAMEOffset:flatbuffers.Offset, BATCH_IDOffset:flatbuffers.Offset, PRODUCER_PEER_IDOffset:flatbuffers.Offset, ORIGIN_IDOffset:flatbuffers.Offset, FROM_EPOCH_MS:bigint, TO_EPOCH_MS:bigint, PAGE:number, LIMIT:number, CURSOROffset:flatbuffers.Offset, NEXT_CURSOROffset:flatbuffers.Offset, RECORD_COUNT:number, TOTAL_COUNT:bigint, SCANNED:bigint, STORED:bigint, PARTIAL:boolean, TRUNCATED:boolean, AS_OF_MS:bigint, STALE:boolean, ELAPSED_MS:number, GENERATED_AT_MS:bigint, ETAGOffset:flatbuffers.Offset, CIDOffset:flatbuffers.Offset, ARCHIVE_IDOffset:flatbuffers.Offset, COLUMNSOffset:flatbuffers.Offset, TIME_PROFILE:qrpTimeProfile, PROFILE_EPOCH_MS:bigint, REPRESENTATION:qrpRepresentation, PARAMETERSOffset:flatbuffers.Offset, ROWSOffset:flatbuffers.Offset, TABLESOffset:flatbuffers.Offset, MAX_ELAPSED_MS:number, MAX_ROWS:bigint, MAX_BYTES:bigint, HTTP_STATUS:number, BODY_REF_TOKEN:bigint, BODY_REF_SIZE:bigint, RESUME_CURSOROffset:flatbuffers.Offset, FOLLOW:boolean, ROUTING_TAGSOffset:flatbuffers.Offset, NONCEOffset:flatbuffers.Offset, EXPIRES_AT_MS:bigint, SIGNATURE_ALGORITHMOffset:flatbuffers.Offset, SIGNATUREOffset:flatbuffers.Offset):flatbuffers.Offset {
   QRP.startQRP(builder);
   QRP.addKind(builder, KIND);
   QRP.addStatus(builder, STATUS);
@@ -822,6 +948,11 @@ static createQRP(builder:flatbuffers.Builder, KIND:qrpKind, STATUS:qrpStatus, ER
   QRP.addBodyRefSize(builder, BODY_REF_SIZE);
   QRP.addResumeCursor(builder, RESUME_CURSOROffset);
   QRP.addFollow(builder, FOLLOW);
+  QRP.addRoutingTags(builder, ROUTING_TAGSOffset);
+  QRP.addNonce(builder, NONCEOffset);
+  QRP.addExpiresAtMs(builder, EXPIRES_AT_MS);
+  QRP.addSignatureAlgorithm(builder, SIGNATURE_ALGORITHMOffset);
+  QRP.addSignature(builder, SIGNATUREOffset);
   return QRP.endQRP(builder);
 }
 
@@ -877,7 +1008,12 @@ unpack(): QRPT {
     this.BODY_REF_TOKEN(),
     this.BODY_REF_SIZE(),
     this.RESUME_CURSOR(),
-    this.FOLLOW()
+    this.FOLLOW(),
+    this.bb!.createObjList<QRPRoutingTag, QRPRoutingTagT>(this.ROUTING_TAGS.bind(this), this.routingTagsLength()),
+    this.bb!.createScalarList<number>(this.NONCE.bind(this), this.nonceLength()),
+    this.EXPIRES_AT_MS(),
+    this.SIGNATURE_ALGORITHM(),
+    this.bb!.createScalarList<number>(this.SIGNATURE.bind(this), this.signatureLength())
   );
 }
 
@@ -934,6 +1070,11 @@ unpackTo(_o: QRPT): void {
   _o.BODY_REF_SIZE = this.BODY_REF_SIZE();
   _o.RESUME_CURSOR = this.RESUME_CURSOR();
   _o.FOLLOW = this.FOLLOW();
+  _o.ROUTING_TAGS = this.bb!.createObjList<QRPRoutingTag, QRPRoutingTagT>(this.ROUTING_TAGS.bind(this), this.routingTagsLength());
+  _o.NONCE = this.bb!.createScalarList<number>(this.NONCE.bind(this), this.nonceLength());
+  _o.EXPIRES_AT_MS = this.EXPIRES_AT_MS();
+  _o.SIGNATURE_ALGORITHM = this.SIGNATURE_ALGORITHM();
+  _o.SIGNATURE = this.bb!.createScalarList<number>(this.SIGNATURE.bind(this), this.signatureLength());
 }
 }
 
@@ -989,7 +1130,12 @@ constructor(
   public BODY_REF_TOKEN: bigint = BigInt('0'),
   public BODY_REF_SIZE: bigint = BigInt('0'),
   public RESUME_CURSOR: string|Uint8Array|null = null,
-  public FOLLOW: boolean = false
+  public FOLLOW: boolean = false,
+  public ROUTING_TAGS: (QRPRoutingTagT)[] = [],
+  public NONCE: (number)[] = [],
+  public EXPIRES_AT_MS: bigint = BigInt('0'),
+  public SIGNATURE_ALGORITHM: string|Uint8Array|null = null,
+  public SIGNATURE: (number)[] = []
 ){}
 
 
@@ -1017,6 +1163,10 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const ROWS = QRP.createRowsVector(builder, builder.createObjectOffsetList(this.ROWS));
   const TABLES = QRP.createTablesVector(builder, builder.createObjectOffsetList(this.TABLES));
   const RESUME_CURSOR = (this.RESUME_CURSOR !== null ? builder.createString(this.RESUME_CURSOR!) : 0);
+  const ROUTING_TAGS = QRP.createRoutingTagsVector(builder, builder.createObjectOffsetList(this.ROUTING_TAGS));
+  const NONCE = QRP.createNonceVector(builder, this.NONCE);
+  const SIGNATURE_ALGORITHM = (this.SIGNATURE_ALGORITHM !== null ? builder.createString(this.SIGNATURE_ALGORITHM!) : 0);
+  const SIGNATURE = QRP.createSignatureVector(builder, this.SIGNATURE);
 
   return QRP.createQRP(builder,
     this.KIND,
@@ -1069,7 +1219,12 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.BODY_REF_TOKEN,
     this.BODY_REF_SIZE,
     RESUME_CURSOR,
-    this.FOLLOW
+    this.FOLLOW,
+    ROUTING_TAGS,
+    NONCE,
+    this.EXPIRES_AT_MS,
+    SIGNATURE_ALGORITHM,
+    SIGNATURE
   );
 }
 }

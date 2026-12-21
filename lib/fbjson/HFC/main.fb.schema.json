@@ -2281,7 +2281,9 @@
         "ElementSet",
         "Ephemeris",
         "Observation",
-        "Reference"
+        "Reference",
+        "Forecast",
+        "Model"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -2305,6 +2307,14 @@
         "Reference": {
           "value": 4,
           "description": "Reference registers of sites and facilities (status, dates, identity)"
+        },
+        "Forecast": {
+          "value": 5,
+          "description": "Forecasts: values a centre predicts for a time not yet observed. A record that holds any forecast value is at most Forecast, never Observation."
+        },
+        "Model": {
+          "value": 6,
+          "description": "Modelled values: worked out from other values or a long mean, not measured and not forecast by a centre. A record that holds any such value is Model. The least observed kind a record holds names it."
         }
       }
     },
@@ -5480,6 +5490,50 @@
         },
         "PRM": {
           "value": 3
+        }
+      }
+    },
+    "spwIndexDataType": {
+      "type": "string",
+      "enum": [
+        "NOT_STATED",
+        "OBS",
+        "INT",
+        "PRD",
+        "PRM",
+        "DERIVED",
+        "MEAN"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "NOT_STATED": {
+          "value": 0,
+          "description": "Not stated. Never read as observed."
+        },
+        "OBS": {
+          "value": 1,
+          "description": "Observed (the index centre's final or nowcast value)"
+        },
+        "INT": {
+          "value": 2,
+          "description": "Provider interpolation across a gap"
+        },
+        "PRD": {
+          "value": 3,
+          "description": "Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp forecast"
+        },
+        "PRM": {
+          "value": 4,
+          "description": "Predicted from a monthly or longer-range model"
+        },
+        "DERIVED": {
+          "value": 5,
+          "description": "Worked out from another index, as Kp from Ap through the Kp-ap table"
+        },
+        "MEAN": {
+          "value": 6,
+          "description": "A long mean (climatology) standing in for the day, as a 365-day mean Ap"
         }
       }
     },
@@ -9925,6 +9979,14 @@
             "Reference": {
               "value": 4,
               "description": "Reference registers of sites and facilities (status, dates, identity)"
+            },
+            "Forecast": {
+              "value": 5,
+              "description": "Forecasts: values a centre predicts for a time not yet observed. A record that holds any forecast value is at most Forecast, never Observation."
+            },
+            "Model": {
+              "value": 6,
+              "description": "Modelled values: worked out from other values or a long mean, not measured and not forecast by a centre. A record that holds any such value is Model. The least observed kind a record holds names it."
             }
           },
           "x-flatbuffer-default": "Unspecified"
@@ -20990,6 +21052,651 @@
           "$ref": "#/definitions/PVN",
           "description": "Per-record source, provider, software, license terms and lineage.",
           "x-flatbuffer-type": "PVN"
+        },
+        "KP1_TYPE": {
+          "$ref": "#/definitions/spwIndexDataType",
+          "description": "What KP1 is. Not stated when unset.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NOT_STATED": {
+              "value": 0,
+              "description": "Not stated. Never read as observed."
+            },
+            "OBS": {
+              "value": 1,
+              "description": "Observed (the index centre's final or nowcast value)"
+            },
+            "INT": {
+              "value": 2,
+              "description": "Provider interpolation across a gap"
+            },
+            "PRD": {
+              "value": 3,
+              "description": "Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp forecast"
+            },
+            "PRM": {
+              "value": 4,
+              "description": "Predicted from a monthly or longer-range model"
+            },
+            "DERIVED": {
+              "value": 5,
+              "description": "Worked out from another index, as Kp from Ap through the Kp-ap table"
+            },
+            "MEAN": {
+              "value": 6,
+              "description": "A long mean (climatology) standing in for the day, as a 365-day mean Ap"
+            }
+          },
+          "x-flatbuffer-default": "NOT_STATED"
+        },
+        "KP2_TYPE": {
+          "$ref": "#/definitions/spwIndexDataType",
+          "description": "What KP2 is. Not stated when unset.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NOT_STATED": {
+              "value": 0,
+              "description": "Not stated. Never read as observed."
+            },
+            "OBS": {
+              "value": 1,
+              "description": "Observed (the index centre's final or nowcast value)"
+            },
+            "INT": {
+              "value": 2,
+              "description": "Provider interpolation across a gap"
+            },
+            "PRD": {
+              "value": 3,
+              "description": "Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp forecast"
+            },
+            "PRM": {
+              "value": 4,
+              "description": "Predicted from a monthly or longer-range model"
+            },
+            "DERIVED": {
+              "value": 5,
+              "description": "Worked out from another index, as Kp from Ap through the Kp-ap table"
+            },
+            "MEAN": {
+              "value": 6,
+              "description": "A long mean (climatology) standing in for the day, as a 365-day mean Ap"
+            }
+          },
+          "x-flatbuffer-default": "NOT_STATED"
+        },
+        "KP3_TYPE": {
+          "$ref": "#/definitions/spwIndexDataType",
+          "description": "What KP3 is. Not stated when unset.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NOT_STATED": {
+              "value": 0,
+              "description": "Not stated. Never read as observed."
+            },
+            "OBS": {
+              "value": 1,
+              "description": "Observed (the index centre's final or nowcast value)"
+            },
+            "INT": {
+              "value": 2,
+              "description": "Provider interpolation across a gap"
+            },
+            "PRD": {
+              "value": 3,
+              "description": "Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp forecast"
+            },
+            "PRM": {
+              "value": 4,
+              "description": "Predicted from a monthly or longer-range model"
+            },
+            "DERIVED": {
+              "value": 5,
+              "description": "Worked out from another index, as Kp from Ap through the Kp-ap table"
+            },
+            "MEAN": {
+              "value": 6,
+              "description": "A long mean (climatology) standing in for the day, as a 365-day mean Ap"
+            }
+          },
+          "x-flatbuffer-default": "NOT_STATED"
+        },
+        "KP4_TYPE": {
+          "$ref": "#/definitions/spwIndexDataType",
+          "description": "What KP4 is. Not stated when unset.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NOT_STATED": {
+              "value": 0,
+              "description": "Not stated. Never read as observed."
+            },
+            "OBS": {
+              "value": 1,
+              "description": "Observed (the index centre's final or nowcast value)"
+            },
+            "INT": {
+              "value": 2,
+              "description": "Provider interpolation across a gap"
+            },
+            "PRD": {
+              "value": 3,
+              "description": "Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp forecast"
+            },
+            "PRM": {
+              "value": 4,
+              "description": "Predicted from a monthly or longer-range model"
+            },
+            "DERIVED": {
+              "value": 5,
+              "description": "Worked out from another index, as Kp from Ap through the Kp-ap table"
+            },
+            "MEAN": {
+              "value": 6,
+              "description": "A long mean (climatology) standing in for the day, as a 365-day mean Ap"
+            }
+          },
+          "x-flatbuffer-default": "NOT_STATED"
+        },
+        "KP5_TYPE": {
+          "$ref": "#/definitions/spwIndexDataType",
+          "description": "What KP5 is. Not stated when unset.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NOT_STATED": {
+              "value": 0,
+              "description": "Not stated. Never read as observed."
+            },
+            "OBS": {
+              "value": 1,
+              "description": "Observed (the index centre's final or nowcast value)"
+            },
+            "INT": {
+              "value": 2,
+              "description": "Provider interpolation across a gap"
+            },
+            "PRD": {
+              "value": 3,
+              "description": "Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp forecast"
+            },
+            "PRM": {
+              "value": 4,
+              "description": "Predicted from a monthly or longer-range model"
+            },
+            "DERIVED": {
+              "value": 5,
+              "description": "Worked out from another index, as Kp from Ap through the Kp-ap table"
+            },
+            "MEAN": {
+              "value": 6,
+              "description": "A long mean (climatology) standing in for the day, as a 365-day mean Ap"
+            }
+          },
+          "x-flatbuffer-default": "NOT_STATED"
+        },
+        "KP6_TYPE": {
+          "$ref": "#/definitions/spwIndexDataType",
+          "description": "What KP6 is. Not stated when unset.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NOT_STATED": {
+              "value": 0,
+              "description": "Not stated. Never read as observed."
+            },
+            "OBS": {
+              "value": 1,
+              "description": "Observed (the index centre's final or nowcast value)"
+            },
+            "INT": {
+              "value": 2,
+              "description": "Provider interpolation across a gap"
+            },
+            "PRD": {
+              "value": 3,
+              "description": "Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp forecast"
+            },
+            "PRM": {
+              "value": 4,
+              "description": "Predicted from a monthly or longer-range model"
+            },
+            "DERIVED": {
+              "value": 5,
+              "description": "Worked out from another index, as Kp from Ap through the Kp-ap table"
+            },
+            "MEAN": {
+              "value": 6,
+              "description": "A long mean (climatology) standing in for the day, as a 365-day mean Ap"
+            }
+          },
+          "x-flatbuffer-default": "NOT_STATED"
+        },
+        "KP7_TYPE": {
+          "$ref": "#/definitions/spwIndexDataType",
+          "description": "What KP7 is. Not stated when unset.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NOT_STATED": {
+              "value": 0,
+              "description": "Not stated. Never read as observed."
+            },
+            "OBS": {
+              "value": 1,
+              "description": "Observed (the index centre's final or nowcast value)"
+            },
+            "INT": {
+              "value": 2,
+              "description": "Provider interpolation across a gap"
+            },
+            "PRD": {
+              "value": 3,
+              "description": "Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp forecast"
+            },
+            "PRM": {
+              "value": 4,
+              "description": "Predicted from a monthly or longer-range model"
+            },
+            "DERIVED": {
+              "value": 5,
+              "description": "Worked out from another index, as Kp from Ap through the Kp-ap table"
+            },
+            "MEAN": {
+              "value": 6,
+              "description": "A long mean (climatology) standing in for the day, as a 365-day mean Ap"
+            }
+          },
+          "x-flatbuffer-default": "NOT_STATED"
+        },
+        "KP8_TYPE": {
+          "$ref": "#/definitions/spwIndexDataType",
+          "description": "What KP8 is. Not stated when unset.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NOT_STATED": {
+              "value": 0,
+              "description": "Not stated. Never read as observed."
+            },
+            "OBS": {
+              "value": 1,
+              "description": "Observed (the index centre's final or nowcast value)"
+            },
+            "INT": {
+              "value": 2,
+              "description": "Provider interpolation across a gap"
+            },
+            "PRD": {
+              "value": 3,
+              "description": "Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp forecast"
+            },
+            "PRM": {
+              "value": 4,
+              "description": "Predicted from a monthly or longer-range model"
+            },
+            "DERIVED": {
+              "value": 5,
+              "description": "Worked out from another index, as Kp from Ap through the Kp-ap table"
+            },
+            "MEAN": {
+              "value": 6,
+              "description": "A long mean (climatology) standing in for the day, as a 365-day mean Ap"
+            }
+          },
+          "x-flatbuffer-default": "NOT_STATED"
+        },
+        "AP1_TYPE": {
+          "$ref": "#/definitions/spwIndexDataType",
+          "description": "What AP1 is. Not stated when unset.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NOT_STATED": {
+              "value": 0,
+              "description": "Not stated. Never read as observed."
+            },
+            "OBS": {
+              "value": 1,
+              "description": "Observed (the index centre's final or nowcast value)"
+            },
+            "INT": {
+              "value": 2,
+              "description": "Provider interpolation across a gap"
+            },
+            "PRD": {
+              "value": 3,
+              "description": "Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp forecast"
+            },
+            "PRM": {
+              "value": 4,
+              "description": "Predicted from a monthly or longer-range model"
+            },
+            "DERIVED": {
+              "value": 5,
+              "description": "Worked out from another index, as Kp from Ap through the Kp-ap table"
+            },
+            "MEAN": {
+              "value": 6,
+              "description": "A long mean (climatology) standing in for the day, as a 365-day mean Ap"
+            }
+          },
+          "x-flatbuffer-default": "NOT_STATED"
+        },
+        "AP2_TYPE": {
+          "$ref": "#/definitions/spwIndexDataType",
+          "description": "What AP2 is. Not stated when unset.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NOT_STATED": {
+              "value": 0,
+              "description": "Not stated. Never read as observed."
+            },
+            "OBS": {
+              "value": 1,
+              "description": "Observed (the index centre's final or nowcast value)"
+            },
+            "INT": {
+              "value": 2,
+              "description": "Provider interpolation across a gap"
+            },
+            "PRD": {
+              "value": 3,
+              "description": "Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp forecast"
+            },
+            "PRM": {
+              "value": 4,
+              "description": "Predicted from a monthly or longer-range model"
+            },
+            "DERIVED": {
+              "value": 5,
+              "description": "Worked out from another index, as Kp from Ap through the Kp-ap table"
+            },
+            "MEAN": {
+              "value": 6,
+              "description": "A long mean (climatology) standing in for the day, as a 365-day mean Ap"
+            }
+          },
+          "x-flatbuffer-default": "NOT_STATED"
+        },
+        "AP3_TYPE": {
+          "$ref": "#/definitions/spwIndexDataType",
+          "description": "What AP3 is. Not stated when unset.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NOT_STATED": {
+              "value": 0,
+              "description": "Not stated. Never read as observed."
+            },
+            "OBS": {
+              "value": 1,
+              "description": "Observed (the index centre's final or nowcast value)"
+            },
+            "INT": {
+              "value": 2,
+              "description": "Provider interpolation across a gap"
+            },
+            "PRD": {
+              "value": 3,
+              "description": "Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp forecast"
+            },
+            "PRM": {
+              "value": 4,
+              "description": "Predicted from a monthly or longer-range model"
+            },
+            "DERIVED": {
+              "value": 5,
+              "description": "Worked out from another index, as Kp from Ap through the Kp-ap table"
+            },
+            "MEAN": {
+              "value": 6,
+              "description": "A long mean (climatology) standing in for the day, as a 365-day mean Ap"
+            }
+          },
+          "x-flatbuffer-default": "NOT_STATED"
+        },
+        "AP4_TYPE": {
+          "$ref": "#/definitions/spwIndexDataType",
+          "description": "What AP4 is. Not stated when unset.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NOT_STATED": {
+              "value": 0,
+              "description": "Not stated. Never read as observed."
+            },
+            "OBS": {
+              "value": 1,
+              "description": "Observed (the index centre's final or nowcast value)"
+            },
+            "INT": {
+              "value": 2,
+              "description": "Provider interpolation across a gap"
+            },
+            "PRD": {
+              "value": 3,
+              "description": "Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp forecast"
+            },
+            "PRM": {
+              "value": 4,
+              "description": "Predicted from a monthly or longer-range model"
+            },
+            "DERIVED": {
+              "value": 5,
+              "description": "Worked out from another index, as Kp from Ap through the Kp-ap table"
+            },
+            "MEAN": {
+              "value": 6,
+              "description": "A long mean (climatology) standing in for the day, as a 365-day mean Ap"
+            }
+          },
+          "x-flatbuffer-default": "NOT_STATED"
+        },
+        "AP5_TYPE": {
+          "$ref": "#/definitions/spwIndexDataType",
+          "description": "What AP5 is. Not stated when unset.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NOT_STATED": {
+              "value": 0,
+              "description": "Not stated. Never read as observed."
+            },
+            "OBS": {
+              "value": 1,
+              "description": "Observed (the index centre's final or nowcast value)"
+            },
+            "INT": {
+              "value": 2,
+              "description": "Provider interpolation across a gap"
+            },
+            "PRD": {
+              "value": 3,
+              "description": "Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp forecast"
+            },
+            "PRM": {
+              "value": 4,
+              "description": "Predicted from a monthly or longer-range model"
+            },
+            "DERIVED": {
+              "value": 5,
+              "description": "Worked out from another index, as Kp from Ap through the Kp-ap table"
+            },
+            "MEAN": {
+              "value": 6,
+              "description": "A long mean (climatology) standing in for the day, as a 365-day mean Ap"
+            }
+          },
+          "x-flatbuffer-default": "NOT_STATED"
+        },
+        "AP6_TYPE": {
+          "$ref": "#/definitions/spwIndexDataType",
+          "description": "What AP6 is. Not stated when unset.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NOT_STATED": {
+              "value": 0,
+              "description": "Not stated. Never read as observed."
+            },
+            "OBS": {
+              "value": 1,
+              "description": "Observed (the index centre's final or nowcast value)"
+            },
+            "INT": {
+              "value": 2,
+              "description": "Provider interpolation across a gap"
+            },
+            "PRD": {
+              "value": 3,
+              "description": "Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp forecast"
+            },
+            "PRM": {
+              "value": 4,
+              "description": "Predicted from a monthly or longer-range model"
+            },
+            "DERIVED": {
+              "value": 5,
+              "description": "Worked out from another index, as Kp from Ap through the Kp-ap table"
+            },
+            "MEAN": {
+              "value": 6,
+              "description": "A long mean (climatology) standing in for the day, as a 365-day mean Ap"
+            }
+          },
+          "x-flatbuffer-default": "NOT_STATED"
+        },
+        "AP7_TYPE": {
+          "$ref": "#/definitions/spwIndexDataType",
+          "description": "What AP7 is. Not stated when unset.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NOT_STATED": {
+              "value": 0,
+              "description": "Not stated. Never read as observed."
+            },
+            "OBS": {
+              "value": 1,
+              "description": "Observed (the index centre's final or nowcast value)"
+            },
+            "INT": {
+              "value": 2,
+              "description": "Provider interpolation across a gap"
+            },
+            "PRD": {
+              "value": 3,
+              "description": "Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp forecast"
+            },
+            "PRM": {
+              "value": 4,
+              "description": "Predicted from a monthly or longer-range model"
+            },
+            "DERIVED": {
+              "value": 5,
+              "description": "Worked out from another index, as Kp from Ap through the Kp-ap table"
+            },
+            "MEAN": {
+              "value": 6,
+              "description": "A long mean (climatology) standing in for the day, as a 365-day mean Ap"
+            }
+          },
+          "x-flatbuffer-default": "NOT_STATED"
+        },
+        "AP8_TYPE": {
+          "$ref": "#/definitions/spwIndexDataType",
+          "description": "What AP8 is. Not stated when unset.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NOT_STATED": {
+              "value": 0,
+              "description": "Not stated. Never read as observed."
+            },
+            "OBS": {
+              "value": 1,
+              "description": "Observed (the index centre's final or nowcast value)"
+            },
+            "INT": {
+              "value": 2,
+              "description": "Provider interpolation across a gap"
+            },
+            "PRD": {
+              "value": 3,
+              "description": "Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp forecast"
+            },
+            "PRM": {
+              "value": 4,
+              "description": "Predicted from a monthly or longer-range model"
+            },
+            "DERIVED": {
+              "value": 5,
+              "description": "Worked out from another index, as Kp from Ap through the Kp-ap table"
+            },
+            "MEAN": {
+              "value": 6,
+              "description": "A long mean (climatology) standing in for the day, as a 365-day mean Ap"
+            }
+          },
+          "x-flatbuffer-default": "NOT_STATED"
+        },
+        "AP_AVG_TYPE": {
+          "$ref": "#/definitions/spwIndexDataType",
+          "description": "What AP_AVG is. A daily Ap that is a forecast or a mean says so here.\nKP_SUM has no type of its own: it is the sum of KP1..KP8 and is typed by them.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NOT_STATED": {
+              "value": 0,
+              "description": "Not stated. Never read as observed."
+            },
+            "OBS": {
+              "value": 1,
+              "description": "Observed (the index centre's final or nowcast value)"
+            },
+            "INT": {
+              "value": 2,
+              "description": "Provider interpolation across a gap"
+            },
+            "PRD": {
+              "value": 3,
+              "description": "Predicted by a forecast centre: the 45-day Ap forecast, the 3-day Kp forecast"
+            },
+            "PRM": {
+              "value": 4,
+              "description": "Predicted from a monthly or longer-range model"
+            },
+            "DERIVED": {
+              "value": 5,
+              "description": "Worked out from another index, as Kp from Ap through the Kp-ap table"
+            },
+            "MEAN": {
+              "value": 6,
+              "description": "A long mean (climatology) standing in for the day, as a 365-day mean Ap"
+            }
+          },
+          "x-flatbuffer-default": "NOT_STATED"
+        },
+        "F107_CENTER81_OBS_DAYS": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "How many of the 81 days of the F107_*_CENTER81 window are measured\n(F107_DATA_TYPE OBS or INT). Fewer than 81 means the mean includes\nforecast or predicted flux; a day outside the lane is not counted.\n-1: not stated.",
+          "x-flatbuffer-type": "int",
+          "x-flatbuffer-default": "-1"
+        },
+        "F107_LAST81_OBS_DAYS": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "How many of the 81 days of the F107_*_LAST81 window are measured\n(F107_DATA_TYPE OBS or INT). -1: not stated.",
+          "x-flatbuffer-type": "int",
+          "x-flatbuffer-default": "-1"
         }
       },
       "additionalProperties": false

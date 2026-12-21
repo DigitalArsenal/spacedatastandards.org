@@ -11,6 +11,15 @@ use \Google\FlatBuffers\FlatBufferBuilder;
 /// TNR records preserve isolated trust graph nodes that do not currently have
 /// an active trust edge. The current graph is a projection over the latest TNR
 /// and TRE records, where deleted records are tombstones.
+///
+/// CANONICAL SIGNING PREIMAGE (normative, `PROVIDER_SIGNATURE` under
+/// `SIGNATURE_ALGORITHM`; absent algorithm means ed25519 for legacy records):
+///   UTF-8 prefix `"SDN-TNR-V1\n"` concatenated with the RFC 8785 (JCS) JSON
+///   object over exact IDL `UPPER_SNAKE_CASE` keys excluding
+///   `PROVIDER_SIGNATURE`: `NODE_ID`, `CREATED_AT`, `UPDATED_AT`, `DELETED`,
+///   `PROVIDER_PEER_ID`, `SIGNATURE_ALGORITHM`, `EXPIRES_AT_MS`,
+///   `REVISION_SEQ`, `SCOPE`. Empty/whitespace-only strings, zero uint64
+///   fields, and `false` booleans are omitted.
 class TNR extends Table
 {
     /**
@@ -117,28 +126,68 @@ class TNR extends Table
         return $this->__vector_as_bytes(14);
     }
 
+    /// Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519",
+    /// "ml-dsa-65"). Absent means ed25519 for legacy records.
+    public function getSIGNATURE_ALGORITHM()
+    {
+        $o = $this->__offset(16);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Unix timestamp in milliseconds after which this trust node assertion
+    /// expires; 0 = no expiry stated.
+    /**
+     * @return ulong
+     */
+    public function getEXPIRES_AT_MS()
+    {
+        $o = $this->__offset(18);
+        return $o != 0 ? $this->bb->getUlong($o + $this->bb_pos) : 0;
+    }
+
+    /// Monotonically increasing revision sequence number for anti-rollback enforcement.
+    /**
+     * @return ulong
+     */
+    public function getREVISION_SEQ()
+    {
+        $o = $this->__offset(20);
+        return $o != 0 ? $this->bb->getUlong($o + $this->bb_pos) : 0;
+    }
+
+    /// Trust domain / scope identifier this node assertion applies to; empty = default global scope.
+    public function getSCOPE()
+    {
+        $o = $this->__offset(22);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startTNR(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(6);
+        $builder->StartObject(10);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return TNR
      */
-    public static function createTNR(FlatBufferBuilder $builder, $NODE_ID, $CREATED_AT, $UPDATED_AT, $DELETED, $PROVIDER_PEER_ID, $PROVIDER_SIGNATURE)
+    public static function createTNR(FlatBufferBuilder $builder, $NODE_ID, $CREATED_AT, $UPDATED_AT, $DELETED, $PROVIDER_PEER_ID, $PROVIDER_SIGNATURE, $SIGNATURE_ALGORITHM, $EXPIRES_AT_MS, $REVISION_SEQ, $SCOPE)
     {
-        $builder->startObject(6);
+        $builder->startObject(10);
         self::addNODE_ID($builder, $NODE_ID);
         self::addCREATED_AT($builder, $CREATED_AT);
         self::addUPDATED_AT($builder, $UPDATED_AT);
         self::addDELETED($builder, $DELETED);
         self::addPROVIDER_PEER_ID($builder, $PROVIDER_PEER_ID);
         self::addPROVIDER_SIGNATURE($builder, $PROVIDER_SIGNATURE);
+        self::addSIGNATURE_ALGORITHM($builder, $SIGNATURE_ALGORITHM);
+        self::addEXPIRES_AT_MS($builder, $EXPIRES_AT_MS);
+        self::addREVISION_SEQ($builder, $REVISION_SEQ);
+        self::addSCOPE($builder, $SCOPE);
         $o = $builder->endObject();
         $builder->required($o, 4);  // NODE_ID
         return $o;
@@ -226,6 +275,46 @@ class TNR extends Table
     public static function startPROVIDER_SIGNATUREVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(1, $numElems, 1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSIGNATURE_ALGORITHM(FlatBufferBuilder $builder, $SIGNATURE_ALGORITHM)
+    {
+        $builder->addOffsetX(6, $SIGNATURE_ALGORITHM, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param ulong
+     * @return void
+     */
+    public static function addEXPIRES_AT_MS(FlatBufferBuilder $builder, $EXPIRES_AT_MS)
+    {
+        $builder->addUlongX(7, $EXPIRES_AT_MS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param ulong
+     * @return void
+     */
+    public static function addREVISION_SEQ(FlatBufferBuilder $builder, $REVISION_SEQ)
+    {
+        $builder->addUlongX(8, $REVISION_SEQ, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSCOPE(FlatBufferBuilder $builder, $SCOPE)
+    {
+        $builder->addOffsetX(9, $SCOPE, 0);
     }
 
     /**

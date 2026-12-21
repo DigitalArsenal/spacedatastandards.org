@@ -6,7 +6,24 @@ using global::System;
 using global::System.Collections.Generic;
 using global::Google.FlatBuffers;
 
-/// Individual record wrapper for any standard type
+/// Individual record wrapper for any standard type.
+/// A record is carried in one of two forms, never both:
+/// - BY ITS OWN BYTES, for any standard, narrow or wide: EXTENDED_VALUE holds
+///   the record's root FlatBuffer exactly as written (file identifier at
+///   bytes 4-7, no size prefix, never re-encoded), standard holds its code,
+///   EXTENDED_TYPE is its RecordTypeExtended ordinal when the standard is wide
+///   and NONE when it is a union RecordType member, and value is NONE. A wide
+///   standard has only this form. A record that any record cites by CID
+///   (XRCArtifact) is carried only in this form.
+/// - IN THE UNION, for a union RecordType member that nothing cites by CID:
+///   value holds it as a table of this buffer; EXTENDED_VALUE is absent.
+/// A reader checks a record with a non-empty EXTENDED_VALUE as follows, and
+/// refuses it if any check fails: value is NONE; bytes 4-7 are "$" + standard;
+/// EXTENDED_TYPE is RecordTypeExtended[standard] for a wide standard and NONE
+/// for any other. Its CID is CIDv1, raw codec (0x55), sha2-256, over the
+/// EXTENDED_VALUE bytes as stored. It matches an XRCArtifact whose CID and
+/// STANDARD are equal. A reader never hashes or re-encodes a union value to
+/// match a CID. A cited CID with no matching record is unchecked.
 public struct Record : IFlatbufferObject
 {
   private Table __p;
@@ -37,7 +54,8 @@ public struct Record : IFlatbufferObject
   public static void DecryptBuffer(ByteBuffer _bb, byte[] key, uint recordIndex) { FlatbuffersEncryption.CryptBuffer(_bb, key, recordIndex, FlatbuffersEncryptionProgram); }
 
   public RecordType value_type { get { int o = __p.__offset(4); return o != 0 ? (RecordType)__p.bb.Get(o + __p.bb_pos) : RecordType.NONE; } }
-  /// The record data (union of all supported standards)
+  /// The record as a union table, for a union RecordType member that nothing
+  /// cites by CID; NONE when EXTENDED_VALUE is set
   public TTable? value<TTable>() where TTable : struct, IFlatbufferObject { int o = __p.__offset(6); return o != 0 ? (TTable?)__p.__union<TTable>(o + __p.bb_pos) : null; }
   public ACL valueAsACL() { return value<ACL>().Value; }
   public ACM valueAsACM() { return value<ACM>().Value; }
@@ -294,7 +312,7 @@ public struct Record : IFlatbufferObject
   public SKQ valueAsSKQ() { return value<SKQ>().Value; }
   public SKR valueAsSKR() { return value<SKR>().Value; }
   public ETS valueAsETS() { return value<ETS>().Value; }
-  /// Standard identifier (e.g., "OMM", "CDM", "CAT")
+  /// Standard identifier (e.g., "OMM", "CDM", "CAT"), set in both forms
   public string standard { get { int o = __p.__offset(8); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
 #if ENABLE_SPAN_T
   public Span<byte> GetstandardBytes() { return __p.__vector_as_span<byte>(8, 1); }
@@ -304,10 +322,12 @@ public struct Record : IFlatbufferObject
   public byte[] GetstandardArray() { return __p.__vector_as_array<byte>(8); }
   /// Wide record type, for a standard numbered in RecordTypeExtended
   /// (ordinals 256 and up) because union RecordType has no room for it.
-  /// value is then NONE. Readers dispatch on standard or EXTENDED_TYPE.
+  /// NONE for a union RecordType member carried by its own bytes.
+  /// Readers dispatch on standard.
   public RecordTypeExtended EXTENDED_TYPE { get { int o = __p.__offset(10); return o != 0 ? (RecordTypeExtended)__p.bb.GetUshort(o + __p.bb_pos) : RecordTypeExtended.NONE; } }
-  /// The record's root FlatBuffer, with its file identifier, when
-  /// EXTENDED_TYPE is set.
+  /// The record's own root FlatBuffer, with its file identifier, exactly as
+  /// written: always for a wide standard, and for a union RecordType member
+  /// carried by its own bytes. A CID that cites the record is of these bytes.
   public byte EXTENDED_VALUE(int j) { int o = __p.__offset(12); return o != 0 ? __p.bb.Get(__p.__vector(o) + j * 1) : (byte)0; }
   public int EXTENDED_VALUELength { get { int o = __p.__offset(12); return o != 0 ? __p.__vector_len(o) : 0; } }
 #if ENABLE_SPAN_T

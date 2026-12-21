@@ -55,7 +55,12 @@ enum paymentMethod {
   Fiat_Stripe(4),
   Free(5),
   UsageBased(6),
-  Enterprise(7);
+  Enterprise(7),
+  Fiat_ApplePay(8),
+  Fiat_GooglePay(9),
+  Fiat_SamsungPay(10),
+  Fiat_PayPal(11),
+  Fiat_Card(12);
 
   final int value;
   const paymentMethod(this.value);
@@ -70,6 +75,11 @@ enum paymentMethod {
       case 5: return paymentMethod.Free;
       case 6: return paymentMethod.UsageBased;
       case 7: return paymentMethod.Enterprise;
+      case 8: return paymentMethod.Fiat_ApplePay;
+      case 9: return paymentMethod.Fiat_GooglePay;
+      case 10: return paymentMethod.Fiat_SamsungPay;
+      case 11: return paymentMethod.Fiat_PayPal;
+      case 12: return paymentMethod.Fiat_Card;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -78,7 +88,7 @@ enum paymentMethod {
       value == null ? null : paymentMethod.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 7;
+  static const int maxValue = 12;
   static const fb.Reader<paymentMethod> reader = _paymentMethodReader();
 }
 
@@ -1320,10 +1330,22 @@ class STF {
   ///  ArchiveAll when that history should also stay pinned.
   stfRetentionPolicy get RECOMMENDED_RETENTION => stfRetentionPolicy.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 62, 0));
   stfRetentionPolicy get recommendedRetention => RECOMMENDED_RETENTION;
+  ///  Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+  ///  Absent means ed25519 for legacy listings.
+  String? get SIGNATURE_ALGORITHM => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 64);
+  String? get signatureAlgorithm => SIGNATURE_ALGORITHM;
+  ///  Monotonically increasing revision sequence number for anti-rollback enforcement.
+  int get REVISION_SEQ => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 66, 0);
+  int get revisionSeq => REVISION_SEQ;
+  ///  True when this listing revision explicitly revokes/delists the offering.
+  bool get REVOKED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 68, false);
+  ///  Unix timestamp in milliseconds when the listing was revoked; 0 = not revoked.
+  int get REVOKED_AT_MS => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 70, 0);
+  int get revokedAtMs => REVOKED_AT_MS;
 
   @override
   String toString() {
-    return 'STF{listingId: ${listingId}, providerPeerId: ${providerPeerId}, providerEpmCid: ${providerEpmCid}, TITLE: ${TITLE}, DESCRIPTION: ${DESCRIPTION}, dataTypes: ${dataTypes}, COVERAGE: ${COVERAGE}, sampleCid: ${sampleCid}, accessType: ${accessType}, encryptionRequired: ${encryptionRequired}, PRICING: ${PRICING}, acceptedPayments: ${acceptedPayments}, createdAt: ${createdAt}, updatedAt: ${updatedAt}, ACTIVE: ${ACTIVE}, SIGNATURE: ${SIGNATURE}, listingKind: ${listingKind}, TAGS: ${TAGS}, sampleRecordCount: ${sampleRecordCount}, deliveryMethods: ${deliveryMethods}, protectedDelivery: ${protectedDelivery}, REPUTATION: ${REPUTATION}, VERSION: ${VERSION}, expiresAt: ${expiresAt}, termsCid: ${termsCid}, LICENSE: ${LICENSE}, sourcePeerId: ${sourcePeerId}, primaryCategory: ${primaryCategory}, CATEGORIES: ${CATEGORIES}, recommendedRetention: ${recommendedRetention}}';
+    return 'STF{listingId: ${listingId}, providerPeerId: ${providerPeerId}, providerEpmCid: ${providerEpmCid}, TITLE: ${TITLE}, DESCRIPTION: ${DESCRIPTION}, dataTypes: ${dataTypes}, COVERAGE: ${COVERAGE}, sampleCid: ${sampleCid}, accessType: ${accessType}, encryptionRequired: ${encryptionRequired}, PRICING: ${PRICING}, acceptedPayments: ${acceptedPayments}, createdAt: ${createdAt}, updatedAt: ${updatedAt}, ACTIVE: ${ACTIVE}, SIGNATURE: ${SIGNATURE}, listingKind: ${listingKind}, TAGS: ${TAGS}, sampleRecordCount: ${sampleRecordCount}, deliveryMethods: ${deliveryMethods}, protectedDelivery: ${protectedDelivery}, REPUTATION: ${REPUTATION}, VERSION: ${VERSION}, expiresAt: ${expiresAt}, termsCid: ${termsCid}, LICENSE: ${LICENSE}, sourcePeerId: ${sourcePeerId}, primaryCategory: ${primaryCategory}, CATEGORIES: ${CATEGORIES}, recommendedRetention: ${recommendedRetention}, signatureAlgorithm: ${signatureAlgorithm}, revisionSeq: ${revisionSeq}, REVOKED: ${REVOKED}, revokedAtMs: ${revokedAtMs}}';
   }
 }
 
@@ -1341,7 +1363,7 @@ class STFBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(30);
+    fbBuilder.startTable(34);
   }
 
   int addListingIdOffset(int? offset) {
@@ -1464,6 +1486,22 @@ class STFBuilder {
     fbBuilder.addInt8(29, RECOMMENDED_RETENTION?.value);
     return fbBuilder.offset;
   }
+  int addSignatureAlgorithmOffset(int? offset) {
+    fbBuilder.addOffset(30, offset);
+    return fbBuilder.offset;
+  }
+  int addRevisionSeq(int? REVISION_SEQ) {
+    fbBuilder.addUint64(31, REVISION_SEQ);
+    return fbBuilder.offset;
+  }
+  int addRevoked(bool? REVOKED) {
+    fbBuilder.addBool(32, REVOKED);
+    return fbBuilder.offset;
+  }
+  int addRevokedAtMs(int? REVOKED_AT_MS) {
+    fbBuilder.addUint64(33, REVOKED_AT_MS);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1501,6 +1539,10 @@ class STFObjectBuilder extends fb.ObjectBuilder {
   final capabilityClass? _PRIMARY_CATEGORY;
   final List<capabilityClass>? _CATEGORIES;
   final stfRetentionPolicy? _RECOMMENDED_RETENTION;
+  final String? _SIGNATURE_ALGORITHM;
+  final int? _REVISION_SEQ;
+  final bool? _REVOKED;
+  final int? _REVOKED_AT_MS;
 
   STFObjectBuilder({
     String? LISTING_ID,
@@ -1552,6 +1594,13 @@ class STFObjectBuilder extends fb.ObjectBuilder {
     List<capabilityClass>? CATEGORIES,
     stfRetentionPolicy? RECOMMENDED_RETENTION,
     stfRetentionPolicy? recommendedRetention,
+    String? SIGNATURE_ALGORITHM,
+    String? signatureAlgorithm,
+    int? REVISION_SEQ,
+    int? revisionSeq,
+    bool? REVOKED,
+    int? REVOKED_AT_MS,
+    int? revokedAtMs,
   })
       : _LISTING_ID = listingId ?? LISTING_ID,
         _PROVIDER_PEER_ID = providerPeerId ?? PROVIDER_PEER_ID,
@@ -1582,7 +1631,11 @@ class STFObjectBuilder extends fb.ObjectBuilder {
         _SOURCE_PEER_ID = sourcePeerId ?? SOURCE_PEER_ID,
         _PRIMARY_CATEGORY = primaryCategory ?? PRIMARY_CATEGORY,
         _CATEGORIES = CATEGORIES,
-        _RECOMMENDED_RETENTION = recommendedRetention ?? RECOMMENDED_RETENTION;
+        _RECOMMENDED_RETENTION = recommendedRetention ?? RECOMMENDED_RETENTION,
+        _SIGNATURE_ALGORITHM = signatureAlgorithm ?? SIGNATURE_ALGORITHM,
+        _REVISION_SEQ = revisionSeq ?? REVISION_SEQ,
+        _REVOKED = REVOKED,
+        _REVOKED_AT_MS = revokedAtMs ?? REVOKED_AT_MS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1622,7 +1675,9 @@ class STFObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_SOURCE_PEER_ID!);
     final int? CATEGORIESOffset = _CATEGORIES == null ? null
         : fbBuilder.writeListUint8(_CATEGORIES!.map((f) => f.value).toList());
-    fbBuilder.startTable(30);
+    final int? SIGNATURE_ALGORITHMOffset = _SIGNATURE_ALGORITHM == null ? null
+        : fbBuilder.writeString(_SIGNATURE_ALGORITHM!);
+    fbBuilder.startTable(34);
     fbBuilder.addOffset(0, LISTING_IDOffset);
     fbBuilder.addOffset(1, PROVIDER_PEER_IDOffset);
     fbBuilder.addOffset(2, PROVIDER_EPM_CIDOffset);
@@ -1653,6 +1708,10 @@ class STFObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addUint8(27, _PRIMARY_CATEGORY?.value);
     fbBuilder.addOffset(28, CATEGORIESOffset);
     fbBuilder.addInt8(29, _RECOMMENDED_RETENTION?.value);
+    fbBuilder.addOffset(30, SIGNATURE_ALGORITHMOffset);
+    fbBuilder.addUint64(31, _REVISION_SEQ);
+    fbBuilder.addBool(32, _REVOKED);
+    fbBuilder.addUint64(33, _REVOKED_AT_MS);
     return fbBuilder.endTable();
   }
 

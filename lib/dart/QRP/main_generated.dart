@@ -114,7 +114,8 @@ enum qrpFilterOp {
   Gt(4),
   Gte(5),
   Contains(6),
-  In(7);
+  In(7),
+  Prefix(8);
 
   final int value;
   const qrpFilterOp(this.value);
@@ -129,6 +130,7 @@ enum qrpFilterOp {
       case 5: return qrpFilterOp.Gte;
       case 6: return qrpFilterOp.Contains;
       case 7: return qrpFilterOp.In;
+      case 8: return qrpFilterOp.Prefix;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -137,7 +139,7 @@ enum qrpFilterOp {
       value == null ? null : qrpFilterOp.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 7;
+  static const int maxValue = 8;
   static const fb.Reader<qrpFilterOp> reader = _qrpFilterOpReader();
 }
 
@@ -821,6 +823,125 @@ class QRPTableObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  Authenticated binary routing entry for account/home-node discovery.
+///  Binds a binary lookup tag to a user-signed routing lease and home-node hints
+///  so backbone routers reject unauthenticated or hijacked shards and clients
+///  verify routing replies cryptographically.
+class QRPRoutingTag {
+  QRPRoutingTag._(this._bc, this._bcOffset);
+  factory QRPRoutingTag(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<QRPRoutingTag> reader = _QRPRoutingTagReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Binary routing tag or prefix (e.g., keyed/salted lookup tag bytes).
+  List<int>? get TAG => const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 4);
+  ///  User-signed routing lease bytes (`UserSignedRoutingLease`), verifiable
+  ///  against the account's root `$EPM`.
+  List<int>? get LEASE_BYTES => const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 6);
+  List<int>? get leaseBytes => LEASE_BYTES;
+  ///  IPFS CID of the home node's signed `$EPM`.
+  String? get HOME_NODE_EPM_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  String? get homeNodeEpmCid => HOME_NODE_EPM_CID;
+  ///  Known libp2p multiaddresses for reaching the home node.
+  List<String>? get MULTIADDRS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 10);
+
+  @override
+  String toString() {
+    return 'QRPRoutingTag{TAG: ${TAG}, leaseBytes: ${leaseBytes}, homeNodeEpmCid: ${homeNodeEpmCid}, MULTIADDRS: ${MULTIADDRS}}';
+  }
+}
+
+class _QRPRoutingTagReader extends fb.TableReader<QRPRoutingTag> {
+  const _QRPRoutingTagReader();
+
+  @override
+  QRPRoutingTag createObject(fb.BufferContext bc, int offset) =>
+    QRPRoutingTag._(bc, offset);
+}
+
+class QRPRoutingTagBuilder {
+  QRPRoutingTagBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(4);
+  }
+
+  int addTagOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addLeaseBytesOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addHomeNodeEpmCidOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addMultiaddrsOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class QRPRoutingTagObjectBuilder extends fb.ObjectBuilder {
+  final List<int>? _TAG;
+  final List<int>? _LEASE_BYTES;
+  final String? _HOME_NODE_EPM_CID;
+  final List<String>? _MULTIADDRS;
+
+  QRPRoutingTagObjectBuilder({
+    List<int>? TAG,
+    List<int>? LEASE_BYTES,
+    List<int>? leaseBytes,
+    String? HOME_NODE_EPM_CID,
+    String? homeNodeEpmCid,
+    List<String>? MULTIADDRS,
+  })
+      : _TAG = TAG,
+        _LEASE_BYTES = leaseBytes ?? LEASE_BYTES,
+        _HOME_NODE_EPM_CID = homeNodeEpmCid ?? HOME_NODE_EPM_CID,
+        _MULTIADDRS = MULTIADDRS;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? TAGOffset = _TAG == null ? null
+        : fbBuilder.writeListUint8(_TAG!);
+    final int? LEASE_BYTESOffset = _LEASE_BYTES == null ? null
+        : fbBuilder.writeListUint8(_LEASE_BYTES!);
+    final int? HOME_NODE_EPM_CIDOffset = _HOME_NODE_EPM_CID == null ? null
+        : fbBuilder.writeString(_HOME_NODE_EPM_CID!);
+    final int? MULTIADDRSOffset = _MULTIADDRS == null ? null
+        : fbBuilder.writeList(_MULTIADDRS!.map(fbBuilder.writeString).toList());
+    fbBuilder.startTable(4);
+    fbBuilder.addOffset(0, TAGOffset);
+    fbBuilder.addOffset(1, LEASE_BYTESOffset);
+    fbBuilder.addOffset(2, HOME_NODE_EPM_CIDOffset);
+    fbBuilder.addOffset(3, MULTIADDRSOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Query Page - request, page header or error frame.
 class QRP {
   QRP._(this._bc, this._bcOffset);
@@ -966,10 +1087,25 @@ class QRP {
   ///  records and send further records as they are stored, within the credit
   ///  granted by later request messages on the same stream. False by default.
   bool get FOLLOW => const fb.BoolReader().vTableGet(_bc, _bcOffset, 104, false);
+  ///  Authenticated binary routing tags and user-signed routing leases for
+  ///  account/home-node lookup requests and signed routing replies.
+  List<QRPRoutingTag>? get ROUTING_TAGS => const fb.ListReader<QRPRoutingTag>(QRPRoutingTag.reader).vTableGetNullable(_bc, _bcOffset, 106);
+  List<QRPRoutingTag>? get routingTags => ROUTING_TAGS;
+  ///  Random anti-replay challenge nonce bound into `SIGNATURE`.
+  List<int>? get NONCE => const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 108);
+  ///  Unix timestamp in milliseconds after which this signed frame expires;
+  ///  0 = no expiry stated.
+  int get EXPIRES_AT_MS => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 110, 0);
+  int get expiresAtMs => EXPIRES_AT_MS;
+  ///  Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+  String? get SIGNATURE_ALGORITHM => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 112);
+  String? get signatureAlgorithm => SIGNATURE_ALGORITHM;
+  ///  Cryptographic signature over the canonical QRP frame.
+  List<int>? get SIGNATURE => const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 114);
 
   @override
   String toString() {
-    return 'QRP{KIND: ${KIND}, STATUS: ${STATUS}, errorCode: ${errorCode}, MESSAGE: ${MESSAGE}, retryAfterMs: ${retryAfterMs}, schemaName: ${schemaName}, fileIdentifier: ${fileIdentifier}, SQL: ${SQL}, SEARCH: ${SEARCH}, FILTERS: ${FILTERS}, sortField: ${sortField}, sortDesc: ${sortDesc}, providerId: ${providerId}, sourceName: ${sourceName}, batchId: ${batchId}, producerPeerId: ${producerPeerId}, originId: ${originId}, fromEpochMs: ${fromEpochMs}, toEpochMs: ${toEpochMs}, PAGE: ${PAGE}, LIMIT: ${LIMIT}, CURSOR: ${CURSOR}, nextCursor: ${nextCursor}, recordCount: ${recordCount}, totalCount: ${totalCount}, SCANNED: ${SCANNED}, STORED: ${STORED}, PARTIAL: ${PARTIAL}, TRUNCATED: ${TRUNCATED}, asOfMs: ${asOfMs}, STALE: ${STALE}, elapsedMs: ${elapsedMs}, generatedAtMs: ${generatedAtMs}, ETAG: ${ETAG}, CID: ${CID}, archiveId: ${archiveId}, COLUMNS: ${COLUMNS}, timeProfile: ${timeProfile}, profileEpochMs: ${profileEpochMs}, REPRESENTATION: ${REPRESENTATION}, PARAMETERS: ${PARAMETERS}, ROWS: ${ROWS}, TABLES: ${TABLES}, maxElapsedMs: ${maxElapsedMs}, maxRows: ${maxRows}, maxBytes: ${maxBytes}, httpStatus: ${httpStatus}, bodyRefToken: ${bodyRefToken}, bodyRefSize: ${bodyRefSize}, resumeCursor: ${resumeCursor}, FOLLOW: ${FOLLOW}}';
+    return 'QRP{KIND: ${KIND}, STATUS: ${STATUS}, errorCode: ${errorCode}, MESSAGE: ${MESSAGE}, retryAfterMs: ${retryAfterMs}, schemaName: ${schemaName}, fileIdentifier: ${fileIdentifier}, SQL: ${SQL}, SEARCH: ${SEARCH}, FILTERS: ${FILTERS}, sortField: ${sortField}, sortDesc: ${sortDesc}, providerId: ${providerId}, sourceName: ${sourceName}, batchId: ${batchId}, producerPeerId: ${producerPeerId}, originId: ${originId}, fromEpochMs: ${fromEpochMs}, toEpochMs: ${toEpochMs}, PAGE: ${PAGE}, LIMIT: ${LIMIT}, CURSOR: ${CURSOR}, nextCursor: ${nextCursor}, recordCount: ${recordCount}, totalCount: ${totalCount}, SCANNED: ${SCANNED}, STORED: ${STORED}, PARTIAL: ${PARTIAL}, TRUNCATED: ${TRUNCATED}, asOfMs: ${asOfMs}, STALE: ${STALE}, elapsedMs: ${elapsedMs}, generatedAtMs: ${generatedAtMs}, ETAG: ${ETAG}, CID: ${CID}, archiveId: ${archiveId}, COLUMNS: ${COLUMNS}, timeProfile: ${timeProfile}, profileEpochMs: ${profileEpochMs}, REPRESENTATION: ${REPRESENTATION}, PARAMETERS: ${PARAMETERS}, ROWS: ${ROWS}, TABLES: ${TABLES}, maxElapsedMs: ${maxElapsedMs}, maxRows: ${maxRows}, maxBytes: ${maxBytes}, httpStatus: ${httpStatus}, bodyRefToken: ${bodyRefToken}, bodyRefSize: ${bodyRefSize}, resumeCursor: ${resumeCursor}, FOLLOW: ${FOLLOW}, routingTags: ${routingTags}, NONCE: ${NONCE}, expiresAtMs: ${expiresAtMs}, signatureAlgorithm: ${signatureAlgorithm}, SIGNATURE: ${SIGNATURE}}';
   }
 }
 
@@ -987,7 +1123,7 @@ class QRPBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(51);
+    fbBuilder.startTable(56);
   }
 
   int addKind(qrpKind? KIND) {
@@ -1194,6 +1330,26 @@ class QRPBuilder {
     fbBuilder.addBool(50, FOLLOW);
     return fbBuilder.offset;
   }
+  int addRoutingTagsOffset(int? offset) {
+    fbBuilder.addOffset(51, offset);
+    return fbBuilder.offset;
+  }
+  int addNonceOffset(int? offset) {
+    fbBuilder.addOffset(52, offset);
+    return fbBuilder.offset;
+  }
+  int addExpiresAtMs(int? EXPIRES_AT_MS) {
+    fbBuilder.addUint64(53, EXPIRES_AT_MS);
+    return fbBuilder.offset;
+  }
+  int addSignatureAlgorithmOffset(int? offset) {
+    fbBuilder.addOffset(54, offset);
+    return fbBuilder.offset;
+  }
+  int addSignatureOffset(int? offset) {
+    fbBuilder.addOffset(55, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1252,6 +1408,11 @@ class QRPObjectBuilder extends fb.ObjectBuilder {
   final int? _BODY_REF_SIZE;
   final String? _RESUME_CURSOR;
   final bool? _FOLLOW;
+  final List<QRPRoutingTagObjectBuilder>? _ROUTING_TAGS;
+  final List<int>? _NONCE;
+  final int? _EXPIRES_AT_MS;
+  final String? _SIGNATURE_ALGORITHM;
+  final List<int>? _SIGNATURE;
 
   QRPObjectBuilder({
     qrpKind? KIND,
@@ -1334,6 +1495,14 @@ class QRPObjectBuilder extends fb.ObjectBuilder {
     String? RESUME_CURSOR,
     String? resumeCursor,
     bool? FOLLOW,
+    List<QRPRoutingTagObjectBuilder>? ROUTING_TAGS,
+    List<QRPRoutingTagObjectBuilder>? routingTags,
+    List<int>? NONCE,
+    int? EXPIRES_AT_MS,
+    int? expiresAtMs,
+    String? SIGNATURE_ALGORITHM,
+    String? signatureAlgorithm,
+    List<int>? SIGNATURE,
   })
       : _KIND = KIND,
         _STATUS = STATUS,
@@ -1385,7 +1554,12 @@ class QRPObjectBuilder extends fb.ObjectBuilder {
         _BODY_REF_TOKEN = bodyRefToken ?? BODY_REF_TOKEN,
         _BODY_REF_SIZE = bodyRefSize ?? BODY_REF_SIZE,
         _RESUME_CURSOR = resumeCursor ?? RESUME_CURSOR,
-        _FOLLOW = FOLLOW;
+        _FOLLOW = FOLLOW,
+        _ROUTING_TAGS = routingTags ?? ROUTING_TAGS,
+        _NONCE = NONCE,
+        _EXPIRES_AT_MS = expiresAtMs ?? EXPIRES_AT_MS,
+        _SIGNATURE_ALGORITHM = signatureAlgorithm ?? SIGNATURE_ALGORITHM,
+        _SIGNATURE = SIGNATURE;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1436,7 +1610,15 @@ class QRPObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_TABLES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? RESUME_CURSOROffset = _RESUME_CURSOR == null ? null
         : fbBuilder.writeString(_RESUME_CURSOR!);
-    fbBuilder.startTable(51);
+    final int? ROUTING_TAGSOffset = _ROUTING_TAGS == null ? null
+        : fbBuilder.writeList(_ROUTING_TAGS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? NONCEOffset = _NONCE == null ? null
+        : fbBuilder.writeListUint8(_NONCE!);
+    final int? SIGNATURE_ALGORITHMOffset = _SIGNATURE_ALGORITHM == null ? null
+        : fbBuilder.writeString(_SIGNATURE_ALGORITHM!);
+    final int? SIGNATUREOffset = _SIGNATURE == null ? null
+        : fbBuilder.writeListUint8(_SIGNATURE!);
+    fbBuilder.startTable(56);
     fbBuilder.addInt8(0, _KIND?.value);
     fbBuilder.addInt8(1, _STATUS?.value);
     fbBuilder.addOffset(2, ERROR_CODEOffset);
@@ -1488,6 +1670,11 @@ class QRPObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addUint64(48, _BODY_REF_SIZE);
     fbBuilder.addOffset(49, RESUME_CURSOROffset);
     fbBuilder.addBool(50, _FOLLOW);
+    fbBuilder.addOffset(51, ROUTING_TAGSOffset);
+    fbBuilder.addOffset(52, NONCEOffset);
+    fbBuilder.addUint64(53, _EXPIRES_AT_MS);
+    fbBuilder.addOffset(54, SIGNATURE_ALGORITHMOffset);
+    fbBuilder.addOffset(55, SIGNATUREOffset);
     return fbBuilder.endTable();
   }
 

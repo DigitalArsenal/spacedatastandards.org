@@ -528,8 +528,108 @@ class QRP(object):
             return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
         return False
 
+    # Authenticated binary routing tags and user-signed routing leases for
+    # account/home-node lookup requests and signed routing replies.
+    # QRP
+    def ROUTING_TAGS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(106))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from QRPRoutingTag import QRPRoutingTag
+            obj = QRPRoutingTag()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # QRP
+    def ROUTING_TAGSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(106))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # QRP
+    def ROUTING_TAGSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(106))
+        return o == 0
+
+    # Random anti-replay challenge nonce bound into `SIGNATURE`.
+    # QRP
+    def NONCE(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(108))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Uint8Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 1))
+        return 0
+
+    # QRP
+    def NONCEAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(108))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Uint8Flags, o)
+        return 0
+
+    # QRP
+    def NONCELength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(108))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # QRP
+    def NONCEIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(108))
+        return o == 0
+
+    # Unix timestamp in milliseconds after which this signed frame expires;
+    # 0 = no expiry stated.
+    # QRP
+    def EXPIRES_AT_MS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(110))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint64Flags, o + self._tab.Pos)
+        return 0
+
+    # Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+    # QRP
+    def SIGNATURE_ALGORITHM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(112))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Cryptographic signature over the canonical QRP frame.
+    # QRP
+    def SIGNATURE(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(114))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Uint8Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 1))
+        return 0
+
+    # QRP
+    def SIGNATUREAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(114))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Uint8Flags, o)
+        return 0
+
+    # QRP
+    def SIGNATURELength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(114))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # QRP
+    def SIGNATUREIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(114))
+        return o == 0
+
 def QRPStart(builder):
-    builder.StartObject(51)
+    builder.StartObject(56)
 
 def Start(builder):
     QRPStart(builder)
@@ -900,6 +1000,80 @@ def QRPAddFOLLOW(builder, FOLLOW):
 def AddFOLLOW(builder, FOLLOW):
     QRPAddFOLLOW(builder, FOLLOW)
 
+def QRPAddROUTING_TAGS(builder, ROUTING_TAGS):
+    builder.PrependUOffsetTRelativeSlot(51, flatbuffers.number_types.UOffsetTFlags.py_type(ROUTING_TAGS), 0)
+
+def AddROUTING_TAGS(builder, ROUTING_TAGS):
+    QRPAddROUTING_TAGS(builder, ROUTING_TAGS)
+
+def QRPStartROUTING_TAGSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartROUTING_TAGSVector(builder, numElems):
+    return QRPStartROUTING_TAGSVector(builder, numElems)
+
+def QRPCreateROUTING_TAGSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateROUTING_TAGSVector(builder, data):
+    return QRPCreateROUTING_TAGSVector(builder, data)
+
+def QRPAddNONCE(builder, NONCE):
+    builder.PrependUOffsetTRelativeSlot(52, flatbuffers.number_types.UOffsetTFlags.py_type(NONCE), 0)
+
+def AddNONCE(builder, NONCE):
+    QRPAddNONCE(builder, NONCE)
+
+def QRPStartNONCEVector(builder, numElems):
+    return builder.StartVector(1, numElems, 1)
+
+def StartNONCEVector(builder, numElems):
+    return QRPStartNONCEVector(builder, numElems)
+
+def QRPCreateNONCEVector(builder, data):
+    data = list(data)
+    builder.StartVector(1, len(data), 1)
+    for item in reversed(data):
+        builder.PrependUint8(item)
+    return builder.EndVector()
+
+def CreateNONCEVector(builder, data):
+    return QRPCreateNONCEVector(builder, data)
+
+def QRPAddEXPIRES_AT_MS(builder, EXPIRES_AT_MS):
+    builder.PrependUint64Slot(53, EXPIRES_AT_MS, 0)
+
+def AddEXPIRES_AT_MS(builder, EXPIRES_AT_MS):
+    QRPAddEXPIRES_AT_MS(builder, EXPIRES_AT_MS)
+
+def QRPAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM):
+    builder.PrependUOffsetTRelativeSlot(54, flatbuffers.number_types.UOffsetTFlags.py_type(SIGNATURE_ALGORITHM), 0)
+
+def AddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM):
+    QRPAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM)
+
+def QRPAddSIGNATURE(builder, SIGNATURE):
+    builder.PrependUOffsetTRelativeSlot(55, flatbuffers.number_types.UOffsetTFlags.py_type(SIGNATURE), 0)
+
+def AddSIGNATURE(builder, SIGNATURE):
+    QRPAddSIGNATURE(builder, SIGNATURE)
+
+def QRPStartSIGNATUREVector(builder, numElems):
+    return builder.StartVector(1, numElems, 1)
+
+def StartSIGNATUREVector(builder, numElems):
+    return QRPStartSIGNATUREVector(builder, numElems)
+
+def QRPCreateSIGNATUREVector(builder, data):
+    data = list(data)
+    builder.StartVector(1, len(data), 1)
+    for item in reversed(data):
+        builder.PrependUint8(item)
+    return builder.EndVector()
+
+def CreateSIGNATUREVector(builder, data):
+    return QRPCreateSIGNATUREVector(builder, data)
+
 def QRPEnd(builder):
     return builder.EndObject()
 
@@ -908,6 +1082,7 @@ def End(builder):
 
 import QRPColumn
 import QRPFilter
+import QRPRoutingTag
 import QRPRow
 import QRPTable
 import QRPValue
@@ -972,6 +1147,11 @@ class QRPT(object):
         BODY_REF_SIZE = 0,
         RESUME_CURSOR = None,
         FOLLOW = False,
+        ROUTING_TAGS = None,
+        NONCE = None,
+        EXPIRES_AT_MS = 0,
+        SIGNATURE_ALGORITHM = None,
+        SIGNATURE = None,
     ):
         self.KIND = KIND  # type: int
         self.STATUS = STATUS  # type: int
@@ -1024,6 +1204,11 @@ class QRPT(object):
         self.BODY_REF_SIZE = BODY_REF_SIZE  # type: int
         self.RESUME_CURSOR = RESUME_CURSOR  # type: Optional[str]
         self.FOLLOW = FOLLOW  # type: bool
+        self.ROUTING_TAGS = ROUTING_TAGS  # type: Optional[List[QRPRoutingTag.QRPRoutingTagT]]
+        self.NONCE = NONCE  # type: Optional[List[int]]
+        self.EXPIRES_AT_MS = EXPIRES_AT_MS  # type: int
+        self.SIGNATURE_ALGORITHM = SIGNATURE_ALGORITHM  # type: Optional[str]
+        self.SIGNATURE = SIGNATURE  # type: Optional[List[int]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -1132,6 +1317,30 @@ class QRPT(object):
         self.BODY_REF_SIZE = QRP.BODY_REF_SIZE()
         self.RESUME_CURSOR = QRP.RESUME_CURSOR()
         self.FOLLOW = QRP.FOLLOW()
+        if not QRP.ROUTING_TAGSIsNone():
+            self.ROUTING_TAGS = []
+            for i in range(QRP.ROUTING_TAGSLength()):
+                if QRP.ROUTING_TAGS(i) is None:
+                    self.ROUTING_TAGS.append(None)
+                else:
+                    qRPRoutingTag_ = QRPRoutingTag.QRPRoutingTagT.InitFromObj(QRP.ROUTING_TAGS(i))
+                    self.ROUTING_TAGS.append(qRPRoutingTag_)
+        if not QRP.NONCEIsNone():
+            if np is None:
+                self.NONCE = []
+                for i in range(QRP.NONCELength()):
+                    self.NONCE.append(QRP.NONCE(i))
+            else:
+                self.NONCE = QRP.NONCEAsNumpy()
+        self.EXPIRES_AT_MS = QRP.EXPIRES_AT_MS()
+        self.SIGNATURE_ALGORITHM = QRP.SIGNATURE_ALGORITHM()
+        if not QRP.SIGNATUREIsNone():
+            if np is None:
+                self.SIGNATURE = []
+                for i in range(QRP.SIGNATURELength()):
+                    self.SIGNATURE.append(QRP.SIGNATURE(i))
+            else:
+                self.SIGNATURE = QRP.SIGNATUREAsNumpy()
 
     # QRPT
     def Pack(self, builder):
@@ -1211,6 +1420,32 @@ class QRPT(object):
             TABLES = builder.EndVector()
         if self.RESUME_CURSOR is not None:
             RESUME_CURSOR = builder.CreateString(self.RESUME_CURSOR)
+        if self.ROUTING_TAGS is not None:
+            ROUTING_TAGSlist = []
+            for i in range(len(self.ROUTING_TAGS)):
+                ROUTING_TAGSlist.append(self.ROUTING_TAGS[i].Pack(builder))
+            QRPStartROUTING_TAGSVector(builder, len(self.ROUTING_TAGS))
+            for i in reversed(range(len(self.ROUTING_TAGS))):
+                builder.PrependUOffsetTRelative(ROUTING_TAGSlist[i])
+            ROUTING_TAGS = builder.EndVector()
+        if self.NONCE is not None:
+            if np is not None and type(self.NONCE) is np.ndarray:
+                NONCE = builder.CreateNumpyVector(self.NONCE)
+            else:
+                QRPStartNONCEVector(builder, len(self.NONCE))
+                for i in reversed(range(len(self.NONCE))):
+                    builder.PrependUint8(self.NONCE[i])
+                NONCE = builder.EndVector()
+        if self.SIGNATURE_ALGORITHM is not None:
+            SIGNATURE_ALGORITHM = builder.CreateString(self.SIGNATURE_ALGORITHM)
+        if self.SIGNATURE is not None:
+            if np is not None and type(self.SIGNATURE) is np.ndarray:
+                SIGNATURE = builder.CreateNumpyVector(self.SIGNATURE)
+            else:
+                QRPStartSIGNATUREVector(builder, len(self.SIGNATURE))
+                for i in reversed(range(len(self.SIGNATURE))):
+                    builder.PrependUint8(self.SIGNATURE[i])
+                SIGNATURE = builder.EndVector()
         QRPStart(builder)
         QRPAddKIND(builder, self.KIND)
         QRPAddSTATUS(builder, self.STATUS)
@@ -1286,5 +1521,14 @@ class QRPT(object):
         if self.RESUME_CURSOR is not None:
             QRPAddRESUME_CURSOR(builder, RESUME_CURSOR)
         QRPAddFOLLOW(builder, self.FOLLOW)
+        if self.ROUTING_TAGS is not None:
+            QRPAddROUTING_TAGS(builder, ROUTING_TAGS)
+        if self.NONCE is not None:
+            QRPAddNONCE(builder, NONCE)
+        QRPAddEXPIRES_AT_MS(builder, self.EXPIRES_AT_MS)
+        if self.SIGNATURE_ALGORITHM is not None:
+            QRPAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM)
+        if self.SIGNATURE is not None:
+            QRPAddSIGNATURE(builder, SIGNATURE)
         QRP = QRPEnd(builder)
         return QRP

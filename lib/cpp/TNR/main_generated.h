@@ -21,6 +21,15 @@ struct TNRBuilder;
 /// TNR records preserve isolated trust graph nodes that do not currently have
 /// an active trust edge. The current graph is a projection over the latest TNR
 /// and TRE records, where deleted records are tombstones.
+///
+/// CANONICAL SIGNING PREIMAGE (normative, `PROVIDER_SIGNATURE` under
+/// `SIGNATURE_ALGORITHM`; absent algorithm means ed25519 for legacy records):
+///   UTF-8 prefix `"SDN-TNR-V1\n"` concatenated with the RFC 8785 (JCS) JSON
+///   object over exact IDL `UPPER_SNAKE_CASE` keys excluding
+///   `PROVIDER_SIGNATURE`: `NODE_ID`, `CREATED_AT`, `UPDATED_AT`, `DELETED`,
+///   `PROVIDER_PEER_ID`, `SIGNATURE_ALGORITHM`, `EXPIRES_AT_MS`,
+///   `REVISION_SEQ`, `SCOPE`. Empty/whitespace-only strings, zero uint64
+///   fields, and `false` booleans are omitted.
 struct TNR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef TNRBuilder Builder;
   enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
@@ -29,7 +38,11 @@ struct TNR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_UPDATED_AT = 8,
     VT_DELETED = 10,
     VT_PROVIDER_PEER_ID = 12,
-    VT_PROVIDER_SIGNATURE = 14
+    VT_PROVIDER_SIGNATURE = 14,
+    VT_SIGNATURE_ALGORITHM = 16,
+    VT_EXPIRES_AT_MS = 18,
+    VT_REVISION_SEQ = 20,
+    VT_SCOPE = 22
   };
   /// Stable trust graph node identifier, normally an SDN peer ID or account id.
   const ::flatbuffers::String *NODE_ID() const {
@@ -55,6 +68,24 @@ struct TNR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<uint8_t> *PROVIDER_SIGNATURE() const {
     return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_PROVIDER_SIGNATURE);
   }
+  /// Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519",
+  /// "ml-dsa-65"). Absent means ed25519 for legacy records.
+  const ::flatbuffers::String *SIGNATURE_ALGORITHM() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SIGNATURE_ALGORITHM);
+  }
+  /// Unix timestamp in milliseconds after which this trust node assertion
+  /// expires; 0 = no expiry stated.
+  uint64_t EXPIRES_AT_MS() const {
+    return GetField<uint64_t>(VT_EXPIRES_AT_MS, 0);
+  }
+  /// Monotonically increasing revision sequence number for anti-rollback enforcement.
+  uint64_t REVISION_SEQ() const {
+    return GetField<uint64_t>(VT_REVISION_SEQ, 0);
+  }
+  /// Trust domain / scope identifier this node assertion applies to; empty = default global scope.
+  const ::flatbuffers::String *SCOPE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SCOPE);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -67,6 +98,12 @@ struct TNR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(PROVIDER_PEER_ID()) &&
            VerifyOffset(verifier, VT_PROVIDER_SIGNATURE) &&
            verifier.VerifyVector(PROVIDER_SIGNATURE()) &&
+           VerifyOffset(verifier, VT_SIGNATURE_ALGORITHM) &&
+           verifier.VerifyString(SIGNATURE_ALGORITHM()) &&
+           VerifyField<uint64_t>(verifier, VT_EXPIRES_AT_MS, 8) &&
+           VerifyField<uint64_t>(verifier, VT_REVISION_SEQ, 8) &&
+           VerifyOffset(verifier, VT_SCOPE) &&
+           verifier.VerifyString(SCOPE()) &&
            verifier.EndTable();
   }
 };
@@ -93,6 +130,18 @@ struct TNRBuilder {
   void add_PROVIDER_SIGNATURE(::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> PROVIDER_SIGNATURE) {
     fbb_.AddOffset(TNR::VT_PROVIDER_SIGNATURE, PROVIDER_SIGNATURE);
   }
+  void add_SIGNATURE_ALGORITHM(::flatbuffers::Offset<::flatbuffers::String> SIGNATURE_ALGORITHM) {
+    fbb_.AddOffset(TNR::VT_SIGNATURE_ALGORITHM, SIGNATURE_ALGORITHM);
+  }
+  void add_EXPIRES_AT_MS(uint64_t EXPIRES_AT_MS) {
+    fbb_.AddElement<uint64_t>(TNR::VT_EXPIRES_AT_MS, EXPIRES_AT_MS, 0);
+  }
+  void add_REVISION_SEQ(uint64_t REVISION_SEQ) {
+    fbb_.AddElement<uint64_t>(TNR::VT_REVISION_SEQ, REVISION_SEQ, 0);
+  }
+  void add_SCOPE(::flatbuffers::Offset<::flatbuffers::String> SCOPE) {
+    fbb_.AddOffset(TNR::VT_SCOPE, SCOPE);
+  }
   explicit TNRBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -112,10 +161,18 @@ inline ::flatbuffers::Offset<TNR> CreateTNR(
     uint64_t UPDATED_AT = 0,
     bool DELETED = false,
     ::flatbuffers::Offset<::flatbuffers::String> PROVIDER_PEER_ID = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> PROVIDER_SIGNATURE = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<uint8_t>> PROVIDER_SIGNATURE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SIGNATURE_ALGORITHM = 0,
+    uint64_t EXPIRES_AT_MS = 0,
+    uint64_t REVISION_SEQ = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> SCOPE = 0) {
   TNRBuilder builder_(_fbb);
+  builder_.add_REVISION_SEQ(REVISION_SEQ);
+  builder_.add_EXPIRES_AT_MS(EXPIRES_AT_MS);
   builder_.add_UPDATED_AT(UPDATED_AT);
   builder_.add_CREATED_AT(CREATED_AT);
+  builder_.add_SCOPE(SCOPE);
+  builder_.add_SIGNATURE_ALGORITHM(SIGNATURE_ALGORITHM);
   builder_.add_PROVIDER_SIGNATURE(PROVIDER_SIGNATURE);
   builder_.add_PROVIDER_PEER_ID(PROVIDER_PEER_ID);
   builder_.add_NODE_ID(NODE_ID);
@@ -130,10 +187,16 @@ inline ::flatbuffers::Offset<TNR> CreateTNRDirect(
     uint64_t UPDATED_AT = 0,
     bool DELETED = false,
     const char *PROVIDER_PEER_ID = nullptr,
-    const std::vector<uint8_t> *PROVIDER_SIGNATURE = nullptr) {
+    const std::vector<uint8_t> *PROVIDER_SIGNATURE = nullptr,
+    const char *SIGNATURE_ALGORITHM = nullptr,
+    uint64_t EXPIRES_AT_MS = 0,
+    uint64_t REVISION_SEQ = 0,
+    const char *SCOPE = nullptr) {
   auto NODE_ID__ = NODE_ID ? _fbb.CreateString(NODE_ID) : 0;
   auto PROVIDER_PEER_ID__ = PROVIDER_PEER_ID ? _fbb.CreateString(PROVIDER_PEER_ID) : 0;
   auto PROVIDER_SIGNATURE__ = PROVIDER_SIGNATURE ? _fbb.CreateVector<uint8_t>(*PROVIDER_SIGNATURE) : 0;
+  auto SIGNATURE_ALGORITHM__ = SIGNATURE_ALGORITHM ? _fbb.CreateString(SIGNATURE_ALGORITHM) : 0;
+  auto SCOPE__ = SCOPE ? _fbb.CreateString(SCOPE) : 0;
   return CreateTNR(
       _fbb,
       NODE_ID__,
@@ -141,7 +204,11 @@ inline ::flatbuffers::Offset<TNR> CreateTNRDirect(
       UPDATED_AT,
       DELETED,
       PROVIDER_PEER_ID__,
-      PROVIDER_SIGNATURE__);
+      PROVIDER_SIGNATURE__,
+      SIGNATURE_ALGORITHM__,
+      EXPIRES_AT_MS,
+      REVISION_SEQ,
+      SCOPE__);
 }
 
 inline const TNR *GetTNR(const void *buf) {

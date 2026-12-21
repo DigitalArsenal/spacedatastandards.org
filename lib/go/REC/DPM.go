@@ -387,8 +387,118 @@ func (rcv *DPM) SignatureType() []byte {
 }
 
 /// Signature algorithm, e.g. Ed25519.
+/// Pluggable storage backend hosting the manifest's artifacts.
+func (rcv *DPM) STORAGE_BACKEND() dpmStorageBackend {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(32))
+	if o != 0 {
+		return dpmStorageBackend(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *DPM) StorageBackend() dpmStorageBackend {
+	return rcv.STORAGE_BACKEND()
+}
+
+/// Pluggable storage backend hosting the manifest's artifacts.
+func (rcv *DPM) MutateSTORAGE_BACKEND(n dpmStorageBackend) bool {
+	return rcv._tab.MutateInt8Slot(32, int8(n))
+}
+
+func (rcv *DPM) MutateStorageBackend(n dpmStorageBackend) bool {
+	return rcv.MutateSTORAGE_BACKEND(n)
+}
+
+/// Access policy governing artifact retrieval and decryption.
+func (rcv *DPM) ACCESS_POLICY() dpmAccessPolicy {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(34))
+	if o != 0 {
+		return dpmAccessPolicy(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *DPM) AccessPolicy() dpmAccessPolicy {
+	return rcv.ACCESS_POLICY()
+}
+
+/// Access policy governing artifact retrieval and decryption.
+func (rcv *DPM) MutateACCESS_POLICY(n dpmAccessPolicy) bool {
+	return rcv._tab.MutateInt8Slot(34, int8(n))
+}
+
+func (rcv *DPM) MutateAccessPolicy(n dpmAccessPolicy) bool {
+	return rcv.MutateACCESS_POLICY(n)
+}
+
+/// Unix timestamp in milliseconds after which this manifest expires; 0 = unset.
+func (rcv *DPM) EXPIRES_AT_MS() uint64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(36))
+	if o != 0 {
+		return rcv._tab.GetUint64(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *DPM) ExpiresAtMs() uint64 {
+	return rcv.EXPIRES_AT_MS()
+}
+
+/// Unix timestamp in milliseconds after which this manifest expires; 0 = unset.
+func (rcv *DPM) MutateEXPIRES_AT_MS(n uint64) bool {
+	return rcv._tab.MutateUint64Slot(36, n)
+}
+
+func (rcv *DPM) MutateExpiresAtMs(n uint64) bool {
+	return rcv.MutateEXPIRES_AT_MS(n)
+}
+
+/// Monotonically increasing publication revision sequence number (anti-rollback).
+func (rcv *DPM) REVISION_SEQ() uint64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(38))
+	if o != 0 {
+		return rcv._tab.GetUint64(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *DPM) RevisionSeq() uint64 {
+	return rcv.REVISION_SEQ()
+}
+
+/// Monotonically increasing publication revision sequence number (anti-rollback).
+func (rcv *DPM) MutateREVISION_SEQ(n uint64) bool {
+	return rcv._tab.MutateUint64Slot(38, n)
+}
+
+func (rcv *DPM) MutateRevisionSeq(n uint64) bool {
+	return rcv.MutateREVISION_SEQ(n)
+}
+
+/// True when this manifest revision explicitly revokes/withdraws the update.
+func (rcv *DPM) REVOKED() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(40))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *DPM) Revoked() bool {
+	return rcv.REVOKED()
+}
+
+/// True when this manifest revision explicitly revokes/withdraws the update.
+func (rcv *DPM) MutateREVOKED(n bool) bool {
+	return rcv._tab.MutateBoolSlot(40, n)
+}
+
+func (rcv *DPM) MutateRevoked(n bool) bool {
+	return rcv.MutateREVOKED(n)
+}
+
 func DPMStart(builder *flatbuffers.Builder) {
-	builder.StartObject(14)
+	builder.StartObject(19)
 }
 func DPMAddVERSION(builder *flatbuffers.Builder, VERSION flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(VERSION), 0)
@@ -497,6 +607,36 @@ func DPMAddSIGNATURE_TYPE(builder *flatbuffers.Builder, SIGNATURE_TYPE flatbuffe
 }
 func DPMAddSignatureType(builder *flatbuffers.Builder, SIGNATURE_TYPE flatbuffers.UOffsetT) {
 	DPMAddSIGNATURE_TYPE(builder, SIGNATURE_TYPE)
+}
+func DPMAddSTORAGE_BACKEND(builder *flatbuffers.Builder, STORAGE_BACKEND dpmStorageBackend) {
+	builder.PrependInt8Slot(14, int8(STORAGE_BACKEND), 0)
+}
+func DPMAddStorageBackend(builder *flatbuffers.Builder, STORAGE_BACKEND dpmStorageBackend) {
+	DPMAddSTORAGE_BACKEND(builder, STORAGE_BACKEND)
+}
+func DPMAddACCESS_POLICY(builder *flatbuffers.Builder, ACCESS_POLICY dpmAccessPolicy) {
+	builder.PrependInt8Slot(15, int8(ACCESS_POLICY), 0)
+}
+func DPMAddAccessPolicy(builder *flatbuffers.Builder, ACCESS_POLICY dpmAccessPolicy) {
+	DPMAddACCESS_POLICY(builder, ACCESS_POLICY)
+}
+func DPMAddEXPIRES_AT_MS(builder *flatbuffers.Builder, EXPIRES_AT_MS uint64) {
+	builder.PrependUint64Slot(16, EXPIRES_AT_MS, 0)
+}
+func DPMAddExpiresAtMs(builder *flatbuffers.Builder, EXPIRES_AT_MS uint64) {
+	DPMAddEXPIRES_AT_MS(builder, EXPIRES_AT_MS)
+}
+func DPMAddREVISION_SEQ(builder *flatbuffers.Builder, REVISION_SEQ uint64) {
+	builder.PrependUint64Slot(17, REVISION_SEQ, 0)
+}
+func DPMAddRevisionSeq(builder *flatbuffers.Builder, REVISION_SEQ uint64) {
+	DPMAddREVISION_SEQ(builder, REVISION_SEQ)
+}
+func DPMAddREVOKED(builder *flatbuffers.Builder, REVOKED bool) {
+	builder.PrependBoolSlot(18, REVOKED, false)
+}
+func DPMAddRevoked(builder *flatbuffers.Builder, REVOKED bool) {
+	DPMAddREVOKED(builder, REVOKED)
 }
 func DPMEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

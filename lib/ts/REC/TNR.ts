@@ -12,6 +12,15 @@ import * as flatbuffers from 'flatbuffers';
  * TNR records preserve isolated trust graph nodes that do not currently have
  * an active trust edge. The current graph is a projection over the latest TNR
  * and TRE records, where deleted records are tombstones.
+ *
+ * CANONICAL SIGNING PREIMAGE (normative, `PROVIDER_SIGNATURE` under
+ * `SIGNATURE_ALGORITHM`; absent algorithm means ed25519 for legacy records):
+ *   UTF-8 prefix `"SDN-TNR-V1\n"` concatenated with the RFC 8785 (JCS) JSON
+ *   object over exact IDL `UPPER_SNAKE_CASE` keys excluding
+ *   `PROVIDER_SIGNATURE`: `NODE_ID`, `CREATED_AT`, `UPDATED_AT`, `DELETED`,
+ *   `PROVIDER_PEER_ID`, `SIGNATURE_ALGORITHM`, `EXPIRES_AT_MS`,
+ *   `REVISION_SEQ`, `SCOPE`. Empty/whitespace-only strings, zero uint64
+ *   fields, and `false` booleans are omitted.
  */
 export class TNR implements flatbuffers.IUnpackableObject<TNRT> {
   bb: flatbuffers.ByteBuffer|null = null;
@@ -97,8 +106,46 @@ providerSignatureArray():Uint8Array|null {
   return offset ? new Uint8Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
 }
 
+/**
+ * Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519",
+ * "ml-dsa-65"). Absent means ed25519 for legacy records.
+ */
+SIGNATURE_ALGORITHM():string|null
+SIGNATURE_ALGORITHM(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SIGNATURE_ALGORITHM(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 16);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Unix timestamp in milliseconds after which this trust node assertion
+ * expires; 0 = no expiry stated.
+ */
+EXPIRES_AT_MS():bigint {
+  const offset = this.bb!.__offset(this.bb_pos, 18);
+  return offset ? this.bb!.readUint64(this.bb_pos + offset) : BigInt('0');
+}
+
+/**
+ * Monotonically increasing revision sequence number for anti-rollback enforcement.
+ */
+REVISION_SEQ():bigint {
+  const offset = this.bb!.__offset(this.bb_pos, 20);
+  return offset ? this.bb!.readUint64(this.bb_pos + offset) : BigInt('0');
+}
+
+/**
+ * Trust domain / scope identifier this node assertion applies to; empty = default global scope.
+ */
+SCOPE():string|null
+SCOPE(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SCOPE(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 22);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startTNR(builder:flatbuffers.Builder) {
-  builder.startObject(6);
+  builder.startObject(10);
 }
 
 static addNodeId(builder:flatbuffers.Builder, NODE_IDOffset:flatbuffers.Offset) {
@@ -137,6 +184,22 @@ static startProviderSignatureVector(builder:flatbuffers.Builder, numElems:number
   builder.startVector(1, numElems, 1);
 }
 
+static addSignatureAlgorithm(builder:flatbuffers.Builder, SIGNATURE_ALGORITHMOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(6, SIGNATURE_ALGORITHMOffset, 0);
+}
+
+static addExpiresAtMs(builder:flatbuffers.Builder, EXPIRES_AT_MS:bigint) {
+  builder.addFieldInt64(7, EXPIRES_AT_MS, BigInt('0'));
+}
+
+static addRevisionSeq(builder:flatbuffers.Builder, REVISION_SEQ:bigint) {
+  builder.addFieldInt64(8, REVISION_SEQ, BigInt('0'));
+}
+
+static addScope(builder:flatbuffers.Builder, SCOPEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(9, SCOPEOffset, 0);
+}
+
 static endTNR(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // NODE_ID
@@ -151,7 +214,7 @@ static finishSizePrefixedTNRBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$TNR', true);
 }
 
-static createTNR(builder:flatbuffers.Builder, NODE_IDOffset:flatbuffers.Offset, CREATED_AT:bigint, UPDATED_AT:bigint, DELETED:boolean, PROVIDER_PEER_IDOffset:flatbuffers.Offset, PROVIDER_SIGNATUREOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createTNR(builder:flatbuffers.Builder, NODE_IDOffset:flatbuffers.Offset, CREATED_AT:bigint, UPDATED_AT:bigint, DELETED:boolean, PROVIDER_PEER_IDOffset:flatbuffers.Offset, PROVIDER_SIGNATUREOffset:flatbuffers.Offset, SIGNATURE_ALGORITHMOffset:flatbuffers.Offset, EXPIRES_AT_MS:bigint, REVISION_SEQ:bigint, SCOPEOffset:flatbuffers.Offset):flatbuffers.Offset {
   TNR.startTNR(builder);
   TNR.addNodeId(builder, NODE_IDOffset);
   TNR.addCreatedAt(builder, CREATED_AT);
@@ -159,6 +222,10 @@ static createTNR(builder:flatbuffers.Builder, NODE_IDOffset:flatbuffers.Offset, 
   TNR.addDeleted(builder, DELETED);
   TNR.addProviderPeerId(builder, PROVIDER_PEER_IDOffset);
   TNR.addProviderSignature(builder, PROVIDER_SIGNATUREOffset);
+  TNR.addSignatureAlgorithm(builder, SIGNATURE_ALGORITHMOffset);
+  TNR.addExpiresAtMs(builder, EXPIRES_AT_MS);
+  TNR.addRevisionSeq(builder, REVISION_SEQ);
+  TNR.addScope(builder, SCOPEOffset);
   return TNR.endTNR(builder);
 }
 
@@ -169,7 +236,11 @@ unpack(): TNRT {
     this.UPDATED_AT(),
     this.DELETED(),
     this.PROVIDER_PEER_ID(),
-    this.bb!.createScalarList<number>(this.PROVIDER_SIGNATURE.bind(this), this.providerSignatureLength())
+    this.bb!.createScalarList<number>(this.PROVIDER_SIGNATURE.bind(this), this.providerSignatureLength()),
+    this.SIGNATURE_ALGORITHM(),
+    this.EXPIRES_AT_MS(),
+    this.REVISION_SEQ(),
+    this.SCOPE()
   );
 }
 
@@ -181,6 +252,10 @@ unpackTo(_o: TNRT): void {
   _o.DELETED = this.DELETED();
   _o.PROVIDER_PEER_ID = this.PROVIDER_PEER_ID();
   _o.PROVIDER_SIGNATURE = this.bb!.createScalarList<number>(this.PROVIDER_SIGNATURE.bind(this), this.providerSignatureLength());
+  _o.SIGNATURE_ALGORITHM = this.SIGNATURE_ALGORITHM();
+  _o.EXPIRES_AT_MS = this.EXPIRES_AT_MS();
+  _o.REVISION_SEQ = this.REVISION_SEQ();
+  _o.SCOPE = this.SCOPE();
 }
 }
 
@@ -191,7 +266,11 @@ constructor(
   public UPDATED_AT: bigint = BigInt('0'),
   public DELETED: boolean = false,
   public PROVIDER_PEER_ID: string|Uint8Array|null = null,
-  public PROVIDER_SIGNATURE: (number)[] = []
+  public PROVIDER_SIGNATURE: (number)[] = [],
+  public SIGNATURE_ALGORITHM: string|Uint8Array|null = null,
+  public EXPIRES_AT_MS: bigint = BigInt('0'),
+  public REVISION_SEQ: bigint = BigInt('0'),
+  public SCOPE: string|Uint8Array|null = null
 ){}
 
 
@@ -199,6 +278,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const NODE_ID = (this.NODE_ID !== null ? builder.createString(this.NODE_ID!) : 0);
   const PROVIDER_PEER_ID = (this.PROVIDER_PEER_ID !== null ? builder.createString(this.PROVIDER_PEER_ID!) : 0);
   const PROVIDER_SIGNATURE = TNR.createProviderSignatureVector(builder, this.PROVIDER_SIGNATURE);
+  const SIGNATURE_ALGORITHM = (this.SIGNATURE_ALGORITHM !== null ? builder.createString(this.SIGNATURE_ALGORITHM!) : 0);
+  const SCOPE = (this.SCOPE !== null ? builder.createString(this.SCOPE!) : 0);
 
   return TNR.createTNR(builder,
     NODE_ID,
@@ -206,7 +287,11 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.UPDATED_AT,
     this.DELETED,
     PROVIDER_PEER_ID,
-    PROVIDER_SIGNATURE
+    PROVIDER_SIGNATURE,
+    SIGNATURE_ALGORITHM,
+    this.EXPIRES_AT_MS,
+    this.REVISION_SEQ,
+    SCOPE
   );
 }
 }

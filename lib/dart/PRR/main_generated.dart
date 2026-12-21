@@ -11,12 +11,22 @@ import 'package:flat_buffers/flat_buffers.dart' as fb;
 ///  PRR records describe one libp2p peer entry in a node's local peer registry.
 ///  The current registry is a projection over the latest PRR records by PEER_ID,
 ///  with deleted records acting as tombstones.
+///  Trust category assigned to a peer in the local peer registry.
+///  ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+///  Ordinals 0..4 align with PGP ownertrust: Untrusted (0 / Unknown), Limited
+///  (1 / Marginal), Standard (2), Trusted (3 / Full), Admin (4). Ultimate (5)
+///  represents root/node/hardware-attested Tier 5 trust, and Never (6)
+///  represents explicit fail-closed distrust (hard veto). Producers mapping
+///  internal negative sentinels (such as -1 for Never) MUST serialize Never as
+///  ordinal 6 and NEVER write out-of-domain ordinals into `TRUST_LEVEL`.
 enum peerRegistryTrustCategory {
   Untrusted(0),
   Limited(1),
   Standard(2),
   Trusted(3),
-  Admin(4);
+  Admin(4),
+  Ultimate(5),
+  Never(6);
 
   final int value;
   const peerRegistryTrustCategory(this.value);
@@ -28,6 +38,8 @@ enum peerRegistryTrustCategory {
       case 2: return peerRegistryTrustCategory.Standard;
       case 3: return peerRegistryTrustCategory.Trusted;
       case 4: return peerRegistryTrustCategory.Admin;
+      case 5: return peerRegistryTrustCategory.Ultimate;
+      case 6: return peerRegistryTrustCategory.Never;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -36,7 +48,7 @@ enum peerRegistryTrustCategory {
       value == null ? null : peerRegistryTrustCategory.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 4;
+  static const int maxValue = 6;
   static const fb.Reader<peerRegistryTrustCategory> reader = _peerRegistryTrustCategoryReader();
 }
 

@@ -12,6 +12,24 @@ np = import_numpy()
 # graph is a projection over the latest TRE records by EDGE_ID, with deleted
 # records acting as tombstones. Implementations must still validate the
 # projected graph for acyclicity before accepting it.
+#
+# CANONICAL SIGNING PREIMAGE (normative, `PROVIDER_SIGNATURE` under
+# `SIGNATURE_ALGORITHM`; absent algorithm means ed25519 for legacy records):
+#   Every producer and verifier (Go, JS/TS, WASM modules, wallet) MUST sign
+#   and verify the exact UTF-8 bytes:
+#     `"SDN-TRE-V1\n" || JCS(object)`
+#   where `JCS(object)` is the RFC 8785 canonical JSON serialization using
+#   exact IDL `UPPER_SNAKE_CASE` keys (excluding `PROVIDER_SIGNATURE`):
+#     - `EDGE_ID`, `TRUSTER_ID`, `TRUSTEE_ID`, `PROVIDER_PEER_ID`,
+#       `SIGNATURE_ALGORITHM`, `SCOPE`: Unicode-trimmed strings, omitted when empty.
+#     - `WEIGHT`: always included as an RFC 8785 finite JSON number in `[0, 1]`
+#       (NaN/Infinity MUST be rejected).
+#     - `UPDATED_AT`, `EXPIRES_AT_MS`, `REVISION_SEQ`: JSON integers when
+#       nonzero, omitted when `0`.
+#     - `DELETED`: JSON boolean `true` when `true`, omitted when `false`.
+#   Verifiers MUST reject expired records (`EXPIRES_AT_MS > 0 && now > EXPIRES_AT_MS`),
+#   replayed lower `REVISION_SEQ` values for the same `(EDGE_ID, SCOPE)`, and
+#   unknown `SIGNATURE_ALGORITHM` identifiers (fail-closed).
 class TRE(object):
     __slots__ = ['_tab']
 
@@ -118,8 +136,43 @@ class TRE(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(18))
         return o == 0
 
+    # Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519",
+    # "ml-dsa-65"). Absent means ed25519 for legacy records.
+    # TRE
+    def SIGNATURE_ALGORITHM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(20))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Unix timestamp in milliseconds after which this trust edge assertion
+    # expires; 0 = no expiry stated.
+    # TRE
+    def EXPIRES_AT_MS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(22))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint64Flags, o + self._tab.Pos)
+        return 0
+
+    # Monotonically increasing revision sequence number for anti-rollback enforcement.
+    # TRE
+    def REVISION_SEQ(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(24))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint64Flags, o + self._tab.Pos)
+        return 0
+
+    # Trust domain / scope identifier this directed trust edge applies to;
+    # empty = default global scope.
+    # TRE
+    def SCOPE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(26))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def TREStart(builder):
-    builder.StartObject(8)
+    builder.StartObject(12)
 
 def Start(builder):
     TREStart(builder)
@@ -188,6 +241,30 @@ def TRECreatePROVIDER_SIGNATUREVector(builder, data):
 def CreatePROVIDER_SIGNATUREVector(builder, data):
     return TRECreatePROVIDER_SIGNATUREVector(builder, data)
 
+def TREAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM):
+    builder.PrependUOffsetTRelativeSlot(8, flatbuffers.number_types.UOffsetTFlags.py_type(SIGNATURE_ALGORITHM), 0)
+
+def AddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM):
+    TREAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM)
+
+def TREAddEXPIRES_AT_MS(builder, EXPIRES_AT_MS):
+    builder.PrependUint64Slot(9, EXPIRES_AT_MS, 0)
+
+def AddEXPIRES_AT_MS(builder, EXPIRES_AT_MS):
+    TREAddEXPIRES_AT_MS(builder, EXPIRES_AT_MS)
+
+def TREAddREVISION_SEQ(builder, REVISION_SEQ):
+    builder.PrependUint64Slot(10, REVISION_SEQ, 0)
+
+def AddREVISION_SEQ(builder, REVISION_SEQ):
+    TREAddREVISION_SEQ(builder, REVISION_SEQ)
+
+def TREAddSCOPE(builder, SCOPE):
+    builder.PrependUOffsetTRelativeSlot(11, flatbuffers.number_types.UOffsetTFlags.py_type(SCOPE), 0)
+
+def AddSCOPE(builder, SCOPE):
+    TREAddSCOPE(builder, SCOPE)
+
 def TREEnd(builder):
     return builder.EndObject()
 
@@ -212,6 +289,10 @@ class TRET(object):
         DELETED = False,
         PROVIDER_PEER_ID = None,
         PROVIDER_SIGNATURE = None,
+        SIGNATURE_ALGORITHM = None,
+        EXPIRES_AT_MS = 0,
+        REVISION_SEQ = 0,
+        SCOPE = None,
     ):
         self.EDGE_ID = EDGE_ID  # type: Optional[str]
         self.TRUSTER_ID = TRUSTER_ID  # type: Optional[str]
@@ -221,6 +302,10 @@ class TRET(object):
         self.DELETED = DELETED  # type: bool
         self.PROVIDER_PEER_ID = PROVIDER_PEER_ID  # type: Optional[str]
         self.PROVIDER_SIGNATURE = PROVIDER_SIGNATURE  # type: Optional[List[int]]
+        self.SIGNATURE_ALGORITHM = SIGNATURE_ALGORITHM  # type: Optional[str]
+        self.EXPIRES_AT_MS = EXPIRES_AT_MS  # type: int
+        self.REVISION_SEQ = REVISION_SEQ  # type: int
+        self.SCOPE = SCOPE  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -257,6 +342,10 @@ class TRET(object):
                     self.PROVIDER_SIGNATURE.append(TRE.PROVIDER_SIGNATURE(i))
             else:
                 self.PROVIDER_SIGNATURE = TRE.PROVIDER_SIGNATUREAsNumpy()
+        self.SIGNATURE_ALGORITHM = TRE.SIGNATURE_ALGORITHM()
+        self.EXPIRES_AT_MS = TRE.EXPIRES_AT_MS()
+        self.REVISION_SEQ = TRE.REVISION_SEQ()
+        self.SCOPE = TRE.SCOPE()
 
     # TRET
     def Pack(self, builder):
@@ -276,6 +365,10 @@ class TRET(object):
                 for i in reversed(range(len(self.PROVIDER_SIGNATURE))):
                     builder.PrependUint8(self.PROVIDER_SIGNATURE[i])
                 PROVIDER_SIGNATURE = builder.EndVector()
+        if self.SIGNATURE_ALGORITHM is not None:
+            SIGNATURE_ALGORITHM = builder.CreateString(self.SIGNATURE_ALGORITHM)
+        if self.SCOPE is not None:
+            SCOPE = builder.CreateString(self.SCOPE)
         TREStart(builder)
         if self.EDGE_ID is not None:
             TREAddEDGE_ID(builder, EDGE_ID)
@@ -290,5 +383,11 @@ class TRET(object):
             TREAddPROVIDER_PEER_ID(builder, PROVIDER_PEER_ID)
         if self.PROVIDER_SIGNATURE is not None:
             TREAddPROVIDER_SIGNATURE(builder, PROVIDER_SIGNATURE)
+        if self.SIGNATURE_ALGORITHM is not None:
+            TREAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM)
+        TREAddEXPIRES_AT_MS(builder, self.EXPIRES_AT_MS)
+        TREAddREVISION_SEQ(builder, self.REVISION_SEQ)
+        if self.SCOPE is not None:
+            TREAddSCOPE(builder, SCOPE)
         TRE = TREEnd(builder)
         return TRE

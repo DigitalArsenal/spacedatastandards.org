@@ -5,6 +5,7 @@
 import * as flatbuffers from 'flatbuffers';
 
 import { KeyType } from './KeyType.js';
+import { epmKeyRole } from './epmKeyRole.js';
 
 
 /**
@@ -184,8 +185,18 @@ ENCODING(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Functional role of this key within the entity profile (separates
+ * transport PeerID, root identity signing, encryption, and publication
+ * signing keys). UNSPECIFIED when absent on legacy records.
+ */
+KEY_ROLE():epmKeyRole {
+  const offset = this.bb!.__offset(this.bb_pos, 24);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : epmKeyRole.UNSPECIFIED;
+}
+
 static startCryptoKey(builder:flatbuffers.Builder) {
-  builder.startObject(10);
+  builder.startObject(11);
 }
 
 static addPublicKey(builder:flatbuffers.Builder, PUBLIC_KEYOffset:flatbuffers.Offset) {
@@ -228,12 +239,16 @@ static addEncoding(builder:flatbuffers.Builder, ENCODINGOffset:flatbuffers.Offse
   builder.addFieldOffset(9, ENCODINGOffset, 0);
 }
 
+static addKeyRole(builder:flatbuffers.Builder, KEY_ROLE:epmKeyRole) {
+  builder.addFieldInt8(10, KEY_ROLE, epmKeyRole.UNSPECIFIED);
+}
+
 static endCryptoKey(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createCryptoKey(builder:flatbuffers.Builder, PUBLIC_KEYOffset:flatbuffers.Offset, XPUBOffset:flatbuffers.Offset, PRIVATE_KEYOffset:flatbuffers.Offset, XPRIVOffset:flatbuffers.Offset, KEY_ADDRESSOffset:flatbuffers.Offset, ADDRESS_TYPEOffset:flatbuffers.Offset, KEY_TYPE:KeyType, KEY_PATHOffset:flatbuffers.Offset, ALGORITHMOffset:flatbuffers.Offset, ENCODINGOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createCryptoKey(builder:flatbuffers.Builder, PUBLIC_KEYOffset:flatbuffers.Offset, XPUBOffset:flatbuffers.Offset, PRIVATE_KEYOffset:flatbuffers.Offset, XPRIVOffset:flatbuffers.Offset, KEY_ADDRESSOffset:flatbuffers.Offset, ADDRESS_TYPEOffset:flatbuffers.Offset, KEY_TYPE:KeyType, KEY_PATHOffset:flatbuffers.Offset, ALGORITHMOffset:flatbuffers.Offset, ENCODINGOffset:flatbuffers.Offset, KEY_ROLE:epmKeyRole):flatbuffers.Offset {
   CryptoKey.startCryptoKey(builder);
   CryptoKey.addPublicKey(builder, PUBLIC_KEYOffset);
   CryptoKey.addXpub(builder, XPUBOffset);
@@ -245,6 +260,7 @@ static createCryptoKey(builder:flatbuffers.Builder, PUBLIC_KEYOffset:flatbuffers
   CryptoKey.addKeyPath(builder, KEY_PATHOffset);
   CryptoKey.addAlgorithm(builder, ALGORITHMOffset);
   CryptoKey.addEncoding(builder, ENCODINGOffset);
+  CryptoKey.addKeyRole(builder, KEY_ROLE);
   return CryptoKey.endCryptoKey(builder);
 }
 
@@ -259,7 +275,8 @@ unpack(): CryptoKeyT {
     this.KEY_TYPE(),
     this.KEY_PATH(),
     this.ALGORITHM(),
-    this.ENCODING()
+    this.ENCODING(),
+    this.KEY_ROLE()
   );
 }
 
@@ -275,6 +292,7 @@ unpackTo(_o: CryptoKeyT): void {
   _o.KEY_PATH = this.KEY_PATH();
   _o.ALGORITHM = this.ALGORITHM();
   _o.ENCODING = this.ENCODING();
+  _o.KEY_ROLE = this.KEY_ROLE();
 }
 }
 
@@ -289,7 +307,8 @@ constructor(
   public KEY_TYPE: KeyType = KeyType.Signing,
   public KEY_PATH: string|Uint8Array|null = null,
   public ALGORITHM: string|Uint8Array|null = null,
-  public ENCODING: string|Uint8Array|null = null
+  public ENCODING: string|Uint8Array|null = null,
+  public KEY_ROLE: epmKeyRole = epmKeyRole.UNSPECIFIED
 ){}
 
 
@@ -314,7 +333,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.KEY_TYPE,
     KEY_PATH,
     ALGORITHM,
-    ENCODING
+    ENCODING,
+    this.KEY_ROLE
   );
 }
 }

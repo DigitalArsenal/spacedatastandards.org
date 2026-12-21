@@ -22,6 +22,15 @@ import kotlin.math.sign
  * TNR records preserve isolated trust graph nodes that do not currently have
  * an active trust edge. The current graph is a projection over the latest TNR
  * and TRE records, where deleted records are tombstones.
+ *
+ * CANONICAL SIGNING PREIMAGE (normative, `PROVIDER_SIGNATURE` under
+ * `SIGNATURE_ALGORITHM`; absent algorithm means ed25519 for legacy records):
+ *   UTF-8 prefix `"SDN-TNR-V1\n"` concatenated with the RFC 8785 (JCS) JSON
+ *   object over exact IDL `UPPER_SNAKE_CASE` keys excluding
+ *   `PROVIDER_SIGNATURE`: `NODE_ID`, `CREATED_AT`, `UPDATED_AT`, `DELETED`,
+ *   `PROVIDER_PEER_ID`, `SIGNATURE_ALGORITHM`, `EXPIRES_AT_MS`,
+ *   `REVISION_SEQ`, `SCOPE`. Empty/whitespace-only strings, zero uint64
+ *   fields, and `false` booleans are omitted.
  */
 @Suppress("unused")
 class TNR : Table() {
@@ -102,6 +111,52 @@ class TNR : Table() {
         }
     val providerSignatureAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(14, 1)
     fun providerSignatureInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 14, 1)
+    /**
+     * Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519",
+     * "ml-dsa-65"). Absent means ed25519 for legacy records.
+     */
+    val signatureAlgorithm : String?
+        get() {
+            val o = __offset(16)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val signatureAlgorithmAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(16, 1)
+    fun signatureAlgorithmInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 16, 1)
+    /**
+     * Unix timestamp in milliseconds after which this trust node assertion
+     * expires; 0 = no expiry stated.
+     */
+    val expiresAtMs : ULong
+        get() {
+            val o = __offset(18)
+            return if(o != 0) bb.getLong(o + bb_pos).toULong() else 0UL
+        }
+    /**
+     * Monotonically increasing revision sequence number for anti-rollback enforcement.
+     */
+    val revisionSeq : ULong
+        get() {
+            val o = __offset(20)
+            return if(o != 0) bb.getLong(o + bb_pos).toULong() else 0UL
+        }
+    /**
+     * Trust domain / scope identifier this node assertion applies to; empty = default global scope.
+     */
+    val scope : String?
+        get() {
+            val o = __offset(22)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val scopeAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(22, 1)
+    fun scopeInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 22, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsTNR(_bb: ByteBuffer): TNR = getRootAsTNR(_bb, TNR())
@@ -110,17 +165,21 @@ class TNR : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun TNRBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$TNR")
-        fun createTNR(builder: FlatBufferBuilder, nodeIdOffset: Int, createdAt: ULong, updatedAt: ULong, deleted: Boolean, providerPeerIdOffset: Int, providerSignatureOffset: Int) : Int {
-            builder.startTable(6)
+        fun createTNR(builder: FlatBufferBuilder, nodeIdOffset: Int, createdAt: ULong, updatedAt: ULong, deleted: Boolean, providerPeerIdOffset: Int, providerSignatureOffset: Int, signatureAlgorithmOffset: Int, expiresAtMs: ULong, revisionSeq: ULong, scopeOffset: Int) : Int {
+            builder.startTable(10)
+            addREVISIONSEQ(builder, revisionSeq)
+            addEXPIRESATMS(builder, expiresAtMs)
             addUPDATEDAT(builder, updatedAt)
             addCREATEDAT(builder, createdAt)
+            addSCOPE(builder, scopeOffset)
+            addSIGNATUREALGORITHM(builder, signatureAlgorithmOffset)
             addPROVIDERSIGNATURE(builder, providerSignatureOffset)
             addPROVIDERPEERID(builder, providerPeerIdOffset)
             addNODEID(builder, nodeIdOffset)
             addDELETED(builder, deleted)
             return endTNR(builder)
         }
-        fun startTNR(builder: FlatBufferBuilder) = builder.startTable(6)
+        fun startTNR(builder: FlatBufferBuilder) = builder.startTable(10)
         fun addNODEID(builder: FlatBufferBuilder, nodeId: Int) = builder.addOffset(0, nodeId, 0)
         fun addCREATEDAT(builder: FlatBufferBuilder, createdAt: ULong) = builder.addLong(1, createdAt.toLong(), 0)
         fun addUPDATEDAT(builder: FlatBufferBuilder, updatedAt: ULong) = builder.addLong(2, updatedAt.toLong(), 0)
@@ -136,6 +195,10 @@ class TNR : Table() {
             return builder.endVector()
         }
         fun startProviderSignatureVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
+        fun addSIGNATUREALGORITHM(builder: FlatBufferBuilder, signatureAlgorithm: Int) = builder.addOffset(6, signatureAlgorithm, 0)
+        fun addEXPIRESATMS(builder: FlatBufferBuilder, expiresAtMs: ULong) = builder.addLong(7, expiresAtMs.toLong(), 0)
+        fun addREVISIONSEQ(builder: FlatBufferBuilder, revisionSeq: ULong) = builder.addLong(8, revisionSeq.toLong(), 0)
+        fun addSCOPE(builder: FlatBufferBuilder, scope: Int) = builder.addOffset(9, scope, 0)
         fun endTNR(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

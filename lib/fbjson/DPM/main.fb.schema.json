@@ -71,7 +71,9 @@
         "ElementSet",
         "Ephemeris",
         "Observation",
-        "Reference"
+        "Reference",
+        "Forecast",
+        "Model"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -95,6 +97,14 @@
         "Reference": {
           "value": 4,
           "description": "Reference registers of sites and facilities (status, dates, identity)"
+        },
+        "Forecast": {
+          "value": 5,
+          "description": "Forecasts: values a centre predicts for a time not yet observed. A record that holds any forecast value is at most Forecast, never Observation."
+        },
+        "Model": {
+          "value": 6,
+          "description": "Modelled values: worked out from other values or a long mean, not measured and not forecast by a centre. A record that holds any such value is Model. The least observed kind a record holds names it."
         }
       }
     },
@@ -193,6 +203,84 @@
         "OTHER": {
           "value": 2,
           "description": "Asset bytes are resolved by another protocol named in TRANSPORT_PROTOCOL."
+        }
+      }
+    },
+    "dpmStorageBackend": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "KUBO",
+        "R2",
+        "S3",
+        "CDN_GATEWAY",
+        "GOOGLE_DRIVE",
+        "PEER_NODE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated (legacy manifests or transport-inferred)"
+        },
+        "KUBO": {
+          "value": 1,
+          "description": "IPFS Kubo / IPLD blockstore node"
+        },
+        "R2": {
+          "value": 2,
+          "description": "Cloudflare R2 object storage"
+        },
+        "S3": {
+          "value": 3,
+          "description": "S3-compatible object storage"
+        },
+        "CDN_GATEWAY": {
+          "value": 4,
+          "description": "HTTP/HTTPS CDN gateway"
+        },
+        "GOOGLE_DRIVE": {
+          "value": 5,
+          "description": "Google Drive backend"
+        },
+        "PEER_NODE": {
+          "value": 6,
+          "description": "Direct SDN peer node storage"
+        }
+      }
+    },
+    "dpmAccessPolicy": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "PRIVATE_E2EE",
+        "ORG_CLUSTER",
+        "ACL_GRANTED",
+        "PUBLIC_GATEWAY"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated (legacy manifests)"
+        },
+        "PRIVATE_E2EE": {
+          "value": 1,
+          "description": "Private end-to-end encrypted (keyed only to named recipients)"
+        },
+        "ORG_CLUSTER": {
+          "value": 2,
+          "description": "Organization cluster / TreeKEM group access ($OGR)"
+        },
+        "ACL_GRANTED": {
+          "value": 3,
+          "description": "Marketplace / grant-mediated access ($ACL)"
+        },
+        "PUBLIC_GATEWAY": {
+          "value": 4,
+          "description": "Publicly retrievable via open gateway"
         }
       }
     },
@@ -458,6 +546,14 @@
             "Reference": {
               "value": 4,
               "description": "Reference registers of sites and facilities (status, dates, identity)"
+            },
+            "Forecast": {
+              "value": 5,
+              "description": "Forecasts: values a centre predicts for a time not yet observed. A record that holds any forecast value is at most Forecast, never Observation."
+            },
+            "Model": {
+              "value": 6,
+              "description": "Modelled values: worked out from other values or a long mean, not measured and not forecast by a centre. A record that holds any such value is Model. The least observed kind a record holds names it."
             }
           },
           "x-flatbuffer-default": "Unspecified"
@@ -1080,6 +1176,92 @@
           "type": "string",
           "description": "Signature algorithm, e.g. Ed25519.",
           "x-flatbuffer-type": "string"
+        },
+        "STORAGE_BACKEND": {
+          "$ref": "#/definitions/dpmStorageBackend",
+          "description": "Pluggable storage backend hosting the manifest's artifacts.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated (legacy manifests or transport-inferred)"
+            },
+            "KUBO": {
+              "value": 1,
+              "description": "IPFS Kubo / IPLD blockstore node"
+            },
+            "R2": {
+              "value": 2,
+              "description": "Cloudflare R2 object storage"
+            },
+            "S3": {
+              "value": 3,
+              "description": "S3-compatible object storage"
+            },
+            "CDN_GATEWAY": {
+              "value": 4,
+              "description": "HTTP/HTTPS CDN gateway"
+            },
+            "GOOGLE_DRIVE": {
+              "value": 5,
+              "description": "Google Drive backend"
+            },
+            "PEER_NODE": {
+              "value": 6,
+              "description": "Direct SDN peer node storage"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "ACCESS_POLICY": {
+          "$ref": "#/definitions/dpmAccessPolicy",
+          "description": "Access policy governing artifact retrieval and decryption.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated (legacy manifests)"
+            },
+            "PRIVATE_E2EE": {
+              "value": 1,
+              "description": "Private end-to-end encrypted (keyed only to named recipients)"
+            },
+            "ORG_CLUSTER": {
+              "value": 2,
+              "description": "Organization cluster / TreeKEM group access ($OGR)"
+            },
+            "ACL_GRANTED": {
+              "value": 3,
+              "description": "Marketplace / grant-mediated access ($ACL)"
+            },
+            "PUBLIC_GATEWAY": {
+              "value": 4,
+              "description": "Publicly retrievable via open gateway"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "EXPIRES_AT_MS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Unix timestamp in milliseconds after which this manifest expires; 0 = unset.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "REVISION_SEQ": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Monotonically increasing publication revision sequence number (anti-rollback).",
+          "x-flatbuffer-type": "uint64"
+        },
+        "REVOKED": {
+          "type": "boolean",
+          "description": "True when this manifest revision explicitly revokes/withdraws the update.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
         }
       },
       "required": [

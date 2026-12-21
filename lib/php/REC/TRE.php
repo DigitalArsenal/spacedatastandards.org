@@ -12,6 +12,24 @@ use \Google\FlatBuffers\FlatBufferBuilder;
 /// graph is a projection over the latest TRE records by EDGE_ID, with deleted
 /// records acting as tombstones. Implementations must still validate the
 /// projected graph for acyclicity before accepting it.
+///
+/// CANONICAL SIGNING PREIMAGE (normative, `PROVIDER_SIGNATURE` under
+/// `SIGNATURE_ALGORITHM`; absent algorithm means ed25519 for legacy records):
+///   Every producer and verifier (Go, JS/TS, WASM modules, wallet) MUST sign
+///   and verify the exact UTF-8 bytes:
+///     `"SDN-TRE-V1\n" || JCS(object)`
+///   where `JCS(object)` is the RFC 8785 canonical JSON serialization using
+///   exact IDL `UPPER_SNAKE_CASE` keys (excluding `PROVIDER_SIGNATURE`):
+///     - `EDGE_ID`, `TRUSTER_ID`, `TRUSTEE_ID`, `PROVIDER_PEER_ID`,
+///       `SIGNATURE_ALGORITHM`, `SCOPE`: Unicode-trimmed strings, omitted when empty.
+///     - `WEIGHT`: always included as an RFC 8785 finite JSON number in `[0, 1]`
+///       (NaN/Infinity MUST be rejected).
+///     - `UPDATED_AT`, `EXPIRES_AT_MS`, `REVISION_SEQ`: JSON integers when
+///       nonzero, omitted when `0`.
+///     - `DELETED`: JSON boolean `true` when `true`, omitted when `false`.
+///   Verifiers MUST reject expired records (`EXPIRES_AT_MS > 0 && now > EXPIRES_AT_MS`),
+///   replayed lower `REVISION_SEQ` values for the same `(EDGE_ID, SCOPE)`, and
+///   unknown `SIGNATURE_ALGORITHM` identifiers (fail-closed).
 class TRE extends Table
 {
     /**
@@ -132,22 +150,59 @@ class TRE extends Table
         return $this->__vector_as_bytes(18);
     }
 
+    /// Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519",
+    /// "ml-dsa-65"). Absent means ed25519 for legacy records.
+    public function getSIGNATURE_ALGORITHM()
+    {
+        $o = $this->__offset(20);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Unix timestamp in milliseconds after which this trust edge assertion
+    /// expires; 0 = no expiry stated.
+    /**
+     * @return ulong
+     */
+    public function getEXPIRES_AT_MS()
+    {
+        $o = $this->__offset(22);
+        return $o != 0 ? $this->bb->getUlong($o + $this->bb_pos) : 0;
+    }
+
+    /// Monotonically increasing revision sequence number for anti-rollback enforcement.
+    /**
+     * @return ulong
+     */
+    public function getREVISION_SEQ()
+    {
+        $o = $this->__offset(24);
+        return $o != 0 ? $this->bb->getUlong($o + $this->bb_pos) : 0;
+    }
+
+    /// Trust domain / scope identifier this directed trust edge applies to;
+    /// empty = default global scope.
+    public function getSCOPE()
+    {
+        $o = $this->__offset(26);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startTRE(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(8);
+        $builder->StartObject(12);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return TRE
      */
-    public static function createTRE(FlatBufferBuilder $builder, $EDGE_ID, $TRUSTER_ID, $TRUSTEE_ID, $WEIGHT, $UPDATED_AT, $DELETED, $PROVIDER_PEER_ID, $PROVIDER_SIGNATURE)
+    public static function createTRE(FlatBufferBuilder $builder, $EDGE_ID, $TRUSTER_ID, $TRUSTEE_ID, $WEIGHT, $UPDATED_AT, $DELETED, $PROVIDER_PEER_ID, $PROVIDER_SIGNATURE, $SIGNATURE_ALGORITHM, $EXPIRES_AT_MS, $REVISION_SEQ, $SCOPE)
     {
-        $builder->startObject(8);
+        $builder->startObject(12);
         self::addEDGE_ID($builder, $EDGE_ID);
         self::addTRUSTER_ID($builder, $TRUSTER_ID);
         self::addTRUSTEE_ID($builder, $TRUSTEE_ID);
@@ -156,6 +211,10 @@ class TRE extends Table
         self::addDELETED($builder, $DELETED);
         self::addPROVIDER_PEER_ID($builder, $PROVIDER_PEER_ID);
         self::addPROVIDER_SIGNATURE($builder, $PROVIDER_SIGNATURE);
+        self::addSIGNATURE_ALGORITHM($builder, $SIGNATURE_ALGORITHM);
+        self::addEXPIRES_AT_MS($builder, $EXPIRES_AT_MS);
+        self::addREVISION_SEQ($builder, $REVISION_SEQ);
+        self::addSCOPE($builder, $SCOPE);
         $o = $builder->endObject();
         $builder->required($o, 6);  // TRUSTER_ID
         $builder->required($o, 8);  // TRUSTEE_ID
@@ -264,6 +323,46 @@ class TRE extends Table
     public static function startPROVIDER_SIGNATUREVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(1, $numElems, 1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSIGNATURE_ALGORITHM(FlatBufferBuilder $builder, $SIGNATURE_ALGORITHM)
+    {
+        $builder->addOffsetX(8, $SIGNATURE_ALGORITHM, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param ulong
+     * @return void
+     */
+    public static function addEXPIRES_AT_MS(FlatBufferBuilder $builder, $EXPIRES_AT_MS)
+    {
+        $builder->addUlongX(9, $EXPIRES_AT_MS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param ulong
+     * @return void
+     */
+    public static function addREVISION_SEQ(FlatBufferBuilder $builder, $REVISION_SEQ)
+    {
+        $builder->addUlongX(10, $REVISION_SEQ, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSCOPE(FlatBufferBuilder $builder, $SCOPE)
+    {
+        $builder->addOffsetX(11, $SCOPE, 0);
     }
 
     /**

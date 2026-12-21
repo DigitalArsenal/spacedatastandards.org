@@ -146,22 +146,56 @@ class PNM extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Normative scope covered by `SIGNATURE`.
+    /// - Absent or `"cid-only"`: legacy announcement where `SIGNATURE` covers
+    ///   only `CID` and `TIMESTAMP_SIGNATURE` covers `PUBLISH_TIMESTAMP`.
+    /// - `"full-envelope-v1"`: `SIGNATURE` covers the full canonical envelope
+    ///   preimage `"SDN-PNM-ENVELOPE-V1\n" || JCS(object)` binding `FILE_ID`,
+    ///   `CID`, `MULTIFORMAT_ADDRESS`, `PUBLISH_TIMESTAMP`, `PUBLISHER_PEER_ID`,
+    ///   `EXPIRES_AT_MS`, `FILE_NAME`, `SIGNATURE_TYPE`, and `SIGNATURE_SCOPE`
+    ///   (exact IDL `UPPER_SNAKE_CASE` keys; empty strings and zero `EXPIRES_AT_MS`
+    ///   omitted; `SIGNATURE` and `TIMESTAMP_SIGNATURE` excluded). This defeats
+    ///   cross-field substitution / mix-and-match attacks across announcements.
+    public function getSIGNATURE_SCOPE()
+    {
+        $o = $this->__offset(22);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// libp2p peer ID of the publisher that issued this announcement.
+    public function getPUBLISHER_PEER_ID()
+    {
+        $o = $this->__offset(24);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Unix timestamp in milliseconds after which this announcement expires;
+    /// 0 = no expiry stated.
+    /**
+     * @return ulong
+     */
+    public function getEXPIRES_AT_MS()
+    {
+        $o = $this->__offset(26);
+        return $o != 0 ? $this->bb->getUlong($o + $this->bb_pos) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPNM(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(9);
+        $builder->StartObject(12);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return PNM
      */
-    public static function createPNM(FlatBufferBuilder $builder, $MULTIFORMAT_ADDRESS, $PUBLISH_TIMESTAMP, $CID, $FILE_NAME, $FILE_ID, $SIGNATURE, $TIMESTAMP_SIGNATURE, $SIGNATURE_TYPE, $TIMESTAMP_SIGNATURE_TYPE)
+    public static function createPNM(FlatBufferBuilder $builder, $MULTIFORMAT_ADDRESS, $PUBLISH_TIMESTAMP, $CID, $FILE_NAME, $FILE_ID, $SIGNATURE, $TIMESTAMP_SIGNATURE, $SIGNATURE_TYPE, $TIMESTAMP_SIGNATURE_TYPE, $SIGNATURE_SCOPE, $PUBLISHER_PEER_ID, $EXPIRES_AT_MS)
     {
-        $builder->startObject(9);
+        $builder->startObject(12);
         self::addMULTIFORMAT_ADDRESS($builder, $MULTIFORMAT_ADDRESS);
         self::addPUBLISH_TIMESTAMP($builder, $PUBLISH_TIMESTAMP);
         self::addCID($builder, $CID);
@@ -171,6 +205,9 @@ class PNM extends Table
         self::addTIMESTAMP_SIGNATURE($builder, $TIMESTAMP_SIGNATURE);
         self::addSIGNATURE_TYPE($builder, $SIGNATURE_TYPE);
         self::addTIMESTAMP_SIGNATURE_TYPE($builder, $TIMESTAMP_SIGNATURE_TYPE);
+        self::addSIGNATURE_SCOPE($builder, $SIGNATURE_SCOPE);
+        self::addPUBLISHER_PEER_ID($builder, $PUBLISHER_PEER_ID);
+        self::addEXPIRES_AT_MS($builder, $EXPIRES_AT_MS);
         $o = $builder->endObject();
         return $o;
     }
@@ -263,6 +300,36 @@ class PNM extends Table
     public static function addTIMESTAMP_SIGNATURE_TYPE(FlatBufferBuilder $builder, $TIMESTAMP_SIGNATURE_TYPE)
     {
         $builder->addOffsetX(8, $TIMESTAMP_SIGNATURE_TYPE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSIGNATURE_SCOPE(FlatBufferBuilder $builder, $SIGNATURE_SCOPE)
+    {
+        $builder->addOffsetX(9, $SIGNATURE_SCOPE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addPUBLISHER_PEER_ID(FlatBufferBuilder $builder, $PUBLISHER_PEER_ID)
+    {
+        $builder->addOffsetX(10, $PUBLISHER_PEER_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param ulong
+     * @return void
+     */
+    public static function addEXPIRES_AT_MS(FlatBufferBuilder $builder, $EXPIRES_AT_MS)
+    {
+        $builder->addUlongX(11, $EXPIRES_AT_MS, 0);
     }
 
     /**

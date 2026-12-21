@@ -285,7 +285,12 @@
         "Fiat_Stripe",
         "Free",
         "UsageBased",
-        "Enterprise"
+        "Enterprise",
+        "Fiat_ApplePay",
+        "Fiat_GooglePay",
+        "Fiat_SamsungPay",
+        "Fiat_PayPal",
+        "Fiat_Card"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -321,6 +326,26 @@
         "Enterprise": {
           "value": 7,
           "description": "Enterprise/offline invoicing"
+        },
+        "Fiat_ApplePay": {
+          "value": 8,
+          "description": "Fiat payment via Apple Pay (strictly Gateway Token Mode)"
+        },
+        "Fiat_GooglePay": {
+          "value": 9,
+          "description": "Fiat payment via Google Pay (strictly Gateway Token Mode)"
+        },
+        "Fiat_SamsungPay": {
+          "value": 10,
+          "description": "Fiat payment via Samsung Pay (strictly Gateway Token Mode)"
+        },
+        "Fiat_PayPal": {
+          "value": 11,
+          "description": "Fiat payment via PayPal (strictly Gateway Token Mode)"
+        },
+        "Fiat_Card": {
+          "value": 12,
+          "description": "Fiat payment via tokenized payment card (strictly Gateway Token Mode)"
         }
       }
     },
@@ -1940,6 +1965,31 @@
             }
           },
           "x-flatbuffer-default": "ReplaceCurrent"
+        },
+        "SIGNATURE_ALGORITHM": {
+          "type": "string",
+          "description": "Signature algorithm that produced `SIGNATURE` (e.g., \"ed25519\", \"ml-dsa-65\").\nAbsent means ed25519 for legacy listings.",
+          "x-flatbuffer-type": "string"
+        },
+        "REVISION_SEQ": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Monotonically increasing revision sequence number for anti-rollback enforcement.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "REVOKED": {
+          "type": "boolean",
+          "description": "True when this listing revision explicitly revokes/delists the offering.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "REVOKED_AT_MS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Unix timestamp in milliseconds when the listing was revoked; 0 = not revoked.",
+          "x-flatbuffer-type": "uint64"
         }
       },
       "required": [

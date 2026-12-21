@@ -237,11 +237,11 @@ impl ::flatbuffers::SimpleToVerifyInSlice for qrpStatus {}
 pub const ENUM_MIN_QRP_FILTER_OP: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_QRP_FILTER_OP: i8 = 7;
+pub const ENUM_MAX_QRP_FILTER_OP: i8 = 8;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_QRP_FILTER_OP: [qrpFilterOp; 8] = [
+pub const ENUM_VALUES_QRP_FILTER_OP: [qrpFilterOp; 9] = [
     qrpFilterOp::Eq,
     qrpFilterOp::Ne,
     qrpFilterOp::Lt,
@@ -250,6 +250,7 @@ pub const ENUM_VALUES_QRP_FILTER_OP: [qrpFilterOp; 8] = [
     qrpFilterOp::Gte,
     qrpFilterOp::Contains,
     qrpFilterOp::In,
+    qrpFilterOp::Prefix,
 ];
 
 /// Comparison operator of a field filter. Append new values only; never
@@ -268,9 +269,11 @@ impl qrpFilterOp {
     pub const Gte: Self = Self(5);
     pub const Contains: Self = Self(6);
     pub const In: Self = Self(7);
+    /// Prefix match (e.g., binary routing-tag prefix lookup).
+    pub const Prefix: Self = Self(8);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 7;
+    pub const ENUM_MAX: i8 = 8;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::Eq,
         Self::Ne,
@@ -280,6 +283,7 @@ impl qrpFilterOp {
         Self::Gte,
         Self::Contains,
         Self::In,
+        Self::Prefix,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -293,6 +297,7 @@ impl qrpFilterOp {
             Self::Gte => Some("Gte"),
             Self::Contains => Some("Contains"),
             Self::In => Some("In"),
+            Self::Prefix => Some("Prefix"),
             _ => None,
         }
     }
@@ -1814,6 +1819,242 @@ impl QRPTableT {
     }
 }
 
+pub enum QRPRoutingTagOffset {}
+
+/// Authenticated binary routing entry for account/home-node discovery.
+/// Binds a binary lookup tag to a user-signed routing lease and home-node hints
+/// so backbone routers reject unauthenticated or hijacked shards and clients
+/// verify routing replies cryptographically.
+#[derive(Copy, Clone, PartialEq)]
+pub struct QRPRoutingTag<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for QRPRoutingTag<'a> {
+    type Inner = QRPRoutingTag<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> QRPRoutingTag<'a> {
+    pub const VT_TAG: ::flatbuffers::VOffsetT = 4;
+    pub const VT_LEASE_BYTES: ::flatbuffers::VOffsetT = 6;
+    pub const VT_HOME_NODE_EPM_CID: ::flatbuffers::VOffsetT = 8;
+    pub const VT_MULTIADDRS: ::flatbuffers::VOffsetT = 10;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        QRPRoutingTag { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args QRPRoutingTagArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<QRPRoutingTag<'bldr>> {
+        let mut builder = QRPRoutingTagBuilder::new(_fbb);
+        if let Some(x) = args.MULTIADDRS { builder.add_MULTIADDRS(x); }
+        if let Some(x) = args.HOME_NODE_EPM_CID { builder.add_HOME_NODE_EPM_CID(x); }
+        if let Some(x) = args.LEASE_BYTES { builder.add_LEASE_BYTES(x); }
+        if let Some(x) = args.TAG { builder.add_TAG(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> QRPRoutingTagT {
+        let TAG = self.TAG().map(|x| {
+            x.into_iter().collect()
+        });
+        let LEASE_BYTES = self.LEASE_BYTES().map(|x| {
+            x.into_iter().collect()
+        });
+        let HOME_NODE_EPM_CID = self.HOME_NODE_EPM_CID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let MULTIADDRS = self.MULTIADDRS().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
+        QRPRoutingTagT {
+            TAG,
+            LEASE_BYTES,
+            HOME_NODE_EPM_CID,
+            MULTIADDRS,
+        }
+    }
+
+    /// Binary routing tag or prefix (e.g., keyed/salted lookup tag bytes).
+    #[inline]
+    pub fn TAG(&self) -> Option<::flatbuffers::Vector<'a, u8>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, u8>>>(QRPRoutingTag::VT_TAG, None)}
+    }
+
+    /// User-signed routing lease bytes (`UserSignedRoutingLease`), verifiable
+    /// against the account's root `$EPM`.
+    #[inline]
+    pub fn LEASE_BYTES(&self) -> Option<::flatbuffers::Vector<'a, u8>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, u8>>>(QRPRoutingTag::VT_LEASE_BYTES, None)}
+    }
+
+    /// IPFS CID of the home node's signed `$EPM`.
+    #[inline]
+    pub fn HOME_NODE_EPM_CID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(QRPRoutingTag::VT_HOME_NODE_EPM_CID, None)}
+    }
+
+    /// Known libp2p multiaddresses for reaching the home node.
+    #[inline]
+    pub fn MULTIADDRS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(QRPRoutingTag::VT_MULTIADDRS, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for QRPRoutingTag<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("TAG", Self::VT_TAG, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("LEASE_BYTES", Self::VT_LEASE_BYTES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("HOME_NODE_EPM_CID", Self::VT_HOME_NODE_EPM_CID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("MULTIADDRS", Self::VT_MULTIADDRS, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct QRPRoutingTagArgs<'a> {
+    pub TAG: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
+    pub LEASE_BYTES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
+    pub HOME_NODE_EPM_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub MULTIADDRS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+}
+
+impl<'a> Default for QRPRoutingTagArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        QRPRoutingTagArgs {
+            TAG: None,
+            LEASE_BYTES: None,
+            HOME_NODE_EPM_CID: None,
+            MULTIADDRS: None,
+        }
+    }
+}
+
+pub struct QRPRoutingTagBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> QRPRoutingTagBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_TAG(&mut self, TAG: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , u8>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(QRPRoutingTag::VT_TAG, TAG);
+    }
+
+    #[inline]
+    pub fn add_LEASE_BYTES(&mut self, LEASE_BYTES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , u8>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(QRPRoutingTag::VT_LEASE_BYTES, LEASE_BYTES);
+    }
+
+    #[inline]
+    pub fn add_HOME_NODE_EPM_CID(&mut self, HOME_NODE_EPM_CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(QRPRoutingTag::VT_HOME_NODE_EPM_CID, HOME_NODE_EPM_CID);
+    }
+
+    #[inline]
+    pub fn add_MULTIADDRS(&mut self, MULTIADDRS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(QRPRoutingTag::VT_MULTIADDRS, MULTIADDRS);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> QRPRoutingTagBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        QRPRoutingTagBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<QRPRoutingTag<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for QRPRoutingTag<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("QRPRoutingTag");
+        ds.field("TAG", &self.TAG());
+        ds.field("LEASE_BYTES", &self.LEASE_BYTES());
+        ds.field("HOME_NODE_EPM_CID", &self.HOME_NODE_EPM_CID());
+        ds.field("MULTIADDRS", &self.MULTIADDRS());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct QRPRoutingTagT {
+    pub TAG: Option<alloc::vec::Vec<u8>>,
+    pub LEASE_BYTES: Option<alloc::vec::Vec<u8>>,
+    pub HOME_NODE_EPM_CID: Option<alloc::string::String>,
+    pub MULTIADDRS: Option<alloc::vec::Vec<alloc::string::String>>,
+}
+
+impl Default for QRPRoutingTagT {
+    fn default() -> Self {
+        Self {
+            TAG: None,
+            LEASE_BYTES: None,
+            HOME_NODE_EPM_CID: None,
+            MULTIADDRS: None,
+        }
+    }
+}
+
+impl QRPRoutingTagT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<QRPRoutingTag<'b>> {
+        let TAG = self.TAG.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let LEASE_BYTES = self.LEASE_BYTES.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let HOME_NODE_EPM_CID = self.HOME_NODE_EPM_CID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let MULTIADDRS = self.MULTIADDRS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
+        QRPRoutingTag::create(_fbb, &QRPRoutingTagArgs{
+            TAG,
+            LEASE_BYTES,
+            HOME_NODE_EPM_CID,
+            MULTIADDRS,
+        })
+    }
+}
+
 pub enum QRPOffset {}
 
 /// Query Page - request, page header or error frame.
@@ -1883,6 +2124,11 @@ impl<'a> QRP<'a> {
     pub const VT_BODY_REF_SIZE: ::flatbuffers::VOffsetT = 100;
     pub const VT_RESUME_CURSOR: ::flatbuffers::VOffsetT = 102;
     pub const VT_FOLLOW: ::flatbuffers::VOffsetT = 104;
+    pub const VT_ROUTING_TAGS: ::flatbuffers::VOffsetT = 106;
+    pub const VT_NONCE: ::flatbuffers::VOffsetT = 108;
+    pub const VT_EXPIRES_AT_MS: ::flatbuffers::VOffsetT = 110;
+    pub const VT_SIGNATURE_ALGORITHM: ::flatbuffers::VOffsetT = 112;
+    pub const VT_SIGNATURE: ::flatbuffers::VOffsetT = 114;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1895,6 +2141,7 @@ impl<'a> QRP<'a> {
         args: &'args QRPArgs<'args>
     ) -> ::flatbuffers::WIPOffset<QRP<'bldr>> {
         let mut builder = QRPBuilder::new(_fbb);
+        builder.add_EXPIRES_AT_MS(args.EXPIRES_AT_MS);
         builder.add_BODY_REF_SIZE(args.BODY_REF_SIZE);
         builder.add_BODY_REF_TOKEN(args.BODY_REF_TOKEN);
         builder.add_MAX_BYTES(args.MAX_BYTES);
@@ -1907,6 +2154,10 @@ impl<'a> QRP<'a> {
         builder.add_TOTAL_COUNT(args.TOTAL_COUNT);
         builder.add_TO_EPOCH_MS(args.TO_EPOCH_MS);
         builder.add_FROM_EPOCH_MS(args.FROM_EPOCH_MS);
+        if let Some(x) = args.SIGNATURE { builder.add_SIGNATURE(x); }
+        if let Some(x) = args.SIGNATURE_ALGORITHM { builder.add_SIGNATURE_ALGORITHM(x); }
+        if let Some(x) = args.NONCE { builder.add_NONCE(x); }
+        if let Some(x) = args.ROUTING_TAGS { builder.add_ROUTING_TAGS(x); }
         if let Some(x) = args.RESUME_CURSOR { builder.add_RESUME_CURSOR(x); }
         builder.add_MAX_ELAPSED_MS(args.MAX_ELAPSED_MS);
         if let Some(x) = args.TABLES { builder.add_TABLES(x); }
@@ -2047,6 +2298,19 @@ impl<'a> QRP<'a> {
             alloc::string::ToString::to_string(x)
         });
         let FOLLOW = self.FOLLOW();
+        let ROUTING_TAGS = self.ROUTING_TAGS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let NONCE = self.NONCE().map(|x| {
+            x.into_iter().collect()
+        });
+        let EXPIRES_AT_MS = self.EXPIRES_AT_MS();
+        let SIGNATURE_ALGORITHM = self.SIGNATURE_ALGORITHM().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SIGNATURE = self.SIGNATURE().map(|x| {
+            x.into_iter().collect()
+        });
         QRPT {
             KIND,
             STATUS,
@@ -2099,6 +2363,11 @@ impl<'a> QRP<'a> {
             BODY_REF_SIZE,
             RESUME_CURSOR,
             FOLLOW,
+            ROUTING_TAGS,
+            NONCE,
+            EXPIRES_AT_MS,
+            SIGNATURE_ALGORITHM,
+            SIGNATURE,
         }
     }
 
@@ -2561,6 +2830,53 @@ impl<'a> QRP<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<bool>(QRP::VT_FOLLOW, Some(false)).unwrap()}
     }
+
+    /// Authenticated binary routing tags and user-signed routing leases for
+    /// account/home-node lookup requests and signed routing replies.
+    #[inline]
+    pub fn ROUTING_TAGS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<QRPRoutingTag<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<QRPRoutingTag>>>>(QRP::VT_ROUTING_TAGS, None)}
+    }
+
+    /// Random anti-replay challenge nonce bound into `SIGNATURE`.
+    #[inline]
+    pub fn NONCE(&self) -> Option<::flatbuffers::Vector<'a, u8>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, u8>>>(QRP::VT_NONCE, None)}
+    }
+
+    /// Unix timestamp in milliseconds after which this signed frame expires;
+    /// 0 = no expiry stated.
+    #[inline]
+    pub fn EXPIRES_AT_MS(&self) -> u64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u64>(QRP::VT_EXPIRES_AT_MS, Some(0)).unwrap()}
+    }
+
+    /// Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+    #[inline]
+    pub fn SIGNATURE_ALGORITHM(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(QRP::VT_SIGNATURE_ALGORITHM, None)}
+    }
+
+    /// Cryptographic signature over the canonical QRP frame.
+    #[inline]
+    pub fn SIGNATURE(&self) -> Option<::flatbuffers::Vector<'a, u8>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, u8>>>(QRP::VT_SIGNATURE, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for QRP<'_> {
@@ -2620,6 +2936,11 @@ impl ::flatbuffers::Verifiable for QRP<'_> {
             .visit_field::<u64>("BODY_REF_SIZE", Self::VT_BODY_REF_SIZE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("RESUME_CURSOR", Self::VT_RESUME_CURSOR, false)?
             .visit_field::<bool>("FOLLOW", Self::VT_FOLLOW, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<QRPRoutingTag>>>>("ROUTING_TAGS", Self::VT_ROUTING_TAGS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("NONCE", Self::VT_NONCE, false)?
+            .visit_field::<u64>("EXPIRES_AT_MS", Self::VT_EXPIRES_AT_MS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SIGNATURE_ALGORITHM", Self::VT_SIGNATURE_ALGORITHM, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("SIGNATURE", Self::VT_SIGNATURE, false)?
             .finish();
         Ok(())
     }
@@ -2677,6 +2998,11 @@ pub struct QRPArgs<'a> {
     pub BODY_REF_SIZE: u64,
     pub RESUME_CURSOR: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub FOLLOW: bool,
+    pub ROUTING_TAGS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<QRPRoutingTag<'a>>>>>,
+    pub NONCE: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
+    pub EXPIRES_AT_MS: u64,
+    pub SIGNATURE_ALGORITHM: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SIGNATURE: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
 }
 
 impl<'a> Default for QRPArgs<'a> {
@@ -2734,6 +3060,11 @@ impl<'a> Default for QRPArgs<'a> {
             BODY_REF_SIZE: 0,
             RESUME_CURSOR: None,
             FOLLOW: false,
+            ROUTING_TAGS: None,
+            NONCE: None,
+            EXPIRES_AT_MS: 0,
+            SIGNATURE_ALGORITHM: None,
+            SIGNATURE: None,
         }
     }
 }
@@ -3000,6 +3331,31 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> QRPBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_ROUTING_TAGS(&mut self, ROUTING_TAGS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<QRPRoutingTag<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(QRP::VT_ROUTING_TAGS, ROUTING_TAGS);
+    }
+
+    #[inline]
+    pub fn add_NONCE(&mut self, NONCE: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , u8>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(QRP::VT_NONCE, NONCE);
+    }
+
+    #[inline]
+    pub fn add_EXPIRES_AT_MS(&mut self, EXPIRES_AT_MS: u64) {
+        self.fbb_.push_slot::<u64>(QRP::VT_EXPIRES_AT_MS, EXPIRES_AT_MS, 0);
+    }
+
+    #[inline]
+    pub fn add_SIGNATURE_ALGORITHM(&mut self, SIGNATURE_ALGORITHM: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(QRP::VT_SIGNATURE_ALGORITHM, SIGNATURE_ALGORITHM);
+    }
+
+    #[inline]
+    pub fn add_SIGNATURE(&mut self, SIGNATURE: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , u8>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(QRP::VT_SIGNATURE, SIGNATURE);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> QRPBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         QRPBuilder {
@@ -3069,6 +3425,11 @@ impl ::core::fmt::Debug for QRP<'_> {
         ds.field("BODY_REF_SIZE", &self.BODY_REF_SIZE());
         ds.field("RESUME_CURSOR", &self.RESUME_CURSOR());
         ds.field("FOLLOW", &self.FOLLOW());
+        ds.field("ROUTING_TAGS", &self.ROUTING_TAGS());
+        ds.field("NONCE", &self.NONCE());
+        ds.field("EXPIRES_AT_MS", &self.EXPIRES_AT_MS());
+        ds.field("SIGNATURE_ALGORITHM", &self.SIGNATURE_ALGORITHM());
+        ds.field("SIGNATURE", &self.SIGNATURE());
         ds.finish()
     }
 }
@@ -3127,6 +3488,11 @@ pub struct QRPT {
     pub BODY_REF_SIZE: u64,
     pub RESUME_CURSOR: Option<alloc::string::String>,
     pub FOLLOW: bool,
+    pub ROUTING_TAGS: Option<alloc::vec::Vec<QRPRoutingTagT>>,
+    pub NONCE: Option<alloc::vec::Vec<u8>>,
+    pub EXPIRES_AT_MS: u64,
+    pub SIGNATURE_ALGORITHM: Option<alloc::string::String>,
+    pub SIGNATURE: Option<alloc::vec::Vec<u8>>,
 }
 
 impl Default for QRPT {
@@ -3183,6 +3549,11 @@ impl Default for QRPT {
             BODY_REF_SIZE: 0,
             RESUME_CURSOR: None,
             FOLLOW: false,
+            ROUTING_TAGS: None,
+            NONCE: None,
+            EXPIRES_AT_MS: 0,
+            SIGNATURE_ALGORITHM: None,
+            SIGNATURE: None,
         }
     }
 }
@@ -3289,6 +3660,19 @@ impl QRPT {
             _fbb.create_string(x)
         });
         let FOLLOW = self.FOLLOW;
+        let ROUTING_TAGS = self.ROUTING_TAGS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let NONCE = self.NONCE.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let EXPIRES_AT_MS = self.EXPIRES_AT_MS;
+        let SIGNATURE_ALGORITHM = self.SIGNATURE_ALGORITHM.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SIGNATURE = self.SIGNATURE.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
         QRP::create(_fbb, &QRPArgs{
             KIND,
             STATUS,
@@ -3341,6 +3725,11 @@ impl QRPT {
             BODY_REF_SIZE,
             RESUME_CURSOR,
             FOLLOW,
+            ROUTING_TAGS,
+            NONCE,
+            EXPIRES_AT_MS,
+            SIGNATURE_ALGORITHM,
+            SIGNATURE,
         })
     }
 }

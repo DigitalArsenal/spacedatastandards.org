@@ -124,6 +124,32 @@ public final class PNM extends com.google.flatbuffers.Table {
   public String TIMESTAMP_SIGNATURE_TYPE() { int o = __offset(20); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer TIMESTAMP_SIGNATURE_TYPEAsByteBuffer() { return __vector_as_bytebuffer(20, 1); }
   public ByteBuffer TIMESTAMP_SIGNATURE_TYPEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 20, 1); }
+  /**
+   * Normative scope covered by `SIGNATURE`.
+   * - Absent or `"cid-only"`: legacy announcement where `SIGNATURE` covers
+   *   only `CID` and `TIMESTAMP_SIGNATURE` covers `PUBLISH_TIMESTAMP`.
+   * - `"full-envelope-v1"`: `SIGNATURE` covers the full canonical envelope
+   *   preimage `"SDN-PNM-ENVELOPE-V1\n" || JCS(object)` binding `FILE_ID`,
+   *   `CID`, `MULTIFORMAT_ADDRESS`, `PUBLISH_TIMESTAMP`, `PUBLISHER_PEER_ID`,
+   *   `EXPIRES_AT_MS`, `FILE_NAME`, `SIGNATURE_TYPE`, and `SIGNATURE_SCOPE`
+   *   (exact IDL `UPPER_SNAKE_CASE` keys; empty strings and zero `EXPIRES_AT_MS`
+   *   omitted; `SIGNATURE` and `TIMESTAMP_SIGNATURE` excluded). This defeats
+   *   cross-field substitution / mix-and-match attacks across announcements.
+   */
+  public String SIGNATURE_SCOPE() { int o = __offset(22); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SIGNATURE_SCOPEAsByteBuffer() { return __vector_as_bytebuffer(22, 1); }
+  public ByteBuffer SIGNATURE_SCOPEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 22, 1); }
+  /**
+   * libp2p peer ID of the publisher that issued this announcement.
+   */
+  public String PUBLISHER_PEER_ID() { int o = __offset(24); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer PUBLISHER_PEER_IDAsByteBuffer() { return __vector_as_bytebuffer(24, 1); }
+  public ByteBuffer PUBLISHER_PEER_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 24, 1); }
+  /**
+   * Unix timestamp in milliseconds after which this announcement expires;
+   * 0 = no expiry stated.
+   */
+  public long EXPIRES_AT_MS() { int o = __offset(26); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
 
   public static int createPNM(FlatBufferBuilder builder,
       int MULTIFORMAT_ADDRESSOffset,
@@ -134,8 +160,14 @@ public final class PNM extends com.google.flatbuffers.Table {
       int SIGNATUREOffset,
       int TIMESTAMP_SIGNATUREOffset,
       int SIGNATURE_TYPEOffset,
-      int TIMESTAMP_SIGNATURE_TYPEOffset) {
-    builder.startTable(9);
+      int TIMESTAMP_SIGNATURE_TYPEOffset,
+      int SIGNATURE_SCOPEOffset,
+      int PUBLISHER_PEER_IDOffset,
+      long EXPIRES_AT_MS) {
+    builder.startTable(12);
+    PNM.addExpiresAtMs(builder, EXPIRES_AT_MS);
+    PNM.addPublisherPeerId(builder, PUBLISHER_PEER_IDOffset);
+    PNM.addSignatureScope(builder, SIGNATURE_SCOPEOffset);
     PNM.addTimestampSignatureType(builder, TIMESTAMP_SIGNATURE_TYPEOffset);
     PNM.addSignatureType(builder, SIGNATURE_TYPEOffset);
     PNM.addTimestampSignature(builder, TIMESTAMP_SIGNATUREOffset);
@@ -148,7 +180,7 @@ public final class PNM extends com.google.flatbuffers.Table {
     return PNM.endPNM(builder);
   }
 
-  public static void startPNM(FlatBufferBuilder builder) { builder.startTable(9); }
+  public static void startPNM(FlatBufferBuilder builder) { builder.startTable(12); }
   public static void addMultiformatAddress(FlatBufferBuilder builder, int MULTIFORMAT_ADDRESSOffset) { builder.addOffset(0, MULTIFORMAT_ADDRESSOffset, 0); }
   public static void addPublishTimestamp(FlatBufferBuilder builder, int PUBLISH_TIMESTAMPOffset) { builder.addOffset(1, PUBLISH_TIMESTAMPOffset, 0); }
   public static void addCid(FlatBufferBuilder builder, int CIDOffset) { builder.addOffset(2, CIDOffset, 0); }
@@ -158,6 +190,9 @@ public final class PNM extends com.google.flatbuffers.Table {
   public static void addTimestampSignature(FlatBufferBuilder builder, int TIMESTAMP_SIGNATUREOffset) { builder.addOffset(6, TIMESTAMP_SIGNATUREOffset, 0); }
   public static void addSignatureType(FlatBufferBuilder builder, int SIGNATURE_TYPEOffset) { builder.addOffset(7, SIGNATURE_TYPEOffset, 0); }
   public static void addTimestampSignatureType(FlatBufferBuilder builder, int TIMESTAMP_SIGNATURE_TYPEOffset) { builder.addOffset(8, TIMESTAMP_SIGNATURE_TYPEOffset, 0); }
+  public static void addSignatureScope(FlatBufferBuilder builder, int SIGNATURE_SCOPEOffset) { builder.addOffset(9, SIGNATURE_SCOPEOffset, 0); }
+  public static void addPublisherPeerId(FlatBufferBuilder builder, int PUBLISHER_PEER_IDOffset) { builder.addOffset(10, PUBLISHER_PEER_IDOffset, 0); }
+  public static void addExpiresAtMs(FlatBufferBuilder builder, long EXPIRES_AT_MS) { builder.addLong(11, EXPIRES_AT_MS, 0L); }
   public static int endPNM(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

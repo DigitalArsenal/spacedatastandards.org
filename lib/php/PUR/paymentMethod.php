@@ -20,6 +20,16 @@ class paymentMethod
     const UsageBased = 6;
     /// Enterprise/offline invoicing
     const Enterprise = 7;
+    /// Fiat payment via Apple Pay (strictly Gateway Token Mode)
+    const Fiat_ApplePay = 8;
+    /// Fiat payment via Google Pay (strictly Gateway Token Mode)
+    const Fiat_GooglePay = 9;
+    /// Fiat payment via Samsung Pay (strictly Gateway Token Mode)
+    const Fiat_SamsungPay = 10;
+    /// Fiat payment via PayPal (strictly Gateway Token Mode)
+    const Fiat_PayPal = 11;
+    /// Fiat payment via tokenized payment card (strictly Gateway Token Mode)
+    const Fiat_Card = 12;
 
     private static $names = array(
         paymentMethod::Crypto_ETH=>"Crypto_ETH",
@@ -30,6 +40,11 @@ class paymentMethod
         paymentMethod::Free=>"Free",
         paymentMethod::UsageBased=>"UsageBased",
         paymentMethod::Enterprise=>"Enterprise",
+        paymentMethod::Fiat_ApplePay=>"Fiat_ApplePay",
+        paymentMethod::Fiat_GooglePay=>"Fiat_GooglePay",
+        paymentMethod::Fiat_SamsungPay=>"Fiat_SamsungPay",
+        paymentMethod::Fiat_PayPal=>"Fiat_PayPal",
+        paymentMethod::Fiat_Card=>"Fiat_Card",
     );
 
     public static function Name($e)

@@ -75,8 +75,24 @@ PINNED_BYTES():bigint {
   return offset ? this.bb!.readUint64(this.bb_pos + offset) : BigInt('0');
 }
 
+/**
+ * Optional pin time-to-live in seconds; 0 = no automatic expiry.
+ */
+TTL_SECONDS():bigint {
+  const offset = this.bb!.__offset(this.bb_pos, 16);
+  return offset ? this.bb!.readUint64(this.bb_pos + offset) : BigInt('0');
+}
+
+/**
+ * Optional maximum pinned byte quota for this rule; 0 = unbounded.
+ */
+MAX_BYTES():bigint {
+  const offset = this.bb!.__offset(this.bb_pos, 18);
+  return offset ? this.bb!.readUint64(this.bb_pos + offset) : BigInt('0');
+}
+
 static startPINRule(builder:flatbuffers.Builder) {
-  builder.startObject(6);
+  builder.startObject(8);
 }
 
 static addClass(builder:flatbuffers.Builder, CLASS:pinClass) {
@@ -103,12 +119,20 @@ static addPinnedBytes(builder:flatbuffers.Builder, PINNED_BYTES:bigint) {
   builder.addFieldInt64(5, PINNED_BYTES, BigInt('0'));
 }
 
+static addTtlSeconds(builder:flatbuffers.Builder, TTL_SECONDS:bigint) {
+  builder.addFieldInt64(6, TTL_SECONDS, BigInt('0'));
+}
+
+static addMaxBytes(builder:flatbuffers.Builder, MAX_BYTES:bigint) {
+  builder.addFieldInt64(7, MAX_BYTES, BigInt('0'));
+}
+
 static endPINRule(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createPINRule(builder:flatbuffers.Builder, CLASS:pinClass, FEEDOffset:flatbuffers.Offset, ENABLED:boolean, LOCKED:boolean, PINNED_ROOTS:bigint, PINNED_BYTES:bigint):flatbuffers.Offset {
+static createPINRule(builder:flatbuffers.Builder, CLASS:pinClass, FEEDOffset:flatbuffers.Offset, ENABLED:boolean, LOCKED:boolean, PINNED_ROOTS:bigint, PINNED_BYTES:bigint, TTL_SECONDS:bigint, MAX_BYTES:bigint):flatbuffers.Offset {
   PINRule.startPINRule(builder);
   PINRule.addClass(builder, CLASS);
   PINRule.addFeed(builder, FEEDOffset);
@@ -116,6 +140,8 @@ static createPINRule(builder:flatbuffers.Builder, CLASS:pinClass, FEEDOffset:fla
   PINRule.addLocked(builder, LOCKED);
   PINRule.addPinnedRoots(builder, PINNED_ROOTS);
   PINRule.addPinnedBytes(builder, PINNED_BYTES);
+  PINRule.addTtlSeconds(builder, TTL_SECONDS);
+  PINRule.addMaxBytes(builder, MAX_BYTES);
   return PINRule.endPINRule(builder);
 }
 
@@ -126,7 +152,9 @@ unpack(): PINRuleT {
     this.ENABLED(),
     this.LOCKED(),
     this.PINNED_ROOTS(),
-    this.PINNED_BYTES()
+    this.PINNED_BYTES(),
+    this.TTL_SECONDS(),
+    this.MAX_BYTES()
   );
 }
 
@@ -138,6 +166,8 @@ unpackTo(_o: PINRuleT): void {
   _o.LOCKED = this.LOCKED();
   _o.PINNED_ROOTS = this.PINNED_ROOTS();
   _o.PINNED_BYTES = this.PINNED_BYTES();
+  _o.TTL_SECONDS = this.TTL_SECONDS();
+  _o.MAX_BYTES = this.MAX_BYTES();
 }
 }
 
@@ -148,7 +178,9 @@ constructor(
   public ENABLED: boolean = false,
   public LOCKED: boolean = false,
   public PINNED_ROOTS: bigint = BigInt('0'),
-  public PINNED_BYTES: bigint = BigInt('0')
+  public PINNED_BYTES: bigint = BigInt('0'),
+  public TTL_SECONDS: bigint = BigInt('0'),
+  public MAX_BYTES: bigint = BigInt('0')
 ){}
 
 
@@ -161,7 +193,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.ENABLED,
     this.LOCKED,
     this.PINNED_ROOTS,
-    this.PINNED_BYTES
+    this.PINNED_BYTES,
+    this.TTL_SECONDS,
+    this.MAX_BYTES
   );
 }
 }

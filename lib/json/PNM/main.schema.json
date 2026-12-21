@@ -40,6 +40,18 @@
         "TIMESTAMP_SIGNATURE_TYPE" : {
                 "type" : "string",
                 "description" : "Type of Cryptographic Signature Used for Timestamp\nSpecifies the type of cryptographic signature used for the TIMESTAMP_SIGNATURE field, indicating the specific blockchain technology, such as Ethereum or BTC.\nTakes the same post-quantum identifiers as SIGNATURE_TYPE."
+              },
+        "SIGNATURE_SCOPE" : {
+                "type" : "string",
+                "description" : "Normative scope covered by `SIGNATURE`.\n- Absent or `\"cid-only\"`: legacy announcement where `SIGNATURE` covers\nonly `CID` and `TIMESTAMP_SIGNATURE` covers `PUBLISH_TIMESTAMP`.\n- `\"full-envelope-v1\"`: `SIGNATURE` covers the full canonical envelope\npreimage `\"SDN-PNM-ENVELOPE-V1\\n\" || JCS(object)` binding `FILE_ID`,\n`CID`, `MULTIFORMAT_ADDRESS`, `PUBLISH_TIMESTAMP`, `PUBLISHER_PEER_ID`,\n`EXPIRES_AT_MS`, `FILE_NAME`, `SIGNATURE_TYPE`, and `SIGNATURE_SCOPE`\n(exact IDL `UPPER_SNAKE_CASE` keys; empty strings and zero `EXPIRES_AT_MS`\nomitted; `SIGNATURE` and `TIMESTAMP_SIGNATURE` excluded). This defeats\ncross-field substitution / mix-and-match attacks across announcements."
+              },
+        "PUBLISHER_PEER_ID" : {
+                "type" : "string",
+                "description" : "libp2p peer ID of the publisher that issued this announcement."
+              },
+        "EXPIRES_AT_MS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Unix timestamp in milliseconds after which this announcement expires;\n0 = no expiry stated."
               }
       },
       "additionalProperties" : false

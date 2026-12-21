@@ -697,8 +697,296 @@ func (rcv *ACL) FieldStreamPolicy(obj *GrantFieldStreamPolicy) *GrantFieldStream
 }
 
 /// Field-level stream policy bound to this grant
+/// Payment gateway / processor identifier for Gateway Token Mode fiat settlement.
+func (rcv *ACL) PAYMENT_PROVIDER_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(66))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *ACL) PaymentProviderId() []byte {
+	return rcv.PAYMENT_PROVIDER_ID()
+}
+
+/// Payment gateway / processor identifier for Gateway Token Mode fiat settlement.
+/// Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+/// Absent means ed25519 for legacy grants.
+func (rcv *ACL) SIGNATURE_ALGORITHM() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(68))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *ACL) SignatureAlgorithm() []byte {
+	return rcv.SIGNATURE_ALGORITHM()
+}
+
+/// Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+/// Absent means ed25519 for legacy grants.
+/// Monotonically increasing revision sequence number for anti-rollback enforcement.
+func (rcv *ACL) REVISION_SEQ() uint64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(70))
+	if o != 0 {
+		return rcv._tab.GetUint64(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *ACL) RevisionSeq() uint64 {
+	return rcv.REVISION_SEQ()
+}
+
+/// Monotonically increasing revision sequence number for anti-rollback enforcement.
+func (rcv *ACL) MutateREVISION_SEQ(n uint64) bool {
+	return rcv._tab.MutateUint64Slot(70, n)
+}
+
+func (rcv *ACL) MutateRevisionSeq(n uint64) bool {
+	return rcv.MutateREVISION_SEQ(n)
+}
+
+/// Unix timestamp in milliseconds when this grant was revoked; 0 = not revoked.
+func (rcv *ACL) REVOKED_AT_MS() uint64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(72))
+	if o != 0 {
+		return rcv._tab.GetUint64(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *ACL) RevokedAtMs() uint64 {
+	return rcv.REVOKED_AT_MS()
+}
+
+/// Unix timestamp in milliseconds when this grant was revoked; 0 = not revoked.
+func (rcv *ACL) MutateREVOKED_AT_MS(n uint64) bool {
+	return rcv._tab.MutateUint64Slot(72, n)
+}
+
+func (rcv *ACL) MutateRevokedAtMs(n uint64) bool {
+	return rcv.MutateREVOKED_AT_MS(n)
+}
+
+/// Explicit-status guard defeating the fail-open FlatBuffers vtable default
+/// `STATUS: grantLifecycleStatus = Active` (ordinal 0). Stage-1 verifiers
+/// MUST require `STATUS_EXPLICIT == true` before honoring `STATUS == Active`;
+/// any record with `STATUS_EXPLICIT == false` (absent or unset) MUST fail closed.
+func (rcv *ACL) STATUS_EXPLICIT() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(74))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *ACL) StatusExplicit() bool {
+	return rcv.STATUS_EXPLICIT()
+}
+
+/// Explicit-status guard defeating the fail-open FlatBuffers vtable default
+/// `STATUS: grantLifecycleStatus = Active` (ordinal 0). Stage-1 verifiers
+/// MUST require `STATUS_EXPLICIT == true` before honoring `STATUS == Active`;
+/// any record with `STATUS_EXPLICIT == false` (absent or unset) MUST fail closed.
+func (rcv *ACL) MutateSTATUS_EXPLICIT(n bool) bool {
+	return rcv._tab.MutateBoolSlot(74, n)
+}
+
+func (rcv *ACL) MutateStatusExplicit(n bool) bool {
+	return rcv.MutateSTATUS_EXPLICIT(n)
+}
+
+/// Unique identifier of an organization pre-enrollment / seat invite claim.
+func (rcv *ACL) INVITE_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(76))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *ACL) InviteId() []byte {
+	return rcv.INVITE_ID()
+}
+
+/// Unique identifier of an organization pre-enrollment / seat invite claim.
+/// Single-use high-entropy invite nonce (no raw or unsalted email hashes).
+func (rcv *ACL) INVITE_NONCE() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(78))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *ACL) InviteNonce() []byte {
+	return rcv.INVITE_NONCE()
+}
+
+/// Single-use high-entropy invite nonce (no raw or unsalted email hashes).
+/// Organization admin signature over the invite commitment (`INVITE_ID`,
+/// `INVITE_NONCE`, `GROUP_ID`, `SEAT_LIMIT`, `EXPIRES_AT`, `REVISION_SEQ`).
+func (rcv *ACL) ORG_INVITE_SIGNATURE(j int) byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(80))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.GetByte(a + flatbuffers.UOffsetT(j*1))
+	}
+	return 0
+}
+
+func (rcv *ACL) OrgInviteSignature(j int) byte {
+	return rcv.ORG_INVITE_SIGNATURE(j)
+}
+
+func (rcv *ACL) ORG_INVITE_SIGNATURELength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(80))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *ACL) OrgInviteSignatureLength() int {
+	return rcv.ORG_INVITE_SIGNATURELength()
+}
+
+func (rcv *ACL) ORG_INVITE_SIGNATUREBytes() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(80))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *ACL) OrgInviteSignatureBytes() []byte {
+	return rcv.ORG_INVITE_SIGNATUREBytes()
+}
+
+/// Organization admin signature over the invite commitment (`INVITE_ID`,
+/// `INVITE_NONCE`, `GROUP_ID`, `SEAT_LIMIT`, `EXPIRES_AT`, `REVISION_SEQ`).
+func (rcv *ACL) MutateORG_INVITE_SIGNATURE(j int, n byte) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(80))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateByte(a+flatbuffers.UOffsetT(j*1), n)
+	}
+	return false
+}
+
+func (rcv *ACL) MutateOrgInviteSignature(j int, n byte) bool {
+	return rcv.MutateORG_INVITE_SIGNATURE(j, n)
+}
+
+/// IPFS CID of the claimant user's signed `$EPM` claiming the invite.
+func (rcv *ACL) CLAIMANT_EPM_CID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(82))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *ACL) ClaimantEpmCid() []byte {
+	return rcv.CLAIMANT_EPM_CID()
+}
+
+/// IPFS CID of the claimant user's signed `$EPM` claiming the invite.
+/// Claimant's counter-signature binding `CLAIMANT_EPM_CID` to `INVITE_ID`
+/// and `INVITE_NONCE` (completes the double-signed pre-enrollment claim).
+func (rcv *ACL) CLAIMANT_SIGNATURE(j int) byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(84))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.GetByte(a + flatbuffers.UOffsetT(j*1))
+	}
+	return 0
+}
+
+func (rcv *ACL) ClaimantSignature(j int) byte {
+	return rcv.CLAIMANT_SIGNATURE(j)
+}
+
+func (rcv *ACL) CLAIMANT_SIGNATURELength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(84))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *ACL) ClaimantSignatureLength() int {
+	return rcv.CLAIMANT_SIGNATURELength()
+}
+
+func (rcv *ACL) CLAIMANT_SIGNATUREBytes() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(84))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *ACL) ClaimantSignatureBytes() []byte {
+	return rcv.CLAIMANT_SIGNATUREBytes()
+}
+
+/// Claimant's counter-signature binding `CLAIMANT_EPM_CID` to `INVITE_ID`
+/// and `INVITE_NONCE` (completes the double-signed pre-enrollment claim).
+func (rcv *ACL) MutateCLAIMANT_SIGNATURE(j int, n byte) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(84))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateByte(a+flatbuffers.UOffsetT(j*1), n)
+	}
+	return false
+}
+
+func (rcv *ACL) MutateClaimantSignature(j int, n byte) bool {
+	return rcv.MutateCLAIMANT_SIGNATURE(j, n)
+}
+
+/// Target hierarchical org group identifier (`$OGR.GROUP_ID`) bound to this grant.
+func (rcv *ACL) GROUP_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(86))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *ACL) GroupId() []byte {
+	return rcv.GROUP_ID()
+}
+
+/// Target hierarchical org group identifier (`$OGR.GROUP_ID`) bound to this grant.
+/// Maximum concurrent seat allocation authorized by this grant; 0 = single/unspecified.
+func (rcv *ACL) SEAT_LIMIT() uint32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(88))
+	if o != 0 {
+		return rcv._tab.GetUint32(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *ACL) SeatLimit() uint32 {
+	return rcv.SEAT_LIMIT()
+}
+
+/// Maximum concurrent seat allocation authorized by this grant; 0 = single/unspecified.
+func (rcv *ACL) MutateSEAT_LIMIT(n uint32) bool {
+	return rcv._tab.MutateUint32Slot(88, n)
+}
+
+func (rcv *ACL) MutateSeatLimit(n uint32) bool {
+	return rcv.MutateSEAT_LIMIT(n)
+}
+
 func ACLStart(builder *flatbuffers.Builder) {
-	builder.StartObject(31)
+	builder.StartObject(43)
 }
 func ACLAddGRANT_ID(builder *flatbuffers.Builder, GRANT_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(GRANT_ID), 0)
@@ -897,6 +1185,90 @@ func ACLAddFIELD_STREAM_POLICY(builder *flatbuffers.Builder, FIELD_STREAM_POLICY
 }
 func ACLAddFieldStreamPolicy(builder *flatbuffers.Builder, FIELD_STREAM_POLICY flatbuffers.UOffsetT) {
 	ACLAddFIELD_STREAM_POLICY(builder, FIELD_STREAM_POLICY)
+}
+func ACLAddPAYMENT_PROVIDER_ID(builder *flatbuffers.Builder, PAYMENT_PROVIDER_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(31, flatbuffers.UOffsetT(PAYMENT_PROVIDER_ID), 0)
+}
+func ACLAddPaymentProviderId(builder *flatbuffers.Builder, PAYMENT_PROVIDER_ID flatbuffers.UOffsetT) {
+	ACLAddPAYMENT_PROVIDER_ID(builder, PAYMENT_PROVIDER_ID)
+}
+func ACLAddSIGNATURE_ALGORITHM(builder *flatbuffers.Builder, SIGNATURE_ALGORITHM flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(32, flatbuffers.UOffsetT(SIGNATURE_ALGORITHM), 0)
+}
+func ACLAddSignatureAlgorithm(builder *flatbuffers.Builder, SIGNATURE_ALGORITHM flatbuffers.UOffsetT) {
+	ACLAddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHM)
+}
+func ACLAddREVISION_SEQ(builder *flatbuffers.Builder, REVISION_SEQ uint64) {
+	builder.PrependUint64Slot(33, REVISION_SEQ, 0)
+}
+func ACLAddRevisionSeq(builder *flatbuffers.Builder, REVISION_SEQ uint64) {
+	ACLAddREVISION_SEQ(builder, REVISION_SEQ)
+}
+func ACLAddREVOKED_AT_MS(builder *flatbuffers.Builder, REVOKED_AT_MS uint64) {
+	builder.PrependUint64Slot(34, REVOKED_AT_MS, 0)
+}
+func ACLAddRevokedAtMs(builder *flatbuffers.Builder, REVOKED_AT_MS uint64) {
+	ACLAddREVOKED_AT_MS(builder, REVOKED_AT_MS)
+}
+func ACLAddSTATUS_EXPLICIT(builder *flatbuffers.Builder, STATUS_EXPLICIT bool) {
+	builder.PrependBoolSlot(35, STATUS_EXPLICIT, false)
+}
+func ACLAddStatusExplicit(builder *flatbuffers.Builder, STATUS_EXPLICIT bool) {
+	ACLAddSTATUS_EXPLICIT(builder, STATUS_EXPLICIT)
+}
+func ACLAddINVITE_ID(builder *flatbuffers.Builder, INVITE_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(36, flatbuffers.UOffsetT(INVITE_ID), 0)
+}
+func ACLAddInviteId(builder *flatbuffers.Builder, INVITE_ID flatbuffers.UOffsetT) {
+	ACLAddINVITE_ID(builder, INVITE_ID)
+}
+func ACLAddINVITE_NONCE(builder *flatbuffers.Builder, INVITE_NONCE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(37, flatbuffers.UOffsetT(INVITE_NONCE), 0)
+}
+func ACLAddInviteNonce(builder *flatbuffers.Builder, INVITE_NONCE flatbuffers.UOffsetT) {
+	ACLAddINVITE_NONCE(builder, INVITE_NONCE)
+}
+func ACLAddORG_INVITE_SIGNATURE(builder *flatbuffers.Builder, ORG_INVITE_SIGNATURE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(38, flatbuffers.UOffsetT(ORG_INVITE_SIGNATURE), 0)
+}
+func ACLAddOrgInviteSignature(builder *flatbuffers.Builder, ORG_INVITE_SIGNATURE flatbuffers.UOffsetT) {
+	ACLAddORG_INVITE_SIGNATURE(builder, ORG_INVITE_SIGNATURE)
+}
+func ACLStartORG_INVITE_SIGNATUREVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(1, numElems, 1)
+}
+func ACLStartOrgInviteSignatureVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return ACLStartORG_INVITE_SIGNATUREVector(builder, numElems)
+}
+func ACLAddCLAIMANT_EPM_CID(builder *flatbuffers.Builder, CLAIMANT_EPM_CID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(39, flatbuffers.UOffsetT(CLAIMANT_EPM_CID), 0)
+}
+func ACLAddClaimantEpmCid(builder *flatbuffers.Builder, CLAIMANT_EPM_CID flatbuffers.UOffsetT) {
+	ACLAddCLAIMANT_EPM_CID(builder, CLAIMANT_EPM_CID)
+}
+func ACLAddCLAIMANT_SIGNATURE(builder *flatbuffers.Builder, CLAIMANT_SIGNATURE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(40, flatbuffers.UOffsetT(CLAIMANT_SIGNATURE), 0)
+}
+func ACLAddClaimantSignature(builder *flatbuffers.Builder, CLAIMANT_SIGNATURE flatbuffers.UOffsetT) {
+	ACLAddCLAIMANT_SIGNATURE(builder, CLAIMANT_SIGNATURE)
+}
+func ACLStartCLAIMANT_SIGNATUREVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(1, numElems, 1)
+}
+func ACLStartClaimantSignatureVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return ACLStartCLAIMANT_SIGNATUREVector(builder, numElems)
+}
+func ACLAddGROUP_ID(builder *flatbuffers.Builder, GROUP_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(41, flatbuffers.UOffsetT(GROUP_ID), 0)
+}
+func ACLAddGroupId(builder *flatbuffers.Builder, GROUP_ID flatbuffers.UOffsetT) {
+	ACLAddGROUP_ID(builder, GROUP_ID)
+}
+func ACLAddSEAT_LIMIT(builder *flatbuffers.Builder, SEAT_LIMIT uint32) {
+	builder.PrependUint32Slot(42, SEAT_LIMIT, 0)
+}
+func ACLAddSeatLimit(builder *flatbuffers.Builder, SEAT_LIMIT uint32) {
+	ACLAddSEAT_LIMIT(builder, SEAT_LIMIT)
 }
 func ACLEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

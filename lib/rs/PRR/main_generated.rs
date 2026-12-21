@@ -6,16 +6,18 @@ extern crate alloc;
 pub const ENUM_MIN_PEER_REGISTRY_TRUST_CATEGORY: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_PEER_REGISTRY_TRUST_CATEGORY: i8 = 4;
+pub const ENUM_MAX_PEER_REGISTRY_TRUST_CATEGORY: i8 = 6;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_PEER_REGISTRY_TRUST_CATEGORY: [peerRegistryTrustCategory; 5] = [
+pub const ENUM_VALUES_PEER_REGISTRY_TRUST_CATEGORY: [peerRegistryTrustCategory; 7] = [
     peerRegistryTrustCategory::Untrusted,
     peerRegistryTrustCategory::Limited,
     peerRegistryTrustCategory::Standard,
     peerRegistryTrustCategory::Trusted,
     peerRegistryTrustCategory::Admin,
+    peerRegistryTrustCategory::Ultimate,
+    peerRegistryTrustCategory::Never,
 ];
 
 /// Peer Registry Record - Durable trusted-peer registry state for an SDN node.
@@ -23,6 +25,14 @@ pub const ENUM_VALUES_PEER_REGISTRY_TRUST_CATEGORY: [peerRegistryTrustCategory; 
 /// PRR records describe one libp2p peer entry in a node's local peer registry.
 /// The current registry is a projection over the latest PRR records by PEER_ID,
 /// with deleted records acting as tombstones.
+/// Trust category assigned to a peer in the local peer registry.
+/// ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+/// Ordinals 0..4 align with PGP ownertrust: Untrusted (0 / Unknown), Limited
+/// (1 / Marginal), Standard (2), Trusted (3 / Full), Admin (4). Ultimate (5)
+/// represents root/node/hardware-attested Tier 5 trust, and Never (6)
+/// represents explicit fail-closed distrust (hard veto). Producers mapping
+/// internal negative sentinels (such as -1 for Never) MUST serialize Never as
+/// ordinal 6 and NEVER write out-of-domain ordinals into `TRUST_LEVEL`.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
 #[repr(transparent)]
 pub struct peerRegistryTrustCategory(pub i8);
@@ -34,15 +44,21 @@ impl peerRegistryTrustCategory {
     pub const Standard: Self = Self(2);
     pub const Trusted: Self = Self(3);
     pub const Admin: Self = Self(4);
+    /// Ultimate/root trust (node's own identity or hardware-attested Tier 5).
+    pub const Ultimate: Self = Self(5);
+    /// Deliberate explicit distrust (PGP ownertrust "n"): hard fail-closed veto.
+    pub const Never: Self = Self(6);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 4;
+    pub const ENUM_MAX: i8 = 6;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::Untrusted,
         Self::Limited,
         Self::Standard,
         Self::Trusted,
         Self::Admin,
+        Self::Ultimate,
+        Self::Never,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -53,6 +69,8 @@ impl peerRegistryTrustCategory {
             Self::Standard => Some("Standard"),
             Self::Trusted => Some("Trusted"),
             Self::Admin => Some("Admin"),
+            Self::Ultimate => Some("Ultimate"),
+            Self::Never => Some("Never"),
             _ => None,
         }
     }

@@ -68,6 +68,18 @@ public struct ACL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let PROVIDER_PEER_ID: VOffset = 60
     static let GRANT_RESPONSE_BASE64: VOffset = 62
     static let FIELD_STREAM_POLICY: VOffset = 64
+    static let PAYMENT_PROVIDER_ID: VOffset = 66
+    static let SIGNATURE_ALGORITHM: VOffset = 68
+    static let REVISION_SEQ: VOffset = 70
+    static let REVOKED_AT_MS: VOffset = 72
+    static let STATUS_EXPLICIT: VOffset = 74
+    static let INVITE_ID: VOffset = 76
+    static let INVITE_NONCE: VOffset = 78
+    static let ORG_INVITE_SIGNATURE: VOffset = 80
+    static let CLAIMANT_EPM_CID: VOffset = 82
+    static let CLAIMANT_SIGNATURE: VOffset = 84
+    static let GROUP_ID: VOffset = 86
+    static let SEAT_LIMIT: VOffset = 88
   }
 
   ///  Unique identifier for this grant
@@ -146,7 +158,45 @@ public struct ACL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var GRANT_RESPONSE_BASE64SegmentArray: [UInt8]? { return _accessor.getVector(at: VT.GRANT_RESPONSE_BASE64) }
   ///  Field-level stream policy bound to this grant
   public var FIELD_STREAM_POLICY: GrantFieldStreamPolicy? { let o = _accessor.offset(VT.FIELD_STREAM_POLICY); return o == 0 ? nil : GrantFieldStreamPolicy(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startACL(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 31) }
+  ///  Payment gateway / processor identifier for Gateway Token Mode fiat settlement.
+  public var PAYMENT_PROVIDER_ID: String? { let o = _accessor.offset(VT.PAYMENT_PROVIDER_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PAYMENT_PROVIDER_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PAYMENT_PROVIDER_ID) }
+  ///  Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+  ///  Absent means ed25519 for legacy grants.
+  public var SIGNATURE_ALGORITHM: String? { let o = _accessor.offset(VT.SIGNATURE_ALGORITHM); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SIGNATURE_ALGORITHMSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SIGNATURE_ALGORITHM) }
+  ///  Monotonically increasing revision sequence number for anti-rollback enforcement.
+  public var REVISION_SEQ: UInt64 { let o = _accessor.offset(VT.REVISION_SEQ); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  ///  Unix timestamp in milliseconds when this grant was revoked; 0 = not revoked.
+  public var REVOKED_AT_MS: UInt64 { let o = _accessor.offset(VT.REVOKED_AT_MS); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  ///  Explicit-status guard defeating the fail-open FlatBuffers vtable default
+  ///  `STATUS: grantLifecycleStatus = Active` (ordinal 0). Stage-1 verifiers
+  ///  MUST require `STATUS_EXPLICIT == true` before honoring `STATUS == Active`;
+  ///  any record with `STATUS_EXPLICIT == false` (absent or unset) MUST fail closed.
+  public var STATUS_EXPLICIT: Bool { let o = _accessor.offset(VT.STATUS_EXPLICIT); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Unique identifier of an organization pre-enrollment / seat invite claim.
+  public var INVITE_ID: String? { let o = _accessor.offset(VT.INVITE_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var INVITE_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.INVITE_ID) }
+  ///  Single-use high-entropy invite nonce (no raw or unsalted email hashes).
+  public var INVITE_NONCE: String? { let o = _accessor.offset(VT.INVITE_NONCE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var INVITE_NONCESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.INVITE_NONCE) }
+  ///  Organization admin signature over the invite commitment (`INVITE_ID`,
+  ///  `INVITE_NONCE`, `GROUP_ID`, `SEAT_LIMIT`, `EXPIRES_AT`, `REVISION_SEQ`).
+  public var ORG_INVITE_SIGNATURE: FlatbufferVector<UInt8> { return _accessor.vector(at: VT.ORG_INVITE_SIGNATURE, byteSize: 1) }
+  public func withUnsafePointerToOrgInviteSignature<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.ORG_INVITE_SIGNATURE, body: body) }
+  ///  IPFS CID of the claimant user's signed `$EPM` claiming the invite.
+  public var CLAIMANT_EPM_CID: String? { let o = _accessor.offset(VT.CLAIMANT_EPM_CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var CLAIMANT_EPM_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.CLAIMANT_EPM_CID) }
+  ///  Claimant's counter-signature binding `CLAIMANT_EPM_CID` to `INVITE_ID`
+  ///  and `INVITE_NONCE` (completes the double-signed pre-enrollment claim).
+  public var CLAIMANT_SIGNATURE: FlatbufferVector<UInt8> { return _accessor.vector(at: VT.CLAIMANT_SIGNATURE, byteSize: 1) }
+  public func withUnsafePointerToClaimantSignature<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.CLAIMANT_SIGNATURE, body: body) }
+  ///  Target hierarchical org group identifier (`$OGR.GROUP_ID`) bound to this grant.
+  public var GROUP_ID: String? { let o = _accessor.offset(VT.GROUP_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var GROUP_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.GROUP_ID) }
+  ///  Maximum concurrent seat allocation authorized by this grant; 0 = single/unspecified.
+  public var SEAT_LIMIT: UInt32 { let o = _accessor.offset(VT.SEAT_LIMIT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  public static func startACL(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 43) }
   public static func add(GRANT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GRANT_ID, at: VT.GRANT_ID) }
   public static func add(LISTING_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LISTING_ID, at: VT.LISTING_ID) }
   public static func add(BUYER_PEER_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BUYER_PEER_ID, at: VT.BUYER_PEER_ID) }
@@ -179,6 +229,19 @@ public struct ACL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(PROVIDER_PEER_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVIDER_PEER_ID, at: VT.PROVIDER_PEER_ID) }
   public static func add(GRANT_RESPONSE_BASE64: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GRANT_RESPONSE_BASE64, at: VT.GRANT_RESPONSE_BASE64) }
   public static func add(FIELD_STREAM_POLICY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FIELD_STREAM_POLICY, at: VT.FIELD_STREAM_POLICY) }
+  public static func add(PAYMENT_PROVIDER_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PAYMENT_PROVIDER_ID, at: VT.PAYMENT_PROVIDER_ID) }
+  public static func add(SIGNATURE_ALGORITHM: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SIGNATURE_ALGORITHM, at: VT.SIGNATURE_ALGORITHM) }
+  public static func add(REVISION_SEQ: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REVISION_SEQ, def: 0, at: VT.REVISION_SEQ) }
+  public static func add(REVOKED_AT_MS: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REVOKED_AT_MS, def: 0, at: VT.REVOKED_AT_MS) }
+  public static func add(STATUS_EXPLICIT: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STATUS_EXPLICIT, def: false,
+   at: VT.STATUS_EXPLICIT) }
+  public static func add(INVITE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INVITE_ID, at: VT.INVITE_ID) }
+  public static func add(INVITE_NONCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INVITE_NONCE, at: VT.INVITE_NONCE) }
+  public static func addVectorOf(ORG_INVITE_SIGNATURE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORG_INVITE_SIGNATURE, at: VT.ORG_INVITE_SIGNATURE) }
+  public static func add(CLAIMANT_EPM_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CLAIMANT_EPM_CID, at: VT.CLAIMANT_EPM_CID) }
+  public static func addVectorOf(CLAIMANT_SIGNATURE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CLAIMANT_SIGNATURE, at: VT.CLAIMANT_SIGNATURE) }
+  public static func add(GROUP_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GROUP_ID, at: VT.GROUP_ID) }
+  public static func add(SEAT_LIMIT: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SEAT_LIMIT, def: 0, at: VT.SEAT_LIMIT) }
   public static func endACL(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4, 6, 8]); return end }
   public static func createACL(
     _ fbb: inout FlatBufferBuilder,
@@ -212,7 +275,19 @@ public struct ACL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     NOTESOffset NOTES: Offset = Offset(),
     PROVIDER_PEER_IDOffset PROVIDER_PEER_ID: Offset = Offset(),
     GRANT_RESPONSE_BASE64Offset GRANT_RESPONSE_BASE64: Offset = Offset(),
-    FIELD_STREAM_POLICYOffset FIELD_STREAM_POLICY: Offset = Offset()
+    FIELD_STREAM_POLICYOffset FIELD_STREAM_POLICY: Offset = Offset(),
+    PAYMENT_PROVIDER_IDOffset PAYMENT_PROVIDER_ID: Offset = Offset(),
+    SIGNATURE_ALGORITHMOffset SIGNATURE_ALGORITHM: Offset = Offset(),
+    REVISION_SEQ: UInt64 = 0,
+    REVOKED_AT_MS: UInt64 = 0,
+    STATUS_EXPLICIT: Bool = false,
+    INVITE_IDOffset INVITE_ID: Offset = Offset(),
+    INVITE_NONCEOffset INVITE_NONCE: Offset = Offset(),
+    ORG_INVITE_SIGNATUREVectorOffset ORG_INVITE_SIGNATURE: Offset = Offset(),
+    CLAIMANT_EPM_CIDOffset CLAIMANT_EPM_CID: Offset = Offset(),
+    CLAIMANT_SIGNATUREVectorOffset CLAIMANT_SIGNATURE: Offset = Offset(),
+    GROUP_IDOffset GROUP_ID: Offset = Offset(),
+    SEAT_LIMIT: UInt32 = 0
   ) -> Offset {
     let __start = ACL.startACL(&fbb)
     ACL.add(GRANT_ID: GRANT_ID, &fbb)
@@ -246,6 +321,18 @@ public struct ACL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     ACL.add(PROVIDER_PEER_ID: PROVIDER_PEER_ID, &fbb)
     ACL.add(GRANT_RESPONSE_BASE64: GRANT_RESPONSE_BASE64, &fbb)
     ACL.add(FIELD_STREAM_POLICY: FIELD_STREAM_POLICY, &fbb)
+    ACL.add(PAYMENT_PROVIDER_ID: PAYMENT_PROVIDER_ID, &fbb)
+    ACL.add(SIGNATURE_ALGORITHM: SIGNATURE_ALGORITHM, &fbb)
+    ACL.add(REVISION_SEQ: REVISION_SEQ, &fbb)
+    ACL.add(REVOKED_AT_MS: REVOKED_AT_MS, &fbb)
+    ACL.add(STATUS_EXPLICIT: STATUS_EXPLICIT, &fbb)
+    ACL.add(INVITE_ID: INVITE_ID, &fbb)
+    ACL.add(INVITE_NONCE: INVITE_NONCE, &fbb)
+    ACL.addVectorOf(ORG_INVITE_SIGNATURE: ORG_INVITE_SIGNATURE, &fbb)
+    ACL.add(CLAIMANT_EPM_CID: CLAIMANT_EPM_CID, &fbb)
+    ACL.addVectorOf(CLAIMANT_SIGNATURE: CLAIMANT_SIGNATURE, &fbb)
+    ACL.add(GROUP_ID: GROUP_ID, &fbb)
+    ACL.add(SEAT_LIMIT: SEAT_LIMIT, &fbb)
     return ACL.endACL(&fbb, start: __start)
   }
 
@@ -282,6 +369,18 @@ public struct ACL: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.PROVIDER_PEER_ID, fieldName: "PROVIDER_PEER_ID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.GRANT_RESPONSE_BASE64, fieldName: "GRANT_RESPONSE_BASE64", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.FIELD_STREAM_POLICY, fieldName: "FIELD_STREAM_POLICY", required: false, type: ForwardOffset<GrantFieldStreamPolicy>.self)
+    try _v.visit(field: VT.PAYMENT_PROVIDER_ID, fieldName: "PAYMENT_PROVIDER_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SIGNATURE_ALGORITHM, fieldName: "SIGNATURE_ALGORITHM", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.REVISION_SEQ, fieldName: "REVISION_SEQ", required: false, type: UInt64.self)
+    try _v.visit(field: VT.REVOKED_AT_MS, fieldName: "REVOKED_AT_MS", required: false, type: UInt64.self)
+    try _v.visit(field: VT.STATUS_EXPLICIT, fieldName: "STATUS_EXPLICIT", required: false, type: Bool.self)
+    try _v.visit(field: VT.INVITE_ID, fieldName: "INVITE_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.INVITE_NONCE, fieldName: "INVITE_NONCE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ORG_INVITE_SIGNATURE, fieldName: "ORG_INVITE_SIGNATURE", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
+    try _v.visit(field: VT.CLAIMANT_EPM_CID, fieldName: "CLAIMANT_EPM_CID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.CLAIMANT_SIGNATURE, fieldName: "CLAIMANT_SIGNATURE", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
+    try _v.visit(field: VT.GROUP_ID, fieldName: "GROUP_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SEAT_LIMIT, fieldName: "SEAT_LIMIT", required: false, type: UInt32.self)
     _v.finish()
   }
 }

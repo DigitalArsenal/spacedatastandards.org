@@ -174,6 +174,21 @@ public struct STF : IFlatbufferObject
   /// KeepAll when publications accumulate history the store should keep,
   /// ArchiveAll when that history should also stay pinned.
   public stfRetentionPolicy RECOMMENDED_RETENTION { get { int o = __p.__offset(62); return o != 0 ? (stfRetentionPolicy)__p.bb.GetSbyte(o + __p.bb_pos) : stfRetentionPolicy.ReplaceCurrent; } }
+  /// Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+  /// Absent means ed25519 for legacy listings.
+  public string SIGNATURE_ALGORITHM { get { int o = __p.__offset(64); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSIGNATURE_ALGORITHMBytes() { return __p.__vector_as_span<byte>(64, 1); }
+#else
+  public ArraySegment<byte>? GetSIGNATURE_ALGORITHMBytes() { return __p.__vector_as_arraysegment(64); }
+#endif
+  public byte[] GetSIGNATURE_ALGORITHMArray() { return __p.__vector_as_array<byte>(64); }
+  /// Monotonically increasing revision sequence number for anti-rollback enforcement.
+  public ulong REVISION_SEQ { get { int o = __p.__offset(66); return o != 0 ? __p.bb.GetUlong(o + __p.bb_pos) : (ulong)0; } }
+  /// True when this listing revision explicitly revokes/delists the offering.
+  public bool REVOKED { get { int o = __p.__offset(68); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// Unix timestamp in milliseconds when the listing was revoked; 0 = not revoked.
+  public ulong REVOKED_AT_MS { get { int o = __p.__offset(70); return o != 0 ? __p.bb.GetUlong(o + __p.bb_pos) : (ulong)0; } }
 
   public static Offset<STF> CreateSTF(FlatBufferBuilder builder,
       StringOffset LISTING_IDOffset = default(StringOffset),
@@ -205,11 +220,18 @@ public struct STF : IFlatbufferObject
       StringOffset SOURCE_PEER_IDOffset = default(StringOffset),
       capabilityClass PRIMARY_CATEGORY = capabilityClass.UNSPECIFIED,
       VectorOffset CATEGORIESOffset = default(VectorOffset),
-      stfRetentionPolicy RECOMMENDED_RETENTION = stfRetentionPolicy.ReplaceCurrent) {
-    builder.StartTable(30);
+      stfRetentionPolicy RECOMMENDED_RETENTION = stfRetentionPolicy.ReplaceCurrent,
+      StringOffset SIGNATURE_ALGORITHMOffset = default(StringOffset),
+      ulong REVISION_SEQ = 0,
+      bool REVOKED = false,
+      ulong REVOKED_AT_MS = 0) {
+    builder.StartTable(34);
+    STF.AddREVOKED_AT_MS(builder, REVOKED_AT_MS);
+    STF.AddREVISION_SEQ(builder, REVISION_SEQ);
     STF.AddEXPIRES_AT(builder, EXPIRES_AT);
     STF.AddUPDATED_AT(builder, UPDATED_AT);
     STF.AddCREATED_AT(builder, CREATED_AT);
+    STF.AddSIGNATURE_ALGORITHM(builder, SIGNATURE_ALGORITHMOffset);
     STF.AddCATEGORIES(builder, CATEGORIESOffset);
     STF.AddSOURCE_PEER_ID(builder, SOURCE_PEER_IDOffset);
     STF.AddLICENSE(builder, LICENSEOffset);
@@ -231,6 +253,7 @@ public struct STF : IFlatbufferObject
     STF.AddPROVIDER_EPM_CID(builder, PROVIDER_EPM_CIDOffset);
     STF.AddPROVIDER_PEER_ID(builder, PROVIDER_PEER_IDOffset);
     STF.AddLISTING_ID(builder, LISTING_IDOffset);
+    STF.AddREVOKED(builder, REVOKED);
     STF.AddRECOMMENDED_RETENTION(builder, RECOMMENDED_RETENTION);
     STF.AddPRIMARY_CATEGORY(builder, PRIMARY_CATEGORY);
     STF.AddLISTING_KIND(builder, LISTING_KIND);
@@ -240,7 +263,7 @@ public struct STF : IFlatbufferObject
     return STF.EndSTF(builder);
   }
 
-  public static void StartSTF(FlatBufferBuilder builder) { builder.StartTable(30); }
+  public static void StartSTF(FlatBufferBuilder builder) { builder.StartTable(34); }
   public static void AddLISTING_ID(FlatBufferBuilder builder, StringOffset LISTING_IDOffset) { builder.AddOffset(0, LISTING_IDOffset.Value, 0); }
   public static void AddPROVIDER_PEER_ID(FlatBufferBuilder builder, StringOffset PROVIDER_PEER_IDOffset) { builder.AddOffset(1, PROVIDER_PEER_IDOffset.Value, 0); }
   public static void AddPROVIDER_EPM_CID(FlatBufferBuilder builder, StringOffset PROVIDER_EPM_CIDOffset) { builder.AddOffset(2, PROVIDER_EPM_CIDOffset.Value, 0); }
@@ -306,6 +329,10 @@ public struct STF : IFlatbufferObject
   public static VectorOffset CreateCATEGORIESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<capabilityClass>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartCATEGORIESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
   public static void AddRECOMMENDED_RETENTION(FlatBufferBuilder builder, stfRetentionPolicy RECOMMENDED_RETENTION) { builder.AddSbyte(29, (sbyte)RECOMMENDED_RETENTION, 0); }
+  public static void AddSIGNATURE_ALGORITHM(FlatBufferBuilder builder, StringOffset SIGNATURE_ALGORITHMOffset) { builder.AddOffset(30, SIGNATURE_ALGORITHMOffset.Value, 0); }
+  public static void AddREVISION_SEQ(FlatBufferBuilder builder, ulong REVISION_SEQ) { builder.AddUlong(31, REVISION_SEQ, 0); }
+  public static void AddREVOKED(FlatBufferBuilder builder, bool REVOKED) { builder.AddBool(32, REVOKED, false); }
+  public static void AddREVOKED_AT_MS(FlatBufferBuilder builder, ulong REVOKED_AT_MS) { builder.AddUlong(33, REVOKED_AT_MS, 0); }
   public static Offset<STF> EndSTF(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // LISTING_ID
@@ -358,6 +385,10 @@ public struct STF : IFlatbufferObject
     _o.CATEGORIES = new List<capabilityClass>();
     for (var _j = 0; _j < this.CATEGORIESLength; ++_j) {_o.CATEGORIES.Add(this.CATEGORIES(_j));}
     _o.RECOMMENDED_RETENTION = this.RECOMMENDED_RETENTION;
+    _o.SIGNATURE_ALGORITHM = this.SIGNATURE_ALGORITHM;
+    _o.REVISION_SEQ = this.REVISION_SEQ;
+    _o.REVOKED = this.REVOKED;
+    _o.REVOKED_AT_MS = this.REVOKED_AT_MS;
   }
   public static Offset<STF> Pack(FlatBufferBuilder builder, STFT _o) {
     if (_o == null) return default(Offset<STF>);
@@ -412,6 +443,7 @@ public struct STF : IFlatbufferObject
       var __CATEGORIES = _o.CATEGORIES.ToArray();
       _CATEGORIES = CreateCATEGORIESVector(builder, __CATEGORIES);
     }
+    var _SIGNATURE_ALGORITHM = _o.SIGNATURE_ALGORITHM == null ? default(StringOffset) : builder.CreateString(_o.SIGNATURE_ALGORITHM);
     return CreateSTF(
       builder,
       _LISTING_ID,
@@ -443,7 +475,11 @@ public struct STF : IFlatbufferObject
       _SOURCE_PEER_ID,
       _o.PRIMARY_CATEGORY,
       _CATEGORIES,
-      _o.RECOMMENDED_RETENTION);
+      _o.RECOMMENDED_RETENTION,
+      _SIGNATURE_ALGORITHM,
+      _o.REVISION_SEQ,
+      _o.REVOKED,
+      _o.REVOKED_AT_MS);
   }
 }
 
@@ -479,6 +515,10 @@ public class STFT
   public capabilityClass PRIMARY_CATEGORY { get; set; }
   public List<capabilityClass> CATEGORIES { get; set; }
   public stfRetentionPolicy RECOMMENDED_RETENTION { get; set; }
+  public string SIGNATURE_ALGORITHM { get; set; }
+  public ulong REVISION_SEQ { get; set; }
+  public bool REVOKED { get; set; }
+  public ulong REVOKED_AT_MS { get; set; }
 
   public STFT() {
     this.LISTING_ID = null;
@@ -511,6 +551,10 @@ public class STFT
     this.PRIMARY_CATEGORY = capabilityClass.UNSPECIFIED;
     this.CATEGORIES = null;
     this.RECOMMENDED_RETENTION = stfRetentionPolicy.ReplaceCurrent;
+    this.SIGNATURE_ALGORITHM = null;
+    this.REVISION_SEQ = 0;
+    this.REVOKED = false;
+    this.REVOKED_AT_MS = 0;
   }
   public static STFT DeserializeFromBinary(byte[] fbBuffer) {
     return STF.GetRootAsSTF(new ByteBuffer(fbBuffer)).UnPack();
@@ -558,6 +602,10 @@ static public class STFVerify
       && verifier.VerifyField(tablePos, 58 /*PRIMARY_CATEGORY*/, 1 /*capabilityClass*/, 1, false)
       && verifier.VerifyVectorOfData(tablePos, 60 /*CATEGORIES*/, 1 /*capabilityClass*/, false)
       && verifier.VerifyField(tablePos, 62 /*RECOMMENDED_RETENTION*/, 1 /*stfRetentionPolicy*/, 1, false)
+      && verifier.VerifyString(tablePos, 64 /*SIGNATURE_ALGORITHM*/, false)
+      && verifier.VerifyField(tablePos, 66 /*REVISION_SEQ*/, 8 /*ulong*/, 8, false)
+      && verifier.VerifyField(tablePos, 68 /*REVOKED*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 70 /*REVOKED_AT_MS*/, 8 /*ulong*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -200,6 +200,7 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 #include "../OCM/main_generated.h"
 #include "../ODR/main_generated.h"
 #include "../OEM/main_generated.h"
+#include "../OGR/main_generated.h"
 #include "../OIL/main_generated.h"
 #include "../OMM/main_generated.h"
 #include "../OOA/main_generated.h"
@@ -2210,6 +2211,8 @@ bool VerifyRecordTypeVector(::flatbuffers::VerifierTemplate<B> &verifier, const 
 /// one byte). Every later standard gets an ordinal here, from 256, and its
 /// records carry it in Record.EXTENDED_TYPE with the record's own
 /// FlatBuffer in Record.EXTENDED_VALUE (Record.value stays NONE).
+/// A union RecordType member is carried by its own bytes the same way,
+/// with EXTENDED_TYPE NONE; see table Record.
 /// Contract: schema/REC/RECORDTYPE_ORDINALS.json (extended_ordinals)
 /// Guard:    node scripts/checkRecordTypeOrdinals.mjs
 enum RecordTypeExtended : uint16_t {
@@ -2309,11 +2312,12 @@ enum RecordTypeExtended : uint16_t {
   RecordTypeExtended_OPS = 348,
   RecordTypeExtended_ORD = 349,
   RecordTypeExtended_WRS = 350,
+  RecordTypeExtended_OGR = 351,
   RecordTypeExtended_MIN = RecordTypeExtended_NONE,
-  RecordTypeExtended_MAX = RecordTypeExtended_WRS
+  RecordTypeExtended_MAX = RecordTypeExtended_OGR
 };
 
-inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[96] {
+inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[97] {
   static const RecordTypeExtended values[] = {
     RecordTypeExtended_NONE,
     RecordTypeExtended_ABA,
@@ -2410,13 +2414,14 @@ inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[96] {
     RecordTypeExtended_DVA,
     RecordTypeExtended_OPS,
     RecordTypeExtended_ORD,
-    RecordTypeExtended_WRS
+    RecordTypeExtended_WRS,
+    RecordTypeExtended_OGR
   };
   return values;
 }
 
 inline const char * const *EnumNamesRecordTypeExtended() {
-  static const char * const names[352] = {
+  static const char * const names[353] = {
     "NONE",
     "",
     "",
@@ -2768,18 +2773,36 @@ inline const char * const *EnumNamesRecordTypeExtended() {
     "OPS",
     "ORD",
     "WRS",
+    "OGR",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameRecordTypeExtended(RecordTypeExtended e) {
-  if (::flatbuffers::IsOutRange(e, RecordTypeExtended_NONE, RecordTypeExtended_WRS)) return "";
+  if (::flatbuffers::IsOutRange(e, RecordTypeExtended_NONE, RecordTypeExtended_OGR)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesRecordTypeExtended()[index];
 }
 
-/// Individual record wrapper for any standard type
+/// Individual record wrapper for any standard type.
+/// A record is carried in one of two forms, never both:
+/// - BY ITS OWN BYTES, for any standard, narrow or wide: EXTENDED_VALUE holds
+///   the record's root FlatBuffer exactly as written (file identifier at
+///   bytes 4-7, no size prefix, never re-encoded), standard holds its code,
+///   EXTENDED_TYPE is its RecordTypeExtended ordinal when the standard is wide
+///   and NONE when it is a union RecordType member, and value is NONE. A wide
+///   standard has only this form. A record that any record cites by CID
+///   (XRCArtifact) is carried only in this form.
+/// - IN THE UNION, for a union RecordType member that nothing cites by CID:
+///   value holds it as a table of this buffer; EXTENDED_VALUE is absent.
+/// A reader checks a record with a non-empty EXTENDED_VALUE as follows, and
+/// refuses it if any check fails: value is NONE; bytes 4-7 are "$" + standard;
+/// EXTENDED_TYPE is RecordTypeExtended[standard] for a wide standard and NONE
+/// for any other. Its CID is CIDv1, raw codec (0x55), sha2-256, over the
+/// EXTENDED_VALUE bytes as stored. It matches an XRCArtifact whose CID and
+/// STANDARD are equal. A reader never hashes or re-encodes a union value to
+/// match a CID. A cited CID with no matching record is unchecked.
 struct Record FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef RecordBuilder Builder;
   enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
@@ -2792,7 +2815,8 @@ struct Record FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   RecordType value_type() const {
     return static_cast<RecordType>(GetField<uint8_t>(VT_VALUE_TYPE, 0));
   }
-  /// The record data (union of all supported standards)
+  /// The record as a union table, for a union RecordType member that nothing
+  /// cites by CID; NONE when EXTENDED_VALUE is set
   const void *value() const {
     return GetPointer<const void *>(VT_VALUE);
   }
@@ -3562,18 +3586,20 @@ struct Record FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ETS *value_as_ETS() const {
     return value_type() == RecordType_ETS ? static_cast<const ETS *>(value()) : nullptr;
   }
-  /// Standard identifier (e.g., "OMM", "CDM", "CAT")
+  /// Standard identifier (e.g., "OMM", "CDM", "CAT"), set in both forms
   const ::flatbuffers::String *standard() const {
     return GetPointer<const ::flatbuffers::String *>(VT_STANDARD);
   }
   /// Wide record type, for a standard numbered in RecordTypeExtended
   /// (ordinals 256 and up) because union RecordType has no room for it.
-  /// value is then NONE. Readers dispatch on standard or EXTENDED_TYPE.
+  /// NONE for a union RecordType member carried by its own bytes.
+  /// Readers dispatch on standard.
   RecordTypeExtended EXTENDED_TYPE() const {
     return static_cast<RecordTypeExtended>(GetField<uint16_t>(VT_EXTENDED_TYPE, 0));
   }
-  /// The record's root FlatBuffer, with its file identifier, when
-  /// EXTENDED_TYPE is set.
+  /// The record's own root FlatBuffer, with its file identifier, exactly as
+  /// written: always for a wide standard, and for a union RecordType member
+  /// carried by its own bytes. A CID that cites the record is of these bytes.
   const ::flatbuffers::Vector<uint8_t> *EXTENDED_VALUE() const {
     return GetPointer<const ::flatbuffers::Vector<uint8_t> *>(VT_EXTENDED_VALUE);
   }

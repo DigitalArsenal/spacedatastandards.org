@@ -109,6 +109,94 @@ class _dpmTransportKindReader extends fb.Reader<dpmTransportKind> {
       dpmTransportKind.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  Pluggable storage backend hosting the dataset publication artifacts.
+///  ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+enum dpmStorageBackend {
+  UNSPECIFIED(0),
+  KUBO(1),
+  R2(2),
+  S3(3),
+  CDN_GATEWAY(4),
+  GOOGLE_DRIVE(5),
+  PEER_NODE(6);
+
+  final int value;
+  const dpmStorageBackend(this.value);
+
+  factory dpmStorageBackend.fromValue(int value) {
+    switch (value) {
+      case 0: return dpmStorageBackend.UNSPECIFIED;
+      case 1: return dpmStorageBackend.KUBO;
+      case 2: return dpmStorageBackend.R2;
+      case 3: return dpmStorageBackend.S3;
+      case 4: return dpmStorageBackend.CDN_GATEWAY;
+      case 5: return dpmStorageBackend.GOOGLE_DRIVE;
+      case 6: return dpmStorageBackend.PEER_NODE;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static dpmStorageBackend? _createOrNull(int? value) =>
+      value == null ? null : dpmStorageBackend.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 6;
+  static const fb.Reader<dpmStorageBackend> reader = _dpmStorageBackendReader();
+}
+
+class _dpmStorageBackendReader extends fb.Reader<dpmStorageBackend> {
+  const _dpmStorageBackendReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  dpmStorageBackend read(fb.BufferContext bc, int offset) =>
+      dpmStorageBackend.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  Access policy governing who may fetch or decrypt the publication artifacts.
+///  ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+enum dpmAccessPolicy {
+  UNSPECIFIED(0),
+  PRIVATE_E2EE(1),
+  ORG_CLUSTER(2),
+  ACL_GRANTED(3),
+  PUBLIC_GATEWAY(4);
+
+  final int value;
+  const dpmAccessPolicy(this.value);
+
+  factory dpmAccessPolicy.fromValue(int value) {
+    switch (value) {
+      case 0: return dpmAccessPolicy.UNSPECIFIED;
+      case 1: return dpmAccessPolicy.PRIVATE_E2EE;
+      case 2: return dpmAccessPolicy.ORG_CLUSTER;
+      case 3: return dpmAccessPolicy.ACL_GRANTED;
+      case 4: return dpmAccessPolicy.PUBLIC_GATEWAY;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static dpmAccessPolicy? _createOrNull(int? value) =>
+      value == null ? null : dpmAccessPolicy.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 4;
+  static const fb.Reader<dpmAccessPolicy> reader = _dpmAccessPolicyReader();
+}
+
+class _dpmAccessPolicyReader extends fb.Reader<dpmAccessPolicy> {
+  const _dpmAccessPolicyReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  dpmAccessPolicy read(fb.BufferContext bc, int offset) =>
+      dpmAccessPolicy.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  Completeness-capable signed index over a dataset update.
 class DPMCompletenessIndex {
   DPMCompletenessIndex._(this._bc, this._bcOffset);
@@ -1503,10 +1591,24 @@ class DPM {
   ///  Signature algorithm, e.g. Ed25519.
   String? get SIGNATURE_TYPE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 30);
   String? get signatureType => SIGNATURE_TYPE;
+  ///  Pluggable storage backend hosting the manifest's artifacts.
+  dpmStorageBackend get STORAGE_BACKEND => dpmStorageBackend.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 32, 0));
+  dpmStorageBackend get storageBackend => STORAGE_BACKEND;
+  ///  Access policy governing artifact retrieval and decryption.
+  dpmAccessPolicy get ACCESS_POLICY => dpmAccessPolicy.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 34, 0));
+  dpmAccessPolicy get accessPolicy => ACCESS_POLICY;
+  ///  Unix timestamp in milliseconds after which this manifest expires; 0 = unset.
+  int get EXPIRES_AT_MS => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 36, 0);
+  int get expiresAtMs => EXPIRES_AT_MS;
+  ///  Monotonically increasing publication revision sequence number (anti-rollback).
+  int get REVISION_SEQ => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 38, 0);
+  int get revisionSeq => REVISION_SEQ;
+  ///  True when this manifest revision explicitly revokes/withdraws the update.
+  bool get REVOKED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 40, false);
 
   @override
   String toString() {
-    return 'DPM{VERSION: ${VERSION}, datasetId: ${datasetId}, updateId: ${updateId}, fileId: ${fileId}, providerPeerId: ${providerPeerId}, providerEpmCid: ${providerEpmCid}, publishTimestamp: ${publishTimestamp}, ASSETS: ${ASSETS}, SOURCES: ${SOURCES}, QUERY: ${QUERY}, INDEXES: ${INDEXES}, ENCRYPTION: ${ENCRYPTION}, providerSignature: ${providerSignature}, signatureType: ${signatureType}}';
+    return 'DPM{VERSION: ${VERSION}, datasetId: ${datasetId}, updateId: ${updateId}, fileId: ${fileId}, providerPeerId: ${providerPeerId}, providerEpmCid: ${providerEpmCid}, publishTimestamp: ${publishTimestamp}, ASSETS: ${ASSETS}, SOURCES: ${SOURCES}, QUERY: ${QUERY}, INDEXES: ${INDEXES}, ENCRYPTION: ${ENCRYPTION}, providerSignature: ${providerSignature}, signatureType: ${signatureType}, storageBackend: ${storageBackend}, accessPolicy: ${accessPolicy}, expiresAtMs: ${expiresAtMs}, revisionSeq: ${revisionSeq}, REVOKED: ${REVOKED}}';
   }
 }
 
@@ -1524,7 +1626,7 @@ class DPMBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(14);
+    fbBuilder.startTable(19);
   }
 
   int addVersionOffset(int? offset) {
@@ -1583,6 +1685,26 @@ class DPMBuilder {
     fbBuilder.addOffset(13, offset);
     return fbBuilder.offset;
   }
+  int addStorageBackend(dpmStorageBackend? STORAGE_BACKEND) {
+    fbBuilder.addInt8(14, STORAGE_BACKEND?.value);
+    return fbBuilder.offset;
+  }
+  int addAccessPolicy(dpmAccessPolicy? ACCESS_POLICY) {
+    fbBuilder.addInt8(15, ACCESS_POLICY?.value);
+    return fbBuilder.offset;
+  }
+  int addExpiresAtMs(int? EXPIRES_AT_MS) {
+    fbBuilder.addUint64(16, EXPIRES_AT_MS);
+    return fbBuilder.offset;
+  }
+  int addRevisionSeq(int? REVISION_SEQ) {
+    fbBuilder.addUint64(17, REVISION_SEQ);
+    return fbBuilder.offset;
+  }
+  int addRevoked(bool? REVOKED) {
+    fbBuilder.addBool(18, REVOKED);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1604,6 +1726,11 @@ class DPMObjectBuilder extends fb.ObjectBuilder {
   final DPMEncryptionBindingObjectBuilder? _ENCRYPTION;
   final List<int>? _PROVIDER_SIGNATURE;
   final String? _SIGNATURE_TYPE;
+  final dpmStorageBackend? _STORAGE_BACKEND;
+  final dpmAccessPolicy? _ACCESS_POLICY;
+  final int? _EXPIRES_AT_MS;
+  final int? _REVISION_SEQ;
+  final bool? _REVOKED;
 
   DPMObjectBuilder({
     String? VERSION,
@@ -1628,6 +1755,15 @@ class DPMObjectBuilder extends fb.ObjectBuilder {
     List<int>? providerSignature,
     String? SIGNATURE_TYPE,
     String? signatureType,
+    dpmStorageBackend? STORAGE_BACKEND,
+    dpmStorageBackend? storageBackend,
+    dpmAccessPolicy? ACCESS_POLICY,
+    dpmAccessPolicy? accessPolicy,
+    int? EXPIRES_AT_MS,
+    int? expiresAtMs,
+    int? REVISION_SEQ,
+    int? revisionSeq,
+    bool? REVOKED,
   })
       : _VERSION = VERSION,
         _DATASET_ID = datasetId ?? DATASET_ID,
@@ -1642,7 +1778,12 @@ class DPMObjectBuilder extends fb.ObjectBuilder {
         _INDEXES = INDEXES,
         _ENCRYPTION = ENCRYPTION,
         _PROVIDER_SIGNATURE = providerSignature ?? PROVIDER_SIGNATURE,
-        _SIGNATURE_TYPE = signatureType ?? SIGNATURE_TYPE;
+        _SIGNATURE_TYPE = signatureType ?? SIGNATURE_TYPE,
+        _STORAGE_BACKEND = storageBackend ?? STORAGE_BACKEND,
+        _ACCESS_POLICY = accessPolicy ?? ACCESS_POLICY,
+        _EXPIRES_AT_MS = expiresAtMs ?? EXPIRES_AT_MS,
+        _REVISION_SEQ = revisionSeq ?? REVISION_SEQ,
+        _REVOKED = REVOKED;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1673,7 +1814,7 @@ class DPMObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeListUint8(_PROVIDER_SIGNATURE!);
     final int? SIGNATURE_TYPEOffset = _SIGNATURE_TYPE == null ? null
         : fbBuilder.writeString(_SIGNATURE_TYPE!);
-    fbBuilder.startTable(14);
+    fbBuilder.startTable(19);
     fbBuilder.addOffset(0, VERSIONOffset);
     fbBuilder.addOffset(1, DATASET_IDOffset);
     fbBuilder.addOffset(2, UPDATE_IDOffset);
@@ -1688,6 +1829,11 @@ class DPMObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(11, ENCRYPTIONOffset);
     fbBuilder.addOffset(12, PROVIDER_SIGNATUREOffset);
     fbBuilder.addOffset(13, SIGNATURE_TYPEOffset);
+    fbBuilder.addInt8(14, _STORAGE_BACKEND?.value);
+    fbBuilder.addInt8(15, _ACCESS_POLICY?.value);
+    fbBuilder.addUint64(16, _EXPIRES_AT_MS);
+    fbBuilder.addUint64(17, _REVISION_SEQ);
+    fbBuilder.addBool(18, _REVOKED);
     return fbBuilder.endTable();
   }
 

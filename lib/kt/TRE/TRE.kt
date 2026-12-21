@@ -23,6 +23,24 @@ import kotlin.math.sign
  * graph is a projection over the latest TRE records by EDGE_ID, with deleted
  * records acting as tombstones. Implementations must still validate the
  * projected graph for acyclicity before accepting it.
+ *
+ * CANONICAL SIGNING PREIMAGE (normative, `PROVIDER_SIGNATURE` under
+ * `SIGNATURE_ALGORITHM`; absent algorithm means ed25519 for legacy records):
+ *   Every producer and verifier (Go, JS/TS, WASM modules, wallet) MUST sign
+ *   and verify the exact UTF-8 bytes:
+ *     `"SDN-TRE-V1\n" || JCS(object)`
+ *   where `JCS(object)` is the RFC 8785 canonical JSON serialization using
+ *   exact IDL `UPPER_SNAKE_CASE` keys (excluding `PROVIDER_SIGNATURE`):
+ *     - `EDGE_ID`, `TRUSTER_ID`, `TRUSTEE_ID`, `PROVIDER_PEER_ID`,
+ *       `SIGNATURE_ALGORITHM`, `SCOPE`: Unicode-trimmed strings, omitted when empty.
+ *     - `WEIGHT`: always included as an RFC 8785 finite JSON number in `[0, 1]`
+ *       (NaN/Infinity MUST be rejected).
+ *     - `UPDATED_AT`, `EXPIRES_AT_MS`, `REVISION_SEQ`: JSON integers when
+ *       nonzero, omitted when `0`.
+ *     - `DELETED`: JSON boolean `true` when `true`, omitted when `false`.
+ *   Verifiers MUST reject expired records (`EXPIRES_AT_MS > 0 && now > EXPIRES_AT_MS`),
+ *   replayed lower `REVISION_SEQ` values for the same `(EDGE_ID, SCOPE)`, and
+ *   unknown `SIGNATURE_ALGORITHM` identifiers (fail-closed).
  */
 @Suppress("unused")
 class TRE : Table() {
@@ -131,6 +149,53 @@ class TRE : Table() {
         }
     val providerSignatureAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(18, 1)
     fun providerSignatureInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 18, 1)
+    /**
+     * Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519",
+     * "ml-dsa-65"). Absent means ed25519 for legacy records.
+     */
+    val signatureAlgorithm : String?
+        get() {
+            val o = __offset(20)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val signatureAlgorithmAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(20, 1)
+    fun signatureAlgorithmInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 20, 1)
+    /**
+     * Unix timestamp in milliseconds after which this trust edge assertion
+     * expires; 0 = no expiry stated.
+     */
+    val expiresAtMs : ULong
+        get() {
+            val o = __offset(22)
+            return if(o != 0) bb.getLong(o + bb_pos).toULong() else 0UL
+        }
+    /**
+     * Monotonically increasing revision sequence number for anti-rollback enforcement.
+     */
+    val revisionSeq : ULong
+        get() {
+            val o = __offset(24)
+            return if(o != 0) bb.getLong(o + bb_pos).toULong() else 0UL
+        }
+    /**
+     * Trust domain / scope identifier this directed trust edge applies to;
+     * empty = default global scope.
+     */
+    val scope : String?
+        get() {
+            val o = __offset(26)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val scopeAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(26, 1)
+    fun scopeInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 26, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsTRE(_bb: ByteBuffer): TRE = getRootAsTRE(_bb, TRE())
@@ -139,10 +204,14 @@ class TRE : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun TREBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$TRE")
-        fun createTRE(builder: FlatBufferBuilder, edgeIdOffset: Int, trusterIdOffset: Int, trusteeIdOffset: Int, weight: Double, updatedAt: ULong, deleted: Boolean, providerPeerIdOffset: Int, providerSignatureOffset: Int) : Int {
-            builder.startTable(8)
+        fun createTRE(builder: FlatBufferBuilder, edgeIdOffset: Int, trusterIdOffset: Int, trusteeIdOffset: Int, weight: Double, updatedAt: ULong, deleted: Boolean, providerPeerIdOffset: Int, providerSignatureOffset: Int, signatureAlgorithmOffset: Int, expiresAtMs: ULong, revisionSeq: ULong, scopeOffset: Int) : Int {
+            builder.startTable(12)
+            addREVISIONSEQ(builder, revisionSeq)
+            addEXPIRESATMS(builder, expiresAtMs)
             addUPDATEDAT(builder, updatedAt)
             addWEIGHT(builder, weight)
+            addSCOPE(builder, scopeOffset)
+            addSIGNATUREALGORITHM(builder, signatureAlgorithmOffset)
             addPROVIDERSIGNATURE(builder, providerSignatureOffset)
             addPROVIDERPEERID(builder, providerPeerIdOffset)
             addTRUSTEEID(builder, trusteeIdOffset)
@@ -151,7 +220,7 @@ class TRE : Table() {
             addDELETED(builder, deleted)
             return endTRE(builder)
         }
-        fun startTRE(builder: FlatBufferBuilder) = builder.startTable(8)
+        fun startTRE(builder: FlatBufferBuilder) = builder.startTable(12)
         fun addEDGEID(builder: FlatBufferBuilder, edgeId: Int) = builder.addOffset(0, edgeId, 0)
         fun addTRUSTERID(builder: FlatBufferBuilder, trusterId: Int) = builder.addOffset(1, trusterId, 0)
         fun addTRUSTEEID(builder: FlatBufferBuilder, trusteeId: Int) = builder.addOffset(2, trusteeId, 0)
@@ -169,6 +238,10 @@ class TRE : Table() {
             return builder.endVector()
         }
         fun startProviderSignatureVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
+        fun addSIGNATUREALGORITHM(builder: FlatBufferBuilder, signatureAlgorithm: Int) = builder.addOffset(8, signatureAlgorithm, 0)
+        fun addEXPIRESATMS(builder: FlatBufferBuilder, expiresAtMs: ULong) = builder.addLong(9, expiresAtMs.toLong(), 0)
+        fun addREVISIONSEQ(builder: FlatBufferBuilder, revisionSeq: ULong) = builder.addLong(10, revisionSeq.toLong(), 0)
+        fun addSCOPE(builder: FlatBufferBuilder, scope: Int) = builder.addOffset(11, scope, 0)
         fun endTRE(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 6)

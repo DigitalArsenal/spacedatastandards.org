@@ -41,6 +41,12 @@ class pinClass
     const SITE_ASSET = 8;
     /// Profile photos of the node and its accounts.
     const PROFILE_PHOTO = 9;
+    /// Cached `$EPM` profiles of peers encountered on the network.
+    const PEER_EPM_CACHE = 10;
+    /// Room DAG / encrypted collaboration state (`$SRM` / `$ORD` / `$ADJ`).
+    const ROOM_DAG = 11;
+    /// Organization cluster datasets and group hierarchy state (`$OGR`).
+    const ORG_CLUSTER = 12;
 
     private static $names = array(
         pinClass::NODE_EPM=>"NODE_EPM",
@@ -53,6 +59,9 @@ class pinClass
         pinClass::ASSET_MODEL=>"ASSET_MODEL",
         pinClass::SITE_ASSET=>"SITE_ASSET",
         pinClass::PROFILE_PHOTO=>"PROFILE_PHOTO",
+        pinClass::PEER_EPM_CACHE=>"PEER_EPM_CACHE",
+        pinClass::ROOM_DAG=>"ROOM_DAG",
+        pinClass::ORG_CLUSTER=>"ORG_CLUSTER",
     );
 
     public static function Name($e)

@@ -24,8 +24,9 @@ byte-for-byte reconstruction is achievable only over the JCS projection.
    OMITTED** — never emitted as `""`, `null`, or `[]`. A nested object that
    becomes empty after this rule is itself omitted (e.g. `ADDRESS`).
 3. **`SIGNATURE` is excluded from its own preimage.**
-   `ChainProof.SIGNATURE` **stays**: it is an inner attestation made by a
-   chain key, not the outer signature being computed.
+   `ChainProof.SIGNATURE`, `DomainProof.SIGNATURE`, and
+   `TRANSPORT_BINDING_SIGNATURE` **stay**: each is an inner attestation made
+   before the outer `EPM.SIGNATURE` is computed, not the outer signature itself.
 4. **`SIGNATURE_TIMESTAMP` is INCLUDED** (as a JSON number, when nonzero).
 5. **`ENTITY_TYPE` is always present**, projected as its enum **name**
    (`"User"`, `"Node"`, or `"Organization"` from EPM 1.0.13), never its
@@ -36,9 +37,13 @@ byte-for-byte reconstruction is achievable only over the JCS projection.
 6. String-vector members are projected as JSON arrays of trimmed non-empty
    strings; table-vector members as arrays of objects, each projected under
    rules 1–2. `CryptoKey.KEY_TYPE` projects as its enum name (`"Signing"`,
-   `"Encryption"`). All fields of `CryptoKey` (including 1.174.0's
-   `KEY_PATH`, `ALGORITHM`, `ENCODING`) and of `ChainProof` participate
-   under rule 2.
+   `"Encryption"`). `CryptoKey.KEY_ROLE` (EPM 1.0.14) projects as its enum
+   **name** (`"TRANSPORT_PEER_ID"`, `"IDENTITY_SIGNING"`, `"ENCRYPTION"`,
+   `"PUBLICATION_SIGNING"`) and is **omitted when `UNSPECIFIED`** (ordinal 0)
+   so legacy records project unchanged; an unknown `epmKeyRole` ordinal MUST
+   be refused as in rule 5. All other fields of `CryptoKey` (including
+   1.174.0's `KEY_PATH`, `ALGORITHM`, `ENCODING`) and of `ChainProof`
+   participate under rule 2.
 7. **`PHOTO` (1.239.0) participates under rule 2** as its full string value:
    the data URI, verbatim after trim. The photo is how a person recognizes
    the entity, so a relay must not be able to swap it under a valid
@@ -69,6 +74,31 @@ byte-for-byte reconstruction is achievable only over the JCS projection.
    rule 5. A record that sets none of these fields projects exactly as
    before, so every signature made under 1.0.12 verifies unchanged (vector
    in section 7).
+9. **Normative inclusion of `SIGNATURE_ALGORITHM`, `DOMAIN_PROOFS`, and EPM
+   1.0.14 hardening fields (`#3234`, `#3356`).** Every identity-binding field
+   is INSIDE the canonical JCS preimage whenever present / non-default, so Go,
+   JS/TS, `hd-wallet-wasm`, and C++/WASM modules share one unambiguous
+   preimage with zero unsigned downgrade or substitution surfaces:
+
+   | Field | Projection | Why it is signed |
+   |---|---|---|
+   | `SIGNATURE_ALGORITHM` | string, rule 2 (**omitted when absent or empty**) | Binds the declared signing algorithm (e.g., `"ml-dsa-65"`, `"secp256k1"`, `"ed25519"`) inside the preimage, defeating algorithm-substitution / downgrade attacks. Legacy records that omit `SIGNATURE_ALGORITHM` (canonical Ed25519 default) omit the key and verify unchanged. |
+   | `DOMAIN_PROOFS` | array of objects projecting `PUBLIC_KEY`, `KEY_PATH`, `SIGNATURE`, `SIGNED_PAYLOAD`, `ALGORITHM`, `ENCODING` under rule 2 and `DOMAINS` as an array of trimmed non-empty strings (rule 6); deprecated `DNS_DOMAIN` has no accessor and is never projected; an element empty after projection is dropped; the array is **omitted when empty** | Binds the entity's DNS domain attestations to the EPM envelope (symmetric with `CHAIN_PROOFS`); prevents a relay from stripping, replaying, or swapping domain proofs across records. `DomainProof.SIGNATURE` stays inside as an inner attestation (rule 3). |
+   | `KEYS[].KEY_ROLE` | enum **name** (`"TRANSPORT_PEER_ID"`, `"IDENTITY_SIGNING"`, `"ENCRYPTION"`, `"PUBLICATION_SIGNING"`); **omitted when `UNSPECIFIED`** (0) | Prevents a relay from reclassifying a transport key as a root identity or encryption key. Unknown ordinals MUST be refused (rule 5). |
+   | `REVISION_SEQ` | JSON integer when nonzero (`> 0`); **omitted when `0`** | Monotonic anti-rollback sequence number; unsigned, a relay could rewrite or strip sequence numbers. |
+   | `PREVIOUS_EPM_CID` | string, rule 2 (**omitted when absent or empty**) | Hash-chains identity updates; unsigned, a relay could splice revision history. |
+   | `EXPIRES_AT_MS` | JSON integer when nonzero (`> 0`); **omitted when `0`** | Expiry bound in Unix ms; unsigned, a relay could extend an expired identity indefinitely. |
+   | `REVOKED` | JSON boolean `true` when `true`; **omitted when `false`** | Revocation tombstone; unsigned, a relay could flip `REVOKED` to `false` or inject a false revocation. Omitting `false` (wire default) preserves pre-1.0.14 preimages unchanged. |
+   | `TRANSPORT_BINDING_SIGNATURE` | lowercase hexadecimal string of raw bytes (`2 * len` lowercase `[0-9a-f]` chars) when non-empty; **omitted when absent or empty** | Inner cross-attestation binding the classical `TRANSPORT_PEER_ID` key to the root `IDENTITY_SIGNING` key (computed prior to outer `EPM.SIGNATURE`, like `ChainProof.SIGNATURE` and `DomainProof.SIGNATURE`). |
+   | `PHOTO_CID` | string, rule 2 (**omitted when absent or empty**) | Content-addressed photo/logo CID; unsigned, a relay could swap the entity's visual avatar under a valid signature (symmetric with rule 7 `PHOTO`). |
+
+   Because every field in rule 9 is omitted when absent, empty, zero, `false`,
+   or `UNSPECIFIED`, every pre-1.0.14 record that does not set them — including
+   both `epm-1.0.12-signed.json` and `epm-1.0.13-organization-signed.json` in
+   section 7 — produces the **exact same UTF-8 preimage bytes** and verifies
+   unchanged. All verifiers (SDN Go, JS/TS, `hd-wallet-wasm`, and C++/WASM
+   modules) MUST project rule 9 before signing records that populate
+   `SIGNATURE_ALGORITHM`, `DOMAIN_PROOFS`, or any 1.0.14 field.
 
 ## 3. Vector order — the total order, and who it binds
 
@@ -89,6 +119,7 @@ of the same content is byte-identical:
 |---|---|
 | `KEYS[]` | (`KEY_TYPE` name, `ALGORITHM`, `PUBLIC_KEY`) |
 | `CHAIN_PROOFS[]` | (`CHAIN`, `ADDRESS`, `KEY_PATH`) |
+| `DOMAIN_PROOFS[]` (rule 9) | the element's own JCS projection (rule 9), as bytes; exact duplicates removed |
 | `ALTERNATE_NAMES[]` | element value; exact duplicates (after trim) removed |
 | `MULTIFORMAT_ADDRESS[]` | element value; exact duplicates (after trim) removed |
 | `EXTERNAL_IDENTIFIERS[]` (1.0.13) | the element's own JCS projection (rule 8), as bytes; exact duplicates removed |

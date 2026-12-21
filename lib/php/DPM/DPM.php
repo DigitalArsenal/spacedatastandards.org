@@ -221,22 +221,72 @@ class DPM extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Pluggable storage backend hosting the manifest's artifacts.
+    /**
+     * @return sbyte
+     */
+    public function getSTORAGE_BACKEND()
+    {
+        $o = $this->__offset(32);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \dpmStorageBackend::UNSPECIFIED;
+    }
+
+    /// Access policy governing artifact retrieval and decryption.
+    /**
+     * @return sbyte
+     */
+    public function getACCESS_POLICY()
+    {
+        $o = $this->__offset(34);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \dpmAccessPolicy::UNSPECIFIED;
+    }
+
+    /// Unix timestamp in milliseconds after which this manifest expires; 0 = unset.
+    /**
+     * @return ulong
+     */
+    public function getEXPIRES_AT_MS()
+    {
+        $o = $this->__offset(36);
+        return $o != 0 ? $this->bb->getUlong($o + $this->bb_pos) : 0;
+    }
+
+    /// Monotonically increasing publication revision sequence number (anti-rollback).
+    /**
+     * @return ulong
+     */
+    public function getREVISION_SEQ()
+    {
+        $o = $this->__offset(38);
+        return $o != 0 ? $this->bb->getUlong($o + $this->bb_pos) : 0;
+    }
+
+    /// True when this manifest revision explicitly revokes/withdraws the update.
+    /**
+     * @return bool
+     */
+    public function getREVOKED()
+    {
+        $o = $this->__offset(40);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startDPM(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(14);
+        $builder->StartObject(19);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return DPM
      */
-    public static function createDPM(FlatBufferBuilder $builder, $VERSION, $DATASET_ID, $UPDATE_ID, $FILE_ID, $PROVIDER_PEER_ID, $PROVIDER_EPM_CID, $PUBLISH_TIMESTAMP, $ASSETS, $SOURCES, $QUERY, $INDEXES, $ENCRYPTION, $PROVIDER_SIGNATURE, $SIGNATURE_TYPE)
+    public static function createDPM(FlatBufferBuilder $builder, $VERSION, $DATASET_ID, $UPDATE_ID, $FILE_ID, $PROVIDER_PEER_ID, $PROVIDER_EPM_CID, $PUBLISH_TIMESTAMP, $ASSETS, $SOURCES, $QUERY, $INDEXES, $ENCRYPTION, $PROVIDER_SIGNATURE, $SIGNATURE_TYPE, $STORAGE_BACKEND, $ACCESS_POLICY, $EXPIRES_AT_MS, $REVISION_SEQ, $REVOKED)
     {
-        $builder->startObject(14);
+        $builder->startObject(19);
         self::addVERSION($builder, $VERSION);
         self::addDATASET_ID($builder, $DATASET_ID);
         self::addUPDATE_ID($builder, $UPDATE_ID);
@@ -251,6 +301,11 @@ class DPM extends Table
         self::addENCRYPTION($builder, $ENCRYPTION);
         self::addPROVIDER_SIGNATURE($builder, $PROVIDER_SIGNATURE);
         self::addSIGNATURE_TYPE($builder, $SIGNATURE_TYPE);
+        self::addSTORAGE_BACKEND($builder, $STORAGE_BACKEND);
+        self::addACCESS_POLICY($builder, $ACCESS_POLICY);
+        self::addEXPIRES_AT_MS($builder, $EXPIRES_AT_MS);
+        self::addREVISION_SEQ($builder, $REVISION_SEQ);
+        self::addREVOKED($builder, $REVOKED);
         $o = $builder->endObject();
         $builder->required($o, 6);  // DATASET_ID
         $builder->required($o, 8);  // UPDATE_ID
@@ -493,6 +548,56 @@ class DPM extends Table
     public static function addSIGNATURE_TYPE(FlatBufferBuilder $builder, $SIGNATURE_TYPE)
     {
         $builder->addOffsetX(13, $SIGNATURE_TYPE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addSTORAGE_BACKEND(FlatBufferBuilder $builder, $STORAGE_BACKEND)
+    {
+        $builder->addSbyteX(14, $STORAGE_BACKEND, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addACCESS_POLICY(FlatBufferBuilder $builder, $ACCESS_POLICY)
+    {
+        $builder->addSbyteX(15, $ACCESS_POLICY, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param ulong
+     * @return void
+     */
+    public static function addEXPIRES_AT_MS(FlatBufferBuilder $builder, $EXPIRES_AT_MS)
+    {
+        $builder->addUlongX(16, $EXPIRES_AT_MS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param ulong
+     * @return void
+     */
+    public static function addREVISION_SEQ(FlatBufferBuilder $builder, $REVISION_SEQ)
+    {
+        $builder->addUlongX(17, $REVISION_SEQ, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addREVOKED(FlatBufferBuilder $builder, $REVOKED)
+    {
+        $builder->addBoolX(18, $REVOKED, false);
     }
 
     /**

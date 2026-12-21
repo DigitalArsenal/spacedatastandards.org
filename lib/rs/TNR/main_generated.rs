@@ -9,6 +9,15 @@ pub enum TNROffset {}
 /// TNR records preserve isolated trust graph nodes that do not currently have
 /// an active trust edge. The current graph is a projection over the latest TNR
 /// and TRE records, where deleted records are tombstones.
+///
+/// CANONICAL SIGNING PREIMAGE (normative, `PROVIDER_SIGNATURE` under
+/// `SIGNATURE_ALGORITHM`; absent algorithm means ed25519 for legacy records):
+///   UTF-8 prefix `"SDN-TNR-V1\n"` concatenated with the RFC 8785 (JCS) JSON
+///   object over exact IDL `UPPER_SNAKE_CASE` keys excluding
+///   `PROVIDER_SIGNATURE`: `NODE_ID`, `CREATED_AT`, `UPDATED_AT`, `DELETED`,
+///   `PROVIDER_PEER_ID`, `SIGNATURE_ALGORITHM`, `EXPIRES_AT_MS`,
+///   `REVISION_SEQ`, `SCOPE`. Empty/whitespace-only strings, zero uint64
+///   fields, and `false` booleans are omitted.
 #[derive(Copy, Clone, PartialEq)]
 pub struct TNR<'a> {
     pub _tab: ::flatbuffers::Table<'a>,
@@ -30,6 +39,10 @@ impl<'a> TNR<'a> {
     pub const VT_DELETED: ::flatbuffers::VOffsetT = 10;
     pub const VT_PROVIDER_PEER_ID: ::flatbuffers::VOffsetT = 12;
     pub const VT_PROVIDER_SIGNATURE: ::flatbuffers::VOffsetT = 14;
+    pub const VT_SIGNATURE_ALGORITHM: ::flatbuffers::VOffsetT = 16;
+    pub const VT_EXPIRES_AT_MS: ::flatbuffers::VOffsetT = 18;
+    pub const VT_REVISION_SEQ: ::flatbuffers::VOffsetT = 20;
+    pub const VT_SCOPE: ::flatbuffers::VOffsetT = 22;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -42,8 +55,12 @@ impl<'a> TNR<'a> {
         args: &'args TNRArgs<'args>
     ) -> ::flatbuffers::WIPOffset<TNR<'bldr>> {
         let mut builder = TNRBuilder::new(_fbb);
+        builder.add_REVISION_SEQ(args.REVISION_SEQ);
+        builder.add_EXPIRES_AT_MS(args.EXPIRES_AT_MS);
         builder.add_UPDATED_AT(args.UPDATED_AT);
         builder.add_CREATED_AT(args.CREATED_AT);
+        if let Some(x) = args.SCOPE { builder.add_SCOPE(x); }
+        if let Some(x) = args.SIGNATURE_ALGORITHM { builder.add_SIGNATURE_ALGORITHM(x); }
         if let Some(x) = args.PROVIDER_SIGNATURE { builder.add_PROVIDER_SIGNATURE(x); }
         if let Some(x) = args.PROVIDER_PEER_ID { builder.add_PROVIDER_PEER_ID(x); }
         if let Some(x) = args.NODE_ID { builder.add_NODE_ID(x); }
@@ -65,6 +82,14 @@ impl<'a> TNR<'a> {
         let PROVIDER_SIGNATURE = self.PROVIDER_SIGNATURE().map(|x| {
             x.into_iter().collect()
         });
+        let SIGNATURE_ALGORITHM = self.SIGNATURE_ALGORITHM().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let EXPIRES_AT_MS = self.EXPIRES_AT_MS();
+        let REVISION_SEQ = self.REVISION_SEQ();
+        let SCOPE = self.SCOPE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         TNRT {
             NODE_ID,
             CREATED_AT,
@@ -72,6 +97,10 @@ impl<'a> TNR<'a> {
             DELETED,
             PROVIDER_PEER_ID,
             PROVIDER_SIGNATURE,
+            SIGNATURE_ALGORITHM,
+            EXPIRES_AT_MS,
+            REVISION_SEQ,
+            SCOPE,
         }
     }
 
@@ -128,6 +157,44 @@ impl<'a> TNR<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, u8>>>(TNR::VT_PROVIDER_SIGNATURE, None)}
     }
+
+    /// Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519",
+    /// "ml-dsa-65"). Absent means ed25519 for legacy records.
+    #[inline]
+    pub fn SIGNATURE_ALGORITHM(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(TNR::VT_SIGNATURE_ALGORITHM, None)}
+    }
+
+    /// Unix timestamp in milliseconds after which this trust node assertion
+    /// expires; 0 = no expiry stated.
+    #[inline]
+    pub fn EXPIRES_AT_MS(&self) -> u64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u64>(TNR::VT_EXPIRES_AT_MS, Some(0)).unwrap()}
+    }
+
+    /// Monotonically increasing revision sequence number for anti-rollback enforcement.
+    #[inline]
+    pub fn REVISION_SEQ(&self) -> u64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u64>(TNR::VT_REVISION_SEQ, Some(0)).unwrap()}
+    }
+
+    /// Trust domain / scope identifier this node assertion applies to; empty = default global scope.
+    #[inline]
+    pub fn SCOPE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(TNR::VT_SCOPE, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for TNR<'_> {
@@ -142,6 +209,10 @@ impl ::flatbuffers::Verifiable for TNR<'_> {
             .visit_field::<bool>("DELETED", Self::VT_DELETED, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PROVIDER_PEER_ID", Self::VT_PROVIDER_PEER_ID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("PROVIDER_SIGNATURE", Self::VT_PROVIDER_SIGNATURE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SIGNATURE_ALGORITHM", Self::VT_SIGNATURE_ALGORITHM, false)?
+            .visit_field::<u64>("EXPIRES_AT_MS", Self::VT_EXPIRES_AT_MS, false)?
+            .visit_field::<u64>("REVISION_SEQ", Self::VT_REVISION_SEQ, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SCOPE", Self::VT_SCOPE, false)?
             .finish();
         Ok(())
     }
@@ -154,6 +225,10 @@ pub struct TNRArgs<'a> {
     pub DELETED: bool,
     pub PROVIDER_PEER_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub PROVIDER_SIGNATURE: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
+    pub SIGNATURE_ALGORITHM: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub EXPIRES_AT_MS: u64,
+    pub REVISION_SEQ: u64,
+    pub SCOPE: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for TNRArgs<'a> {
@@ -166,6 +241,10 @@ impl<'a> Default for TNRArgs<'a> {
             DELETED: false,
             PROVIDER_PEER_ID: None,
             PROVIDER_SIGNATURE: None,
+            SIGNATURE_ALGORITHM: None,
+            EXPIRES_AT_MS: 0,
+            REVISION_SEQ: 0,
+            SCOPE: None,
         }
     }
 }
@@ -207,6 +286,26 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> TNRBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_SIGNATURE_ALGORITHM(&mut self, SIGNATURE_ALGORITHM: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(TNR::VT_SIGNATURE_ALGORITHM, SIGNATURE_ALGORITHM);
+    }
+
+    #[inline]
+    pub fn add_EXPIRES_AT_MS(&mut self, EXPIRES_AT_MS: u64) {
+        self.fbb_.push_slot::<u64>(TNR::VT_EXPIRES_AT_MS, EXPIRES_AT_MS, 0);
+    }
+
+    #[inline]
+    pub fn add_REVISION_SEQ(&mut self, REVISION_SEQ: u64) {
+        self.fbb_.push_slot::<u64>(TNR::VT_REVISION_SEQ, REVISION_SEQ, 0);
+    }
+
+    #[inline]
+    pub fn add_SCOPE(&mut self, SCOPE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(TNR::VT_SCOPE, SCOPE);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> TNRBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         TNRBuilder {
@@ -232,6 +331,10 @@ impl ::core::fmt::Debug for TNR<'_> {
         ds.field("DELETED", &self.DELETED());
         ds.field("PROVIDER_PEER_ID", &self.PROVIDER_PEER_ID());
         ds.field("PROVIDER_SIGNATURE", &self.PROVIDER_SIGNATURE());
+        ds.field("SIGNATURE_ALGORITHM", &self.SIGNATURE_ALGORITHM());
+        ds.field("EXPIRES_AT_MS", &self.EXPIRES_AT_MS());
+        ds.field("REVISION_SEQ", &self.REVISION_SEQ());
+        ds.field("SCOPE", &self.SCOPE());
         ds.finish()
     }
 }
@@ -245,6 +348,10 @@ pub struct TNRT {
     pub DELETED: bool,
     pub PROVIDER_PEER_ID: Option<alloc::string::String>,
     pub PROVIDER_SIGNATURE: Option<alloc::vec::Vec<u8>>,
+    pub SIGNATURE_ALGORITHM: Option<alloc::string::String>,
+    pub EXPIRES_AT_MS: u64,
+    pub REVISION_SEQ: u64,
+    pub SCOPE: Option<alloc::string::String>,
 }
 
 impl Default for TNRT {
@@ -256,6 +363,10 @@ impl Default for TNRT {
             DELETED: false,
             PROVIDER_PEER_ID: None,
             PROVIDER_SIGNATURE: None,
+            SIGNATURE_ALGORITHM: None,
+            EXPIRES_AT_MS: 0,
+            REVISION_SEQ: 0,
+            SCOPE: None,
         }
     }
 }
@@ -278,6 +389,14 @@ impl TNRT {
         let PROVIDER_SIGNATURE = self.PROVIDER_SIGNATURE.as_ref().map(|x|{
             _fbb.create_vector(x)
         });
+        let SIGNATURE_ALGORITHM = self.SIGNATURE_ALGORITHM.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let EXPIRES_AT_MS = self.EXPIRES_AT_MS;
+        let REVISION_SEQ = self.REVISION_SEQ;
+        let SCOPE = self.SCOPE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         TNR::create(_fbb, &TNRArgs{
             NODE_ID,
             CREATED_AT,
@@ -285,6 +404,10 @@ impl TNRT {
             DELETED,
             PROVIDER_PEER_ID,
             PROVIDER_SIGNATURE,
+            SIGNATURE_ALGORITHM,
+            EXPIRES_AT_MS,
+            REVISION_SEQ,
+            SCOPE,
         })
     }
 }

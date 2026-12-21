@@ -120,6 +120,31 @@ public enum epmContactKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiab
 }
 
 
+///  Functional role of a cryptographic key within an EPM. ORDINALS ARE WIRE
+///  VALUES: members are appended only, never reordered or reused. Separates
+///  classical libp2p transport PeerID keys (Ed25519 / Secp256k1) from
+///  post-quantum root identity signing (ML-DSA-65), hybrid encryption
+///  (X25519+ML-KEM-768), and publication signing keys.
+public enum epmKeyRole: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated (legacy records predating KEY_ROLE)
+  case unspecified = 0
+  ///  Classical libp2p transport PeerID key
+  case transportPeerId = 1
+  ///  Root entity identity signing key (e.g., ML-DSA-65 or Ed25519)
+  case identitySigning = 2
+  ///  Entity encryption / key-encapsulation key (e.g., X25519+ML-KEM-768)
+  case encryption = 3
+  ///  Dedicated dataset/record publication signing key
+  case publicationSigning = 4
+
+  public static var max: epmKeyRole { return .publicationSigning }
+  public static var min: epmKeyRole { return .unspecified }
+}
+
+
 ///  Represents cryptographic key information.
 ///
 ///  The publication paradigm is "literal public keys, not derivation
@@ -163,6 +188,7 @@ public struct CryptoKey: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     static let KEY_PATH: VOffset = 18
     static let ALGORITHM: VOffset = 20
     static let ENCODING: VOffset = 22
+    static let KEY_ROLE: VOffset = 24
   }
 
   ///  Public part of the cryptographic key, in hexadecimal format. AUTHORITATIVE
@@ -232,7 +258,11 @@ public struct CryptoKey: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
   ///  raw public key encoding of a KEM key)
   public var ENCODING: String? { let o = _accessor.offset(VT.ENCODING); return o == 0 ? nil : _accessor.string(at: o) }
   public var ENCODINGSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ENCODING) }
-  public static func startCryptoKey(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 10) }
+  ///  Functional role of this key within the entity profile (separates
+  ///  transport PeerID, root identity signing, encryption, and publication
+  ///  signing keys). UNSPECIFIED when absent on legacy records.
+  public var KEY_ROLE: epmKeyRole { let o = _accessor.offset(VT.KEY_ROLE); return o == 0 ? .unspecified : epmKeyRole(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  public static func startCryptoKey(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 11) }
   public static func add(PUBLIC_KEY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PUBLIC_KEY, at: VT.PUBLIC_KEY) }
   public static func add(XPUB: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: XPUB, at: VT.XPUB) }
   public static func add(PRIVATE_KEY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PRIVATE_KEY, at: VT.PRIVATE_KEY) }
@@ -243,6 +273,7 @@ public struct CryptoKey: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
   public static func add(KEY_PATH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: KEY_PATH, at: VT.KEY_PATH) }
   public static func add(ALGORITHM: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ALGORITHM, at: VT.ALGORITHM) }
   public static func add(ENCODING: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ENCODING, at: VT.ENCODING) }
+  public static func add(KEY_ROLE: epmKeyRole, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KEY_ROLE.rawValue, def: 0, at: VT.KEY_ROLE) }
   public static func endCryptoKey(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createCryptoKey(
     _ fbb: inout FlatBufferBuilder,
@@ -255,7 +286,8 @@ public struct CryptoKey: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     KEY_TYPE: KeyType = .signing,
     KEY_PATHOffset KEY_PATH: Offset = Offset(),
     ALGORITHMOffset ALGORITHM: Offset = Offset(),
-    ENCODINGOffset ENCODING: Offset = Offset()
+    ENCODINGOffset ENCODING: Offset = Offset(),
+    KEY_ROLE: epmKeyRole = .unspecified
   ) -> Offset {
     let __start = CryptoKey.startCryptoKey(&fbb)
     CryptoKey.add(PUBLIC_KEY: PUBLIC_KEY, &fbb)
@@ -268,6 +300,7 @@ public struct CryptoKey: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     CryptoKey.add(KEY_PATH: KEY_PATH, &fbb)
     CryptoKey.add(ALGORITHM: ALGORITHM, &fbb)
     CryptoKey.add(ENCODING: ENCODING, &fbb)
+    CryptoKey.add(KEY_ROLE: KEY_ROLE, &fbb)
     return CryptoKey.endCryptoKey(&fbb, start: __start)
   }
 
@@ -283,6 +316,7 @@ public struct CryptoKey: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     try _v.visit(field: VT.KEY_PATH, fieldName: "KEY_PATH", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.ALGORITHM, fieldName: "ALGORITHM", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.ENCODING, fieldName: "ENCODING", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.KEY_ROLE, fieldName: "KEY_ROLE", required: false, type: epmKeyRole.self)
     _v.finish()
   }
 }
@@ -840,6 +874,12 @@ public struct EPM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let ORGANIZATION_STATUS: VOffset = 58
     static let LOGO_PROVENANCE: VOffset = 60
     static let CONTACT_POINTS: VOffset = 62
+    static let REVISION_SEQ: VOffset = 64
+    static let PREVIOUS_EPM_CID: VOffset = 66
+    static let EXPIRES_AT_MS: VOffset = 68
+    static let REVOKED: VOffset = 70
+    static let TRANSPORT_BINDING_SIGNATURE: VOffset = 72
+    static let PHOTO_CID: VOffset = 74
   }
 
   ///  Distinguished Name of the entity
@@ -946,7 +986,30 @@ public struct EPM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  and factories with their own location are $SIT records whose
   ///  PARTIES[].ORGANIZATION_ID names this record, not contact points
   public var CONTACT_POINTS: FlatbufferVector<EPMContactPoint> { return _accessor.vector(at: VT.CONTACT_POINTS, byteSize: 4) }
-  public static func startEPM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 30) }
+  ///  Monotonically increasing revision sequence number for this entity's EPM
+  ///  (anti-rollback). 0 means unset (legacy records).
+  public var REVISION_SEQ: UInt64 { let o = _accessor.offset(VT.REVISION_SEQ); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  ///  IPFS CID of the immediately preceding EPM revision in this entity's
+  ///  hash-chained identity history. Empty for initial/legacy records.
+  public var PREVIOUS_EPM_CID: String? { let o = _accessor.offset(VT.PREVIOUS_EPM_CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PREVIOUS_EPM_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PREVIOUS_EPM_CID) }
+  ///  Unix timestamp in milliseconds after which this EPM revision MUST NOT be
+  ///  treated as current without republication; 0 = no expiry stated.
+  public var EXPIRES_AT_MS: UInt64 { let o = _accessor.offset(VT.EXPIRES_AT_MS); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  ///  True when this EPM revision explicitly revokes the entity identity / key
+  ///  set (tombstone). Verifiers reject revoked identities fail-closed.
+  public var REVOKED: Bool { let o = _accessor.offset(VT.REVOKED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Dual cross-signature binding the classical libp2p transport PeerID key
+  ///  (`KEY_ROLE == TRANSPORT_PEER_ID`) to the root identity signing key
+  ///  (`KEY_ROLE == IDENTITY_SIGNING`, e.g., ML-DSA-65). Computed prior to outer
+  ///  `EPM.SIGNATURE` and included in the canonical JCS preimage when non-empty.
+  public var TRANSPORT_BINDING_SIGNATURE: FlatbufferVector<UInt8> { return _accessor.vector(at: VT.TRANSPORT_BINDING_SIGNATURE, byteSize: 1) }
+  public func withUnsafePointerToTransportBindingSignature<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.TRANSPORT_BINDING_SIGNATURE, body: body) }
+  ///  IPFS CID of the entity's profile photo or logo, decoupling large images
+  ///  from inline `PHOTO` data URIs to avoid 64 KiB transport payload limits.
+  public var PHOTO_CID: String? { let o = _accessor.offset(VT.PHOTO_CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PHOTO_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PHOTO_CID) }
+  public static func startEPM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 36) }
   public static func add(DN: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DN, at: VT.DN) }
   public static func add(LEGAL_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LEGAL_NAME, at: VT.LEGAL_NAME) }
   public static func add(FAMILY_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FAMILY_NAME, at: VT.FAMILY_NAME) }
@@ -977,6 +1040,13 @@ public struct EPM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(ORGANIZATION_STATUS: epmOrganizationStatus, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ORGANIZATION_STATUS.rawValue, def: 0, at: VT.ORGANIZATION_STATUS) }
   public static func add(LOGO_PROVENANCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LOGO_PROVENANCE, at: VT.LOGO_PROVENANCE) }
   public static func addVectorOf(CONTACT_POINTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CONTACT_POINTS, at: VT.CONTACT_POINTS) }
+  public static func add(REVISION_SEQ: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REVISION_SEQ, def: 0, at: VT.REVISION_SEQ) }
+  public static func add(PREVIOUS_EPM_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PREVIOUS_EPM_CID, at: VT.PREVIOUS_EPM_CID) }
+  public static func add(EXPIRES_AT_MS: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EXPIRES_AT_MS, def: 0, at: VT.EXPIRES_AT_MS) }
+  public static func add(REVOKED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REVOKED, def: false,
+   at: VT.REVOKED) }
+  public static func addVectorOf(TRANSPORT_BINDING_SIGNATURE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TRANSPORT_BINDING_SIGNATURE, at: VT.TRANSPORT_BINDING_SIGNATURE) }
+  public static func add(PHOTO_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PHOTO_CID, at: VT.PHOTO_CID) }
   public static func endEPM(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createEPM(
     _ fbb: inout FlatBufferBuilder,
@@ -1009,7 +1079,13 @@ public struct EPM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     PARENT_ORGANIZATION_IDOffset PARENT_ORGANIZATION_ID: Offset = Offset(),
     ORGANIZATION_STATUS: epmOrganizationStatus = .unspecified,
     LOGO_PROVENANCEOffset LOGO_PROVENANCE: Offset = Offset(),
-    CONTACT_POINTSVectorOffset CONTACT_POINTS: Offset = Offset()
+    CONTACT_POINTSVectorOffset CONTACT_POINTS: Offset = Offset(),
+    REVISION_SEQ: UInt64 = 0,
+    PREVIOUS_EPM_CIDOffset PREVIOUS_EPM_CID: Offset = Offset(),
+    EXPIRES_AT_MS: UInt64 = 0,
+    REVOKED: Bool = false,
+    TRANSPORT_BINDING_SIGNATUREVectorOffset TRANSPORT_BINDING_SIGNATURE: Offset = Offset(),
+    PHOTO_CIDOffset PHOTO_CID: Offset = Offset()
   ) -> Offset {
     let __start = EPM.startEPM(&fbb)
     EPM.add(DN: DN, &fbb)
@@ -1042,6 +1118,12 @@ public struct EPM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     EPM.add(ORGANIZATION_STATUS: ORGANIZATION_STATUS, &fbb)
     EPM.add(LOGO_PROVENANCE: LOGO_PROVENANCE, &fbb)
     EPM.addVectorOf(CONTACT_POINTS: CONTACT_POINTS, &fbb)
+    EPM.add(REVISION_SEQ: REVISION_SEQ, &fbb)
+    EPM.add(PREVIOUS_EPM_CID: PREVIOUS_EPM_CID, &fbb)
+    EPM.add(EXPIRES_AT_MS: EXPIRES_AT_MS, &fbb)
+    EPM.add(REVOKED: REVOKED, &fbb)
+    EPM.addVectorOf(TRANSPORT_BINDING_SIGNATURE: TRANSPORT_BINDING_SIGNATURE, &fbb)
+    EPM.add(PHOTO_CID: PHOTO_CID, &fbb)
     return EPM.endEPM(&fbb, start: __start)
   }
 
@@ -1077,6 +1159,12 @@ public struct EPM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.ORGANIZATION_STATUS, fieldName: "ORGANIZATION_STATUS", required: false, type: epmOrganizationStatus.self)
     try _v.visit(field: VT.LOGO_PROVENANCE, fieldName: "LOGO_PROVENANCE", required: false, type: ForwardOffset<EPMLogoProvenance>.self)
     try _v.visit(field: VT.CONTACT_POINTS, fieldName: "CONTACT_POINTS", required: false, type: ForwardOffset<Vector<ForwardOffset<EPMContactPoint>, EPMContactPoint>>.self)
+    try _v.visit(field: VT.REVISION_SEQ, fieldName: "REVISION_SEQ", required: false, type: UInt64.self)
+    try _v.visit(field: VT.PREVIOUS_EPM_CID, fieldName: "PREVIOUS_EPM_CID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.EXPIRES_AT_MS, fieldName: "EXPIRES_AT_MS", required: false, type: UInt64.self)
+    try _v.visit(field: VT.REVOKED, fieldName: "REVOKED", required: false, type: Bool.self)
+    try _v.visit(field: VT.TRANSPORT_BINDING_SIGNATURE, fieldName: "TRANSPORT_BINDING_SIGNATURE", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
+    try _v.visit(field: VT.PHOTO_CID, fieldName: "PHOTO_CID", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

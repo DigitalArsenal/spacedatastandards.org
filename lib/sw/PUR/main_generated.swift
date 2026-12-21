@@ -73,6 +73,10 @@ public struct PUR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let PREFERRED_DELIVERY_METHOD: VOffset = 62
     static let WEBHOOK_URL: VOffset = 64
     static let PROVIDER_SIGNATURE: VOffset = 66
+    static let PAYMENT_PROVIDER_ID: VOffset = 68
+    static let BUYER_SIGNATURE_ALGORITHM: VOffset = 70
+    static let PROVIDER_SIGNATURE_ALGORITHM: VOffset = 72
+    static let REVISION_SEQ: VOffset = 74
   }
 
   ///  Unique identifier for this purchase request
@@ -160,7 +164,21 @@ public struct PUR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Ed25519 signature from provider
   public var PROVIDER_SIGNATURE: FlatbufferVector<UInt8> { return _accessor.vector(at: VT.PROVIDER_SIGNATURE, byteSize: 1) }
   public func withUnsafePointerToProviderSignature<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.PROVIDER_SIGNATURE, body: body) }
-  public static func startPUR(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 32) }
+  ///  Payment gateway / processor identifier (e.g., "stripe", "adyen", "paypal")
+  ///  for Gateway Token Mode fiat settlement.
+  public var PAYMENT_PROVIDER_ID: String? { let o = _accessor.offset(VT.PAYMENT_PROVIDER_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PAYMENT_PROVIDER_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PAYMENT_PROVIDER_ID) }
+  ///  Signature algorithm that produced `BUYER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+  ///  Absent means ed25519 for legacy purchase requests.
+  public var BUYER_SIGNATURE_ALGORITHM: String? { let o = _accessor.offset(VT.BUYER_SIGNATURE_ALGORITHM); return o == 0 ? nil : _accessor.string(at: o) }
+  public var BUYER_SIGNATURE_ALGORITHMSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.BUYER_SIGNATURE_ALGORITHM) }
+  ///  Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+  ///  Absent means ed25519 for legacy purchase responses.
+  public var PROVIDER_SIGNATURE_ALGORITHM: String? { let o = _accessor.offset(VT.PROVIDER_SIGNATURE_ALGORITHM); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PROVIDER_SIGNATURE_ALGORITHMSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PROVIDER_SIGNATURE_ALGORITHM) }
+  ///  Monotonically increasing revision sequence number for anti-rollback enforcement.
+  public var REVISION_SEQ: UInt64 { let o = _accessor.offset(VT.REVISION_SEQ); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  public static func startPUR(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 36) }
   public static func add(REQUEST_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REQUEST_ID, at: VT.REQUEST_ID) }
   public static func add(LISTING_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LISTING_ID, at: VT.LISTING_ID) }
   public static func add(TIER_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TIER_NAME, at: VT.TIER_NAME) }
@@ -193,6 +211,10 @@ public struct PUR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(PREFERRED_DELIVERY_METHOD: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PREFERRED_DELIVERY_METHOD, at: VT.PREFERRED_DELIVERY_METHOD) }
   public static func add(WEBHOOK_URL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WEBHOOK_URL, at: VT.WEBHOOK_URL) }
   public static func addVectorOf(PROVIDER_SIGNATURE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVIDER_SIGNATURE, at: VT.PROVIDER_SIGNATURE) }
+  public static func add(PAYMENT_PROVIDER_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PAYMENT_PROVIDER_ID, at: VT.PAYMENT_PROVIDER_ID) }
+  public static func add(BUYER_SIGNATURE_ALGORITHM: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BUYER_SIGNATURE_ALGORITHM, at: VT.BUYER_SIGNATURE_ALGORITHM) }
+  public static func add(PROVIDER_SIGNATURE_ALGORITHM: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVIDER_SIGNATURE_ALGORITHM, at: VT.PROVIDER_SIGNATURE_ALGORITHM) }
+  public static func add(REVISION_SEQ: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REVISION_SEQ, def: 0, at: VT.REVISION_SEQ) }
   public static func endPUR(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4, 6, 8, 10]); return end }
   public static func createPUR(
     _ fbb: inout FlatBufferBuilder,
@@ -227,7 +249,11 @@ public struct PUR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     PROVIDER_ACKNOWLEDGED_AT: UInt64 = 0,
     PREFERRED_DELIVERY_METHODOffset PREFERRED_DELIVERY_METHOD: Offset = Offset(),
     WEBHOOK_URLOffset WEBHOOK_URL: Offset = Offset(),
-    PROVIDER_SIGNATUREVectorOffset PROVIDER_SIGNATURE: Offset = Offset()
+    PROVIDER_SIGNATUREVectorOffset PROVIDER_SIGNATURE: Offset = Offset(),
+    PAYMENT_PROVIDER_IDOffset PAYMENT_PROVIDER_ID: Offset = Offset(),
+    BUYER_SIGNATURE_ALGORITHMOffset BUYER_SIGNATURE_ALGORITHM: Offset = Offset(),
+    PROVIDER_SIGNATURE_ALGORITHMOffset PROVIDER_SIGNATURE_ALGORITHM: Offset = Offset(),
+    REVISION_SEQ: UInt64 = 0
   ) -> Offset {
     let __start = PUR.startPUR(&fbb)
     PUR.add(REQUEST_ID: REQUEST_ID, &fbb)
@@ -262,6 +288,10 @@ public struct PUR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     PUR.add(PREFERRED_DELIVERY_METHOD: PREFERRED_DELIVERY_METHOD, &fbb)
     PUR.add(WEBHOOK_URL: WEBHOOK_URL, &fbb)
     PUR.addVectorOf(PROVIDER_SIGNATURE: PROVIDER_SIGNATURE, &fbb)
+    PUR.add(PAYMENT_PROVIDER_ID: PAYMENT_PROVIDER_ID, &fbb)
+    PUR.add(BUYER_SIGNATURE_ALGORITHM: BUYER_SIGNATURE_ALGORITHM, &fbb)
+    PUR.add(PROVIDER_SIGNATURE_ALGORITHM: PROVIDER_SIGNATURE_ALGORITHM, &fbb)
+    PUR.add(REVISION_SEQ: REVISION_SEQ, &fbb)
     return PUR.endPUR(&fbb, start: __start)
   }
 
@@ -299,6 +329,10 @@ public struct PUR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.PREFERRED_DELIVERY_METHOD, fieldName: "PREFERRED_DELIVERY_METHOD", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.WEBHOOK_URL, fieldName: "WEBHOOK_URL", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.PROVIDER_SIGNATURE, fieldName: "PROVIDER_SIGNATURE", required: false, type: ForwardOffset<Vector<UInt8, UInt8>>.self)
+    try _v.visit(field: VT.PAYMENT_PROVIDER_ID, fieldName: "PAYMENT_PROVIDER_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.BUYER_SIGNATURE_ALGORITHM, fieldName: "BUYER_SIGNATURE_ALGORITHM", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PROVIDER_SIGNATURE_ALGORITHM, fieldName: "PROVIDER_SIGNATURE_ALGORITHM", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.REVISION_SEQ, fieldName: "REVISION_SEQ", required: false, type: UInt64.self)
     _v.finish()
   }
 }

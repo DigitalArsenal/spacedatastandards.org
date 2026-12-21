@@ -65,6 +65,10 @@
       "type" : "string",
       "enum": ["UNSPECIFIED", "GENERAL", "SALES", "SUPPORT", "PRESS", "SECURITY", "PROCUREMENT", "CAREERS"]
     },
+    "epmKeyRole" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "TRANSPORT_PEER_ID", "IDENTITY_SIGNING", "ENCRYPTION", "PUBLICATION_SIGNING"]
+    },
     "CelestialFrame" : {
       "type" : "string",
       "enum": ["GCRF", "ICRF", "J2000", "J2000A", "EME2000", "TEMEOFDATE", "GTOD", "CIRS", "MOD_EARTH", "MOD_CB", "MOD_MOON", "TOD_EARTH", "TOD_CB", "TOD_MOON", "TOE_EARTH", "TOE_CB", "TOE_MOON", "ITRF2000", "ITRF93", "ITRF97", "EFG", "FIXED_CB", "FIXED_EARTH", "WGS84", "DTRFYYYY", "ALIGN_EARTH", "ALIGN_CB", "B1950"]
@@ -152,6 +156,18 @@
         "TIMESTAMP_SIGNATURE_TYPE" : {
                 "type" : "string",
                 "description" : "Type of Cryptographic Signature Used for Timestamp\nSpecifies the type of cryptographic signature used for the TIMESTAMP_SIGNATURE field, indicating the specific blockchain technology, such as Ethereum or BTC.\nTakes the same post-quantum identifiers as SIGNATURE_TYPE."
+              },
+        "SIGNATURE_SCOPE" : {
+                "type" : "string",
+                "description" : "Normative scope covered by `SIGNATURE`.\n- Absent or `\"cid-only\"`: legacy announcement where `SIGNATURE` covers\nonly `CID` and `TIMESTAMP_SIGNATURE` covers `PUBLISH_TIMESTAMP`.\n- `\"full-envelope-v1\"`: `SIGNATURE` covers the full canonical envelope\npreimage `\"SDN-PNM-ENVELOPE-V1\\n\" || JCS(object)` binding `FILE_ID`,\n`CID`, `MULTIFORMAT_ADDRESS`, `PUBLISH_TIMESTAMP`, `PUBLISHER_PEER_ID`,\n`EXPIRES_AT_MS`, `FILE_NAME`, `SIGNATURE_TYPE`, and `SIGNATURE_SCOPE`\n(exact IDL `UPPER_SNAKE_CASE` keys; empty strings and zero `EXPIRES_AT_MS`\nomitted; `SIGNATURE` and `TIMESTAMP_SIGNATURE` excluded). This defeats\ncross-field substitution / mix-and-match attacks across announcements."
+              },
+        "PUBLISHER_PEER_ID" : {
+                "type" : "string",
+                "description" : "libp2p peer ID of the publisher that issued this announcement."
+              },
+        "EXPIRES_AT_MS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Unix timestamp in milliseconds after which this announcement expires;\n0 = no expiry stated."
               }
       },
       "additionalProperties" : false
@@ -646,6 +662,10 @@
         "ENCODING" : {
                 "type" : "string",
                 "description" : "Signature encoding format produced by this key (e.g., \"raw-ed25519\",\n\"der\"). ABSENT means the canonical encoding of ALGORITHM: raw-ed25519\nfor ed25519 (64 bytes over the content itself); der for secp256k1, a\nstrict DER ECDSA signature over ONE SHA-256 of the canonical signing\ncontent (CANONICAL_SERIALIZATION.md section 4). The signer passes the\ncontent to a hashing signer, or its single SHA-256 to a digest signer,\nnever a digest to a hashing signer: ECDSA over SHA-256(SHA-256(content))\ndoes not verify. \"compact\" (65-byte header||r||s) is a ChainProof\nencoding only, never the EPM signature's. Post-quantum keys use\n\"raw-ml-dsa-65\", \"raw-ml-dsa-87\", \"raw-slh-dsa-sha2-256s\" (the FIPS 204 /\nFIPS 205 signature bytes over the content itself, empty context string)\nand \"raw-x25519-ml-kem-768\", \"raw-ml-kem-768\", \"raw-ml-kem-1024\" (the\nraw public key encoding of a KEM key)"
+              },
+        "KEY_ROLE" : {
+                "$ref" : "#/definitions/epmKeyRole",
+                "description" : "Functional role of this key within the entity profile (separates\ntransport PeerID, root identity signing, encryption, and publication\nsigning keys). UNSPECIFIED when absent on legacy records."
               }
       },
       "additionalProperties" : false
@@ -972,6 +992,30 @@
         "CONTACT_POINTS" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/EPMContactPoint"},
                 "description" : "Further ways to reach the entity (sales, press, support, security, per\nregion). EMAIL, TELEPHONE and ADDRESS stay the primary contact. Offices\nand factories with their own location are $SIT records whose\nPARTIES[].ORGANIZATION_ID names this record, not contact points"
+              },
+        "REVISION_SEQ" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Monotonically increasing revision sequence number for this entity's EPM\n(anti-rollback). 0 means unset (legacy records)."
+              },
+        "PREVIOUS_EPM_CID" : {
+                "type" : "string",
+                "description" : "IPFS CID of the immediately preceding EPM revision in this entity's\nhash-chained identity history. Empty for initial/legacy records."
+              },
+        "EXPIRES_AT_MS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Unix timestamp in milliseconds after which this EPM revision MUST NOT be\ntreated as current without republication; 0 = no expiry stated."
+              },
+        "REVOKED" : {
+                "type" : "boolean",
+                "description" : "True when this EPM revision explicitly revokes the entity identity / key\nset (tombstone). Verifiers reject revoked identities fail-closed."
+              },
+        "TRANSPORT_BINDING_SIGNATURE" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
+                "description" : "Dual cross-signature binding the classical libp2p transport PeerID key\n(`KEY_ROLE == TRANSPORT_PEER_ID`) to the root identity signing key\n(`KEY_ROLE == IDENTITY_SIGNING`, e.g., ML-DSA-65). Computed prior to outer\n`EPM.SIGNATURE` and included in the canonical JCS preimage when non-empty."
+              },
+        "PHOTO_CID" : {
+                "type" : "string",
+                "description" : "IPFS CID of the entity's profile photo or logo, decoupling large images\nfrom inline `PHOTO` data URIs to avoid 64 KiB transport payload limits."
               }
       },
       "additionalProperties" : false

@@ -220,6 +220,51 @@ class _epmContactKindReader extends fb.Reader<epmContactKind> {
       epmContactKind.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  Functional role of a cryptographic key within an EPM. ORDINALS ARE WIRE
+///  VALUES: members are appended only, never reordered or reused. Separates
+///  classical libp2p transport PeerID keys (Ed25519 / Secp256k1) from
+///  post-quantum root identity signing (ML-DSA-65), hybrid encryption
+///  (X25519+ML-KEM-768), and publication signing keys.
+enum epmKeyRole {
+  UNSPECIFIED(0),
+  TRANSPORT_PEER_ID(1),
+  IDENTITY_SIGNING(2),
+  ENCRYPTION(3),
+  PUBLICATION_SIGNING(4);
+
+  final int value;
+  const epmKeyRole(this.value);
+
+  factory epmKeyRole.fromValue(int value) {
+    switch (value) {
+      case 0: return epmKeyRole.UNSPECIFIED;
+      case 1: return epmKeyRole.TRANSPORT_PEER_ID;
+      case 2: return epmKeyRole.IDENTITY_SIGNING;
+      case 3: return epmKeyRole.ENCRYPTION;
+      case 4: return epmKeyRole.PUBLICATION_SIGNING;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static epmKeyRole? _createOrNull(int? value) =>
+      value == null ? null : epmKeyRole.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 4;
+  static const fb.Reader<epmKeyRole> reader = _epmKeyRoleReader();
+}
+
+class _epmKeyRoleReader extends fb.Reader<epmKeyRole> {
+  const _epmKeyRoleReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  epmKeyRole read(fb.BufferContext bc, int offset) =>
+      epmKeyRole.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  Represents cryptographic key information.
 ///
 ///  The publication paradigm is "literal public keys, not derivation
@@ -317,10 +362,15 @@ class CryptoKey {
   ///  and "raw-x25519-ml-kem-768", "raw-ml-kem-768", "raw-ml-kem-1024" (the
   ///  raw public key encoding of a KEM key)
   String? get ENCODING => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 22);
+  ///  Functional role of this key within the entity profile (separates
+  ///  transport PeerID, root identity signing, encryption, and publication
+  ///  signing keys). UNSPECIFIED when absent on legacy records.
+  epmKeyRole get KEY_ROLE => epmKeyRole.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 24, 0));
+  epmKeyRole get keyRole => KEY_ROLE;
 
   @override
   String toString() {
-    return 'CryptoKey{publicKey: ${publicKey}, XPUB: ${XPUB}, privateKey: ${privateKey}, XPRIV: ${XPRIV}, keyAddress: ${keyAddress}, addressType: ${addressType}, keyType: ${keyType}, keyPath: ${keyPath}, ALGORITHM: ${ALGORITHM}, ENCODING: ${ENCODING}}';
+    return 'CryptoKey{publicKey: ${publicKey}, XPUB: ${XPUB}, privateKey: ${privateKey}, XPRIV: ${XPRIV}, keyAddress: ${keyAddress}, addressType: ${addressType}, keyType: ${keyType}, keyPath: ${keyPath}, ALGORITHM: ${ALGORITHM}, ENCODING: ${ENCODING}, keyRole: ${keyRole}}';
   }
 }
 
@@ -338,7 +388,7 @@ class CryptoKeyBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(10);
+    fbBuilder.startTable(11);
   }
 
   int addPublicKeyOffset(int? offset) {
@@ -381,6 +431,10 @@ class CryptoKeyBuilder {
     fbBuilder.addOffset(9, offset);
     return fbBuilder.offset;
   }
+  int addKeyRole(epmKeyRole? KEY_ROLE) {
+    fbBuilder.addInt8(10, KEY_ROLE?.value);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -398,6 +452,7 @@ class CryptoKeyObjectBuilder extends fb.ObjectBuilder {
   final String? _KEY_PATH;
   final String? _ALGORITHM;
   final String? _ENCODING;
+  final epmKeyRole? _KEY_ROLE;
 
   CryptoKeyObjectBuilder({
     String? PUBLIC_KEY,
@@ -416,6 +471,8 @@ class CryptoKeyObjectBuilder extends fb.ObjectBuilder {
     String? keyPath,
     String? ALGORITHM,
     String? ENCODING,
+    epmKeyRole? KEY_ROLE,
+    epmKeyRole? keyRole,
   })
       : _PUBLIC_KEY = publicKey ?? PUBLIC_KEY,
         _XPUB = XPUB,
@@ -426,7 +483,8 @@ class CryptoKeyObjectBuilder extends fb.ObjectBuilder {
         _KEY_TYPE = keyType ?? KEY_TYPE,
         _KEY_PATH = keyPath ?? KEY_PATH,
         _ALGORITHM = ALGORITHM,
-        _ENCODING = ENCODING;
+        _ENCODING = ENCODING,
+        _KEY_ROLE = keyRole ?? KEY_ROLE;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -449,7 +507,7 @@ class CryptoKeyObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_ALGORITHM!);
     final int? ENCODINGOffset = _ENCODING == null ? null
         : fbBuilder.writeString(_ENCODING!);
-    fbBuilder.startTable(10);
+    fbBuilder.startTable(11);
     fbBuilder.addOffset(0, PUBLIC_KEYOffset);
     fbBuilder.addOffset(1, XPUBOffset);
     fbBuilder.addOffset(2, PRIVATE_KEYOffset);
@@ -460,6 +518,7 @@ class CryptoKeyObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(7, KEY_PATHOffset);
     fbBuilder.addOffset(8, ALGORITHMOffset);
     fbBuilder.addOffset(9, ENCODINGOffset);
+    fbBuilder.addInt8(10, _KEY_ROLE?.value);
     return fbBuilder.endTable();
   }
 
@@ -1480,10 +1539,35 @@ class EPM {
   ///  PARTIES[].ORGANIZATION_ID names this record, not contact points
   List<EPMContactPoint>? get CONTACT_POINTS => const fb.ListReader<EPMContactPoint>(EPMContactPoint.reader).vTableGetNullable(_bc, _bcOffset, 62);
   List<EPMContactPoint>? get contactPoints => CONTACT_POINTS;
+  ///  Monotonically increasing revision sequence number for this entity's EPM
+  ///  (anti-rollback). 0 means unset (legacy records).
+  int get REVISION_SEQ => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 64, 0);
+  int get revisionSeq => REVISION_SEQ;
+  ///  IPFS CID of the immediately preceding EPM revision in this entity's
+  ///  hash-chained identity history. Empty for initial/legacy records.
+  String? get PREVIOUS_EPM_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 66);
+  String? get previousEpmCid => PREVIOUS_EPM_CID;
+  ///  Unix timestamp in milliseconds after which this EPM revision MUST NOT be
+  ///  treated as current without republication; 0 = no expiry stated.
+  int get EXPIRES_AT_MS => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 68, 0);
+  int get expiresAtMs => EXPIRES_AT_MS;
+  ///  True when this EPM revision explicitly revokes the entity identity / key
+  ///  set (tombstone). Verifiers reject revoked identities fail-closed.
+  bool get REVOKED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 70, false);
+  ///  Dual cross-signature binding the classical libp2p transport PeerID key
+  ///  (`KEY_ROLE == TRANSPORT_PEER_ID`) to the root identity signing key
+  ///  (`KEY_ROLE == IDENTITY_SIGNING`, e.g., ML-DSA-65). Computed prior to outer
+  ///  `EPM.SIGNATURE` and included in the canonical JCS preimage when non-empty.
+  List<int>? get TRANSPORT_BINDING_SIGNATURE => const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 72);
+  List<int>? get transportBindingSignature => TRANSPORT_BINDING_SIGNATURE;
+  ///  IPFS CID of the entity's profile photo or logo, decoupling large images
+  ///  from inline `PHOTO` data URIs to avoid 64 KiB transport payload limits.
+  String? get PHOTO_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 74);
+  String? get photoCid => PHOTO_CID;
 
   @override
   String toString() {
-    return 'EPM{DN: ${DN}, legalName: ${legalName}, familyName: ${familyName}, givenName: ${givenName}, additionalName: ${additionalName}, honorificPrefix: ${honorificPrefix}, honorificSuffix: ${honorificSuffix}, jobTitle: ${jobTitle}, OCCUPATION: ${OCCUPATION}, ADDRESS: ${ADDRESS}, alternateNames: ${alternateNames}, EMAIL: ${EMAIL}, TELEPHONE: ${TELEPHONE}, KEYS: ${KEYS}, multiformatAddress: ${multiformatAddress}, SIGNATURE: ${SIGNATURE}, signatureTimestamp: ${signatureTimestamp}, chainProofs: ${chainProofs}, entityType: ${entityType}, signatureAlgorithm: ${signatureAlgorithm}, domainProofs: ${domainProofs}, PHOTO: ${PHOTO}, organizationId: ${organizationId}, WEBSITE: ${WEBSITE}, externalIdentifiers: ${externalIdentifiers}, organizationRoles: ${organizationRoles}, parentOrganizationId: ${parentOrganizationId}, organizationStatus: ${organizationStatus}, logoProvenance: ${logoProvenance}, contactPoints: ${contactPoints}}';
+    return 'EPM{DN: ${DN}, legalName: ${legalName}, familyName: ${familyName}, givenName: ${givenName}, additionalName: ${additionalName}, honorificPrefix: ${honorificPrefix}, honorificSuffix: ${honorificSuffix}, jobTitle: ${jobTitle}, OCCUPATION: ${OCCUPATION}, ADDRESS: ${ADDRESS}, alternateNames: ${alternateNames}, EMAIL: ${EMAIL}, TELEPHONE: ${TELEPHONE}, KEYS: ${KEYS}, multiformatAddress: ${multiformatAddress}, SIGNATURE: ${SIGNATURE}, signatureTimestamp: ${signatureTimestamp}, chainProofs: ${chainProofs}, entityType: ${entityType}, signatureAlgorithm: ${signatureAlgorithm}, domainProofs: ${domainProofs}, PHOTO: ${PHOTO}, organizationId: ${organizationId}, WEBSITE: ${WEBSITE}, externalIdentifiers: ${externalIdentifiers}, organizationRoles: ${organizationRoles}, parentOrganizationId: ${parentOrganizationId}, organizationStatus: ${organizationStatus}, logoProvenance: ${logoProvenance}, contactPoints: ${contactPoints}, revisionSeq: ${revisionSeq}, previousEpmCid: ${previousEpmCid}, expiresAtMs: ${expiresAtMs}, REVOKED: ${REVOKED}, transportBindingSignature: ${transportBindingSignature}, photoCid: ${photoCid}}';
   }
 }
 
@@ -1501,7 +1585,7 @@ class EPMBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(30);
+    fbBuilder.startTable(36);
   }
 
   int addDnOffset(int? offset) {
@@ -1624,6 +1708,30 @@ class EPMBuilder {
     fbBuilder.addOffset(29, offset);
     return fbBuilder.offset;
   }
+  int addRevisionSeq(int? REVISION_SEQ) {
+    fbBuilder.addUint64(30, REVISION_SEQ);
+    return fbBuilder.offset;
+  }
+  int addPreviousEpmCidOffset(int? offset) {
+    fbBuilder.addOffset(31, offset);
+    return fbBuilder.offset;
+  }
+  int addExpiresAtMs(int? EXPIRES_AT_MS) {
+    fbBuilder.addUint64(32, EXPIRES_AT_MS);
+    return fbBuilder.offset;
+  }
+  int addRevoked(bool? REVOKED) {
+    fbBuilder.addBool(33, REVOKED);
+    return fbBuilder.offset;
+  }
+  int addTransportBindingSignatureOffset(int? offset) {
+    fbBuilder.addOffset(34, offset);
+    return fbBuilder.offset;
+  }
+  int addPhotoCidOffset(int? offset) {
+    fbBuilder.addOffset(35, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1661,6 +1769,12 @@ class EPMObjectBuilder extends fb.ObjectBuilder {
   final epmOrganizationStatus? _ORGANIZATION_STATUS;
   final EPMLogoProvenanceObjectBuilder? _LOGO_PROVENANCE;
   final List<EPMContactPointObjectBuilder>? _CONTACT_POINTS;
+  final int? _REVISION_SEQ;
+  final String? _PREVIOUS_EPM_CID;
+  final int? _EXPIRES_AT_MS;
+  final bool? _REVOKED;
+  final List<int>? _TRANSPORT_BINDING_SIGNATURE;
+  final String? _PHOTO_CID;
 
   EPMObjectBuilder({
     String? DN,
@@ -1714,6 +1828,17 @@ class EPMObjectBuilder extends fb.ObjectBuilder {
     EPMLogoProvenanceObjectBuilder? logoProvenance,
     List<EPMContactPointObjectBuilder>? CONTACT_POINTS,
     List<EPMContactPointObjectBuilder>? contactPoints,
+    int? REVISION_SEQ,
+    int? revisionSeq,
+    String? PREVIOUS_EPM_CID,
+    String? previousEpmCid,
+    int? EXPIRES_AT_MS,
+    int? expiresAtMs,
+    bool? REVOKED,
+    List<int>? TRANSPORT_BINDING_SIGNATURE,
+    List<int>? transportBindingSignature,
+    String? PHOTO_CID,
+    String? photoCid,
   })
       : _DN = DN,
         _LEGAL_NAME = legalName ?? LEGAL_NAME,
@@ -1744,7 +1869,13 @@ class EPMObjectBuilder extends fb.ObjectBuilder {
         _PARENT_ORGANIZATION_ID = parentOrganizationId ?? PARENT_ORGANIZATION_ID,
         _ORGANIZATION_STATUS = organizationStatus ?? ORGANIZATION_STATUS,
         _LOGO_PROVENANCE = logoProvenance ?? LOGO_PROVENANCE,
-        _CONTACT_POINTS = contactPoints ?? CONTACT_POINTS;
+        _CONTACT_POINTS = contactPoints ?? CONTACT_POINTS,
+        _REVISION_SEQ = revisionSeq ?? REVISION_SEQ,
+        _PREVIOUS_EPM_CID = previousEpmCid ?? PREVIOUS_EPM_CID,
+        _EXPIRES_AT_MS = expiresAtMs ?? EXPIRES_AT_MS,
+        _REVOKED = REVOKED,
+        _TRANSPORT_BINDING_SIGNATURE = transportBindingSignature ?? TRANSPORT_BINDING_SIGNATURE,
+        _PHOTO_CID = photoCid ?? PHOTO_CID;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1801,7 +1932,13 @@ class EPMObjectBuilder extends fb.ObjectBuilder {
     final int? LOGO_PROVENANCEOffset = _LOGO_PROVENANCE?.getOrCreateOffset(fbBuilder);
     final int? CONTACT_POINTSOffset = _CONTACT_POINTS == null ? null
         : fbBuilder.writeList(_CONTACT_POINTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(30);
+    final int? PREVIOUS_EPM_CIDOffset = _PREVIOUS_EPM_CID == null ? null
+        : fbBuilder.writeString(_PREVIOUS_EPM_CID!);
+    final int? TRANSPORT_BINDING_SIGNATUREOffset = _TRANSPORT_BINDING_SIGNATURE == null ? null
+        : fbBuilder.writeListUint8(_TRANSPORT_BINDING_SIGNATURE!);
+    final int? PHOTO_CIDOffset = _PHOTO_CID == null ? null
+        : fbBuilder.writeString(_PHOTO_CID!);
+    fbBuilder.startTable(36);
     fbBuilder.addOffset(0, DNOffset);
     fbBuilder.addOffset(1, LEGAL_NAMEOffset);
     fbBuilder.addOffset(2, FAMILY_NAMEOffset);
@@ -1832,6 +1969,12 @@ class EPMObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addInt8(27, _ORGANIZATION_STATUS?.value);
     fbBuilder.addOffset(28, LOGO_PROVENANCEOffset);
     fbBuilder.addOffset(29, CONTACT_POINTSOffset);
+    fbBuilder.addUint64(30, _REVISION_SEQ);
+    fbBuilder.addOffset(31, PREVIOUS_EPM_CIDOffset);
+    fbBuilder.addUint64(32, _EXPIRES_AT_MS);
+    fbBuilder.addBool(33, _REVOKED);
+    fbBuilder.addOffset(34, TRANSPORT_BINDING_SIGNATUREOffset);
+    fbBuilder.addOffset(35, PHOTO_CIDOffset);
     return fbBuilder.endTable();
   }
 

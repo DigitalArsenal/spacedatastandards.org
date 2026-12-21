@@ -152,10 +152,52 @@ class ACL {
   ///  Field-level stream policy bound to this grant
   GrantFieldStreamPolicy? get FIELD_STREAM_POLICY => GrantFieldStreamPolicy.reader.vTableGetNullable(_bc, _bcOffset, 64);
   GrantFieldStreamPolicy? get fieldStreamPolicy => FIELD_STREAM_POLICY;
+  ///  Payment gateway / processor identifier for Gateway Token Mode fiat settlement.
+  String? get PAYMENT_PROVIDER_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 66);
+  String? get paymentProviderId => PAYMENT_PROVIDER_ID;
+  ///  Signature algorithm that produced `PROVIDER_SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+  ///  Absent means ed25519 for legacy grants.
+  String? get SIGNATURE_ALGORITHM => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 68);
+  String? get signatureAlgorithm => SIGNATURE_ALGORITHM;
+  ///  Monotonically increasing revision sequence number for anti-rollback enforcement.
+  int get REVISION_SEQ => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 70, 0);
+  int get revisionSeq => REVISION_SEQ;
+  ///  Unix timestamp in milliseconds when this grant was revoked; 0 = not revoked.
+  int get REVOKED_AT_MS => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 72, 0);
+  int get revokedAtMs => REVOKED_AT_MS;
+  ///  Explicit-status guard defeating the fail-open FlatBuffers vtable default
+  ///  `STATUS: grantLifecycleStatus = Active` (ordinal 0). Stage-1 verifiers
+  ///  MUST require `STATUS_EXPLICIT == true` before honoring `STATUS == Active`;
+  ///  any record with `STATUS_EXPLICIT == false` (absent or unset) MUST fail closed.
+  bool get STATUS_EXPLICIT => const fb.BoolReader().vTableGet(_bc, _bcOffset, 74, false);
+  bool get statusExplicit => STATUS_EXPLICIT;
+  ///  Unique identifier of an organization pre-enrollment / seat invite claim.
+  String? get INVITE_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 76);
+  String? get inviteId => INVITE_ID;
+  ///  Single-use high-entropy invite nonce (no raw or unsalted email hashes).
+  String? get INVITE_NONCE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 78);
+  String? get inviteNonce => INVITE_NONCE;
+  ///  Organization admin signature over the invite commitment (`INVITE_ID`,
+  ///  `INVITE_NONCE`, `GROUP_ID`, `SEAT_LIMIT`, `EXPIRES_AT`, `REVISION_SEQ`).
+  List<int>? get ORG_INVITE_SIGNATURE => const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 80);
+  List<int>? get orgInviteSignature => ORG_INVITE_SIGNATURE;
+  ///  IPFS CID of the claimant user's signed `$EPM` claiming the invite.
+  String? get CLAIMANT_EPM_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 82);
+  String? get claimantEpmCid => CLAIMANT_EPM_CID;
+  ///  Claimant's counter-signature binding `CLAIMANT_EPM_CID` to `INVITE_ID`
+  ///  and `INVITE_NONCE` (completes the double-signed pre-enrollment claim).
+  List<int>? get CLAIMANT_SIGNATURE => const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 84);
+  List<int>? get claimantSignature => CLAIMANT_SIGNATURE;
+  ///  Target hierarchical org group identifier (`$OGR.GROUP_ID`) bound to this grant.
+  String? get GROUP_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 86);
+  String? get groupId => GROUP_ID;
+  ///  Maximum concurrent seat allocation authorized by this grant; 0 = single/unspecified.
+  int get SEAT_LIMIT => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 88, 0);
+  int get seatLimit => SEAT_LIMIT;
 
   @override
   String toString() {
-    return 'ACL{grantId: ${grantId}, listingId: ${listingId}, buyerPeerId: ${buyerPeerId}, buyerEncryptionPubkey: ${buyerEncryptionPubkey}, accessType: ${accessType}, tierName: ${tierName}, grantedAt: ${grantedAt}, expiresAt: ${expiresAt}, paymentTxHash: ${paymentTxHash}, paymentMethod: ${paymentMethod}, providerSignature: ${providerSignature}, keyAlgorithm: ${keyAlgorithm}, rateLimit: ${rateLimit}, maxRecordsPerRequest: ${maxRecordsPerRequest}, STATUS: ${STATUS}, paymentAmount: ${paymentAmount}, paymentCurrency: ${paymentCurrency}, paymentChain: ${paymentChain}, nextRenewal: ${nextRenewal}, autoRenew: ${autoRenew}, renewalCount: ${renewalCount}, totalRequests: ${totalRequests}, totalRecords: ${totalRecords}, lastAccess: ${lastAccess}, deliveryTopic: ${deliveryTopic}, createdAt: ${createdAt}, updatedAt: ${updatedAt}, NOTES: ${NOTES}, providerPeerId: ${providerPeerId}, grantResponseBase64: ${grantResponseBase64}, fieldStreamPolicy: ${fieldStreamPolicy}}';
+    return 'ACL{grantId: ${grantId}, listingId: ${listingId}, buyerPeerId: ${buyerPeerId}, buyerEncryptionPubkey: ${buyerEncryptionPubkey}, accessType: ${accessType}, tierName: ${tierName}, grantedAt: ${grantedAt}, expiresAt: ${expiresAt}, paymentTxHash: ${paymentTxHash}, paymentMethod: ${paymentMethod}, providerSignature: ${providerSignature}, keyAlgorithm: ${keyAlgorithm}, rateLimit: ${rateLimit}, maxRecordsPerRequest: ${maxRecordsPerRequest}, STATUS: ${STATUS}, paymentAmount: ${paymentAmount}, paymentCurrency: ${paymentCurrency}, paymentChain: ${paymentChain}, nextRenewal: ${nextRenewal}, autoRenew: ${autoRenew}, renewalCount: ${renewalCount}, totalRequests: ${totalRequests}, totalRecords: ${totalRecords}, lastAccess: ${lastAccess}, deliveryTopic: ${deliveryTopic}, createdAt: ${createdAt}, updatedAt: ${updatedAt}, NOTES: ${NOTES}, providerPeerId: ${providerPeerId}, grantResponseBase64: ${grantResponseBase64}, fieldStreamPolicy: ${fieldStreamPolicy}, paymentProviderId: ${paymentProviderId}, signatureAlgorithm: ${signatureAlgorithm}, revisionSeq: ${revisionSeq}, revokedAtMs: ${revokedAtMs}, statusExplicit: ${statusExplicit}, inviteId: ${inviteId}, inviteNonce: ${inviteNonce}, orgInviteSignature: ${orgInviteSignature}, claimantEpmCid: ${claimantEpmCid}, claimantSignature: ${claimantSignature}, groupId: ${groupId}, seatLimit: ${seatLimit}}';
   }
 }
 
@@ -173,7 +215,7 @@ class ACLBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(31);
+    fbBuilder.startTable(43);
   }
 
   int addGrantIdOffset(int? offset) {
@@ -300,6 +342,54 @@ class ACLBuilder {
     fbBuilder.addOffset(30, offset);
     return fbBuilder.offset;
   }
+  int addPaymentProviderIdOffset(int? offset) {
+    fbBuilder.addOffset(31, offset);
+    return fbBuilder.offset;
+  }
+  int addSignatureAlgorithmOffset(int? offset) {
+    fbBuilder.addOffset(32, offset);
+    return fbBuilder.offset;
+  }
+  int addRevisionSeq(int? REVISION_SEQ) {
+    fbBuilder.addUint64(33, REVISION_SEQ);
+    return fbBuilder.offset;
+  }
+  int addRevokedAtMs(int? REVOKED_AT_MS) {
+    fbBuilder.addUint64(34, REVOKED_AT_MS);
+    return fbBuilder.offset;
+  }
+  int addStatusExplicit(bool? STATUS_EXPLICIT) {
+    fbBuilder.addBool(35, STATUS_EXPLICIT);
+    return fbBuilder.offset;
+  }
+  int addInviteIdOffset(int? offset) {
+    fbBuilder.addOffset(36, offset);
+    return fbBuilder.offset;
+  }
+  int addInviteNonceOffset(int? offset) {
+    fbBuilder.addOffset(37, offset);
+    return fbBuilder.offset;
+  }
+  int addOrgInviteSignatureOffset(int? offset) {
+    fbBuilder.addOffset(38, offset);
+    return fbBuilder.offset;
+  }
+  int addClaimantEpmCidOffset(int? offset) {
+    fbBuilder.addOffset(39, offset);
+    return fbBuilder.offset;
+  }
+  int addClaimantSignatureOffset(int? offset) {
+    fbBuilder.addOffset(40, offset);
+    return fbBuilder.offset;
+  }
+  int addGroupIdOffset(int? offset) {
+    fbBuilder.addOffset(41, offset);
+    return fbBuilder.offset;
+  }
+  int addSeatLimit(int? SEAT_LIMIT) {
+    fbBuilder.addUint32(42, SEAT_LIMIT);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -338,6 +428,18 @@ class ACLObjectBuilder extends fb.ObjectBuilder {
   final String? _PROVIDER_PEER_ID;
   final String? _GRANT_RESPONSE_BASE64;
   final GrantFieldStreamPolicyObjectBuilder? _FIELD_STREAM_POLICY;
+  final String? _PAYMENT_PROVIDER_ID;
+  final String? _SIGNATURE_ALGORITHM;
+  final int? _REVISION_SEQ;
+  final int? _REVOKED_AT_MS;
+  final bool? _STATUS_EXPLICIT;
+  final String? _INVITE_ID;
+  final String? _INVITE_NONCE;
+  final List<int>? _ORG_INVITE_SIGNATURE;
+  final String? _CLAIMANT_EPM_CID;
+  final List<int>? _CLAIMANT_SIGNATURE;
+  final String? _GROUP_ID;
+  final int? _SEAT_LIMIT;
 
   ACLObjectBuilder({
     String? GRANT_ID,
@@ -400,6 +502,30 @@ class ACLObjectBuilder extends fb.ObjectBuilder {
     String? grantResponseBase64,
     GrantFieldStreamPolicyObjectBuilder? FIELD_STREAM_POLICY,
     GrantFieldStreamPolicyObjectBuilder? fieldStreamPolicy,
+    String? PAYMENT_PROVIDER_ID,
+    String? paymentProviderId,
+    String? SIGNATURE_ALGORITHM,
+    String? signatureAlgorithm,
+    int? REVISION_SEQ,
+    int? revisionSeq,
+    int? REVOKED_AT_MS,
+    int? revokedAtMs,
+    bool? STATUS_EXPLICIT,
+    bool? statusExplicit,
+    String? INVITE_ID,
+    String? inviteId,
+    String? INVITE_NONCE,
+    String? inviteNonce,
+    List<int>? ORG_INVITE_SIGNATURE,
+    List<int>? orgInviteSignature,
+    String? CLAIMANT_EPM_CID,
+    String? claimantEpmCid,
+    List<int>? CLAIMANT_SIGNATURE,
+    List<int>? claimantSignature,
+    String? GROUP_ID,
+    String? groupId,
+    int? SEAT_LIMIT,
+    int? seatLimit,
   })
       : _GRANT_ID = grantId ?? GRANT_ID,
         _LISTING_ID = listingId ?? LISTING_ID,
@@ -431,7 +557,19 @@ class ACLObjectBuilder extends fb.ObjectBuilder {
         _NOTES = NOTES,
         _PROVIDER_PEER_ID = providerPeerId ?? PROVIDER_PEER_ID,
         _GRANT_RESPONSE_BASE64 = grantResponseBase64 ?? GRANT_RESPONSE_BASE64,
-        _FIELD_STREAM_POLICY = fieldStreamPolicy ?? FIELD_STREAM_POLICY;
+        _FIELD_STREAM_POLICY = fieldStreamPolicy ?? FIELD_STREAM_POLICY,
+        _PAYMENT_PROVIDER_ID = paymentProviderId ?? PAYMENT_PROVIDER_ID,
+        _SIGNATURE_ALGORITHM = signatureAlgorithm ?? SIGNATURE_ALGORITHM,
+        _REVISION_SEQ = revisionSeq ?? REVISION_SEQ,
+        _REVOKED_AT_MS = revokedAtMs ?? REVOKED_AT_MS,
+        _STATUS_EXPLICIT = statusExplicit ?? STATUS_EXPLICIT,
+        _INVITE_ID = inviteId ?? INVITE_ID,
+        _INVITE_NONCE = inviteNonce ?? INVITE_NONCE,
+        _ORG_INVITE_SIGNATURE = orgInviteSignature ?? ORG_INVITE_SIGNATURE,
+        _CLAIMANT_EPM_CID = claimantEpmCid ?? CLAIMANT_EPM_CID,
+        _CLAIMANT_SIGNATURE = claimantSignature ?? CLAIMANT_SIGNATURE,
+        _GROUP_ID = groupId ?? GROUP_ID,
+        _SEAT_LIMIT = seatLimit ?? SEAT_LIMIT;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -465,7 +603,23 @@ class ACLObjectBuilder extends fb.ObjectBuilder {
     final int? GRANT_RESPONSE_BASE64Offset = _GRANT_RESPONSE_BASE64 == null ? null
         : fbBuilder.writeString(_GRANT_RESPONSE_BASE64!);
     final int? FIELD_STREAM_POLICYOffset = _FIELD_STREAM_POLICY?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(31);
+    final int? PAYMENT_PROVIDER_IDOffset = _PAYMENT_PROVIDER_ID == null ? null
+        : fbBuilder.writeString(_PAYMENT_PROVIDER_ID!);
+    final int? SIGNATURE_ALGORITHMOffset = _SIGNATURE_ALGORITHM == null ? null
+        : fbBuilder.writeString(_SIGNATURE_ALGORITHM!);
+    final int? INVITE_IDOffset = _INVITE_ID == null ? null
+        : fbBuilder.writeString(_INVITE_ID!);
+    final int? INVITE_NONCEOffset = _INVITE_NONCE == null ? null
+        : fbBuilder.writeString(_INVITE_NONCE!);
+    final int? ORG_INVITE_SIGNATUREOffset = _ORG_INVITE_SIGNATURE == null ? null
+        : fbBuilder.writeListUint8(_ORG_INVITE_SIGNATURE!);
+    final int? CLAIMANT_EPM_CIDOffset = _CLAIMANT_EPM_CID == null ? null
+        : fbBuilder.writeString(_CLAIMANT_EPM_CID!);
+    final int? CLAIMANT_SIGNATUREOffset = _CLAIMANT_SIGNATURE == null ? null
+        : fbBuilder.writeListUint8(_CLAIMANT_SIGNATURE!);
+    final int? GROUP_IDOffset = _GROUP_ID == null ? null
+        : fbBuilder.writeString(_GROUP_ID!);
+    fbBuilder.startTable(43);
     fbBuilder.addOffset(0, GRANT_IDOffset);
     fbBuilder.addOffset(1, LISTING_IDOffset);
     fbBuilder.addOffset(2, BUYER_PEER_IDOffset);
@@ -497,6 +651,18 @@ class ACLObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(28, PROVIDER_PEER_IDOffset);
     fbBuilder.addOffset(29, GRANT_RESPONSE_BASE64Offset);
     fbBuilder.addOffset(30, FIELD_STREAM_POLICYOffset);
+    fbBuilder.addOffset(31, PAYMENT_PROVIDER_IDOffset);
+    fbBuilder.addOffset(32, SIGNATURE_ALGORITHMOffset);
+    fbBuilder.addUint64(33, _REVISION_SEQ);
+    fbBuilder.addUint64(34, _REVOKED_AT_MS);
+    fbBuilder.addBool(35, _STATUS_EXPLICIT);
+    fbBuilder.addOffset(36, INVITE_IDOffset);
+    fbBuilder.addOffset(37, INVITE_NONCEOffset);
+    fbBuilder.addOffset(38, ORG_INVITE_SIGNATUREOffset);
+    fbBuilder.addOffset(39, CLAIMANT_EPM_CIDOffset);
+    fbBuilder.addOffset(40, CLAIMANT_SIGNATUREOffset);
+    fbBuilder.addOffset(41, GROUP_IDOffset);
+    fbBuilder.addUint32(42, _SEAT_LIMIT);
     return fbBuilder.endTable();
   }
 

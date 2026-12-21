@@ -20,3 +20,13 @@ class paymentMethod(object):
     UsageBased = 6
     # Enterprise/offline invoicing
     Enterprise = 7
+    # Fiat payment via Apple Pay (strictly Gateway Token Mode)
+    Fiat_ApplePay = 8
+    # Fiat payment via Google Pay (strictly Gateway Token Mode)
+    Fiat_GooglePay = 9
+    # Fiat payment via Samsung Pay (strictly Gateway Token Mode)
+    Fiat_SamsungPay = 10
+    # Fiat payment via PayPal (strictly Gateway Token Mode)
+    Fiat_PayPal = 11
+    # Fiat payment via tokenized payment card (strictly Gateway Token Mode)
+    Fiat_Card = 12

@@ -211,6 +211,25 @@ public final class STF extends com.google.flatbuffers.Table {
    * ArchiveAll when that history should also stay pinned.
    */
   public byte RECOMMENDED_RETENTION() { int o = __offset(62); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+   * Absent means ed25519 for legacy listings.
+   */
+  public String SIGNATURE_ALGORITHM() { int o = __offset(64); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SIGNATURE_ALGORITHMAsByteBuffer() { return __vector_as_bytebuffer(64, 1); }
+  public ByteBuffer SIGNATURE_ALGORITHMInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 64, 1); }
+  /**
+   * Monotonically increasing revision sequence number for anti-rollback enforcement.
+   */
+  public long REVISION_SEQ() { int o = __offset(66); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  /**
+   * True when this listing revision explicitly revokes/delists the offering.
+   */
+  public boolean REVOKED() { int o = __offset(68); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * Unix timestamp in milliseconds when the listing was revoked; 0 = not revoked.
+   */
+  public long REVOKED_AT_MS() { int o = __offset(70); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
 
   public static int createSTF(FlatBufferBuilder builder,
       int LISTING_IDOffset,
@@ -242,11 +261,18 @@ public final class STF extends com.google.flatbuffers.Table {
       int SOURCE_PEER_IDOffset,
       int PRIMARY_CATEGORY,
       int CATEGORIESOffset,
-      byte RECOMMENDED_RETENTION) {
-    builder.startTable(30);
+      byte RECOMMENDED_RETENTION,
+      int SIGNATURE_ALGORITHMOffset,
+      long REVISION_SEQ,
+      boolean REVOKED,
+      long REVOKED_AT_MS) {
+    builder.startTable(34);
+    STF.addRevokedAtMs(builder, REVOKED_AT_MS);
+    STF.addRevisionSeq(builder, REVISION_SEQ);
     STF.addExpiresAt(builder, EXPIRES_AT);
     STF.addUpdatedAt(builder, UPDATED_AT);
     STF.addCreatedAt(builder, CREATED_AT);
+    STF.addSignatureAlgorithm(builder, SIGNATURE_ALGORITHMOffset);
     STF.addCategories(builder, CATEGORIESOffset);
     STF.addSourcePeerId(builder, SOURCE_PEER_IDOffset);
     STF.addLicense(builder, LICENSEOffset);
@@ -268,6 +294,7 @@ public final class STF extends com.google.flatbuffers.Table {
     STF.addProviderEpmCid(builder, PROVIDER_EPM_CIDOffset);
     STF.addProviderPeerId(builder, PROVIDER_PEER_IDOffset);
     STF.addListingId(builder, LISTING_IDOffset);
+    STF.addRevoked(builder, REVOKED);
     STF.addRecommendedRetention(builder, RECOMMENDED_RETENTION);
     STF.addPrimaryCategory(builder, PRIMARY_CATEGORY);
     STF.addListingKind(builder, LISTING_KIND);
@@ -277,7 +304,7 @@ public final class STF extends com.google.flatbuffers.Table {
     return STF.endSTF(builder);
   }
 
-  public static void startSTF(FlatBufferBuilder builder) { builder.startTable(30); }
+  public static void startSTF(FlatBufferBuilder builder) { builder.startTable(34); }
   public static void addListingId(FlatBufferBuilder builder, int LISTING_IDOffset) { builder.addOffset(0, LISTING_IDOffset, 0); }
   public static void addProviderPeerId(FlatBufferBuilder builder, int PROVIDER_PEER_IDOffset) { builder.addOffset(1, PROVIDER_PEER_IDOffset, 0); }
   public static void addProviderEpmCid(FlatBufferBuilder builder, int PROVIDER_EPM_CIDOffset) { builder.addOffset(2, PROVIDER_EPM_CIDOffset, 0); }
@@ -325,6 +352,10 @@ public final class STF extends com.google.flatbuffers.Table {
   public static int createCategoriesVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startCategoriesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
   public static void addRecommendedRetention(FlatBufferBuilder builder, byte RECOMMENDED_RETENTION) { builder.addByte(29, RECOMMENDED_RETENTION, 0); }
+  public static void addSignatureAlgorithm(FlatBufferBuilder builder, int SIGNATURE_ALGORITHMOffset) { builder.addOffset(30, SIGNATURE_ALGORITHMOffset, 0); }
+  public static void addRevisionSeq(FlatBufferBuilder builder, long REVISION_SEQ) { builder.addLong(31, REVISION_SEQ, 0L); }
+  public static void addRevoked(FlatBufferBuilder builder, boolean REVOKED) { builder.addBoolean(32, REVOKED, false); }
+  public static void addRevokedAtMs(FlatBufferBuilder builder, long REVOKED_AT_MS) { builder.addLong(33, REVOKED_AT_MS, 0L); }
   public static int endSTF(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // LISTING_ID

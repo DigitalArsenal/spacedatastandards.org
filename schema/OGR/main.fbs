@@ -1,0 +1,103 @@
+// Hash: 705f31088f7a8ba64aa14192c20b304cfae2c4744a099fbece58147a00089f34
+// Version: 1.362.0
+// -----------------------------------END_HEADER
+// Org Group Record (OGR)
+// Description
+// Signed hierarchical organization user-group definitions, parent/child group
+// hierarchy edges, membership role assignments, and TreeKEM key-epoch metadata
+// (`Org -> Division -> Team -> Sub-team -> User`).
+//
+// EXPLICITLY SEPARATE FROM `$EGP`: `$EGP` is a public orbital/catalog entity-
+// grouping schema (e.g., CelesTrak GP groups) with tag-only classification and
+// MUST NOT be repurposed for private organization hierarchies or access groups.
+//
+// Each `$OGR` record is immutable and identified by `RECORD_ID` + `GROUP_ID` +
+// `REVISION_SEQ`. Consumers project the active hierarchy and key-epoch state
+// per `(ORG_EPM_CID, GROUP_ID)` by latest valid `REVISION_SEQ` (anti-rollback),
+// rejecting records where `REVOKED == true` or `EXPIRES_AT_MS` has elapsed.
+//
+// CANONICAL SIGNING PREIMAGE (`SIGNATURE` covers these UTF-8 bytes under
+// `SIGNATURE_ALGORITHM`; absent algorithm is refused fail-closed for `$OGR`):
+//   Prefix `"SDN-OGR-V1\n"` followed by the RFC 8785 (JCS) JSON projection of
+//   all non-empty / non-default fields using exact IDL `UPPER_SNAKE_CASE` keys
+//   (excluding `SIGNATURE`), with enum values projected by IDL symbol name and
+//   `[ubyte]` fields (`PUBLIC_KEY`, `WRAPPED_EPOCH_KEY`) as lowercase hex.
+
+/// Kind of organization group record.
+/// ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+enum ogrRecordKind : byte {
+  /// Group definition (root org group or sub-group node metadata and seat cap).
+  GROUP_DEF = 0,
+  /// Directed membership or hierarchy edge (parent group / member role binding).
+  GROUP_EDGE = 1,
+  /// TreeKEM / group KEK epoch rotation publishing wrapped epoch key material.
+  GROUP_EPOCH = 2
+}
+
+/// Role held by a member within an organization group.
+/// ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+enum ogrMemberRole : byte {
+  /// Standard group member with group decryption/access privileges.
+  MEMBER = 0,
+  /// Administrator authorized to manage this group and its sub-groups.
+  GROUP_ADMIN = 1,
+  /// Organization-wide administrator authorized across the full org hierarchy.
+  ORG_ADMIN = 2
+}
+
+/// One public node / wrapped epoch key entry in a TreeKEM group key epoch.
+table OGRTreeNode {
+  /// TreeKEM node index in the group ratchet tree.
+  NODE_INDEX: uint32;
+  /// Node KEM public key bytes (e.g., X25519+ML-KEM-768).
+  PUBLIC_KEY: [ubyte];
+  /// Epoch secret wrapped to this node's public key.
+  WRAPPED_EPOCH_KEY: [ubyte];
+  /// Identifier of the recipient key or member key slot this entry targets.
+  RECIPIENT_KEY_ID: string;
+}
+
+/// Signed Hierarchical Organization Group Record.
+table OGR {
+  /// Globally unique identifier for this specific group record / mutation.
+  RECORD_ID: string (required);
+  /// Record kind: group definition, hierarchy/membership edge, or key epoch.
+  KIND: ogrRecordKind = GROUP_DEF;
+  /// Stable identifier of the organization group (`Org / Division / Team / Sub-team`).
+  GROUP_ID: string (required);
+  /// Parent `GROUP_ID` in the hierarchy; empty for the root organization group.
+  PARENT_GROUP_ID: string;
+  /// IPFS CID of the owning organization's signed `$EPM` (`ENTITY_TYPE == Organization`).
+  ORG_EPM_CID: string;
+  /// IPFS CID of the target member's signed `$EPM` (populated for `GROUP_EDGE`).
+  MEMBER_EPM_CID: string;
+  /// Role granted to `MEMBER_EPM_CID` within `GROUP_ID`.
+  MEMBER_ROLE: ogrMemberRole = MEMBER;
+  /// Human-readable display name of the group (e.g., "Flight Dynamics Team").
+  DISPLAY_NAME: string;
+  /// Monotonically increasing revision sequence number per `(GROUP_ID, KIND)` (anti-rollback).
+  REVISION_SEQ: uint64;
+  /// True when this record explicitly revokes the group, edge, or epoch (tombstone).
+  REVOKED: bool = false;
+  /// Unix timestamp in milliseconds when revocation took effect; 0 = not revoked.
+  REVOKED_AT_MS: uint64;
+  /// Maximum concurrent seat/member cap for this group; 0 = inherited/unspecified.
+  SEAT_LIMIT: uint32;
+  /// Monotonically increasing TreeKEM key epoch number (0 when not an epoch record).
+  KEY_EPOCH: uint64;
+  /// TreeKEM / KEK node public keys and wrapped epoch keys for `KEY_EPOCH`.
+  TREEKEM_NODES: [OGRTreeNode];
+  /// Unix timestamp in milliseconds when this record was created.
+  CREATED_AT_MS: uint64;
+  /// Unix timestamp in milliseconds when this record expires; 0 = no expiry stated.
+  EXPIRES_AT_MS: uint64;
+  /// IPFS CID of the signing admin's `$EPM` (`ORG_ADMIN` or `GROUP_ADMIN`).
+  SIGNER_EPM_CID: string;
+  /// Signature algorithm that produced `SIGNATURE` (e.g., "ml-dsa-65", "ed25519").
+  SIGNATURE_ALGORITHM: string;
+  /// Cryptographic signature over the canonical `$OGR` signing preimage.
+  SIGNATURE: [ubyte];
+}
+
+root_type OGR;
+file_identifier "$OGR";

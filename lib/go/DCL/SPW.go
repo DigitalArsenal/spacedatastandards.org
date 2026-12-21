@@ -739,8 +739,436 @@ func (rcv *SPW) Provenance(obj *PVN) *PVN {
 }
 
 /// Per-record source, provider, software, license terms and lineage.
+/// What KP1 is. Not stated when unset.
+func (rcv *SPW) KP1_TYPE() spwIndexDataType {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(68))
+	if o != 0 {
+		return spwIndexDataType(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *SPW) Kp1Type() spwIndexDataType {
+	return rcv.KP1_TYPE()
+}
+
+/// What KP1 is. Not stated when unset.
+func (rcv *SPW) MutateKP1_TYPE(n spwIndexDataType) bool {
+	return rcv._tab.MutateInt8Slot(68, int8(n))
+}
+
+func (rcv *SPW) MutateKp1Type(n spwIndexDataType) bool {
+	return rcv.MutateKP1_TYPE(n)
+}
+
+/// What KP2 is. Not stated when unset.
+func (rcv *SPW) KP2_TYPE() spwIndexDataType {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(70))
+	if o != 0 {
+		return spwIndexDataType(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *SPW) Kp2Type() spwIndexDataType {
+	return rcv.KP2_TYPE()
+}
+
+/// What KP2 is. Not stated when unset.
+func (rcv *SPW) MutateKP2_TYPE(n spwIndexDataType) bool {
+	return rcv._tab.MutateInt8Slot(70, int8(n))
+}
+
+func (rcv *SPW) MutateKp2Type(n spwIndexDataType) bool {
+	return rcv.MutateKP2_TYPE(n)
+}
+
+/// What KP3 is. Not stated when unset.
+func (rcv *SPW) KP3_TYPE() spwIndexDataType {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(72))
+	if o != 0 {
+		return spwIndexDataType(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *SPW) Kp3Type() spwIndexDataType {
+	return rcv.KP3_TYPE()
+}
+
+/// What KP3 is. Not stated when unset.
+func (rcv *SPW) MutateKP3_TYPE(n spwIndexDataType) bool {
+	return rcv._tab.MutateInt8Slot(72, int8(n))
+}
+
+func (rcv *SPW) MutateKp3Type(n spwIndexDataType) bool {
+	return rcv.MutateKP3_TYPE(n)
+}
+
+/// What KP4 is. Not stated when unset.
+func (rcv *SPW) KP4_TYPE() spwIndexDataType {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(74))
+	if o != 0 {
+		return spwIndexDataType(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *SPW) Kp4Type() spwIndexDataType {
+	return rcv.KP4_TYPE()
+}
+
+/// What KP4 is. Not stated when unset.
+func (rcv *SPW) MutateKP4_TYPE(n spwIndexDataType) bool {
+	return rcv._tab.MutateInt8Slot(74, int8(n))
+}
+
+func (rcv *SPW) MutateKp4Type(n spwIndexDataType) bool {
+	return rcv.MutateKP4_TYPE(n)
+}
+
+/// What KP5 is. Not stated when unset.
+func (rcv *SPW) KP5_TYPE() spwIndexDataType {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(76))
+	if o != 0 {
+		return spwIndexDataType(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *SPW) Kp5Type() spwIndexDataType {
+	return rcv.KP5_TYPE()
+}
+
+/// What KP5 is. Not stated when unset.
+func (rcv *SPW) MutateKP5_TYPE(n spwIndexDataType) bool {
+	return rcv._tab.MutateInt8Slot(76, int8(n))
+}
+
+func (rcv *SPW) MutateKp5Type(n spwIndexDataType) bool {
+	return rcv.MutateKP5_TYPE(n)
+}
+
+/// What KP6 is. Not stated when unset.
+func (rcv *SPW) KP6_TYPE() spwIndexDataType {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(78))
+	if o != 0 {
+		return spwIndexDataType(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *SPW) Kp6Type() spwIndexDataType {
+	return rcv.KP6_TYPE()
+}
+
+/// What KP6 is. Not stated when unset.
+func (rcv *SPW) MutateKP6_TYPE(n spwIndexDataType) bool {
+	return rcv._tab.MutateInt8Slot(78, int8(n))
+}
+
+func (rcv *SPW) MutateKp6Type(n spwIndexDataType) bool {
+	return rcv.MutateKP6_TYPE(n)
+}
+
+/// What KP7 is. Not stated when unset.
+func (rcv *SPW) KP7_TYPE() spwIndexDataType {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(80))
+	if o != 0 {
+		return spwIndexDataType(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *SPW) Kp7Type() spwIndexDataType {
+	return rcv.KP7_TYPE()
+}
+
+/// What KP7 is. Not stated when unset.
+func (rcv *SPW) MutateKP7_TYPE(n spwIndexDataType) bool {
+	return rcv._tab.MutateInt8Slot(80, int8(n))
+}
+
+func (rcv *SPW) MutateKp7Type(n spwIndexDataType) bool {
+	return rcv.MutateKP7_TYPE(n)
+}
+
+/// What KP8 is. Not stated when unset.
+func (rcv *SPW) KP8_TYPE() spwIndexDataType {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(82))
+	if o != 0 {
+		return spwIndexDataType(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *SPW) Kp8Type() spwIndexDataType {
+	return rcv.KP8_TYPE()
+}
+
+/// What KP8 is. Not stated when unset.
+func (rcv *SPW) MutateKP8_TYPE(n spwIndexDataType) bool {
+	return rcv._tab.MutateInt8Slot(82, int8(n))
+}
+
+func (rcv *SPW) MutateKp8Type(n spwIndexDataType) bool {
+	return rcv.MutateKP8_TYPE(n)
+}
+
+/// What AP1 is. Not stated when unset.
+func (rcv *SPW) AP1_TYPE() spwIndexDataType {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(84))
+	if o != 0 {
+		return spwIndexDataType(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *SPW) Ap1Type() spwIndexDataType {
+	return rcv.AP1_TYPE()
+}
+
+/// What AP1 is. Not stated when unset.
+func (rcv *SPW) MutateAP1_TYPE(n spwIndexDataType) bool {
+	return rcv._tab.MutateInt8Slot(84, int8(n))
+}
+
+func (rcv *SPW) MutateAp1Type(n spwIndexDataType) bool {
+	return rcv.MutateAP1_TYPE(n)
+}
+
+/// What AP2 is. Not stated when unset.
+func (rcv *SPW) AP2_TYPE() spwIndexDataType {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(86))
+	if o != 0 {
+		return spwIndexDataType(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *SPW) Ap2Type() spwIndexDataType {
+	return rcv.AP2_TYPE()
+}
+
+/// What AP2 is. Not stated when unset.
+func (rcv *SPW) MutateAP2_TYPE(n spwIndexDataType) bool {
+	return rcv._tab.MutateInt8Slot(86, int8(n))
+}
+
+func (rcv *SPW) MutateAp2Type(n spwIndexDataType) bool {
+	return rcv.MutateAP2_TYPE(n)
+}
+
+/// What AP3 is. Not stated when unset.
+func (rcv *SPW) AP3_TYPE() spwIndexDataType {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(88))
+	if o != 0 {
+		return spwIndexDataType(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *SPW) Ap3Type() spwIndexDataType {
+	return rcv.AP3_TYPE()
+}
+
+/// What AP3 is. Not stated when unset.
+func (rcv *SPW) MutateAP3_TYPE(n spwIndexDataType) bool {
+	return rcv._tab.MutateInt8Slot(88, int8(n))
+}
+
+func (rcv *SPW) MutateAp3Type(n spwIndexDataType) bool {
+	return rcv.MutateAP3_TYPE(n)
+}
+
+/// What AP4 is. Not stated when unset.
+func (rcv *SPW) AP4_TYPE() spwIndexDataType {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(90))
+	if o != 0 {
+		return spwIndexDataType(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *SPW) Ap4Type() spwIndexDataType {
+	return rcv.AP4_TYPE()
+}
+
+/// What AP4 is. Not stated when unset.
+func (rcv *SPW) MutateAP4_TYPE(n spwIndexDataType) bool {
+	return rcv._tab.MutateInt8Slot(90, int8(n))
+}
+
+func (rcv *SPW) MutateAp4Type(n spwIndexDataType) bool {
+	return rcv.MutateAP4_TYPE(n)
+}
+
+/// What AP5 is. Not stated when unset.
+func (rcv *SPW) AP5_TYPE() spwIndexDataType {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(92))
+	if o != 0 {
+		return spwIndexDataType(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *SPW) Ap5Type() spwIndexDataType {
+	return rcv.AP5_TYPE()
+}
+
+/// What AP5 is. Not stated when unset.
+func (rcv *SPW) MutateAP5_TYPE(n spwIndexDataType) bool {
+	return rcv._tab.MutateInt8Slot(92, int8(n))
+}
+
+func (rcv *SPW) MutateAp5Type(n spwIndexDataType) bool {
+	return rcv.MutateAP5_TYPE(n)
+}
+
+/// What AP6 is. Not stated when unset.
+func (rcv *SPW) AP6_TYPE() spwIndexDataType {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(94))
+	if o != 0 {
+		return spwIndexDataType(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *SPW) Ap6Type() spwIndexDataType {
+	return rcv.AP6_TYPE()
+}
+
+/// What AP6 is. Not stated when unset.
+func (rcv *SPW) MutateAP6_TYPE(n spwIndexDataType) bool {
+	return rcv._tab.MutateInt8Slot(94, int8(n))
+}
+
+func (rcv *SPW) MutateAp6Type(n spwIndexDataType) bool {
+	return rcv.MutateAP6_TYPE(n)
+}
+
+/// What AP7 is. Not stated when unset.
+func (rcv *SPW) AP7_TYPE() spwIndexDataType {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(96))
+	if o != 0 {
+		return spwIndexDataType(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *SPW) Ap7Type() spwIndexDataType {
+	return rcv.AP7_TYPE()
+}
+
+/// What AP7 is. Not stated when unset.
+func (rcv *SPW) MutateAP7_TYPE(n spwIndexDataType) bool {
+	return rcv._tab.MutateInt8Slot(96, int8(n))
+}
+
+func (rcv *SPW) MutateAp7Type(n spwIndexDataType) bool {
+	return rcv.MutateAP7_TYPE(n)
+}
+
+/// What AP8 is. Not stated when unset.
+func (rcv *SPW) AP8_TYPE() spwIndexDataType {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(98))
+	if o != 0 {
+		return spwIndexDataType(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *SPW) Ap8Type() spwIndexDataType {
+	return rcv.AP8_TYPE()
+}
+
+/// What AP8 is. Not stated when unset.
+func (rcv *SPW) MutateAP8_TYPE(n spwIndexDataType) bool {
+	return rcv._tab.MutateInt8Slot(98, int8(n))
+}
+
+func (rcv *SPW) MutateAp8Type(n spwIndexDataType) bool {
+	return rcv.MutateAP8_TYPE(n)
+}
+
+/// What AP_AVG is. A daily Ap that is a forecast or a mean says so here.
+/// KP_SUM has no type of its own: it is the sum of KP1..KP8 and is typed by them.
+func (rcv *SPW) AP_AVG_TYPE() spwIndexDataType {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(100))
+	if o != 0 {
+		return spwIndexDataType(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *SPW) ApAvgType() spwIndexDataType {
+	return rcv.AP_AVG_TYPE()
+}
+
+/// What AP_AVG is. A daily Ap that is a forecast or a mean says so here.
+/// KP_SUM has no type of its own: it is the sum of KP1..KP8 and is typed by them.
+func (rcv *SPW) MutateAP_AVG_TYPE(n spwIndexDataType) bool {
+	return rcv._tab.MutateInt8Slot(100, int8(n))
+}
+
+func (rcv *SPW) MutateApAvgType(n spwIndexDataType) bool {
+	return rcv.MutateAP_AVG_TYPE(n)
+}
+
+/// How many of the 81 days of the F107_*_CENTER81 window are measured
+/// (F107_DATA_TYPE OBS or INT). Fewer than 81 means the mean includes
+/// forecast or predicted flux; a day outside the lane is not counted.
+/// -1: not stated.
+func (rcv *SPW) F107_CENTER81_OBS_DAYS() int32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(102))
+	if o != 0 {
+		return rcv._tab.GetInt32(o + rcv._tab.Pos)
+	}
+	return -1
+}
+
+func (rcv *SPW) F107Center81ObsDays() int32 {
+	return rcv.F107_CENTER81_OBS_DAYS()
+}
+
+/// How many of the 81 days of the F107_*_CENTER81 window are measured
+/// (F107_DATA_TYPE OBS or INT). Fewer than 81 means the mean includes
+/// forecast or predicted flux; a day outside the lane is not counted.
+/// -1: not stated.
+func (rcv *SPW) MutateF107_CENTER81_OBS_DAYS(n int32) bool {
+	return rcv._tab.MutateInt32Slot(102, n)
+}
+
+func (rcv *SPW) MutateF107Center81ObsDays(n int32) bool {
+	return rcv.MutateF107_CENTER81_OBS_DAYS(n)
+}
+
+/// How many of the 81 days of the F107_*_LAST81 window are measured
+/// (F107_DATA_TYPE OBS or INT). -1: not stated.
+func (rcv *SPW) F107_LAST81_OBS_DAYS() int32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(104))
+	if o != 0 {
+		return rcv._tab.GetInt32(o + rcv._tab.Pos)
+	}
+	return -1
+}
+
+func (rcv *SPW) F107Last81ObsDays() int32 {
+	return rcv.F107_LAST81_OBS_DAYS()
+}
+
+/// How many of the 81 days of the F107_*_LAST81 window are measured
+/// (F107_DATA_TYPE OBS or INT). -1: not stated.
+func (rcv *SPW) MutateF107_LAST81_OBS_DAYS(n int32) bool {
+	return rcv._tab.MutateInt32Slot(104, n)
+}
+
+func (rcv *SPW) MutateF107Last81ObsDays(n int32) bool {
+	return rcv.MutateF107_LAST81_OBS_DAYS(n)
+}
+
 func SPWStart(builder *flatbuffers.Builder) {
-	builder.StartObject(32)
+	builder.StartObject(51)
 }
 func SPWAddDATE(builder *flatbuffers.Builder, DATE flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(DATE), 0)
@@ -930,6 +1358,120 @@ func SPWAddPROVENANCE(builder *flatbuffers.Builder, PROVENANCE flatbuffers.UOffs
 }
 func SPWAddProvenance(builder *flatbuffers.Builder, PROVENANCE flatbuffers.UOffsetT) {
 	SPWAddPROVENANCE(builder, PROVENANCE)
+}
+func SPWAddKP1_TYPE(builder *flatbuffers.Builder, KP1_TYPE spwIndexDataType) {
+	builder.PrependInt8Slot(32, int8(KP1_TYPE), 0)
+}
+func SPWAddKp1Type(builder *flatbuffers.Builder, KP1_TYPE spwIndexDataType) {
+	SPWAddKP1_TYPE(builder, KP1_TYPE)
+}
+func SPWAddKP2_TYPE(builder *flatbuffers.Builder, KP2_TYPE spwIndexDataType) {
+	builder.PrependInt8Slot(33, int8(KP2_TYPE), 0)
+}
+func SPWAddKp2Type(builder *flatbuffers.Builder, KP2_TYPE spwIndexDataType) {
+	SPWAddKP2_TYPE(builder, KP2_TYPE)
+}
+func SPWAddKP3_TYPE(builder *flatbuffers.Builder, KP3_TYPE spwIndexDataType) {
+	builder.PrependInt8Slot(34, int8(KP3_TYPE), 0)
+}
+func SPWAddKp3Type(builder *flatbuffers.Builder, KP3_TYPE spwIndexDataType) {
+	SPWAddKP3_TYPE(builder, KP3_TYPE)
+}
+func SPWAddKP4_TYPE(builder *flatbuffers.Builder, KP4_TYPE spwIndexDataType) {
+	builder.PrependInt8Slot(35, int8(KP4_TYPE), 0)
+}
+func SPWAddKp4Type(builder *flatbuffers.Builder, KP4_TYPE spwIndexDataType) {
+	SPWAddKP4_TYPE(builder, KP4_TYPE)
+}
+func SPWAddKP5_TYPE(builder *flatbuffers.Builder, KP5_TYPE spwIndexDataType) {
+	builder.PrependInt8Slot(36, int8(KP5_TYPE), 0)
+}
+func SPWAddKp5Type(builder *flatbuffers.Builder, KP5_TYPE spwIndexDataType) {
+	SPWAddKP5_TYPE(builder, KP5_TYPE)
+}
+func SPWAddKP6_TYPE(builder *flatbuffers.Builder, KP6_TYPE spwIndexDataType) {
+	builder.PrependInt8Slot(37, int8(KP6_TYPE), 0)
+}
+func SPWAddKp6Type(builder *flatbuffers.Builder, KP6_TYPE spwIndexDataType) {
+	SPWAddKP6_TYPE(builder, KP6_TYPE)
+}
+func SPWAddKP7_TYPE(builder *flatbuffers.Builder, KP7_TYPE spwIndexDataType) {
+	builder.PrependInt8Slot(38, int8(KP7_TYPE), 0)
+}
+func SPWAddKp7Type(builder *flatbuffers.Builder, KP7_TYPE spwIndexDataType) {
+	SPWAddKP7_TYPE(builder, KP7_TYPE)
+}
+func SPWAddKP8_TYPE(builder *flatbuffers.Builder, KP8_TYPE spwIndexDataType) {
+	builder.PrependInt8Slot(39, int8(KP8_TYPE), 0)
+}
+func SPWAddKp8Type(builder *flatbuffers.Builder, KP8_TYPE spwIndexDataType) {
+	SPWAddKP8_TYPE(builder, KP8_TYPE)
+}
+func SPWAddAP1_TYPE(builder *flatbuffers.Builder, AP1_TYPE spwIndexDataType) {
+	builder.PrependInt8Slot(40, int8(AP1_TYPE), 0)
+}
+func SPWAddAp1Type(builder *flatbuffers.Builder, AP1_TYPE spwIndexDataType) {
+	SPWAddAP1_TYPE(builder, AP1_TYPE)
+}
+func SPWAddAP2_TYPE(builder *flatbuffers.Builder, AP2_TYPE spwIndexDataType) {
+	builder.PrependInt8Slot(41, int8(AP2_TYPE), 0)
+}
+func SPWAddAp2Type(builder *flatbuffers.Builder, AP2_TYPE spwIndexDataType) {
+	SPWAddAP2_TYPE(builder, AP2_TYPE)
+}
+func SPWAddAP3_TYPE(builder *flatbuffers.Builder, AP3_TYPE spwIndexDataType) {
+	builder.PrependInt8Slot(42, int8(AP3_TYPE), 0)
+}
+func SPWAddAp3Type(builder *flatbuffers.Builder, AP3_TYPE spwIndexDataType) {
+	SPWAddAP3_TYPE(builder, AP3_TYPE)
+}
+func SPWAddAP4_TYPE(builder *flatbuffers.Builder, AP4_TYPE spwIndexDataType) {
+	builder.PrependInt8Slot(43, int8(AP4_TYPE), 0)
+}
+func SPWAddAp4Type(builder *flatbuffers.Builder, AP4_TYPE spwIndexDataType) {
+	SPWAddAP4_TYPE(builder, AP4_TYPE)
+}
+func SPWAddAP5_TYPE(builder *flatbuffers.Builder, AP5_TYPE spwIndexDataType) {
+	builder.PrependInt8Slot(44, int8(AP5_TYPE), 0)
+}
+func SPWAddAp5Type(builder *flatbuffers.Builder, AP5_TYPE spwIndexDataType) {
+	SPWAddAP5_TYPE(builder, AP5_TYPE)
+}
+func SPWAddAP6_TYPE(builder *flatbuffers.Builder, AP6_TYPE spwIndexDataType) {
+	builder.PrependInt8Slot(45, int8(AP6_TYPE), 0)
+}
+func SPWAddAp6Type(builder *flatbuffers.Builder, AP6_TYPE spwIndexDataType) {
+	SPWAddAP6_TYPE(builder, AP6_TYPE)
+}
+func SPWAddAP7_TYPE(builder *flatbuffers.Builder, AP7_TYPE spwIndexDataType) {
+	builder.PrependInt8Slot(46, int8(AP7_TYPE), 0)
+}
+func SPWAddAp7Type(builder *flatbuffers.Builder, AP7_TYPE spwIndexDataType) {
+	SPWAddAP7_TYPE(builder, AP7_TYPE)
+}
+func SPWAddAP8_TYPE(builder *flatbuffers.Builder, AP8_TYPE spwIndexDataType) {
+	builder.PrependInt8Slot(47, int8(AP8_TYPE), 0)
+}
+func SPWAddAp8Type(builder *flatbuffers.Builder, AP8_TYPE spwIndexDataType) {
+	SPWAddAP8_TYPE(builder, AP8_TYPE)
+}
+func SPWAddAP_AVG_TYPE(builder *flatbuffers.Builder, AP_AVG_TYPE spwIndexDataType) {
+	builder.PrependInt8Slot(48, int8(AP_AVG_TYPE), 0)
+}
+func SPWAddApAvgType(builder *flatbuffers.Builder, AP_AVG_TYPE spwIndexDataType) {
+	SPWAddAP_AVG_TYPE(builder, AP_AVG_TYPE)
+}
+func SPWAddF107_CENTER81_OBS_DAYS(builder *flatbuffers.Builder, F107_CENTER81_OBS_DAYS int32) {
+	builder.PrependInt32Slot(49, F107_CENTER81_OBS_DAYS, -1)
+}
+func SPWAddF107Center81ObsDays(builder *flatbuffers.Builder, F107_CENTER81_OBS_DAYS int32) {
+	SPWAddF107_CENTER81_OBS_DAYS(builder, F107_CENTER81_OBS_DAYS)
+}
+func SPWAddF107_LAST81_OBS_DAYS(builder *flatbuffers.Builder, F107_LAST81_OBS_DAYS int32) {
+	builder.PrependInt32Slot(50, F107_LAST81_OBS_DAYS, -1)
+}
+func SPWAddF107Last81ObsDays(builder *flatbuffers.Builder, F107_LAST81_OBS_DAYS int32) {
+	SPWAddF107_LAST81_OBS_DAYS(builder, F107_LAST81_OBS_DAYS)
 }
 func SPWEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

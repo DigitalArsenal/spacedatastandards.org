@@ -391,8 +391,78 @@ contactPointsLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Monotonically increasing revision sequence number for this entity's EPM
+ * (anti-rollback). 0 means unset (legacy records).
+ */
+REVISION_SEQ():bigint {
+  const offset = this.bb!.__offset(this.bb_pos, 64);
+  return offset ? this.bb!.readUint64(this.bb_pos + offset) : BigInt('0');
+}
+
+/**
+ * IPFS CID of the immediately preceding EPM revision in this entity's
+ * hash-chained identity history. Empty for initial/legacy records.
+ */
+PREVIOUS_EPM_CID():string|null
+PREVIOUS_EPM_CID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+PREVIOUS_EPM_CID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 66);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Unix timestamp in milliseconds after which this EPM revision MUST NOT be
+ * treated as current without republication; 0 = no expiry stated.
+ */
+EXPIRES_AT_MS():bigint {
+  const offset = this.bb!.__offset(this.bb_pos, 68);
+  return offset ? this.bb!.readUint64(this.bb_pos + offset) : BigInt('0');
+}
+
+/**
+ * True when this EPM revision explicitly revokes the entity identity / key
+ * set (tombstone). Verifiers reject revoked identities fail-closed.
+ */
+REVOKED():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 70);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
+/**
+ * Dual cross-signature binding the classical libp2p transport PeerID key
+ * (`KEY_ROLE == TRANSPORT_PEER_ID`) to the root identity signing key
+ * (`KEY_ROLE == IDENTITY_SIGNING`, e.g., ML-DSA-65). Computed prior to outer
+ * `EPM.SIGNATURE` and included in the canonical JCS preimage when non-empty.
+ */
+TRANSPORT_BINDING_SIGNATURE(index: number):number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 72);
+  return offset ? this.bb!.readUint8(this.bb!.__vector(this.bb_pos + offset) + index) : 0;
+}
+
+transportBindingSignatureLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 72);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+transportBindingSignatureArray():Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 72);
+  return offset ? new Uint8Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
+/**
+ * IPFS CID of the entity's profile photo or logo, decoupling large images
+ * from inline `PHOTO` data URIs to avoid 64 KiB transport payload limits.
+ */
+PHOTO_CID():string|null
+PHOTO_CID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+PHOTO_CID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 74);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startEPM(builder:flatbuffers.Builder) {
-  builder.startObject(30);
+  builder.startObject(36);
 }
 
 static addDn(builder:flatbuffers.Builder, DNOffset:flatbuffers.Offset) {
@@ -611,6 +681,42 @@ static startContactPointsVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addRevisionSeq(builder:flatbuffers.Builder, REVISION_SEQ:bigint) {
+  builder.addFieldInt64(30, REVISION_SEQ, BigInt('0'));
+}
+
+static addPreviousEpmCid(builder:flatbuffers.Builder, PREVIOUS_EPM_CIDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(31, PREVIOUS_EPM_CIDOffset, 0);
+}
+
+static addExpiresAtMs(builder:flatbuffers.Builder, EXPIRES_AT_MS:bigint) {
+  builder.addFieldInt64(32, EXPIRES_AT_MS, BigInt('0'));
+}
+
+static addRevoked(builder:flatbuffers.Builder, REVOKED:boolean) {
+  builder.addFieldInt8(33, +REVOKED, +false);
+}
+
+static addTransportBindingSignature(builder:flatbuffers.Builder, TRANSPORT_BINDING_SIGNATUREOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(34, TRANSPORT_BINDING_SIGNATUREOffset, 0);
+}
+
+static createTransportBindingSignatureVector(builder:flatbuffers.Builder, data:number[]|Uint8Array):flatbuffers.Offset {
+  builder.startVector(1, data.length, 1);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addInt8(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startTransportBindingSignatureVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(1, numElems, 1);
+}
+
+static addPhotoCid(builder:flatbuffers.Builder, PHOTO_CIDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(35, PHOTO_CIDOffset, 0);
+}
+
 static endEPM(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -656,7 +762,13 @@ unpack(): EPMT {
     this.PARENT_ORGANIZATION_ID(),
     this.ORGANIZATION_STATUS(),
     (this.LOGO_PROVENANCE() !== null ? this.LOGO_PROVENANCE()!.unpack() : null),
-    this.bb!.createObjList<EPMContactPoint, EPMContactPointT>(this.CONTACT_POINTS.bind(this), this.contactPointsLength())
+    this.bb!.createObjList<EPMContactPoint, EPMContactPointT>(this.CONTACT_POINTS.bind(this), this.contactPointsLength()),
+    this.REVISION_SEQ(),
+    this.PREVIOUS_EPM_CID(),
+    this.EXPIRES_AT_MS(),
+    this.REVOKED(),
+    this.bb!.createScalarList<number>(this.TRANSPORT_BINDING_SIGNATURE.bind(this), this.transportBindingSignatureLength()),
+    this.PHOTO_CID()
   );
 }
 
@@ -692,6 +804,12 @@ unpackTo(_o: EPMT): void {
   _o.ORGANIZATION_STATUS = this.ORGANIZATION_STATUS();
   _o.LOGO_PROVENANCE = (this.LOGO_PROVENANCE() !== null ? this.LOGO_PROVENANCE()!.unpack() : null);
   _o.CONTACT_POINTS = this.bb!.createObjList<EPMContactPoint, EPMContactPointT>(this.CONTACT_POINTS.bind(this), this.contactPointsLength());
+  _o.REVISION_SEQ = this.REVISION_SEQ();
+  _o.PREVIOUS_EPM_CID = this.PREVIOUS_EPM_CID();
+  _o.EXPIRES_AT_MS = this.EXPIRES_AT_MS();
+  _o.REVOKED = this.REVOKED();
+  _o.TRANSPORT_BINDING_SIGNATURE = this.bb!.createScalarList<number>(this.TRANSPORT_BINDING_SIGNATURE.bind(this), this.transportBindingSignatureLength());
+  _o.PHOTO_CID = this.PHOTO_CID();
 }
 }
 
@@ -726,7 +844,13 @@ constructor(
   public PARENT_ORGANIZATION_ID: string|Uint8Array|null = null,
   public ORGANIZATION_STATUS: epmOrganizationStatus = epmOrganizationStatus.UNSPECIFIED,
   public LOGO_PROVENANCE: EPMLogoProvenanceT|null = null,
-  public CONTACT_POINTS: (EPMContactPointT)[] = []
+  public CONTACT_POINTS: (EPMContactPointT)[] = [],
+  public REVISION_SEQ: bigint = BigInt('0'),
+  public PREVIOUS_EPM_CID: string|Uint8Array|null = null,
+  public EXPIRES_AT_MS: bigint = BigInt('0'),
+  public REVOKED: boolean = false,
+  public TRANSPORT_BINDING_SIGNATURE: (number)[] = [],
+  public PHOTO_CID: string|Uint8Array|null = null
 ){}
 
 
@@ -758,6 +882,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const PARENT_ORGANIZATION_ID = (this.PARENT_ORGANIZATION_ID !== null ? builder.createString(this.PARENT_ORGANIZATION_ID!) : 0);
   const LOGO_PROVENANCE = (this.LOGO_PROVENANCE !== null ? this.LOGO_PROVENANCE!.pack(builder) : 0);
   const CONTACT_POINTS = EPM.createContactPointsVector(builder, builder.createObjectOffsetList(this.CONTACT_POINTS));
+  const PREVIOUS_EPM_CID = (this.PREVIOUS_EPM_CID !== null ? builder.createString(this.PREVIOUS_EPM_CID!) : 0);
+  const TRANSPORT_BINDING_SIGNATURE = EPM.createTransportBindingSignatureVector(builder, this.TRANSPORT_BINDING_SIGNATURE);
+  const PHOTO_CID = (this.PHOTO_CID !== null ? builder.createString(this.PHOTO_CID!) : 0);
 
   EPM.startEPM(builder);
   EPM.addDn(builder, DN);
@@ -790,6 +917,12 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   EPM.addOrganizationStatus(builder, this.ORGANIZATION_STATUS);
   EPM.addLogoProvenance(builder, LOGO_PROVENANCE);
   EPM.addContactPoints(builder, CONTACT_POINTS);
+  EPM.addRevisionSeq(builder, this.REVISION_SEQ);
+  EPM.addPreviousEpmCid(builder, PREVIOUS_EPM_CID);
+  EPM.addExpiresAtMs(builder, this.EXPIRES_AT_MS);
+  EPM.addRevoked(builder, this.REVOKED);
+  EPM.addTransportBindingSignature(builder, TRANSPORT_BINDING_SIGNATURE);
+  EPM.addPhotoCid(builder, PHOTO_CID);
 
   return EPM.endEPM(builder);
 }

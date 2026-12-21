@@ -19,7 +19,7 @@
     },
     "pvnSourceKind" : {
       "type" : "string",
-      "enum": ["Unspecified", "ElementSet", "Ephemeris", "Observation", "Reference"]
+      "enum": ["Unspecified", "ElementSet", "Ephemeris", "Observation", "Reference", "Forecast", "Model"]
     },
     "pvnLicenseClass" : {
       "type" : "string",
@@ -216,6 +216,10 @@
     "F107DataType" : {
       "type" : "string",
       "enum": ["OBS", "INT", "PRD", "PRM"]
+    },
+    "spwIndexDataType" : {
+      "type" : "string",
+      "enum": ["NOT_STATED", "OBS", "INT", "PRD", "PRM", "DERIVED", "MEAN"]
     },
     "evlLocatorClass" : {
       "type" : "string",
@@ -3532,6 +3536,82 @@
         "PROVENANCE" : {
                 "$ref" : "#/definitions/PVN",
                 "description" : "Per-record source, provider, software, license terms and lineage."
+              },
+        "KP1_TYPE" : {
+                "$ref" : "#/definitions/spwIndexDataType",
+                "description" : "What KP1 is. Not stated when unset."
+              },
+        "KP2_TYPE" : {
+                "$ref" : "#/definitions/spwIndexDataType",
+                "description" : "What KP2 is. Not stated when unset."
+              },
+        "KP3_TYPE" : {
+                "$ref" : "#/definitions/spwIndexDataType",
+                "description" : "What KP3 is. Not stated when unset."
+              },
+        "KP4_TYPE" : {
+                "$ref" : "#/definitions/spwIndexDataType",
+                "description" : "What KP4 is. Not stated when unset."
+              },
+        "KP5_TYPE" : {
+                "$ref" : "#/definitions/spwIndexDataType",
+                "description" : "What KP5 is. Not stated when unset."
+              },
+        "KP6_TYPE" : {
+                "$ref" : "#/definitions/spwIndexDataType",
+                "description" : "What KP6 is. Not stated when unset."
+              },
+        "KP7_TYPE" : {
+                "$ref" : "#/definitions/spwIndexDataType",
+                "description" : "What KP7 is. Not stated when unset."
+              },
+        "KP8_TYPE" : {
+                "$ref" : "#/definitions/spwIndexDataType",
+                "description" : "What KP8 is. Not stated when unset."
+              },
+        "AP1_TYPE" : {
+                "$ref" : "#/definitions/spwIndexDataType",
+                "description" : "What AP1 is. Not stated when unset."
+              },
+        "AP2_TYPE" : {
+                "$ref" : "#/definitions/spwIndexDataType",
+                "description" : "What AP2 is. Not stated when unset."
+              },
+        "AP3_TYPE" : {
+                "$ref" : "#/definitions/spwIndexDataType",
+                "description" : "What AP3 is. Not stated when unset."
+              },
+        "AP4_TYPE" : {
+                "$ref" : "#/definitions/spwIndexDataType",
+                "description" : "What AP4 is. Not stated when unset."
+              },
+        "AP5_TYPE" : {
+                "$ref" : "#/definitions/spwIndexDataType",
+                "description" : "What AP5 is. Not stated when unset."
+              },
+        "AP6_TYPE" : {
+                "$ref" : "#/definitions/spwIndexDataType",
+                "description" : "What AP6 is. Not stated when unset."
+              },
+        "AP7_TYPE" : {
+                "$ref" : "#/definitions/spwIndexDataType",
+                "description" : "What AP7 is. Not stated when unset."
+              },
+        "AP8_TYPE" : {
+                "$ref" : "#/definitions/spwIndexDataType",
+                "description" : "What AP8 is. Not stated when unset."
+              },
+        "AP_AVG_TYPE" : {
+                "$ref" : "#/definitions/spwIndexDataType",
+                "description" : "What AP_AVG is. A daily Ap that is a forecast or a mean says so here.\nKP_SUM has no type of its own: it is the sum of KP1..KP8 and is typed by them."
+              },
+        "F107_CENTER81_OBS_DAYS" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "How many of the 81 days of the F107_*_CENTER81 window are measured\n(F107_DATA_TYPE OBS or INT). Fewer than 81 means the mean includes\nforecast or predicted flux; a day outside the lane is not counted.\n-1: not stated."
+              },
+        "F107_LAST81_OBS_DAYS" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "How many of the 81 days of the F107_*_LAST81 window are measured\n(F107_DATA_TYPE OBS or INT). -1: not stated."
               }
       },
       "additionalProperties" : false

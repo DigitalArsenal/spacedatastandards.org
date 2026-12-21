@@ -48,8 +48,18 @@ public enum paymentMethod: Int8, FlatbuffersVectorInitializable, Enum, Verifiabl
   case usagebased = 6
   ///  Enterprise/offline invoicing
   case enterprise = 7
+  ///  Fiat payment via Apple Pay (strictly Gateway Token Mode)
+  case fiatApplepay = 8
+  ///  Fiat payment via Google Pay (strictly Gateway Token Mode)
+  case fiatGooglepay = 9
+  ///  Fiat payment via Samsung Pay (strictly Gateway Token Mode)
+  case fiatSamsungpay = 10
+  ///  Fiat payment via PayPal (strictly Gateway Token Mode)
+  case fiatPaypal = 11
+  ///  Fiat payment via tokenized payment card (strictly Gateway Token Mode)
+  case fiatCard = 12
 
-  public static var max: paymentMethod { return .enterprise }
+  public static var max: paymentMethod { return .fiatCard }
   public static var min: paymentMethod { return .cryptoEth }
 }
 
@@ -675,6 +685,10 @@ public struct STF: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let PRIMARY_CATEGORY: VOffset = 58
     static let CATEGORIES: VOffset = 60
     static let RECOMMENDED_RETENTION: VOffset = 62
+    static let SIGNATURE_ALGORITHM: VOffset = 64
+    static let REVISION_SEQ: VOffset = 66
+    static let REVOKED: VOffset = 68
+    static let REVOKED_AT_MS: VOffset = 70
   }
 
   ///  Unique identifier for the listing
@@ -764,7 +778,17 @@ public struct STF: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  KeepAll when publications accumulate history the store should keep,
   ///  ArchiveAll when that history should also stay pinned.
   public var RECOMMENDED_RETENTION: stfRetentionPolicy { let o = _accessor.offset(VT.RECOMMENDED_RETENTION); return o == 0 ? .replacecurrent : stfRetentionPolicy(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .replacecurrent }
-  public static func startSTF(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 30) }
+  ///  Signature algorithm that produced `SIGNATURE` (e.g., "ed25519", "ml-dsa-65").
+  ///  Absent means ed25519 for legacy listings.
+  public var SIGNATURE_ALGORITHM: String? { let o = _accessor.offset(VT.SIGNATURE_ALGORITHM); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SIGNATURE_ALGORITHMSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SIGNATURE_ALGORITHM) }
+  ///  Monotonically increasing revision sequence number for anti-rollback enforcement.
+  public var REVISION_SEQ: UInt64 { let o = _accessor.offset(VT.REVISION_SEQ); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  ///  True when this listing revision explicitly revokes/delists the offering.
+  public var REVOKED: Bool { let o = _accessor.offset(VT.REVOKED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Unix timestamp in milliseconds when the listing was revoked; 0 = not revoked.
+  public var REVOKED_AT_MS: UInt64 { let o = _accessor.offset(VT.REVOKED_AT_MS); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  public static func startSTF(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 34) }
   public static func add(LISTING_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LISTING_ID, at: VT.LISTING_ID) }
   public static func add(PROVIDER_PEER_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVIDER_PEER_ID, at: VT.PROVIDER_PEER_ID) }
   public static func add(PROVIDER_EPM_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVIDER_EPM_CID, at: VT.PROVIDER_EPM_CID) }
@@ -797,6 +821,11 @@ public struct STF: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(PRIMARY_CATEGORY: capabilityClass, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PRIMARY_CATEGORY.rawValue, def: 0, at: VT.PRIMARY_CATEGORY) }
   public static func addVectorOf(CATEGORIES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CATEGORIES, at: VT.CATEGORIES) }
   public static func add(RECOMMENDED_RETENTION: stfRetentionPolicy, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RECOMMENDED_RETENTION.rawValue, def: 0, at: VT.RECOMMENDED_RETENTION) }
+  public static func add(SIGNATURE_ALGORITHM: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SIGNATURE_ALGORITHM, at: VT.SIGNATURE_ALGORITHM) }
+  public static func add(REVISION_SEQ: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REVISION_SEQ, def: 0, at: VT.REVISION_SEQ) }
+  public static func add(REVOKED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REVOKED, def: false,
+   at: VT.REVOKED) }
+  public static func add(REVOKED_AT_MS: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REVOKED_AT_MS, def: 0, at: VT.REVOKED_AT_MS) }
   public static func endSTF(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4, 6, 10]); return end }
   public static func createSTF(
     _ fbb: inout FlatBufferBuilder,
@@ -829,7 +858,11 @@ public struct STF: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SOURCE_PEER_IDOffset SOURCE_PEER_ID: Offset = Offset(),
     PRIMARY_CATEGORY: capabilityClass = .unspecified,
     CATEGORIESVectorOffset CATEGORIES: Offset = Offset(),
-    RECOMMENDED_RETENTION: stfRetentionPolicy = .replacecurrent
+    RECOMMENDED_RETENTION: stfRetentionPolicy = .replacecurrent,
+    SIGNATURE_ALGORITHMOffset SIGNATURE_ALGORITHM: Offset = Offset(),
+    REVISION_SEQ: UInt64 = 0,
+    REVOKED: Bool = false,
+    REVOKED_AT_MS: UInt64 = 0
   ) -> Offset {
     let __start = STF.startSTF(&fbb)
     STF.add(LISTING_ID: LISTING_ID, &fbb)
@@ -862,6 +895,10 @@ public struct STF: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     STF.add(PRIMARY_CATEGORY: PRIMARY_CATEGORY, &fbb)
     STF.addVectorOf(CATEGORIES: CATEGORIES, &fbb)
     STF.add(RECOMMENDED_RETENTION: RECOMMENDED_RETENTION, &fbb)
+    STF.add(SIGNATURE_ALGORITHM: SIGNATURE_ALGORITHM, &fbb)
+    STF.add(REVISION_SEQ: REVISION_SEQ, &fbb)
+    STF.add(REVOKED: REVOKED, &fbb)
+    STF.add(REVOKED_AT_MS: REVOKED_AT_MS, &fbb)
     return STF.endSTF(&fbb, start: __start)
   }
 
@@ -897,6 +934,10 @@ public struct STF: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.PRIMARY_CATEGORY, fieldName: "PRIMARY_CATEGORY", required: false, type: capabilityClass.self)
     try _v.visit(field: VT.CATEGORIES, fieldName: "CATEGORIES", required: false, type: ForwardOffset<Vector<capabilityClass, capabilityClass>>.self)
     try _v.visit(field: VT.RECOMMENDED_RETENTION, fieldName: "RECOMMENDED_RETENTION", required: false, type: stfRetentionPolicy.self)
+    try _v.visit(field: VT.SIGNATURE_ALGORITHM, fieldName: "SIGNATURE_ALGORITHM", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.REVISION_SEQ, fieldName: "REVISION_SEQ", required: false, type: UInt64.self)
+    try _v.visit(field: VT.REVOKED, fieldName: "REVOKED", required: false, type: Bool.self)
+    try _v.visit(field: VT.REVOKED_AT_MS, fieldName: "REVOKED_AT_MS", required: false, type: UInt64.self)
     _v.finish()
   }
 }

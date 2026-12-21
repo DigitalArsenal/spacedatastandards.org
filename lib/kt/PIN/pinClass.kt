@@ -63,5 +63,17 @@ class pinClass private constructor() {
          * Profile photos of the node and its accounts.
          */
         const val PROFILE_PHOTO: UByte = 9u
+        /**
+         * Cached `$EPM` profiles of peers encountered on the network.
+         */
+        const val PEER_EPM_CACHE: UByte = 10u
+        /**
+         * Room DAG / encrypted collaboration state (`$SRM` / `$ORD` / `$ADJ`).
+         */
+        const val ROOM_DAG: UByte = 11u
+        /**
+         * Organization cluster datasets and group hierarchy state (`$OGR`).
+         */
+        const val ORG_CLUSTER: UByte = 12u
     }
 }
