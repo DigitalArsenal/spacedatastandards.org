@@ -41,7 +41,8 @@ class OXCParameters extends Table
         return $this;
     }
 
-    /// Factor on the atmospheric density, dimensionless.
+    /// Factor on the atmospheric density, dimensionless; of a pulse, at its
+    /// peak.
     /**
      * @return double
      */
@@ -119,22 +120,40 @@ class OXCParameters extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Time of a density pulse's peak.
+    public function getPEAK_TIME()
+    {
+        $o = $this->__offset(22);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Length of a density pulse, s: from its onset until a quarter of the
+    /// peak's change is left. NaN for a pulse without end, a constant factor.
+    /**
+     * @return double
+     */
+    public function getPULSE_LENGTH_S()
+    {
+        $o = $this->__offset(24);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startOXCParameters(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(9);
+        $builder->StartObject(11);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return OXCParameters
      */
-    public static function createOXCParameters(FlatBufferBuilder $builder, $DENSITY_MULTIPLIER, $AREA_MULTIPLIER, $CHANGE_TIME, $THRUST_AXIS, $DELTA_V_M_S, $EVENT_TIME, $ACCELERATION_M_S2, $THRUST_START, $THRUST_STOP)
+    public static function createOXCParameters(FlatBufferBuilder $builder, $DENSITY_MULTIPLIER, $AREA_MULTIPLIER, $CHANGE_TIME, $THRUST_AXIS, $DELTA_V_M_S, $EVENT_TIME, $ACCELERATION_M_S2, $THRUST_START, $THRUST_STOP, $PEAK_TIME, $PULSE_LENGTH_S)
     {
-        $builder->startObject(9);
+        $builder->startObject(11);
         self::addDENSITY_MULTIPLIER($builder, $DENSITY_MULTIPLIER);
         self::addAREA_MULTIPLIER($builder, $AREA_MULTIPLIER);
         self::addCHANGE_TIME($builder, $CHANGE_TIME);
@@ -144,6 +163,8 @@ class OXCParameters extends Table
         self::addACCELERATION_M_S2($builder, $ACCELERATION_M_S2);
         self::addTHRUST_START($builder, $THRUST_START);
         self::addTHRUST_STOP($builder, $THRUST_STOP);
+        self::addPEAK_TIME($builder, $PEAK_TIME);
+        self::addPULSE_LENGTH_S($builder, $PULSE_LENGTH_S);
         $o = $builder->endObject();
         return $o;
     }
@@ -236,6 +257,26 @@ class OXCParameters extends Table
     public static function addTHRUST_STOP(FlatBufferBuilder $builder, $THRUST_STOP)
     {
         $builder->addOffsetX(8, $THRUST_STOP, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addPEAK_TIME(FlatBufferBuilder $builder, $PEAK_TIME)
+    {
+        $builder->addOffsetX(9, $PEAK_TIME, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addPULSE_LENGTH_S(FlatBufferBuilder $builder, $PULSE_LENGTH_S)
+    {
+        $builder->addDoubleX(10, $PULSE_LENGTH_S, NAN);
     }
 
     /**

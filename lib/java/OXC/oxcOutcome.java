@@ -24,8 +24,13 @@ public final class oxcOutcome {
    * MINIMUM_FIT_TAIL.
    */
   public static final int NO_SUPPORTED_HYPOTHESIS = 3;
+  /**
+   * The orbit record every candidate starts from fits its own data badly
+   * (START_FIT), so the scores are given but explain nothing.
+   */
+  public static final int POOR_START_SET = 4;
 
-  public static final String[] names = { "UNSPECIFIED", "RESOLVED_WITHIN_MODEL_SET", "AMBIGUOUS", "NO_SUPPORTED_HYPOTHESIS", };
+  public static final String[] names = { "UNSPECIFIED", "RESOLVED_WITHIN_MODEL_SET", "AMBIGUOUS", "NO_SUPPORTED_HYPOTHESIS", "POOR_START_SET", };
 
   public static String name(int e) { return names[e]; }
 }

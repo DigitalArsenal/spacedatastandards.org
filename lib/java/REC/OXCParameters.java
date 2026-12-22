@@ -28,7 +28,8 @@ public final class OXCParameters extends com.google.flatbuffers.Table {
   public OXCParameters __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
   /**
-   * Factor on the atmospheric density, dimensionless.
+   * Factor on the atmospheric density, dimensionless; of a pulse, at its
+   * peak.
    */
   public double DENSITY_MULTIPLIER() { int o = __offset(4); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
@@ -69,6 +70,17 @@ public final class OXCParameters extends com.google.flatbuffers.Table {
   public String THRUST_STOP() { int o = __offset(20); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer THRUST_STOPAsByteBuffer() { return __vector_as_bytebuffer(20, 1); }
   public ByteBuffer THRUST_STOPInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 20, 1); }
+  /**
+   * Time of a density pulse's peak.
+   */
+  public String PEAK_TIME() { int o = __offset(22); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer PEAK_TIMEAsByteBuffer() { return __vector_as_bytebuffer(22, 1); }
+  public ByteBuffer PEAK_TIMEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 22, 1); }
+  /**
+   * Length of a density pulse, s: from its onset until a quarter of the
+   * peak's change is left. NaN for a pulse without end, a constant factor.
+   */
+  public double PULSE_LENGTH_S() { int o = __offset(24); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
   public static int createOXCParameters(FlatBufferBuilder builder,
       double DENSITY_MULTIPLIER,
@@ -79,12 +91,16 @@ public final class OXCParameters extends com.google.flatbuffers.Table {
       int EVENT_TIMEOffset,
       double ACCELERATION_M_S2,
       int THRUST_STARTOffset,
-      int THRUST_STOPOffset) {
-    builder.startTable(9);
+      int THRUST_STOPOffset,
+      int PEAK_TIMEOffset,
+      double PULSE_LENGTH_S) {
+    builder.startTable(11);
+    OXCParameters.addPulseLengthS(builder, PULSE_LENGTH_S);
     OXCParameters.addAccelerationMS2(builder, ACCELERATION_M_S2);
     OXCParameters.addDeltaVMS(builder, DELTA_V_M_S);
     OXCParameters.addAreaMultiplier(builder, AREA_MULTIPLIER);
     OXCParameters.addDensityMultiplier(builder, DENSITY_MULTIPLIER);
+    OXCParameters.addPeakTime(builder, PEAK_TIMEOffset);
     OXCParameters.addThrustStop(builder, THRUST_STOPOffset);
     OXCParameters.addThrustStart(builder, THRUST_STARTOffset);
     OXCParameters.addEventTime(builder, EVENT_TIMEOffset);
@@ -93,7 +109,7 @@ public final class OXCParameters extends com.google.flatbuffers.Table {
     return OXCParameters.endOXCParameters(builder);
   }
 
-  public static void startOXCParameters(FlatBufferBuilder builder) { builder.startTable(9); }
+  public static void startOXCParameters(FlatBufferBuilder builder) { builder.startTable(11); }
   public static void addDensityMultiplier(FlatBufferBuilder builder, double DENSITY_MULTIPLIER) { builder.addDouble(0, DENSITY_MULTIPLIER, Double.NaN); }
   public static void addAreaMultiplier(FlatBufferBuilder builder, double AREA_MULTIPLIER) { builder.addDouble(1, AREA_MULTIPLIER, Double.NaN); }
   public static void addChangeTime(FlatBufferBuilder builder, int CHANGE_TIMEOffset) { builder.addOffset(2, CHANGE_TIMEOffset, 0); }
@@ -103,6 +119,8 @@ public final class OXCParameters extends com.google.flatbuffers.Table {
   public static void addAccelerationMS2(FlatBufferBuilder builder, double ACCELERATION_M_S2) { builder.addDouble(6, ACCELERATION_M_S2, Double.NaN); }
   public static void addThrustStart(FlatBufferBuilder builder, int THRUST_STARTOffset) { builder.addOffset(7, THRUST_STARTOffset, 0); }
   public static void addThrustStop(FlatBufferBuilder builder, int THRUST_STOPOffset) { builder.addOffset(8, THRUST_STOPOffset, 0); }
+  public static void addPeakTime(FlatBufferBuilder builder, int PEAK_TIMEOffset) { builder.addOffset(9, PEAK_TIMEOffset, 0); }
+  public static void addPulseLengthS(FlatBufferBuilder builder, double PULSE_LENGTH_S) { builder.addDouble(10, PULSE_LENGTH_S, Double.NaN); }
   public static int endOXCParameters(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

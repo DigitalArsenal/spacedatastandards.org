@@ -43,7 +43,8 @@ func (rcv *OXCParameters) Table() flatbuffers.Table {
 	return rcv._tab
 }
 
-/// Factor on the atmospheric density, dimensionless.
+/// Factor on the atmospheric density, dimensionless; of a pulse, at its
+/// peak.
 func (rcv *OXCParameters) DENSITY_MULTIPLIER() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(4))
 	if o != 0 {
@@ -56,7 +57,8 @@ func (rcv *OXCParameters) DensityMultiplier() float64 {
 	return rcv.DENSITY_MULTIPLIER()
 }
 
-/// Factor on the atmospheric density, dimensionless.
+/// Factor on the atmospheric density, dimensionless; of a pulse, at its
+/// peak.
 func (rcv *OXCParameters) MutateDENSITY_MULTIPLIER(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(4, n)
 }
@@ -209,8 +211,46 @@ func (rcv *OXCParameters) ThrustStop() []byte {
 	return rcv.THRUST_STOP()
 }
 
+/// Time of a density pulse's peak.
+func (rcv *OXCParameters) PEAK_TIME() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *OXCParameters) PeakTime() []byte {
+	return rcv.PEAK_TIME()
+}
+
+/// Time of a density pulse's peak.
+/// Length of a density pulse, s: from its onset until a quarter of the
+/// peak's change is left. NaN for a pulse without end, a constant factor.
+func (rcv *OXCParameters) PULSE_LENGTH_S() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(24))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *OXCParameters) PulseLengthS() float64 {
+	return rcv.PULSE_LENGTH_S()
+}
+
+/// Length of a density pulse, s: from its onset until a quarter of the
+/// peak's change is left. NaN for a pulse without end, a constant factor.
+func (rcv *OXCParameters) MutatePULSE_LENGTH_S(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(24, n)
+}
+
+func (rcv *OXCParameters) MutatePulseLengthS(n float64) bool {
+	return rcv.MutatePULSE_LENGTH_S(n)
+}
+
 func OXCParametersStart(builder *flatbuffers.Builder) {
-	builder.StartObject(9)
+	builder.StartObject(11)
 }
 func OXCParametersAddDENSITY_MULTIPLIER(builder *flatbuffers.Builder, DENSITY_MULTIPLIER float64) {
 	builder.PrependFloat64Slot(0, DENSITY_MULTIPLIER, float64(math.NaN()))
@@ -265,6 +305,18 @@ func OXCParametersAddTHRUST_STOP(builder *flatbuffers.Builder, THRUST_STOP flatb
 }
 func OXCParametersAddThrustStop(builder *flatbuffers.Builder, THRUST_STOP flatbuffers.UOffsetT) {
 	OXCParametersAddTHRUST_STOP(builder, THRUST_STOP)
+}
+func OXCParametersAddPEAK_TIME(builder *flatbuffers.Builder, PEAK_TIME flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(9, flatbuffers.UOffsetT(PEAK_TIME), 0)
+}
+func OXCParametersAddPeakTime(builder *flatbuffers.Builder, PEAK_TIME flatbuffers.UOffsetT) {
+	OXCParametersAddPEAK_TIME(builder, PEAK_TIME)
+}
+func OXCParametersAddPULSE_LENGTH_S(builder *flatbuffers.Builder, PULSE_LENGTH_S float64) {
+	builder.PrependFloat64Slot(10, PULSE_LENGTH_S, float64(math.NaN()))
+}
+func OXCParametersAddPulseLengthS(builder *flatbuffers.Builder, PULSE_LENGTH_S float64) {
+	OXCParametersAddPULSE_LENGTH_S(builder, PULSE_LENGTH_S)
 }
 func OXCParametersEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

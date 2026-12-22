@@ -12,16 +12,16 @@ import FlatBuffers
 ///  Description
 ///  Which physical explanation of an orbit change predicts the object's later
 ///  orbit? Each explanation (nothing changed, a density error, a density ramp,
-///  a drag-area change, one impulse, sustained thrust, or a trajectory supplied
-///  from elsewhere) is fitted on the epochs up to a decision time only. Its
+///  a density pulse, a drag-area change, one impulse, sustained thrust, or a
+///  trajectory supplied from elsewhere) is fitted on the epochs up to a decision time only. Its
 ///  forecast is then fixed and scored on the later epochs, the holdout, which
 ///  never changes the ranking.
 ///
 ///  The ranking is by BIC on the fit arc: chi-square plus the parameter count
 ///  times the natural log of the number of fitted values. The outcome is one of
-///  three: one explanation is resolved within the set compared, the best two
-///  are too close to separate, or the best one does not fit. No outcome states
-///  an operator's intent.
+///  four: one explanation is resolved within the set compared, the best two are
+///  too close to separate, the best one does not fit, or the orbit record they
+///  all start from is itself a bad fit. No outcome states an operator's intent.
 ///
 ///  The same record carries the other likelihood scores of the comparison: a
 ///  weighted set of predictive draws scored against one observed vector (a
@@ -56,8 +56,11 @@ public enum oxcMechanism: UInt8, FlatbuffersVectorInitializable, Enum, Verifiabl
   case impulsive = 5
   ///  A constant acceleration over a finite window.
   case sustainedThrust = 6
+  ///  The atmospheric density rises to a factor and falls back, as in a
+  ///  geomagnetic storm. Not part of ORBINT.
+  case densityPulse = 7
 
-  public static var max: oxcMechanism { return .sustainedThrust }
+  public static var max: oxcMechanism { return .densityPulse }
   public static var min: oxcMechanism { return .other }
 }
 
@@ -94,8 +97,11 @@ public enum oxcOutcome: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable 
   ///  The best explanation does not fit the fit arc: its upper tail is under
   ///  MINIMUM_FIT_TAIL.
   case noSupportedHypothesis = 3
+  ///  The orbit record every candidate starts from fits its own data badly
+  ///  (START_FIT), so the scores are given but explain nothing.
+  case poorStartSet = 4
 
-  public static var max: oxcOutcome { return .noSupportedHypothesis }
+  public static var max: oxcOutcome { return .poorStartSet }
   public static var min: oxcOutcome { return .unspecified }
 }
 
@@ -216,9 +222,12 @@ public struct OXCParameters: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     static let ACCELERATION_M_S2: VOffset = 16
     static let THRUST_START: VOffset = 18
     static let THRUST_STOP: VOffset = 20
+    static let PEAK_TIME: VOffset = 22
+    static let PULSE_LENGTH_S: VOffset = 24
   }
 
-  ///  Factor on the atmospheric density, dimensionless.
+  ///  Factor on the atmospheric density, dimensionless; of a pulse, at its
+  ///  peak.
   public var DENSITY_MULTIPLIER: Double { let o = _accessor.offset(VT.DENSITY_MULTIPLIER); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Factor on the effective drag area, dimensionless.
   public var AREA_MULTIPLIER: Double { let o = _accessor.offset(VT.AREA_MULTIPLIER); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
@@ -240,7 +249,13 @@ public struct OXCParameters: FlatBufferVerifiableTable, FlatbuffersVectorInitial
   public var THRUST_STARTSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.THRUST_START) }
   public var THRUST_STOP: String? { let o = _accessor.offset(VT.THRUST_STOP); return o == 0 ? nil : _accessor.string(at: o) }
   public var THRUST_STOPSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.THRUST_STOP) }
-  public static func startOXCParameters(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 9) }
+  ///  Time of a density pulse's peak.
+  public var PEAK_TIME: String? { let o = _accessor.offset(VT.PEAK_TIME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PEAK_TIMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PEAK_TIME) }
+  ///  Length of a density pulse, s: from its onset until a quarter of the
+  ///  peak's change is left. NaN for a pulse without end, a constant factor.
+  public var PULSE_LENGTH_S: Double { let o = _accessor.offset(VT.PULSE_LENGTH_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startOXCParameters(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 11) }
   public static func add(DENSITY_MULTIPLIER: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DENSITY_MULTIPLIER, def: .nan, at: VT.DENSITY_MULTIPLIER) }
   public static func add(AREA_MULTIPLIER: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AREA_MULTIPLIER, def: .nan, at: VT.AREA_MULTIPLIER) }
   public static func add(CHANGE_TIME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CHANGE_TIME, at: VT.CHANGE_TIME) }
@@ -250,6 +265,8 @@ public struct OXCParameters: FlatBufferVerifiableTable, FlatbuffersVectorInitial
   public static func add(ACCELERATION_M_S2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ACCELERATION_M_S2, def: .nan, at: VT.ACCELERATION_M_S2) }
   public static func add(THRUST_START: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: THRUST_START, at: VT.THRUST_START) }
   public static func add(THRUST_STOP: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: THRUST_STOP, at: VT.THRUST_STOP) }
+  public static func add(PEAK_TIME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PEAK_TIME, at: VT.PEAK_TIME) }
+  public static func add(PULSE_LENGTH_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PULSE_LENGTH_S, def: .nan, at: VT.PULSE_LENGTH_S) }
   public static func endOXCParameters(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createOXCParameters(
     _ fbb: inout FlatBufferBuilder,
@@ -261,7 +278,9 @@ public struct OXCParameters: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     EVENT_TIMEOffset EVENT_TIME: Offset = Offset(),
     ACCELERATION_M_S2: Double = .nan,
     THRUST_STARTOffset THRUST_START: Offset = Offset(),
-    THRUST_STOPOffset THRUST_STOP: Offset = Offset()
+    THRUST_STOPOffset THRUST_STOP: Offset = Offset(),
+    PEAK_TIMEOffset PEAK_TIME: Offset = Offset(),
+    PULSE_LENGTH_S: Double = .nan
   ) -> Offset {
     let __start = OXCParameters.startOXCParameters(&fbb)
     OXCParameters.add(DENSITY_MULTIPLIER: DENSITY_MULTIPLIER, &fbb)
@@ -273,6 +292,8 @@ public struct OXCParameters: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     OXCParameters.add(ACCELERATION_M_S2: ACCELERATION_M_S2, &fbb)
     OXCParameters.add(THRUST_START: THRUST_START, &fbb)
     OXCParameters.add(THRUST_STOP: THRUST_STOP, &fbb)
+    OXCParameters.add(PEAK_TIME: PEAK_TIME, &fbb)
+    OXCParameters.add(PULSE_LENGTH_S: PULSE_LENGTH_S, &fbb)
     return OXCParameters.endOXCParameters(&fbb, start: __start)
   }
 
@@ -287,6 +308,8 @@ public struct OXCParameters: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     try _v.visit(field: VT.ACCELERATION_M_S2, fieldName: "ACCELERATION_M_S2", required: false, type: Double.self)
     try _v.visit(field: VT.THRUST_START, fieldName: "THRUST_START", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.THRUST_STOP, fieldName: "THRUST_STOP", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PEAK_TIME, fieldName: "PEAK_TIME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PULSE_LENGTH_S, fieldName: "PULSE_LENGTH_S", required: false, type: Double.self)
     _v.finish()
   }
 }
@@ -586,6 +609,7 @@ public struct OXCSearch: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     static let VALUES_PER_QUANTITY: VOffset = 8
     static let SHRINK: VOffset = 10
     static let STOP_CHI2: VOffset = 12
+    static let DENSITY_PULSE_MULTIPLIER_LIMIT: VOffset = 14
   }
 
   public var KIND: oxcSearchKind { let o = _accessor.offset(VT.KIND); return o == 0 ? .unspecified : oxcSearchKind(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .unspecified }
@@ -600,12 +624,17 @@ public struct OXCSearch: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
   ///  by less than this and no candidate one step from the round's middle is
   ///  worse than the best by this or more.
   public var STOP_CHI2: Double { let o = _accessor.offset(VT.STOP_CHI2); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startOXCSearch(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 5) }
+  ///  Largest density factor a pulse may have at its peak; NaN when no pulse
+  ///  was compared. Without a limit a short enough pulse flies nearly the orbit
+  ///  of any velocity change against the motion.
+  public var DENSITY_PULSE_MULTIPLIER_LIMIT: Double { let o = _accessor.offset(VT.DENSITY_PULSE_MULTIPLIER_LIMIT); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startOXCSearch(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 6) }
   public static func add(KIND: oxcSearchKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KIND.rawValue, def: 0, at: VT.KIND) }
   public static func add(ROUND_LIMIT: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ROUND_LIMIT, def: 0, at: VT.ROUND_LIMIT) }
   public static func add(VALUES_PER_QUANTITY: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: VALUES_PER_QUANTITY, def: 0, at: VT.VALUES_PER_QUANTITY) }
   public static func add(SHRINK: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SHRINK, def: .nan, at: VT.SHRINK) }
   public static func add(STOP_CHI2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STOP_CHI2, def: .nan, at: VT.STOP_CHI2) }
+  public static func add(DENSITY_PULSE_MULTIPLIER_LIMIT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DENSITY_PULSE_MULTIPLIER_LIMIT, def: .nan, at: VT.DENSITY_PULSE_MULTIPLIER_LIMIT) }
   public static func endOXCSearch(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createOXCSearch(
     _ fbb: inout FlatBufferBuilder,
@@ -613,7 +642,8 @@ public struct OXCSearch: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     ROUND_LIMIT: UInt32 = 0,
     VALUES_PER_QUANTITY: UInt32 = 0,
     SHRINK: Double = .nan,
-    STOP_CHI2: Double = .nan
+    STOP_CHI2: Double = .nan,
+    DENSITY_PULSE_MULTIPLIER_LIMIT: Double = .nan
   ) -> Offset {
     let __start = OXCSearch.startOXCSearch(&fbb)
     OXCSearch.add(KIND: KIND, &fbb)
@@ -621,6 +651,7 @@ public struct OXCSearch: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     OXCSearch.add(VALUES_PER_QUANTITY: VALUES_PER_QUANTITY, &fbb)
     OXCSearch.add(SHRINK: SHRINK, &fbb)
     OXCSearch.add(STOP_CHI2: STOP_CHI2, &fbb)
+    OXCSearch.add(DENSITY_PULSE_MULTIPLIER_LIMIT: DENSITY_PULSE_MULTIPLIER_LIMIT, &fbb)
     return OXCSearch.endOXCSearch(&fbb, start: __start)
   }
 
@@ -631,6 +662,7 @@ public struct OXCSearch: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     try _v.visit(field: VT.VALUES_PER_QUANTITY, fieldName: "VALUES_PER_QUANTITY", required: false, type: UInt32.self)
     try _v.visit(field: VT.SHRINK, fieldName: "SHRINK", required: false, type: Double.self)
     try _v.visit(field: VT.STOP_CHI2, fieldName: "STOP_CHI2", required: false, type: Double.self)
+    try _v.visit(field: VT.DENSITY_PULSE_MULTIPLIER_LIMIT, fieldName: "DENSITY_PULSE_MULTIPLIER_LIMIT", required: false, type: Double.self)
     _v.finish()
   }
 }
@@ -719,6 +751,114 @@ public struct OXCErrorModel: FlatBufferVerifiableTable, FlatbuffersVectorInitial
   }
 }
 
+///  How well the orbit record fits the states it was made from, by the
+///  statistics it carries (OCMFitStatistics of $OCM), against the errors stated
+///  for this comparison: the observations' covariances, the two model sigmas and
+///  the error model's rest covariance.
+public struct OXCStartFit: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$OXC" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: OXCStartFit.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let STATE_COUNT: VOffset = 4
+    static let PARAMETER_COUNT: VOffset = 6
+    static let CONVERGED: VOffset = 8
+    static let RMS_RADIAL_KM: VOffset = 10
+    static let RMS_IN_TRACK_KM: VOffset = 12
+    static let RMS_CROSS_TRACK_KM: VOffset = 14
+    static let STATED_RADIAL_KM: VOffset = 16
+    static let STATED_IN_TRACK_KM: VOffset = 18
+    static let STATED_CROSS_TRACK_KM: VOffset = 20
+    static let CHI2: VOffset = 22
+    static let UPPER_TAIL: VOffset = 24
+  }
+
+  ///  States fitted, and parameters solved for.
+  public var STATE_COUNT: UInt32 { let o = _accessor.offset(VT.STATE_COUNT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  public var PARAMETER_COUNT: UInt32 { let o = _accessor.offset(VT.PARAMETER_COUNT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  The record says its fit converged.
+  public var CONVERGED: Bool { let o = _accessor.offset(VT.CONVERGED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  RMS of the fit's radial, in-track and cross-track position residuals, km.
+  public var RMS_RADIAL_KM: Double { let o = _accessor.offset(VT.RMS_RADIAL_KM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var RMS_IN_TRACK_KM: Double { let o = _accessor.offset(VT.RMS_IN_TRACK_KM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var RMS_CROSS_TRACK_KM: Double { let o = _accessor.offset(VT.RMS_CROSS_TRACK_KM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  The stated 1-sigma errors along the same axes, km.
+  public var STATED_RADIAL_KM: Double { let o = _accessor.offset(VT.STATED_RADIAL_KM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var STATED_IN_TRACK_KM: Double { let o = _accessor.offset(VT.STATED_IN_TRACK_KM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var STATED_CROSS_TRACK_KM: Double { let o = _accessor.offset(VT.STATED_CROSS_TRACK_KM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  STATE_COUNT times the sum of (RMS / stated error) squared.
+  public var CHI2: Double { let o = _accessor.offset(VT.CHI2); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Probability of a chi-square at least this large when the stated errors are
+  ///  right, with 3 STATE_COUNT less PARAMETER_COUNT degrees of freedom. Under
+  ///  MINIMUM_FIT_TAIL the outcome is POOR_START_SET.
+  public var UPPER_TAIL: Double { let o = _accessor.offset(VT.UPPER_TAIL); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startOXCStartFit(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 11) }
+  public static func add(STATE_COUNT: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STATE_COUNT, def: 0, at: VT.STATE_COUNT) }
+  public static func add(PARAMETER_COUNT: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PARAMETER_COUNT, def: 0, at: VT.PARAMETER_COUNT) }
+  public static func add(CONVERGED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CONVERGED, def: false,
+   at: VT.CONVERGED) }
+  public static func add(RMS_RADIAL_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RMS_RADIAL_KM, def: .nan, at: VT.RMS_RADIAL_KM) }
+  public static func add(RMS_IN_TRACK_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RMS_IN_TRACK_KM, def: .nan, at: VT.RMS_IN_TRACK_KM) }
+  public static func add(RMS_CROSS_TRACK_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RMS_CROSS_TRACK_KM, def: .nan, at: VT.RMS_CROSS_TRACK_KM) }
+  public static func add(STATED_RADIAL_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STATED_RADIAL_KM, def: .nan, at: VT.STATED_RADIAL_KM) }
+  public static func add(STATED_IN_TRACK_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STATED_IN_TRACK_KM, def: .nan, at: VT.STATED_IN_TRACK_KM) }
+  public static func add(STATED_CROSS_TRACK_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STATED_CROSS_TRACK_KM, def: .nan, at: VT.STATED_CROSS_TRACK_KM) }
+  public static func add(CHI2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CHI2, def: .nan, at: VT.CHI2) }
+  public static func add(UPPER_TAIL: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: UPPER_TAIL, def: .nan, at: VT.UPPER_TAIL) }
+  public static func endOXCStartFit(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createOXCStartFit(
+    _ fbb: inout FlatBufferBuilder,
+    STATE_COUNT: UInt32 = 0,
+    PARAMETER_COUNT: UInt32 = 0,
+    CONVERGED: Bool = false,
+    RMS_RADIAL_KM: Double = .nan,
+    RMS_IN_TRACK_KM: Double = .nan,
+    RMS_CROSS_TRACK_KM: Double = .nan,
+    STATED_RADIAL_KM: Double = .nan,
+    STATED_IN_TRACK_KM: Double = .nan,
+    STATED_CROSS_TRACK_KM: Double = .nan,
+    CHI2: Double = .nan,
+    UPPER_TAIL: Double = .nan
+  ) -> Offset {
+    let __start = OXCStartFit.startOXCStartFit(&fbb)
+    OXCStartFit.add(STATE_COUNT: STATE_COUNT, &fbb)
+    OXCStartFit.add(PARAMETER_COUNT: PARAMETER_COUNT, &fbb)
+    OXCStartFit.add(CONVERGED: CONVERGED, &fbb)
+    OXCStartFit.add(RMS_RADIAL_KM: RMS_RADIAL_KM, &fbb)
+    OXCStartFit.add(RMS_IN_TRACK_KM: RMS_IN_TRACK_KM, &fbb)
+    OXCStartFit.add(RMS_CROSS_TRACK_KM: RMS_CROSS_TRACK_KM, &fbb)
+    OXCStartFit.add(STATED_RADIAL_KM: STATED_RADIAL_KM, &fbb)
+    OXCStartFit.add(STATED_IN_TRACK_KM: STATED_IN_TRACK_KM, &fbb)
+    OXCStartFit.add(STATED_CROSS_TRACK_KM: STATED_CROSS_TRACK_KM, &fbb)
+    OXCStartFit.add(CHI2: CHI2, &fbb)
+    OXCStartFit.add(UPPER_TAIL: UPPER_TAIL, &fbb)
+    return OXCStartFit.endOXCStartFit(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.STATE_COUNT, fieldName: "STATE_COUNT", required: false, type: UInt32.self)
+    try _v.visit(field: VT.PARAMETER_COUNT, fieldName: "PARAMETER_COUNT", required: false, type: UInt32.self)
+    try _v.visit(field: VT.CONVERGED, fieldName: "CONVERGED", required: false, type: Bool.self)
+    try _v.visit(field: VT.RMS_RADIAL_KM, fieldName: "RMS_RADIAL_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.RMS_IN_TRACK_KM, fieldName: "RMS_IN_TRACK_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.RMS_CROSS_TRACK_KM, fieldName: "RMS_CROSS_TRACK_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.STATED_RADIAL_KM, fieldName: "STATED_RADIAL_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.STATED_IN_TRACK_KM, fieldName: "STATED_IN_TRACK_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.STATED_CROSS_TRACK_KM, fieldName: "STATED_CROSS_TRACK_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.CHI2, fieldName: "CHI2", required: false, type: Double.self)
+    try _v.visit(field: VT.UPPER_TAIL, fieldName: "UPPER_TAIL", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
 ///  The comparison of a set of explanations.
 public struct OXCComparison: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -759,6 +899,8 @@ public struct OXCComparison: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     static let ERROR_MODEL: VOffset = 52
     static let SEARCH: VOffset = 54
     static let FLY_NEXT: VOffset = 56
+    static let NOT_COMPARED: VOffset = 58
+    static let START_FIT: VOffset = 60
   }
 
   public var RUN_STATUS: oxcRunStatus { let o = _accessor.offset(VT.RUN_STATUS); return o == 0 ? .unspecified : oxcRunStatus(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .unspecified }
@@ -817,7 +959,14 @@ public struct OXCComparison: FlatBufferVerifiableTable, FlatbuffersVectorInitial
   ///  NEEDS_PROPAGATION. Their trajectories are returned after all earlier
   ///  ones, in the order of CANDIDATES.
   public var FLY_NEXT: FlatbufferVector<String?> { return _accessor.vector(at: VT.FLY_NEXT, byteSize: 4) }
-  public static func startOXCComparison(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 27) }
+  ///  EXPLANATION_IDs the producer can compare and did not. OUTCOME says
+  ///  nothing about them. Empty when all were compared, and when the predictions
+  ///  were supplied.
+  public var NOT_COMPARED: FlatbufferVector<String?> { return _accessor.vector(at: VT.NOT_COMPARED, byteSize: 4) }
+  ///  Absent when the orbit record carries no fit statistics: its quality is
+  ///  then unknown.
+  public var START_FIT: OXCStartFit? { let o = _accessor.offset(VT.START_FIT); return o == 0 ? nil : OXCStartFit(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startOXCComparison(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 29) }
   public static func add(RUN_STATUS: oxcRunStatus, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RUN_STATUS.rawValue, def: 0, at: VT.RUN_STATUS) }
   public static func add(OUTCOME: oxcOutcome, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OUTCOME.rawValue, def: 0, at: VT.OUTCOME) }
   public static func add(SELECTED_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SELECTED_ID, at: VT.SELECTED_ID) }
@@ -845,6 +994,8 @@ public struct OXCComparison: FlatBufferVerifiableTable, FlatbuffersVectorInitial
   public static func add(ERROR_MODEL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ERROR_MODEL, at: VT.ERROR_MODEL) }
   public static func add(SEARCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SEARCH, at: VT.SEARCH) }
   public static func addVectorOf(FLY_NEXT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FLY_NEXT, at: VT.FLY_NEXT) }
+  public static func addVectorOf(NOT_COMPARED: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NOT_COMPARED, at: VT.NOT_COMPARED) }
+  public static func add(START_FIT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: START_FIT, at: VT.START_FIT) }
   public static func endOXCComparison(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createOXCComparison(
     _ fbb: inout FlatBufferBuilder,
@@ -874,7 +1025,9 @@ public struct OXCComparison: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     NON_CLAIMSVectorOffset NON_CLAIMS: Offset = Offset(),
     ERROR_MODELOffset ERROR_MODEL: Offset = Offset(),
     SEARCHOffset SEARCH: Offset = Offset(),
-    FLY_NEXTVectorOffset FLY_NEXT: Offset = Offset()
+    FLY_NEXTVectorOffset FLY_NEXT: Offset = Offset(),
+    NOT_COMPAREDVectorOffset NOT_COMPARED: Offset = Offset(),
+    START_FITOffset START_FIT: Offset = Offset()
   ) -> Offset {
     let __start = OXCComparison.startOXCComparison(&fbb)
     OXCComparison.add(RUN_STATUS: RUN_STATUS, &fbb)
@@ -904,6 +1057,8 @@ public struct OXCComparison: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     OXCComparison.add(ERROR_MODEL: ERROR_MODEL, &fbb)
     OXCComparison.add(SEARCH: SEARCH, &fbb)
     OXCComparison.addVectorOf(FLY_NEXT: FLY_NEXT, &fbb)
+    OXCComparison.addVectorOf(NOT_COMPARED: NOT_COMPARED, &fbb)
+    OXCComparison.add(START_FIT: START_FIT, &fbb)
     return OXCComparison.endOXCComparison(&fbb, start: __start)
   }
 
@@ -936,6 +1091,8 @@ public struct OXCComparison: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     try _v.visit(field: VT.ERROR_MODEL, fieldName: "ERROR_MODEL", required: false, type: ForwardOffset<OXCErrorModel>.self)
     try _v.visit(field: VT.SEARCH, fieldName: "SEARCH", required: false, type: ForwardOffset<OXCSearch>.self)
     try _v.visit(field: VT.FLY_NEXT, fieldName: "FLY_NEXT", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.NOT_COMPARED, fieldName: "NOT_COMPARED", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.START_FIT, fieldName: "START_FIT", required: false, type: ForwardOffset<OXCStartFit>.self)
     _v.finish()
   }
 }

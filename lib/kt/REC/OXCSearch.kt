@@ -69,6 +69,16 @@ class OXCSearch : Table() {
             val o = __offset(12)
             return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
+    /**
+     * Largest density factor a pulse may have at its peak; NaN when no pulse
+     * was compared. Without a limit a short enough pulse flies nearly the orbit
+     * of any velocity change against the motion.
+     */
+    val densityPulseMultiplierLimit : Double
+        get() {
+            val o = __offset(14)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsOXCSearch(_bb: ByteBuffer): OXCSearch = getRootAsOXCSearch(_bb, OXCSearch())
@@ -76,8 +86,9 @@ class OXCSearch : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createOXCSearch(builder: FlatBufferBuilder, kind: UByte, roundLimit: UInt, valuesPerQuantity: UInt, shrink: Double, stopChi2: Double) : Int {
-            builder.startTable(5)
+        fun createOXCSearch(builder: FlatBufferBuilder, kind: UByte, roundLimit: UInt, valuesPerQuantity: UInt, shrink: Double, stopChi2: Double, densityPulseMultiplierLimit: Double) : Int {
+            builder.startTable(6)
+            addDENSITYPULSEMULTIPLIERLIMIT(builder, densityPulseMultiplierLimit)
             addSTOPCHI2(builder, stopChi2)
             addSHRINK(builder, shrink)
             addVALUESPERQUANTITY(builder, valuesPerQuantity)
@@ -85,12 +96,13 @@ class OXCSearch : Table() {
             addKIND(builder, kind)
             return endOXCSearch(builder)
         }
-        fun startOXCSearch(builder: FlatBufferBuilder) = builder.startTable(5)
+        fun startOXCSearch(builder: FlatBufferBuilder) = builder.startTable(6)
         fun addKIND(builder: FlatBufferBuilder, kind: UByte) = builder.addByte(0, kind.toByte(), 0)
         fun addROUNDLIMIT(builder: FlatBufferBuilder, roundLimit: UInt) = builder.addInt(1, roundLimit.toInt(), 0)
         fun addVALUESPERQUANTITY(builder: FlatBufferBuilder, valuesPerQuantity: UInt) = builder.addInt(2, valuesPerQuantity.toInt(), 0)
         fun addSHRINK(builder: FlatBufferBuilder, shrink: Double) = builder.addDouble(3, shrink, Double.NaN)
         fun addSTOPCHI2(builder: FlatBufferBuilder, stopChi2: Double) = builder.addDouble(4, stopChi2, Double.NaN)
+        fun addDENSITYPULSEMULTIPLIERLIMIT(builder: FlatBufferBuilder, densityPulseMultiplierLimit: Double) = builder.addDouble(5, densityPulseMultiplierLimit, Double.NaN)
         fun endOXCSearch(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

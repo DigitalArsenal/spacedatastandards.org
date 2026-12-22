@@ -356,8 +356,44 @@ class OXCComparison(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
         return o == 0
 
+    # EXPLANATION_IDs the producer can compare and did not. OUTCOME says
+    # nothing about them. Empty when all were compared, and when the predictions
+    # were supplied.
+    # OXCComparison
+    def NOT_COMPARED(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(58))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.String(a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 4))
+        return ""
+
+    # OXCComparison
+    def NOT_COMPAREDLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(58))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # OXCComparison
+    def NOT_COMPAREDIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(58))
+        return o == 0
+
+    # Absent when the orbit record carries no fit statistics: its quality is
+    # then unknown.
+    # OXCComparison
+    def START_FIT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(60))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from OXCStartFit import OXCStartFit
+            obj = OXCStartFit()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def OXCComparisonStart(builder):
-    builder.StartObject(27)
+    builder.StartObject(29)
 
 def Start(builder):
     OXCComparisonStart(builder)
@@ -608,6 +644,30 @@ def OXCComparisonCreateFLY_NEXTVector(builder, data):
 def CreateFLY_NEXTVector(builder, data):
     return OXCComparisonCreateFLY_NEXTVector(builder, data)
 
+def OXCComparisonAddNOT_COMPARED(builder, NOT_COMPARED):
+    builder.PrependUOffsetTRelativeSlot(27, flatbuffers.number_types.UOffsetTFlags.py_type(NOT_COMPARED), 0)
+
+def AddNOT_COMPARED(builder, NOT_COMPARED):
+    OXCComparisonAddNOT_COMPARED(builder, NOT_COMPARED)
+
+def OXCComparisonStartNOT_COMPAREDVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartNOT_COMPAREDVector(builder, numElems):
+    return OXCComparisonStartNOT_COMPAREDVector(builder, numElems)
+
+def OXCComparisonCreateNOT_COMPAREDVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateNOT_COMPAREDVector(builder, data):
+    return OXCComparisonCreateNOT_COMPAREDVector(builder, data)
+
+def OXCComparisonAddSTART_FIT(builder, START_FIT):
+    builder.PrependUOffsetTRelativeSlot(28, flatbuffers.number_types.UOffsetTFlags.py_type(START_FIT), 0)
+
+def AddSTART_FIT(builder, START_FIT):
+    OXCComparisonAddSTART_FIT(builder, START_FIT)
+
 def OXCComparisonEnd(builder):
     return builder.EndObject()
 
@@ -618,6 +678,7 @@ import OXCCandidate
 import OXCErrorModel
 import OXCExplanationScore
 import OXCSearch
+import OXCStartFit
 import RFM
 import XRCArtifact
 try:
@@ -657,6 +718,8 @@ class OXCComparisonT(object):
         ERROR_MODEL = None,
         SEARCH = None,
         FLY_NEXT = None,
+        NOT_COMPARED = None,
+        START_FIT = None,
     ):
         self.RUN_STATUS = RUN_STATUS  # type: int
         self.OUTCOME = OUTCOME  # type: int
@@ -685,6 +748,8 @@ class OXCComparisonT(object):
         self.ERROR_MODEL = ERROR_MODEL  # type: Optional[OXCErrorModel.OXCErrorModelT]
         self.SEARCH = SEARCH  # type: Optional[OXCSearch.OXCSearchT]
         self.FLY_NEXT = FLY_NEXT  # type: Optional[List[Optional[str]]]
+        self.NOT_COMPARED = NOT_COMPARED  # type: Optional[List[Optional[str]]]
+        self.START_FIT = START_FIT  # type: Optional[OXCStartFit.OXCStartFitT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -770,6 +835,12 @@ class OXCComparisonT(object):
             self.FLY_NEXT = []
             for i in range(OXCComparison.FLY_NEXTLength()):
                 self.FLY_NEXT.append(OXCComparison.FLY_NEXT(i))
+        if not OXCComparison.NOT_COMPAREDIsNone():
+            self.NOT_COMPARED = []
+            for i in range(OXCComparison.NOT_COMPAREDLength()):
+                self.NOT_COMPARED.append(OXCComparison.NOT_COMPARED(i))
+        if OXCComparison.START_FIT() is not None:
+            self.START_FIT = OXCStartFit.OXCStartFitT.InitFromObj(OXCComparison.START_FIT())
 
     # OXCComparisonT
     def Pack(self, builder):
@@ -853,6 +924,16 @@ class OXCComparisonT(object):
             for i in reversed(range(len(self.FLY_NEXT))):
                 builder.PrependUOffsetTRelative(FLY_NEXTlist[i])
             FLY_NEXT = builder.EndVector()
+        if self.NOT_COMPARED is not None:
+            NOT_COMPAREDlist = []
+            for i in range(len(self.NOT_COMPARED)):
+                NOT_COMPAREDlist.append(builder.CreateString(self.NOT_COMPARED[i]))
+            OXCComparisonStartNOT_COMPAREDVector(builder, len(self.NOT_COMPARED))
+            for i in reversed(range(len(self.NOT_COMPARED))):
+                builder.PrependUOffsetTRelative(NOT_COMPAREDlist[i])
+            NOT_COMPARED = builder.EndVector()
+        if self.START_FIT is not None:
+            START_FIT = self.START_FIT.Pack(builder)
         OXCComparisonStart(builder)
         OXCComparisonAddRUN_STATUS(builder, self.RUN_STATUS)
         OXCComparisonAddOUTCOME(builder, self.OUTCOME)
@@ -900,5 +981,9 @@ class OXCComparisonT(object):
             OXCComparisonAddSEARCH(builder, SEARCH)
         if self.FLY_NEXT is not None:
             OXCComparisonAddFLY_NEXT(builder, FLY_NEXT)
+        if self.NOT_COMPARED is not None:
+            OXCComparisonAddNOT_COMPARED(builder, NOT_COMPARED)
+        if self.START_FIT is not None:
+            OXCComparisonAddSTART_FIT(builder, START_FIT)
         OXCComparison = OXCComparisonEnd(builder)
         return OXCComparison

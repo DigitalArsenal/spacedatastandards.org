@@ -14,12 +14,16 @@ class oxcOutcome
     /// The best explanation does not fit the fit arc: its upper tail is under
     /// MINIMUM_FIT_TAIL.
     const NO_SUPPORTED_HYPOTHESIS = 3;
+    /// The orbit record every candidate starts from fits its own data badly
+    /// (START_FIT), so the scores are given but explain nothing.
+    const POOR_START_SET = 4;
 
     private static $names = array(
         oxcOutcome::UNSPECIFIED=>"UNSPECIFIED",
         oxcOutcome::RESOLVED_WITHIN_MODEL_SET=>"RESOLVED_WITHIN_MODEL_SET",
         oxcOutcome::AMBIGUOUS=>"AMBIGUOUS",
         oxcOutcome::NO_SUPPORTED_HYPOTHESIS=>"NO_SUPPORTED_HYPOTHESIS",
+        oxcOutcome::POOR_START_SET=>"POOR_START_SET",
     );
 
     public static function Name($e)

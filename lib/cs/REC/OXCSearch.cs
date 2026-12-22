@@ -29,14 +29,20 @@ public struct OXCSearch : IFlatbufferObject
   /// by less than this and no candidate one step from the round's middle is
   /// worse than the best by this or more.
   public double STOP_CHI2 { get { int o = __p.__offset(12); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Largest density factor a pulse may have at its peak; NaN when no pulse
+  /// was compared. Without a limit a short enough pulse flies nearly the orbit
+  /// of any velocity change against the motion.
+  public double DENSITY_PULSE_MULTIPLIER_LIMIT { get { int o = __p.__offset(14); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<OXCSearch> CreateOXCSearch(FlatBufferBuilder builder,
       oxcSearchKind KIND = oxcSearchKind.UNSPECIFIED,
       uint ROUND_LIMIT = 0,
       uint VALUES_PER_QUANTITY = 0,
       double SHRINK = Double.NaN,
-      double STOP_CHI2 = Double.NaN) {
-    builder.StartTable(5);
+      double STOP_CHI2 = Double.NaN,
+      double DENSITY_PULSE_MULTIPLIER_LIMIT = Double.NaN) {
+    builder.StartTable(6);
+    OXCSearch.AddDENSITY_PULSE_MULTIPLIER_LIMIT(builder, DENSITY_PULSE_MULTIPLIER_LIMIT);
     OXCSearch.AddSTOP_CHI2(builder, STOP_CHI2);
     OXCSearch.AddSHRINK(builder, SHRINK);
     OXCSearch.AddVALUES_PER_QUANTITY(builder, VALUES_PER_QUANTITY);
@@ -45,12 +51,13 @@ public struct OXCSearch : IFlatbufferObject
     return OXCSearch.EndOXCSearch(builder);
   }
 
-  public static void StartOXCSearch(FlatBufferBuilder builder) { builder.StartTable(5); }
+  public static void StartOXCSearch(FlatBufferBuilder builder) { builder.StartTable(6); }
   public static void AddKIND(FlatBufferBuilder builder, oxcSearchKind KIND) { builder.AddByte(0, (byte)KIND, 0); }
   public static void AddROUND_LIMIT(FlatBufferBuilder builder, uint ROUND_LIMIT) { builder.AddUint(1, ROUND_LIMIT, 0); }
   public static void AddVALUES_PER_QUANTITY(FlatBufferBuilder builder, uint VALUES_PER_QUANTITY) { builder.AddUint(2, VALUES_PER_QUANTITY, 0); }
   public static void AddSHRINK(FlatBufferBuilder builder, double SHRINK) { builder.AddDouble(3, SHRINK, Double.NaN); }
   public static void AddSTOP_CHI2(FlatBufferBuilder builder, double STOP_CHI2) { builder.AddDouble(4, STOP_CHI2, Double.NaN); }
+  public static void AddDENSITY_PULSE_MULTIPLIER_LIMIT(FlatBufferBuilder builder, double DENSITY_PULSE_MULTIPLIER_LIMIT) { builder.AddDouble(5, DENSITY_PULSE_MULTIPLIER_LIMIT, Double.NaN); }
   public static Offset<OXCSearch> EndOXCSearch(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<OXCSearch>(o);
@@ -66,6 +73,7 @@ public struct OXCSearch : IFlatbufferObject
     _o.VALUES_PER_QUANTITY = this.VALUES_PER_QUANTITY;
     _o.SHRINK = this.SHRINK;
     _o.STOP_CHI2 = this.STOP_CHI2;
+    _o.DENSITY_PULSE_MULTIPLIER_LIMIT = this.DENSITY_PULSE_MULTIPLIER_LIMIT;
   }
   public static Offset<OXCSearch> Pack(FlatBufferBuilder builder, OXCSearchT _o) {
     if (_o == null) return default(Offset<OXCSearch>);
@@ -75,7 +83,8 @@ public struct OXCSearch : IFlatbufferObject
       _o.ROUND_LIMIT,
       _o.VALUES_PER_QUANTITY,
       _o.SHRINK,
-      _o.STOP_CHI2);
+      _o.STOP_CHI2,
+      _o.DENSITY_PULSE_MULTIPLIER_LIMIT);
   }
 }
 
@@ -86,6 +95,7 @@ public class OXCSearchT
   public uint VALUES_PER_QUANTITY { get; set; }
   public double SHRINK { get; set; }
   public double STOP_CHI2 { get; set; }
+  public double DENSITY_PULSE_MULTIPLIER_LIMIT { get; set; }
 
   public OXCSearchT() {
     this.KIND = oxcSearchKind.UNSPECIFIED;
@@ -93,6 +103,7 @@ public class OXCSearchT
     this.VALUES_PER_QUANTITY = 0;
     this.SHRINK = Double.NaN;
     this.STOP_CHI2 = Double.NaN;
+    this.DENSITY_PULSE_MULTIPLIER_LIMIT = Double.NaN;
   }
 }
 
@@ -107,6 +118,7 @@ static public class OXCSearchVerify
       && verifier.VerifyField(tablePos, 8 /*VALUES_PER_QUANTITY*/, 4 /*uint*/, 4, false)
       && verifier.VerifyField(tablePos, 10 /*SHRINK*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 12 /*STOP_CHI2*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 14 /*DENSITY_PULSE_MULTIPLIER_LIMIT*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

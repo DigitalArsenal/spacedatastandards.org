@@ -125,6 +125,14 @@ public struct OXCComparison : IFlatbufferObject
   /// ones, in the order of CANDIDATES.
   public string FLY_NEXT(int j) { int o = __p.__offset(56); return o != 0 ? __p.__string(__p.__vector(o) + j * 4) : null; }
   public int FLY_NEXTLength { get { int o = __p.__offset(56); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// EXPLANATION_IDs the producer can compare and did not. OUTCOME says
+  /// nothing about them. Empty when all were compared, and when the predictions
+  /// were supplied.
+  public string NOT_COMPARED(int j) { int o = __p.__offset(58); return o != 0 ? __p.__string(__p.__vector(o) + j * 4) : null; }
+  public int NOT_COMPAREDLength { get { int o = __p.__offset(58); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Absent when the orbit record carries no fit statistics: its quality is
+  /// then unknown.
+  public OXCStartFit? START_FIT { get { int o = __p.__offset(60); return o != 0 ? (OXCStartFit?)(new OXCStartFit()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<OXCComparison> CreateOXCComparison(FlatBufferBuilder builder,
       oxcRunStatus RUN_STATUS = oxcRunStatus.UNSPECIFIED,
@@ -153,13 +161,17 @@ public struct OXCComparison : IFlatbufferObject
       VectorOffset NON_CLAIMSOffset = default(VectorOffset),
       Offset<OXCErrorModel> ERROR_MODELOffset = default(Offset<OXCErrorModel>),
       Offset<OXCSearch> SEARCHOffset = default(Offset<OXCSearch>),
-      VectorOffset FLY_NEXTOffset = default(VectorOffset)) {
-    builder.StartTable(27);
+      VectorOffset FLY_NEXTOffset = default(VectorOffset),
+      VectorOffset NOT_COMPAREDOffset = default(VectorOffset),
+      Offset<OXCStartFit> START_FITOffset = default(Offset<OXCStartFit>)) {
+    builder.StartTable(29);
     OXCComparison.AddMODEL_SIGMA_VELOCITY_KM_S(builder, MODEL_SIGMA_VELOCITY_KM_S);
     OXCComparison.AddMODEL_SIGMA_POSITION_KM(builder, MODEL_SIGMA_POSITION_KM);
     OXCComparison.AddMINIMUM_FIT_TAIL(builder, MINIMUM_FIT_TAIL);
     OXCComparison.AddMIN_BIC_MARGIN(builder, MIN_BIC_MARGIN);
     OXCComparison.AddFIT_MARGIN_BIC(builder, FIT_MARGIN_BIC);
+    OXCComparison.AddSTART_FIT(builder, START_FITOffset);
+    OXCComparison.AddNOT_COMPARED(builder, NOT_COMPAREDOffset);
     OXCComparison.AddFLY_NEXT(builder, FLY_NEXTOffset);
     OXCComparison.AddSEARCH(builder, SEARCHOffset);
     OXCComparison.AddERROR_MODEL(builder, ERROR_MODELOffset);
@@ -185,7 +197,7 @@ public struct OXCComparison : IFlatbufferObject
     return OXCComparison.EndOXCComparison(builder);
   }
 
-  public static void StartOXCComparison(FlatBufferBuilder builder) { builder.StartTable(27); }
+  public static void StartOXCComparison(FlatBufferBuilder builder) { builder.StartTable(29); }
   public static void AddRUN_STATUS(FlatBufferBuilder builder, oxcRunStatus RUN_STATUS) { builder.AddByte(0, (byte)RUN_STATUS, 0); }
   public static void AddOUTCOME(FlatBufferBuilder builder, oxcOutcome OUTCOME) { builder.AddByte(1, (byte)OUTCOME, 0); }
   public static void AddSELECTED_ID(FlatBufferBuilder builder, StringOffset SELECTED_IDOffset) { builder.AddOffset(2, SELECTED_IDOffset.Value, 0); }
@@ -248,6 +260,13 @@ public struct OXCComparison : IFlatbufferObject
   public static VectorOffset CreateFLY_NEXTVectorBlock(FlatBufferBuilder builder, ArraySegment<StringOffset> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateFLY_NEXTVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<StringOffset>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartFLY_NEXTVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddNOT_COMPARED(FlatBufferBuilder builder, VectorOffset NOT_COMPAREDOffset) { builder.AddOffset(27, NOT_COMPAREDOffset.Value, 0); }
+  public static VectorOffset CreateNOT_COMPAREDVector(FlatBufferBuilder builder, StringOffset[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateNOT_COMPAREDVectorBlock(FlatBufferBuilder builder, StringOffset[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateNOT_COMPAREDVectorBlock(FlatBufferBuilder builder, ArraySegment<StringOffset> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateNOT_COMPAREDVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<StringOffset>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartNOT_COMPAREDVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddSTART_FIT(FlatBufferBuilder builder, Offset<OXCStartFit> START_FITOffset) { builder.AddOffset(28, START_FITOffset.Value, 0); }
   public static Offset<OXCComparison> EndOXCComparison(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<OXCComparison>(o);
@@ -292,6 +311,9 @@ public struct OXCComparison : IFlatbufferObject
     _o.SEARCH = this.SEARCH.HasValue ? this.SEARCH.Value.UnPack() : null;
     _o.FLY_NEXT = new List<string>();
     for (var _j = 0; _j < this.FLY_NEXTLength; ++_j) {_o.FLY_NEXT.Add(this.FLY_NEXT(_j));}
+    _o.NOT_COMPARED = new List<string>();
+    for (var _j = 0; _j < this.NOT_COMPAREDLength; ++_j) {_o.NOT_COMPARED.Add(this.NOT_COMPARED(_j));}
+    _o.START_FIT = this.START_FIT.HasValue ? this.START_FIT.Value.UnPack() : null;
   }
   public static Offset<OXCComparison> Pack(FlatBufferBuilder builder, OXCComparisonT _o) {
     if (_o == null) return default(Offset<OXCComparison>);
@@ -349,6 +371,13 @@ public struct OXCComparison : IFlatbufferObject
       for (var _j = 0; _j < __FLY_NEXT.Length; ++_j) { __FLY_NEXT[_j] = builder.CreateString(_o.FLY_NEXT[_j]); }
       _FLY_NEXT = CreateFLY_NEXTVector(builder, __FLY_NEXT);
     }
+    var _NOT_COMPARED = default(VectorOffset);
+    if (_o.NOT_COMPARED != null) {
+      var __NOT_COMPARED = new StringOffset[_o.NOT_COMPARED.Count];
+      for (var _j = 0; _j < __NOT_COMPARED.Length; ++_j) { __NOT_COMPARED[_j] = builder.CreateString(_o.NOT_COMPARED[_j]); }
+      _NOT_COMPARED = CreateNOT_COMPAREDVector(builder, __NOT_COMPARED);
+    }
+    var _START_FIT = _o.START_FIT == null ? default(Offset<OXCStartFit>) : OXCStartFit.Pack(builder, _o.START_FIT);
     return CreateOXCComparison(
       builder,
       _o.RUN_STATUS,
@@ -377,7 +406,9 @@ public struct OXCComparison : IFlatbufferObject
       _NON_CLAIMS,
       _ERROR_MODEL,
       _SEARCH,
-      _FLY_NEXT);
+      _FLY_NEXT,
+      _NOT_COMPARED,
+      _START_FIT);
   }
 }
 
@@ -410,6 +441,8 @@ public class OXCComparisonT
   public OXCErrorModelT ERROR_MODEL { get; set; }
   public OXCSearchT SEARCH { get; set; }
   public List<string> FLY_NEXT { get; set; }
+  public List<string> NOT_COMPARED { get; set; }
+  public OXCStartFitT START_FIT { get; set; }
 
   public OXCComparisonT() {
     this.RUN_STATUS = oxcRunStatus.UNSPECIFIED;
@@ -439,6 +472,8 @@ public class OXCComparisonT
     this.ERROR_MODEL = null;
     this.SEARCH = null;
     this.FLY_NEXT = null;
+    this.NOT_COMPARED = null;
+    this.START_FIT = null;
   }
 }
 
@@ -475,6 +510,8 @@ static public class OXCComparisonVerify
       && verifier.VerifyTable(tablePos, 52 /*ERROR_MODEL*/, OXCErrorModelVerify.Verify, false)
       && verifier.VerifyTable(tablePos, 54 /*SEARCH*/, OXCSearchVerify.Verify, false)
       && verifier.VerifyVectorOfStrings(tablePos, 56 /*FLY_NEXT*/, false)
+      && verifier.VerifyVectorOfStrings(tablePos, 58 /*NOT_COMPARED*/, false)
+      && verifier.VerifyTable(tablePos, 60 /*START_FIT*/, OXCStartFitVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

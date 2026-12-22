@@ -93,27 +93,40 @@ class OXCSearch extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
+    /// Largest density factor a pulse may have at its peak; NaN when no pulse
+    /// was compared. Without a limit a short enough pulse flies nearly the orbit
+    /// of any velocity change against the motion.
+    /**
+     * @return double
+     */
+    public function getDENSITY_PULSE_MULTIPLIER_LIMIT()
+    {
+        $o = $this->__offset(14);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startOXCSearch(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(5);
+        $builder->StartObject(6);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return OXCSearch
      */
-    public static function createOXCSearch(FlatBufferBuilder $builder, $KIND, $ROUND_LIMIT, $VALUES_PER_QUANTITY, $SHRINK, $STOP_CHI2)
+    public static function createOXCSearch(FlatBufferBuilder $builder, $KIND, $ROUND_LIMIT, $VALUES_PER_QUANTITY, $SHRINK, $STOP_CHI2, $DENSITY_PULSE_MULTIPLIER_LIMIT)
     {
-        $builder->startObject(5);
+        $builder->startObject(6);
         self::addKIND($builder, $KIND);
         self::addROUND_LIMIT($builder, $ROUND_LIMIT);
         self::addVALUES_PER_QUANTITY($builder, $VALUES_PER_QUANTITY);
         self::addSHRINK($builder, $SHRINK);
         self::addSTOP_CHI2($builder, $STOP_CHI2);
+        self::addDENSITY_PULSE_MULTIPLIER_LIMIT($builder, $DENSITY_PULSE_MULTIPLIER_LIMIT);
         $o = $builder->endObject();
         return $o;
     }
@@ -166,6 +179,16 @@ class OXCSearch extends Table
     public static function addSTOP_CHI2(FlatBufferBuilder $builder, $STOP_CHI2)
     {
         $builder->addDoubleX(4, $STOP_CHI2, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addDENSITY_PULSE_MULTIPLIER_LIMIT(FlatBufferBuilder $builder, $DENSITY_PULSE_MULTIPLIER_LIMIT)
+    {
+        $builder->addDoubleX(5, $DENSITY_PULSE_MULTIPLIER_LIMIT, NAN);
     }
 
     /**

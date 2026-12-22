@@ -29,7 +29,8 @@ static getSizePrefixedRootAsOXCParameters(bb:flatbuffers.ByteBuffer, obj?:OXCPar
 }
 
 /**
- * Factor on the atmospheric density, dimensionless.
+ * Factor on the atmospheric density, dimensionless; of a pulse, at its
+ * peak.
  */
 DENSITY_MULTIPLIER():number {
   const offset = this.bb!.__offset(this.bb_pos, 4);
@@ -106,8 +107,27 @@ THRUST_STOP(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Time of a density pulse's peak.
+ */
+PEAK_TIME():string|null
+PEAK_TIME(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+PEAK_TIME(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 22);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Length of a density pulse, s: from its onset until a quarter of the
+ * peak's change is left. NaN for a pulse without end, a constant factor.
+ */
+PULSE_LENGTH_S():number {
+  const offset = this.bb!.__offset(this.bb_pos, 24);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
 static startOXCParameters(builder:flatbuffers.Builder) {
-  builder.startObject(9);
+  builder.startObject(11);
 }
 
 static addDensityMultiplier(builder:flatbuffers.Builder, DENSITY_MULTIPLIER:number) {
@@ -146,12 +166,20 @@ static addThrustStop(builder:flatbuffers.Builder, THRUST_STOPOffset:flatbuffers.
   builder.addFieldOffset(8, THRUST_STOPOffset, 0);
 }
 
+static addPeakTime(builder:flatbuffers.Builder, PEAK_TIMEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(9, PEAK_TIMEOffset, 0);
+}
+
+static addPulseLengthS(builder:flatbuffers.Builder, PULSE_LENGTH_S:number) {
+  builder.addFieldFloat64(10, PULSE_LENGTH_S, NaN);
+}
+
 static endOXCParameters(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createOXCParameters(builder:flatbuffers.Builder, DENSITY_MULTIPLIER:number, AREA_MULTIPLIER:number, CHANGE_TIMEOffset:flatbuffers.Offset, THRUST_AXIS:oxcAxis, DELTA_V_M_S:number, EVENT_TIMEOffset:flatbuffers.Offset, ACCELERATION_M_S2:number, THRUST_STARTOffset:flatbuffers.Offset, THRUST_STOPOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createOXCParameters(builder:flatbuffers.Builder, DENSITY_MULTIPLIER:number, AREA_MULTIPLIER:number, CHANGE_TIMEOffset:flatbuffers.Offset, THRUST_AXIS:oxcAxis, DELTA_V_M_S:number, EVENT_TIMEOffset:flatbuffers.Offset, ACCELERATION_M_S2:number, THRUST_STARTOffset:flatbuffers.Offset, THRUST_STOPOffset:flatbuffers.Offset, PEAK_TIMEOffset:flatbuffers.Offset, PULSE_LENGTH_S:number):flatbuffers.Offset {
   OXCParameters.startOXCParameters(builder);
   OXCParameters.addDensityMultiplier(builder, DENSITY_MULTIPLIER);
   OXCParameters.addAreaMultiplier(builder, AREA_MULTIPLIER);
@@ -162,6 +190,8 @@ static createOXCParameters(builder:flatbuffers.Builder, DENSITY_MULTIPLIER:numbe
   OXCParameters.addAccelerationMS2(builder, ACCELERATION_M_S2);
   OXCParameters.addThrustStart(builder, THRUST_STARTOffset);
   OXCParameters.addThrustStop(builder, THRUST_STOPOffset);
+  OXCParameters.addPeakTime(builder, PEAK_TIMEOffset);
+  OXCParameters.addPulseLengthS(builder, PULSE_LENGTH_S);
   return OXCParameters.endOXCParameters(builder);
 }
 
@@ -175,7 +205,9 @@ unpack(): OXCParametersT {
     this.EVENT_TIME(),
     this.ACCELERATION_M_S2(),
     this.THRUST_START(),
-    this.THRUST_STOP()
+    this.THRUST_STOP(),
+    this.PEAK_TIME(),
+    this.PULSE_LENGTH_S()
   );
 }
 
@@ -190,6 +222,8 @@ unpackTo(_o: OXCParametersT): void {
   _o.ACCELERATION_M_S2 = this.ACCELERATION_M_S2();
   _o.THRUST_START = this.THRUST_START();
   _o.THRUST_STOP = this.THRUST_STOP();
+  _o.PEAK_TIME = this.PEAK_TIME();
+  _o.PULSE_LENGTH_S = this.PULSE_LENGTH_S();
 }
 }
 
@@ -203,7 +237,9 @@ constructor(
   public EVENT_TIME: string|Uint8Array|null = null,
   public ACCELERATION_M_S2: number = NaN,
   public THRUST_START: string|Uint8Array|null = null,
-  public THRUST_STOP: string|Uint8Array|null = null
+  public THRUST_STOP: string|Uint8Array|null = null,
+  public PEAK_TIME: string|Uint8Array|null = null,
+  public PULSE_LENGTH_S: number = NaN
 ){}
 
 
@@ -212,6 +248,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const EVENT_TIME = (this.EVENT_TIME !== null ? builder.createString(this.EVENT_TIME!) : 0);
   const THRUST_START = (this.THRUST_START !== null ? builder.createString(this.THRUST_START!) : 0);
   const THRUST_STOP = (this.THRUST_STOP !== null ? builder.createString(this.THRUST_STOP!) : 0);
+  const PEAK_TIME = (this.PEAK_TIME !== null ? builder.createString(this.PEAK_TIME!) : 0);
 
   return OXCParameters.createOXCParameters(builder,
     this.DENSITY_MULTIPLIER,
@@ -222,7 +259,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     EVENT_TIME,
     this.ACCELERATION_M_S2,
     THRUST_START,
-    THRUST_STOP
+    THRUST_STOP,
+    PEAK_TIME,
+    this.PULSE_LENGTH_S
   );
 }
 }

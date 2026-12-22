@@ -420508,7 +420508,8 @@
                         "DENSITY_RAMP",
                         "DRAG_AREA_RAMP",
                         "IMPULSIVE",
-                        "SUSTAINED_THRUST"
+                        "SUSTAINED_THRUST",
+                        "DENSITY_PULSE"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "ubyte",
@@ -420540,6 +420541,10 @@
                         "SUSTAINED_THRUST": {
                             "value": 6,
                             "description": "A constant acceleration over a finite window."
+                        },
+                        "DENSITY_PULSE": {
+                            "value": 7,
+                            "description": "The atmospheric density rises to a factor and falls back, as in a geomagnetic storm. Not part of ORBINT."
                         }
                     }
                 },
@@ -420579,7 +420584,8 @@
                         "UNSPECIFIED",
                         "RESOLVED_WITHIN_MODEL_SET",
                         "AMBIGUOUS",
-                        "NO_SUPPORTED_HYPOTHESIS"
+                        "NO_SUPPORTED_HYPOTHESIS",
+                        "POOR_START_SET"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "ubyte",
@@ -420599,6 +420605,10 @@
                         "NO_SUPPORTED_HYPOTHESIS": {
                             "value": 3,
                             "description": "The best explanation does not fit the fit arc: its upper tail is under MINIMUM_FIT_TAIL."
+                        },
+                        "POOR_START_SET": {
+                            "value": 4,
+                            "description": "The orbit record every candidate starts from fits its own data badly (START_FIT), so the scores are given but explain nothing."
                         }
                     }
                 },
@@ -422033,7 +422043,7 @@
                     "properties": {
                         "DENSITY_MULTIPLIER": {
                             "type": "number",
-                            "description": "Factor on the atmospheric density, dimensionless.",
+                            "description": "Factor on the atmospheric density, dimensionless; of a pulse, at its\npeak.",
                             "x-flatbuffer-type": "double",
                             "x-flatbuffer-default": "nan"
                         },
@@ -422097,6 +422107,17 @@
                         "THRUST_STOP": {
                             "type": "string",
                             "x-flatbuffer-type": "string"
+                        },
+                        "PEAK_TIME": {
+                            "type": "string",
+                            "description": "Time of a density pulse's peak.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "PULSE_LENGTH_S": {
+                            "type": "number",
+                            "description": "Length of a density pulse, s: from its onset until a quarter of the\npeak's change is left. NaN for a pulse without end, a constant factor.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
                         }
                     },
                     "additionalProperties": false
@@ -422191,6 +422212,10 @@
                                 "SUSTAINED_THRUST": {
                                     "value": 6,
                                     "description": "A constant acceleration over a finite window."
+                                },
+                                "DENSITY_PULSE": {
+                                    "value": 7,
+                                    "description": "The atmospheric density rises to a factor and falls back, as in a geomagnetic storm. Not part of ORBINT."
                                 }
                             },
                             "x-flatbuffer-default": "OTHER"
@@ -422392,6 +422417,12 @@
                             "description": "An explanation's search has converged when a round lowers its chi-square\nby less than this and no candidate one step from the round's middle is\nworse than the best by this or more.",
                             "x-flatbuffer-type": "double",
                             "x-flatbuffer-default": "nan"
+                        },
+                        "DENSITY_PULSE_MULTIPLIER_LIMIT": {
+                            "type": "number",
+                            "description": "Largest density factor a pulse may have at its peak; NaN when no pulse\nwas compared. Without a limit a short enough pulse flies nearly the orbit\nof any velocity change against the motion.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
                         }
                     },
                     "additionalProperties": false
@@ -422460,6 +422491,76 @@
                     },
                     "additionalProperties": false
                 },
+                "OXCStartFit": {
+                    "type": "object",
+                    "description": "How well the orbit record fits the states it was made from, by the\nstatistics it carries (OCMFitStatistics of $OCM), against the errors stated\nfor this comparison: the observations' covariances, the two model sigmas and\nthe error model's rest covariance.",
+                    "properties": {
+                        "STATE_COUNT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "States fitted, and parameters solved for.",
+                            "x-flatbuffer-type": "uint"
+                        },
+                        "PARAMETER_COUNT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "x-flatbuffer-type": "uint"
+                        },
+                        "CONVERGED": {
+                            "type": "boolean",
+                            "description": "The record says its fit converged.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
+                        },
+                        "RMS_RADIAL_KM": {
+                            "type": "number",
+                            "description": "RMS of the fit's radial, in-track and cross-track position residuals, km.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "RMS_IN_TRACK_KM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "RMS_CROSS_TRACK_KM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "STATED_RADIAL_KM": {
+                            "type": "number",
+                            "description": "The stated 1-sigma errors along the same axes, km.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "STATED_IN_TRACK_KM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "STATED_CROSS_TRACK_KM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "CHI2": {
+                            "type": "number",
+                            "description": "STATE_COUNT times the sum of (RMS / stated error) squared.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "UPPER_TAIL": {
+                            "type": "number",
+                            "description": "Probability of a chi-square at least this large when the stated errors are\nright, with 3 STATE_COUNT less PARAMETER_COUNT degrees of freedom. Under\nMINIMUM_FIT_TAIL the outcome is POOR_START_SET.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "OXCComparison": {
                     "type": "object",
                     "description": "The comparison of a set of explanations.",
@@ -422507,6 +422608,10 @@
                                 "NO_SUPPORTED_HYPOTHESIS": {
                                     "value": 3,
                                     "description": "The best explanation does not fit the fit arc: its upper tail is under MINIMUM_FIT_TAIL."
+                                },
+                                "POOR_START_SET": {
+                                    "value": 4,
+                                    "description": "The orbit record every candidate starts from fits its own data badly (START_FIT), so the scores are given but explain nothing."
                                 }
                             },
                             "x-flatbuffer-default": "UNSPECIFIED"
@@ -422653,6 +422758,19 @@
                             },
                             "description": "CANDIDATE_IDs to fly next, in order. Empty unless RUN_STATUS is\nNEEDS_PROPAGATION. Their trajectories are returned after all earlier\nones, in the order of CANDIDATES.",
                             "x-flatbuffer-type": "[string]"
+                        },
+                        "NOT_COMPARED": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "EXPLANATION_IDs the producer can compare and did not. OUTCOME says\nnothing about them. Empty when all were compared, and when the predictions\nwere supplied.",
+                            "x-flatbuffer-type": "[string]"
+                        },
+                        "START_FIT": {
+                            "$ref": "#/definitions/OXCStartFit",
+                            "description": "Absent when the orbit record carries no fit statistics: its quality is\nthen unknown.",
+                            "x-flatbuffer-type": "OXCStartFit"
                         }
                     },
                     "additionalProperties": false
@@ -535414,7 +535532,8 @@
                         "DENSITY_RAMP",
                         "DRAG_AREA_RAMP",
                         "IMPULSIVE",
-                        "SUSTAINED_THRUST"
+                        "SUSTAINED_THRUST",
+                        "DENSITY_PULSE"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "ubyte",
@@ -535446,6 +535565,10 @@
                         "SUSTAINED_THRUST": {
                             "value": 6,
                             "description": "A constant acceleration over a finite window."
+                        },
+                        "DENSITY_PULSE": {
+                            "value": 7,
+                            "description": "The atmospheric density rises to a factor and falls back, as in a geomagnetic storm. Not part of ORBINT."
                         }
                     }
                 },
@@ -535485,7 +535608,8 @@
                         "UNSPECIFIED",
                         "RESOLVED_WITHIN_MODEL_SET",
                         "AMBIGUOUS",
-                        "NO_SUPPORTED_HYPOTHESIS"
+                        "NO_SUPPORTED_HYPOTHESIS",
+                        "POOR_START_SET"
                     ],
                     "x-flatbuffer-type": "enum",
                     "x-flatbuffer-enum-type": "ubyte",
@@ -535505,6 +535629,10 @@
                         "NO_SUPPORTED_HYPOTHESIS": {
                             "value": 3,
                             "description": "The best explanation does not fit the fit arc: its upper tail is under MINIMUM_FIT_TAIL."
+                        },
+                        "POOR_START_SET": {
+                            "value": 4,
+                            "description": "The orbit record every candidate starts from fits its own data badly (START_FIT), so the scores are given but explain nothing."
                         }
                     }
                 },
@@ -654465,7 +654593,7 @@
                     "properties": {
                         "DENSITY_MULTIPLIER": {
                             "type": "number",
-                            "description": "Factor on the atmospheric density, dimensionless.",
+                            "description": "Factor on the atmospheric density, dimensionless; of a pulse, at its\npeak.",
                             "x-flatbuffer-type": "double",
                             "x-flatbuffer-default": "nan"
                         },
@@ -654529,6 +654657,17 @@
                         "THRUST_STOP": {
                             "type": "string",
                             "x-flatbuffer-type": "string"
+                        },
+                        "PEAK_TIME": {
+                            "type": "string",
+                            "description": "Time of a density pulse's peak.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "PULSE_LENGTH_S": {
+                            "type": "number",
+                            "description": "Length of a density pulse, s: from its onset until a quarter of the\npeak's change is left. NaN for a pulse without end, a constant factor.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
                         }
                     },
                     "additionalProperties": false
@@ -654623,6 +654762,10 @@
                                 "SUSTAINED_THRUST": {
                                     "value": 6,
                                     "description": "A constant acceleration over a finite window."
+                                },
+                                "DENSITY_PULSE": {
+                                    "value": 7,
+                                    "description": "The atmospheric density rises to a factor and falls back, as in a geomagnetic storm. Not part of ORBINT."
                                 }
                             },
                             "x-flatbuffer-default": "OTHER"
@@ -654824,6 +654967,12 @@
                             "description": "An explanation's search has converged when a round lowers its chi-square\nby less than this and no candidate one step from the round's middle is\nworse than the best by this or more.",
                             "x-flatbuffer-type": "double",
                             "x-flatbuffer-default": "nan"
+                        },
+                        "DENSITY_PULSE_MULTIPLIER_LIMIT": {
+                            "type": "number",
+                            "description": "Largest density factor a pulse may have at its peak; NaN when no pulse\nwas compared. Without a limit a short enough pulse flies nearly the orbit\nof any velocity change against the motion.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
                         }
                     },
                     "additionalProperties": false
@@ -654892,6 +655041,76 @@
                     },
                     "additionalProperties": false
                 },
+                "OXCStartFit": {
+                    "type": "object",
+                    "description": "How well the orbit record fits the states it was made from, by the\nstatistics it carries (OCMFitStatistics of $OCM), against the errors stated\nfor this comparison: the observations' covariances, the two model sigmas and\nthe error model's rest covariance.",
+                    "properties": {
+                        "STATE_COUNT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "States fitted, and parameters solved for.",
+                            "x-flatbuffer-type": "uint"
+                        },
+                        "PARAMETER_COUNT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "x-flatbuffer-type": "uint"
+                        },
+                        "CONVERGED": {
+                            "type": "boolean",
+                            "description": "The record says its fit converged.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
+                        },
+                        "RMS_RADIAL_KM": {
+                            "type": "number",
+                            "description": "RMS of the fit's radial, in-track and cross-track position residuals, km.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "RMS_IN_TRACK_KM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "RMS_CROSS_TRACK_KM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "STATED_RADIAL_KM": {
+                            "type": "number",
+                            "description": "The stated 1-sigma errors along the same axes, km.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "STATED_IN_TRACK_KM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "STATED_CROSS_TRACK_KM": {
+                            "type": "number",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "CHI2": {
+                            "type": "number",
+                            "description": "STATE_COUNT times the sum of (RMS / stated error) squared.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "UPPER_TAIL": {
+                            "type": "number",
+                            "description": "Probability of a chi-square at least this large when the stated errors are\nright, with 3 STATE_COUNT less PARAMETER_COUNT degrees of freedom. Under\nMINIMUM_FIT_TAIL the outcome is POOR_START_SET.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "OXCComparison": {
                     "type": "object",
                     "description": "The comparison of a set of explanations.",
@@ -654939,6 +655158,10 @@
                                 "NO_SUPPORTED_HYPOTHESIS": {
                                     "value": 3,
                                     "description": "The best explanation does not fit the fit arc: its upper tail is under MINIMUM_FIT_TAIL."
+                                },
+                                "POOR_START_SET": {
+                                    "value": 4,
+                                    "description": "The orbit record every candidate starts from fits its own data badly (START_FIT), so the scores are given but explain nothing."
                                 }
                             },
                             "x-flatbuffer-default": "UNSPECIFIED"
@@ -655085,6 +655308,19 @@
                             },
                             "description": "CANDIDATE_IDs to fly next, in order. Empty unless RUN_STATUS is\nNEEDS_PROPAGATION. Their trajectories are returned after all earlier\nones, in the order of CANDIDATES.",
                             "x-flatbuffer-type": "[string]"
+                        },
+                        "NOT_COMPARED": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "EXPLANATION_IDs the producer can compare and did not. OUTCOME says\nnothing about them. Empty when all were compared, and when the predictions\nwere supplied.",
+                            "x-flatbuffer-type": "[string]"
+                        },
+                        "START_FIT": {
+                            "$ref": "#/definitions/OXCStartFit",
+                            "description": "Absent when the orbit record carries no fit statistics: its quality is\nthen unknown.",
+                            "x-flatbuffer-type": "OXCStartFit"
                         }
                     },
                     "additionalProperties": false

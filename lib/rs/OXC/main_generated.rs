@@ -8,11 +8,11 @@ extern crate alloc;
 pub const ENUM_MIN_OXC_MECHANISM: u8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_OXC_MECHANISM: u8 = 6;
+pub const ENUM_MAX_OXC_MECHANISM: u8 = 7;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_OXC_MECHANISM: [oxcMechanism; 7] = [
+pub const ENUM_VALUES_OXC_MECHANISM: [oxcMechanism; 8] = [
     oxcMechanism::OTHER,
     oxcMechanism::PASSIVE,
     oxcMechanism::DENSITY_ERROR,
@@ -20,22 +20,23 @@ pub const ENUM_VALUES_OXC_MECHANISM: [oxcMechanism; 7] = [
     oxcMechanism::DRAG_AREA_RAMP,
     oxcMechanism::IMPULSIVE,
     oxcMechanism::SUSTAINED_THRUST,
+    oxcMechanism::DENSITY_PULSE,
 ];
 
 /// Orbit Explanation Comparison (OXC)
 /// Description
 /// Which physical explanation of an orbit change predicts the object's later
 /// orbit? Each explanation (nothing changed, a density error, a density ramp,
-/// a drag-area change, one impulse, sustained thrust, or a trajectory supplied
-/// from elsewhere) is fitted on the epochs up to a decision time only. Its
+/// a density pulse, a drag-area change, one impulse, sustained thrust, or a
+/// trajectory supplied from elsewhere) is fitted on the epochs up to a decision time only. Its
 /// forecast is then fixed and scored on the later epochs, the holdout, which
 /// never changes the ranking.
 ///
 /// The ranking is by BIC on the fit arc: chi-square plus the parameter count
 /// times the natural log of the number of fitted values. The outcome is one of
-/// three: one explanation is resolved within the set compared, the best two
-/// are too close to separate, or the best one does not fit. No outcome states
-/// an operator's intent.
+/// four: one explanation is resolved within the set compared, the best two are
+/// too close to separate, the best one does not fit, or the orbit record they
+/// all start from is itself a bad fit. No outcome states an operator's intent.
 ///
 /// The same record carries the other likelihood scores of the comparison: a
 /// weighted set of predictive draws scored against one observed vector (a
@@ -72,9 +73,12 @@ impl oxcMechanism {
     pub const IMPULSIVE: Self = Self(5);
     /// A constant acceleration over a finite window.
     pub const SUSTAINED_THRUST: Self = Self(6);
+    /// The atmospheric density rises to a factor and falls back, as in a
+    /// geomagnetic storm. Not part of ORBINT.
+    pub const DENSITY_PULSE: Self = Self(7);
 
     pub const ENUM_MIN: u8 = 0;
-    pub const ENUM_MAX: u8 = 6;
+    pub const ENUM_MAX: u8 = 7;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::OTHER,
         Self::PASSIVE,
@@ -83,6 +87,7 @@ impl oxcMechanism {
         Self::DRAG_AREA_RAMP,
         Self::IMPULSIVE,
         Self::SUSTAINED_THRUST,
+        Self::DENSITY_PULSE,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -95,6 +100,7 @@ impl oxcMechanism {
             Self::DRAG_AREA_RAMP => Some("DRAG_AREA_RAMP"),
             Self::IMPULSIVE => Some("IMPULSIVE"),
             Self::SUSTAINED_THRUST => Some("SUSTAINED_THRUST"),
+            Self::DENSITY_PULSE => Some("DENSITY_PULSE"),
             _ => None,
         }
     }
@@ -269,15 +275,16 @@ impl ::flatbuffers::SimpleToVerifyInSlice for oxcCauseClass {}
 pub const ENUM_MIN_OXC_OUTCOME: u8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_OXC_OUTCOME: u8 = 3;
+pub const ENUM_MAX_OXC_OUTCOME: u8 = 4;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_OXC_OUTCOME: [oxcOutcome; 4] = [
+pub const ENUM_VALUES_OXC_OUTCOME: [oxcOutcome; 5] = [
     oxcOutcome::UNSPECIFIED,
     oxcOutcome::RESOLVED_WITHIN_MODEL_SET,
     oxcOutcome::AMBIGUOUS,
     oxcOutcome::NO_SUPPORTED_HYPOTHESIS,
+    oxcOutcome::POOR_START_SET,
 ];
 
 /// Result of a comparison. Append new values only.
@@ -297,14 +304,18 @@ impl oxcOutcome {
     /// The best explanation does not fit the fit arc: its upper tail is under
     /// MINIMUM_FIT_TAIL.
     pub const NO_SUPPORTED_HYPOTHESIS: Self = Self(3);
+    /// The orbit record every candidate starts from fits its own data badly
+    /// (START_FIT), so the scores are given but explain nothing.
+    pub const POOR_START_SET: Self = Self(4);
 
     pub const ENUM_MIN: u8 = 0;
-    pub const ENUM_MAX: u8 = 3;
+    pub const ENUM_MAX: u8 = 4;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::RESOLVED_WITHIN_MODEL_SET,
         Self::AMBIGUOUS,
         Self::NO_SUPPORTED_HYPOTHESIS,
+        Self::POOR_START_SET,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -314,6 +325,7 @@ impl oxcOutcome {
             Self::RESOLVED_WITHIN_MODEL_SET => Some("RESOLVED_WITHIN_MODEL_SET"),
             Self::AMBIGUOUS => Some("AMBIGUOUS"),
             Self::NO_SUPPORTED_HYPOTHESIS => Some("NO_SUPPORTED_HYPOTHESIS"),
+            Self::POOR_START_SET => Some("POOR_START_SET"),
             _ => None,
         }
     }
@@ -935,6 +947,8 @@ impl<'a> OXCParameters<'a> {
     pub const VT_ACCELERATION_M_S2: ::flatbuffers::VOffsetT = 16;
     pub const VT_THRUST_START: ::flatbuffers::VOffsetT = 18;
     pub const VT_THRUST_STOP: ::flatbuffers::VOffsetT = 20;
+    pub const VT_PEAK_TIME: ::flatbuffers::VOffsetT = 22;
+    pub const VT_PULSE_LENGTH_S: ::flatbuffers::VOffsetT = 24;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -947,10 +961,12 @@ impl<'a> OXCParameters<'a> {
         args: &'args OXCParametersArgs<'args>
     ) -> ::flatbuffers::WIPOffset<OXCParameters<'bldr>> {
         let mut builder = OXCParametersBuilder::new(_fbb);
+        builder.add_PULSE_LENGTH_S(args.PULSE_LENGTH_S);
         builder.add_ACCELERATION_M_S2(args.ACCELERATION_M_S2);
         builder.add_DELTA_V_M_S(args.DELTA_V_M_S);
         builder.add_AREA_MULTIPLIER(args.AREA_MULTIPLIER);
         builder.add_DENSITY_MULTIPLIER(args.DENSITY_MULTIPLIER);
+        if let Some(x) = args.PEAK_TIME { builder.add_PEAK_TIME(x); }
         if let Some(x) = args.THRUST_STOP { builder.add_THRUST_STOP(x); }
         if let Some(x) = args.THRUST_START { builder.add_THRUST_START(x); }
         if let Some(x) = args.EVENT_TIME { builder.add_EVENT_TIME(x); }
@@ -977,6 +993,10 @@ impl<'a> OXCParameters<'a> {
         let THRUST_STOP = self.THRUST_STOP().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let PEAK_TIME = self.PEAK_TIME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let PULSE_LENGTH_S = self.PULSE_LENGTH_S();
         OXCParametersT {
             DENSITY_MULTIPLIER,
             AREA_MULTIPLIER,
@@ -987,10 +1007,13 @@ impl<'a> OXCParameters<'a> {
             ACCELERATION_M_S2,
             THRUST_START,
             THRUST_STOP,
+            PEAK_TIME,
+            PULSE_LENGTH_S,
         }
     }
 
-    /// Factor on the atmospheric density, dimensionless.
+    /// Factor on the atmospheric density, dimensionless; of a pulse, at its
+    /// peak.
     #[inline]
     pub fn DENSITY_MULTIPLIER(&self) -> f64 {
         // Safety:
@@ -1070,6 +1093,25 @@ impl<'a> OXCParameters<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OXCParameters::VT_THRUST_STOP, None)}
     }
+
+    /// Time of a density pulse's peak.
+    #[inline]
+    pub fn PEAK_TIME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OXCParameters::VT_PEAK_TIME, None)}
+    }
+
+    /// Length of a density pulse, s: from its onset until a quarter of the
+    /// peak's change is left. NaN for a pulse without end, a constant factor.
+    #[inline]
+    pub fn PULSE_LENGTH_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OXCParameters::VT_PULSE_LENGTH_S, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for OXCParameters<'_> {
@@ -1087,6 +1129,8 @@ impl ::flatbuffers::Verifiable for OXCParameters<'_> {
             .visit_field::<f64>("ACCELERATION_M_S2", Self::VT_ACCELERATION_M_S2, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("THRUST_START", Self::VT_THRUST_START, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("THRUST_STOP", Self::VT_THRUST_STOP, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PEAK_TIME", Self::VT_PEAK_TIME, false)?
+            .visit_field::<f64>("PULSE_LENGTH_S", Self::VT_PULSE_LENGTH_S, false)?
             .finish();
         Ok(())
     }
@@ -1102,6 +1146,8 @@ pub struct OXCParametersArgs<'a> {
     pub ACCELERATION_M_S2: f64,
     pub THRUST_START: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub THRUST_STOP: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PEAK_TIME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PULSE_LENGTH_S: f64,
 }
 
 impl<'a> Default for OXCParametersArgs<'a> {
@@ -1117,6 +1163,8 @@ impl<'a> Default for OXCParametersArgs<'a> {
             ACCELERATION_M_S2: f64::NAN,
             THRUST_START: None,
             THRUST_STOP: None,
+            PEAK_TIME: None,
+            PULSE_LENGTH_S: f64::NAN,
         }
     }
 }
@@ -1173,6 +1221,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> OXCParametersBuilder<'a, 'b, 
     }
 
     #[inline]
+    pub fn add_PEAK_TIME(&mut self, PEAK_TIME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OXCParameters::VT_PEAK_TIME, PEAK_TIME);
+    }
+
+    #[inline]
+    pub fn add_PULSE_LENGTH_S(&mut self, PULSE_LENGTH_S: f64) {
+        self.fbb_.push_slot::<f64>(OXCParameters::VT_PULSE_LENGTH_S, PULSE_LENGTH_S, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> OXCParametersBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         OXCParametersBuilder {
@@ -1200,6 +1258,8 @@ impl ::core::fmt::Debug for OXCParameters<'_> {
         ds.field("ACCELERATION_M_S2", &self.ACCELERATION_M_S2());
         ds.field("THRUST_START", &self.THRUST_START());
         ds.field("THRUST_STOP", &self.THRUST_STOP());
+        ds.field("PEAK_TIME", &self.PEAK_TIME());
+        ds.field("PULSE_LENGTH_S", &self.PULSE_LENGTH_S());
         ds.finish()
     }
 }
@@ -1216,6 +1276,8 @@ pub struct OXCParametersT {
     pub ACCELERATION_M_S2: f64,
     pub THRUST_START: Option<alloc::string::String>,
     pub THRUST_STOP: Option<alloc::string::String>,
+    pub PEAK_TIME: Option<alloc::string::String>,
+    pub PULSE_LENGTH_S: f64,
 }
 
 impl Default for OXCParametersT {
@@ -1230,6 +1292,8 @@ impl Default for OXCParametersT {
             ACCELERATION_M_S2: f64::NAN,
             THRUST_START: None,
             THRUST_STOP: None,
+            PEAK_TIME: None,
+            PULSE_LENGTH_S: f64::NAN,
         }
     }
 }
@@ -1256,6 +1320,10 @@ impl OXCParametersT {
         let THRUST_STOP = self.THRUST_STOP.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let PEAK_TIME = self.PEAK_TIME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let PULSE_LENGTH_S = self.PULSE_LENGTH_S;
         OXCParameters::create(_fbb, &OXCParametersArgs{
             DENSITY_MULTIPLIER,
             AREA_MULTIPLIER,
@@ -1266,6 +1334,8 @@ impl OXCParametersT {
             ACCELERATION_M_S2,
             THRUST_START,
             THRUST_STOP,
+            PEAK_TIME,
+            PULSE_LENGTH_S,
         })
     }
 }
@@ -2364,6 +2434,7 @@ impl<'a> OXCSearch<'a> {
     pub const VT_VALUES_PER_QUANTITY: ::flatbuffers::VOffsetT = 8;
     pub const VT_SHRINK: ::flatbuffers::VOffsetT = 10;
     pub const VT_STOP_CHI2: ::flatbuffers::VOffsetT = 12;
+    pub const VT_DENSITY_PULSE_MULTIPLIER_LIMIT: ::flatbuffers::VOffsetT = 14;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -2376,6 +2447,7 @@ impl<'a> OXCSearch<'a> {
         args: &'args OXCSearchArgs
     ) -> ::flatbuffers::WIPOffset<OXCSearch<'bldr>> {
         let mut builder = OXCSearchBuilder::new(_fbb);
+        builder.add_DENSITY_PULSE_MULTIPLIER_LIMIT(args.DENSITY_PULSE_MULTIPLIER_LIMIT);
         builder.add_STOP_CHI2(args.STOP_CHI2);
         builder.add_SHRINK(args.SHRINK);
         builder.add_VALUES_PER_QUANTITY(args.VALUES_PER_QUANTITY);
@@ -2390,12 +2462,14 @@ impl<'a> OXCSearch<'a> {
         let VALUES_PER_QUANTITY = self.VALUES_PER_QUANTITY();
         let SHRINK = self.SHRINK();
         let STOP_CHI2 = self.STOP_CHI2();
+        let DENSITY_PULSE_MULTIPLIER_LIMIT = self.DENSITY_PULSE_MULTIPLIER_LIMIT();
         OXCSearchT {
             KIND,
             ROUND_LIMIT,
             VALUES_PER_QUANTITY,
             SHRINK,
             STOP_CHI2,
+            DENSITY_PULSE_MULTIPLIER_LIMIT,
         }
     }
 
@@ -2445,6 +2519,17 @@ impl<'a> OXCSearch<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(OXCSearch::VT_STOP_CHI2, Some(f64::NAN)).unwrap()}
     }
+
+    /// Largest density factor a pulse may have at its peak; NaN when no pulse
+    /// was compared. Without a limit a short enough pulse flies nearly the orbit
+    /// of any velocity change against the motion.
+    #[inline]
+    pub fn DENSITY_PULSE_MULTIPLIER_LIMIT(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OXCSearch::VT_DENSITY_PULSE_MULTIPLIER_LIMIT, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for OXCSearch<'_> {
@@ -2458,6 +2543,7 @@ impl ::flatbuffers::Verifiable for OXCSearch<'_> {
             .visit_field::<u32>("VALUES_PER_QUANTITY", Self::VT_VALUES_PER_QUANTITY, false)?
             .visit_field::<f64>("SHRINK", Self::VT_SHRINK, false)?
             .visit_field::<f64>("STOP_CHI2", Self::VT_STOP_CHI2, false)?
+            .visit_field::<f64>("DENSITY_PULSE_MULTIPLIER_LIMIT", Self::VT_DENSITY_PULSE_MULTIPLIER_LIMIT, false)?
             .finish();
         Ok(())
     }
@@ -2469,6 +2555,7 @@ pub struct OXCSearchArgs {
     pub VALUES_PER_QUANTITY: u32,
     pub SHRINK: f64,
     pub STOP_CHI2: f64,
+    pub DENSITY_PULSE_MULTIPLIER_LIMIT: f64,
 }
 
 impl<'a> Default for OXCSearchArgs {
@@ -2480,6 +2567,7 @@ impl<'a> Default for OXCSearchArgs {
             VALUES_PER_QUANTITY: 0,
             SHRINK: f64::NAN,
             STOP_CHI2: f64::NAN,
+            DENSITY_PULSE_MULTIPLIER_LIMIT: f64::NAN,
         }
     }
 }
@@ -2516,6 +2604,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> OXCSearchBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_DENSITY_PULSE_MULTIPLIER_LIMIT(&mut self, DENSITY_PULSE_MULTIPLIER_LIMIT: f64) {
+        self.fbb_.push_slot::<f64>(OXCSearch::VT_DENSITY_PULSE_MULTIPLIER_LIMIT, DENSITY_PULSE_MULTIPLIER_LIMIT, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> OXCSearchBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         OXCSearchBuilder {
@@ -2539,6 +2632,7 @@ impl ::core::fmt::Debug for OXCSearch<'_> {
         ds.field("VALUES_PER_QUANTITY", &self.VALUES_PER_QUANTITY());
         ds.field("SHRINK", &self.SHRINK());
         ds.field("STOP_CHI2", &self.STOP_CHI2());
+        ds.field("DENSITY_PULSE_MULTIPLIER_LIMIT", &self.DENSITY_PULSE_MULTIPLIER_LIMIT());
         ds.finish()
     }
 }
@@ -2551,6 +2645,7 @@ pub struct OXCSearchT {
     pub VALUES_PER_QUANTITY: u32,
     pub SHRINK: f64,
     pub STOP_CHI2: f64,
+    pub DENSITY_PULSE_MULTIPLIER_LIMIT: f64,
 }
 
 impl Default for OXCSearchT {
@@ -2561,6 +2656,7 @@ impl Default for OXCSearchT {
             VALUES_PER_QUANTITY: 0,
             SHRINK: f64::NAN,
             STOP_CHI2: f64::NAN,
+            DENSITY_PULSE_MULTIPLIER_LIMIT: f64::NAN,
         }
     }
 }
@@ -2575,12 +2671,14 @@ impl OXCSearchT {
         let VALUES_PER_QUANTITY = self.VALUES_PER_QUANTITY;
         let SHRINK = self.SHRINK;
         let STOP_CHI2 = self.STOP_CHI2;
+        let DENSITY_PULSE_MULTIPLIER_LIMIT = self.DENSITY_PULSE_MULTIPLIER_LIMIT;
         OXCSearch::create(_fbb, &OXCSearchArgs{
             KIND,
             ROUND_LIMIT,
             VALUES_PER_QUANTITY,
             SHRINK,
             STOP_CHI2,
+            DENSITY_PULSE_MULTIPLIER_LIMIT,
         })
     }
 }
@@ -2887,6 +2985,404 @@ impl OXCErrorModelT {
     }
 }
 
+pub enum OXCStartFitOffset {}
+
+/// How well the orbit record fits the states it was made from, by the
+/// statistics it carries (OCMFitStatistics of $OCM), against the errors stated
+/// for this comparison: the observations' covariances, the two model sigmas and
+/// the error model's rest covariance.
+#[derive(Copy, Clone, PartialEq)]
+pub struct OXCStartFit<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for OXCStartFit<'a> {
+    type Inner = OXCStartFit<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> OXCStartFit<'a> {
+    pub const VT_STATE_COUNT: ::flatbuffers::VOffsetT = 4;
+    pub const VT_PARAMETER_COUNT: ::flatbuffers::VOffsetT = 6;
+    pub const VT_CONVERGED: ::flatbuffers::VOffsetT = 8;
+    pub const VT_RMS_RADIAL_KM: ::flatbuffers::VOffsetT = 10;
+    pub const VT_RMS_IN_TRACK_KM: ::flatbuffers::VOffsetT = 12;
+    pub const VT_RMS_CROSS_TRACK_KM: ::flatbuffers::VOffsetT = 14;
+    pub const VT_STATED_RADIAL_KM: ::flatbuffers::VOffsetT = 16;
+    pub const VT_STATED_IN_TRACK_KM: ::flatbuffers::VOffsetT = 18;
+    pub const VT_STATED_CROSS_TRACK_KM: ::flatbuffers::VOffsetT = 20;
+    pub const VT_CHI2: ::flatbuffers::VOffsetT = 22;
+    pub const VT_UPPER_TAIL: ::flatbuffers::VOffsetT = 24;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        OXCStartFit { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args OXCStartFitArgs
+    ) -> ::flatbuffers::WIPOffset<OXCStartFit<'bldr>> {
+        let mut builder = OXCStartFitBuilder::new(_fbb);
+        builder.add_UPPER_TAIL(args.UPPER_TAIL);
+        builder.add_CHI2(args.CHI2);
+        builder.add_STATED_CROSS_TRACK_KM(args.STATED_CROSS_TRACK_KM);
+        builder.add_STATED_IN_TRACK_KM(args.STATED_IN_TRACK_KM);
+        builder.add_STATED_RADIAL_KM(args.STATED_RADIAL_KM);
+        builder.add_RMS_CROSS_TRACK_KM(args.RMS_CROSS_TRACK_KM);
+        builder.add_RMS_IN_TRACK_KM(args.RMS_IN_TRACK_KM);
+        builder.add_RMS_RADIAL_KM(args.RMS_RADIAL_KM);
+        builder.add_PARAMETER_COUNT(args.PARAMETER_COUNT);
+        builder.add_STATE_COUNT(args.STATE_COUNT);
+        builder.add_CONVERGED(args.CONVERGED);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> OXCStartFitT {
+        let STATE_COUNT = self.STATE_COUNT();
+        let PARAMETER_COUNT = self.PARAMETER_COUNT();
+        let CONVERGED = self.CONVERGED();
+        let RMS_RADIAL_KM = self.RMS_RADIAL_KM();
+        let RMS_IN_TRACK_KM = self.RMS_IN_TRACK_KM();
+        let RMS_CROSS_TRACK_KM = self.RMS_CROSS_TRACK_KM();
+        let STATED_RADIAL_KM = self.STATED_RADIAL_KM();
+        let STATED_IN_TRACK_KM = self.STATED_IN_TRACK_KM();
+        let STATED_CROSS_TRACK_KM = self.STATED_CROSS_TRACK_KM();
+        let CHI2 = self.CHI2();
+        let UPPER_TAIL = self.UPPER_TAIL();
+        OXCStartFitT {
+            STATE_COUNT,
+            PARAMETER_COUNT,
+            CONVERGED,
+            RMS_RADIAL_KM,
+            RMS_IN_TRACK_KM,
+            RMS_CROSS_TRACK_KM,
+            STATED_RADIAL_KM,
+            STATED_IN_TRACK_KM,
+            STATED_CROSS_TRACK_KM,
+            CHI2,
+            UPPER_TAIL,
+        }
+    }
+
+    /// States fitted, and parameters solved for.
+    #[inline]
+    pub fn STATE_COUNT(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(OXCStartFit::VT_STATE_COUNT, Some(0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn PARAMETER_COUNT(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(OXCStartFit::VT_PARAMETER_COUNT, Some(0)).unwrap()}
+    }
+
+    /// The record says its fit converged.
+    #[inline]
+    pub fn CONVERGED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(OXCStartFit::VT_CONVERGED, Some(false)).unwrap()}
+    }
+
+    /// RMS of the fit's radial, in-track and cross-track position residuals, km.
+    #[inline]
+    pub fn RMS_RADIAL_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OXCStartFit::VT_RMS_RADIAL_KM, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn RMS_IN_TRACK_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OXCStartFit::VT_RMS_IN_TRACK_KM, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn RMS_CROSS_TRACK_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OXCStartFit::VT_RMS_CROSS_TRACK_KM, Some(f64::NAN)).unwrap()}
+    }
+
+    /// The stated 1-sigma errors along the same axes, km.
+    #[inline]
+    pub fn STATED_RADIAL_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OXCStartFit::VT_STATED_RADIAL_KM, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn STATED_IN_TRACK_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OXCStartFit::VT_STATED_IN_TRACK_KM, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn STATED_CROSS_TRACK_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OXCStartFit::VT_STATED_CROSS_TRACK_KM, Some(f64::NAN)).unwrap()}
+    }
+
+    /// STATE_COUNT times the sum of (RMS / stated error) squared.
+    #[inline]
+    pub fn CHI2(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OXCStartFit::VT_CHI2, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Probability of a chi-square at least this large when the stated errors are
+    /// right, with 3 STATE_COUNT less PARAMETER_COUNT degrees of freedom. Under
+    /// MINIMUM_FIT_TAIL the outcome is POOR_START_SET.
+    #[inline]
+    pub fn UPPER_TAIL(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OXCStartFit::VT_UPPER_TAIL, Some(f64::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for OXCStartFit<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<u32>("STATE_COUNT", Self::VT_STATE_COUNT, false)?
+            .visit_field::<u32>("PARAMETER_COUNT", Self::VT_PARAMETER_COUNT, false)?
+            .visit_field::<bool>("CONVERGED", Self::VT_CONVERGED, false)?
+            .visit_field::<f64>("RMS_RADIAL_KM", Self::VT_RMS_RADIAL_KM, false)?
+            .visit_field::<f64>("RMS_IN_TRACK_KM", Self::VT_RMS_IN_TRACK_KM, false)?
+            .visit_field::<f64>("RMS_CROSS_TRACK_KM", Self::VT_RMS_CROSS_TRACK_KM, false)?
+            .visit_field::<f64>("STATED_RADIAL_KM", Self::VT_STATED_RADIAL_KM, false)?
+            .visit_field::<f64>("STATED_IN_TRACK_KM", Self::VT_STATED_IN_TRACK_KM, false)?
+            .visit_field::<f64>("STATED_CROSS_TRACK_KM", Self::VT_STATED_CROSS_TRACK_KM, false)?
+            .visit_field::<f64>("CHI2", Self::VT_CHI2, false)?
+            .visit_field::<f64>("UPPER_TAIL", Self::VT_UPPER_TAIL, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct OXCStartFitArgs {
+    pub STATE_COUNT: u32,
+    pub PARAMETER_COUNT: u32,
+    pub CONVERGED: bool,
+    pub RMS_RADIAL_KM: f64,
+    pub RMS_IN_TRACK_KM: f64,
+    pub RMS_CROSS_TRACK_KM: f64,
+    pub STATED_RADIAL_KM: f64,
+    pub STATED_IN_TRACK_KM: f64,
+    pub STATED_CROSS_TRACK_KM: f64,
+    pub CHI2: f64,
+    pub UPPER_TAIL: f64,
+}
+
+impl<'a> Default for OXCStartFitArgs {
+    #[inline]
+    fn default() -> Self {
+        OXCStartFitArgs {
+            STATE_COUNT: 0,
+            PARAMETER_COUNT: 0,
+            CONVERGED: false,
+            RMS_RADIAL_KM: f64::NAN,
+            RMS_IN_TRACK_KM: f64::NAN,
+            RMS_CROSS_TRACK_KM: f64::NAN,
+            STATED_RADIAL_KM: f64::NAN,
+            STATED_IN_TRACK_KM: f64::NAN,
+            STATED_CROSS_TRACK_KM: f64::NAN,
+            CHI2: f64::NAN,
+            UPPER_TAIL: f64::NAN,
+        }
+    }
+}
+
+pub struct OXCStartFitBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> OXCStartFitBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_STATE_COUNT(&mut self, STATE_COUNT: u32) {
+        self.fbb_.push_slot::<u32>(OXCStartFit::VT_STATE_COUNT, STATE_COUNT, 0);
+    }
+
+    #[inline]
+    pub fn add_PARAMETER_COUNT(&mut self, PARAMETER_COUNT: u32) {
+        self.fbb_.push_slot::<u32>(OXCStartFit::VT_PARAMETER_COUNT, PARAMETER_COUNT, 0);
+    }
+
+    #[inline]
+    pub fn add_CONVERGED(&mut self, CONVERGED: bool) {
+        self.fbb_.push_slot::<bool>(OXCStartFit::VT_CONVERGED, CONVERGED, false);
+    }
+
+    #[inline]
+    pub fn add_RMS_RADIAL_KM(&mut self, RMS_RADIAL_KM: f64) {
+        self.fbb_.push_slot::<f64>(OXCStartFit::VT_RMS_RADIAL_KM, RMS_RADIAL_KM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_RMS_IN_TRACK_KM(&mut self, RMS_IN_TRACK_KM: f64) {
+        self.fbb_.push_slot::<f64>(OXCStartFit::VT_RMS_IN_TRACK_KM, RMS_IN_TRACK_KM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_RMS_CROSS_TRACK_KM(&mut self, RMS_CROSS_TRACK_KM: f64) {
+        self.fbb_.push_slot::<f64>(OXCStartFit::VT_RMS_CROSS_TRACK_KM, RMS_CROSS_TRACK_KM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_STATED_RADIAL_KM(&mut self, STATED_RADIAL_KM: f64) {
+        self.fbb_.push_slot::<f64>(OXCStartFit::VT_STATED_RADIAL_KM, STATED_RADIAL_KM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_STATED_IN_TRACK_KM(&mut self, STATED_IN_TRACK_KM: f64) {
+        self.fbb_.push_slot::<f64>(OXCStartFit::VT_STATED_IN_TRACK_KM, STATED_IN_TRACK_KM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_STATED_CROSS_TRACK_KM(&mut self, STATED_CROSS_TRACK_KM: f64) {
+        self.fbb_.push_slot::<f64>(OXCStartFit::VT_STATED_CROSS_TRACK_KM, STATED_CROSS_TRACK_KM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_CHI2(&mut self, CHI2: f64) {
+        self.fbb_.push_slot::<f64>(OXCStartFit::VT_CHI2, CHI2, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_UPPER_TAIL(&mut self, UPPER_TAIL: f64) {
+        self.fbb_.push_slot::<f64>(OXCStartFit::VT_UPPER_TAIL, UPPER_TAIL, f64::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> OXCStartFitBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        OXCStartFitBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<OXCStartFit<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for OXCStartFit<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("OXCStartFit");
+        ds.field("STATE_COUNT", &self.STATE_COUNT());
+        ds.field("PARAMETER_COUNT", &self.PARAMETER_COUNT());
+        ds.field("CONVERGED", &self.CONVERGED());
+        ds.field("RMS_RADIAL_KM", &self.RMS_RADIAL_KM());
+        ds.field("RMS_IN_TRACK_KM", &self.RMS_IN_TRACK_KM());
+        ds.field("RMS_CROSS_TRACK_KM", &self.RMS_CROSS_TRACK_KM());
+        ds.field("STATED_RADIAL_KM", &self.STATED_RADIAL_KM());
+        ds.field("STATED_IN_TRACK_KM", &self.STATED_IN_TRACK_KM());
+        ds.field("STATED_CROSS_TRACK_KM", &self.STATED_CROSS_TRACK_KM());
+        ds.field("CHI2", &self.CHI2());
+        ds.field("UPPER_TAIL", &self.UPPER_TAIL());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct OXCStartFitT {
+    pub STATE_COUNT: u32,
+    pub PARAMETER_COUNT: u32,
+    pub CONVERGED: bool,
+    pub RMS_RADIAL_KM: f64,
+    pub RMS_IN_TRACK_KM: f64,
+    pub RMS_CROSS_TRACK_KM: f64,
+    pub STATED_RADIAL_KM: f64,
+    pub STATED_IN_TRACK_KM: f64,
+    pub STATED_CROSS_TRACK_KM: f64,
+    pub CHI2: f64,
+    pub UPPER_TAIL: f64,
+}
+
+impl Default for OXCStartFitT {
+    fn default() -> Self {
+        Self {
+            STATE_COUNT: 0,
+            PARAMETER_COUNT: 0,
+            CONVERGED: false,
+            RMS_RADIAL_KM: f64::NAN,
+            RMS_IN_TRACK_KM: f64::NAN,
+            RMS_CROSS_TRACK_KM: f64::NAN,
+            STATED_RADIAL_KM: f64::NAN,
+            STATED_IN_TRACK_KM: f64::NAN,
+            STATED_CROSS_TRACK_KM: f64::NAN,
+            CHI2: f64::NAN,
+            UPPER_TAIL: f64::NAN,
+        }
+    }
+}
+
+impl OXCStartFitT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<OXCStartFit<'b>> {
+        let STATE_COUNT = self.STATE_COUNT;
+        let PARAMETER_COUNT = self.PARAMETER_COUNT;
+        let CONVERGED = self.CONVERGED;
+        let RMS_RADIAL_KM = self.RMS_RADIAL_KM;
+        let RMS_IN_TRACK_KM = self.RMS_IN_TRACK_KM;
+        let RMS_CROSS_TRACK_KM = self.RMS_CROSS_TRACK_KM;
+        let STATED_RADIAL_KM = self.STATED_RADIAL_KM;
+        let STATED_IN_TRACK_KM = self.STATED_IN_TRACK_KM;
+        let STATED_CROSS_TRACK_KM = self.STATED_CROSS_TRACK_KM;
+        let CHI2 = self.CHI2;
+        let UPPER_TAIL = self.UPPER_TAIL;
+        OXCStartFit::create(_fbb, &OXCStartFitArgs{
+            STATE_COUNT,
+            PARAMETER_COUNT,
+            CONVERGED,
+            RMS_RADIAL_KM,
+            RMS_IN_TRACK_KM,
+            RMS_CROSS_TRACK_KM,
+            STATED_RADIAL_KM,
+            STATED_IN_TRACK_KM,
+            STATED_CROSS_TRACK_KM,
+            CHI2,
+            UPPER_TAIL,
+        })
+    }
+}
+
 pub enum OXCComparisonOffset {}
 
 /// The comparison of a set of explanations.
@@ -2932,6 +3428,8 @@ impl<'a> OXCComparison<'a> {
     pub const VT_ERROR_MODEL: ::flatbuffers::VOffsetT = 52;
     pub const VT_SEARCH: ::flatbuffers::VOffsetT = 54;
     pub const VT_FLY_NEXT: ::flatbuffers::VOffsetT = 56;
+    pub const VT_NOT_COMPARED: ::flatbuffers::VOffsetT = 58;
+    pub const VT_START_FIT: ::flatbuffers::VOffsetT = 60;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -2949,6 +3447,8 @@ impl<'a> OXCComparison<'a> {
         builder.add_MINIMUM_FIT_TAIL(args.MINIMUM_FIT_TAIL);
         builder.add_MIN_BIC_MARGIN(args.MIN_BIC_MARGIN);
         builder.add_FIT_MARGIN_BIC(args.FIT_MARGIN_BIC);
+        if let Some(x) = args.START_FIT { builder.add_START_FIT(x); }
+        if let Some(x) = args.NOT_COMPARED { builder.add_NOT_COMPARED(x); }
         if let Some(x) = args.FLY_NEXT { builder.add_FLY_NEXT(x); }
         if let Some(x) = args.SEARCH { builder.add_SEARCH(x); }
         if let Some(x) = args.ERROR_MODEL { builder.add_ERROR_MODEL(x); }
@@ -3040,6 +3540,12 @@ impl<'a> OXCComparison<'a> {
         let FLY_NEXT = self.FLY_NEXT().map(|x| {
             x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
         });
+        let NOT_COMPARED = self.NOT_COMPARED().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
+        let START_FIT = self.START_FIT().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         OXCComparisonT {
             RUN_STATUS,
             OUTCOME,
@@ -3068,6 +3574,8 @@ impl<'a> OXCComparison<'a> {
             ERROR_MODEL,
             SEARCH,
             FLY_NEXT,
+            NOT_COMPARED,
+            START_FIT,
         }
     }
 
@@ -3306,6 +3814,27 @@ impl<'a> OXCComparison<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(OXCComparison::VT_FLY_NEXT, None)}
     }
+
+    /// EXPLANATION_IDs the producer can compare and did not. OUTCOME says
+    /// nothing about them. Empty when all were compared, and when the predictions
+    /// were supplied.
+    #[inline]
+    pub fn NOT_COMPARED(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(OXCComparison::VT_NOT_COMPARED, None)}
+    }
+
+    /// Absent when the orbit record carries no fit statistics: its quality is
+    /// then unknown.
+    #[inline]
+    pub fn START_FIT(&self) -> Option<OXCStartFit<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<OXCStartFit>>(OXCComparison::VT_START_FIT, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for OXCComparison<'_> {
@@ -3341,6 +3870,8 @@ impl ::flatbuffers::Verifiable for OXCComparison<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<OXCErrorModel>>("ERROR_MODEL", Self::VT_ERROR_MODEL, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<OXCSearch>>("SEARCH", Self::VT_SEARCH, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("FLY_NEXT", Self::VT_FLY_NEXT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("NOT_COMPARED", Self::VT_NOT_COMPARED, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<OXCStartFit>>("START_FIT", Self::VT_START_FIT, false)?
             .finish();
         Ok(())
     }
@@ -3374,6 +3905,8 @@ pub struct OXCComparisonArgs<'a> {
     pub ERROR_MODEL: Option<::flatbuffers::WIPOffset<OXCErrorModel<'a>>>,
     pub SEARCH: Option<::flatbuffers::WIPOffset<OXCSearch<'a>>>,
     pub FLY_NEXT: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub NOT_COMPARED: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub START_FIT: Option<::flatbuffers::WIPOffset<OXCStartFit<'a>>>,
 }
 
 impl<'a> Default for OXCComparisonArgs<'a> {
@@ -3407,6 +3940,8 @@ impl<'a> Default for OXCComparisonArgs<'a> {
             ERROR_MODEL: None,
             SEARCH: None,
             FLY_NEXT: None,
+            NOT_COMPARED: None,
+            START_FIT: None,
         }
     }
 }
@@ -3553,6 +4088,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> OXCComparisonBuilder<'a, 'b, 
     }
 
     #[inline]
+    pub fn add_NOT_COMPARED(&mut self, NOT_COMPARED: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OXCComparison::VT_NOT_COMPARED, NOT_COMPARED);
+    }
+
+    #[inline]
+    pub fn add_START_FIT(&mut self, START_FIT: ::flatbuffers::WIPOffset<OXCStartFit<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<OXCStartFit>>(OXCComparison::VT_START_FIT, START_FIT);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> OXCComparisonBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         OXCComparisonBuilder {
@@ -3598,6 +4143,8 @@ impl ::core::fmt::Debug for OXCComparison<'_> {
         ds.field("ERROR_MODEL", &self.ERROR_MODEL());
         ds.field("SEARCH", &self.SEARCH());
         ds.field("FLY_NEXT", &self.FLY_NEXT());
+        ds.field("NOT_COMPARED", &self.NOT_COMPARED());
+        ds.field("START_FIT", &self.START_FIT());
         ds.finish()
     }
 }
@@ -3632,6 +4179,8 @@ pub struct OXCComparisonT {
     pub ERROR_MODEL: Option<alloc::boxed::Box<OXCErrorModelT>>,
     pub SEARCH: Option<alloc::boxed::Box<OXCSearchT>>,
     pub FLY_NEXT: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub NOT_COMPARED: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub START_FIT: Option<alloc::boxed::Box<OXCStartFitT>>,
 }
 
 impl Default for OXCComparisonT {
@@ -3664,6 +4213,8 @@ impl Default for OXCComparisonT {
             ERROR_MODEL: None,
             SEARCH: None,
             FLY_NEXT: None,
+            NOT_COMPARED: None,
+            START_FIT: None,
         }
     }
 }
@@ -3738,6 +4289,12 @@ impl OXCComparisonT {
         let FLY_NEXT = self.FLY_NEXT.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
         });
+        let NOT_COMPARED = self.NOT_COMPARED.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
+        let START_FIT = self.START_FIT.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         OXCComparison::create(_fbb, &OXCComparisonArgs{
             RUN_STATUS,
             OUTCOME,
@@ -3766,6 +4323,8 @@ impl OXCComparisonT {
             ERROR_MODEL,
             SEARCH,
             FLY_NEXT,
+            NOT_COMPARED,
+            START_FIT,
         })
     }
 }

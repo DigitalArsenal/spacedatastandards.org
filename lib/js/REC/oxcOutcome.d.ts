@@ -19,6 +19,11 @@ export declare enum oxcOutcome {
      * The best explanation does not fit the fit arc: its upper tail is under
      * MINIMUM_FIT_TAIL.
      */
-    NO_SUPPORTED_HYPOTHESIS = 3
+    NO_SUPPORTED_HYPOTHESIS = 3,
+    /**
+     * The orbit record every candidate starts from fits its own data badly
+     * (START_FIT), so the scores are given but explain nothing.
+     */
+    POOR_START_SET = 4
 }
 //# sourceMappingURL=oxcOutcome.d.ts.map

@@ -7,16 +7,16 @@ import XRC.main_generated
 /// Description
 /// Which physical explanation of an orbit change predicts the object's later
 /// orbit? Each explanation (nothing changed, a density error, a density ramp,
-/// a drag-area change, one impulse, sustained thrust, or a trajectory supplied
-/// from elsewhere) is fitted on the epochs up to a decision time only. Its
+/// a density pulse, a drag-area change, one impulse, sustained thrust, or a
+/// trajectory supplied from elsewhere) is fitted on the epochs up to a decision time only. Its
 /// forecast is then fixed and scored on the later epochs, the holdout, which
 /// never changes the ranking.
 ///
 /// The ranking is by BIC on the fit arc: chi-square plus the parameter count
 /// times the natural log of the number of fitted values. The outcome is one of
-/// three: one explanation is resolved within the set compared, the best two
-/// are too close to separate, or the best one does not fit. No outcome states
-/// an operator's intent.
+/// four: one explanation is resolved within the set compared, the best two are
+/// too close to separate, the best one does not fit, or the orbit record they
+/// all start from is itself a bad fit. No outcome states an operator's intent.
 ///
 /// The same record carries the other likelihood scores of the comparison: a
 /// weighted set of predictive draws scored against one observed vector (a
@@ -48,6 +48,9 @@ enum oxcMechanism:
     oxcMechanism_IMPULSIVE = 5
     /// A constant acceleration over a finite window.
     oxcMechanism_SUSTAINED_THRUST = 6
+    /// The atmospheric density rises to a factor and falls back, as in a
+    /// geomagnetic storm. Not part of ORBINT.
+    oxcMechanism_DENSITY_PULSE = 7
 
 /// What kind of cause a mechanism is. Append new values only.
 enum oxcCauseClass:
@@ -70,6 +73,9 @@ enum oxcOutcome:
     /// The best explanation does not fit the fit arc: its upper tail is under
     /// MINIMUM_FIT_TAIL.
     oxcOutcome_NO_SUPPORTED_HYPOTHESIS = 3
+    /// The orbit record every candidate starts from fits its own data badly
+    /// (START_FIT), so the scores are given but explain nothing.
+    oxcOutcome_POOR_START_SET = 4
 
 /// Progress of a comparison. Append new values only.
 enum oxcRunStatus:
@@ -137,6 +143,8 @@ class OXCSearch
 
 class OXCErrorModel
 
+class OXCStartFit
+
 class OXCComparison
 
 class OXCArcCovariance
@@ -155,7 +163,8 @@ class OXC
 
 /// The parameters of one candidate. Only those of its mechanism are set.
 class OXCParameters : flatbuffers.handle
-    /// Factor on the atmospheric density, dimensionless.
+    /// Factor on the atmospheric density, dimensionless; of a pulse, at its
+    /// peak.
     def DENSITY_MULTIPLIER() -> float:
         return flatbuffers.field_float64(buf_, pos_, 4, nan)
     /// Factor on the effective drag area, dimensionless.
@@ -182,13 +191,20 @@ class OXCParameters : flatbuffers.handle
         return flatbuffers.field_string(buf_, pos_, 18)
     def THRUST_STOP() -> string:
         return flatbuffers.field_string(buf_, pos_, 20)
+    /// Time of a density pulse's peak.
+    def PEAK_TIME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 22)
+    /// Length of a density pulse, s: from its onset until a quarter of the
+    /// peak's change is left. NaN for a pulse without end, a constant factor.
+    def PULSE_LENGTH_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 24, nan)
 
 def GetRootAsOXCParameters(buf:string): return OXCParameters { buf, flatbuffers.indirect(buf, 0) }
 
 struct OXCParametersBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(9)
+        b_.StartObject(11)
         return this
     def add_DENSITY_MULTIPLIER(DENSITY_MULTIPLIER:float):
         b_.PrependFloat64Slot(0, DENSITY_MULTIPLIER, nan)
@@ -216,6 +232,12 @@ struct OXCParametersBuilder:
         return this
     def add_THRUST_STOP(THRUST_STOP:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(8, THRUST_STOP)
+        return this
+    def add_PEAK_TIME(PEAK_TIME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(9, PEAK_TIME)
+        return this
+    def add_PULSE_LENGTH_S(PULSE_LENGTH_S:float):
+        b_.PrependFloat64Slot(10, PULSE_LENGTH_S, nan)
         return this
     def end():
         return b_.EndObject()
@@ -446,13 +468,18 @@ class OXCSearch : flatbuffers.handle
     /// worse than the best by this or more.
     def STOP_CHI2() -> float:
         return flatbuffers.field_float64(buf_, pos_, 12, nan)
+    /// Largest density factor a pulse may have at its peak; NaN when no pulse
+    /// was compared. Without a limit a short enough pulse flies nearly the orbit
+    /// of any velocity change against the motion.
+    def DENSITY_PULSE_MULTIPLIER_LIMIT() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, nan)
 
 def GetRootAsOXCSearch(buf:string): return OXCSearch { buf, flatbuffers.indirect(buf, 0) }
 
 struct OXCSearchBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(5)
+        b_.StartObject(6)
         return this
     def add_KIND(KIND:oxcSearchKind):
         b_.PrependUint8Slot(0, KIND, 0)
@@ -468,6 +495,9 @@ struct OXCSearchBuilder:
         return this
     def add_STOP_CHI2(STOP_CHI2:float):
         b_.PrependFloat64Slot(4, STOP_CHI2, nan)
+        return this
+    def add_DENSITY_PULSE_MULTIPLIER_LIMIT(DENSITY_PULSE_MULTIPLIER_LIMIT:float):
+        b_.PrependFloat64Slot(5, DENSITY_PULSE_MULTIPLIER_LIMIT, nan)
         return this
     def end():
         return b_.EndObject()
@@ -539,6 +569,85 @@ def OXCErrorModelCreateRESTCOVARIANCELTMVector(b_:flatbuffers.builder, v_:[float
     b_.StartVector(8, v_.length, 8)
     reverse(v_) e_: b_.PrependFloat64(e_)
     return b_.EndVector(v_.length)
+
+/// How well the orbit record fits the states it was made from, by the
+/// statistics it carries (OCMFitStatistics of $OCM), against the errors stated
+/// for this comparison: the observations' covariances, the two model sigmas and
+/// the error model's rest covariance.
+class OXCStartFit : flatbuffers.handle
+    /// States fitted, and parameters solved for.
+    def STATE_COUNT() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 4, 0)
+    def PARAMETER_COUNT() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 6, 0)
+    /// The record says its fit converged.
+    def CONVERGED() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 8, 0))
+    /// RMS of the fit's radial, in-track and cross-track position residuals, km.
+    def RMS_RADIAL_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    def RMS_IN_TRACK_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+    def RMS_CROSS_TRACK_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, nan)
+    /// The stated 1-sigma errors along the same axes, km.
+    def STATED_RADIAL_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, nan)
+    def STATED_IN_TRACK_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, nan)
+    def STATED_CROSS_TRACK_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 20, nan)
+    /// STATE_COUNT times the sum of (RMS / stated error) squared.
+    def CHI2() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 22, nan)
+    /// Probability of a chi-square at least this large when the stated errors are
+    /// right, with 3 STATE_COUNT less PARAMETER_COUNT degrees of freedom. Under
+    /// MINIMUM_FIT_TAIL the outcome is POOR_START_SET.
+    def UPPER_TAIL() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 24, nan)
+
+def GetRootAsOXCStartFit(buf:string): return OXCStartFit { buf, flatbuffers.indirect(buf, 0) }
+
+struct OXCStartFitBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(11)
+        return this
+    def add_STATE_COUNT(STATE_COUNT:int):
+        b_.PrependUint32Slot(0, STATE_COUNT, 0)
+        return this
+    def add_PARAMETER_COUNT(PARAMETER_COUNT:int):
+        b_.PrependUint32Slot(1, PARAMETER_COUNT, 0)
+        return this
+    def add_CONVERGED(CONVERGED:bool):
+        b_.PrependBoolSlot(2, CONVERGED, 0)
+        return this
+    def add_RMS_RADIAL_KM(RMS_RADIAL_KM:float):
+        b_.PrependFloat64Slot(3, RMS_RADIAL_KM, nan)
+        return this
+    def add_RMS_IN_TRACK_KM(RMS_IN_TRACK_KM:float):
+        b_.PrependFloat64Slot(4, RMS_IN_TRACK_KM, nan)
+        return this
+    def add_RMS_CROSS_TRACK_KM(RMS_CROSS_TRACK_KM:float):
+        b_.PrependFloat64Slot(5, RMS_CROSS_TRACK_KM, nan)
+        return this
+    def add_STATED_RADIAL_KM(STATED_RADIAL_KM:float):
+        b_.PrependFloat64Slot(6, STATED_RADIAL_KM, nan)
+        return this
+    def add_STATED_IN_TRACK_KM(STATED_IN_TRACK_KM:float):
+        b_.PrependFloat64Slot(7, STATED_IN_TRACK_KM, nan)
+        return this
+    def add_STATED_CROSS_TRACK_KM(STATED_CROSS_TRACK_KM:float):
+        b_.PrependFloat64Slot(8, STATED_CROSS_TRACK_KM, nan)
+        return this
+    def add_CHI2(CHI2:float):
+        b_.PrependFloat64Slot(9, CHI2, nan)
+        return this
+    def add_UPPER_TAIL(UPPER_TAIL:float):
+        b_.PrependFloat64Slot(10, UPPER_TAIL, nan)
+        return this
+    def end():
+        return b_.EndObject()
 
 /// The comparison of a set of explanations.
 class OXCComparison : flatbuffers.handle
@@ -633,13 +742,25 @@ class OXCComparison : flatbuffers.handle
         return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 56) + i * 4)
     def FLY_NEXT_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 56)
+    /// EXPLANATION_IDs the producer can compare and did not. OUTCOME says
+    /// nothing about them. Empty when all were compared, and when the predictions
+    /// were supplied.
+    def NOT_COMPARED(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 58) + i * 4)
+    def NOT_COMPARED_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 58)
+    /// Absent when the orbit record carries no fit statistics: its quality is
+    /// then unknown.
+    def START_FIT() -> OXCStartFit?:
+        let o = flatbuffers.field_table(buf_, pos_, 60)
+        return if o: OXCStartFit { buf_, o } else: nil
 
 def GetRootAsOXCComparison(buf:string): return OXCComparison { buf, flatbuffers.indirect(buf, 0) }
 
 struct OXCComparisonBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(27)
+        b_.StartObject(29)
         return this
     def add_RUN_STATUS(RUN_STATUS:oxcRunStatus):
         b_.PrependUint8Slot(0, RUN_STATUS, 0)
@@ -722,6 +843,12 @@ struct OXCComparisonBuilder:
     def add_FLY_NEXT(FLY_NEXT:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(26, FLY_NEXT)
         return this
+    def add_NOT_COMPARED(NOT_COMPARED:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(27, NOT_COMPARED)
+        return this
+    def add_START_FIT(START_FIT:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(28, START_FIT)
+        return this
     def end():
         return b_.EndObject()
 
@@ -770,6 +897,13 @@ def OXCComparisonCreateNONCLAIMSVector(b_:flatbuffers.builder, v_:[flatbuffers.o
 def OXCComparisonStartFLYNEXTVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def OXCComparisonCreateFLYNEXTVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def OXCComparisonStartNOTCOMPAREDVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def OXCComparisonCreateNOTCOMPAREDVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

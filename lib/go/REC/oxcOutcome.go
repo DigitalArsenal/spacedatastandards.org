@@ -18,6 +18,9 @@ const (
 	/// The best explanation does not fit the fit arc: its upper tail is under
 	/// MINIMUM_FIT_TAIL.
 	oxcOutcomeNO_SUPPORTED_HYPOTHESIS   oxcOutcome = 3
+	/// The orbit record every candidate starts from fits its own data badly
+	/// (START_FIT), so the scores are given but explain nothing.
+	oxcOutcomePOOR_START_SET            oxcOutcome = 4
 )
 
 var EnumNamesoxcOutcome = map[oxcOutcome]string{
@@ -25,6 +28,7 @@ var EnumNamesoxcOutcome = map[oxcOutcome]string{
 	oxcOutcomeRESOLVED_WITHIN_MODEL_SET: "RESOLVED_WITHIN_MODEL_SET",
 	oxcOutcomeAMBIGUOUS:                 "AMBIGUOUS",
 	oxcOutcomeNO_SUPPORTED_HYPOTHESIS:   "NO_SUPPORTED_HYPOTHESIS",
+	oxcOutcomePOOR_START_SET:            "POOR_START_SET",
 }
 
 var EnumValuesoxcOutcome = map[string]oxcOutcome{
@@ -32,6 +36,7 @@ var EnumValuesoxcOutcome = map[string]oxcOutcome{
 	"RESOLVED_WITHIN_MODEL_SET": oxcOutcomeRESOLVED_WITHIN_MODEL_SET,
 	"AMBIGUOUS":                 oxcOutcomeAMBIGUOUS,
 	"NO_SUPPORTED_HYPOTHESIS":   oxcOutcomeNO_SUPPORTED_HYPOTHESIS,
+	"POOR_START_SET":            oxcOutcomePOOR_START_SET,
 }
 
 func (v oxcOutcome) String() string {

@@ -26,6 +26,7 @@ export * from './oxcRunStatus.js';
 export * from './OXCSearch.js';
 export * from './oxcSearchKind.js';
 export * from './oxcSearchStop.js';
+export * from './OXCStartFit.js';
 export * from './RFM.js';
 export * from './rfmAxisType.js';
 export * from './RFMCoordinateSystem.js';

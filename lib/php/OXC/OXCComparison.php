@@ -341,22 +341,53 @@ class OXCComparison extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// EXPLANATION_IDs the producer can compare and did not. OUTCOME says
+    /// nothing about them. Empty when all were compared, and when the predictions
+    /// were supplied.
+    /**
+     * @param int offset
+     * @return string
+     */
+    public function getNOT_COMPARED($j)
+    {
+        $o = $this->__offset(58);
+        return $o != 0 ? $this->__string($this->__vector($o) + $j * 4) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getNOT_COMPAREDLength()
+    {
+        $o = $this->__offset(58);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Absent when the orbit record carries no fit statistics: its quality is
+    /// then unknown.
+    public function getSTART_FIT()
+    {
+        $obj = new OXCStartFit();
+        $o = $this->__offset(60);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startOXCComparison(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(27);
+        $builder->StartObject(29);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return OXCComparison
      */
-    public static function createOXCComparison(FlatBufferBuilder $builder, $RUN_STATUS, $OUTCOME, $SELECTED_ID, $FIT_MARGIN_BIC, $MIN_BIC_MARGIN, $MINIMUM_FIT_TAIL, $MODEL_SIGMA_POSITION_KM, $MODEL_SIGMA_VELOCITY_KM_S, $NORAD_CAT_ID, $OBJECT_ID, $OBJECT_NAME, $DECISION_TIME, $FIT_START, $FIT_STOP, $HOLDOUT_START, $HOLDOUT_STOP, $REFERENCE_FRAME, $BASE_EPOCH, $FIT_RANKING, $HOLDOUT_RANKING, $SCORES, $CANDIDATES, $INPUTS, $NON_CLAIMS, $ERROR_MODEL, $SEARCH, $FLY_NEXT)
+    public static function createOXCComparison(FlatBufferBuilder $builder, $RUN_STATUS, $OUTCOME, $SELECTED_ID, $FIT_MARGIN_BIC, $MIN_BIC_MARGIN, $MINIMUM_FIT_TAIL, $MODEL_SIGMA_POSITION_KM, $MODEL_SIGMA_VELOCITY_KM_S, $NORAD_CAT_ID, $OBJECT_ID, $OBJECT_NAME, $DECISION_TIME, $FIT_START, $FIT_STOP, $HOLDOUT_START, $HOLDOUT_STOP, $REFERENCE_FRAME, $BASE_EPOCH, $FIT_RANKING, $HOLDOUT_RANKING, $SCORES, $CANDIDATES, $INPUTS, $NON_CLAIMS, $ERROR_MODEL, $SEARCH, $FLY_NEXT, $NOT_COMPARED, $START_FIT)
     {
-        $builder->startObject(27);
+        $builder->startObject(29);
         self::addRUN_STATUS($builder, $RUN_STATUS);
         self::addOUTCOME($builder, $OUTCOME);
         self::addSELECTED_ID($builder, $SELECTED_ID);
@@ -384,6 +415,8 @@ class OXCComparison extends Table
         self::addERROR_MODEL($builder, $ERROR_MODEL);
         self::addSEARCH($builder, $SEARCH);
         self::addFLY_NEXT($builder, $FLY_NEXT);
+        self::addNOT_COMPARED($builder, $NOT_COMPARED);
+        self::addSTART_FIT($builder, $START_FIT);
         $o = $builder->endObject();
         return $o;
     }
@@ -824,6 +857,50 @@ class OXCComparison extends Table
     public static function startFLY_NEXTVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addNOT_COMPARED(FlatBufferBuilder $builder, $NOT_COMPARED)
+    {
+        $builder->addOffsetX(27, $NOT_COMPARED, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createNOT_COMPAREDVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startNOT_COMPAREDVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addSTART_FIT(FlatBufferBuilder $builder, $START_FIT)
+    {
+        $builder->addOffsetX(28, $START_FIT, 0);
     }
 
     /**

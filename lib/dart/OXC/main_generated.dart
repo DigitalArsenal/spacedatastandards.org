@@ -12,16 +12,16 @@ import '../XRC/main_generated.dart';
 ///  Description
 ///  Which physical explanation of an orbit change predicts the object's later
 ///  orbit? Each explanation (nothing changed, a density error, a density ramp,
-///  a drag-area change, one impulse, sustained thrust, or a trajectory supplied
-///  from elsewhere) is fitted on the epochs up to a decision time only. Its
+///  a density pulse, a drag-area change, one impulse, sustained thrust, or a
+///  trajectory supplied from elsewhere) is fitted on the epochs up to a decision time only. Its
 ///  forecast is then fixed and scored on the later epochs, the holdout, which
 ///  never changes the ranking.
 ///
 ///  The ranking is by BIC on the fit arc: chi-square plus the parameter count
 ///  times the natural log of the number of fitted values. The outcome is one of
-///  three: one explanation is resolved within the set compared, the best two
-///  are too close to separate, or the best one does not fit. No outcome states
-///  an operator's intent.
+///  four: one explanation is resolved within the set compared, the best two are
+///  too close to separate, the best one does not fit, or the orbit record they
+///  all start from is itself a bad fit. No outcome states an operator's intent.
 ///
 ///  The same record carries the other likelihood scores of the comparison: a
 ///  weighted set of predictive draws scored against one observed vector (a
@@ -45,7 +45,8 @@ enum oxcMechanism {
   DENSITY_RAMP(3),
   DRAG_AREA_RAMP(4),
   IMPULSIVE(5),
-  SUSTAINED_THRUST(6);
+  SUSTAINED_THRUST(6),
+  DENSITY_PULSE(7);
 
   final int value;
   const oxcMechanism(this.value);
@@ -59,6 +60,7 @@ enum oxcMechanism {
       case 4: return oxcMechanism.DRAG_AREA_RAMP;
       case 5: return oxcMechanism.IMPULSIVE;
       case 6: return oxcMechanism.SUSTAINED_THRUST;
+      case 7: return oxcMechanism.DENSITY_PULSE;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -67,7 +69,7 @@ enum oxcMechanism {
       value == null ? null : oxcMechanism.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 6;
+  static const int maxValue = 7;
   static const fb.Reader<oxcMechanism> reader = _oxcMechanismReader();
 }
 
@@ -128,7 +130,8 @@ enum oxcOutcome {
   UNSPECIFIED(0),
   RESOLVED_WITHIN_MODEL_SET(1),
   AMBIGUOUS(2),
-  NO_SUPPORTED_HYPOTHESIS(3);
+  NO_SUPPORTED_HYPOTHESIS(3),
+  POOR_START_SET(4);
 
   final int value;
   const oxcOutcome(this.value);
@@ -139,6 +142,7 @@ enum oxcOutcome {
       case 1: return oxcOutcome.RESOLVED_WITHIN_MODEL_SET;
       case 2: return oxcOutcome.AMBIGUOUS;
       case 3: return oxcOutcome.NO_SUPPORTED_HYPOTHESIS;
+      case 4: return oxcOutcome.POOR_START_SET;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -147,7 +151,7 @@ enum oxcOutcome {
       value == null ? null : oxcOutcome.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 3;
+  static const int maxValue = 4;
   static const fb.Reader<oxcOutcome> reader = _oxcOutcomeReader();
 }
 
@@ -368,7 +372,8 @@ class OXCParameters {
   final fb.BufferContext _bc;
   final int _bcOffset;
 
-  ///  Factor on the atmospheric density, dimensionless.
+  ///  Factor on the atmospheric density, dimensionless; of a pulse, at its
+  ///  peak.
   double get DENSITY_MULTIPLIER => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 4, double.nan);
   double get densityMultiplier => DENSITY_MULTIPLIER;
   ///  Factor on the effective drag area, dimensionless.
@@ -395,10 +400,17 @@ class OXCParameters {
   String? get thrustStart => THRUST_START;
   String? get THRUST_STOP => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 20);
   String? get thrustStop => THRUST_STOP;
+  ///  Time of a density pulse's peak.
+  String? get PEAK_TIME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 22);
+  String? get peakTime => PEAK_TIME;
+  ///  Length of a density pulse, s: from its onset until a quarter of the
+  ///  peak's change is left. NaN for a pulse without end, a constant factor.
+  double get PULSE_LENGTH_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 24, double.nan);
+  double get pulseLengthS => PULSE_LENGTH_S;
 
   @override
   String toString() {
-    return 'OXCParameters{densityMultiplier: ${densityMultiplier}, areaMultiplier: ${areaMultiplier}, changeTime: ${changeTime}, thrustAxis: ${thrustAxis}, deltaVMS: ${deltaVMS}, eventTime: ${eventTime}, accelerationMS2: ${accelerationMS2}, thrustStart: ${thrustStart}, thrustStop: ${thrustStop}}';
+    return 'OXCParameters{densityMultiplier: ${densityMultiplier}, areaMultiplier: ${areaMultiplier}, changeTime: ${changeTime}, thrustAxis: ${thrustAxis}, deltaVMS: ${deltaVMS}, eventTime: ${eventTime}, accelerationMS2: ${accelerationMS2}, thrustStart: ${thrustStart}, thrustStop: ${thrustStop}, peakTime: ${peakTime}, pulseLengthS: ${pulseLengthS}}';
   }
 }
 
@@ -416,7 +428,7 @@ class OXCParametersBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(9);
+    fbBuilder.startTable(11);
   }
 
   int addDensityMultiplier(double? DENSITY_MULTIPLIER) {
@@ -455,6 +467,14 @@ class OXCParametersBuilder {
     fbBuilder.addOffset(8, offset);
     return fbBuilder.offset;
   }
+  int addPeakTimeOffset(int? offset) {
+    fbBuilder.addOffset(9, offset);
+    return fbBuilder.offset;
+  }
+  int addPulseLengthS(double? PULSE_LENGTH_S) {
+    fbBuilder.addFloat64(10, PULSE_LENGTH_S);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -471,6 +491,8 @@ class OXCParametersObjectBuilder extends fb.ObjectBuilder {
   final double? _ACCELERATION_M_S2;
   final String? _THRUST_START;
   final String? _THRUST_STOP;
+  final String? _PEAK_TIME;
+  final double? _PULSE_LENGTH_S;
 
   OXCParametersObjectBuilder({
     double? DENSITY_MULTIPLIER,
@@ -491,6 +513,10 @@ class OXCParametersObjectBuilder extends fb.ObjectBuilder {
     String? thrustStart,
     String? THRUST_STOP,
     String? thrustStop,
+    String? PEAK_TIME,
+    String? peakTime,
+    double? PULSE_LENGTH_S,
+    double? pulseLengthS,
   })
       : _DENSITY_MULTIPLIER = densityMultiplier ?? DENSITY_MULTIPLIER,
         _AREA_MULTIPLIER = areaMultiplier ?? AREA_MULTIPLIER,
@@ -500,7 +526,9 @@ class OXCParametersObjectBuilder extends fb.ObjectBuilder {
         _EVENT_TIME = eventTime ?? EVENT_TIME,
         _ACCELERATION_M_S2 = accelerationMS2 ?? ACCELERATION_M_S2,
         _THRUST_START = thrustStart ?? THRUST_START,
-        _THRUST_STOP = thrustStop ?? THRUST_STOP;
+        _THRUST_STOP = thrustStop ?? THRUST_STOP,
+        _PEAK_TIME = peakTime ?? PEAK_TIME,
+        _PULSE_LENGTH_S = pulseLengthS ?? PULSE_LENGTH_S;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -513,7 +541,9 @@ class OXCParametersObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_THRUST_START!);
     final int? THRUST_STOPOffset = _THRUST_STOP == null ? null
         : fbBuilder.writeString(_THRUST_STOP!);
-    fbBuilder.startTable(9);
+    final int? PEAK_TIMEOffset = _PEAK_TIME == null ? null
+        : fbBuilder.writeString(_PEAK_TIME!);
+    fbBuilder.startTable(11);
     fbBuilder.addFloat64(0, _DENSITY_MULTIPLIER);
     fbBuilder.addFloat64(1, _AREA_MULTIPLIER);
     fbBuilder.addOffset(2, CHANGE_TIMEOffset);
@@ -523,6 +553,8 @@ class OXCParametersObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(6, _ACCELERATION_M_S2);
     fbBuilder.addOffset(7, THRUST_STARTOffset);
     fbBuilder.addOffset(8, THRUST_STOPOffset);
+    fbBuilder.addOffset(9, PEAK_TIMEOffset);
+    fbBuilder.addFloat64(10, _PULSE_LENGTH_S);
     return fbBuilder.endTable();
   }
 
@@ -1066,10 +1098,15 @@ class OXCSearch {
   ///  worse than the best by this or more.
   double get STOP_CHI2 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
   double get stopChi2 => STOP_CHI2;
+  ///  Largest density factor a pulse may have at its peak; NaN when no pulse
+  ///  was compared. Without a limit a short enough pulse flies nearly the orbit
+  ///  of any velocity change against the motion.
+  double get DENSITY_PULSE_MULTIPLIER_LIMIT => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get densityPulseMultiplierLimit => DENSITY_PULSE_MULTIPLIER_LIMIT;
 
   @override
   String toString() {
-    return 'OXCSearch{KIND: ${KIND}, roundLimit: ${roundLimit}, valuesPerQuantity: ${valuesPerQuantity}, SHRINK: ${SHRINK}, stopChi2: ${stopChi2}}';
+    return 'OXCSearch{KIND: ${KIND}, roundLimit: ${roundLimit}, valuesPerQuantity: ${valuesPerQuantity}, SHRINK: ${SHRINK}, stopChi2: ${stopChi2}, densityPulseMultiplierLimit: ${densityPulseMultiplierLimit}}';
   }
 }
 
@@ -1087,7 +1124,7 @@ class OXCSearchBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(5);
+    fbBuilder.startTable(6);
   }
 
   int addKind(oxcSearchKind? KIND) {
@@ -1110,6 +1147,10 @@ class OXCSearchBuilder {
     fbBuilder.addFloat64(4, STOP_CHI2);
     return fbBuilder.offset;
   }
+  int addDensityPulseMultiplierLimit(double? DENSITY_PULSE_MULTIPLIER_LIMIT) {
+    fbBuilder.addFloat64(5, DENSITY_PULSE_MULTIPLIER_LIMIT);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1122,6 +1163,7 @@ class OXCSearchObjectBuilder extends fb.ObjectBuilder {
   final int? _VALUES_PER_QUANTITY;
   final double? _SHRINK;
   final double? _STOP_CHI2;
+  final double? _DENSITY_PULSE_MULTIPLIER_LIMIT;
 
   OXCSearchObjectBuilder({
     oxcSearchKind? KIND,
@@ -1132,22 +1174,26 @@ class OXCSearchObjectBuilder extends fb.ObjectBuilder {
     double? SHRINK,
     double? STOP_CHI2,
     double? stopChi2,
+    double? DENSITY_PULSE_MULTIPLIER_LIMIT,
+    double? densityPulseMultiplierLimit,
   })
       : _KIND = KIND,
         _ROUND_LIMIT = roundLimit ?? ROUND_LIMIT,
         _VALUES_PER_QUANTITY = valuesPerQuantity ?? VALUES_PER_QUANTITY,
         _SHRINK = SHRINK,
-        _STOP_CHI2 = stopChi2 ?? STOP_CHI2;
+        _STOP_CHI2 = stopChi2 ?? STOP_CHI2,
+        _DENSITY_PULSE_MULTIPLIER_LIMIT = densityPulseMultiplierLimit ?? DENSITY_PULSE_MULTIPLIER_LIMIT;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
-    fbBuilder.startTable(5);
+    fbBuilder.startTable(6);
     fbBuilder.addUint8(0, _KIND?.value);
     fbBuilder.addUint32(1, _ROUND_LIMIT);
     fbBuilder.addUint32(2, _VALUES_PER_QUANTITY);
     fbBuilder.addFloat64(3, _SHRINK);
     fbBuilder.addFloat64(4, _STOP_CHI2);
+    fbBuilder.addFloat64(5, _DENSITY_PULSE_MULTIPLIER_LIMIT);
     return fbBuilder.endTable();
   }
 
@@ -1310,6 +1356,197 @@ class OXCErrorModelObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  How well the orbit record fits the states it was made from, by the
+///  statistics it carries (OCMFitStatistics of $OCM), against the errors stated
+///  for this comparison: the observations' covariances, the two model sigmas and
+///  the error model's rest covariance.
+class OXCStartFit {
+  OXCStartFit._(this._bc, this._bcOffset);
+  factory OXCStartFit(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<OXCStartFit> reader = _OXCStartFitReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  States fitted, and parameters solved for.
+  int get STATE_COUNT => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 4, 0);
+  int get stateCount => STATE_COUNT;
+  int get PARAMETER_COUNT => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 6, 0);
+  int get parameterCount => PARAMETER_COUNT;
+  ///  The record says its fit converged.
+  bool get CONVERGED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 8, false);
+  ///  RMS of the fit's radial, in-track and cross-track position residuals, km.
+  double get RMS_RADIAL_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get rmsRadialKm => RMS_RADIAL_KM;
+  double get RMS_IN_TRACK_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get rmsInTrackKm => RMS_IN_TRACK_KM;
+  double get RMS_CROSS_TRACK_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get rmsCrossTrackKm => RMS_CROSS_TRACK_KM;
+  ///  The stated 1-sigma errors along the same axes, km.
+  double get STATED_RADIAL_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+  double get statedRadialKm => STATED_RADIAL_KM;
+  double get STATED_IN_TRACK_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get statedInTrackKm => STATED_IN_TRACK_KM;
+  double get STATED_CROSS_TRACK_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
+  double get statedCrossTrackKm => STATED_CROSS_TRACK_KM;
+  ///  STATE_COUNT times the sum of (RMS / stated error) squared.
+  double get CHI2 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 22, double.nan);
+  ///  Probability of a chi-square at least this large when the stated errors are
+  ///  right, with 3 STATE_COUNT less PARAMETER_COUNT degrees of freedom. Under
+  ///  MINIMUM_FIT_TAIL the outcome is POOR_START_SET.
+  double get UPPER_TAIL => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 24, double.nan);
+  double get upperTail => UPPER_TAIL;
+
+  @override
+  String toString() {
+    return 'OXCStartFit{stateCount: ${stateCount}, parameterCount: ${parameterCount}, CONVERGED: ${CONVERGED}, rmsRadialKm: ${rmsRadialKm}, rmsInTrackKm: ${rmsInTrackKm}, rmsCrossTrackKm: ${rmsCrossTrackKm}, statedRadialKm: ${statedRadialKm}, statedInTrackKm: ${statedInTrackKm}, statedCrossTrackKm: ${statedCrossTrackKm}, CHI2: ${CHI2}, upperTail: ${upperTail}}';
+  }
+}
+
+class _OXCStartFitReader extends fb.TableReader<OXCStartFit> {
+  const _OXCStartFitReader();
+
+  @override
+  OXCStartFit createObject(fb.BufferContext bc, int offset) =>
+    OXCStartFit._(bc, offset);
+}
+
+class OXCStartFitBuilder {
+  OXCStartFitBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(11);
+  }
+
+  int addStateCount(int? STATE_COUNT) {
+    fbBuilder.addUint32(0, STATE_COUNT);
+    return fbBuilder.offset;
+  }
+  int addParameterCount(int? PARAMETER_COUNT) {
+    fbBuilder.addUint32(1, PARAMETER_COUNT);
+    return fbBuilder.offset;
+  }
+  int addConverged(bool? CONVERGED) {
+    fbBuilder.addBool(2, CONVERGED);
+    return fbBuilder.offset;
+  }
+  int addRmsRadialKm(double? RMS_RADIAL_KM) {
+    fbBuilder.addFloat64(3, RMS_RADIAL_KM);
+    return fbBuilder.offset;
+  }
+  int addRmsInTrackKm(double? RMS_IN_TRACK_KM) {
+    fbBuilder.addFloat64(4, RMS_IN_TRACK_KM);
+    return fbBuilder.offset;
+  }
+  int addRmsCrossTrackKm(double? RMS_CROSS_TRACK_KM) {
+    fbBuilder.addFloat64(5, RMS_CROSS_TRACK_KM);
+    return fbBuilder.offset;
+  }
+  int addStatedRadialKm(double? STATED_RADIAL_KM) {
+    fbBuilder.addFloat64(6, STATED_RADIAL_KM);
+    return fbBuilder.offset;
+  }
+  int addStatedInTrackKm(double? STATED_IN_TRACK_KM) {
+    fbBuilder.addFloat64(7, STATED_IN_TRACK_KM);
+    return fbBuilder.offset;
+  }
+  int addStatedCrossTrackKm(double? STATED_CROSS_TRACK_KM) {
+    fbBuilder.addFloat64(8, STATED_CROSS_TRACK_KM);
+    return fbBuilder.offset;
+  }
+  int addChi2(double? CHI2) {
+    fbBuilder.addFloat64(9, CHI2);
+    return fbBuilder.offset;
+  }
+  int addUpperTail(double? UPPER_TAIL) {
+    fbBuilder.addFloat64(10, UPPER_TAIL);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class OXCStartFitObjectBuilder extends fb.ObjectBuilder {
+  final int? _STATE_COUNT;
+  final int? _PARAMETER_COUNT;
+  final bool? _CONVERGED;
+  final double? _RMS_RADIAL_KM;
+  final double? _RMS_IN_TRACK_KM;
+  final double? _RMS_CROSS_TRACK_KM;
+  final double? _STATED_RADIAL_KM;
+  final double? _STATED_IN_TRACK_KM;
+  final double? _STATED_CROSS_TRACK_KM;
+  final double? _CHI2;
+  final double? _UPPER_TAIL;
+
+  OXCStartFitObjectBuilder({
+    int? STATE_COUNT,
+    int? stateCount,
+    int? PARAMETER_COUNT,
+    int? parameterCount,
+    bool? CONVERGED,
+    double? RMS_RADIAL_KM,
+    double? rmsRadialKm,
+    double? RMS_IN_TRACK_KM,
+    double? rmsInTrackKm,
+    double? RMS_CROSS_TRACK_KM,
+    double? rmsCrossTrackKm,
+    double? STATED_RADIAL_KM,
+    double? statedRadialKm,
+    double? STATED_IN_TRACK_KM,
+    double? statedInTrackKm,
+    double? STATED_CROSS_TRACK_KM,
+    double? statedCrossTrackKm,
+    double? CHI2,
+    double? UPPER_TAIL,
+    double? upperTail,
+  })
+      : _STATE_COUNT = stateCount ?? STATE_COUNT,
+        _PARAMETER_COUNT = parameterCount ?? PARAMETER_COUNT,
+        _CONVERGED = CONVERGED,
+        _RMS_RADIAL_KM = rmsRadialKm ?? RMS_RADIAL_KM,
+        _RMS_IN_TRACK_KM = rmsInTrackKm ?? RMS_IN_TRACK_KM,
+        _RMS_CROSS_TRACK_KM = rmsCrossTrackKm ?? RMS_CROSS_TRACK_KM,
+        _STATED_RADIAL_KM = statedRadialKm ?? STATED_RADIAL_KM,
+        _STATED_IN_TRACK_KM = statedInTrackKm ?? STATED_IN_TRACK_KM,
+        _STATED_CROSS_TRACK_KM = statedCrossTrackKm ?? STATED_CROSS_TRACK_KM,
+        _CHI2 = CHI2,
+        _UPPER_TAIL = upperTail ?? UPPER_TAIL;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    fbBuilder.startTable(11);
+    fbBuilder.addUint32(0, _STATE_COUNT);
+    fbBuilder.addUint32(1, _PARAMETER_COUNT);
+    fbBuilder.addBool(2, _CONVERGED);
+    fbBuilder.addFloat64(3, _RMS_RADIAL_KM);
+    fbBuilder.addFloat64(4, _RMS_IN_TRACK_KM);
+    fbBuilder.addFloat64(5, _RMS_CROSS_TRACK_KM);
+    fbBuilder.addFloat64(6, _STATED_RADIAL_KM);
+    fbBuilder.addFloat64(7, _STATED_IN_TRACK_KM);
+    fbBuilder.addFloat64(8, _STATED_CROSS_TRACK_KM);
+    fbBuilder.addFloat64(9, _CHI2);
+    fbBuilder.addFloat64(10, _UPPER_TAIL);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  The comparison of a set of explanations.
 class OXCComparison {
   OXCComparison._(this._bc, this._bcOffset);
@@ -1392,10 +1629,19 @@ class OXCComparison {
   ///  ones, in the order of CANDIDATES.
   List<String>? get FLY_NEXT => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 56);
   List<String>? get flyNext => FLY_NEXT;
+  ///  EXPLANATION_IDs the producer can compare and did not. OUTCOME says
+  ///  nothing about them. Empty when all were compared, and when the predictions
+  ///  were supplied.
+  List<String>? get NOT_COMPARED => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 58);
+  List<String>? get notCompared => NOT_COMPARED;
+  ///  Absent when the orbit record carries no fit statistics: its quality is
+  ///  then unknown.
+  OXCStartFit? get START_FIT => OXCStartFit.reader.vTableGetNullable(_bc, _bcOffset, 60);
+  OXCStartFit? get startFit => START_FIT;
 
   @override
   String toString() {
-    return 'OXCComparison{runStatus: ${runStatus}, OUTCOME: ${OUTCOME}, selectedId: ${selectedId}, fitMarginBic: ${fitMarginBic}, minBicMargin: ${minBicMargin}, minimumFitTail: ${minimumFitTail}, modelSigmaPositionKm: ${modelSigmaPositionKm}, modelSigmaVelocityKmS: ${modelSigmaVelocityKmS}, noradCatId: ${noradCatId}, objectId: ${objectId}, objectName: ${objectName}, decisionTime: ${decisionTime}, fitStart: ${fitStart}, fitStop: ${fitStop}, holdoutStart: ${holdoutStart}, holdoutStop: ${holdoutStop}, referenceFrame: ${referenceFrame}, baseEpoch: ${baseEpoch}, fitRanking: ${fitRanking}, holdoutRanking: ${holdoutRanking}, SCORES: ${SCORES}, CANDIDATES: ${CANDIDATES}, INPUTS: ${INPUTS}, nonClaims: ${nonClaims}, errorModel: ${errorModel}, SEARCH: ${SEARCH}, flyNext: ${flyNext}}';
+    return 'OXCComparison{runStatus: ${runStatus}, OUTCOME: ${OUTCOME}, selectedId: ${selectedId}, fitMarginBic: ${fitMarginBic}, minBicMargin: ${minBicMargin}, minimumFitTail: ${minimumFitTail}, modelSigmaPositionKm: ${modelSigmaPositionKm}, modelSigmaVelocityKmS: ${modelSigmaVelocityKmS}, noradCatId: ${noradCatId}, objectId: ${objectId}, objectName: ${objectName}, decisionTime: ${decisionTime}, fitStart: ${fitStart}, fitStop: ${fitStop}, holdoutStart: ${holdoutStart}, holdoutStop: ${holdoutStop}, referenceFrame: ${referenceFrame}, baseEpoch: ${baseEpoch}, fitRanking: ${fitRanking}, holdoutRanking: ${holdoutRanking}, SCORES: ${SCORES}, CANDIDATES: ${CANDIDATES}, INPUTS: ${INPUTS}, nonClaims: ${nonClaims}, errorModel: ${errorModel}, SEARCH: ${SEARCH}, flyNext: ${flyNext}, notCompared: ${notCompared}, startFit: ${startFit}}';
   }
 }
 
@@ -1413,7 +1659,7 @@ class OXCComparisonBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(27);
+    fbBuilder.startTable(29);
   }
 
   int addRunStatus(oxcRunStatus? RUN_STATUS) {
@@ -1524,6 +1770,14 @@ class OXCComparisonBuilder {
     fbBuilder.addOffset(26, offset);
     return fbBuilder.offset;
   }
+  int addNotComparedOffset(int? offset) {
+    fbBuilder.addOffset(27, offset);
+    return fbBuilder.offset;
+  }
+  int addStartFitOffset(int? offset) {
+    fbBuilder.addOffset(28, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1558,6 +1812,8 @@ class OXCComparisonObjectBuilder extends fb.ObjectBuilder {
   final OXCErrorModelObjectBuilder? _ERROR_MODEL;
   final OXCSearchObjectBuilder? _SEARCH;
   final List<String>? _FLY_NEXT;
+  final List<String>? _NOT_COMPARED;
+  final OXCStartFitObjectBuilder? _START_FIT;
 
   OXCComparisonObjectBuilder({
     oxcRunStatus? RUN_STATUS,
@@ -1609,6 +1865,10 @@ class OXCComparisonObjectBuilder extends fb.ObjectBuilder {
     OXCSearchObjectBuilder? SEARCH,
     List<String>? FLY_NEXT,
     List<String>? flyNext,
+    List<String>? NOT_COMPARED,
+    List<String>? notCompared,
+    OXCStartFitObjectBuilder? START_FIT,
+    OXCStartFitObjectBuilder? startFit,
   })
       : _RUN_STATUS = runStatus ?? RUN_STATUS,
         _OUTCOME = OUTCOME,
@@ -1636,7 +1896,9 @@ class OXCComparisonObjectBuilder extends fb.ObjectBuilder {
         _NON_CLAIMS = nonClaims ?? NON_CLAIMS,
         _ERROR_MODEL = errorModel ?? ERROR_MODEL,
         _SEARCH = SEARCH,
-        _FLY_NEXT = flyNext ?? FLY_NEXT;
+        _FLY_NEXT = flyNext ?? FLY_NEXT,
+        _NOT_COMPARED = notCompared ?? NOT_COMPARED,
+        _START_FIT = startFit ?? START_FIT;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1676,7 +1938,10 @@ class OXCComparisonObjectBuilder extends fb.ObjectBuilder {
     final int? SEARCHOffset = _SEARCH?.getOrCreateOffset(fbBuilder);
     final int? FLY_NEXTOffset = _FLY_NEXT == null ? null
         : fbBuilder.writeList(_FLY_NEXT!.map(fbBuilder.writeString).toList());
-    fbBuilder.startTable(27);
+    final int? NOT_COMPAREDOffset = _NOT_COMPARED == null ? null
+        : fbBuilder.writeList(_NOT_COMPARED!.map(fbBuilder.writeString).toList());
+    final int? START_FITOffset = _START_FIT?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(29);
     fbBuilder.addUint8(0, _RUN_STATUS?.value);
     fbBuilder.addUint8(1, _OUTCOME?.value);
     fbBuilder.addOffset(2, SELECTED_IDOffset);
@@ -1704,6 +1969,8 @@ class OXCComparisonObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(24, ERROR_MODELOffset);
     fbBuilder.addOffset(25, SEARCHOffset);
     fbBuilder.addOffset(26, FLY_NEXTOffset);
+    fbBuilder.addOffset(27, NOT_COMPAREDOffset);
+    fbBuilder.addOffset(28, START_FITOffset);
     return fbBuilder.endTable();
   }
 

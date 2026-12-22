@@ -47,14 +47,22 @@ public final class OXCSearch extends com.google.flatbuffers.Table {
    * worse than the best by this or more.
    */
   public double STOP_CHI2() { int o = __offset(12); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Largest density factor a pulse may have at its peak; NaN when no pulse
+   * was compared. Without a limit a short enough pulse flies nearly the orbit
+   * of any velocity change against the motion.
+   */
+  public double DENSITY_PULSE_MULTIPLIER_LIMIT() { int o = __offset(14); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
   public static int createOXCSearch(FlatBufferBuilder builder,
       int KIND,
       long ROUND_LIMIT,
       long VALUES_PER_QUANTITY,
       double SHRINK,
-      double STOP_CHI2) {
-    builder.startTable(5);
+      double STOP_CHI2,
+      double DENSITY_PULSE_MULTIPLIER_LIMIT) {
+    builder.startTable(6);
+    OXCSearch.addDensityPulseMultiplierLimit(builder, DENSITY_PULSE_MULTIPLIER_LIMIT);
     OXCSearch.addStopChi2(builder, STOP_CHI2);
     OXCSearch.addShrink(builder, SHRINK);
     OXCSearch.addValuesPerQuantity(builder, VALUES_PER_QUANTITY);
@@ -63,12 +71,13 @@ public final class OXCSearch extends com.google.flatbuffers.Table {
     return OXCSearch.endOXCSearch(builder);
   }
 
-  public static void startOXCSearch(FlatBufferBuilder builder) { builder.startTable(5); }
+  public static void startOXCSearch(FlatBufferBuilder builder) { builder.startTable(6); }
   public static void addKind(FlatBufferBuilder builder, int KIND) { builder.addByte(0, (byte) KIND, (byte) 0); }
   public static void addRoundLimit(FlatBufferBuilder builder, long ROUND_LIMIT) { builder.addInt(1, (int) ROUND_LIMIT, (int) 0L); }
   public static void addValuesPerQuantity(FlatBufferBuilder builder, long VALUES_PER_QUANTITY) { builder.addInt(2, (int) VALUES_PER_QUANTITY, (int) 0L); }
   public static void addShrink(FlatBufferBuilder builder, double SHRINK) { builder.addDouble(3, SHRINK, Double.NaN); }
   public static void addStopChi2(FlatBufferBuilder builder, double STOP_CHI2) { builder.addDouble(4, STOP_CHI2, Double.NaN); }
+  public static void addDensityPulseMultiplierLimit(FlatBufferBuilder builder, double DENSITY_PULSE_MULTIPLIER_LIMIT) { builder.addDouble(5, DENSITY_PULSE_MULTIPLIER_LIMIT, Double.NaN); }
   public static int endOXCSearch(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

@@ -17,7 +17,8 @@ public struct OXCParameters : IFlatbufferObject
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
   public OXCParameters __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
-  /// Factor on the atmospheric density, dimensionless.
+  /// Factor on the atmospheric density, dimensionless; of a pulse, at its
+  /// peak.
   public double DENSITY_MULTIPLIER { get { int o = __p.__offset(4); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
   /// Factor on the effective drag area, dimensionless.
   public double AREA_MULTIPLIER { get { int o = __p.__offset(6); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
@@ -59,6 +60,17 @@ public struct OXCParameters : IFlatbufferObject
   public ArraySegment<byte>? GetTHRUST_STOPBytes() { return __p.__vector_as_arraysegment(20); }
 #endif
   public byte[] GetTHRUST_STOPArray() { return __p.__vector_as_array<byte>(20); }
+  /// Time of a density pulse's peak.
+  public string PEAK_TIME { get { int o = __p.__offset(22); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetPEAK_TIMEBytes() { return __p.__vector_as_span<byte>(22, 1); }
+#else
+  public ArraySegment<byte>? GetPEAK_TIMEBytes() { return __p.__vector_as_arraysegment(22); }
+#endif
+  public byte[] GetPEAK_TIMEArray() { return __p.__vector_as_array<byte>(22); }
+  /// Length of a density pulse, s: from its onset until a quarter of the
+  /// peak's change is left. NaN for a pulse without end, a constant factor.
+  public double PULSE_LENGTH_S { get { int o = __p.__offset(24); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<OXCParameters> CreateOXCParameters(FlatBufferBuilder builder,
       double DENSITY_MULTIPLIER = Double.NaN,
@@ -69,12 +81,16 @@ public struct OXCParameters : IFlatbufferObject
       StringOffset EVENT_TIMEOffset = default(StringOffset),
       double ACCELERATION_M_S2 = Double.NaN,
       StringOffset THRUST_STARTOffset = default(StringOffset),
-      StringOffset THRUST_STOPOffset = default(StringOffset)) {
-    builder.StartTable(9);
+      StringOffset THRUST_STOPOffset = default(StringOffset),
+      StringOffset PEAK_TIMEOffset = default(StringOffset),
+      double PULSE_LENGTH_S = Double.NaN) {
+    builder.StartTable(11);
+    OXCParameters.AddPULSE_LENGTH_S(builder, PULSE_LENGTH_S);
     OXCParameters.AddACCELERATION_M_S2(builder, ACCELERATION_M_S2);
     OXCParameters.AddDELTA_V_M_S(builder, DELTA_V_M_S);
     OXCParameters.AddAREA_MULTIPLIER(builder, AREA_MULTIPLIER);
     OXCParameters.AddDENSITY_MULTIPLIER(builder, DENSITY_MULTIPLIER);
+    OXCParameters.AddPEAK_TIME(builder, PEAK_TIMEOffset);
     OXCParameters.AddTHRUST_STOP(builder, THRUST_STOPOffset);
     OXCParameters.AddTHRUST_START(builder, THRUST_STARTOffset);
     OXCParameters.AddEVENT_TIME(builder, EVENT_TIMEOffset);
@@ -83,7 +99,7 @@ public struct OXCParameters : IFlatbufferObject
     return OXCParameters.EndOXCParameters(builder);
   }
 
-  public static void StartOXCParameters(FlatBufferBuilder builder) { builder.StartTable(9); }
+  public static void StartOXCParameters(FlatBufferBuilder builder) { builder.StartTable(11); }
   public static void AddDENSITY_MULTIPLIER(FlatBufferBuilder builder, double DENSITY_MULTIPLIER) { builder.AddDouble(0, DENSITY_MULTIPLIER, Double.NaN); }
   public static void AddAREA_MULTIPLIER(FlatBufferBuilder builder, double AREA_MULTIPLIER) { builder.AddDouble(1, AREA_MULTIPLIER, Double.NaN); }
   public static void AddCHANGE_TIME(FlatBufferBuilder builder, StringOffset CHANGE_TIMEOffset) { builder.AddOffset(2, CHANGE_TIMEOffset.Value, 0); }
@@ -93,6 +109,8 @@ public struct OXCParameters : IFlatbufferObject
   public static void AddACCELERATION_M_S2(FlatBufferBuilder builder, double ACCELERATION_M_S2) { builder.AddDouble(6, ACCELERATION_M_S2, Double.NaN); }
   public static void AddTHRUST_START(FlatBufferBuilder builder, StringOffset THRUST_STARTOffset) { builder.AddOffset(7, THRUST_STARTOffset.Value, 0); }
   public static void AddTHRUST_STOP(FlatBufferBuilder builder, StringOffset THRUST_STOPOffset) { builder.AddOffset(8, THRUST_STOPOffset.Value, 0); }
+  public static void AddPEAK_TIME(FlatBufferBuilder builder, StringOffset PEAK_TIMEOffset) { builder.AddOffset(9, PEAK_TIMEOffset.Value, 0); }
+  public static void AddPULSE_LENGTH_S(FlatBufferBuilder builder, double PULSE_LENGTH_S) { builder.AddDouble(10, PULSE_LENGTH_S, Double.NaN); }
   public static Offset<OXCParameters> EndOXCParameters(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<OXCParameters>(o);
@@ -112,6 +130,8 @@ public struct OXCParameters : IFlatbufferObject
     _o.ACCELERATION_M_S2 = this.ACCELERATION_M_S2;
     _o.THRUST_START = this.THRUST_START;
     _o.THRUST_STOP = this.THRUST_STOP;
+    _o.PEAK_TIME = this.PEAK_TIME;
+    _o.PULSE_LENGTH_S = this.PULSE_LENGTH_S;
   }
   public static Offset<OXCParameters> Pack(FlatBufferBuilder builder, OXCParametersT _o) {
     if (_o == null) return default(Offset<OXCParameters>);
@@ -119,6 +139,7 @@ public struct OXCParameters : IFlatbufferObject
     var _EVENT_TIME = _o.EVENT_TIME == null ? default(StringOffset) : builder.CreateString(_o.EVENT_TIME);
     var _THRUST_START = _o.THRUST_START == null ? default(StringOffset) : builder.CreateString(_o.THRUST_START);
     var _THRUST_STOP = _o.THRUST_STOP == null ? default(StringOffset) : builder.CreateString(_o.THRUST_STOP);
+    var _PEAK_TIME = _o.PEAK_TIME == null ? default(StringOffset) : builder.CreateString(_o.PEAK_TIME);
     return CreateOXCParameters(
       builder,
       _o.DENSITY_MULTIPLIER,
@@ -129,7 +150,9 @@ public struct OXCParameters : IFlatbufferObject
       _EVENT_TIME,
       _o.ACCELERATION_M_S2,
       _THRUST_START,
-      _THRUST_STOP);
+      _THRUST_STOP,
+      _PEAK_TIME,
+      _o.PULSE_LENGTH_S);
   }
 }
 
@@ -144,6 +167,8 @@ public class OXCParametersT
   public double ACCELERATION_M_S2 { get; set; }
   public string THRUST_START { get; set; }
   public string THRUST_STOP { get; set; }
+  public string PEAK_TIME { get; set; }
+  public double PULSE_LENGTH_S { get; set; }
 
   public OXCParametersT() {
     this.DENSITY_MULTIPLIER = Double.NaN;
@@ -155,6 +180,8 @@ public class OXCParametersT
     this.ACCELERATION_M_S2 = Double.NaN;
     this.THRUST_START = null;
     this.THRUST_STOP = null;
+    this.PEAK_TIME = null;
+    this.PULSE_LENGTH_S = Double.NaN;
   }
 }
 
@@ -173,6 +200,8 @@ static public class OXCParametersVerify
       && verifier.VerifyField(tablePos, 16 /*ACCELERATION_M_S2*/, 8 /*double*/, 8, false)
       && verifier.VerifyString(tablePos, 18 /*THRUST_START*/, false)
       && verifier.VerifyString(tablePos, 20 /*THRUST_STOP*/, false)
+      && verifier.VerifyString(tablePos, 22 /*PEAK_TIME*/, false)
+      && verifier.VerifyField(tablePos, 24 /*PULSE_LENGTH_S*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -5,16 +5,16 @@
  * Description
  * Which physical explanation of an orbit change predicts the object's later
  * orbit? Each explanation (nothing changed, a density error, a density ramp,
- * a drag-area change, one impulse, sustained thrust, or a trajectory supplied
- * from elsewhere) is fitted on the epochs up to a decision time only. Its
+ * a density pulse, a drag-area change, one impulse, sustained thrust, or a
+ * trajectory supplied from elsewhere) is fitted on the epochs up to a decision time only. Its
  * forecast is then fixed and scored on the later epochs, the holdout, which
  * never changes the ranking.
  *
  * The ranking is by BIC on the fit arc: chi-square plus the parameter count
  * times the natural log of the number of fitted values. The outcome is one of
- * three: one explanation is resolved within the set compared, the best two
- * are too close to separate, or the best one does not fit. No outcome states
- * an operator's intent.
+ * four: one explanation is resolved within the set compared, the best two are
+ * too close to separate, the best one does not fit, or the orbit record they
+ * all start from is itself a bad fit. No outcome states an operator's intent.
  *
  * The same record carries the other likelihood scores of the comparison: a
  * weighted set of predictive draws scored against one observed vector (a
@@ -63,8 +63,13 @@ public final class oxcMechanism {
    * A constant acceleration over a finite window.
    */
   public static final int SUSTAINED_THRUST = 6;
+  /**
+   * The atmospheric density rises to a factor and falls back, as in a
+   * geomagnetic storm. Not part of ORBINT.
+   */
+  public static final int DENSITY_PULSE = 7;
 
-  public static final String[] names = { "OTHER", "PASSIVE", "DENSITY_ERROR", "DENSITY_RAMP", "DRAG_AREA_RAMP", "IMPULSIVE", "SUSTAINED_THRUST", };
+  public static final String[] names = { "OTHER", "PASSIVE", "DENSITY_ERROR", "DENSITY_RAMP", "DRAG_AREA_RAMP", "IMPULSIVE", "SUSTAINED_THRUST", "DENSITY_PULSE", };
 
   public static String name(int e) { return names[e]; }
 }

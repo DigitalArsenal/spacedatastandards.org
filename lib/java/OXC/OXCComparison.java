@@ -149,6 +149,21 @@ public final class OXCComparison extends com.google.flatbuffers.Table {
   public int FLY_NEXTLength() { int o = __offset(56); return o != 0 ? __vector_len(o) : 0; }
   public StringVector flyNextVector() { return flyNextVector(new StringVector()); }
   public StringVector flyNextVector(StringVector obj) { int o = __offset(56); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * EXPLANATION_IDs the producer can compare and did not. OUTCOME says
+   * nothing about them. Empty when all were compared, and when the predictions
+   * were supplied.
+   */
+  public String NOT_COMPARED(int j) { int o = __offset(58); return o != 0 ? __string(__vector(o) + j * 4) : null; }
+  public int NOT_COMPAREDLength() { int o = __offset(58); return o != 0 ? __vector_len(o) : 0; }
+  public StringVector notComparedVector() { return notComparedVector(new StringVector()); }
+  public StringVector notComparedVector(StringVector obj) { int o = __offset(58); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Absent when the orbit record carries no fit statistics: its quality is
+   * then unknown.
+   */
+  public OXCStartFit START_FIT() { return START_FIT(new OXCStartFit()); }
+  public OXCStartFit START_FIT(OXCStartFit obj) { int o = __offset(60); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createOXCComparison(FlatBufferBuilder builder,
       int RUN_STATUS,
@@ -177,13 +192,17 @@ public final class OXCComparison extends com.google.flatbuffers.Table {
       int NON_CLAIMSOffset,
       int ERROR_MODELOffset,
       int SEARCHOffset,
-      int FLY_NEXTOffset) {
-    builder.startTable(27);
+      int FLY_NEXTOffset,
+      int NOT_COMPAREDOffset,
+      int START_FITOffset) {
+    builder.startTable(29);
     OXCComparison.addModelSigmaVelocityKmS(builder, MODEL_SIGMA_VELOCITY_KM_S);
     OXCComparison.addModelSigmaPositionKm(builder, MODEL_SIGMA_POSITION_KM);
     OXCComparison.addMinimumFitTail(builder, MINIMUM_FIT_TAIL);
     OXCComparison.addMinBicMargin(builder, MIN_BIC_MARGIN);
     OXCComparison.addFitMarginBic(builder, FIT_MARGIN_BIC);
+    OXCComparison.addStartFit(builder, START_FITOffset);
+    OXCComparison.addNotCompared(builder, NOT_COMPAREDOffset);
     OXCComparison.addFlyNext(builder, FLY_NEXTOffset);
     OXCComparison.addSearch(builder, SEARCHOffset);
     OXCComparison.addErrorModel(builder, ERROR_MODELOffset);
@@ -209,7 +228,7 @@ public final class OXCComparison extends com.google.flatbuffers.Table {
     return OXCComparison.endOXCComparison(builder);
   }
 
-  public static void startOXCComparison(FlatBufferBuilder builder) { builder.startTable(27); }
+  public static void startOXCComparison(FlatBufferBuilder builder) { builder.startTable(29); }
   public static void addRunStatus(FlatBufferBuilder builder, int RUN_STATUS) { builder.addByte(0, (byte) RUN_STATUS, (byte) 0); }
   public static void addOutcome(FlatBufferBuilder builder, int OUTCOME) { builder.addByte(1, (byte) OUTCOME, (byte) 0); }
   public static void addSelectedId(FlatBufferBuilder builder, int SELECTED_IDOffset) { builder.addOffset(2, SELECTED_IDOffset, 0); }
@@ -251,6 +270,10 @@ public final class OXCComparison extends com.google.flatbuffers.Table {
   public static void addFlyNext(FlatBufferBuilder builder, int FLY_NEXTOffset) { builder.addOffset(26, FLY_NEXTOffset, 0); }
   public static int createFlyNextVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startFlyNextVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addNotCompared(FlatBufferBuilder builder, int NOT_COMPAREDOffset) { builder.addOffset(27, NOT_COMPAREDOffset, 0); }
+  public static int createNotComparedVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startNotComparedVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addStartFit(FlatBufferBuilder builder, int START_FITOffset) { builder.addOffset(28, START_FITOffset, 0); }
   public static int endOXCComparison(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

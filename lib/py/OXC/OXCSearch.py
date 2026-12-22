@@ -71,8 +71,18 @@ class OXCSearch(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return float('nan')
 
+    # Largest density factor a pulse may have at its peak; NaN when no pulse
+    # was compared. Without a limit a short enough pulse flies nearly the orbit
+    # of any velocity change against the motion.
+    # OXCSearch
+    def DENSITY_PULSE_MULTIPLIER_LIMIT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(14))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def OXCSearchStart(builder):
-    builder.StartObject(5)
+    builder.StartObject(6)
 
 def Start(builder):
     OXCSearchStart(builder)
@@ -107,6 +117,12 @@ def OXCSearchAddSTOP_CHI2(builder, STOP_CHI2):
 def AddSTOP_CHI2(builder, STOP_CHI2):
     OXCSearchAddSTOP_CHI2(builder, STOP_CHI2)
 
+def OXCSearchAddDENSITY_PULSE_MULTIPLIER_LIMIT(builder, DENSITY_PULSE_MULTIPLIER_LIMIT):
+    builder.PrependFloat64Slot(5, DENSITY_PULSE_MULTIPLIER_LIMIT, float('nan'))
+
+def AddDENSITY_PULSE_MULTIPLIER_LIMIT(builder, DENSITY_PULSE_MULTIPLIER_LIMIT):
+    OXCSearchAddDENSITY_PULSE_MULTIPLIER_LIMIT(builder, DENSITY_PULSE_MULTIPLIER_LIMIT)
+
 def OXCSearchEnd(builder):
     return builder.EndObject()
 
@@ -124,12 +140,14 @@ class OXCSearchT(object):
         VALUES_PER_QUANTITY = 0,
         SHRINK = float('nan'),
         STOP_CHI2 = float('nan'),
+        DENSITY_PULSE_MULTIPLIER_LIMIT = float('nan'),
     ):
         self.KIND = KIND  # type: int
         self.ROUND_LIMIT = ROUND_LIMIT  # type: int
         self.VALUES_PER_QUANTITY = VALUES_PER_QUANTITY  # type: int
         self.SHRINK = SHRINK  # type: float
         self.STOP_CHI2 = STOP_CHI2  # type: float
+        self.DENSITY_PULSE_MULTIPLIER_LIMIT = DENSITY_PULSE_MULTIPLIER_LIMIT  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -157,6 +175,7 @@ class OXCSearchT(object):
         self.VALUES_PER_QUANTITY = OXCSearch.VALUES_PER_QUANTITY()
         self.SHRINK = OXCSearch.SHRINK()
         self.STOP_CHI2 = OXCSearch.STOP_CHI2()
+        self.DENSITY_PULSE_MULTIPLIER_LIMIT = OXCSearch.DENSITY_PULSE_MULTIPLIER_LIMIT()
 
     # OXCSearchT
     def Pack(self, builder):
@@ -166,5 +185,6 @@ class OXCSearchT(object):
         OXCSearchAddVALUES_PER_QUANTITY(builder, self.VALUES_PER_QUANTITY)
         OXCSearchAddSHRINK(builder, self.SHRINK)
         OXCSearchAddSTOP_CHI2(builder, self.STOP_CHI2)
+        OXCSearchAddDENSITY_PULSE_MULTIPLIER_LIMIT(builder, self.DENSITY_PULSE_MULTIPLIER_LIMIT)
         OXCSearch = OXCSearchEnd(builder)
         return OXCSearch

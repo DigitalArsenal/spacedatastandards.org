@@ -8,6 +8,7 @@ import { OXCCandidate, OXCCandidateT } from './OXCCandidate.js';
 import { OXCErrorModel, OXCErrorModelT } from './OXCErrorModel.js';
 import { OXCExplanationScore, OXCExplanationScoreT } from './OXCExplanationScore.js';
 import { OXCSearch, OXCSearchT } from './OXCSearch.js';
+import { OXCStartFit, OXCStartFitT } from './OXCStartFit.js';
 import { RFM, RFMT } from './RFM.js';
 import { XRCArtifact, XRCArtifactT } from './XRCArtifact.js';
 import { oxcOutcome } from './oxcOutcome.js';
@@ -281,8 +282,34 @@ flyNextLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * EXPLANATION_IDs the producer can compare and did not. OUTCOME says
+ * nothing about them. Empty when all were compared, and when the predictions
+ * were supplied.
+ */
+NOT_COMPARED(index: number):string
+NOT_COMPARED(index: number,optionalEncoding:flatbuffers.Encoding):string|Uint8Array
+NOT_COMPARED(index: number,optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 58);
+  return offset ? this.bb!.__string(this.bb!.__vector(this.bb_pos + offset) + index * 4, optionalEncoding) : null;
+}
+
+notComparedLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 58);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Absent when the orbit record carries no fit statistics: its quality is
+ * then unknown.
+ */
+START_FIT(obj?:OXCStartFit):OXCStartFit|null {
+  const offset = this.bb!.__offset(this.bb_pos, 60);
+  return offset ? (obj || new OXCStartFit()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startOXCComparison(builder:flatbuffers.Builder) {
-  builder.startObject(27);
+  builder.startObject(29);
 }
 
 static addRunStatus(builder:flatbuffers.Builder, RUN_STATUS:oxcRunStatus) {
@@ -477,6 +504,26 @@ static startFlyNextVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addNotCompared(builder:flatbuffers.Builder, NOT_COMPAREDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(27, NOT_COMPAREDOffset, 0);
+}
+
+static createNotComparedVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startNotComparedVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addStartFit(builder:flatbuffers.Builder, START_FITOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(28, START_FITOffset, 0);
+}
+
 static endOXCComparison(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -511,7 +558,9 @@ unpack(): OXCComparisonT {
     this.bb!.createScalarList<string>(this.NON_CLAIMS.bind(this), this.nonClaimsLength()),
     (this.ERROR_MODEL() !== null ? this.ERROR_MODEL()!.unpack() : null),
     (this.SEARCH() !== null ? this.SEARCH()!.unpack() : null),
-    this.bb!.createScalarList<string>(this.FLY_NEXT.bind(this), this.flyNextLength())
+    this.bb!.createScalarList<string>(this.FLY_NEXT.bind(this), this.flyNextLength()),
+    this.bb!.createScalarList<string>(this.NOT_COMPARED.bind(this), this.notComparedLength()),
+    (this.START_FIT() !== null ? this.START_FIT()!.unpack() : null)
   );
 }
 
@@ -544,6 +593,8 @@ unpackTo(_o: OXCComparisonT): void {
   _o.ERROR_MODEL = (this.ERROR_MODEL() !== null ? this.ERROR_MODEL()!.unpack() : null);
   _o.SEARCH = (this.SEARCH() !== null ? this.SEARCH()!.unpack() : null);
   _o.FLY_NEXT = this.bb!.createScalarList<string>(this.FLY_NEXT.bind(this), this.flyNextLength());
+  _o.NOT_COMPARED = this.bb!.createScalarList<string>(this.NOT_COMPARED.bind(this), this.notComparedLength());
+  _o.START_FIT = (this.START_FIT() !== null ? this.START_FIT()!.unpack() : null);
 }
 }
 
@@ -575,7 +626,9 @@ constructor(
   public NON_CLAIMS: (string)[] = [],
   public ERROR_MODEL: OXCErrorModelT|null = null,
   public SEARCH: OXCSearchT|null = null,
-  public FLY_NEXT: (string)[] = []
+  public FLY_NEXT: (string)[] = [],
+  public NOT_COMPARED: (string)[] = [],
+  public START_FIT: OXCStartFitT|null = null
 ){}
 
 
@@ -599,6 +652,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const ERROR_MODEL = (this.ERROR_MODEL !== null ? this.ERROR_MODEL!.pack(builder) : 0);
   const SEARCH = (this.SEARCH !== null ? this.SEARCH!.pack(builder) : 0);
   const FLY_NEXT = OXCComparison.createFlyNextVector(builder, builder.createObjectOffsetList(this.FLY_NEXT));
+  const NOT_COMPARED = OXCComparison.createNotComparedVector(builder, builder.createObjectOffsetList(this.NOT_COMPARED));
+  const START_FIT = (this.START_FIT !== null ? this.START_FIT!.pack(builder) : 0);
 
   OXCComparison.startOXCComparison(builder);
   OXCComparison.addRunStatus(builder, this.RUN_STATUS);
@@ -628,6 +683,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   OXCComparison.addErrorModel(builder, ERROR_MODEL);
   OXCComparison.addSearch(builder, SEARCH);
   OXCComparison.addFlyNext(builder, FLY_NEXT);
+  OXCComparison.addNotCompared(builder, NOT_COMPARED);
+  OXCComparison.addStartFit(builder, START_FIT);
 
   return OXCComparison.endOXCComparison(builder);
 }

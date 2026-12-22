@@ -595,8 +595,60 @@ func (rcv *OXCComparison) FlyNextLength() int {
 /// CANDIDATE_IDs to fly next, in order. Empty unless RUN_STATUS is
 /// NEEDS_PROPAGATION. Their trajectories are returned after all earlier
 /// ones, in the order of CANDIDATES.
+/// EXPLANATION_IDs the producer can compare and did not. OUTCOME says
+/// nothing about them. Empty when all were compared, and when the predictions
+/// were supplied.
+func (rcv *OXCComparison) NOT_COMPARED(j int) []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(58))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.ByteVector(a + flatbuffers.UOffsetT(j*4))
+	}
+	return nil
+}
+
+func (rcv *OXCComparison) NotCompared(j int) []byte {
+	return rcv.NOT_COMPARED(j)
+}
+
+func (rcv *OXCComparison) NOT_COMPAREDLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(58))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *OXCComparison) NotComparedLength() int {
+	return rcv.NOT_COMPAREDLength()
+}
+
+/// EXPLANATION_IDs the producer can compare and did not. OUTCOME says
+/// nothing about them. Empty when all were compared, and when the predictions
+/// were supplied.
+/// Absent when the orbit record carries no fit statistics: its quality is
+/// then unknown.
+func (rcv *OXCComparison) START_FIT(obj *OXCStartFit) *OXCStartFit {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(60))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(OXCStartFit)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *OXCComparison) StartFit(obj *OXCStartFit) *OXCStartFit {
+	return rcv.START_FIT(obj)
+}
+
+/// Absent when the orbit record carries no fit statistics: its quality is
+/// then unknown.
 func OXCComparisonStart(builder *flatbuffers.Builder) {
-	builder.StartObject(27)
+	builder.StartObject(29)
 }
 func OXCComparisonAddRUN_STATUS(builder *flatbuffers.Builder, RUN_STATUS oxcRunStatus) {
 	builder.PrependByteSlot(0, byte(RUN_STATUS), 0)
@@ -801,6 +853,24 @@ func OXCComparisonStartFLY_NEXTVector(builder *flatbuffers.Builder, numElems int
 }
 func OXCComparisonStartFlyNextVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return OXCComparisonStartFLY_NEXTVector(builder, numElems)
+}
+func OXCComparisonAddNOT_COMPARED(builder *flatbuffers.Builder, NOT_COMPARED flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(27, flatbuffers.UOffsetT(NOT_COMPARED), 0)
+}
+func OXCComparisonAddNotCompared(builder *flatbuffers.Builder, NOT_COMPARED flatbuffers.UOffsetT) {
+	OXCComparisonAddNOT_COMPARED(builder, NOT_COMPARED)
+}
+func OXCComparisonStartNOT_COMPAREDVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func OXCComparisonStartNotComparedVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return OXCComparisonStartNOT_COMPAREDVector(builder, numElems)
+}
+func OXCComparisonAddSTART_FIT(builder *flatbuffers.Builder, START_FIT flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(28, flatbuffers.UOffsetT(START_FIT), 0)
+}
+func OXCComparisonAddStartFit(builder *flatbuffers.Builder, START_FIT flatbuffers.UOffsetT) {
+	OXCComparisonAddSTART_FIT(builder, START_FIT)
 }
 func OXCComparisonEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -157,8 +157,34 @@ func (rcv *OXCSearch) MutateStopChi2(n float64) bool {
 	return rcv.MutateSTOP_CHI2(n)
 }
 
+/// Largest density factor a pulse may have at its peak; NaN when no pulse
+/// was compared. Without a limit a short enough pulse flies nearly the orbit
+/// of any velocity change against the motion.
+func (rcv *OXCSearch) DENSITY_PULSE_MULTIPLIER_LIMIT() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(14))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *OXCSearch) DensityPulseMultiplierLimit() float64 {
+	return rcv.DENSITY_PULSE_MULTIPLIER_LIMIT()
+}
+
+/// Largest density factor a pulse may have at its peak; NaN when no pulse
+/// was compared. Without a limit a short enough pulse flies nearly the orbit
+/// of any velocity change against the motion.
+func (rcv *OXCSearch) MutateDENSITY_PULSE_MULTIPLIER_LIMIT(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(14, n)
+}
+
+func (rcv *OXCSearch) MutateDensityPulseMultiplierLimit(n float64) bool {
+	return rcv.MutateDENSITY_PULSE_MULTIPLIER_LIMIT(n)
+}
+
 func OXCSearchStart(builder *flatbuffers.Builder) {
-	builder.StartObject(5)
+	builder.StartObject(6)
 }
 func OXCSearchAddKIND(builder *flatbuffers.Builder, KIND oxcSearchKind) {
 	builder.PrependByteSlot(0, byte(KIND), 0)
@@ -189,6 +215,12 @@ func OXCSearchAddSTOP_CHI2(builder *flatbuffers.Builder, STOP_CHI2 float64) {
 }
 func OXCSearchAddStopChi2(builder *flatbuffers.Builder, STOP_CHI2 float64) {
 	OXCSearchAddSTOP_CHI2(builder, STOP_CHI2)
+}
+func OXCSearchAddDENSITY_PULSE_MULTIPLIER_LIMIT(builder *flatbuffers.Builder, DENSITY_PULSE_MULTIPLIER_LIMIT float64) {
+	builder.PrependFloat64Slot(5, DENSITY_PULSE_MULTIPLIER_LIMIT, float64(math.NaN()))
+}
+func OXCSearchAddDensityPulseMultiplierLimit(builder *flatbuffers.Builder, DENSITY_PULSE_MULTIPLIER_LIMIT float64) {
+	OXCSearchAddDENSITY_PULSE_MULTIPLIER_LIMIT(builder, DENSITY_PULSE_MULTIPLIER_LIMIT)
 }
 func OXCSearchEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

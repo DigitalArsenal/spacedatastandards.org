@@ -30,7 +30,8 @@ class OXCParameters : Table() {
         return this
     }
     /**
-     * Factor on the atmospheric density, dimensionless.
+     * Factor on the atmospheric density, dimensionless; of a pulse, at its
+     * peak.
      */
     val densityMultiplier : Double
         get() {
@@ -123,6 +124,29 @@ class OXCParameters : Table() {
         }
     val thrustStopAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(20, 1)
     fun thrustStopInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 20, 1)
+    /**
+     * Time of a density pulse's peak.
+     */
+    val peakTime : String?
+        get() {
+            val o = __offset(22)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val peakTimeAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(22, 1)
+    fun peakTimeInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 22, 1)
+    /**
+     * Length of a density pulse, s: from its onset until a quarter of the
+     * peak's change is left. NaN for a pulse without end, a constant factor.
+     */
+    val pulseLengthS : Double
+        get() {
+            val o = __offset(24)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsOXCParameters(_bb: ByteBuffer): OXCParameters = getRootAsOXCParameters(_bb, OXCParameters())
@@ -130,12 +154,14 @@ class OXCParameters : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createOXCParameters(builder: FlatBufferBuilder, densityMultiplier: Double, areaMultiplier: Double, changeTimeOffset: Int, thrustAxis: UByte, deltaVMS: Double, eventTimeOffset: Int, accelerationMS2: Double, thrustStartOffset: Int, thrustStopOffset: Int) : Int {
-            builder.startTable(9)
+        fun createOXCParameters(builder: FlatBufferBuilder, densityMultiplier: Double, areaMultiplier: Double, changeTimeOffset: Int, thrustAxis: UByte, deltaVMS: Double, eventTimeOffset: Int, accelerationMS2: Double, thrustStartOffset: Int, thrustStopOffset: Int, peakTimeOffset: Int, pulseLengthS: Double) : Int {
+            builder.startTable(11)
+            addPULSELENGTHS(builder, pulseLengthS)
             addACCELERATIONMS2(builder, accelerationMS2)
             addDELTAVMS(builder, deltaVMS)
             addAREAMULTIPLIER(builder, areaMultiplier)
             addDENSITYMULTIPLIER(builder, densityMultiplier)
+            addPEAKTIME(builder, peakTimeOffset)
             addTHRUSTSTOP(builder, thrustStopOffset)
             addTHRUSTSTART(builder, thrustStartOffset)
             addEVENTTIME(builder, eventTimeOffset)
@@ -143,7 +169,7 @@ class OXCParameters : Table() {
             addTHRUSTAXIS(builder, thrustAxis)
             return endOXCParameters(builder)
         }
-        fun startOXCParameters(builder: FlatBufferBuilder) = builder.startTable(9)
+        fun startOXCParameters(builder: FlatBufferBuilder) = builder.startTable(11)
         fun addDENSITYMULTIPLIER(builder: FlatBufferBuilder, densityMultiplier: Double) = builder.addDouble(0, densityMultiplier, Double.NaN)
         fun addAREAMULTIPLIER(builder: FlatBufferBuilder, areaMultiplier: Double) = builder.addDouble(1, areaMultiplier, Double.NaN)
         fun addCHANGETIME(builder: FlatBufferBuilder, changeTime: Int) = builder.addOffset(2, changeTime, 0)
@@ -153,6 +179,8 @@ class OXCParameters : Table() {
         fun addACCELERATIONMS2(builder: FlatBufferBuilder, accelerationMS2: Double) = builder.addDouble(6, accelerationMS2, Double.NaN)
         fun addTHRUSTSTART(builder: FlatBufferBuilder, thrustStart: Int) = builder.addOffset(7, thrustStart, 0)
         fun addTHRUSTSTOP(builder: FlatBufferBuilder, thrustStop: Int) = builder.addOffset(8, thrustStop, 0)
+        fun addPEAKTIME(builder: FlatBufferBuilder, peakTime: Int) = builder.addOffset(9, peakTime, 0)
+        fun addPULSELENGTHS(builder: FlatBufferBuilder, pulseLengthS: Double) = builder.addDouble(10, pulseLengthS, Double.NaN)
         fun endOXCParameters(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

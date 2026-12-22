@@ -24,5 +24,10 @@ class oxcOutcome private constructor() {
          * MINIMUM_FIT_TAIL.
          */
         const val NO_SUPPORTED_HYPOTHESIS: UByte = 3u
+        /**
+         * The orbit record every candidate starts from fits its own data badly
+         * (START_FIT), so the scores are given but explain nothing.
+         */
+        const val POOR_START_SET: UByte = 4u
     }
 }

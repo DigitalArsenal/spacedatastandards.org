@@ -10,7 +10,8 @@ export declare class OXCParameters implements flatbuffers.IUnpackableObject<OXCP
     static getRootAsOXCParameters(bb: flatbuffers.ByteBuffer, obj?: OXCParameters): OXCParameters;
     static getSizePrefixedRootAsOXCParameters(bb: flatbuffers.ByteBuffer, obj?: OXCParameters): OXCParameters;
     /**
-     * Factor on the atmospheric density, dimensionless.
+     * Factor on the atmospheric density, dimensionless; of a pulse, at its
+     * peak.
      */
     DENSITY_MULTIPLIER(): number;
     /**
@@ -47,6 +48,16 @@ export declare class OXCParameters implements flatbuffers.IUnpackableObject<OXCP
     THRUST_START(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     THRUST_STOP(): string | null;
     THRUST_STOP(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Time of a density pulse's peak.
+     */
+    PEAK_TIME(): string | null;
+    PEAK_TIME(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Length of a density pulse, s: from its onset until a quarter of the
+     * peak's change is left. NaN for a pulse without end, a constant factor.
+     */
+    PULSE_LENGTH_S(): number;
     static startOXCParameters(builder: flatbuffers.Builder): void;
     static addDensityMultiplier(builder: flatbuffers.Builder, DENSITY_MULTIPLIER: number): void;
     static addAreaMultiplier(builder: flatbuffers.Builder, AREA_MULTIPLIER: number): void;
@@ -57,8 +68,10 @@ export declare class OXCParameters implements flatbuffers.IUnpackableObject<OXCP
     static addAccelerationMS2(builder: flatbuffers.Builder, ACCELERATION_M_S2: number): void;
     static addThrustStart(builder: flatbuffers.Builder, THRUST_STARTOffset: flatbuffers.Offset): void;
     static addThrustStop(builder: flatbuffers.Builder, THRUST_STOPOffset: flatbuffers.Offset): void;
+    static addPeakTime(builder: flatbuffers.Builder, PEAK_TIMEOffset: flatbuffers.Offset): void;
+    static addPulseLengthS(builder: flatbuffers.Builder, PULSE_LENGTH_S: number): void;
     static endOXCParameters(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createOXCParameters(builder: flatbuffers.Builder, DENSITY_MULTIPLIER: number, AREA_MULTIPLIER: number, CHANGE_TIMEOffset: flatbuffers.Offset, THRUST_AXIS: oxcAxis, DELTA_V_M_S: number, EVENT_TIMEOffset: flatbuffers.Offset, ACCELERATION_M_S2: number, THRUST_STARTOffset: flatbuffers.Offset, THRUST_STOPOffset: flatbuffers.Offset): flatbuffers.Offset;
+    static createOXCParameters(builder: flatbuffers.Builder, DENSITY_MULTIPLIER: number, AREA_MULTIPLIER: number, CHANGE_TIMEOffset: flatbuffers.Offset, THRUST_AXIS: oxcAxis, DELTA_V_M_S: number, EVENT_TIMEOffset: flatbuffers.Offset, ACCELERATION_M_S2: number, THRUST_STARTOffset: flatbuffers.Offset, THRUST_STOPOffset: flatbuffers.Offset, PEAK_TIMEOffset: flatbuffers.Offset, PULSE_LENGTH_S: number): flatbuffers.Offset;
     unpack(): OXCParametersT;
     unpackTo(_o: OXCParametersT): void;
 }
@@ -72,7 +85,9 @@ export declare class OXCParametersT implements flatbuffers.IGeneratedObject {
     ACCELERATION_M_S2: number;
     THRUST_START: string | Uint8Array | null;
     THRUST_STOP: string | Uint8Array | null;
-    constructor(DENSITY_MULTIPLIER?: number, AREA_MULTIPLIER?: number, CHANGE_TIME?: string | Uint8Array | null, THRUST_AXIS?: oxcAxis, DELTA_V_M_S?: number, EVENT_TIME?: string | Uint8Array | null, ACCELERATION_M_S2?: number, THRUST_START?: string | Uint8Array | null, THRUST_STOP?: string | Uint8Array | null);
+    PEAK_TIME: string | Uint8Array | null;
+    PULSE_LENGTH_S: number;
+    constructor(DENSITY_MULTIPLIER?: number, AREA_MULTIPLIER?: number, CHANGE_TIME?: string | Uint8Array | null, THRUST_AXIS?: oxcAxis, DELTA_V_M_S?: number, EVENT_TIME?: string | Uint8Array | null, ACCELERATION_M_S2?: number, THRUST_START?: string | Uint8Array | null, THRUST_STOP?: string | Uint8Array | null, PEAK_TIME?: string | Uint8Array | null, PULSE_LENGTH_S?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=OXCParameters.d.ts.map

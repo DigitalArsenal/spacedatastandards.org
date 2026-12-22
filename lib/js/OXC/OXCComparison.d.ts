@@ -3,6 +3,7 @@ import { OXCCandidate, OXCCandidateT } from './OXCCandidate.js';
 import { OXCErrorModel, OXCErrorModelT } from './OXCErrorModel.js';
 import { OXCExplanationScore, OXCExplanationScoreT } from './OXCExplanationScore.js';
 import { OXCSearch, OXCSearchT } from './OXCSearch.js';
+import { OXCStartFit, OXCStartFitT } from './OXCStartFit.js';
 import { RFM, RFMT } from './RFM.js';
 import { XRCArtifact, XRCArtifactT } from './XRCArtifact.js';
 import { oxcOutcome } from './oxcOutcome.js';
@@ -113,6 +114,19 @@ export declare class OXCComparison implements flatbuffers.IUnpackableObject<OXCC
     FLY_NEXT(index: number): string;
     FLY_NEXT(index: number, optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
     flyNextLength(): number;
+    /**
+     * EXPLANATION_IDs the producer can compare and did not. OUTCOME says
+     * nothing about them. Empty when all were compared, and when the predictions
+     * were supplied.
+     */
+    NOT_COMPARED(index: number): string;
+    NOT_COMPARED(index: number, optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
+    notComparedLength(): number;
+    /**
+     * Absent when the orbit record carries no fit statistics: its quality is
+     * then unknown.
+     */
+    START_FIT(obj?: OXCStartFit): OXCStartFit | null;
     static startOXCComparison(builder: flatbuffers.Builder): void;
     static addRunStatus(builder: flatbuffers.Builder, RUN_STATUS: oxcRunStatus): void;
     static addOutcome(builder: flatbuffers.Builder, OUTCOME: oxcOutcome): void;
@@ -155,6 +169,10 @@ export declare class OXCComparison implements flatbuffers.IUnpackableObject<OXCC
     static addFlyNext(builder: flatbuffers.Builder, FLY_NEXTOffset: flatbuffers.Offset): void;
     static createFlyNextVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startFlyNextVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addNotCompared(builder: flatbuffers.Builder, NOT_COMPAREDOffset: flatbuffers.Offset): void;
+    static createNotComparedVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startNotComparedVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addStartFit(builder: flatbuffers.Builder, START_FITOffset: flatbuffers.Offset): void;
     static endOXCComparison(builder: flatbuffers.Builder): flatbuffers.Offset;
     unpack(): OXCComparisonT;
     unpackTo(_o: OXCComparisonT): void;
@@ -187,7 +205,9 @@ export declare class OXCComparisonT implements flatbuffers.IGeneratedObject {
     ERROR_MODEL: OXCErrorModelT | null;
     SEARCH: OXCSearchT | null;
     FLY_NEXT: (string)[];
-    constructor(RUN_STATUS?: oxcRunStatus, OUTCOME?: oxcOutcome, SELECTED_ID?: string | Uint8Array | null, FIT_MARGIN_BIC?: number, MIN_BIC_MARGIN?: number, MINIMUM_FIT_TAIL?: number, MODEL_SIGMA_POSITION_KM?: number, MODEL_SIGMA_VELOCITY_KM_S?: number, NORAD_CAT_ID?: number, OBJECT_ID?: string | Uint8Array | null, OBJECT_NAME?: string | Uint8Array | null, DECISION_TIME?: string | Uint8Array | null, FIT_START?: string | Uint8Array | null, FIT_STOP?: string | Uint8Array | null, HOLDOUT_START?: string | Uint8Array | null, HOLDOUT_STOP?: string | Uint8Array | null, REFERENCE_FRAME?: RFMT | null, BASE_EPOCH?: string | Uint8Array | null, FIT_RANKING?: (string)[], HOLDOUT_RANKING?: (string)[], SCORES?: (OXCExplanationScoreT)[], CANDIDATES?: (OXCCandidateT)[], INPUTS?: (XRCArtifactT)[], NON_CLAIMS?: (string)[], ERROR_MODEL?: OXCErrorModelT | null, SEARCH?: OXCSearchT | null, FLY_NEXT?: (string)[]);
+    NOT_COMPARED: (string)[];
+    START_FIT: OXCStartFitT | null;
+    constructor(RUN_STATUS?: oxcRunStatus, OUTCOME?: oxcOutcome, SELECTED_ID?: string | Uint8Array | null, FIT_MARGIN_BIC?: number, MIN_BIC_MARGIN?: number, MINIMUM_FIT_TAIL?: number, MODEL_SIGMA_POSITION_KM?: number, MODEL_SIGMA_VELOCITY_KM_S?: number, NORAD_CAT_ID?: number, OBJECT_ID?: string | Uint8Array | null, OBJECT_NAME?: string | Uint8Array | null, DECISION_TIME?: string | Uint8Array | null, FIT_START?: string | Uint8Array | null, FIT_STOP?: string | Uint8Array | null, HOLDOUT_START?: string | Uint8Array | null, HOLDOUT_STOP?: string | Uint8Array | null, REFERENCE_FRAME?: RFMT | null, BASE_EPOCH?: string | Uint8Array | null, FIT_RANKING?: (string)[], HOLDOUT_RANKING?: (string)[], SCORES?: (OXCExplanationScoreT)[], CANDIDATES?: (OXCCandidateT)[], INPUTS?: (XRCArtifactT)[], NON_CLAIMS?: (string)[], ERROR_MODEL?: OXCErrorModelT | null, SEARCH?: OXCSearchT | null, FLY_NEXT?: (string)[], NOT_COMPARED?: (string)[], START_FIT?: OXCStartFitT | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=OXCComparison.d.ts.map

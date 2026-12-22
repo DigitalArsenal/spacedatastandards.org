@@ -29,7 +29,8 @@ class OXCParameters(object):
     def Init(self, buf, pos):
         self._tab = flatbuffers.table.Table(buf, pos)
 
-    # Factor on the atmospheric density, dimensionless.
+    # Factor on the atmospheric density, dimensionless; of a pulse, at its
+    # peak.
     # OXCParameters
     def DENSITY_MULTIPLIER(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(4))
@@ -101,8 +102,25 @@ class OXCParameters(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Time of a density pulse's peak.
+    # OXCParameters
+    def PEAK_TIME(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(22))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Length of a density pulse, s: from its onset until a quarter of the
+    # peak's change is left. NaN for a pulse without end, a constant factor.
+    # OXCParameters
+    def PULSE_LENGTH_S(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(24))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def OXCParametersStart(builder):
-    builder.StartObject(9)
+    builder.StartObject(11)
 
 def Start(builder):
     OXCParametersStart(builder)
@@ -161,6 +179,18 @@ def OXCParametersAddTHRUST_STOP(builder, THRUST_STOP):
 def AddTHRUST_STOP(builder, THRUST_STOP):
     OXCParametersAddTHRUST_STOP(builder, THRUST_STOP)
 
+def OXCParametersAddPEAK_TIME(builder, PEAK_TIME):
+    builder.PrependUOffsetTRelativeSlot(9, flatbuffers.number_types.UOffsetTFlags.py_type(PEAK_TIME), 0)
+
+def AddPEAK_TIME(builder, PEAK_TIME):
+    OXCParametersAddPEAK_TIME(builder, PEAK_TIME)
+
+def OXCParametersAddPULSE_LENGTH_S(builder, PULSE_LENGTH_S):
+    builder.PrependFloat64Slot(10, PULSE_LENGTH_S, float('nan'))
+
+def AddPULSE_LENGTH_S(builder, PULSE_LENGTH_S):
+    OXCParametersAddPULSE_LENGTH_S(builder, PULSE_LENGTH_S)
+
 def OXCParametersEnd(builder):
     return builder.EndObject()
 
@@ -182,6 +212,8 @@ class OXCParametersT(object):
         ACCELERATION_M_S2 = float('nan'),
         THRUST_START = None,
         THRUST_STOP = None,
+        PEAK_TIME = None,
+        PULSE_LENGTH_S = float('nan'),
     ):
         self.DENSITY_MULTIPLIER = DENSITY_MULTIPLIER  # type: float
         self.AREA_MULTIPLIER = AREA_MULTIPLIER  # type: float
@@ -192,6 +224,8 @@ class OXCParametersT(object):
         self.ACCELERATION_M_S2 = ACCELERATION_M_S2  # type: float
         self.THRUST_START = THRUST_START  # type: Optional[str]
         self.THRUST_STOP = THRUST_STOP  # type: Optional[str]
+        self.PEAK_TIME = PEAK_TIME  # type: Optional[str]
+        self.PULSE_LENGTH_S = PULSE_LENGTH_S  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -223,6 +257,8 @@ class OXCParametersT(object):
         self.ACCELERATION_M_S2 = OXCParameters.ACCELERATION_M_S2()
         self.THRUST_START = OXCParameters.THRUST_START()
         self.THRUST_STOP = OXCParameters.THRUST_STOP()
+        self.PEAK_TIME = OXCParameters.PEAK_TIME()
+        self.PULSE_LENGTH_S = OXCParameters.PULSE_LENGTH_S()
 
     # OXCParametersT
     def Pack(self, builder):
@@ -234,6 +270,8 @@ class OXCParametersT(object):
             THRUST_START = builder.CreateString(self.THRUST_START)
         if self.THRUST_STOP is not None:
             THRUST_STOP = builder.CreateString(self.THRUST_STOP)
+        if self.PEAK_TIME is not None:
+            PEAK_TIME = builder.CreateString(self.PEAK_TIME)
         OXCParametersStart(builder)
         OXCParametersAddDENSITY_MULTIPLIER(builder, self.DENSITY_MULTIPLIER)
         OXCParametersAddAREA_MULTIPLIER(builder, self.AREA_MULTIPLIER)
@@ -248,5 +286,8 @@ class OXCParametersT(object):
             OXCParametersAddTHRUST_START(builder, THRUST_START)
         if self.THRUST_STOP is not None:
             OXCParametersAddTHRUST_STOP(builder, THRUST_STOP)
+        if self.PEAK_TIME is not None:
+            OXCParametersAddPEAK_TIME(builder, PEAK_TIME)
+        OXCParametersAddPULSE_LENGTH_S(builder, self.PULSE_LENGTH_S)
         OXCParameters = OXCParametersEnd(builder)
         return OXCParameters

@@ -1,5 +1,5 @@
-// Hash: b254e120e71c781fbbb1cb6f39f214503de67966baa75905acd7e3ebaf04f88f
-// Version: 1.375.0
+// Hash: dcd47c54a83af45f2c5cf43d17f587a51ea2dcb712e63e23468b314e02ddf320
+// Version: 1.375.1
 // -----------------------------------END_HEADER
 include "../RFM/main.fbs";
 include "../XRC/main.fbs";
@@ -8,16 +8,16 @@ include "../XRC/main.fbs";
 /// Description
 /// Which physical explanation of an orbit change predicts the object's later
 /// orbit? Each explanation (nothing changed, a density error, a density ramp,
-/// a drag-area change, one impulse, sustained thrust, or a trajectory supplied
-/// from elsewhere) is fitted on the epochs up to a decision time only. Its
+/// a density pulse, a drag-area change, one impulse, sustained thrust, or a
+/// trajectory supplied from elsewhere) is fitted on the epochs up to a decision time only. Its
 /// forecast is then fixed and scored on the later epochs, the holdout, which
 /// never changes the ranking.
 ///
 /// The ranking is by BIC on the fit arc: chi-square plus the parameter count
 /// times the natural log of the number of fitted values. The outcome is one of
-/// three: one explanation is resolved within the set compared, the best two
-/// are too close to separate, or the best one does not fit. No outcome states
-/// an operator's intent.
+/// four: one explanation is resolved within the set compared, the best two are
+/// too close to separate, the best one does not fit, or the orbit record they
+/// all start from is itself a bad fit. No outcome states an operator's intent.
 ///
 /// The same record carries the other likelihood scores of the comparison: a
 /// weighted set of predictive draws scored against one observed vector (a
@@ -49,7 +49,10 @@ enum oxcMechanism : ubyte {
   /// One instantaneous velocity change.
   IMPULSIVE,
   /// A constant acceleration over a finite window.
-  SUSTAINED_THRUST
+  SUSTAINED_THRUST,
+  /// The atmospheric density rises to a factor and falls back, as in a
+  /// geomagnetic storm. Not part of ORBINT.
+  DENSITY_PULSE
 }
 
 /// What kind of cause a mechanism is. Append new values only.
@@ -73,7 +76,10 @@ enum oxcOutcome : ubyte {
   AMBIGUOUS,
   /// The best explanation does not fit the fit arc: its upper tail is under
   /// MINIMUM_FIT_TAIL.
-  NO_SUPPORTED_HYPOTHESIS
+  NO_SUPPORTED_HYPOTHESIS,
+  /// The orbit record every candidate starts from fits its own data badly
+  /// (START_FIT), so the scores are given but explain nothing.
+  POOR_START_SET
 }
 
 /// Progress of a comparison. Append new values only.
@@ -137,7 +143,8 @@ enum oxcErrorModelKind : ubyte {
 
 /// The parameters of one candidate. Only those of its mechanism are set.
 table OXCParameters {
-  /// Factor on the atmospheric density, dimensionless.
+  /// Factor on the atmospheric density, dimensionless; of a pulse, at its
+  /// peak.
   DENSITY_MULTIPLIER: double = nan;
   /// Factor on the effective drag area, dimensionless.
   AREA_MULTIPLIER: double = nan;
@@ -155,6 +162,11 @@ table OXCParameters {
   /// Start and end of the thrust window.
   THRUST_START: string;
   THRUST_STOP: string;
+  /// Time of a density pulse's peak.
+  PEAK_TIME: string;
+  /// Length of a density pulse, s: from its onset until a quarter of the
+  /// peak's change is left. NaN for a pulse without end, a constant factor.
+  PULSE_LENGTH_S: double = nan;
 }
 
 /// One prediction scored against one arc.
@@ -230,6 +242,10 @@ table OXCSearch {
   /// by less than this and no candidate one step from the round's middle is
   /// worse than the best by this or more.
   STOP_CHI2: double = nan;
+  /// Largest density factor a pulse may have at its peak; NaN when no pulse
+  /// was compared. Without a limit a short enough pulse flies nearly the orbit
+  /// of any velocity change against the motion.
+  DENSITY_PULSE_MULTIPLIER_LIMIT: double = nan;
 }
 
 /// The stated error of the predictions. The sigmas below are those of consider
@@ -252,6 +268,32 @@ table OXCErrorModel {
   /// in-track and cross-track position (km) and velocity (km/s) along the same
   /// axes. 21 values.
   REST_COVARIANCE_LTM: [double];
+}
+
+/// How well the orbit record fits the states it was made from, by the
+/// statistics it carries (OCMFitStatistics of $OCM), against the errors stated
+/// for this comparison: the observations' covariances, the two model sigmas and
+/// the error model's rest covariance.
+table OXCStartFit {
+  /// States fitted, and parameters solved for.
+  STATE_COUNT: uint;
+  PARAMETER_COUNT: uint;
+  /// The record says its fit converged.
+  CONVERGED: bool = false;
+  /// RMS of the fit's radial, in-track and cross-track position residuals, km.
+  RMS_RADIAL_KM: double = nan;
+  RMS_IN_TRACK_KM: double = nan;
+  RMS_CROSS_TRACK_KM: double = nan;
+  /// The stated 1-sigma errors along the same axes, km.
+  STATED_RADIAL_KM: double = nan;
+  STATED_IN_TRACK_KM: double = nan;
+  STATED_CROSS_TRACK_KM: double = nan;
+  /// STATE_COUNT times the sum of (RMS / stated error) squared.
+  CHI2: double = nan;
+  /// Probability of a chi-square at least this large when the stated errors are
+  /// right, with 3 STATE_COUNT less PARAMETER_COUNT degrees of freedom. Under
+  /// MINIMUM_FIT_TAIL the outcome is POOR_START_SET.
+  UPPER_TAIL: double = nan;
 }
 
 /// The comparison of a set of explanations.
@@ -303,6 +345,13 @@ table OXCComparison {
   /// NEEDS_PROPAGATION. Their trajectories are returned after all earlier
   /// ones, in the order of CANDIDATES.
   FLY_NEXT: [string];
+  /// EXPLANATION_IDs the producer can compare and did not. OUTCOME says
+  /// nothing about them. Empty when all were compared, and when the predictions
+  /// were supplied.
+  NOT_COMPARED: [string];
+  /// Absent when the orbit record carries no fit statistics: its quality is
+  /// then unknown.
+  START_FIT: OXCStartFit;
 }
 
 /// Covariance of whole arcs, for observations whose errors are correlated

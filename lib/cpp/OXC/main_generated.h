@@ -34,6 +34,9 @@ struct OXCSearchBuilder;
 struct OXCErrorModel;
 struct OXCErrorModelBuilder;
 
+struct OXCStartFit;
+struct OXCStartFitBuilder;
+
 struct OXCComparison;
 struct OXCComparisonBuilder;
 
@@ -62,16 +65,16 @@ struct OXCBuilder;
 /// Description
 /// Which physical explanation of an orbit change predicts the object's later
 /// orbit? Each explanation (nothing changed, a density error, a density ramp,
-/// a drag-area change, one impulse, sustained thrust, or a trajectory supplied
-/// from elsewhere) is fitted on the epochs up to a decision time only. Its
+/// a density pulse, a drag-area change, one impulse, sustained thrust, or a
+/// trajectory supplied from elsewhere) is fitted on the epochs up to a decision time only. Its
 /// forecast is then fixed and scored on the later epochs, the holdout, which
 /// never changes the ranking.
 ///
 /// The ranking is by BIC on the fit arc: chi-square plus the parameter count
 /// times the natural log of the number of fitted values. The outcome is one of
-/// three: one explanation is resolved within the set compared, the best two
-/// are too close to separate, or the best one does not fit. No outcome states
-/// an operator's intent.
+/// four: one explanation is resolved within the set compared, the best two are
+/// too close to separate, the best one does not fit, or the orbit record they
+/// all start from is itself a bad fit. No outcome states an operator's intent.
 ///
 /// The same record carries the other likelihood scores of the comparison: a
 /// weighted set of predictive draws scored against one observed vector (a
@@ -103,11 +106,14 @@ enum oxcMechanism : uint8_t {
   oxcMechanism_IMPULSIVE = 5,
   /// A constant acceleration over a finite window.
   oxcMechanism_SUSTAINED_THRUST = 6,
+  /// The atmospheric density rises to a factor and falls back, as in a
+  /// geomagnetic storm. Not part of ORBINT.
+  oxcMechanism_DENSITY_PULSE = 7,
   oxcMechanism_MIN = oxcMechanism_OTHER,
-  oxcMechanism_MAX = oxcMechanism_SUSTAINED_THRUST
+  oxcMechanism_MAX = oxcMechanism_DENSITY_PULSE
 };
 
-inline const oxcMechanism (&EnumValuesoxcMechanism())[7] {
+inline const oxcMechanism (&EnumValuesoxcMechanism())[8] {
   static const oxcMechanism values[] = {
     oxcMechanism_OTHER,
     oxcMechanism_PASSIVE,
@@ -115,13 +121,14 @@ inline const oxcMechanism (&EnumValuesoxcMechanism())[7] {
     oxcMechanism_DENSITY_RAMP,
     oxcMechanism_DRAG_AREA_RAMP,
     oxcMechanism_IMPULSIVE,
-    oxcMechanism_SUSTAINED_THRUST
+    oxcMechanism_SUSTAINED_THRUST,
+    oxcMechanism_DENSITY_PULSE
   };
   return values;
 }
 
 inline const char * const *EnumNamesoxcMechanism() {
-  static const char * const names[8] = {
+  static const char * const names[9] = {
     "OTHER",
     "PASSIVE",
     "DENSITY_ERROR",
@@ -129,13 +136,14 @@ inline const char * const *EnumNamesoxcMechanism() {
     "DRAG_AREA_RAMP",
     "IMPULSIVE",
     "SUSTAINED_THRUST",
+    "DENSITY_PULSE",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameoxcMechanism(oxcMechanism e) {
-  if (::flatbuffers::IsOutRange(e, oxcMechanism_OTHER, oxcMechanism_SUSTAINED_THRUST)) return "";
+  if (::flatbuffers::IsOutRange(e, oxcMechanism_OTHER, oxcMechanism_DENSITY_PULSE)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesoxcMechanism()[index];
 }
@@ -193,33 +201,38 @@ enum oxcOutcome : uint8_t {
   /// The best explanation does not fit the fit arc: its upper tail is under
   /// MINIMUM_FIT_TAIL.
   oxcOutcome_NO_SUPPORTED_HYPOTHESIS = 3,
+  /// The orbit record every candidate starts from fits its own data badly
+  /// (START_FIT), so the scores are given but explain nothing.
+  oxcOutcome_POOR_START_SET = 4,
   oxcOutcome_MIN = oxcOutcome_UNSPECIFIED,
-  oxcOutcome_MAX = oxcOutcome_NO_SUPPORTED_HYPOTHESIS
+  oxcOutcome_MAX = oxcOutcome_POOR_START_SET
 };
 
-inline const oxcOutcome (&EnumValuesoxcOutcome())[4] {
+inline const oxcOutcome (&EnumValuesoxcOutcome())[5] {
   static const oxcOutcome values[] = {
     oxcOutcome_UNSPECIFIED,
     oxcOutcome_RESOLVED_WITHIN_MODEL_SET,
     oxcOutcome_AMBIGUOUS,
-    oxcOutcome_NO_SUPPORTED_HYPOTHESIS
+    oxcOutcome_NO_SUPPORTED_HYPOTHESIS,
+    oxcOutcome_POOR_START_SET
   };
   return values;
 }
 
 inline const char * const *EnumNamesoxcOutcome() {
-  static const char * const names[5] = {
+  static const char * const names[6] = {
     "UNSPECIFIED",
     "RESOLVED_WITHIN_MODEL_SET",
     "AMBIGUOUS",
     "NO_SUPPORTED_HYPOTHESIS",
+    "POOR_START_SET",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameoxcOutcome(oxcOutcome e) {
-  if (::flatbuffers::IsOutRange(e, oxcOutcome_UNSPECIFIED, oxcOutcome_NO_SUPPORTED_HYPOTHESIS)) return "";
+  if (::flatbuffers::IsOutRange(e, oxcOutcome_UNSPECIFIED, oxcOutcome_POOR_START_SET)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesoxcOutcome()[index];
 }
@@ -436,9 +449,12 @@ struct OXCParameters FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_EVENT_TIME = 14,
     VT_ACCELERATION_M_S2 = 16,
     VT_THRUST_START = 18,
-    VT_THRUST_STOP = 20
+    VT_THRUST_STOP = 20,
+    VT_PEAK_TIME = 22,
+    VT_PULSE_LENGTH_S = 24
   };
-  /// Factor on the atmospheric density, dimensionless.
+  /// Factor on the atmospheric density, dimensionless; of a pulse, at its
+  /// peak.
   double DENSITY_MULTIPLIER() const {
     return GetField<double>(VT_DENSITY_MULTIPLIER, std::numeric_limits<double>::quiet_NaN());
   }
@@ -474,6 +490,15 @@ struct OXCParameters FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *THRUST_STOP() const {
     return GetPointer<const ::flatbuffers::String *>(VT_THRUST_STOP);
   }
+  /// Time of a density pulse's peak.
+  const ::flatbuffers::String *PEAK_TIME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PEAK_TIME);
+  }
+  /// Length of a density pulse, s: from its onset until a quarter of the
+  /// peak's change is left. NaN for a pulse without end, a constant factor.
+  double PULSE_LENGTH_S() const {
+    return GetField<double>(VT_PULSE_LENGTH_S, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -490,6 +515,9 @@ struct OXCParameters FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(THRUST_START()) &&
            VerifyOffset(verifier, VT_THRUST_STOP) &&
            verifier.VerifyString(THRUST_STOP()) &&
+           VerifyOffset(verifier, VT_PEAK_TIME) &&
+           verifier.VerifyString(PEAK_TIME()) &&
+           VerifyField<double>(verifier, VT_PULSE_LENGTH_S, 8) &&
            verifier.EndTable();
   }
 };
@@ -525,6 +553,12 @@ struct OXCParametersBuilder {
   void add_THRUST_STOP(::flatbuffers::Offset<::flatbuffers::String> THRUST_STOP) {
     fbb_.AddOffset(OXCParameters::VT_THRUST_STOP, THRUST_STOP);
   }
+  void add_PEAK_TIME(::flatbuffers::Offset<::flatbuffers::String> PEAK_TIME) {
+    fbb_.AddOffset(OXCParameters::VT_PEAK_TIME, PEAK_TIME);
+  }
+  void add_PULSE_LENGTH_S(double PULSE_LENGTH_S) {
+    fbb_.AddElement<double>(OXCParameters::VT_PULSE_LENGTH_S, PULSE_LENGTH_S, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit OXCParametersBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -546,12 +580,16 @@ inline ::flatbuffers::Offset<OXCParameters> CreateOXCParameters(
     ::flatbuffers::Offset<::flatbuffers::String> EVENT_TIME = 0,
     double ACCELERATION_M_S2 = std::numeric_limits<double>::quiet_NaN(),
     ::flatbuffers::Offset<::flatbuffers::String> THRUST_START = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> THRUST_STOP = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> THRUST_STOP = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PEAK_TIME = 0,
+    double PULSE_LENGTH_S = std::numeric_limits<double>::quiet_NaN()) {
   OXCParametersBuilder builder_(_fbb);
+  builder_.add_PULSE_LENGTH_S(PULSE_LENGTH_S);
   builder_.add_ACCELERATION_M_S2(ACCELERATION_M_S2);
   builder_.add_DELTA_V_M_S(DELTA_V_M_S);
   builder_.add_AREA_MULTIPLIER(AREA_MULTIPLIER);
   builder_.add_DENSITY_MULTIPLIER(DENSITY_MULTIPLIER);
+  builder_.add_PEAK_TIME(PEAK_TIME);
   builder_.add_THRUST_STOP(THRUST_STOP);
   builder_.add_THRUST_START(THRUST_START);
   builder_.add_EVENT_TIME(EVENT_TIME);
@@ -570,11 +608,14 @@ inline ::flatbuffers::Offset<OXCParameters> CreateOXCParametersDirect(
     const char *EVENT_TIME = nullptr,
     double ACCELERATION_M_S2 = std::numeric_limits<double>::quiet_NaN(),
     const char *THRUST_START = nullptr,
-    const char *THRUST_STOP = nullptr) {
+    const char *THRUST_STOP = nullptr,
+    const char *PEAK_TIME = nullptr,
+    double PULSE_LENGTH_S = std::numeric_limits<double>::quiet_NaN()) {
   auto CHANGE_TIME__ = CHANGE_TIME ? _fbb.CreateString(CHANGE_TIME) : 0;
   auto EVENT_TIME__ = EVENT_TIME ? _fbb.CreateString(EVENT_TIME) : 0;
   auto THRUST_START__ = THRUST_START ? _fbb.CreateString(THRUST_START) : 0;
   auto THRUST_STOP__ = THRUST_STOP ? _fbb.CreateString(THRUST_STOP) : 0;
+  auto PEAK_TIME__ = PEAK_TIME ? _fbb.CreateString(PEAK_TIME) : 0;
   return CreateOXCParameters(
       _fbb,
       DENSITY_MULTIPLIER,
@@ -585,7 +626,9 @@ inline ::flatbuffers::Offset<OXCParameters> CreateOXCParametersDirect(
       EVENT_TIME__,
       ACCELERATION_M_S2,
       THRUST_START__,
-      THRUST_STOP__);
+      THRUST_STOP__,
+      PEAK_TIME__,
+      PULSE_LENGTH_S);
 }
 
 /// One prediction scored against one arc.
@@ -1074,7 +1117,8 @@ struct OXCSearch FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_ROUND_LIMIT = 6,
     VT_VALUES_PER_QUANTITY = 8,
     VT_SHRINK = 10,
-    VT_STOP_CHI2 = 12
+    VT_STOP_CHI2 = 12,
+    VT_DENSITY_PULSE_MULTIPLIER_LIMIT = 14
   };
   oxcSearchKind KIND() const {
     return static_cast<oxcSearchKind>(GetField<uint8_t>(VT_KIND, 0));
@@ -1098,6 +1142,12 @@ struct OXCSearch FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double STOP_CHI2() const {
     return GetField<double>(VT_STOP_CHI2, std::numeric_limits<double>::quiet_NaN());
   }
+  /// Largest density factor a pulse may have at its peak; NaN when no pulse
+  /// was compared. Without a limit a short enough pulse flies nearly the orbit
+  /// of any velocity change against the motion.
+  double DENSITY_PULSE_MULTIPLIER_LIMIT() const {
+    return GetField<double>(VT_DENSITY_PULSE_MULTIPLIER_LIMIT, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1106,6 +1156,7 @@ struct OXCSearch FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<uint32_t>(verifier, VT_VALUES_PER_QUANTITY, 4) &&
            VerifyField<double>(verifier, VT_SHRINK, 8) &&
            VerifyField<double>(verifier, VT_STOP_CHI2, 8) &&
+           VerifyField<double>(verifier, VT_DENSITY_PULSE_MULTIPLIER_LIMIT, 8) &&
            verifier.EndTable();
   }
 };
@@ -1129,6 +1180,9 @@ struct OXCSearchBuilder {
   void add_STOP_CHI2(double STOP_CHI2) {
     fbb_.AddElement<double>(OXCSearch::VT_STOP_CHI2, STOP_CHI2, std::numeric_limits<double>::quiet_NaN());
   }
+  void add_DENSITY_PULSE_MULTIPLIER_LIMIT(double DENSITY_PULSE_MULTIPLIER_LIMIT) {
+    fbb_.AddElement<double>(OXCSearch::VT_DENSITY_PULSE_MULTIPLIER_LIMIT, DENSITY_PULSE_MULTIPLIER_LIMIT, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit OXCSearchBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1146,8 +1200,10 @@ inline ::flatbuffers::Offset<OXCSearch> CreateOXCSearch(
     uint32_t ROUND_LIMIT = 0,
     uint32_t VALUES_PER_QUANTITY = 0,
     double SHRINK = std::numeric_limits<double>::quiet_NaN(),
-    double STOP_CHI2 = std::numeric_limits<double>::quiet_NaN()) {
+    double STOP_CHI2 = std::numeric_limits<double>::quiet_NaN(),
+    double DENSITY_PULSE_MULTIPLIER_LIMIT = std::numeric_limits<double>::quiet_NaN()) {
   OXCSearchBuilder builder_(_fbb);
+  builder_.add_DENSITY_PULSE_MULTIPLIER_LIMIT(DENSITY_PULSE_MULTIPLIER_LIMIT);
   builder_.add_STOP_CHI2(STOP_CHI2);
   builder_.add_SHRINK(SHRINK);
   builder_.add_VALUES_PER_QUANTITY(VALUES_PER_QUANTITY);
@@ -1292,6 +1348,160 @@ inline ::flatbuffers::Offset<OXCErrorModel> CreateOXCErrorModelDirect(
       REST_COVARIANCE_LTM__);
 }
 
+/// How well the orbit record fits the states it was made from, by the
+/// statistics it carries (OCMFitStatistics of $OCM), against the errors stated
+/// for this comparison: the observations' covariances, the two model sigmas and
+/// the error model's rest covariance.
+struct OXCStartFit FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef OXCStartFitBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_STATE_COUNT = 4,
+    VT_PARAMETER_COUNT = 6,
+    VT_CONVERGED = 8,
+    VT_RMS_RADIAL_KM = 10,
+    VT_RMS_IN_TRACK_KM = 12,
+    VT_RMS_CROSS_TRACK_KM = 14,
+    VT_STATED_RADIAL_KM = 16,
+    VT_STATED_IN_TRACK_KM = 18,
+    VT_STATED_CROSS_TRACK_KM = 20,
+    VT_CHI2 = 22,
+    VT_UPPER_TAIL = 24
+  };
+  /// States fitted, and parameters solved for.
+  uint32_t STATE_COUNT() const {
+    return GetField<uint32_t>(VT_STATE_COUNT, 0);
+  }
+  uint32_t PARAMETER_COUNT() const {
+    return GetField<uint32_t>(VT_PARAMETER_COUNT, 0);
+  }
+  /// The record says its fit converged.
+  bool CONVERGED() const {
+    return GetField<uint8_t>(VT_CONVERGED, 0) != 0;
+  }
+  /// RMS of the fit's radial, in-track and cross-track position residuals, km.
+  double RMS_RADIAL_KM() const {
+    return GetField<double>(VT_RMS_RADIAL_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  double RMS_IN_TRACK_KM() const {
+    return GetField<double>(VT_RMS_IN_TRACK_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  double RMS_CROSS_TRACK_KM() const {
+    return GetField<double>(VT_RMS_CROSS_TRACK_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// The stated 1-sigma errors along the same axes, km.
+  double STATED_RADIAL_KM() const {
+    return GetField<double>(VT_STATED_RADIAL_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  double STATED_IN_TRACK_KM() const {
+    return GetField<double>(VT_STATED_IN_TRACK_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  double STATED_CROSS_TRACK_KM() const {
+    return GetField<double>(VT_STATED_CROSS_TRACK_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// STATE_COUNT times the sum of (RMS / stated error) squared.
+  double CHI2() const {
+    return GetField<double>(VT_CHI2, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Probability of a chi-square at least this large when the stated errors are
+  /// right, with 3 STATE_COUNT less PARAMETER_COUNT degrees of freedom. Under
+  /// MINIMUM_FIT_TAIL the outcome is POOR_START_SET.
+  double UPPER_TAIL() const {
+    return GetField<double>(VT_UPPER_TAIL, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<uint32_t>(verifier, VT_STATE_COUNT, 4) &&
+           VerifyField<uint32_t>(verifier, VT_PARAMETER_COUNT, 4) &&
+           VerifyField<uint8_t>(verifier, VT_CONVERGED, 1) &&
+           VerifyField<double>(verifier, VT_RMS_RADIAL_KM, 8) &&
+           VerifyField<double>(verifier, VT_RMS_IN_TRACK_KM, 8) &&
+           VerifyField<double>(verifier, VT_RMS_CROSS_TRACK_KM, 8) &&
+           VerifyField<double>(verifier, VT_STATED_RADIAL_KM, 8) &&
+           VerifyField<double>(verifier, VT_STATED_IN_TRACK_KM, 8) &&
+           VerifyField<double>(verifier, VT_STATED_CROSS_TRACK_KM, 8) &&
+           VerifyField<double>(verifier, VT_CHI2, 8) &&
+           VerifyField<double>(verifier, VT_UPPER_TAIL, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct OXCStartFitBuilder {
+  typedef OXCStartFit Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_STATE_COUNT(uint32_t STATE_COUNT) {
+    fbb_.AddElement<uint32_t>(OXCStartFit::VT_STATE_COUNT, STATE_COUNT, 0);
+  }
+  void add_PARAMETER_COUNT(uint32_t PARAMETER_COUNT) {
+    fbb_.AddElement<uint32_t>(OXCStartFit::VT_PARAMETER_COUNT, PARAMETER_COUNT, 0);
+  }
+  void add_CONVERGED(bool CONVERGED) {
+    fbb_.AddElement<uint8_t>(OXCStartFit::VT_CONVERGED, static_cast<uint8_t>(CONVERGED), 0);
+  }
+  void add_RMS_RADIAL_KM(double RMS_RADIAL_KM) {
+    fbb_.AddElement<double>(OXCStartFit::VT_RMS_RADIAL_KM, RMS_RADIAL_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_RMS_IN_TRACK_KM(double RMS_IN_TRACK_KM) {
+    fbb_.AddElement<double>(OXCStartFit::VT_RMS_IN_TRACK_KM, RMS_IN_TRACK_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_RMS_CROSS_TRACK_KM(double RMS_CROSS_TRACK_KM) {
+    fbb_.AddElement<double>(OXCStartFit::VT_RMS_CROSS_TRACK_KM, RMS_CROSS_TRACK_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_STATED_RADIAL_KM(double STATED_RADIAL_KM) {
+    fbb_.AddElement<double>(OXCStartFit::VT_STATED_RADIAL_KM, STATED_RADIAL_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_STATED_IN_TRACK_KM(double STATED_IN_TRACK_KM) {
+    fbb_.AddElement<double>(OXCStartFit::VT_STATED_IN_TRACK_KM, STATED_IN_TRACK_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_STATED_CROSS_TRACK_KM(double STATED_CROSS_TRACK_KM) {
+    fbb_.AddElement<double>(OXCStartFit::VT_STATED_CROSS_TRACK_KM, STATED_CROSS_TRACK_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_CHI2(double CHI2) {
+    fbb_.AddElement<double>(OXCStartFit::VT_CHI2, CHI2, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_UPPER_TAIL(double UPPER_TAIL) {
+    fbb_.AddElement<double>(OXCStartFit::VT_UPPER_TAIL, UPPER_TAIL, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit OXCStartFitBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<OXCStartFit> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<OXCStartFit>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<OXCStartFit> CreateOXCStartFit(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    uint32_t STATE_COUNT = 0,
+    uint32_t PARAMETER_COUNT = 0,
+    bool CONVERGED = false,
+    double RMS_RADIAL_KM = std::numeric_limits<double>::quiet_NaN(),
+    double RMS_IN_TRACK_KM = std::numeric_limits<double>::quiet_NaN(),
+    double RMS_CROSS_TRACK_KM = std::numeric_limits<double>::quiet_NaN(),
+    double STATED_RADIAL_KM = std::numeric_limits<double>::quiet_NaN(),
+    double STATED_IN_TRACK_KM = std::numeric_limits<double>::quiet_NaN(),
+    double STATED_CROSS_TRACK_KM = std::numeric_limits<double>::quiet_NaN(),
+    double CHI2 = std::numeric_limits<double>::quiet_NaN(),
+    double UPPER_TAIL = std::numeric_limits<double>::quiet_NaN()) {
+  OXCStartFitBuilder builder_(_fbb);
+  builder_.add_UPPER_TAIL(UPPER_TAIL);
+  builder_.add_CHI2(CHI2);
+  builder_.add_STATED_CROSS_TRACK_KM(STATED_CROSS_TRACK_KM);
+  builder_.add_STATED_IN_TRACK_KM(STATED_IN_TRACK_KM);
+  builder_.add_STATED_RADIAL_KM(STATED_RADIAL_KM);
+  builder_.add_RMS_CROSS_TRACK_KM(RMS_CROSS_TRACK_KM);
+  builder_.add_RMS_IN_TRACK_KM(RMS_IN_TRACK_KM);
+  builder_.add_RMS_RADIAL_KM(RMS_RADIAL_KM);
+  builder_.add_PARAMETER_COUNT(PARAMETER_COUNT);
+  builder_.add_STATE_COUNT(STATE_COUNT);
+  builder_.add_CONVERGED(CONVERGED);
+  return builder_.Finish();
+}
+
 /// The comparison of a set of explanations.
 struct OXCComparison FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef OXCComparisonBuilder Builder;
@@ -1322,7 +1532,9 @@ struct OXCComparison FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_NON_CLAIMS = 50,
     VT_ERROR_MODEL = 52,
     VT_SEARCH = 54,
-    VT_FLY_NEXT = 56
+    VT_FLY_NEXT = 56,
+    VT_NOT_COMPARED = 58,
+    VT_START_FIT = 60
   };
   oxcRunStatus RUN_STATUS() const {
     return static_cast<oxcRunStatus>(GetField<uint8_t>(VT_RUN_STATUS, 0));
@@ -1425,6 +1637,17 @@ struct OXCComparison FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *FLY_NEXT() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_FLY_NEXT);
   }
+  /// EXPLANATION_IDs the producer can compare and did not. OUTCOME says
+  /// nothing about them. Empty when all were compared, and when the predictions
+  /// were supplied.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *NOT_COMPARED() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_NOT_COMPARED);
+  }
+  /// Absent when the orbit record carries no fit statistics: its quality is
+  /// then unknown.
+  const OXCStartFit *START_FIT() const {
+    return GetPointer<const OXCStartFit *>(VT_START_FIT);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1481,6 +1704,11 @@ struct OXCComparison FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_FLY_NEXT) &&
            verifier.VerifyVector(FLY_NEXT()) &&
            verifier.VerifyVectorOfStrings(FLY_NEXT()) &&
+           VerifyOffset(verifier, VT_NOT_COMPARED) &&
+           verifier.VerifyVector(NOT_COMPARED()) &&
+           verifier.VerifyVectorOfStrings(NOT_COMPARED()) &&
+           VerifyOffset(verifier, VT_START_FIT) &&
+           verifier.VerifyTable(START_FIT()) &&
            verifier.EndTable();
   }
 };
@@ -1570,6 +1798,12 @@ struct OXCComparisonBuilder {
   void add_FLY_NEXT(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> FLY_NEXT) {
     fbb_.AddOffset(OXCComparison::VT_FLY_NEXT, FLY_NEXT);
   }
+  void add_NOT_COMPARED(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> NOT_COMPARED) {
+    fbb_.AddOffset(OXCComparison::VT_NOT_COMPARED, NOT_COMPARED);
+  }
+  void add_START_FIT(::flatbuffers::Offset<OXCStartFit> START_FIT) {
+    fbb_.AddOffset(OXCComparison::VT_START_FIT, START_FIT);
+  }
   explicit OXCComparisonBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1609,13 +1843,17 @@ inline ::flatbuffers::Offset<OXCComparison> CreateOXCComparison(
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> NON_CLAIMS = 0,
     ::flatbuffers::Offset<OXCErrorModel> ERROR_MODEL = 0,
     ::flatbuffers::Offset<OXCSearch> SEARCH = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> FLY_NEXT = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> FLY_NEXT = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> NOT_COMPARED = 0,
+    ::flatbuffers::Offset<OXCStartFit> START_FIT = 0) {
   OXCComparisonBuilder builder_(_fbb);
   builder_.add_MODEL_SIGMA_VELOCITY_KM_S(MODEL_SIGMA_VELOCITY_KM_S);
   builder_.add_MODEL_SIGMA_POSITION_KM(MODEL_SIGMA_POSITION_KM);
   builder_.add_MINIMUM_FIT_TAIL(MINIMUM_FIT_TAIL);
   builder_.add_MIN_BIC_MARGIN(MIN_BIC_MARGIN);
   builder_.add_FIT_MARGIN_BIC(FIT_MARGIN_BIC);
+  builder_.add_START_FIT(START_FIT);
+  builder_.add_NOT_COMPARED(NOT_COMPARED);
   builder_.add_FLY_NEXT(FLY_NEXT);
   builder_.add_SEARCH(SEARCH);
   builder_.add_ERROR_MODEL(ERROR_MODEL);
@@ -1669,7 +1907,9 @@ inline ::flatbuffers::Offset<OXCComparison> CreateOXCComparisonDirect(
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *NON_CLAIMS = nullptr,
     ::flatbuffers::Offset<OXCErrorModel> ERROR_MODEL = 0,
     ::flatbuffers::Offset<OXCSearch> SEARCH = 0,
-    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *FLY_NEXT = nullptr) {
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *FLY_NEXT = nullptr,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *NOT_COMPARED = nullptr,
+    ::flatbuffers::Offset<OXCStartFit> START_FIT = 0) {
   auto SELECTED_ID__ = SELECTED_ID ? _fbb.CreateString(SELECTED_ID) : 0;
   auto OBJECT_ID__ = OBJECT_ID ? _fbb.CreateString(OBJECT_ID) : 0;
   auto OBJECT_NAME__ = OBJECT_NAME ? _fbb.CreateString(OBJECT_NAME) : 0;
@@ -1686,6 +1926,7 @@ inline ::flatbuffers::Offset<OXCComparison> CreateOXCComparisonDirect(
   auto INPUTS__ = INPUTS ? _fbb.CreateVector<::flatbuffers::Offset<XRCArtifact>>(*INPUTS) : 0;
   auto NON_CLAIMS__ = NON_CLAIMS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*NON_CLAIMS) : 0;
   auto FLY_NEXT__ = FLY_NEXT ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*FLY_NEXT) : 0;
+  auto NOT_COMPARED__ = NOT_COMPARED ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*NOT_COMPARED) : 0;
   return CreateOXCComparison(
       _fbb,
       RUN_STATUS,
@@ -1714,7 +1955,9 @@ inline ::flatbuffers::Offset<OXCComparison> CreateOXCComparisonDirect(
       NON_CLAIMS__,
       ERROR_MODEL,
       SEARCH,
-      FLY_NEXT__);
+      FLY_NEXT__,
+      NOT_COMPARED__,
+      START_FIT);
 }
 
 /// Covariance of whole arcs, for observations whose errors are correlated

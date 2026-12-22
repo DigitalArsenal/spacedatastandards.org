@@ -8,16 +8,16 @@ import "strconv"
 /// Description
 /// Which physical explanation of an orbit change predicts the object's later
 /// orbit? Each explanation (nothing changed, a density error, a density ramp,
-/// a drag-area change, one impulse, sustained thrust, or a trajectory supplied
-/// from elsewhere) is fitted on the epochs up to a decision time only. Its
+/// a density pulse, a drag-area change, one impulse, sustained thrust, or a
+/// trajectory supplied from elsewhere) is fitted on the epochs up to a decision time only. Its
 /// forecast is then fixed and scored on the later epochs, the holdout, which
 /// never changes the ranking.
 ///
 /// The ranking is by BIC on the fit arc: chi-square plus the parameter count
 /// times the natural log of the number of fitted values. The outcome is one of
-/// three: one explanation is resolved within the set compared, the best two
-/// are too close to separate, or the best one does not fit. No outcome states
-/// an operator's intent.
+/// four: one explanation is resolved within the set compared, the best two are
+/// too close to separate, the best one does not fit, or the orbit record they
+/// all start from is itself a bad fit. No outcome states an operator's intent.
 ///
 /// The same record carries the other likelihood scores of the comparison: a
 /// weighted set of predictive draws scored against one observed vector (a
@@ -51,6 +51,9 @@ const (
 	oxcMechanismIMPULSIVE        oxcMechanism = 5
 	/// A constant acceleration over a finite window.
 	oxcMechanismSUSTAINED_THRUST oxcMechanism = 6
+	/// The atmospheric density rises to a factor and falls back, as in a
+	/// geomagnetic storm. Not part of ORBINT.
+	oxcMechanismDENSITY_PULSE    oxcMechanism = 7
 )
 
 var EnumNamesoxcMechanism = map[oxcMechanism]string{
@@ -61,6 +64,7 @@ var EnumNamesoxcMechanism = map[oxcMechanism]string{
 	oxcMechanismDRAG_AREA_RAMP:   "DRAG_AREA_RAMP",
 	oxcMechanismIMPULSIVE:        "IMPULSIVE",
 	oxcMechanismSUSTAINED_THRUST: "SUSTAINED_THRUST",
+	oxcMechanismDENSITY_PULSE:    "DENSITY_PULSE",
 }
 
 var EnumValuesoxcMechanism = map[string]oxcMechanism{
@@ -71,6 +75,7 @@ var EnumValuesoxcMechanism = map[string]oxcMechanism{
 	"DRAG_AREA_RAMP":   oxcMechanismDRAG_AREA_RAMP,
 	"IMPULSIVE":        oxcMechanismIMPULSIVE,
 	"SUSTAINED_THRUST": oxcMechanismSUSTAINED_THRUST,
+	"DENSITY_PULSE":    oxcMechanismDENSITY_PULSE,
 }
 
 func (v oxcMechanism) String() string {

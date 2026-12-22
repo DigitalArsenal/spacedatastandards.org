@@ -68,8 +68,18 @@ STOP_CHI2():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
+/**
+ * Largest density factor a pulse may have at its peak; NaN when no pulse
+ * was compared. Without a limit a short enough pulse flies nearly the orbit
+ * of any velocity change against the motion.
+ */
+DENSITY_PULSE_MULTIPLIER_LIMIT():number {
+  const offset = this.bb!.__offset(this.bb_pos, 14);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
 static startOXCSearch(builder:flatbuffers.Builder) {
-  builder.startObject(5);
+  builder.startObject(6);
 }
 
 static addKind(builder:flatbuffers.Builder, KIND:oxcSearchKind) {
@@ -92,18 +102,23 @@ static addStopChi2(builder:flatbuffers.Builder, STOP_CHI2:number) {
   builder.addFieldFloat64(4, STOP_CHI2, NaN);
 }
 
+static addDensityPulseMultiplierLimit(builder:flatbuffers.Builder, DENSITY_PULSE_MULTIPLIER_LIMIT:number) {
+  builder.addFieldFloat64(5, DENSITY_PULSE_MULTIPLIER_LIMIT, NaN);
+}
+
 static endOXCSearch(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createOXCSearch(builder:flatbuffers.Builder, KIND:oxcSearchKind, ROUND_LIMIT:number, VALUES_PER_QUANTITY:number, SHRINK:number, STOP_CHI2:number):flatbuffers.Offset {
+static createOXCSearch(builder:flatbuffers.Builder, KIND:oxcSearchKind, ROUND_LIMIT:number, VALUES_PER_QUANTITY:number, SHRINK:number, STOP_CHI2:number, DENSITY_PULSE_MULTIPLIER_LIMIT:number):flatbuffers.Offset {
   OXCSearch.startOXCSearch(builder);
   OXCSearch.addKind(builder, KIND);
   OXCSearch.addRoundLimit(builder, ROUND_LIMIT);
   OXCSearch.addValuesPerQuantity(builder, VALUES_PER_QUANTITY);
   OXCSearch.addShrink(builder, SHRINK);
   OXCSearch.addStopChi2(builder, STOP_CHI2);
+  OXCSearch.addDensityPulseMultiplierLimit(builder, DENSITY_PULSE_MULTIPLIER_LIMIT);
   return OXCSearch.endOXCSearch(builder);
 }
 
@@ -113,7 +128,8 @@ unpack(): OXCSearchT {
     this.ROUND_LIMIT(),
     this.VALUES_PER_QUANTITY(),
     this.SHRINK(),
-    this.STOP_CHI2()
+    this.STOP_CHI2(),
+    this.DENSITY_PULSE_MULTIPLIER_LIMIT()
   );
 }
 
@@ -124,6 +140,7 @@ unpackTo(_o: OXCSearchT): void {
   _o.VALUES_PER_QUANTITY = this.VALUES_PER_QUANTITY();
   _o.SHRINK = this.SHRINK();
   _o.STOP_CHI2 = this.STOP_CHI2();
+  _o.DENSITY_PULSE_MULTIPLIER_LIMIT = this.DENSITY_PULSE_MULTIPLIER_LIMIT();
 }
 }
 
@@ -133,7 +150,8 @@ constructor(
   public ROUND_LIMIT: number = 0,
   public VALUES_PER_QUANTITY: number = 0,
   public SHRINK: number = NaN,
-  public STOP_CHI2: number = NaN
+  public STOP_CHI2: number = NaN,
+  public DENSITY_PULSE_MULTIPLIER_LIMIT: number = NaN
 ){}
 
 
@@ -143,7 +161,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.ROUND_LIMIT,
     this.VALUES_PER_QUANTITY,
     this.SHRINK,
-    this.STOP_CHI2
+    this.STOP_CHI2,
+    this.DENSITY_PULSE_MULTIPLIER_LIMIT
   );
 }
 }

@@ -1551,6 +1551,7 @@ export * from './oxcRunStatus.js';
 export * from './OXCSearch.js';
 export * from './oxcSearchKind.js';
 export * from './oxcSearchStop.js';
+export * from './OXCStartFit.js';
 export * from './packetCompressionAlgorithm.js';
 export * from './packetKind.js';
 export * from './PAP.js';

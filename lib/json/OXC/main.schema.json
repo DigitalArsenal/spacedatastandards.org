@@ -51,7 +51,7 @@
     },
     "oxcMechanism" : {
       "type" : "string",
-      "enum": ["OTHER", "PASSIVE", "DENSITY_ERROR", "DENSITY_RAMP", "DRAG_AREA_RAMP", "IMPULSIVE", "SUSTAINED_THRUST"]
+      "enum": ["OTHER", "PASSIVE", "DENSITY_ERROR", "DENSITY_RAMP", "DRAG_AREA_RAMP", "IMPULSIVE", "SUSTAINED_THRUST", "DENSITY_PULSE"]
     },
     "oxcCauseClass" : {
       "type" : "string",
@@ -59,7 +59,7 @@
     },
     "oxcOutcome" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "RESOLVED_WITHIN_MODEL_SET", "AMBIGUOUS", "NO_SUPPORTED_HYPOTHESIS"]
+      "enum": ["UNSPECIFIED", "RESOLVED_WITHIN_MODEL_SET", "AMBIGUOUS", "NO_SUPPORTED_HYPOTHESIS", "POOR_START_SET"]
     },
     "oxcRunStatus" : {
       "type" : "string",
@@ -514,7 +514,7 @@
       "properties" : {
         "DENSITY_MULTIPLIER" : {
                 "type" : "number",
-                "description" : "Factor on the atmospheric density, dimensionless."
+                "description" : "Factor on the atmospheric density, dimensionless; of a pulse, at its\npeak."
               },
         "AREA_MULTIPLIER" : {
                 "type" : "number",
@@ -546,6 +546,14 @@
               },
         "THRUST_STOP" : {
                 "type" : "string"
+              },
+        "PEAK_TIME" : {
+                "type" : "string",
+                "description" : "Time of a density pulse's peak."
+              },
+        "PULSE_LENGTH_S" : {
+                "type" : "number",
+                "description" : "Length of a density pulse, s: from its onset until a quarter of the\npeak's change is left. NaN for a pulse without end, a constant factor."
               }
       },
       "additionalProperties" : false
@@ -692,6 +700,10 @@
         "STOP_CHI2" : {
                 "type" : "number",
                 "description" : "An explanation's search has converged when a round lowers its chi-square\nby less than this and no candidate one step from the round's middle is\nworse than the best by this or more."
+              },
+        "DENSITY_PULSE_MULTIPLIER_LIMIT" : {
+                "type" : "number",
+                "description" : "Largest density factor a pulse may have at its peak; NaN when no pulse\nwas compared. Without a limit a short enough pulse flies nearly the orbit\nof any velocity change against the motion."
               }
       },
       "additionalProperties" : false
@@ -726,6 +738,52 @@
         "REST_COVARIANCE_LTM" : {
                 "type" : "array", "items" : {"type" : "number"},
                 "description" : "Covariance of what these leave of the predictions' error, independent\nfrom epoch to epoch: the lower triangle, row by row, over radial,\nin-track and cross-track position (km) and velocity (km/s) along the same\naxes. 21 values."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "OXCStartFit" : {
+      "type" : "object",
+      "description" : "How well the orbit record fits the states it was made from, by the\nstatistics it carries (OCMFitStatistics of $OCM), against the errors stated\nfor this comparison: the observations' covariances, the two model sigmas and\nthe error model's rest covariance.",
+      "properties" : {
+        "STATE_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "States fitted, and parameters solved for."
+              },
+        "PARAMETER_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "CONVERGED" : {
+                "type" : "boolean",
+                "description" : "The record says its fit converged."
+              },
+        "RMS_RADIAL_KM" : {
+                "type" : "number",
+                "description" : "RMS of the fit's radial, in-track and cross-track position residuals, km."
+              },
+        "RMS_IN_TRACK_KM" : {
+                "type" : "number"
+              },
+        "RMS_CROSS_TRACK_KM" : {
+                "type" : "number"
+              },
+        "STATED_RADIAL_KM" : {
+                "type" : "number",
+                "description" : "The stated 1-sigma errors along the same axes, km."
+              },
+        "STATED_IN_TRACK_KM" : {
+                "type" : "number"
+              },
+        "STATED_CROSS_TRACK_KM" : {
+                "type" : "number"
+              },
+        "CHI2" : {
+                "type" : "number",
+                "description" : "STATE_COUNT times the sum of (RMS / stated error) squared."
+              },
+        "UPPER_TAIL" : {
+                "type" : "number",
+                "description" : "Probability of a chi-square at least this large when the stated errors are\nright, with 3 STATE_COUNT less PARAMETER_COUNT degrees of freedom. Under\nMINIMUM_FIT_TAIL the outcome is POOR_START_SET."
               }
       },
       "additionalProperties" : false
@@ -829,6 +887,14 @@
         "FLY_NEXT" : {
                 "type" : "array", "items" : {"type" : "string"},
                 "description" : "CANDIDATE_IDs to fly next, in order. Empty unless RUN_STATUS is\nNEEDS_PROPAGATION. Their trajectories are returned after all earlier\nones, in the order of CANDIDATES."
+              },
+        "NOT_COMPARED" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "EXPLANATION_IDs the producer can compare and did not. OUTCOME says\nnothing about them. Empty when all were compared, and when the predictions\nwere supplied."
+              },
+        "START_FIT" : {
+                "$ref" : "#/definitions/OXCStartFit",
+                "description" : "Absent when the orbit record carries no fit statistics: its quality is\nthen unknown."
               }
       },
       "additionalProperties" : false
