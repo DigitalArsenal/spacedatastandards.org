@@ -170,10 +170,12 @@
                 "description" : "End of the clock sector, degrees, measured as MIN_CLOCK_ANGLE_DEG is."
               },
         "X_HALF_ANGLE_DEG" : {
-                "type" : "number"
+                "type" : "number",
+                "description" : "Half-angle of a RECTANGULAR shape across the track (cross-track), degrees in (0, 90). For a boresight at nadir,\nmeasured perpendicular to the direction of travel along the ground track (toward clock 90 right and 270 left);\nfor a ground or fixed-boresight sensor, measured horizontally (side-to-side, perpendicular to local vertical).\nThe axis names of AXIS_CONVENTION do not change that."
               },
         "Y_HALF_ANGLE_DEG" : {
-                "type" : "number"
+                "type" : "number",
+                "description" : "Half-angle of a RECTANGULAR shape along the track (along-track), degrees in (0, 90). For a boresight at nadir,\nmeasured along the direction of travel (toward clock 0 forward and 180 aft); for a ground or fixed-boresight\nsensor, measured vertically (up-and-down in the boresight-vertical plane)."
               },
         "INNER_LOOK_ANGLE_DEG" : {
                 "type" : "number"

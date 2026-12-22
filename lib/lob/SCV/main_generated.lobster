@@ -341,8 +341,15 @@ class SCVSensorShapeContract : flatbuffers.handle
     /// End of the clock sector, degrees, measured as MIN_CLOCK_ANGLE_DEG is.
     def MAX_CLOCK_ANGLE_DEG() -> float:
         return flatbuffers.field_float64(buf_, pos_, 16, 360.0)
+    /// Half-angle of a RECTANGULAR shape across the track (cross-track), degrees in (0, 90). For a boresight at nadir,
+    /// measured perpendicular to the direction of travel along the ground track (toward clock 90 right and 270 left);
+    /// for a ground or fixed-boresight sensor, measured horizontally (side-to-side, perpendicular to local vertical).
+    /// The axis names of AXIS_CONVENTION do not change that.
     def X_HALF_ANGLE_DEG() -> float:
         return flatbuffers.field_float64(buf_, pos_, 18, 0.0)
+    /// Half-angle of a RECTANGULAR shape along the track (along-track), degrees in (0, 90). For a boresight at nadir,
+    /// measured along the direction of travel (toward clock 0 forward and 180 aft); for a ground or fixed-boresight
+    /// sensor, measured vertically (up-and-down in the boresight-vertical plane).
     def Y_HALF_ANGLE_DEG() -> float:
         return flatbuffers.field_float64(buf_, pos_, 20, 0.0)
     def INNER_LOOK_ANGLE_DEG() -> float:

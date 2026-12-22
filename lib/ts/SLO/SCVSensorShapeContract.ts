@@ -82,11 +82,22 @@ MAX_CLOCK_ANGLE_DEG():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 360.0;
 }
 
+/**
+ * Half-angle of a RECTANGULAR shape across the track (cross-track), degrees in (0, 90). For a boresight at nadir,
+ * measured perpendicular to the direction of travel along the ground track (toward clock 90 right and 270 left);
+ * for a ground or fixed-boresight sensor, measured horizontally (side-to-side, perpendicular to local vertical).
+ * The axis names of AXIS_CONVENTION do not change that.
+ */
 X_HALF_ANGLE_DEG():number {
   const offset = this.bb!.__offset(this.bb_pos, 18);
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
 }
 
+/**
+ * Half-angle of a RECTANGULAR shape along the track (along-track), degrees in (0, 90). For a boresight at nadir,
+ * measured along the direction of travel (toward clock 0 forward and 180 aft); for a ground or fixed-boresight
+ * sensor, measured vertically (up-and-down in the boresight-vertical plane).
+ */
 Y_HALF_ANGLE_DEG():number {
   const offset = this.bb!.__offset(this.bb_pos, 20);
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
