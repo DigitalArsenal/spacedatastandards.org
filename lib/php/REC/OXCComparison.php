@@ -304,22 +304,59 @@ class OXCComparison extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// The error model whose sigmas per axis are the two above.
+    public function getERROR_MODEL()
+    {
+        $obj = new OXCErrorModel();
+        $o = $this->__offset(52);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
+    public function getSEARCH()
+    {
+        $obj = new OXCSearch();
+        $o = $this->__offset(54);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
+    /// CANDIDATE_IDs to fly next, in order. Empty unless RUN_STATUS is
+    /// NEEDS_PROPAGATION. Their trajectories are returned after all earlier
+    /// ones, in the order of CANDIDATES.
+    /**
+     * @param int offset
+     * @return string
+     */
+    public function getFLY_NEXT($j)
+    {
+        $o = $this->__offset(56);
+        return $o != 0 ? $this->__string($this->__vector($o) + $j * 4) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getFLY_NEXTLength()
+    {
+        $o = $this->__offset(56);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startOXCComparison(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(24);
+        $builder->StartObject(27);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return OXCComparison
      */
-    public static function createOXCComparison(FlatBufferBuilder $builder, $RUN_STATUS, $OUTCOME, $SELECTED_ID, $FIT_MARGIN_BIC, $MIN_BIC_MARGIN, $MINIMUM_FIT_TAIL, $MODEL_SIGMA_POSITION_KM, $MODEL_SIGMA_VELOCITY_KM_S, $NORAD_CAT_ID, $OBJECT_ID, $OBJECT_NAME, $DECISION_TIME, $FIT_START, $FIT_STOP, $HOLDOUT_START, $HOLDOUT_STOP, $REFERENCE_FRAME, $BASE_EPOCH, $FIT_RANKING, $HOLDOUT_RANKING, $SCORES, $CANDIDATES, $INPUTS, $NON_CLAIMS)
+    public static function createOXCComparison(FlatBufferBuilder $builder, $RUN_STATUS, $OUTCOME, $SELECTED_ID, $FIT_MARGIN_BIC, $MIN_BIC_MARGIN, $MINIMUM_FIT_TAIL, $MODEL_SIGMA_POSITION_KM, $MODEL_SIGMA_VELOCITY_KM_S, $NORAD_CAT_ID, $OBJECT_ID, $OBJECT_NAME, $DECISION_TIME, $FIT_START, $FIT_STOP, $HOLDOUT_START, $HOLDOUT_STOP, $REFERENCE_FRAME, $BASE_EPOCH, $FIT_RANKING, $HOLDOUT_RANKING, $SCORES, $CANDIDATES, $INPUTS, $NON_CLAIMS, $ERROR_MODEL, $SEARCH, $FLY_NEXT)
     {
-        $builder->startObject(24);
+        $builder->startObject(27);
         self::addRUN_STATUS($builder, $RUN_STATUS);
         self::addOUTCOME($builder, $OUTCOME);
         self::addSELECTED_ID($builder, $SELECTED_ID);
@@ -344,6 +381,9 @@ class OXCComparison extends Table
         self::addCANDIDATES($builder, $CANDIDATES);
         self::addINPUTS($builder, $INPUTS);
         self::addNON_CLAIMS($builder, $NON_CLAIMS);
+        self::addERROR_MODEL($builder, $ERROR_MODEL);
+        self::addSEARCH($builder, $SEARCH);
+        self::addFLY_NEXT($builder, $FLY_NEXT);
         $o = $builder->endObject();
         return $o;
     }
@@ -728,6 +768,60 @@ class OXCComparison extends Table
      * @return void
      */
     public static function startNON_CLAIMSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addERROR_MODEL(FlatBufferBuilder $builder, $ERROR_MODEL)
+    {
+        $builder->addOffsetX(24, $ERROR_MODEL, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addSEARCH(FlatBufferBuilder $builder, $SEARCH)
+    {
+        $builder->addOffsetX(25, $SEARCH, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addFLY_NEXT(FlatBufferBuilder $builder, $FLY_NEXT)
+    {
+        $builder->addOffsetX(26, $FLY_NEXT, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createFLY_NEXTVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startFLY_NEXTVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
     }

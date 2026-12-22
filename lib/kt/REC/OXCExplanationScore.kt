@@ -135,6 +135,19 @@ class OXCExplanationScore : Table() {
         get() {
             val o = __offset(26); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * Rounds flown for this explanation, and why no more were.
+     */
+    val roundCount : UInt
+        get() {
+            val o = __offset(28)
+            return if(o != 0) bb.getInt(o + bb_pos).toUInt() else 0u
+        }
+    val searchStop : UByte
+        get() {
+            val o = __offset(30)
+            return if(o != 0) bb.get(o + bb_pos).toUByte() else 0u
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsOXCExplanationScore(_bb: ByteBuffer): OXCExplanationScore = getRootAsOXCExplanationScore(_bb, OXCExplanationScore())
@@ -142,9 +155,10 @@ class OXCExplanationScore : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createOXCExplanationScore(builder: FlatBufferBuilder, explanationIdOffset: Int, mechanism: UByte, causeClass: UByte, parameterCount: UInt, bic: Double, candidateCount: UInt, refusedCount: UInt, candidateIndex: UInt, parametersOffset: Int, fitOffset: Int, holdoutOffset: Int, nonClaimsOffset: Int) : Int {
-            builder.startTable(12)
+        fun createOXCExplanationScore(builder: FlatBufferBuilder, explanationIdOffset: Int, mechanism: UByte, causeClass: UByte, parameterCount: UInt, bic: Double, candidateCount: UInt, refusedCount: UInt, candidateIndex: UInt, parametersOffset: Int, fitOffset: Int, holdoutOffset: Int, nonClaimsOffset: Int, roundCount: UInt, searchStop: UByte) : Int {
+            builder.startTable(14)
             addBIC(builder, bic)
+            addROUNDCOUNT(builder, roundCount)
             addNONCLAIMS(builder, nonClaimsOffset)
             addHOLDOUT(builder, holdoutOffset)
             addFIT(builder, fitOffset)
@@ -154,11 +168,12 @@ class OXCExplanationScore : Table() {
             addCANDIDATECOUNT(builder, candidateCount)
             addPARAMETERCOUNT(builder, parameterCount)
             addEXPLANATIONID(builder, explanationIdOffset)
+            addSEARCHSTOP(builder, searchStop)
             addCAUSECLASS(builder, causeClass)
             addMECHANISM(builder, mechanism)
             return endOXCExplanationScore(builder)
         }
-        fun startOXCExplanationScore(builder: FlatBufferBuilder) = builder.startTable(12)
+        fun startOXCExplanationScore(builder: FlatBufferBuilder) = builder.startTable(14)
         fun addEXPLANATIONID(builder: FlatBufferBuilder, explanationId: Int) = builder.addOffset(0, explanationId, 0)
         fun addMECHANISM(builder: FlatBufferBuilder, mechanism: UByte) = builder.addByte(1, mechanism.toByte(), 0)
         fun addCAUSECLASS(builder: FlatBufferBuilder, causeClass: UByte) = builder.addByte(2, causeClass.toByte(), 0)
@@ -179,6 +194,8 @@ class OXCExplanationScore : Table() {
             return builder.endVector()
         }
         fun startNonClaimsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addROUNDCOUNT(builder: FlatBufferBuilder, roundCount: UInt) = builder.addInt(12, roundCount.toInt(), 0)
+        fun addSEARCHSTOP(builder: FlatBufferBuilder, searchStop: UByte) = builder.addByte(13, searchStop.toByte(), 0)
         fun endOXCExplanationScore(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

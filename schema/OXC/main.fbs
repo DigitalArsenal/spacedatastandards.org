@@ -1,4 +1,4 @@
-// Hash: 5207a02deb60cbf874f02f9a6932d1434a375f17874543ecfb6031bd674082c4
+// Hash: b254e120e71c781fbbb1cb6f39f214503de67966baa75905acd7e3ebaf04f88f
 // Version: 1.375.0
 // -----------------------------------END_HEADER
 include "../RFM/main.fbs";
@@ -100,6 +100,41 @@ enum oxcAxis : ubyte {
   CROSS_TRACK
 }
 
+/// How the values of each explanation's quantities are chosen. Append new
+/// values only.
+enum oxcSearchKind : ubyte {
+  UNSPECIFIED,
+  /// The values given, and no others.
+  GRID,
+  /// The values given, then rounds of finer values around each explanation's
+  /// best candidate.
+  COARSE_TO_FINE
+}
+
+/// Why the search of one explanation ended. Append new values only.
+enum oxcSearchStop : ubyte {
+  UNSPECIFIED,
+  /// Only the values given were tried, or it has no quantity to vary.
+  NOT_REFINED,
+  /// The last round met STOP_CHI2.
+  CONVERGED,
+  /// ROUND_LIMIT was reached first: a better candidate may remain.
+  ROUND_LIMIT
+}
+
+/// How the predictions' own error is modeled. Append new values only.
+enum oxcErrorModelKind : ubyte {
+  UNSPECIFIED,
+  /// Independent from epoch to epoch: MODEL_SIGMA_POSITION_KM and
+  /// MODEL_SIGMA_VELOCITY_KM_S alone.
+  INDEPENDENT,
+  /// Those two, the error of the orbit record as consider parameters, and a
+  /// covariance of the rest. Consider parameters are not fitted; their
+  /// uncertainty is carried into the covariance of the whole arc, so it is
+  /// correlated between epochs.
+  CONSIDER_PARAMETERS
+}
+
 /// The parameters of one candidate. Only those of its mechanism are set.
 table OXCParameters {
   /// Factor on the atmospheric density, dimensionless.
@@ -162,17 +197,61 @@ table OXCExplanationScore {
   HOLDOUT: OXCArcScore;
   /// What this explanation does not show, in plain words.
   NON_CLAIMS: [string];
+  /// Rounds flown for this explanation, and why no more were.
+  ROUND_COUNT: uint;
+  SEARCH_STOP: oxcSearchStop = UNSPECIFIED;
 }
 
 /// One candidate of one explanation, in the order it was sent to be flown.
 table OXCCandidate {
   CANDIDATE_ID: string;
+  /// Empty for a flight of the error model, which explains nothing.
   EXPLANATION_ID: string;
   PARAMETERS: OXCParameters;
   /// Chi-square on the fit arc; NaN until flown.
   FIT_CHI2: double = nan;
   /// Why the propagator refused it; empty otherwise.
   REFUSAL: string;
+  /// The round it was tried in, from 1.
+  ROUND: uint;
+}
+
+/// The settings of a search over the explanations' quantities.
+table OXCSearch {
+  KIND: oxcSearchKind = UNSPECIFIED;
+  /// Most rounds per explanation, the first included.
+  ROUND_LIMIT: uint;
+  /// Values of each quantity in a round after the first, the best one so far
+  /// in their middle.
+  VALUES_PER_QUANTITY: uint;
+  /// Width of a round over that of the round before it.
+  SHRINK: double = nan;
+  /// An explanation's search has converged when a round lowers its chi-square
+  /// by less than this and no candidate one step from the round's middle is
+  /// worse than the best by this or more.
+  STOP_CHI2: double = nan;
+}
+
+/// The stated error of the predictions. The sigmas below are those of consider
+/// parameters: 1-sigma errors of the orbit record at the first observation,
+/// independent of each other.
+table OXCErrorModel {
+  KIND: oxcErrorModelKind = UNSPECIFIED;
+  /// rev/day.
+  SIGMA_MEAN_MOTION: double = nan;
+  /// Mean argument of latitude (argument of perigee plus mean anomaly), deg.
+  SIGMA_ARGUMENT_OF_LATITUDE: double = nan;
+  /// Each of the two components of the eccentricity vector, dimensionless.
+  SIGMA_ECCENTRICITY_VECTOR: double = nan;
+  /// Tilt of the orbit plane about each of two axes in it, deg.
+  SIGMA_ORBIT_PLANE: double = nan;
+  /// Drag term, as a fraction of it.
+  SIGMA_DRAG: double = nan;
+  /// Covariance of what these leave of the predictions' error, independent
+  /// from epoch to epoch: the lower triangle, row by row, over radial,
+  /// in-track and cross-track position (km) and velocity (km/s) along the same
+  /// axes. 21 values.
+  REST_COVARIANCE_LTM: [double];
 }
 
 /// The comparison of a set of explanations.
@@ -217,6 +296,13 @@ table OXCComparison {
   INPUTS: [XRCArtifact];
   /// What the comparison as a whole does not show, in plain words.
   NON_CLAIMS: [string];
+  /// The error model whose sigmas per axis are the two above.
+  ERROR_MODEL: OXCErrorModel;
+  SEARCH: OXCSearch;
+  /// CANDIDATE_IDs to fly next, in order. Empty unless RUN_STATUS is
+  /// NEEDS_PROPAGATION. Their trajectories are returned after all earlier
+  /// ones, in the order of CANDIDATES.
+  FLY_NEXT: [string];
 }
 
 /// Covariance of whole arcs, for observations whose errors are correlated

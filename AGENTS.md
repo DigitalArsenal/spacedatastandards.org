@@ -751,7 +751,8 @@ E2E: `scripts/e2e/ocm-sar-mnv-gates.mjs`.
 ### Orbit Explanation Comparison `$OXC` (package 1.376.0, `#151`, stack `#3600`)
 
 New wide standard **`$OXC`** (wide ordinal 352): which physical explanation of an orbit change predicts the object's later orbit. Zero changes to existing ordinals or field slots.
-- **`COMPARISON`:** each explanation (`oxcMechanism`: `PASSIVE`, `DENSITY_ERROR`, `DENSITY_RAMP`, `DRAG_AREA_RAMP`, `IMPULSIVE`, `SUSTAINED_THRUST`, or `OTHER` for a supplied trajectory) with its parameters, parameter count, chi-square and upper tail on the fit arc and on the untouched holdout, BIC and RMS errors; rankings, margin, thresholds and `oxcOutcome` (`RESOLVED_WITHIN_MODEL_SET`, `AMBIGUOUS`, `NO_SUPPORTED_HYPOTHESIS`). `oxcRunStatus` says what a caller that flies the candidates must do next.
+- **`COMPARISON`:** each explanation (`oxcMechanism`: `PASSIVE`, `DENSITY_ERROR`, `DENSITY_RAMP`, `DRAG_AREA_RAMP`, `IMPULSIVE`, `SUSTAINED_THRUST`, or `OTHER` for a supplied trajectory) with its parameters, parameter count, chi-square and upper tail on the fit arc and on the untouched holdout, BIC and RMS errors; rankings, margin, thresholds and `oxcOutcome` (`RESOLVED_WITHIN_MODEL_SET`, `AMBIGUOUS`, `NO_SUPPORTED_HYPOTHESIS`). `oxcRunStatus` says what a caller that flies the candidates must do next. `FLY_NEXT` names the candidates to fly; `SEARCH` and each candidate's `ROUND` carry a coarse-to-fine search.
+- **`ERROR_MODEL`:** the predictions' own error: independent sigmas, or the orbit record's error as consider parameters plus a covariance of the rest.
 - **`ARC_COVARIANCE`, `DRAW_REQUEST`, `DRAW_SCORE`, `DRAW_MARGIN`:** whole-arc covariances, and weighted predictive draws scored as a Gaussian mixture.
 - It never carries intent (`$IHE`) or detection evidence (`$MDE`). Every number is NaN until given.
 E2E: `scripts/e2e/oxc-orbit-explanations.mjs`.

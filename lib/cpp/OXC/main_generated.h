@@ -28,6 +28,12 @@ struct OXCExplanationScoreBuilder;
 struct OXCCandidate;
 struct OXCCandidateBuilder;
 
+struct OXCSearch;
+struct OXCSearchBuilder;
+
+struct OXCErrorModel;
+struct OXCErrorModelBuilder;
+
 struct OXCComparison;
 struct OXCComparisonBuilder;
 
@@ -298,6 +304,124 @@ inline const char *EnumNameoxcAxis(oxcAxis e) {
   if (::flatbuffers::IsOutRange(e, oxcAxis_UNSPECIFIED, oxcAxis_CROSS_TRACK)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesoxcAxis()[index];
+}
+
+/// How the values of each explanation's quantities are chosen. Append new
+/// values only.
+enum oxcSearchKind : uint8_t {
+  oxcSearchKind_UNSPECIFIED = 0,
+  /// The values given, and no others.
+  oxcSearchKind_GRID = 1,
+  /// The values given, then rounds of finer values around each explanation's
+  /// best candidate.
+  oxcSearchKind_COARSE_TO_FINE = 2,
+  oxcSearchKind_MIN = oxcSearchKind_UNSPECIFIED,
+  oxcSearchKind_MAX = oxcSearchKind_COARSE_TO_FINE
+};
+
+inline const oxcSearchKind (&EnumValuesoxcSearchKind())[3] {
+  static const oxcSearchKind values[] = {
+    oxcSearchKind_UNSPECIFIED,
+    oxcSearchKind_GRID,
+    oxcSearchKind_COARSE_TO_FINE
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesoxcSearchKind() {
+  static const char * const names[4] = {
+    "UNSPECIFIED",
+    "GRID",
+    "COARSE_TO_FINE",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameoxcSearchKind(oxcSearchKind e) {
+  if (::flatbuffers::IsOutRange(e, oxcSearchKind_UNSPECIFIED, oxcSearchKind_COARSE_TO_FINE)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesoxcSearchKind()[index];
+}
+
+/// Why the search of one explanation ended. Append new values only.
+enum oxcSearchStop : uint8_t {
+  oxcSearchStop_UNSPECIFIED = 0,
+  /// Only the values given were tried, or it has no quantity to vary.
+  oxcSearchStop_NOT_REFINED = 1,
+  /// The last round met STOP_CHI2.
+  oxcSearchStop_CONVERGED = 2,
+  /// ROUND_LIMIT was reached first: a better candidate may remain.
+  oxcSearchStop_ROUND_LIMIT = 3,
+  oxcSearchStop_MIN = oxcSearchStop_UNSPECIFIED,
+  oxcSearchStop_MAX = oxcSearchStop_ROUND_LIMIT
+};
+
+inline const oxcSearchStop (&EnumValuesoxcSearchStop())[4] {
+  static const oxcSearchStop values[] = {
+    oxcSearchStop_UNSPECIFIED,
+    oxcSearchStop_NOT_REFINED,
+    oxcSearchStop_CONVERGED,
+    oxcSearchStop_ROUND_LIMIT
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesoxcSearchStop() {
+  static const char * const names[5] = {
+    "UNSPECIFIED",
+    "NOT_REFINED",
+    "CONVERGED",
+    "ROUND_LIMIT",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameoxcSearchStop(oxcSearchStop e) {
+  if (::flatbuffers::IsOutRange(e, oxcSearchStop_UNSPECIFIED, oxcSearchStop_ROUND_LIMIT)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesoxcSearchStop()[index];
+}
+
+/// How the predictions' own error is modeled. Append new values only.
+enum oxcErrorModelKind : uint8_t {
+  oxcErrorModelKind_UNSPECIFIED = 0,
+  /// Independent from epoch to epoch: MODEL_SIGMA_POSITION_KM and
+  /// MODEL_SIGMA_VELOCITY_KM_S alone.
+  oxcErrorModelKind_INDEPENDENT = 1,
+  /// Those two, the error of the orbit record as consider parameters, and a
+  /// covariance of the rest. Consider parameters are not fitted; their
+  /// uncertainty is carried into the covariance of the whole arc, so it is
+  /// correlated between epochs.
+  oxcErrorModelKind_CONSIDER_PARAMETERS = 2,
+  oxcErrorModelKind_MIN = oxcErrorModelKind_UNSPECIFIED,
+  oxcErrorModelKind_MAX = oxcErrorModelKind_CONSIDER_PARAMETERS
+};
+
+inline const oxcErrorModelKind (&EnumValuesoxcErrorModelKind())[3] {
+  static const oxcErrorModelKind values[] = {
+    oxcErrorModelKind_UNSPECIFIED,
+    oxcErrorModelKind_INDEPENDENT,
+    oxcErrorModelKind_CONSIDER_PARAMETERS
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesoxcErrorModelKind() {
+  static const char * const names[4] = {
+    "UNSPECIFIED",
+    "INDEPENDENT",
+    "CONSIDER_PARAMETERS",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameoxcErrorModelKind(oxcErrorModelKind e) {
+  if (::flatbuffers::IsOutRange(e, oxcErrorModelKind_UNSPECIFIED, oxcErrorModelKind_CONSIDER_PARAMETERS)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesoxcErrorModelKind()[index];
 }
 
 /// The parameters of one candidate. Only those of its mechanism are set.
@@ -612,7 +736,9 @@ struct OXCExplanationScore FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Tabl
     VT_PARAMETERS = 20,
     VT_FIT = 22,
     VT_HOLDOUT = 24,
-    VT_NON_CLAIMS = 26
+    VT_NON_CLAIMS = 26,
+    VT_ROUND_COUNT = 28,
+    VT_SEARCH_STOP = 30
   };
   /// Name used in the rankings, unique in the record, e.g. "impulsive".
   const ::flatbuffers::String *EXPLANATION_ID() const {
@@ -657,6 +783,13 @@ struct OXCExplanationScore FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Tabl
   const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *NON_CLAIMS() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_NON_CLAIMS);
   }
+  /// Rounds flown for this explanation, and why no more were.
+  uint32_t ROUND_COUNT() const {
+    return GetField<uint32_t>(VT_ROUND_COUNT, 0);
+  }
+  oxcSearchStop SEARCH_STOP() const {
+    return static_cast<oxcSearchStop>(GetField<uint8_t>(VT_SEARCH_STOP, 0));
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -678,6 +811,8 @@ struct OXCExplanationScore FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Tabl
            VerifyOffset(verifier, VT_NON_CLAIMS) &&
            verifier.VerifyVector(NON_CLAIMS()) &&
            verifier.VerifyVectorOfStrings(NON_CLAIMS()) &&
+           VerifyField<uint32_t>(verifier, VT_ROUND_COUNT, 4) &&
+           VerifyField<uint8_t>(verifier, VT_SEARCH_STOP, 1) &&
            verifier.EndTable();
   }
 };
@@ -722,6 +857,12 @@ struct OXCExplanationScoreBuilder {
   void add_NON_CLAIMS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> NON_CLAIMS) {
     fbb_.AddOffset(OXCExplanationScore::VT_NON_CLAIMS, NON_CLAIMS);
   }
+  void add_ROUND_COUNT(uint32_t ROUND_COUNT) {
+    fbb_.AddElement<uint32_t>(OXCExplanationScore::VT_ROUND_COUNT, ROUND_COUNT, 0);
+  }
+  void add_SEARCH_STOP(oxcSearchStop SEARCH_STOP) {
+    fbb_.AddElement<uint8_t>(OXCExplanationScore::VT_SEARCH_STOP, static_cast<uint8_t>(SEARCH_STOP), 0);
+  }
   explicit OXCExplanationScoreBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -746,9 +887,12 @@ inline ::flatbuffers::Offset<OXCExplanationScore> CreateOXCExplanationScore(
     ::flatbuffers::Offset<OXCParameters> PARAMETERS = 0,
     ::flatbuffers::Offset<OXCArcScore> FIT = 0,
     ::flatbuffers::Offset<OXCArcScore> HOLDOUT = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> NON_CLAIMS = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> NON_CLAIMS = 0,
+    uint32_t ROUND_COUNT = 0,
+    oxcSearchStop SEARCH_STOP = oxcSearchStop_UNSPECIFIED) {
   OXCExplanationScoreBuilder builder_(_fbb);
   builder_.add_BIC(BIC);
+  builder_.add_ROUND_COUNT(ROUND_COUNT);
   builder_.add_NON_CLAIMS(NON_CLAIMS);
   builder_.add_HOLDOUT(HOLDOUT);
   builder_.add_FIT(FIT);
@@ -758,6 +902,7 @@ inline ::flatbuffers::Offset<OXCExplanationScore> CreateOXCExplanationScore(
   builder_.add_CANDIDATE_COUNT(CANDIDATE_COUNT);
   builder_.add_PARAMETER_COUNT(PARAMETER_COUNT);
   builder_.add_EXPLANATION_ID(EXPLANATION_ID);
+  builder_.add_SEARCH_STOP(SEARCH_STOP);
   builder_.add_CAUSE_CLASS(CAUSE_CLASS);
   builder_.add_MECHANISM(MECHANISM);
   return builder_.Finish();
@@ -776,7 +921,9 @@ inline ::flatbuffers::Offset<OXCExplanationScore> CreateOXCExplanationScoreDirec
     ::flatbuffers::Offset<OXCParameters> PARAMETERS = 0,
     ::flatbuffers::Offset<OXCArcScore> FIT = 0,
     ::flatbuffers::Offset<OXCArcScore> HOLDOUT = 0,
-    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *NON_CLAIMS = nullptr) {
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *NON_CLAIMS = nullptr,
+    uint32_t ROUND_COUNT = 0,
+    oxcSearchStop SEARCH_STOP = oxcSearchStop_UNSPECIFIED) {
   auto EXPLANATION_ID__ = EXPLANATION_ID ? _fbb.CreateString(EXPLANATION_ID) : 0;
   auto NON_CLAIMS__ = NON_CLAIMS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*NON_CLAIMS) : 0;
   return CreateOXCExplanationScore(
@@ -792,7 +939,9 @@ inline ::flatbuffers::Offset<OXCExplanationScore> CreateOXCExplanationScoreDirec
       PARAMETERS,
       FIT,
       HOLDOUT,
-      NON_CLAIMS__);
+      NON_CLAIMS__,
+      ROUND_COUNT,
+      SEARCH_STOP);
 }
 
 /// One candidate of one explanation, in the order it was sent to be flown.
@@ -803,11 +952,13 @@ struct OXCCandidate FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_EXPLANATION_ID = 6,
     VT_PARAMETERS = 8,
     VT_FIT_CHI2 = 10,
-    VT_REFUSAL = 12
+    VT_REFUSAL = 12,
+    VT_ROUND = 14
   };
   const ::flatbuffers::String *CANDIDATE_ID() const {
     return GetPointer<const ::flatbuffers::String *>(VT_CANDIDATE_ID);
   }
+  /// Empty for a flight of the error model, which explains nothing.
   const ::flatbuffers::String *EXPLANATION_ID() const {
     return GetPointer<const ::flatbuffers::String *>(VT_EXPLANATION_ID);
   }
@@ -822,6 +973,10 @@ struct OXCCandidate FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *REFUSAL() const {
     return GetPointer<const ::flatbuffers::String *>(VT_REFUSAL);
   }
+  /// The round it was tried in, from 1.
+  uint32_t ROUND() const {
+    return GetField<uint32_t>(VT_ROUND, 0);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -834,6 +989,7 @@ struct OXCCandidate FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_FIT_CHI2, 8) &&
            VerifyOffset(verifier, VT_REFUSAL) &&
            verifier.VerifyString(REFUSAL()) &&
+           VerifyField<uint32_t>(verifier, VT_ROUND, 4) &&
            verifier.EndTable();
   }
 };
@@ -857,6 +1013,9 @@ struct OXCCandidateBuilder {
   void add_REFUSAL(::flatbuffers::Offset<::flatbuffers::String> REFUSAL) {
     fbb_.AddOffset(OXCCandidate::VT_REFUSAL, REFUSAL);
   }
+  void add_ROUND(uint32_t ROUND) {
+    fbb_.AddElement<uint32_t>(OXCCandidate::VT_ROUND, ROUND, 0);
+  }
   explicit OXCCandidateBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -874,9 +1033,11 @@ inline ::flatbuffers::Offset<OXCCandidate> CreateOXCCandidate(
     ::flatbuffers::Offset<::flatbuffers::String> EXPLANATION_ID = 0,
     ::flatbuffers::Offset<OXCParameters> PARAMETERS = 0,
     double FIT_CHI2 = std::numeric_limits<double>::quiet_NaN(),
-    ::flatbuffers::Offset<::flatbuffers::String> REFUSAL = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> REFUSAL = 0,
+    uint32_t ROUND = 0) {
   OXCCandidateBuilder builder_(_fbb);
   builder_.add_FIT_CHI2(FIT_CHI2);
+  builder_.add_ROUND(ROUND);
   builder_.add_REFUSAL(REFUSAL);
   builder_.add_PARAMETERS(PARAMETERS);
   builder_.add_EXPLANATION_ID(EXPLANATION_ID);
@@ -890,7 +1051,8 @@ inline ::flatbuffers::Offset<OXCCandidate> CreateOXCCandidateDirect(
     const char *EXPLANATION_ID = nullptr,
     ::flatbuffers::Offset<OXCParameters> PARAMETERS = 0,
     double FIT_CHI2 = std::numeric_limits<double>::quiet_NaN(),
-    const char *REFUSAL = nullptr) {
+    const char *REFUSAL = nullptr,
+    uint32_t ROUND = 0) {
   auto CANDIDATE_ID__ = CANDIDATE_ID ? _fbb.CreateString(CANDIDATE_ID) : 0;
   auto EXPLANATION_ID__ = EXPLANATION_ID ? _fbb.CreateString(EXPLANATION_ID) : 0;
   auto REFUSAL__ = REFUSAL ? _fbb.CreateString(REFUSAL) : 0;
@@ -900,7 +1062,234 @@ inline ::flatbuffers::Offset<OXCCandidate> CreateOXCCandidateDirect(
       EXPLANATION_ID__,
       PARAMETERS,
       FIT_CHI2,
-      REFUSAL__);
+      REFUSAL__,
+      ROUND);
+}
+
+/// The settings of a search over the explanations' quantities.
+struct OXCSearch FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef OXCSearchBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_KIND = 4,
+    VT_ROUND_LIMIT = 6,
+    VT_VALUES_PER_QUANTITY = 8,
+    VT_SHRINK = 10,
+    VT_STOP_CHI2 = 12
+  };
+  oxcSearchKind KIND() const {
+    return static_cast<oxcSearchKind>(GetField<uint8_t>(VT_KIND, 0));
+  }
+  /// Most rounds per explanation, the first included.
+  uint32_t ROUND_LIMIT() const {
+    return GetField<uint32_t>(VT_ROUND_LIMIT, 0);
+  }
+  /// Values of each quantity in a round after the first, the best one so far
+  /// in their middle.
+  uint32_t VALUES_PER_QUANTITY() const {
+    return GetField<uint32_t>(VT_VALUES_PER_QUANTITY, 0);
+  }
+  /// Width of a round over that of the round before it.
+  double SHRINK() const {
+    return GetField<double>(VT_SHRINK, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// An explanation's search has converged when a round lowers its chi-square
+  /// by less than this and no candidate one step from the round's middle is
+  /// worse than the best by this or more.
+  double STOP_CHI2() const {
+    return GetField<double>(VT_STOP_CHI2, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<uint8_t>(verifier, VT_KIND, 1) &&
+           VerifyField<uint32_t>(verifier, VT_ROUND_LIMIT, 4) &&
+           VerifyField<uint32_t>(verifier, VT_VALUES_PER_QUANTITY, 4) &&
+           VerifyField<double>(verifier, VT_SHRINK, 8) &&
+           VerifyField<double>(verifier, VT_STOP_CHI2, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct OXCSearchBuilder {
+  typedef OXCSearch Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_KIND(oxcSearchKind KIND) {
+    fbb_.AddElement<uint8_t>(OXCSearch::VT_KIND, static_cast<uint8_t>(KIND), 0);
+  }
+  void add_ROUND_LIMIT(uint32_t ROUND_LIMIT) {
+    fbb_.AddElement<uint32_t>(OXCSearch::VT_ROUND_LIMIT, ROUND_LIMIT, 0);
+  }
+  void add_VALUES_PER_QUANTITY(uint32_t VALUES_PER_QUANTITY) {
+    fbb_.AddElement<uint32_t>(OXCSearch::VT_VALUES_PER_QUANTITY, VALUES_PER_QUANTITY, 0);
+  }
+  void add_SHRINK(double SHRINK) {
+    fbb_.AddElement<double>(OXCSearch::VT_SHRINK, SHRINK, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_STOP_CHI2(double STOP_CHI2) {
+    fbb_.AddElement<double>(OXCSearch::VT_STOP_CHI2, STOP_CHI2, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit OXCSearchBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<OXCSearch> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<OXCSearch>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<OXCSearch> CreateOXCSearch(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    oxcSearchKind KIND = oxcSearchKind_UNSPECIFIED,
+    uint32_t ROUND_LIMIT = 0,
+    uint32_t VALUES_PER_QUANTITY = 0,
+    double SHRINK = std::numeric_limits<double>::quiet_NaN(),
+    double STOP_CHI2 = std::numeric_limits<double>::quiet_NaN()) {
+  OXCSearchBuilder builder_(_fbb);
+  builder_.add_STOP_CHI2(STOP_CHI2);
+  builder_.add_SHRINK(SHRINK);
+  builder_.add_VALUES_PER_QUANTITY(VALUES_PER_QUANTITY);
+  builder_.add_ROUND_LIMIT(ROUND_LIMIT);
+  builder_.add_KIND(KIND);
+  return builder_.Finish();
+}
+
+/// The stated error of the predictions. The sigmas below are those of consider
+/// parameters: 1-sigma errors of the orbit record at the first observation,
+/// independent of each other.
+struct OXCErrorModel FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef OXCErrorModelBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_KIND = 4,
+    VT_SIGMA_MEAN_MOTION = 6,
+    VT_SIGMA_ARGUMENT_OF_LATITUDE = 8,
+    VT_SIGMA_ECCENTRICITY_VECTOR = 10,
+    VT_SIGMA_ORBIT_PLANE = 12,
+    VT_SIGMA_DRAG = 14,
+    VT_REST_COVARIANCE_LTM = 16
+  };
+  oxcErrorModelKind KIND() const {
+    return static_cast<oxcErrorModelKind>(GetField<uint8_t>(VT_KIND, 0));
+  }
+  /// rev/day.
+  double SIGMA_MEAN_MOTION() const {
+    return GetField<double>(VT_SIGMA_MEAN_MOTION, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Mean argument of latitude (argument of perigee plus mean anomaly), deg.
+  double SIGMA_ARGUMENT_OF_LATITUDE() const {
+    return GetField<double>(VT_SIGMA_ARGUMENT_OF_LATITUDE, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Each of the two components of the eccentricity vector, dimensionless.
+  double SIGMA_ECCENTRICITY_VECTOR() const {
+    return GetField<double>(VT_SIGMA_ECCENTRICITY_VECTOR, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Tilt of the orbit plane about each of two axes in it, deg.
+  double SIGMA_ORBIT_PLANE() const {
+    return GetField<double>(VT_SIGMA_ORBIT_PLANE, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Drag term, as a fraction of it.
+  double SIGMA_DRAG() const {
+    return GetField<double>(VT_SIGMA_DRAG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Covariance of what these leave of the predictions' error, independent
+  /// from epoch to epoch: the lower triangle, row by row, over radial,
+  /// in-track and cross-track position (km) and velocity (km/s) along the same
+  /// axes. 21 values.
+  const ::flatbuffers::Vector<double> *REST_COVARIANCE_LTM() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_REST_COVARIANCE_LTM);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<uint8_t>(verifier, VT_KIND, 1) &&
+           VerifyField<double>(verifier, VT_SIGMA_MEAN_MOTION, 8) &&
+           VerifyField<double>(verifier, VT_SIGMA_ARGUMENT_OF_LATITUDE, 8) &&
+           VerifyField<double>(verifier, VT_SIGMA_ECCENTRICITY_VECTOR, 8) &&
+           VerifyField<double>(verifier, VT_SIGMA_ORBIT_PLANE, 8) &&
+           VerifyField<double>(verifier, VT_SIGMA_DRAG, 8) &&
+           VerifyOffset(verifier, VT_REST_COVARIANCE_LTM) &&
+           verifier.VerifyVector(REST_COVARIANCE_LTM()) &&
+           verifier.EndTable();
+  }
+};
+
+struct OXCErrorModelBuilder {
+  typedef OXCErrorModel Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_KIND(oxcErrorModelKind KIND) {
+    fbb_.AddElement<uint8_t>(OXCErrorModel::VT_KIND, static_cast<uint8_t>(KIND), 0);
+  }
+  void add_SIGMA_MEAN_MOTION(double SIGMA_MEAN_MOTION) {
+    fbb_.AddElement<double>(OXCErrorModel::VT_SIGMA_MEAN_MOTION, SIGMA_MEAN_MOTION, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_SIGMA_ARGUMENT_OF_LATITUDE(double SIGMA_ARGUMENT_OF_LATITUDE) {
+    fbb_.AddElement<double>(OXCErrorModel::VT_SIGMA_ARGUMENT_OF_LATITUDE, SIGMA_ARGUMENT_OF_LATITUDE, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_SIGMA_ECCENTRICITY_VECTOR(double SIGMA_ECCENTRICITY_VECTOR) {
+    fbb_.AddElement<double>(OXCErrorModel::VT_SIGMA_ECCENTRICITY_VECTOR, SIGMA_ECCENTRICITY_VECTOR, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_SIGMA_ORBIT_PLANE(double SIGMA_ORBIT_PLANE) {
+    fbb_.AddElement<double>(OXCErrorModel::VT_SIGMA_ORBIT_PLANE, SIGMA_ORBIT_PLANE, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_SIGMA_DRAG(double SIGMA_DRAG) {
+    fbb_.AddElement<double>(OXCErrorModel::VT_SIGMA_DRAG, SIGMA_DRAG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_REST_COVARIANCE_LTM(::flatbuffers::Offset<::flatbuffers::Vector<double>> REST_COVARIANCE_LTM) {
+    fbb_.AddOffset(OXCErrorModel::VT_REST_COVARIANCE_LTM, REST_COVARIANCE_LTM);
+  }
+  explicit OXCErrorModelBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<OXCErrorModel> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<OXCErrorModel>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<OXCErrorModel> CreateOXCErrorModel(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    oxcErrorModelKind KIND = oxcErrorModelKind_UNSPECIFIED,
+    double SIGMA_MEAN_MOTION = std::numeric_limits<double>::quiet_NaN(),
+    double SIGMA_ARGUMENT_OF_LATITUDE = std::numeric_limits<double>::quiet_NaN(),
+    double SIGMA_ECCENTRICITY_VECTOR = std::numeric_limits<double>::quiet_NaN(),
+    double SIGMA_ORBIT_PLANE = std::numeric_limits<double>::quiet_NaN(),
+    double SIGMA_DRAG = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> REST_COVARIANCE_LTM = 0) {
+  OXCErrorModelBuilder builder_(_fbb);
+  builder_.add_SIGMA_DRAG(SIGMA_DRAG);
+  builder_.add_SIGMA_ORBIT_PLANE(SIGMA_ORBIT_PLANE);
+  builder_.add_SIGMA_ECCENTRICITY_VECTOR(SIGMA_ECCENTRICITY_VECTOR);
+  builder_.add_SIGMA_ARGUMENT_OF_LATITUDE(SIGMA_ARGUMENT_OF_LATITUDE);
+  builder_.add_SIGMA_MEAN_MOTION(SIGMA_MEAN_MOTION);
+  builder_.add_REST_COVARIANCE_LTM(REST_COVARIANCE_LTM);
+  builder_.add_KIND(KIND);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<OXCErrorModel> CreateOXCErrorModelDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    oxcErrorModelKind KIND = oxcErrorModelKind_UNSPECIFIED,
+    double SIGMA_MEAN_MOTION = std::numeric_limits<double>::quiet_NaN(),
+    double SIGMA_ARGUMENT_OF_LATITUDE = std::numeric_limits<double>::quiet_NaN(),
+    double SIGMA_ECCENTRICITY_VECTOR = std::numeric_limits<double>::quiet_NaN(),
+    double SIGMA_ORBIT_PLANE = std::numeric_limits<double>::quiet_NaN(),
+    double SIGMA_DRAG = std::numeric_limits<double>::quiet_NaN(),
+    const std::vector<double> *REST_COVARIANCE_LTM = nullptr) {
+  auto REST_COVARIANCE_LTM__ = REST_COVARIANCE_LTM ? _fbb.CreateVector<double>(*REST_COVARIANCE_LTM) : 0;
+  return CreateOXCErrorModel(
+      _fbb,
+      KIND,
+      SIGMA_MEAN_MOTION,
+      SIGMA_ARGUMENT_OF_LATITUDE,
+      SIGMA_ECCENTRICITY_VECTOR,
+      SIGMA_ORBIT_PLANE,
+      SIGMA_DRAG,
+      REST_COVARIANCE_LTM__);
 }
 
 /// The comparison of a set of explanations.
@@ -930,7 +1319,10 @@ struct OXCComparison FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_SCORES = 44,
     VT_CANDIDATES = 46,
     VT_INPUTS = 48,
-    VT_NON_CLAIMS = 50
+    VT_NON_CLAIMS = 50,
+    VT_ERROR_MODEL = 52,
+    VT_SEARCH = 54,
+    VT_FLY_NEXT = 56
   };
   oxcRunStatus RUN_STATUS() const {
     return static_cast<oxcRunStatus>(GetField<uint8_t>(VT_RUN_STATUS, 0));
@@ -1020,6 +1412,19 @@ struct OXCComparison FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *NON_CLAIMS() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_NON_CLAIMS);
   }
+  /// The error model whose sigmas per axis are the two above.
+  const OXCErrorModel *ERROR_MODEL() const {
+    return GetPointer<const OXCErrorModel *>(VT_ERROR_MODEL);
+  }
+  const OXCSearch *SEARCH() const {
+    return GetPointer<const OXCSearch *>(VT_SEARCH);
+  }
+  /// CANDIDATE_IDs to fly next, in order. Empty unless RUN_STATUS is
+  /// NEEDS_PROPAGATION. Their trajectories are returned after all earlier
+  /// ones, in the order of CANDIDATES.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *FLY_NEXT() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_FLY_NEXT);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1069,6 +1474,13 @@ struct OXCComparison FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_NON_CLAIMS) &&
            verifier.VerifyVector(NON_CLAIMS()) &&
            verifier.VerifyVectorOfStrings(NON_CLAIMS()) &&
+           VerifyOffset(verifier, VT_ERROR_MODEL) &&
+           verifier.VerifyTable(ERROR_MODEL()) &&
+           VerifyOffset(verifier, VT_SEARCH) &&
+           verifier.VerifyTable(SEARCH()) &&
+           VerifyOffset(verifier, VT_FLY_NEXT) &&
+           verifier.VerifyVector(FLY_NEXT()) &&
+           verifier.VerifyVectorOfStrings(FLY_NEXT()) &&
            verifier.EndTable();
   }
 };
@@ -1149,6 +1561,15 @@ struct OXCComparisonBuilder {
   void add_NON_CLAIMS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> NON_CLAIMS) {
     fbb_.AddOffset(OXCComparison::VT_NON_CLAIMS, NON_CLAIMS);
   }
+  void add_ERROR_MODEL(::flatbuffers::Offset<OXCErrorModel> ERROR_MODEL) {
+    fbb_.AddOffset(OXCComparison::VT_ERROR_MODEL, ERROR_MODEL);
+  }
+  void add_SEARCH(::flatbuffers::Offset<OXCSearch> SEARCH) {
+    fbb_.AddOffset(OXCComparison::VT_SEARCH, SEARCH);
+  }
+  void add_FLY_NEXT(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> FLY_NEXT) {
+    fbb_.AddOffset(OXCComparison::VT_FLY_NEXT, FLY_NEXT);
+  }
   explicit OXCComparisonBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1185,13 +1606,19 @@ inline ::flatbuffers::Offset<OXCComparison> CreateOXCComparison(
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<OXCExplanationScore>>> SCORES = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<OXCCandidate>>> CANDIDATES = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<XRCArtifact>>> INPUTS = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> NON_CLAIMS = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> NON_CLAIMS = 0,
+    ::flatbuffers::Offset<OXCErrorModel> ERROR_MODEL = 0,
+    ::flatbuffers::Offset<OXCSearch> SEARCH = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> FLY_NEXT = 0) {
   OXCComparisonBuilder builder_(_fbb);
   builder_.add_MODEL_SIGMA_VELOCITY_KM_S(MODEL_SIGMA_VELOCITY_KM_S);
   builder_.add_MODEL_SIGMA_POSITION_KM(MODEL_SIGMA_POSITION_KM);
   builder_.add_MINIMUM_FIT_TAIL(MINIMUM_FIT_TAIL);
   builder_.add_MIN_BIC_MARGIN(MIN_BIC_MARGIN);
   builder_.add_FIT_MARGIN_BIC(FIT_MARGIN_BIC);
+  builder_.add_FLY_NEXT(FLY_NEXT);
+  builder_.add_SEARCH(SEARCH);
+  builder_.add_ERROR_MODEL(ERROR_MODEL);
   builder_.add_NON_CLAIMS(NON_CLAIMS);
   builder_.add_INPUTS(INPUTS);
   builder_.add_CANDIDATES(CANDIDATES);
@@ -1239,7 +1666,10 @@ inline ::flatbuffers::Offset<OXCComparison> CreateOXCComparisonDirect(
     const std::vector<::flatbuffers::Offset<OXCExplanationScore>> *SCORES = nullptr,
     const std::vector<::flatbuffers::Offset<OXCCandidate>> *CANDIDATES = nullptr,
     const std::vector<::flatbuffers::Offset<XRCArtifact>> *INPUTS = nullptr,
-    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *NON_CLAIMS = nullptr) {
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *NON_CLAIMS = nullptr,
+    ::flatbuffers::Offset<OXCErrorModel> ERROR_MODEL = 0,
+    ::flatbuffers::Offset<OXCSearch> SEARCH = 0,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *FLY_NEXT = nullptr) {
   auto SELECTED_ID__ = SELECTED_ID ? _fbb.CreateString(SELECTED_ID) : 0;
   auto OBJECT_ID__ = OBJECT_ID ? _fbb.CreateString(OBJECT_ID) : 0;
   auto OBJECT_NAME__ = OBJECT_NAME ? _fbb.CreateString(OBJECT_NAME) : 0;
@@ -1255,6 +1685,7 @@ inline ::flatbuffers::Offset<OXCComparison> CreateOXCComparisonDirect(
   auto CANDIDATES__ = CANDIDATES ? _fbb.CreateVector<::flatbuffers::Offset<OXCCandidate>>(*CANDIDATES) : 0;
   auto INPUTS__ = INPUTS ? _fbb.CreateVector<::flatbuffers::Offset<XRCArtifact>>(*INPUTS) : 0;
   auto NON_CLAIMS__ = NON_CLAIMS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*NON_CLAIMS) : 0;
+  auto FLY_NEXT__ = FLY_NEXT ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*FLY_NEXT) : 0;
   return CreateOXCComparison(
       _fbb,
       RUN_STATUS,
@@ -1280,7 +1711,10 @@ inline ::flatbuffers::Offset<OXCComparison> CreateOXCComparisonDirect(
       SCORES__,
       CANDIDATES__,
       INPUTS__,
-      NON_CLAIMS__);
+      NON_CLAIMS__,
+      ERROR_MODEL,
+      SEARCH,
+      FLY_NEXT__);
 }
 
 /// Covariance of whole arcs, for observations whose errors are correlated

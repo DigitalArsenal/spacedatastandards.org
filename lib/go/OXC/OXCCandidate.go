@@ -55,6 +55,7 @@ func (rcv *OXCCandidate) CandidateId() []byte {
 	return rcv.CANDIDATE_ID()
 }
 
+/// Empty for a flight of the error model, which explains nothing.
 func (rcv *OXCCandidate) EXPLANATION_ID() []byte {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(6))
 	if o != 0 {
@@ -67,6 +68,7 @@ func (rcv *OXCCandidate) ExplanationId() []byte {
 	return rcv.EXPLANATION_ID()
 }
 
+/// Empty for a flight of the error model, which explains nothing.
 func (rcv *OXCCandidate) PARAMETERS(obj *OXCParameters) *OXCParameters {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(8))
 	if o != 0 {
@@ -120,8 +122,30 @@ func (rcv *OXCCandidate) Refusal() []byte {
 }
 
 /// Why the propagator refused it; empty otherwise.
+/// The round it was tried in, from 1.
+func (rcv *OXCCandidate) ROUND() uint32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(14))
+	if o != 0 {
+		return rcv._tab.GetUint32(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *OXCCandidate) Round() uint32 {
+	return rcv.ROUND()
+}
+
+/// The round it was tried in, from 1.
+func (rcv *OXCCandidate) MutateROUND(n uint32) bool {
+	return rcv._tab.MutateUint32Slot(14, n)
+}
+
+func (rcv *OXCCandidate) MutateRound(n uint32) bool {
+	return rcv.MutateROUND(n)
+}
+
 func OXCCandidateStart(builder *flatbuffers.Builder) {
-	builder.StartObject(5)
+	builder.StartObject(6)
 }
 func OXCCandidateAddCANDIDATE_ID(builder *flatbuffers.Builder, CANDIDATE_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(CANDIDATE_ID), 0)
@@ -152,6 +176,12 @@ func OXCCandidateAddREFUSAL(builder *flatbuffers.Builder, REFUSAL flatbuffers.UO
 }
 func OXCCandidateAddRefusal(builder *flatbuffers.Builder, REFUSAL flatbuffers.UOffsetT) {
 	OXCCandidateAddREFUSAL(builder, REFUSAL)
+}
+func OXCCandidateAddROUND(builder *flatbuffers.Builder, ROUND uint32) {
+	builder.PrependUint32Slot(5, ROUND, 0)
+}
+func OXCCandidateAddRound(builder *flatbuffers.Builder, ROUND uint32) {
+	OXCCandidateAddROUND(builder, ROUND)
 }
 func OXCCandidateEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

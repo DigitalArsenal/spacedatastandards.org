@@ -47,6 +47,7 @@ class OXCCandidate extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Empty for a flight of the error model, which explains nothing.
     public function getEXPLANATION_ID()
     {
         $o = $this->__offset(6);
@@ -77,27 +78,38 @@ class OXCCandidate extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// The round it was tried in, from 1.
+    /**
+     * @return uint
+     */
+    public function getROUND()
+    {
+        $o = $this->__offset(14);
+        return $o != 0 ? $this->bb->getUint($o + $this->bb_pos) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startOXCCandidate(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(5);
+        $builder->StartObject(6);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return OXCCandidate
      */
-    public static function createOXCCandidate(FlatBufferBuilder $builder, $CANDIDATE_ID, $EXPLANATION_ID, $PARAMETERS, $FIT_CHI2, $REFUSAL)
+    public static function createOXCCandidate(FlatBufferBuilder $builder, $CANDIDATE_ID, $EXPLANATION_ID, $PARAMETERS, $FIT_CHI2, $REFUSAL, $ROUND)
     {
-        $builder->startObject(5);
+        $builder->startObject(6);
         self::addCANDIDATE_ID($builder, $CANDIDATE_ID);
         self::addEXPLANATION_ID($builder, $EXPLANATION_ID);
         self::addPARAMETERS($builder, $PARAMETERS);
         self::addFIT_CHI2($builder, $FIT_CHI2);
         self::addREFUSAL($builder, $REFUSAL);
+        self::addROUND($builder, $ROUND);
         $o = $builder->endObject();
         return $o;
     }
@@ -150,6 +162,16 @@ class OXCCandidate extends Table
     public static function addREFUSAL(FlatBufferBuilder $builder, $REFUSAL)
     {
         $builder->addOffsetX(4, $REFUSAL, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param uint
+     * @return void
+     */
+    public static function addROUND(FlatBufferBuilder $builder, $ROUND)
+    {
+        $builder->addUintX(5, $ROUND, 0);
     }
 
     /**

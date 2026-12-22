@@ -24,6 +24,7 @@ public struct OXCCandidate : IFlatbufferObject
   public ArraySegment<byte>? GetCANDIDATE_IDBytes() { return __p.__vector_as_arraysegment(4); }
 #endif
   public byte[] GetCANDIDATE_IDArray() { return __p.__vector_as_array<byte>(4); }
+  /// Empty for a flight of the error model, which explains nothing.
   public string EXPLANATION_ID { get { int o = __p.__offset(6); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
 #if ENABLE_SPAN_T
   public Span<byte> GetEXPLANATION_IDBytes() { return __p.__vector_as_span<byte>(6, 1); }
@@ -42,15 +43,19 @@ public struct OXCCandidate : IFlatbufferObject
   public ArraySegment<byte>? GetREFUSALBytes() { return __p.__vector_as_arraysegment(12); }
 #endif
   public byte[] GetREFUSALArray() { return __p.__vector_as_array<byte>(12); }
+  /// The round it was tried in, from 1.
+  public uint ROUND { get { int o = __p.__offset(14); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
 
   public static Offset<OXCCandidate> CreateOXCCandidate(FlatBufferBuilder builder,
       StringOffset CANDIDATE_IDOffset = default(StringOffset),
       StringOffset EXPLANATION_IDOffset = default(StringOffset),
       Offset<OXCParameters> PARAMETERSOffset = default(Offset<OXCParameters>),
       double FIT_CHI2 = Double.NaN,
-      StringOffset REFUSALOffset = default(StringOffset)) {
-    builder.StartTable(5);
+      StringOffset REFUSALOffset = default(StringOffset),
+      uint ROUND = 0) {
+    builder.StartTable(6);
     OXCCandidate.AddFIT_CHI2(builder, FIT_CHI2);
+    OXCCandidate.AddROUND(builder, ROUND);
     OXCCandidate.AddREFUSAL(builder, REFUSALOffset);
     OXCCandidate.AddPARAMETERS(builder, PARAMETERSOffset);
     OXCCandidate.AddEXPLANATION_ID(builder, EXPLANATION_IDOffset);
@@ -58,12 +63,13 @@ public struct OXCCandidate : IFlatbufferObject
     return OXCCandidate.EndOXCCandidate(builder);
   }
 
-  public static void StartOXCCandidate(FlatBufferBuilder builder) { builder.StartTable(5); }
+  public static void StartOXCCandidate(FlatBufferBuilder builder) { builder.StartTable(6); }
   public static void AddCANDIDATE_ID(FlatBufferBuilder builder, StringOffset CANDIDATE_IDOffset) { builder.AddOffset(0, CANDIDATE_IDOffset.Value, 0); }
   public static void AddEXPLANATION_ID(FlatBufferBuilder builder, StringOffset EXPLANATION_IDOffset) { builder.AddOffset(1, EXPLANATION_IDOffset.Value, 0); }
   public static void AddPARAMETERS(FlatBufferBuilder builder, Offset<OXCParameters> PARAMETERSOffset) { builder.AddOffset(2, PARAMETERSOffset.Value, 0); }
   public static void AddFIT_CHI2(FlatBufferBuilder builder, double FIT_CHI2) { builder.AddDouble(3, FIT_CHI2, Double.NaN); }
   public static void AddREFUSAL(FlatBufferBuilder builder, StringOffset REFUSALOffset) { builder.AddOffset(4, REFUSALOffset.Value, 0); }
+  public static void AddROUND(FlatBufferBuilder builder, uint ROUND) { builder.AddUint(5, ROUND, 0); }
   public static Offset<OXCCandidate> EndOXCCandidate(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<OXCCandidate>(o);
@@ -79,6 +85,7 @@ public struct OXCCandidate : IFlatbufferObject
     _o.PARAMETERS = this.PARAMETERS.HasValue ? this.PARAMETERS.Value.UnPack() : null;
     _o.FIT_CHI2 = this.FIT_CHI2;
     _o.REFUSAL = this.REFUSAL;
+    _o.ROUND = this.ROUND;
   }
   public static Offset<OXCCandidate> Pack(FlatBufferBuilder builder, OXCCandidateT _o) {
     if (_o == null) return default(Offset<OXCCandidate>);
@@ -92,7 +99,8 @@ public struct OXCCandidate : IFlatbufferObject
       _EXPLANATION_ID,
       _PARAMETERS,
       _o.FIT_CHI2,
-      _REFUSAL);
+      _REFUSAL,
+      _o.ROUND);
   }
 }
 
@@ -103,6 +111,7 @@ public class OXCCandidateT
   public OXCParametersT PARAMETERS { get; set; }
   public double FIT_CHI2 { get; set; }
   public string REFUSAL { get; set; }
+  public uint ROUND { get; set; }
 
   public OXCCandidateT() {
     this.CANDIDATE_ID = null;
@@ -110,6 +119,7 @@ public class OXCCandidateT
     this.PARAMETERS = null;
     this.FIT_CHI2 = Double.NaN;
     this.REFUSAL = null;
+    this.ROUND = 0;
   }
 }
 
@@ -124,6 +134,7 @@ static public class OXCCandidateVerify
       && verifier.VerifyTable(tablePos, 8 /*PARAMETERS*/, OXCParametersVerify.Verify, false)
       && verifier.VerifyField(tablePos, 10 /*FIT_CHI2*/, 8 /*double*/, 8, false)
       && verifier.VerifyString(tablePos, 12 /*REFUSAL*/, false)
+      && verifier.VerifyField(tablePos, 14 /*ROUND*/, 4 /*uint*/, 4, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

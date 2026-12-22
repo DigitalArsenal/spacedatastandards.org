@@ -241,6 +241,120 @@ class _oxcAxisReader extends fb.Reader<oxcAxis> {
       oxcAxis.fromValue(const fb.Uint8Reader().read(bc, offset));
 }
 
+///  How the values of each explanation's quantities are chosen. Append new
+///  values only.
+enum oxcSearchKind {
+  UNSPECIFIED(0),
+  GRID(1),
+  COARSE_TO_FINE(2);
+
+  final int value;
+  const oxcSearchKind(this.value);
+
+  factory oxcSearchKind.fromValue(int value) {
+    switch (value) {
+      case 0: return oxcSearchKind.UNSPECIFIED;
+      case 1: return oxcSearchKind.GRID;
+      case 2: return oxcSearchKind.COARSE_TO_FINE;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static oxcSearchKind? _createOrNull(int? value) =>
+      value == null ? null : oxcSearchKind.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 2;
+  static const fb.Reader<oxcSearchKind> reader = _oxcSearchKindReader();
+}
+
+class _oxcSearchKindReader extends fb.Reader<oxcSearchKind> {
+  const _oxcSearchKindReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  oxcSearchKind read(fb.BufferContext bc, int offset) =>
+      oxcSearchKind.fromValue(const fb.Uint8Reader().read(bc, offset));
+}
+
+///  Why the search of one explanation ended. Append new values only.
+enum oxcSearchStop {
+  UNSPECIFIED(0),
+  NOT_REFINED(1),
+  CONVERGED(2),
+  ROUND_LIMIT(3);
+
+  final int value;
+  const oxcSearchStop(this.value);
+
+  factory oxcSearchStop.fromValue(int value) {
+    switch (value) {
+      case 0: return oxcSearchStop.UNSPECIFIED;
+      case 1: return oxcSearchStop.NOT_REFINED;
+      case 2: return oxcSearchStop.CONVERGED;
+      case 3: return oxcSearchStop.ROUND_LIMIT;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static oxcSearchStop? _createOrNull(int? value) =>
+      value == null ? null : oxcSearchStop.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 3;
+  static const fb.Reader<oxcSearchStop> reader = _oxcSearchStopReader();
+}
+
+class _oxcSearchStopReader extends fb.Reader<oxcSearchStop> {
+  const _oxcSearchStopReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  oxcSearchStop read(fb.BufferContext bc, int offset) =>
+      oxcSearchStop.fromValue(const fb.Uint8Reader().read(bc, offset));
+}
+
+///  How the predictions' own error is modeled. Append new values only.
+enum oxcErrorModelKind {
+  UNSPECIFIED(0),
+  INDEPENDENT(1),
+  CONSIDER_PARAMETERS(2);
+
+  final int value;
+  const oxcErrorModelKind(this.value);
+
+  factory oxcErrorModelKind.fromValue(int value) {
+    switch (value) {
+      case 0: return oxcErrorModelKind.UNSPECIFIED;
+      case 1: return oxcErrorModelKind.INDEPENDENT;
+      case 2: return oxcErrorModelKind.CONSIDER_PARAMETERS;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static oxcErrorModelKind? _createOrNull(int? value) =>
+      value == null ? null : oxcErrorModelKind.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 2;
+  static const fb.Reader<oxcErrorModelKind> reader = _oxcErrorModelKindReader();
+}
+
+class _oxcErrorModelKindReader extends fb.Reader<oxcErrorModelKind> {
+  const _oxcErrorModelKindReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  oxcErrorModelKind read(fb.BufferContext bc, int offset) =>
+      oxcErrorModelKind.fromValue(const fb.Uint8Reader().read(bc, offset));
+}
+
 ///  The parameters of one candidate. Only those of its mechanism are set.
 class OXCParameters {
   OXCParameters._(this._bc, this._bcOffset);
@@ -607,10 +721,15 @@ class OXCExplanationScore {
   ///  What this explanation does not show, in plain words.
   List<String>? get NON_CLAIMS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 26);
   List<String>? get nonClaims => NON_CLAIMS;
+  ///  Rounds flown for this explanation, and why no more were.
+  int get ROUND_COUNT => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 28, 0);
+  int get roundCount => ROUND_COUNT;
+  oxcSearchStop get SEARCH_STOP => oxcSearchStop.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 30, 0));
+  oxcSearchStop get searchStop => SEARCH_STOP;
 
   @override
   String toString() {
-    return 'OXCExplanationScore{explanationId: ${explanationId}, MECHANISM: ${MECHANISM}, causeClass: ${causeClass}, parameterCount: ${parameterCount}, BIC: ${BIC}, candidateCount: ${candidateCount}, refusedCount: ${refusedCount}, candidateIndex: ${candidateIndex}, PARAMETERS: ${PARAMETERS}, FIT: ${FIT}, HOLDOUT: ${HOLDOUT}, nonClaims: ${nonClaims}}';
+    return 'OXCExplanationScore{explanationId: ${explanationId}, MECHANISM: ${MECHANISM}, causeClass: ${causeClass}, parameterCount: ${parameterCount}, BIC: ${BIC}, candidateCount: ${candidateCount}, refusedCount: ${refusedCount}, candidateIndex: ${candidateIndex}, PARAMETERS: ${PARAMETERS}, FIT: ${FIT}, HOLDOUT: ${HOLDOUT}, nonClaims: ${nonClaims}, roundCount: ${roundCount}, searchStop: ${searchStop}}';
   }
 }
 
@@ -628,7 +747,7 @@ class OXCExplanationScoreBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(12);
+    fbBuilder.startTable(14);
   }
 
   int addExplanationIdOffset(int? offset) {
@@ -679,6 +798,14 @@ class OXCExplanationScoreBuilder {
     fbBuilder.addOffset(11, offset);
     return fbBuilder.offset;
   }
+  int addRoundCount(int? ROUND_COUNT) {
+    fbBuilder.addUint32(12, ROUND_COUNT);
+    return fbBuilder.offset;
+  }
+  int addSearchStop(oxcSearchStop? SEARCH_STOP) {
+    fbBuilder.addUint8(13, SEARCH_STOP?.value);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -698,6 +825,8 @@ class OXCExplanationScoreObjectBuilder extends fb.ObjectBuilder {
   final OXCArcScoreObjectBuilder? _FIT;
   final OXCArcScoreObjectBuilder? _HOLDOUT;
   final List<String>? _NON_CLAIMS;
+  final int? _ROUND_COUNT;
+  final oxcSearchStop? _SEARCH_STOP;
 
   OXCExplanationScoreObjectBuilder({
     String? EXPLANATION_ID,
@@ -719,6 +848,10 @@ class OXCExplanationScoreObjectBuilder extends fb.ObjectBuilder {
     OXCArcScoreObjectBuilder? HOLDOUT,
     List<String>? NON_CLAIMS,
     List<String>? nonClaims,
+    int? ROUND_COUNT,
+    int? roundCount,
+    oxcSearchStop? SEARCH_STOP,
+    oxcSearchStop? searchStop,
   })
       : _EXPLANATION_ID = explanationId ?? EXPLANATION_ID,
         _MECHANISM = MECHANISM,
@@ -731,7 +864,9 @@ class OXCExplanationScoreObjectBuilder extends fb.ObjectBuilder {
         _PARAMETERS = PARAMETERS,
         _FIT = FIT,
         _HOLDOUT = HOLDOUT,
-        _NON_CLAIMS = nonClaims ?? NON_CLAIMS;
+        _NON_CLAIMS = nonClaims ?? NON_CLAIMS,
+        _ROUND_COUNT = roundCount ?? ROUND_COUNT,
+        _SEARCH_STOP = searchStop ?? SEARCH_STOP;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -743,7 +878,7 @@ class OXCExplanationScoreObjectBuilder extends fb.ObjectBuilder {
     final int? HOLDOUTOffset = _HOLDOUT?.getOrCreateOffset(fbBuilder);
     final int? NON_CLAIMSOffset = _NON_CLAIMS == null ? null
         : fbBuilder.writeList(_NON_CLAIMS!.map(fbBuilder.writeString).toList());
-    fbBuilder.startTable(12);
+    fbBuilder.startTable(14);
     fbBuilder.addOffset(0, EXPLANATION_IDOffset);
     fbBuilder.addUint8(1, _MECHANISM?.value);
     fbBuilder.addUint8(2, _CAUSE_CLASS?.value);
@@ -756,6 +891,8 @@ class OXCExplanationScoreObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(9, FITOffset);
     fbBuilder.addOffset(10, HOLDOUTOffset);
     fbBuilder.addOffset(11, NON_CLAIMSOffset);
+    fbBuilder.addUint32(12, _ROUND_COUNT);
+    fbBuilder.addUint8(13, _SEARCH_STOP?.value);
     return fbBuilder.endTable();
   }
 
@@ -782,6 +919,7 @@ class OXCCandidate {
 
   String? get CANDIDATE_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
   String? get candidateId => CANDIDATE_ID;
+  ///  Empty for a flight of the error model, which explains nothing.
   String? get EXPLANATION_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
   String? get explanationId => EXPLANATION_ID;
   OXCParameters? get PARAMETERS => OXCParameters.reader.vTableGetNullable(_bc, _bcOffset, 8);
@@ -790,10 +928,12 @@ class OXCCandidate {
   double get fitChi2 => FIT_CHI2;
   ///  Why the propagator refused it; empty otherwise.
   String? get REFUSAL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+  ///  The round it was tried in, from 1.
+  int get ROUND => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 14, 0);
 
   @override
   String toString() {
-    return 'OXCCandidate{candidateId: ${candidateId}, explanationId: ${explanationId}, PARAMETERS: ${PARAMETERS}, fitChi2: ${fitChi2}, REFUSAL: ${REFUSAL}}';
+    return 'OXCCandidate{candidateId: ${candidateId}, explanationId: ${explanationId}, PARAMETERS: ${PARAMETERS}, fitChi2: ${fitChi2}, REFUSAL: ${REFUSAL}, ROUND: ${ROUND}}';
   }
 }
 
@@ -811,7 +951,7 @@ class OXCCandidateBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(5);
+    fbBuilder.startTable(6);
   }
 
   int addCandidateIdOffset(int? offset) {
@@ -834,6 +974,10 @@ class OXCCandidateBuilder {
     fbBuilder.addOffset(4, offset);
     return fbBuilder.offset;
   }
+  int addRound(int? ROUND) {
+    fbBuilder.addUint32(5, ROUND);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -846,6 +990,7 @@ class OXCCandidateObjectBuilder extends fb.ObjectBuilder {
   final OXCParametersObjectBuilder? _PARAMETERS;
   final double? _FIT_CHI2;
   final String? _REFUSAL;
+  final int? _ROUND;
 
   OXCCandidateObjectBuilder({
     String? CANDIDATE_ID,
@@ -856,12 +1001,14 @@ class OXCCandidateObjectBuilder extends fb.ObjectBuilder {
     double? FIT_CHI2,
     double? fitChi2,
     String? REFUSAL,
+    int? ROUND,
   })
       : _CANDIDATE_ID = candidateId ?? CANDIDATE_ID,
         _EXPLANATION_ID = explanationId ?? EXPLANATION_ID,
         _PARAMETERS = PARAMETERS,
         _FIT_CHI2 = fitChi2 ?? FIT_CHI2,
-        _REFUSAL = REFUSAL;
+        _REFUSAL = REFUSAL,
+        _ROUND = ROUND;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -873,12 +1020,285 @@ class OXCCandidateObjectBuilder extends fb.ObjectBuilder {
     final int? PARAMETERSOffset = _PARAMETERS?.getOrCreateOffset(fbBuilder);
     final int? REFUSALOffset = _REFUSAL == null ? null
         : fbBuilder.writeString(_REFUSAL!);
-    fbBuilder.startTable(5);
+    fbBuilder.startTable(6);
     fbBuilder.addOffset(0, CANDIDATE_IDOffset);
     fbBuilder.addOffset(1, EXPLANATION_IDOffset);
     fbBuilder.addOffset(2, PARAMETERSOffset);
     fbBuilder.addFloat64(3, _FIT_CHI2);
     fbBuilder.addOffset(4, REFUSALOffset);
+    fbBuilder.addUint32(5, _ROUND);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  The settings of a search over the explanations' quantities.
+class OXCSearch {
+  OXCSearch._(this._bc, this._bcOffset);
+  factory OXCSearch(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<OXCSearch> reader = _OXCSearchReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  oxcSearchKind get KIND => oxcSearchKind.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 4, 0));
+  ///  Most rounds per explanation, the first included.
+  int get ROUND_LIMIT => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 6, 0);
+  int get roundLimit => ROUND_LIMIT;
+  ///  Values of each quantity in a round after the first, the best one so far
+  ///  in their middle.
+  int get VALUES_PER_QUANTITY => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 8, 0);
+  int get valuesPerQuantity => VALUES_PER_QUANTITY;
+  ///  Width of a round over that of the round before it.
+  double get SHRINK => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  ///  An explanation's search has converged when a round lowers its chi-square
+  ///  by less than this and no candidate one step from the round's middle is
+  ///  worse than the best by this or more.
+  double get STOP_CHI2 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get stopChi2 => STOP_CHI2;
+
+  @override
+  String toString() {
+    return 'OXCSearch{KIND: ${KIND}, roundLimit: ${roundLimit}, valuesPerQuantity: ${valuesPerQuantity}, SHRINK: ${SHRINK}, stopChi2: ${stopChi2}}';
+  }
+}
+
+class _OXCSearchReader extends fb.TableReader<OXCSearch> {
+  const _OXCSearchReader();
+
+  @override
+  OXCSearch createObject(fb.BufferContext bc, int offset) =>
+    OXCSearch._(bc, offset);
+}
+
+class OXCSearchBuilder {
+  OXCSearchBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(5);
+  }
+
+  int addKind(oxcSearchKind? KIND) {
+    fbBuilder.addUint8(0, KIND?.value);
+    return fbBuilder.offset;
+  }
+  int addRoundLimit(int? ROUND_LIMIT) {
+    fbBuilder.addUint32(1, ROUND_LIMIT);
+    return fbBuilder.offset;
+  }
+  int addValuesPerQuantity(int? VALUES_PER_QUANTITY) {
+    fbBuilder.addUint32(2, VALUES_PER_QUANTITY);
+    return fbBuilder.offset;
+  }
+  int addShrink(double? SHRINK) {
+    fbBuilder.addFloat64(3, SHRINK);
+    return fbBuilder.offset;
+  }
+  int addStopChi2(double? STOP_CHI2) {
+    fbBuilder.addFloat64(4, STOP_CHI2);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class OXCSearchObjectBuilder extends fb.ObjectBuilder {
+  final oxcSearchKind? _KIND;
+  final int? _ROUND_LIMIT;
+  final int? _VALUES_PER_QUANTITY;
+  final double? _SHRINK;
+  final double? _STOP_CHI2;
+
+  OXCSearchObjectBuilder({
+    oxcSearchKind? KIND,
+    int? ROUND_LIMIT,
+    int? roundLimit,
+    int? VALUES_PER_QUANTITY,
+    int? valuesPerQuantity,
+    double? SHRINK,
+    double? STOP_CHI2,
+    double? stopChi2,
+  })
+      : _KIND = KIND,
+        _ROUND_LIMIT = roundLimit ?? ROUND_LIMIT,
+        _VALUES_PER_QUANTITY = valuesPerQuantity ?? VALUES_PER_QUANTITY,
+        _SHRINK = SHRINK,
+        _STOP_CHI2 = stopChi2 ?? STOP_CHI2;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    fbBuilder.startTable(5);
+    fbBuilder.addUint8(0, _KIND?.value);
+    fbBuilder.addUint32(1, _ROUND_LIMIT);
+    fbBuilder.addUint32(2, _VALUES_PER_QUANTITY);
+    fbBuilder.addFloat64(3, _SHRINK);
+    fbBuilder.addFloat64(4, _STOP_CHI2);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  The stated error of the predictions. The sigmas below are those of consider
+///  parameters: 1-sigma errors of the orbit record at the first observation,
+///  independent of each other.
+class OXCErrorModel {
+  OXCErrorModel._(this._bc, this._bcOffset);
+  factory OXCErrorModel(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<OXCErrorModel> reader = _OXCErrorModelReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  oxcErrorModelKind get KIND => oxcErrorModelKind.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 4, 0));
+  ///  rev/day.
+  double get SIGMA_MEAN_MOTION => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get sigmaMeanMotion => SIGMA_MEAN_MOTION;
+  ///  Mean argument of latitude (argument of perigee plus mean anomaly), deg.
+  double get SIGMA_ARGUMENT_OF_LATITUDE => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get sigmaArgumentOfLatitude => SIGMA_ARGUMENT_OF_LATITUDE;
+  ///  Each of the two components of the eccentricity vector, dimensionless.
+  double get SIGMA_ECCENTRICITY_VECTOR => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get sigmaEccentricityVector => SIGMA_ECCENTRICITY_VECTOR;
+  ///  Tilt of the orbit plane about each of two axes in it, deg.
+  double get SIGMA_ORBIT_PLANE => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get sigmaOrbitPlane => SIGMA_ORBIT_PLANE;
+  ///  Drag term, as a fraction of it.
+  double get SIGMA_DRAG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get sigmaDrag => SIGMA_DRAG;
+  ///  Covariance of what these leave of the predictions' error, independent
+  ///  from epoch to epoch: the lower triangle, row by row, over radial,
+  ///  in-track and cross-track position (km) and velocity (km/s) along the same
+  ///  axes. 21 values.
+  List<double>? get REST_COVARIANCE_LTM => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 16);
+  List<double>? get restCovarianceLtm => REST_COVARIANCE_LTM;
+
+  @override
+  String toString() {
+    return 'OXCErrorModel{KIND: ${KIND}, sigmaMeanMotion: ${sigmaMeanMotion}, sigmaArgumentOfLatitude: ${sigmaArgumentOfLatitude}, sigmaEccentricityVector: ${sigmaEccentricityVector}, sigmaOrbitPlane: ${sigmaOrbitPlane}, sigmaDrag: ${sigmaDrag}, restCovarianceLtm: ${restCovarianceLtm}}';
+  }
+}
+
+class _OXCErrorModelReader extends fb.TableReader<OXCErrorModel> {
+  const _OXCErrorModelReader();
+
+  @override
+  OXCErrorModel createObject(fb.BufferContext bc, int offset) =>
+    OXCErrorModel._(bc, offset);
+}
+
+class OXCErrorModelBuilder {
+  OXCErrorModelBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(7);
+  }
+
+  int addKind(oxcErrorModelKind? KIND) {
+    fbBuilder.addUint8(0, KIND?.value);
+    return fbBuilder.offset;
+  }
+  int addSigmaMeanMotion(double? SIGMA_MEAN_MOTION) {
+    fbBuilder.addFloat64(1, SIGMA_MEAN_MOTION);
+    return fbBuilder.offset;
+  }
+  int addSigmaArgumentOfLatitude(double? SIGMA_ARGUMENT_OF_LATITUDE) {
+    fbBuilder.addFloat64(2, SIGMA_ARGUMENT_OF_LATITUDE);
+    return fbBuilder.offset;
+  }
+  int addSigmaEccentricityVector(double? SIGMA_ECCENTRICITY_VECTOR) {
+    fbBuilder.addFloat64(3, SIGMA_ECCENTRICITY_VECTOR);
+    return fbBuilder.offset;
+  }
+  int addSigmaOrbitPlane(double? SIGMA_ORBIT_PLANE) {
+    fbBuilder.addFloat64(4, SIGMA_ORBIT_PLANE);
+    return fbBuilder.offset;
+  }
+  int addSigmaDrag(double? SIGMA_DRAG) {
+    fbBuilder.addFloat64(5, SIGMA_DRAG);
+    return fbBuilder.offset;
+  }
+  int addRestCovarianceLtmOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class OXCErrorModelObjectBuilder extends fb.ObjectBuilder {
+  final oxcErrorModelKind? _KIND;
+  final double? _SIGMA_MEAN_MOTION;
+  final double? _SIGMA_ARGUMENT_OF_LATITUDE;
+  final double? _SIGMA_ECCENTRICITY_VECTOR;
+  final double? _SIGMA_ORBIT_PLANE;
+  final double? _SIGMA_DRAG;
+  final List<double>? _REST_COVARIANCE_LTM;
+
+  OXCErrorModelObjectBuilder({
+    oxcErrorModelKind? KIND,
+    double? SIGMA_MEAN_MOTION,
+    double? sigmaMeanMotion,
+    double? SIGMA_ARGUMENT_OF_LATITUDE,
+    double? sigmaArgumentOfLatitude,
+    double? SIGMA_ECCENTRICITY_VECTOR,
+    double? sigmaEccentricityVector,
+    double? SIGMA_ORBIT_PLANE,
+    double? sigmaOrbitPlane,
+    double? SIGMA_DRAG,
+    double? sigmaDrag,
+    List<double>? REST_COVARIANCE_LTM,
+    List<double>? restCovarianceLtm,
+  })
+      : _KIND = KIND,
+        _SIGMA_MEAN_MOTION = sigmaMeanMotion ?? SIGMA_MEAN_MOTION,
+        _SIGMA_ARGUMENT_OF_LATITUDE = sigmaArgumentOfLatitude ?? SIGMA_ARGUMENT_OF_LATITUDE,
+        _SIGMA_ECCENTRICITY_VECTOR = sigmaEccentricityVector ?? SIGMA_ECCENTRICITY_VECTOR,
+        _SIGMA_ORBIT_PLANE = sigmaOrbitPlane ?? SIGMA_ORBIT_PLANE,
+        _SIGMA_DRAG = sigmaDrag ?? SIGMA_DRAG,
+        _REST_COVARIANCE_LTM = restCovarianceLtm ?? REST_COVARIANCE_LTM;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? REST_COVARIANCE_LTMOffset = _REST_COVARIANCE_LTM == null ? null
+        : fbBuilder.writeListFloat64(_REST_COVARIANCE_LTM!);
+    fbBuilder.startTable(7);
+    fbBuilder.addUint8(0, _KIND?.value);
+    fbBuilder.addFloat64(1, _SIGMA_MEAN_MOTION);
+    fbBuilder.addFloat64(2, _SIGMA_ARGUMENT_OF_LATITUDE);
+    fbBuilder.addFloat64(3, _SIGMA_ECCENTRICITY_VECTOR);
+    fbBuilder.addFloat64(4, _SIGMA_ORBIT_PLANE);
+    fbBuilder.addFloat64(5, _SIGMA_DRAG);
+    fbBuilder.addOffset(6, REST_COVARIANCE_LTMOffset);
     return fbBuilder.endTable();
   }
 
@@ -963,10 +1383,19 @@ class OXCComparison {
   ///  What the comparison as a whole does not show, in plain words.
   List<String>? get NON_CLAIMS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 50);
   List<String>? get nonClaims => NON_CLAIMS;
+  ///  The error model whose sigmas per axis are the two above.
+  OXCErrorModel? get ERROR_MODEL => OXCErrorModel.reader.vTableGetNullable(_bc, _bcOffset, 52);
+  OXCErrorModel? get errorModel => ERROR_MODEL;
+  OXCSearch? get SEARCH => OXCSearch.reader.vTableGetNullable(_bc, _bcOffset, 54);
+  ///  CANDIDATE_IDs to fly next, in order. Empty unless RUN_STATUS is
+  ///  NEEDS_PROPAGATION. Their trajectories are returned after all earlier
+  ///  ones, in the order of CANDIDATES.
+  List<String>? get FLY_NEXT => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 56);
+  List<String>? get flyNext => FLY_NEXT;
 
   @override
   String toString() {
-    return 'OXCComparison{runStatus: ${runStatus}, OUTCOME: ${OUTCOME}, selectedId: ${selectedId}, fitMarginBic: ${fitMarginBic}, minBicMargin: ${minBicMargin}, minimumFitTail: ${minimumFitTail}, modelSigmaPositionKm: ${modelSigmaPositionKm}, modelSigmaVelocityKmS: ${modelSigmaVelocityKmS}, noradCatId: ${noradCatId}, objectId: ${objectId}, objectName: ${objectName}, decisionTime: ${decisionTime}, fitStart: ${fitStart}, fitStop: ${fitStop}, holdoutStart: ${holdoutStart}, holdoutStop: ${holdoutStop}, referenceFrame: ${referenceFrame}, baseEpoch: ${baseEpoch}, fitRanking: ${fitRanking}, holdoutRanking: ${holdoutRanking}, SCORES: ${SCORES}, CANDIDATES: ${CANDIDATES}, INPUTS: ${INPUTS}, nonClaims: ${nonClaims}}';
+    return 'OXCComparison{runStatus: ${runStatus}, OUTCOME: ${OUTCOME}, selectedId: ${selectedId}, fitMarginBic: ${fitMarginBic}, minBicMargin: ${minBicMargin}, minimumFitTail: ${minimumFitTail}, modelSigmaPositionKm: ${modelSigmaPositionKm}, modelSigmaVelocityKmS: ${modelSigmaVelocityKmS}, noradCatId: ${noradCatId}, objectId: ${objectId}, objectName: ${objectName}, decisionTime: ${decisionTime}, fitStart: ${fitStart}, fitStop: ${fitStop}, holdoutStart: ${holdoutStart}, holdoutStop: ${holdoutStop}, referenceFrame: ${referenceFrame}, baseEpoch: ${baseEpoch}, fitRanking: ${fitRanking}, holdoutRanking: ${holdoutRanking}, SCORES: ${SCORES}, CANDIDATES: ${CANDIDATES}, INPUTS: ${INPUTS}, nonClaims: ${nonClaims}, errorModel: ${errorModel}, SEARCH: ${SEARCH}, flyNext: ${flyNext}}';
   }
 }
 
@@ -984,7 +1413,7 @@ class OXCComparisonBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(24);
+    fbBuilder.startTable(27);
   }
 
   int addRunStatus(oxcRunStatus? RUN_STATUS) {
@@ -1083,6 +1512,18 @@ class OXCComparisonBuilder {
     fbBuilder.addOffset(23, offset);
     return fbBuilder.offset;
   }
+  int addErrorModelOffset(int? offset) {
+    fbBuilder.addOffset(24, offset);
+    return fbBuilder.offset;
+  }
+  int addSearchOffset(int? offset) {
+    fbBuilder.addOffset(25, offset);
+    return fbBuilder.offset;
+  }
+  int addFlyNextOffset(int? offset) {
+    fbBuilder.addOffset(26, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1114,6 +1555,9 @@ class OXCComparisonObjectBuilder extends fb.ObjectBuilder {
   final List<OXCCandidateObjectBuilder>? _CANDIDATES;
   final List<XRCArtifactObjectBuilder>? _INPUTS;
   final List<String>? _NON_CLAIMS;
+  final OXCErrorModelObjectBuilder? _ERROR_MODEL;
+  final OXCSearchObjectBuilder? _SEARCH;
+  final List<String>? _FLY_NEXT;
 
   OXCComparisonObjectBuilder({
     oxcRunStatus? RUN_STATUS,
@@ -1160,6 +1604,11 @@ class OXCComparisonObjectBuilder extends fb.ObjectBuilder {
     List<XRCArtifactObjectBuilder>? INPUTS,
     List<String>? NON_CLAIMS,
     List<String>? nonClaims,
+    OXCErrorModelObjectBuilder? ERROR_MODEL,
+    OXCErrorModelObjectBuilder? errorModel,
+    OXCSearchObjectBuilder? SEARCH,
+    List<String>? FLY_NEXT,
+    List<String>? flyNext,
   })
       : _RUN_STATUS = runStatus ?? RUN_STATUS,
         _OUTCOME = OUTCOME,
@@ -1184,7 +1633,10 @@ class OXCComparisonObjectBuilder extends fb.ObjectBuilder {
         _SCORES = SCORES,
         _CANDIDATES = CANDIDATES,
         _INPUTS = INPUTS,
-        _NON_CLAIMS = nonClaims ?? NON_CLAIMS;
+        _NON_CLAIMS = nonClaims ?? NON_CLAIMS,
+        _ERROR_MODEL = errorModel ?? ERROR_MODEL,
+        _SEARCH = SEARCH,
+        _FLY_NEXT = flyNext ?? FLY_NEXT;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1220,7 +1672,11 @@ class OXCComparisonObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_INPUTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? NON_CLAIMSOffset = _NON_CLAIMS == null ? null
         : fbBuilder.writeList(_NON_CLAIMS!.map(fbBuilder.writeString).toList());
-    fbBuilder.startTable(24);
+    final int? ERROR_MODELOffset = _ERROR_MODEL?.getOrCreateOffset(fbBuilder);
+    final int? SEARCHOffset = _SEARCH?.getOrCreateOffset(fbBuilder);
+    final int? FLY_NEXTOffset = _FLY_NEXT == null ? null
+        : fbBuilder.writeList(_FLY_NEXT!.map(fbBuilder.writeString).toList());
+    fbBuilder.startTable(27);
     fbBuilder.addUint8(0, _RUN_STATUS?.value);
     fbBuilder.addUint8(1, _OUTCOME?.value);
     fbBuilder.addOffset(2, SELECTED_IDOffset);
@@ -1245,6 +1701,9 @@ class OXCComparisonObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(21, CANDIDATESOffset);
     fbBuilder.addOffset(22, INPUTSOffset);
     fbBuilder.addOffset(23, NON_CLAIMSOffset);
+    fbBuilder.addOffset(24, ERROR_MODELOffset);
+    fbBuilder.addOffset(25, SEARCHOffset);
+    fbBuilder.addOffset(26, FLY_NEXTOffset);
     return fbBuilder.endTable();
   }
 

@@ -310,8 +310,54 @@ class OXCComparison(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(50))
         return o == 0
 
+    # The error model whose sigmas per axis are the two above.
+    # OXCComparison
+    def ERROR_MODEL(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from OXCErrorModel import OXCErrorModel
+            obj = OXCErrorModel()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # OXCComparison
+    def SEARCH(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from OXCSearch import OXCSearch
+            obj = OXCSearch()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # CANDIDATE_IDs to fly next, in order. Empty unless RUN_STATUS is
+    # NEEDS_PROPAGATION. Their trajectories are returned after all earlier
+    # ones, in the order of CANDIDATES.
+    # OXCComparison
+    def FLY_NEXT(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.String(a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 4))
+        return ""
+
+    # OXCComparison
+    def FLY_NEXTLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # OXCComparison
+    def FLY_NEXTIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        return o == 0
+
 def OXCComparisonStart(builder):
-    builder.StartObject(24)
+    builder.StartObject(27)
 
 def Start(builder):
     OXCComparisonStart(builder)
@@ -532,6 +578,36 @@ def OXCComparisonCreateNON_CLAIMSVector(builder, data):
 def CreateNON_CLAIMSVector(builder, data):
     return OXCComparisonCreateNON_CLAIMSVector(builder, data)
 
+def OXCComparisonAddERROR_MODEL(builder, ERROR_MODEL):
+    builder.PrependUOffsetTRelativeSlot(24, flatbuffers.number_types.UOffsetTFlags.py_type(ERROR_MODEL), 0)
+
+def AddERROR_MODEL(builder, ERROR_MODEL):
+    OXCComparisonAddERROR_MODEL(builder, ERROR_MODEL)
+
+def OXCComparisonAddSEARCH(builder, SEARCH):
+    builder.PrependUOffsetTRelativeSlot(25, flatbuffers.number_types.UOffsetTFlags.py_type(SEARCH), 0)
+
+def AddSEARCH(builder, SEARCH):
+    OXCComparisonAddSEARCH(builder, SEARCH)
+
+def OXCComparisonAddFLY_NEXT(builder, FLY_NEXT):
+    builder.PrependUOffsetTRelativeSlot(26, flatbuffers.number_types.UOffsetTFlags.py_type(FLY_NEXT), 0)
+
+def AddFLY_NEXT(builder, FLY_NEXT):
+    OXCComparisonAddFLY_NEXT(builder, FLY_NEXT)
+
+def OXCComparisonStartFLY_NEXTVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartFLY_NEXTVector(builder, numElems):
+    return OXCComparisonStartFLY_NEXTVector(builder, numElems)
+
+def OXCComparisonCreateFLY_NEXTVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateFLY_NEXTVector(builder, data):
+    return OXCComparisonCreateFLY_NEXTVector(builder, data)
+
 def OXCComparisonEnd(builder):
     return builder.EndObject()
 
@@ -539,7 +615,9 @@ def End(builder):
     return OXCComparisonEnd(builder)
 
 import OXCCandidate
+import OXCErrorModel
 import OXCExplanationScore
+import OXCSearch
 import RFM
 import XRCArtifact
 try:
@@ -576,6 +654,9 @@ class OXCComparisonT(object):
         CANDIDATES = None,
         INPUTS = None,
         NON_CLAIMS = None,
+        ERROR_MODEL = None,
+        SEARCH = None,
+        FLY_NEXT = None,
     ):
         self.RUN_STATUS = RUN_STATUS  # type: int
         self.OUTCOME = OUTCOME  # type: int
@@ -601,6 +682,9 @@ class OXCComparisonT(object):
         self.CANDIDATES = CANDIDATES  # type: Optional[List[OXCCandidate.OXCCandidateT]]
         self.INPUTS = INPUTS  # type: Optional[List[XRCArtifact.XRCArtifactT]]
         self.NON_CLAIMS = NON_CLAIMS  # type: Optional[List[Optional[str]]]
+        self.ERROR_MODEL = ERROR_MODEL  # type: Optional[OXCErrorModel.OXCErrorModelT]
+        self.SEARCH = SEARCH  # type: Optional[OXCSearch.OXCSearchT]
+        self.FLY_NEXT = FLY_NEXT  # type: Optional[List[Optional[str]]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -678,6 +762,14 @@ class OXCComparisonT(object):
             self.NON_CLAIMS = []
             for i in range(OXCComparison.NON_CLAIMSLength()):
                 self.NON_CLAIMS.append(OXCComparison.NON_CLAIMS(i))
+        if OXCComparison.ERROR_MODEL() is not None:
+            self.ERROR_MODEL = OXCErrorModel.OXCErrorModelT.InitFromObj(OXCComparison.ERROR_MODEL())
+        if OXCComparison.SEARCH() is not None:
+            self.SEARCH = OXCSearch.OXCSearchT.InitFromObj(OXCComparison.SEARCH())
+        if not OXCComparison.FLY_NEXTIsNone():
+            self.FLY_NEXT = []
+            for i in range(OXCComparison.FLY_NEXTLength()):
+                self.FLY_NEXT.append(OXCComparison.FLY_NEXT(i))
 
     # OXCComparisonT
     def Pack(self, builder):
@@ -749,6 +841,18 @@ class OXCComparisonT(object):
             for i in reversed(range(len(self.NON_CLAIMS))):
                 builder.PrependUOffsetTRelative(NON_CLAIMSlist[i])
             NON_CLAIMS = builder.EndVector()
+        if self.ERROR_MODEL is not None:
+            ERROR_MODEL = self.ERROR_MODEL.Pack(builder)
+        if self.SEARCH is not None:
+            SEARCH = self.SEARCH.Pack(builder)
+        if self.FLY_NEXT is not None:
+            FLY_NEXTlist = []
+            for i in range(len(self.FLY_NEXT)):
+                FLY_NEXTlist.append(builder.CreateString(self.FLY_NEXT[i]))
+            OXCComparisonStartFLY_NEXTVector(builder, len(self.FLY_NEXT))
+            for i in reversed(range(len(self.FLY_NEXT))):
+                builder.PrependUOffsetTRelative(FLY_NEXTlist[i])
+            FLY_NEXT = builder.EndVector()
         OXCComparisonStart(builder)
         OXCComparisonAddRUN_STATUS(builder, self.RUN_STATUS)
         OXCComparisonAddOUTCOME(builder, self.OUTCOME)
@@ -790,5 +894,11 @@ class OXCComparisonT(object):
             OXCComparisonAddINPUTS(builder, INPUTS)
         if self.NON_CLAIMS is not None:
             OXCComparisonAddNON_CLAIMS(builder, NON_CLAIMS)
+        if self.ERROR_MODEL is not None:
+            OXCComparisonAddERROR_MODEL(builder, ERROR_MODEL)
+        if self.SEARCH is not None:
+            OXCComparisonAddSEARCH(builder, SEARCH)
+        if self.FLY_NEXT is not None:
+            OXCComparisonAddFLY_NEXT(builder, FLY_NEXT)
         OXCComparison = OXCComparisonEnd(builder)
         return OXCComparison

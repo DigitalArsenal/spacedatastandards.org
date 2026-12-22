@@ -138,6 +138,62 @@ public enum oxcAxis: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable {
 }
 
 
+///  How the values of each explanation's quantities are chosen. Append new
+///  values only.
+public enum oxcSearchKind: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = UInt8
+  public static var byteSize: Int { return MemoryLayout<UInt8>.size }
+  public var value: UInt8 { return self.rawValue }
+  case unspecified = 0
+  ///  The values given, and no others.
+  case grid = 1
+  ///  The values given, then rounds of finer values around each explanation's
+  ///  best candidate.
+  case coarseToFine = 2
+
+  public static var max: oxcSearchKind { return .coarseToFine }
+  public static var min: oxcSearchKind { return .unspecified }
+}
+
+
+///  Why the search of one explanation ended. Append new values only.
+public enum oxcSearchStop: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = UInt8
+  public static var byteSize: Int { return MemoryLayout<UInt8>.size }
+  public var value: UInt8 { return self.rawValue }
+  case unspecified = 0
+  ///  Only the values given were tried, or it has no quantity to vary.
+  case notRefined = 1
+  ///  The last round met STOP_CHI2.
+  case converged = 2
+  ///  ROUND_LIMIT was reached first: a better candidate may remain.
+  case roundLimit = 3
+
+  public static var max: oxcSearchStop { return .roundLimit }
+  public static var min: oxcSearchStop { return .unspecified }
+}
+
+
+///  How the predictions' own error is modeled. Append new values only.
+public enum oxcErrorModelKind: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = UInt8
+  public static var byteSize: Int { return MemoryLayout<UInt8>.size }
+  public var value: UInt8 { return self.rawValue }
+  case unspecified = 0
+  ///  Independent from epoch to epoch: MODEL_SIGMA_POSITION_KM and
+  ///  MODEL_SIGMA_VELOCITY_KM_S alone.
+  case independent = 1
+  ///  Those two, the error of the orbit record as consider parameters, and a
+  ///  covariance of the rest. Consider parameters are not fitted; their
+  ///  uncertainty is carried into the covariance of the whole arc, so it is
+  ///  correlated between epochs.
+  case considerParameters = 2
+
+  public static var max: oxcErrorModelKind { return .considerParameters }
+  public static var min: oxcErrorModelKind { return .unspecified }
+}
+
+
 ///  The parameters of one candidate. Only those of its mechanism are set.
 public struct OXCParameters: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -341,6 +397,8 @@ public struct OXCExplanationScore: FlatBufferVerifiableTable, FlatbuffersVectorI
     static let FIT: VOffset = 22
     static let HOLDOUT: VOffset = 24
     static let NON_CLAIMS: VOffset = 26
+    static let ROUND_COUNT: VOffset = 28
+    static let SEARCH_STOP: VOffset = 30
   }
 
   ///  Name used in the rankings, unique in the record, e.g. "impulsive".
@@ -363,7 +421,10 @@ public struct OXCExplanationScore: FlatBufferVerifiableTable, FlatbuffersVectorI
   public var HOLDOUT: OXCArcScore? { let o = _accessor.offset(VT.HOLDOUT); return o == 0 ? nil : OXCArcScore(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
   ///  What this explanation does not show, in plain words.
   public var NON_CLAIMS: FlatbufferVector<String?> { return _accessor.vector(at: VT.NON_CLAIMS, byteSize: 4) }
-  public static func startOXCExplanationScore(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 12) }
+  ///  Rounds flown for this explanation, and why no more were.
+  public var ROUND_COUNT: UInt32 { let o = _accessor.offset(VT.ROUND_COUNT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  public var SEARCH_STOP: oxcSearchStop { let o = _accessor.offset(VT.SEARCH_STOP); return o == 0 ? .unspecified : oxcSearchStop(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .unspecified }
+  public static func startOXCExplanationScore(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 14) }
   public static func add(EXPLANATION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EXPLANATION_ID, at: VT.EXPLANATION_ID) }
   public static func add(MECHANISM: oxcMechanism, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MECHANISM.rawValue, def: 0, at: VT.MECHANISM) }
   public static func add(CAUSE_CLASS: oxcCauseClass, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CAUSE_CLASS.rawValue, def: 0, at: VT.CAUSE_CLASS) }
@@ -376,6 +437,8 @@ public struct OXCExplanationScore: FlatBufferVerifiableTable, FlatbuffersVectorI
   public static func add(FIT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FIT, at: VT.FIT) }
   public static func add(HOLDOUT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: HOLDOUT, at: VT.HOLDOUT) }
   public static func addVectorOf(NON_CLAIMS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NON_CLAIMS, at: VT.NON_CLAIMS) }
+  public static func add(ROUND_COUNT: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ROUND_COUNT, def: 0, at: VT.ROUND_COUNT) }
+  public static func add(SEARCH_STOP: oxcSearchStop, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SEARCH_STOP.rawValue, def: 0, at: VT.SEARCH_STOP) }
   public static func endOXCExplanationScore(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createOXCExplanationScore(
     _ fbb: inout FlatBufferBuilder,
@@ -390,7 +453,9 @@ public struct OXCExplanationScore: FlatBufferVerifiableTable, FlatbuffersVectorI
     PARAMETERSOffset PARAMETERS: Offset = Offset(),
     FITOffset FIT: Offset = Offset(),
     HOLDOUTOffset HOLDOUT: Offset = Offset(),
-    NON_CLAIMSVectorOffset NON_CLAIMS: Offset = Offset()
+    NON_CLAIMSVectorOffset NON_CLAIMS: Offset = Offset(),
+    ROUND_COUNT: UInt32 = 0,
+    SEARCH_STOP: oxcSearchStop = .unspecified
   ) -> Offset {
     let __start = OXCExplanationScore.startOXCExplanationScore(&fbb)
     OXCExplanationScore.add(EXPLANATION_ID: EXPLANATION_ID, &fbb)
@@ -405,6 +470,8 @@ public struct OXCExplanationScore: FlatBufferVerifiableTable, FlatbuffersVectorI
     OXCExplanationScore.add(FIT: FIT, &fbb)
     OXCExplanationScore.add(HOLDOUT: HOLDOUT, &fbb)
     OXCExplanationScore.addVectorOf(NON_CLAIMS: NON_CLAIMS, &fbb)
+    OXCExplanationScore.add(ROUND_COUNT: ROUND_COUNT, &fbb)
+    OXCExplanationScore.add(SEARCH_STOP: SEARCH_STOP, &fbb)
     return OXCExplanationScore.endOXCExplanationScore(&fbb, start: __start)
   }
 
@@ -422,6 +489,8 @@ public struct OXCExplanationScore: FlatBufferVerifiableTable, FlatbuffersVectorI
     try _v.visit(field: VT.FIT, fieldName: "FIT", required: false, type: ForwardOffset<OXCArcScore>.self)
     try _v.visit(field: VT.HOLDOUT, fieldName: "HOLDOUT", required: false, type: ForwardOffset<OXCArcScore>.self)
     try _v.visit(field: VT.NON_CLAIMS, fieldName: "NON_CLAIMS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.ROUND_COUNT, fieldName: "ROUND_COUNT", required: false, type: UInt32.self)
+    try _v.visit(field: VT.SEARCH_STOP, fieldName: "SEARCH_STOP", required: false, type: oxcSearchStop.self)
     _v.finish()
   }
 }
@@ -444,10 +513,12 @@ public struct OXCCandidate: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
     static let PARAMETERS: VOffset = 8
     static let FIT_CHI2: VOffset = 10
     static let REFUSAL: VOffset = 12
+    static let ROUND: VOffset = 14
   }
 
   public var CANDIDATE_ID: String? { let o = _accessor.offset(VT.CANDIDATE_ID); return o == 0 ? nil : _accessor.string(at: o) }
   public var CANDIDATE_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.CANDIDATE_ID) }
+  ///  Empty for a flight of the error model, which explains nothing.
   public var EXPLANATION_ID: String? { let o = _accessor.offset(VT.EXPLANATION_ID); return o == 0 ? nil : _accessor.string(at: o) }
   public var EXPLANATION_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.EXPLANATION_ID) }
   public var PARAMETERS: OXCParameters? { let o = _accessor.offset(VT.PARAMETERS); return o == 0 ? nil : OXCParameters(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
@@ -456,12 +527,15 @@ public struct OXCCandidate: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
   ///  Why the propagator refused it; empty otherwise.
   public var REFUSAL: String? { let o = _accessor.offset(VT.REFUSAL); return o == 0 ? nil : _accessor.string(at: o) }
   public var REFUSALSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.REFUSAL) }
-  public static func startOXCCandidate(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 5) }
+  ///  The round it was tried in, from 1.
+  public var ROUND: UInt32 { let o = _accessor.offset(VT.ROUND); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  public static func startOXCCandidate(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 6) }
   public static func add(CANDIDATE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CANDIDATE_ID, at: VT.CANDIDATE_ID) }
   public static func add(EXPLANATION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EXPLANATION_ID, at: VT.EXPLANATION_ID) }
   public static func add(PARAMETERS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PARAMETERS, at: VT.PARAMETERS) }
   public static func add(FIT_CHI2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FIT_CHI2, def: .nan, at: VT.FIT_CHI2) }
   public static func add(REFUSAL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REFUSAL, at: VT.REFUSAL) }
+  public static func add(ROUND: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ROUND, def: 0, at: VT.ROUND) }
   public static func endOXCCandidate(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createOXCCandidate(
     _ fbb: inout FlatBufferBuilder,
@@ -469,7 +543,8 @@ public struct OXCCandidate: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
     EXPLANATION_IDOffset EXPLANATION_ID: Offset = Offset(),
     PARAMETERSOffset PARAMETERS: Offset = Offset(),
     FIT_CHI2: Double = .nan,
-    REFUSALOffset REFUSAL: Offset = Offset()
+    REFUSALOffset REFUSAL: Offset = Offset(),
+    ROUND: UInt32 = 0
   ) -> Offset {
     let __start = OXCCandidate.startOXCCandidate(&fbb)
     OXCCandidate.add(CANDIDATE_ID: CANDIDATE_ID, &fbb)
@@ -477,6 +552,7 @@ public struct OXCCandidate: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
     OXCCandidate.add(PARAMETERS: PARAMETERS, &fbb)
     OXCCandidate.add(FIT_CHI2: FIT_CHI2, &fbb)
     OXCCandidate.add(REFUSAL: REFUSAL, &fbb)
+    OXCCandidate.add(ROUND: ROUND, &fbb)
     return OXCCandidate.endOXCCandidate(&fbb, start: __start)
   }
 
@@ -487,6 +563,158 @@ public struct OXCCandidate: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
     try _v.visit(field: VT.PARAMETERS, fieldName: "PARAMETERS", required: false, type: ForwardOffset<OXCParameters>.self)
     try _v.visit(field: VT.FIT_CHI2, fieldName: "FIT_CHI2", required: false, type: Double.self)
     try _v.visit(field: VT.REFUSAL, fieldName: "REFUSAL", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ROUND, fieldName: "ROUND", required: false, type: UInt32.self)
+    _v.finish()
+  }
+}
+
+///  The settings of a search over the explanations' quantities.
+public struct OXCSearch: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$OXC" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: OXCSearch.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let KIND: VOffset = 4
+    static let ROUND_LIMIT: VOffset = 6
+    static let VALUES_PER_QUANTITY: VOffset = 8
+    static let SHRINK: VOffset = 10
+    static let STOP_CHI2: VOffset = 12
+  }
+
+  public var KIND: oxcSearchKind { let o = _accessor.offset(VT.KIND); return o == 0 ? .unspecified : oxcSearchKind(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .unspecified }
+  ///  Most rounds per explanation, the first included.
+  public var ROUND_LIMIT: UInt32 { let o = _accessor.offset(VT.ROUND_LIMIT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  Values of each quantity in a round after the first, the best one so far
+  ///  in their middle.
+  public var VALUES_PER_QUANTITY: UInt32 { let o = _accessor.offset(VT.VALUES_PER_QUANTITY); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  Width of a round over that of the round before it.
+  public var SHRINK: Double { let o = _accessor.offset(VT.SHRINK); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  An explanation's search has converged when a round lowers its chi-square
+  ///  by less than this and no candidate one step from the round's middle is
+  ///  worse than the best by this or more.
+  public var STOP_CHI2: Double { let o = _accessor.offset(VT.STOP_CHI2); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startOXCSearch(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 5) }
+  public static func add(KIND: oxcSearchKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KIND.rawValue, def: 0, at: VT.KIND) }
+  public static func add(ROUND_LIMIT: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ROUND_LIMIT, def: 0, at: VT.ROUND_LIMIT) }
+  public static func add(VALUES_PER_QUANTITY: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: VALUES_PER_QUANTITY, def: 0, at: VT.VALUES_PER_QUANTITY) }
+  public static func add(SHRINK: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SHRINK, def: .nan, at: VT.SHRINK) }
+  public static func add(STOP_CHI2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STOP_CHI2, def: .nan, at: VT.STOP_CHI2) }
+  public static func endOXCSearch(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createOXCSearch(
+    _ fbb: inout FlatBufferBuilder,
+    KIND: oxcSearchKind = .unspecified,
+    ROUND_LIMIT: UInt32 = 0,
+    VALUES_PER_QUANTITY: UInt32 = 0,
+    SHRINK: Double = .nan,
+    STOP_CHI2: Double = .nan
+  ) -> Offset {
+    let __start = OXCSearch.startOXCSearch(&fbb)
+    OXCSearch.add(KIND: KIND, &fbb)
+    OXCSearch.add(ROUND_LIMIT: ROUND_LIMIT, &fbb)
+    OXCSearch.add(VALUES_PER_QUANTITY: VALUES_PER_QUANTITY, &fbb)
+    OXCSearch.add(SHRINK: SHRINK, &fbb)
+    OXCSearch.add(STOP_CHI2: STOP_CHI2, &fbb)
+    return OXCSearch.endOXCSearch(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.KIND, fieldName: "KIND", required: false, type: oxcSearchKind.self)
+    try _v.visit(field: VT.ROUND_LIMIT, fieldName: "ROUND_LIMIT", required: false, type: UInt32.self)
+    try _v.visit(field: VT.VALUES_PER_QUANTITY, fieldName: "VALUES_PER_QUANTITY", required: false, type: UInt32.self)
+    try _v.visit(field: VT.SHRINK, fieldName: "SHRINK", required: false, type: Double.self)
+    try _v.visit(field: VT.STOP_CHI2, fieldName: "STOP_CHI2", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
+///  The stated error of the predictions. The sigmas below are those of consider
+///  parameters: 1-sigma errors of the orbit record at the first observation,
+///  independent of each other.
+public struct OXCErrorModel: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$OXC" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: OXCErrorModel.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let KIND: VOffset = 4
+    static let SIGMA_MEAN_MOTION: VOffset = 6
+    static let SIGMA_ARGUMENT_OF_LATITUDE: VOffset = 8
+    static let SIGMA_ECCENTRICITY_VECTOR: VOffset = 10
+    static let SIGMA_ORBIT_PLANE: VOffset = 12
+    static let SIGMA_DRAG: VOffset = 14
+    static let REST_COVARIANCE_LTM: VOffset = 16
+  }
+
+  public var KIND: oxcErrorModelKind { let o = _accessor.offset(VT.KIND); return o == 0 ? .unspecified : oxcErrorModelKind(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .unspecified }
+  ///  rev/day.
+  public var SIGMA_MEAN_MOTION: Double { let o = _accessor.offset(VT.SIGMA_MEAN_MOTION); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Mean argument of latitude (argument of perigee plus mean anomaly), deg.
+  public var SIGMA_ARGUMENT_OF_LATITUDE: Double { let o = _accessor.offset(VT.SIGMA_ARGUMENT_OF_LATITUDE); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Each of the two components of the eccentricity vector, dimensionless.
+  public var SIGMA_ECCENTRICITY_VECTOR: Double { let o = _accessor.offset(VT.SIGMA_ECCENTRICITY_VECTOR); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Tilt of the orbit plane about each of two axes in it, deg.
+  public var SIGMA_ORBIT_PLANE: Double { let o = _accessor.offset(VT.SIGMA_ORBIT_PLANE); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Drag term, as a fraction of it.
+  public var SIGMA_DRAG: Double { let o = _accessor.offset(VT.SIGMA_DRAG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Covariance of what these leave of the predictions' error, independent
+  ///  from epoch to epoch: the lower triangle, row by row, over radial,
+  ///  in-track and cross-track position (km) and velocity (km/s) along the same
+  ///  axes. 21 values.
+  public var REST_COVARIANCE_LTM: FlatbufferVector<Double> { return _accessor.vector(at: VT.REST_COVARIANCE_LTM, byteSize: 8) }
+  public func withUnsafePointerToRestCovarianceLtm<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.REST_COVARIANCE_LTM, body: body) }
+  public static func startOXCErrorModel(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
+  public static func add(KIND: oxcErrorModelKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KIND.rawValue, def: 0, at: VT.KIND) }
+  public static func add(SIGMA_MEAN_MOTION: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SIGMA_MEAN_MOTION, def: .nan, at: VT.SIGMA_MEAN_MOTION) }
+  public static func add(SIGMA_ARGUMENT_OF_LATITUDE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SIGMA_ARGUMENT_OF_LATITUDE, def: .nan, at: VT.SIGMA_ARGUMENT_OF_LATITUDE) }
+  public static func add(SIGMA_ECCENTRICITY_VECTOR: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SIGMA_ECCENTRICITY_VECTOR, def: .nan, at: VT.SIGMA_ECCENTRICITY_VECTOR) }
+  public static func add(SIGMA_ORBIT_PLANE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SIGMA_ORBIT_PLANE, def: .nan, at: VT.SIGMA_ORBIT_PLANE) }
+  public static func add(SIGMA_DRAG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SIGMA_DRAG, def: .nan, at: VT.SIGMA_DRAG) }
+  public static func addVectorOf(REST_COVARIANCE_LTM: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REST_COVARIANCE_LTM, at: VT.REST_COVARIANCE_LTM) }
+  public static func endOXCErrorModel(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createOXCErrorModel(
+    _ fbb: inout FlatBufferBuilder,
+    KIND: oxcErrorModelKind = .unspecified,
+    SIGMA_MEAN_MOTION: Double = .nan,
+    SIGMA_ARGUMENT_OF_LATITUDE: Double = .nan,
+    SIGMA_ECCENTRICITY_VECTOR: Double = .nan,
+    SIGMA_ORBIT_PLANE: Double = .nan,
+    SIGMA_DRAG: Double = .nan,
+    REST_COVARIANCE_LTMVectorOffset REST_COVARIANCE_LTM: Offset = Offset()
+  ) -> Offset {
+    let __start = OXCErrorModel.startOXCErrorModel(&fbb)
+    OXCErrorModel.add(KIND: KIND, &fbb)
+    OXCErrorModel.add(SIGMA_MEAN_MOTION: SIGMA_MEAN_MOTION, &fbb)
+    OXCErrorModel.add(SIGMA_ARGUMENT_OF_LATITUDE: SIGMA_ARGUMENT_OF_LATITUDE, &fbb)
+    OXCErrorModel.add(SIGMA_ECCENTRICITY_VECTOR: SIGMA_ECCENTRICITY_VECTOR, &fbb)
+    OXCErrorModel.add(SIGMA_ORBIT_PLANE: SIGMA_ORBIT_PLANE, &fbb)
+    OXCErrorModel.add(SIGMA_DRAG: SIGMA_DRAG, &fbb)
+    OXCErrorModel.addVectorOf(REST_COVARIANCE_LTM: REST_COVARIANCE_LTM, &fbb)
+    return OXCErrorModel.endOXCErrorModel(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.KIND, fieldName: "KIND", required: false, type: oxcErrorModelKind.self)
+    try _v.visit(field: VT.SIGMA_MEAN_MOTION, fieldName: "SIGMA_MEAN_MOTION", required: false, type: Double.self)
+    try _v.visit(field: VT.SIGMA_ARGUMENT_OF_LATITUDE, fieldName: "SIGMA_ARGUMENT_OF_LATITUDE", required: false, type: Double.self)
+    try _v.visit(field: VT.SIGMA_ECCENTRICITY_VECTOR, fieldName: "SIGMA_ECCENTRICITY_VECTOR", required: false, type: Double.self)
+    try _v.visit(field: VT.SIGMA_ORBIT_PLANE, fieldName: "SIGMA_ORBIT_PLANE", required: false, type: Double.self)
+    try _v.visit(field: VT.SIGMA_DRAG, fieldName: "SIGMA_DRAG", required: false, type: Double.self)
+    try _v.visit(field: VT.REST_COVARIANCE_LTM, fieldName: "REST_COVARIANCE_LTM", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
     _v.finish()
   }
 }
@@ -528,6 +756,9 @@ public struct OXCComparison: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     static let CANDIDATES: VOffset = 46
     static let INPUTS: VOffset = 48
     static let NON_CLAIMS: VOffset = 50
+    static let ERROR_MODEL: VOffset = 52
+    static let SEARCH: VOffset = 54
+    static let FLY_NEXT: VOffset = 56
   }
 
   public var RUN_STATUS: oxcRunStatus { let o = _accessor.offset(VT.RUN_STATUS); return o == 0 ? .unspecified : oxcRunStatus(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .unspecified }
@@ -579,7 +810,14 @@ public struct OXCComparison: FlatBufferVerifiableTable, FlatbuffersVectorInitial
   public var INPUTS: FlatbufferVector<XRCArtifact> { return _accessor.vector(at: VT.INPUTS, byteSize: 4) }
   ///  What the comparison as a whole does not show, in plain words.
   public var NON_CLAIMS: FlatbufferVector<String?> { return _accessor.vector(at: VT.NON_CLAIMS, byteSize: 4) }
-  public static func startOXCComparison(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 24) }
+  ///  The error model whose sigmas per axis are the two above.
+  public var ERROR_MODEL: OXCErrorModel? { let o = _accessor.offset(VT.ERROR_MODEL); return o == 0 ? nil : OXCErrorModel(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public var SEARCH: OXCSearch? { let o = _accessor.offset(VT.SEARCH); return o == 0 ? nil : OXCSearch(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  CANDIDATE_IDs to fly next, in order. Empty unless RUN_STATUS is
+  ///  NEEDS_PROPAGATION. Their trajectories are returned after all earlier
+  ///  ones, in the order of CANDIDATES.
+  public var FLY_NEXT: FlatbufferVector<String?> { return _accessor.vector(at: VT.FLY_NEXT, byteSize: 4) }
+  public static func startOXCComparison(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 27) }
   public static func add(RUN_STATUS: oxcRunStatus, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RUN_STATUS.rawValue, def: 0, at: VT.RUN_STATUS) }
   public static func add(OUTCOME: oxcOutcome, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OUTCOME.rawValue, def: 0, at: VT.OUTCOME) }
   public static func add(SELECTED_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SELECTED_ID, at: VT.SELECTED_ID) }
@@ -604,6 +842,9 @@ public struct OXCComparison: FlatBufferVerifiableTable, FlatbuffersVectorInitial
   public static func addVectorOf(CANDIDATES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CANDIDATES, at: VT.CANDIDATES) }
   public static func addVectorOf(INPUTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INPUTS, at: VT.INPUTS) }
   public static func addVectorOf(NON_CLAIMS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NON_CLAIMS, at: VT.NON_CLAIMS) }
+  public static func add(ERROR_MODEL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ERROR_MODEL, at: VT.ERROR_MODEL) }
+  public static func add(SEARCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SEARCH, at: VT.SEARCH) }
+  public static func addVectorOf(FLY_NEXT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FLY_NEXT, at: VT.FLY_NEXT) }
   public static func endOXCComparison(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createOXCComparison(
     _ fbb: inout FlatBufferBuilder,
@@ -630,7 +871,10 @@ public struct OXCComparison: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     SCORESVectorOffset SCORES: Offset = Offset(),
     CANDIDATESVectorOffset CANDIDATES: Offset = Offset(),
     INPUTSVectorOffset INPUTS: Offset = Offset(),
-    NON_CLAIMSVectorOffset NON_CLAIMS: Offset = Offset()
+    NON_CLAIMSVectorOffset NON_CLAIMS: Offset = Offset(),
+    ERROR_MODELOffset ERROR_MODEL: Offset = Offset(),
+    SEARCHOffset SEARCH: Offset = Offset(),
+    FLY_NEXTVectorOffset FLY_NEXT: Offset = Offset()
   ) -> Offset {
     let __start = OXCComparison.startOXCComparison(&fbb)
     OXCComparison.add(RUN_STATUS: RUN_STATUS, &fbb)
@@ -657,6 +901,9 @@ public struct OXCComparison: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     OXCComparison.addVectorOf(CANDIDATES: CANDIDATES, &fbb)
     OXCComparison.addVectorOf(INPUTS: INPUTS, &fbb)
     OXCComparison.addVectorOf(NON_CLAIMS: NON_CLAIMS, &fbb)
+    OXCComparison.add(ERROR_MODEL: ERROR_MODEL, &fbb)
+    OXCComparison.add(SEARCH: SEARCH, &fbb)
+    OXCComparison.addVectorOf(FLY_NEXT: FLY_NEXT, &fbb)
     return OXCComparison.endOXCComparison(&fbb, start: __start)
   }
 
@@ -686,6 +933,9 @@ public struct OXCComparison: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     try _v.visit(field: VT.CANDIDATES, fieldName: "CANDIDATES", required: false, type: ForwardOffset<Vector<ForwardOffset<OXCCandidate>, OXCCandidate>>.self)
     try _v.visit(field: VT.INPUTS, fieldName: "INPUTS", required: false, type: ForwardOffset<Vector<ForwardOffset<XRCArtifact>, XRCArtifact>>.self)
     try _v.visit(field: VT.NON_CLAIMS, fieldName: "NON_CLAIMS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.ERROR_MODEL, fieldName: "ERROR_MODEL", required: false, type: ForwardOffset<OXCErrorModel>.self)
+    try _v.visit(field: VT.SEARCH, fieldName: "SEARCH", required: false, type: ForwardOffset<OXCSearch>.self)
+    try _v.visit(field: VT.FLY_NEXT, fieldName: "FLY_NEXT", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
     _v.finish()
   }
 }

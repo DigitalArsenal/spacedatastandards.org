@@ -93,6 +93,38 @@ enum oxcAxis:
     /// W: along the orbit normal.
     oxcAxis_CROSS_TRACK = 3
 
+/// How the values of each explanation's quantities are chosen. Append new
+/// values only.
+enum oxcSearchKind:
+    oxcSearchKind_UNSPECIFIED = 0
+    /// The values given, and no others.
+    oxcSearchKind_GRID = 1
+    /// The values given, then rounds of finer values around each explanation's
+    /// best candidate.
+    oxcSearchKind_COARSE_TO_FINE = 2
+
+/// Why the search of one explanation ended. Append new values only.
+enum oxcSearchStop:
+    oxcSearchStop_UNSPECIFIED = 0
+    /// Only the values given were tried, or it has no quantity to vary.
+    oxcSearchStop_NOT_REFINED = 1
+    /// The last round met STOP_CHI2.
+    oxcSearchStop_CONVERGED = 2
+    /// ROUND_LIMIT was reached first: a better candidate may remain.
+    oxcSearchStop_ROUND_LIMIT = 3
+
+/// How the predictions' own error is modeled. Append new values only.
+enum oxcErrorModelKind:
+    oxcErrorModelKind_UNSPECIFIED = 0
+    /// Independent from epoch to epoch: MODEL_SIGMA_POSITION_KM and
+    /// MODEL_SIGMA_VELOCITY_KM_S alone.
+    oxcErrorModelKind_INDEPENDENT = 1
+    /// Those two, the error of the orbit record as consider parameters, and a
+    /// covariance of the rest. Consider parameters are not fitted; their
+    /// uncertainty is carried into the covariance of the whole arc, so it is
+    /// correlated between epochs.
+    oxcErrorModelKind_CONSIDER_PARAMETERS = 2
+
 class OXCParameters
 
 class OXCArcScore
@@ -100,6 +132,10 @@ class OXCArcScore
 class OXCExplanationScore
 
 class OXCCandidate
+
+class OXCSearch
+
+class OXCErrorModel
 
 class OXCComparison
 
@@ -278,13 +314,18 @@ class OXCExplanationScore : flatbuffers.handle
         return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 26) + i * 4)
     def NON_CLAIMS_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 26)
+    /// Rounds flown for this explanation, and why no more were.
+    def ROUND_COUNT() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 28, 0)
+    def SEARCH_STOP() -> oxcSearchStop:
+        return oxcSearchStop(flatbuffers.field_uint8(buf_, pos_, 30, 0))
 
 def GetRootAsOXCExplanationScore(buf:string): return OXCExplanationScore { buf, flatbuffers.indirect(buf, 0) }
 
 struct OXCExplanationScoreBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(12)
+        b_.StartObject(14)
         return this
     def add_EXPLANATION_ID(EXPLANATION_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, EXPLANATION_ID)
@@ -322,6 +363,12 @@ struct OXCExplanationScoreBuilder:
     def add_NON_CLAIMS(NON_CLAIMS:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(11, NON_CLAIMS)
         return this
+    def add_ROUND_COUNT(ROUND_COUNT:int):
+        b_.PrependUint32Slot(12, ROUND_COUNT, 0)
+        return this
+    def add_SEARCH_STOP(SEARCH_STOP:oxcSearchStop):
+        b_.PrependUint8Slot(13, SEARCH_STOP, 0)
+        return this
     def end():
         return b_.EndObject()
 
@@ -336,6 +383,7 @@ def OXCExplanationScoreCreateNONCLAIMSVector(b_:flatbuffers.builder, v_:[flatbuf
 class OXCCandidate : flatbuffers.handle
     def CANDIDATE_ID() -> string:
         return flatbuffers.field_string(buf_, pos_, 4)
+    /// Empty for a flight of the error model, which explains nothing.
     def EXPLANATION_ID() -> string:
         return flatbuffers.field_string(buf_, pos_, 6)
     def PARAMETERS() -> OXCParameters?:
@@ -347,13 +395,16 @@ class OXCCandidate : flatbuffers.handle
     /// Why the propagator refused it; empty otherwise.
     def REFUSAL() -> string:
         return flatbuffers.field_string(buf_, pos_, 12)
+    /// The round it was tried in, from 1.
+    def ROUND() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 14, 0)
 
 def GetRootAsOXCCandidate(buf:string): return OXCCandidate { buf, flatbuffers.indirect(buf, 0) }
 
 struct OXCCandidateBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(5)
+        b_.StartObject(6)
         return this
     def add_CANDIDATE_ID(CANDIDATE_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, CANDIDATE_ID)
@@ -370,8 +421,124 @@ struct OXCCandidateBuilder:
     def add_REFUSAL(REFUSAL:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(4, REFUSAL)
         return this
+    def add_ROUND(ROUND:int):
+        b_.PrependUint32Slot(5, ROUND, 0)
+        return this
     def end():
         return b_.EndObject()
+
+/// The settings of a search over the explanations' quantities.
+class OXCSearch : flatbuffers.handle
+    def KIND() -> oxcSearchKind:
+        return oxcSearchKind(flatbuffers.field_uint8(buf_, pos_, 4, 0))
+    /// Most rounds per explanation, the first included.
+    def ROUND_LIMIT() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 6, 0)
+    /// Values of each quantity in a round after the first, the best one so far
+    /// in their middle.
+    def VALUES_PER_QUANTITY() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 8, 0)
+    /// Width of a round over that of the round before it.
+    def SHRINK() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    /// An explanation's search has converged when a round lowers its chi-square
+    /// by less than this and no candidate one step from the round's middle is
+    /// worse than the best by this or more.
+    def STOP_CHI2() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+
+def GetRootAsOXCSearch(buf:string): return OXCSearch { buf, flatbuffers.indirect(buf, 0) }
+
+struct OXCSearchBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(5)
+        return this
+    def add_KIND(KIND:oxcSearchKind):
+        b_.PrependUint8Slot(0, KIND, 0)
+        return this
+    def add_ROUND_LIMIT(ROUND_LIMIT:int):
+        b_.PrependUint32Slot(1, ROUND_LIMIT, 0)
+        return this
+    def add_VALUES_PER_QUANTITY(VALUES_PER_QUANTITY:int):
+        b_.PrependUint32Slot(2, VALUES_PER_QUANTITY, 0)
+        return this
+    def add_SHRINK(SHRINK:float):
+        b_.PrependFloat64Slot(3, SHRINK, nan)
+        return this
+    def add_STOP_CHI2(STOP_CHI2:float):
+        b_.PrependFloat64Slot(4, STOP_CHI2, nan)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// The stated error of the predictions. The sigmas below are those of consider
+/// parameters: 1-sigma errors of the orbit record at the first observation,
+/// independent of each other.
+class OXCErrorModel : flatbuffers.handle
+    def KIND() -> oxcErrorModelKind:
+        return oxcErrorModelKind(flatbuffers.field_uint8(buf_, pos_, 4, 0))
+    /// rev/day.
+    def SIGMA_MEAN_MOTION() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, nan)
+    /// Mean argument of latitude (argument of perigee plus mean anomaly), deg.
+    def SIGMA_ARGUMENT_OF_LATITUDE() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    /// Each of the two components of the eccentricity vector, dimensionless.
+    def SIGMA_ECCENTRICITY_VECTOR() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    /// Tilt of the orbit plane about each of two axes in it, deg.
+    def SIGMA_ORBIT_PLANE() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+    /// Drag term, as a fraction of it.
+    def SIGMA_DRAG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, nan)
+    /// Covariance of what these leave of the predictions' error, independent
+    /// from epoch to epoch: the lower triangle, row by row, over radial,
+    /// in-track and cross-track position (km) and velocity (km/s) along the same
+    /// axes. 21 values.
+    def REST_COVARIANCE_LTM(i:int) -> float:
+        return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 16) + i * 8)
+    def REST_COVARIANCE_LTM_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 16)
+
+def GetRootAsOXCErrorModel(buf:string): return OXCErrorModel { buf, flatbuffers.indirect(buf, 0) }
+
+struct OXCErrorModelBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(7)
+        return this
+    def add_KIND(KIND:oxcErrorModelKind):
+        b_.PrependUint8Slot(0, KIND, 0)
+        return this
+    def add_SIGMA_MEAN_MOTION(SIGMA_MEAN_MOTION:float):
+        b_.PrependFloat64Slot(1, SIGMA_MEAN_MOTION, nan)
+        return this
+    def add_SIGMA_ARGUMENT_OF_LATITUDE(SIGMA_ARGUMENT_OF_LATITUDE:float):
+        b_.PrependFloat64Slot(2, SIGMA_ARGUMENT_OF_LATITUDE, nan)
+        return this
+    def add_SIGMA_ECCENTRICITY_VECTOR(SIGMA_ECCENTRICITY_VECTOR:float):
+        b_.PrependFloat64Slot(3, SIGMA_ECCENTRICITY_VECTOR, nan)
+        return this
+    def add_SIGMA_ORBIT_PLANE(SIGMA_ORBIT_PLANE:float):
+        b_.PrependFloat64Slot(4, SIGMA_ORBIT_PLANE, nan)
+        return this
+    def add_SIGMA_DRAG(SIGMA_DRAG:float):
+        b_.PrependFloat64Slot(5, SIGMA_DRAG, nan)
+        return this
+    def add_REST_COVARIANCE_LTM(REST_COVARIANCE_LTM:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, REST_COVARIANCE_LTM)
+        return this
+    def end():
+        return b_.EndObject()
+
+def OXCErrorModelStartRESTCOVARIANCELTMVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(8, n_, 8)
+def OXCErrorModelCreateRESTCOVARIANCELTMVector(b_:flatbuffers.builder, v_:[float]):
+    b_.StartVector(8, v_.length, 8)
+    reverse(v_) e_: b_.PrependFloat64(e_)
+    return b_.EndVector(v_.length)
 
 /// The comparison of a set of explanations.
 class OXCComparison : flatbuffers.handle
@@ -452,13 +619,27 @@ class OXCComparison : flatbuffers.handle
         return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 50) + i * 4)
     def NON_CLAIMS_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 50)
+    /// The error model whose sigmas per axis are the two above.
+    def ERROR_MODEL() -> OXCErrorModel?:
+        let o = flatbuffers.field_table(buf_, pos_, 52)
+        return if o: OXCErrorModel { buf_, o } else: nil
+    def SEARCH() -> OXCSearch?:
+        let o = flatbuffers.field_table(buf_, pos_, 54)
+        return if o: OXCSearch { buf_, o } else: nil
+    /// CANDIDATE_IDs to fly next, in order. Empty unless RUN_STATUS is
+    /// NEEDS_PROPAGATION. Their trajectories are returned after all earlier
+    /// ones, in the order of CANDIDATES.
+    def FLY_NEXT(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 56) + i * 4)
+    def FLY_NEXT_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 56)
 
 def GetRootAsOXCComparison(buf:string): return OXCComparison { buf, flatbuffers.indirect(buf, 0) }
 
 struct OXCComparisonBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(24)
+        b_.StartObject(27)
         return this
     def add_RUN_STATUS(RUN_STATUS:oxcRunStatus):
         b_.PrependUint8Slot(0, RUN_STATUS, 0)
@@ -532,6 +713,15 @@ struct OXCComparisonBuilder:
     def add_NON_CLAIMS(NON_CLAIMS:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(23, NON_CLAIMS)
         return this
+    def add_ERROR_MODEL(ERROR_MODEL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(24, ERROR_MODEL)
+        return this
+    def add_SEARCH(SEARCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(25, SEARCH)
+        return this
+    def add_FLY_NEXT(FLY_NEXT:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(26, FLY_NEXT)
+        return this
     def end():
         return b_.EndObject()
 
@@ -573,6 +763,13 @@ def OXCComparisonCreateINPUTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offs
 def OXCComparisonStartNONCLAIMSVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def OXCComparisonCreateNONCLAIMSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def OXCComparisonStartFLYNEXTVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def OXCComparisonCreateFLYNEXTVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

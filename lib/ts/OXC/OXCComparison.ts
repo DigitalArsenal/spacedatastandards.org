@@ -5,7 +5,9 @@
 import * as flatbuffers from 'flatbuffers';
 
 import { OXCCandidate, OXCCandidateT } from './OXCCandidate.js';
+import { OXCErrorModel, OXCErrorModelT } from './OXCErrorModel.js';
 import { OXCExplanationScore, OXCExplanationScoreT } from './OXCExplanationScore.js';
+import { OXCSearch, OXCSearchT } from './OXCSearch.js';
 import { RFM, RFMT } from './RFM.js';
 import { XRCArtifact, XRCArtifactT } from './XRCArtifact.js';
 import { oxcOutcome } from './oxcOutcome.js';
@@ -249,8 +251,38 @@ nonClaimsLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * The error model whose sigmas per axis are the two above.
+ */
+ERROR_MODEL(obj?:OXCErrorModel):OXCErrorModel|null {
+  const offset = this.bb!.__offset(this.bb_pos, 52);
+  return offset ? (obj || new OXCErrorModel()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+SEARCH(obj?:OXCSearch):OXCSearch|null {
+  const offset = this.bb!.__offset(this.bb_pos, 54);
+  return offset ? (obj || new OXCSearch()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+/**
+ * CANDIDATE_IDs to fly next, in order. Empty unless RUN_STATUS is
+ * NEEDS_PROPAGATION. Their trajectories are returned after all earlier
+ * ones, in the order of CANDIDATES.
+ */
+FLY_NEXT(index: number):string
+FLY_NEXT(index: number,optionalEncoding:flatbuffers.Encoding):string|Uint8Array
+FLY_NEXT(index: number,optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 56);
+  return offset ? this.bb!.__string(this.bb!.__vector(this.bb_pos + offset) + index * 4, optionalEncoding) : null;
+}
+
+flyNextLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 56);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startOXCComparison(builder:flatbuffers.Builder) {
-  builder.startObject(24);
+  builder.startObject(27);
 }
 
 static addRunStatus(builder:flatbuffers.Builder, RUN_STATUS:oxcRunStatus) {
@@ -421,6 +453,30 @@ static startNonClaimsVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addErrorModel(builder:flatbuffers.Builder, ERROR_MODELOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(24, ERROR_MODELOffset, 0);
+}
+
+static addSearch(builder:flatbuffers.Builder, SEARCHOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(25, SEARCHOffset, 0);
+}
+
+static addFlyNext(builder:flatbuffers.Builder, FLY_NEXTOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(26, FLY_NEXTOffset, 0);
+}
+
+static createFlyNextVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startFlyNextVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endOXCComparison(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -452,7 +508,10 @@ unpack(): OXCComparisonT {
     this.bb!.createObjList<OXCExplanationScore, OXCExplanationScoreT>(this.SCORES.bind(this), this.scoresLength()),
     this.bb!.createObjList<OXCCandidate, OXCCandidateT>(this.CANDIDATES.bind(this), this.candidatesLength()),
     this.bb!.createObjList<XRCArtifact, XRCArtifactT>(this.INPUTS.bind(this), this.inputsLength()),
-    this.bb!.createScalarList<string>(this.NON_CLAIMS.bind(this), this.nonClaimsLength())
+    this.bb!.createScalarList<string>(this.NON_CLAIMS.bind(this), this.nonClaimsLength()),
+    (this.ERROR_MODEL() !== null ? this.ERROR_MODEL()!.unpack() : null),
+    (this.SEARCH() !== null ? this.SEARCH()!.unpack() : null),
+    this.bb!.createScalarList<string>(this.FLY_NEXT.bind(this), this.flyNextLength())
   );
 }
 
@@ -482,6 +541,9 @@ unpackTo(_o: OXCComparisonT): void {
   _o.CANDIDATES = this.bb!.createObjList<OXCCandidate, OXCCandidateT>(this.CANDIDATES.bind(this), this.candidatesLength());
   _o.INPUTS = this.bb!.createObjList<XRCArtifact, XRCArtifactT>(this.INPUTS.bind(this), this.inputsLength());
   _o.NON_CLAIMS = this.bb!.createScalarList<string>(this.NON_CLAIMS.bind(this), this.nonClaimsLength());
+  _o.ERROR_MODEL = (this.ERROR_MODEL() !== null ? this.ERROR_MODEL()!.unpack() : null);
+  _o.SEARCH = (this.SEARCH() !== null ? this.SEARCH()!.unpack() : null);
+  _o.FLY_NEXT = this.bb!.createScalarList<string>(this.FLY_NEXT.bind(this), this.flyNextLength());
 }
 }
 
@@ -510,7 +572,10 @@ constructor(
   public SCORES: (OXCExplanationScoreT)[] = [],
   public CANDIDATES: (OXCCandidateT)[] = [],
   public INPUTS: (XRCArtifactT)[] = [],
-  public NON_CLAIMS: (string)[] = []
+  public NON_CLAIMS: (string)[] = [],
+  public ERROR_MODEL: OXCErrorModelT|null = null,
+  public SEARCH: OXCSearchT|null = null,
+  public FLY_NEXT: (string)[] = []
 ){}
 
 
@@ -531,6 +596,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const CANDIDATES = OXCComparison.createCandidatesVector(builder, builder.createObjectOffsetList(this.CANDIDATES));
   const INPUTS = OXCComparison.createInputsVector(builder, builder.createObjectOffsetList(this.INPUTS));
   const NON_CLAIMS = OXCComparison.createNonClaimsVector(builder, builder.createObjectOffsetList(this.NON_CLAIMS));
+  const ERROR_MODEL = (this.ERROR_MODEL !== null ? this.ERROR_MODEL!.pack(builder) : 0);
+  const SEARCH = (this.SEARCH !== null ? this.SEARCH!.pack(builder) : 0);
+  const FLY_NEXT = OXCComparison.createFlyNextVector(builder, builder.createObjectOffsetList(this.FLY_NEXT));
 
   OXCComparison.startOXCComparison(builder);
   OXCComparison.addRunStatus(builder, this.RUN_STATUS);
@@ -557,6 +625,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   OXCComparison.addCandidates(builder, CANDIDATES);
   OXCComparison.addInputs(builder, INPUTS);
   OXCComparison.addNonClaims(builder, NON_CLAIMS);
+  OXCComparison.addErrorModel(builder, ERROR_MODEL);
+  OXCComparison.addSearch(builder, SEARCH);
+  OXCComparison.addFlyNext(builder, FLY_NEXT);
 
   return OXCComparison.endOXCComparison(builder);
 }

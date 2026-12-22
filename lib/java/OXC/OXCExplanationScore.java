@@ -68,6 +68,11 @@ public final class OXCExplanationScore extends com.google.flatbuffers.Table {
   public int NON_CLAIMSLength() { int o = __offset(26); return o != 0 ? __vector_len(o) : 0; }
   public StringVector nonClaimsVector() { return nonClaimsVector(new StringVector()); }
   public StringVector nonClaimsVector(StringVector obj) { int o = __offset(26); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Rounds flown for this explanation, and why no more were.
+   */
+  public long ROUND_COUNT() { int o = __offset(28); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  public int SEARCH_STOP() { int o = __offset(30); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
 
   public static int createOXCExplanationScore(FlatBufferBuilder builder,
       int EXPLANATION_IDOffset,
@@ -81,9 +86,12 @@ public final class OXCExplanationScore extends com.google.flatbuffers.Table {
       int PARAMETERSOffset,
       int FITOffset,
       int HOLDOUTOffset,
-      int NON_CLAIMSOffset) {
-    builder.startTable(12);
+      int NON_CLAIMSOffset,
+      long ROUND_COUNT,
+      int SEARCH_STOP) {
+    builder.startTable(14);
     OXCExplanationScore.addBic(builder, BIC);
+    OXCExplanationScore.addRoundCount(builder, ROUND_COUNT);
     OXCExplanationScore.addNonClaims(builder, NON_CLAIMSOffset);
     OXCExplanationScore.addHoldout(builder, HOLDOUTOffset);
     OXCExplanationScore.addFit(builder, FITOffset);
@@ -93,12 +101,13 @@ public final class OXCExplanationScore extends com.google.flatbuffers.Table {
     OXCExplanationScore.addCandidateCount(builder, CANDIDATE_COUNT);
     OXCExplanationScore.addParameterCount(builder, PARAMETER_COUNT);
     OXCExplanationScore.addExplanationId(builder, EXPLANATION_IDOffset);
+    OXCExplanationScore.addSearchStop(builder, SEARCH_STOP);
     OXCExplanationScore.addCauseClass(builder, CAUSE_CLASS);
     OXCExplanationScore.addMechanism(builder, MECHANISM);
     return OXCExplanationScore.endOXCExplanationScore(builder);
   }
 
-  public static void startOXCExplanationScore(FlatBufferBuilder builder) { builder.startTable(12); }
+  public static void startOXCExplanationScore(FlatBufferBuilder builder) { builder.startTable(14); }
   public static void addExplanationId(FlatBufferBuilder builder, int EXPLANATION_IDOffset) { builder.addOffset(0, EXPLANATION_IDOffset, 0); }
   public static void addMechanism(FlatBufferBuilder builder, int MECHANISM) { builder.addByte(1, (byte) MECHANISM, (byte) 0); }
   public static void addCauseClass(FlatBufferBuilder builder, int CAUSE_CLASS) { builder.addByte(2, (byte) CAUSE_CLASS, (byte) 0); }
@@ -113,6 +122,8 @@ public final class OXCExplanationScore extends com.google.flatbuffers.Table {
   public static void addNonClaims(FlatBufferBuilder builder, int NON_CLAIMSOffset) { builder.addOffset(11, NON_CLAIMSOffset, 0); }
   public static int createNonClaimsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startNonClaimsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addRoundCount(FlatBufferBuilder builder, long ROUND_COUNT) { builder.addInt(12, (int) ROUND_COUNT, (int) 0L); }
+  public static void addSearchStop(FlatBufferBuilder builder, int SEARCH_STOP) { builder.addByte(13, (byte) SEARCH_STOP, (byte) 0); }
   public static int endOXCExplanationScore(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

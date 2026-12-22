@@ -35,6 +35,9 @@ CANDIDATE_ID(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Empty for a flight of the error model, which explains nothing.
+ */
 EXPLANATION_ID():string|null
 EXPLANATION_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
 EXPLANATION_ID(optionalEncoding?:any):string|Uint8Array|null {
@@ -65,8 +68,16 @@ REFUSAL(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * The round it was tried in, from 1.
+ */
+ROUND():number {
+  const offset = this.bb!.__offset(this.bb_pos, 14);
+  return offset ? this.bb!.readUint32(this.bb_pos + offset) : 0;
+}
+
 static startOXCCandidate(builder:flatbuffers.Builder) {
-  builder.startObject(5);
+  builder.startObject(6);
 }
 
 static addCandidateId(builder:flatbuffers.Builder, CANDIDATE_IDOffset:flatbuffers.Offset) {
@@ -89,6 +100,10 @@ static addRefusal(builder:flatbuffers.Builder, REFUSALOffset:flatbuffers.Offset)
   builder.addFieldOffset(4, REFUSALOffset, 0);
 }
 
+static addRound(builder:flatbuffers.Builder, ROUND:number) {
+  builder.addFieldInt32(5, ROUND, 0);
+}
+
 static endOXCCandidate(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -101,7 +116,8 @@ unpack(): OXCCandidateT {
     this.EXPLANATION_ID(),
     (this.PARAMETERS() !== null ? this.PARAMETERS()!.unpack() : null),
     this.FIT_CHI2(),
-    this.REFUSAL()
+    this.REFUSAL(),
+    this.ROUND()
   );
 }
 
@@ -112,6 +128,7 @@ unpackTo(_o: OXCCandidateT): void {
   _o.PARAMETERS = (this.PARAMETERS() !== null ? this.PARAMETERS()!.unpack() : null);
   _o.FIT_CHI2 = this.FIT_CHI2();
   _o.REFUSAL = this.REFUSAL();
+  _o.ROUND = this.ROUND();
 }
 }
 
@@ -121,7 +138,8 @@ constructor(
   public EXPLANATION_ID: string|Uint8Array|null = null,
   public PARAMETERS: OXCParametersT|null = null,
   public FIT_CHI2: number = NaN,
-  public REFUSAL: string|Uint8Array|null = null
+  public REFUSAL: string|Uint8Array|null = null,
+  public ROUND: number = 0
 ){}
 
 
@@ -137,6 +155,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   OXCCandidate.addParameters(builder, PARAMETERS);
   OXCCandidate.addFitChi2(builder, this.FIT_CHI2);
   OXCCandidate.addRefusal(builder, REFUSAL);
+  OXCCandidate.addRound(builder, this.ROUND);
 
   return OXCCandidate.endOXCCandidate(builder);
 }

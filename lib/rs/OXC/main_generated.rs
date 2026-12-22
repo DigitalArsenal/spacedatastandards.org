@@ -591,6 +591,323 @@ impl<'a> ::flatbuffers::Verifiable for oxcAxis {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for oxcAxis {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_OXC_SEARCH_KIND: u8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_OXC_SEARCH_KIND: u8 = 2;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_OXC_SEARCH_KIND: [oxcSearchKind; 3] = [
+    oxcSearchKind::UNSPECIFIED,
+    oxcSearchKind::GRID,
+    oxcSearchKind::COARSE_TO_FINE,
+];
+
+/// How the values of each explanation's quantities are chosen. Append new
+/// values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct oxcSearchKind(pub u8);
+
+#[allow(non_upper_case_globals)]
+impl oxcSearchKind {
+    pub const UNSPECIFIED: Self = Self(0);
+    /// The values given, and no others.
+    pub const GRID: Self = Self(1);
+    /// The values given, then rounds of finer values around each explanation's
+    /// best candidate.
+    pub const COARSE_TO_FINE: Self = Self(2);
+
+    pub const ENUM_MIN: u8 = 0;
+    pub const ENUM_MAX: u8 = 2;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::GRID,
+        Self::COARSE_TO_FINE,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::GRID => Some("GRID"),
+            Self::COARSE_TO_FINE => Some("COARSE_TO_FINE"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for oxcSearchKind {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for oxcSearchKind {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<u8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for oxcSearchKind {
+    type Output = oxcSearchKind;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<u8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for oxcSearchKind {
+    type Scalar = u8;
+
+    #[inline]
+    fn to_little_endian(self) -> u8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: u8) -> Self {
+        let b = u8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for oxcSearchKind {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        u8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for oxcSearchKind {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_OXC_SEARCH_STOP: u8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_OXC_SEARCH_STOP: u8 = 3;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_OXC_SEARCH_STOP: [oxcSearchStop; 4] = [
+    oxcSearchStop::UNSPECIFIED,
+    oxcSearchStop::NOT_REFINED,
+    oxcSearchStop::CONVERGED,
+    oxcSearchStop::ROUND_LIMIT,
+];
+
+/// Why the search of one explanation ended. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct oxcSearchStop(pub u8);
+
+#[allow(non_upper_case_globals)]
+impl oxcSearchStop {
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Only the values given were tried, or it has no quantity to vary.
+    pub const NOT_REFINED: Self = Self(1);
+    /// The last round met STOP_CHI2.
+    pub const CONVERGED: Self = Self(2);
+    /// ROUND_LIMIT was reached first: a better candidate may remain.
+    pub const ROUND_LIMIT: Self = Self(3);
+
+    pub const ENUM_MIN: u8 = 0;
+    pub const ENUM_MAX: u8 = 3;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::NOT_REFINED,
+        Self::CONVERGED,
+        Self::ROUND_LIMIT,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::NOT_REFINED => Some("NOT_REFINED"),
+            Self::CONVERGED => Some("CONVERGED"),
+            Self::ROUND_LIMIT => Some("ROUND_LIMIT"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for oxcSearchStop {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for oxcSearchStop {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<u8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for oxcSearchStop {
+    type Output = oxcSearchStop;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<u8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for oxcSearchStop {
+    type Scalar = u8;
+
+    #[inline]
+    fn to_little_endian(self) -> u8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: u8) -> Self {
+        let b = u8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for oxcSearchStop {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        u8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for oxcSearchStop {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_OXC_ERROR_MODEL_KIND: u8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_OXC_ERROR_MODEL_KIND: u8 = 2;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_OXC_ERROR_MODEL_KIND: [oxcErrorModelKind; 3] = [
+    oxcErrorModelKind::UNSPECIFIED,
+    oxcErrorModelKind::INDEPENDENT,
+    oxcErrorModelKind::CONSIDER_PARAMETERS,
+];
+
+/// How the predictions' own error is modeled. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct oxcErrorModelKind(pub u8);
+
+#[allow(non_upper_case_globals)]
+impl oxcErrorModelKind {
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Independent from epoch to epoch: MODEL_SIGMA_POSITION_KM and
+    /// MODEL_SIGMA_VELOCITY_KM_S alone.
+    pub const INDEPENDENT: Self = Self(1);
+    /// Those two, the error of the orbit record as consider parameters, and a
+    /// covariance of the rest. Consider parameters are not fitted; their
+    /// uncertainty is carried into the covariance of the whole arc, so it is
+    /// correlated between epochs.
+    pub const CONSIDER_PARAMETERS: Self = Self(2);
+
+    pub const ENUM_MIN: u8 = 0;
+    pub const ENUM_MAX: u8 = 2;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::INDEPENDENT,
+        Self::CONSIDER_PARAMETERS,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::INDEPENDENT => Some("INDEPENDENT"),
+            Self::CONSIDER_PARAMETERS => Some("CONSIDER_PARAMETERS"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for oxcErrorModelKind {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for oxcErrorModelKind {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<u8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for oxcErrorModelKind {
+    type Output = oxcErrorModelKind;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<u8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for oxcErrorModelKind {
+    type Scalar = u8;
+
+    #[inline]
+    fn to_little_endian(self) -> u8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: u8) -> Self {
+        let b = u8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for oxcErrorModelKind {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        u8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for oxcErrorModelKind {}
+
 pub enum OXCParametersOffset {}
 
 /// The parameters of one candidate. Only those of its mechanism are set.
@@ -1282,6 +1599,8 @@ impl<'a> OXCExplanationScore<'a> {
     pub const VT_FIT: ::flatbuffers::VOffsetT = 22;
     pub const VT_HOLDOUT: ::flatbuffers::VOffsetT = 24;
     pub const VT_NON_CLAIMS: ::flatbuffers::VOffsetT = 26;
+    pub const VT_ROUND_COUNT: ::flatbuffers::VOffsetT = 28;
+    pub const VT_SEARCH_STOP: ::flatbuffers::VOffsetT = 30;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1295,6 +1614,7 @@ impl<'a> OXCExplanationScore<'a> {
     ) -> ::flatbuffers::WIPOffset<OXCExplanationScore<'bldr>> {
         let mut builder = OXCExplanationScoreBuilder::new(_fbb);
         builder.add_BIC(args.BIC);
+        builder.add_ROUND_COUNT(args.ROUND_COUNT);
         if let Some(x) = args.NON_CLAIMS { builder.add_NON_CLAIMS(x); }
         if let Some(x) = args.HOLDOUT { builder.add_HOLDOUT(x); }
         if let Some(x) = args.FIT { builder.add_FIT(x); }
@@ -1304,6 +1624,7 @@ impl<'a> OXCExplanationScore<'a> {
         builder.add_CANDIDATE_COUNT(args.CANDIDATE_COUNT);
         builder.add_PARAMETER_COUNT(args.PARAMETER_COUNT);
         if let Some(x) = args.EXPLANATION_ID { builder.add_EXPLANATION_ID(x); }
+        builder.add_SEARCH_STOP(args.SEARCH_STOP);
         builder.add_CAUSE_CLASS(args.CAUSE_CLASS);
         builder.add_MECHANISM(args.MECHANISM);
         builder.finish()
@@ -1332,6 +1653,8 @@ impl<'a> OXCExplanationScore<'a> {
         let NON_CLAIMS = self.NON_CLAIMS().map(|x| {
             x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
         });
+        let ROUND_COUNT = self.ROUND_COUNT();
+        let SEARCH_STOP = self.SEARCH_STOP();
         OXCExplanationScoreT {
             EXPLANATION_ID,
             MECHANISM,
@@ -1345,6 +1668,8 @@ impl<'a> OXCExplanationScore<'a> {
             FIT,
             HOLDOUT,
             NON_CLAIMS,
+            ROUND_COUNT,
+            SEARCH_STOP,
         }
     }
 
@@ -1450,6 +1775,23 @@ impl<'a> OXCExplanationScore<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(OXCExplanationScore::VT_NON_CLAIMS, None)}
     }
+
+    /// Rounds flown for this explanation, and why no more were.
+    #[inline]
+    pub fn ROUND_COUNT(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(OXCExplanationScore::VT_ROUND_COUNT, Some(0)).unwrap()}
+    }
+
+    #[inline]
+    pub fn SEARCH_STOP(&self) -> oxcSearchStop {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<oxcSearchStop>(OXCExplanationScore::VT_SEARCH_STOP, Some(oxcSearchStop::UNSPECIFIED)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for OXCExplanationScore<'_> {
@@ -1470,6 +1812,8 @@ impl ::flatbuffers::Verifiable for OXCExplanationScore<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<OXCArcScore>>("FIT", Self::VT_FIT, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<OXCArcScore>>("HOLDOUT", Self::VT_HOLDOUT, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("NON_CLAIMS", Self::VT_NON_CLAIMS, false)?
+            .visit_field::<u32>("ROUND_COUNT", Self::VT_ROUND_COUNT, false)?
+            .visit_field::<oxcSearchStop>("SEARCH_STOP", Self::VT_SEARCH_STOP, false)?
             .finish();
         Ok(())
     }
@@ -1488,6 +1832,8 @@ pub struct OXCExplanationScoreArgs<'a> {
     pub FIT: Option<::flatbuffers::WIPOffset<OXCArcScore<'a>>>,
     pub HOLDOUT: Option<::flatbuffers::WIPOffset<OXCArcScore<'a>>>,
     pub NON_CLAIMS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub ROUND_COUNT: u32,
+    pub SEARCH_STOP: oxcSearchStop,
 }
 
 impl<'a> Default for OXCExplanationScoreArgs<'a> {
@@ -1506,6 +1852,8 @@ impl<'a> Default for OXCExplanationScoreArgs<'a> {
             FIT: None,
             HOLDOUT: None,
             NON_CLAIMS: None,
+            ROUND_COUNT: 0,
+            SEARCH_STOP: oxcSearchStop::UNSPECIFIED,
         }
     }
 }
@@ -1577,6 +1925,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> OXCExplanationScoreBuilder<'a
     }
 
     #[inline]
+    pub fn add_ROUND_COUNT(&mut self, ROUND_COUNT: u32) {
+        self.fbb_.push_slot::<u32>(OXCExplanationScore::VT_ROUND_COUNT, ROUND_COUNT, 0);
+    }
+
+    #[inline]
+    pub fn add_SEARCH_STOP(&mut self, SEARCH_STOP: oxcSearchStop) {
+        self.fbb_.push_slot::<oxcSearchStop>(OXCExplanationScore::VT_SEARCH_STOP, SEARCH_STOP, oxcSearchStop::UNSPECIFIED);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> OXCExplanationScoreBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         OXCExplanationScoreBuilder {
@@ -1607,6 +1965,8 @@ impl ::core::fmt::Debug for OXCExplanationScore<'_> {
         ds.field("FIT", &self.FIT());
         ds.field("HOLDOUT", &self.HOLDOUT());
         ds.field("NON_CLAIMS", &self.NON_CLAIMS());
+        ds.field("ROUND_COUNT", &self.ROUND_COUNT());
+        ds.field("SEARCH_STOP", &self.SEARCH_STOP());
         ds.finish()
     }
 }
@@ -1626,6 +1986,8 @@ pub struct OXCExplanationScoreT {
     pub FIT: Option<alloc::boxed::Box<OXCArcScoreT>>,
     pub HOLDOUT: Option<alloc::boxed::Box<OXCArcScoreT>>,
     pub NON_CLAIMS: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub ROUND_COUNT: u32,
+    pub SEARCH_STOP: oxcSearchStop,
 }
 
 impl Default for OXCExplanationScoreT {
@@ -1643,6 +2005,8 @@ impl Default for OXCExplanationScoreT {
             FIT: None,
             HOLDOUT: None,
             NON_CLAIMS: None,
+            ROUND_COUNT: 0,
+            SEARCH_STOP: oxcSearchStop::UNSPECIFIED,
         }
     }
 }
@@ -1674,6 +2038,8 @@ impl OXCExplanationScoreT {
         let NON_CLAIMS = self.NON_CLAIMS.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
         });
+        let ROUND_COUNT = self.ROUND_COUNT;
+        let SEARCH_STOP = self.SEARCH_STOP;
         OXCExplanationScore::create(_fbb, &OXCExplanationScoreArgs{
             EXPLANATION_ID,
             MECHANISM,
@@ -1687,6 +2053,8 @@ impl OXCExplanationScoreT {
             FIT,
             HOLDOUT,
             NON_CLAIMS,
+            ROUND_COUNT,
+            SEARCH_STOP,
         })
     }
 }
@@ -1714,6 +2082,7 @@ impl<'a> OXCCandidate<'a> {
     pub const VT_PARAMETERS: ::flatbuffers::VOffsetT = 8;
     pub const VT_FIT_CHI2: ::flatbuffers::VOffsetT = 10;
     pub const VT_REFUSAL: ::flatbuffers::VOffsetT = 12;
+    pub const VT_ROUND: ::flatbuffers::VOffsetT = 14;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1727,6 +2096,7 @@ impl<'a> OXCCandidate<'a> {
     ) -> ::flatbuffers::WIPOffset<OXCCandidate<'bldr>> {
         let mut builder = OXCCandidateBuilder::new(_fbb);
         builder.add_FIT_CHI2(args.FIT_CHI2);
+        builder.add_ROUND(args.ROUND);
         if let Some(x) = args.REFUSAL { builder.add_REFUSAL(x); }
         if let Some(x) = args.PARAMETERS { builder.add_PARAMETERS(x); }
         if let Some(x) = args.EXPLANATION_ID { builder.add_EXPLANATION_ID(x); }
@@ -1748,12 +2118,14 @@ impl<'a> OXCCandidate<'a> {
         let REFUSAL = self.REFUSAL().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let ROUND = self.ROUND();
         OXCCandidateT {
             CANDIDATE_ID,
             EXPLANATION_ID,
             PARAMETERS,
             FIT_CHI2,
             REFUSAL,
+            ROUND,
         }
     }
 
@@ -1765,6 +2137,7 @@ impl<'a> OXCCandidate<'a> {
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OXCCandidate::VT_CANDIDATE_ID, None)}
     }
 
+    /// Empty for a flight of the error model, which explains nothing.
     #[inline]
     pub fn EXPLANATION_ID(&self) -> Option<&'a str> {
         // Safety:
@@ -1798,6 +2171,15 @@ impl<'a> OXCCandidate<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OXCCandidate::VT_REFUSAL, None)}
     }
+
+    /// The round it was tried in, from 1.
+    #[inline]
+    pub fn ROUND(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(OXCCandidate::VT_ROUND, Some(0)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for OXCCandidate<'_> {
@@ -1811,6 +2193,7 @@ impl ::flatbuffers::Verifiable for OXCCandidate<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<OXCParameters>>("PARAMETERS", Self::VT_PARAMETERS, false)?
             .visit_field::<f64>("FIT_CHI2", Self::VT_FIT_CHI2, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("REFUSAL", Self::VT_REFUSAL, false)?
+            .visit_field::<u32>("ROUND", Self::VT_ROUND, false)?
             .finish();
         Ok(())
     }
@@ -1822,6 +2205,7 @@ pub struct OXCCandidateArgs<'a> {
     pub PARAMETERS: Option<::flatbuffers::WIPOffset<OXCParameters<'a>>>,
     pub FIT_CHI2: f64,
     pub REFUSAL: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ROUND: u32,
 }
 
 impl<'a> Default for OXCCandidateArgs<'a> {
@@ -1833,6 +2217,7 @@ impl<'a> Default for OXCCandidateArgs<'a> {
             PARAMETERS: None,
             FIT_CHI2: f64::NAN,
             REFUSAL: None,
+            ROUND: 0,
         }
     }
 }
@@ -1869,6 +2254,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> OXCCandidateBuilder<'a, 'b, A
     }
 
     #[inline]
+    pub fn add_ROUND(&mut self, ROUND: u32) {
+        self.fbb_.push_slot::<u32>(OXCCandidate::VT_ROUND, ROUND, 0);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> OXCCandidateBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         OXCCandidateBuilder {
@@ -1892,6 +2282,7 @@ impl ::core::fmt::Debug for OXCCandidate<'_> {
         ds.field("PARAMETERS", &self.PARAMETERS());
         ds.field("FIT_CHI2", &self.FIT_CHI2());
         ds.field("REFUSAL", &self.REFUSAL());
+        ds.field("ROUND", &self.ROUND());
         ds.finish()
     }
 }
@@ -1904,6 +2295,7 @@ pub struct OXCCandidateT {
     pub PARAMETERS: Option<alloc::boxed::Box<OXCParametersT>>,
     pub FIT_CHI2: f64,
     pub REFUSAL: Option<alloc::string::String>,
+    pub ROUND: u32,
 }
 
 impl Default for OXCCandidateT {
@@ -1914,6 +2306,7 @@ impl Default for OXCCandidateT {
             PARAMETERS: None,
             FIT_CHI2: f64::NAN,
             REFUSAL: None,
+            ROUND: 0,
         }
     }
 }
@@ -1936,12 +2329,560 @@ impl OXCCandidateT {
         let REFUSAL = self.REFUSAL.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let ROUND = self.ROUND;
         OXCCandidate::create(_fbb, &OXCCandidateArgs{
             CANDIDATE_ID,
             EXPLANATION_ID,
             PARAMETERS,
             FIT_CHI2,
             REFUSAL,
+            ROUND,
+        })
+    }
+}
+
+pub enum OXCSearchOffset {}
+
+/// The settings of a search over the explanations' quantities.
+#[derive(Copy, Clone, PartialEq)]
+pub struct OXCSearch<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for OXCSearch<'a> {
+    type Inner = OXCSearch<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> OXCSearch<'a> {
+    pub const VT_KIND: ::flatbuffers::VOffsetT = 4;
+    pub const VT_ROUND_LIMIT: ::flatbuffers::VOffsetT = 6;
+    pub const VT_VALUES_PER_QUANTITY: ::flatbuffers::VOffsetT = 8;
+    pub const VT_SHRINK: ::flatbuffers::VOffsetT = 10;
+    pub const VT_STOP_CHI2: ::flatbuffers::VOffsetT = 12;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        OXCSearch { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args OXCSearchArgs
+    ) -> ::flatbuffers::WIPOffset<OXCSearch<'bldr>> {
+        let mut builder = OXCSearchBuilder::new(_fbb);
+        builder.add_STOP_CHI2(args.STOP_CHI2);
+        builder.add_SHRINK(args.SHRINK);
+        builder.add_VALUES_PER_QUANTITY(args.VALUES_PER_QUANTITY);
+        builder.add_ROUND_LIMIT(args.ROUND_LIMIT);
+        builder.add_KIND(args.KIND);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> OXCSearchT {
+        let KIND = self.KIND();
+        let ROUND_LIMIT = self.ROUND_LIMIT();
+        let VALUES_PER_QUANTITY = self.VALUES_PER_QUANTITY();
+        let SHRINK = self.SHRINK();
+        let STOP_CHI2 = self.STOP_CHI2();
+        OXCSearchT {
+            KIND,
+            ROUND_LIMIT,
+            VALUES_PER_QUANTITY,
+            SHRINK,
+            STOP_CHI2,
+        }
+    }
+
+    #[inline]
+    pub fn KIND(&self) -> oxcSearchKind {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<oxcSearchKind>(OXCSearch::VT_KIND, Some(oxcSearchKind::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Most rounds per explanation, the first included.
+    #[inline]
+    pub fn ROUND_LIMIT(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(OXCSearch::VT_ROUND_LIMIT, Some(0)).unwrap()}
+    }
+
+    /// Values of each quantity in a round after the first, the best one so far
+    /// in their middle.
+    #[inline]
+    pub fn VALUES_PER_QUANTITY(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(OXCSearch::VT_VALUES_PER_QUANTITY, Some(0)).unwrap()}
+    }
+
+    /// Width of a round over that of the round before it.
+    #[inline]
+    pub fn SHRINK(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OXCSearch::VT_SHRINK, Some(f64::NAN)).unwrap()}
+    }
+
+    /// An explanation's search has converged when a round lowers its chi-square
+    /// by less than this and no candidate one step from the round's middle is
+    /// worse than the best by this or more.
+    #[inline]
+    pub fn STOP_CHI2(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OXCSearch::VT_STOP_CHI2, Some(f64::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for OXCSearch<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<oxcSearchKind>("KIND", Self::VT_KIND, false)?
+            .visit_field::<u32>("ROUND_LIMIT", Self::VT_ROUND_LIMIT, false)?
+            .visit_field::<u32>("VALUES_PER_QUANTITY", Self::VT_VALUES_PER_QUANTITY, false)?
+            .visit_field::<f64>("SHRINK", Self::VT_SHRINK, false)?
+            .visit_field::<f64>("STOP_CHI2", Self::VT_STOP_CHI2, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct OXCSearchArgs {
+    pub KIND: oxcSearchKind,
+    pub ROUND_LIMIT: u32,
+    pub VALUES_PER_QUANTITY: u32,
+    pub SHRINK: f64,
+    pub STOP_CHI2: f64,
+}
+
+impl<'a> Default for OXCSearchArgs {
+    #[inline]
+    fn default() -> Self {
+        OXCSearchArgs {
+            KIND: oxcSearchKind::UNSPECIFIED,
+            ROUND_LIMIT: 0,
+            VALUES_PER_QUANTITY: 0,
+            SHRINK: f64::NAN,
+            STOP_CHI2: f64::NAN,
+        }
+    }
+}
+
+pub struct OXCSearchBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> OXCSearchBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_KIND(&mut self, KIND: oxcSearchKind) {
+        self.fbb_.push_slot::<oxcSearchKind>(OXCSearch::VT_KIND, KIND, oxcSearchKind::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_ROUND_LIMIT(&mut self, ROUND_LIMIT: u32) {
+        self.fbb_.push_slot::<u32>(OXCSearch::VT_ROUND_LIMIT, ROUND_LIMIT, 0);
+    }
+
+    #[inline]
+    pub fn add_VALUES_PER_QUANTITY(&mut self, VALUES_PER_QUANTITY: u32) {
+        self.fbb_.push_slot::<u32>(OXCSearch::VT_VALUES_PER_QUANTITY, VALUES_PER_QUANTITY, 0);
+    }
+
+    #[inline]
+    pub fn add_SHRINK(&mut self, SHRINK: f64) {
+        self.fbb_.push_slot::<f64>(OXCSearch::VT_SHRINK, SHRINK, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_STOP_CHI2(&mut self, STOP_CHI2: f64) {
+        self.fbb_.push_slot::<f64>(OXCSearch::VT_STOP_CHI2, STOP_CHI2, f64::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> OXCSearchBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        OXCSearchBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<OXCSearch<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for OXCSearch<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("OXCSearch");
+        ds.field("KIND", &self.KIND());
+        ds.field("ROUND_LIMIT", &self.ROUND_LIMIT());
+        ds.field("VALUES_PER_QUANTITY", &self.VALUES_PER_QUANTITY());
+        ds.field("SHRINK", &self.SHRINK());
+        ds.field("STOP_CHI2", &self.STOP_CHI2());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct OXCSearchT {
+    pub KIND: oxcSearchKind,
+    pub ROUND_LIMIT: u32,
+    pub VALUES_PER_QUANTITY: u32,
+    pub SHRINK: f64,
+    pub STOP_CHI2: f64,
+}
+
+impl Default for OXCSearchT {
+    fn default() -> Self {
+        Self {
+            KIND: oxcSearchKind::UNSPECIFIED,
+            ROUND_LIMIT: 0,
+            VALUES_PER_QUANTITY: 0,
+            SHRINK: f64::NAN,
+            STOP_CHI2: f64::NAN,
+        }
+    }
+}
+
+impl OXCSearchT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<OXCSearch<'b>> {
+        let KIND = self.KIND;
+        let ROUND_LIMIT = self.ROUND_LIMIT;
+        let VALUES_PER_QUANTITY = self.VALUES_PER_QUANTITY;
+        let SHRINK = self.SHRINK;
+        let STOP_CHI2 = self.STOP_CHI2;
+        OXCSearch::create(_fbb, &OXCSearchArgs{
+            KIND,
+            ROUND_LIMIT,
+            VALUES_PER_QUANTITY,
+            SHRINK,
+            STOP_CHI2,
+        })
+    }
+}
+
+pub enum OXCErrorModelOffset {}
+
+/// The stated error of the predictions. The sigmas below are those of consider
+/// parameters: 1-sigma errors of the orbit record at the first observation,
+/// independent of each other.
+#[derive(Copy, Clone, PartialEq)]
+pub struct OXCErrorModel<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for OXCErrorModel<'a> {
+    type Inner = OXCErrorModel<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> OXCErrorModel<'a> {
+    pub const VT_KIND: ::flatbuffers::VOffsetT = 4;
+    pub const VT_SIGMA_MEAN_MOTION: ::flatbuffers::VOffsetT = 6;
+    pub const VT_SIGMA_ARGUMENT_OF_LATITUDE: ::flatbuffers::VOffsetT = 8;
+    pub const VT_SIGMA_ECCENTRICITY_VECTOR: ::flatbuffers::VOffsetT = 10;
+    pub const VT_SIGMA_ORBIT_PLANE: ::flatbuffers::VOffsetT = 12;
+    pub const VT_SIGMA_DRAG: ::flatbuffers::VOffsetT = 14;
+    pub const VT_REST_COVARIANCE_LTM: ::flatbuffers::VOffsetT = 16;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        OXCErrorModel { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args OXCErrorModelArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<OXCErrorModel<'bldr>> {
+        let mut builder = OXCErrorModelBuilder::new(_fbb);
+        builder.add_SIGMA_DRAG(args.SIGMA_DRAG);
+        builder.add_SIGMA_ORBIT_PLANE(args.SIGMA_ORBIT_PLANE);
+        builder.add_SIGMA_ECCENTRICITY_VECTOR(args.SIGMA_ECCENTRICITY_VECTOR);
+        builder.add_SIGMA_ARGUMENT_OF_LATITUDE(args.SIGMA_ARGUMENT_OF_LATITUDE);
+        builder.add_SIGMA_MEAN_MOTION(args.SIGMA_MEAN_MOTION);
+        if let Some(x) = args.REST_COVARIANCE_LTM { builder.add_REST_COVARIANCE_LTM(x); }
+        builder.add_KIND(args.KIND);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> OXCErrorModelT {
+        let KIND = self.KIND();
+        let SIGMA_MEAN_MOTION = self.SIGMA_MEAN_MOTION();
+        let SIGMA_ARGUMENT_OF_LATITUDE = self.SIGMA_ARGUMENT_OF_LATITUDE();
+        let SIGMA_ECCENTRICITY_VECTOR = self.SIGMA_ECCENTRICITY_VECTOR();
+        let SIGMA_ORBIT_PLANE = self.SIGMA_ORBIT_PLANE();
+        let SIGMA_DRAG = self.SIGMA_DRAG();
+        let REST_COVARIANCE_LTM = self.REST_COVARIANCE_LTM().map(|x| {
+            x.into_iter().collect()
+        });
+        OXCErrorModelT {
+            KIND,
+            SIGMA_MEAN_MOTION,
+            SIGMA_ARGUMENT_OF_LATITUDE,
+            SIGMA_ECCENTRICITY_VECTOR,
+            SIGMA_ORBIT_PLANE,
+            SIGMA_DRAG,
+            REST_COVARIANCE_LTM,
+        }
+    }
+
+    #[inline]
+    pub fn KIND(&self) -> oxcErrorModelKind {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<oxcErrorModelKind>(OXCErrorModel::VT_KIND, Some(oxcErrorModelKind::UNSPECIFIED)).unwrap()}
+    }
+
+    /// rev/day.
+    #[inline]
+    pub fn SIGMA_MEAN_MOTION(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OXCErrorModel::VT_SIGMA_MEAN_MOTION, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Mean argument of latitude (argument of perigee plus mean anomaly), deg.
+    #[inline]
+    pub fn SIGMA_ARGUMENT_OF_LATITUDE(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OXCErrorModel::VT_SIGMA_ARGUMENT_OF_LATITUDE, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Each of the two components of the eccentricity vector, dimensionless.
+    #[inline]
+    pub fn SIGMA_ECCENTRICITY_VECTOR(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OXCErrorModel::VT_SIGMA_ECCENTRICITY_VECTOR, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Tilt of the orbit plane about each of two axes in it, deg.
+    #[inline]
+    pub fn SIGMA_ORBIT_PLANE(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OXCErrorModel::VT_SIGMA_ORBIT_PLANE, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Drag term, as a fraction of it.
+    #[inline]
+    pub fn SIGMA_DRAG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OXCErrorModel::VT_SIGMA_DRAG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Covariance of what these leave of the predictions' error, independent
+    /// from epoch to epoch: the lower triangle, row by row, over radial,
+    /// in-track and cross-track position (km) and velocity (km/s) along the same
+    /// axes. 21 values.
+    #[inline]
+    pub fn REST_COVARIANCE_LTM(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(OXCErrorModel::VT_REST_COVARIANCE_LTM, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for OXCErrorModel<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<oxcErrorModelKind>("KIND", Self::VT_KIND, false)?
+            .visit_field::<f64>("SIGMA_MEAN_MOTION", Self::VT_SIGMA_MEAN_MOTION, false)?
+            .visit_field::<f64>("SIGMA_ARGUMENT_OF_LATITUDE", Self::VT_SIGMA_ARGUMENT_OF_LATITUDE, false)?
+            .visit_field::<f64>("SIGMA_ECCENTRICITY_VECTOR", Self::VT_SIGMA_ECCENTRICITY_VECTOR, false)?
+            .visit_field::<f64>("SIGMA_ORBIT_PLANE", Self::VT_SIGMA_ORBIT_PLANE, false)?
+            .visit_field::<f64>("SIGMA_DRAG", Self::VT_SIGMA_DRAG, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("REST_COVARIANCE_LTM", Self::VT_REST_COVARIANCE_LTM, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct OXCErrorModelArgs<'a> {
+    pub KIND: oxcErrorModelKind,
+    pub SIGMA_MEAN_MOTION: f64,
+    pub SIGMA_ARGUMENT_OF_LATITUDE: f64,
+    pub SIGMA_ECCENTRICITY_VECTOR: f64,
+    pub SIGMA_ORBIT_PLANE: f64,
+    pub SIGMA_DRAG: f64,
+    pub REST_COVARIANCE_LTM: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+}
+
+impl<'a> Default for OXCErrorModelArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        OXCErrorModelArgs {
+            KIND: oxcErrorModelKind::UNSPECIFIED,
+            SIGMA_MEAN_MOTION: f64::NAN,
+            SIGMA_ARGUMENT_OF_LATITUDE: f64::NAN,
+            SIGMA_ECCENTRICITY_VECTOR: f64::NAN,
+            SIGMA_ORBIT_PLANE: f64::NAN,
+            SIGMA_DRAG: f64::NAN,
+            REST_COVARIANCE_LTM: None,
+        }
+    }
+}
+
+pub struct OXCErrorModelBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> OXCErrorModelBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_KIND(&mut self, KIND: oxcErrorModelKind) {
+        self.fbb_.push_slot::<oxcErrorModelKind>(OXCErrorModel::VT_KIND, KIND, oxcErrorModelKind::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_SIGMA_MEAN_MOTION(&mut self, SIGMA_MEAN_MOTION: f64) {
+        self.fbb_.push_slot::<f64>(OXCErrorModel::VT_SIGMA_MEAN_MOTION, SIGMA_MEAN_MOTION, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SIGMA_ARGUMENT_OF_LATITUDE(&mut self, SIGMA_ARGUMENT_OF_LATITUDE: f64) {
+        self.fbb_.push_slot::<f64>(OXCErrorModel::VT_SIGMA_ARGUMENT_OF_LATITUDE, SIGMA_ARGUMENT_OF_LATITUDE, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SIGMA_ECCENTRICITY_VECTOR(&mut self, SIGMA_ECCENTRICITY_VECTOR: f64) {
+        self.fbb_.push_slot::<f64>(OXCErrorModel::VT_SIGMA_ECCENTRICITY_VECTOR, SIGMA_ECCENTRICITY_VECTOR, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SIGMA_ORBIT_PLANE(&mut self, SIGMA_ORBIT_PLANE: f64) {
+        self.fbb_.push_slot::<f64>(OXCErrorModel::VT_SIGMA_ORBIT_PLANE, SIGMA_ORBIT_PLANE, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SIGMA_DRAG(&mut self, SIGMA_DRAG: f64) {
+        self.fbb_.push_slot::<f64>(OXCErrorModel::VT_SIGMA_DRAG, SIGMA_DRAG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_REST_COVARIANCE_LTM(&mut self, REST_COVARIANCE_LTM: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OXCErrorModel::VT_REST_COVARIANCE_LTM, REST_COVARIANCE_LTM);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> OXCErrorModelBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        OXCErrorModelBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<OXCErrorModel<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for OXCErrorModel<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("OXCErrorModel");
+        ds.field("KIND", &self.KIND());
+        ds.field("SIGMA_MEAN_MOTION", &self.SIGMA_MEAN_MOTION());
+        ds.field("SIGMA_ARGUMENT_OF_LATITUDE", &self.SIGMA_ARGUMENT_OF_LATITUDE());
+        ds.field("SIGMA_ECCENTRICITY_VECTOR", &self.SIGMA_ECCENTRICITY_VECTOR());
+        ds.field("SIGMA_ORBIT_PLANE", &self.SIGMA_ORBIT_PLANE());
+        ds.field("SIGMA_DRAG", &self.SIGMA_DRAG());
+        ds.field("REST_COVARIANCE_LTM", &self.REST_COVARIANCE_LTM());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct OXCErrorModelT {
+    pub KIND: oxcErrorModelKind,
+    pub SIGMA_MEAN_MOTION: f64,
+    pub SIGMA_ARGUMENT_OF_LATITUDE: f64,
+    pub SIGMA_ECCENTRICITY_VECTOR: f64,
+    pub SIGMA_ORBIT_PLANE: f64,
+    pub SIGMA_DRAG: f64,
+    pub REST_COVARIANCE_LTM: Option<alloc::vec::Vec<f64>>,
+}
+
+impl Default for OXCErrorModelT {
+    fn default() -> Self {
+        Self {
+            KIND: oxcErrorModelKind::UNSPECIFIED,
+            SIGMA_MEAN_MOTION: f64::NAN,
+            SIGMA_ARGUMENT_OF_LATITUDE: f64::NAN,
+            SIGMA_ECCENTRICITY_VECTOR: f64::NAN,
+            SIGMA_ORBIT_PLANE: f64::NAN,
+            SIGMA_DRAG: f64::NAN,
+            REST_COVARIANCE_LTM: None,
+        }
+    }
+}
+
+impl OXCErrorModelT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<OXCErrorModel<'b>> {
+        let KIND = self.KIND;
+        let SIGMA_MEAN_MOTION = self.SIGMA_MEAN_MOTION;
+        let SIGMA_ARGUMENT_OF_LATITUDE = self.SIGMA_ARGUMENT_OF_LATITUDE;
+        let SIGMA_ECCENTRICITY_VECTOR = self.SIGMA_ECCENTRICITY_VECTOR;
+        let SIGMA_ORBIT_PLANE = self.SIGMA_ORBIT_PLANE;
+        let SIGMA_DRAG = self.SIGMA_DRAG;
+        let REST_COVARIANCE_LTM = self.REST_COVARIANCE_LTM.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        OXCErrorModel::create(_fbb, &OXCErrorModelArgs{
+            KIND,
+            SIGMA_MEAN_MOTION,
+            SIGMA_ARGUMENT_OF_LATITUDE,
+            SIGMA_ECCENTRICITY_VECTOR,
+            SIGMA_ORBIT_PLANE,
+            SIGMA_DRAG,
+            REST_COVARIANCE_LTM,
         })
     }
 }
@@ -1988,6 +2929,9 @@ impl<'a> OXCComparison<'a> {
     pub const VT_CANDIDATES: ::flatbuffers::VOffsetT = 46;
     pub const VT_INPUTS: ::flatbuffers::VOffsetT = 48;
     pub const VT_NON_CLAIMS: ::flatbuffers::VOffsetT = 50;
+    pub const VT_ERROR_MODEL: ::flatbuffers::VOffsetT = 52;
+    pub const VT_SEARCH: ::flatbuffers::VOffsetT = 54;
+    pub const VT_FLY_NEXT: ::flatbuffers::VOffsetT = 56;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -2005,6 +2949,9 @@ impl<'a> OXCComparison<'a> {
         builder.add_MINIMUM_FIT_TAIL(args.MINIMUM_FIT_TAIL);
         builder.add_MIN_BIC_MARGIN(args.MIN_BIC_MARGIN);
         builder.add_FIT_MARGIN_BIC(args.FIT_MARGIN_BIC);
+        if let Some(x) = args.FLY_NEXT { builder.add_FLY_NEXT(x); }
+        if let Some(x) = args.SEARCH { builder.add_SEARCH(x); }
+        if let Some(x) = args.ERROR_MODEL { builder.add_ERROR_MODEL(x); }
         if let Some(x) = args.NON_CLAIMS { builder.add_NON_CLAIMS(x); }
         if let Some(x) = args.INPUTS { builder.add_INPUTS(x); }
         if let Some(x) = args.CANDIDATES { builder.add_CANDIDATES(x); }
@@ -2084,6 +3031,15 @@ impl<'a> OXCComparison<'a> {
         let NON_CLAIMS = self.NON_CLAIMS().map(|x| {
             x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
         });
+        let ERROR_MODEL = self.ERROR_MODEL().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let SEARCH = self.SEARCH().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let FLY_NEXT = self.FLY_NEXT().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
         OXCComparisonT {
             RUN_STATUS,
             OUTCOME,
@@ -2109,6 +3065,9 @@ impl<'a> OXCComparison<'a> {
             CANDIDATES,
             INPUTS,
             NON_CLAIMS,
+            ERROR_MODEL,
+            SEARCH,
+            FLY_NEXT,
         }
     }
 
@@ -2319,6 +3278,34 @@ impl<'a> OXCComparison<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(OXCComparison::VT_NON_CLAIMS, None)}
     }
+
+    /// The error model whose sigmas per axis are the two above.
+    #[inline]
+    pub fn ERROR_MODEL(&self) -> Option<OXCErrorModel<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<OXCErrorModel>>(OXCComparison::VT_ERROR_MODEL, None)}
+    }
+
+    #[inline]
+    pub fn SEARCH(&self) -> Option<OXCSearch<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<OXCSearch>>(OXCComparison::VT_SEARCH, None)}
+    }
+
+    /// CANDIDATE_IDs to fly next, in order. Empty unless RUN_STATUS is
+    /// NEEDS_PROPAGATION. Their trajectories are returned after all earlier
+    /// ones, in the order of CANDIDATES.
+    #[inline]
+    pub fn FLY_NEXT(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(OXCComparison::VT_FLY_NEXT, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for OXCComparison<'_> {
@@ -2351,6 +3338,9 @@ impl ::flatbuffers::Verifiable for OXCComparison<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<OXCCandidate>>>>("CANDIDATES", Self::VT_CANDIDATES, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<XRCArtifact>>>>("INPUTS", Self::VT_INPUTS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("NON_CLAIMS", Self::VT_NON_CLAIMS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<OXCErrorModel>>("ERROR_MODEL", Self::VT_ERROR_MODEL, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<OXCSearch>>("SEARCH", Self::VT_SEARCH, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("FLY_NEXT", Self::VT_FLY_NEXT, false)?
             .finish();
         Ok(())
     }
@@ -2381,6 +3371,9 @@ pub struct OXCComparisonArgs<'a> {
     pub CANDIDATES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<OXCCandidate<'a>>>>>,
     pub INPUTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<XRCArtifact<'a>>>>>,
     pub NON_CLAIMS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub ERROR_MODEL: Option<::flatbuffers::WIPOffset<OXCErrorModel<'a>>>,
+    pub SEARCH: Option<::flatbuffers::WIPOffset<OXCSearch<'a>>>,
+    pub FLY_NEXT: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
 }
 
 impl<'a> Default for OXCComparisonArgs<'a> {
@@ -2411,6 +3404,9 @@ impl<'a> Default for OXCComparisonArgs<'a> {
             CANDIDATES: None,
             INPUTS: None,
             NON_CLAIMS: None,
+            ERROR_MODEL: None,
+            SEARCH: None,
+            FLY_NEXT: None,
         }
     }
 }
@@ -2542,6 +3538,21 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> OXCComparisonBuilder<'a, 'b, 
     }
 
     #[inline]
+    pub fn add_ERROR_MODEL(&mut self, ERROR_MODEL: ::flatbuffers::WIPOffset<OXCErrorModel<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<OXCErrorModel>>(OXCComparison::VT_ERROR_MODEL, ERROR_MODEL);
+    }
+
+    #[inline]
+    pub fn add_SEARCH(&mut self, SEARCH: ::flatbuffers::WIPOffset<OXCSearch<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<OXCSearch>>(OXCComparison::VT_SEARCH, SEARCH);
+    }
+
+    #[inline]
+    pub fn add_FLY_NEXT(&mut self, FLY_NEXT: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OXCComparison::VT_FLY_NEXT, FLY_NEXT);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> OXCComparisonBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         OXCComparisonBuilder {
@@ -2584,6 +3595,9 @@ impl ::core::fmt::Debug for OXCComparison<'_> {
         ds.field("CANDIDATES", &self.CANDIDATES());
         ds.field("INPUTS", &self.INPUTS());
         ds.field("NON_CLAIMS", &self.NON_CLAIMS());
+        ds.field("ERROR_MODEL", &self.ERROR_MODEL());
+        ds.field("SEARCH", &self.SEARCH());
+        ds.field("FLY_NEXT", &self.FLY_NEXT());
         ds.finish()
     }
 }
@@ -2615,6 +3629,9 @@ pub struct OXCComparisonT {
     pub CANDIDATES: Option<alloc::vec::Vec<OXCCandidateT>>,
     pub INPUTS: Option<alloc::vec::Vec<XRCArtifactT>>,
     pub NON_CLAIMS: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub ERROR_MODEL: Option<alloc::boxed::Box<OXCErrorModelT>>,
+    pub SEARCH: Option<alloc::boxed::Box<OXCSearchT>>,
+    pub FLY_NEXT: Option<alloc::vec::Vec<alloc::string::String>>,
 }
 
 impl Default for OXCComparisonT {
@@ -2644,6 +3661,9 @@ impl Default for OXCComparisonT {
             CANDIDATES: None,
             INPUTS: None,
             NON_CLAIMS: None,
+            ERROR_MODEL: None,
+            SEARCH: None,
+            FLY_NEXT: None,
         }
     }
 }
@@ -2709,6 +3729,15 @@ impl OXCComparisonT {
         let NON_CLAIMS = self.NON_CLAIMS.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
         });
+        let ERROR_MODEL = self.ERROR_MODEL.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let SEARCH = self.SEARCH.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let FLY_NEXT = self.FLY_NEXT.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
         OXCComparison::create(_fbb, &OXCComparisonArgs{
             RUN_STATUS,
             OUTCOME,
@@ -2734,6 +3763,9 @@ impl OXCComparisonT {
             CANDIDATES,
             INPUTS,
             NON_CLAIMS,
+            ERROR_MODEL,
+            SEARCH,
+            FLY_NEXT,
         })
     }
 }

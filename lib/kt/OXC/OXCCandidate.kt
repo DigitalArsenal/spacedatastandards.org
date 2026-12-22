@@ -40,6 +40,9 @@ class OXCCandidate : Table() {
         }
     val candidateIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(4, 1)
     fun candidateIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 4, 1)
+    /**
+     * Empty for a flight of the error model, which explains nothing.
+     */
     val explanationId : String?
         get() {
             val o = __offset(6)
@@ -82,6 +85,14 @@ class OXCCandidate : Table() {
         }
     val refusalAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(12, 1)
     fun refusalInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 12, 1)
+    /**
+     * The round it was tried in, from 1.
+     */
+    val round : UInt
+        get() {
+            val o = __offset(14)
+            return if(o != 0) bb.getInt(o + bb_pos).toUInt() else 0u
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsOXCCandidate(_bb: ByteBuffer): OXCCandidate = getRootAsOXCCandidate(_bb, OXCCandidate())
@@ -89,21 +100,23 @@ class OXCCandidate : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createOXCCandidate(builder: FlatBufferBuilder, candidateIdOffset: Int, explanationIdOffset: Int, parametersOffset: Int, fitChi2: Double, refusalOffset: Int) : Int {
-            builder.startTable(5)
+        fun createOXCCandidate(builder: FlatBufferBuilder, candidateIdOffset: Int, explanationIdOffset: Int, parametersOffset: Int, fitChi2: Double, refusalOffset: Int, round: UInt) : Int {
+            builder.startTable(6)
             addFITCHI2(builder, fitChi2)
+            addROUND(builder, round)
             addREFUSAL(builder, refusalOffset)
             addPARAMETERS(builder, parametersOffset)
             addEXPLANATIONID(builder, explanationIdOffset)
             addCANDIDATEID(builder, candidateIdOffset)
             return endOXCCandidate(builder)
         }
-        fun startOXCCandidate(builder: FlatBufferBuilder) = builder.startTable(5)
+        fun startOXCCandidate(builder: FlatBufferBuilder) = builder.startTable(6)
         fun addCANDIDATEID(builder: FlatBufferBuilder, candidateId: Int) = builder.addOffset(0, candidateId, 0)
         fun addEXPLANATIONID(builder: FlatBufferBuilder, explanationId: Int) = builder.addOffset(1, explanationId, 0)
         fun addPARAMETERS(builder: FlatBufferBuilder, parameters: Int) = builder.addOffset(2, parameters, 0)
         fun addFITCHI2(builder: FlatBufferBuilder, fitChi2: Double) = builder.addDouble(3, fitChi2, Double.NaN)
         fun addREFUSAL(builder: FlatBufferBuilder, refusal: Int) = builder.addOffset(4, refusal, 0)
+        fun addROUND(builder: FlatBufferBuilder, round: UInt) = builder.addInt(5, round.toInt(), 0)
         fun endOXCCandidate(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

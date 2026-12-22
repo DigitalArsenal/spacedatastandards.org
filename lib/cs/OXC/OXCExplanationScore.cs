@@ -43,6 +43,9 @@ public struct OXCExplanationScore : IFlatbufferObject
   /// What this explanation does not show, in plain words.
   public string NON_CLAIMS(int j) { int o = __p.__offset(26); return o != 0 ? __p.__string(__p.__vector(o) + j * 4) : null; }
   public int NON_CLAIMSLength { get { int o = __p.__offset(26); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Rounds flown for this explanation, and why no more were.
+  public uint ROUND_COUNT { get { int o = __p.__offset(28); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
+  public oxcSearchStop SEARCH_STOP { get { int o = __p.__offset(30); return o != 0 ? (oxcSearchStop)__p.bb.Get(o + __p.bb_pos) : oxcSearchStop.UNSPECIFIED; } }
 
   public static Offset<OXCExplanationScore> CreateOXCExplanationScore(FlatBufferBuilder builder,
       StringOffset EXPLANATION_IDOffset = default(StringOffset),
@@ -56,9 +59,12 @@ public struct OXCExplanationScore : IFlatbufferObject
       Offset<OXCParameters> PARAMETERSOffset = default(Offset<OXCParameters>),
       Offset<OXCArcScore> FITOffset = default(Offset<OXCArcScore>),
       Offset<OXCArcScore> HOLDOUTOffset = default(Offset<OXCArcScore>),
-      VectorOffset NON_CLAIMSOffset = default(VectorOffset)) {
-    builder.StartTable(12);
+      VectorOffset NON_CLAIMSOffset = default(VectorOffset),
+      uint ROUND_COUNT = 0,
+      oxcSearchStop SEARCH_STOP = oxcSearchStop.UNSPECIFIED) {
+    builder.StartTable(14);
     OXCExplanationScore.AddBIC(builder, BIC);
+    OXCExplanationScore.AddROUND_COUNT(builder, ROUND_COUNT);
     OXCExplanationScore.AddNON_CLAIMS(builder, NON_CLAIMSOffset);
     OXCExplanationScore.AddHOLDOUT(builder, HOLDOUTOffset);
     OXCExplanationScore.AddFIT(builder, FITOffset);
@@ -68,12 +74,13 @@ public struct OXCExplanationScore : IFlatbufferObject
     OXCExplanationScore.AddCANDIDATE_COUNT(builder, CANDIDATE_COUNT);
     OXCExplanationScore.AddPARAMETER_COUNT(builder, PARAMETER_COUNT);
     OXCExplanationScore.AddEXPLANATION_ID(builder, EXPLANATION_IDOffset);
+    OXCExplanationScore.AddSEARCH_STOP(builder, SEARCH_STOP);
     OXCExplanationScore.AddCAUSE_CLASS(builder, CAUSE_CLASS);
     OXCExplanationScore.AddMECHANISM(builder, MECHANISM);
     return OXCExplanationScore.EndOXCExplanationScore(builder);
   }
 
-  public static void StartOXCExplanationScore(FlatBufferBuilder builder) { builder.StartTable(12); }
+  public static void StartOXCExplanationScore(FlatBufferBuilder builder) { builder.StartTable(14); }
   public static void AddEXPLANATION_ID(FlatBufferBuilder builder, StringOffset EXPLANATION_IDOffset) { builder.AddOffset(0, EXPLANATION_IDOffset.Value, 0); }
   public static void AddMECHANISM(FlatBufferBuilder builder, oxcMechanism MECHANISM) { builder.AddByte(1, (byte)MECHANISM, 0); }
   public static void AddCAUSE_CLASS(FlatBufferBuilder builder, oxcCauseClass CAUSE_CLASS) { builder.AddByte(2, (byte)CAUSE_CLASS, 0); }
@@ -91,6 +98,8 @@ public struct OXCExplanationScore : IFlatbufferObject
   public static VectorOffset CreateNON_CLAIMSVectorBlock(FlatBufferBuilder builder, ArraySegment<StringOffset> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateNON_CLAIMSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<StringOffset>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartNON_CLAIMSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddROUND_COUNT(FlatBufferBuilder builder, uint ROUND_COUNT) { builder.AddUint(12, ROUND_COUNT, 0); }
+  public static void AddSEARCH_STOP(FlatBufferBuilder builder, oxcSearchStop SEARCH_STOP) { builder.AddByte(13, (byte)SEARCH_STOP, 0); }
   public static Offset<OXCExplanationScore> EndOXCExplanationScore(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<OXCExplanationScore>(o);
@@ -114,6 +123,8 @@ public struct OXCExplanationScore : IFlatbufferObject
     _o.HOLDOUT = this.HOLDOUT.HasValue ? this.HOLDOUT.Value.UnPack() : null;
     _o.NON_CLAIMS = new List<string>();
     for (var _j = 0; _j < this.NON_CLAIMSLength; ++_j) {_o.NON_CLAIMS.Add(this.NON_CLAIMS(_j));}
+    _o.ROUND_COUNT = this.ROUND_COUNT;
+    _o.SEARCH_STOP = this.SEARCH_STOP;
   }
   public static Offset<OXCExplanationScore> Pack(FlatBufferBuilder builder, OXCExplanationScoreT _o) {
     if (_o == null) return default(Offset<OXCExplanationScore>);
@@ -140,7 +151,9 @@ public struct OXCExplanationScore : IFlatbufferObject
       _PARAMETERS,
       _FIT,
       _HOLDOUT,
-      _NON_CLAIMS);
+      _NON_CLAIMS,
+      _o.ROUND_COUNT,
+      _o.SEARCH_STOP);
   }
 }
 
@@ -158,6 +171,8 @@ public class OXCExplanationScoreT
   public OXCArcScoreT FIT { get; set; }
   public OXCArcScoreT HOLDOUT { get; set; }
   public List<string> NON_CLAIMS { get; set; }
+  public uint ROUND_COUNT { get; set; }
+  public oxcSearchStop SEARCH_STOP { get; set; }
 
   public OXCExplanationScoreT() {
     this.EXPLANATION_ID = null;
@@ -172,6 +187,8 @@ public class OXCExplanationScoreT
     this.FIT = null;
     this.HOLDOUT = null;
     this.NON_CLAIMS = null;
+    this.ROUND_COUNT = 0;
+    this.SEARCH_STOP = oxcSearchStop.UNSPECIFIED;
   }
 }
 
@@ -193,6 +210,8 @@ static public class OXCExplanationScoreVerify
       && verifier.VerifyTable(tablePos, 22 /*FIT*/, OXCArcScoreVerify.Verify, false)
       && verifier.VerifyTable(tablePos, 24 /*HOLDOUT*/, OXCArcScoreVerify.Verify, false)
       && verifier.VerifyVectorOfStrings(tablePos, 26 /*NON_CLAIMS*/, false)
+      && verifier.VerifyField(tablePos, 28 /*ROUND_COUNT*/, 4 /*uint*/, 4, false)
+      && verifier.VerifyField(tablePos, 30 /*SEARCH_STOP*/, 1 /*oxcSearchStop*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

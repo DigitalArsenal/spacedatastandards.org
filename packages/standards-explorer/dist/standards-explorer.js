@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.376.0+1797924472454",
+  version: "1.376.0+1797927784694",
   STANDARDS: {
     ABA: {
       IDL: `// Hash: 9d633afa99738792ffe6908aa6d8bce866f664c47c1e54e00cff64d65d4073aa
@@ -25950,7 +25950,7 @@ file_identifier "$ORD";`,
       ]
     },
     OXC: {
-      IDL: `// Hash: 5207a02deb60cbf874f02f9a6932d1434a375f17874543ecfb6031bd674082c4
+      IDL: `// Hash: b254e120e71c781fbbb1cb6f39f214503de67966baa75905acd7e3ebaf04f88f
 // Version: 1.375.0
 // -----------------------------------END_HEADER
 include "../RFM/main.fbs";
@@ -26052,6 +26052,41 @@ enum oxcAxis : ubyte {
   CROSS_TRACK
 }
 
+/// How the values of each explanation's quantities are chosen. Append new
+/// values only.
+enum oxcSearchKind : ubyte {
+  UNSPECIFIED,
+  /// The values given, and no others.
+  GRID,
+  /// The values given, then rounds of finer values around each explanation's
+  /// best candidate.
+  COARSE_TO_FINE
+}
+
+/// Why the search of one explanation ended. Append new values only.
+enum oxcSearchStop : ubyte {
+  UNSPECIFIED,
+  /// Only the values given were tried, or it has no quantity to vary.
+  NOT_REFINED,
+  /// The last round met STOP_CHI2.
+  CONVERGED,
+  /// ROUND_LIMIT was reached first: a better candidate may remain.
+  ROUND_LIMIT
+}
+
+/// How the predictions' own error is modeled. Append new values only.
+enum oxcErrorModelKind : ubyte {
+  UNSPECIFIED,
+  /// Independent from epoch to epoch: MODEL_SIGMA_POSITION_KM and
+  /// MODEL_SIGMA_VELOCITY_KM_S alone.
+  INDEPENDENT,
+  /// Those two, the error of the orbit record as consider parameters, and a
+  /// covariance of the rest. Consider parameters are not fitted; their
+  /// uncertainty is carried into the covariance of the whole arc, so it is
+  /// correlated between epochs.
+  CONSIDER_PARAMETERS
+}
+
 /// The parameters of one candidate. Only those of its mechanism are set.
 table OXCParameters {
   /// Factor on the atmospheric density, dimensionless.
@@ -26114,17 +26149,61 @@ table OXCExplanationScore {
   HOLDOUT: OXCArcScore;
   /// What this explanation does not show, in plain words.
   NON_CLAIMS: [string];
+  /// Rounds flown for this explanation, and why no more were.
+  ROUND_COUNT: uint;
+  SEARCH_STOP: oxcSearchStop = UNSPECIFIED;
 }
 
 /// One candidate of one explanation, in the order it was sent to be flown.
 table OXCCandidate {
   CANDIDATE_ID: string;
+  /// Empty for a flight of the error model, which explains nothing.
   EXPLANATION_ID: string;
   PARAMETERS: OXCParameters;
   /// Chi-square on the fit arc; NaN until flown.
   FIT_CHI2: double = nan;
   /// Why the propagator refused it; empty otherwise.
   REFUSAL: string;
+  /// The round it was tried in, from 1.
+  ROUND: uint;
+}
+
+/// The settings of a search over the explanations' quantities.
+table OXCSearch {
+  KIND: oxcSearchKind = UNSPECIFIED;
+  /// Most rounds per explanation, the first included.
+  ROUND_LIMIT: uint;
+  /// Values of each quantity in a round after the first, the best one so far
+  /// in their middle.
+  VALUES_PER_QUANTITY: uint;
+  /// Width of a round over that of the round before it.
+  SHRINK: double = nan;
+  /// An explanation's search has converged when a round lowers its chi-square
+  /// by less than this and no candidate one step from the round's middle is
+  /// worse than the best by this or more.
+  STOP_CHI2: double = nan;
+}
+
+/// The stated error of the predictions. The sigmas below are those of consider
+/// parameters: 1-sigma errors of the orbit record at the first observation,
+/// independent of each other.
+table OXCErrorModel {
+  KIND: oxcErrorModelKind = UNSPECIFIED;
+  /// rev/day.
+  SIGMA_MEAN_MOTION: double = nan;
+  /// Mean argument of latitude (argument of perigee plus mean anomaly), deg.
+  SIGMA_ARGUMENT_OF_LATITUDE: double = nan;
+  /// Each of the two components of the eccentricity vector, dimensionless.
+  SIGMA_ECCENTRICITY_VECTOR: double = nan;
+  /// Tilt of the orbit plane about each of two axes in it, deg.
+  SIGMA_ORBIT_PLANE: double = nan;
+  /// Drag term, as a fraction of it.
+  SIGMA_DRAG: double = nan;
+  /// Covariance of what these leave of the predictions' error, independent
+  /// from epoch to epoch: the lower triangle, row by row, over radial,
+  /// in-track and cross-track position (km) and velocity (km/s) along the same
+  /// axes. 21 values.
+  REST_COVARIANCE_LTM: [double];
 }
 
 /// The comparison of a set of explanations.
@@ -26169,6 +26248,13 @@ table OXCComparison {
   INPUTS: [XRCArtifact];
   /// What the comparison as a whole does not show, in plain words.
   NON_CLAIMS: [string];
+  /// The error model whose sigmas per axis are the two above.
+  ERROR_MODEL: OXCErrorModel;
+  SEARCH: OXCSearch;
+  /// CANDIDATE_IDs to fly next, in order. Empty unless RUN_STATUS is
+  /// NEEDS_PROPAGATION. Their trajectories are returned after all earlier
+  /// ones, in the order of CANDIDATES.
+  FLY_NEXT: [string];
 }
 
 /// Covariance of whole arcs, for observations whose errors are correlated
@@ -225295,6 +225381,31 @@ turned into a number.`
             "CROSS_TRACK"
           ]
         },
+        oxcSearchKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "GRID",
+            "COARSE_TO_FINE"
+          ]
+        },
+        oxcSearchStop: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NOT_REFINED",
+            "CONVERGED",
+            "ROUND_LIMIT"
+          ]
+        },
+        oxcErrorModelKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "INDEPENDENT",
+            "CONSIDER_PARAMETERS"
+          ]
+        },
         RFMOrigin: {
           type: "object",
           description: "The point a coordinate system is centred on. Body and barycentre\nidentifiers are integer ephemeris body codes; text NAME is descriptive\nonly and is never the machine key.",
@@ -225926,6 +226037,15 @@ turned into a number.`
                 type: "string"
               },
               description: "What this explanation does not show, in plain words."
+            },
+            ROUND_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Rounds flown for this explanation, and why no more were."
+            },
+            SEARCH_STOP: {
+              $ref: "#/definitions/oxcSearchStop"
             }
           },
           additionalProperties: false
@@ -225938,7 +226058,8 @@ turned into a number.`
               type: "string"
             },
             EXPLANATION_ID: {
-              type: "string"
+              type: "string",
+              description: "Empty for a flight of the error model, which explains nothing."
             },
             PARAMETERS: {
               $ref: "#/definitions/OXCParameters"
@@ -225950,6 +226071,79 @@ turned into a number.`
             REFUSAL: {
               type: "string",
               description: "Why the propagator refused it; empty otherwise."
+            },
+            ROUND: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "The round it was tried in, from 1."
+            }
+          },
+          additionalProperties: false
+        },
+        OXCSearch: {
+          type: "object",
+          description: "The settings of a search over the explanations' quantities.",
+          properties: {
+            KIND: {
+              $ref: "#/definitions/oxcSearchKind"
+            },
+            ROUND_LIMIT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Most rounds per explanation, the first included."
+            },
+            VALUES_PER_QUANTITY: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Values of each quantity in a round after the first, the best one so far\nin their middle."
+            },
+            SHRINK: {
+              type: "number",
+              description: "Width of a round over that of the round before it."
+            },
+            STOP_CHI2: {
+              type: "number",
+              description: "An explanation's search has converged when a round lowers its chi-square\nby less than this and no candidate one step from the round's middle is\nworse than the best by this or more."
+            }
+          },
+          additionalProperties: false
+        },
+        OXCErrorModel: {
+          type: "object",
+          description: "The stated error of the predictions. The sigmas below are those of consider\nparameters: 1-sigma errors of the orbit record at the first observation,\nindependent of each other.",
+          properties: {
+            KIND: {
+              $ref: "#/definitions/oxcErrorModelKind"
+            },
+            SIGMA_MEAN_MOTION: {
+              type: "number",
+              description: "rev/day."
+            },
+            SIGMA_ARGUMENT_OF_LATITUDE: {
+              type: "number",
+              description: "Mean argument of latitude (argument of perigee plus mean anomaly), deg."
+            },
+            SIGMA_ECCENTRICITY_VECTOR: {
+              type: "number",
+              description: "Each of the two components of the eccentricity vector, dimensionless."
+            },
+            SIGMA_ORBIT_PLANE: {
+              type: "number",
+              description: "Tilt of the orbit plane about each of two axes in it, deg."
+            },
+            SIGMA_DRAG: {
+              type: "number",
+              description: "Drag term, as a fraction of it."
+            },
+            REST_COVARIANCE_LTM: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Covariance of what these leave of the predictions' error, independent\nfrom epoch to epoch: the lower triangle, row by row, over radial,\nin-track and cross-track position (km) and velocity (km/s) along the same\naxes. 21 values."
             }
           },
           additionalProperties: false
@@ -226062,6 +226256,20 @@ turned into a number.`
                 type: "string"
               },
               description: "What the comparison as a whole does not show, in plain words."
+            },
+            ERROR_MODEL: {
+              $ref: "#/definitions/OXCErrorModel",
+              description: "The error model whose sigmas per axis are the two above."
+            },
+            SEARCH: {
+              $ref: "#/definitions/OXCSearch"
+            },
+            FLY_NEXT: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "CANDIDATE_IDs to fly next, in order. Empty unless RUN_STATUS is\nNEEDS_PROPAGATION. Their trajectories are returned after all earlier\nones, in the order of CANDIDATES."
             }
           },
           additionalProperties: false
@@ -265023,6 +265231,31 @@ empty = the provider's native frame.`
             "RADIAL",
             "IN_TRACK",
             "CROSS_TRACK"
+          ]
+        },
+        oxcSearchKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "GRID",
+            "COARSE_TO_FINE"
+          ]
+        },
+        oxcSearchStop: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NOT_REFINED",
+            "CONVERGED",
+            "ROUND_LIMIT"
+          ]
+        },
+        oxcErrorModelKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "INDEPENDENT",
+            "CONSIDER_PARAMETERS"
           ]
         },
         papArrayGeometry: {
@@ -332763,6 +332996,15 @@ turned into a number.`
                 type: "string"
               },
               description: "What this explanation does not show, in plain words."
+            },
+            ROUND_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Rounds flown for this explanation, and why no more were."
+            },
+            SEARCH_STOP: {
+              $ref: "#/definitions/oxcSearchStop"
             }
           },
           additionalProperties: false
@@ -332775,7 +333017,8 @@ turned into a number.`
               type: "string"
             },
             EXPLANATION_ID: {
-              type: "string"
+              type: "string",
+              description: "Empty for a flight of the error model, which explains nothing."
             },
             PARAMETERS: {
               $ref: "#/definitions/OXCParameters"
@@ -332787,6 +333030,79 @@ turned into a number.`
             REFUSAL: {
               type: "string",
               description: "Why the propagator refused it; empty otherwise."
+            },
+            ROUND: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "The round it was tried in, from 1."
+            }
+          },
+          additionalProperties: false
+        },
+        OXCSearch: {
+          type: "object",
+          description: "The settings of a search over the explanations' quantities.",
+          properties: {
+            KIND: {
+              $ref: "#/definitions/oxcSearchKind"
+            },
+            ROUND_LIMIT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Most rounds per explanation, the first included."
+            },
+            VALUES_PER_QUANTITY: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Values of each quantity in a round after the first, the best one so far\nin their middle."
+            },
+            SHRINK: {
+              type: "number",
+              description: "Width of a round over that of the round before it."
+            },
+            STOP_CHI2: {
+              type: "number",
+              description: "An explanation's search has converged when a round lowers its chi-square\nby less than this and no candidate one step from the round's middle is\nworse than the best by this or more."
+            }
+          },
+          additionalProperties: false
+        },
+        OXCErrorModel: {
+          type: "object",
+          description: "The stated error of the predictions. The sigmas below are those of consider\nparameters: 1-sigma errors of the orbit record at the first observation,\nindependent of each other.",
+          properties: {
+            KIND: {
+              $ref: "#/definitions/oxcErrorModelKind"
+            },
+            SIGMA_MEAN_MOTION: {
+              type: "number",
+              description: "rev/day."
+            },
+            SIGMA_ARGUMENT_OF_LATITUDE: {
+              type: "number",
+              description: "Mean argument of latitude (argument of perigee plus mean anomaly), deg."
+            },
+            SIGMA_ECCENTRICITY_VECTOR: {
+              type: "number",
+              description: "Each of the two components of the eccentricity vector, dimensionless."
+            },
+            SIGMA_ORBIT_PLANE: {
+              type: "number",
+              description: "Tilt of the orbit plane about each of two axes in it, deg."
+            },
+            SIGMA_DRAG: {
+              type: "number",
+              description: "Drag term, as a fraction of it."
+            },
+            REST_COVARIANCE_LTM: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Covariance of what these leave of the predictions' error, independent\nfrom epoch to epoch: the lower triangle, row by row, over radial,\nin-track and cross-track position (km) and velocity (km/s) along the same\naxes. 21 values."
             }
           },
           additionalProperties: false
@@ -332899,6 +333215,20 @@ turned into a number.`
                 type: "string"
               },
               description: "What the comparison as a whole does not show, in plain words."
+            },
+            ERROR_MODEL: {
+              $ref: "#/definitions/OXCErrorModel",
+              description: "The error model whose sigmas per axis are the two above."
+            },
+            SEARCH: {
+              $ref: "#/definitions/OXCSearch"
+            },
+            FLY_NEXT: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "CANDIDATE_IDs to fly next, in order. Empty unless RUN_STATUS is\nNEEDS_PROPAGATION. Their trajectories are returned after all earlier\nones, in the order of CANDIDATES."
             }
           },
           additionalProperties: false
@@ -889053,6 +889383,80 @@ turned into a number.`,
             }
           }
         },
+        oxcSearchKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "GRID",
+            "COARSE_TO_FINE"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            GRID: {
+              value: 1,
+              description: "The values given, and no others."
+            },
+            COARSE_TO_FINE: {
+              value: 2,
+              description: "The values given, then rounds of finer values around each explanation's best candidate."
+            }
+          }
+        },
+        oxcSearchStop: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NOT_REFINED",
+            "CONVERGED",
+            "ROUND_LIMIT"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            NOT_REFINED: {
+              value: 1,
+              description: "Only the values given were tried, or it has no quantity to vary."
+            },
+            CONVERGED: {
+              value: 2,
+              description: "The last round met STOP_CHI2."
+            },
+            ROUND_LIMIT: {
+              value: 3,
+              description: "ROUND_LIMIT was reached first: a better candidate may remain."
+            }
+          }
+        },
+        oxcErrorModelKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "INDEPENDENT",
+            "CONSIDER_PARAMETERS"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            INDEPENDENT: {
+              value: 1,
+              description: "Independent from epoch to epoch: MODEL_SIGMA_POSITION_KM and MODEL_SIGMA_VELOCITY_KM_S alone."
+            },
+            CONSIDER_PARAMETERS: {
+              value: 2,
+              description: "Those two, the error of the orbit record as consider parameters, and a covariance of the rest. Consider parameters are not fitted; their uncertainty is carried into the covariance of the whole arc, so it is correlated between epochs."
+            }
+          }
+        },
         RFMOrigin: {
           type: "object",
           description: "The point a coordinate system is centred on. Body and barycentre\nidentifiers are integer ephemeris body codes; text NAME is descriptive\nonly and is never the machine key.",
@@ -890593,6 +890997,36 @@ turned into a number.`,
               },
               description: "What this explanation does not show, in plain words.",
               "x-flatbuffer-type": "[string]"
+            },
+            ROUND_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Rounds flown for this explanation, and why no more were.",
+              "x-flatbuffer-type": "uint"
+            },
+            SEARCH_STOP: {
+              $ref: "#/definitions/oxcSearchStop",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                NOT_REFINED: {
+                  value: 1,
+                  description: "Only the values given were tried, or it has no quantity to vary."
+                },
+                CONVERGED: {
+                  value: 2,
+                  description: "The last round met STOP_CHI2."
+                },
+                ROUND_LIMIT: {
+                  value: 3,
+                  description: "ROUND_LIMIT was reached first: a better candidate may remain."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
             }
           },
           additionalProperties: false
@@ -890607,6 +891041,7 @@ turned into a number.`,
             },
             EXPLANATION_ID: {
               type: "string",
+              description: "Empty for a flight of the error model, which explains nothing.",
               "x-flatbuffer-type": "string"
             },
             PARAMETERS: {
@@ -890623,6 +891058,129 @@ turned into a number.`,
               type: "string",
               description: "Why the propagator refused it; empty otherwise.",
               "x-flatbuffer-type": "string"
+            },
+            ROUND: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "The round it was tried in, from 1.",
+              "x-flatbuffer-type": "uint"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCSearch: {
+          type: "object",
+          description: "The settings of a search over the explanations' quantities.",
+          properties: {
+            KIND: {
+              $ref: "#/definitions/oxcSearchKind",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                GRID: {
+                  value: 1,
+                  description: "The values given, and no others."
+                },
+                COARSE_TO_FINE: {
+                  value: 2,
+                  description: "The values given, then rounds of finer values around each explanation's best candidate."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            ROUND_LIMIT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Most rounds per explanation, the first included.",
+              "x-flatbuffer-type": "uint"
+            },
+            VALUES_PER_QUANTITY: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Values of each quantity in a round after the first, the best one so far\nin their middle.",
+              "x-flatbuffer-type": "uint"
+            },
+            SHRINK: {
+              type: "number",
+              description: "Width of a round over that of the round before it.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            STOP_CHI2: {
+              type: "number",
+              description: "An explanation's search has converged when a round lowers its chi-square\nby less than this and no candidate one step from the round's middle is\nworse than the best by this or more.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCErrorModel: {
+          type: "object",
+          description: "The stated error of the predictions. The sigmas below are those of consider\nparameters: 1-sigma errors of the orbit record at the first observation,\nindependent of each other.",
+          properties: {
+            KIND: {
+              $ref: "#/definitions/oxcErrorModelKind",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                INDEPENDENT: {
+                  value: 1,
+                  description: "Independent from epoch to epoch: MODEL_SIGMA_POSITION_KM and MODEL_SIGMA_VELOCITY_KM_S alone."
+                },
+                CONSIDER_PARAMETERS: {
+                  value: 2,
+                  description: "Those two, the error of the orbit record as consider parameters, and a covariance of the rest. Consider parameters are not fitted; their uncertainty is carried into the covariance of the whole arc, so it is correlated between epochs."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            SIGMA_MEAN_MOTION: {
+              type: "number",
+              description: "rev/day.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SIGMA_ARGUMENT_OF_LATITUDE: {
+              type: "number",
+              description: "Mean argument of latitude (argument of perigee plus mean anomaly), deg.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SIGMA_ECCENTRICITY_VECTOR: {
+              type: "number",
+              description: "Each of the two components of the eccentricity vector, dimensionless.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SIGMA_ORBIT_PLANE: {
+              type: "number",
+              description: "Tilt of the orbit plane about each of two axes in it, deg.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SIGMA_DRAG: {
+              type: "number",
+              description: "Drag term, as a fraction of it.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            REST_COVARIANCE_LTM: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Covariance of what these leave of the predictions' error, independent\nfrom epoch to epoch: the lower triangle, row by row, over radial,\nin-track and cross-track position (km) and velocity (km/s) along the same\naxes. 21 values.",
+              "x-flatbuffer-type": "[double]"
             }
           },
           additionalProperties: false
@@ -890802,6 +891360,23 @@ turned into a number.`,
                 type: "string"
               },
               description: "What the comparison as a whole does not show, in plain words.",
+              "x-flatbuffer-type": "[string]"
+            },
+            ERROR_MODEL: {
+              $ref: "#/definitions/OXCErrorModel",
+              description: "The error model whose sigmas per axis are the two above.",
+              "x-flatbuffer-type": "OXCErrorModel"
+            },
+            SEARCH: {
+              $ref: "#/definitions/OXCSearch",
+              "x-flatbuffer-type": "OXCSearch"
+            },
+            FLY_NEXT: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "CANDIDATE_IDs to fly next, in order. Empty unless RUN_STATUS is\nNEEDS_PROPAGATION. Their trajectories are returned after all earlier\nones, in the order of CANDIDATES.",
               "x-flatbuffer-type": "[string]"
             }
           },
@@ -1003760,6 +1004335,80 @@ empty = the provider's native frame.`,
             CROSS_TRACK: {
               value: 3,
               description: "W: along the orbit normal."
+            }
+          }
+        },
+        oxcSearchKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "GRID",
+            "COARSE_TO_FINE"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            GRID: {
+              value: 1,
+              description: "The values given, and no others."
+            },
+            COARSE_TO_FINE: {
+              value: 2,
+              description: "The values given, then rounds of finer values around each explanation's best candidate."
+            }
+          }
+        },
+        oxcSearchStop: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NOT_REFINED",
+            "CONVERGED",
+            "ROUND_LIMIT"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            NOT_REFINED: {
+              value: 1,
+              description: "Only the values given were tried, or it has no quantity to vary."
+            },
+            CONVERGED: {
+              value: 2,
+              description: "The last round met STOP_CHI2."
+            },
+            ROUND_LIMIT: {
+              value: 3,
+              description: "ROUND_LIMIT was reached first: a better candidate may remain."
+            }
+          }
+        },
+        oxcErrorModelKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "INDEPENDENT",
+            "CONSIDER_PARAMETERS"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            INDEPENDENT: {
+              value: 1,
+              description: "Independent from epoch to epoch: MODEL_SIGMA_POSITION_KM and MODEL_SIGMA_VELOCITY_KM_S alone."
+            },
+            CONSIDER_PARAMETERS: {
+              value: 2,
+              description: "Those two, the error of the orbit record as consider parameters, and a covariance of the rest. Consider parameters are not fitted; their uncertainty is carried into the covariance of the whole arc, so it is correlated between epochs."
             }
           }
         },
@@ -1122950,6 +1123599,36 @@ turned into a number.`,
               },
               description: "What this explanation does not show, in plain words.",
               "x-flatbuffer-type": "[string]"
+            },
+            ROUND_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Rounds flown for this explanation, and why no more were.",
+              "x-flatbuffer-type": "uint"
+            },
+            SEARCH_STOP: {
+              $ref: "#/definitions/oxcSearchStop",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                NOT_REFINED: {
+                  value: 1,
+                  description: "Only the values given were tried, or it has no quantity to vary."
+                },
+                CONVERGED: {
+                  value: 2,
+                  description: "The last round met STOP_CHI2."
+                },
+                ROUND_LIMIT: {
+                  value: 3,
+                  description: "ROUND_LIMIT was reached first: a better candidate may remain."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
             }
           },
           additionalProperties: false
@@ -1122964,6 +1123643,7 @@ turned into a number.`,
             },
             EXPLANATION_ID: {
               type: "string",
+              description: "Empty for a flight of the error model, which explains nothing.",
               "x-flatbuffer-type": "string"
             },
             PARAMETERS: {
@@ -1122980,6 +1123660,129 @@ turned into a number.`,
               type: "string",
               description: "Why the propagator refused it; empty otherwise.",
               "x-flatbuffer-type": "string"
+            },
+            ROUND: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "The round it was tried in, from 1.",
+              "x-flatbuffer-type": "uint"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCSearch: {
+          type: "object",
+          description: "The settings of a search over the explanations' quantities.",
+          properties: {
+            KIND: {
+              $ref: "#/definitions/oxcSearchKind",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                GRID: {
+                  value: 1,
+                  description: "The values given, and no others."
+                },
+                COARSE_TO_FINE: {
+                  value: 2,
+                  description: "The values given, then rounds of finer values around each explanation's best candidate."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            ROUND_LIMIT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Most rounds per explanation, the first included.",
+              "x-flatbuffer-type": "uint"
+            },
+            VALUES_PER_QUANTITY: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Values of each quantity in a round after the first, the best one so far\nin their middle.",
+              "x-flatbuffer-type": "uint"
+            },
+            SHRINK: {
+              type: "number",
+              description: "Width of a round over that of the round before it.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            STOP_CHI2: {
+              type: "number",
+              description: "An explanation's search has converged when a round lowers its chi-square\nby less than this and no candidate one step from the round's middle is\nworse than the best by this or more.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCErrorModel: {
+          type: "object",
+          description: "The stated error of the predictions. The sigmas below are those of consider\nparameters: 1-sigma errors of the orbit record at the first observation,\nindependent of each other.",
+          properties: {
+            KIND: {
+              $ref: "#/definitions/oxcErrorModelKind",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                INDEPENDENT: {
+                  value: 1,
+                  description: "Independent from epoch to epoch: MODEL_SIGMA_POSITION_KM and MODEL_SIGMA_VELOCITY_KM_S alone."
+                },
+                CONSIDER_PARAMETERS: {
+                  value: 2,
+                  description: "Those two, the error of the orbit record as consider parameters, and a covariance of the rest. Consider parameters are not fitted; their uncertainty is carried into the covariance of the whole arc, so it is correlated between epochs."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            SIGMA_MEAN_MOTION: {
+              type: "number",
+              description: "rev/day.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SIGMA_ARGUMENT_OF_LATITUDE: {
+              type: "number",
+              description: "Mean argument of latitude (argument of perigee plus mean anomaly), deg.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SIGMA_ECCENTRICITY_VECTOR: {
+              type: "number",
+              description: "Each of the two components of the eccentricity vector, dimensionless.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SIGMA_ORBIT_PLANE: {
+              type: "number",
+              description: "Tilt of the orbit plane about each of two axes in it, deg.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SIGMA_DRAG: {
+              type: "number",
+              description: "Drag term, as a fraction of it.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            REST_COVARIANCE_LTM: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Covariance of what these leave of the predictions' error, independent\nfrom epoch to epoch: the lower triangle, row by row, over radial,\nin-track and cross-track position (km) and velocity (km/s) along the same\naxes. 21 values.",
+              "x-flatbuffer-type": "[double]"
             }
           },
           additionalProperties: false
@@ -1123159,6 +1123962,23 @@ turned into a number.`,
                 type: "string"
               },
               description: "What the comparison as a whole does not show, in plain words.",
+              "x-flatbuffer-type": "[string]"
+            },
+            ERROR_MODEL: {
+              $ref: "#/definitions/OXCErrorModel",
+              description: "The error model whose sigmas per axis are the two above.",
+              "x-flatbuffer-type": "OXCErrorModel"
+            },
+            SEARCH: {
+              $ref: "#/definitions/OXCSearch",
+              "x-flatbuffer-type": "OXCSearch"
+            },
+            FLY_NEXT: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "CANDIDATE_IDs to fly next, in order. Empty unless RUN_STATUS is\nNEEDS_PROPAGATION. Their trajectories are returned after all earlier\nones, in the order of CANDIDATES.",
               "x-flatbuffer-type": "[string]"
             }
           },

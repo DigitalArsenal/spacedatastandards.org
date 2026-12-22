@@ -145,8 +145,23 @@ class OXCExplanationScore(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(26))
         return o == 0
 
+    # Rounds flown for this explanation, and why no more were.
+    # OXCExplanationScore
+    def ROUND_COUNT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint32Flags, o + self._tab.Pos)
+        return 0
+
+    # OXCExplanationScore
+    def SEARCH_STOP(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint8Flags, o + self._tab.Pos)
+        return 0
+
 def OXCExplanationScoreStart(builder):
-    builder.StartObject(12)
+    builder.StartObject(14)
 
 def Start(builder):
     OXCExplanationScoreStart(builder)
@@ -235,6 +250,18 @@ def OXCExplanationScoreCreateNON_CLAIMSVector(builder, data):
 def CreateNON_CLAIMSVector(builder, data):
     return OXCExplanationScoreCreateNON_CLAIMSVector(builder, data)
 
+def OXCExplanationScoreAddROUND_COUNT(builder, ROUND_COUNT):
+    builder.PrependUint32Slot(12, ROUND_COUNT, 0)
+
+def AddROUND_COUNT(builder, ROUND_COUNT):
+    OXCExplanationScoreAddROUND_COUNT(builder, ROUND_COUNT)
+
+def OXCExplanationScoreAddSEARCH_STOP(builder, SEARCH_STOP):
+    builder.PrependUint8Slot(13, SEARCH_STOP, 0)
+
+def AddSEARCH_STOP(builder, SEARCH_STOP):
+    OXCExplanationScoreAddSEARCH_STOP(builder, SEARCH_STOP)
+
 def OXCExplanationScoreEnd(builder):
     return builder.EndObject()
 
@@ -265,6 +292,8 @@ class OXCExplanationScoreT(object):
         FIT = None,
         HOLDOUT = None,
         NON_CLAIMS = None,
+        ROUND_COUNT = 0,
+        SEARCH_STOP = 0,
     ):
         self.EXPLANATION_ID = EXPLANATION_ID  # type: Optional[str]
         self.MECHANISM = MECHANISM  # type: int
@@ -278,6 +307,8 @@ class OXCExplanationScoreT(object):
         self.FIT = FIT  # type: Optional[OXCArcScore.OXCArcScoreT]
         self.HOLDOUT = HOLDOUT  # type: Optional[OXCArcScore.OXCArcScoreT]
         self.NON_CLAIMS = NON_CLAIMS  # type: Optional[List[Optional[str]]]
+        self.ROUND_COUNT = ROUND_COUNT  # type: int
+        self.SEARCH_STOP = SEARCH_STOP  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -318,6 +349,8 @@ class OXCExplanationScoreT(object):
             self.NON_CLAIMS = []
             for i in range(OXCExplanationScore.NON_CLAIMSLength()):
                 self.NON_CLAIMS.append(OXCExplanationScore.NON_CLAIMS(i))
+        self.ROUND_COUNT = OXCExplanationScore.ROUND_COUNT()
+        self.SEARCH_STOP = OXCExplanationScore.SEARCH_STOP()
 
     # OXCExplanationScoreT
     def Pack(self, builder):
@@ -355,5 +388,7 @@ class OXCExplanationScoreT(object):
             OXCExplanationScoreAddHOLDOUT(builder, HOLDOUT)
         if self.NON_CLAIMS is not None:
             OXCExplanationScoreAddNON_CLAIMS(builder, NON_CLAIMS)
+        OXCExplanationScoreAddROUND_COUNT(builder, self.ROUND_COUNT)
+        OXCExplanationScoreAddSEARCH_STOP(builder, self.SEARCH_STOP)
         OXCExplanationScore = OXCExplanationScoreEnd(builder)
         return OXCExplanationScore

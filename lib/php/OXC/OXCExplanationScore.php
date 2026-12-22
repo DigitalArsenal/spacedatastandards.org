@@ -157,22 +157,41 @@ class OXCExplanationScore extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// Rounds flown for this explanation, and why no more were.
+    /**
+     * @return uint
+     */
+    public function getROUND_COUNT()
+    {
+        $o = $this->__offset(28);
+        return $o != 0 ? $this->bb->getUint($o + $this->bb_pos) : 0;
+    }
+
+    /**
+     * @return byte
+     */
+    public function getSEARCH_STOP()
+    {
+        $o = $this->__offset(30);
+        return $o != 0 ? $this->bb->getByte($o + $this->bb_pos) : \oxcSearchStop::UNSPECIFIED;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startOXCExplanationScore(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(12);
+        $builder->StartObject(14);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return OXCExplanationScore
      */
-    public static function createOXCExplanationScore(FlatBufferBuilder $builder, $EXPLANATION_ID, $MECHANISM, $CAUSE_CLASS, $PARAMETER_COUNT, $BIC, $CANDIDATE_COUNT, $REFUSED_COUNT, $CANDIDATE_INDEX, $PARAMETERS, $FIT, $HOLDOUT, $NON_CLAIMS)
+    public static function createOXCExplanationScore(FlatBufferBuilder $builder, $EXPLANATION_ID, $MECHANISM, $CAUSE_CLASS, $PARAMETER_COUNT, $BIC, $CANDIDATE_COUNT, $REFUSED_COUNT, $CANDIDATE_INDEX, $PARAMETERS, $FIT, $HOLDOUT, $NON_CLAIMS, $ROUND_COUNT, $SEARCH_STOP)
     {
-        $builder->startObject(12);
+        $builder->startObject(14);
         self::addEXPLANATION_ID($builder, $EXPLANATION_ID);
         self::addMECHANISM($builder, $MECHANISM);
         self::addCAUSE_CLASS($builder, $CAUSE_CLASS);
@@ -185,6 +204,8 @@ class OXCExplanationScore extends Table
         self::addFIT($builder, $FIT);
         self::addHOLDOUT($builder, $HOLDOUT);
         self::addNON_CLAIMS($builder, $NON_CLAIMS);
+        self::addROUND_COUNT($builder, $ROUND_COUNT);
+        self::addSEARCH_STOP($builder, $SEARCH_STOP);
         $o = $builder->endObject();
         return $o;
     }
@@ -331,6 +352,26 @@ class OXCExplanationScore extends Table
     public static function startNON_CLAIMSVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param uint
+     * @return void
+     */
+    public static function addROUND_COUNT(FlatBufferBuilder $builder, $ROUND_COUNT)
+    {
+        $builder->addUintX(12, $ROUND_COUNT, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param byte
+     * @return void
+     */
+    public static function addSEARCH_STOP(FlatBufferBuilder $builder, $SEARCH_STOP)
+    {
+        $builder->addByteX(13, $SEARCH_STOP, 0);
     }
 
     /**

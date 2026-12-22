@@ -8,6 +8,7 @@ import { OXCArcScore, OXCArcScoreT } from './OXCArcScore.js';
 import { OXCParameters, OXCParametersT } from './OXCParameters.js';
 import { oxcCauseClass } from './oxcCauseClass.js';
 import { oxcMechanism } from './oxcMechanism.js';
+import { oxcSearchStop } from './oxcSearchStop.js';
 
 
 /**
@@ -121,8 +122,21 @@ nonClaimsLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Rounds flown for this explanation, and why no more were.
+ */
+ROUND_COUNT():number {
+  const offset = this.bb!.__offset(this.bb_pos, 28);
+  return offset ? this.bb!.readUint32(this.bb_pos + offset) : 0;
+}
+
+SEARCH_STOP():oxcSearchStop {
+  const offset = this.bb!.__offset(this.bb_pos, 30);
+  return offset ? this.bb!.readUint8(this.bb_pos + offset) : oxcSearchStop.UNSPECIFIED;
+}
+
 static startOXCExplanationScore(builder:flatbuffers.Builder) {
-  builder.startObject(12);
+  builder.startObject(14);
 }
 
 static addExplanationId(builder:flatbuffers.Builder, EXPLANATION_IDOffset:flatbuffers.Offset) {
@@ -185,6 +199,14 @@ static startNonClaimsVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addRoundCount(builder:flatbuffers.Builder, ROUND_COUNT:number) {
+  builder.addFieldInt32(12, ROUND_COUNT, 0);
+}
+
+static addSearchStop(builder:flatbuffers.Builder, SEARCH_STOP:oxcSearchStop) {
+  builder.addFieldInt8(13, SEARCH_STOP, oxcSearchStop.UNSPECIFIED);
+}
+
 static endOXCExplanationScore(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -204,7 +226,9 @@ unpack(): OXCExplanationScoreT {
     (this.PARAMETERS() !== null ? this.PARAMETERS()!.unpack() : null),
     (this.FIT() !== null ? this.FIT()!.unpack() : null),
     (this.HOLDOUT() !== null ? this.HOLDOUT()!.unpack() : null),
-    this.bb!.createScalarList<string>(this.NON_CLAIMS.bind(this), this.nonClaimsLength())
+    this.bb!.createScalarList<string>(this.NON_CLAIMS.bind(this), this.nonClaimsLength()),
+    this.ROUND_COUNT(),
+    this.SEARCH_STOP()
   );
 }
 
@@ -222,6 +246,8 @@ unpackTo(_o: OXCExplanationScoreT): void {
   _o.FIT = (this.FIT() !== null ? this.FIT()!.unpack() : null);
   _o.HOLDOUT = (this.HOLDOUT() !== null ? this.HOLDOUT()!.unpack() : null);
   _o.NON_CLAIMS = this.bb!.createScalarList<string>(this.NON_CLAIMS.bind(this), this.nonClaimsLength());
+  _o.ROUND_COUNT = this.ROUND_COUNT();
+  _o.SEARCH_STOP = this.SEARCH_STOP();
 }
 }
 
@@ -238,7 +264,9 @@ constructor(
   public PARAMETERS: OXCParametersT|null = null,
   public FIT: OXCArcScoreT|null = null,
   public HOLDOUT: OXCArcScoreT|null = null,
-  public NON_CLAIMS: (string)[] = []
+  public NON_CLAIMS: (string)[] = [],
+  public ROUND_COUNT: number = 0,
+  public SEARCH_STOP: oxcSearchStop = oxcSearchStop.UNSPECIFIED
 ){}
 
 
@@ -262,6 +290,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   OXCExplanationScore.addFit(builder, FIT);
   OXCExplanationScore.addHoldout(builder, HOLDOUT);
   OXCExplanationScore.addNonClaims(builder, NON_CLAIMS);
+  OXCExplanationScore.addRoundCount(builder, this.ROUND_COUNT);
+  OXCExplanationScore.addSearchStop(builder, this.SEARCH_STOP);
 
   return OXCExplanationScore.endOXCExplanationScore(builder);
 }

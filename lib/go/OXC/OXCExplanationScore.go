@@ -285,8 +285,50 @@ func (rcv *OXCExplanationScore) NonClaimsLength() int {
 }
 
 /// What this explanation does not show, in plain words.
+/// Rounds flown for this explanation, and why no more were.
+func (rcv *OXCExplanationScore) ROUND_COUNT() uint32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(28))
+	if o != 0 {
+		return rcv._tab.GetUint32(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *OXCExplanationScore) RoundCount() uint32 {
+	return rcv.ROUND_COUNT()
+}
+
+/// Rounds flown for this explanation, and why no more were.
+func (rcv *OXCExplanationScore) MutateROUND_COUNT(n uint32) bool {
+	return rcv._tab.MutateUint32Slot(28, n)
+}
+
+func (rcv *OXCExplanationScore) MutateRoundCount(n uint32) bool {
+	return rcv.MutateROUND_COUNT(n)
+}
+
+func (rcv *OXCExplanationScore) SEARCH_STOP() oxcSearchStop {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(30))
+	if o != 0 {
+		return oxcSearchStop(rcv._tab.GetByte(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *OXCExplanationScore) SearchStop() oxcSearchStop {
+	return rcv.SEARCH_STOP()
+}
+
+func (rcv *OXCExplanationScore) MutateSEARCH_STOP(n oxcSearchStop) bool {
+	return rcv._tab.MutateByteSlot(30, byte(n))
+}
+
+func (rcv *OXCExplanationScore) MutateSearchStop(n oxcSearchStop) bool {
+	return rcv.MutateSEARCH_STOP(n)
+}
+
 func OXCExplanationScoreStart(builder *flatbuffers.Builder) {
-	builder.StartObject(12)
+	builder.StartObject(14)
 }
 func OXCExplanationScoreAddEXPLANATION_ID(builder *flatbuffers.Builder, EXPLANATION_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(EXPLANATION_ID), 0)
@@ -365,6 +407,18 @@ func OXCExplanationScoreStartNON_CLAIMSVector(builder *flatbuffers.Builder, numE
 }
 func OXCExplanationScoreStartNonClaimsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return OXCExplanationScoreStartNON_CLAIMSVector(builder, numElems)
+}
+func OXCExplanationScoreAddROUND_COUNT(builder *flatbuffers.Builder, ROUND_COUNT uint32) {
+	builder.PrependUint32Slot(12, ROUND_COUNT, 0)
+}
+func OXCExplanationScoreAddRoundCount(builder *flatbuffers.Builder, ROUND_COUNT uint32) {
+	OXCExplanationScoreAddROUND_COUNT(builder, ROUND_COUNT)
+}
+func OXCExplanationScoreAddSEARCH_STOP(builder *flatbuffers.Builder, SEARCH_STOP oxcSearchStop) {
+	builder.PrependByteSlot(13, byte(SEARCH_STOP), 0)
+}
+func OXCExplanationScoreAddSearchStop(builder *flatbuffers.Builder, SEARCH_STOP oxcSearchStop) {
+	OXCExplanationScoreAddSEARCH_STOP(builder, SEARCH_STOP)
 }
 func OXCExplanationScoreEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -3,6 +3,7 @@ import { OXCArcScore, OXCArcScoreT } from './OXCArcScore.js';
 import { OXCParameters, OXCParametersT } from './OXCParameters.js';
 import { oxcCauseClass } from './oxcCauseClass.js';
 import { oxcMechanism } from './oxcMechanism.js';
+import { oxcSearchStop } from './oxcSearchStop.js';
 /**
  * One explanation, at its best candidate on the fit arc.
  */
@@ -48,6 +49,11 @@ export declare class OXCExplanationScore implements flatbuffers.IUnpackableObjec
     NON_CLAIMS(index: number): string;
     NON_CLAIMS(index: number, optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
     nonClaimsLength(): number;
+    /**
+     * Rounds flown for this explanation, and why no more were.
+     */
+    ROUND_COUNT(): number;
+    SEARCH_STOP(): oxcSearchStop;
     static startOXCExplanationScore(builder: flatbuffers.Builder): void;
     static addExplanationId(builder: flatbuffers.Builder, EXPLANATION_IDOffset: flatbuffers.Offset): void;
     static addMechanism(builder: flatbuffers.Builder, MECHANISM: oxcMechanism): void;
@@ -63,6 +69,8 @@ export declare class OXCExplanationScore implements flatbuffers.IUnpackableObjec
     static addNonClaims(builder: flatbuffers.Builder, NON_CLAIMSOffset: flatbuffers.Offset): void;
     static createNonClaimsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startNonClaimsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addRoundCount(builder: flatbuffers.Builder, ROUND_COUNT: number): void;
+    static addSearchStop(builder: flatbuffers.Builder, SEARCH_STOP: oxcSearchStop): void;
     static endOXCExplanationScore(builder: flatbuffers.Builder): flatbuffers.Offset;
     unpack(): OXCExplanationScoreT;
     unpackTo(_o: OXCExplanationScoreT): void;
@@ -80,7 +88,9 @@ export declare class OXCExplanationScoreT implements flatbuffers.IGeneratedObjec
     FIT: OXCArcScoreT | null;
     HOLDOUT: OXCArcScoreT | null;
     NON_CLAIMS: (string)[];
-    constructor(EXPLANATION_ID?: string | Uint8Array | null, MECHANISM?: oxcMechanism, CAUSE_CLASS?: oxcCauseClass, PARAMETER_COUNT?: number, BIC?: number, CANDIDATE_COUNT?: number, REFUSED_COUNT?: number, CANDIDATE_INDEX?: number, PARAMETERS?: OXCParametersT | null, FIT?: OXCArcScoreT | null, HOLDOUT?: OXCArcScoreT | null, NON_CLAIMS?: (string)[]);
+    ROUND_COUNT: number;
+    SEARCH_STOP: oxcSearchStop;
+    constructor(EXPLANATION_ID?: string | Uint8Array | null, MECHANISM?: oxcMechanism, CAUSE_CLASS?: oxcCauseClass, PARAMETER_COUNT?: number, BIC?: number, CANDIDATE_COUNT?: number, REFUSED_COUNT?: number, CANDIDATE_INDEX?: number, PARAMETERS?: OXCParametersT | null, FIT?: OXCArcScoreT | null, HOLDOUT?: OXCArcScoreT | null, NON_CLAIMS?: (string)[], ROUND_COUNT?: number, SEARCH_STOP?: oxcSearchStop);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=OXCExplanationScore.d.ts.map

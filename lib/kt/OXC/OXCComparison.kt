@@ -294,6 +294,44 @@ class OXCComparison : Table() {
         get() {
             val o = __offset(50); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * The error model whose sigmas per axis are the two above.
+     */
+    val errorModel : OXCErrorModel? get() = errorModel(OXCErrorModel())
+    fun errorModel(obj: OXCErrorModel) : OXCErrorModel? {
+        val o = __offset(52)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
+    val search : OXCSearch? get() = search(OXCSearch())
+    fun search(obj: OXCSearch) : OXCSearch? {
+        val o = __offset(54)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
+    /**
+     * CANDIDATE_IDs to fly next, in order. Empty unless RUN_STATUS is
+     * NEEDS_PROPAGATION. Their trajectories are returned after all earlier
+     * ones, in the order of CANDIDATES.
+     */
+    fun flyNext(j: Int) : String? {
+        val o = __offset(56)
+        return if (o != 0) {
+            __string(__vector(o) + j * 4)
+        } else {
+            null
+        }
+    }
+    val flyNextLength : Int
+        get() {
+            val o = __offset(56); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsOXCComparison(_bb: ByteBuffer): OXCComparison = getRootAsOXCComparison(_bb, OXCComparison())
@@ -301,13 +339,16 @@ class OXCComparison : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createOXCComparison(builder: FlatBufferBuilder, runStatus: UByte, outcome: UByte, selectedIdOffset: Int, fitMarginBic: Double, minBicMargin: Double, minimumFitTail: Double, modelSigmaPositionKm: Double, modelSigmaVelocityKmS: Double, noradCatId: UInt, objectIdOffset: Int, objectNameOffset: Int, decisionTimeOffset: Int, fitStartOffset: Int, fitStopOffset: Int, holdoutStartOffset: Int, holdoutStopOffset: Int, referenceFrameOffset: Int, baseEpochOffset: Int, fitRankingOffset: Int, holdoutRankingOffset: Int, scoresOffset: Int, candidatesOffset: Int, inputsOffset: Int, nonClaimsOffset: Int) : Int {
-            builder.startTable(24)
+        fun createOXCComparison(builder: FlatBufferBuilder, runStatus: UByte, outcome: UByte, selectedIdOffset: Int, fitMarginBic: Double, minBicMargin: Double, minimumFitTail: Double, modelSigmaPositionKm: Double, modelSigmaVelocityKmS: Double, noradCatId: UInt, objectIdOffset: Int, objectNameOffset: Int, decisionTimeOffset: Int, fitStartOffset: Int, fitStopOffset: Int, holdoutStartOffset: Int, holdoutStopOffset: Int, referenceFrameOffset: Int, baseEpochOffset: Int, fitRankingOffset: Int, holdoutRankingOffset: Int, scoresOffset: Int, candidatesOffset: Int, inputsOffset: Int, nonClaimsOffset: Int, errorModelOffset: Int, searchOffset: Int, flyNextOffset: Int) : Int {
+            builder.startTable(27)
             addMODELSIGMAVELOCITYKMS(builder, modelSigmaVelocityKmS)
             addMODELSIGMAPOSITIONKM(builder, modelSigmaPositionKm)
             addMINIMUMFITTAIL(builder, minimumFitTail)
             addMINBICMARGIN(builder, minBicMargin)
             addFITMARGINBIC(builder, fitMarginBic)
+            addFLYNEXT(builder, flyNextOffset)
+            addSEARCH(builder, searchOffset)
+            addERRORMODEL(builder, errorModelOffset)
             addNONCLAIMS(builder, nonClaimsOffset)
             addINPUTS(builder, inputsOffset)
             addCANDIDATES(builder, candidatesOffset)
@@ -329,7 +370,7 @@ class OXCComparison : Table() {
             addRUNSTATUS(builder, runStatus)
             return endOXCComparison(builder)
         }
-        fun startOXCComparison(builder: FlatBufferBuilder) = builder.startTable(24)
+        fun startOXCComparison(builder: FlatBufferBuilder) = builder.startTable(27)
         fun addRUNSTATUS(builder: FlatBufferBuilder, runStatus: UByte) = builder.addByte(0, runStatus.toByte(), 0)
         fun addOUTCOME(builder: FlatBufferBuilder, outcome: UByte) = builder.addByte(1, outcome.toByte(), 0)
         fun addSELECTEDID(builder: FlatBufferBuilder, selectedId: Int) = builder.addOffset(2, selectedId, 0)
@@ -402,6 +443,17 @@ class OXCComparison : Table() {
             return builder.endVector()
         }
         fun startNonClaimsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addERRORMODEL(builder: FlatBufferBuilder, errorModel: Int) = builder.addOffset(24, errorModel, 0)
+        fun addSEARCH(builder: FlatBufferBuilder, search: Int) = builder.addOffset(25, search, 0)
+        fun addFLYNEXT(builder: FlatBufferBuilder, flyNext: Int) = builder.addOffset(26, flyNext, 0)
+        fun createFlyNextVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startFlyNextVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endOXCComparison(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

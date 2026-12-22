@@ -133,6 +133,22 @@ public final class OXCComparison extends com.google.flatbuffers.Table {
   public int NON_CLAIMSLength() { int o = __offset(50); return o != 0 ? __vector_len(o) : 0; }
   public StringVector nonClaimsVector() { return nonClaimsVector(new StringVector()); }
   public StringVector nonClaimsVector(StringVector obj) { int o = __offset(50); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * The error model whose sigmas per axis are the two above.
+   */
+  public OXCErrorModel ERROR_MODEL() { return ERROR_MODEL(new OXCErrorModel()); }
+  public OXCErrorModel ERROR_MODEL(OXCErrorModel obj) { int o = __offset(52); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public OXCSearch SEARCH() { return SEARCH(new OXCSearch()); }
+  public OXCSearch SEARCH(OXCSearch obj) { int o = __offset(54); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * CANDIDATE_IDs to fly next, in order. Empty unless RUN_STATUS is
+   * NEEDS_PROPAGATION. Their trajectories are returned after all earlier
+   * ones, in the order of CANDIDATES.
+   */
+  public String FLY_NEXT(int j) { int o = __offset(56); return o != 0 ? __string(__vector(o) + j * 4) : null; }
+  public int FLY_NEXTLength() { int o = __offset(56); return o != 0 ? __vector_len(o) : 0; }
+  public StringVector flyNextVector() { return flyNextVector(new StringVector()); }
+  public StringVector flyNextVector(StringVector obj) { int o = __offset(56); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createOXCComparison(FlatBufferBuilder builder,
       int RUN_STATUS,
@@ -158,13 +174,19 @@ public final class OXCComparison extends com.google.flatbuffers.Table {
       int SCORESOffset,
       int CANDIDATESOffset,
       int INPUTSOffset,
-      int NON_CLAIMSOffset) {
-    builder.startTable(24);
+      int NON_CLAIMSOffset,
+      int ERROR_MODELOffset,
+      int SEARCHOffset,
+      int FLY_NEXTOffset) {
+    builder.startTable(27);
     OXCComparison.addModelSigmaVelocityKmS(builder, MODEL_SIGMA_VELOCITY_KM_S);
     OXCComparison.addModelSigmaPositionKm(builder, MODEL_SIGMA_POSITION_KM);
     OXCComparison.addMinimumFitTail(builder, MINIMUM_FIT_TAIL);
     OXCComparison.addMinBicMargin(builder, MIN_BIC_MARGIN);
     OXCComparison.addFitMarginBic(builder, FIT_MARGIN_BIC);
+    OXCComparison.addFlyNext(builder, FLY_NEXTOffset);
+    OXCComparison.addSearch(builder, SEARCHOffset);
+    OXCComparison.addErrorModel(builder, ERROR_MODELOffset);
     OXCComparison.addNonClaims(builder, NON_CLAIMSOffset);
     OXCComparison.addInputs(builder, INPUTSOffset);
     OXCComparison.addCandidates(builder, CANDIDATESOffset);
@@ -187,7 +209,7 @@ public final class OXCComparison extends com.google.flatbuffers.Table {
     return OXCComparison.endOXCComparison(builder);
   }
 
-  public static void startOXCComparison(FlatBufferBuilder builder) { builder.startTable(24); }
+  public static void startOXCComparison(FlatBufferBuilder builder) { builder.startTable(27); }
   public static void addRunStatus(FlatBufferBuilder builder, int RUN_STATUS) { builder.addByte(0, (byte) RUN_STATUS, (byte) 0); }
   public static void addOutcome(FlatBufferBuilder builder, int OUTCOME) { builder.addByte(1, (byte) OUTCOME, (byte) 0); }
   public static void addSelectedId(FlatBufferBuilder builder, int SELECTED_IDOffset) { builder.addOffset(2, SELECTED_IDOffset, 0); }
@@ -224,6 +246,11 @@ public final class OXCComparison extends com.google.flatbuffers.Table {
   public static void addNonClaims(FlatBufferBuilder builder, int NON_CLAIMSOffset) { builder.addOffset(23, NON_CLAIMSOffset, 0); }
   public static int createNonClaimsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startNonClaimsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addErrorModel(FlatBufferBuilder builder, int ERROR_MODELOffset) { builder.addOffset(24, ERROR_MODELOffset, 0); }
+  public static void addSearch(FlatBufferBuilder builder, int SEARCHOffset) { builder.addOffset(25, SEARCHOffset, 0); }
+  public static void addFlyNext(FlatBufferBuilder builder, int FLY_NEXTOffset) { builder.addOffset(26, FLY_NEXTOffset, 0); }
+  public static int createFlyNextVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startFlyNextVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endOXCComparison(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

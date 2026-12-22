@@ -26,7 +26,7 @@ const read = (bytes) => OXC.OXC.getRootAsOXC(new flatbuffers.ByteBuffer(bytes)).
 
 try {
   // b. nothing given
-  for (const T of ['OXCParametersT', 'OXCArcScoreT', 'OXCExplanationScoreT', 'OXCCandidateT', 'OXCComparisonT', 'OXCDrawT', 'OXCDrawTermT', 'OXCDrawScoreT', 'OXCDrawMarginT']) {
+  for (const T of ['OXCParametersT', 'OXCArcScoreT', 'OXCExplanationScoreT', 'OXCCandidateT', 'OXCSearchT', 'OXCErrorModelT', 'OXCComparisonT', 'OXCDrawT', 'OXCDrawTermT', 'OXCDrawScoreT', 'OXCDrawMarginT']) {
     const schema = fs.readFileSync(path.join(root, 'schema/OXC/main.fbs'), 'utf8').match(new RegExp(`table ${T.slice(0, -1)} \\{[\\s\\S]*?\\n\\}`))[0];
     const numbers = [...schema.matchAll(/^ {2}(\w+): double = nan;/gm)].map((m) => m[1]);
     assert.ok(numbers.length > 0, T);
@@ -36,6 +36,9 @@ try {
 
   // c. the values on the wire
   assert.deepEqual(['OTHER', 'PASSIVE', 'DENSITY_ERROR', 'DENSITY_RAMP', 'DRAG_AREA_RAMP', 'IMPULSIVE', 'SUSTAINED_THRUST'].map((n) => OXC.oxcMechanism[n]), [0, 1, 2, 3, 4, 5, 6]);
+  assert.deepEqual(['UNSPECIFIED', 'GRID', 'COARSE_TO_FINE'].map((n) => OXC.oxcSearchKind[n]), [0, 1, 2]);
+  assert.deepEqual(['UNSPECIFIED', 'NOT_REFINED', 'CONVERGED', 'ROUND_LIMIT'].map((n) => OXC.oxcSearchStop[n]), [0, 1, 2, 3]);
+  assert.deepEqual(['UNSPECIFIED', 'INDEPENDENT', 'CONSIDER_PARAMETERS'].map((n) => OXC.oxcErrorModelKind[n]), [0, 1, 2]);
   assert.deepEqual(['UNSPECIFIED', 'RESOLVED_WITHIN_MODEL_SET', 'AMBIGUOUS', 'NO_SUPPORTED_HYPOTHESIS'].map((n) => OXC.oxcOutcome[n]), [0, 1, 2, 3]);
   assert.deepEqual(['UNSPECIFIED', 'NEEDS_START_SET', 'NEEDS_PROPAGATION', 'COMPARED'].map((n) => OXC.oxcRunStatus[n]), [0, 1, 2, 3]);
 
@@ -47,8 +50,11 @@ try {
     REFERENCE_FRAME: make(OXC.RFMT, { NAME: 'TEME' }), FIT_RANKING: ['impulsive', 'passive'], HOLDOUT_RANKING: ['impulsive', 'passive'],
     SCORES: [make(OXC.OXCExplanationScoreT, { EXPLANATION_ID: 'impulsive', MECHANISM: OXC.oxcMechanism.IMPULSIVE, CAUSE_CLASS: OXC.oxcCauseClass.MANEUVER_EFFECT, PARAMETER_COUNT: 2,
       BIC: 47.5, CANDIDATE_COUNT: 12, CANDIDATE_INDEX: 5, PARAMETERS: make(OXC.OXCParametersT, { DELTA_V_M_S: 0.01, THRUST_AXIS: OXC.oxcAxis.IN_TRACK, EVENT_TIME: '2026-10-20T00:50:00Z' }),
-      FIT: arc(40), HOLDOUT: arc(38), NON_CLAIMS: ['does not establish who changed the velocity or why'] })],
-    CANDIDATES: [make(OXC.OXCCandidateT, { CANDIDATE_ID: 'impulsive/5', EXPLANATION_ID: 'impulsive', FIT_CHI2: 40 }), make(OXC.OXCCandidateT, { CANDIDATE_ID: 'passive/0', EXPLANATION_ID: 'passive', REFUSAL: 'decayed' })],
+      FIT: arc(40), HOLDOUT: arc(38), NON_CLAIMS: ['does not establish who changed the velocity or why'], ROUND_COUNT: 3, SEARCH_STOP: OXC.oxcSearchStop.CONVERGED })],
+    SEARCH: make(OXC.OXCSearchT, { KIND: OXC.oxcSearchKind.COARSE_TO_FINE, ROUND_LIMIT: 8, VALUES_PER_QUANTITY: 5, SHRINK: 0.5, STOP_CHI2: 0.1 }),
+    ERROR_MODEL: make(OXC.OXCErrorModelT, { KIND: OXC.oxcErrorModelKind.CONSIDER_PARAMETERS, SIGMA_MEAN_MOTION: 1.5e-6, SIGMA_ARGUMENT_OF_LATITUDE: 1e-3, SIGMA_ECCENTRICITY_VECTOR: 2e-6, SIGMA_ORBIT_PLANE: 1e-4, SIGMA_DRAG: 0.004, REST_COVARIANCE_LTM: [4e-6, 0, 9e-6] }),
+    FLY_NEXT: ['impulsive/12'],
+    CANDIDATES: [make(OXC.OXCCandidateT, { CANDIDATE_ID: 'impulsive/5', EXPLANATION_ID: 'impulsive', FIT_CHI2: 40, ROUND: 2 }), make(OXC.OXCCandidateT, { CANDIDATE_ID: 'passive/0', EXPLANATION_ID: 'passive', REFUSAL: 'decayed' })],
     INPUTS: [make(OXC.XRCArtifactT, { PORT_ID: 'observations', STANDARD: 'OEM', SHA256: 'cd'.repeat(32) })] }) });
   const arms = {
     comparison,

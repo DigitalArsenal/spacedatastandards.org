@@ -36,6 +36,7 @@ class OXCCandidate(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Empty for a flight of the error model, which explains nothing.
     # OXCCandidate
     def EXPLANATION_ID(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(6))
@@ -70,8 +71,16 @@ class OXCCandidate(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # The round it was tried in, from 1.
+    # OXCCandidate
+    def ROUND(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(14))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint32Flags, o + self._tab.Pos)
+        return 0
+
 def OXCCandidateStart(builder):
-    builder.StartObject(5)
+    builder.StartObject(6)
 
 def Start(builder):
     OXCCandidateStart(builder)
@@ -106,6 +115,12 @@ def OXCCandidateAddREFUSAL(builder, REFUSAL):
 def AddREFUSAL(builder, REFUSAL):
     OXCCandidateAddREFUSAL(builder, REFUSAL)
 
+def OXCCandidateAddROUND(builder, ROUND):
+    builder.PrependUint32Slot(5, ROUND, 0)
+
+def AddROUND(builder, ROUND):
+    OXCCandidateAddROUND(builder, ROUND)
+
 def OXCCandidateEnd(builder):
     return builder.EndObject()
 
@@ -128,12 +143,14 @@ class OXCCandidateT(object):
         PARAMETERS = None,
         FIT_CHI2 = float('nan'),
         REFUSAL = None,
+        ROUND = 0,
     ):
         self.CANDIDATE_ID = CANDIDATE_ID  # type: Optional[str]
         self.EXPLANATION_ID = EXPLANATION_ID  # type: Optional[str]
         self.PARAMETERS = PARAMETERS  # type: Optional[OXCParameters.OXCParametersT]
         self.FIT_CHI2 = FIT_CHI2  # type: float
         self.REFUSAL = REFUSAL  # type: Optional[str]
+        self.ROUND = ROUND  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -162,6 +179,7 @@ class OXCCandidateT(object):
             self.PARAMETERS = OXCParameters.OXCParametersT.InitFromObj(OXCCandidate.PARAMETERS())
         self.FIT_CHI2 = OXCCandidate.FIT_CHI2()
         self.REFUSAL = OXCCandidate.REFUSAL()
+        self.ROUND = OXCCandidate.ROUND()
 
     # OXCCandidateT
     def Pack(self, builder):
@@ -183,5 +201,6 @@ class OXCCandidateT(object):
         OXCCandidateAddFIT_CHI2(builder, self.FIT_CHI2)
         if self.REFUSAL is not None:
             OXCCandidateAddREFUSAL(builder, REFUSAL)
+        OXCCandidateAddROUND(builder, self.ROUND)
         OXCCandidate = OXCCandidateEnd(builder)
         return OXCCandidate

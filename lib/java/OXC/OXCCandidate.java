@@ -30,6 +30,9 @@ public final class OXCCandidate extends com.google.flatbuffers.Table {
   public String CANDIDATE_ID() { int o = __offset(4); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer CANDIDATE_IDAsByteBuffer() { return __vector_as_bytebuffer(4, 1); }
   public ByteBuffer CANDIDATE_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 4, 1); }
+  /**
+   * Empty for a flight of the error model, which explains nothing.
+   */
   public String EXPLANATION_ID() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer EXPLANATION_IDAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
   public ByteBuffer EXPLANATION_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
@@ -45,15 +48,21 @@ public final class OXCCandidate extends com.google.flatbuffers.Table {
   public String REFUSAL() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer REFUSALAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
   public ByteBuffer REFUSALInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
+  /**
+   * The round it was tried in, from 1.
+   */
+  public long ROUND() { int o = __offset(14); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
 
   public static int createOXCCandidate(FlatBufferBuilder builder,
       int CANDIDATE_IDOffset,
       int EXPLANATION_IDOffset,
       int PARAMETERSOffset,
       double FIT_CHI2,
-      int REFUSALOffset) {
-    builder.startTable(5);
+      int REFUSALOffset,
+      long ROUND) {
+    builder.startTable(6);
     OXCCandidate.addFitChi2(builder, FIT_CHI2);
+    OXCCandidate.addRound(builder, ROUND);
     OXCCandidate.addRefusal(builder, REFUSALOffset);
     OXCCandidate.addParameters(builder, PARAMETERSOffset);
     OXCCandidate.addExplanationId(builder, EXPLANATION_IDOffset);
@@ -61,12 +70,13 @@ public final class OXCCandidate extends com.google.flatbuffers.Table {
     return OXCCandidate.endOXCCandidate(builder);
   }
 
-  public static void startOXCCandidate(FlatBufferBuilder builder) { builder.startTable(5); }
+  public static void startOXCCandidate(FlatBufferBuilder builder) { builder.startTable(6); }
   public static void addCandidateId(FlatBufferBuilder builder, int CANDIDATE_IDOffset) { builder.addOffset(0, CANDIDATE_IDOffset, 0); }
   public static void addExplanationId(FlatBufferBuilder builder, int EXPLANATION_IDOffset) { builder.addOffset(1, EXPLANATION_IDOffset, 0); }
   public static void addParameters(FlatBufferBuilder builder, int PARAMETERSOffset) { builder.addOffset(2, PARAMETERSOffset, 0); }
   public static void addFitChi2(FlatBufferBuilder builder, double FIT_CHI2) { builder.addDouble(3, FIT_CHI2, Double.NaN); }
   public static void addRefusal(FlatBufferBuilder builder, int REFUSALOffset) { builder.addOffset(4, REFUSALOffset, 0); }
+  public static void addRound(FlatBufferBuilder builder, long ROUND) { builder.addInt(5, (int) ROUND, (int) 0L); }
   public static int endOXCCandidate(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

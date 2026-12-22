@@ -528,8 +528,75 @@ func (rcv *OXCComparison) NonClaimsLength() int {
 }
 
 /// What the comparison as a whole does not show, in plain words.
+/// The error model whose sigmas per axis are the two above.
+func (rcv *OXCComparison) ERROR_MODEL(obj *OXCErrorModel) *OXCErrorModel {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(OXCErrorModel)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *OXCComparison) ErrorModel(obj *OXCErrorModel) *OXCErrorModel {
+	return rcv.ERROR_MODEL(obj)
+}
+
+/// The error model whose sigmas per axis are the two above.
+func (rcv *OXCComparison) SEARCH(obj *OXCSearch) *OXCSearch {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(54))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(OXCSearch)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *OXCComparison) Search(obj *OXCSearch) *OXCSearch {
+	return rcv.SEARCH(obj)
+}
+
+/// CANDIDATE_IDs to fly next, in order. Empty unless RUN_STATUS is
+/// NEEDS_PROPAGATION. Their trajectories are returned after all earlier
+/// ones, in the order of CANDIDATES.
+func (rcv *OXCComparison) FLY_NEXT(j int) []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(56))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.ByteVector(a + flatbuffers.UOffsetT(j*4))
+	}
+	return nil
+}
+
+func (rcv *OXCComparison) FlyNext(j int) []byte {
+	return rcv.FLY_NEXT(j)
+}
+
+func (rcv *OXCComparison) FLY_NEXTLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(56))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *OXCComparison) FlyNextLength() int {
+	return rcv.FLY_NEXTLength()
+}
+
+/// CANDIDATE_IDs to fly next, in order. Empty unless RUN_STATUS is
+/// NEEDS_PROPAGATION. Their trajectories are returned after all earlier
+/// ones, in the order of CANDIDATES.
 func OXCComparisonStart(builder *flatbuffers.Builder) {
-	builder.StartObject(24)
+	builder.StartObject(27)
 }
 func OXCComparisonAddRUN_STATUS(builder *flatbuffers.Builder, RUN_STATUS oxcRunStatus) {
 	builder.PrependByteSlot(0, byte(RUN_STATUS), 0)
@@ -710,6 +777,30 @@ func OXCComparisonStartNON_CLAIMSVector(builder *flatbuffers.Builder, numElems i
 }
 func OXCComparisonStartNonClaimsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return OXCComparisonStartNON_CLAIMSVector(builder, numElems)
+}
+func OXCComparisonAddERROR_MODEL(builder *flatbuffers.Builder, ERROR_MODEL flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(24, flatbuffers.UOffsetT(ERROR_MODEL), 0)
+}
+func OXCComparisonAddErrorModel(builder *flatbuffers.Builder, ERROR_MODEL flatbuffers.UOffsetT) {
+	OXCComparisonAddERROR_MODEL(builder, ERROR_MODEL)
+}
+func OXCComparisonAddSEARCH(builder *flatbuffers.Builder, SEARCH flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(25, flatbuffers.UOffsetT(SEARCH), 0)
+}
+func OXCComparisonAddSearch(builder *flatbuffers.Builder, SEARCH flatbuffers.UOffsetT) {
+	OXCComparisonAddSEARCH(builder, SEARCH)
+}
+func OXCComparisonAddFLY_NEXT(builder *flatbuffers.Builder, FLY_NEXT flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(26, flatbuffers.UOffsetT(FLY_NEXT), 0)
+}
+func OXCComparisonAddFlyNext(builder *flatbuffers.Builder, FLY_NEXT flatbuffers.UOffsetT) {
+	OXCComparisonAddFLY_NEXT(builder, FLY_NEXT)
+}
+func OXCComparisonStartFLY_NEXTVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func OXCComparisonStartFlyNextVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return OXCComparisonStartFLY_NEXTVector(builder, numElems)
 }
 func OXCComparisonEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()
