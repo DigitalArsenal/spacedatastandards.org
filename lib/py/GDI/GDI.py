@@ -215,8 +215,164 @@ class GDI(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Addresses that serve this imagery. Absent means no stream is stated.
+    # GDI
+    def STREAMS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(44))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from GDIStream import GDIStream
+            obj = GDIStream()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # GDI
+    def STREAMSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(44))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # GDI
+    def STREAMSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(44))
+        return o == 0
+
+    # URL of a small preview or thumbnail image.
+    # GDI
+    def PREVIEW_URL(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Geodetic bounding box of the imagery. Absent means not stated, never
+    # global and never 0, 0.
+    # GDI
+    def BOUNDS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from GDIBoundingBox import GDIBoundingBox
+            obj = GDIBoundingBox()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # Outline of the imaged area, one entry per ring. Absent means not stated.
+    # GDI
+    def FOOTPRINT(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(50))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from GDIRing import GDIRing
+            obj = GDIRing()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # GDI
+    def FOOTPRINTLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(50))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # GDI
+    def FOOTPRINTIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(50))
+        return o == 0
+
+    # Start of the validity interval stated by the upstream provider (ISO 8601
+    # UTC). Absent means not stated; never derived from IMAGE_TIME.
+    # GDI
+    def VALID_FROM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # End of the validity interval stated by the upstream provider (ISO 8601
+    # UTC). Absent means not stated; never derived from IMAGE_TIME.
+    # GDI
+    def VALID_UNTIL(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Stable identifier of the imagery provider.
+    # GDI
+    def PROVIDER_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Display name of the imagery provider.
+    # GDI
+    def PROVIDER_NAME(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(58))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Sensing modality.
+    # GDI
+    def MODALITY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(60))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Attribution text the provider requires, verbatim.
+    # GDI
+    def ATTRIBUTION(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Licence name or SPDX identifier as the provider states it. Absent means
+    # unknown terms, never public domain.
+    # GDI
+    def LICENSE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(64))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # URL of the licence text or terms of use.
+    # GDI
+    def LICENSE_URL(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(66))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Cloud cover, percent, 0 to 100. 0 means cloud-free; NaN means not stated.
+    # GDI
+    def CLOUD_COVER_PCT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(68))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Ground sample distance, metres. NaN means not stated.
+    # GDI
+    def GROUND_SAMPLE_DISTANCE_M(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(70))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def GDIStart(builder):
-    builder.StartObject(20)
+    builder.StartObject(34)
 
 def Start(builder):
     GDIStart(builder)
@@ -365,14 +521,125 @@ def GDIAddNOTES(builder, NOTES):
 def AddNOTES(builder, NOTES):
     GDIAddNOTES(builder, NOTES)
 
+def GDIAddSTREAMS(builder, STREAMS):
+    builder.PrependUOffsetTRelativeSlot(20, flatbuffers.number_types.UOffsetTFlags.py_type(STREAMS), 0)
+
+def AddSTREAMS(builder, STREAMS):
+    GDIAddSTREAMS(builder, STREAMS)
+
+def GDIStartSTREAMSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartSTREAMSVector(builder, numElems):
+    return GDIStartSTREAMSVector(builder, numElems)
+
+def GDICreateSTREAMSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateSTREAMSVector(builder, data):
+    return GDICreateSTREAMSVector(builder, data)
+
+def GDIAddPREVIEW_URL(builder, PREVIEW_URL):
+    builder.PrependUOffsetTRelativeSlot(21, flatbuffers.number_types.UOffsetTFlags.py_type(PREVIEW_URL), 0)
+
+def AddPREVIEW_URL(builder, PREVIEW_URL):
+    GDIAddPREVIEW_URL(builder, PREVIEW_URL)
+
+def GDIAddBOUNDS(builder, BOUNDS):
+    builder.PrependUOffsetTRelativeSlot(22, flatbuffers.number_types.UOffsetTFlags.py_type(BOUNDS), 0)
+
+def AddBOUNDS(builder, BOUNDS):
+    GDIAddBOUNDS(builder, BOUNDS)
+
+def GDIAddFOOTPRINT(builder, FOOTPRINT):
+    builder.PrependUOffsetTRelativeSlot(23, flatbuffers.number_types.UOffsetTFlags.py_type(FOOTPRINT), 0)
+
+def AddFOOTPRINT(builder, FOOTPRINT):
+    GDIAddFOOTPRINT(builder, FOOTPRINT)
+
+def GDIStartFOOTPRINTVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartFOOTPRINTVector(builder, numElems):
+    return GDIStartFOOTPRINTVector(builder, numElems)
+
+def GDICreateFOOTPRINTVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateFOOTPRINTVector(builder, data):
+    return GDICreateFOOTPRINTVector(builder, data)
+
+def GDIAddVALID_FROM(builder, VALID_FROM):
+    builder.PrependUOffsetTRelativeSlot(24, flatbuffers.number_types.UOffsetTFlags.py_type(VALID_FROM), 0)
+
+def AddVALID_FROM(builder, VALID_FROM):
+    GDIAddVALID_FROM(builder, VALID_FROM)
+
+def GDIAddVALID_UNTIL(builder, VALID_UNTIL):
+    builder.PrependUOffsetTRelativeSlot(25, flatbuffers.number_types.UOffsetTFlags.py_type(VALID_UNTIL), 0)
+
+def AddVALID_UNTIL(builder, VALID_UNTIL):
+    GDIAddVALID_UNTIL(builder, VALID_UNTIL)
+
+def GDIAddPROVIDER_ID(builder, PROVIDER_ID):
+    builder.PrependUOffsetTRelativeSlot(26, flatbuffers.number_types.UOffsetTFlags.py_type(PROVIDER_ID), 0)
+
+def AddPROVIDER_ID(builder, PROVIDER_ID):
+    GDIAddPROVIDER_ID(builder, PROVIDER_ID)
+
+def GDIAddPROVIDER_NAME(builder, PROVIDER_NAME):
+    builder.PrependUOffsetTRelativeSlot(27, flatbuffers.number_types.UOffsetTFlags.py_type(PROVIDER_NAME), 0)
+
+def AddPROVIDER_NAME(builder, PROVIDER_NAME):
+    GDIAddPROVIDER_NAME(builder, PROVIDER_NAME)
+
+def GDIAddMODALITY(builder, MODALITY):
+    builder.PrependInt8Slot(28, MODALITY, 0)
+
+def AddMODALITY(builder, MODALITY):
+    GDIAddMODALITY(builder, MODALITY)
+
+def GDIAddATTRIBUTION(builder, ATTRIBUTION):
+    builder.PrependUOffsetTRelativeSlot(29, flatbuffers.number_types.UOffsetTFlags.py_type(ATTRIBUTION), 0)
+
+def AddATTRIBUTION(builder, ATTRIBUTION):
+    GDIAddATTRIBUTION(builder, ATTRIBUTION)
+
+def GDIAddLICENSE(builder, LICENSE):
+    builder.PrependUOffsetTRelativeSlot(30, flatbuffers.number_types.UOffsetTFlags.py_type(LICENSE), 0)
+
+def AddLICENSE(builder, LICENSE):
+    GDIAddLICENSE(builder, LICENSE)
+
+def GDIAddLICENSE_URL(builder, LICENSE_URL):
+    builder.PrependUOffsetTRelativeSlot(31, flatbuffers.number_types.UOffsetTFlags.py_type(LICENSE_URL), 0)
+
+def AddLICENSE_URL(builder, LICENSE_URL):
+    GDIAddLICENSE_URL(builder, LICENSE_URL)
+
+def GDIAddCLOUD_COVER_PCT(builder, CLOUD_COVER_PCT):
+    builder.PrependFloat64Slot(32, CLOUD_COVER_PCT, float('nan'))
+
+def AddCLOUD_COVER_PCT(builder, CLOUD_COVER_PCT):
+    GDIAddCLOUD_COVER_PCT(builder, CLOUD_COVER_PCT)
+
+def GDIAddGROUND_SAMPLE_DISTANCE_M(builder, GROUND_SAMPLE_DISTANCE_M):
+    builder.PrependFloat64Slot(33, GROUND_SAMPLE_DISTANCE_M, float('nan'))
+
+def AddGROUND_SAMPLE_DISTANCE_M(builder, GROUND_SAMPLE_DISTANCE_M):
+    GDIAddGROUND_SAMPLE_DISTANCE_M(builder, GROUND_SAMPLE_DISTANCE_M)
+
 def GDIEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return GDIEnd(builder)
 
+import GDIBoundingBox
+import GDIRing
+import GDIStream
 try:
-    from typing import List
+    from typing import List, Optional
 except:
     pass
 
@@ -401,6 +668,20 @@ class GDIT(object):
         TAGS = None,
         KEYWORDS = None,
         NOTES = None,
+        STREAMS = None,
+        PREVIEW_URL = None,
+        BOUNDS = None,
+        FOOTPRINT = None,
+        VALID_FROM = None,
+        VALID_UNTIL = None,
+        PROVIDER_ID = None,
+        PROVIDER_NAME = None,
+        MODALITY = 0,
+        ATTRIBUTION = None,
+        LICENSE = None,
+        LICENSE_URL = None,
+        CLOUD_COVER_PCT = float('nan'),
+        GROUND_SAMPLE_DISTANCE_M = float('nan'),
     ):
         self.ID = ID  # type: Optional[str]
         self.ID_SENSOR = ID_SENSOR  # type: Optional[str]
@@ -422,6 +703,20 @@ class GDIT(object):
         self.TAGS = TAGS  # type: Optional[List[Optional[str]]]
         self.KEYWORDS = KEYWORDS  # type: Optional[List[Optional[str]]]
         self.NOTES = NOTES  # type: Optional[str]
+        self.STREAMS = STREAMS  # type: Optional[List[GDIStream.GDIStreamT]]
+        self.PREVIEW_URL = PREVIEW_URL  # type: Optional[str]
+        self.BOUNDS = BOUNDS  # type: Optional[GDIBoundingBox.GDIBoundingBoxT]
+        self.FOOTPRINT = FOOTPRINT  # type: Optional[List[GDIRing.GDIRingT]]
+        self.VALID_FROM = VALID_FROM  # type: Optional[str]
+        self.VALID_UNTIL = VALID_UNTIL  # type: Optional[str]
+        self.PROVIDER_ID = PROVIDER_ID  # type: Optional[str]
+        self.PROVIDER_NAME = PROVIDER_NAME  # type: Optional[str]
+        self.MODALITY = MODALITY  # type: int
+        self.ATTRIBUTION = ATTRIBUTION  # type: Optional[str]
+        self.LICENSE = LICENSE  # type: Optional[str]
+        self.LICENSE_URL = LICENSE_URL  # type: Optional[str]
+        self.CLOUD_COVER_PCT = CLOUD_COVER_PCT  # type: float
+        self.GROUND_SAMPLE_DISTANCE_M = GROUND_SAMPLE_DISTANCE_M  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -470,6 +765,35 @@ class GDIT(object):
             for i in range(GDI.KEYWORDSLength()):
                 self.KEYWORDS.append(GDI.KEYWORDS(i))
         self.NOTES = GDI.NOTES()
+        if not GDI.STREAMSIsNone():
+            self.STREAMS = []
+            for i in range(GDI.STREAMSLength()):
+                if GDI.STREAMS(i) is None:
+                    self.STREAMS.append(None)
+                else:
+                    gDIStream_ = GDIStream.GDIStreamT.InitFromObj(GDI.STREAMS(i))
+                    self.STREAMS.append(gDIStream_)
+        self.PREVIEW_URL = GDI.PREVIEW_URL()
+        if GDI.BOUNDS() is not None:
+            self.BOUNDS = GDIBoundingBox.GDIBoundingBoxT.InitFromObj(GDI.BOUNDS())
+        if not GDI.FOOTPRINTIsNone():
+            self.FOOTPRINT = []
+            for i in range(GDI.FOOTPRINTLength()):
+                if GDI.FOOTPRINT(i) is None:
+                    self.FOOTPRINT.append(None)
+                else:
+                    gDIRing_ = GDIRing.GDIRingT.InitFromObj(GDI.FOOTPRINT(i))
+                    self.FOOTPRINT.append(gDIRing_)
+        self.VALID_FROM = GDI.VALID_FROM()
+        self.VALID_UNTIL = GDI.VALID_UNTIL()
+        self.PROVIDER_ID = GDI.PROVIDER_ID()
+        self.PROVIDER_NAME = GDI.PROVIDER_NAME()
+        self.MODALITY = GDI.MODALITY()
+        self.ATTRIBUTION = GDI.ATTRIBUTION()
+        self.LICENSE = GDI.LICENSE()
+        self.LICENSE_URL = GDI.LICENSE_URL()
+        self.CLOUD_COVER_PCT = GDI.CLOUD_COVER_PCT()
+        self.GROUND_SAMPLE_DISTANCE_M = GDI.GROUND_SAMPLE_DISTANCE_M()
 
     # GDIT
     def Pack(self, builder):
@@ -517,6 +841,40 @@ class GDIT(object):
             KEYWORDS = builder.EndVector()
         if self.NOTES is not None:
             NOTES = builder.CreateString(self.NOTES)
+        if self.STREAMS is not None:
+            STREAMSlist = []
+            for i in range(len(self.STREAMS)):
+                STREAMSlist.append(self.STREAMS[i].Pack(builder))
+            GDIStartSTREAMSVector(builder, len(self.STREAMS))
+            for i in reversed(range(len(self.STREAMS))):
+                builder.PrependUOffsetTRelative(STREAMSlist[i])
+            STREAMS = builder.EndVector()
+        if self.PREVIEW_URL is not None:
+            PREVIEW_URL = builder.CreateString(self.PREVIEW_URL)
+        if self.BOUNDS is not None:
+            BOUNDS = self.BOUNDS.Pack(builder)
+        if self.FOOTPRINT is not None:
+            FOOTPRINTlist = []
+            for i in range(len(self.FOOTPRINT)):
+                FOOTPRINTlist.append(self.FOOTPRINT[i].Pack(builder))
+            GDIStartFOOTPRINTVector(builder, len(self.FOOTPRINT))
+            for i in reversed(range(len(self.FOOTPRINT))):
+                builder.PrependUOffsetTRelative(FOOTPRINTlist[i])
+            FOOTPRINT = builder.EndVector()
+        if self.VALID_FROM is not None:
+            VALID_FROM = builder.CreateString(self.VALID_FROM)
+        if self.VALID_UNTIL is not None:
+            VALID_UNTIL = builder.CreateString(self.VALID_UNTIL)
+        if self.PROVIDER_ID is not None:
+            PROVIDER_ID = builder.CreateString(self.PROVIDER_ID)
+        if self.PROVIDER_NAME is not None:
+            PROVIDER_NAME = builder.CreateString(self.PROVIDER_NAME)
+        if self.ATTRIBUTION is not None:
+            ATTRIBUTION = builder.CreateString(self.ATTRIBUTION)
+        if self.LICENSE is not None:
+            LICENSE = builder.CreateString(self.LICENSE)
+        if self.LICENSE_URL is not None:
+            LICENSE_URL = builder.CreateString(self.LICENSE_URL)
         GDIStart(builder)
         if self.ID is not None:
             GDIAddID(builder, ID)
@@ -554,5 +912,30 @@ class GDIT(object):
             GDIAddKEYWORDS(builder, KEYWORDS)
         if self.NOTES is not None:
             GDIAddNOTES(builder, NOTES)
+        if self.STREAMS is not None:
+            GDIAddSTREAMS(builder, STREAMS)
+        if self.PREVIEW_URL is not None:
+            GDIAddPREVIEW_URL(builder, PREVIEW_URL)
+        if self.BOUNDS is not None:
+            GDIAddBOUNDS(builder, BOUNDS)
+        if self.FOOTPRINT is not None:
+            GDIAddFOOTPRINT(builder, FOOTPRINT)
+        if self.VALID_FROM is not None:
+            GDIAddVALID_FROM(builder, VALID_FROM)
+        if self.VALID_UNTIL is not None:
+            GDIAddVALID_UNTIL(builder, VALID_UNTIL)
+        if self.PROVIDER_ID is not None:
+            GDIAddPROVIDER_ID(builder, PROVIDER_ID)
+        if self.PROVIDER_NAME is not None:
+            GDIAddPROVIDER_NAME(builder, PROVIDER_NAME)
+        GDIAddMODALITY(builder, self.MODALITY)
+        if self.ATTRIBUTION is not None:
+            GDIAddATTRIBUTION(builder, ATTRIBUTION)
+        if self.LICENSE is not None:
+            GDIAddLICENSE(builder, LICENSE)
+        if self.LICENSE_URL is not None:
+            GDIAddLICENSE_URL(builder, LICENSE_URL)
+        GDIAddCLOUD_COVER_PCT(builder, self.CLOUD_COVER_PCT)
+        GDIAddGROUND_SAMPLE_DISTANCE_M(builder, self.GROUND_SAMPLE_DISTANCE_M)
         GDI = GDIEnd(builder)
         return GDI

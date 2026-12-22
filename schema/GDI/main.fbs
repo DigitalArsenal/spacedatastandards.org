@@ -1,5 +1,5 @@
-// Hash: f1301470086aaf899793d338692276f4f0a0aaf22c4d8a5f13535f66d2c3f5e5
-// Version: 0.0.3
+// Hash: 137d3dfab171c97453991782ee64467b4d5c9813dd216dee1a930eb02eedad42
+// Version: 0.0.4
 // -----------------------------------END_HEADER
 enum imageFormat : byte {
   FITS,
@@ -10,6 +10,90 @@ enum imageFormat : byte {
   NITF,
   GEOTIFF,
   OTHER
+}
+
+/// Sensing modality of the imagery, as the provider states it.
+enum gdiModality : byte {
+  /// Modality not stated.
+  UNSPECIFIED = 0,
+  /// Visible-light imagery, panchromatic or true colour.
+  OPTICAL,
+  /// Synthetic aperture radar.
+  SAR,
+  /// Infrared imagery, including thermal.
+  INFRARED,
+  /// Several discrete spectral bands.
+  MULTISPECTRAL,
+  /// Many narrow contiguous spectral bands.
+  HYPERSPECTRAL,
+  /// A stated modality that no other member names.
+  OTHER
+}
+
+/// How a client requests imagery from GDIStream.URL.
+enum gdiStreamProtocol : byte {
+  /// Protocol not stated. A client must not guess it from the URL.
+  UNSPECIFIED = 0,
+  /// XYZ tile template; rows count south from the north edge.
+  XYZ,
+  /// Tile Map Service; rows count north from the south edge.
+  TMS,
+  /// OGC Web Map Tile Service.
+  WMTS,
+  /// OGC Web Map Service.
+  WMS,
+  /// ArcGIS REST MapServer.
+  ARCGIS_MAPSERVER,
+  /// ArcGIS REST ImageServer.
+  ARCGIS_IMAGESERVER,
+  /// Cloud Optimized GeoTIFF read by HTTP range requests.
+  COG,
+  /// One whole image at the URL, not tiled.
+  SINGLE_IMAGE
+}
+
+/// One address that serves the imagery, and how to request it.
+table GDIStream {
+  /// Service endpoint, tile URL template or file URL, as the protocol requires.
+  URL:string (required);
+  /// Protocol spoken at URL.
+  PROTOCOL:gdiStreamProtocol = UNSPECIFIED;
+  /// Tile matrix set identifier, verbatim from the service, e.g.
+  /// GoogleMapsCompatible. Absent means not stated.
+  TILE_MATRIX_SET:string;
+  /// Layer identifier, verbatim from the service. Absent means not stated.
+  LAYER:string;
+  /// Media type of the served images, e.g. image/png. Absent means not stated.
+  MEDIA_TYPE:string;
+  /// Lowest zoom level served. 0 is a real level; 255 means not stated.
+  MIN_ZOOM:uint8 = 255;
+  /// Highest zoom level served. 0 is a real level; 255 means not stated.
+  MAX_ZOOM:uint8 = 255;
+}
+
+/// Geodetic bounding box, WGS-84 degrees. A box that is present states all
+/// four edges; when the extent is unknown, the whole table is absent.
+table GDIBoundingBox {
+  /// West edge longitude, WGS-84 degrees east, -180 to 180. WEST_DEG greater
+  /// than EAST_DEG means the box crosses the antimeridian.
+  WEST_DEG:double;
+  /// South edge geodetic latitude, WGS-84 degrees north, -90 to 90.
+  SOUTH_DEG:double;
+  /// East edge longitude, WGS-84 degrees east, -180 to 180. Less than WEST_DEG
+  /// when the box crosses the antimeridian.
+  EAST_DEG:double;
+  /// North edge geodetic latitude, WGS-84 degrees north, -90 to 90.
+  NORTH_DEG:double;
+  /// True when the imagery is stated to cover the whole globe. Never set
+  /// because the extent is unknown.
+  GLOBAL:bool = false;
+}
+
+/// One closed outline of the imaged area. The record does not mark holes.
+table GDIRing {
+  /// Vertices as consecutive longitude, latitude pairs, WGS-84 degrees east
+  /// and north. The length is even. The last vertex joins the first.
+  LON_LAT_DEG:[double];
 }
 
 /// Ground Imagery
@@ -54,6 +138,38 @@ table GDI {
   KEYWORDS:[string];
   /// Notes
   NOTES:string;
+  /// Addresses that serve this imagery. Absent means no stream is stated.
+  STREAMS:[GDIStream];
+  /// URL of a small preview or thumbnail image.
+  PREVIEW_URL:string;
+  /// Geodetic bounding box of the imagery. Absent means not stated, never
+  /// global and never 0, 0.
+  BOUNDS:GDIBoundingBox;
+  /// Outline of the imaged area, one entry per ring. Absent means not stated.
+  FOOTPRINT:[GDIRing];
+  /// Start of the validity interval stated by the upstream provider (ISO 8601
+  /// UTC). Absent means not stated; never derived from IMAGE_TIME.
+  VALID_FROM:string;
+  /// End of the validity interval stated by the upstream provider (ISO 8601
+  /// UTC). Absent means not stated; never derived from IMAGE_TIME.
+  VALID_UNTIL:string;
+  /// Stable identifier of the imagery provider.
+  PROVIDER_ID:string;
+  /// Display name of the imagery provider.
+  PROVIDER_NAME:string;
+  /// Sensing modality.
+  MODALITY:gdiModality = UNSPECIFIED;
+  /// Attribution text the provider requires, verbatim.
+  ATTRIBUTION:string;
+  /// Licence name or SPDX identifier as the provider states it. Absent means
+  /// unknown terms, never public domain.
+  LICENSE:string;
+  /// URL of the licence text or terms of use.
+  LICENSE_URL:string;
+  /// Cloud cover, percent, 0 to 100. 0 means cloud-free; NaN means not stated.
+  CLOUD_COVER_PCT:double = nan;
+  /// Ground sample distance, metres. NaN means not stated.
+  GROUND_SAMPLE_DISTANCE_M:double = nan;
 }
 
 root_type GDI;

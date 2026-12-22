@@ -121,6 +121,965 @@ impl<'a> ::flatbuffers::Verifiable for imageFormat {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for imageFormat {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_GDI_MODALITY: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_GDI_MODALITY: i8 = 6;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_GDI_MODALITY: [gdiModality; 7] = [
+    gdiModality::UNSPECIFIED,
+    gdiModality::OPTICAL,
+    gdiModality::SAR,
+    gdiModality::INFRARED,
+    gdiModality::MULTISPECTRAL,
+    gdiModality::HYPERSPECTRAL,
+    gdiModality::OTHER,
+];
+
+/// Sensing modality of the imagery, as the provider states it.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct gdiModality(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl gdiModality {
+    /// Modality not stated.
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Visible-light imagery, panchromatic or true colour.
+    pub const OPTICAL: Self = Self(1);
+    /// Synthetic aperture radar.
+    pub const SAR: Self = Self(2);
+    /// Infrared imagery, including thermal.
+    pub const INFRARED: Self = Self(3);
+    /// Several discrete spectral bands.
+    pub const MULTISPECTRAL: Self = Self(4);
+    /// Many narrow contiguous spectral bands.
+    pub const HYPERSPECTRAL: Self = Self(5);
+    /// A stated modality that no other member names.
+    pub const OTHER: Self = Self(6);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 6;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::OPTICAL,
+        Self::SAR,
+        Self::INFRARED,
+        Self::MULTISPECTRAL,
+        Self::HYPERSPECTRAL,
+        Self::OTHER,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::OPTICAL => Some("OPTICAL"),
+            Self::SAR => Some("SAR"),
+            Self::INFRARED => Some("INFRARED"),
+            Self::MULTISPECTRAL => Some("MULTISPECTRAL"),
+            Self::HYPERSPECTRAL => Some("HYPERSPECTRAL"),
+            Self::OTHER => Some("OTHER"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for gdiModality {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for gdiModality {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for gdiModality {
+    type Output = gdiModality;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for gdiModality {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for gdiModality {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for gdiModality {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_GDI_STREAM_PROTOCOL: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_GDI_STREAM_PROTOCOL: i8 = 8;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_GDI_STREAM_PROTOCOL: [gdiStreamProtocol; 9] = [
+    gdiStreamProtocol::UNSPECIFIED,
+    gdiStreamProtocol::XYZ,
+    gdiStreamProtocol::TMS,
+    gdiStreamProtocol::WMTS,
+    gdiStreamProtocol::WMS,
+    gdiStreamProtocol::ARCGIS_MAPSERVER,
+    gdiStreamProtocol::ARCGIS_IMAGESERVER,
+    gdiStreamProtocol::COG,
+    gdiStreamProtocol::SINGLE_IMAGE,
+];
+
+/// How a client requests imagery from GDIStream.URL.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct gdiStreamProtocol(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl gdiStreamProtocol {
+    /// Protocol not stated. A client must not guess it from the URL.
+    pub const UNSPECIFIED: Self = Self(0);
+    /// XYZ tile template; rows count south from the north edge.
+    pub const XYZ: Self = Self(1);
+    /// Tile Map Service; rows count north from the south edge.
+    pub const TMS: Self = Self(2);
+    /// OGC Web Map Tile Service.
+    pub const WMTS: Self = Self(3);
+    /// OGC Web Map Service.
+    pub const WMS: Self = Self(4);
+    /// ArcGIS REST MapServer.
+    pub const ARCGIS_MAPSERVER: Self = Self(5);
+    /// ArcGIS REST ImageServer.
+    pub const ARCGIS_IMAGESERVER: Self = Self(6);
+    /// Cloud Optimized GeoTIFF read by HTTP range requests.
+    pub const COG: Self = Self(7);
+    /// One whole image at the URL, not tiled.
+    pub const SINGLE_IMAGE: Self = Self(8);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 8;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::XYZ,
+        Self::TMS,
+        Self::WMTS,
+        Self::WMS,
+        Self::ARCGIS_MAPSERVER,
+        Self::ARCGIS_IMAGESERVER,
+        Self::COG,
+        Self::SINGLE_IMAGE,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::XYZ => Some("XYZ"),
+            Self::TMS => Some("TMS"),
+            Self::WMTS => Some("WMTS"),
+            Self::WMS => Some("WMS"),
+            Self::ARCGIS_MAPSERVER => Some("ARCGIS_MAPSERVER"),
+            Self::ARCGIS_IMAGESERVER => Some("ARCGIS_IMAGESERVER"),
+            Self::COG => Some("COG"),
+            Self::SINGLE_IMAGE => Some("SINGLE_IMAGE"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for gdiStreamProtocol {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for gdiStreamProtocol {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for gdiStreamProtocol {
+    type Output = gdiStreamProtocol;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for gdiStreamProtocol {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for gdiStreamProtocol {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for gdiStreamProtocol {}
+
+pub enum GDIStreamOffset {}
+
+/// One address that serves the imagery, and how to request it.
+#[derive(Copy, Clone, PartialEq)]
+pub struct GDIStream<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for GDIStream<'a> {
+    type Inner = GDIStream<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> GDIStream<'a> {
+    pub const VT_URL: ::flatbuffers::VOffsetT = 4;
+    pub const VT_PROTOCOL: ::flatbuffers::VOffsetT = 6;
+    pub const VT_TILE_MATRIX_SET: ::flatbuffers::VOffsetT = 8;
+    pub const VT_LAYER: ::flatbuffers::VOffsetT = 10;
+    pub const VT_MEDIA_TYPE: ::flatbuffers::VOffsetT = 12;
+    pub const VT_MIN_ZOOM: ::flatbuffers::VOffsetT = 14;
+    pub const VT_MAX_ZOOM: ::flatbuffers::VOffsetT = 16;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        GDIStream { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args GDIStreamArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<GDIStream<'bldr>> {
+        let mut builder = GDIStreamBuilder::new(_fbb);
+        if let Some(x) = args.MEDIA_TYPE { builder.add_MEDIA_TYPE(x); }
+        if let Some(x) = args.LAYER { builder.add_LAYER(x); }
+        if let Some(x) = args.TILE_MATRIX_SET { builder.add_TILE_MATRIX_SET(x); }
+        if let Some(x) = args.URL { builder.add_URL(x); }
+        builder.add_MAX_ZOOM(args.MAX_ZOOM);
+        builder.add_MIN_ZOOM(args.MIN_ZOOM);
+        builder.add_PROTOCOL(args.PROTOCOL);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> GDIStreamT {
+        let URL = {
+            let x = self.URL();
+            alloc::string::ToString::to_string(x)
+        };
+        let PROTOCOL = self.PROTOCOL();
+        let TILE_MATRIX_SET = self.TILE_MATRIX_SET().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let LAYER = self.LAYER().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let MEDIA_TYPE = self.MEDIA_TYPE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let MIN_ZOOM = self.MIN_ZOOM();
+        let MAX_ZOOM = self.MAX_ZOOM();
+        GDIStreamT {
+            URL,
+            PROTOCOL,
+            TILE_MATRIX_SET,
+            LAYER,
+            MEDIA_TYPE,
+            MIN_ZOOM,
+            MAX_ZOOM,
+        }
+    }
+
+    /// Service endpoint, tile URL template or file URL, as the protocol requires.
+    #[inline]
+    pub fn URL(&self) -> &'a str {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(GDIStream::VT_URL, None).unwrap()}
+    }
+
+    /// Protocol spoken at URL.
+    #[inline]
+    pub fn PROTOCOL(&self) -> gdiStreamProtocol {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<gdiStreamProtocol>(GDIStream::VT_PROTOCOL, Some(gdiStreamProtocol::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Tile matrix set identifier, verbatim from the service, e.g.
+    /// GoogleMapsCompatible. Absent means not stated.
+    #[inline]
+    pub fn TILE_MATRIX_SET(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(GDIStream::VT_TILE_MATRIX_SET, None)}
+    }
+
+    /// Layer identifier, verbatim from the service. Absent means not stated.
+    #[inline]
+    pub fn LAYER(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(GDIStream::VT_LAYER, None)}
+    }
+
+    /// Media type of the served images, e.g. image/png. Absent means not stated.
+    #[inline]
+    pub fn MEDIA_TYPE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(GDIStream::VT_MEDIA_TYPE, None)}
+    }
+
+    /// Lowest zoom level served. 0 is a real level; 255 means not stated.
+    #[inline]
+    pub fn MIN_ZOOM(&self) -> u8 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u8>(GDIStream::VT_MIN_ZOOM, Some(255)).unwrap()}
+    }
+
+    /// Highest zoom level served. 0 is a real level; 255 means not stated.
+    #[inline]
+    pub fn MAX_ZOOM(&self) -> u8 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u8>(GDIStream::VT_MAX_ZOOM, Some(255)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for GDIStream<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("URL", Self::VT_URL, true)?
+            .visit_field::<gdiStreamProtocol>("PROTOCOL", Self::VT_PROTOCOL, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TILE_MATRIX_SET", Self::VT_TILE_MATRIX_SET, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("LAYER", Self::VT_LAYER, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MEDIA_TYPE", Self::VT_MEDIA_TYPE, false)?
+            .visit_field::<u8>("MIN_ZOOM", Self::VT_MIN_ZOOM, false)?
+            .visit_field::<u8>("MAX_ZOOM", Self::VT_MAX_ZOOM, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct GDIStreamArgs<'a> {
+    pub URL: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PROTOCOL: gdiStreamProtocol,
+    pub TILE_MATRIX_SET: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub LAYER: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub MEDIA_TYPE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub MIN_ZOOM: u8,
+    pub MAX_ZOOM: u8,
+}
+
+impl<'a> Default for GDIStreamArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        GDIStreamArgs {
+            URL: None, // required field
+            PROTOCOL: gdiStreamProtocol::UNSPECIFIED,
+            TILE_MATRIX_SET: None,
+            LAYER: None,
+            MEDIA_TYPE: None,
+            MIN_ZOOM: 255,
+            MAX_ZOOM: 255,
+        }
+    }
+}
+
+pub struct GDIStreamBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> GDIStreamBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_URL(&mut self, URL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GDIStream::VT_URL, URL);
+    }
+
+    #[inline]
+    pub fn add_PROTOCOL(&mut self, PROTOCOL: gdiStreamProtocol) {
+        self.fbb_.push_slot::<gdiStreamProtocol>(GDIStream::VT_PROTOCOL, PROTOCOL, gdiStreamProtocol::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_TILE_MATRIX_SET(&mut self, TILE_MATRIX_SET: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GDIStream::VT_TILE_MATRIX_SET, TILE_MATRIX_SET);
+    }
+
+    #[inline]
+    pub fn add_LAYER(&mut self, LAYER: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GDIStream::VT_LAYER, LAYER);
+    }
+
+    #[inline]
+    pub fn add_MEDIA_TYPE(&mut self, MEDIA_TYPE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GDIStream::VT_MEDIA_TYPE, MEDIA_TYPE);
+    }
+
+    #[inline]
+    pub fn add_MIN_ZOOM(&mut self, MIN_ZOOM: u8) {
+        self.fbb_.push_slot::<u8>(GDIStream::VT_MIN_ZOOM, MIN_ZOOM, 255);
+    }
+
+    #[inline]
+    pub fn add_MAX_ZOOM(&mut self, MAX_ZOOM: u8) {
+        self.fbb_.push_slot::<u8>(GDIStream::VT_MAX_ZOOM, MAX_ZOOM, 255);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> GDIStreamBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        GDIStreamBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<GDIStream<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        self.fbb_.required(o, GDIStream::VT_URL,"URL");
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for GDIStream<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("GDIStream");
+        ds.field("URL", &self.URL());
+        ds.field("PROTOCOL", &self.PROTOCOL());
+        ds.field("TILE_MATRIX_SET", &self.TILE_MATRIX_SET());
+        ds.field("LAYER", &self.LAYER());
+        ds.field("MEDIA_TYPE", &self.MEDIA_TYPE());
+        ds.field("MIN_ZOOM", &self.MIN_ZOOM());
+        ds.field("MAX_ZOOM", &self.MAX_ZOOM());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct GDIStreamT {
+    pub URL: alloc::string::String,
+    pub PROTOCOL: gdiStreamProtocol,
+    pub TILE_MATRIX_SET: Option<alloc::string::String>,
+    pub LAYER: Option<alloc::string::String>,
+    pub MEDIA_TYPE: Option<alloc::string::String>,
+    pub MIN_ZOOM: u8,
+    pub MAX_ZOOM: u8,
+}
+
+impl Default for GDIStreamT {
+    fn default() -> Self {
+        Self {
+            URL: alloc::string::ToString::to_string(""),
+            PROTOCOL: gdiStreamProtocol::UNSPECIFIED,
+            TILE_MATRIX_SET: None,
+            LAYER: None,
+            MEDIA_TYPE: None,
+            MIN_ZOOM: 255,
+            MAX_ZOOM: 255,
+        }
+    }
+}
+
+impl GDIStreamT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<GDIStream<'b>> {
+        let URL = Some({
+            let x = &self.URL;
+            _fbb.create_string(x)
+        });
+        let PROTOCOL = self.PROTOCOL;
+        let TILE_MATRIX_SET = self.TILE_MATRIX_SET.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let LAYER = self.LAYER.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let MEDIA_TYPE = self.MEDIA_TYPE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let MIN_ZOOM = self.MIN_ZOOM;
+        let MAX_ZOOM = self.MAX_ZOOM;
+        GDIStream::create(_fbb, &GDIStreamArgs{
+            URL,
+            PROTOCOL,
+            TILE_MATRIX_SET,
+            LAYER,
+            MEDIA_TYPE,
+            MIN_ZOOM,
+            MAX_ZOOM,
+        })
+    }
+}
+
+pub enum GDIBoundingBoxOffset {}
+
+/// Geodetic bounding box, WGS-84 degrees. A box that is present states all
+/// four edges; when the extent is unknown, the whole table is absent.
+#[derive(Copy, Clone, PartialEq)]
+pub struct GDIBoundingBox<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for GDIBoundingBox<'a> {
+    type Inner = GDIBoundingBox<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> GDIBoundingBox<'a> {
+    pub const VT_WEST_DEG: ::flatbuffers::VOffsetT = 4;
+    pub const VT_SOUTH_DEG: ::flatbuffers::VOffsetT = 6;
+    pub const VT_EAST_DEG: ::flatbuffers::VOffsetT = 8;
+    pub const VT_NORTH_DEG: ::flatbuffers::VOffsetT = 10;
+    pub const VT_GLOBAL: ::flatbuffers::VOffsetT = 12;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        GDIBoundingBox { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args GDIBoundingBoxArgs
+    ) -> ::flatbuffers::WIPOffset<GDIBoundingBox<'bldr>> {
+        let mut builder = GDIBoundingBoxBuilder::new(_fbb);
+        builder.add_NORTH_DEG(args.NORTH_DEG);
+        builder.add_EAST_DEG(args.EAST_DEG);
+        builder.add_SOUTH_DEG(args.SOUTH_DEG);
+        builder.add_WEST_DEG(args.WEST_DEG);
+        builder.add_GLOBAL(args.GLOBAL);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> GDIBoundingBoxT {
+        let WEST_DEG = self.WEST_DEG();
+        let SOUTH_DEG = self.SOUTH_DEG();
+        let EAST_DEG = self.EAST_DEG();
+        let NORTH_DEG = self.NORTH_DEG();
+        let GLOBAL = self.GLOBAL();
+        GDIBoundingBoxT {
+            WEST_DEG,
+            SOUTH_DEG,
+            EAST_DEG,
+            NORTH_DEG,
+            GLOBAL,
+        }
+    }
+
+    /// West edge longitude, WGS-84 degrees east, -180 to 180. WEST_DEG greater
+    /// than EAST_DEG means the box crosses the antimeridian.
+    #[inline]
+    pub fn WEST_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(GDIBoundingBox::VT_WEST_DEG, Some(0.0)).unwrap()}
+    }
+
+    /// South edge geodetic latitude, WGS-84 degrees north, -90 to 90.
+    #[inline]
+    pub fn SOUTH_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(GDIBoundingBox::VT_SOUTH_DEG, Some(0.0)).unwrap()}
+    }
+
+    /// East edge longitude, WGS-84 degrees east, -180 to 180. Less than WEST_DEG
+    /// when the box crosses the antimeridian.
+    #[inline]
+    pub fn EAST_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(GDIBoundingBox::VT_EAST_DEG, Some(0.0)).unwrap()}
+    }
+
+    /// North edge geodetic latitude, WGS-84 degrees north, -90 to 90.
+    #[inline]
+    pub fn NORTH_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(GDIBoundingBox::VT_NORTH_DEG, Some(0.0)).unwrap()}
+    }
+
+    /// True when the imagery is stated to cover the whole globe. Never set
+    /// because the extent is unknown.
+    #[inline]
+    pub fn GLOBAL(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(GDIBoundingBox::VT_GLOBAL, Some(false)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for GDIBoundingBox<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<f64>("WEST_DEG", Self::VT_WEST_DEG, false)?
+            .visit_field::<f64>("SOUTH_DEG", Self::VT_SOUTH_DEG, false)?
+            .visit_field::<f64>("EAST_DEG", Self::VT_EAST_DEG, false)?
+            .visit_field::<f64>("NORTH_DEG", Self::VT_NORTH_DEG, false)?
+            .visit_field::<bool>("GLOBAL", Self::VT_GLOBAL, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct GDIBoundingBoxArgs {
+    pub WEST_DEG: f64,
+    pub SOUTH_DEG: f64,
+    pub EAST_DEG: f64,
+    pub NORTH_DEG: f64,
+    pub GLOBAL: bool,
+}
+
+impl<'a> Default for GDIBoundingBoxArgs {
+    #[inline]
+    fn default() -> Self {
+        GDIBoundingBoxArgs {
+            WEST_DEG: 0.0,
+            SOUTH_DEG: 0.0,
+            EAST_DEG: 0.0,
+            NORTH_DEG: 0.0,
+            GLOBAL: false,
+        }
+    }
+}
+
+pub struct GDIBoundingBoxBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> GDIBoundingBoxBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_WEST_DEG(&mut self, WEST_DEG: f64) {
+        self.fbb_.push_slot::<f64>(GDIBoundingBox::VT_WEST_DEG, WEST_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_SOUTH_DEG(&mut self, SOUTH_DEG: f64) {
+        self.fbb_.push_slot::<f64>(GDIBoundingBox::VT_SOUTH_DEG, SOUTH_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_EAST_DEG(&mut self, EAST_DEG: f64) {
+        self.fbb_.push_slot::<f64>(GDIBoundingBox::VT_EAST_DEG, EAST_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_NORTH_DEG(&mut self, NORTH_DEG: f64) {
+        self.fbb_.push_slot::<f64>(GDIBoundingBox::VT_NORTH_DEG, NORTH_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_GLOBAL(&mut self, GLOBAL: bool) {
+        self.fbb_.push_slot::<bool>(GDIBoundingBox::VT_GLOBAL, GLOBAL, false);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> GDIBoundingBoxBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        GDIBoundingBoxBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<GDIBoundingBox<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for GDIBoundingBox<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("GDIBoundingBox");
+        ds.field("WEST_DEG", &self.WEST_DEG());
+        ds.field("SOUTH_DEG", &self.SOUTH_DEG());
+        ds.field("EAST_DEG", &self.EAST_DEG());
+        ds.field("NORTH_DEG", &self.NORTH_DEG());
+        ds.field("GLOBAL", &self.GLOBAL());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct GDIBoundingBoxT {
+    pub WEST_DEG: f64,
+    pub SOUTH_DEG: f64,
+    pub EAST_DEG: f64,
+    pub NORTH_DEG: f64,
+    pub GLOBAL: bool,
+}
+
+impl Default for GDIBoundingBoxT {
+    fn default() -> Self {
+        Self {
+            WEST_DEG: 0.0,
+            SOUTH_DEG: 0.0,
+            EAST_DEG: 0.0,
+            NORTH_DEG: 0.0,
+            GLOBAL: false,
+        }
+    }
+}
+
+impl GDIBoundingBoxT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<GDIBoundingBox<'b>> {
+        let WEST_DEG = self.WEST_DEG;
+        let SOUTH_DEG = self.SOUTH_DEG;
+        let EAST_DEG = self.EAST_DEG;
+        let NORTH_DEG = self.NORTH_DEG;
+        let GLOBAL = self.GLOBAL;
+        GDIBoundingBox::create(_fbb, &GDIBoundingBoxArgs{
+            WEST_DEG,
+            SOUTH_DEG,
+            EAST_DEG,
+            NORTH_DEG,
+            GLOBAL,
+        })
+    }
+}
+
+pub enum GDIRingOffset {}
+
+/// One closed outline of the imaged area. The record does not mark holes.
+#[derive(Copy, Clone, PartialEq)]
+pub struct GDIRing<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for GDIRing<'a> {
+    type Inner = GDIRing<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> GDIRing<'a> {
+    pub const VT_LON_LAT_DEG: ::flatbuffers::VOffsetT = 4;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        GDIRing { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args GDIRingArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<GDIRing<'bldr>> {
+        let mut builder = GDIRingBuilder::new(_fbb);
+        if let Some(x) = args.LON_LAT_DEG { builder.add_LON_LAT_DEG(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> GDIRingT {
+        let LON_LAT_DEG = self.LON_LAT_DEG().map(|x| {
+            x.into_iter().collect()
+        });
+        GDIRingT {
+            LON_LAT_DEG,
+        }
+    }
+
+    /// Vertices as consecutive longitude, latitude pairs, WGS-84 degrees east
+    /// and north. The length is even. The last vertex joins the first.
+    #[inline]
+    pub fn LON_LAT_DEG(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(GDIRing::VT_LON_LAT_DEG, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for GDIRing<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("LON_LAT_DEG", Self::VT_LON_LAT_DEG, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct GDIRingArgs<'a> {
+    pub LON_LAT_DEG: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+}
+
+impl<'a> Default for GDIRingArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        GDIRingArgs {
+            LON_LAT_DEG: None,
+        }
+    }
+}
+
+pub struct GDIRingBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> GDIRingBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_LON_LAT_DEG(&mut self, LON_LAT_DEG: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GDIRing::VT_LON_LAT_DEG, LON_LAT_DEG);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> GDIRingBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        GDIRingBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<GDIRing<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for GDIRing<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("GDIRing");
+        ds.field("LON_LAT_DEG", &self.LON_LAT_DEG());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct GDIRingT {
+    pub LON_LAT_DEG: Option<alloc::vec::Vec<f64>>,
+}
+
+impl Default for GDIRingT {
+    fn default() -> Self {
+        Self {
+            LON_LAT_DEG: None,
+        }
+    }
+}
+
+impl GDIRingT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<GDIRing<'b>> {
+        let LON_LAT_DEG = self.LON_LAT_DEG.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        GDIRing::create(_fbb, &GDIRingArgs{
+            LON_LAT_DEG,
+        })
+    }
+}
+
 pub enum GDIOffset {}
 
 /// Ground Imagery
@@ -159,6 +1118,20 @@ impl<'a> GDI<'a> {
     pub const VT_TAGS: ::flatbuffers::VOffsetT = 38;
     pub const VT_KEYWORDS: ::flatbuffers::VOffsetT = 40;
     pub const VT_NOTES: ::flatbuffers::VOffsetT = 42;
+    pub const VT_STREAMS: ::flatbuffers::VOffsetT = 44;
+    pub const VT_PREVIEW_URL: ::flatbuffers::VOffsetT = 46;
+    pub const VT_BOUNDS: ::flatbuffers::VOffsetT = 48;
+    pub const VT_FOOTPRINT: ::flatbuffers::VOffsetT = 50;
+    pub const VT_VALID_FROM: ::flatbuffers::VOffsetT = 52;
+    pub const VT_VALID_UNTIL: ::flatbuffers::VOffsetT = 54;
+    pub const VT_PROVIDER_ID: ::flatbuffers::VOffsetT = 56;
+    pub const VT_PROVIDER_NAME: ::flatbuffers::VOffsetT = 58;
+    pub const VT_MODALITY: ::flatbuffers::VOffsetT = 60;
+    pub const VT_ATTRIBUTION: ::flatbuffers::VOffsetT = 62;
+    pub const VT_LICENSE: ::flatbuffers::VOffsetT = 64;
+    pub const VT_LICENSE_URL: ::flatbuffers::VOffsetT = 66;
+    pub const VT_CLOUD_COVER_PCT: ::flatbuffers::VOffsetT = 68;
+    pub const VT_GROUND_SAMPLE_DISTANCE_M: ::flatbuffers::VOffsetT = 70;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -171,7 +1144,20 @@ impl<'a> GDI<'a> {
         args: &'args GDIArgs<'args>
     ) -> ::flatbuffers::WIPOffset<GDI<'bldr>> {
         let mut builder = GDIBuilder::new(_fbb);
+        builder.add_GROUND_SAMPLE_DISTANCE_M(args.GROUND_SAMPLE_DISTANCE_M);
+        builder.add_CLOUD_COVER_PCT(args.CLOUD_COVER_PCT);
         builder.add_FILESIZE(args.FILESIZE);
+        if let Some(x) = args.LICENSE_URL { builder.add_LICENSE_URL(x); }
+        if let Some(x) = args.LICENSE { builder.add_LICENSE(x); }
+        if let Some(x) = args.ATTRIBUTION { builder.add_ATTRIBUTION(x); }
+        if let Some(x) = args.PROVIDER_NAME { builder.add_PROVIDER_NAME(x); }
+        if let Some(x) = args.PROVIDER_ID { builder.add_PROVIDER_ID(x); }
+        if let Some(x) = args.VALID_UNTIL { builder.add_VALID_UNTIL(x); }
+        if let Some(x) = args.VALID_FROM { builder.add_VALID_FROM(x); }
+        if let Some(x) = args.FOOTPRINT { builder.add_FOOTPRINT(x); }
+        if let Some(x) = args.BOUNDS { builder.add_BOUNDS(x); }
+        if let Some(x) = args.PREVIEW_URL { builder.add_PREVIEW_URL(x); }
+        if let Some(x) = args.STREAMS { builder.add_STREAMS(x); }
         if let Some(x) = args.NOTES { builder.add_NOTES(x); }
         if let Some(x) = args.KEYWORDS { builder.add_KEYWORDS(x); }
         if let Some(x) = args.TAGS { builder.add_TAGS(x); }
@@ -189,6 +1175,7 @@ impl<'a> GDI<'a> {
         if let Some(x) = args.ID_SENSOR { builder.add_ID_SENSOR(x); }
         if let Some(x) = args.ID { builder.add_ID(x); }
         builder.add_REGION_SRID(args.REGION_SRID);
+        builder.add_MODALITY(args.MODALITY);
         builder.add_REGION_NDIMS(args.REGION_NDIMS);
         builder.add_FORMAT(args.FORMAT);
         builder.finish()
@@ -247,6 +1234,42 @@ impl<'a> GDI<'a> {
         let NOTES = self.NOTES().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let STREAMS = self.STREAMS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let PREVIEW_URL = self.PREVIEW_URL().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let BOUNDS = self.BOUNDS().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let FOOTPRINT = self.FOOTPRINT().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let VALID_FROM = self.VALID_FROM().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let VALID_UNTIL = self.VALID_UNTIL().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let PROVIDER_ID = self.PROVIDER_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let PROVIDER_NAME = self.PROVIDER_NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let MODALITY = self.MODALITY();
+        let ATTRIBUTION = self.ATTRIBUTION().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let LICENSE = self.LICENSE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let LICENSE_URL = self.LICENSE_URL().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let CLOUD_COVER_PCT = self.CLOUD_COVER_PCT();
+        let GROUND_SAMPLE_DISTANCE_M = self.GROUND_SAMPLE_DISTANCE_M();
         GDIT {
             ID,
             ID_SENSOR,
@@ -268,6 +1291,20 @@ impl<'a> GDI<'a> {
             TAGS,
             KEYWORDS,
             NOTES,
+            STREAMS,
+            PREVIEW_URL,
+            BOUNDS,
+            FOOTPRINT,
+            VALID_FROM,
+            VALID_UNTIL,
+            PROVIDER_ID,
+            PROVIDER_NAME,
+            MODALITY,
+            ATTRIBUTION,
+            LICENSE,
+            LICENSE_URL,
+            CLOUD_COVER_PCT,
+            GROUND_SAMPLE_DISTANCE_M,
         }
     }
 
@@ -450,6 +1487,136 @@ impl<'a> GDI<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(GDI::VT_NOTES, None)}
     }
+
+    /// Addresses that serve this imagery. Absent means no stream is stated.
+    #[inline]
+    pub fn STREAMS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<GDIStream<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<GDIStream>>>>(GDI::VT_STREAMS, None)}
+    }
+
+    /// URL of a small preview or thumbnail image.
+    #[inline]
+    pub fn PREVIEW_URL(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(GDI::VT_PREVIEW_URL, None)}
+    }
+
+    /// Geodetic bounding box of the imagery. Absent means not stated, never
+    /// global and never 0, 0.
+    #[inline]
+    pub fn BOUNDS(&self) -> Option<GDIBoundingBox<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<GDIBoundingBox>>(GDI::VT_BOUNDS, None)}
+    }
+
+    /// Outline of the imaged area, one entry per ring. Absent means not stated.
+    #[inline]
+    pub fn FOOTPRINT(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<GDIRing<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<GDIRing>>>>(GDI::VT_FOOTPRINT, None)}
+    }
+
+    /// Start of the validity interval stated by the upstream provider (ISO 8601
+    /// UTC). Absent means not stated; never derived from IMAGE_TIME.
+    #[inline]
+    pub fn VALID_FROM(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(GDI::VT_VALID_FROM, None)}
+    }
+
+    /// End of the validity interval stated by the upstream provider (ISO 8601
+    /// UTC). Absent means not stated; never derived from IMAGE_TIME.
+    #[inline]
+    pub fn VALID_UNTIL(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(GDI::VT_VALID_UNTIL, None)}
+    }
+
+    /// Stable identifier of the imagery provider.
+    #[inline]
+    pub fn PROVIDER_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(GDI::VT_PROVIDER_ID, None)}
+    }
+
+    /// Display name of the imagery provider.
+    #[inline]
+    pub fn PROVIDER_NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(GDI::VT_PROVIDER_NAME, None)}
+    }
+
+    /// Sensing modality.
+    #[inline]
+    pub fn MODALITY(&self) -> gdiModality {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<gdiModality>(GDI::VT_MODALITY, Some(gdiModality::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Attribution text the provider requires, verbatim.
+    #[inline]
+    pub fn ATTRIBUTION(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(GDI::VT_ATTRIBUTION, None)}
+    }
+
+    /// Licence name or SPDX identifier as the provider states it. Absent means
+    /// unknown terms, never public domain.
+    #[inline]
+    pub fn LICENSE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(GDI::VT_LICENSE, None)}
+    }
+
+    /// URL of the licence text or terms of use.
+    #[inline]
+    pub fn LICENSE_URL(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(GDI::VT_LICENSE_URL, None)}
+    }
+
+    /// Cloud cover, percent, 0 to 100. 0 means cloud-free; NaN means not stated.
+    #[inline]
+    pub fn CLOUD_COVER_PCT(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(GDI::VT_CLOUD_COVER_PCT, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Ground sample distance, metres. NaN means not stated.
+    #[inline]
+    pub fn GROUND_SAMPLE_DISTANCE_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(GDI::VT_GROUND_SAMPLE_DISTANCE_M, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for GDI<'_> {
@@ -478,6 +1645,20 @@ impl ::flatbuffers::Verifiable for GDI<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("TAGS", Self::VT_TAGS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("KEYWORDS", Self::VT_KEYWORDS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NOTES", Self::VT_NOTES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<GDIStream>>>>("STREAMS", Self::VT_STREAMS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PREVIEW_URL", Self::VT_PREVIEW_URL, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<GDIBoundingBox>>("BOUNDS", Self::VT_BOUNDS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<GDIRing>>>>("FOOTPRINT", Self::VT_FOOTPRINT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("VALID_FROM", Self::VT_VALID_FROM, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("VALID_UNTIL", Self::VT_VALID_UNTIL, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PROVIDER_ID", Self::VT_PROVIDER_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PROVIDER_NAME", Self::VT_PROVIDER_NAME, false)?
+            .visit_field::<gdiModality>("MODALITY", Self::VT_MODALITY, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ATTRIBUTION", Self::VT_ATTRIBUTION, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("LICENSE", Self::VT_LICENSE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("LICENSE_URL", Self::VT_LICENSE_URL, false)?
+            .visit_field::<f64>("CLOUD_COVER_PCT", Self::VT_CLOUD_COVER_PCT, false)?
+            .visit_field::<f64>("GROUND_SAMPLE_DISTANCE_M", Self::VT_GROUND_SAMPLE_DISTANCE_M, false)?
             .finish();
         Ok(())
     }
@@ -504,6 +1685,20 @@ pub struct GDIArgs<'a> {
     pub TAGS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
     pub KEYWORDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
     pub NOTES: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub STREAMS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<GDIStream<'a>>>>>,
+    pub PREVIEW_URL: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub BOUNDS: Option<::flatbuffers::WIPOffset<GDIBoundingBox<'a>>>,
+    pub FOOTPRINT: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<GDIRing<'a>>>>>,
+    pub VALID_FROM: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub VALID_UNTIL: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PROVIDER_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PROVIDER_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub MODALITY: gdiModality,
+    pub ATTRIBUTION: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub LICENSE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub LICENSE_URL: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub CLOUD_COVER_PCT: f64,
+    pub GROUND_SAMPLE_DISTANCE_M: f64,
 }
 
 impl<'a> Default for GDIArgs<'a> {
@@ -530,6 +1725,20 @@ impl<'a> Default for GDIArgs<'a> {
             TAGS: None,
             KEYWORDS: None,
             NOTES: None,
+            STREAMS: None,
+            PREVIEW_URL: None,
+            BOUNDS: None,
+            FOOTPRINT: None,
+            VALID_FROM: None,
+            VALID_UNTIL: None,
+            PROVIDER_ID: None,
+            PROVIDER_NAME: None,
+            MODALITY: gdiModality::UNSPECIFIED,
+            ATTRIBUTION: None,
+            LICENSE: None,
+            LICENSE_URL: None,
+            CLOUD_COVER_PCT: f64::NAN,
+            GROUND_SAMPLE_DISTANCE_M: f64::NAN,
         }
     }
 }
@@ -641,6 +1850,76 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> GDIBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_STREAMS(&mut self, STREAMS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<GDIStream<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GDI::VT_STREAMS, STREAMS);
+    }
+
+    #[inline]
+    pub fn add_PREVIEW_URL(&mut self, PREVIEW_URL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GDI::VT_PREVIEW_URL, PREVIEW_URL);
+    }
+
+    #[inline]
+    pub fn add_BOUNDS(&mut self, BOUNDS: ::flatbuffers::WIPOffset<GDIBoundingBox<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<GDIBoundingBox>>(GDI::VT_BOUNDS, BOUNDS);
+    }
+
+    #[inline]
+    pub fn add_FOOTPRINT(&mut self, FOOTPRINT: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<GDIRing<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GDI::VT_FOOTPRINT, FOOTPRINT);
+    }
+
+    #[inline]
+    pub fn add_VALID_FROM(&mut self, VALID_FROM: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GDI::VT_VALID_FROM, VALID_FROM);
+    }
+
+    #[inline]
+    pub fn add_VALID_UNTIL(&mut self, VALID_UNTIL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GDI::VT_VALID_UNTIL, VALID_UNTIL);
+    }
+
+    #[inline]
+    pub fn add_PROVIDER_ID(&mut self, PROVIDER_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GDI::VT_PROVIDER_ID, PROVIDER_ID);
+    }
+
+    #[inline]
+    pub fn add_PROVIDER_NAME(&mut self, PROVIDER_NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GDI::VT_PROVIDER_NAME, PROVIDER_NAME);
+    }
+
+    #[inline]
+    pub fn add_MODALITY(&mut self, MODALITY: gdiModality) {
+        self.fbb_.push_slot::<gdiModality>(GDI::VT_MODALITY, MODALITY, gdiModality::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_ATTRIBUTION(&mut self, ATTRIBUTION: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GDI::VT_ATTRIBUTION, ATTRIBUTION);
+    }
+
+    #[inline]
+    pub fn add_LICENSE(&mut self, LICENSE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GDI::VT_LICENSE, LICENSE);
+    }
+
+    #[inline]
+    pub fn add_LICENSE_URL(&mut self, LICENSE_URL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GDI::VT_LICENSE_URL, LICENSE_URL);
+    }
+
+    #[inline]
+    pub fn add_CLOUD_COVER_PCT(&mut self, CLOUD_COVER_PCT: f64) {
+        self.fbb_.push_slot::<f64>(GDI::VT_CLOUD_COVER_PCT, CLOUD_COVER_PCT, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_GROUND_SAMPLE_DISTANCE_M(&mut self, GROUND_SAMPLE_DISTANCE_M: f64) {
+        self.fbb_.push_slot::<f64>(GDI::VT_GROUND_SAMPLE_DISTANCE_M, GROUND_SAMPLE_DISTANCE_M, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> GDIBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         GDIBuilder {
@@ -679,6 +1958,20 @@ impl ::core::fmt::Debug for GDI<'_> {
         ds.field("TAGS", &self.TAGS());
         ds.field("KEYWORDS", &self.KEYWORDS());
         ds.field("NOTES", &self.NOTES());
+        ds.field("STREAMS", &self.STREAMS());
+        ds.field("PREVIEW_URL", &self.PREVIEW_URL());
+        ds.field("BOUNDS", &self.BOUNDS());
+        ds.field("FOOTPRINT", &self.FOOTPRINT());
+        ds.field("VALID_FROM", &self.VALID_FROM());
+        ds.field("VALID_UNTIL", &self.VALID_UNTIL());
+        ds.field("PROVIDER_ID", &self.PROVIDER_ID());
+        ds.field("PROVIDER_NAME", &self.PROVIDER_NAME());
+        ds.field("MODALITY", &self.MODALITY());
+        ds.field("ATTRIBUTION", &self.ATTRIBUTION());
+        ds.field("LICENSE", &self.LICENSE());
+        ds.field("LICENSE_URL", &self.LICENSE_URL());
+        ds.field("CLOUD_COVER_PCT", &self.CLOUD_COVER_PCT());
+        ds.field("GROUND_SAMPLE_DISTANCE_M", &self.GROUND_SAMPLE_DISTANCE_M());
         ds.finish()
     }
 }
@@ -706,6 +1999,20 @@ pub struct GDIT {
     pub TAGS: Option<alloc::vec::Vec<alloc::string::String>>,
     pub KEYWORDS: Option<alloc::vec::Vec<alloc::string::String>>,
     pub NOTES: Option<alloc::string::String>,
+    pub STREAMS: Option<alloc::vec::Vec<GDIStreamT>>,
+    pub PREVIEW_URL: Option<alloc::string::String>,
+    pub BOUNDS: Option<alloc::boxed::Box<GDIBoundingBoxT>>,
+    pub FOOTPRINT: Option<alloc::vec::Vec<GDIRingT>>,
+    pub VALID_FROM: Option<alloc::string::String>,
+    pub VALID_UNTIL: Option<alloc::string::String>,
+    pub PROVIDER_ID: Option<alloc::string::String>,
+    pub PROVIDER_NAME: Option<alloc::string::String>,
+    pub MODALITY: gdiModality,
+    pub ATTRIBUTION: Option<alloc::string::String>,
+    pub LICENSE: Option<alloc::string::String>,
+    pub LICENSE_URL: Option<alloc::string::String>,
+    pub CLOUD_COVER_PCT: f64,
+    pub GROUND_SAMPLE_DISTANCE_M: f64,
 }
 
 impl Default for GDIT {
@@ -731,6 +2038,20 @@ impl Default for GDIT {
             TAGS: None,
             KEYWORDS: None,
             NOTES: None,
+            STREAMS: None,
+            PREVIEW_URL: None,
+            BOUNDS: None,
+            FOOTPRINT: None,
+            VALID_FROM: None,
+            VALID_UNTIL: None,
+            PROVIDER_ID: None,
+            PROVIDER_NAME: None,
+            MODALITY: gdiModality::UNSPECIFIED,
+            ATTRIBUTION: None,
+            LICENSE: None,
+            LICENSE_URL: None,
+            CLOUD_COVER_PCT: f64::NAN,
+            GROUND_SAMPLE_DISTANCE_M: f64::NAN,
         }
     }
 }
@@ -792,6 +2113,42 @@ impl GDIT {
         let NOTES = self.NOTES.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let STREAMS = self.STREAMS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let PREVIEW_URL = self.PREVIEW_URL.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let BOUNDS = self.BOUNDS.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let FOOTPRINT = self.FOOTPRINT.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let VALID_FROM = self.VALID_FROM.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let VALID_UNTIL = self.VALID_UNTIL.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let PROVIDER_ID = self.PROVIDER_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let PROVIDER_NAME = self.PROVIDER_NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let MODALITY = self.MODALITY;
+        let ATTRIBUTION = self.ATTRIBUTION.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let LICENSE = self.LICENSE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let LICENSE_URL = self.LICENSE_URL.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let CLOUD_COVER_PCT = self.CLOUD_COVER_PCT;
+        let GROUND_SAMPLE_DISTANCE_M = self.GROUND_SAMPLE_DISTANCE_M;
         GDI::create(_fbb, &GDIArgs{
             ID,
             ID_SENSOR,
@@ -813,6 +2170,20 @@ impl GDIT {
             TAGS,
             KEYWORDS,
             NOTES,
+            STREAMS,
+            PREVIEW_URL,
+            BOUNDS,
+            FOOTPRINT,
+            VALID_FROM,
+            VALID_UNTIL,
+            PROVIDER_ID,
+            PROVIDER_NAME,
+            MODALITY,
+            ATTRIBUTION,
+            LICENSE,
+            LICENSE_URL,
+            CLOUD_COVER_PCT,
+            GROUND_SAMPLE_DISTANCE_M,
         })
     }
 }

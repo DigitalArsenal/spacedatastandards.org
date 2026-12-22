@@ -142,6 +142,91 @@ public final class GDI extends com.google.flatbuffers.Table {
   public String NOTES() { int o = __offset(42); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer NOTESAsByteBuffer() { return __vector_as_bytebuffer(42, 1); }
   public ByteBuffer NOTESInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 42, 1); }
+  /**
+   * Addresses that serve this imagery. Absent means no stream is stated.
+   */
+  public GDIStream STREAMS(int j) { return STREAMS(new GDIStream(), j); }
+  public GDIStream STREAMS(GDIStream obj, int j) { int o = __offset(44); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int STREAMSLength() { int o = __offset(44); return o != 0 ? __vector_len(o) : 0; }
+  public GDIStream.Vector streamsVector() { return streamsVector(new GDIStream.Vector()); }
+  public GDIStream.Vector streamsVector(GDIStream.Vector obj) { int o = __offset(44); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * URL of a small preview or thumbnail image.
+   */
+  public String PREVIEW_URL() { int o = __offset(46); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer PREVIEW_URLAsByteBuffer() { return __vector_as_bytebuffer(46, 1); }
+  public ByteBuffer PREVIEW_URLInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 46, 1); }
+  /**
+   * Geodetic bounding box of the imagery. Absent means not stated, never
+   * global and never 0, 0.
+   */
+  public GDIBoundingBox BOUNDS() { return BOUNDS(new GDIBoundingBox()); }
+  public GDIBoundingBox BOUNDS(GDIBoundingBox obj) { int o = __offset(48); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Outline of the imaged area, one entry per ring. Absent means not stated.
+   */
+  public GDIRing FOOTPRINT(int j) { return FOOTPRINT(new GDIRing(), j); }
+  public GDIRing FOOTPRINT(GDIRing obj, int j) { int o = __offset(50); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int FOOTPRINTLength() { int o = __offset(50); return o != 0 ? __vector_len(o) : 0; }
+  public GDIRing.Vector footprintVector() { return footprintVector(new GDIRing.Vector()); }
+  public GDIRing.Vector footprintVector(GDIRing.Vector obj) { int o = __offset(50); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Start of the validity interval stated by the upstream provider (ISO 8601
+   * UTC). Absent means not stated; never derived from IMAGE_TIME.
+   */
+  public String VALID_FROM() { int o = __offset(52); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer VALID_FROMAsByteBuffer() { return __vector_as_bytebuffer(52, 1); }
+  public ByteBuffer VALID_FROMInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 52, 1); }
+  /**
+   * End of the validity interval stated by the upstream provider (ISO 8601
+   * UTC). Absent means not stated; never derived from IMAGE_TIME.
+   */
+  public String VALID_UNTIL() { int o = __offset(54); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer VALID_UNTILAsByteBuffer() { return __vector_as_bytebuffer(54, 1); }
+  public ByteBuffer VALID_UNTILInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 54, 1); }
+  /**
+   * Stable identifier of the imagery provider.
+   */
+  public String PROVIDER_ID() { int o = __offset(56); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer PROVIDER_IDAsByteBuffer() { return __vector_as_bytebuffer(56, 1); }
+  public ByteBuffer PROVIDER_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 56, 1); }
+  /**
+   * Display name of the imagery provider.
+   */
+  public String PROVIDER_NAME() { int o = __offset(58); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer PROVIDER_NAMEAsByteBuffer() { return __vector_as_bytebuffer(58, 1); }
+  public ByteBuffer PROVIDER_NAMEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 58, 1); }
+  /**
+   * Sensing modality.
+   */
+  public byte MODALITY() { int o = __offset(60); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Attribution text the provider requires, verbatim.
+   */
+  public String ATTRIBUTION() { int o = __offset(62); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer ATTRIBUTIONAsByteBuffer() { return __vector_as_bytebuffer(62, 1); }
+  public ByteBuffer ATTRIBUTIONInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 62, 1); }
+  /**
+   * Licence name or SPDX identifier as the provider states it. Absent means
+   * unknown terms, never public domain.
+   */
+  public String LICENSE() { int o = __offset(64); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer LICENSEAsByteBuffer() { return __vector_as_bytebuffer(64, 1); }
+  public ByteBuffer LICENSEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 64, 1); }
+  /**
+   * URL of the licence text or terms of use.
+   */
+  public String LICENSE_URL() { int o = __offset(66); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer LICENSE_URLAsByteBuffer() { return __vector_as_bytebuffer(66, 1); }
+  public ByteBuffer LICENSE_URLInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 66, 1); }
+  /**
+   * Cloud cover, percent, 0 to 100. 0 means cloud-free; NaN means not stated.
+   */
+  public double CLOUD_COVER_PCT() { int o = __offset(68); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Ground sample distance, metres. NaN means not stated.
+   */
+  public double GROUND_SAMPLE_DISTANCE_M() { int o = __offset(70); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
   public static int createGDI(FlatBufferBuilder builder,
       int IDOffset,
@@ -163,9 +248,36 @@ public final class GDI extends com.google.flatbuffers.Table {
       int TRANSACTION_IDOffset,
       int TAGSOffset,
       int KEYWORDSOffset,
-      int NOTESOffset) {
-    builder.startTable(20);
+      int NOTESOffset,
+      int STREAMSOffset,
+      int PREVIEW_URLOffset,
+      int BOUNDSOffset,
+      int FOOTPRINTOffset,
+      int VALID_FROMOffset,
+      int VALID_UNTILOffset,
+      int PROVIDER_IDOffset,
+      int PROVIDER_NAMEOffset,
+      byte MODALITY,
+      int ATTRIBUTIONOffset,
+      int LICENSEOffset,
+      int LICENSE_URLOffset,
+      double CLOUD_COVER_PCT,
+      double GROUND_SAMPLE_DISTANCE_M) {
+    builder.startTable(34);
+    GDI.addGroundSampleDistanceM(builder, GROUND_SAMPLE_DISTANCE_M);
+    GDI.addCloudCoverPct(builder, CLOUD_COVER_PCT);
     GDI.addFilesize(builder, FILESIZE);
+    GDI.addLicenseUrl(builder, LICENSE_URLOffset);
+    GDI.addLicense(builder, LICENSEOffset);
+    GDI.addAttribution(builder, ATTRIBUTIONOffset);
+    GDI.addProviderName(builder, PROVIDER_NAMEOffset);
+    GDI.addProviderId(builder, PROVIDER_IDOffset);
+    GDI.addValidUntil(builder, VALID_UNTILOffset);
+    GDI.addValidFrom(builder, VALID_FROMOffset);
+    GDI.addFootprint(builder, FOOTPRINTOffset);
+    GDI.addBounds(builder, BOUNDSOffset);
+    GDI.addPreviewUrl(builder, PREVIEW_URLOffset);
+    GDI.addStreams(builder, STREAMSOffset);
     GDI.addNotes(builder, NOTESOffset);
     GDI.addKeywords(builder, KEYWORDSOffset);
     GDI.addTags(builder, TAGSOffset);
@@ -183,12 +295,13 @@ public final class GDI extends com.google.flatbuffers.Table {
     GDI.addIdSensor(builder, ID_SENSOROffset);
     GDI.addId(builder, IDOffset);
     GDI.addRegionSrid(builder, REGION_SRID);
+    GDI.addModality(builder, MODALITY);
     GDI.addRegionNdims(builder, REGION_NDIMS);
     GDI.addFormat(builder, FORMAT);
     return GDI.endGDI(builder);
   }
 
-  public static void startGDI(FlatBufferBuilder builder) { builder.startTable(20); }
+  public static void startGDI(FlatBufferBuilder builder) { builder.startTable(34); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addIdSensor(FlatBufferBuilder builder, int ID_SENSOROffset) { builder.addOffset(1, ID_SENSOROffset, 0); }
   public static void addOrigSensorId(FlatBufferBuilder builder, int ORIG_SENSOR_IDOffset) { builder.addOffset(2, ORIG_SENSOR_IDOffset, 0); }
@@ -213,6 +326,24 @@ public final class GDI extends com.google.flatbuffers.Table {
   public static int createKeywordsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startKeywordsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addNotes(FlatBufferBuilder builder, int NOTESOffset) { builder.addOffset(19, NOTESOffset, 0); }
+  public static void addStreams(FlatBufferBuilder builder, int STREAMSOffset) { builder.addOffset(20, STREAMSOffset, 0); }
+  public static int createStreamsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startStreamsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addPreviewUrl(FlatBufferBuilder builder, int PREVIEW_URLOffset) { builder.addOffset(21, PREVIEW_URLOffset, 0); }
+  public static void addBounds(FlatBufferBuilder builder, int BOUNDSOffset) { builder.addOffset(22, BOUNDSOffset, 0); }
+  public static void addFootprint(FlatBufferBuilder builder, int FOOTPRINTOffset) { builder.addOffset(23, FOOTPRINTOffset, 0); }
+  public static int createFootprintVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startFootprintVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addValidFrom(FlatBufferBuilder builder, int VALID_FROMOffset) { builder.addOffset(24, VALID_FROMOffset, 0); }
+  public static void addValidUntil(FlatBufferBuilder builder, int VALID_UNTILOffset) { builder.addOffset(25, VALID_UNTILOffset, 0); }
+  public static void addProviderId(FlatBufferBuilder builder, int PROVIDER_IDOffset) { builder.addOffset(26, PROVIDER_IDOffset, 0); }
+  public static void addProviderName(FlatBufferBuilder builder, int PROVIDER_NAMEOffset) { builder.addOffset(27, PROVIDER_NAMEOffset, 0); }
+  public static void addModality(FlatBufferBuilder builder, byte MODALITY) { builder.addByte(28, MODALITY, 0); }
+  public static void addAttribution(FlatBufferBuilder builder, int ATTRIBUTIONOffset) { builder.addOffset(29, ATTRIBUTIONOffset, 0); }
+  public static void addLicense(FlatBufferBuilder builder, int LICENSEOffset) { builder.addOffset(30, LICENSEOffset, 0); }
+  public static void addLicenseUrl(FlatBufferBuilder builder, int LICENSE_URLOffset) { builder.addOffset(31, LICENSE_URLOffset, 0); }
+  public static void addCloudCoverPct(FlatBufferBuilder builder, double CLOUD_COVER_PCT) { builder.addDouble(32, CLOUD_COVER_PCT, Double.NaN); }
+  public static void addGroundSampleDistanceM(FlatBufferBuilder builder, double GROUND_SAMPLE_DISTANCE_M) { builder.addDouble(33, GROUND_SAMPLE_DISTANCE_M, Double.NaN); }
   public static int endGDI(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

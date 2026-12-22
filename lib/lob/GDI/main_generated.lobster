@@ -11,7 +11,183 @@ enum imageFormat:
     imageFormat_GEOTIFF = 6
     imageFormat_OTHER = 7
 
+/// Sensing modality of the imagery, as the provider states it.
+enum gdiModality:
+    /// Modality not stated.
+    gdiModality_UNSPECIFIED = 0
+    /// Visible-light imagery, panchromatic or true colour.
+    gdiModality_OPTICAL = 1
+    /// Synthetic aperture radar.
+    gdiModality_SAR = 2
+    /// Infrared imagery, including thermal.
+    gdiModality_INFRARED = 3
+    /// Several discrete spectral bands.
+    gdiModality_MULTISPECTRAL = 4
+    /// Many narrow contiguous spectral bands.
+    gdiModality_HYPERSPECTRAL = 5
+    /// A stated modality that no other member names.
+    gdiModality_OTHER = 6
+
+/// How a client requests imagery from GDIStream.URL.
+enum gdiStreamProtocol:
+    /// Protocol not stated. A client must not guess it from the URL.
+    gdiStreamProtocol_UNSPECIFIED = 0
+    /// XYZ tile template; rows count south from the north edge.
+    gdiStreamProtocol_XYZ = 1
+    /// Tile Map Service; rows count north from the south edge.
+    gdiStreamProtocol_TMS = 2
+    /// OGC Web Map Tile Service.
+    gdiStreamProtocol_WMTS = 3
+    /// OGC Web Map Service.
+    gdiStreamProtocol_WMS = 4
+    /// ArcGIS REST MapServer.
+    gdiStreamProtocol_ARCGIS_MAPSERVER = 5
+    /// ArcGIS REST ImageServer.
+    gdiStreamProtocol_ARCGIS_IMAGESERVER = 6
+    /// Cloud Optimized GeoTIFF read by HTTP range requests.
+    gdiStreamProtocol_COG = 7
+    /// One whole image at the URL, not tiled.
+    gdiStreamProtocol_SINGLE_IMAGE = 8
+
+class GDIStream
+
+class GDIBoundingBox
+
+class GDIRing
+
 class GDI
+
+/// One address that serves the imagery, and how to request it.
+class GDIStream : flatbuffers.handle
+    /// Service endpoint, tile URL template or file URL, as the protocol requires.
+    def URL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Protocol spoken at URL.
+    def PROTOCOL() -> gdiStreamProtocol:
+        return gdiStreamProtocol(flatbuffers.field_int8(buf_, pos_, 6, 0))
+    /// Tile matrix set identifier, verbatim from the service, e.g.
+    /// GoogleMapsCompatible. Absent means not stated.
+    def TILE_MATRIX_SET() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    /// Layer identifier, verbatim from the service. Absent means not stated.
+    def LAYER() -> string:
+        return flatbuffers.field_string(buf_, pos_, 10)
+    /// Media type of the served images, e.g. image/png. Absent means not stated.
+    def MEDIA_TYPE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 12)
+    /// Lowest zoom level served. 0 is a real level; 255 means not stated.
+    def MIN_ZOOM() -> int:
+        return flatbuffers.field_uint8(buf_, pos_, 14, 255)
+    /// Highest zoom level served. 0 is a real level; 255 means not stated.
+    def MAX_ZOOM() -> int:
+        return flatbuffers.field_uint8(buf_, pos_, 16, 255)
+
+def GetRootAsGDIStream(buf:string): return GDIStream { buf, flatbuffers.indirect(buf, 0) }
+
+struct GDIStreamBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(7)
+        return this
+    def add_URL(URL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, URL)
+        return this
+    def add_PROTOCOL(PROTOCOL:gdiStreamProtocol):
+        b_.PrependInt8Slot(1, PROTOCOL, 0)
+        return this
+    def add_TILE_MATRIX_SET(TILE_MATRIX_SET:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, TILE_MATRIX_SET)
+        return this
+    def add_LAYER(LAYER:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, LAYER)
+        return this
+    def add_MEDIA_TYPE(MEDIA_TYPE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, MEDIA_TYPE)
+        return this
+    def add_MIN_ZOOM(MIN_ZOOM:int):
+        b_.PrependUint8Slot(5, MIN_ZOOM, 255)
+        return this
+    def add_MAX_ZOOM(MAX_ZOOM:int):
+        b_.PrependUint8Slot(6, MAX_ZOOM, 255)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Geodetic bounding box, WGS-84 degrees. A box that is present states all
+/// four edges; when the extent is unknown, the whole table is absent.
+class GDIBoundingBox : flatbuffers.handle
+    /// West edge longitude, WGS-84 degrees east, -180 to 180. WEST_DEG greater
+    /// than EAST_DEG means the box crosses the antimeridian.
+    def WEST_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 4, 0.0)
+    /// South edge geodetic latitude, WGS-84 degrees north, -90 to 90.
+    def SOUTH_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, 0.0)
+    /// East edge longitude, WGS-84 degrees east, -180 to 180. Less than WEST_DEG
+    /// when the box crosses the antimeridian.
+    def EAST_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, 0.0)
+    /// North edge geodetic latitude, WGS-84 degrees north, -90 to 90.
+    def NORTH_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, 0.0)
+    /// True when the imagery is stated to cover the whole globe. Never set
+    /// because the extent is unknown.
+    def GLOBAL() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 12, 0))
+
+def GetRootAsGDIBoundingBox(buf:string): return GDIBoundingBox { buf, flatbuffers.indirect(buf, 0) }
+
+struct GDIBoundingBoxBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(5)
+        return this
+    def add_WEST_DEG(WEST_DEG:float):
+        b_.PrependFloat64Slot(0, WEST_DEG, 0.0)
+        return this
+    def add_SOUTH_DEG(SOUTH_DEG:float):
+        b_.PrependFloat64Slot(1, SOUTH_DEG, 0.0)
+        return this
+    def add_EAST_DEG(EAST_DEG:float):
+        b_.PrependFloat64Slot(2, EAST_DEG, 0.0)
+        return this
+    def add_NORTH_DEG(NORTH_DEG:float):
+        b_.PrependFloat64Slot(3, NORTH_DEG, 0.0)
+        return this
+    def add_GLOBAL(GLOBAL:bool):
+        b_.PrependBoolSlot(4, GLOBAL, 0)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// One closed outline of the imaged area. The record does not mark holes.
+class GDIRing : flatbuffers.handle
+    /// Vertices as consecutive longitude, latitude pairs, WGS-84 degrees east
+    /// and north. The length is even. The last vertex joins the first.
+    def LON_LAT_DEG(i:int) -> float:
+        return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 4) + i * 8)
+    def LON_LAT_DEG_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 4)
+
+def GetRootAsGDIRing(buf:string): return GDIRing { buf, flatbuffers.indirect(buf, 0) }
+
+struct GDIRingBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(1)
+        return this
+    def add_LON_LAT_DEG(LON_LAT_DEG:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, LON_LAT_DEG)
+        return this
+    def end():
+        return b_.EndObject()
+
+def GDIRingStartLONLATDEGVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(8, n_, 8)
+def GDIRingCreateLONLATDEGVector(b_:flatbuffers.builder, v_:[float]):
+    b_.StartVector(8, v_.length, 8)
+    reverse(v_) e_: b_.PrependFloat64(e_)
+    return b_.EndVector(v_.length)
 
 /// Ground Imagery
 class GDI : flatbuffers.handle
@@ -79,13 +255,64 @@ class GDI : flatbuffers.handle
     /// Notes
     def NOTES() -> string:
         return flatbuffers.field_string(buf_, pos_, 42)
+    /// Addresses that serve this imagery. Absent means no stream is stated.
+    def STREAMS(i:int) -> GDIStream:
+        return GDIStream { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 44) + i * 4) }
+    def STREAMS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 44)
+    /// URL of a small preview or thumbnail image.
+    def PREVIEW_URL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 46)
+    /// Geodetic bounding box of the imagery. Absent means not stated, never
+    /// global and never 0, 0.
+    def BOUNDS() -> GDIBoundingBox?:
+        let o = flatbuffers.field_table(buf_, pos_, 48)
+        return if o: GDIBoundingBox { buf_, o } else: nil
+    /// Outline of the imaged area, one entry per ring. Absent means not stated.
+    def FOOTPRINT(i:int) -> GDIRing:
+        return GDIRing { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 50) + i * 4) }
+    def FOOTPRINT_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 50)
+    /// Start of the validity interval stated by the upstream provider (ISO 8601
+    /// UTC). Absent means not stated; never derived from IMAGE_TIME.
+    def VALID_FROM() -> string:
+        return flatbuffers.field_string(buf_, pos_, 52)
+    /// End of the validity interval stated by the upstream provider (ISO 8601
+    /// UTC). Absent means not stated; never derived from IMAGE_TIME.
+    def VALID_UNTIL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 54)
+    /// Stable identifier of the imagery provider.
+    def PROVIDER_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 56)
+    /// Display name of the imagery provider.
+    def PROVIDER_NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 58)
+    /// Sensing modality.
+    def MODALITY() -> gdiModality:
+        return gdiModality(flatbuffers.field_int8(buf_, pos_, 60, 0))
+    /// Attribution text the provider requires, verbatim.
+    def ATTRIBUTION() -> string:
+        return flatbuffers.field_string(buf_, pos_, 62)
+    /// Licence name or SPDX identifier as the provider states it. Absent means
+    /// unknown terms, never public domain.
+    def LICENSE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 64)
+    /// URL of the licence text or terms of use.
+    def LICENSE_URL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 66)
+    /// Cloud cover, percent, 0 to 100. 0 means cloud-free; NaN means not stated.
+    def CLOUD_COVER_PCT() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 68, nan)
+    /// Ground sample distance, metres. NaN means not stated.
+    def GROUND_SAMPLE_DISTANCE_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 70, nan)
 
 def GetRootAsGDI(buf:string): return GDI { buf, flatbuffers.indirect(buf, 0) }
 
 struct GDIBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(20)
+        b_.StartObject(34)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -147,6 +374,48 @@ struct GDIBuilder:
     def add_NOTES(NOTES:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(19, NOTES)
         return this
+    def add_STREAMS(STREAMS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(20, STREAMS)
+        return this
+    def add_PREVIEW_URL(PREVIEW_URL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(21, PREVIEW_URL)
+        return this
+    def add_BOUNDS(BOUNDS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(22, BOUNDS)
+        return this
+    def add_FOOTPRINT(FOOTPRINT:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(23, FOOTPRINT)
+        return this
+    def add_VALID_FROM(VALID_FROM:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(24, VALID_FROM)
+        return this
+    def add_VALID_UNTIL(VALID_UNTIL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(25, VALID_UNTIL)
+        return this
+    def add_PROVIDER_ID(PROVIDER_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(26, PROVIDER_ID)
+        return this
+    def add_PROVIDER_NAME(PROVIDER_NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(27, PROVIDER_NAME)
+        return this
+    def add_MODALITY(MODALITY:gdiModality):
+        b_.PrependInt8Slot(28, MODALITY, 0)
+        return this
+    def add_ATTRIBUTION(ATTRIBUTION:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(29, ATTRIBUTION)
+        return this
+    def add_LICENSE(LICENSE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(30, LICENSE)
+        return this
+    def add_LICENSE_URL(LICENSE_URL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(31, LICENSE_URL)
+        return this
+    def add_CLOUD_COVER_PCT(CLOUD_COVER_PCT:float):
+        b_.PrependFloat64Slot(32, CLOUD_COVER_PCT, nan)
+        return this
+    def add_GROUND_SAMPLE_DISTANCE_M(GROUND_SAMPLE_DISTANCE_M:float):
+        b_.PrependFloat64Slot(33, GROUND_SAMPLE_DISTANCE_M, nan)
+        return this
     def end():
         return b_.EndObject()
 
@@ -160,6 +429,20 @@ def GDICreateTAGSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
 def GDIStartKEYWORDSVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def GDICreateKEYWORDSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def GDIStartSTREAMSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def GDICreateSTREAMSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def GDIStartFOOTPRINTVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def GDICreateFOOTPRINTVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

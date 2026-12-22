@@ -3,4 +3,9 @@
 /* eslint-disable @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any, @typescript-eslint/no-non-null-assertion */
 
 export * from './GDI.js';
+export * from './GDIBoundingBox.js';
+export * from './gdiModality.js';
+export * from './GDIRing.js';
+export * from './GDIStream.js';
+export * from './gdiStreamProtocol.js';
 export * from './imageFormat.js';

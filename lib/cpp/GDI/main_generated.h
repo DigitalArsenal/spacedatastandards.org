@@ -13,6 +13,15 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
               FLATBUFFERS_VERSION_REVISION == 19,
              "Non-compatible flatbuffers version included");
 
+struct GDIStream;
+struct GDIStreamBuilder;
+
+struct GDIBoundingBox;
+struct GDIBoundingBoxBuilder;
+
+struct GDIRing;
+struct GDIRingBuilder;
+
 struct GDI;
 struct GDIBuilder;
 
@@ -64,6 +73,407 @@ inline const char *EnumNameimageFormat(imageFormat e) {
   return EnumNamesimageFormat()[index];
 }
 
+/// Sensing modality of the imagery, as the provider states it.
+enum gdiModality : int8_t {
+  /// Modality not stated.
+  gdiModality_UNSPECIFIED = 0,
+  /// Visible-light imagery, panchromatic or true colour.
+  gdiModality_OPTICAL = 1,
+  /// Synthetic aperture radar.
+  gdiModality_SAR = 2,
+  /// Infrared imagery, including thermal.
+  gdiModality_INFRARED = 3,
+  /// Several discrete spectral bands.
+  gdiModality_MULTISPECTRAL = 4,
+  /// Many narrow contiguous spectral bands.
+  gdiModality_HYPERSPECTRAL = 5,
+  /// A stated modality that no other member names.
+  gdiModality_OTHER = 6,
+  gdiModality_MIN = gdiModality_UNSPECIFIED,
+  gdiModality_MAX = gdiModality_OTHER
+};
+
+inline const gdiModality (&EnumValuesgdiModality())[7] {
+  static const gdiModality values[] = {
+    gdiModality_UNSPECIFIED,
+    gdiModality_OPTICAL,
+    gdiModality_SAR,
+    gdiModality_INFRARED,
+    gdiModality_MULTISPECTRAL,
+    gdiModality_HYPERSPECTRAL,
+    gdiModality_OTHER
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesgdiModality() {
+  static const char * const names[8] = {
+    "UNSPECIFIED",
+    "OPTICAL",
+    "SAR",
+    "INFRARED",
+    "MULTISPECTRAL",
+    "HYPERSPECTRAL",
+    "OTHER",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamegdiModality(gdiModality e) {
+  if (::flatbuffers::IsOutRange(e, gdiModality_UNSPECIFIED, gdiModality_OTHER)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesgdiModality()[index];
+}
+
+/// How a client requests imagery from GDIStream.URL.
+enum gdiStreamProtocol : int8_t {
+  /// Protocol not stated. A client must not guess it from the URL.
+  gdiStreamProtocol_UNSPECIFIED = 0,
+  /// XYZ tile template; rows count south from the north edge.
+  gdiStreamProtocol_XYZ = 1,
+  /// Tile Map Service; rows count north from the south edge.
+  gdiStreamProtocol_TMS = 2,
+  /// OGC Web Map Tile Service.
+  gdiStreamProtocol_WMTS = 3,
+  /// OGC Web Map Service.
+  gdiStreamProtocol_WMS = 4,
+  /// ArcGIS REST MapServer.
+  gdiStreamProtocol_ARCGIS_MAPSERVER = 5,
+  /// ArcGIS REST ImageServer.
+  gdiStreamProtocol_ARCGIS_IMAGESERVER = 6,
+  /// Cloud Optimized GeoTIFF read by HTTP range requests.
+  gdiStreamProtocol_COG = 7,
+  /// One whole image at the URL, not tiled.
+  gdiStreamProtocol_SINGLE_IMAGE = 8,
+  gdiStreamProtocol_MIN = gdiStreamProtocol_UNSPECIFIED,
+  gdiStreamProtocol_MAX = gdiStreamProtocol_SINGLE_IMAGE
+};
+
+inline const gdiStreamProtocol (&EnumValuesgdiStreamProtocol())[9] {
+  static const gdiStreamProtocol values[] = {
+    gdiStreamProtocol_UNSPECIFIED,
+    gdiStreamProtocol_XYZ,
+    gdiStreamProtocol_TMS,
+    gdiStreamProtocol_WMTS,
+    gdiStreamProtocol_WMS,
+    gdiStreamProtocol_ARCGIS_MAPSERVER,
+    gdiStreamProtocol_ARCGIS_IMAGESERVER,
+    gdiStreamProtocol_COG,
+    gdiStreamProtocol_SINGLE_IMAGE
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesgdiStreamProtocol() {
+  static const char * const names[10] = {
+    "UNSPECIFIED",
+    "XYZ",
+    "TMS",
+    "WMTS",
+    "WMS",
+    "ARCGIS_MAPSERVER",
+    "ARCGIS_IMAGESERVER",
+    "COG",
+    "SINGLE_IMAGE",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamegdiStreamProtocol(gdiStreamProtocol e) {
+  if (::flatbuffers::IsOutRange(e, gdiStreamProtocol_UNSPECIFIED, gdiStreamProtocol_SINGLE_IMAGE)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesgdiStreamProtocol()[index];
+}
+
+/// One address that serves the imagery, and how to request it.
+struct GDIStream FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef GDIStreamBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_URL = 4,
+    VT_PROTOCOL = 6,
+    VT_TILE_MATRIX_SET = 8,
+    VT_LAYER = 10,
+    VT_MEDIA_TYPE = 12,
+    VT_MIN_ZOOM = 14,
+    VT_MAX_ZOOM = 16
+  };
+  /// Service endpoint, tile URL template or file URL, as the protocol requires.
+  const ::flatbuffers::String *URL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_URL);
+  }
+  /// Protocol spoken at URL.
+  gdiStreamProtocol PROTOCOL() const {
+    return static_cast<gdiStreamProtocol>(GetField<int8_t>(VT_PROTOCOL, 0));
+  }
+  /// Tile matrix set identifier, verbatim from the service, e.g.
+  /// GoogleMapsCompatible. Absent means not stated.
+  const ::flatbuffers::String *TILE_MATRIX_SET() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_TILE_MATRIX_SET);
+  }
+  /// Layer identifier, verbatim from the service. Absent means not stated.
+  const ::flatbuffers::String *LAYER() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_LAYER);
+  }
+  /// Media type of the served images, e.g. image/png. Absent means not stated.
+  const ::flatbuffers::String *MEDIA_TYPE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_MEDIA_TYPE);
+  }
+  /// Lowest zoom level served. 0 is a real level; 255 means not stated.
+  uint8_t MIN_ZOOM() const {
+    return GetField<uint8_t>(VT_MIN_ZOOM, 255);
+  }
+  /// Highest zoom level served. 0 is a real level; 255 means not stated.
+  uint8_t MAX_ZOOM() const {
+    return GetField<uint8_t>(VT_MAX_ZOOM, 255);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffsetRequired(verifier, VT_URL) &&
+           verifier.VerifyString(URL()) &&
+           VerifyField<int8_t>(verifier, VT_PROTOCOL, 1) &&
+           VerifyOffset(verifier, VT_TILE_MATRIX_SET) &&
+           verifier.VerifyString(TILE_MATRIX_SET()) &&
+           VerifyOffset(verifier, VT_LAYER) &&
+           verifier.VerifyString(LAYER()) &&
+           VerifyOffset(verifier, VT_MEDIA_TYPE) &&
+           verifier.VerifyString(MEDIA_TYPE()) &&
+           VerifyField<uint8_t>(verifier, VT_MIN_ZOOM, 1) &&
+           VerifyField<uint8_t>(verifier, VT_MAX_ZOOM, 1) &&
+           verifier.EndTable();
+  }
+};
+
+struct GDIStreamBuilder {
+  typedef GDIStream Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_URL(::flatbuffers::Offset<::flatbuffers::String> URL) {
+    fbb_.AddOffset(GDIStream::VT_URL, URL);
+  }
+  void add_PROTOCOL(gdiStreamProtocol PROTOCOL) {
+    fbb_.AddElement<int8_t>(GDIStream::VT_PROTOCOL, static_cast<int8_t>(PROTOCOL), 0);
+  }
+  void add_TILE_MATRIX_SET(::flatbuffers::Offset<::flatbuffers::String> TILE_MATRIX_SET) {
+    fbb_.AddOffset(GDIStream::VT_TILE_MATRIX_SET, TILE_MATRIX_SET);
+  }
+  void add_LAYER(::flatbuffers::Offset<::flatbuffers::String> LAYER) {
+    fbb_.AddOffset(GDIStream::VT_LAYER, LAYER);
+  }
+  void add_MEDIA_TYPE(::flatbuffers::Offset<::flatbuffers::String> MEDIA_TYPE) {
+    fbb_.AddOffset(GDIStream::VT_MEDIA_TYPE, MEDIA_TYPE);
+  }
+  void add_MIN_ZOOM(uint8_t MIN_ZOOM) {
+    fbb_.AddElement<uint8_t>(GDIStream::VT_MIN_ZOOM, MIN_ZOOM, 255);
+  }
+  void add_MAX_ZOOM(uint8_t MAX_ZOOM) {
+    fbb_.AddElement<uint8_t>(GDIStream::VT_MAX_ZOOM, MAX_ZOOM, 255);
+  }
+  explicit GDIStreamBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<GDIStream> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<GDIStream>(end);
+    fbb_.Required(o, GDIStream::VT_URL);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<GDIStream> CreateGDIStream(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> URL = 0,
+    gdiStreamProtocol PROTOCOL = gdiStreamProtocol_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::String> TILE_MATRIX_SET = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> LAYER = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> MEDIA_TYPE = 0,
+    uint8_t MIN_ZOOM = 255,
+    uint8_t MAX_ZOOM = 255) {
+  GDIStreamBuilder builder_(_fbb);
+  builder_.add_MEDIA_TYPE(MEDIA_TYPE);
+  builder_.add_LAYER(LAYER);
+  builder_.add_TILE_MATRIX_SET(TILE_MATRIX_SET);
+  builder_.add_URL(URL);
+  builder_.add_MAX_ZOOM(MAX_ZOOM);
+  builder_.add_MIN_ZOOM(MIN_ZOOM);
+  builder_.add_PROTOCOL(PROTOCOL);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<GDIStream> CreateGDIStreamDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *URL = nullptr,
+    gdiStreamProtocol PROTOCOL = gdiStreamProtocol_UNSPECIFIED,
+    const char *TILE_MATRIX_SET = nullptr,
+    const char *LAYER = nullptr,
+    const char *MEDIA_TYPE = nullptr,
+    uint8_t MIN_ZOOM = 255,
+    uint8_t MAX_ZOOM = 255) {
+  auto URL__ = URL ? _fbb.CreateString(URL) : 0;
+  auto TILE_MATRIX_SET__ = TILE_MATRIX_SET ? _fbb.CreateString(TILE_MATRIX_SET) : 0;
+  auto LAYER__ = LAYER ? _fbb.CreateString(LAYER) : 0;
+  auto MEDIA_TYPE__ = MEDIA_TYPE ? _fbb.CreateString(MEDIA_TYPE) : 0;
+  return CreateGDIStream(
+      _fbb,
+      URL__,
+      PROTOCOL,
+      TILE_MATRIX_SET__,
+      LAYER__,
+      MEDIA_TYPE__,
+      MIN_ZOOM,
+      MAX_ZOOM);
+}
+
+/// Geodetic bounding box, WGS-84 degrees. A box that is present states all
+/// four edges; when the extent is unknown, the whole table is absent.
+struct GDIBoundingBox FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef GDIBoundingBoxBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_WEST_DEG = 4,
+    VT_SOUTH_DEG = 6,
+    VT_EAST_DEG = 8,
+    VT_NORTH_DEG = 10,
+    VT_GLOBAL = 12
+  };
+  /// West edge longitude, WGS-84 degrees east, -180 to 180. WEST_DEG greater
+  /// than EAST_DEG means the box crosses the antimeridian.
+  double WEST_DEG() const {
+    return GetField<double>(VT_WEST_DEG, 0.0);
+  }
+  /// South edge geodetic latitude, WGS-84 degrees north, -90 to 90.
+  double SOUTH_DEG() const {
+    return GetField<double>(VT_SOUTH_DEG, 0.0);
+  }
+  /// East edge longitude, WGS-84 degrees east, -180 to 180. Less than WEST_DEG
+  /// when the box crosses the antimeridian.
+  double EAST_DEG() const {
+    return GetField<double>(VT_EAST_DEG, 0.0);
+  }
+  /// North edge geodetic latitude, WGS-84 degrees north, -90 to 90.
+  double NORTH_DEG() const {
+    return GetField<double>(VT_NORTH_DEG, 0.0);
+  }
+  /// True when the imagery is stated to cover the whole globe. Never set
+  /// because the extent is unknown.
+  bool GLOBAL() const {
+    return GetField<uint8_t>(VT_GLOBAL, 0) != 0;
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<double>(verifier, VT_WEST_DEG, 8) &&
+           VerifyField<double>(verifier, VT_SOUTH_DEG, 8) &&
+           VerifyField<double>(verifier, VT_EAST_DEG, 8) &&
+           VerifyField<double>(verifier, VT_NORTH_DEG, 8) &&
+           VerifyField<uint8_t>(verifier, VT_GLOBAL, 1) &&
+           verifier.EndTable();
+  }
+};
+
+struct GDIBoundingBoxBuilder {
+  typedef GDIBoundingBox Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_WEST_DEG(double WEST_DEG) {
+    fbb_.AddElement<double>(GDIBoundingBox::VT_WEST_DEG, WEST_DEG, 0.0);
+  }
+  void add_SOUTH_DEG(double SOUTH_DEG) {
+    fbb_.AddElement<double>(GDIBoundingBox::VT_SOUTH_DEG, SOUTH_DEG, 0.0);
+  }
+  void add_EAST_DEG(double EAST_DEG) {
+    fbb_.AddElement<double>(GDIBoundingBox::VT_EAST_DEG, EAST_DEG, 0.0);
+  }
+  void add_NORTH_DEG(double NORTH_DEG) {
+    fbb_.AddElement<double>(GDIBoundingBox::VT_NORTH_DEG, NORTH_DEG, 0.0);
+  }
+  void add_GLOBAL(bool GLOBAL) {
+    fbb_.AddElement<uint8_t>(GDIBoundingBox::VT_GLOBAL, static_cast<uint8_t>(GLOBAL), 0);
+  }
+  explicit GDIBoundingBoxBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<GDIBoundingBox> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<GDIBoundingBox>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<GDIBoundingBox> CreateGDIBoundingBox(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double WEST_DEG = 0.0,
+    double SOUTH_DEG = 0.0,
+    double EAST_DEG = 0.0,
+    double NORTH_DEG = 0.0,
+    bool GLOBAL = false) {
+  GDIBoundingBoxBuilder builder_(_fbb);
+  builder_.add_NORTH_DEG(NORTH_DEG);
+  builder_.add_EAST_DEG(EAST_DEG);
+  builder_.add_SOUTH_DEG(SOUTH_DEG);
+  builder_.add_WEST_DEG(WEST_DEG);
+  builder_.add_GLOBAL(GLOBAL);
+  return builder_.Finish();
+}
+
+/// One closed outline of the imaged area. The record does not mark holes.
+struct GDIRing FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef GDIRingBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_LON_LAT_DEG = 4
+  };
+  /// Vertices as consecutive longitude, latitude pairs, WGS-84 degrees east
+  /// and north. The length is even. The last vertex joins the first.
+  const ::flatbuffers::Vector<double> *LON_LAT_DEG() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_LON_LAT_DEG);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_LON_LAT_DEG) &&
+           verifier.VerifyVector(LON_LAT_DEG()) &&
+           verifier.EndTable();
+  }
+};
+
+struct GDIRingBuilder {
+  typedef GDIRing Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_LON_LAT_DEG(::flatbuffers::Offset<::flatbuffers::Vector<double>> LON_LAT_DEG) {
+    fbb_.AddOffset(GDIRing::VT_LON_LAT_DEG, LON_LAT_DEG);
+  }
+  explicit GDIRingBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<GDIRing> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<GDIRing>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<GDIRing> CreateGDIRing(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> LON_LAT_DEG = 0) {
+  GDIRingBuilder builder_(_fbb);
+  builder_.add_LON_LAT_DEG(LON_LAT_DEG);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<GDIRing> CreateGDIRingDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const std::vector<double> *LON_LAT_DEG = nullptr) {
+  auto LON_LAT_DEG__ = LON_LAT_DEG ? _fbb.CreateVector<double>(*LON_LAT_DEG) : 0;
+  return CreateGDIRing(
+      _fbb,
+      LON_LAT_DEG__);
+}
+
 /// Ground Imagery
 struct GDI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef GDIBuilder Builder;
@@ -87,7 +497,21 @@ struct GDI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_TRANSACTION_ID = 36,
     VT_TAGS = 38,
     VT_KEYWORDS = 40,
-    VT_NOTES = 42
+    VT_NOTES = 42,
+    VT_STREAMS = 44,
+    VT_PREVIEW_URL = 46,
+    VT_BOUNDS = 48,
+    VT_FOOTPRINT = 50,
+    VT_VALID_FROM = 52,
+    VT_VALID_UNTIL = 54,
+    VT_PROVIDER_ID = 56,
+    VT_PROVIDER_NAME = 58,
+    VT_MODALITY = 60,
+    VT_ATTRIBUTION = 62,
+    VT_LICENSE = 64,
+    VT_LICENSE_URL = 66,
+    VT_CLOUD_COVER_PCT = 68,
+    VT_GROUND_SAMPLE_DISTANCE_M = 70
   };
   /// Unique identifier
   const ::flatbuffers::String *ID() const {
@@ -169,6 +593,66 @@ struct GDI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *NOTES() const {
     return GetPointer<const ::flatbuffers::String *>(VT_NOTES);
   }
+  /// Addresses that serve this imagery. Absent means no stream is stated.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<GDIStream>> *STREAMS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<GDIStream>> *>(VT_STREAMS);
+  }
+  /// URL of a small preview or thumbnail image.
+  const ::flatbuffers::String *PREVIEW_URL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PREVIEW_URL);
+  }
+  /// Geodetic bounding box of the imagery. Absent means not stated, never
+  /// global and never 0, 0.
+  const GDIBoundingBox *BOUNDS() const {
+    return GetPointer<const GDIBoundingBox *>(VT_BOUNDS);
+  }
+  /// Outline of the imaged area, one entry per ring. Absent means not stated.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<GDIRing>> *FOOTPRINT() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<GDIRing>> *>(VT_FOOTPRINT);
+  }
+  /// Start of the validity interval stated by the upstream provider (ISO 8601
+  /// UTC). Absent means not stated; never derived from IMAGE_TIME.
+  const ::flatbuffers::String *VALID_FROM() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_VALID_FROM);
+  }
+  /// End of the validity interval stated by the upstream provider (ISO 8601
+  /// UTC). Absent means not stated; never derived from IMAGE_TIME.
+  const ::flatbuffers::String *VALID_UNTIL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_VALID_UNTIL);
+  }
+  /// Stable identifier of the imagery provider.
+  const ::flatbuffers::String *PROVIDER_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PROVIDER_ID);
+  }
+  /// Display name of the imagery provider.
+  const ::flatbuffers::String *PROVIDER_NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PROVIDER_NAME);
+  }
+  /// Sensing modality.
+  gdiModality MODALITY() const {
+    return static_cast<gdiModality>(GetField<int8_t>(VT_MODALITY, 0));
+  }
+  /// Attribution text the provider requires, verbatim.
+  const ::flatbuffers::String *ATTRIBUTION() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ATTRIBUTION);
+  }
+  /// Licence name or SPDX identifier as the provider states it. Absent means
+  /// unknown terms, never public domain.
+  const ::flatbuffers::String *LICENSE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_LICENSE);
+  }
+  /// URL of the licence text or terms of use.
+  const ::flatbuffers::String *LICENSE_URL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_LICENSE_URL);
+  }
+  /// Cloud cover, percent, 0 to 100. 0 means cloud-free; NaN means not stated.
+  double CLOUD_COVER_PCT() const {
+    return GetField<double>(VT_CLOUD_COVER_PCT, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Ground sample distance, metres. NaN means not stated.
+  double GROUND_SAMPLE_DISTANCE_M() const {
+    return GetField<double>(VT_GROUND_SAMPLE_DISTANCE_M, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -210,6 +694,33 @@ struct GDI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVectorOfStrings(KEYWORDS()) &&
            VerifyOffset(verifier, VT_NOTES) &&
            verifier.VerifyString(NOTES()) &&
+           VerifyOffset(verifier, VT_STREAMS) &&
+           verifier.VerifyVector(STREAMS()) &&
+           verifier.VerifyVectorOfTables(STREAMS()) &&
+           VerifyOffset(verifier, VT_PREVIEW_URL) &&
+           verifier.VerifyString(PREVIEW_URL()) &&
+           VerifyOffset(verifier, VT_BOUNDS) &&
+           verifier.VerifyTable(BOUNDS()) &&
+           VerifyOffset(verifier, VT_FOOTPRINT) &&
+           verifier.VerifyVector(FOOTPRINT()) &&
+           verifier.VerifyVectorOfTables(FOOTPRINT()) &&
+           VerifyOffset(verifier, VT_VALID_FROM) &&
+           verifier.VerifyString(VALID_FROM()) &&
+           VerifyOffset(verifier, VT_VALID_UNTIL) &&
+           verifier.VerifyString(VALID_UNTIL()) &&
+           VerifyOffset(verifier, VT_PROVIDER_ID) &&
+           verifier.VerifyString(PROVIDER_ID()) &&
+           VerifyOffset(verifier, VT_PROVIDER_NAME) &&
+           verifier.VerifyString(PROVIDER_NAME()) &&
+           VerifyField<int8_t>(verifier, VT_MODALITY, 1) &&
+           VerifyOffset(verifier, VT_ATTRIBUTION) &&
+           verifier.VerifyString(ATTRIBUTION()) &&
+           VerifyOffset(verifier, VT_LICENSE) &&
+           verifier.VerifyString(LICENSE()) &&
+           VerifyOffset(verifier, VT_LICENSE_URL) &&
+           verifier.VerifyString(LICENSE_URL()) &&
+           VerifyField<double>(verifier, VT_CLOUD_COVER_PCT, 8) &&
+           VerifyField<double>(verifier, VT_GROUND_SAMPLE_DISTANCE_M, 8) &&
            verifier.EndTable();
   }
 };
@@ -278,6 +789,48 @@ struct GDIBuilder {
   void add_NOTES(::flatbuffers::Offset<::flatbuffers::String> NOTES) {
     fbb_.AddOffset(GDI::VT_NOTES, NOTES);
   }
+  void add_STREAMS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<GDIStream>>> STREAMS) {
+    fbb_.AddOffset(GDI::VT_STREAMS, STREAMS);
+  }
+  void add_PREVIEW_URL(::flatbuffers::Offset<::flatbuffers::String> PREVIEW_URL) {
+    fbb_.AddOffset(GDI::VT_PREVIEW_URL, PREVIEW_URL);
+  }
+  void add_BOUNDS(::flatbuffers::Offset<GDIBoundingBox> BOUNDS) {
+    fbb_.AddOffset(GDI::VT_BOUNDS, BOUNDS);
+  }
+  void add_FOOTPRINT(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<GDIRing>>> FOOTPRINT) {
+    fbb_.AddOffset(GDI::VT_FOOTPRINT, FOOTPRINT);
+  }
+  void add_VALID_FROM(::flatbuffers::Offset<::flatbuffers::String> VALID_FROM) {
+    fbb_.AddOffset(GDI::VT_VALID_FROM, VALID_FROM);
+  }
+  void add_VALID_UNTIL(::flatbuffers::Offset<::flatbuffers::String> VALID_UNTIL) {
+    fbb_.AddOffset(GDI::VT_VALID_UNTIL, VALID_UNTIL);
+  }
+  void add_PROVIDER_ID(::flatbuffers::Offset<::flatbuffers::String> PROVIDER_ID) {
+    fbb_.AddOffset(GDI::VT_PROVIDER_ID, PROVIDER_ID);
+  }
+  void add_PROVIDER_NAME(::flatbuffers::Offset<::flatbuffers::String> PROVIDER_NAME) {
+    fbb_.AddOffset(GDI::VT_PROVIDER_NAME, PROVIDER_NAME);
+  }
+  void add_MODALITY(gdiModality MODALITY) {
+    fbb_.AddElement<int8_t>(GDI::VT_MODALITY, static_cast<int8_t>(MODALITY), 0);
+  }
+  void add_ATTRIBUTION(::flatbuffers::Offset<::flatbuffers::String> ATTRIBUTION) {
+    fbb_.AddOffset(GDI::VT_ATTRIBUTION, ATTRIBUTION);
+  }
+  void add_LICENSE(::flatbuffers::Offset<::flatbuffers::String> LICENSE) {
+    fbb_.AddOffset(GDI::VT_LICENSE, LICENSE);
+  }
+  void add_LICENSE_URL(::flatbuffers::Offset<::flatbuffers::String> LICENSE_URL) {
+    fbb_.AddOffset(GDI::VT_LICENSE_URL, LICENSE_URL);
+  }
+  void add_CLOUD_COVER_PCT(double CLOUD_COVER_PCT) {
+    fbb_.AddElement<double>(GDI::VT_CLOUD_COVER_PCT, CLOUD_COVER_PCT, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_GROUND_SAMPLE_DISTANCE_M(double GROUND_SAMPLE_DISTANCE_M) {
+    fbb_.AddElement<double>(GDI::VT_GROUND_SAMPLE_DISTANCE_M, GROUND_SAMPLE_DISTANCE_M, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit GDIBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -310,9 +863,36 @@ inline ::flatbuffers::Offset<GDI> CreateGDI(
     ::flatbuffers::Offset<::flatbuffers::String> TRANSACTION_ID = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> TAGS = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> KEYWORDS = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> NOTES = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> NOTES = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<GDIStream>>> STREAMS = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PREVIEW_URL = 0,
+    ::flatbuffers::Offset<GDIBoundingBox> BOUNDS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<GDIRing>>> FOOTPRINT = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> VALID_FROM = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> VALID_UNTIL = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PROVIDER_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PROVIDER_NAME = 0,
+    gdiModality MODALITY = gdiModality_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::String> ATTRIBUTION = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> LICENSE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> LICENSE_URL = 0,
+    double CLOUD_COVER_PCT = std::numeric_limits<double>::quiet_NaN(),
+    double GROUND_SAMPLE_DISTANCE_M = std::numeric_limits<double>::quiet_NaN()) {
   GDIBuilder builder_(_fbb);
+  builder_.add_GROUND_SAMPLE_DISTANCE_M(GROUND_SAMPLE_DISTANCE_M);
+  builder_.add_CLOUD_COVER_PCT(CLOUD_COVER_PCT);
   builder_.add_FILESIZE(FILESIZE);
+  builder_.add_LICENSE_URL(LICENSE_URL);
+  builder_.add_LICENSE(LICENSE);
+  builder_.add_ATTRIBUTION(ATTRIBUTION);
+  builder_.add_PROVIDER_NAME(PROVIDER_NAME);
+  builder_.add_PROVIDER_ID(PROVIDER_ID);
+  builder_.add_VALID_UNTIL(VALID_UNTIL);
+  builder_.add_VALID_FROM(VALID_FROM);
+  builder_.add_FOOTPRINT(FOOTPRINT);
+  builder_.add_BOUNDS(BOUNDS);
+  builder_.add_PREVIEW_URL(PREVIEW_URL);
+  builder_.add_STREAMS(STREAMS);
   builder_.add_NOTES(NOTES);
   builder_.add_KEYWORDS(KEYWORDS);
   builder_.add_TAGS(TAGS);
@@ -330,6 +910,7 @@ inline ::flatbuffers::Offset<GDI> CreateGDI(
   builder_.add_ID_SENSOR(ID_SENSOR);
   builder_.add_ID(ID);
   builder_.add_REGION_SRID(REGION_SRID);
+  builder_.add_MODALITY(MODALITY);
   builder_.add_REGION_NDIMS(REGION_NDIMS);
   builder_.add_FORMAT(FORMAT);
   return builder_.Finish();
@@ -356,7 +937,21 @@ inline ::flatbuffers::Offset<GDI> CreateGDIDirect(
     const char *TRANSACTION_ID = nullptr,
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *TAGS = nullptr,
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *KEYWORDS = nullptr,
-    const char *NOTES = nullptr) {
+    const char *NOTES = nullptr,
+    const std::vector<::flatbuffers::Offset<GDIStream>> *STREAMS = nullptr,
+    const char *PREVIEW_URL = nullptr,
+    ::flatbuffers::Offset<GDIBoundingBox> BOUNDS = 0,
+    const std::vector<::flatbuffers::Offset<GDIRing>> *FOOTPRINT = nullptr,
+    const char *VALID_FROM = nullptr,
+    const char *VALID_UNTIL = nullptr,
+    const char *PROVIDER_ID = nullptr,
+    const char *PROVIDER_NAME = nullptr,
+    gdiModality MODALITY = gdiModality_UNSPECIFIED,
+    const char *ATTRIBUTION = nullptr,
+    const char *LICENSE = nullptr,
+    const char *LICENSE_URL = nullptr,
+    double CLOUD_COVER_PCT = std::numeric_limits<double>::quiet_NaN(),
+    double GROUND_SAMPLE_DISTANCE_M = std::numeric_limits<double>::quiet_NaN()) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto ID_SENSOR__ = ID_SENSOR ? _fbb.CreateString(ID_SENSOR) : 0;
   auto ORIG_SENSOR_ID__ = ORIG_SENSOR_ID ? _fbb.CreateString(ORIG_SENSOR_ID) : 0;
@@ -373,6 +968,16 @@ inline ::flatbuffers::Offset<GDI> CreateGDIDirect(
   auto TAGS__ = TAGS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*TAGS) : 0;
   auto KEYWORDS__ = KEYWORDS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*KEYWORDS) : 0;
   auto NOTES__ = NOTES ? _fbb.CreateString(NOTES) : 0;
+  auto STREAMS__ = STREAMS ? _fbb.CreateVector<::flatbuffers::Offset<GDIStream>>(*STREAMS) : 0;
+  auto PREVIEW_URL__ = PREVIEW_URL ? _fbb.CreateString(PREVIEW_URL) : 0;
+  auto FOOTPRINT__ = FOOTPRINT ? _fbb.CreateVector<::flatbuffers::Offset<GDIRing>>(*FOOTPRINT) : 0;
+  auto VALID_FROM__ = VALID_FROM ? _fbb.CreateString(VALID_FROM) : 0;
+  auto VALID_UNTIL__ = VALID_UNTIL ? _fbb.CreateString(VALID_UNTIL) : 0;
+  auto PROVIDER_ID__ = PROVIDER_ID ? _fbb.CreateString(PROVIDER_ID) : 0;
+  auto PROVIDER_NAME__ = PROVIDER_NAME ? _fbb.CreateString(PROVIDER_NAME) : 0;
+  auto ATTRIBUTION__ = ATTRIBUTION ? _fbb.CreateString(ATTRIBUTION) : 0;
+  auto LICENSE__ = LICENSE ? _fbb.CreateString(LICENSE) : 0;
+  auto LICENSE_URL__ = LICENSE_URL ? _fbb.CreateString(LICENSE_URL) : 0;
   return CreateGDI(
       _fbb,
       ID__,
@@ -394,7 +999,21 @@ inline ::flatbuffers::Offset<GDI> CreateGDIDirect(
       TRANSACTION_ID__,
       TAGS__,
       KEYWORDS__,
-      NOTES__);
+      NOTES__,
+      STREAMS__,
+      PREVIEW_URL__,
+      BOUNDS,
+      FOOTPRINT__,
+      VALID_FROM__,
+      VALID_UNTIL__,
+      PROVIDER_ID__,
+      PROVIDER_NAME__,
+      MODALITY,
+      ATTRIBUTION__,
+      LICENSE__,
+      LICENSE_URL__,
+      CLOUD_COVER_PCT,
+      GROUND_SAMPLE_DISTANCE_M);
 }
 
 inline const GDI *GetGDI(const void *buf) {

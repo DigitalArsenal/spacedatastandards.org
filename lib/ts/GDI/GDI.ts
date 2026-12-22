@@ -4,6 +4,10 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { GDIBoundingBox, GDIBoundingBoxT } from './GDIBoundingBox.js';
+import { GDIRing, GDIRingT } from './GDIRing.js';
+import { GDIStream, GDIStreamT } from './GDIStream.js';
+import { gdiModality } from './gdiModality.js';
 import { imageFormat } from './imageFormat.js';
 
 
@@ -234,8 +238,150 @@ NOTES(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Addresses that serve this imagery. Absent means no stream is stated.
+ */
+STREAMS(index: number, obj?:GDIStream):GDIStream|null {
+  const offset = this.bb!.__offset(this.bb_pos, 44);
+  return offset ? (obj || new GDIStream()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+streamsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 44);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * URL of a small preview or thumbnail image.
+ */
+PREVIEW_URL():string|null
+PREVIEW_URL(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+PREVIEW_URL(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 46);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Geodetic bounding box of the imagery. Absent means not stated, never
+ * global and never 0, 0.
+ */
+BOUNDS(obj?:GDIBoundingBox):GDIBoundingBox|null {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? (obj || new GDIBoundingBox()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+/**
+ * Outline of the imaged area, one entry per ring. Absent means not stated.
+ */
+FOOTPRINT(index: number, obj?:GDIRing):GDIRing|null {
+  const offset = this.bb!.__offset(this.bb_pos, 50);
+  return offset ? (obj || new GDIRing()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+footprintLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 50);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Start of the validity interval stated by the upstream provider (ISO 8601
+ * UTC). Absent means not stated; never derived from IMAGE_TIME.
+ */
+VALID_FROM():string|null
+VALID_FROM(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+VALID_FROM(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 52);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * End of the validity interval stated by the upstream provider (ISO 8601
+ * UTC). Absent means not stated; never derived from IMAGE_TIME.
+ */
+VALID_UNTIL():string|null
+VALID_UNTIL(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+VALID_UNTIL(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 54);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Stable identifier of the imagery provider.
+ */
+PROVIDER_ID():string|null
+PROVIDER_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+PROVIDER_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 56);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Display name of the imagery provider.
+ */
+PROVIDER_NAME():string|null
+PROVIDER_NAME(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+PROVIDER_NAME(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 58);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Sensing modality.
+ */
+MODALITY():gdiModality {
+  const offset = this.bb!.__offset(this.bb_pos, 60);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : gdiModality.UNSPECIFIED;
+}
+
+/**
+ * Attribution text the provider requires, verbatim.
+ */
+ATTRIBUTION():string|null
+ATTRIBUTION(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+ATTRIBUTION(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 62);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Licence name or SPDX identifier as the provider states it. Absent means
+ * unknown terms, never public domain.
+ */
+LICENSE():string|null
+LICENSE(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+LICENSE(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 64);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * URL of the licence text or terms of use.
+ */
+LICENSE_URL():string|null
+LICENSE_URL(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+LICENSE_URL(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 66);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Cloud cover, percent, 0 to 100. 0 means cloud-free; NaN means not stated.
+ */
+CLOUD_COVER_PCT():number {
+  const offset = this.bb!.__offset(this.bb_pos, 68);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Ground sample distance, metres. NaN means not stated.
+ */
+GROUND_SAMPLE_DISTANCE_M():number {
+  const offset = this.bb!.__offset(this.bb_pos, 70);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
 static startGDI(builder:flatbuffers.Builder) {
-  builder.startObject(20);
+  builder.startObject(34);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -342,6 +488,86 @@ static addNotes(builder:flatbuffers.Builder, NOTESOffset:flatbuffers.Offset) {
   builder.addFieldOffset(19, NOTESOffset, 0);
 }
 
+static addStreams(builder:flatbuffers.Builder, STREAMSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(20, STREAMSOffset, 0);
+}
+
+static createStreamsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startStreamsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addPreviewUrl(builder:flatbuffers.Builder, PREVIEW_URLOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(21, PREVIEW_URLOffset, 0);
+}
+
+static addBounds(builder:flatbuffers.Builder, BOUNDSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(22, BOUNDSOffset, 0);
+}
+
+static addFootprint(builder:flatbuffers.Builder, FOOTPRINTOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(23, FOOTPRINTOffset, 0);
+}
+
+static createFootprintVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startFootprintVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addValidFrom(builder:flatbuffers.Builder, VALID_FROMOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(24, VALID_FROMOffset, 0);
+}
+
+static addValidUntil(builder:flatbuffers.Builder, VALID_UNTILOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(25, VALID_UNTILOffset, 0);
+}
+
+static addProviderId(builder:flatbuffers.Builder, PROVIDER_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(26, PROVIDER_IDOffset, 0);
+}
+
+static addProviderName(builder:flatbuffers.Builder, PROVIDER_NAMEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(27, PROVIDER_NAMEOffset, 0);
+}
+
+static addModality(builder:flatbuffers.Builder, MODALITY:gdiModality) {
+  builder.addFieldInt8(28, MODALITY, gdiModality.UNSPECIFIED);
+}
+
+static addAttribution(builder:flatbuffers.Builder, ATTRIBUTIONOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(29, ATTRIBUTIONOffset, 0);
+}
+
+static addLicense(builder:flatbuffers.Builder, LICENSEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(30, LICENSEOffset, 0);
+}
+
+static addLicenseUrl(builder:flatbuffers.Builder, LICENSE_URLOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(31, LICENSE_URLOffset, 0);
+}
+
+static addCloudCoverPct(builder:flatbuffers.Builder, CLOUD_COVER_PCT:number) {
+  builder.addFieldFloat64(32, CLOUD_COVER_PCT, NaN);
+}
+
+static addGroundSampleDistanceM(builder:flatbuffers.Builder, GROUND_SAMPLE_DISTANCE_M:number) {
+  builder.addFieldFloat64(33, GROUND_SAMPLE_DISTANCE_M, NaN);
+}
+
 static endGDI(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -355,30 +581,6 @@ static finishSizePrefixedGDIBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$GDI', true);
 }
 
-static createGDI(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, ID_SENSOROffset:flatbuffers.Offset, ORIG_SENSOR_IDOffset:flatbuffers.Offset, IMAGE_TIMEOffset:flatbuffers.Offset, FILENAMEOffset:flatbuffers.Offset, FORMAT:imageFormat, FILESIZE:bigint, CHECKSUM_VALUEOffset:flatbuffers.Offset, REGION_GEO_JSONOffset:flatbuffers.Offset, REGION_TEXTOffset:flatbuffers.Offset, REGIONOffset:flatbuffers.Offset, REGION_TYPEOffset:flatbuffers.Offset, REGION_NDIMS:number, REGION_SRID:number, SUBJECT_IDOffset:flatbuffers.Offset, NAMEOffset:flatbuffers.Offset, TRANSACTION_IDOffset:flatbuffers.Offset, TAGSOffset:flatbuffers.Offset, KEYWORDSOffset:flatbuffers.Offset, NOTESOffset:flatbuffers.Offset):flatbuffers.Offset {
-  GDI.startGDI(builder);
-  GDI.addId(builder, IDOffset);
-  GDI.addIdSensor(builder, ID_SENSOROffset);
-  GDI.addOrigSensorId(builder, ORIG_SENSOR_IDOffset);
-  GDI.addImageTime(builder, IMAGE_TIMEOffset);
-  GDI.addFilename(builder, FILENAMEOffset);
-  GDI.addFormat(builder, FORMAT);
-  GDI.addFilesize(builder, FILESIZE);
-  GDI.addChecksumValue(builder, CHECKSUM_VALUEOffset);
-  GDI.addRegionGeoJson(builder, REGION_GEO_JSONOffset);
-  GDI.addRegionText(builder, REGION_TEXTOffset);
-  GDI.addRegion(builder, REGIONOffset);
-  GDI.addRegionType(builder, REGION_TYPEOffset);
-  GDI.addRegionNdims(builder, REGION_NDIMS);
-  GDI.addRegionSrid(builder, REGION_SRID);
-  GDI.addSubjectId(builder, SUBJECT_IDOffset);
-  GDI.addName(builder, NAMEOffset);
-  GDI.addTransactionId(builder, TRANSACTION_IDOffset);
-  GDI.addTags(builder, TAGSOffset);
-  GDI.addKeywords(builder, KEYWORDSOffset);
-  GDI.addNotes(builder, NOTESOffset);
-  return GDI.endGDI(builder);
-}
 
 unpack(): GDIT {
   return new GDIT(
@@ -401,7 +603,21 @@ unpack(): GDIT {
     this.TRANSACTION_ID(),
     this.bb!.createScalarList<string>(this.TAGS.bind(this), this.tagsLength()),
     this.bb!.createScalarList<string>(this.KEYWORDS.bind(this), this.keywordsLength()),
-    this.NOTES()
+    this.NOTES(),
+    this.bb!.createObjList<GDIStream, GDIStreamT>(this.STREAMS.bind(this), this.streamsLength()),
+    this.PREVIEW_URL(),
+    (this.BOUNDS() !== null ? this.BOUNDS()!.unpack() : null),
+    this.bb!.createObjList<GDIRing, GDIRingT>(this.FOOTPRINT.bind(this), this.footprintLength()),
+    this.VALID_FROM(),
+    this.VALID_UNTIL(),
+    this.PROVIDER_ID(),
+    this.PROVIDER_NAME(),
+    this.MODALITY(),
+    this.ATTRIBUTION(),
+    this.LICENSE(),
+    this.LICENSE_URL(),
+    this.CLOUD_COVER_PCT(),
+    this.GROUND_SAMPLE_DISTANCE_M()
   );
 }
 
@@ -427,6 +643,20 @@ unpackTo(_o: GDIT): void {
   _o.TAGS = this.bb!.createScalarList<string>(this.TAGS.bind(this), this.tagsLength());
   _o.KEYWORDS = this.bb!.createScalarList<string>(this.KEYWORDS.bind(this), this.keywordsLength());
   _o.NOTES = this.NOTES();
+  _o.STREAMS = this.bb!.createObjList<GDIStream, GDIStreamT>(this.STREAMS.bind(this), this.streamsLength());
+  _o.PREVIEW_URL = this.PREVIEW_URL();
+  _o.BOUNDS = (this.BOUNDS() !== null ? this.BOUNDS()!.unpack() : null);
+  _o.FOOTPRINT = this.bb!.createObjList<GDIRing, GDIRingT>(this.FOOTPRINT.bind(this), this.footprintLength());
+  _o.VALID_FROM = this.VALID_FROM();
+  _o.VALID_UNTIL = this.VALID_UNTIL();
+  _o.PROVIDER_ID = this.PROVIDER_ID();
+  _o.PROVIDER_NAME = this.PROVIDER_NAME();
+  _o.MODALITY = this.MODALITY();
+  _o.ATTRIBUTION = this.ATTRIBUTION();
+  _o.LICENSE = this.LICENSE();
+  _o.LICENSE_URL = this.LICENSE_URL();
+  _o.CLOUD_COVER_PCT = this.CLOUD_COVER_PCT();
+  _o.GROUND_SAMPLE_DISTANCE_M = this.GROUND_SAMPLE_DISTANCE_M();
 }
 }
 
@@ -451,7 +681,21 @@ constructor(
   public TRANSACTION_ID: string|Uint8Array|null = null,
   public TAGS: (string)[] = [],
   public KEYWORDS: (string)[] = [],
-  public NOTES: string|Uint8Array|null = null
+  public NOTES: string|Uint8Array|null = null,
+  public STREAMS: (GDIStreamT)[] = [],
+  public PREVIEW_URL: string|Uint8Array|null = null,
+  public BOUNDS: GDIBoundingBoxT|null = null,
+  public FOOTPRINT: (GDIRingT)[] = [],
+  public VALID_FROM: string|Uint8Array|null = null,
+  public VALID_UNTIL: string|Uint8Array|null = null,
+  public PROVIDER_ID: string|Uint8Array|null = null,
+  public PROVIDER_NAME: string|Uint8Array|null = null,
+  public MODALITY: gdiModality = gdiModality.UNSPECIFIED,
+  public ATTRIBUTION: string|Uint8Array|null = null,
+  public LICENSE: string|Uint8Array|null = null,
+  public LICENSE_URL: string|Uint8Array|null = null,
+  public CLOUD_COVER_PCT: number = NaN,
+  public GROUND_SAMPLE_DISTANCE_M: number = NaN
 ){}
 
 
@@ -472,28 +716,54 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const TAGS = GDI.createTagsVector(builder, builder.createObjectOffsetList(this.TAGS));
   const KEYWORDS = GDI.createKeywordsVector(builder, builder.createObjectOffsetList(this.KEYWORDS));
   const NOTES = (this.NOTES !== null ? builder.createString(this.NOTES!) : 0);
+  const STREAMS = GDI.createStreamsVector(builder, builder.createObjectOffsetList(this.STREAMS));
+  const PREVIEW_URL = (this.PREVIEW_URL !== null ? builder.createString(this.PREVIEW_URL!) : 0);
+  const BOUNDS = (this.BOUNDS !== null ? this.BOUNDS!.pack(builder) : 0);
+  const FOOTPRINT = GDI.createFootprintVector(builder, builder.createObjectOffsetList(this.FOOTPRINT));
+  const VALID_FROM = (this.VALID_FROM !== null ? builder.createString(this.VALID_FROM!) : 0);
+  const VALID_UNTIL = (this.VALID_UNTIL !== null ? builder.createString(this.VALID_UNTIL!) : 0);
+  const PROVIDER_ID = (this.PROVIDER_ID !== null ? builder.createString(this.PROVIDER_ID!) : 0);
+  const PROVIDER_NAME = (this.PROVIDER_NAME !== null ? builder.createString(this.PROVIDER_NAME!) : 0);
+  const ATTRIBUTION = (this.ATTRIBUTION !== null ? builder.createString(this.ATTRIBUTION!) : 0);
+  const LICENSE = (this.LICENSE !== null ? builder.createString(this.LICENSE!) : 0);
+  const LICENSE_URL = (this.LICENSE_URL !== null ? builder.createString(this.LICENSE_URL!) : 0);
 
-  return GDI.createGDI(builder,
-    ID,
-    ID_SENSOR,
-    ORIG_SENSOR_ID,
-    IMAGE_TIME,
-    FILENAME,
-    this.FORMAT,
-    this.FILESIZE,
-    CHECKSUM_VALUE,
-    REGION_GEO_JSON,
-    REGION_TEXT,
-    REGION,
-    REGION_TYPE,
-    this.REGION_NDIMS,
-    this.REGION_SRID,
-    SUBJECT_ID,
-    NAME,
-    TRANSACTION_ID,
-    TAGS,
-    KEYWORDS,
-    NOTES
-  );
+  GDI.startGDI(builder);
+  GDI.addId(builder, ID);
+  GDI.addIdSensor(builder, ID_SENSOR);
+  GDI.addOrigSensorId(builder, ORIG_SENSOR_ID);
+  GDI.addImageTime(builder, IMAGE_TIME);
+  GDI.addFilename(builder, FILENAME);
+  GDI.addFormat(builder, this.FORMAT);
+  GDI.addFilesize(builder, this.FILESIZE);
+  GDI.addChecksumValue(builder, CHECKSUM_VALUE);
+  GDI.addRegionGeoJson(builder, REGION_GEO_JSON);
+  GDI.addRegionText(builder, REGION_TEXT);
+  GDI.addRegion(builder, REGION);
+  GDI.addRegionType(builder, REGION_TYPE);
+  GDI.addRegionNdims(builder, this.REGION_NDIMS);
+  GDI.addRegionSrid(builder, this.REGION_SRID);
+  GDI.addSubjectId(builder, SUBJECT_ID);
+  GDI.addName(builder, NAME);
+  GDI.addTransactionId(builder, TRANSACTION_ID);
+  GDI.addTags(builder, TAGS);
+  GDI.addKeywords(builder, KEYWORDS);
+  GDI.addNotes(builder, NOTES);
+  GDI.addStreams(builder, STREAMS);
+  GDI.addPreviewUrl(builder, PREVIEW_URL);
+  GDI.addBounds(builder, BOUNDS);
+  GDI.addFootprint(builder, FOOTPRINT);
+  GDI.addValidFrom(builder, VALID_FROM);
+  GDI.addValidUntil(builder, VALID_UNTIL);
+  GDI.addProviderId(builder, PROVIDER_ID);
+  GDI.addProviderName(builder, PROVIDER_NAME);
+  GDI.addModality(builder, this.MODALITY);
+  GDI.addAttribution(builder, ATTRIBUTION);
+  GDI.addLicense(builder, LICENSE);
+  GDI.addLicenseUrl(builder, LICENSE_URL);
+  GDI.addCloudCoverPct(builder, this.CLOUD_COVER_PCT);
+  GDI.addGroundSampleDistanceM(builder, this.GROUND_SAMPLE_DISTANCE_M);
+
+  return GDI.endGDI(builder);
 }
 }
