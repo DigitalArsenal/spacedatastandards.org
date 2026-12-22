@@ -1,0 +1,516 @@
+// Hash: ab1810c50d0eb940f2b9daf0238f45b4fb909d88f2c7bde9849b427e217bf09a
+// Version: 1.375.1
+// -----------------------------------END_HEADER
+include "../RFM/main.fbs";
+include "../XRC/main.fbs";
+
+/// Orbit Explanation Comparison (OXC)
+/// Description
+/// Which physical explanation of an orbit change predicts the object's later
+/// orbit? Each explanation (nothing changed, a density error, a density ramp,
+/// a density pulse, a drag-area change, one impulse, sustained thrust, or a
+/// trajectory supplied from elsewhere) is fitted on the epochs up to a decision time only. Its
+/// forecast is then fixed and scored on the later epochs, the holdout, which
+/// never changes the ranking.
+///
+/// The ranking is by BIC on the fit arc: chi-square plus the parameter count
+/// times the natural log of the number of fitted values. The outcome is one of
+/// four: one explanation is resolved within the set compared, the best two are
+/// too close to separate, the best one does not fit, or the orbit record they
+/// all start from is itself a bad fit. No outcome states an operator's intent.
+///
+/// The same record carries the other likelihood scores of the comparison: a
+/// weighted set of predictive draws scored against one observed vector (a
+/// normalized Gaussian mixture), and the Monte Carlo error of the difference
+/// between two such scores.
+///
+/// Exactly one of ARC_COVARIANCE, COMPARISON, DRAW_REQUEST, DRAW_SCORE and
+/// DRAW_MARGIN is set. Times are UTC, ISO 8601. States are x, y, z (km) and
+/// x, y, z rates (km/s). A number that was not computed is NaN.
+///
+/// $IHE evaluates intent and $MDE carries maneuver detection evidence; an OXC
+/// carries neither. The method follows ORBINT, part of Orbital Engineering
+/// Lab by Adam Cohen (Apache-2.0),
+/// https://github.com/adamcohen8/orbital-engineering-lab.
+
+/// A physical explanation. Append new values only; never reorder or reuse
+/// existing values.
+enum oxcMechanism : ubyte {
+  /// Not one of the kinds below; EXPLANATION_ID names it.
+  OTHER,
+  /// The force model holds and nothing changed.
+  PASSIVE,
+  /// The atmospheric density is wrong by a constant factor.
+  DENSITY_ERROR,
+  /// The density ramps linearly to a new level by CHANGE_TIME.
+  DENSITY_RAMP,
+  /// The effective drag area ramps linearly to a new level by CHANGE_TIME.
+  DRAG_AREA_RAMP,
+  /// One instantaneous velocity change.
+  IMPULSIVE,
+  /// A constant acceleration over a finite window.
+  SUSTAINED_THRUST,
+  /// The atmospheric density rises to a factor and falls back, as in a
+  /// geomagnetic storm. Not part of ORBINT.
+  DENSITY_PULSE
+}
+
+/// What kind of cause a mechanism is. Append new values only.
+enum oxcCauseClass : ubyte {
+  UNSPECIFIED,
+  /// The control: no change.
+  CONTROL,
+  ENVIRONMENT,
+  VEHICLE_PROPERTY,
+  MANEUVER_EFFECT
+}
+
+/// Result of a comparison. Append new values only.
+enum oxcOutcome : ubyte {
+  /// No comparison was made yet.
+  UNSPECIFIED,
+  /// The best explanation fits, and beats every other one compared by at
+  /// least MIN_BIC_MARGIN. It says nothing about explanations not compared.
+  RESOLVED_WITHIN_MODEL_SET,
+  /// The best explanation fits, but another is within MIN_BIC_MARGIN.
+  AMBIGUOUS,
+  /// The best explanation does not fit the fit arc: its upper tail is under
+  /// MINIMUM_FIT_TAIL.
+  NO_SUPPORTED_HYPOTHESIS,
+  /// The orbit record every candidate starts from fits its own data badly
+  /// (START_FIT), so the scores are given but explain nothing.
+  POOR_START_SET,
+  /// A burn would be resolved, but a geomagnetic storm disturbed the arc
+  /// (SPACE_WEATHER), and a burn and storm drag cannot be told apart there.
+  BURN_OR_STORM_DRAG,
+  /// A burn would be resolved, but SPACE_WEATHER does not show whether a
+  /// geomagnetic storm disturbed the arc.
+  BURN_SPACE_WEATHER_UNKNOWN,
+  /// A burn would be resolved, but over an earlier arc of the same object
+  /// (EARLIER_ARC) the unchanged orbit missed by more than the stated errors
+  /// allow, so they are too small to claim a burn for it.
+  BURN_ERRORS_TOO_SMALL
+}
+
+/// Whether a geomagnetic storm disturbed an arc. Append new values only.
+enum oxcStormState : ubyte {
+  UNSPECIFIED,
+  /// Every 3-hour interval of the window is observed and below the threshold.
+  NO_STORM,
+  STORM,
+  /// No storm is seen, but part of the window is not observed, or only a daily
+  /// Ap that leaves it open.
+  UNKNOWN
+}
+
+/// Progress of a comparison. Append new values only.
+enum oxcRunStatus : ubyte {
+  UNSPECIFIED,
+  /// The orbit record must first be flown to the first observation: its set
+  /// there is needed before the candidates can be written.
+  NEEDS_START_SET,
+  /// The candidates were written and wait for a propagator's trajectories.
+  NEEDS_PROPAGATION,
+  /// The comparison ran.
+  COMPARED
+}
+
+/// Direction of a velocity change or an acceleration, in the orbit's own axes
+/// at that time (U, V, W of $MNV). Append new values only.
+enum oxcAxis : ubyte {
+  UNSPECIFIED,
+  /// U: along the radius.
+  RADIAL,
+  /// V: across the radius in the orbit plane, along the motion.
+  IN_TRACK,
+  /// W: along the orbit normal.
+  CROSS_TRACK
+}
+
+/// How the values of each explanation's quantities are chosen. Append new
+/// values only.
+enum oxcSearchKind : ubyte {
+  UNSPECIFIED,
+  /// The values given, and no others.
+  GRID,
+  /// The values given, then rounds of finer values around each explanation's
+  /// best candidate.
+  COARSE_TO_FINE
+}
+
+/// Why the search of one explanation ended. Append new values only.
+enum oxcSearchStop : ubyte {
+  UNSPECIFIED,
+  /// Only the values given were tried, or it has no quantity to vary.
+  NOT_REFINED,
+  /// The last round met STOP_CHI2.
+  CONVERGED,
+  /// ROUND_LIMIT was reached first: a better candidate may remain.
+  ROUND_LIMIT
+}
+
+/// How the predictions' own error is modeled. Append new values only.
+enum oxcErrorModelKind : ubyte {
+  UNSPECIFIED,
+  /// Independent from epoch to epoch: MODEL_SIGMA_POSITION_KM and
+  /// MODEL_SIGMA_VELOCITY_KM_S alone.
+  INDEPENDENT,
+  /// Those two, the error of the orbit record as consider parameters, and a
+  /// covariance of the rest. Consider parameters are not fitted; their
+  /// uncertainty is carried into the covariance of the whole arc, so it is
+  /// correlated between epochs.
+  CONSIDER_PARAMETERS
+}
+
+/// The parameters of one candidate. Only those of its mechanism are set.
+table OXCParameters {
+  /// Factor on the atmospheric density, dimensionless; of a pulse, at its
+  /// peak.
+  DENSITY_MULTIPLIER: double = nan;
+  /// Factor on the effective drag area, dimensionless.
+  AREA_MULTIPLIER: double = nan;
+  /// End of the ramp from factor 1 at the first observation; the factor holds
+  /// after it.
+  CHANGE_TIME: string;
+  /// Direction of DELTA_V_M_S or ACCELERATION_M_S2.
+  THRUST_AXIS: oxcAxis = UNSPECIFIED;
+  /// Signed velocity change, m/s.
+  DELTA_V_M_S: double = nan;
+  /// Time of the velocity change.
+  EVENT_TIME: string;
+  /// Signed acceleration, m/s**2.
+  ACCELERATION_M_S2: double = nan;
+  /// Start and end of the thrust window.
+  THRUST_START: string;
+  THRUST_STOP: string;
+  /// Time of a density pulse's peak.
+  PEAK_TIME: string;
+  /// Length of a density pulse, s: from its onset until a quarter of the
+  /// peak's change is left. NaN for a pulse without end, a constant factor.
+  PULSE_LENGTH_S: double = nan;
+}
+
+/// One prediction scored against one arc.
+table OXCArcScore {
+  EPOCH_COUNT: uint;
+  /// Scalar values scored, six per epoch.
+  VALUE_COUNT: uint;
+  /// Chi-square of the residuals under the arc's covariance.
+  CHI2: double = nan;
+  /// Probability of a chi-square at least this large when the prediction is
+  /// right, with VALUE_COUNT degrees of freedom.
+  UPPER_TAIL: double = nan;
+  /// Root mean square over the arc's x, y, z residuals, km.
+  RMS_POSITION_KM: double = nan;
+  /// Root mean square over the arc's x, y, z rate residuals, km/s.
+  RMS_VELOCITY_KM_S: double = nan;
+  /// Lowercase hex SHA-256 of the predicted states as little-endian doubles,
+  /// six per epoch in time order.
+  PREDICTION_SHA256: string;
+}
+
+/// One explanation, at its best candidate on the fit arc.
+table OXCExplanationScore {
+  /// Name used in the rankings, unique in the record, e.g. "impulsive".
+  EXPLANATION_ID: string;
+  MECHANISM: oxcMechanism = OTHER;
+  CAUSE_CLASS: oxcCauseClass = UNSPECIFIED;
+  /// Quantities varied to fit it.
+  PARAMETER_COUNT: uint;
+  /// Chi-square of the fit arc plus PARAMETER_COUNT times ln(VALUE_COUNT).
+  BIC: double = nan;
+  /// Candidates tried, and those the propagator refused.
+  CANDIDATE_COUNT: uint;
+  REFUSED_COUNT: uint;
+  /// The chosen candidate's place in the explanation's own list, from 0.
+  CANDIDATE_INDEX: uint;
+  PARAMETERS: OXCParameters;
+  FIT: OXCArcScore;
+  /// Scored after the ranking was fixed; it never changes it.
+  HOLDOUT: OXCArcScore;
+  /// What this explanation does not show, in plain words.
+  NON_CLAIMS: [string];
+  /// Rounds flown for this explanation, and why no more were.
+  ROUND_COUNT: uint;
+  SEARCH_STOP: oxcSearchStop = UNSPECIFIED;
+}
+
+/// One candidate of one explanation, in the order it was sent to be flown.
+table OXCCandidate {
+  CANDIDATE_ID: string;
+  /// Empty for a flight of the error model, which explains nothing.
+  EXPLANATION_ID: string;
+  PARAMETERS: OXCParameters;
+  /// Chi-square on the fit arc; NaN until flown.
+  FIT_CHI2: double = nan;
+  /// Why the propagator refused it; empty otherwise.
+  REFUSAL: string;
+  /// The round it was tried in, from 1.
+  ROUND: uint;
+}
+
+/// The settings of a search over the explanations' quantities.
+table OXCSearch {
+  KIND: oxcSearchKind = UNSPECIFIED;
+  /// Most rounds per explanation, the first included.
+  ROUND_LIMIT: uint;
+  /// Values of each quantity in a round after the first, the best one so far
+  /// in their middle.
+  VALUES_PER_QUANTITY: uint;
+  /// Width of a round over that of the round before it.
+  SHRINK: double = nan;
+  /// An explanation's search has converged when a round lowers its chi-square
+  /// by less than this and no candidate one step from the round's middle is
+  /// worse than the best by this or more.
+  STOP_CHI2: double = nan;
+  /// Largest density factor a pulse may have at its peak; NaN when no pulse
+  /// was compared. Without a limit a short enough pulse flies nearly the orbit
+  /// of any velocity change against the motion.
+  DENSITY_PULSE_MULTIPLIER_LIMIT: double = nan;
+}
+
+/// The stated error of the predictions. The sigmas below are those of consider
+/// parameters: 1-sigma errors of the orbit record at the first observation,
+/// independent of each other.
+table OXCErrorModel {
+  KIND: oxcErrorModelKind = UNSPECIFIED;
+  /// rev/day.
+  SIGMA_MEAN_MOTION: double = nan;
+  /// Mean argument of latitude (argument of perigee plus mean anomaly), deg.
+  SIGMA_ARGUMENT_OF_LATITUDE: double = nan;
+  /// Each of the two components of the eccentricity vector, dimensionless.
+  SIGMA_ECCENTRICITY_VECTOR: double = nan;
+  /// Tilt of the orbit plane about each of two axes in it, deg.
+  SIGMA_ORBIT_PLANE: double = nan;
+  /// Drag term, as a fraction of it.
+  SIGMA_DRAG: double = nan;
+  /// Covariance of what these leave of the predictions' error, independent
+  /// from epoch to epoch: the lower triangle, row by row, over radial,
+  /// in-track and cross-track position (km) and velocity (km/s) along the same
+  /// axes. 21 values.
+  REST_COVARIANCE_LTM: [double];
+}
+
+/// How well the orbit record fits the states it was made from, by the
+/// statistics it carries (OCMFitStatistics of $OCM), against the errors stated
+/// for this comparison: the observations' covariances, the two model sigmas and
+/// the error model's rest covariance.
+table OXCStartFit {
+  /// States fitted, and parameters solved for.
+  STATE_COUNT: uint;
+  PARAMETER_COUNT: uint;
+  /// The record says its fit converged.
+  CONVERGED: bool = false;
+  /// RMS of the fit's radial, in-track and cross-track position residuals, km.
+  RMS_RADIAL_KM: double = nan;
+  RMS_IN_TRACK_KM: double = nan;
+  RMS_CROSS_TRACK_KM: double = nan;
+  /// The stated 1-sigma errors along the same axes, km.
+  STATED_RADIAL_KM: double = nan;
+  STATED_IN_TRACK_KM: double = nan;
+  STATED_CROSS_TRACK_KM: double = nan;
+  /// STATE_COUNT times the sum of (RMS / stated error) squared.
+  CHI2: double = nan;
+  /// Probability of a chi-square at least this large when the stated errors are
+  /// right, with 3 STATE_COUNT less PARAMETER_COUNT degrees of freedom. Under
+  /// MINIMUM_FIT_TAIL the outcome is POOR_START_SET.
+  UPPER_TAIL: double = nan;
+}
+
+/// A day with a geomagnetic storm.
+table OXCStorm {
+  /// UTC day, ISO 8601.
+  DATE: string;
+  /// Highest 3-hour Kp of the day inside the window, in thirds: 5- is 4.67.
+  /// NaN when only the daily Ap is given.
+  KP: double = nan;
+  /// Start of the first 3-hour interval that reached it, UTC.
+  INTERVAL_START: string;
+  /// The row's daily Ap.
+  DAILY_AP: double = nan;
+  /// Step of the NOAA geomagnetic storm scale, 1 (G1) to 5 (G5); 0 when only
+  /// the daily Ap is given.
+  G_SCALE: ubyte = 0;
+}
+
+/// The arc's published space weather, which decides whether a burn can be
+/// resolved.
+table OXCSpaceWeather {
+  STATE: oxcStormState = UNSPECIFIED;
+  /// The window looked at, UTC: from LEAD_H before the first observation to the
+  /// last one, held-out ones included.
+  WINDOW_START: string;
+  WINDOW_STOP: string;
+  /// How long the density stays raised after a storm sets in, hours.
+  LEAD_H: double = nan;
+  /// The 3-hour Kp from which an interval is a storm.
+  STORM_KP: double = nan;
+  /// One entry per day, in time order.
+  STORMS: [OXCStorm];
+  /// UTC days of the window that leave the state open.
+  UNKNOWN_DAYS: [string];
+  /// The finding in plain words, to show with the outcome.
+  STATEMENT: string;
+}
+
+/// How the unchanged orbit did over an earlier arc of the same object, under
+/// the same stated errors: a test of those errors on the object itself.
+table OXCEarlierArc {
+  /// First and last observation of the earlier arc, UTC.
+  START: string;
+  STOP: string;
+  /// Upper tails of the earlier arc: its start set's own fit (NaN when unknown),
+  /// and the unchanged orbit's fit and holdout.
+  START_FIT_TAIL: double = nan;
+  FIT_TAIL: double = nan;
+  HOLDOUT_TAIL: double = nan;
+  /// None of the three is below MINIMUM_FIT_TAIL.
+  PASSED: bool = false;
+  /// The finding in plain words, to show with the outcome.
+  STATEMENT: string;
+}
+
+/// The comparison of a set of explanations.
+table OXCComparison {
+  RUN_STATUS: oxcRunStatus = UNSPECIFIED;
+  OUTCOME: oxcOutcome = UNSPECIFIED;
+  /// EXPLANATION_ID of the resolved explanation; empty for any other outcome.
+  SELECTED_ID: string;
+  /// BIC of the second best explanation less that of the best.
+  FIT_MARGIN_BIC: double = nan;
+  /// Smallest margin that resolves an explanation.
+  MIN_BIC_MARGIN: double = nan;
+  /// Smallest upper tail of the fit arc that counts as a fit.
+  MINIMUM_FIT_TAIL: double = nan;
+  /// 1-sigma error of the predictions themselves, added in quadrature to
+  /// every observation's covariance: each position axis (km) and each
+  /// velocity axis (km/s).
+  MODEL_SIGMA_POSITION_KM: double = nan;
+  MODEL_SIGMA_VELOCITY_KM_S: double = nan;
+  NORAD_CAT_ID: uint32;
+  OBJECT_ID: string;
+  OBJECT_NAME: string;
+  /// The cutoff: observations up to it are fitted, later ones are held out.
+  DECISION_TIME: string;
+  FIT_START: string;
+  FIT_STOP: string;
+  HOLDOUT_START: string;
+  HOLDOUT_STOP: string;
+  /// Frame of the states scored.
+  REFERENCE_FRAME: RFM;
+  /// Epoch of the orbit record every candidate starts from; empty when the
+  /// predictions were supplied.
+  BASE_EPOCH: string;
+  /// EXPLANATION_IDs, best first, by BIC on the fit arc.
+  FIT_RANKING: [string];
+  /// EXPLANATION_IDs, best first, by chi-square on the holdout.
+  HOLDOUT_RANKING: [string];
+  /// In the order the explanations were given.
+  SCORES: [OXCExplanationScore];
+  CANDIDATES: [OXCCandidate];
+  /// The records read, each by the SHA-256 and CID of its bytes.
+  INPUTS: [XRCArtifact];
+  /// What the comparison as a whole does not show, in plain words.
+  NON_CLAIMS: [string];
+  /// The error model whose sigmas per axis are the two above.
+  ERROR_MODEL: OXCErrorModel;
+  SEARCH: OXCSearch;
+  /// CANDIDATE_IDs to fly next, in order. Empty unless RUN_STATUS is
+  /// NEEDS_PROPAGATION. Their trajectories are returned after all earlier
+  /// ones, in the order of CANDIDATES.
+  FLY_NEXT: [string];
+  /// EXPLANATION_IDs the producer can compare and did not. OUTCOME says
+  /// nothing about them. Empty when all were compared, and when the predictions
+  /// were supplied.
+  NOT_COMPARED: [string];
+  /// Absent when the orbit record carries no fit statistics: its quality is
+  /// then unknown.
+  START_FIT: OXCStartFit;
+  /// Absent when the predictions were supplied.
+  SPACE_WEATHER: OXCSpaceWeather;
+  /// Absent when no earlier arc was given: the stated errors are then untested
+  /// on this object.
+  EARLIER_ARC: OXCEarlierArc;
+}
+
+/// Covariance of whole arcs, for observations whose errors are correlated
+/// between epochs. Each is the lower triangle, row by row, of a square matrix
+/// with six rows per epoch (x, y, z, km; x, y, z rates, km/s) in time order.
+/// The two arcs are independent of each other.
+table OXCArcCovariance {
+  FIT_LTM: [double];
+  HOLDOUT_LTM: [double];
+}
+
+/// One predictive draw: a prediction of the observed vector and its covariance.
+table OXCDraw {
+  /// Relative weight, above zero; the weights need not sum to 1.
+  WEIGHT: double = nan;
+  /// One value per sample.
+  PREDICTION: [double];
+  /// Lower triangle, row by row, of the draw's covariance.
+  COVARIANCE_LTM: [double];
+}
+
+/// A weighted set of draws to score against one observed vector.
+table OXCDrawRequest {
+  ARC_ID: string;
+  /// Unique name of each observed value.
+  SAMPLE_IDS: [string];
+  OBSERVED: [double];
+  /// Period of each value that wraps, such as 360 for degrees; 0 for a value
+  /// that does not. Empty when none does.
+  PERIODS: [double];
+  DRAWS: [OXCDraw];
+}
+
+/// The score of one draw.
+table OXCDrawTerm {
+  /// Weight before the observation; the weights sum to 1.
+  WEIGHT: double = nan;
+  /// Share of the mixture's likelihood after the observation; they sum to 1.
+  POSTERIOR_CONTRIBUTION: double = nan;
+  MAHALANOBIS_SQ: double = nan;
+  LOG_DETERMINANT: double = nan;
+  LOG_LIKELIHOOD: double = nan;
+  /// Observed less predicted, wrapped to half a period either way.
+  RESIDUALS: [double];
+}
+
+/// A scored set of draws.
+table OXCDrawScore {
+  ARC_ID: string;
+  /// Natural log of the normalized weighted Gaussian mixture density.
+  LOG_SCORE: double = nan;
+  /// Effective number of draws, before and after the observation.
+  PRIOR_EFFECTIVE_SAMPLE_SIZE: double = nan;
+  POSTERIOR_EFFECTIVE_SAMPLE_SIZE: double = nan;
+  SAMPLE_IDS: [string];
+  PERIODS: [double];
+  TERMS: [OXCDrawTerm];
+}
+
+/// The difference between two scores of the same observations on the same
+/// draws, and its Monte Carlo standard error. It says nothing about a
+/// threshold.
+table OXCDrawMargin {
+  ARC_ID: string;
+  /// LOG_SCORE of the first less that of the second.
+  LOG_SCORE_MARGIN: double = nan;
+  STANDARD_ERROR: double = nan;
+  DRAW_COUNT: uint;
+}
+
+/// Orbit Explanation Comparison
+table OXC {
+  /// Identifier the producer gives the record; empty when it gives none.
+  COMPARISON_ID: string;
+  ARC_COVARIANCE: OXCArcCovariance;
+  COMPARISON: OXCComparison;
+  DRAW_REQUEST: OXCDrawRequest;
+  DRAW_SCORE: OXCDrawScore;
+  DRAW_MARGIN: OXCDrawMargin;
+}
+
+root_type OXC;
+file_identifier "$OXC";

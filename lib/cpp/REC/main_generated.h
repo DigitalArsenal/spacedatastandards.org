@@ -217,6 +217,7 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 #include "../OPS/main_generated.h"
 #include "../ORD/main_generated.h"
 #include "../OSM/main_generated.h"
+#include "../OXC/main_generated.h"
 #include "../PAP/main_generated.h"
 #include "../PCE/main_generated.h"
 #include "../PCF/main_generated.h"
@@ -2313,11 +2314,12 @@ enum RecordTypeExtended : uint16_t {
   RecordTypeExtended_ORD = 349,
   RecordTypeExtended_WRS = 350,
   RecordTypeExtended_OGR = 351,
+  RecordTypeExtended_OXC = 352,
   RecordTypeExtended_MIN = RecordTypeExtended_NONE,
-  RecordTypeExtended_MAX = RecordTypeExtended_OGR
+  RecordTypeExtended_MAX = RecordTypeExtended_OXC
 };
 
-inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[97] {
+inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[98] {
   static const RecordTypeExtended values[] = {
     RecordTypeExtended_NONE,
     RecordTypeExtended_ABA,
@@ -2415,13 +2417,14 @@ inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[97] {
     RecordTypeExtended_OPS,
     RecordTypeExtended_ORD,
     RecordTypeExtended_WRS,
-    RecordTypeExtended_OGR
+    RecordTypeExtended_OGR,
+    RecordTypeExtended_OXC
   };
   return values;
 }
 
 inline const char * const *EnumNamesRecordTypeExtended() {
-  static const char * const names[353] = {
+  static const char * const names[354] = {
     "NONE",
     "",
     "",
@@ -2774,13 +2777,14 @@ inline const char * const *EnumNamesRecordTypeExtended() {
     "ORD",
     "WRS",
     "OGR",
+    "OXC",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameRecordTypeExtended(RecordTypeExtended e) {
-  if (::flatbuffers::IsOutRange(e, RecordTypeExtended_NONE, RecordTypeExtended_OGR)) return "";
+  if (::flatbuffers::IsOutRange(e, RecordTypeExtended_NONE, RecordTypeExtended_OXC)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesRecordTypeExtended()[index];
 }
