@@ -42,7 +42,51 @@ func (rcv *DPMQueryBinding) Table() flatbuffers.Table {
 	return rcv._tab
 }
 
-/// Canonical query text or canonical JSON representation.
+/// Deterministic non-JSON canonical query text derived solely from the
+/// complete typed selection fields of this `DPMQueryBinding`.
+///
+/// Encoding rules (exact ordering, presence, bounds, and digest):
+///   - UTF-8 `key=value` pairs joined by `&` in strictly ascending ASCII
+///     lexicographical order of `key`, with each `value` percent-encoded
+///     using URL query escaping (RFC 3986 / `application/x-www-form-urlencoded`).
+///   - JSON representations (e.g. text starting with `{` or `[`) are NOT
+///     permitted on the typed read path and MUST be refused by verifiers.
+///   - Exact key set, typed-field mapping, and presence rules (in ASCII order):
+///     1. `activePayloads=true` iff `ACTIVE_PAYLOADS == true`.
+///     2. `allowLargeResultSet=true` iff `ALLOW_LARGE_RESULT_SET == true`.
+///     3. `batchId=<v>` iff `BATCH_IDS` is non-empty (sorted unique non-empty
+///        values, comma-joined when multiple).
+///     4. `caReadyResidentSet=true` iff `CA_READY_RESIDENT_SET == true`.
+///     5. `day=<v>` iff `EPOCH_DAY` is non-empty (`YYYY-MM-DD` UTC).
+///     6. `entityId=<v>` iff `ENTITY_ID` is non-empty.
+///     7. `from=<v>` iff `WINDOW_START` is non-empty (ISO 8601 UTC).
+///     8. `limit=<n>` iff `RECORD_WINDOW` is present (`REQUESTED_LIMIT`,
+///        unsigned base-10 integer; `0` means unbounded).
+///     9. `noradCatId=<n>` iff `HAS_NORAD_CAT_ID == true` (`NORAD_CAT_ID`,
+///        unsigned base-10 integer, including `0`).
+///     10. `objectType=<v>` iff `OBJECT_TYPE` is non-empty.
+///     11. `offset=<n>` iff `RECORD_WINDOW` is present (`RECORD_OFFSET`,
+///         unsigned base-10 integer, including `0`).
+///     12. `opsStatusCode=<v>` iff `OPS_STATUS_CODE` is non-empty.
+///     13. `orderByCid=true` iff `ORDER_BY_CID == true`.
+///     14. `providerId=<v>` iff `PROVIDER_IDS` is non-empty (sorted unique
+///         non-empty values, comma-joined when multiple).
+///     15. `publicationCutoff=<n>` iff `PUBLICATION_CUTOFF > 0`.
+///     16. `publicationSourceCutoff=<n>` iff `PUBLICATION_SOURCE_CUTOFF > 0`.
+///     17. `publicationSourceSequences=<n1,n2,...>` iff
+///         `PUBLICATION_SOURCE_SEQUENCES` is non-empty (exact sequence order,
+///         comma-joined unsigned base-10 integers).
+///     18. `schemaName=<v>` iff `SCHEMA_NAMES` is non-empty (sorted unique
+///         non-empty values, comma-joined when multiple).
+///     19. `sourceName=<v>` iff `SOURCE_NAMES` is non-empty (sorted unique
+///         non-empty values, comma-joined when multiple).
+///     20. `to=<v>` iff `WINDOW_END` is non-empty (ISO 8601 UTC).
+///     21. `totalRecordCount=<n>` iff `RECORD_WINDOW` is present
+///         (`TOTAL_RECORD_COUNT`, unsigned base-10 integer, including `0`).
+///   - Digest rule: `QUERY_SHA256` MUST equal the lowercase 64-hex SHA-256
+///     of the exact UTF-8 bytes of `CANONICAL_QUERY`. Verifiers MUST
+///     reconstruct canonical text from the typed fields, verify exact string
+///     equality with `CANONICAL_QUERY`, and verify `QUERY_SHA256`.
 func (rcv *DPMQueryBinding) CANONICAL_QUERY() []byte {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(4))
 	if o != 0 {
@@ -55,7 +99,51 @@ func (rcv *DPMQueryBinding) CanonicalQuery() []byte {
 	return rcv.CANONICAL_QUERY()
 }
 
-/// Canonical query text or canonical JSON representation.
+/// Deterministic non-JSON canonical query text derived solely from the
+/// complete typed selection fields of this `DPMQueryBinding`.
+///
+/// Encoding rules (exact ordering, presence, bounds, and digest):
+///   - UTF-8 `key=value` pairs joined by `&` in strictly ascending ASCII
+///     lexicographical order of `key`, with each `value` percent-encoded
+///     using URL query escaping (RFC 3986 / `application/x-www-form-urlencoded`).
+///   - JSON representations (e.g. text starting with `{` or `[`) are NOT
+///     permitted on the typed read path and MUST be refused by verifiers.
+///   - Exact key set, typed-field mapping, and presence rules (in ASCII order):
+///     1. `activePayloads=true` iff `ACTIVE_PAYLOADS == true`.
+///     2. `allowLargeResultSet=true` iff `ALLOW_LARGE_RESULT_SET == true`.
+///     3. `batchId=<v>` iff `BATCH_IDS` is non-empty (sorted unique non-empty
+///        values, comma-joined when multiple).
+///     4. `caReadyResidentSet=true` iff `CA_READY_RESIDENT_SET == true`.
+///     5. `day=<v>` iff `EPOCH_DAY` is non-empty (`YYYY-MM-DD` UTC).
+///     6. `entityId=<v>` iff `ENTITY_ID` is non-empty.
+///     7. `from=<v>` iff `WINDOW_START` is non-empty (ISO 8601 UTC).
+///     8. `limit=<n>` iff `RECORD_WINDOW` is present (`REQUESTED_LIMIT`,
+///        unsigned base-10 integer; `0` means unbounded).
+///     9. `noradCatId=<n>` iff `HAS_NORAD_CAT_ID == true` (`NORAD_CAT_ID`,
+///        unsigned base-10 integer, including `0`).
+///     10. `objectType=<v>` iff `OBJECT_TYPE` is non-empty.
+///     11. `offset=<n>` iff `RECORD_WINDOW` is present (`RECORD_OFFSET`,
+///         unsigned base-10 integer, including `0`).
+///     12. `opsStatusCode=<v>` iff `OPS_STATUS_CODE` is non-empty.
+///     13. `orderByCid=true` iff `ORDER_BY_CID == true`.
+///     14. `providerId=<v>` iff `PROVIDER_IDS` is non-empty (sorted unique
+///         non-empty values, comma-joined when multiple).
+///     15. `publicationCutoff=<n>` iff `PUBLICATION_CUTOFF > 0`.
+///     16. `publicationSourceCutoff=<n>` iff `PUBLICATION_SOURCE_CUTOFF > 0`.
+///     17. `publicationSourceSequences=<n1,n2,...>` iff
+///         `PUBLICATION_SOURCE_SEQUENCES` is non-empty (exact sequence order,
+///         comma-joined unsigned base-10 integers).
+///     18. `schemaName=<v>` iff `SCHEMA_NAMES` is non-empty (sorted unique
+///         non-empty values, comma-joined when multiple).
+///     19. `sourceName=<v>` iff `SOURCE_NAMES` is non-empty (sorted unique
+///         non-empty values, comma-joined when multiple).
+///     20. `to=<v>` iff `WINDOW_END` is non-empty (ISO 8601 UTC).
+///     21. `totalRecordCount=<n>` iff `RECORD_WINDOW` is present
+///         (`TOTAL_RECORD_COUNT`, unsigned base-10 integer, including `0`).
+///   - Digest rule: `QUERY_SHA256` MUST equal the lowercase 64-hex SHA-256
+///     of the exact UTF-8 bytes of `CANONICAL_QUERY`. Verifiers MUST
+///     reconstruct canonical text from the typed fields, verify exact string
+///     equality with `CANONICAL_QUERY`, and verify `QUERY_SHA256`.
 /// SHA-256 hash of CANONICAL_QUERY, lowercase hex.
 func (rcv *DPMQueryBinding) QUERY_SHA256() []byte {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(6))
@@ -290,8 +378,313 @@ func (rcv *DPMQueryBinding) WindowEnd() []byte {
 }
 
 /// Inclusive query window end in ISO 8601 UTC.
+/// Optional signed row-window bounds and full pre-pagination batch count for
+/// paginated shard publications. Absent (`null`) when unpaginated or legacy.
+func (rcv *DPMQueryBinding) RECORD_WINDOW(obj *DPMRecordWindow) *DPMRecordWindow {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(30))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(DPMRecordWindow)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *DPMQueryBinding) RecordWindow(obj *DPMRecordWindow) *DPMRecordWindow {
+	return rcv.RECORD_WINDOW(obj)
+}
+
+/// Optional signed row-window bounds and full pre-pagination batch count for
+/// paginated shard publications. Absent (`null`) when unpaginated or legacy.
+/// Publication journal global cutoff sequence pinning the exact snapshot;
+/// 0 when unset.
+func (rcv *DPMQueryBinding) PUBLICATION_CUTOFF() uint64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(32))
+	if o != 0 {
+		return rcv._tab.GetUint64(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *DPMQueryBinding) PublicationCutoff() uint64 {
+	return rcv.PUBLICATION_CUTOFF()
+}
+
+/// Publication journal global cutoff sequence pinning the exact snapshot;
+/// 0 when unset.
+func (rcv *DPMQueryBinding) MutatePUBLICATION_CUTOFF(n uint64) bool {
+	return rcv._tab.MutateUint64Slot(32, n)
+}
+
+func (rcv *DPMQueryBinding) MutatePublicationCutoff(n uint64) bool {
+	return rcv.MutatePUBLICATION_CUTOFF(n)
+}
+
+/// Publication journal source-local cutoff sequence pinning the source
+/// snapshot; 0 when unset.
+func (rcv *DPMQueryBinding) PUBLICATION_SOURCE_CUTOFF() uint64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(34))
+	if o != 0 {
+		return rcv._tab.GetUint64(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *DPMQueryBinding) PublicationSourceCutoff() uint64 {
+	return rcv.PUBLICATION_SOURCE_CUTOFF()
+}
+
+/// Publication journal source-local cutoff sequence pinning the source
+/// snapshot; 0 when unset.
+func (rcv *DPMQueryBinding) MutatePUBLICATION_SOURCE_CUTOFF(n uint64) bool {
+	return rcv._tab.MutateUint64Slot(34, n)
+}
+
+func (rcv *DPMQueryBinding) MutatePublicationSourceCutoff(n uint64) bool {
+	return rcv.MutatePUBLICATION_SOURCE_CUTOFF(n)
+}
+
+/// Exact ordered publication journal source sequences bound to this snapshot;
+/// empty when unset.
+func (rcv *DPMQueryBinding) PUBLICATION_SOURCE_SEQUENCES(j int) uint64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(36))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.GetUint64(a + flatbuffers.UOffsetT(j*8))
+	}
+	return 0
+}
+
+func (rcv *DPMQueryBinding) PublicationSourceSequences(j int) uint64 {
+	return rcv.PUBLICATION_SOURCE_SEQUENCES(j)
+}
+
+func (rcv *DPMQueryBinding) PUBLICATION_SOURCE_SEQUENCESLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(36))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *DPMQueryBinding) PublicationSourceSequencesLength() int {
+	return rcv.PUBLICATION_SOURCE_SEQUENCESLength()
+}
+
+/// Exact ordered publication journal source sequences bound to this snapshot;
+/// empty when unset.
+func (rcv *DPMQueryBinding) MutatePUBLICATION_SOURCE_SEQUENCES(j int, n uint64) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(36))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateUint64(a+flatbuffers.UOffsetT(j*8), n)
+	}
+	return false
+}
+
+func (rcv *DPMQueryBinding) MutatePublicationSourceSequences(j int, n uint64) bool {
+	return rcv.MutatePUBLICATION_SOURCE_SEQUENCES(j, n)
+}
+
+/// UTC epoch day predicate in YYYY-MM-DD format; empty when unset.
+func (rcv *DPMQueryBinding) EPOCH_DAY() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(38))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *DPMQueryBinding) EpochDay() []byte {
+	return rcv.EPOCH_DAY()
+}
+
+/// UTC epoch day predicate in YYYY-MM-DD format; empty when unset.
+/// True when NORAD_CAT_ID carries an explicit numeric filter predicate
+/// (distinguishes an explicit 0 predicate from an unset filter).
+func (rcv *DPMQueryBinding) HAS_NORAD_CAT_ID() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(40))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *DPMQueryBinding) HasNoradCatId() bool {
+	return rcv.HAS_NORAD_CAT_ID()
+}
+
+/// True when NORAD_CAT_ID carries an explicit numeric filter predicate
+/// (distinguishes an explicit 0 predicate from an unset filter).
+func (rcv *DPMQueryBinding) MutateHAS_NORAD_CAT_ID(n bool) bool {
+	return rcv._tab.MutateBoolSlot(40, n)
+}
+
+func (rcv *DPMQueryBinding) MutateHasNoradCatId(n bool) bool {
+	return rcv.MutateHAS_NORAD_CAT_ID(n)
+}
+
+/// NORAD catalog identifier predicate; meaningful only when HAS_NORAD_CAT_ID
+/// is true.
+func (rcv *DPMQueryBinding) NORAD_CAT_ID() uint32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(42))
+	if o != 0 {
+		return rcv._tab.GetUint32(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *DPMQueryBinding) NoradCatId() uint32 {
+	return rcv.NORAD_CAT_ID()
+}
+
+/// NORAD catalog identifier predicate; meaningful only when HAS_NORAD_CAT_ID
+/// is true.
+func (rcv *DPMQueryBinding) MutateNORAD_CAT_ID(n uint32) bool {
+	return rcv._tab.MutateUint32Slot(42, n)
+}
+
+func (rcv *DPMQueryBinding) MutateNoradCatId(n uint32) bool {
+	return rcv.MutateNORAD_CAT_ID(n)
+}
+
+/// Entity identifier predicate; empty when unset.
+func (rcv *DPMQueryBinding) ENTITY_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(44))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *DPMQueryBinding) EntityId() []byte {
+	return rcv.ENTITY_ID()
+}
+
+/// Entity identifier predicate; empty when unset.
+/// Object type predicate, e.g. PAYLOAD, ROCKET_BODY, DEBRIS; empty when unset.
+func (rcv *DPMQueryBinding) OBJECT_TYPE() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *DPMQueryBinding) ObjectType() []byte {
+	return rcv.OBJECT_TYPE()
+}
+
+/// Object type predicate, e.g. PAYLOAD, ROCKET_BODY, DEBRIS; empty when unset.
+/// Operational status code predicate, e.g. OPERATIONAL; empty when unset.
+func (rcv *DPMQueryBinding) OPS_STATUS_CODE() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *DPMQueryBinding) OpsStatusCode() []byte {
+	return rcv.OPS_STATUS_CODE()
+}
+
+/// Operational status code predicate, e.g. OPERATIONAL; empty when unset.
+/// True when selection is restricted to active payload records.
+func (rcv *DPMQueryBinding) ACTIVE_PAYLOADS() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(50))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *DPMQueryBinding) ActivePayloads() bool {
+	return rcv.ACTIVE_PAYLOADS()
+}
+
+/// True when selection is restricted to active payload records.
+func (rcv *DPMQueryBinding) MutateACTIVE_PAYLOADS(n bool) bool {
+	return rcv._tab.MutateBoolSlot(50, n)
+}
+
+func (rcv *DPMQueryBinding) MutateActivePayloads(n bool) bool {
+	return rcv.MutateACTIVE_PAYLOADS(n)
+}
+
+/// True when selection is restricted to conjunction-assessment-ready resident
+/// space objects.
+func (rcv *DPMQueryBinding) CA_READY_RESIDENT_SET() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *DPMQueryBinding) CaReadyResidentSet() bool {
+	return rcv.CA_READY_RESIDENT_SET()
+}
+
+/// True when selection is restricted to conjunction-assessment-ready resident
+/// space objects.
+func (rcv *DPMQueryBinding) MutateCA_READY_RESIDENT_SET(n bool) bool {
+	return rcv._tab.MutateBoolSlot(52, n)
+}
+
+func (rcv *DPMQueryBinding) MutateCaReadyResidentSet(n bool) bool {
+	return rcv.MutateCA_READY_RESIDENT_SET(n)
+}
+
+/// True when the query explicitly permitted large result sets.
+func (rcv *DPMQueryBinding) ALLOW_LARGE_RESULT_SET() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(54))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *DPMQueryBinding) AllowLargeResultSet() bool {
+	return rcv.ALLOW_LARGE_RESULT_SET()
+}
+
+/// True when the query explicitly permitted large result sets.
+func (rcv *DPMQueryBinding) MutateALLOW_LARGE_RESULT_SET(n bool) bool {
+	return rcv._tab.MutateBoolSlot(54, n)
+}
+
+func (rcv *DPMQueryBinding) MutateAllowLargeResultSet(n bool) bool {
+	return rcv.MutateALLOW_LARGE_RESULT_SET(n)
+}
+
+/// True when result ordering is explicitly ascending record CID order.
+func (rcv *DPMQueryBinding) ORDER_BY_CID() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(56))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *DPMQueryBinding) OrderByCid() bool {
+	return rcv.ORDER_BY_CID()
+}
+
+/// True when result ordering is explicitly ascending record CID order.
+func (rcv *DPMQueryBinding) MutateORDER_BY_CID(n bool) bool {
+	return rcv._tab.MutateBoolSlot(56, n)
+}
+
+func (rcv *DPMQueryBinding) MutateOrderByCid(n bool) bool {
+	return rcv.MutateORDER_BY_CID(n)
+}
+
 func DPMQueryBindingStart(builder *flatbuffers.Builder) {
-	builder.StartObject(13)
+	builder.StartObject(27)
 }
 func DPMQueryBindingAddCANONICAL_QUERY(builder *flatbuffers.Builder, CANONICAL_QUERY flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(CANONICAL_QUERY), 0)
@@ -394,6 +787,96 @@ func DPMQueryBindingAddWINDOW_END(builder *flatbuffers.Builder, WINDOW_END flatb
 }
 func DPMQueryBindingAddWindowEnd(builder *flatbuffers.Builder, WINDOW_END flatbuffers.UOffsetT) {
 	DPMQueryBindingAddWINDOW_END(builder, WINDOW_END)
+}
+func DPMQueryBindingAddRECORD_WINDOW(builder *flatbuffers.Builder, RECORD_WINDOW flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(13, flatbuffers.UOffsetT(RECORD_WINDOW), 0)
+}
+func DPMQueryBindingAddRecordWindow(builder *flatbuffers.Builder, RECORD_WINDOW flatbuffers.UOffsetT) {
+	DPMQueryBindingAddRECORD_WINDOW(builder, RECORD_WINDOW)
+}
+func DPMQueryBindingAddPUBLICATION_CUTOFF(builder *flatbuffers.Builder, PUBLICATION_CUTOFF uint64) {
+	builder.PrependUint64Slot(14, PUBLICATION_CUTOFF, 0)
+}
+func DPMQueryBindingAddPublicationCutoff(builder *flatbuffers.Builder, PUBLICATION_CUTOFF uint64) {
+	DPMQueryBindingAddPUBLICATION_CUTOFF(builder, PUBLICATION_CUTOFF)
+}
+func DPMQueryBindingAddPUBLICATION_SOURCE_CUTOFF(builder *flatbuffers.Builder, PUBLICATION_SOURCE_CUTOFF uint64) {
+	builder.PrependUint64Slot(15, PUBLICATION_SOURCE_CUTOFF, 0)
+}
+func DPMQueryBindingAddPublicationSourceCutoff(builder *flatbuffers.Builder, PUBLICATION_SOURCE_CUTOFF uint64) {
+	DPMQueryBindingAddPUBLICATION_SOURCE_CUTOFF(builder, PUBLICATION_SOURCE_CUTOFF)
+}
+func DPMQueryBindingAddPUBLICATION_SOURCE_SEQUENCES(builder *flatbuffers.Builder, PUBLICATION_SOURCE_SEQUENCES flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(16, flatbuffers.UOffsetT(PUBLICATION_SOURCE_SEQUENCES), 0)
+}
+func DPMQueryBindingAddPublicationSourceSequences(builder *flatbuffers.Builder, PUBLICATION_SOURCE_SEQUENCES flatbuffers.UOffsetT) {
+	DPMQueryBindingAddPUBLICATION_SOURCE_SEQUENCES(builder, PUBLICATION_SOURCE_SEQUENCES)
+}
+func DPMQueryBindingStartPUBLICATION_SOURCE_SEQUENCESVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(8, numElems, 8)
+}
+func DPMQueryBindingStartPublicationSourceSequencesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return DPMQueryBindingStartPUBLICATION_SOURCE_SEQUENCESVector(builder, numElems)
+}
+func DPMQueryBindingAddEPOCH_DAY(builder *flatbuffers.Builder, EPOCH_DAY flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(17, flatbuffers.UOffsetT(EPOCH_DAY), 0)
+}
+func DPMQueryBindingAddEpochDay(builder *flatbuffers.Builder, EPOCH_DAY flatbuffers.UOffsetT) {
+	DPMQueryBindingAddEPOCH_DAY(builder, EPOCH_DAY)
+}
+func DPMQueryBindingAddHAS_NORAD_CAT_ID(builder *flatbuffers.Builder, HAS_NORAD_CAT_ID bool) {
+	builder.PrependBoolSlot(18, HAS_NORAD_CAT_ID, false)
+}
+func DPMQueryBindingAddHasNoradCatId(builder *flatbuffers.Builder, HAS_NORAD_CAT_ID bool) {
+	DPMQueryBindingAddHAS_NORAD_CAT_ID(builder, HAS_NORAD_CAT_ID)
+}
+func DPMQueryBindingAddNORAD_CAT_ID(builder *flatbuffers.Builder, NORAD_CAT_ID uint32) {
+	builder.PrependUint32Slot(19, NORAD_CAT_ID, 0)
+}
+func DPMQueryBindingAddNoradCatId(builder *flatbuffers.Builder, NORAD_CAT_ID uint32) {
+	DPMQueryBindingAddNORAD_CAT_ID(builder, NORAD_CAT_ID)
+}
+func DPMQueryBindingAddENTITY_ID(builder *flatbuffers.Builder, ENTITY_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(20, flatbuffers.UOffsetT(ENTITY_ID), 0)
+}
+func DPMQueryBindingAddEntityId(builder *flatbuffers.Builder, ENTITY_ID flatbuffers.UOffsetT) {
+	DPMQueryBindingAddENTITY_ID(builder, ENTITY_ID)
+}
+func DPMQueryBindingAddOBJECT_TYPE(builder *flatbuffers.Builder, OBJECT_TYPE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(21, flatbuffers.UOffsetT(OBJECT_TYPE), 0)
+}
+func DPMQueryBindingAddObjectType(builder *flatbuffers.Builder, OBJECT_TYPE flatbuffers.UOffsetT) {
+	DPMQueryBindingAddOBJECT_TYPE(builder, OBJECT_TYPE)
+}
+func DPMQueryBindingAddOPS_STATUS_CODE(builder *flatbuffers.Builder, OPS_STATUS_CODE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(22, flatbuffers.UOffsetT(OPS_STATUS_CODE), 0)
+}
+func DPMQueryBindingAddOpsStatusCode(builder *flatbuffers.Builder, OPS_STATUS_CODE flatbuffers.UOffsetT) {
+	DPMQueryBindingAddOPS_STATUS_CODE(builder, OPS_STATUS_CODE)
+}
+func DPMQueryBindingAddACTIVE_PAYLOADS(builder *flatbuffers.Builder, ACTIVE_PAYLOADS bool) {
+	builder.PrependBoolSlot(23, ACTIVE_PAYLOADS, false)
+}
+func DPMQueryBindingAddActivePayloads(builder *flatbuffers.Builder, ACTIVE_PAYLOADS bool) {
+	DPMQueryBindingAddACTIVE_PAYLOADS(builder, ACTIVE_PAYLOADS)
+}
+func DPMQueryBindingAddCA_READY_RESIDENT_SET(builder *flatbuffers.Builder, CA_READY_RESIDENT_SET bool) {
+	builder.PrependBoolSlot(24, CA_READY_RESIDENT_SET, false)
+}
+func DPMQueryBindingAddCaReadyResidentSet(builder *flatbuffers.Builder, CA_READY_RESIDENT_SET bool) {
+	DPMQueryBindingAddCA_READY_RESIDENT_SET(builder, CA_READY_RESIDENT_SET)
+}
+func DPMQueryBindingAddALLOW_LARGE_RESULT_SET(builder *flatbuffers.Builder, ALLOW_LARGE_RESULT_SET bool) {
+	builder.PrependBoolSlot(25, ALLOW_LARGE_RESULT_SET, false)
+}
+func DPMQueryBindingAddAllowLargeResultSet(builder *flatbuffers.Builder, ALLOW_LARGE_RESULT_SET bool) {
+	DPMQueryBindingAddALLOW_LARGE_RESULT_SET(builder, ALLOW_LARGE_RESULT_SET)
+}
+func DPMQueryBindingAddORDER_BY_CID(builder *flatbuffers.Builder, ORDER_BY_CID bool) {
+	builder.PrependBoolSlot(26, ORDER_BY_CID, false)
+}
+func DPMQueryBindingAddOrderByCid(builder *flatbuffers.Builder, ORDER_BY_CID bool) {
+	DPMQueryBindingAddORDER_BY_CID(builder, ORDER_BY_CID)
 }
 func DPMQueryBindingEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

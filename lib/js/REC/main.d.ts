@@ -587,6 +587,7 @@ export * from './DPMDerivedBuild.js';
 export * from './DPMEncryptionBinding.js';
 export * from './DPMQueryBinding.js';
 export * from './DPMRealismModel.js';
+export * from './DPMRecordWindow.js';
 export * from './DPMSourceBatch.js';
 export * from './dpmStorageBackend.js';
 export * from './dpmTransportKind.js';

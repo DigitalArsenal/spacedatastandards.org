@@ -28,7 +28,51 @@ public final class DPMQueryBinding extends com.google.flatbuffers.Table {
   public DPMQueryBinding __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
   /**
-   * Canonical query text or canonical JSON representation.
+   * Deterministic non-JSON canonical query text derived solely from the
+   * complete typed selection fields of this `DPMQueryBinding`.
+   *
+   * Encoding rules (exact ordering, presence, bounds, and digest):
+   *   - UTF-8 `key=value` pairs joined by `&` in strictly ascending ASCII
+   *     lexicographical order of `key`, with each `value` percent-encoded
+   *     using URL query escaping (RFC 3986 / `application/x-www-form-urlencoded`).
+   *   - JSON representations (e.g. text starting with `{` or `[`) are NOT
+   *     permitted on the typed read path and MUST be refused by verifiers.
+   *   - Exact key set, typed-field mapping, and presence rules (in ASCII order):
+   *     1. `activePayloads=true` iff `ACTIVE_PAYLOADS == true`.
+   *     2. `allowLargeResultSet=true` iff `ALLOW_LARGE_RESULT_SET == true`.
+   *     3. `batchId=<v>` iff `BATCH_IDS` is non-empty (sorted unique non-empty
+   *        values, comma-joined when multiple).
+   *     4. `caReadyResidentSet=true` iff `CA_READY_RESIDENT_SET == true`.
+   *     5. `day=<v>` iff `EPOCH_DAY` is non-empty (`YYYY-MM-DD` UTC).
+   *     6. `entityId=<v>` iff `ENTITY_ID` is non-empty.
+   *     7. `from=<v>` iff `WINDOW_START` is non-empty (ISO 8601 UTC).
+   *     8. `limit=<n>` iff `RECORD_WINDOW` is present (`REQUESTED_LIMIT`,
+   *        unsigned base-10 integer; `0` means unbounded).
+   *     9. `noradCatId=<n>` iff `HAS_NORAD_CAT_ID == true` (`NORAD_CAT_ID`,
+   *        unsigned base-10 integer, including `0`).
+   *     10. `objectType=<v>` iff `OBJECT_TYPE` is non-empty.
+   *     11. `offset=<n>` iff `RECORD_WINDOW` is present (`RECORD_OFFSET`,
+   *         unsigned base-10 integer, including `0`).
+   *     12. `opsStatusCode=<v>` iff `OPS_STATUS_CODE` is non-empty.
+   *     13. `orderByCid=true` iff `ORDER_BY_CID == true`.
+   *     14. `providerId=<v>` iff `PROVIDER_IDS` is non-empty (sorted unique
+   *         non-empty values, comma-joined when multiple).
+   *     15. `publicationCutoff=<n>` iff `PUBLICATION_CUTOFF > 0`.
+   *     16. `publicationSourceCutoff=<n>` iff `PUBLICATION_SOURCE_CUTOFF > 0`.
+   *     17. `publicationSourceSequences=<n1,n2,...>` iff
+   *         `PUBLICATION_SOURCE_SEQUENCES` is non-empty (exact sequence order,
+   *         comma-joined unsigned base-10 integers).
+   *     18. `schemaName=<v>` iff `SCHEMA_NAMES` is non-empty (sorted unique
+   *         non-empty values, comma-joined when multiple).
+   *     19. `sourceName=<v>` iff `SOURCE_NAMES` is non-empty (sorted unique
+   *         non-empty values, comma-joined when multiple).
+   *     20. `to=<v>` iff `WINDOW_END` is non-empty (ISO 8601 UTC).
+   *     21. `totalRecordCount=<n>` iff `RECORD_WINDOW` is present
+   *         (`TOTAL_RECORD_COUNT`, unsigned base-10 integer, including `0`).
+   *   - Digest rule: `QUERY_SHA256` MUST equal the lowercase 64-hex SHA-256
+   *     of the exact UTF-8 bytes of `CANONICAL_QUERY`. Verifiers MUST
+   *     reconstruct canonical text from the typed fields, verify exact string
+   *     equality with `CANONICAL_QUERY`, and verify `QUERY_SHA256`.
    */
   public String CANONICAL_QUERY() { int o = __offset(4); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer CANONICAL_QUERYAsByteBuffer() { return __vector_as_bytebuffer(4, 1); }
@@ -116,6 +160,83 @@ public final class DPMQueryBinding extends com.google.flatbuffers.Table {
   public String WINDOW_END() { int o = __offset(28); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer WINDOW_ENDAsByteBuffer() { return __vector_as_bytebuffer(28, 1); }
   public ByteBuffer WINDOW_ENDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 28, 1); }
+  /**
+   * Optional signed row-window bounds and full pre-pagination batch count for
+   * paginated shard publications. Absent (`null`) when unpaginated or legacy.
+   */
+  public DPMRecordWindow RECORD_WINDOW() { return RECORD_WINDOW(new DPMRecordWindow()); }
+  public DPMRecordWindow RECORD_WINDOW(DPMRecordWindow obj) { int o = __offset(30); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Publication journal global cutoff sequence pinning the exact snapshot;
+   * 0 when unset.
+   */
+  public long PUBLICATION_CUTOFF() { int o = __offset(32); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  /**
+   * Publication journal source-local cutoff sequence pinning the source
+   * snapshot; 0 when unset.
+   */
+  public long PUBLICATION_SOURCE_CUTOFF() { int o = __offset(34); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  /**
+   * Exact ordered publication journal source sequences bound to this snapshot;
+   * empty when unset.
+   */
+  public long PUBLICATION_SOURCE_SEQUENCES(int j) { int o = __offset(36); return o != 0 ? bb.getLong(__vector(o) + j * 8) : 0; }
+  public int PUBLICATION_SOURCE_SEQUENCESLength() { int o = __offset(36); return o != 0 ? __vector_len(o) : 0; }
+  public LongVector publicationSourceSequencesVector() { return publicationSourceSequencesVector(new LongVector()); }
+  public LongVector publicationSourceSequencesVector(LongVector obj) { int o = __offset(36); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer PUBLICATION_SOURCE_SEQUENCESAsByteBuffer() { return __vector_as_bytebuffer(36, 8); }
+  public ByteBuffer PUBLICATION_SOURCE_SEQUENCESInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 36, 8); }
+  /**
+   * UTC epoch day predicate in YYYY-MM-DD format; empty when unset.
+   */
+  public String EPOCH_DAY() { int o = __offset(38); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer EPOCH_DAYAsByteBuffer() { return __vector_as_bytebuffer(38, 1); }
+  public ByteBuffer EPOCH_DAYInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 38, 1); }
+  /**
+   * True when NORAD_CAT_ID carries an explicit numeric filter predicate
+   * (distinguishes an explicit 0 predicate from an unset filter).
+   */
+  public boolean HAS_NORAD_CAT_ID() { int o = __offset(40); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * NORAD catalog identifier predicate; meaningful only when HAS_NORAD_CAT_ID
+   * is true.
+   */
+  public long NORAD_CAT_ID() { int o = __offset(42); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  /**
+   * Entity identifier predicate; empty when unset.
+   */
+  public String ENTITY_ID() { int o = __offset(44); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer ENTITY_IDAsByteBuffer() { return __vector_as_bytebuffer(44, 1); }
+  public ByteBuffer ENTITY_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 44, 1); }
+  /**
+   * Object type predicate, e.g. PAYLOAD, ROCKET_BODY, DEBRIS; empty when unset.
+   */
+  public String OBJECT_TYPE() { int o = __offset(46); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer OBJECT_TYPEAsByteBuffer() { return __vector_as_bytebuffer(46, 1); }
+  public ByteBuffer OBJECT_TYPEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 46, 1); }
+  /**
+   * Operational status code predicate, e.g. OPERATIONAL; empty when unset.
+   */
+  public String OPS_STATUS_CODE() { int o = __offset(48); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer OPS_STATUS_CODEAsByteBuffer() { return __vector_as_bytebuffer(48, 1); }
+  public ByteBuffer OPS_STATUS_CODEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 48, 1); }
+  /**
+   * True when selection is restricted to active payload records.
+   */
+  public boolean ACTIVE_PAYLOADS() { int o = __offset(50); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * True when selection is restricted to conjunction-assessment-ready resident
+   * space objects.
+   */
+  public boolean CA_READY_RESIDENT_SET() { int o = __offset(52); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * True when the query explicitly permitted large result sets.
+   */
+  public boolean ALLOW_LARGE_RESULT_SET() { int o = __offset(54); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * True when result ordering is explicitly ascending record CID order.
+   */
+  public boolean ORDER_BY_CID() { int o = __offset(56); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createDPMQueryBinding(FlatBufferBuilder builder,
       int CANONICAL_QUERYOffset,
@@ -130,8 +251,31 @@ public final class DPMQueryBinding extends com.google.flatbuffers.Table {
       int SOURCE_NAMESOffset,
       int BATCH_IDSOffset,
       int WINDOW_STARTOffset,
-      int WINDOW_ENDOffset) {
-    builder.startTable(13);
+      int WINDOW_ENDOffset,
+      int RECORD_WINDOWOffset,
+      long PUBLICATION_CUTOFF,
+      long PUBLICATION_SOURCE_CUTOFF,
+      int PUBLICATION_SOURCE_SEQUENCESOffset,
+      int EPOCH_DAYOffset,
+      boolean HAS_NORAD_CAT_ID,
+      long NORAD_CAT_ID,
+      int ENTITY_IDOffset,
+      int OBJECT_TYPEOffset,
+      int OPS_STATUS_CODEOffset,
+      boolean ACTIVE_PAYLOADS,
+      boolean CA_READY_RESIDENT_SET,
+      boolean ALLOW_LARGE_RESULT_SET,
+      boolean ORDER_BY_CID) {
+    builder.startTable(27);
+    DPMQueryBinding.addPublicationSourceCutoff(builder, PUBLICATION_SOURCE_CUTOFF);
+    DPMQueryBinding.addPublicationCutoff(builder, PUBLICATION_CUTOFF);
+    DPMQueryBinding.addOpsStatusCode(builder, OPS_STATUS_CODEOffset);
+    DPMQueryBinding.addObjectType(builder, OBJECT_TYPEOffset);
+    DPMQueryBinding.addEntityId(builder, ENTITY_IDOffset);
+    DPMQueryBinding.addNoradCatId(builder, NORAD_CAT_ID);
+    DPMQueryBinding.addEpochDay(builder, EPOCH_DAYOffset);
+    DPMQueryBinding.addPublicationSourceSequences(builder, PUBLICATION_SOURCE_SEQUENCESOffset);
+    DPMQueryBinding.addRecordWindow(builder, RECORD_WINDOWOffset);
     DPMQueryBinding.addWindowEnd(builder, WINDOW_ENDOffset);
     DPMQueryBinding.addWindowStart(builder, WINDOW_STARTOffset);
     DPMQueryBinding.addBatchIds(builder, BATCH_IDSOffset);
@@ -145,10 +289,15 @@ public final class DPMQueryBinding extends com.google.flatbuffers.Table {
     DPMQueryBinding.addResultSha256(builder, RESULT_SHA256Offset);
     DPMQueryBinding.addQuerySha256(builder, QUERY_SHA256Offset);
     DPMQueryBinding.addCanonicalQuery(builder, CANONICAL_QUERYOffset);
+    DPMQueryBinding.addOrderByCid(builder, ORDER_BY_CID);
+    DPMQueryBinding.addAllowLargeResultSet(builder, ALLOW_LARGE_RESULT_SET);
+    DPMQueryBinding.addCaReadyResidentSet(builder, CA_READY_RESIDENT_SET);
+    DPMQueryBinding.addActivePayloads(builder, ACTIVE_PAYLOADS);
+    DPMQueryBinding.addHasNoradCatId(builder, HAS_NORAD_CAT_ID);
     return DPMQueryBinding.endDPMQueryBinding(builder);
   }
 
-  public static void startDPMQueryBinding(FlatBufferBuilder builder) { builder.startTable(13); }
+  public static void startDPMQueryBinding(FlatBufferBuilder builder) { builder.startTable(27); }
   public static void addCanonicalQuery(FlatBufferBuilder builder, int CANONICAL_QUERYOffset) { builder.addOffset(0, CANONICAL_QUERYOffset, 0); }
   public static void addQuerySha256(FlatBufferBuilder builder, int QUERY_SHA256Offset) { builder.addOffset(1, QUERY_SHA256Offset, 0); }
   public static void addResultSha256(FlatBufferBuilder builder, int RESULT_SHA256Offset) { builder.addOffset(2, RESULT_SHA256Offset, 0); }
@@ -170,6 +319,22 @@ public final class DPMQueryBinding extends com.google.flatbuffers.Table {
   public static void startBatchIdsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addWindowStart(FlatBufferBuilder builder, int WINDOW_STARTOffset) { builder.addOffset(11, WINDOW_STARTOffset, 0); }
   public static void addWindowEnd(FlatBufferBuilder builder, int WINDOW_ENDOffset) { builder.addOffset(12, WINDOW_ENDOffset, 0); }
+  public static void addRecordWindow(FlatBufferBuilder builder, int RECORD_WINDOWOffset) { builder.addOffset(13, RECORD_WINDOWOffset, 0); }
+  public static void addPublicationCutoff(FlatBufferBuilder builder, long PUBLICATION_CUTOFF) { builder.addLong(14, PUBLICATION_CUTOFF, 0L); }
+  public static void addPublicationSourceCutoff(FlatBufferBuilder builder, long PUBLICATION_SOURCE_CUTOFF) { builder.addLong(15, PUBLICATION_SOURCE_CUTOFF, 0L); }
+  public static void addPublicationSourceSequences(FlatBufferBuilder builder, int PUBLICATION_SOURCE_SEQUENCESOffset) { builder.addOffset(16, PUBLICATION_SOURCE_SEQUENCESOffset, 0); }
+  public static int createPublicationSourceSequencesVector(FlatBufferBuilder builder, long[] data) { builder.startVector(8, data.length, 8); for (int i = data.length - 1; i >= 0; i--) builder.addLong(data[i]); return builder.endVector(); }
+  public static void startPublicationSourceSequencesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(8, numElems, 8); }
+  public static void addEpochDay(FlatBufferBuilder builder, int EPOCH_DAYOffset) { builder.addOffset(17, EPOCH_DAYOffset, 0); }
+  public static void addHasNoradCatId(FlatBufferBuilder builder, boolean HAS_NORAD_CAT_ID) { builder.addBoolean(18, HAS_NORAD_CAT_ID, false); }
+  public static void addNoradCatId(FlatBufferBuilder builder, long NORAD_CAT_ID) { builder.addInt(19, (int) NORAD_CAT_ID, (int) 0L); }
+  public static void addEntityId(FlatBufferBuilder builder, int ENTITY_IDOffset) { builder.addOffset(20, ENTITY_IDOffset, 0); }
+  public static void addObjectType(FlatBufferBuilder builder, int OBJECT_TYPEOffset) { builder.addOffset(21, OBJECT_TYPEOffset, 0); }
+  public static void addOpsStatusCode(FlatBufferBuilder builder, int OPS_STATUS_CODEOffset) { builder.addOffset(22, OPS_STATUS_CODEOffset, 0); }
+  public static void addActivePayloads(FlatBufferBuilder builder, boolean ACTIVE_PAYLOADS) { builder.addBoolean(23, ACTIVE_PAYLOADS, false); }
+  public static void addCaReadyResidentSet(FlatBufferBuilder builder, boolean CA_READY_RESIDENT_SET) { builder.addBoolean(24, CA_READY_RESIDENT_SET, false); }
+  public static void addAllowLargeResultSet(FlatBufferBuilder builder, boolean ALLOW_LARGE_RESULT_SET) { builder.addBoolean(25, ALLOW_LARGE_RESULT_SET, false); }
+  public static void addOrderByCid(FlatBufferBuilder builder, boolean ORDER_BY_CID) { builder.addBoolean(26, ORDER_BY_CID, false); }
   public static int endDPMQueryBinding(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // CANONICAL_QUERY

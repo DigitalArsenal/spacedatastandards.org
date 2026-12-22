@@ -41,7 +41,51 @@ class DPMQueryBinding extends Table
         return $this;
     }
 
-    /// Canonical query text or canonical JSON representation.
+    /// Deterministic non-JSON canonical query text derived solely from the
+    /// complete typed selection fields of this `DPMQueryBinding`.
+    ///
+    /// Encoding rules (exact ordering, presence, bounds, and digest):
+    ///   - UTF-8 `key=value` pairs joined by `&` in strictly ascending ASCII
+    ///     lexicographical order of `key`, with each `value` percent-encoded
+    ///     using URL query escaping (RFC 3986 / `application/x-www-form-urlencoded`).
+    ///   - JSON representations (e.g. text starting with `{` or `[`) are NOT
+    ///     permitted on the typed read path and MUST be refused by verifiers.
+    ///   - Exact key set, typed-field mapping, and presence rules (in ASCII order):
+    ///     1. `activePayloads=true` iff `ACTIVE_PAYLOADS == true`.
+    ///     2. `allowLargeResultSet=true` iff `ALLOW_LARGE_RESULT_SET == true`.
+    ///     3. `batchId=<v>` iff `BATCH_IDS` is non-empty (sorted unique non-empty
+    ///        values, comma-joined when multiple).
+    ///     4. `caReadyResidentSet=true` iff `CA_READY_RESIDENT_SET == true`.
+    ///     5. `day=<v>` iff `EPOCH_DAY` is non-empty (`YYYY-MM-DD` UTC).
+    ///     6. `entityId=<v>` iff `ENTITY_ID` is non-empty.
+    ///     7. `from=<v>` iff `WINDOW_START` is non-empty (ISO 8601 UTC).
+    ///     8. `limit=<n>` iff `RECORD_WINDOW` is present (`REQUESTED_LIMIT`,
+    ///        unsigned base-10 integer; `0` means unbounded).
+    ///     9. `noradCatId=<n>` iff `HAS_NORAD_CAT_ID == true` (`NORAD_CAT_ID`,
+    ///        unsigned base-10 integer, including `0`).
+    ///     10. `objectType=<v>` iff `OBJECT_TYPE` is non-empty.
+    ///     11. `offset=<n>` iff `RECORD_WINDOW` is present (`RECORD_OFFSET`,
+    ///         unsigned base-10 integer, including `0`).
+    ///     12. `opsStatusCode=<v>` iff `OPS_STATUS_CODE` is non-empty.
+    ///     13. `orderByCid=true` iff `ORDER_BY_CID == true`.
+    ///     14. `providerId=<v>` iff `PROVIDER_IDS` is non-empty (sorted unique
+    ///         non-empty values, comma-joined when multiple).
+    ///     15. `publicationCutoff=<n>` iff `PUBLICATION_CUTOFF > 0`.
+    ///     16. `publicationSourceCutoff=<n>` iff `PUBLICATION_SOURCE_CUTOFF > 0`.
+    ///     17. `publicationSourceSequences=<n1,n2,...>` iff
+    ///         `PUBLICATION_SOURCE_SEQUENCES` is non-empty (exact sequence order,
+    ///         comma-joined unsigned base-10 integers).
+    ///     18. `schemaName=<v>` iff `SCHEMA_NAMES` is non-empty (sorted unique
+    ///         non-empty values, comma-joined when multiple).
+    ///     19. `sourceName=<v>` iff `SOURCE_NAMES` is non-empty (sorted unique
+    ///         non-empty values, comma-joined when multiple).
+    ///     20. `to=<v>` iff `WINDOW_END` is non-empty (ISO 8601 UTC).
+    ///     21. `totalRecordCount=<n>` iff `RECORD_WINDOW` is present
+    ///         (`TOTAL_RECORD_COUNT`, unsigned base-10 integer, including `0`).
+    ///   - Digest rule: `QUERY_SHA256` MUST equal the lowercase 64-hex SHA-256
+    ///     of the exact UTF-8 bytes of `CANONICAL_QUERY`. Verifiers MUST
+    ///     reconstruct canonical text from the typed fields, verify exact string
+    ///     equality with `CANONICAL_QUERY`, and verify `QUERY_SHA256`.
     public function getCANONICAL_QUERY()
     {
         $o = $this->__offset(4);
@@ -191,22 +235,165 @@ class DPMQueryBinding extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Optional signed row-window bounds and full pre-pagination batch count for
+    /// paginated shard publications. Absent (`null`) when unpaginated or legacy.
+    public function getRECORD_WINDOW()
+    {
+        $obj = new DPMRecordWindow();
+        $o = $this->__offset(30);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
+    /// Publication journal global cutoff sequence pinning the exact snapshot;
+    /// 0 when unset.
+    /**
+     * @return ulong
+     */
+    public function getPUBLICATION_CUTOFF()
+    {
+        $o = $this->__offset(32);
+        return $o != 0 ? $this->bb->getUlong($o + $this->bb_pos) : 0;
+    }
+
+    /// Publication journal source-local cutoff sequence pinning the source
+    /// snapshot; 0 when unset.
+    /**
+     * @return ulong
+     */
+    public function getPUBLICATION_SOURCE_CUTOFF()
+    {
+        $o = $this->__offset(34);
+        return $o != 0 ? $this->bb->getUlong($o + $this->bb_pos) : 0;
+    }
+
+    /// Exact ordered publication journal source sequences bound to this snapshot;
+    /// empty when unset.
+    /**
+     * @param int offset
+     * @return ulong
+     */
+    public function getPUBLICATION_SOURCE_SEQUENCES($j)
+    {
+        $o = $this->__offset(36);
+        return $o != 0 ? $this->bb->getUlong($this->__vector($o) + $j * 8) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getPUBLICATION_SOURCE_SEQUENCESLength()
+    {
+        $o = $this->__offset(36);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// UTC epoch day predicate in YYYY-MM-DD format; empty when unset.
+    public function getEPOCH_DAY()
+    {
+        $o = $this->__offset(38);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// True when NORAD_CAT_ID carries an explicit numeric filter predicate
+    /// (distinguishes an explicit 0 predicate from an unset filter).
+    /**
+     * @return bool
+     */
+    public function getHAS_NORAD_CAT_ID()
+    {
+        $o = $this->__offset(40);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
+    /// NORAD catalog identifier predicate; meaningful only when HAS_NORAD_CAT_ID
+    /// is true.
+    /**
+     * @return uint
+     */
+    public function getNORAD_CAT_ID()
+    {
+        $o = $this->__offset(42);
+        return $o != 0 ? $this->bb->getUint($o + $this->bb_pos) : 0;
+    }
+
+    /// Entity identifier predicate; empty when unset.
+    public function getENTITY_ID()
+    {
+        $o = $this->__offset(44);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Object type predicate, e.g. PAYLOAD, ROCKET_BODY, DEBRIS; empty when unset.
+    public function getOBJECT_TYPE()
+    {
+        $o = $this->__offset(46);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Operational status code predicate, e.g. OPERATIONAL; empty when unset.
+    public function getOPS_STATUS_CODE()
+    {
+        $o = $this->__offset(48);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// True when selection is restricted to active payload records.
+    /**
+     * @return bool
+     */
+    public function getACTIVE_PAYLOADS()
+    {
+        $o = $this->__offset(50);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
+    /// True when selection is restricted to conjunction-assessment-ready resident
+    /// space objects.
+    /**
+     * @return bool
+     */
+    public function getCA_READY_RESIDENT_SET()
+    {
+        $o = $this->__offset(52);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
+    /// True when the query explicitly permitted large result sets.
+    /**
+     * @return bool
+     */
+    public function getALLOW_LARGE_RESULT_SET()
+    {
+        $o = $this->__offset(54);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
+    /// True when result ordering is explicitly ascending record CID order.
+    /**
+     * @return bool
+     */
+    public function getORDER_BY_CID()
+    {
+        $o = $this->__offset(56);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startDPMQueryBinding(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(13);
+        $builder->StartObject(27);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return DPMQueryBinding
      */
-    public static function createDPMQueryBinding(FlatBufferBuilder $builder, $CANONICAL_QUERY, $QUERY_SHA256, $RESULT_SHA256, $QUERY_ENGINE, $QUERY_ENGINE_VERSION, $CANONICAL_ORDER, $QUERY_PROTOCOL, $SCHEMA_NAMES, $PROVIDER_IDS, $SOURCE_NAMES, $BATCH_IDS, $WINDOW_START, $WINDOW_END)
+    public static function createDPMQueryBinding(FlatBufferBuilder $builder, $CANONICAL_QUERY, $QUERY_SHA256, $RESULT_SHA256, $QUERY_ENGINE, $QUERY_ENGINE_VERSION, $CANONICAL_ORDER, $QUERY_PROTOCOL, $SCHEMA_NAMES, $PROVIDER_IDS, $SOURCE_NAMES, $BATCH_IDS, $WINDOW_START, $WINDOW_END, $RECORD_WINDOW, $PUBLICATION_CUTOFF, $PUBLICATION_SOURCE_CUTOFF, $PUBLICATION_SOURCE_SEQUENCES, $EPOCH_DAY, $HAS_NORAD_CAT_ID, $NORAD_CAT_ID, $ENTITY_ID, $OBJECT_TYPE, $OPS_STATUS_CODE, $ACTIVE_PAYLOADS, $CA_READY_RESIDENT_SET, $ALLOW_LARGE_RESULT_SET, $ORDER_BY_CID)
     {
-        $builder->startObject(13);
+        $builder->startObject(27);
         self::addCANONICAL_QUERY($builder, $CANONICAL_QUERY);
         self::addQUERY_SHA256($builder, $QUERY_SHA256);
         self::addRESULT_SHA256($builder, $RESULT_SHA256);
@@ -220,6 +407,20 @@ class DPMQueryBinding extends Table
         self::addBATCH_IDS($builder, $BATCH_IDS);
         self::addWINDOW_START($builder, $WINDOW_START);
         self::addWINDOW_END($builder, $WINDOW_END);
+        self::addRECORD_WINDOW($builder, $RECORD_WINDOW);
+        self::addPUBLICATION_CUTOFF($builder, $PUBLICATION_CUTOFF);
+        self::addPUBLICATION_SOURCE_CUTOFF($builder, $PUBLICATION_SOURCE_CUTOFF);
+        self::addPUBLICATION_SOURCE_SEQUENCES($builder, $PUBLICATION_SOURCE_SEQUENCES);
+        self::addEPOCH_DAY($builder, $EPOCH_DAY);
+        self::addHAS_NORAD_CAT_ID($builder, $HAS_NORAD_CAT_ID);
+        self::addNORAD_CAT_ID($builder, $NORAD_CAT_ID);
+        self::addENTITY_ID($builder, $ENTITY_ID);
+        self::addOBJECT_TYPE($builder, $OBJECT_TYPE);
+        self::addOPS_STATUS_CODE($builder, $OPS_STATUS_CODE);
+        self::addACTIVE_PAYLOADS($builder, $ACTIVE_PAYLOADS);
+        self::addCA_READY_RESIDENT_SET($builder, $CA_READY_RESIDENT_SET);
+        self::addALLOW_LARGE_RESULT_SET($builder, $ALLOW_LARGE_RESULT_SET);
+        self::addORDER_BY_CID($builder, $ORDER_BY_CID);
         $o = $builder->endObject();
         $builder->required($o, 4);  // CANONICAL_QUERY
         $builder->required($o, 6);  // QUERY_SHA256
@@ -451,6 +652,170 @@ class DPMQueryBinding extends Table
     public static function addWINDOW_END(FlatBufferBuilder $builder, $WINDOW_END)
     {
         $builder->addOffsetX(12, $WINDOW_END, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addRECORD_WINDOW(FlatBufferBuilder $builder, $RECORD_WINDOW)
+    {
+        $builder->addOffsetX(13, $RECORD_WINDOW, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param ulong
+     * @return void
+     */
+    public static function addPUBLICATION_CUTOFF(FlatBufferBuilder $builder, $PUBLICATION_CUTOFF)
+    {
+        $builder->addUlongX(14, $PUBLICATION_CUTOFF, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param ulong
+     * @return void
+     */
+    public static function addPUBLICATION_SOURCE_CUTOFF(FlatBufferBuilder $builder, $PUBLICATION_SOURCE_CUTOFF)
+    {
+        $builder->addUlongX(15, $PUBLICATION_SOURCE_CUTOFF, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addPUBLICATION_SOURCE_SEQUENCES(FlatBufferBuilder $builder, $PUBLICATION_SOURCE_SEQUENCES)
+    {
+        $builder->addOffsetX(16, $PUBLICATION_SOURCE_SEQUENCES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createPUBLICATION_SOURCE_SEQUENCESVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(8, count($data), 8);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putUlong($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startPUBLICATION_SOURCE_SEQUENCESVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(8, $numElems, 8);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addEPOCH_DAY(FlatBufferBuilder $builder, $EPOCH_DAY)
+    {
+        $builder->addOffsetX(17, $EPOCH_DAY, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addHAS_NORAD_CAT_ID(FlatBufferBuilder $builder, $HAS_NORAD_CAT_ID)
+    {
+        $builder->addBoolX(18, $HAS_NORAD_CAT_ID, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param uint
+     * @return void
+     */
+    public static function addNORAD_CAT_ID(FlatBufferBuilder $builder, $NORAD_CAT_ID)
+    {
+        $builder->addUintX(19, $NORAD_CAT_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addENTITY_ID(FlatBufferBuilder $builder, $ENTITY_ID)
+    {
+        $builder->addOffsetX(20, $ENTITY_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addOBJECT_TYPE(FlatBufferBuilder $builder, $OBJECT_TYPE)
+    {
+        $builder->addOffsetX(21, $OBJECT_TYPE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addOPS_STATUS_CODE(FlatBufferBuilder $builder, $OPS_STATUS_CODE)
+    {
+        $builder->addOffsetX(22, $OPS_STATUS_CODE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addACTIVE_PAYLOADS(FlatBufferBuilder $builder, $ACTIVE_PAYLOADS)
+    {
+        $builder->addBoolX(23, $ACTIVE_PAYLOADS, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addCA_READY_RESIDENT_SET(FlatBufferBuilder $builder, $CA_READY_RESIDENT_SET)
+    {
+        $builder->addBoolX(24, $CA_READY_RESIDENT_SET, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addALLOW_LARGE_RESULT_SET(FlatBufferBuilder $builder, $ALLOW_LARGE_RESULT_SET)
+    {
+        $builder->addBoolX(25, $ALLOW_LARGE_RESULT_SET, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addORDER_BY_CID(FlatBufferBuilder $builder, $ORDER_BY_CID)
+    {
+        $builder->addBoolX(26, $ORDER_BY_CID, false);
     }
 
     /**

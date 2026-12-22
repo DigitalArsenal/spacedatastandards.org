@@ -30,7 +30,51 @@ class DPMQueryBinding : Table() {
         return this
     }
     /**
-     * Canonical query text or canonical JSON representation.
+     * Deterministic non-JSON canonical query text derived solely from the
+     * complete typed selection fields of this `DPMQueryBinding`.
+     *
+     * Encoding rules (exact ordering, presence, bounds, and digest):
+     *   - UTF-8 `key=value` pairs joined by `&` in strictly ascending ASCII
+     *     lexicographical order of `key`, with each `value` percent-encoded
+     *     using URL query escaping (RFC 3986 / `application/x-www-form-urlencoded`).
+     *   - JSON representations (e.g. text starting with `{` or `[`) are NOT
+     *     permitted on the typed read path and MUST be refused by verifiers.
+     *   - Exact key set, typed-field mapping, and presence rules (in ASCII order):
+     *     1. `activePayloads=true` iff `ACTIVE_PAYLOADS == true`.
+     *     2. `allowLargeResultSet=true` iff `ALLOW_LARGE_RESULT_SET == true`.
+     *     3. `batchId=<v>` iff `BATCH_IDS` is non-empty (sorted unique non-empty
+     *        values, comma-joined when multiple).
+     *     4. `caReadyResidentSet=true` iff `CA_READY_RESIDENT_SET == true`.
+     *     5. `day=<v>` iff `EPOCH_DAY` is non-empty (`YYYY-MM-DD` UTC).
+     *     6. `entityId=<v>` iff `ENTITY_ID` is non-empty.
+     *     7. `from=<v>` iff `WINDOW_START` is non-empty (ISO 8601 UTC).
+     *     8. `limit=<n>` iff `RECORD_WINDOW` is present (`REQUESTED_LIMIT`,
+     *        unsigned base-10 integer; `0` means unbounded).
+     *     9. `noradCatId=<n>` iff `HAS_NORAD_CAT_ID == true` (`NORAD_CAT_ID`,
+     *        unsigned base-10 integer, including `0`).
+     *     10. `objectType=<v>` iff `OBJECT_TYPE` is non-empty.
+     *     11. `offset=<n>` iff `RECORD_WINDOW` is present (`RECORD_OFFSET`,
+     *         unsigned base-10 integer, including `0`).
+     *     12. `opsStatusCode=<v>` iff `OPS_STATUS_CODE` is non-empty.
+     *     13. `orderByCid=true` iff `ORDER_BY_CID == true`.
+     *     14. `providerId=<v>` iff `PROVIDER_IDS` is non-empty (sorted unique
+     *         non-empty values, comma-joined when multiple).
+     *     15. `publicationCutoff=<n>` iff `PUBLICATION_CUTOFF > 0`.
+     *     16. `publicationSourceCutoff=<n>` iff `PUBLICATION_SOURCE_CUTOFF > 0`.
+     *     17. `publicationSourceSequences=<n1,n2,...>` iff
+     *         `PUBLICATION_SOURCE_SEQUENCES` is non-empty (exact sequence order,
+     *         comma-joined unsigned base-10 integers).
+     *     18. `schemaName=<v>` iff `SCHEMA_NAMES` is non-empty (sorted unique
+     *         non-empty values, comma-joined when multiple).
+     *     19. `sourceName=<v>` iff `SOURCE_NAMES` is non-empty (sorted unique
+     *         non-empty values, comma-joined when multiple).
+     *     20. `to=<v>` iff `WINDOW_END` is non-empty (ISO 8601 UTC).
+     *     21. `totalRecordCount=<n>` iff `RECORD_WINDOW` is present
+     *         (`TOTAL_RECORD_COUNT`, unsigned base-10 integer, including `0`).
+     *   - Digest rule: `QUERY_SHA256` MUST equal the lowercase 64-hex SHA-256
+     *     of the exact UTF-8 bytes of `CANONICAL_QUERY`. Verifiers MUST
+     *     reconstruct canonical text from the typed fields, verify exact string
+     *     equality with `CANONICAL_QUERY`, and verify `QUERY_SHA256`.
      */
     val canonicalQuery : String
         get() {
@@ -222,6 +266,162 @@ class DPMQueryBinding : Table() {
         }
     val windowEndAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(28, 1)
     fun windowEndInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 28, 1)
+    /**
+     * Optional signed row-window bounds and full pre-pagination batch count for
+     * paginated shard publications. Absent (`null`) when unpaginated or legacy.
+     */
+    val recordWindow : DPMRecordWindow? get() = recordWindow(DPMRecordWindow())
+    fun recordWindow(obj: DPMRecordWindow) : DPMRecordWindow? {
+        val o = __offset(30)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
+    /**
+     * Publication journal global cutoff sequence pinning the exact snapshot;
+     * 0 when unset.
+     */
+    val publicationCutoff : ULong
+        get() {
+            val o = __offset(32)
+            return if(o != 0) bb.getLong(o + bb_pos).toULong() else 0UL
+        }
+    /**
+     * Publication journal source-local cutoff sequence pinning the source
+     * snapshot; 0 when unset.
+     */
+    val publicationSourceCutoff : ULong
+        get() {
+            val o = __offset(34)
+            return if(o != 0) bb.getLong(o + bb_pos).toULong() else 0UL
+        }
+    /**
+     * Exact ordered publication journal source sequences bound to this snapshot;
+     * empty when unset.
+     */
+    fun publicationSourceSequences(j: Int) : ULong {
+        val o = __offset(36)
+        return if (o != 0) {
+            bb.getLong(__vector(o) + j * 8).toULong()
+        } else {
+            0uL
+        }
+    }
+    val publicationSourceSequencesLength : Int
+        get() {
+            val o = __offset(36); return if (o != 0) __vector_len(o) else 0
+        }
+    val publicationSourceSequencesAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(36, 8)
+    fun publicationSourceSequencesInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 36, 8)
+    /**
+     * UTC epoch day predicate in YYYY-MM-DD format; empty when unset.
+     */
+    val epochDay : String?
+        get() {
+            val o = __offset(38)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val epochDayAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(38, 1)
+    fun epochDayInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 38, 1)
+    /**
+     * True when NORAD_CAT_ID carries an explicit numeric filter predicate
+     * (distinguishes an explicit 0 predicate from an unset filter).
+     */
+    val hasNoradCatId : Boolean
+        get() {
+            val o = __offset(40)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
+    /**
+     * NORAD catalog identifier predicate; meaningful only when HAS_NORAD_CAT_ID
+     * is true.
+     */
+    val noradCatId : UInt
+        get() {
+            val o = __offset(42)
+            return if(o != 0) bb.getInt(o + bb_pos).toUInt() else 0u
+        }
+    /**
+     * Entity identifier predicate; empty when unset.
+     */
+    val entityId : String?
+        get() {
+            val o = __offset(44)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val entityIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(44, 1)
+    fun entityIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 44, 1)
+    /**
+     * Object type predicate, e.g. PAYLOAD, ROCKET_BODY, DEBRIS; empty when unset.
+     */
+    val objectType : String?
+        get() {
+            val o = __offset(46)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val objectTypeAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(46, 1)
+    fun objectTypeInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 46, 1)
+    /**
+     * Operational status code predicate, e.g. OPERATIONAL; empty when unset.
+     */
+    val opsStatusCode : String?
+        get() {
+            val o = __offset(48)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val opsStatusCodeAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(48, 1)
+    fun opsStatusCodeInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 48, 1)
+    /**
+     * True when selection is restricted to active payload records.
+     */
+    val activePayloads : Boolean
+        get() {
+            val o = __offset(50)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
+    /**
+     * True when selection is restricted to conjunction-assessment-ready resident
+     * space objects.
+     */
+    val caReadyResidentSet : Boolean
+        get() {
+            val o = __offset(52)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
+    /**
+     * True when the query explicitly permitted large result sets.
+     */
+    val allowLargeResultSet : Boolean
+        get() {
+            val o = __offset(54)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
+    /**
+     * True when result ordering is explicitly ascending record CID order.
+     */
+    val orderByCid : Boolean
+        get() {
+            val o = __offset(56)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsDPMQueryBinding(_bb: ByteBuffer): DPMQueryBinding = getRootAsDPMQueryBinding(_bb, DPMQueryBinding())
@@ -229,8 +429,17 @@ class DPMQueryBinding : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createDPMQueryBinding(builder: FlatBufferBuilder, canonicalQueryOffset: Int, querySha256Offset: Int, resultSha256Offset: Int, queryEngineOffset: Int, queryEngineVersionOffset: Int, canonicalOrderOffset: Int, queryProtocolOffset: Int, schemaNamesOffset: Int, providerIdsOffset: Int, sourceNamesOffset: Int, batchIdsOffset: Int, windowStartOffset: Int, windowEndOffset: Int) : Int {
-            builder.startTable(13)
+        fun createDPMQueryBinding(builder: FlatBufferBuilder, canonicalQueryOffset: Int, querySha256Offset: Int, resultSha256Offset: Int, queryEngineOffset: Int, queryEngineVersionOffset: Int, canonicalOrderOffset: Int, queryProtocolOffset: Int, schemaNamesOffset: Int, providerIdsOffset: Int, sourceNamesOffset: Int, batchIdsOffset: Int, windowStartOffset: Int, windowEndOffset: Int, recordWindowOffset: Int, publicationCutoff: ULong, publicationSourceCutoff: ULong, publicationSourceSequencesOffset: Int, epochDayOffset: Int, hasNoradCatId: Boolean, noradCatId: UInt, entityIdOffset: Int, objectTypeOffset: Int, opsStatusCodeOffset: Int, activePayloads: Boolean, caReadyResidentSet: Boolean, allowLargeResultSet: Boolean, orderByCid: Boolean) : Int {
+            builder.startTable(27)
+            addPUBLICATIONSOURCECUTOFF(builder, publicationSourceCutoff)
+            addPUBLICATIONCUTOFF(builder, publicationCutoff)
+            addOPSSTATUSCODE(builder, opsStatusCodeOffset)
+            addOBJECTTYPE(builder, objectTypeOffset)
+            addENTITYID(builder, entityIdOffset)
+            addNORADCATID(builder, noradCatId)
+            addEPOCHDAY(builder, epochDayOffset)
+            addPUBLICATIONSOURCESEQUENCES(builder, publicationSourceSequencesOffset)
+            addRECORDWINDOW(builder, recordWindowOffset)
             addWINDOWEND(builder, windowEndOffset)
             addWINDOWSTART(builder, windowStartOffset)
             addBATCHIDS(builder, batchIdsOffset)
@@ -244,9 +453,14 @@ class DPMQueryBinding : Table() {
             addRESULTSHA256(builder, resultSha256Offset)
             addQUERYSHA256(builder, querySha256Offset)
             addCANONICALQUERY(builder, canonicalQueryOffset)
+            addORDERBYCID(builder, orderByCid)
+            addALLOWLARGERESULTSET(builder, allowLargeResultSet)
+            addCAREADYRESIDENTSET(builder, caReadyResidentSet)
+            addACTIVEPAYLOADS(builder, activePayloads)
+            addHASNORADCATID(builder, hasNoradCatId)
             return endDPMQueryBinding(builder)
         }
-        fun startDPMQueryBinding(builder: FlatBufferBuilder) = builder.startTable(13)
+        fun startDPMQueryBinding(builder: FlatBufferBuilder) = builder.startTable(27)
         fun addCANONICALQUERY(builder: FlatBufferBuilder, canonicalQuery: Int) = builder.addOffset(0, canonicalQuery, 0)
         fun addQUERYSHA256(builder: FlatBufferBuilder, querySha256: Int) = builder.addOffset(1, querySha256, 0)
         fun addRESULTSHA256(builder: FlatBufferBuilder, resultSha256: Int) = builder.addOffset(2, resultSha256, 0)
@@ -292,6 +506,29 @@ class DPMQueryBinding : Table() {
         fun startBatchIdsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun addWINDOWSTART(builder: FlatBufferBuilder, windowStart: Int) = builder.addOffset(11, windowStart, 0)
         fun addWINDOWEND(builder: FlatBufferBuilder, windowEnd: Int) = builder.addOffset(12, windowEnd, 0)
+        fun addRECORDWINDOW(builder: FlatBufferBuilder, recordWindow: Int) = builder.addOffset(13, recordWindow, 0)
+        fun addPUBLICATIONCUTOFF(builder: FlatBufferBuilder, publicationCutoff: ULong) = builder.addLong(14, publicationCutoff.toLong(), 0)
+        fun addPUBLICATIONSOURCECUTOFF(builder: FlatBufferBuilder, publicationSourceCutoff: ULong) = builder.addLong(15, publicationSourceCutoff.toLong(), 0)
+        fun addPUBLICATIONSOURCESEQUENCES(builder: FlatBufferBuilder, publicationSourceSequences: Int) = builder.addOffset(16, publicationSourceSequences, 0)
+        @kotlin.ExperimentalUnsignedTypes
+        fun createPublicationSourceSequencesVector(builder: FlatBufferBuilder, data: ULongArray) : Int {
+            builder.startVector(8, data.size, 8)
+            for (i in data.size - 1 downTo 0) {
+                builder.addLong(data[i].toLong())
+            }
+            return builder.endVector()
+        }
+        fun startPublicationSourceSequencesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(8, numElems, 8)
+        fun addEPOCHDAY(builder: FlatBufferBuilder, epochDay: Int) = builder.addOffset(17, epochDay, 0)
+        fun addHASNORADCATID(builder: FlatBufferBuilder, hasNoradCatId: Boolean) = builder.addBoolean(18, hasNoradCatId, false)
+        fun addNORADCATID(builder: FlatBufferBuilder, noradCatId: UInt) = builder.addInt(19, noradCatId.toInt(), 0)
+        fun addENTITYID(builder: FlatBufferBuilder, entityId: Int) = builder.addOffset(20, entityId, 0)
+        fun addOBJECTTYPE(builder: FlatBufferBuilder, objectType: Int) = builder.addOffset(21, objectType, 0)
+        fun addOPSSTATUSCODE(builder: FlatBufferBuilder, opsStatusCode: Int) = builder.addOffset(22, opsStatusCode, 0)
+        fun addACTIVEPAYLOADS(builder: FlatBufferBuilder, activePayloads: Boolean) = builder.addBoolean(23, activePayloads, false)
+        fun addCAREADYRESIDENTSET(builder: FlatBufferBuilder, caReadyResidentSet: Boolean) = builder.addBoolean(24, caReadyResidentSet, false)
+        fun addALLOWLARGERESULTSET(builder: FlatBufferBuilder, allowLargeResultSet: Boolean) = builder.addBoolean(25, allowLargeResultSet, false)
+        fun addORDERBYCID(builder: FlatBufferBuilder, orderByCid: Boolean) = builder.addBoolean(26, orderByCid, false)
         fun endDPMQueryBinding(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

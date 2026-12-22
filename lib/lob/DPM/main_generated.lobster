@@ -90,6 +90,8 @@ class DPMDerivedBuild
 
 class DPMSourceBatch
 
+class DPMRecordWindow
+
 class DPMQueryBinding
 
 class DPMEncryptionBinding
@@ -514,9 +516,103 @@ def DPMSourceBatchCreateWARNINGSVector(b_:flatbuffers.builder, v_:[flatbuffers.o
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)
 
+/// Signed row-window bounds and full pre-pagination count for one published
+/// shard slice. Absent (`null`) on `DPMQueryBinding` when the manifest covers
+/// an unpaginated full selection or predates signed window binding. When
+/// present, every field is covered by `DPM.PROVIDER_SIGNATURE` and MUST agree
+/// with the absolute ordering established by `DPMQueryBinding.CANONICAL_ORDER`:
+///   - `RECORD_OFFSET` is the 0-based absolute starting row index in the
+///     ordered selection before pagination.
+///   - `REQUESTED_LIMIT` is the requested page/window row limit (0 when
+///     unbounded).
+///   - `TOTAL_RECORD_COUNT` is the full matching record count of the complete
+///     ordered selection before pagination (the full batch count across all
+///     windows).
+/// A short final window is valid when
+/// `RECORD_OFFSET + window_record_count == TOTAL_RECORD_COUNT` and
+/// `window_record_count <= REQUESTED_LIMIT` (when `REQUESTED_LIMIT > 0`).
+/// Multi-window readers MUST verify contiguous absolute offsets starting at 0
+/// (`next.RECORD_OFFSET == prev.RECORD_OFFSET + prev_record_count`), identical
+/// `TOTAL_RECORD_COUNT` and publication snapshot bindings across every window,
+/// and reject overlapping, reordered, omitted, out-of-range, or substituted
+/// pages.
+class DPMRecordWindow : flatbuffers.handle
+    /// 0-based absolute row offset in the ordered selection before pagination.
+    def RECORD_OFFSET() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 4, 0)
+    /// Requested maximum record count for this published window (0 = unbounded).
+    def REQUESTED_LIMIT() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 6, 0)
+    /// Full record count of the complete ordered selection before pagination.
+    def TOTAL_RECORD_COUNT() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 8, 0)
+
+def GetRootAsDPMRecordWindow(buf:string): return DPMRecordWindow { buf, flatbuffers.indirect(buf, 0) }
+
+struct DPMRecordWindowBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(3)
+        return this
+    def add_RECORD_OFFSET(RECORD_OFFSET:int):
+        b_.PrependUint64Slot(0, RECORD_OFFSET, 0)
+        return this
+    def add_REQUESTED_LIMIT(REQUESTED_LIMIT:int):
+        b_.PrependUint64Slot(1, REQUESTED_LIMIT, 0)
+        return this
+    def add_TOTAL_RECORD_COUNT(TOTAL_RECORD_COUNT:int):
+        b_.PrependUint64Slot(2, TOTAL_RECORD_COUNT, 0)
+        return this
+    def end():
+        return b_.EndObject()
+
 /// Canonical query metadata that can replay the dataset selection.
 class DPMQueryBinding : flatbuffers.handle
-    /// Canonical query text or canonical JSON representation.
+    /// Deterministic non-JSON canonical query text derived solely from the
+    /// complete typed selection fields of this `DPMQueryBinding`.
+    ///
+    /// Encoding rules (exact ordering, presence, bounds, and digest):
+    ///   - UTF-8 `key=value` pairs joined by `&` in strictly ascending ASCII
+    ///     lexicographical order of `key`, with each `value` percent-encoded
+    ///     using URL query escaping (RFC 3986 / `application/x-www-form-urlencoded`).
+    ///   - JSON representations (e.g. text starting with `{` or `[`) are NOT
+    ///     permitted on the typed read path and MUST be refused by verifiers.
+    ///   - Exact key set, typed-field mapping, and presence rules (in ASCII order):
+    ///     1. `activePayloads=true` iff `ACTIVE_PAYLOADS == true`.
+    ///     2. `allowLargeResultSet=true` iff `ALLOW_LARGE_RESULT_SET == true`.
+    ///     3. `batchId=<v>` iff `BATCH_IDS` is non-empty (sorted unique non-empty
+    ///        values, comma-joined when multiple).
+    ///     4. `caReadyResidentSet=true` iff `CA_READY_RESIDENT_SET == true`.
+    ///     5. `day=<v>` iff `EPOCH_DAY` is non-empty (`YYYY-MM-DD` UTC).
+    ///     6. `entityId=<v>` iff `ENTITY_ID` is non-empty.
+    ///     7. `from=<v>` iff `WINDOW_START` is non-empty (ISO 8601 UTC).
+    ///     8. `limit=<n>` iff `RECORD_WINDOW` is present (`REQUESTED_LIMIT`,
+    ///        unsigned base-10 integer; `0` means unbounded).
+    ///     9. `noradCatId=<n>` iff `HAS_NORAD_CAT_ID == true` (`NORAD_CAT_ID`,
+    ///        unsigned base-10 integer, including `0`).
+    ///     10. `objectType=<v>` iff `OBJECT_TYPE` is non-empty.
+    ///     11. `offset=<n>` iff `RECORD_WINDOW` is present (`RECORD_OFFSET`,
+    ///         unsigned base-10 integer, including `0`).
+    ///     12. `opsStatusCode=<v>` iff `OPS_STATUS_CODE` is non-empty.
+    ///     13. `orderByCid=true` iff `ORDER_BY_CID == true`.
+    ///     14. `providerId=<v>` iff `PROVIDER_IDS` is non-empty (sorted unique
+    ///         non-empty values, comma-joined when multiple).
+    ///     15. `publicationCutoff=<n>` iff `PUBLICATION_CUTOFF > 0`.
+    ///     16. `publicationSourceCutoff=<n>` iff `PUBLICATION_SOURCE_CUTOFF > 0`.
+    ///     17. `publicationSourceSequences=<n1,n2,...>` iff
+    ///         `PUBLICATION_SOURCE_SEQUENCES` is non-empty (exact sequence order,
+    ///         comma-joined unsigned base-10 integers).
+    ///     18. `schemaName=<v>` iff `SCHEMA_NAMES` is non-empty (sorted unique
+    ///         non-empty values, comma-joined when multiple).
+    ///     19. `sourceName=<v>` iff `SOURCE_NAMES` is non-empty (sorted unique
+    ///         non-empty values, comma-joined when multiple).
+    ///     20. `to=<v>` iff `WINDOW_END` is non-empty (ISO 8601 UTC).
+    ///     21. `totalRecordCount=<n>` iff `RECORD_WINDOW` is present
+    ///         (`TOTAL_RECORD_COUNT`, unsigned base-10 integer, including `0`).
+    ///   - Digest rule: `QUERY_SHA256` MUST equal the lowercase 64-hex SHA-256
+    ///     of the exact UTF-8 bytes of `CANONICAL_QUERY`. Verifiers MUST
+    ///     reconstruct canonical text from the typed fields, verify exact string
+    ///     equality with `CANONICAL_QUERY`, and verify `QUERY_SHA256`.
     def CANONICAL_QUERY() -> string:
         return flatbuffers.field_string(buf_, pos_, 4)
     /// SHA-256 hash of CANONICAL_QUERY, lowercase hex.
@@ -570,13 +666,65 @@ class DPMQueryBinding : flatbuffers.handle
     /// Inclusive query window end in ISO 8601 UTC.
     def WINDOW_END() -> string:
         return flatbuffers.field_string(buf_, pos_, 28)
+    /// Optional signed row-window bounds and full pre-pagination batch count for
+    /// paginated shard publications. Absent (`null`) when unpaginated or legacy.
+    def RECORD_WINDOW() -> DPMRecordWindow?:
+        let o = flatbuffers.field_table(buf_, pos_, 30)
+        return if o: DPMRecordWindow { buf_, o } else: nil
+    /// Publication journal global cutoff sequence pinning the exact snapshot;
+    /// 0 when unset.
+    def PUBLICATION_CUTOFF() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 32, 0)
+    /// Publication journal source-local cutoff sequence pinning the source
+    /// snapshot; 0 when unset.
+    def PUBLICATION_SOURCE_CUTOFF() -> int:
+        return flatbuffers.field_uint64(buf_, pos_, 34, 0)
+    /// Exact ordered publication journal source sequences bound to this snapshot;
+    /// empty when unset.
+    def PUBLICATION_SOURCE_SEQUENCES(i:int) -> int:
+        return read_uint64_le(buf_, buf_.flatbuffers.field_vector(pos_, 36) + i * 8)
+    def PUBLICATION_SOURCE_SEQUENCES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 36)
+    /// UTC epoch day predicate in YYYY-MM-DD format; empty when unset.
+    def EPOCH_DAY() -> string:
+        return flatbuffers.field_string(buf_, pos_, 38)
+    /// True when NORAD_CAT_ID carries an explicit numeric filter predicate
+    /// (distinguishes an explicit 0 predicate from an unset filter).
+    def HAS_NORAD_CAT_ID() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 40, 0))
+    /// NORAD catalog identifier predicate; meaningful only when HAS_NORAD_CAT_ID
+    /// is true.
+    def NORAD_CAT_ID() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 42, 0)
+    /// Entity identifier predicate; empty when unset.
+    def ENTITY_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 44)
+    /// Object type predicate, e.g. PAYLOAD, ROCKET_BODY, DEBRIS; empty when unset.
+    def OBJECT_TYPE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 46)
+    /// Operational status code predicate, e.g. OPERATIONAL; empty when unset.
+    def OPS_STATUS_CODE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 48)
+    /// True when selection is restricted to active payload records.
+    def ACTIVE_PAYLOADS() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 50, 0))
+    /// True when selection is restricted to conjunction-assessment-ready resident
+    /// space objects.
+    def CA_READY_RESIDENT_SET() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 52, 0))
+    /// True when the query explicitly permitted large result sets.
+    def ALLOW_LARGE_RESULT_SET() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 54, 0))
+    /// True when result ordering is explicitly ascending record CID order.
+    def ORDER_BY_CID() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 56, 0))
 
 def GetRootAsDPMQueryBinding(buf:string): return DPMQueryBinding { buf, flatbuffers.indirect(buf, 0) }
 
 struct DPMQueryBindingBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(13)
+        b_.StartObject(27)
         return this
     def add_CANONICAL_QUERY(CANONICAL_QUERY:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, CANONICAL_QUERY)
@@ -617,6 +765,48 @@ struct DPMQueryBindingBuilder:
     def add_WINDOW_END(WINDOW_END:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(12, WINDOW_END)
         return this
+    def add_RECORD_WINDOW(RECORD_WINDOW:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(13, RECORD_WINDOW)
+        return this
+    def add_PUBLICATION_CUTOFF(PUBLICATION_CUTOFF:int):
+        b_.PrependUint64Slot(14, PUBLICATION_CUTOFF, 0)
+        return this
+    def add_PUBLICATION_SOURCE_CUTOFF(PUBLICATION_SOURCE_CUTOFF:int):
+        b_.PrependUint64Slot(15, PUBLICATION_SOURCE_CUTOFF, 0)
+        return this
+    def add_PUBLICATION_SOURCE_SEQUENCES(PUBLICATION_SOURCE_SEQUENCES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(16, PUBLICATION_SOURCE_SEQUENCES)
+        return this
+    def add_EPOCH_DAY(EPOCH_DAY:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(17, EPOCH_DAY)
+        return this
+    def add_HAS_NORAD_CAT_ID(HAS_NORAD_CAT_ID:bool):
+        b_.PrependBoolSlot(18, HAS_NORAD_CAT_ID, 0)
+        return this
+    def add_NORAD_CAT_ID(NORAD_CAT_ID:int):
+        b_.PrependUint32Slot(19, NORAD_CAT_ID, 0)
+        return this
+    def add_ENTITY_ID(ENTITY_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(20, ENTITY_ID)
+        return this
+    def add_OBJECT_TYPE(OBJECT_TYPE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(21, OBJECT_TYPE)
+        return this
+    def add_OPS_STATUS_CODE(OPS_STATUS_CODE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(22, OPS_STATUS_CODE)
+        return this
+    def add_ACTIVE_PAYLOADS(ACTIVE_PAYLOADS:bool):
+        b_.PrependBoolSlot(23, ACTIVE_PAYLOADS, 0)
+        return this
+    def add_CA_READY_RESIDENT_SET(CA_READY_RESIDENT_SET:bool):
+        b_.PrependBoolSlot(24, CA_READY_RESIDENT_SET, 0)
+        return this
+    def add_ALLOW_LARGE_RESULT_SET(ALLOW_LARGE_RESULT_SET:bool):
+        b_.PrependBoolSlot(25, ALLOW_LARGE_RESULT_SET, 0)
+        return this
+    def add_ORDER_BY_CID(ORDER_BY_CID:bool):
+        b_.PrependBoolSlot(26, ORDER_BY_CID, 0)
+        return this
     def end():
         return b_.EndObject()
 
@@ -646,6 +836,13 @@ def DPMQueryBindingStartBATCHIDSVector(b_:flatbuffers.builder, n_:int):
 def DPMQueryBindingCreateBATCHIDSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def DPMQueryBindingStartPUBLICATIONSOURCESEQUENCESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(8, n_, 8)
+def DPMQueryBindingCreatePUBLICATIONSOURCESEQUENCESVector(b_:flatbuffers.builder, v_:[int]):
+    b_.StartVector(8, v_.length, 8)
+    reverse(v_) e_: b_.PrependUint64(e_)
     return b_.EndVector(v_.length)
 
 /// Encryption metadata for protected dataset artifacts.

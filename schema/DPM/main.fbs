@@ -1,5 +1,5 @@
-// Hash: c664f4974cce0d0b9ea26c3e95f04f045a789ab558a993f58676730698c8464d
-// Version: 1.0.12
+// Hash: c497c06f3cfc5f721b3d314d67e4f8c985d39ebfe09d019bbd0c92072ef544a4
+// Version: 1.0.13
 // -----------------------------------END_HEADER
 include "../CVR/main.fbs";
 include "../PVN/main.fbs";
@@ -252,9 +252,82 @@ table DPMSourceBatch {
   CITATION: string;
 }
 
+/// Signed row-window bounds and full pre-pagination count for one published
+/// shard slice. Absent (`null`) on `DPMQueryBinding` when the manifest covers
+/// an unpaginated full selection or predates signed window binding. When
+/// present, every field is covered by `DPM.PROVIDER_SIGNATURE` and MUST agree
+/// with the absolute ordering established by `DPMQueryBinding.CANONICAL_ORDER`:
+///   - `RECORD_OFFSET` is the 0-based absolute starting row index in the
+///     ordered selection before pagination.
+///   - `REQUESTED_LIMIT` is the requested page/window row limit (0 when
+///     unbounded).
+///   - `TOTAL_RECORD_COUNT` is the full matching record count of the complete
+///     ordered selection before pagination (the full batch count across all
+///     windows).
+/// A short final window is valid when
+/// `RECORD_OFFSET + window_record_count == TOTAL_RECORD_COUNT` and
+/// `window_record_count <= REQUESTED_LIMIT` (when `REQUESTED_LIMIT > 0`).
+/// Multi-window readers MUST verify contiguous absolute offsets starting at 0
+/// (`next.RECORD_OFFSET == prev.RECORD_OFFSET + prev_record_count`), identical
+/// `TOTAL_RECORD_COUNT` and publication snapshot bindings across every window,
+/// and reject overlapping, reordered, omitted, out-of-range, or substituted
+/// pages.
+table DPMRecordWindow {
+  /// 0-based absolute row offset in the ordered selection before pagination.
+  RECORD_OFFSET: uint64;
+  /// Requested maximum record count for this published window (0 = unbounded).
+  REQUESTED_LIMIT: uint64;
+  /// Full record count of the complete ordered selection before pagination.
+  TOTAL_RECORD_COUNT: uint64;
+}
+
 /// Canonical query metadata that can replay the dataset selection.
 table DPMQueryBinding {
-  /// Canonical query text or canonical JSON representation.
+  /// Deterministic non-JSON canonical query text derived solely from the
+  /// complete typed selection fields of this `DPMQueryBinding`.
+  ///
+  /// Encoding rules (exact ordering, presence, bounds, and digest):
+  ///   - UTF-8 `key=value` pairs joined by `&` in strictly ascending ASCII
+  ///     lexicographical order of `key`, with each `value` percent-encoded
+  ///     using URL query escaping (RFC 3986 / `application/x-www-form-urlencoded`).
+  ///   - JSON representations (e.g. text starting with `{` or `[`) are NOT
+  ///     permitted on the typed read path and MUST be refused by verifiers.
+  ///   - Exact key set, typed-field mapping, and presence rules (in ASCII order):
+  ///     1. `activePayloads=true` iff `ACTIVE_PAYLOADS == true`.
+  ///     2. `allowLargeResultSet=true` iff `ALLOW_LARGE_RESULT_SET == true`.
+  ///     3. `batchId=<v>` iff `BATCH_IDS` is non-empty (sorted unique non-empty
+  ///        values, comma-joined when multiple).
+  ///     4. `caReadyResidentSet=true` iff `CA_READY_RESIDENT_SET == true`.
+  ///     5. `day=<v>` iff `EPOCH_DAY` is non-empty (`YYYY-MM-DD` UTC).
+  ///     6. `entityId=<v>` iff `ENTITY_ID` is non-empty.
+  ///     7. `from=<v>` iff `WINDOW_START` is non-empty (ISO 8601 UTC).
+  ///     8. `limit=<n>` iff `RECORD_WINDOW` is present (`REQUESTED_LIMIT`,
+  ///        unsigned base-10 integer; `0` means unbounded).
+  ///     9. `noradCatId=<n>` iff `HAS_NORAD_CAT_ID == true` (`NORAD_CAT_ID`,
+  ///        unsigned base-10 integer, including `0`).
+  ///     10. `objectType=<v>` iff `OBJECT_TYPE` is non-empty.
+  ///     11. `offset=<n>` iff `RECORD_WINDOW` is present (`RECORD_OFFSET`,
+  ///         unsigned base-10 integer, including `0`).
+  ///     12. `opsStatusCode=<v>` iff `OPS_STATUS_CODE` is non-empty.
+  ///     13. `orderByCid=true` iff `ORDER_BY_CID == true`.
+  ///     14. `providerId=<v>` iff `PROVIDER_IDS` is non-empty (sorted unique
+  ///         non-empty values, comma-joined when multiple).
+  ///     15. `publicationCutoff=<n>` iff `PUBLICATION_CUTOFF > 0`.
+  ///     16. `publicationSourceCutoff=<n>` iff `PUBLICATION_SOURCE_CUTOFF > 0`.
+  ///     17. `publicationSourceSequences=<n1,n2,...>` iff
+  ///         `PUBLICATION_SOURCE_SEQUENCES` is non-empty (exact sequence order,
+  ///         comma-joined unsigned base-10 integers).
+  ///     18. `schemaName=<v>` iff `SCHEMA_NAMES` is non-empty (sorted unique
+  ///         non-empty values, comma-joined when multiple).
+  ///     19. `sourceName=<v>` iff `SOURCE_NAMES` is non-empty (sorted unique
+  ///         non-empty values, comma-joined when multiple).
+  ///     20. `to=<v>` iff `WINDOW_END` is non-empty (ISO 8601 UTC).
+  ///     21. `totalRecordCount=<n>` iff `RECORD_WINDOW` is present
+  ///         (`TOTAL_RECORD_COUNT`, unsigned base-10 integer, including `0`).
+  ///   - Digest rule: `QUERY_SHA256` MUST equal the lowercase 64-hex SHA-256
+  ///     of the exact UTF-8 bytes of `CANONICAL_QUERY`. Verifiers MUST
+  ///     reconstruct canonical text from the typed fields, verify exact string
+  ///     equality with `CANONICAL_QUERY`, and verify `QUERY_SHA256`.
   CANONICAL_QUERY: string (required);
   /// SHA-256 hash of CANONICAL_QUERY, lowercase hex.
   QUERY_SHA256: string (required);
@@ -287,6 +360,41 @@ table DPMQueryBinding {
   WINDOW_START: string;
   /// Inclusive query window end in ISO 8601 UTC.
   WINDOW_END: string;
+  /// Optional signed row-window bounds and full pre-pagination batch count for
+  /// paginated shard publications. Absent (`null`) when unpaginated or legacy.
+  RECORD_WINDOW: DPMRecordWindow;
+  /// Publication journal global cutoff sequence pinning the exact snapshot;
+  /// 0 when unset.
+  PUBLICATION_CUTOFF: uint64;
+  /// Publication journal source-local cutoff sequence pinning the source
+  /// snapshot; 0 when unset.
+  PUBLICATION_SOURCE_CUTOFF: uint64;
+  /// Exact ordered publication journal source sequences bound to this snapshot;
+  /// empty when unset.
+  PUBLICATION_SOURCE_SEQUENCES: [uint64];
+  /// UTC epoch day predicate in YYYY-MM-DD format; empty when unset.
+  EPOCH_DAY: string;
+  /// True when NORAD_CAT_ID carries an explicit numeric filter predicate
+  /// (distinguishes an explicit 0 predicate from an unset filter).
+  HAS_NORAD_CAT_ID: bool = false;
+  /// NORAD catalog identifier predicate; meaningful only when HAS_NORAD_CAT_ID
+  /// is true.
+  NORAD_CAT_ID: uint32;
+  /// Entity identifier predicate; empty when unset.
+  ENTITY_ID: string;
+  /// Object type predicate, e.g. PAYLOAD, ROCKET_BODY, DEBRIS; empty when unset.
+  OBJECT_TYPE: string;
+  /// Operational status code predicate, e.g. OPERATIONAL; empty when unset.
+  OPS_STATUS_CODE: string;
+  /// True when selection is restricted to active payload records.
+  ACTIVE_PAYLOADS: bool = false;
+  /// True when selection is restricted to conjunction-assessment-ready resident
+  /// space objects.
+  CA_READY_RESIDENT_SET: bool = false;
+  /// True when the query explicitly permitted large result sets.
+  ALLOW_LARGE_RESULT_SET: bool = false;
+  /// True when result ordering is explicitly ascending record CID order.
+  ORDER_BY_CID: bool = false;
 }
 
 /// Encryption metadata for protected dataset artifacts.
