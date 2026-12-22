@@ -74,20 +74,30 @@ class PRWAtmosphereRequest : Table() {
             val o = __offset(16)
             return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
         }
+    /**
+     * Daily F10.7 solar radio flux, SFU. NaN means not given; there is no
+     * default value.
+     */
     val f107 : Double
         get() {
             val o = __offset(18)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 150.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
+    /**
+     * Centered 81-day average of F10.7, SFU. NaN means not given.
+     */
     val f107Average : Double
         get() {
             val o = __offset(20)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 150.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
+    /**
+     * Daily Ap index, dimensionless. NaN means not given.
+     */
     val apIndex : Double
         get() {
             val o = __offset(22)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 4.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     val includeAnomalousOxygen : Boolean
         get() {
@@ -124,9 +134,9 @@ class PRWAtmosphereRequest : Table() {
         fun addLONGITUDERAD(builder: FlatBufferBuilder, longitudeRad: Double) = builder.addDouble(4, longitudeRad, 0.0)
         fun addLOCALSOLARTIMEHOURS(builder: FlatBufferBuilder, localSolarTimeHours: Double) = builder.addDouble(5, localSolarTimeHours, 0.0)
         fun addHASLOCALSOLARTIMEHOURS(builder: FlatBufferBuilder, hasLocalSolarTimeHours: Boolean) = builder.addBoolean(6, hasLocalSolarTimeHours, false)
-        fun addF107(builder: FlatBufferBuilder, f107: Double) = builder.addDouble(7, f107, 150.0)
-        fun addF107AVERAGE(builder: FlatBufferBuilder, f107Average: Double) = builder.addDouble(8, f107Average, 150.0)
-        fun addAPINDEX(builder: FlatBufferBuilder, apIndex: Double) = builder.addDouble(9, apIndex, 4.0)
+        fun addF107(builder: FlatBufferBuilder, f107: Double) = builder.addDouble(7, f107, Double.NaN)
+        fun addF107AVERAGE(builder: FlatBufferBuilder, f107Average: Double) = builder.addDouble(8, f107Average, Double.NaN)
+        fun addAPINDEX(builder: FlatBufferBuilder, apIndex: Double) = builder.addDouble(9, apIndex, Double.NaN)
         fun addINCLUDEANOMALOUSOXYGEN(builder: FlatBufferBuilder, includeAnomalousOxygen: Boolean) = builder.addBoolean(10, includeAnomalousOxygen, false)
         fun endPRWAtmosphereRequest(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()

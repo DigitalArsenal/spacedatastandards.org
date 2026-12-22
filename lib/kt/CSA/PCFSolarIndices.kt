@@ -18,8 +18,8 @@ import kotlin.math.sign
 
 /**
  * Constant study inputs in SFU and their centered 81-day averages. These
- * apply to a complete, constant design case. Each index defaults to zero.
- * Omit SOLAR_INDICES when those inputs are unavailable.
+ * apply to a complete, constant design case. NaN means not given; zero is a
+ * value. Omit SOLAR_INDICES when none of those inputs is available.
  */
 @Suppress("unused")
 class PCFSolarIndices : Table() {
@@ -34,32 +34,32 @@ class PCFSolarIndices : Table() {
     val s10 : Double
         get() {
             val o = __offset(4)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     val s10Centred81 : Double
         get() {
             val o = __offset(6)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     val m10 : Double
         get() {
             val o = __offset(8)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     val m10Centred81 : Double
         get() {
             val o = __offset(10)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     val y10 : Double
         get() {
             val o = __offset(12)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     val y10Centred81 : Double
         get() {
             val o = __offset(14)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     /**
      * Dst-derived exospheric temperature correction, kelvin.
@@ -67,7 +67,7 @@ class PCFSolarIndices : Table() {
     val dtcK : Double
         get() {
             val o = __offset(16)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
@@ -88,13 +88,13 @@ class PCFSolarIndices : Table() {
             return endPCFSolarIndices(builder)
         }
         fun startPCFSolarIndices(builder: FlatBufferBuilder) = builder.startTable(7)
-        fun addS10(builder: FlatBufferBuilder, s10: Double) = builder.addDouble(0, s10, 0.0)
-        fun addS10CENTRED81(builder: FlatBufferBuilder, s10Centred81: Double) = builder.addDouble(1, s10Centred81, 0.0)
-        fun addM10(builder: FlatBufferBuilder, m10: Double) = builder.addDouble(2, m10, 0.0)
-        fun addM10CENTRED81(builder: FlatBufferBuilder, m10Centred81: Double) = builder.addDouble(3, m10Centred81, 0.0)
-        fun addY10(builder: FlatBufferBuilder, y10: Double) = builder.addDouble(4, y10, 0.0)
-        fun addY10CENTRED81(builder: FlatBufferBuilder, y10Centred81: Double) = builder.addDouble(5, y10Centred81, 0.0)
-        fun addDTCK(builder: FlatBufferBuilder, dtcK: Double) = builder.addDouble(6, dtcK, 0.0)
+        fun addS10(builder: FlatBufferBuilder, s10: Double) = builder.addDouble(0, s10, Double.NaN)
+        fun addS10CENTRED81(builder: FlatBufferBuilder, s10Centred81: Double) = builder.addDouble(1, s10Centred81, Double.NaN)
+        fun addM10(builder: FlatBufferBuilder, m10: Double) = builder.addDouble(2, m10, Double.NaN)
+        fun addM10CENTRED81(builder: FlatBufferBuilder, m10Centred81: Double) = builder.addDouble(3, m10Centred81, Double.NaN)
+        fun addY10(builder: FlatBufferBuilder, y10: Double) = builder.addDouble(4, y10, Double.NaN)
+        fun addY10CENTRED81(builder: FlatBufferBuilder, y10Centred81: Double) = builder.addDouble(5, y10Centred81, Double.NaN)
+        fun addDTCK(builder: FlatBufferBuilder, dtcK: Double) = builder.addDouble(6, dtcK, Double.NaN)
         fun endPCFSolarIndices(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

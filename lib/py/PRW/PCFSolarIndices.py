@@ -7,8 +7,8 @@ from flatbuffers.compat import import_numpy
 np = import_numpy()
 
 # Constant study inputs in SFU and their centered 81-day averages. These
-# apply to a complete, constant design case. Each index defaults to zero.
-# Omit SOLAR_INDICES when those inputs are unavailable.
+# apply to a complete, constant design case. NaN means not given; zero is a
+# value. Omit SOLAR_INDICES when none of those inputs is available.
 class PCFSolarIndices(object):
     __slots__ = ['_tab']
 
@@ -36,42 +36,42 @@ class PCFSolarIndices(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(4))
         if o != 0:
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
-        return 0.0
+        return float('nan')
 
     # PCFSolarIndices
     def S10_CENTRED_81(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(6))
         if o != 0:
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
-        return 0.0
+        return float('nan')
 
     # PCFSolarIndices
     def M10(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(8))
         if o != 0:
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
-        return 0.0
+        return float('nan')
 
     # PCFSolarIndices
     def M10_CENTRED_81(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(10))
         if o != 0:
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
-        return 0.0
+        return float('nan')
 
     # PCFSolarIndices
     def Y10(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(12))
         if o != 0:
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
-        return 0.0
+        return float('nan')
 
     # PCFSolarIndices
     def Y10_CENTRED_81(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(14))
         if o != 0:
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
-        return 0.0
+        return float('nan')
 
     # Dst-derived exospheric temperature correction, kelvin.
     # PCFSolarIndices
@@ -79,7 +79,7 @@ class PCFSolarIndices(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(16))
         if o != 0:
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
-        return 0.0
+        return float('nan')
 
 def PCFSolarIndicesStart(builder):
     builder.StartObject(7)
@@ -88,43 +88,43 @@ def Start(builder):
     PCFSolarIndicesStart(builder)
 
 def PCFSolarIndicesAddS10(builder, S10):
-    builder.PrependFloat64Slot(0, S10, 0.0)
+    builder.PrependFloat64Slot(0, S10, float('nan'))
 
 def AddS10(builder, S10):
     PCFSolarIndicesAddS10(builder, S10)
 
 def PCFSolarIndicesAddS10_CENTRED_81(builder, S10_CENTRED_81):
-    builder.PrependFloat64Slot(1, S10_CENTRED_81, 0.0)
+    builder.PrependFloat64Slot(1, S10_CENTRED_81, float('nan'))
 
 def AddS10_CENTRED_81(builder, S10_CENTRED_81):
     PCFSolarIndicesAddS10_CENTRED_81(builder, S10_CENTRED_81)
 
 def PCFSolarIndicesAddM10(builder, M10):
-    builder.PrependFloat64Slot(2, M10, 0.0)
+    builder.PrependFloat64Slot(2, M10, float('nan'))
 
 def AddM10(builder, M10):
     PCFSolarIndicesAddM10(builder, M10)
 
 def PCFSolarIndicesAddM10_CENTRED_81(builder, M10_CENTRED_81):
-    builder.PrependFloat64Slot(3, M10_CENTRED_81, 0.0)
+    builder.PrependFloat64Slot(3, M10_CENTRED_81, float('nan'))
 
 def AddM10_CENTRED_81(builder, M10_CENTRED_81):
     PCFSolarIndicesAddM10_CENTRED_81(builder, M10_CENTRED_81)
 
 def PCFSolarIndicesAddY10(builder, Y10):
-    builder.PrependFloat64Slot(4, Y10, 0.0)
+    builder.PrependFloat64Slot(4, Y10, float('nan'))
 
 def AddY10(builder, Y10):
     PCFSolarIndicesAddY10(builder, Y10)
 
 def PCFSolarIndicesAddY10_CENTRED_81(builder, Y10_CENTRED_81):
-    builder.PrependFloat64Slot(5, Y10_CENTRED_81, 0.0)
+    builder.PrependFloat64Slot(5, Y10_CENTRED_81, float('nan'))
 
 def AddY10_CENTRED_81(builder, Y10_CENTRED_81):
     PCFSolarIndicesAddY10_CENTRED_81(builder, Y10_CENTRED_81)
 
 def PCFSolarIndicesAddDTC_K(builder, DTC_K):
-    builder.PrependFloat64Slot(6, DTC_K, 0.0)
+    builder.PrependFloat64Slot(6, DTC_K, float('nan'))
 
 def AddDTC_K(builder, DTC_K):
     PCFSolarIndicesAddDTC_K(builder, DTC_K)
@@ -141,13 +141,13 @@ class PCFSolarIndicesT(object):
     # PCFSolarIndicesT
     def __init__(
         self,
-        S10 = 0.0,
-        S10_CENTRED_81 = 0.0,
-        M10 = 0.0,
-        M10_CENTRED_81 = 0.0,
-        Y10 = 0.0,
-        Y10_CENTRED_81 = 0.0,
-        DTC_K = 0.0,
+        S10 = float('nan'),
+        S10_CENTRED_81 = float('nan'),
+        M10 = float('nan'),
+        M10_CENTRED_81 = float('nan'),
+        Y10 = float('nan'),
+        Y10_CENTRED_81 = float('nan'),
+        DTC_K = float('nan'),
     ):
         self.S10 = S10  # type: float
         self.S10_CENTRED_81 = S10_CENTRED_81  # type: float

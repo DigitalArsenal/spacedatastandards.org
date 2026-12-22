@@ -1966,18 +1966,19 @@ class PCFSpaceWeather {
 
   ///  Epoch the values apply to. Required; no default.
   TIMInstant? get EPOCH => TIMInstant.reader.vTableGetNullable(_bc, _bcOffset, 4);
-  ///  Daily F10.7 solar radio flux, SFU. Default 150.
-  double get F107 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, 150.0);
-  ///  Centered 81-day average of F10.7, SFU. Default 150.
-  double get F107_AVERAGE => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, 150.0);
+  ///  Daily F10.7 solar radio flux, SFU. NaN means not given; there is no
+  ///  default value.
+  double get F107 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  ///  Centered 81-day average of F10.7, SFU. NaN means not given.
+  double get F107_AVERAGE => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
   double get f107Average => F107_AVERAGE;
   ///  Conventional daily Ap index value, dimensionless (not an acceleration).
-  ///  Default 15.
-  double get AP_INDEX => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, 15.0);
+  ///  NaN means not given.
+  double get AP_INDEX => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
   double get apIndex => AP_INDEX;
   ///  Conventional three-hour Kp index value, dimensionless (not an
-  ///  acceleration). Default 3.
-  double get KP_INDEX => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, 3.0);
+  ///  acceleration). NaN means not given.
+  double get KP_INDEX => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
   double get kpIndex => KP_INDEX;
   ///  Additional solar and storm indices held constant for a design study.
   ///  F107 and F107_AVERAGE above supply the F10 pair. No time lags apply
@@ -2089,8 +2090,8 @@ class PCFSpaceWeatherObjectBuilder extends fb.ObjectBuilder {
   }
 }
 ///  Constant study inputs in SFU and their centered 81-day averages. These
-///  apply to a complete, constant design case. Each index defaults to zero.
-///  Omit SOLAR_INDICES when those inputs are unavailable.
+///  apply to a complete, constant design case. NaN means not given; zero is a
+///  value. Omit SOLAR_INDICES when none of those inputs is available.
 class PCFSolarIndices {
   PCFSolarIndices._(this._bc, this._bcOffset);
   factory PCFSolarIndices(List<int> bytes) {
@@ -2103,17 +2104,17 @@ class PCFSolarIndices {
   final fb.BufferContext _bc;
   final int _bcOffset;
 
-  double get S10 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 4, 0.0);
-  double get S10_CENTRED_81 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, 0.0);
+  double get S10 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 4, double.nan);
+  double get S10_CENTRED_81 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
   double get s10Centred81 => S10_CENTRED_81;
-  double get M10 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, 0.0);
-  double get M10_CENTRED_81 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, 0.0);
+  double get M10 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get M10_CENTRED_81 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
   double get m10Centred81 => M10_CENTRED_81;
-  double get Y10 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, 0.0);
-  double get Y10_CENTRED_81 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, 0.0);
+  double get Y10 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get Y10_CENTRED_81 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
   double get y10Centred81 => Y10_CENTRED_81;
   ///  Dst-derived exospheric temperature correction, kelvin.
-  double get DTC_K => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, 0.0);
+  double get DTC_K => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
   double get dtcK => DTC_K;
 
   @override

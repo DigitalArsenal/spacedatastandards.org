@@ -41,9 +41,19 @@ public final class PRWAtmosphereRequest extends com.google.flatbuffers.Table {
    * True when LOCAL_SOLAR_TIME_HOURS carries a value; false means absent.
    */
   public boolean HAS_LOCAL_SOLAR_TIME_HOURS() { int o = __offset(16); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public double F107() { int o = __offset(18); return o != 0 ? bb.getDouble(o + bb_pos) : 150.0; }
-  public double F107_AVERAGE() { int o = __offset(20); return o != 0 ? bb.getDouble(o + bb_pos) : 150.0; }
-  public double AP_INDEX() { int o = __offset(22); return o != 0 ? bb.getDouble(o + bb_pos) : 4.0; }
+  /**
+   * Daily F10.7 solar radio flux, SFU. NaN means not given; there is no
+   * default value.
+   */
+  public double F107() { int o = __offset(18); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Centered 81-day average of F10.7, SFU. NaN means not given.
+   */
+  public double F107_AVERAGE() { int o = __offset(20); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Daily Ap index, dimensionless. NaN means not given.
+   */
+  public double AP_INDEX() { int o = __offset(22); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   public boolean INCLUDE_ANOMALOUS_OXYGEN() { int o = __offset(24); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createPRWAtmosphereRequest(FlatBufferBuilder builder,
@@ -81,9 +91,9 @@ public final class PRWAtmosphereRequest extends com.google.flatbuffers.Table {
   public static void addLongitudeRad(FlatBufferBuilder builder, double LONGITUDE_RAD) { builder.addDouble(4, LONGITUDE_RAD, 0.0); }
   public static void addLocalSolarTimeHours(FlatBufferBuilder builder, double LOCAL_SOLAR_TIME_HOURS) { builder.addDouble(5, LOCAL_SOLAR_TIME_HOURS, 0.0); }
   public static void addHasLocalSolarTimeHours(FlatBufferBuilder builder, boolean HAS_LOCAL_SOLAR_TIME_HOURS) { builder.addBoolean(6, HAS_LOCAL_SOLAR_TIME_HOURS, false); }
-  public static void addF107(FlatBufferBuilder builder, double F107) { builder.addDouble(7, F107, 150.0); }
-  public static void addF107Average(FlatBufferBuilder builder, double F107_AVERAGE) { builder.addDouble(8, F107_AVERAGE, 150.0); }
-  public static void addApIndex(FlatBufferBuilder builder, double AP_INDEX) { builder.addDouble(9, AP_INDEX, 4.0); }
+  public static void addF107(FlatBufferBuilder builder, double F107) { builder.addDouble(7, F107, Double.NaN); }
+  public static void addF107Average(FlatBufferBuilder builder, double F107_AVERAGE) { builder.addDouble(8, F107_AVERAGE, Double.NaN); }
+  public static void addApIndex(FlatBufferBuilder builder, double AP_INDEX) { builder.addDouble(9, AP_INDEX, Double.NaN); }
   public static void addIncludeAnomalousOxygen(FlatBufferBuilder builder, boolean INCLUDE_ANOMALOUS_OXYGEN) { builder.addBoolean(10, INCLUDE_ANOMALOUS_OXYGEN, false); }
   public static int endPRWAtmosphereRequest(FlatBufferBuilder builder) {
     int o = builder.endTable();

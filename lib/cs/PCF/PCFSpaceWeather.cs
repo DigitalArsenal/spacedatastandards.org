@@ -20,16 +20,17 @@ public struct PCFSpaceWeather : IFlatbufferObject
 
   /// Epoch the values apply to. Required; no default.
   public TIMInstant? EPOCH { get { int o = __p.__offset(4); return o != 0 ? (TIMInstant?)(new TIMInstant()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
-  /// Daily F10.7 solar radio flux, SFU. Default 150.
-  public double F107 { get { int o = __p.__offset(6); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)150.0; } }
-  /// Centered 81-day average of F10.7, SFU. Default 150.
-  public double F107_AVERAGE { get { int o = __p.__offset(8); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)150.0; } }
+  /// Daily F10.7 solar radio flux, SFU. NaN means not given; there is no
+  /// default value.
+  public double F107 { get { int o = __p.__offset(6); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Centered 81-day average of F10.7, SFU. NaN means not given.
+  public double F107_AVERAGE { get { int o = __p.__offset(8); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
   /// Conventional daily Ap index value, dimensionless (not an acceleration).
-  /// Default 15.
-  public double AP_INDEX { get { int o = __p.__offset(10); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)15.0; } }
+  /// NaN means not given.
+  public double AP_INDEX { get { int o = __p.__offset(10); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
   /// Conventional three-hour Kp index value, dimensionless (not an
-  /// acceleration). Default 3.
-  public double KP_INDEX { get { int o = __p.__offset(12); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)3.0; } }
+  /// acceleration). NaN means not given.
+  public double KP_INDEX { get { int o = __p.__offset(12); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
   /// Additional solar and storm indices held constant for a design study.
   /// F107 and F107_AVERAGE above supply the F10 pair. No time lags apply
   /// to constant inputs. Absent for weather supplied as daily records.
@@ -37,10 +38,10 @@ public struct PCFSpaceWeather : IFlatbufferObject
 
   public static Offset<PCFSpaceWeather> CreatePCFSpaceWeather(FlatBufferBuilder builder,
       Offset<TIMInstant> EPOCHOffset = default(Offset<TIMInstant>),
-      double F107 = 150.0,
-      double F107_AVERAGE = 150.0,
-      double AP_INDEX = 15.0,
-      double KP_INDEX = 3.0,
+      double F107 = Double.NaN,
+      double F107_AVERAGE = Double.NaN,
+      double AP_INDEX = Double.NaN,
+      double KP_INDEX = Double.NaN,
       Offset<PCFSolarIndices> SOLAR_INDICESOffset = default(Offset<PCFSolarIndices>)) {
     builder.StartTable(6);
     PCFSpaceWeather.AddKP_INDEX(builder, KP_INDEX);
@@ -54,10 +55,10 @@ public struct PCFSpaceWeather : IFlatbufferObject
 
   public static void StartPCFSpaceWeather(FlatBufferBuilder builder) { builder.StartTable(6); }
   public static void AddEPOCH(FlatBufferBuilder builder, Offset<TIMInstant> EPOCHOffset) { builder.AddOffset(0, EPOCHOffset.Value, 0); }
-  public static void AddF107(FlatBufferBuilder builder, double F107) { builder.AddDouble(1, F107, 150.0); }
-  public static void AddF107_AVERAGE(FlatBufferBuilder builder, double F107_AVERAGE) { builder.AddDouble(2, F107_AVERAGE, 150.0); }
-  public static void AddAP_INDEX(FlatBufferBuilder builder, double AP_INDEX) { builder.AddDouble(3, AP_INDEX, 15.0); }
-  public static void AddKP_INDEX(FlatBufferBuilder builder, double KP_INDEX) { builder.AddDouble(4, KP_INDEX, 3.0); }
+  public static void AddF107(FlatBufferBuilder builder, double F107) { builder.AddDouble(1, F107, Double.NaN); }
+  public static void AddF107_AVERAGE(FlatBufferBuilder builder, double F107_AVERAGE) { builder.AddDouble(2, F107_AVERAGE, Double.NaN); }
+  public static void AddAP_INDEX(FlatBufferBuilder builder, double AP_INDEX) { builder.AddDouble(3, AP_INDEX, Double.NaN); }
+  public static void AddKP_INDEX(FlatBufferBuilder builder, double KP_INDEX) { builder.AddDouble(4, KP_INDEX, Double.NaN); }
   public static void AddSOLAR_INDICES(FlatBufferBuilder builder, Offset<PCFSolarIndices> SOLAR_INDICESOffset) { builder.AddOffset(5, SOLAR_INDICESOffset.Value, 0); }
   public static Offset<PCFSpaceWeather> EndPCFSpaceWeather(FlatBufferBuilder builder) {
     int o = builder.EndTable();
@@ -103,10 +104,10 @@ public class PCFSpaceWeatherT
 
   public PCFSpaceWeatherT() {
     this.EPOCH = null;
-    this.F107 = 150.0;
-    this.F107_AVERAGE = 150.0;
-    this.AP_INDEX = 15.0;
-    this.KP_INDEX = 3.0;
+    this.F107 = Double.NaN;
+    this.F107_AVERAGE = Double.NaN;
+    this.AP_INDEX = Double.NaN;
+    this.KP_INDEX = Double.NaN;
     this.SOLAR_INDICES = null;
   }
 }

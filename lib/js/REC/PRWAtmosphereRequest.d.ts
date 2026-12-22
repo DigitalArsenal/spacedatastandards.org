@@ -23,8 +23,18 @@ export declare class PRWAtmosphereRequest implements flatbuffers.IUnpackableObje
      * True when LOCAL_SOLAR_TIME_HOURS carries a value; false means absent.
      */
     HAS_LOCAL_SOLAR_TIME_HOURS(): boolean;
+    /**
+     * Daily F10.7 solar radio flux, SFU. NaN means not given; there is no
+     * default value.
+     */
     F107(): number;
+    /**
+     * Centered 81-day average of F10.7, SFU. NaN means not given.
+     */
     F107_AVERAGE(): number;
+    /**
+     * Daily Ap index, dimensionless. NaN means not given.
+     */
     AP_INDEX(): number;
     INCLUDE_ANOMALOUS_OXYGEN(): boolean;
     static startPRWAtmosphereRequest(builder: flatbuffers.Builder): void;

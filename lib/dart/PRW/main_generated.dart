@@ -4878,10 +4878,14 @@ class PRWAtmosphereRequest {
   ///  True when LOCAL_SOLAR_TIME_HOURS carries a value; false means absent.
   bool get HAS_LOCAL_SOLAR_TIME_HOURS => const fb.BoolReader().vTableGet(_bc, _bcOffset, 16, false);
   bool get hasLocalSolarTimeHours => HAS_LOCAL_SOLAR_TIME_HOURS;
-  double get F107 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, 150.0);
-  double get F107_AVERAGE => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, 150.0);
+  ///  Daily F10.7 solar radio flux, SFU. NaN means not given; there is no
+  ///  default value.
+  double get F107 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  ///  Centered 81-day average of F10.7, SFU. NaN means not given.
+  double get F107_AVERAGE => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
   double get f107Average => F107_AVERAGE;
-  double get AP_INDEX => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 22, 4.0);
+  ///  Daily Ap index, dimensionless. NaN means not given.
+  double get AP_INDEX => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 22, double.nan);
   double get apIndex => AP_INDEX;
   bool get INCLUDE_ANOMALOUS_OXYGEN => const fb.BoolReader().vTableGet(_bc, _bcOffset, 24, false);
   bool get includeAnomalousOxygen => INCLUDE_ANOMALOUS_OXYGEN;

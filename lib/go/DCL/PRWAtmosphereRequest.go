@@ -4,6 +4,7 @@ package DCL
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Diagnostic atmosphere request; UTC instant replaces ambiguous DOY/year=0.
@@ -183,30 +184,36 @@ func (rcv *PRWAtmosphereRequest) MutateHasLocalSolarTimeHours(n bool) bool {
 	return rcv.MutateHAS_LOCAL_SOLAR_TIME_HOURS(n)
 }
 
+/// Daily F10.7 solar radio flux, SFU. NaN means not given; there is no
+/// default value.
 func (rcv *PRWAtmosphereRequest) F107() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(18))
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 150.0
+	return float64(math.NaN())
 }
 
+/// Daily F10.7 solar radio flux, SFU. NaN means not given; there is no
+/// default value.
 func (rcv *PRWAtmosphereRequest) MutateF107(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(18, n)
 }
 
+/// Centered 81-day average of F10.7, SFU. NaN means not given.
 func (rcv *PRWAtmosphereRequest) F107_AVERAGE() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(20))
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 150.0
+	return float64(math.NaN())
 }
 
 func (rcv *PRWAtmosphereRequest) F107Average() float64 {
 	return rcv.F107_AVERAGE()
 }
 
+/// Centered 81-day average of F10.7, SFU. NaN means not given.
 func (rcv *PRWAtmosphereRequest) MutateF107_AVERAGE(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(20, n)
 }
@@ -215,18 +222,20 @@ func (rcv *PRWAtmosphereRequest) MutateF107Average(n float64) bool {
 	return rcv.MutateF107_AVERAGE(n)
 }
 
+/// Daily Ap index, dimensionless. NaN means not given.
 func (rcv *PRWAtmosphereRequest) AP_INDEX() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 4.0
+	return float64(math.NaN())
 }
 
 func (rcv *PRWAtmosphereRequest) ApIndex() float64 {
 	return rcv.AP_INDEX()
 }
 
+/// Daily Ap index, dimensionless. NaN means not given.
 func (rcv *PRWAtmosphereRequest) MutateAP_INDEX(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(22, n)
 }
@@ -301,16 +310,16 @@ func PRWAtmosphereRequestAddHasLocalSolarTimeHours(builder *flatbuffers.Builder,
 	PRWAtmosphereRequestAddHAS_LOCAL_SOLAR_TIME_HOURS(builder, HAS_LOCAL_SOLAR_TIME_HOURS)
 }
 func PRWAtmosphereRequestAddF107(builder *flatbuffers.Builder, F107 float64) {
-	builder.PrependFloat64Slot(7, F107, 150.0)
+	builder.PrependFloat64Slot(7, F107, float64(math.NaN()))
 }
 func PRWAtmosphereRequestAddF107_AVERAGE(builder *flatbuffers.Builder, F107_AVERAGE float64) {
-	builder.PrependFloat64Slot(8, F107_AVERAGE, 150.0)
+	builder.PrependFloat64Slot(8, F107_AVERAGE, float64(math.NaN()))
 }
 func PRWAtmosphereRequestAddF107Average(builder *flatbuffers.Builder, F107_AVERAGE float64) {
 	PRWAtmosphereRequestAddF107_AVERAGE(builder, F107_AVERAGE)
 }
 func PRWAtmosphereRequestAddAP_INDEX(builder *flatbuffers.Builder, AP_INDEX float64) {
-	builder.PrependFloat64Slot(9, AP_INDEX, 4.0)
+	builder.PrependFloat64Slot(9, AP_INDEX, float64(math.NaN()))
 }
 func PRWAtmosphereRequestAddApIndex(builder *flatbuffers.Builder, AP_INDEX float64) {
 	PRWAtmosphereRequestAddAP_INDEX(builder, AP_INDEX)

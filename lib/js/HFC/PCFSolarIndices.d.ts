@@ -1,8 +1,8 @@
 import * as flatbuffers from 'flatbuffers';
 /**
  * Constant study inputs in SFU and their centered 81-day averages. These
- * apply to a complete, constant design case. Each index defaults to zero.
- * Omit SOLAR_INDICES when those inputs are unavailable.
+ * apply to a complete, constant design case. NaN means not given; zero is a
+ * value. Omit SOLAR_INDICES when none of those inputs is available.
  */
 export declare class PCFSolarIndices implements flatbuffers.IUnpackableObject<PCFSolarIndicesT> {
     bb: flatbuffers.ByteBuffer | null;

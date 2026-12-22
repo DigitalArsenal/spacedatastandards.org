@@ -18,8 +18,8 @@ import java.nio.ByteOrder;
 
 /**
  * Constant study inputs in SFU and their centered 81-day averages. These
- * apply to a complete, constant design case. Each index defaults to zero.
- * Omit SOLAR_INDICES when those inputs are unavailable.
+ * apply to a complete, constant design case. NaN means not given; zero is a
+ * value. Omit SOLAR_INDICES when none of those inputs is available.
  */
 @SuppressWarnings("unused")
 public final class PCFSolarIndices extends com.google.flatbuffers.Table {
@@ -29,16 +29,16 @@ public final class PCFSolarIndices extends com.google.flatbuffers.Table {
   public void __init(int _i, ByteBuffer _bb) { __reset(_i, _bb); }
   public PCFSolarIndices __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
-  public double S10() { int o = __offset(4); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
-  public double S10_CENTRED_81() { int o = __offset(6); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
-  public double M10() { int o = __offset(8); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
-  public double M10_CENTRED_81() { int o = __offset(10); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
-  public double Y10() { int o = __offset(12); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
-  public double Y10_CENTRED_81() { int o = __offset(14); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  public double S10() { int o = __offset(4); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  public double S10_CENTRED_81() { int o = __offset(6); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  public double M10() { int o = __offset(8); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  public double M10_CENTRED_81() { int o = __offset(10); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  public double Y10() { int o = __offset(12); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  public double Y10_CENTRED_81() { int o = __offset(14); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
    * Dst-derived exospheric temperature correction, kelvin.
    */
-  public double DTC_K() { int o = __offset(16); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  public double DTC_K() { int o = __offset(16); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
   public static int createPCFSolarIndices(FlatBufferBuilder builder,
       double S10,
@@ -60,13 +60,13 @@ public final class PCFSolarIndices extends com.google.flatbuffers.Table {
   }
 
   public static void startPCFSolarIndices(FlatBufferBuilder builder) { builder.startTable(7); }
-  public static void addS10(FlatBufferBuilder builder, double S10) { builder.addDouble(0, S10, 0.0); }
-  public static void addS10Centred81(FlatBufferBuilder builder, double S10_CENTRED_81) { builder.addDouble(1, S10_CENTRED_81, 0.0); }
-  public static void addM10(FlatBufferBuilder builder, double M10) { builder.addDouble(2, M10, 0.0); }
-  public static void addM10Centred81(FlatBufferBuilder builder, double M10_CENTRED_81) { builder.addDouble(3, M10_CENTRED_81, 0.0); }
-  public static void addY10(FlatBufferBuilder builder, double Y10) { builder.addDouble(4, Y10, 0.0); }
-  public static void addY10Centred81(FlatBufferBuilder builder, double Y10_CENTRED_81) { builder.addDouble(5, Y10_CENTRED_81, 0.0); }
-  public static void addDtcK(FlatBufferBuilder builder, double DTC_K) { builder.addDouble(6, DTC_K, 0.0); }
+  public static void addS10(FlatBufferBuilder builder, double S10) { builder.addDouble(0, S10, Double.NaN); }
+  public static void addS10Centred81(FlatBufferBuilder builder, double S10_CENTRED_81) { builder.addDouble(1, S10_CENTRED_81, Double.NaN); }
+  public static void addM10(FlatBufferBuilder builder, double M10) { builder.addDouble(2, M10, Double.NaN); }
+  public static void addM10Centred81(FlatBufferBuilder builder, double M10_CENTRED_81) { builder.addDouble(3, M10_CENTRED_81, Double.NaN); }
+  public static void addY10(FlatBufferBuilder builder, double Y10) { builder.addDouble(4, Y10, Double.NaN); }
+  public static void addY10Centred81(FlatBufferBuilder builder, double Y10_CENTRED_81) { builder.addDouble(5, Y10_CENTRED_81, Double.NaN); }
+  public static void addDtcK(FlatBufferBuilder builder, double DTC_K) { builder.addDouble(6, DTC_K, Double.NaN); }
   public static int endPCFSolarIndices(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

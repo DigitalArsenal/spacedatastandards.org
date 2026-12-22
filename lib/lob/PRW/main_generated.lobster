@@ -2068,12 +2068,16 @@ class PRWAtmosphereRequest : flatbuffers.handle
     /// True when LOCAL_SOLAR_TIME_HOURS carries a value; false means absent.
     def HAS_LOCAL_SOLAR_TIME_HOURS() -> bool:
         return bool(flatbuffers.field_int8(buf_, pos_, 16, 0))
+    /// Daily F10.7 solar radio flux, SFU. NaN means not given; there is no
+    /// default value.
     def F107() -> float:
-        return flatbuffers.field_float64(buf_, pos_, 18, 150.0)
+        return flatbuffers.field_float64(buf_, pos_, 18, nan)
+    /// Centered 81-day average of F10.7, SFU. NaN means not given.
     def F107_AVERAGE() -> float:
-        return flatbuffers.field_float64(buf_, pos_, 20, 150.0)
+        return flatbuffers.field_float64(buf_, pos_, 20, nan)
+    /// Daily Ap index, dimensionless. NaN means not given.
     def AP_INDEX() -> float:
-        return flatbuffers.field_float64(buf_, pos_, 22, 4.0)
+        return flatbuffers.field_float64(buf_, pos_, 22, nan)
     def INCLUDE_ANOMALOUS_OXYGEN() -> bool:
         return bool(flatbuffers.field_int8(buf_, pos_, 24, 0))
 
@@ -2106,13 +2110,13 @@ struct PRWAtmosphereRequestBuilder:
         b_.PrependBoolSlot(6, HAS_LOCAL_SOLAR_TIME_HOURS, 0)
         return this
     def add_F107(F107:float):
-        b_.PrependFloat64Slot(7, F107, 150.0)
+        b_.PrependFloat64Slot(7, F107, nan)
         return this
     def add_F107_AVERAGE(F107_AVERAGE:float):
-        b_.PrependFloat64Slot(8, F107_AVERAGE, 150.0)
+        b_.PrependFloat64Slot(8, F107_AVERAGE, nan)
         return this
     def add_AP_INDEX(AP_INDEX:float):
-        b_.PrependFloat64Slot(9, AP_INDEX, 4.0)
+        b_.PrependFloat64Slot(9, AP_INDEX, nan)
         return this
     def add_INCLUDE_ANOMALOUS_OXYGEN(INCLUDE_ANOMALOUS_OXYGEN:bool):
         b_.PrependBoolSlot(10, INCLUDE_ANOMALOUS_OXYGEN, 0)

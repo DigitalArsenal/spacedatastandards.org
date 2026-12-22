@@ -16,21 +16,22 @@ export declare class PCFSpaceWeather implements flatbuffers.IUnpackableObject<PC
      */
     EPOCH(obj?: TIMInstant): TIMInstant | null;
     /**
-     * Daily F10.7 solar radio flux, SFU. Default 150.
+     * Daily F10.7 solar radio flux, SFU. NaN means not given; there is no
+     * default value.
      */
     F107(): number;
     /**
-     * Centered 81-day average of F10.7, SFU. Default 150.
+     * Centered 81-day average of F10.7, SFU. NaN means not given.
      */
     F107_AVERAGE(): number;
     /**
      * Conventional daily Ap index value, dimensionless (not an acceleration).
-     * Default 15.
+     * NaN means not given.
      */
     AP_INDEX(): number;
     /**
      * Conventional three-hour Kp index value, dimensionless (not an
-     * acceleration). Default 3.
+     * acceleration). NaN means not given.
      */
     KP_INDEX(): number;
     /**

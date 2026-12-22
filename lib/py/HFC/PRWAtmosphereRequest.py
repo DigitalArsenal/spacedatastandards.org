@@ -84,26 +84,30 @@ class PRWAtmosphereRequest(object):
             return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
         return False
 
+    # Daily F10.7 solar radio flux, SFU. NaN means not given; there is no
+    # default value.
     # PRWAtmosphereRequest
     def F107(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(18))
         if o != 0:
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
-        return 150.0
+        return float('nan')
 
+    # Centered 81-day average of F10.7, SFU. NaN means not given.
     # PRWAtmosphereRequest
     def F107_AVERAGE(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(20))
         if o != 0:
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
-        return 150.0
+        return float('nan')
 
+    # Daily Ap index, dimensionless. NaN means not given.
     # PRWAtmosphereRequest
     def AP_INDEX(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(22))
         if o != 0:
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
-        return 4.0
+        return float('nan')
 
     # PRWAtmosphereRequest
     def INCLUDE_ANOMALOUS_OXYGEN(self):
@@ -161,19 +165,19 @@ def AddHAS_LOCAL_SOLAR_TIME_HOURS(builder, HAS_LOCAL_SOLAR_TIME_HOURS):
     PRWAtmosphereRequestAddHAS_LOCAL_SOLAR_TIME_HOURS(builder, HAS_LOCAL_SOLAR_TIME_HOURS)
 
 def PRWAtmosphereRequestAddF107(builder, F107):
-    builder.PrependFloat64Slot(7, F107, 150.0)
+    builder.PrependFloat64Slot(7, F107, float('nan'))
 
 def AddF107(builder, F107):
     PRWAtmosphereRequestAddF107(builder, F107)
 
 def PRWAtmosphereRequestAddF107_AVERAGE(builder, F107_AVERAGE):
-    builder.PrependFloat64Slot(8, F107_AVERAGE, 150.0)
+    builder.PrependFloat64Slot(8, F107_AVERAGE, float('nan'))
 
 def AddF107_AVERAGE(builder, F107_AVERAGE):
     PRWAtmosphereRequestAddF107_AVERAGE(builder, F107_AVERAGE)
 
 def PRWAtmosphereRequestAddAP_INDEX(builder, AP_INDEX):
-    builder.PrependFloat64Slot(9, AP_INDEX, 4.0)
+    builder.PrependFloat64Slot(9, AP_INDEX, float('nan'))
 
 def AddAP_INDEX(builder, AP_INDEX):
     PRWAtmosphereRequestAddAP_INDEX(builder, AP_INDEX)
@@ -208,9 +212,9 @@ class PRWAtmosphereRequestT(object):
         LONGITUDE_RAD = 0.0,
         LOCAL_SOLAR_TIME_HOURS = 0.0,
         HAS_LOCAL_SOLAR_TIME_HOURS = False,
-        F107 = 150.0,
-        F107_AVERAGE = 150.0,
-        AP_INDEX = 4.0,
+        F107 = float('nan'),
+        F107_AVERAGE = float('nan'),
+        AP_INDEX = float('nan'),
         INCLUDE_ANOMALOUS_OXYGEN = False,
     ):
         self.ATMOSPHERE_MODEL = ATMOSPHERE_MODEL  # type: int

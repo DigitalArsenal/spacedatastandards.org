@@ -1,5 +1,5 @@
-// Hash: 90862d8ad05f59a5ca28093fc45447ca69f03ae99795cc0f2b42dc8c911e37f5
-// Version: 1.0.12
+// Hash: e4b45c8ea009a62addd9e94bfe7efe0091b7ee530e7b395f9a46074425974809
+// Version: 1.0.13
 // -----------------------------------END_HEADER
 include "../FRM/main.fbs";
 include "../TIM/main.fbs";
@@ -519,16 +519,17 @@ table PCFOutput {
 table PCFSpaceWeather {
   /// Epoch the values apply to. Required; no default.
   EPOCH:TIMInstant (required);
-  /// Daily F10.7 solar radio flux, SFU. Default 150.
-  F107:double = 150;
-  /// Centered 81-day average of F10.7, SFU. Default 150.
-  F107_AVERAGE:double = 150;
+  /// Daily F10.7 solar radio flux, SFU. NaN means not given; there is no
+  /// default value.
+  F107:double = nan;
+  /// Centered 81-day average of F10.7, SFU. NaN means not given.
+  F107_AVERAGE:double = nan;
   /// Conventional daily Ap index value, dimensionless (not an acceleration).
-  /// Default 15.
-  AP_INDEX:double = 15;
+  /// NaN means not given.
+  AP_INDEX:double = nan;
   /// Conventional three-hour Kp index value, dimensionless (not an
-  /// acceleration). Default 3.
-  KP_INDEX:double = 3;
+  /// acceleration). NaN means not given.
+  KP_INDEX:double = nan;
   /// Additional solar and storm indices held constant for a design study.
   /// F107 and F107_AVERAGE above supply the F10 pair. No time lags apply
   /// to constant inputs. Absent for weather supplied as daily records.
@@ -536,17 +537,17 @@ table PCFSpaceWeather {
 }
 
 /// Constant study inputs in SFU and their centered 81-day averages. These
-/// apply to a complete, constant design case. Each index defaults to zero.
-/// Omit SOLAR_INDICES when those inputs are unavailable.
+/// apply to a complete, constant design case. NaN means not given; zero is a
+/// value. Omit SOLAR_INDICES when none of those inputs is available.
 table PCFSolarIndices {
-  S10:double;
-  S10_CENTRED_81:double;
-  M10:double;
-  M10_CENTRED_81:double;
-  Y10:double;
-  Y10_CENTRED_81:double;
+  S10:double = nan;
+  S10_CENTRED_81:double = nan;
+  M10:double = nan;
+  M10_CENTRED_81:double = nan;
+  Y10:double = nan;
+  Y10_CENTRED_81:double = nan;
   /// Dst-derived exospheric temperature correction, kelvin.
-  DTC_K:double;
+  DTC_K:double = nan;
 }
 
 /// ECOM2 empirical solar radiation pressure (Arnold et al. 2015, J. Geod. 89,
