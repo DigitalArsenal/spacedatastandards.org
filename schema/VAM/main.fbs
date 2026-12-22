@@ -1,5 +1,5 @@
-// Hash: 899780b9fd8c8f4847b546b44fc309b178a3a129d2f1fe0ace04d584b8fe644b
-// Version: 1.150.1
+// Hash: 11b9cc4d0d908f17f09dfc154a199f76540f20539ac1bc3a1f17c4f1b930518f
+// Version: 1.150.2
 // -----------------------------------END_HEADER
 /// Role of one visual asset variant.
 enum visualAssetVariantKind : byte {
@@ -317,6 +317,11 @@ table VAMPart {
   ENTITY_ID:string;
   /// ID of the $MLS milestone at which the part leaves its parent. Empty when it never does or no milestone is stated.
   SEPARATION_MILESTONE_ID:string;
+  /// ID of the $MLS milestone at which a deployable assembly part activates or
+  /// deploys (for example, drogue or main recovery parachutes deploying prior
+  /// to release at SEPARATION_MILESTONE_ID). Empty for ordinary parts present
+  /// from launch or when no activation milestone is stated.
+  ACTIVATION_MILESTONE_ID:string;
 }
 
 /// Visual Asset Manifest — ranked visual representations for one stable entity.

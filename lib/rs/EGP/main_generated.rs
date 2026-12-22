@@ -256,6 +256,10 @@ impl<'a> EGPWalker<'a> {
     pub const VT_ARG_OF_PERICENTER: ::flatbuffers::VOffsetT = 24;
     pub const VT_EPOCH: ::flatbuffers::VOffsetT = 26;
     pub const VT_FIRST_NORAD_CAT_ID: ::flatbuffers::VOffsetT = 28;
+    pub const VT_CENTER_NAME: ::flatbuffers::VOffsetT = 30;
+    pub const VT_CENTER_NAIF_ID: ::flatbuffers::VOffsetT = 32;
+    pub const VT_BODY_RADIUS_KM: ::flatbuffers::VOffsetT = 34;
+    pub const VT_GM_KM3_S2: ::flatbuffers::VOffsetT = 36;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -268,6 +272,8 @@ impl<'a> EGPWalker<'a> {
         args: &'args EGPWalkerArgs<'args>
     ) -> ::flatbuffers::WIPOffset<EGPWalker<'bldr>> {
         let mut builder = EGPWalkerBuilder::new(_fbb);
+        builder.add_GM_KM3_S2(args.GM_KM3_S2);
+        builder.add_BODY_RADIUS_KM(args.BODY_RADIUS_KM);
         builder.add_ARG_OF_PERICENTER(args.ARG_OF_PERICENTER);
         builder.add_ECCENTRICITY(args.ECCENTRICITY);
         builder.add_FIRST_MEAN_ANOMALY(args.FIRST_MEAN_ANOMALY);
@@ -275,6 +281,8 @@ impl<'a> EGPWalker<'a> {
         builder.add_RA_OF_ASC_NODE_SPREAD(args.RA_OF_ASC_NODE_SPREAD);
         builder.add_ALTITUDE_KM(args.ALTITUDE_KM);
         builder.add_INCLINATION(args.INCLINATION);
+        builder.add_CENTER_NAIF_ID(args.CENTER_NAIF_ID);
+        if let Some(x) = args.CENTER_NAME { builder.add_CENTER_NAME(x); }
         builder.add_FIRST_NORAD_CAT_ID(args.FIRST_NORAD_CAT_ID);
         if let Some(x) = args.EPOCH { builder.add_EPOCH(x); }
         builder.add_PHASING(args.PHASING);
@@ -300,6 +308,12 @@ impl<'a> EGPWalker<'a> {
             alloc::string::ToString::to_string(x)
         });
         let FIRST_NORAD_CAT_ID = self.FIRST_NORAD_CAT_ID();
+        let CENTER_NAME = self.CENTER_NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let CENTER_NAIF_ID = self.CENTER_NAIF_ID();
+        let BODY_RADIUS_KM = self.BODY_RADIUS_KM();
+        let GM_KM3_S2 = self.GM_KM3_S2();
         EGPWalkerT {
             PATTERN,
             TOTAL_SATELLITES,
@@ -314,6 +328,10 @@ impl<'a> EGPWalker<'a> {
             ARG_OF_PERICENTER,
             EPOCH,
             FIRST_NORAD_CAT_ID,
+            CENTER_NAME,
+            CENTER_NAIF_ID,
+            BODY_RADIUS_KM,
+            GM_KM3_S2,
         }
     }
 
@@ -429,6 +447,47 @@ impl<'a> EGPWalker<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<u32>(EGPWalker::VT_FIRST_NORAD_CAT_ID, Some(0)).unwrap()}
     }
+
+    /// Attraction center / central body name (e.g., "EARTH", "MOON", "MARS").
+    /// Empty defaults to Earth (WGS 84) for compatibility with existing records.
+    #[inline]
+    pub fn CENTER_NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EGPWalker::VT_CENTER_NAME, None)}
+    }
+
+    /// NAIF integer code of the attraction center (e.g., 399 Earth, 301 Moon,
+    /// 499 Mars). 0 means unspecified (default Earth 399).
+    #[inline]
+    pub fn CENTER_NAIF_ID(&self) -> i32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i32>(EGPWalker::VT_CENTER_NAIF_ID, Some(0)).unwrap()}
+    }
+
+    /// Equatorial radius of the attraction center in km used when ALTITUDE_KM is
+    /// measured above a non-WGS-84 central body (e.g., 1737.4 km for Moon).
+    /// 0 means derive from CENTER_NAIF_ID (or WGS 84 when unset).
+    #[inline]
+    pub fn BODY_RADIUS_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EGPWalker::VT_BODY_RADIUS_KM, Some(0.0)).unwrap()}
+    }
+
+    /// Gravitational parameter GM of the attraction center in km^3/s^2.
+    /// 0 means derive from CENTER_NAIF_ID (or Earth GM when unset).
+    #[inline]
+    pub fn GM_KM3_S2(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EGPWalker::VT_GM_KM3_S2, Some(0.0)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for EGPWalker<'_> {
@@ -450,6 +509,10 @@ impl ::flatbuffers::Verifiable for EGPWalker<'_> {
             .visit_field::<f64>("ARG_OF_PERICENTER", Self::VT_ARG_OF_PERICENTER, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("EPOCH", Self::VT_EPOCH, false)?
             .visit_field::<u32>("FIRST_NORAD_CAT_ID", Self::VT_FIRST_NORAD_CAT_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CENTER_NAME", Self::VT_CENTER_NAME, false)?
+            .visit_field::<i32>("CENTER_NAIF_ID", Self::VT_CENTER_NAIF_ID, false)?
+            .visit_field::<f64>("BODY_RADIUS_KM", Self::VT_BODY_RADIUS_KM, false)?
+            .visit_field::<f64>("GM_KM3_S2", Self::VT_GM_KM3_S2, false)?
             .finish();
         Ok(())
     }
@@ -469,6 +532,10 @@ pub struct EGPWalkerArgs<'a> {
     pub ARG_OF_PERICENTER: f64,
     pub EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub FIRST_NORAD_CAT_ID: u32,
+    pub CENTER_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub CENTER_NAIF_ID: i32,
+    pub BODY_RADIUS_KM: f64,
+    pub GM_KM3_S2: f64,
 }
 
 impl<'a> Default for EGPWalkerArgs<'a> {
@@ -488,6 +555,10 @@ impl<'a> Default for EGPWalkerArgs<'a> {
             ARG_OF_PERICENTER: 0.0,
             EPOCH: None,
             FIRST_NORAD_CAT_ID: 0,
+            CENTER_NAME: None,
+            CENTER_NAIF_ID: 0,
+            BODY_RADIUS_KM: 0.0,
+            GM_KM3_S2: 0.0,
         }
     }
 }
@@ -564,6 +635,26 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> EGPWalkerBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_CENTER_NAME(&mut self, CENTER_NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EGPWalker::VT_CENTER_NAME, CENTER_NAME);
+    }
+
+    #[inline]
+    pub fn add_CENTER_NAIF_ID(&mut self, CENTER_NAIF_ID: i32) {
+        self.fbb_.push_slot::<i32>(EGPWalker::VT_CENTER_NAIF_ID, CENTER_NAIF_ID, 0);
+    }
+
+    #[inline]
+    pub fn add_BODY_RADIUS_KM(&mut self, BODY_RADIUS_KM: f64) {
+        self.fbb_.push_slot::<f64>(EGPWalker::VT_BODY_RADIUS_KM, BODY_RADIUS_KM, 0.0);
+    }
+
+    #[inline]
+    pub fn add_GM_KM3_S2(&mut self, GM_KM3_S2: f64) {
+        self.fbb_.push_slot::<f64>(EGPWalker::VT_GM_KM3_S2, GM_KM3_S2, 0.0);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> EGPWalkerBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         EGPWalkerBuilder {
@@ -595,6 +686,10 @@ impl ::core::fmt::Debug for EGPWalker<'_> {
         ds.field("ARG_OF_PERICENTER", &self.ARG_OF_PERICENTER());
         ds.field("EPOCH", &self.EPOCH());
         ds.field("FIRST_NORAD_CAT_ID", &self.FIRST_NORAD_CAT_ID());
+        ds.field("CENTER_NAME", &self.CENTER_NAME());
+        ds.field("CENTER_NAIF_ID", &self.CENTER_NAIF_ID());
+        ds.field("BODY_RADIUS_KM", &self.BODY_RADIUS_KM());
+        ds.field("GM_KM3_S2", &self.GM_KM3_S2());
         ds.finish()
     }
 }
@@ -615,6 +710,10 @@ pub struct EGPWalkerT {
     pub ARG_OF_PERICENTER: f64,
     pub EPOCH: Option<alloc::string::String>,
     pub FIRST_NORAD_CAT_ID: u32,
+    pub CENTER_NAME: Option<alloc::string::String>,
+    pub CENTER_NAIF_ID: i32,
+    pub BODY_RADIUS_KM: f64,
+    pub GM_KM3_S2: f64,
 }
 
 impl Default for EGPWalkerT {
@@ -633,6 +732,10 @@ impl Default for EGPWalkerT {
             ARG_OF_PERICENTER: 0.0,
             EPOCH: None,
             FIRST_NORAD_CAT_ID: 0,
+            CENTER_NAME: None,
+            CENTER_NAIF_ID: 0,
+            BODY_RADIUS_KM: 0.0,
+            GM_KM3_S2: 0.0,
         }
     }
 }
@@ -657,6 +760,12 @@ impl EGPWalkerT {
             _fbb.create_string(x)
         });
         let FIRST_NORAD_CAT_ID = self.FIRST_NORAD_CAT_ID;
+        let CENTER_NAME = self.CENTER_NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let CENTER_NAIF_ID = self.CENTER_NAIF_ID;
+        let BODY_RADIUS_KM = self.BODY_RADIUS_KM;
+        let GM_KM3_S2 = self.GM_KM3_S2;
         EGPWalker::create(_fbb, &EGPWalkerArgs{
             PATTERN,
             TOTAL_SATELLITES,
@@ -671,6 +780,10 @@ impl EGPWalkerT {
             ARG_OF_PERICENTER,
             EPOCH,
             FIRST_NORAD_CAT_ID,
+            CENTER_NAME,
+            CENTER_NAIF_ID,
+            BODY_RADIUS_KM,
+            GM_KM3_S2,
         })
     }
 }

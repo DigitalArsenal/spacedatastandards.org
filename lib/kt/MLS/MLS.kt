@@ -146,6 +146,114 @@ class MLS : Table() {
         get() {
             val o = __offset(18); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * Name of the space object whose trajectory PPE_CID carries (for cold
+     * mission/archive discovery without fetching raw $PPE bytes).
+     */
+    val objectName : String?
+        get() {
+            val o = __offset(20)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val objectNameAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(20, 1)
+    fun objectNameInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 20, 1)
+    /**
+     * Catalog or international designator object ID of the trajectory target
+     * (e.g. "2026-069A"), matching $CAT.OBJECT_ID / $SCNReference.OBJECT_ID.
+     */
+    val objectId : String?
+        get() {
+            val o = __offset(22)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val objectIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(22, 1)
+    fun objectIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 22, 1)
+    /**
+     * NAIF integer body code of the trajectory target (e.g. -1024), matching
+     * $PPE.OBJECT_NAIF_ID; 0 when unset.
+     */
+    val objectNaifId : Int
+        get() {
+            val o = __offset(24)
+            return if(o != 0) bb.getInt(o + bb_pos) else 0
+        }
+    /**
+     * NAIF integer body code of the trajectory center body (e.g. 399 Earth,
+     * 301 Moon), matching $PPE.CENTER_NAIF_ID; 0 when unset.
+     */
+    val centerNaifId : Int
+        get() {
+            val o = __offset(26)
+            return if(o != 0) bb.getInt(o + bb_pos) else 0
+        }
+    /**
+     * Inclusive UTC ISO-8601 start bound of the trajectory named by PPE_CID,
+     * for cold mission discovery and time-span indexing.
+     */
+    val trajectoryStartEpoch : String?
+        get() {
+            val o = __offset(28)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val trajectoryStartEpochAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(28, 1)
+    fun trajectoryStartEpochInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 28, 1)
+    /**
+     * Inclusive UTC ISO-8601 stop bound of the trajectory named by PPE_CID,
+     * for cold mission discovery and time-span indexing.
+     */
+    val trajectoryStopEpoch : String?
+        get() {
+            val o = __offset(30)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val trajectoryStopEpochAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(30, 1)
+    fun trajectoryStopEpochInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 30, 1)
+    /**
+     * Publisher-assigned revision identifier distinguishing coexisting archived
+     * revisions of the same MISSION_ID; empty when unversioned.
+     */
+    val revisionId : String?
+        get() {
+            val o = __offset(32)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val revisionIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(32, 1)
+    fun revisionIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 32, 1)
+    /**
+     * Optional CIDv1 of the prior $MLS revision superseded by this record,
+     * forming an immutable revision chain across archived publications.
+     */
+    val supersedesMlsCid : String?
+        get() {
+            val o = __offset(34)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val supersedesMlsCidAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(34, 1)
+    fun supersedesMlsCidInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 34, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsMLS(_bb: ByteBuffer): MLS = getRootAsMLS(_bb, MLS())
@@ -154,8 +262,16 @@ class MLS : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun MLSBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$MLS")
-        fun createMLS(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, missionIdOffset: Int, t0EpochOffset: Int, referenceIdOffset: Int, ppeCidOffset: Int, provenanceOffset: Int, milestonesOffset: Int) : Int {
-            builder.startTable(8)
+        fun createMLS(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, missionIdOffset: Int, t0EpochOffset: Int, referenceIdOffset: Int, ppeCidOffset: Int, provenanceOffset: Int, milestonesOffset: Int, objectNameOffset: Int, objectIdOffset: Int, objectNaifId: Int, centerNaifId: Int, trajectoryStartEpochOffset: Int, trajectoryStopEpochOffset: Int, revisionIdOffset: Int, supersedesMlsCidOffset: Int) : Int {
+            builder.startTable(16)
+            addSUPERSEDESMLSCID(builder, supersedesMlsCidOffset)
+            addREVISIONID(builder, revisionIdOffset)
+            addTRAJECTORYSTOPEPOCH(builder, trajectoryStopEpochOffset)
+            addTRAJECTORYSTARTEPOCH(builder, trajectoryStartEpochOffset)
+            addCENTERNAIFID(builder, centerNaifId)
+            addOBJECTNAIFID(builder, objectNaifId)
+            addOBJECTID(builder, objectIdOffset)
+            addOBJECTNAME(builder, objectNameOffset)
             addMILESTONES(builder, milestonesOffset)
             addPROVENANCE(builder, provenanceOffset)
             addPPECID(builder, ppeCidOffset)
@@ -166,7 +282,7 @@ class MLS : Table() {
             addID(builder, idOffset)
             return endMLS(builder)
         }
-        fun startMLS(builder: FlatBufferBuilder) = builder.startTable(8)
+        fun startMLS(builder: FlatBufferBuilder) = builder.startTable(16)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(1, name, 0)
         fun addMISSIONID(builder: FlatBufferBuilder, missionId: Int) = builder.addOffset(2, missionId, 0)
@@ -183,6 +299,14 @@ class MLS : Table() {
             return builder.endVector()
         }
         fun startMilestonesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addOBJECTNAME(builder: FlatBufferBuilder, objectName: Int) = builder.addOffset(8, objectName, 0)
+        fun addOBJECTID(builder: FlatBufferBuilder, objectId: Int) = builder.addOffset(9, objectId, 0)
+        fun addOBJECTNAIFID(builder: FlatBufferBuilder, objectNaifId: Int) = builder.addInt(10, objectNaifId, 0)
+        fun addCENTERNAIFID(builder: FlatBufferBuilder, centerNaifId: Int) = builder.addInt(11, centerNaifId, 0)
+        fun addTRAJECTORYSTARTEPOCH(builder: FlatBufferBuilder, trajectoryStartEpoch: Int) = builder.addOffset(12, trajectoryStartEpoch, 0)
+        fun addTRAJECTORYSTOPEPOCH(builder: FlatBufferBuilder, trajectoryStopEpoch: Int) = builder.addOffset(13, trajectoryStopEpoch, 0)
+        fun addREVISIONID(builder: FlatBufferBuilder, revisionId: Int) = builder.addOffset(14, revisionId, 0)
+        fun addSUPERSEDESMLSCID(builder: FlatBufferBuilder, supersedesMlsCid: Int) = builder.addOffset(15, supersedesMlsCid, 0)
         fun endMLS(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

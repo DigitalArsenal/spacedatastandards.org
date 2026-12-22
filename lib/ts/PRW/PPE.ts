@@ -6,6 +6,8 @@ import * as flatbuffers from 'flatbuffers';
 
 import { CAT, CATT } from './CAT.js';
 import { PPEBuild, PPEBuildT } from './PPEBuild.js';
+import { PPEInputLink, PPEInputLinkT } from './PPEInputLink.js';
+import { PPEIntervalProvenance, PPEIntervalProvenanceT } from './PPEIntervalProvenance.js';
 import { PPEOrbitalElementRecord, PPEOrbitalElementRecordT } from './PPEOrbitalElementRecord.js';
 import { PPEPositionRecord, PPEPositionRecordT } from './PPEPositionRecord.js';
 import { PVN, PVNT } from './PVN.js';
@@ -283,8 +285,68 @@ CENTER_NAIF_ID():number {
   return offset ? this.bb!.readInt32(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Stable mission identifier matching `$MLS.MISSION_ID` so archived `$PPE`
+ * trajectories can be indexed and discovered by mission.
+ */
+MISSION_ID():string|null
+MISSION_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+MISSION_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 46);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Publisher-assigned revision identifier distinguishing multiple coexisting
+ * archived revisions for the same mission and object; empty when unversioned.
+ */
+REVISION_ID():string|null
+REVISION_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+REVISION_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Optional CIDv1 of the prior `$PPE` revision superseded by this record,
+ * retaining immutable revision lineage across coexisting archive snapshots.
+ */
+SUPERSEDES_PPE_CID():string|null
+SUPERSEDES_PPE_CID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SUPERSEDES_PPE_CID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 50);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Chronologically ordered typed provenance intervals classifying each
+ * reconstruction, gap-fill, observation, interpolation, and modeled span.
+ */
+INTERVAL_PROVENANCE(index: number, obj?:PPEIntervalProvenance):PPEIntervalProvenance|null {
+  const offset = this.bb!.__offset(this.bb_pos, 52);
+  return offset ? (obj || new PPEIntervalProvenance()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+intervalProvenanceLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 52);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Message-level immutable input links for record-level replay.
+ */
+INPUT_LINKS(index: number, obj?:PPEInputLink):PPEInputLink|null {
+  const offset = this.bb!.__offset(this.bb_pos, 54);
+  return offset ? (obj || new PPEInputLink()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+inputLinksLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 54);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startPPE(builder:flatbuffers.Builder) {
-  builder.startObject(21);
+  builder.startObject(26);
 }
 
 static addComment(builder:flatbuffers.Builder, COMMENTOffset:flatbuffers.Offset) {
@@ -453,6 +515,50 @@ static addCenterNaifId(builder:flatbuffers.Builder, CENTER_NAIF_ID:number) {
   builder.addFieldInt32(20, CENTER_NAIF_ID, 0);
 }
 
+static addMissionId(builder:flatbuffers.Builder, MISSION_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(21, MISSION_IDOffset, 0);
+}
+
+static addRevisionId(builder:flatbuffers.Builder, REVISION_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(22, REVISION_IDOffset, 0);
+}
+
+static addSupersedesPpeCid(builder:flatbuffers.Builder, SUPERSEDES_PPE_CIDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(23, SUPERSEDES_PPE_CIDOffset, 0);
+}
+
+static addIntervalProvenance(builder:flatbuffers.Builder, INTERVAL_PROVENANCEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(24, INTERVAL_PROVENANCEOffset, 0);
+}
+
+static createIntervalProvenanceVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startIntervalProvenanceVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addInputLinks(builder:flatbuffers.Builder, INPUT_LINKSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(25, INPUT_LINKSOffset, 0);
+}
+
+static createInputLinksVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startInputLinksVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endPPE(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -489,7 +595,12 @@ unpack(): PPET {
     this.bb!.createScalarList<number>(this.UNSERVED_HALF_SPAN.bind(this), this.unservedHalfSpanLength()),
     this.bb!.createScalarList<ppeWindowStatus>(this.UNSERVED_STATUS.bind(this), this.unservedStatusLength()),
     this.OBJECT_NAIF_ID(),
-    this.CENTER_NAIF_ID()
+    this.CENTER_NAIF_ID(),
+    this.MISSION_ID(),
+    this.REVISION_ID(),
+    this.SUPERSEDES_PPE_CID(),
+    this.bb!.createObjList<PPEIntervalProvenance, PPEIntervalProvenanceT>(this.INTERVAL_PROVENANCE.bind(this), this.intervalProvenanceLength()),
+    this.bb!.createObjList<PPEInputLink, PPEInputLinkT>(this.INPUT_LINKS.bind(this), this.inputLinksLength())
   );
 }
 
@@ -516,6 +627,11 @@ unpackTo(_o: PPET): void {
   _o.UNSERVED_STATUS = this.bb!.createScalarList<ppeWindowStatus>(this.UNSERVED_STATUS.bind(this), this.unservedStatusLength());
   _o.OBJECT_NAIF_ID = this.OBJECT_NAIF_ID();
   _o.CENTER_NAIF_ID = this.CENTER_NAIF_ID();
+  _o.MISSION_ID = this.MISSION_ID();
+  _o.REVISION_ID = this.REVISION_ID();
+  _o.SUPERSEDES_PPE_CID = this.SUPERSEDES_PPE_CID();
+  _o.INTERVAL_PROVENANCE = this.bb!.createObjList<PPEIntervalProvenance, PPEIntervalProvenanceT>(this.INTERVAL_PROVENANCE.bind(this), this.intervalProvenanceLength());
+  _o.INPUT_LINKS = this.bb!.createObjList<PPEInputLink, PPEInputLinkT>(this.INPUT_LINKS.bind(this), this.inputLinksLength());
 }
 }
 
@@ -541,7 +657,12 @@ constructor(
   public UNSERVED_HALF_SPAN: (number)[] = [],
   public UNSERVED_STATUS: (ppeWindowStatus)[] = [],
   public OBJECT_NAIF_ID: number = 0,
-  public CENTER_NAIF_ID: number = 0
+  public CENTER_NAIF_ID: number = 0,
+  public MISSION_ID: string|Uint8Array|null = null,
+  public REVISION_ID: string|Uint8Array|null = null,
+  public SUPERSEDES_PPE_CID: string|Uint8Array|null = null,
+  public INTERVAL_PROVENANCE: (PPEIntervalProvenanceT)[] = [],
+  public INPUT_LINKS: (PPEInputLinkT)[] = []
 ){}
 
 
@@ -561,6 +682,11 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const UNSERVED_MID_SECONDS = PPE.createUnservedMidSecondsVector(builder, this.UNSERVED_MID_SECONDS);
   const UNSERVED_HALF_SPAN = PPE.createUnservedHalfSpanVector(builder, this.UNSERVED_HALF_SPAN);
   const UNSERVED_STATUS = PPE.createUnservedStatusVector(builder, this.UNSERVED_STATUS);
+  const MISSION_ID = (this.MISSION_ID !== null ? builder.createString(this.MISSION_ID!) : 0);
+  const REVISION_ID = (this.REVISION_ID !== null ? builder.createString(this.REVISION_ID!) : 0);
+  const SUPERSEDES_PPE_CID = (this.SUPERSEDES_PPE_CID !== null ? builder.createString(this.SUPERSEDES_PPE_CID!) : 0);
+  const INTERVAL_PROVENANCE = PPE.createIntervalProvenanceVector(builder, builder.createObjectOffsetList(this.INTERVAL_PROVENANCE));
+  const INPUT_LINKS = PPE.createInputLinksVector(builder, builder.createObjectOffsetList(this.INPUT_LINKS));
 
   PPE.startPPE(builder);
   PPE.addComment(builder, COMMENT);
@@ -584,6 +710,11 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   PPE.addUnservedStatus(builder, UNSERVED_STATUS);
   PPE.addObjectNaifId(builder, this.OBJECT_NAIF_ID);
   PPE.addCenterNaifId(builder, this.CENTER_NAIF_ID);
+  PPE.addMissionId(builder, MISSION_ID);
+  PPE.addRevisionId(builder, REVISION_ID);
+  PPE.addSupersedesPpeCid(builder, SUPERSEDES_PPE_CID);
+  PPE.addIntervalProvenance(builder, INTERVAL_PROVENANCE);
+  PPE.addInputLinks(builder, INPUT_LINKS);
 
   return PPE.endPPE(builder);
 }

@@ -51,6 +51,28 @@ export declare class EGPWalker implements flatbuffers.IUnpackableObject<EGPWalke
      * Catalog number of the first satellite; the others follow it in order.
      */
     FIRST_NORAD_CAT_ID(): number;
+    /**
+     * Attraction center / central body name (e.g., "EARTH", "MOON", "MARS").
+     * Empty defaults to Earth (WGS 84) for compatibility with existing records.
+     */
+    CENTER_NAME(): string | null;
+    CENTER_NAME(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * NAIF integer code of the attraction center (e.g., 399 Earth, 301 Moon,
+     * 499 Mars). 0 means unspecified (default Earth 399).
+     */
+    CENTER_NAIF_ID(): number;
+    /**
+     * Equatorial radius of the attraction center in km used when ALTITUDE_KM is
+     * measured above a non-WGS-84 central body (e.g., 1737.4 km for Moon).
+     * 0 means derive from CENTER_NAIF_ID (or WGS 84 when unset).
+     */
+    BODY_RADIUS_KM(): number;
+    /**
+     * Gravitational parameter GM of the attraction center in km^3/s^2.
+     * 0 means derive from CENTER_NAIF_ID (or Earth GM when unset).
+     */
+    GM_KM3_S2(): number;
     static startEGPWalker(builder: flatbuffers.Builder): void;
     static addPattern(builder: flatbuffers.Builder, PATTERN: egpWalkerPattern): void;
     static addTotalSatellites(builder: flatbuffers.Builder, TOTAL_SATELLITES: number): void;
@@ -65,8 +87,12 @@ export declare class EGPWalker implements flatbuffers.IUnpackableObject<EGPWalke
     static addArgOfPericenter(builder: flatbuffers.Builder, ARG_OF_PERICENTER: number): void;
     static addEpoch(builder: flatbuffers.Builder, EPOCHOffset: flatbuffers.Offset): void;
     static addFirstNoradCatId(builder: flatbuffers.Builder, FIRST_NORAD_CAT_ID: number): void;
+    static addCenterName(builder: flatbuffers.Builder, CENTER_NAMEOffset: flatbuffers.Offset): void;
+    static addCenterNaifId(builder: flatbuffers.Builder, CENTER_NAIF_ID: number): void;
+    static addBodyRadiusKm(builder: flatbuffers.Builder, BODY_RADIUS_KM: number): void;
+    static addGmKm3S2(builder: flatbuffers.Builder, GM_KM3_S2: number): void;
     static endEGPWalker(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createEGPWalker(builder: flatbuffers.Builder, PATTERN: egpWalkerPattern, TOTAL_SATELLITES: number, PLANES: number, PHASING: number, INCLINATION: number, ALTITUDE_KM: number, RA_OF_ASC_NODE_SPREAD: number, FIRST_RA_OF_ASC_NODE: number, FIRST_MEAN_ANOMALY: number, ECCENTRICITY: number, ARG_OF_PERICENTER: number, EPOCHOffset: flatbuffers.Offset, FIRST_NORAD_CAT_ID: number): flatbuffers.Offset;
+    static createEGPWalker(builder: flatbuffers.Builder, PATTERN: egpWalkerPattern, TOTAL_SATELLITES: number, PLANES: number, PHASING: number, INCLINATION: number, ALTITUDE_KM: number, RA_OF_ASC_NODE_SPREAD: number, FIRST_RA_OF_ASC_NODE: number, FIRST_MEAN_ANOMALY: number, ECCENTRICITY: number, ARG_OF_PERICENTER: number, EPOCHOffset: flatbuffers.Offset, FIRST_NORAD_CAT_ID: number, CENTER_NAMEOffset: flatbuffers.Offset, CENTER_NAIF_ID: number, BODY_RADIUS_KM: number, GM_KM3_S2: number): flatbuffers.Offset;
     unpack(): EGPWalkerT;
     unpackTo(_o: EGPWalkerT): void;
 }
@@ -84,7 +110,11 @@ export declare class EGPWalkerT implements flatbuffers.IGeneratedObject {
     ARG_OF_PERICENTER: number;
     EPOCH: string | Uint8Array | null;
     FIRST_NORAD_CAT_ID: number;
-    constructor(PATTERN?: egpWalkerPattern, TOTAL_SATELLITES?: number, PLANES?: number, PHASING?: number, INCLINATION?: number, ALTITUDE_KM?: number, RA_OF_ASC_NODE_SPREAD?: number, FIRST_RA_OF_ASC_NODE?: number, FIRST_MEAN_ANOMALY?: number, ECCENTRICITY?: number, ARG_OF_PERICENTER?: number, EPOCH?: string | Uint8Array | null, FIRST_NORAD_CAT_ID?: number);
+    CENTER_NAME: string | Uint8Array | null;
+    CENTER_NAIF_ID: number;
+    BODY_RADIUS_KM: number;
+    GM_KM3_S2: number;
+    constructor(PATTERN?: egpWalkerPattern, TOTAL_SATELLITES?: number, PLANES?: number, PHASING?: number, INCLINATION?: number, ALTITUDE_KM?: number, RA_OF_ASC_NODE_SPREAD?: number, FIRST_RA_OF_ASC_NODE?: number, FIRST_MEAN_ANOMALY?: number, ECCENTRICITY?: number, ARG_OF_PERICENTER?: number, EPOCH?: string | Uint8Array | null, FIRST_NORAD_CAT_ID?: number, CENTER_NAME?: string | Uint8Array | null, CENTER_NAIF_ID?: number, BODY_RADIUS_KM?: number, GM_KM3_S2?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=EGPWalker.d.ts.map

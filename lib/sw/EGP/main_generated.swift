@@ -76,6 +76,10 @@ public struct EGPWalker: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     static let ARG_OF_PERICENTER: VOffset = 24
     static let EPOCH: VOffset = 26
     static let FIRST_NORAD_CAT_ID: VOffset = 28
+    static let CENTER_NAME: VOffset = 30
+    static let CENTER_NAIF_ID: VOffset = 32
+    static let BODY_RADIUS_KM: VOffset = 34
+    static let GM_KM3_S2: VOffset = 36
   }
 
   public var PATTERN: egpWalkerPattern { let o = _accessor.offset(VT.PATTERN); return o == 0 ? .unspecified : egpWalkerPattern(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
@@ -101,7 +105,21 @@ public struct EGPWalker: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
   public var EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.EPOCH) }
   ///  Catalog number of the first satellite; the others follow it in order.
   public var FIRST_NORAD_CAT_ID: UInt32 { let o = _accessor.offset(VT.FIRST_NORAD_CAT_ID); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
-  public static func startEGPWalker(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 13) }
+  ///  Attraction center / central body name (e.g., "EARTH", "MOON", "MARS").
+  ///  Empty defaults to Earth (WGS 84) for compatibility with existing records.
+  public var CENTER_NAME: String? { let o = _accessor.offset(VT.CENTER_NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var CENTER_NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.CENTER_NAME) }
+  ///  NAIF integer code of the attraction center (e.g., 399 Earth, 301 Moon,
+  ///  499 Mars). 0 means unspecified (default Earth 399).
+  public var CENTER_NAIF_ID: Int32 { let o = _accessor.offset(VT.CENTER_NAIF_ID); return o == 0 ? 0 : _accessor.readBuffer(of: Int32.self, at: o) }
+  ///  Equatorial radius of the attraction center in km used when ALTITUDE_KM is
+  ///  measured above a non-WGS-84 central body (e.g., 1737.4 km for Moon).
+  ///  0 means derive from CENTER_NAIF_ID (or WGS 84 when unset).
+  public var BODY_RADIUS_KM: Double { let o = _accessor.offset(VT.BODY_RADIUS_KM); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Gravitational parameter GM of the attraction center in km^3/s^2.
+  ///  0 means derive from CENTER_NAIF_ID (or Earth GM when unset).
+  public var GM_KM3_S2: Double { let o = _accessor.offset(VT.GM_KM3_S2); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startEGPWalker(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 17) }
   public static func add(PATTERN: egpWalkerPattern, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PATTERN.rawValue, def: 0, at: VT.PATTERN) }
   public static func add(TOTAL_SATELLITES: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TOTAL_SATELLITES, def: 0, at: VT.TOTAL_SATELLITES) }
   public static func add(PLANES: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PLANES, def: 0, at: VT.PLANES) }
@@ -115,6 +133,10 @@ public struct EGPWalker: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
   public static func add(ARG_OF_PERICENTER: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ARG_OF_PERICENTER, def: 0.0, at: VT.ARG_OF_PERICENTER) }
   public static func add(EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EPOCH, at: VT.EPOCH) }
   public static func add(FIRST_NORAD_CAT_ID: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FIRST_NORAD_CAT_ID, def: 0, at: VT.FIRST_NORAD_CAT_ID) }
+  public static func add(CENTER_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CENTER_NAME, at: VT.CENTER_NAME) }
+  public static func add(CENTER_NAIF_ID: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CENTER_NAIF_ID, def: 0, at: VT.CENTER_NAIF_ID) }
+  public static func add(BODY_RADIUS_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BODY_RADIUS_KM, def: 0.0, at: VT.BODY_RADIUS_KM) }
+  public static func add(GM_KM3_S2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GM_KM3_S2, def: 0.0, at: VT.GM_KM3_S2) }
   public static func endEGPWalker(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createEGPWalker(
     _ fbb: inout FlatBufferBuilder,
@@ -130,7 +152,11 @@ public struct EGPWalker: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     ECCENTRICITY: Double = 0.0,
     ARG_OF_PERICENTER: Double = 0.0,
     EPOCHOffset EPOCH: Offset = Offset(),
-    FIRST_NORAD_CAT_ID: UInt32 = 0
+    FIRST_NORAD_CAT_ID: UInt32 = 0,
+    CENTER_NAMEOffset CENTER_NAME: Offset = Offset(),
+    CENTER_NAIF_ID: Int32 = 0,
+    BODY_RADIUS_KM: Double = 0.0,
+    GM_KM3_S2: Double = 0.0
   ) -> Offset {
     let __start = EGPWalker.startEGPWalker(&fbb)
     EGPWalker.add(PATTERN: PATTERN, &fbb)
@@ -146,6 +172,10 @@ public struct EGPWalker: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     EGPWalker.add(ARG_OF_PERICENTER: ARG_OF_PERICENTER, &fbb)
     EGPWalker.add(EPOCH: EPOCH, &fbb)
     EGPWalker.add(FIRST_NORAD_CAT_ID: FIRST_NORAD_CAT_ID, &fbb)
+    EGPWalker.add(CENTER_NAME: CENTER_NAME, &fbb)
+    EGPWalker.add(CENTER_NAIF_ID: CENTER_NAIF_ID, &fbb)
+    EGPWalker.add(BODY_RADIUS_KM: BODY_RADIUS_KM, &fbb)
+    EGPWalker.add(GM_KM3_S2: GM_KM3_S2, &fbb)
     return EGPWalker.endEGPWalker(&fbb, start: __start)
   }
 
@@ -164,6 +194,10 @@ public struct EGPWalker: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
     try _v.visit(field: VT.ARG_OF_PERICENTER, fieldName: "ARG_OF_PERICENTER", required: false, type: Double.self)
     try _v.visit(field: VT.EPOCH, fieldName: "EPOCH", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.FIRST_NORAD_CAT_ID, fieldName: "FIRST_NORAD_CAT_ID", required: false, type: UInt32.self)
+    try _v.visit(field: VT.CENTER_NAME, fieldName: "CENTER_NAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.CENTER_NAIF_ID, fieldName: "CENTER_NAIF_ID", required: false, type: Int32.self)
+    try _v.visit(field: VT.BODY_RADIUS_KM, fieldName: "BODY_RADIUS_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.GM_KM3_S2, fieldName: "GM_KM3_S2", required: false, type: Double.self)
     _v.finish()
   }
 }

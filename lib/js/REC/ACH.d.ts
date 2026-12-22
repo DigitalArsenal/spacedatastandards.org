@@ -2,7 +2,12 @@ import * as flatbuffers from 'flatbuffers';
 import { ACHPathResult, ACHPathResultT } from './ACHPathResult.js';
 import { ACHPathSpec, ACHPathSpecT } from './ACHPathSpec.js';
 import { ACHRankedSample, ACHRankedSampleT } from './ACHRankedSample.js';
+import { ACHRecordRef, ACHRecordRefT } from './ACHRecordRef.js';
+import { ACHRelayConfig, ACHRelayConfigT } from './ACHRelayConfig.js';
+import { ACHRelayNodePhase, ACHRelayNodePhaseT } from './ACHRelayNodePhase.js';
+import { ACHRoutedInterval, ACHRoutedIntervalT } from './ACHRoutedInterval.js';
 import { ACHSensorGate, ACHSensorGateT } from './ACHSensorGate.js';
+import { ACHSeparationEvidence, ACHSeparationEvidenceT } from './ACHSeparationEvidence.js';
 import { ACHWindow, ACHWindowT } from './ACHWindow.js';
 import { achEnvelopeKind } from './achEnvelopeKind.js';
 import { achResultState } from './achResultState.js';
@@ -61,6 +66,33 @@ export declare class ACH implements flatbuffers.IUnpackableObject<ACHT> {
     lostWindowsLength(): number;
     RANKED_SAMPLES(index: number, obj?: ACHRankedSample): ACHRankedSample | null;
     rankedSamplesLength(): number;
+    /**
+     * Optional typed configuration for multi-body optical/RF relay evaluation.
+     * Absent (`null`) on single-body or legacy `$ACH` records.
+     */
+    RELAY_CONFIG(obj?: ACHRelayConfig): ACHRelayConfig | null;
+    /**
+     * Typed immutable references to participating `$SIT`, `$EGP`, `$OMM`, `$OEM`,
+     * `$PPE`, `$CDS`, `$ACW`, `$SNR`, and `$PCE` records.
+     */
+    INPUT_REFERENCES(index: number, obj?: ACHRecordRef): ACHRecordRef | null;
+    inputReferencesLength(): number;
+    /**
+     * Typed orbital plane, phasing, and attraction-center definitions for every
+     * relay satellite node evaluated in the multi-body design.
+     */
+    RELAY_PHASES(index: number, obj?: ACHRelayNodePhase): ACHRelayNodePhase | null;
+    relayPhasesLength(): number;
+    /**
+     * Optional geometric pairwise separation verification evidence for the relay design.
+     */
+    SEPARATION_EVIDENCE(obj?: ACHSeparationEvidence): ACHSeparationEvidence | null;
+    /**
+     * Chronologically ordered active routed handover intervals (exact routed times,
+     * hop sequences, bottleneck margins, latencies, and make-before-break flags).
+     */
+    ROUTED_INTERVALS(index: number, obj?: ACHRoutedInterval): ACHRoutedInterval | null;
+    routedIntervalsLength(): number;
     static startACH(builder: flatbuffers.Builder): void;
     static addAnalysisId(builder: flatbuffers.Builder, ANALYSIS_IDOffset: flatbuffers.Offset): void;
     static addEnvelopeKind(builder: flatbuffers.Builder, ENVELOPE_KIND: achEnvelopeKind): void;
@@ -106,6 +138,17 @@ export declare class ACH implements flatbuffers.IUnpackableObject<ACHT> {
     static addRankedSamples(builder: flatbuffers.Builder, RANKED_SAMPLESOffset: flatbuffers.Offset): void;
     static createRankedSamplesVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startRankedSamplesVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addRelayConfig(builder: flatbuffers.Builder, RELAY_CONFIGOffset: flatbuffers.Offset): void;
+    static addInputReferences(builder: flatbuffers.Builder, INPUT_REFERENCESOffset: flatbuffers.Offset): void;
+    static createInputReferencesVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startInputReferencesVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addRelayPhases(builder: flatbuffers.Builder, RELAY_PHASESOffset: flatbuffers.Offset): void;
+    static createRelayPhasesVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startRelayPhasesVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addSeparationEvidence(builder: flatbuffers.Builder, SEPARATION_EVIDENCEOffset: flatbuffers.Offset): void;
+    static addRoutedIntervals(builder: flatbuffers.Builder, ROUTED_INTERVALSOffset: flatbuffers.Offset): void;
+    static createRoutedIntervalsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startRoutedIntervalsVector(builder: flatbuffers.Builder, numElems: number): void;
     static endACH(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishACHBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedACHBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -139,7 +182,12 @@ export declare class ACHT implements flatbuffers.IGeneratedObject {
     UNION_WINDOWS: (ACHWindowT)[];
     LOST_WINDOWS: (ACHWindowT)[];
     RANKED_SAMPLES: (ACHRankedSampleT)[];
-    constructor(ANALYSIS_ID?: string | Uint8Array | null, ENVELOPE_KIND?: achEnvelopeKind, RESULT_STATE?: achResultState, SEARCH_MODE?: achSearchMode, SOURCE_OBJECT_ID?: string | Uint8Array | null, SERVICE_RATE_BPS?: number, MAX_HOPS?: number, MAX_CANDIDATE_PATHS?: number, STUDY_START_S?: number, STUDY_END_S?: number, TOTAL_SERVICE_DURATION_S?: number, SERVICE_AVAILABILITY_FRACTION?: number, LOST_DURATION_S?: number, SOURCE_DIGEST_SHA256?: string | Uint8Array | null, ERROR_CODE?: string | Uint8Array | null, ERROR_MESSAGE?: string | Uint8Array | null, SIMULTANEOUS_RELAYS?: (string)[], DESTINATION_SITE_IDS?: (string)[], LINK_ANALYSIS_FILTER?: (string)[], EXCLUDED_GROUND_STATIONS?: (string)[], SENSOR_GATE?: ACHSensorGateT | null, EXPLICIT_PATHS?: (ACHPathSpecT)[], PATH_RESULTS?: (ACHPathResultT)[], UNION_WINDOWS?: (ACHWindowT)[], LOST_WINDOWS?: (ACHWindowT)[], RANKED_SAMPLES?: (ACHRankedSampleT)[]);
+    RELAY_CONFIG: ACHRelayConfigT | null;
+    INPUT_REFERENCES: (ACHRecordRefT)[];
+    RELAY_PHASES: (ACHRelayNodePhaseT)[];
+    SEPARATION_EVIDENCE: ACHSeparationEvidenceT | null;
+    ROUTED_INTERVALS: (ACHRoutedIntervalT)[];
+    constructor(ANALYSIS_ID?: string | Uint8Array | null, ENVELOPE_KIND?: achEnvelopeKind, RESULT_STATE?: achResultState, SEARCH_MODE?: achSearchMode, SOURCE_OBJECT_ID?: string | Uint8Array | null, SERVICE_RATE_BPS?: number, MAX_HOPS?: number, MAX_CANDIDATE_PATHS?: number, STUDY_START_S?: number, STUDY_END_S?: number, TOTAL_SERVICE_DURATION_S?: number, SERVICE_AVAILABILITY_FRACTION?: number, LOST_DURATION_S?: number, SOURCE_DIGEST_SHA256?: string | Uint8Array | null, ERROR_CODE?: string | Uint8Array | null, ERROR_MESSAGE?: string | Uint8Array | null, SIMULTANEOUS_RELAYS?: (string)[], DESTINATION_SITE_IDS?: (string)[], LINK_ANALYSIS_FILTER?: (string)[], EXCLUDED_GROUND_STATIONS?: (string)[], SENSOR_GATE?: ACHSensorGateT | null, EXPLICIT_PATHS?: (ACHPathSpecT)[], PATH_RESULTS?: (ACHPathResultT)[], UNION_WINDOWS?: (ACHWindowT)[], LOST_WINDOWS?: (ACHWindowT)[], RANKED_SAMPLES?: (ACHRankedSampleT)[], RELAY_CONFIG?: ACHRelayConfigT | null, INPUT_REFERENCES?: (ACHRecordRefT)[], RELAY_PHASES?: (ACHRelayNodePhaseT)[], SEPARATION_EVIDENCE?: ACHSeparationEvidenceT | null, ROUTED_INTERVALS?: (ACHRoutedIntervalT)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=ACH.d.ts.map

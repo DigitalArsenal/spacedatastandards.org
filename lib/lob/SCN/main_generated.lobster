@@ -963,13 +963,22 @@ class SCNReference : flatbuffers.handle
     /// target selected. This does not change the trajectory's central body.
     def TARGET_NAIF_ID() -> int:
         return flatbuffers.field_int32(buf_, pos_, 80, 0)
+    /// CIDv1 of the exact `$CDS` constellation design record governing this
+    /// reference or constellation group (keeps `$SCN` strictly reference-based).
+    def CONSTELLATION_DESIGN_CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 82)
+    /// CIDv1 of the exact `$ACH` multi-body access chain / optical relay result
+    /// record governing this reference or relay network (keeps `$SCN` replayable
+    /// without duplicating relay evidence).
+    def ACCESS_CHAIN_CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 84)
 
 def GetRootAsSCNReference(buf:string): return SCNReference { buf, flatbuffers.indirect(buf, 0) }
 
 struct SCNReferenceBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(39)
+        b_.StartObject(41)
         return this
     def add_REFERENCE_ID(REFERENCE_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, REFERENCE_ID)
@@ -1087,6 +1096,12 @@ struct SCNReferenceBuilder:
         return this
     def add_TARGET_NAIF_ID(TARGET_NAIF_ID:int):
         b_.PrependInt32Slot(38, TARGET_NAIF_ID, 0)
+        return this
+    def add_CONSTELLATION_DESIGN_CID(CONSTELLATION_DESIGN_CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(39, CONSTELLATION_DESIGN_CID)
+        return this
+    def add_ACCESS_CHAIN_CID(ACCESS_CHAIN_CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(40, ACCESS_CHAIN_CID)
         return this
     def end():
         return b_.EndObject()

@@ -34,6 +34,16 @@ class ACHPathResult
 
 class ACHRankedSample
 
+class ACHRelayConfig
+
+class ACHRecordRef
+
+class ACHRelayNodePhase
+
+class ACHSeparationEvidence
+
+class ACHRoutedInterval
+
 class ACH
 
 /// One explicit ordered route of directed-link analysis IDs.
@@ -258,6 +268,440 @@ struct ACHRankedSampleBuilder:
     def end():
         return b_.EndObject()
 
+/// Typed configuration governing a multi-body optical or RF relay access chain
+/// evaluation so the result is self-describing and replayable without JSON.
+class ACHRelayConfig : flatbuffers.handle
+    /// ISO-8601 UTC epoch anchor for STUDY_START_S, STUDY_END_S, and interval times.
+    def EPOCH_UTC() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Sampling step size used for coarse search before root refinement, seconds.
+    def STEP_SECONDS() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, 0.0)
+    /// Optical carrier wavelength in nanometers (e.g., 1550.0); 0 when non-optical or unset.
+    def WAVELENGTH_NM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, 0.0)
+    /// Minimum surface horizon elevation mask in degrees.
+    def MIN_ELEVATION_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, 0.0)
+    /// Maximum permitted single-hop slant range in km; 0 when unconstrained.
+    def MAX_SLANT_RANGE_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, 0.0)
+    /// Minimum required link margin in dB for an interval to qualify as usable.
+    def MIN_MARGIN_DB() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, 0.0)
+    /// Minimum required 3D pairwise inter-satellite separation in km; 0 when unchecked.
+    def MIN_SEPARATION_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, 0.0)
+    /// Minimum required angular pairwise separation in degrees; 0 when unchecked.
+    def MIN_SEPARATION_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, 0.0)
+    /// NAIF integer body codes checked for line-of-sight occultation (e.g., [301, 399]).
+    def OCCULTING_BODY_NAIF_IDS(i:int) -> int:
+        return read_int32_le(buf_, buf_.flatbuffers.field_vector(pos_, 20) + i * 4)
+    def OCCULTING_BODY_NAIF_IDS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 20)
+    /// True when every hop in the chain is evaluated as an optical laser link.
+    def OPTICAL_ONLY() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 22, 0))
+    /// True when handover scheduling requires make-before-break overlap.
+    def MAKE_BEFORE_BREAK() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 24, 0))
+
+def GetRootAsACHRelayConfig(buf:string): return ACHRelayConfig { buf, flatbuffers.indirect(buf, 0) }
+
+struct ACHRelayConfigBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(11)
+        return this
+    def add_EPOCH_UTC(EPOCH_UTC:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, EPOCH_UTC)
+        return this
+    def add_STEP_SECONDS(STEP_SECONDS:float):
+        b_.PrependFloat64Slot(1, STEP_SECONDS, 0.0)
+        return this
+    def add_WAVELENGTH_NM(WAVELENGTH_NM:float):
+        b_.PrependFloat64Slot(2, WAVELENGTH_NM, 0.0)
+        return this
+    def add_MIN_ELEVATION_DEG(MIN_ELEVATION_DEG:float):
+        b_.PrependFloat64Slot(3, MIN_ELEVATION_DEG, 0.0)
+        return this
+    def add_MAX_SLANT_RANGE_KM(MAX_SLANT_RANGE_KM:float):
+        b_.PrependFloat64Slot(4, MAX_SLANT_RANGE_KM, 0.0)
+        return this
+    def add_MIN_MARGIN_DB(MIN_MARGIN_DB:float):
+        b_.PrependFloat64Slot(5, MIN_MARGIN_DB, 0.0)
+        return this
+    def add_MIN_SEPARATION_KM(MIN_SEPARATION_KM:float):
+        b_.PrependFloat64Slot(6, MIN_SEPARATION_KM, 0.0)
+        return this
+    def add_MIN_SEPARATION_DEG(MIN_SEPARATION_DEG:float):
+        b_.PrependFloat64Slot(7, MIN_SEPARATION_DEG, 0.0)
+        return this
+    def add_OCCULTING_BODY_NAIF_IDS(OCCULTING_BODY_NAIF_IDS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(8, OCCULTING_BODY_NAIF_IDS)
+        return this
+    def add_OPTICAL_ONLY(OPTICAL_ONLY:bool):
+        b_.PrependBoolSlot(9, OPTICAL_ONLY, 0)
+        return this
+    def add_MAKE_BEFORE_BREAK(MAKE_BEFORE_BREAK:bool):
+        b_.PrependBoolSlot(10, MAKE_BEFORE_BREAK, 0)
+        return this
+    def end():
+        return b_.EndObject()
+
+def ACHRelayConfigStartOCCULTINGBODYNAIFIDSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def ACHRelayConfigCreateOCCULTINGBODYNAIFIDSVector(b_:flatbuffers.builder, v_:[int]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependInt32(e_)
+    return b_.EndVector(v_.length)
+
+/// Typed reference to an SDS domain record participating in a multi-body relay
+/// design or access chain without duplicating its payload.
+class ACHRecordRef : flatbuffers.handle
+    /// Role in the relay chain (e.g., `source_site`, `destination_site`,
+    /// `lunar_constellation`, `geo_constellation`, `ephemeris`, `design`, `hop_access`, `link_budget`).
+    def ROLE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Four-character SDS standard code (`$SIT`, `$EGP`, `$OMM`, `$OEM`, `$PPE`, `$CDS`, `$ACW`, `$SNR`, `$PCE`).
+    def STANDARD() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// Scenario-local reference ID (`SCNReference.REFERENCE_ID`) when bound to a scenario.
+    def REFERENCE_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    /// Stable domain record identifier within STANDARD.
+    def RECORD_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 10)
+    /// Immutable CIDv1 of the exact referenced SDS record bytes.
+    def CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 12)
+    /// NAIF integer code of the body associated with this reference (0 when unset).
+    def BODY_NAIF_ID() -> int:
+        return flatbuffers.field_int32(buf_, pos_, 14, 0)
+
+def GetRootAsACHRecordRef(buf:string): return ACHRecordRef { buf, flatbuffers.indirect(buf, 0) }
+
+struct ACHRecordRefBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(6)
+        return this
+    def add_ROLE(ROLE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, ROLE)
+        return this
+    def add_STANDARD(STANDARD:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, STANDARD)
+        return this
+    def add_REFERENCE_ID(REFERENCE_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, REFERENCE_ID)
+        return this
+    def add_RECORD_ID(RECORD_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, RECORD_ID)
+        return this
+    def add_CID(CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, CID)
+        return this
+    def add_BODY_NAIF_ID(BODY_NAIF_ID:int):
+        b_.PrependInt32Slot(5, BODY_NAIF_ID, 0)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Typed orbital plane, phasing, and attraction center of one relay satellite
+/// node participating in a multi-body relay constellation design.
+class ACHRelayNodePhase : flatbuffers.handle
+    /// Stable satellite/node identifier (matching `$OEM`/`$OMM`/`$EGP` member ID).
+    def NODE_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Owning constellation group ID (`$EGP.GROUP_ID`), when part of a constellation.
+    def GROUP_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// NAIF integer code of the satellite's attraction center (e.g., 301 Moon, 399 Earth).
+    def CENTER_NAIF_ID() -> int:
+        return flatbuffers.field_int32(buf_, pos_, 8, 0)
+    /// Zero-based orbital plane index within the constellation shell.
+    def PLANE_INDEX() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 10, 0)
+    /// Zero-based satellite slot index within its plane.
+    def SLOT_INDEX() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 12, 0)
+    /// Right ascension of the ascending node at EPOCH_UTC, degrees.
+    def RAAN_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, 0.0)
+    /// Orbital phase (argument of latitude or mean anomaly) at EPOCH_UTC, degrees.
+    def PHASE_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, 0.0)
+    /// Orbit inclination about CENTER_NAIF_ID, degrees.
+    def INCLINATION_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, 0.0)
+    /// Orbit semi-major axis, km.
+    def SEMI_MAJOR_AXIS_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 20, 0.0)
+    /// Orbit eccentricity (dimensionless).
+    def ECCENTRICITY() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 22, 0.0)
+    /// Argument of pericenter, degrees.
+    def ARG_OF_PERICENTER_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 24, 0.0)
+    /// True when GEO_LONGITUDE_DEG carries an explicit geosynchronous slot longitude.
+    def HAS_GEO_LONGITUDE() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 26, 0))
+    /// Sub-satellite east longitude in degrees for GEO relays; meaningful only when HAS_GEO_LONGITUDE is true.
+    def GEO_LONGITUDE_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 28, 0.0)
+
+def GetRootAsACHRelayNodePhase(buf:string): return ACHRelayNodePhase { buf, flatbuffers.indirect(buf, 0) }
+
+struct ACHRelayNodePhaseBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(13)
+        return this
+    def add_NODE_ID(NODE_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, NODE_ID)
+        return this
+    def add_GROUP_ID(GROUP_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, GROUP_ID)
+        return this
+    def add_CENTER_NAIF_ID(CENTER_NAIF_ID:int):
+        b_.PrependInt32Slot(2, CENTER_NAIF_ID, 0)
+        return this
+    def add_PLANE_INDEX(PLANE_INDEX:int):
+        b_.PrependUint32Slot(3, PLANE_INDEX, 0)
+        return this
+    def add_SLOT_INDEX(SLOT_INDEX:int):
+        b_.PrependUint32Slot(4, SLOT_INDEX, 0)
+        return this
+    def add_RAAN_DEG(RAAN_DEG:float):
+        b_.PrependFloat64Slot(5, RAAN_DEG, 0.0)
+        return this
+    def add_PHASE_DEG(PHASE_DEG:float):
+        b_.PrependFloat64Slot(6, PHASE_DEG, 0.0)
+        return this
+    def add_INCLINATION_DEG(INCLINATION_DEG:float):
+        b_.PrependFloat64Slot(7, INCLINATION_DEG, 0.0)
+        return this
+    def add_SEMI_MAJOR_AXIS_KM(SEMI_MAJOR_AXIS_KM:float):
+        b_.PrependFloat64Slot(8, SEMI_MAJOR_AXIS_KM, 0.0)
+        return this
+    def add_ECCENTRICITY(ECCENTRICITY:float):
+        b_.PrependFloat64Slot(9, ECCENTRICITY, 0.0)
+        return this
+    def add_ARG_OF_PERICENTER_DEG(ARG_OF_PERICENTER_DEG:float):
+        b_.PrependFloat64Slot(10, ARG_OF_PERICENTER_DEG, 0.0)
+        return this
+    def add_HAS_GEO_LONGITUDE(HAS_GEO_LONGITUDE:bool):
+        b_.PrependBoolSlot(11, HAS_GEO_LONGITUDE, 0)
+        return this
+    def add_GEO_LONGITUDE_DEG(GEO_LONGITUDE_DEG:float):
+        b_.PrependFloat64Slot(12, GEO_LONGITUDE_DEG, 0.0)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Typed geometric inter-satellite separation verification evidence for a
+/// multi-body relay design (e.g., rejecting coincident or colliding relays).
+class ACHSeparationEvidence : flatbuffers.handle
+    /// True when pairwise inter-satellite separation was evaluated.
+    def CHECKED() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 4, 0))
+    /// True when the evaluated design satisfied both separation thresholds.
+    def ACCEPTED() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 6, 0))
+    /// True when any satellite pair violated the minimum separation or coincided.
+    def COLLIDING() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 8, 0))
+    /// Minimum 3D Euclidean pairwise separation attained over the study window, km.
+    def MIN_SEPARATION_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, 0.0)
+    /// Minimum central-body angular pairwise separation attained over the study window, degrees.
+    def MIN_SEPARATION_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, 0.0)
+    /// Elapsed study time in seconds at which the minimum separation occurred.
+    def WORST_TIME_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, 0.0)
+    /// ISO-8601 UTC epoch at which the minimum separation occurred.
+    def WORST_EPOCH_UTC() -> string:
+        return flatbuffers.field_string(buf_, pos_, 16)
+    /// Identifier of the first satellite in the worst-separation pair.
+    def WORST_PAIR_A_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 18)
+    /// Identifier of the second satellite in the worst-separation pair.
+    def WORST_PAIR_B_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 20)
+    /// Applied 3D separation threshold in km.
+    def THRESHOLD_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 22, 0.0)
+    /// Applied angular separation threshold in degrees.
+    def THRESHOLD_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 24, 0.0)
+    /// Human-readable refusal reason when ACCEPTED is false; empty when accepted.
+    def REJECTION_REASON() -> string:
+        return flatbuffers.field_string(buf_, pos_, 26)
+
+def GetRootAsACHSeparationEvidence(buf:string): return ACHSeparationEvidence { buf, flatbuffers.indirect(buf, 0) }
+
+struct ACHSeparationEvidenceBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(12)
+        return this
+    def add_CHECKED(CHECKED:bool):
+        b_.PrependBoolSlot(0, CHECKED, 0)
+        return this
+    def add_ACCEPTED(ACCEPTED:bool):
+        b_.PrependBoolSlot(1, ACCEPTED, 0)
+        return this
+    def add_COLLIDING(COLLIDING:bool):
+        b_.PrependBoolSlot(2, COLLIDING, 0)
+        return this
+    def add_MIN_SEPARATION_KM(MIN_SEPARATION_KM:float):
+        b_.PrependFloat64Slot(3, MIN_SEPARATION_KM, 0.0)
+        return this
+    def add_MIN_SEPARATION_DEG(MIN_SEPARATION_DEG:float):
+        b_.PrependFloat64Slot(4, MIN_SEPARATION_DEG, 0.0)
+        return this
+    def add_WORST_TIME_S(WORST_TIME_S:float):
+        b_.PrependFloat64Slot(5, WORST_TIME_S, 0.0)
+        return this
+    def add_WORST_EPOCH_UTC(WORST_EPOCH_UTC:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, WORST_EPOCH_UTC)
+        return this
+    def add_WORST_PAIR_A_ID(WORST_PAIR_A_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(7, WORST_PAIR_A_ID)
+        return this
+    def add_WORST_PAIR_B_ID(WORST_PAIR_B_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(8, WORST_PAIR_B_ID)
+        return this
+    def add_THRESHOLD_KM(THRESHOLD_KM:float):
+        b_.PrependFloat64Slot(9, THRESHOLD_KM, 0.0)
+        return this
+    def add_THRESHOLD_DEG(THRESHOLD_DEG:float):
+        b_.PrependFloat64Slot(10, THRESHOLD_DEG, 0.0)
+        return this
+    def add_REJECTION_REASON(REJECTION_REASON:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(11, REJECTION_REASON)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// One chronologically ordered, Brent-refined active routed interval with
+/// explicit hop sequence and handover transition metadata.
+class ACHRoutedInterval : flatbuffers.handle
+    /// Zero-based sequential segment index in the routed handover schedule.
+    def SEGMENT_INDEX() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 4, 0)
+    /// Interval start in elapsed seconds from RELAY_CONFIG.EPOCH_UTC.
+    def START_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, 0.0)
+    /// Interval end in elapsed seconds from RELAY_CONFIG.EPOCH_UTC.
+    def END_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, 0.0)
+    /// Interval duration in seconds (END_S - START_S).
+    def DURATION_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, 0.0)
+    /// Interval start as an ISO-8601 UTC timestamp.
+    def START_EPOCH_UTC() -> string:
+        return flatbuffers.field_string(buf_, pos_, 12)
+    /// Interval end as an ISO-8601 UTC timestamp.
+    def END_EPOCH_UTC() -> string:
+        return flatbuffers.field_string(buf_, pos_, 14)
+    /// Active end-to-end route identifier (matching ACHPathResult.PATH_ID).
+    def PATH_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 16)
+    /// Ordered endpoint and relay node IDs along this active route.
+    def HOP_NODE_IDS(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 18) + i * 4)
+    def HOP_NODE_IDS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 18)
+    /// Ordered directed-link analysis IDs along this active route.
+    def HOP_LINK_IDS(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 20) + i * 4)
+    def HOP_LINK_IDS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 20)
+    /// Bottleneck link margin across all hops during this routed interval, dB.
+    def MIN_MARGIN_DB() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 22, 0.0)
+    /// Maximum end-to-end propagation/routing latency during this interval, seconds.
+    def MAX_LATENCY_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 24, 0.0)
+    /// Number of simultaneously valid end-to-end paths during this interval.
+    def AVAILABLE_PATH_COUNT() -> int:
+        return flatbuffers.field_uint16(buf_, pos_, 26, 0)
+    /// PATH_ID of the immediately preceding routed segment; empty on segment 0.
+    def HANDOVER_FROM_PATH_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 28)
+    /// True when the transition from HANDOVER_FROM_PATH_ID was make-before-break.
+    def MAKE_BEFORE_BREAK() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 30, 0))
+
+def GetRootAsACHRoutedInterval(buf:string): return ACHRoutedInterval { buf, flatbuffers.indirect(buf, 0) }
+
+struct ACHRoutedIntervalBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(14)
+        return this
+    def add_SEGMENT_INDEX(SEGMENT_INDEX:int):
+        b_.PrependUint32Slot(0, SEGMENT_INDEX, 0)
+        return this
+    def add_START_S(START_S:float):
+        b_.PrependFloat64Slot(1, START_S, 0.0)
+        return this
+    def add_END_S(END_S:float):
+        b_.PrependFloat64Slot(2, END_S, 0.0)
+        return this
+    def add_DURATION_S(DURATION_S:float):
+        b_.PrependFloat64Slot(3, DURATION_S, 0.0)
+        return this
+    def add_START_EPOCH_UTC(START_EPOCH_UTC:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, START_EPOCH_UTC)
+        return this
+    def add_END_EPOCH_UTC(END_EPOCH_UTC:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, END_EPOCH_UTC)
+        return this
+    def add_PATH_ID(PATH_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, PATH_ID)
+        return this
+    def add_HOP_NODE_IDS(HOP_NODE_IDS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(7, HOP_NODE_IDS)
+        return this
+    def add_HOP_LINK_IDS(HOP_LINK_IDS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(8, HOP_LINK_IDS)
+        return this
+    def add_MIN_MARGIN_DB(MIN_MARGIN_DB:float):
+        b_.PrependFloat64Slot(9, MIN_MARGIN_DB, 0.0)
+        return this
+    def add_MAX_LATENCY_S(MAX_LATENCY_S:float):
+        b_.PrependFloat64Slot(10, MAX_LATENCY_S, 0.0)
+        return this
+    def add_AVAILABLE_PATH_COUNT(AVAILABLE_PATH_COUNT:int):
+        b_.PrependUint16Slot(11, AVAILABLE_PATH_COUNT, 0)
+        return this
+    def add_HANDOVER_FROM_PATH_ID(HANDOVER_FROM_PATH_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(12, HANDOVER_FROM_PATH_ID)
+        return this
+    def add_MAKE_BEFORE_BREAK(MAKE_BEFORE_BREAK:bool):
+        b_.PrependBoolSlot(13, MAKE_BEFORE_BREAK, 0)
+        return this
+    def end():
+        return b_.EndObject()
+
+def ACHRoutedIntervalStartHOPNODEIDSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def ACHRoutedIntervalCreateHOPNODEIDSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def ACHRoutedIntervalStartHOPLINKIDSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def ACHRoutedIntervalCreateHOPLINKIDSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
 /// Access Chain Analysis request or result.
 class ACH : flatbuffers.handle
     def ANALYSIS_ID() -> string:
@@ -331,13 +775,40 @@ class ACH : flatbuffers.handle
         return ACHRankedSample { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 54) + i * 4) }
     def RANKED_SAMPLES_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 54)
+    /// Optional typed configuration for multi-body optical/RF relay evaluation.
+    /// Absent (`null`) on single-body or legacy `$ACH` records.
+    def RELAY_CONFIG() -> ACHRelayConfig?:
+        let o = flatbuffers.field_table(buf_, pos_, 56)
+        return if o: ACHRelayConfig { buf_, o } else: nil
+    /// Typed immutable references to participating `$SIT`, `$EGP`, `$OMM`, `$OEM`,
+    /// `$PPE`, `$CDS`, `$ACW`, `$SNR`, and `$PCE` records.
+    def INPUT_REFERENCES(i:int) -> ACHRecordRef:
+        return ACHRecordRef { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 58) + i * 4) }
+    def INPUT_REFERENCES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 58)
+    /// Typed orbital plane, phasing, and attraction-center definitions for every
+    /// relay satellite node evaluated in the multi-body design.
+    def RELAY_PHASES(i:int) -> ACHRelayNodePhase:
+        return ACHRelayNodePhase { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 60) + i * 4) }
+    def RELAY_PHASES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 60)
+    /// Optional geometric pairwise separation verification evidence for the relay design.
+    def SEPARATION_EVIDENCE() -> ACHSeparationEvidence?:
+        let o = flatbuffers.field_table(buf_, pos_, 62)
+        return if o: ACHSeparationEvidence { buf_, o } else: nil
+    /// Chronologically ordered active routed handover intervals (exact routed times,
+    /// hop sequences, bottleneck margins, latencies, and make-before-break flags).
+    def ROUTED_INTERVALS(i:int) -> ACHRoutedInterval:
+        return ACHRoutedInterval { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 64) + i * 4) }
+    def ROUTED_INTERVALS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 64)
 
 def GetRootAsACH(buf:string): return ACH { buf, flatbuffers.indirect(buf, 0) }
 
 struct ACHBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(26)
+        b_.StartObject(31)
         return this
     def add_ANALYSIS_ID(ANALYSIS_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ANALYSIS_ID)
@@ -417,6 +888,21 @@ struct ACHBuilder:
     def add_RANKED_SAMPLES(RANKED_SAMPLES:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(25, RANKED_SAMPLES)
         return this
+    def add_RELAY_CONFIG(RELAY_CONFIG:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(26, RELAY_CONFIG)
+        return this
+    def add_INPUT_REFERENCES(INPUT_REFERENCES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(27, INPUT_REFERENCES)
+        return this
+    def add_RELAY_PHASES(RELAY_PHASES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(28, RELAY_PHASES)
+        return this
+    def add_SEPARATION_EVIDENCE(SEPARATION_EVIDENCE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(29, SEPARATION_EVIDENCE)
+        return this
+    def add_ROUTED_INTERVALS(ROUTED_INTERVALS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(30, ROUTED_INTERVALS)
+        return this
     def end():
         return b_.EndObject()
 
@@ -479,6 +965,27 @@ def ACHCreateLOSTWINDOWSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
 def ACHStartRANKEDSAMPLESVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def ACHCreateRANKEDSAMPLESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def ACHStartINPUTREFERENCESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def ACHCreateINPUTREFERENCESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def ACHStartRELAYPHASESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def ACHCreateRELAYPHASESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def ACHStartROUTEDINTERVALSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def ACHCreateROUTEDINTERVALSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

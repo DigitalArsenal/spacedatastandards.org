@@ -309,10 +309,42 @@ class MLS {
   PVN? get PROVENANCE => PVN.reader.vTableGetNullable(_bc, _bcOffset, 16);
   ///  The milestones, in EPOCH order.
   List<MLSMilestone>? get MILESTONES => const fb.ListReader<MLSMilestone>(MLSMilestone.reader).vTableGetNullable(_bc, _bcOffset, 18);
+  ///  Name of the space object whose trajectory PPE_CID carries (for cold
+  ///  mission/archive discovery without fetching raw $PPE bytes).
+  String? get OBJECT_NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 20);
+  String? get objectName => OBJECT_NAME;
+  ///  Catalog or international designator object ID of the trajectory target
+  ///  (e.g. "2026-069A"), matching $CAT.OBJECT_ID / $SCNReference.OBJECT_ID.
+  String? get OBJECT_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 22);
+  String? get objectId => OBJECT_ID;
+  ///  NAIF integer body code of the trajectory target (e.g. -1024), matching
+  ///  $PPE.OBJECT_NAIF_ID; 0 when unset.
+  int get OBJECT_NAIF_ID => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 24, 0);
+  int get objectNaifId => OBJECT_NAIF_ID;
+  ///  NAIF integer body code of the trajectory center body (e.g. 399 Earth,
+  ///  301 Moon), matching $PPE.CENTER_NAIF_ID; 0 when unset.
+  int get CENTER_NAIF_ID => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 26, 0);
+  int get centerNaifId => CENTER_NAIF_ID;
+  ///  Inclusive UTC ISO-8601 start bound of the trajectory named by PPE_CID,
+  ///  for cold mission discovery and time-span indexing.
+  String? get TRAJECTORY_START_EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 28);
+  String? get trajectoryStartEpoch => TRAJECTORY_START_EPOCH;
+  ///  Inclusive UTC ISO-8601 stop bound of the trajectory named by PPE_CID,
+  ///  for cold mission discovery and time-span indexing.
+  String? get TRAJECTORY_STOP_EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 30);
+  String? get trajectoryStopEpoch => TRAJECTORY_STOP_EPOCH;
+  ///  Publisher-assigned revision identifier distinguishing coexisting archived
+  ///  revisions of the same MISSION_ID; empty when unversioned.
+  String? get REVISION_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 32);
+  String? get revisionId => REVISION_ID;
+  ///  Optional CIDv1 of the prior $MLS revision superseded by this record,
+  ///  forming an immutable revision chain across archived publications.
+  String? get SUPERSEDES_MLS_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 34);
+  String? get supersedesMlsCid => SUPERSEDES_MLS_CID;
 
   @override
   String toString() {
-    return 'MLS{ID: ${ID}, NAME: ${NAME}, missionId: ${missionId}, t0Epoch: ${t0Epoch}, referenceId: ${referenceId}, ppeCid: ${ppeCid}, PROVENANCE: ${PROVENANCE}, MILESTONES: ${MILESTONES}}';
+    return 'MLS{ID: ${ID}, NAME: ${NAME}, missionId: ${missionId}, t0Epoch: ${t0Epoch}, referenceId: ${referenceId}, ppeCid: ${ppeCid}, PROVENANCE: ${PROVENANCE}, MILESTONES: ${MILESTONES}, objectName: ${objectName}, objectId: ${objectId}, objectNaifId: ${objectNaifId}, centerNaifId: ${centerNaifId}, trajectoryStartEpoch: ${trajectoryStartEpoch}, trajectoryStopEpoch: ${trajectoryStopEpoch}, revisionId: ${revisionId}, supersedesMlsCid: ${supersedesMlsCid}}';
   }
 }
 
@@ -330,7 +362,7 @@ class MLSBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(8);
+    fbBuilder.startTable(16);
   }
 
   int addIdOffset(int? offset) {
@@ -365,6 +397,38 @@ class MLSBuilder {
     fbBuilder.addOffset(7, offset);
     return fbBuilder.offset;
   }
+  int addObjectNameOffset(int? offset) {
+    fbBuilder.addOffset(8, offset);
+    return fbBuilder.offset;
+  }
+  int addObjectIdOffset(int? offset) {
+    fbBuilder.addOffset(9, offset);
+    return fbBuilder.offset;
+  }
+  int addObjectNaifId(int? OBJECT_NAIF_ID) {
+    fbBuilder.addInt32(10, OBJECT_NAIF_ID);
+    return fbBuilder.offset;
+  }
+  int addCenterNaifId(int? CENTER_NAIF_ID) {
+    fbBuilder.addInt32(11, CENTER_NAIF_ID);
+    return fbBuilder.offset;
+  }
+  int addTrajectoryStartEpochOffset(int? offset) {
+    fbBuilder.addOffset(12, offset);
+    return fbBuilder.offset;
+  }
+  int addTrajectoryStopEpochOffset(int? offset) {
+    fbBuilder.addOffset(13, offset);
+    return fbBuilder.offset;
+  }
+  int addRevisionIdOffset(int? offset) {
+    fbBuilder.addOffset(14, offset);
+    return fbBuilder.offset;
+  }
+  int addSupersedesMlsCidOffset(int? offset) {
+    fbBuilder.addOffset(15, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -380,6 +444,14 @@ class MLSObjectBuilder extends fb.ObjectBuilder {
   final String? _PPE_CID;
   final PVNObjectBuilder? _PROVENANCE;
   final List<MLSMilestoneObjectBuilder>? _MILESTONES;
+  final String? _OBJECT_NAME;
+  final String? _OBJECT_ID;
+  final int? _OBJECT_NAIF_ID;
+  final int? _CENTER_NAIF_ID;
+  final String? _TRAJECTORY_START_EPOCH;
+  final String? _TRAJECTORY_STOP_EPOCH;
+  final String? _REVISION_ID;
+  final String? _SUPERSEDES_MLS_CID;
 
   MLSObjectBuilder({
     String? ID,
@@ -394,6 +466,22 @@ class MLSObjectBuilder extends fb.ObjectBuilder {
     String? ppeCid,
     PVNObjectBuilder? PROVENANCE,
     List<MLSMilestoneObjectBuilder>? MILESTONES,
+    String? OBJECT_NAME,
+    String? objectName,
+    String? OBJECT_ID,
+    String? objectId,
+    int? OBJECT_NAIF_ID,
+    int? objectNaifId,
+    int? CENTER_NAIF_ID,
+    int? centerNaifId,
+    String? TRAJECTORY_START_EPOCH,
+    String? trajectoryStartEpoch,
+    String? TRAJECTORY_STOP_EPOCH,
+    String? trajectoryStopEpoch,
+    String? REVISION_ID,
+    String? revisionId,
+    String? SUPERSEDES_MLS_CID,
+    String? supersedesMlsCid,
   })
       : _ID = ID,
         _NAME = NAME,
@@ -402,7 +490,15 @@ class MLSObjectBuilder extends fb.ObjectBuilder {
         _REFERENCE_ID = referenceId ?? REFERENCE_ID,
         _PPE_CID = ppeCid ?? PPE_CID,
         _PROVENANCE = PROVENANCE,
-        _MILESTONES = MILESTONES;
+        _MILESTONES = MILESTONES,
+        _OBJECT_NAME = objectName ?? OBJECT_NAME,
+        _OBJECT_ID = objectId ?? OBJECT_ID,
+        _OBJECT_NAIF_ID = objectNaifId ?? OBJECT_NAIF_ID,
+        _CENTER_NAIF_ID = centerNaifId ?? CENTER_NAIF_ID,
+        _TRAJECTORY_START_EPOCH = trajectoryStartEpoch ?? TRAJECTORY_START_EPOCH,
+        _TRAJECTORY_STOP_EPOCH = trajectoryStopEpoch ?? TRAJECTORY_STOP_EPOCH,
+        _REVISION_ID = revisionId ?? REVISION_ID,
+        _SUPERSEDES_MLS_CID = supersedesMlsCid ?? SUPERSEDES_MLS_CID;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -422,7 +518,19 @@ class MLSObjectBuilder extends fb.ObjectBuilder {
     final int? PROVENANCEOffset = _PROVENANCE?.getOrCreateOffset(fbBuilder);
     final int? MILESTONESOffset = _MILESTONES == null ? null
         : fbBuilder.writeList(_MILESTONES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(8);
+    final int? OBJECT_NAMEOffset = _OBJECT_NAME == null ? null
+        : fbBuilder.writeString(_OBJECT_NAME!);
+    final int? OBJECT_IDOffset = _OBJECT_ID == null ? null
+        : fbBuilder.writeString(_OBJECT_ID!);
+    final int? TRAJECTORY_START_EPOCHOffset = _TRAJECTORY_START_EPOCH == null ? null
+        : fbBuilder.writeString(_TRAJECTORY_START_EPOCH!);
+    final int? TRAJECTORY_STOP_EPOCHOffset = _TRAJECTORY_STOP_EPOCH == null ? null
+        : fbBuilder.writeString(_TRAJECTORY_STOP_EPOCH!);
+    final int? REVISION_IDOffset = _REVISION_ID == null ? null
+        : fbBuilder.writeString(_REVISION_ID!);
+    final int? SUPERSEDES_MLS_CIDOffset = _SUPERSEDES_MLS_CID == null ? null
+        : fbBuilder.writeString(_SUPERSEDES_MLS_CID!);
+    fbBuilder.startTable(16);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, NAMEOffset);
     fbBuilder.addOffset(2, MISSION_IDOffset);
@@ -431,6 +539,14 @@ class MLSObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(5, PPE_CIDOffset);
     fbBuilder.addOffset(6, PROVENANCEOffset);
     fbBuilder.addOffset(7, MILESTONESOffset);
+    fbBuilder.addOffset(8, OBJECT_NAMEOffset);
+    fbBuilder.addOffset(9, OBJECT_IDOffset);
+    fbBuilder.addInt32(10, _OBJECT_NAIF_ID);
+    fbBuilder.addInt32(11, _CENTER_NAIF_ID);
+    fbBuilder.addOffset(12, TRAJECTORY_START_EPOCHOffset);
+    fbBuilder.addOffset(13, TRAJECTORY_STOP_EPOCHOffset);
+    fbBuilder.addOffset(14, REVISION_IDOffset);
+    fbBuilder.addOffset(15, SUPERSEDES_MLS_CIDOffset);
     return fbBuilder.endTable();
   }
 

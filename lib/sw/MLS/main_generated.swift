@@ -187,6 +187,14 @@ public struct MLS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let PPE_CID: VOffset = 14
     static let PROVENANCE: VOffset = 16
     static let MILESTONES: VOffset = 18
+    static let OBJECT_NAME: VOffset = 20
+    static let OBJECT_ID: VOffset = 22
+    static let OBJECT_NAIF_ID: VOffset = 24
+    static let CENTER_NAIF_ID: VOffset = 26
+    static let TRAJECTORY_START_EPOCH: VOffset = 28
+    static let TRAJECTORY_STOP_EPOCH: VOffset = 30
+    static let REVISION_ID: VOffset = 32
+    static let SUPERSEDES_MLS_CID: VOffset = 34
   }
 
   ///  Stable identifier of this record.
@@ -216,7 +224,37 @@ public struct MLS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var PROVENANCE: PVN? { let o = _accessor.offset(VT.PROVENANCE); return o == 0 ? nil : PVN(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
   ///  The milestones, in EPOCH order.
   public var MILESTONES: FlatbufferVector<MLSMilestone> { return _accessor.vector(at: VT.MILESTONES, byteSize: 4) }
-  public static func startMLS(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 8) }
+  ///  Name of the space object whose trajectory PPE_CID carries (for cold
+  ///  mission/archive discovery without fetching raw $PPE bytes).
+  public var OBJECT_NAME: String? { let o = _accessor.offset(VT.OBJECT_NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var OBJECT_NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.OBJECT_NAME) }
+  ///  Catalog or international designator object ID of the trajectory target
+  ///  (e.g. "2026-069A"), matching $CAT.OBJECT_ID / $SCNReference.OBJECT_ID.
+  public var OBJECT_ID: String? { let o = _accessor.offset(VT.OBJECT_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var OBJECT_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.OBJECT_ID) }
+  ///  NAIF integer body code of the trajectory target (e.g. -1024), matching
+  ///  $PPE.OBJECT_NAIF_ID; 0 when unset.
+  public var OBJECT_NAIF_ID: Int32 { let o = _accessor.offset(VT.OBJECT_NAIF_ID); return o == 0 ? 0 : _accessor.readBuffer(of: Int32.self, at: o) }
+  ///  NAIF integer body code of the trajectory center body (e.g. 399 Earth,
+  ///  301 Moon), matching $PPE.CENTER_NAIF_ID; 0 when unset.
+  public var CENTER_NAIF_ID: Int32 { let o = _accessor.offset(VT.CENTER_NAIF_ID); return o == 0 ? 0 : _accessor.readBuffer(of: Int32.self, at: o) }
+  ///  Inclusive UTC ISO-8601 start bound of the trajectory named by PPE_CID,
+  ///  for cold mission discovery and time-span indexing.
+  public var TRAJECTORY_START_EPOCH: String? { let o = _accessor.offset(VT.TRAJECTORY_START_EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var TRAJECTORY_START_EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TRAJECTORY_START_EPOCH) }
+  ///  Inclusive UTC ISO-8601 stop bound of the trajectory named by PPE_CID,
+  ///  for cold mission discovery and time-span indexing.
+  public var TRAJECTORY_STOP_EPOCH: String? { let o = _accessor.offset(VT.TRAJECTORY_STOP_EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var TRAJECTORY_STOP_EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TRAJECTORY_STOP_EPOCH) }
+  ///  Publisher-assigned revision identifier distinguishing coexisting archived
+  ///  revisions of the same MISSION_ID; empty when unversioned.
+  public var REVISION_ID: String? { let o = _accessor.offset(VT.REVISION_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var REVISION_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.REVISION_ID) }
+  ///  Optional CIDv1 of the prior $MLS revision superseded by this record,
+  ///  forming an immutable revision chain across archived publications.
+  public var SUPERSEDES_MLS_CID: String? { let o = _accessor.offset(VT.SUPERSEDES_MLS_CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SUPERSEDES_MLS_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SUPERSEDES_MLS_CID) }
+  public static func startMLS(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 16) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(MISSION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MISSION_ID, at: VT.MISSION_ID) }
@@ -225,6 +263,14 @@ public struct MLS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(PPE_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PPE_CID, at: VT.PPE_CID) }
   public static func add(PROVENANCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVENANCE, at: VT.PROVENANCE) }
   public static func addVectorOf(MILESTONES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MILESTONES, at: VT.MILESTONES) }
+  public static func add(OBJECT_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBJECT_NAME, at: VT.OBJECT_NAME) }
+  public static func add(OBJECT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBJECT_ID, at: VT.OBJECT_ID) }
+  public static func add(OBJECT_NAIF_ID: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OBJECT_NAIF_ID, def: 0, at: VT.OBJECT_NAIF_ID) }
+  public static func add(CENTER_NAIF_ID: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CENTER_NAIF_ID, def: 0, at: VT.CENTER_NAIF_ID) }
+  public static func add(TRAJECTORY_START_EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TRAJECTORY_START_EPOCH, at: VT.TRAJECTORY_START_EPOCH) }
+  public static func add(TRAJECTORY_STOP_EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TRAJECTORY_STOP_EPOCH, at: VT.TRAJECTORY_STOP_EPOCH) }
+  public static func add(REVISION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REVISION_ID, at: VT.REVISION_ID) }
+  public static func add(SUPERSEDES_MLS_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SUPERSEDES_MLS_CID, at: VT.SUPERSEDES_MLS_CID) }
   public static func endMLS(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
   public static func createMLS(
     _ fbb: inout FlatBufferBuilder,
@@ -235,7 +281,15 @@ public struct MLS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     REFERENCE_IDOffset REFERENCE_ID: Offset = Offset(),
     PPE_CIDOffset PPE_CID: Offset = Offset(),
     PROVENANCEOffset PROVENANCE: Offset = Offset(),
-    MILESTONESVectorOffset MILESTONES: Offset = Offset()
+    MILESTONESVectorOffset MILESTONES: Offset = Offset(),
+    OBJECT_NAMEOffset OBJECT_NAME: Offset = Offset(),
+    OBJECT_IDOffset OBJECT_ID: Offset = Offset(),
+    OBJECT_NAIF_ID: Int32 = 0,
+    CENTER_NAIF_ID: Int32 = 0,
+    TRAJECTORY_START_EPOCHOffset TRAJECTORY_START_EPOCH: Offset = Offset(),
+    TRAJECTORY_STOP_EPOCHOffset TRAJECTORY_STOP_EPOCH: Offset = Offset(),
+    REVISION_IDOffset REVISION_ID: Offset = Offset(),
+    SUPERSEDES_MLS_CIDOffset SUPERSEDES_MLS_CID: Offset = Offset()
   ) -> Offset {
     let __start = MLS.startMLS(&fbb)
     MLS.add(ID: ID, &fbb)
@@ -246,6 +300,14 @@ public struct MLS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     MLS.add(PPE_CID: PPE_CID, &fbb)
     MLS.add(PROVENANCE: PROVENANCE, &fbb)
     MLS.addVectorOf(MILESTONES: MILESTONES, &fbb)
+    MLS.add(OBJECT_NAME: OBJECT_NAME, &fbb)
+    MLS.add(OBJECT_ID: OBJECT_ID, &fbb)
+    MLS.add(OBJECT_NAIF_ID: OBJECT_NAIF_ID, &fbb)
+    MLS.add(CENTER_NAIF_ID: CENTER_NAIF_ID, &fbb)
+    MLS.add(TRAJECTORY_START_EPOCH: TRAJECTORY_START_EPOCH, &fbb)
+    MLS.add(TRAJECTORY_STOP_EPOCH: TRAJECTORY_STOP_EPOCH, &fbb)
+    MLS.add(REVISION_ID: REVISION_ID, &fbb)
+    MLS.add(SUPERSEDES_MLS_CID: SUPERSEDES_MLS_CID, &fbb)
     return MLS.endMLS(&fbb, start: __start)
   }
 
@@ -259,6 +321,14 @@ public struct MLS: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.PPE_CID, fieldName: "PPE_CID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.PROVENANCE, fieldName: "PROVENANCE", required: false, type: ForwardOffset<PVN>.self)
     try _v.visit(field: VT.MILESTONES, fieldName: "MILESTONES", required: false, type: ForwardOffset<Vector<ForwardOffset<MLSMilestone>, MLSMilestone>>.self)
+    try _v.visit(field: VT.OBJECT_NAME, fieldName: "OBJECT_NAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.OBJECT_ID, fieldName: "OBJECT_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.OBJECT_NAIF_ID, fieldName: "OBJECT_NAIF_ID", required: false, type: Int32.self)
+    try _v.visit(field: VT.CENTER_NAIF_ID, fieldName: "CENTER_NAIF_ID", required: false, type: Int32.self)
+    try _v.visit(field: VT.TRAJECTORY_START_EPOCH, fieldName: "TRAJECTORY_START_EPOCH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.TRAJECTORY_STOP_EPOCH, fieldName: "TRAJECTORY_STOP_EPOCH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.REVISION_ID, fieldName: "REVISION_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SUPERSEDES_MLS_CID, fieldName: "SUPERSEDES_MLS_CID", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

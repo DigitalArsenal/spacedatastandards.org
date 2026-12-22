@@ -213,6 +213,19 @@ export declare class SCNReference implements flatbuffers.IUnpackableObject<SCNRe
      * target selected. This does not change the trajectory's central body.
      */
     TARGET_NAIF_ID(): number;
+    /**
+     * CIDv1 of the exact `$CDS` constellation design record governing this
+     * reference or constellation group (keeps `$SCN` strictly reference-based).
+     */
+    CONSTELLATION_DESIGN_CID(): string | null;
+    CONSTELLATION_DESIGN_CID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * CIDv1 of the exact `$ACH` multi-body access chain / optical relay result
+     * record governing this reference or relay network (keeps `$SCN` replayable
+     * without duplicating relay evidence).
+     */
+    ACCESS_CHAIN_CID(): string | null;
+    ACCESS_CHAIN_CID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     static startSCNReference(builder: flatbuffers.Builder): void;
     static addReferenceId(builder: flatbuffers.Builder, REFERENCE_IDOffset: flatbuffers.Offset): void;
     static addName(builder: flatbuffers.Builder, NAMEOffset: flatbuffers.Offset): void;
@@ -265,6 +278,8 @@ export declare class SCNReference implements flatbuffers.IUnpackableObject<SCNRe
     static addTrajectoryStartEpoch(builder: flatbuffers.Builder, TRAJECTORY_START_EPOCHOffset: flatbuffers.Offset): void;
     static addTrajectoryStopEpoch(builder: flatbuffers.Builder, TRAJECTORY_STOP_EPOCHOffset: flatbuffers.Offset): void;
     static addTargetNaifId(builder: flatbuffers.Builder, TARGET_NAIF_ID: number): void;
+    static addConstellationDesignCid(builder: flatbuffers.Builder, CONSTELLATION_DESIGN_CIDOffset: flatbuffers.Offset): void;
+    static addAccessChainCid(builder: flatbuffers.Builder, ACCESS_CHAIN_CIDOffset: flatbuffers.Offset): void;
     static endSCNReference(builder: flatbuffers.Builder): flatbuffers.Offset;
     unpack(): SCNReferenceT;
     unpackTo(_o: SCNReferenceT): void;
@@ -309,7 +324,9 @@ export declare class SCNReferenceT implements flatbuffers.IGeneratedObject {
     TRAJECTORY_START_EPOCH: string | Uint8Array | null;
     TRAJECTORY_STOP_EPOCH: string | Uint8Array | null;
     TARGET_NAIF_ID: number;
-    constructor(REFERENCE_ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, REFERENCE_KIND?: scenarioReferenceKind, REMOVE?: boolean, NORAD_CAT_ID?: number, OBJECT_ID?: string | Uint8Array | null, COUNTRY?: string | Uint8Array | null, OWNER?: string | Uint8Array | null, SOURCES?: (string)[], DATA_MODES?: (string)[], MEAN_ELEMENTS?: (OMMT)[], STATE_VECTORS?: (STVT)[], MANEUVERS?: (MNVT)[], SITE?: SITT | null, SENSOR?: SENT | null, SENSOR_SYSTEM_ID?: string | Uint8Array | null, SENSOR_ID?: string | Uint8Array | null, SITE_POSITION?: GJNPositionT | null, VARIABLE_SATELLITE_ID?: string | Uint8Array | null, VARIABLE_SITE_ID?: string | Uint8Array | null, POINTS?: (SCNPointOfInterestT)[], VIEW_CONE?: SCNViewConeT | null, SUN_ADVANTAGE_TARGET?: SCNSunAdvantageTargetT | null, EXCLUSION_ZONE?: SCNExclusionZoneT | null, OBSERVATION_EO?: EOOT | null, OBSERVATION_RADAR?: RDOT | null, COLOR?: string | Uint8Array | null, SHOW_COVARIANCE?: boolean, DISPLAY_STYLE?: SCNDisplayStyleT | null, TRAJECTORY_CID?: string | Uint8Array | null, MODEL_CID?: string | Uint8Array | null, MILESTONES_CID?: string | Uint8Array | null, MANEUVER_PLAN_CID?: string | Uint8Array | null, PROPAGATOR_CONFIG_CID?: string | Uint8Array | null, PARENT_REFERENCE_ID?: string | Uint8Array | null, BRANCH_EPOCH?: string | Uint8Array | null, TRAJECTORY_START_EPOCH?: string | Uint8Array | null, TRAJECTORY_STOP_EPOCH?: string | Uint8Array | null, TARGET_NAIF_ID?: number);
+    CONSTELLATION_DESIGN_CID: string | Uint8Array | null;
+    ACCESS_CHAIN_CID: string | Uint8Array | null;
+    constructor(REFERENCE_ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, REFERENCE_KIND?: scenarioReferenceKind, REMOVE?: boolean, NORAD_CAT_ID?: number, OBJECT_ID?: string | Uint8Array | null, COUNTRY?: string | Uint8Array | null, OWNER?: string | Uint8Array | null, SOURCES?: (string)[], DATA_MODES?: (string)[], MEAN_ELEMENTS?: (OMMT)[], STATE_VECTORS?: (STVT)[], MANEUVERS?: (MNVT)[], SITE?: SITT | null, SENSOR?: SENT | null, SENSOR_SYSTEM_ID?: string | Uint8Array | null, SENSOR_ID?: string | Uint8Array | null, SITE_POSITION?: GJNPositionT | null, VARIABLE_SATELLITE_ID?: string | Uint8Array | null, VARIABLE_SITE_ID?: string | Uint8Array | null, POINTS?: (SCNPointOfInterestT)[], VIEW_CONE?: SCNViewConeT | null, SUN_ADVANTAGE_TARGET?: SCNSunAdvantageTargetT | null, EXCLUSION_ZONE?: SCNExclusionZoneT | null, OBSERVATION_EO?: EOOT | null, OBSERVATION_RADAR?: RDOT | null, COLOR?: string | Uint8Array | null, SHOW_COVARIANCE?: boolean, DISPLAY_STYLE?: SCNDisplayStyleT | null, TRAJECTORY_CID?: string | Uint8Array | null, MODEL_CID?: string | Uint8Array | null, MILESTONES_CID?: string | Uint8Array | null, MANEUVER_PLAN_CID?: string | Uint8Array | null, PROPAGATOR_CONFIG_CID?: string | Uint8Array | null, PARENT_REFERENCE_ID?: string | Uint8Array | null, BRANCH_EPOCH?: string | Uint8Array | null, TRAJECTORY_START_EPOCH?: string | Uint8Array | null, TRAJECTORY_STOP_EPOCH?: string | Uint8Array | null, TARGET_NAIF_ID?: number, CONSTELLATION_DESIGN_CID?: string | Uint8Array | null, ACCESS_CHAIN_CID?: string | Uint8Array | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=SCNReference.d.ts.map

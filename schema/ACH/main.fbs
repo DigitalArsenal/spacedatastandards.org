@@ -1,5 +1,5 @@
-// Hash: 401bcbe161c74c3a20d7e1eae07fe70ab5e4f090d9651e524cc68155b38fadfe
-// Version: 1.326.0
+// Hash: 5fea1b5fccdcb02c9214967515728028eceeec096a3404239c4ac90f406c78ec
+// Version: 1.326.1
 // -----------------------------------END_HEADER
 // Access Chain Analysis (ACH)
 //
@@ -83,6 +83,144 @@ table ACHRankedSample {
   AVAILABLE_PATH_COUNT: uint16 = 0;
 }
 
+/// Typed configuration governing a multi-body optical or RF relay access chain
+/// evaluation so the result is self-describing and replayable without JSON.
+table ACHRelayConfig {
+  /// ISO-8601 UTC epoch anchor for STUDY_START_S, STUDY_END_S, and interval times.
+  EPOCH_UTC: string;
+  /// Sampling step size used for coarse search before root refinement, seconds.
+  STEP_SECONDS: double = 0.0;
+  /// Optical carrier wavelength in nanometers (e.g., 1550.0); 0 when non-optical or unset.
+  WAVELENGTH_NM: double = 0.0;
+  /// Minimum surface horizon elevation mask in degrees.
+  MIN_ELEVATION_DEG: double = 0.0;
+  /// Maximum permitted single-hop slant range in km; 0 when unconstrained.
+  MAX_SLANT_RANGE_KM: double = 0.0;
+  /// Minimum required link margin in dB for an interval to qualify as usable.
+  MIN_MARGIN_DB: double = 0.0;
+  /// Minimum required 3D pairwise inter-satellite separation in km; 0 when unchecked.
+  MIN_SEPARATION_KM: double = 0.0;
+  /// Minimum required angular pairwise separation in degrees; 0 when unchecked.
+  MIN_SEPARATION_DEG: double = 0.0;
+  /// NAIF integer body codes checked for line-of-sight occultation (e.g., [301, 399]).
+  OCCULTING_BODY_NAIF_IDS: [int];
+  /// True when every hop in the chain is evaluated as an optical laser link.
+  OPTICAL_ONLY: bool = false;
+  /// True when handover scheduling requires make-before-break overlap.
+  MAKE_BEFORE_BREAK: bool = false;
+}
+
+/// Typed reference to an SDS domain record participating in a multi-body relay
+/// design or access chain without duplicating its payload.
+table ACHRecordRef {
+  /// Role in the relay chain (e.g., `source_site`, `destination_site`,
+  /// `lunar_constellation`, `geo_constellation`, `ephemeris`, `design`, `hop_access`, `link_budget`).
+  ROLE: string;
+  /// Four-character SDS standard code (`$SIT`, `$EGP`, `$OMM`, `$OEM`, `$PPE`, `$CDS`, `$ACW`, `$SNR`, `$PCE`).
+  STANDARD: string;
+  /// Scenario-local reference ID (`SCNReference.REFERENCE_ID`) when bound to a scenario.
+  REFERENCE_ID: string;
+  /// Stable domain record identifier within STANDARD.
+  RECORD_ID: string;
+  /// Immutable CIDv1 of the exact referenced SDS record bytes.
+  CID: string;
+  /// NAIF integer code of the body associated with this reference (0 when unset).
+  BODY_NAIF_ID: int;
+}
+
+/// Typed orbital plane, phasing, and attraction center of one relay satellite
+/// node participating in a multi-body relay constellation design.
+table ACHRelayNodePhase {
+  /// Stable satellite/node identifier (matching `$OEM`/`$OMM`/`$EGP` member ID).
+  NODE_ID: string;
+  /// Owning constellation group ID (`$EGP.GROUP_ID`), when part of a constellation.
+  GROUP_ID: string;
+  /// NAIF integer code of the satellite's attraction center (e.g., 301 Moon, 399 Earth).
+  CENTER_NAIF_ID: int;
+  /// Zero-based orbital plane index within the constellation shell.
+  PLANE_INDEX: uint32 = 0;
+  /// Zero-based satellite slot index within its plane.
+  SLOT_INDEX: uint32 = 0;
+  /// Right ascension of the ascending node at EPOCH_UTC, degrees.
+  RAAN_DEG: double = 0.0;
+  /// Orbital phase (argument of latitude or mean anomaly) at EPOCH_UTC, degrees.
+  PHASE_DEG: double = 0.0;
+  /// Orbit inclination about CENTER_NAIF_ID, degrees.
+  INCLINATION_DEG: double = 0.0;
+  /// Orbit semi-major axis, km.
+  SEMI_MAJOR_AXIS_KM: double = 0.0;
+  /// Orbit eccentricity (dimensionless).
+  ECCENTRICITY: double = 0.0;
+  /// Argument of pericenter, degrees.
+  ARG_OF_PERICENTER_DEG: double = 0.0;
+  /// True when GEO_LONGITUDE_DEG carries an explicit geosynchronous slot longitude.
+  HAS_GEO_LONGITUDE: bool = false;
+  /// Sub-satellite east longitude in degrees for GEO relays; meaningful only when HAS_GEO_LONGITUDE is true.
+  GEO_LONGITUDE_DEG: double = 0.0;
+}
+
+/// Typed geometric inter-satellite separation verification evidence for a
+/// multi-body relay design (e.g., rejecting coincident or colliding relays).
+table ACHSeparationEvidence {
+  /// True when pairwise inter-satellite separation was evaluated.
+  CHECKED: bool = false;
+  /// True when the evaluated design satisfied both separation thresholds.
+  ACCEPTED: bool = false;
+  /// True when any satellite pair violated the minimum separation or coincided.
+  COLLIDING: bool = false;
+  /// Minimum 3D Euclidean pairwise separation attained over the study window, km.
+  MIN_SEPARATION_KM: double = 0.0;
+  /// Minimum central-body angular pairwise separation attained over the study window, degrees.
+  MIN_SEPARATION_DEG: double = 0.0;
+  /// Elapsed study time in seconds at which the minimum separation occurred.
+  WORST_TIME_S: double = 0.0;
+  /// ISO-8601 UTC epoch at which the minimum separation occurred.
+  WORST_EPOCH_UTC: string;
+  /// Identifier of the first satellite in the worst-separation pair.
+  WORST_PAIR_A_ID: string;
+  /// Identifier of the second satellite in the worst-separation pair.
+  WORST_PAIR_B_ID: string;
+  /// Applied 3D separation threshold in km.
+  THRESHOLD_KM: double = 0.0;
+  /// Applied angular separation threshold in degrees.
+  THRESHOLD_DEG: double = 0.0;
+  /// Human-readable refusal reason when ACCEPTED is false; empty when accepted.
+  REJECTION_REASON: string;
+}
+
+/// One chronologically ordered, Brent-refined active routed interval with
+/// explicit hop sequence and handover transition metadata.
+table ACHRoutedInterval {
+  /// Zero-based sequential segment index in the routed handover schedule.
+  SEGMENT_INDEX: uint32 = 0;
+  /// Interval start in elapsed seconds from RELAY_CONFIG.EPOCH_UTC.
+  START_S: double = 0.0;
+  /// Interval end in elapsed seconds from RELAY_CONFIG.EPOCH_UTC.
+  END_S: double = 0.0;
+  /// Interval duration in seconds (END_S - START_S).
+  DURATION_S: double = 0.0;
+  /// Interval start as an ISO-8601 UTC timestamp.
+  START_EPOCH_UTC: string;
+  /// Interval end as an ISO-8601 UTC timestamp.
+  END_EPOCH_UTC: string;
+  /// Active end-to-end route identifier (matching ACHPathResult.PATH_ID).
+  PATH_ID: string;
+  /// Ordered endpoint and relay node IDs along this active route.
+  HOP_NODE_IDS: [string];
+  /// Ordered directed-link analysis IDs along this active route.
+  HOP_LINK_IDS: [string];
+  /// Bottleneck link margin across all hops during this routed interval, dB.
+  MIN_MARGIN_DB: double = 0.0;
+  /// Maximum end-to-end propagation/routing latency during this interval, seconds.
+  MAX_LATENCY_S: double = 0.0;
+  /// Number of simultaneously valid end-to-end paths during this interval.
+  AVAILABLE_PATH_COUNT: uint16 = 0;
+  /// PATH_ID of the immediately preceding routed segment; empty on segment 0.
+  HANDOVER_FROM_PATH_ID: string;
+  /// True when the transition from HANDOVER_FROM_PATH_ID was make-before-break.
+  MAKE_BEFORE_BREAK: bool = false;
+}
+
 /// Access Chain Analysis request or result.
 table ACH {
   ANALYSIS_ID: string;
@@ -111,6 +249,20 @@ table ACH {
   UNION_WINDOWS: [ACHWindow];
   LOST_WINDOWS: [ACHWindow];
   RANKED_SAMPLES: [ACHRankedSample];
+  /// Optional typed configuration for multi-body optical/RF relay evaluation.
+  /// Absent (`null`) on single-body or legacy `$ACH` records.
+  RELAY_CONFIG: ACHRelayConfig;
+  /// Typed immutable references to participating `$SIT`, `$EGP`, `$OMM`, `$OEM`,
+  /// `$PPE`, `$CDS`, `$ACW`, `$SNR`, and `$PCE` records.
+  INPUT_REFERENCES: [ACHRecordRef];
+  /// Typed orbital plane, phasing, and attraction-center definitions for every
+  /// relay satellite node evaluated in the multi-body design.
+  RELAY_PHASES: [ACHRelayNodePhase];
+  /// Optional geometric pairwise separation verification evidence for the relay design.
+  SEPARATION_EVIDENCE: ACHSeparationEvidence;
+  /// Chronologically ordered active routed handover intervals (exact routed times,
+  /// hop sequences, bottleneck margins, latencies, and make-before-break flags).
+  ROUTED_INTERVALS: [ACHRoutedInterval];
 }
 
 root_type ACH;

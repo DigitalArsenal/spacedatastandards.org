@@ -2574,7 +2574,8 @@ struct VAMPart FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_STAGE_NUMBER = 14,
     VT_CAT_OBJECT_ID = 16,
     VT_ENTITY_ID = 18,
-    VT_SEPARATION_MILESTONE_ID = 20
+    VT_SEPARATION_MILESTONE_ID = 20,
+    VT_ACTIVATION_MILESTONE_ID = 22
   };
   /// Identifier of the part, unique within this VAM. PARENT_PART_ID names a part by it.
   const ::flatbuffers::String *ID() const {
@@ -2612,6 +2613,13 @@ struct VAMPart FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *SEPARATION_MILESTONE_ID() const {
     return GetPointer<const ::flatbuffers::String *>(VT_SEPARATION_MILESTONE_ID);
   }
+  /// ID of the $MLS milestone at which a deployable assembly part activates or
+  /// deploys (for example, drogue or main recovery parachutes deploying prior
+  /// to release at SEPARATION_MILESTONE_ID). Empty for ordinary parts present
+  /// from launch or when no activation milestone is stated.
+  const ::flatbuffers::String *ACTIVATION_MILESTONE_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ACTIVATION_MILESTONE_ID);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -2631,6 +2639,8 @@ struct VAMPart FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(ENTITY_ID()) &&
            VerifyOffset(verifier, VT_SEPARATION_MILESTONE_ID) &&
            verifier.VerifyString(SEPARATION_MILESTONE_ID()) &&
+           VerifyOffset(verifier, VT_ACTIVATION_MILESTONE_ID) &&
+           verifier.VerifyString(ACTIVATION_MILESTONE_ID()) &&
            verifier.EndTable();
   }
 };
@@ -2666,6 +2676,9 @@ struct VAMPartBuilder {
   void add_SEPARATION_MILESTONE_ID(::flatbuffers::Offset<::flatbuffers::String> SEPARATION_MILESTONE_ID) {
     fbb_.AddOffset(VAMPart::VT_SEPARATION_MILESTONE_ID, SEPARATION_MILESTONE_ID);
   }
+  void add_ACTIVATION_MILESTONE_ID(::flatbuffers::Offset<::flatbuffers::String> ACTIVATION_MILESTONE_ID) {
+    fbb_.AddOffset(VAMPart::VT_ACTIVATION_MILESTONE_ID, ACTIVATION_MILESTONE_ID);
+  }
   explicit VAMPartBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2688,8 +2701,10 @@ inline ::flatbuffers::Offset<VAMPart> CreateVAMPart(
     int32_t STAGE_NUMBER = -1,
     ::flatbuffers::Offset<::flatbuffers::String> CAT_OBJECT_ID = 0,
     ::flatbuffers::Offset<::flatbuffers::String> ENTITY_ID = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> SEPARATION_MILESTONE_ID = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> SEPARATION_MILESTONE_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ACTIVATION_MILESTONE_ID = 0) {
   VAMPartBuilder builder_(_fbb);
+  builder_.add_ACTIVATION_MILESTONE_ID(ACTIVATION_MILESTONE_ID);
   builder_.add_SEPARATION_MILESTONE_ID(SEPARATION_MILESTONE_ID);
   builder_.add_ENTITY_ID(ENTITY_ID);
   builder_.add_CAT_OBJECT_ID(CAT_OBJECT_ID);
@@ -2712,7 +2727,8 @@ inline ::flatbuffers::Offset<VAMPart> CreateVAMPartDirect(
     int32_t STAGE_NUMBER = -1,
     const char *CAT_OBJECT_ID = nullptr,
     const char *ENTITY_ID = nullptr,
-    const char *SEPARATION_MILESTONE_ID = nullptr) {
+    const char *SEPARATION_MILESTONE_ID = nullptr,
+    const char *ACTIVATION_MILESTONE_ID = nullptr) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto PARENT_PART_ID__ = PARENT_PART_ID ? _fbb.CreateString(PARENT_PART_ID) : 0;
@@ -2720,6 +2736,7 @@ inline ::flatbuffers::Offset<VAMPart> CreateVAMPartDirect(
   auto CAT_OBJECT_ID__ = CAT_OBJECT_ID ? _fbb.CreateString(CAT_OBJECT_ID) : 0;
   auto ENTITY_ID__ = ENTITY_ID ? _fbb.CreateString(ENTITY_ID) : 0;
   auto SEPARATION_MILESTONE_ID__ = SEPARATION_MILESTONE_ID ? _fbb.CreateString(SEPARATION_MILESTONE_ID) : 0;
+  auto ACTIVATION_MILESTONE_ID__ = ACTIVATION_MILESTONE_ID ? _fbb.CreateString(ACTIVATION_MILESTONE_ID) : 0;
   return CreateVAMPart(
       _fbb,
       ID__,
@@ -2730,7 +2747,8 @@ inline ::flatbuffers::Offset<VAMPart> CreateVAMPartDirect(
       STAGE_NUMBER,
       CAT_OBJECT_ID__,
       ENTITY_ID__,
-      SEPARATION_MILESTONE_ID__);
+      SEPARATION_MILESTONE_ID__,
+      ACTIVATION_MILESTONE_ID__);
 }
 
 /// Visual Asset Manifest — ranked visual representations for one stable entity.

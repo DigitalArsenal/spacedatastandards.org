@@ -111,22 +111,32 @@ class VAMPart extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// ID of the $MLS milestone at which a deployable assembly part activates or
+    /// deploys (for example, drogue or main recovery parachutes deploying prior
+    /// to release at SEPARATION_MILESTONE_ID). Empty for ordinary parts present
+    /// from launch or when no activation milestone is stated.
+    public function getACTIVATION_MILESTONE_ID()
+    {
+        $o = $this->__offset(22);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startVAMPart(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(9);
+        $builder->StartObject(10);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return VAMPart
      */
-    public static function createVAMPart(FlatBufferBuilder $builder, $ID, $NAME, $KIND, $PARENT_PART_ID, $GLTF_NODE_NAME, $STAGE_NUMBER, $CAT_OBJECT_ID, $ENTITY_ID, $SEPARATION_MILESTONE_ID)
+    public static function createVAMPart(FlatBufferBuilder $builder, $ID, $NAME, $KIND, $PARENT_PART_ID, $GLTF_NODE_NAME, $STAGE_NUMBER, $CAT_OBJECT_ID, $ENTITY_ID, $SEPARATION_MILESTONE_ID, $ACTIVATION_MILESTONE_ID)
     {
-        $builder->startObject(9);
+        $builder->startObject(10);
         self::addID($builder, $ID);
         self::addNAME($builder, $NAME);
         self::addKIND($builder, $KIND);
@@ -136,6 +146,7 @@ class VAMPart extends Table
         self::addCAT_OBJECT_ID($builder, $CAT_OBJECT_ID);
         self::addENTITY_ID($builder, $ENTITY_ID);
         self::addSEPARATION_MILESTONE_ID($builder, $SEPARATION_MILESTONE_ID);
+        self::addACTIVATION_MILESTONE_ID($builder, $ACTIVATION_MILESTONE_ID);
         $o = $builder->endObject();
         $builder->required($o, 4);  // ID
         return $o;
@@ -229,6 +240,16 @@ class VAMPart extends Table
     public static function addSEPARATION_MILESTONE_ID(FlatBufferBuilder $builder, $SEPARATION_MILESTONE_ID)
     {
         $builder->addOffsetX(8, $SEPARATION_MILESTONE_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addACTIVATION_MILESTONE_ID(FlatBufferBuilder $builder, $ACTIVATION_MILESTONE_ID)
+    {
+        $builder->addOffsetX(9, $ACTIVATION_MILESTONE_ID, 0);
     }
 
     /**

@@ -170,6 +170,44 @@ public final class PPE extends com.google.flatbuffers.Table {
    * segment center), as $OEM CENTER_NAIF_ID.
    */
   public int CENTER_NAIF_ID() { int o = __offset(44); return o != 0 ? bb.getInt(o + bb_pos) : 0; }
+  /**
+   * Stable mission identifier matching `$MLS.MISSION_ID` so archived `$PPE`
+   * trajectories can be indexed and discovered by mission.
+   */
+  public String MISSION_ID() { int o = __offset(46); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer MISSION_IDAsByteBuffer() { return __vector_as_bytebuffer(46, 1); }
+  public ByteBuffer MISSION_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 46, 1); }
+  /**
+   * Publisher-assigned revision identifier distinguishing multiple coexisting
+   * archived revisions for the same mission and object; empty when unversioned.
+   */
+  public String REVISION_ID() { int o = __offset(48); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer REVISION_IDAsByteBuffer() { return __vector_as_bytebuffer(48, 1); }
+  public ByteBuffer REVISION_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 48, 1); }
+  /**
+   * Optional CIDv1 of the prior `$PPE` revision superseded by this record,
+   * retaining immutable revision lineage across coexisting archive snapshots.
+   */
+  public String SUPERSEDES_PPE_CID() { int o = __offset(50); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SUPERSEDES_PPE_CIDAsByteBuffer() { return __vector_as_bytebuffer(50, 1); }
+  public ByteBuffer SUPERSEDES_PPE_CIDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 50, 1); }
+  /**
+   * Chronologically ordered typed provenance intervals classifying each
+   * reconstruction, gap-fill, observation, interpolation, and modeled span.
+   */
+  public PPEIntervalProvenance INTERVAL_PROVENANCE(int j) { return INTERVAL_PROVENANCE(new PPEIntervalProvenance(), j); }
+  public PPEIntervalProvenance INTERVAL_PROVENANCE(PPEIntervalProvenance obj, int j) { int o = __offset(52); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int INTERVAL_PROVENANCELength() { int o = __offset(52); return o != 0 ? __vector_len(o) : 0; }
+  public PPEIntervalProvenance.Vector intervalProvenanceVector() { return intervalProvenanceVector(new PPEIntervalProvenance.Vector()); }
+  public PPEIntervalProvenance.Vector intervalProvenanceVector(PPEIntervalProvenance.Vector obj) { int o = __offset(52); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Message-level immutable input links for record-level replay.
+   */
+  public PPEInputLink INPUT_LINKS(int j) { return INPUT_LINKS(new PPEInputLink(), j); }
+  public PPEInputLink INPUT_LINKS(PPEInputLink obj, int j) { int o = __offset(54); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int INPUT_LINKSLength() { int o = __offset(54); return o != 0 ? __vector_len(o) : 0; }
+  public PPEInputLink.Vector inputLinksVector() { return inputLinksVector(new PPEInputLink.Vector()); }
+  public PPEInputLink.Vector inputLinksVector(PPEInputLink.Vector obj) { int o = __offset(54); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createPPE(FlatBufferBuilder builder,
       int COMMENTOffset,
@@ -192,9 +230,19 @@ public final class PPE extends com.google.flatbuffers.Table {
       int UNSERVED_HALF_SPANOffset,
       int UNSERVED_STATUSOffset,
       int OBJECT_NAIF_ID,
-      int CENTER_NAIF_ID) {
-    builder.startTable(21);
+      int CENTER_NAIF_ID,
+      int MISSION_IDOffset,
+      int REVISION_IDOffset,
+      int SUPERSEDES_PPE_CIDOffset,
+      int INTERVAL_PROVENANCEOffset,
+      int INPUT_LINKSOffset) {
+    builder.startTable(26);
     PPE.addNominalSegmentSpan(builder, NOMINAL_SEGMENT_SPAN);
+    PPE.addInputLinks(builder, INPUT_LINKSOffset);
+    PPE.addIntervalProvenance(builder, INTERVAL_PROVENANCEOffset);
+    PPE.addSupersedesPpeCid(builder, SUPERSEDES_PPE_CIDOffset);
+    PPE.addRevisionId(builder, REVISION_IDOffset);
+    PPE.addMissionId(builder, MISSION_IDOffset);
     PPE.addCenterNaifId(builder, CENTER_NAIF_ID);
     PPE.addObjectNaifId(builder, OBJECT_NAIF_ID);
     PPE.addUnservedStatus(builder, UNSERVED_STATUSOffset);
@@ -218,7 +266,7 @@ public final class PPE extends com.google.flatbuffers.Table {
     return PPE.endPPE(builder);
   }
 
-  public static void startPPE(FlatBufferBuilder builder) { builder.startTable(21); }
+  public static void startPPE(FlatBufferBuilder builder) { builder.startTable(26); }
   public static void addComment(FlatBufferBuilder builder, int COMMENTOffset) { builder.addOffset(0, COMMENTOffset, 0); }
   public static int createCommentVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startCommentVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
@@ -253,6 +301,15 @@ public final class PPE extends com.google.flatbuffers.Table {
   public static void startUnservedStatusVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
   public static void addObjectNaifId(FlatBufferBuilder builder, int OBJECT_NAIF_ID) { builder.addInt(19, OBJECT_NAIF_ID, 0); }
   public static void addCenterNaifId(FlatBufferBuilder builder, int CENTER_NAIF_ID) { builder.addInt(20, CENTER_NAIF_ID, 0); }
+  public static void addMissionId(FlatBufferBuilder builder, int MISSION_IDOffset) { builder.addOffset(21, MISSION_IDOffset, 0); }
+  public static void addRevisionId(FlatBufferBuilder builder, int REVISION_IDOffset) { builder.addOffset(22, REVISION_IDOffset, 0); }
+  public static void addSupersedesPpeCid(FlatBufferBuilder builder, int SUPERSEDES_PPE_CIDOffset) { builder.addOffset(23, SUPERSEDES_PPE_CIDOffset, 0); }
+  public static void addIntervalProvenance(FlatBufferBuilder builder, int INTERVAL_PROVENANCEOffset) { builder.addOffset(24, INTERVAL_PROVENANCEOffset, 0); }
+  public static int createIntervalProvenanceVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startIntervalProvenanceVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addInputLinks(FlatBufferBuilder builder, int INPUT_LINKSOffset) { builder.addOffset(25, INPUT_LINKSOffset, 0); }
+  public static int createInputLinksVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startInputLinksVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endPPE(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

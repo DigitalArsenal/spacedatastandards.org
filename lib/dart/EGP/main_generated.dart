@@ -129,10 +129,27 @@ class EGPWalker {
   ///  Catalog number of the first satellite; the others follow it in order.
   int get FIRST_NORAD_CAT_ID => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 28, 0);
   int get firstNoradCatId => FIRST_NORAD_CAT_ID;
+  ///  Attraction center / central body name (e.g., "EARTH", "MOON", "MARS").
+  ///  Empty defaults to Earth (WGS 84) for compatibility with existing records.
+  String? get CENTER_NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 30);
+  String? get centerName => CENTER_NAME;
+  ///  NAIF integer code of the attraction center (e.g., 399 Earth, 301 Moon,
+  ///  499 Mars). 0 means unspecified (default Earth 399).
+  int get CENTER_NAIF_ID => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 32, 0);
+  int get centerNaifId => CENTER_NAIF_ID;
+  ///  Equatorial radius of the attraction center in km used when ALTITUDE_KM is
+  ///  measured above a non-WGS-84 central body (e.g., 1737.4 km for Moon).
+  ///  0 means derive from CENTER_NAIF_ID (or WGS 84 when unset).
+  double get BODY_RADIUS_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 34, 0.0);
+  double get bodyRadiusKm => BODY_RADIUS_KM;
+  ///  Gravitational parameter GM of the attraction center in km^3/s^2.
+  ///  0 means derive from CENTER_NAIF_ID (or Earth GM when unset).
+  double get GM_KM3_S2 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 36, 0.0);
+  double get gmKm3S2 => GM_KM3_S2;
 
   @override
   String toString() {
-    return 'EGPWalker{PATTERN: ${PATTERN}, totalSatellites: ${totalSatellites}, PLANES: ${PLANES}, PHASING: ${PHASING}, INCLINATION: ${INCLINATION}, altitudeKm: ${altitudeKm}, raOfAscNodeSpread: ${raOfAscNodeSpread}, firstRaOfAscNode: ${firstRaOfAscNode}, firstMeanAnomaly: ${firstMeanAnomaly}, ECCENTRICITY: ${ECCENTRICITY}, argOfPericenter: ${argOfPericenter}, EPOCH: ${EPOCH}, firstNoradCatId: ${firstNoradCatId}}';
+    return 'EGPWalker{PATTERN: ${PATTERN}, totalSatellites: ${totalSatellites}, PLANES: ${PLANES}, PHASING: ${PHASING}, INCLINATION: ${INCLINATION}, altitudeKm: ${altitudeKm}, raOfAscNodeSpread: ${raOfAscNodeSpread}, firstRaOfAscNode: ${firstRaOfAscNode}, firstMeanAnomaly: ${firstMeanAnomaly}, ECCENTRICITY: ${ECCENTRICITY}, argOfPericenter: ${argOfPericenter}, EPOCH: ${EPOCH}, firstNoradCatId: ${firstNoradCatId}, centerName: ${centerName}, centerNaifId: ${centerNaifId}, bodyRadiusKm: ${bodyRadiusKm}, gmKm3S2: ${gmKm3S2}}';
   }
 }
 
@@ -150,7 +167,7 @@ class EGPWalkerBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(13);
+    fbBuilder.startTable(17);
   }
 
   int addPattern(egpWalkerPattern? PATTERN) {
@@ -205,6 +222,22 @@ class EGPWalkerBuilder {
     fbBuilder.addUint32(12, FIRST_NORAD_CAT_ID);
     return fbBuilder.offset;
   }
+  int addCenterNameOffset(int? offset) {
+    fbBuilder.addOffset(13, offset);
+    return fbBuilder.offset;
+  }
+  int addCenterNaifId(int? CENTER_NAIF_ID) {
+    fbBuilder.addInt32(14, CENTER_NAIF_ID);
+    return fbBuilder.offset;
+  }
+  int addBodyRadiusKm(double? BODY_RADIUS_KM) {
+    fbBuilder.addFloat64(15, BODY_RADIUS_KM);
+    return fbBuilder.offset;
+  }
+  int addGmKm3S2(double? GM_KM3_S2) {
+    fbBuilder.addFloat64(16, GM_KM3_S2);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -225,6 +258,10 @@ class EGPWalkerObjectBuilder extends fb.ObjectBuilder {
   final double? _ARG_OF_PERICENTER;
   final String? _EPOCH;
   final int? _FIRST_NORAD_CAT_ID;
+  final String? _CENTER_NAME;
+  final int? _CENTER_NAIF_ID;
+  final double? _BODY_RADIUS_KM;
+  final double? _GM_KM3_S2;
 
   EGPWalkerObjectBuilder({
     egpWalkerPattern? PATTERN,
@@ -247,6 +284,14 @@ class EGPWalkerObjectBuilder extends fb.ObjectBuilder {
     String? EPOCH,
     int? FIRST_NORAD_CAT_ID,
     int? firstNoradCatId,
+    String? CENTER_NAME,
+    String? centerName,
+    int? CENTER_NAIF_ID,
+    int? centerNaifId,
+    double? BODY_RADIUS_KM,
+    double? bodyRadiusKm,
+    double? GM_KM3_S2,
+    double? gmKm3S2,
   })
       : _PATTERN = PATTERN,
         _TOTAL_SATELLITES = totalSatellites ?? TOTAL_SATELLITES,
@@ -260,14 +305,20 @@ class EGPWalkerObjectBuilder extends fb.ObjectBuilder {
         _ECCENTRICITY = ECCENTRICITY,
         _ARG_OF_PERICENTER = argOfPericenter ?? ARG_OF_PERICENTER,
         _EPOCH = EPOCH,
-        _FIRST_NORAD_CAT_ID = firstNoradCatId ?? FIRST_NORAD_CAT_ID;
+        _FIRST_NORAD_CAT_ID = firstNoradCatId ?? FIRST_NORAD_CAT_ID,
+        _CENTER_NAME = centerName ?? CENTER_NAME,
+        _CENTER_NAIF_ID = centerNaifId ?? CENTER_NAIF_ID,
+        _BODY_RADIUS_KM = bodyRadiusKm ?? BODY_RADIUS_KM,
+        _GM_KM3_S2 = gmKm3S2 ?? GM_KM3_S2;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
     final int? EPOCHOffset = _EPOCH == null ? null
         : fbBuilder.writeString(_EPOCH!);
-    fbBuilder.startTable(13);
+    final int? CENTER_NAMEOffset = _CENTER_NAME == null ? null
+        : fbBuilder.writeString(_CENTER_NAME!);
+    fbBuilder.startTable(17);
     fbBuilder.addInt8(0, _PATTERN?.value);
     fbBuilder.addUint32(1, _TOTAL_SATELLITES);
     fbBuilder.addUint32(2, _PLANES);
@@ -281,6 +332,10 @@ class EGPWalkerObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(10, _ARG_OF_PERICENTER);
     fbBuilder.addOffset(11, EPOCHOffset);
     fbBuilder.addUint32(12, _FIRST_NORAD_CAT_ID);
+    fbBuilder.addOffset(13, CENTER_NAMEOffset);
+    fbBuilder.addInt32(14, _CENTER_NAIF_ID);
+    fbBuilder.addFloat64(15, _BODY_RADIUS_KM);
+    fbBuilder.addFloat64(16, _GM_KM3_S2);
     return fbBuilder.endTable();
   }
 

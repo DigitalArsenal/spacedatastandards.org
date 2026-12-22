@@ -83,6 +83,30 @@ public enum ppeWindowStatus: UInt8, FlatbuffersVectorInitializable, Enum, Verifi
 }
 
 
+///  How the states in one trajectory provenance interval were produced.
+///  Append new values only; never reorder or reuse existing values.
+public enum ppeIntervalSourceKind: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = UInt8
+  public static var byteSize: Int { return MemoryLayout<UInt8>.size }
+  public var value: UInt8 { return self.rawValue }
+  ///  Not stated.
+  case unspecified = 0
+  ///  Official or post-flight reconstructed trajectory (e.g., SPK/Horizons reconstruction).
+  case reconstruction = 1
+  ///  Gap-fill segment bridging disjoint source intervals.
+  case gapFill = 2
+  ///  Direct observation-derived interval (radiometric, radar, optical tracking).
+  case observation = 3
+  ///  Interpolated interval between authoritative state anchors.
+  case interpolation = 4
+  ///  Numerically propagated or modeled trajectory interval (e.g., CR3BP or force model).
+  case modeled = 5
+
+  public static var max: ppeIntervalSourceKind { return .modeled }
+  public static var min: ppeIntervalSourceKind { return .unspecified }
+}
+
+
 ///  A single time-segment record of polynomial coefficients for Cartesian position
 ///  (and optionally velocity). Coefficients are stored per axis.
 ///
@@ -258,6 +282,167 @@ public struct PPEPositionRecord: FlatBufferVerifiableTable, FlatbuffersVectorIni
     try _v.visit(field: VT.EPOCH_MID_SECONDS, fieldName: "EPOCH_MID_SECONDS", required: false, type: Double.self)
     try _v.visit(field: VT.POS_COEFF_HEAD_COUNT, fieldName: "POS_COEFF_HEAD_COUNT", required: false, type: UInt16.self)
     try _v.visit(field: VT.VEL_COEFF_HEAD_COUNT, fieldName: "VEL_COEFF_HEAD_COUNT", required: false, type: UInt16.self)
+    _v.finish()
+  }
+}
+
+///  Immutable content-addressed link to one input record used to build or
+///  replay a `$PPE` trajectory or one of its provenance intervals.
+public struct PPEInputLink: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$PPE" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: PPEInputLink.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let STANDARD: VOffset = 4
+    static let CID: VOffset = 6
+    static let SHA256: VOffset = 8
+    static let ROLE: VOffset = 10
+    static let RECORD_ID: VOffset = 12
+  }
+
+  ///  Four-character SDS standard code (e.g., `$OEM`, `$OMM`, `$OCM`, `$MLS`,
+  ///  `$PCF`, `$EOP`, `$SPW`, `$TDM`, `$PPE`) or upstream artifact type when
+  ///  referencing raw source bytes.
+  public var STANDARD: String? { let o = _accessor.offset(VT.STANDARD); return o == 0 ? nil : _accessor.string(at: o) }
+  public var STANDARDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.STANDARD) }
+  ///  Immutable CIDv1 (raw codec, sha2-256) of the exact input bytes.
+  public var CID: String! { let o = _accessor.offset(VT.CID); return _accessor.string(at: o) }
+  public var CIDSegmentArray: [UInt8]! { return _accessor.getVector(at: VT.CID) }
+  ///  Lowercase 64-hex SHA-256 of the exact input bytes (empty when redundant with CID).
+  public var SHA256: String? { let o = _accessor.offset(VT.SHA256); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SHA256SegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SHA256) }
+  ///  Role of this input (e.g., `ephemeris`, `anchor`, `observations`, `force_model`, `eop`, `space_weather`).
+  public var ROLE: String? { let o = _accessor.offset(VT.ROLE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ROLESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ROLE) }
+  ///  Optional stable record identifier within the referenced standard.
+  public var RECORD_ID: String? { let o = _accessor.offset(VT.RECORD_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var RECORD_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.RECORD_ID) }
+  public static func startPPEInputLink(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 5) }
+  public static func add(STANDARD: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: STANDARD, at: VT.STANDARD) }
+  public static func add(CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CID, at: VT.CID) }
+  public static func add(SHA256: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SHA256, at: VT.SHA256) }
+  public static func add(ROLE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ROLE, at: VT.ROLE) }
+  public static func add(RECORD_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RECORD_ID, at: VT.RECORD_ID) }
+  public static func endPPEInputLink(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [6]); return end }
+  public static func createPPEInputLink(
+    _ fbb: inout FlatBufferBuilder,
+    STANDARDOffset STANDARD: Offset = Offset(),
+    CIDOffset CID: Offset,
+    SHA256Offset SHA256: Offset = Offset(),
+    ROLEOffset ROLE: Offset = Offset(),
+    RECORD_IDOffset RECORD_ID: Offset = Offset()
+  ) -> Offset {
+    let __start = PPEInputLink.startPPEInputLink(&fbb)
+    PPEInputLink.add(STANDARD: STANDARD, &fbb)
+    PPEInputLink.add(CID: CID, &fbb)
+    PPEInputLink.add(SHA256: SHA256, &fbb)
+    PPEInputLink.add(ROLE: ROLE, &fbb)
+    PPEInputLink.add(RECORD_ID: RECORD_ID, &fbb)
+    return PPEInputLink.endPPEInputLink(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.STANDARD, fieldName: "STANDARD", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.CID, fieldName: "CID", required: true, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SHA256, fieldName: "SHA256", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ROLE, fieldName: "ROLE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.RECORD_ID, fieldName: "RECORD_ID", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
+///  Typed trajectory source provenance for one UTC interval of a `$PPE` message.
+///  Intervals should be ordered chronologically by START_TIME and document every
+///  reconstruction, gap-fill, observation, interpolation, and modeled span.
+public struct PPEIntervalProvenance: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$PPE" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: PPEIntervalProvenance.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let INTERVAL_ID: VOffset = 4
+    static let SOURCE_KIND: VOffset = 6
+    static let START_TIME: VOffset = 8
+    static let STOP_TIME: VOffset = 10
+    static let PROVENANCE: VOffset = 12
+    static let INPUT_LINKS: VOffset = 14
+    static let DESCRIPTION: VOffset = 16
+  }
+
+  ///  Stable identifier for this interval within the `$PPE`.
+  public var INTERVAL_ID: String? { let o = _accessor.offset(VT.INTERVAL_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var INTERVAL_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.INTERVAL_ID) }
+  ///  Classification of how states in this interval were produced.
+  public var SOURCE_KIND: ppeIntervalSourceKind { let o = _accessor.offset(VT.SOURCE_KIND); return o == 0 ? .unspecified : ppeIntervalSourceKind(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .unspecified }
+  ///  Inclusive start epoch of this provenance interval (ISO-8601 UTC).
+  public var START_TIME: String! { let o = _accessor.offset(VT.START_TIME); return _accessor.string(at: o) }
+  public var START_TIMESegmentArray: [UInt8]! { return _accessor.getVector(at: VT.START_TIME) }
+  ///  Inclusive stop epoch of this provenance interval (ISO-8601 UTC).
+  public var STOP_TIME: String! { let o = _accessor.offset(VT.STOP_TIME); return _accessor.string(at: o) }
+  public var STOP_TIMESegmentArray: [UInt8]! { return _accessor.getVector(at: VT.STOP_TIME) }
+  ///  Product provenance (`$PVN`) governing this interval's source, originator,
+  ///  provider, license class, and retrieval receipts.
+  public var PROVENANCE: PVN? { let o = _accessor.offset(VT.PROVENANCE); return o == 0 ? nil : PVN(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  Immutable content-addressed links to the exact input records used for
+  ///  record-level replay of this interval.
+  public var INPUT_LINKS: FlatbufferVector<PPEInputLink> { return _accessor.vector(at: VT.INPUT_LINKS, byteSize: 4) }
+  ///  Human-readable description of the reconstruction, fill, interpolation, or
+  ///  propagation method applied over this interval.
+  public var DESCRIPTION: String? { let o = _accessor.offset(VT.DESCRIPTION); return o == 0 ? nil : _accessor.string(at: o) }
+  public var DESCRIPTIONSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.DESCRIPTION) }
+  public static func startPPEIntervalProvenance(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
+  public static func add(INTERVAL_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INTERVAL_ID, at: VT.INTERVAL_ID) }
+  public static func add(SOURCE_KIND: ppeIntervalSourceKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SOURCE_KIND.rawValue, def: 0, at: VT.SOURCE_KIND) }
+  public static func add(START_TIME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: START_TIME, at: VT.START_TIME) }
+  public static func add(STOP_TIME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: STOP_TIME, at: VT.STOP_TIME) }
+  public static func add(PROVENANCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVENANCE, at: VT.PROVENANCE) }
+  public static func addVectorOf(INPUT_LINKS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INPUT_LINKS, at: VT.INPUT_LINKS) }
+  public static func add(DESCRIPTION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DESCRIPTION, at: VT.DESCRIPTION) }
+  public static func endPPEIntervalProvenance(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [8, 10]); return end }
+  public static func createPPEIntervalProvenance(
+    _ fbb: inout FlatBufferBuilder,
+    INTERVAL_IDOffset INTERVAL_ID: Offset = Offset(),
+    SOURCE_KIND: ppeIntervalSourceKind = .unspecified,
+    START_TIMEOffset START_TIME: Offset,
+    STOP_TIMEOffset STOP_TIME: Offset,
+    PROVENANCEOffset PROVENANCE: Offset = Offset(),
+    INPUT_LINKSVectorOffset INPUT_LINKS: Offset = Offset(),
+    DESCRIPTIONOffset DESCRIPTION: Offset = Offset()
+  ) -> Offset {
+    let __start = PPEIntervalProvenance.startPPEIntervalProvenance(&fbb)
+    PPEIntervalProvenance.add(INTERVAL_ID: INTERVAL_ID, &fbb)
+    PPEIntervalProvenance.add(SOURCE_KIND: SOURCE_KIND, &fbb)
+    PPEIntervalProvenance.add(START_TIME: START_TIME, &fbb)
+    PPEIntervalProvenance.add(STOP_TIME: STOP_TIME, &fbb)
+    PPEIntervalProvenance.add(PROVENANCE: PROVENANCE, &fbb)
+    PPEIntervalProvenance.addVectorOf(INPUT_LINKS: INPUT_LINKS, &fbb)
+    PPEIntervalProvenance.add(DESCRIPTION: DESCRIPTION, &fbb)
+    return PPEIntervalProvenance.endPPEIntervalProvenance(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.INTERVAL_ID, fieldName: "INTERVAL_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SOURCE_KIND, fieldName: "SOURCE_KIND", required: false, type: ppeIntervalSourceKind.self)
+    try _v.visit(field: VT.START_TIME, fieldName: "START_TIME", required: true, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.STOP_TIME, fieldName: "STOP_TIME", required: true, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PROVENANCE, fieldName: "PROVENANCE", required: false, type: ForwardOffset<PVN>.self)
+    try _v.visit(field: VT.INPUT_LINKS, fieldName: "INPUT_LINKS", required: false, type: ForwardOffset<Vector<ForwardOffset<PPEInputLink>, PPEInputLink>>.self)
+    try _v.visit(field: VT.DESCRIPTION, fieldName: "DESCRIPTION", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }
@@ -545,6 +730,11 @@ public struct PPE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let UNSERVED_STATUS: VOffset = 40
     static let OBJECT_NAIF_ID: VOffset = 42
     static let CENTER_NAIF_ID: VOffset = 44
+    static let MISSION_ID: VOffset = 46
+    static let REVISION_ID: VOffset = 48
+    static let SUPERSEDES_PPE_CID: VOffset = 50
+    static let INTERVAL_PROVENANCE: VOffset = 52
+    static let INPUT_LINKS: VOffset = 54
   }
 
   ///  Plain-text comments.
@@ -608,7 +798,24 @@ public struct PPE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK
   ///  segment center), as $OEM CENTER_NAIF_ID.
   public var CENTER_NAIF_ID: Int32 { let o = _accessor.offset(VT.CENTER_NAIF_ID); return o == 0 ? 0 : _accessor.readBuffer(of: Int32.self, at: o) }
-  public static func startPPE(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 21) }
+  ///  Stable mission identifier matching `$MLS.MISSION_ID` so archived `$PPE`
+  ///  trajectories can be indexed and discovered by mission.
+  public var MISSION_ID: String? { let o = _accessor.offset(VT.MISSION_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var MISSION_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.MISSION_ID) }
+  ///  Publisher-assigned revision identifier distinguishing multiple coexisting
+  ///  archived revisions for the same mission and object; empty when unversioned.
+  public var REVISION_ID: String? { let o = _accessor.offset(VT.REVISION_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var REVISION_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.REVISION_ID) }
+  ///  Optional CIDv1 of the prior `$PPE` revision superseded by this record,
+  ///  retaining immutable revision lineage across coexisting archive snapshots.
+  public var SUPERSEDES_PPE_CID: String? { let o = _accessor.offset(VT.SUPERSEDES_PPE_CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SUPERSEDES_PPE_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SUPERSEDES_PPE_CID) }
+  ///  Chronologically ordered typed provenance intervals classifying each
+  ///  reconstruction, gap-fill, observation, interpolation, and modeled span.
+  public var INTERVAL_PROVENANCE: FlatbufferVector<PPEIntervalProvenance> { return _accessor.vector(at: VT.INTERVAL_PROVENANCE, byteSize: 4) }
+  ///  Message-level immutable input links for record-level replay.
+  public var INPUT_LINKS: FlatbufferVector<PPEInputLink> { return _accessor.vector(at: VT.INPUT_LINKS, byteSize: 4) }
+  public static func startPPE(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 26) }
   public static func addVectorOf(COMMENT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COMMENT, at: VT.COMMENT) }
   public static func add(OBJECT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBJECT, at: VT.OBJECT) }
   public static func add(CENTER_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CENTER_NAME, at: VT.CENTER_NAME) }
@@ -630,6 +837,11 @@ public struct PPE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(UNSERVED_STATUS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: UNSERVED_STATUS, at: VT.UNSERVED_STATUS) }
   public static func add(OBJECT_NAIF_ID: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OBJECT_NAIF_ID, def: 0, at: VT.OBJECT_NAIF_ID) }
   public static func add(CENTER_NAIF_ID: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CENTER_NAIF_ID, def: 0, at: VT.CENTER_NAIF_ID) }
+  public static func add(MISSION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MISSION_ID, at: VT.MISSION_ID) }
+  public static func add(REVISION_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REVISION_ID, at: VT.REVISION_ID) }
+  public static func add(SUPERSEDES_PPE_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SUPERSEDES_PPE_CID, at: VT.SUPERSEDES_PPE_CID) }
+  public static func addVectorOf(INTERVAL_PROVENANCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INTERVAL_PROVENANCE, at: VT.INTERVAL_PROVENANCE) }
+  public static func addVectorOf(INPUT_LINKS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INPUT_LINKS, at: VT.INPUT_LINKS) }
   public static func endPPE(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createPPE(
     _ fbb: inout FlatBufferBuilder,
@@ -653,7 +865,12 @@ public struct PPE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     UNSERVED_HALF_SPANVectorOffset UNSERVED_HALF_SPAN: Offset = Offset(),
     UNSERVED_STATUSVectorOffset UNSERVED_STATUS: Offset = Offset(),
     OBJECT_NAIF_ID: Int32 = 0,
-    CENTER_NAIF_ID: Int32 = 0
+    CENTER_NAIF_ID: Int32 = 0,
+    MISSION_IDOffset MISSION_ID: Offset = Offset(),
+    REVISION_IDOffset REVISION_ID: Offset = Offset(),
+    SUPERSEDES_PPE_CIDOffset SUPERSEDES_PPE_CID: Offset = Offset(),
+    INTERVAL_PROVENANCEVectorOffset INTERVAL_PROVENANCE: Offset = Offset(),
+    INPUT_LINKSVectorOffset INPUT_LINKS: Offset = Offset()
   ) -> Offset {
     let __start = PPE.startPPE(&fbb)
     PPE.addVectorOf(COMMENT: COMMENT, &fbb)
@@ -677,6 +894,11 @@ public struct PPE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     PPE.addVectorOf(UNSERVED_STATUS: UNSERVED_STATUS, &fbb)
     PPE.add(OBJECT_NAIF_ID: OBJECT_NAIF_ID, &fbb)
     PPE.add(CENTER_NAIF_ID: CENTER_NAIF_ID, &fbb)
+    PPE.add(MISSION_ID: MISSION_ID, &fbb)
+    PPE.add(REVISION_ID: REVISION_ID, &fbb)
+    PPE.add(SUPERSEDES_PPE_CID: SUPERSEDES_PPE_CID, &fbb)
+    PPE.addVectorOf(INTERVAL_PROVENANCE: INTERVAL_PROVENANCE, &fbb)
+    PPE.addVectorOf(INPUT_LINKS: INPUT_LINKS, &fbb)
     return PPE.endPPE(&fbb, start: __start)
   }
 
@@ -703,6 +925,11 @@ public struct PPE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.UNSERVED_STATUS, fieldName: "UNSERVED_STATUS", required: false, type: ForwardOffset<Vector<ppeWindowStatus, ppeWindowStatus>>.self)
     try _v.visit(field: VT.OBJECT_NAIF_ID, fieldName: "OBJECT_NAIF_ID", required: false, type: Int32.self)
     try _v.visit(field: VT.CENTER_NAIF_ID, fieldName: "CENTER_NAIF_ID", required: false, type: Int32.self)
+    try _v.visit(field: VT.MISSION_ID, fieldName: "MISSION_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.REVISION_ID, fieldName: "REVISION_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SUPERSEDES_PPE_CID, fieldName: "SUPERSEDES_PPE_CID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.INTERVAL_PROVENANCE, fieldName: "INTERVAL_PROVENANCE", required: false, type: ForwardOffset<Vector<ForwardOffset<PPEIntervalProvenance>, PPEIntervalProvenance>>.self)
+    try _v.visit(field: VT.INPUT_LINKS, fieldName: "INPUT_LINKS", required: false, type: ForwardOffset<Vector<ForwardOffset<PPEInputLink>, PPEInputLink>>.self)
     _v.finish()
   }
 }

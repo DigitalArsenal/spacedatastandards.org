@@ -193,6 +193,38 @@
         "MILESTONES" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/MLSMilestone"},
                 "description" : "The milestones, in EPOCH order."
+              },
+        "OBJECT_NAME" : {
+                "type" : "string",
+                "description" : "Name of the space object whose trajectory PPE_CID carries (for cold\nmission/archive discovery without fetching raw $PPE bytes)."
+              },
+        "OBJECT_ID" : {
+                "type" : "string",
+                "description" : "Catalog or international designator object ID of the trajectory target\n(e.g. \"2026-069A\"), matching $CAT.OBJECT_ID / $SCNReference.OBJECT_ID."
+              },
+        "OBJECT_NAIF_ID" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "NAIF integer body code of the trajectory target (e.g. -1024), matching\n$PPE.OBJECT_NAIF_ID; 0 when unset."
+              },
+        "CENTER_NAIF_ID" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "NAIF integer body code of the trajectory center body (e.g. 399 Earth,\n301 Moon), matching $PPE.CENTER_NAIF_ID; 0 when unset."
+              },
+        "TRAJECTORY_START_EPOCH" : {
+                "type" : "string",
+                "description" : "Inclusive UTC ISO-8601 start bound of the trajectory named by PPE_CID,\nfor cold mission discovery and time-span indexing."
+              },
+        "TRAJECTORY_STOP_EPOCH" : {
+                "type" : "string",
+                "description" : "Inclusive UTC ISO-8601 stop bound of the trajectory named by PPE_CID,\nfor cold mission discovery and time-span indexing."
+              },
+        "REVISION_ID" : {
+                "type" : "string",
+                "description" : "Publisher-assigned revision identifier distinguishing coexisting archived\nrevisions of the same MISSION_ID; empty when unversioned."
+              },
+        "SUPERSEDES_MLS_CID" : {
+                "type" : "string",
+                "description" : "Optional CIDv1 of the prior $MLS revision superseded by this record,\nforming an immutable revision chain across archived publications."
               }
       },
       "required" : ["ID"],

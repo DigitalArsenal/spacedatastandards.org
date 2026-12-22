@@ -165,22 +165,64 @@ class EGPWalker extends Table
         return $o != 0 ? $this->bb->getUint($o + $this->bb_pos) : 0;
     }
 
+    /// Attraction center / central body name (e.g., "EARTH", "MOON", "MARS").
+    /// Empty defaults to Earth (WGS 84) for compatibility with existing records.
+    public function getCENTER_NAME()
+    {
+        $o = $this->__offset(30);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// NAIF integer code of the attraction center (e.g., 399 Earth, 301 Moon,
+    /// 499 Mars). 0 means unspecified (default Earth 399).
+    /**
+     * @return int
+     */
+    public function getCENTER_NAIF_ID()
+    {
+        $o = $this->__offset(32);
+        return $o != 0 ? $this->bb->getInt($o + $this->bb_pos) : 0;
+    }
+
+    /// Equatorial radius of the attraction center in km used when ALTITUDE_KM is
+    /// measured above a non-WGS-84 central body (e.g., 1737.4 km for Moon).
+    /// 0 means derive from CENTER_NAIF_ID (or WGS 84 when unset).
+    /**
+     * @return double
+     */
+    public function getBODY_RADIUS_KM()
+    {
+        $o = $this->__offset(34);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
+    /// Gravitational parameter GM of the attraction center in km^3/s^2.
+    /// 0 means derive from CENTER_NAIF_ID (or Earth GM when unset).
+    /**
+     * @return double
+     */
+    public function getGM_KM3_S2()
+    {
+        $o = $this->__offset(36);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startEGPWalker(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(13);
+        $builder->StartObject(17);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return EGPWalker
      */
-    public static function createEGPWalker(FlatBufferBuilder $builder, $PATTERN, $TOTAL_SATELLITES, $PLANES, $PHASING, $INCLINATION, $ALTITUDE_KM, $RA_OF_ASC_NODE_SPREAD, $FIRST_RA_OF_ASC_NODE, $FIRST_MEAN_ANOMALY, $ECCENTRICITY, $ARG_OF_PERICENTER, $EPOCH, $FIRST_NORAD_CAT_ID)
+    public static function createEGPWalker(FlatBufferBuilder $builder, $PATTERN, $TOTAL_SATELLITES, $PLANES, $PHASING, $INCLINATION, $ALTITUDE_KM, $RA_OF_ASC_NODE_SPREAD, $FIRST_RA_OF_ASC_NODE, $FIRST_MEAN_ANOMALY, $ECCENTRICITY, $ARG_OF_PERICENTER, $EPOCH, $FIRST_NORAD_CAT_ID, $CENTER_NAME, $CENTER_NAIF_ID, $BODY_RADIUS_KM, $GM_KM3_S2)
     {
-        $builder->startObject(13);
+        $builder->startObject(17);
         self::addPATTERN($builder, $PATTERN);
         self::addTOTAL_SATELLITES($builder, $TOTAL_SATELLITES);
         self::addPLANES($builder, $PLANES);
@@ -194,6 +236,10 @@ class EGPWalker extends Table
         self::addARG_OF_PERICENTER($builder, $ARG_OF_PERICENTER);
         self::addEPOCH($builder, $EPOCH);
         self::addFIRST_NORAD_CAT_ID($builder, $FIRST_NORAD_CAT_ID);
+        self::addCENTER_NAME($builder, $CENTER_NAME);
+        self::addCENTER_NAIF_ID($builder, $CENTER_NAIF_ID);
+        self::addBODY_RADIUS_KM($builder, $BODY_RADIUS_KM);
+        self::addGM_KM3_S2($builder, $GM_KM3_S2);
         $o = $builder->endObject();
         return $o;
     }
@@ -326,6 +372,46 @@ class EGPWalker extends Table
     public static function addFIRST_NORAD_CAT_ID(FlatBufferBuilder $builder, $FIRST_NORAD_CAT_ID)
     {
         $builder->addUintX(12, $FIRST_NORAD_CAT_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addCENTER_NAME(FlatBufferBuilder $builder, $CENTER_NAME)
+    {
+        $builder->addOffsetX(13, $CENTER_NAME, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int
+     * @return void
+     */
+    public static function addCENTER_NAIF_ID(FlatBufferBuilder $builder, $CENTER_NAIF_ID)
+    {
+        $builder->addIntX(14, $CENTER_NAIF_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addBODY_RADIUS_KM(FlatBufferBuilder $builder, $BODY_RADIUS_KM)
+    {
+        $builder->addDoubleX(15, $BODY_RADIUS_KM, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addGM_KM3_S2(FlatBufferBuilder $builder, $GM_KM3_S2)
+    {
+        $builder->addDoubleX(16, $GM_KM3_S2, 0.0);
     }
 
     /**

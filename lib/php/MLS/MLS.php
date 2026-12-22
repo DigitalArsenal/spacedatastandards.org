@@ -116,22 +116,92 @@ class MLS extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// Name of the space object whose trajectory PPE_CID carries (for cold
+    /// mission/archive discovery without fetching raw $PPE bytes).
+    public function getOBJECT_NAME()
+    {
+        $o = $this->__offset(20);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Catalog or international designator object ID of the trajectory target
+    /// (e.g. "2026-069A"), matching $CAT.OBJECT_ID / $SCNReference.OBJECT_ID.
+    public function getOBJECT_ID()
+    {
+        $o = $this->__offset(22);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// NAIF integer body code of the trajectory target (e.g. -1024), matching
+    /// $PPE.OBJECT_NAIF_ID; 0 when unset.
+    /**
+     * @return int
+     */
+    public function getOBJECT_NAIF_ID()
+    {
+        $o = $this->__offset(24);
+        return $o != 0 ? $this->bb->getInt($o + $this->bb_pos) : 0;
+    }
+
+    /// NAIF integer body code of the trajectory center body (e.g. 399 Earth,
+    /// 301 Moon), matching $PPE.CENTER_NAIF_ID; 0 when unset.
+    /**
+     * @return int
+     */
+    public function getCENTER_NAIF_ID()
+    {
+        $o = $this->__offset(26);
+        return $o != 0 ? $this->bb->getInt($o + $this->bb_pos) : 0;
+    }
+
+    /// Inclusive UTC ISO-8601 start bound of the trajectory named by PPE_CID,
+    /// for cold mission discovery and time-span indexing.
+    public function getTRAJECTORY_START_EPOCH()
+    {
+        $o = $this->__offset(28);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Inclusive UTC ISO-8601 stop bound of the trajectory named by PPE_CID,
+    /// for cold mission discovery and time-span indexing.
+    public function getTRAJECTORY_STOP_EPOCH()
+    {
+        $o = $this->__offset(30);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Publisher-assigned revision identifier distinguishing coexisting archived
+    /// revisions of the same MISSION_ID; empty when unversioned.
+    public function getREVISION_ID()
+    {
+        $o = $this->__offset(32);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Optional CIDv1 of the prior $MLS revision superseded by this record,
+    /// forming an immutable revision chain across archived publications.
+    public function getSUPERSEDES_MLS_CID()
+    {
+        $o = $this->__offset(34);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startMLS(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(8);
+        $builder->StartObject(16);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return MLS
      */
-    public static function createMLS(FlatBufferBuilder $builder, $ID, $NAME, $MISSION_ID, $T0_EPOCH, $REFERENCE_ID, $PPE_CID, $PROVENANCE, $MILESTONES)
+    public static function createMLS(FlatBufferBuilder $builder, $ID, $NAME, $MISSION_ID, $T0_EPOCH, $REFERENCE_ID, $PPE_CID, $PROVENANCE, $MILESTONES, $OBJECT_NAME, $OBJECT_ID, $OBJECT_NAIF_ID, $CENTER_NAIF_ID, $TRAJECTORY_START_EPOCH, $TRAJECTORY_STOP_EPOCH, $REVISION_ID, $SUPERSEDES_MLS_CID)
     {
-        $builder->startObject(8);
+        $builder->startObject(16);
         self::addID($builder, $ID);
         self::addNAME($builder, $NAME);
         self::addMISSION_ID($builder, $MISSION_ID);
@@ -140,6 +210,14 @@ class MLS extends Table
         self::addPPE_CID($builder, $PPE_CID);
         self::addPROVENANCE($builder, $PROVENANCE);
         self::addMILESTONES($builder, $MILESTONES);
+        self::addOBJECT_NAME($builder, $OBJECT_NAME);
+        self::addOBJECT_ID($builder, $OBJECT_ID);
+        self::addOBJECT_NAIF_ID($builder, $OBJECT_NAIF_ID);
+        self::addCENTER_NAIF_ID($builder, $CENTER_NAIF_ID);
+        self::addTRAJECTORY_START_EPOCH($builder, $TRAJECTORY_START_EPOCH);
+        self::addTRAJECTORY_STOP_EPOCH($builder, $TRAJECTORY_STOP_EPOCH);
+        self::addREVISION_ID($builder, $REVISION_ID);
+        self::addSUPERSEDES_MLS_CID($builder, $SUPERSEDES_MLS_CID);
         $o = $builder->endObject();
         $builder->required($o, 4);  // ID
         return $o;
@@ -247,6 +325,86 @@ class MLS extends Table
     public static function startMILESTONESVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addOBJECT_NAME(FlatBufferBuilder $builder, $OBJECT_NAME)
+    {
+        $builder->addOffsetX(8, $OBJECT_NAME, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addOBJECT_ID(FlatBufferBuilder $builder, $OBJECT_ID)
+    {
+        $builder->addOffsetX(9, $OBJECT_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int
+     * @return void
+     */
+    public static function addOBJECT_NAIF_ID(FlatBufferBuilder $builder, $OBJECT_NAIF_ID)
+    {
+        $builder->addIntX(10, $OBJECT_NAIF_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int
+     * @return void
+     */
+    public static function addCENTER_NAIF_ID(FlatBufferBuilder $builder, $CENTER_NAIF_ID)
+    {
+        $builder->addIntX(11, $CENTER_NAIF_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addTRAJECTORY_START_EPOCH(FlatBufferBuilder $builder, $TRAJECTORY_START_EPOCH)
+    {
+        $builder->addOffsetX(12, $TRAJECTORY_START_EPOCH, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addTRAJECTORY_STOP_EPOCH(FlatBufferBuilder $builder, $TRAJECTORY_STOP_EPOCH)
+    {
+        $builder->addOffsetX(13, $TRAJECTORY_STOP_EPOCH, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addREVISION_ID(FlatBufferBuilder $builder, $REVISION_ID)
+    {
+        $builder->addOffsetX(14, $REVISION_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSUPERSEDES_MLS_CID(FlatBufferBuilder $builder, $SUPERSEDES_MLS_CID)
+    {
+        $builder->addOffsetX(15, $SUPERSEDES_MLS_CID, 0);
     }
 
     /**

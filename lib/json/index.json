@@ -264,6 +264,288 @@
                     },
                     "additionalProperties": false
                 },
+                "ACHRelayConfig": {
+                    "type": "object",
+                    "description": "Typed configuration governing a multi-body optical or RF relay access chain\nevaluation so the result is self-describing and replayable without JSON.",
+                    "properties": {
+                        "EPOCH_UTC": {
+                            "type": "string",
+                            "description": "ISO-8601 UTC epoch anchor for STUDY_START_S, STUDY_END_S, and interval times."
+                        },
+                        "STEP_SECONDS": {
+                            "type": "number",
+                            "description": "Sampling step size used for coarse search before root refinement, seconds."
+                        },
+                        "WAVELENGTH_NM": {
+                            "type": "number",
+                            "description": "Optical carrier wavelength in nanometers (e.g., 1550.0); 0 when non-optical or unset."
+                        },
+                        "MIN_ELEVATION_DEG": {
+                            "type": "number",
+                            "description": "Minimum surface horizon elevation mask in degrees."
+                        },
+                        "MAX_SLANT_RANGE_KM": {
+                            "type": "number",
+                            "description": "Maximum permitted single-hop slant range in km; 0 when unconstrained."
+                        },
+                        "MIN_MARGIN_DB": {
+                            "type": "number",
+                            "description": "Minimum required link margin in dB for an interval to qualify as usable."
+                        },
+                        "MIN_SEPARATION_KM": {
+                            "type": "number",
+                            "description": "Minimum required 3D pairwise inter-satellite separation in km; 0 when unchecked."
+                        },
+                        "MIN_SEPARATION_DEG": {
+                            "type": "number",
+                            "description": "Minimum required angular pairwise separation in degrees; 0 when unchecked."
+                        },
+                        "OCCULTING_BODY_NAIF_IDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": -2147483648,
+                                "maximum": 2147483647
+                            },
+                            "description": "NAIF integer body codes checked for line-of-sight occultation (e.g., [301, 399])."
+                        },
+                        "OPTICAL_ONLY": {
+                            "type": "boolean",
+                            "description": "True when every hop in the chain is evaluated as an optical laser link."
+                        },
+                        "MAKE_BEFORE_BREAK": {
+                            "type": "boolean",
+                            "description": "True when handover scheduling requires make-before-break overlap."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "ACHRecordRef": {
+                    "type": "object",
+                    "description": "Typed reference to an SDS domain record participating in a multi-body relay\ndesign or access chain without duplicating its payload.",
+                    "properties": {
+                        "ROLE": {
+                            "type": "string",
+                            "description": "Role in the relay chain (e.g., `source_site`, `destination_site`,\n`lunar_constellation`, `geo_constellation`, `ephemeris`, `design`, `hop_access`, `link_budget`)."
+                        },
+                        "STANDARD": {
+                            "type": "string",
+                            "description": "Four-character SDS standard code (`$SIT`, `$EGP`, `$OMM`, `$OEM`, `$PPE`, `$CDS`, `$ACW`, `$SNR`, `$PCE`)."
+                        },
+                        "REFERENCE_ID": {
+                            "type": "string",
+                            "description": "Scenario-local reference ID (`SCNReference.REFERENCE_ID`) when bound to a scenario."
+                        },
+                        "RECORD_ID": {
+                            "type": "string",
+                            "description": "Stable domain record identifier within STANDARD."
+                        },
+                        "CID": {
+                            "type": "string",
+                            "description": "Immutable CIDv1 of the exact referenced SDS record bytes."
+                        },
+                        "BODY_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer code of the body associated with this reference (0 when unset)."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "ACHRelayNodePhase": {
+                    "type": "object",
+                    "description": "Typed orbital plane, phasing, and attraction center of one relay satellite\nnode participating in a multi-body relay constellation design.",
+                    "properties": {
+                        "NODE_ID": {
+                            "type": "string",
+                            "description": "Stable satellite/node identifier (matching `$OEM`/`$OMM`/`$EGP` member ID)."
+                        },
+                        "GROUP_ID": {
+                            "type": "string",
+                            "description": "Owning constellation group ID (`$EGP.GROUP_ID`), when part of a constellation."
+                        },
+                        "CENTER_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer code of the satellite's attraction center (e.g., 301 Moon, 399 Earth)."
+                        },
+                        "PLANE_INDEX": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Zero-based orbital plane index within the constellation shell."
+                        },
+                        "SLOT_INDEX": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Zero-based satellite slot index within its plane."
+                        },
+                        "RAAN_DEG": {
+                            "type": "number",
+                            "description": "Right ascension of the ascending node at EPOCH_UTC, degrees."
+                        },
+                        "PHASE_DEG": {
+                            "type": "number",
+                            "description": "Orbital phase (argument of latitude or mean anomaly) at EPOCH_UTC, degrees."
+                        },
+                        "INCLINATION_DEG": {
+                            "type": "number",
+                            "description": "Orbit inclination about CENTER_NAIF_ID, degrees."
+                        },
+                        "SEMI_MAJOR_AXIS_KM": {
+                            "type": "number",
+                            "description": "Orbit semi-major axis, km."
+                        },
+                        "ECCENTRICITY": {
+                            "type": "number",
+                            "description": "Orbit eccentricity (dimensionless)."
+                        },
+                        "ARG_OF_PERICENTER_DEG": {
+                            "type": "number",
+                            "description": "Argument of pericenter, degrees."
+                        },
+                        "HAS_GEO_LONGITUDE": {
+                            "type": "boolean",
+                            "description": "True when GEO_LONGITUDE_DEG carries an explicit geosynchronous slot longitude."
+                        },
+                        "GEO_LONGITUDE_DEG": {
+                            "type": "number",
+                            "description": "Sub-satellite east longitude in degrees for GEO relays; meaningful only when HAS_GEO_LONGITUDE is true."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "ACHSeparationEvidence": {
+                    "type": "object",
+                    "description": "Typed geometric inter-satellite separation verification evidence for a\nmulti-body relay design (e.g., rejecting coincident or colliding relays).",
+                    "properties": {
+                        "CHECKED": {
+                            "type": "boolean",
+                            "description": "True when pairwise inter-satellite separation was evaluated."
+                        },
+                        "ACCEPTED": {
+                            "type": "boolean",
+                            "description": "True when the evaluated design satisfied both separation thresholds."
+                        },
+                        "COLLIDING": {
+                            "type": "boolean",
+                            "description": "True when any satellite pair violated the minimum separation or coincided."
+                        },
+                        "MIN_SEPARATION_KM": {
+                            "type": "number",
+                            "description": "Minimum 3D Euclidean pairwise separation attained over the study window, km."
+                        },
+                        "MIN_SEPARATION_DEG": {
+                            "type": "number",
+                            "description": "Minimum central-body angular pairwise separation attained over the study window, degrees."
+                        },
+                        "WORST_TIME_S": {
+                            "type": "number",
+                            "description": "Elapsed study time in seconds at which the minimum separation occurred."
+                        },
+                        "WORST_EPOCH_UTC": {
+                            "type": "string",
+                            "description": "ISO-8601 UTC epoch at which the minimum separation occurred."
+                        },
+                        "WORST_PAIR_A_ID": {
+                            "type": "string",
+                            "description": "Identifier of the first satellite in the worst-separation pair."
+                        },
+                        "WORST_PAIR_B_ID": {
+                            "type": "string",
+                            "description": "Identifier of the second satellite in the worst-separation pair."
+                        },
+                        "THRESHOLD_KM": {
+                            "type": "number",
+                            "description": "Applied 3D separation threshold in km."
+                        },
+                        "THRESHOLD_DEG": {
+                            "type": "number",
+                            "description": "Applied angular separation threshold in degrees."
+                        },
+                        "REJECTION_REASON": {
+                            "type": "string",
+                            "description": "Human-readable refusal reason when ACCEPTED is false; empty when accepted."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "ACHRoutedInterval": {
+                    "type": "object",
+                    "description": "One chronologically ordered, Brent-refined active routed interval with\nexplicit hop sequence and handover transition metadata.",
+                    "properties": {
+                        "SEGMENT_INDEX": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Zero-based sequential segment index in the routed handover schedule."
+                        },
+                        "START_S": {
+                            "type": "number",
+                            "description": "Interval start in elapsed seconds from RELAY_CONFIG.EPOCH_UTC."
+                        },
+                        "END_S": {
+                            "type": "number",
+                            "description": "Interval end in elapsed seconds from RELAY_CONFIG.EPOCH_UTC."
+                        },
+                        "DURATION_S": {
+                            "type": "number",
+                            "description": "Interval duration in seconds (END_S - START_S)."
+                        },
+                        "START_EPOCH_UTC": {
+                            "type": "string",
+                            "description": "Interval start as an ISO-8601 UTC timestamp."
+                        },
+                        "END_EPOCH_UTC": {
+                            "type": "string",
+                            "description": "Interval end as an ISO-8601 UTC timestamp."
+                        },
+                        "PATH_ID": {
+                            "type": "string",
+                            "description": "Active end-to-end route identifier (matching ACHPathResult.PATH_ID)."
+                        },
+                        "HOP_NODE_IDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Ordered endpoint and relay node IDs along this active route."
+                        },
+                        "HOP_LINK_IDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Ordered directed-link analysis IDs along this active route."
+                        },
+                        "MIN_MARGIN_DB": {
+                            "type": "number",
+                            "description": "Bottleneck link margin across all hops during this routed interval, dB."
+                        },
+                        "MAX_LATENCY_S": {
+                            "type": "number",
+                            "description": "Maximum end-to-end propagation/routing latency during this interval, seconds."
+                        },
+                        "AVAILABLE_PATH_COUNT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Number of simultaneously valid end-to-end paths during this interval."
+                        },
+                        "HANDOVER_FROM_PATH_ID": {
+                            "type": "string",
+                            "description": "PATH_ID of the immediately preceding routed segment; empty on segment 0."
+                        },
+                        "MAKE_BEFORE_BREAK": {
+                            "type": "boolean",
+                            "description": "True when the transition from HANDOVER_FROM_PATH_ID was make-before-break."
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "ACH": {
                     "type": "object",
                     "description": "Access Chain Analysis request or result.",
@@ -376,6 +658,35 @@
                             "items": {
                                 "$ref": "#/definitions/ACHRankedSample"
                             }
+                        },
+                        "RELAY_CONFIG": {
+                            "$ref": "#/definitions/ACHRelayConfig",
+                            "description": "Optional typed configuration for multi-body optical/RF relay evaluation.\nAbsent (`null`) on single-body or legacy `$ACH` records."
+                        },
+                        "INPUT_REFERENCES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/ACHRecordRef"
+                            },
+                            "description": "Typed immutable references to participating `$SIT`, `$EGP`, `$OMM`, `$OEM`,\n`$PPE`, `$CDS`, `$ACW`, `$SNR`, and `$PCE` records."
+                        },
+                        "RELAY_PHASES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/ACHRelayNodePhase"
+                            },
+                            "description": "Typed orbital plane, phasing, and attraction-center definitions for every\nrelay satellite node evaluated in the multi-body design."
+                        },
+                        "SEPARATION_EVIDENCE": {
+                            "$ref": "#/definitions/ACHSeparationEvidence",
+                            "description": "Optional geometric pairwise separation verification evidence for the relay design."
+                        },
+                        "ROUTED_INTERVALS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/ACHRoutedInterval"
+                            },
+                            "description": "Chronologically ordered active routed handover intervals (exact routed times,\nhop sequences, bottleneck margins, latencies, and make-before-break flags)."
                         }
                     },
                     "additionalProperties": false
@@ -28345,6 +28656,17 @@
                         "TOLERANCE_NOT_HELD"
                     ]
                 },
+                "ppeIntervalSourceKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "RECONSTRUCTION",
+                        "GAP_FILL",
+                        "OBSERVATION",
+                        "INTERPOLATION",
+                        "MODELED"
+                    ]
+                },
                 "ncdContainerFormat": {
                     "type": "string",
                     "enum": [
@@ -31198,6 +31520,78 @@
                     ],
                     "additionalProperties": false
                 },
+                "PPEInputLink": {
+                    "type": "object",
+                    "description": "Immutable content-addressed link to one input record used to build or\nreplay a `$PPE` trajectory or one of its provenance intervals.",
+                    "properties": {
+                        "STANDARD": {
+                            "type": "string",
+                            "description": "Four-character SDS standard code (e.g., `$OEM`, `$OMM`, `$OCM`, `$MLS`,\n`$PCF`, `$EOP`, `$SPW`, `$TDM`, `$PPE`) or upstream artifact type when\nreferencing raw source bytes."
+                        },
+                        "CID": {
+                            "type": "string",
+                            "description": "Immutable CIDv1 (raw codec, sha2-256) of the exact input bytes."
+                        },
+                        "SHA256": {
+                            "type": "string",
+                            "description": "Lowercase 64-hex SHA-256 of the exact input bytes (empty when redundant with CID)."
+                        },
+                        "ROLE": {
+                            "type": "string",
+                            "description": "Role of this input (e.g., `ephemeris`, `anchor`, `observations`, `force_model`, `eop`, `space_weather`)."
+                        },
+                        "RECORD_ID": {
+                            "type": "string",
+                            "description": "Optional stable record identifier within the referenced standard."
+                        }
+                    },
+                    "required": [
+                        "CID"
+                    ],
+                    "additionalProperties": false
+                },
+                "PPEIntervalProvenance": {
+                    "type": "object",
+                    "description": "Typed trajectory source provenance for one UTC interval of a `$PPE` message.\nIntervals should be ordered chronologically by START_TIME and document every\nreconstruction, gap-fill, observation, interpolation, and modeled span.",
+                    "properties": {
+                        "INTERVAL_ID": {
+                            "type": "string",
+                            "description": "Stable identifier for this interval within the `$PPE`."
+                        },
+                        "SOURCE_KIND": {
+                            "$ref": "#/definitions/ppeIntervalSourceKind",
+                            "description": "Classification of how states in this interval were produced."
+                        },
+                        "START_TIME": {
+                            "type": "string",
+                            "description": "Inclusive start epoch of this provenance interval (ISO-8601 UTC)."
+                        },
+                        "STOP_TIME": {
+                            "type": "string",
+                            "description": "Inclusive stop epoch of this provenance interval (ISO-8601 UTC)."
+                        },
+                        "PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Product provenance (`$PVN`) governing this interval's source, originator,\nprovider, license class, and retrieval receipts."
+                        },
+                        "INPUT_LINKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEInputLink"
+                            },
+                            "description": "Immutable content-addressed links to the exact input records used for\nrecord-level replay of this interval."
+                        },
+                        "DESCRIPTION": {
+                            "type": "string",
+                            "description": "Human-readable description of the reconstruction, fill, interpolation, or\npropagation method applied over this interval."
+                        }
+                    },
+                    "required": [
+                        "START_TIME",
+                        "STOP_TIME"
+                    ],
+                    "additionalProperties": false
+                },
                 "PPEBuild": {
                     "type": "object",
                     "description": "The builder of a derived ephemeris and the inputs its records are bound to.\nThe records are a derived convenience: the source they were built from remains\nthe authoritative content, and a reader may ignore them. BUILDER_NAME and\nBUILDER_VERSION identify the published rule that defines RECORD_DIGEST and\nENVIRONMENT_DIGEST; a consumer that cannot reproduce both must not use the records.",
@@ -31451,6 +31845,32 @@
                             "minimum": -2147483648,
                             "maximum": 2147483647,
                             "description": "NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK\nsegment center), as $OEM CENTER_NAIF_ID."
+                        },
+                        "MISSION_ID": {
+                            "type": "string",
+                            "description": "Stable mission identifier matching `$MLS.MISSION_ID` so archived `$PPE`\ntrajectories can be indexed and discovered by mission."
+                        },
+                        "REVISION_ID": {
+                            "type": "string",
+                            "description": "Publisher-assigned revision identifier distinguishing multiple coexisting\narchived revisions for the same mission and object; empty when unversioned."
+                        },
+                        "SUPERSEDES_PPE_CID": {
+                            "type": "string",
+                            "description": "Optional CIDv1 of the prior `$PPE` revision superseded by this record,\nretaining immutable revision lineage across coexisting archive snapshots."
+                        },
+                        "INTERVAL_PROVENANCE": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEIntervalProvenance"
+                            },
+                            "description": "Chronologically ordered typed provenance intervals classifying each\nreconstruction, gap-fill, observation, interpolation, and modeled span."
+                        },
+                        "INPUT_LINKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEInputLink"
+                            },
+                            "description": "Message-level immutable input links for record-level replay."
                         }
                     },
                     "additionalProperties": false
@@ -41714,6 +42134,17 @@
                         "TOLERANCE_NOT_HELD"
                     ]
                 },
+                "ppeIntervalSourceKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "RECONSTRUCTION",
+                        "GAP_FILL",
+                        "OBSERVATION",
+                        "INTERPOLATION",
+                        "MODELED"
+                    ]
+                },
                 "ncdContainerFormat": {
                     "type": "string",
                     "enum": [
@@ -46890,6 +47321,78 @@
                     ],
                     "additionalProperties": false
                 },
+                "PPEInputLink": {
+                    "type": "object",
+                    "description": "Immutable content-addressed link to one input record used to build or\nreplay a `$PPE` trajectory or one of its provenance intervals.",
+                    "properties": {
+                        "STANDARD": {
+                            "type": "string",
+                            "description": "Four-character SDS standard code (e.g., `$OEM`, `$OMM`, `$OCM`, `$MLS`,\n`$PCF`, `$EOP`, `$SPW`, `$TDM`, `$PPE`) or upstream artifact type when\nreferencing raw source bytes."
+                        },
+                        "CID": {
+                            "type": "string",
+                            "description": "Immutable CIDv1 (raw codec, sha2-256) of the exact input bytes."
+                        },
+                        "SHA256": {
+                            "type": "string",
+                            "description": "Lowercase 64-hex SHA-256 of the exact input bytes (empty when redundant with CID)."
+                        },
+                        "ROLE": {
+                            "type": "string",
+                            "description": "Role of this input (e.g., `ephemeris`, `anchor`, `observations`, `force_model`, `eop`, `space_weather`)."
+                        },
+                        "RECORD_ID": {
+                            "type": "string",
+                            "description": "Optional stable record identifier within the referenced standard."
+                        }
+                    },
+                    "required": [
+                        "CID"
+                    ],
+                    "additionalProperties": false
+                },
+                "PPEIntervalProvenance": {
+                    "type": "object",
+                    "description": "Typed trajectory source provenance for one UTC interval of a `$PPE` message.\nIntervals should be ordered chronologically by START_TIME and document every\nreconstruction, gap-fill, observation, interpolation, and modeled span.",
+                    "properties": {
+                        "INTERVAL_ID": {
+                            "type": "string",
+                            "description": "Stable identifier for this interval within the `$PPE`."
+                        },
+                        "SOURCE_KIND": {
+                            "$ref": "#/definitions/ppeIntervalSourceKind",
+                            "description": "Classification of how states in this interval were produced."
+                        },
+                        "START_TIME": {
+                            "type": "string",
+                            "description": "Inclusive start epoch of this provenance interval (ISO-8601 UTC)."
+                        },
+                        "STOP_TIME": {
+                            "type": "string",
+                            "description": "Inclusive stop epoch of this provenance interval (ISO-8601 UTC)."
+                        },
+                        "PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Product provenance (`$PVN`) governing this interval's source, originator,\nprovider, license class, and retrieval receipts."
+                        },
+                        "INPUT_LINKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEInputLink"
+                            },
+                            "description": "Immutable content-addressed links to the exact input records used for\nrecord-level replay of this interval."
+                        },
+                        "DESCRIPTION": {
+                            "type": "string",
+                            "description": "Human-readable description of the reconstruction, fill, interpolation, or\npropagation method applied over this interval."
+                        }
+                    },
+                    "required": [
+                        "START_TIME",
+                        "STOP_TIME"
+                    ],
+                    "additionalProperties": false
+                },
                 "PPEBuild": {
                     "type": "object",
                     "description": "The builder of a derived ephemeris and the inputs its records are bound to.\nThe records are a derived convenience: the source they were built from remains\nthe authoritative content, and a reader may ignore them. BUILDER_NAME and\nBUILDER_VERSION identify the published rule that defines RECORD_DIGEST and\nENVIRONMENT_DIGEST; a consumer that cannot reproduce both must not use the records.",
@@ -47143,6 +47646,32 @@
                             "minimum": -2147483648,
                             "maximum": 2147483647,
                             "description": "NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK\nsegment center), as $OEM CENTER_NAIF_ID."
+                        },
+                        "MISSION_ID": {
+                            "type": "string",
+                            "description": "Stable mission identifier matching `$MLS.MISSION_ID` so archived `$PPE`\ntrajectories can be indexed and discovered by mission."
+                        },
+                        "REVISION_ID": {
+                            "type": "string",
+                            "description": "Publisher-assigned revision identifier distinguishing multiple coexisting\narchived revisions for the same mission and object; empty when unversioned."
+                        },
+                        "SUPERSEDES_PPE_CID": {
+                            "type": "string",
+                            "description": "Optional CIDv1 of the prior `$PPE` revision superseded by this record,\nretaining immutable revision lineage across coexisting archive snapshots."
+                        },
+                        "INTERVAL_PROVENANCE": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEIntervalProvenance"
+                            },
+                            "description": "Chronologically ordered typed provenance intervals classifying each\nreconstruction, gap-fill, observation, interpolation, and modeled span."
+                        },
+                        "INPUT_LINKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEInputLink"
+                            },
+                            "description": "Message-level immutable input links for record-level replay."
                         }
                     },
                     "additionalProperties": false
@@ -68529,6 +69058,17 @@
                         "TOLERANCE_NOT_HELD"
                     ]
                 },
+                "ppeIntervalSourceKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "RECONSTRUCTION",
+                        "GAP_FILL",
+                        "OBSERVATION",
+                        "INTERPOLATION",
+                        "MODELED"
+                    ]
+                },
                 "ncdContainerFormat": {
                     "type": "string",
                     "enum": [
@@ -71057,6 +71597,78 @@
                     ],
                     "additionalProperties": false
                 },
+                "PPEInputLink": {
+                    "type": "object",
+                    "description": "Immutable content-addressed link to one input record used to build or\nreplay a `$PPE` trajectory or one of its provenance intervals.",
+                    "properties": {
+                        "STANDARD": {
+                            "type": "string",
+                            "description": "Four-character SDS standard code (e.g., `$OEM`, `$OMM`, `$OCM`, `$MLS`,\n`$PCF`, `$EOP`, `$SPW`, `$TDM`, `$PPE`) or upstream artifact type when\nreferencing raw source bytes."
+                        },
+                        "CID": {
+                            "type": "string",
+                            "description": "Immutable CIDv1 (raw codec, sha2-256) of the exact input bytes."
+                        },
+                        "SHA256": {
+                            "type": "string",
+                            "description": "Lowercase 64-hex SHA-256 of the exact input bytes (empty when redundant with CID)."
+                        },
+                        "ROLE": {
+                            "type": "string",
+                            "description": "Role of this input (e.g., `ephemeris`, `anchor`, `observations`, `force_model`, `eop`, `space_weather`)."
+                        },
+                        "RECORD_ID": {
+                            "type": "string",
+                            "description": "Optional stable record identifier within the referenced standard."
+                        }
+                    },
+                    "required": [
+                        "CID"
+                    ],
+                    "additionalProperties": false
+                },
+                "PPEIntervalProvenance": {
+                    "type": "object",
+                    "description": "Typed trajectory source provenance for one UTC interval of a `$PPE` message.\nIntervals should be ordered chronologically by START_TIME and document every\nreconstruction, gap-fill, observation, interpolation, and modeled span.",
+                    "properties": {
+                        "INTERVAL_ID": {
+                            "type": "string",
+                            "description": "Stable identifier for this interval within the `$PPE`."
+                        },
+                        "SOURCE_KIND": {
+                            "$ref": "#/definitions/ppeIntervalSourceKind",
+                            "description": "Classification of how states in this interval were produced."
+                        },
+                        "START_TIME": {
+                            "type": "string",
+                            "description": "Inclusive start epoch of this provenance interval (ISO-8601 UTC)."
+                        },
+                        "STOP_TIME": {
+                            "type": "string",
+                            "description": "Inclusive stop epoch of this provenance interval (ISO-8601 UTC)."
+                        },
+                        "PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Product provenance (`$PVN`) governing this interval's source, originator,\nprovider, license class, and retrieval receipts."
+                        },
+                        "INPUT_LINKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEInputLink"
+                            },
+                            "description": "Immutable content-addressed links to the exact input records used for\nrecord-level replay of this interval."
+                        },
+                        "DESCRIPTION": {
+                            "type": "string",
+                            "description": "Human-readable description of the reconstruction, fill, interpolation, or\npropagation method applied over this interval."
+                        }
+                    },
+                    "required": [
+                        "START_TIME",
+                        "STOP_TIME"
+                    ],
+                    "additionalProperties": false
+                },
                 "PPEBuild": {
                     "type": "object",
                     "description": "The builder of a derived ephemeris and the inputs its records are bound to.\nThe records are a derived convenience: the source they were built from remains\nthe authoritative content, and a reader may ignore them. BUILDER_NAME and\nBUILDER_VERSION identify the published rule that defines RECORD_DIGEST and\nENVIRONMENT_DIGEST; a consumer that cannot reproduce both must not use the records.",
@@ -71310,6 +71922,32 @@
                             "minimum": -2147483648,
                             "maximum": 2147483647,
                             "description": "NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK\nsegment center), as $OEM CENTER_NAIF_ID."
+                        },
+                        "MISSION_ID": {
+                            "type": "string",
+                            "description": "Stable mission identifier matching `$MLS.MISSION_ID` so archived `$PPE`\ntrajectories can be indexed and discovered by mission."
+                        },
+                        "REVISION_ID": {
+                            "type": "string",
+                            "description": "Publisher-assigned revision identifier distinguishing multiple coexisting\narchived revisions for the same mission and object; empty when unversioned."
+                        },
+                        "SUPERSEDES_PPE_CID": {
+                            "type": "string",
+                            "description": "Optional CIDv1 of the prior `$PPE` revision superseded by this record,\nretaining immutable revision lineage across coexisting archive snapshots."
+                        },
+                        "INTERVAL_PROVENANCE": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEIntervalProvenance"
+                            },
+                            "description": "Chronologically ordered typed provenance intervals classifying each\nreconstruction, gap-fill, observation, interpolation, and modeled span."
+                        },
+                        "INPUT_LINKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEInputLink"
+                            },
+                            "description": "Message-level immutable input links for record-level replay."
                         }
                     },
                     "additionalProperties": false
@@ -79226,6 +79864,24 @@
                             "minimum": 0,
                             "maximum": 4294967295,
                             "description": "Catalog number of the first satellite; the others follow it in order."
+                        },
+                        "CENTER_NAME": {
+                            "type": "string",
+                            "description": "Attraction center / central body name (e.g., \"EARTH\", \"MOON\", \"MARS\").\nEmpty defaults to Earth (WGS 84) for compatibility with existing records."
+                        },
+                        "CENTER_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer code of the attraction center (e.g., 399 Earth, 301 Moon,\n499 Mars). 0 means unspecified (default Earth 399)."
+                        },
+                        "BODY_RADIUS_KM": {
+                            "type": "number",
+                            "description": "Equatorial radius of the attraction center in km used when ALTITUDE_KM is\nmeasured above a non-WGS-84 central body (e.g., 1737.4 km for Moon).\n0 means derive from CENTER_NAIF_ID (or WGS 84 when unset)."
+                        },
+                        "GM_KM3_S2": {
+                            "type": "number",
+                            "description": "Gravitational parameter GM of the attraction center in km^3/s^2.\n0 means derive from CENTER_NAIF_ID (or Earth GM when unset)."
                         }
                     },
                     "additionalProperties": false
@@ -104705,6 +105361,17 @@
                         "TOLERANCE_NOT_HELD"
                     ]
                 },
+                "ppeIntervalSourceKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "RECONSTRUCTION",
+                        "GAP_FILL",
+                        "OBSERVATION",
+                        "INTERPOLATION",
+                        "MODELED"
+                    ]
+                },
                 "covarianceCalibration": {
                     "type": "string",
                     "enum": [
@@ -106991,6 +107658,78 @@
                     ],
                     "additionalProperties": false
                 },
+                "PPEInputLink": {
+                    "type": "object",
+                    "description": "Immutable content-addressed link to one input record used to build or\nreplay a `$PPE` trajectory or one of its provenance intervals.",
+                    "properties": {
+                        "STANDARD": {
+                            "type": "string",
+                            "description": "Four-character SDS standard code (e.g., `$OEM`, `$OMM`, `$OCM`, `$MLS`,\n`$PCF`, `$EOP`, `$SPW`, `$TDM`, `$PPE`) or upstream artifact type when\nreferencing raw source bytes."
+                        },
+                        "CID": {
+                            "type": "string",
+                            "description": "Immutable CIDv1 (raw codec, sha2-256) of the exact input bytes."
+                        },
+                        "SHA256": {
+                            "type": "string",
+                            "description": "Lowercase 64-hex SHA-256 of the exact input bytes (empty when redundant with CID)."
+                        },
+                        "ROLE": {
+                            "type": "string",
+                            "description": "Role of this input (e.g., `ephemeris`, `anchor`, `observations`, `force_model`, `eop`, `space_weather`)."
+                        },
+                        "RECORD_ID": {
+                            "type": "string",
+                            "description": "Optional stable record identifier within the referenced standard."
+                        }
+                    },
+                    "required": [
+                        "CID"
+                    ],
+                    "additionalProperties": false
+                },
+                "PPEIntervalProvenance": {
+                    "type": "object",
+                    "description": "Typed trajectory source provenance for one UTC interval of a `$PPE` message.\nIntervals should be ordered chronologically by START_TIME and document every\nreconstruction, gap-fill, observation, interpolation, and modeled span.",
+                    "properties": {
+                        "INTERVAL_ID": {
+                            "type": "string",
+                            "description": "Stable identifier for this interval within the `$PPE`."
+                        },
+                        "SOURCE_KIND": {
+                            "$ref": "#/definitions/ppeIntervalSourceKind",
+                            "description": "Classification of how states in this interval were produced."
+                        },
+                        "START_TIME": {
+                            "type": "string",
+                            "description": "Inclusive start epoch of this provenance interval (ISO-8601 UTC)."
+                        },
+                        "STOP_TIME": {
+                            "type": "string",
+                            "description": "Inclusive stop epoch of this provenance interval (ISO-8601 UTC)."
+                        },
+                        "PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Product provenance (`$PVN`) governing this interval's source, originator,\nprovider, license class, and retrieval receipts."
+                        },
+                        "INPUT_LINKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEInputLink"
+                            },
+                            "description": "Immutable content-addressed links to the exact input records used for\nrecord-level replay of this interval."
+                        },
+                        "DESCRIPTION": {
+                            "type": "string",
+                            "description": "Human-readable description of the reconstruction, fill, interpolation, or\npropagation method applied over this interval."
+                        }
+                    },
+                    "required": [
+                        "START_TIME",
+                        "STOP_TIME"
+                    ],
+                    "additionalProperties": false
+                },
                 "PPEBuild": {
                     "type": "object",
                     "description": "The builder of a derived ephemeris and the inputs its records are bound to.\nThe records are a derived convenience: the source they were built from remains\nthe authoritative content, and a reader may ignore them. BUILDER_NAME and\nBUILDER_VERSION identify the published rule that defines RECORD_DIGEST and\nENVIRONMENT_DIGEST; a consumer that cannot reproduce both must not use the records.",
@@ -107244,6 +107983,32 @@
                             "minimum": -2147483648,
                             "maximum": 2147483647,
                             "description": "NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK\nsegment center), as $OEM CENTER_NAIF_ID."
+                        },
+                        "MISSION_ID": {
+                            "type": "string",
+                            "description": "Stable mission identifier matching `$MLS.MISSION_ID` so archived `$PPE`\ntrajectories can be indexed and discovered by mission."
+                        },
+                        "REVISION_ID": {
+                            "type": "string",
+                            "description": "Publisher-assigned revision identifier distinguishing multiple coexisting\narchived revisions for the same mission and object; empty when unversioned."
+                        },
+                        "SUPERSEDES_PPE_CID": {
+                            "type": "string",
+                            "description": "Optional CIDv1 of the prior `$PPE` revision superseded by this record,\nretaining immutable revision lineage across coexisting archive snapshots."
+                        },
+                        "INTERVAL_PROVENANCE": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEIntervalProvenance"
+                            },
+                            "description": "Chronologically ordered typed provenance intervals classifying each\nreconstruction, gap-fill, observation, interpolation, and modeled span."
+                        },
+                        "INPUT_LINKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEInputLink"
+                            },
+                            "description": "Message-level immutable input links for record-level replay."
                         }
                     },
                     "additionalProperties": false
@@ -119597,6 +120362,17 @@
                         "TOLERANCE_NOT_HELD"
                     ]
                 },
+                "ppeIntervalSourceKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "RECONSTRUCTION",
+                        "GAP_FILL",
+                        "OBSERVATION",
+                        "INTERPOLATION",
+                        "MODELED"
+                    ]
+                },
                 "covarianceCalibration": {
                     "type": "string",
                     "enum": [
@@ -122483,6 +123259,78 @@
                     ],
                     "additionalProperties": false
                 },
+                "PPEInputLink": {
+                    "type": "object",
+                    "description": "Immutable content-addressed link to one input record used to build or\nreplay a `$PPE` trajectory or one of its provenance intervals.",
+                    "properties": {
+                        "STANDARD": {
+                            "type": "string",
+                            "description": "Four-character SDS standard code (e.g., `$OEM`, `$OMM`, `$OCM`, `$MLS`,\n`$PCF`, `$EOP`, `$SPW`, `$TDM`, `$PPE`) or upstream artifact type when\nreferencing raw source bytes."
+                        },
+                        "CID": {
+                            "type": "string",
+                            "description": "Immutable CIDv1 (raw codec, sha2-256) of the exact input bytes."
+                        },
+                        "SHA256": {
+                            "type": "string",
+                            "description": "Lowercase 64-hex SHA-256 of the exact input bytes (empty when redundant with CID)."
+                        },
+                        "ROLE": {
+                            "type": "string",
+                            "description": "Role of this input (e.g., `ephemeris`, `anchor`, `observations`, `force_model`, `eop`, `space_weather`)."
+                        },
+                        "RECORD_ID": {
+                            "type": "string",
+                            "description": "Optional stable record identifier within the referenced standard."
+                        }
+                    },
+                    "required": [
+                        "CID"
+                    ],
+                    "additionalProperties": false
+                },
+                "PPEIntervalProvenance": {
+                    "type": "object",
+                    "description": "Typed trajectory source provenance for one UTC interval of a `$PPE` message.\nIntervals should be ordered chronologically by START_TIME and document every\nreconstruction, gap-fill, observation, interpolation, and modeled span.",
+                    "properties": {
+                        "INTERVAL_ID": {
+                            "type": "string",
+                            "description": "Stable identifier for this interval within the `$PPE`."
+                        },
+                        "SOURCE_KIND": {
+                            "$ref": "#/definitions/ppeIntervalSourceKind",
+                            "description": "Classification of how states in this interval were produced."
+                        },
+                        "START_TIME": {
+                            "type": "string",
+                            "description": "Inclusive start epoch of this provenance interval (ISO-8601 UTC)."
+                        },
+                        "STOP_TIME": {
+                            "type": "string",
+                            "description": "Inclusive stop epoch of this provenance interval (ISO-8601 UTC)."
+                        },
+                        "PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Product provenance (`$PVN`) governing this interval's source, originator,\nprovider, license class, and retrieval receipts."
+                        },
+                        "INPUT_LINKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEInputLink"
+                            },
+                            "description": "Immutable content-addressed links to the exact input records used for\nrecord-level replay of this interval."
+                        },
+                        "DESCRIPTION": {
+                            "type": "string",
+                            "description": "Human-readable description of the reconstruction, fill, interpolation, or\npropagation method applied over this interval."
+                        }
+                    },
+                    "required": [
+                        "START_TIME",
+                        "STOP_TIME"
+                    ],
+                    "additionalProperties": false
+                },
                 "PPEBuild": {
                     "type": "object",
                     "description": "The builder of a derived ephemeris and the inputs its records are bound to.\nThe records are a derived convenience: the source they were built from remains\nthe authoritative content, and a reader may ignore them. BUILDER_NAME and\nBUILDER_VERSION identify the published rule that defines RECORD_DIGEST and\nENVIRONMENT_DIGEST; a consumer that cannot reproduce both must not use the records.",
@@ -122736,6 +123584,32 @@
                             "minimum": -2147483648,
                             "maximum": 2147483647,
                             "description": "NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK\nsegment center), as $OEM CENTER_NAIF_ID."
+                        },
+                        "MISSION_ID": {
+                            "type": "string",
+                            "description": "Stable mission identifier matching `$MLS.MISSION_ID` so archived `$PPE`\ntrajectories can be indexed and discovered by mission."
+                        },
+                        "REVISION_ID": {
+                            "type": "string",
+                            "description": "Publisher-assigned revision identifier distinguishing multiple coexisting\narchived revisions for the same mission and object; empty when unversioned."
+                        },
+                        "SUPERSEDES_PPE_CID": {
+                            "type": "string",
+                            "description": "Optional CIDv1 of the prior `$PPE` revision superseded by this record,\nretaining immutable revision lineage across coexisting archive snapshots."
+                        },
+                        "INTERVAL_PROVENANCE": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEIntervalProvenance"
+                            },
+                            "description": "Chronologically ordered typed provenance intervals classifying each\nreconstruction, gap-fill, observation, interpolation, and modeled span."
+                        },
+                        "INPUT_LINKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEInputLink"
+                            },
+                            "description": "Message-level immutable input links for record-level replay."
                         }
                     },
                     "additionalProperties": false
@@ -145283,6 +146157,42 @@
                                 "$ref": "#/definitions/MLSMilestone"
                             },
                             "description": "The milestones, in EPOCH order."
+                        },
+                        "OBJECT_NAME": {
+                            "type": "string",
+                            "description": "Name of the space object whose trajectory PPE_CID carries (for cold\nmission/archive discovery without fetching raw $PPE bytes)."
+                        },
+                        "OBJECT_ID": {
+                            "type": "string",
+                            "description": "Catalog or international designator object ID of the trajectory target\n(e.g. \"2026-069A\"), matching $CAT.OBJECT_ID / $SCNReference.OBJECT_ID."
+                        },
+                        "OBJECT_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer body code of the trajectory target (e.g. -1024), matching\n$PPE.OBJECT_NAIF_ID; 0 when unset."
+                        },
+                        "CENTER_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer body code of the trajectory center body (e.g. 399 Earth,\n301 Moon), matching $PPE.CENTER_NAIF_ID; 0 when unset."
+                        },
+                        "TRAJECTORY_START_EPOCH": {
+                            "type": "string",
+                            "description": "Inclusive UTC ISO-8601 start bound of the trajectory named by PPE_CID,\nfor cold mission discovery and time-span indexing."
+                        },
+                        "TRAJECTORY_STOP_EPOCH": {
+                            "type": "string",
+                            "description": "Inclusive UTC ISO-8601 stop bound of the trajectory named by PPE_CID,\nfor cold mission discovery and time-span indexing."
+                        },
+                        "REVISION_ID": {
+                            "type": "string",
+                            "description": "Publisher-assigned revision identifier distinguishing coexisting archived\nrevisions of the same MISSION_ID; empty when unversioned."
+                        },
+                        "SUPERSEDES_MLS_CID": {
+                            "type": "string",
+                            "description": "Optional CIDv1 of the prior $MLS revision superseded by this record,\nforming an immutable revision chain across archived publications."
                         }
                     },
                     "required": [
@@ -147417,6 +148327,17 @@
                         "TOLERANCE_NOT_HELD"
                     ]
                 },
+                "ppeIntervalSourceKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "RECONSTRUCTION",
+                        "GAP_FILL",
+                        "OBSERVATION",
+                        "INTERPOLATION",
+                        "MODELED"
+                    ]
+                },
                 "maneuverStatus": {
                     "type": "string",
                     "enum": [
@@ -149028,6 +149949,78 @@
                     ],
                     "additionalProperties": false
                 },
+                "PPEInputLink": {
+                    "type": "object",
+                    "description": "Immutable content-addressed link to one input record used to build or\nreplay a `$PPE` trajectory or one of its provenance intervals.",
+                    "properties": {
+                        "STANDARD": {
+                            "type": "string",
+                            "description": "Four-character SDS standard code (e.g., `$OEM`, `$OMM`, `$OCM`, `$MLS`,\n`$PCF`, `$EOP`, `$SPW`, `$TDM`, `$PPE`) or upstream artifact type when\nreferencing raw source bytes."
+                        },
+                        "CID": {
+                            "type": "string",
+                            "description": "Immutable CIDv1 (raw codec, sha2-256) of the exact input bytes."
+                        },
+                        "SHA256": {
+                            "type": "string",
+                            "description": "Lowercase 64-hex SHA-256 of the exact input bytes (empty when redundant with CID)."
+                        },
+                        "ROLE": {
+                            "type": "string",
+                            "description": "Role of this input (e.g., `ephemeris`, `anchor`, `observations`, `force_model`, `eop`, `space_weather`)."
+                        },
+                        "RECORD_ID": {
+                            "type": "string",
+                            "description": "Optional stable record identifier within the referenced standard."
+                        }
+                    },
+                    "required": [
+                        "CID"
+                    ],
+                    "additionalProperties": false
+                },
+                "PPEIntervalProvenance": {
+                    "type": "object",
+                    "description": "Typed trajectory source provenance for one UTC interval of a `$PPE` message.\nIntervals should be ordered chronologically by START_TIME and document every\nreconstruction, gap-fill, observation, interpolation, and modeled span.",
+                    "properties": {
+                        "INTERVAL_ID": {
+                            "type": "string",
+                            "description": "Stable identifier for this interval within the `$PPE`."
+                        },
+                        "SOURCE_KIND": {
+                            "$ref": "#/definitions/ppeIntervalSourceKind",
+                            "description": "Classification of how states in this interval were produced."
+                        },
+                        "START_TIME": {
+                            "type": "string",
+                            "description": "Inclusive start epoch of this provenance interval (ISO-8601 UTC)."
+                        },
+                        "STOP_TIME": {
+                            "type": "string",
+                            "description": "Inclusive stop epoch of this provenance interval (ISO-8601 UTC)."
+                        },
+                        "PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Product provenance (`$PVN`) governing this interval's source, originator,\nprovider, license class, and retrieval receipts."
+                        },
+                        "INPUT_LINKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEInputLink"
+                            },
+                            "description": "Immutable content-addressed links to the exact input records used for\nrecord-level replay of this interval."
+                        },
+                        "DESCRIPTION": {
+                            "type": "string",
+                            "description": "Human-readable description of the reconstruction, fill, interpolation, or\npropagation method applied over this interval."
+                        }
+                    },
+                    "required": [
+                        "START_TIME",
+                        "STOP_TIME"
+                    ],
+                    "additionalProperties": false
+                },
                 "PPEBuild": {
                     "type": "object",
                     "description": "The builder of a derived ephemeris and the inputs its records are bound to.\nThe records are a derived convenience: the source they were built from remains\nthe authoritative content, and a reader may ignore them. BUILDER_NAME and\nBUILDER_VERSION identify the published rule that defines RECORD_DIGEST and\nENVIRONMENT_DIGEST; a consumer that cannot reproduce both must not use the records.",
@@ -149281,6 +150274,32 @@
                             "minimum": -2147483648,
                             "maximum": 2147483647,
                             "description": "NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK\nsegment center), as $OEM CENTER_NAIF_ID."
+                        },
+                        "MISSION_ID": {
+                            "type": "string",
+                            "description": "Stable mission identifier matching `$MLS.MISSION_ID` so archived `$PPE`\ntrajectories can be indexed and discovered by mission."
+                        },
+                        "REVISION_ID": {
+                            "type": "string",
+                            "description": "Publisher-assigned revision identifier distinguishing multiple coexisting\narchived revisions for the same mission and object; empty when unversioned."
+                        },
+                        "SUPERSEDES_PPE_CID": {
+                            "type": "string",
+                            "description": "Optional CIDv1 of the prior `$PPE` revision superseded by this record,\nretaining immutable revision lineage across coexisting archive snapshots."
+                        },
+                        "INTERVAL_PROVENANCE": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEIntervalProvenance"
+                            },
+                            "description": "Chronologically ordered typed provenance intervals classifying each\nreconstruction, gap-fill, observation, interpolation, and modeled span."
+                        },
+                        "INPUT_LINKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEInputLink"
+                            },
+                            "description": "Message-level immutable input links for record-level replay."
                         }
                     },
                     "additionalProperties": false
@@ -160622,6 +161641,17 @@
                         "TOLERANCE_NOT_HELD"
                     ]
                 },
+                "ppeIntervalSourceKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "RECONSTRUCTION",
+                        "GAP_FILL",
+                        "OBSERVATION",
+                        "INTERPOLATION",
+                        "MODELED"
+                    ]
+                },
                 "meanElementSource": {
                     "type": "string",
                     "enum": [
@@ -162981,6 +164011,78 @@
                     ],
                     "additionalProperties": false
                 },
+                "PPEInputLink": {
+                    "type": "object",
+                    "description": "Immutable content-addressed link to one input record used to build or\nreplay a `$PPE` trajectory or one of its provenance intervals.",
+                    "properties": {
+                        "STANDARD": {
+                            "type": "string",
+                            "description": "Four-character SDS standard code (e.g., `$OEM`, `$OMM`, `$OCM`, `$MLS`,\n`$PCF`, `$EOP`, `$SPW`, `$TDM`, `$PPE`) or upstream artifact type when\nreferencing raw source bytes."
+                        },
+                        "CID": {
+                            "type": "string",
+                            "description": "Immutable CIDv1 (raw codec, sha2-256) of the exact input bytes."
+                        },
+                        "SHA256": {
+                            "type": "string",
+                            "description": "Lowercase 64-hex SHA-256 of the exact input bytes (empty when redundant with CID)."
+                        },
+                        "ROLE": {
+                            "type": "string",
+                            "description": "Role of this input (e.g., `ephemeris`, `anchor`, `observations`, `force_model`, `eop`, `space_weather`)."
+                        },
+                        "RECORD_ID": {
+                            "type": "string",
+                            "description": "Optional stable record identifier within the referenced standard."
+                        }
+                    },
+                    "required": [
+                        "CID"
+                    ],
+                    "additionalProperties": false
+                },
+                "PPEIntervalProvenance": {
+                    "type": "object",
+                    "description": "Typed trajectory source provenance for one UTC interval of a `$PPE` message.\nIntervals should be ordered chronologically by START_TIME and document every\nreconstruction, gap-fill, observation, interpolation, and modeled span.",
+                    "properties": {
+                        "INTERVAL_ID": {
+                            "type": "string",
+                            "description": "Stable identifier for this interval within the `$PPE`."
+                        },
+                        "SOURCE_KIND": {
+                            "$ref": "#/definitions/ppeIntervalSourceKind",
+                            "description": "Classification of how states in this interval were produced."
+                        },
+                        "START_TIME": {
+                            "type": "string",
+                            "description": "Inclusive start epoch of this provenance interval (ISO-8601 UTC)."
+                        },
+                        "STOP_TIME": {
+                            "type": "string",
+                            "description": "Inclusive stop epoch of this provenance interval (ISO-8601 UTC)."
+                        },
+                        "PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Product provenance (`$PVN`) governing this interval's source, originator,\nprovider, license class, and retrieval receipts."
+                        },
+                        "INPUT_LINKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEInputLink"
+                            },
+                            "description": "Immutable content-addressed links to the exact input records used for\nrecord-level replay of this interval."
+                        },
+                        "DESCRIPTION": {
+                            "type": "string",
+                            "description": "Human-readable description of the reconstruction, fill, interpolation, or\npropagation method applied over this interval."
+                        }
+                    },
+                    "required": [
+                        "START_TIME",
+                        "STOP_TIME"
+                    ],
+                    "additionalProperties": false
+                },
                 "PPEBuild": {
                     "type": "object",
                     "description": "The builder of a derived ephemeris and the inputs its records are bound to.\nThe records are a derived convenience: the source they were built from remains\nthe authoritative content, and a reader may ignore them. BUILDER_NAME and\nBUILDER_VERSION identify the published rule that defines RECORD_DIGEST and\nENVIRONMENT_DIGEST; a consumer that cannot reproduce both must not use the records.",
@@ -163234,6 +164336,32 @@
                             "minimum": -2147483648,
                             "maximum": 2147483647,
                             "description": "NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK\nsegment center), as $OEM CENTER_NAIF_ID."
+                        },
+                        "MISSION_ID": {
+                            "type": "string",
+                            "description": "Stable mission identifier matching `$MLS.MISSION_ID` so archived `$PPE`\ntrajectories can be indexed and discovered by mission."
+                        },
+                        "REVISION_ID": {
+                            "type": "string",
+                            "description": "Publisher-assigned revision identifier distinguishing multiple coexisting\narchived revisions for the same mission and object; empty when unversioned."
+                        },
+                        "SUPERSEDES_PPE_CID": {
+                            "type": "string",
+                            "description": "Optional CIDv1 of the prior `$PPE` revision superseded by this record,\nretaining immutable revision lineage across coexisting archive snapshots."
+                        },
+                        "INTERVAL_PROVENANCE": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEIntervalProvenance"
+                            },
+                            "description": "Chronologically ordered typed provenance intervals classifying each\nreconstruction, gap-fill, observation, interpolation, and modeled span."
+                        },
+                        "INPUT_LINKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEInputLink"
+                            },
+                            "description": "Message-level immutable input links for record-level replay."
                         }
                     },
                     "additionalProperties": false
@@ -172322,6 +173450,17 @@
                         "TOLERANCE_NOT_HELD"
                     ]
                 },
+                "ppeIntervalSourceKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "RECONSTRUCTION",
+                        "GAP_FILL",
+                        "OBSERVATION",
+                        "INTERPOLATION",
+                        "MODELED"
+                    ]
+                },
                 "RFMOrigin": {
                     "type": "object",
                     "description": "The point a coordinate system is centred on. Body and barycentre\nidentifiers are integer ephemeris body codes; text NAME is descriptive\nonly and is never the machine key.",
@@ -173469,6 +174608,78 @@
                     ],
                     "additionalProperties": false
                 },
+                "PPEInputLink": {
+                    "type": "object",
+                    "description": "Immutable content-addressed link to one input record used to build or\nreplay a `$PPE` trajectory or one of its provenance intervals.",
+                    "properties": {
+                        "STANDARD": {
+                            "type": "string",
+                            "description": "Four-character SDS standard code (e.g., `$OEM`, `$OMM`, `$OCM`, `$MLS`,\n`$PCF`, `$EOP`, `$SPW`, `$TDM`, `$PPE`) or upstream artifact type when\nreferencing raw source bytes."
+                        },
+                        "CID": {
+                            "type": "string",
+                            "description": "Immutable CIDv1 (raw codec, sha2-256) of the exact input bytes."
+                        },
+                        "SHA256": {
+                            "type": "string",
+                            "description": "Lowercase 64-hex SHA-256 of the exact input bytes (empty when redundant with CID)."
+                        },
+                        "ROLE": {
+                            "type": "string",
+                            "description": "Role of this input (e.g., `ephemeris`, `anchor`, `observations`, `force_model`, `eop`, `space_weather`)."
+                        },
+                        "RECORD_ID": {
+                            "type": "string",
+                            "description": "Optional stable record identifier within the referenced standard."
+                        }
+                    },
+                    "required": [
+                        "CID"
+                    ],
+                    "additionalProperties": false
+                },
+                "PPEIntervalProvenance": {
+                    "type": "object",
+                    "description": "Typed trajectory source provenance for one UTC interval of a `$PPE` message.\nIntervals should be ordered chronologically by START_TIME and document every\nreconstruction, gap-fill, observation, interpolation, and modeled span.",
+                    "properties": {
+                        "INTERVAL_ID": {
+                            "type": "string",
+                            "description": "Stable identifier for this interval within the `$PPE`."
+                        },
+                        "SOURCE_KIND": {
+                            "$ref": "#/definitions/ppeIntervalSourceKind",
+                            "description": "Classification of how states in this interval were produced."
+                        },
+                        "START_TIME": {
+                            "type": "string",
+                            "description": "Inclusive start epoch of this provenance interval (ISO-8601 UTC)."
+                        },
+                        "STOP_TIME": {
+                            "type": "string",
+                            "description": "Inclusive stop epoch of this provenance interval (ISO-8601 UTC)."
+                        },
+                        "PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Product provenance (`$PVN`) governing this interval's source, originator,\nprovider, license class, and retrieval receipts."
+                        },
+                        "INPUT_LINKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEInputLink"
+                            },
+                            "description": "Immutable content-addressed links to the exact input records used for\nrecord-level replay of this interval."
+                        },
+                        "DESCRIPTION": {
+                            "type": "string",
+                            "description": "Human-readable description of the reconstruction, fill, interpolation, or\npropagation method applied over this interval."
+                        }
+                    },
+                    "required": [
+                        "START_TIME",
+                        "STOP_TIME"
+                    ],
+                    "additionalProperties": false
+                },
                 "PPEBuild": {
                     "type": "object",
                     "description": "The builder of a derived ephemeris and the inputs its records are bound to.\nThe records are a derived convenience: the source they were built from remains\nthe authoritative content, and a reader may ignore them. BUILDER_NAME and\nBUILDER_VERSION identify the published rule that defines RECORD_DIGEST and\nENVIRONMENT_DIGEST; a consumer that cannot reproduce both must not use the records.",
@@ -173722,6 +174933,32 @@
                             "minimum": -2147483648,
                             "maximum": 2147483647,
                             "description": "NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK\nsegment center), as $OEM CENTER_NAIF_ID."
+                        },
+                        "MISSION_ID": {
+                            "type": "string",
+                            "description": "Stable mission identifier matching `$MLS.MISSION_ID` so archived `$PPE`\ntrajectories can be indexed and discovered by mission."
+                        },
+                        "REVISION_ID": {
+                            "type": "string",
+                            "description": "Publisher-assigned revision identifier distinguishing multiple coexisting\narchived revisions for the same mission and object; empty when unversioned."
+                        },
+                        "SUPERSEDES_PPE_CID": {
+                            "type": "string",
+                            "description": "Optional CIDv1 of the prior `$PPE` revision superseded by this record,\nretaining immutable revision lineage across coexisting archive snapshots."
+                        },
+                        "INTERVAL_PROVENANCE": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEIntervalProvenance"
+                            },
+                            "description": "Chronologically ordered typed provenance intervals classifying each\nreconstruction, gap-fill, observation, interpolation, and modeled span."
+                        },
+                        "INPUT_LINKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEInputLink"
+                            },
+                            "description": "Message-level immutable input links for record-level replay."
                         }
                     },
                     "additionalProperties": false
@@ -191495,6 +192732,17 @@
                         "TOLERANCE_NOT_HELD"
                     ]
                 },
+                "ppeIntervalSourceKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "RECONSTRUCTION",
+                        "GAP_FILL",
+                        "OBSERVATION",
+                        "INTERPOLATION",
+                        "MODELED"
+                    ]
+                },
                 "PVNSourceReceipt": {
                     "type": "object",
                     "description": "One retrieval of the source identified by the enclosing PVN.",
@@ -192642,6 +193890,78 @@
                     ],
                     "additionalProperties": false
                 },
+                "PPEInputLink": {
+                    "type": "object",
+                    "description": "Immutable content-addressed link to one input record used to build or\nreplay a `$PPE` trajectory or one of its provenance intervals.",
+                    "properties": {
+                        "STANDARD": {
+                            "type": "string",
+                            "description": "Four-character SDS standard code (e.g., `$OEM`, `$OMM`, `$OCM`, `$MLS`,\n`$PCF`, `$EOP`, `$SPW`, `$TDM`, `$PPE`) or upstream artifact type when\nreferencing raw source bytes."
+                        },
+                        "CID": {
+                            "type": "string",
+                            "description": "Immutable CIDv1 (raw codec, sha2-256) of the exact input bytes."
+                        },
+                        "SHA256": {
+                            "type": "string",
+                            "description": "Lowercase 64-hex SHA-256 of the exact input bytes (empty when redundant with CID)."
+                        },
+                        "ROLE": {
+                            "type": "string",
+                            "description": "Role of this input (e.g., `ephemeris`, `anchor`, `observations`, `force_model`, `eop`, `space_weather`)."
+                        },
+                        "RECORD_ID": {
+                            "type": "string",
+                            "description": "Optional stable record identifier within the referenced standard."
+                        }
+                    },
+                    "required": [
+                        "CID"
+                    ],
+                    "additionalProperties": false
+                },
+                "PPEIntervalProvenance": {
+                    "type": "object",
+                    "description": "Typed trajectory source provenance for one UTC interval of a `$PPE` message.\nIntervals should be ordered chronologically by START_TIME and document every\nreconstruction, gap-fill, observation, interpolation, and modeled span.",
+                    "properties": {
+                        "INTERVAL_ID": {
+                            "type": "string",
+                            "description": "Stable identifier for this interval within the `$PPE`."
+                        },
+                        "SOURCE_KIND": {
+                            "$ref": "#/definitions/ppeIntervalSourceKind",
+                            "description": "Classification of how states in this interval were produced."
+                        },
+                        "START_TIME": {
+                            "type": "string",
+                            "description": "Inclusive start epoch of this provenance interval (ISO-8601 UTC)."
+                        },
+                        "STOP_TIME": {
+                            "type": "string",
+                            "description": "Inclusive stop epoch of this provenance interval (ISO-8601 UTC)."
+                        },
+                        "PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Product provenance (`$PVN`) governing this interval's source, originator,\nprovider, license class, and retrieval receipts."
+                        },
+                        "INPUT_LINKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEInputLink"
+                            },
+                            "description": "Immutable content-addressed links to the exact input records used for\nrecord-level replay of this interval."
+                        },
+                        "DESCRIPTION": {
+                            "type": "string",
+                            "description": "Human-readable description of the reconstruction, fill, interpolation, or\npropagation method applied over this interval."
+                        }
+                    },
+                    "required": [
+                        "START_TIME",
+                        "STOP_TIME"
+                    ],
+                    "additionalProperties": false
+                },
                 "PPEBuild": {
                     "type": "object",
                     "description": "The builder of a derived ephemeris and the inputs its records are bound to.\nThe records are a derived convenience: the source they were built from remains\nthe authoritative content, and a reader may ignore them. BUILDER_NAME and\nBUILDER_VERSION identify the published rule that defines RECORD_DIGEST and\nENVIRONMENT_DIGEST; a consumer that cannot reproduce both must not use the records.",
@@ -192895,6 +194215,32 @@
                             "minimum": -2147483648,
                             "maximum": 2147483647,
                             "description": "NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK\nsegment center), as $OEM CENTER_NAIF_ID."
+                        },
+                        "MISSION_ID": {
+                            "type": "string",
+                            "description": "Stable mission identifier matching `$MLS.MISSION_ID` so archived `$PPE`\ntrajectories can be indexed and discovered by mission."
+                        },
+                        "REVISION_ID": {
+                            "type": "string",
+                            "description": "Publisher-assigned revision identifier distinguishing multiple coexisting\narchived revisions for the same mission and object; empty when unversioned."
+                        },
+                        "SUPERSEDES_PPE_CID": {
+                            "type": "string",
+                            "description": "Optional CIDv1 of the prior `$PPE` revision superseded by this record,\nretaining immutable revision lineage across coexisting archive snapshots."
+                        },
+                        "INTERVAL_PROVENANCE": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEIntervalProvenance"
+                            },
+                            "description": "Chronologically ordered typed provenance intervals classifying each\nreconstruction, gap-fill, observation, interpolation, and modeled span."
+                        },
+                        "INPUT_LINKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEInputLink"
+                            },
+                            "description": "Message-level immutable input links for record-level replay."
                         }
                     },
                     "additionalProperties": false
@@ -193531,6 +194877,17 @@
                         "UNSPECIFIED",
                         "THEORY_REFUSED",
                         "TOLERANCE_NOT_HELD"
+                    ]
+                },
+                "ppeIntervalSourceKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "RECONSTRUCTION",
+                        "GAP_FILL",
+                        "OBSERVATION",
+                        "INTERPOLATION",
+                        "MODELED"
                     ]
                 },
                 "ppsAttitudeMode": {
@@ -195521,6 +196878,78 @@
                     ],
                     "additionalProperties": false
                 },
+                "PPEInputLink": {
+                    "type": "object",
+                    "description": "Immutable content-addressed link to one input record used to build or\nreplay a `$PPE` trajectory or one of its provenance intervals.",
+                    "properties": {
+                        "STANDARD": {
+                            "type": "string",
+                            "description": "Four-character SDS standard code (e.g., `$OEM`, `$OMM`, `$OCM`, `$MLS`,\n`$PCF`, `$EOP`, `$SPW`, `$TDM`, `$PPE`) or upstream artifact type when\nreferencing raw source bytes."
+                        },
+                        "CID": {
+                            "type": "string",
+                            "description": "Immutable CIDv1 (raw codec, sha2-256) of the exact input bytes."
+                        },
+                        "SHA256": {
+                            "type": "string",
+                            "description": "Lowercase 64-hex SHA-256 of the exact input bytes (empty when redundant with CID)."
+                        },
+                        "ROLE": {
+                            "type": "string",
+                            "description": "Role of this input (e.g., `ephemeris`, `anchor`, `observations`, `force_model`, `eop`, `space_weather`)."
+                        },
+                        "RECORD_ID": {
+                            "type": "string",
+                            "description": "Optional stable record identifier within the referenced standard."
+                        }
+                    },
+                    "required": [
+                        "CID"
+                    ],
+                    "additionalProperties": false
+                },
+                "PPEIntervalProvenance": {
+                    "type": "object",
+                    "description": "Typed trajectory source provenance for one UTC interval of a `$PPE` message.\nIntervals should be ordered chronologically by START_TIME and document every\nreconstruction, gap-fill, observation, interpolation, and modeled span.",
+                    "properties": {
+                        "INTERVAL_ID": {
+                            "type": "string",
+                            "description": "Stable identifier for this interval within the `$PPE`."
+                        },
+                        "SOURCE_KIND": {
+                            "$ref": "#/definitions/ppeIntervalSourceKind",
+                            "description": "Classification of how states in this interval were produced."
+                        },
+                        "START_TIME": {
+                            "type": "string",
+                            "description": "Inclusive start epoch of this provenance interval (ISO-8601 UTC)."
+                        },
+                        "STOP_TIME": {
+                            "type": "string",
+                            "description": "Inclusive stop epoch of this provenance interval (ISO-8601 UTC)."
+                        },
+                        "PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Product provenance (`$PVN`) governing this interval's source, originator,\nprovider, license class, and retrieval receipts."
+                        },
+                        "INPUT_LINKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEInputLink"
+                            },
+                            "description": "Immutable content-addressed links to the exact input records used for\nrecord-level replay of this interval."
+                        },
+                        "DESCRIPTION": {
+                            "type": "string",
+                            "description": "Human-readable description of the reconstruction, fill, interpolation, or\npropagation method applied over this interval."
+                        }
+                    },
+                    "required": [
+                        "START_TIME",
+                        "STOP_TIME"
+                    ],
+                    "additionalProperties": false
+                },
                 "PPEBuild": {
                     "type": "object",
                     "description": "The builder of a derived ephemeris and the inputs its records are bound to.\nThe records are a derived convenience: the source they were built from remains\nthe authoritative content, and a reader may ignore them. BUILDER_NAME and\nBUILDER_VERSION identify the published rule that defines RECORD_DIGEST and\nENVIRONMENT_DIGEST; a consumer that cannot reproduce both must not use the records.",
@@ -195774,6 +197203,32 @@
                             "minimum": -2147483648,
                             "maximum": 2147483647,
                             "description": "NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK\nsegment center), as $OEM CENTER_NAIF_ID."
+                        },
+                        "MISSION_ID": {
+                            "type": "string",
+                            "description": "Stable mission identifier matching `$MLS.MISSION_ID` so archived `$PPE`\ntrajectories can be indexed and discovered by mission."
+                        },
+                        "REVISION_ID": {
+                            "type": "string",
+                            "description": "Publisher-assigned revision identifier distinguishing multiple coexisting\narchived revisions for the same mission and object; empty when unversioned."
+                        },
+                        "SUPERSEDES_PPE_CID": {
+                            "type": "string",
+                            "description": "Optional CIDv1 of the prior `$PPE` revision superseded by this record,\nretaining immutable revision lineage across coexisting archive snapshots."
+                        },
+                        "INTERVAL_PROVENANCE": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEIntervalProvenance"
+                            },
+                            "description": "Chronologically ordered typed provenance intervals classifying each\nreconstruction, gap-fill, observation, interpolation, and modeled span."
+                        },
+                        "INPUT_LINKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEInputLink"
+                            },
+                            "description": "Message-level immutable input links for record-level replay."
                         }
                     },
                     "additionalProperties": false
@@ -198265,6 +199720,17 @@
                         "TOLERANCE_NOT_HELD"
                     ]
                 },
+                "ppeIntervalSourceKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "RECONSTRUCTION",
+                        "GAP_FILL",
+                        "OBSERVATION",
+                        "INTERPOLATION",
+                        "MODELED"
+                    ]
+                },
                 "ncdContainerFormat": {
                     "type": "string",
                     "enum": [
@@ -200704,6 +202170,78 @@
                     ],
                     "additionalProperties": false
                 },
+                "PPEInputLink": {
+                    "type": "object",
+                    "description": "Immutable content-addressed link to one input record used to build or\nreplay a `$PPE` trajectory or one of its provenance intervals.",
+                    "properties": {
+                        "STANDARD": {
+                            "type": "string",
+                            "description": "Four-character SDS standard code (e.g., `$OEM`, `$OMM`, `$OCM`, `$MLS`,\n`$PCF`, `$EOP`, `$SPW`, `$TDM`, `$PPE`) or upstream artifact type when\nreferencing raw source bytes."
+                        },
+                        "CID": {
+                            "type": "string",
+                            "description": "Immutable CIDv1 (raw codec, sha2-256) of the exact input bytes."
+                        },
+                        "SHA256": {
+                            "type": "string",
+                            "description": "Lowercase 64-hex SHA-256 of the exact input bytes (empty when redundant with CID)."
+                        },
+                        "ROLE": {
+                            "type": "string",
+                            "description": "Role of this input (e.g., `ephemeris`, `anchor`, `observations`, `force_model`, `eop`, `space_weather`)."
+                        },
+                        "RECORD_ID": {
+                            "type": "string",
+                            "description": "Optional stable record identifier within the referenced standard."
+                        }
+                    },
+                    "required": [
+                        "CID"
+                    ],
+                    "additionalProperties": false
+                },
+                "PPEIntervalProvenance": {
+                    "type": "object",
+                    "description": "Typed trajectory source provenance for one UTC interval of a `$PPE` message.\nIntervals should be ordered chronologically by START_TIME and document every\nreconstruction, gap-fill, observation, interpolation, and modeled span.",
+                    "properties": {
+                        "INTERVAL_ID": {
+                            "type": "string",
+                            "description": "Stable identifier for this interval within the `$PPE`."
+                        },
+                        "SOURCE_KIND": {
+                            "$ref": "#/definitions/ppeIntervalSourceKind",
+                            "description": "Classification of how states in this interval were produced."
+                        },
+                        "START_TIME": {
+                            "type": "string",
+                            "description": "Inclusive start epoch of this provenance interval (ISO-8601 UTC)."
+                        },
+                        "STOP_TIME": {
+                            "type": "string",
+                            "description": "Inclusive stop epoch of this provenance interval (ISO-8601 UTC)."
+                        },
+                        "PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Product provenance (`$PVN`) governing this interval's source, originator,\nprovider, license class, and retrieval receipts."
+                        },
+                        "INPUT_LINKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEInputLink"
+                            },
+                            "description": "Immutable content-addressed links to the exact input records used for\nrecord-level replay of this interval."
+                        },
+                        "DESCRIPTION": {
+                            "type": "string",
+                            "description": "Human-readable description of the reconstruction, fill, interpolation, or\npropagation method applied over this interval."
+                        }
+                    },
+                    "required": [
+                        "START_TIME",
+                        "STOP_TIME"
+                    ],
+                    "additionalProperties": false
+                },
                 "PPEBuild": {
                     "type": "object",
                     "description": "The builder of a derived ephemeris and the inputs its records are bound to.\nThe records are a derived convenience: the source they were built from remains\nthe authoritative content, and a reader may ignore them. BUILDER_NAME and\nBUILDER_VERSION identify the published rule that defines RECORD_DIGEST and\nENVIRONMENT_DIGEST; a consumer that cannot reproduce both must not use the records.",
@@ -200957,6 +202495,32 @@
                             "minimum": -2147483648,
                             "maximum": 2147483647,
                             "description": "NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK\nsegment center), as $OEM CENTER_NAIF_ID."
+                        },
+                        "MISSION_ID": {
+                            "type": "string",
+                            "description": "Stable mission identifier matching `$MLS.MISSION_ID` so archived `$PPE`\ntrajectories can be indexed and discovered by mission."
+                        },
+                        "REVISION_ID": {
+                            "type": "string",
+                            "description": "Publisher-assigned revision identifier distinguishing multiple coexisting\narchived revisions for the same mission and object; empty when unversioned."
+                        },
+                        "SUPERSEDES_PPE_CID": {
+                            "type": "string",
+                            "description": "Optional CIDv1 of the prior `$PPE` revision superseded by this record,\nretaining immutable revision lineage across coexisting archive snapshots."
+                        },
+                        "INTERVAL_PROVENANCE": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEIntervalProvenance"
+                            },
+                            "description": "Chronologically ordered typed provenance intervals classifying each\nreconstruction, gap-fill, observation, interpolation, and modeled span."
+                        },
+                        "INPUT_LINKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEInputLink"
+                            },
+                            "description": "Message-level immutable input links for record-level replay."
                         }
                     },
                     "additionalProperties": false
@@ -211937,6 +213501,17 @@
                         "TOLERANCE_NOT_HELD"
                     ]
                 },
+                "ppeIntervalSourceKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "RECONSTRUCTION",
+                        "GAP_FILL",
+                        "OBSERVATION",
+                        "INTERPOLATION",
+                        "MODELED"
+                    ]
+                },
                 "ncdContainerFormat": {
                     "type": "string",
                     "enum": [
@@ -220907,6 +222482,288 @@
                     },
                     "additionalProperties": false
                 },
+                "ACHRelayConfig": {
+                    "type": "object",
+                    "description": "Typed configuration governing a multi-body optical or RF relay access chain\nevaluation so the result is self-describing and replayable without JSON.",
+                    "properties": {
+                        "EPOCH_UTC": {
+                            "type": "string",
+                            "description": "ISO-8601 UTC epoch anchor for STUDY_START_S, STUDY_END_S, and interval times."
+                        },
+                        "STEP_SECONDS": {
+                            "type": "number",
+                            "description": "Sampling step size used for coarse search before root refinement, seconds."
+                        },
+                        "WAVELENGTH_NM": {
+                            "type": "number",
+                            "description": "Optical carrier wavelength in nanometers (e.g., 1550.0); 0 when non-optical or unset."
+                        },
+                        "MIN_ELEVATION_DEG": {
+                            "type": "number",
+                            "description": "Minimum surface horizon elevation mask in degrees."
+                        },
+                        "MAX_SLANT_RANGE_KM": {
+                            "type": "number",
+                            "description": "Maximum permitted single-hop slant range in km; 0 when unconstrained."
+                        },
+                        "MIN_MARGIN_DB": {
+                            "type": "number",
+                            "description": "Minimum required link margin in dB for an interval to qualify as usable."
+                        },
+                        "MIN_SEPARATION_KM": {
+                            "type": "number",
+                            "description": "Minimum required 3D pairwise inter-satellite separation in km; 0 when unchecked."
+                        },
+                        "MIN_SEPARATION_DEG": {
+                            "type": "number",
+                            "description": "Minimum required angular pairwise separation in degrees; 0 when unchecked."
+                        },
+                        "OCCULTING_BODY_NAIF_IDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": -2147483648,
+                                "maximum": 2147483647
+                            },
+                            "description": "NAIF integer body codes checked for line-of-sight occultation (e.g., [301, 399])."
+                        },
+                        "OPTICAL_ONLY": {
+                            "type": "boolean",
+                            "description": "True when every hop in the chain is evaluated as an optical laser link."
+                        },
+                        "MAKE_BEFORE_BREAK": {
+                            "type": "boolean",
+                            "description": "True when handover scheduling requires make-before-break overlap."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "ACHRecordRef": {
+                    "type": "object",
+                    "description": "Typed reference to an SDS domain record participating in a multi-body relay\ndesign or access chain without duplicating its payload.",
+                    "properties": {
+                        "ROLE": {
+                            "type": "string",
+                            "description": "Role in the relay chain (e.g., `source_site`, `destination_site`,\n`lunar_constellation`, `geo_constellation`, `ephemeris`, `design`, `hop_access`, `link_budget`)."
+                        },
+                        "STANDARD": {
+                            "type": "string",
+                            "description": "Four-character SDS standard code (`$SIT`, `$EGP`, `$OMM`, `$OEM`, `$PPE`, `$CDS`, `$ACW`, `$SNR`, `$PCE`)."
+                        },
+                        "REFERENCE_ID": {
+                            "type": "string",
+                            "description": "Scenario-local reference ID (`SCNReference.REFERENCE_ID`) when bound to a scenario."
+                        },
+                        "RECORD_ID": {
+                            "type": "string",
+                            "description": "Stable domain record identifier within STANDARD."
+                        },
+                        "CID": {
+                            "type": "string",
+                            "description": "Immutable CIDv1 of the exact referenced SDS record bytes."
+                        },
+                        "BODY_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer code of the body associated with this reference (0 when unset)."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "ACHRelayNodePhase": {
+                    "type": "object",
+                    "description": "Typed orbital plane, phasing, and attraction center of one relay satellite\nnode participating in a multi-body relay constellation design.",
+                    "properties": {
+                        "NODE_ID": {
+                            "type": "string",
+                            "description": "Stable satellite/node identifier (matching `$OEM`/`$OMM`/`$EGP` member ID)."
+                        },
+                        "GROUP_ID": {
+                            "type": "string",
+                            "description": "Owning constellation group ID (`$EGP.GROUP_ID`), when part of a constellation."
+                        },
+                        "CENTER_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer code of the satellite's attraction center (e.g., 301 Moon, 399 Earth)."
+                        },
+                        "PLANE_INDEX": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Zero-based orbital plane index within the constellation shell."
+                        },
+                        "SLOT_INDEX": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Zero-based satellite slot index within its plane."
+                        },
+                        "RAAN_DEG": {
+                            "type": "number",
+                            "description": "Right ascension of the ascending node at EPOCH_UTC, degrees."
+                        },
+                        "PHASE_DEG": {
+                            "type": "number",
+                            "description": "Orbital phase (argument of latitude or mean anomaly) at EPOCH_UTC, degrees."
+                        },
+                        "INCLINATION_DEG": {
+                            "type": "number",
+                            "description": "Orbit inclination about CENTER_NAIF_ID, degrees."
+                        },
+                        "SEMI_MAJOR_AXIS_KM": {
+                            "type": "number",
+                            "description": "Orbit semi-major axis, km."
+                        },
+                        "ECCENTRICITY": {
+                            "type": "number",
+                            "description": "Orbit eccentricity (dimensionless)."
+                        },
+                        "ARG_OF_PERICENTER_DEG": {
+                            "type": "number",
+                            "description": "Argument of pericenter, degrees."
+                        },
+                        "HAS_GEO_LONGITUDE": {
+                            "type": "boolean",
+                            "description": "True when GEO_LONGITUDE_DEG carries an explicit geosynchronous slot longitude."
+                        },
+                        "GEO_LONGITUDE_DEG": {
+                            "type": "number",
+                            "description": "Sub-satellite east longitude in degrees for GEO relays; meaningful only when HAS_GEO_LONGITUDE is true."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "ACHSeparationEvidence": {
+                    "type": "object",
+                    "description": "Typed geometric inter-satellite separation verification evidence for a\nmulti-body relay design (e.g., rejecting coincident or colliding relays).",
+                    "properties": {
+                        "CHECKED": {
+                            "type": "boolean",
+                            "description": "True when pairwise inter-satellite separation was evaluated."
+                        },
+                        "ACCEPTED": {
+                            "type": "boolean",
+                            "description": "True when the evaluated design satisfied both separation thresholds."
+                        },
+                        "COLLIDING": {
+                            "type": "boolean",
+                            "description": "True when any satellite pair violated the minimum separation or coincided."
+                        },
+                        "MIN_SEPARATION_KM": {
+                            "type": "number",
+                            "description": "Minimum 3D Euclidean pairwise separation attained over the study window, km."
+                        },
+                        "MIN_SEPARATION_DEG": {
+                            "type": "number",
+                            "description": "Minimum central-body angular pairwise separation attained over the study window, degrees."
+                        },
+                        "WORST_TIME_S": {
+                            "type": "number",
+                            "description": "Elapsed study time in seconds at which the minimum separation occurred."
+                        },
+                        "WORST_EPOCH_UTC": {
+                            "type": "string",
+                            "description": "ISO-8601 UTC epoch at which the minimum separation occurred."
+                        },
+                        "WORST_PAIR_A_ID": {
+                            "type": "string",
+                            "description": "Identifier of the first satellite in the worst-separation pair."
+                        },
+                        "WORST_PAIR_B_ID": {
+                            "type": "string",
+                            "description": "Identifier of the second satellite in the worst-separation pair."
+                        },
+                        "THRESHOLD_KM": {
+                            "type": "number",
+                            "description": "Applied 3D separation threshold in km."
+                        },
+                        "THRESHOLD_DEG": {
+                            "type": "number",
+                            "description": "Applied angular separation threshold in degrees."
+                        },
+                        "REJECTION_REASON": {
+                            "type": "string",
+                            "description": "Human-readable refusal reason when ACCEPTED is false; empty when accepted."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "ACHRoutedInterval": {
+                    "type": "object",
+                    "description": "One chronologically ordered, Brent-refined active routed interval with\nexplicit hop sequence and handover transition metadata.",
+                    "properties": {
+                        "SEGMENT_INDEX": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Zero-based sequential segment index in the routed handover schedule."
+                        },
+                        "START_S": {
+                            "type": "number",
+                            "description": "Interval start in elapsed seconds from RELAY_CONFIG.EPOCH_UTC."
+                        },
+                        "END_S": {
+                            "type": "number",
+                            "description": "Interval end in elapsed seconds from RELAY_CONFIG.EPOCH_UTC."
+                        },
+                        "DURATION_S": {
+                            "type": "number",
+                            "description": "Interval duration in seconds (END_S - START_S)."
+                        },
+                        "START_EPOCH_UTC": {
+                            "type": "string",
+                            "description": "Interval start as an ISO-8601 UTC timestamp."
+                        },
+                        "END_EPOCH_UTC": {
+                            "type": "string",
+                            "description": "Interval end as an ISO-8601 UTC timestamp."
+                        },
+                        "PATH_ID": {
+                            "type": "string",
+                            "description": "Active end-to-end route identifier (matching ACHPathResult.PATH_ID)."
+                        },
+                        "HOP_NODE_IDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Ordered endpoint and relay node IDs along this active route."
+                        },
+                        "HOP_LINK_IDS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Ordered directed-link analysis IDs along this active route."
+                        },
+                        "MIN_MARGIN_DB": {
+                            "type": "number",
+                            "description": "Bottleneck link margin across all hops during this routed interval, dB."
+                        },
+                        "MAX_LATENCY_S": {
+                            "type": "number",
+                            "description": "Maximum end-to-end propagation/routing latency during this interval, seconds."
+                        },
+                        "AVAILABLE_PATH_COUNT": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 65535,
+                            "description": "Number of simultaneously valid end-to-end paths during this interval."
+                        },
+                        "HANDOVER_FROM_PATH_ID": {
+                            "type": "string",
+                            "description": "PATH_ID of the immediately preceding routed segment; empty on segment 0."
+                        },
+                        "MAKE_BEFORE_BREAK": {
+                            "type": "boolean",
+                            "description": "True when the transition from HANDOVER_FROM_PATH_ID was make-before-break."
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "ACH": {
                     "type": "object",
                     "description": "Access Chain Analysis request or result.",
@@ -221019,6 +222876,35 @@
                             "items": {
                                 "$ref": "#/definitions/ACHRankedSample"
                             }
+                        },
+                        "RELAY_CONFIG": {
+                            "$ref": "#/definitions/ACHRelayConfig",
+                            "description": "Optional typed configuration for multi-body optical/RF relay evaluation.\nAbsent (`null`) on single-body or legacy `$ACH` records."
+                        },
+                        "INPUT_REFERENCES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/ACHRecordRef"
+                            },
+                            "description": "Typed immutable references to participating `$SIT`, `$EGP`, `$OMM`, `$OEM`,\n`$PPE`, `$CDS`, `$ACW`, `$SNR`, and `$PCE` records."
+                        },
+                        "RELAY_PHASES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/ACHRelayNodePhase"
+                            },
+                            "description": "Typed orbital plane, phasing, and attraction-center definitions for every\nrelay satellite node evaluated in the multi-body design."
+                        },
+                        "SEPARATION_EVIDENCE": {
+                            "$ref": "#/definitions/ACHSeparationEvidence",
+                            "description": "Optional geometric pairwise separation verification evidence for the relay design."
+                        },
+                        "ROUTED_INTERVALS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/ACHRoutedInterval"
+                            },
+                            "description": "Chronologically ordered active routed handover intervals (exact routed times,\nhop sequences, bottleneck margins, latencies, and make-before-break flags)."
                         }
                     },
                     "additionalProperties": false
@@ -239564,6 +241450,78 @@
                     ],
                     "additionalProperties": false
                 },
+                "PPEInputLink": {
+                    "type": "object",
+                    "description": "Immutable content-addressed link to one input record used to build or\nreplay a `$PPE` trajectory or one of its provenance intervals.",
+                    "properties": {
+                        "STANDARD": {
+                            "type": "string",
+                            "description": "Four-character SDS standard code (e.g., `$OEM`, `$OMM`, `$OCM`, `$MLS`,\n`$PCF`, `$EOP`, `$SPW`, `$TDM`, `$PPE`) or upstream artifact type when\nreferencing raw source bytes."
+                        },
+                        "CID": {
+                            "type": "string",
+                            "description": "Immutable CIDv1 (raw codec, sha2-256) of the exact input bytes."
+                        },
+                        "SHA256": {
+                            "type": "string",
+                            "description": "Lowercase 64-hex SHA-256 of the exact input bytes (empty when redundant with CID)."
+                        },
+                        "ROLE": {
+                            "type": "string",
+                            "description": "Role of this input (e.g., `ephemeris`, `anchor`, `observations`, `force_model`, `eop`, `space_weather`)."
+                        },
+                        "RECORD_ID": {
+                            "type": "string",
+                            "description": "Optional stable record identifier within the referenced standard."
+                        }
+                    },
+                    "required": [
+                        "CID"
+                    ],
+                    "additionalProperties": false
+                },
+                "PPEIntervalProvenance": {
+                    "type": "object",
+                    "description": "Typed trajectory source provenance for one UTC interval of a `$PPE` message.\nIntervals should be ordered chronologically by START_TIME and document every\nreconstruction, gap-fill, observation, interpolation, and modeled span.",
+                    "properties": {
+                        "INTERVAL_ID": {
+                            "type": "string",
+                            "description": "Stable identifier for this interval within the `$PPE`."
+                        },
+                        "SOURCE_KIND": {
+                            "$ref": "#/definitions/ppeIntervalSourceKind",
+                            "description": "Classification of how states in this interval were produced."
+                        },
+                        "START_TIME": {
+                            "type": "string",
+                            "description": "Inclusive start epoch of this provenance interval (ISO-8601 UTC)."
+                        },
+                        "STOP_TIME": {
+                            "type": "string",
+                            "description": "Inclusive stop epoch of this provenance interval (ISO-8601 UTC)."
+                        },
+                        "PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Product provenance (`$PVN`) governing this interval's source, originator,\nprovider, license class, and retrieval receipts."
+                        },
+                        "INPUT_LINKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEInputLink"
+                            },
+                            "description": "Immutable content-addressed links to the exact input records used for\nrecord-level replay of this interval."
+                        },
+                        "DESCRIPTION": {
+                            "type": "string",
+                            "description": "Human-readable description of the reconstruction, fill, interpolation, or\npropagation method applied over this interval."
+                        }
+                    },
+                    "required": [
+                        "START_TIME",
+                        "STOP_TIME"
+                    ],
+                    "additionalProperties": false
+                },
                 "PPEBuild": {
                     "type": "object",
                     "description": "The builder of a derived ephemeris and the inputs its records are bound to.\nThe records are a derived convenience: the source they were built from remains\nthe authoritative content, and a reader may ignore them. BUILDER_NAME and\nBUILDER_VERSION identify the published rule that defines RECORD_DIGEST and\nENVIRONMENT_DIGEST; a consumer that cannot reproduce both must not use the records.",
@@ -239817,6 +241775,32 @@
                             "minimum": -2147483648,
                             "maximum": 2147483647,
                             "description": "NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK\nsegment center), as $OEM CENTER_NAIF_ID."
+                        },
+                        "MISSION_ID": {
+                            "type": "string",
+                            "description": "Stable mission identifier matching `$MLS.MISSION_ID` so archived `$PPE`\ntrajectories can be indexed and discovered by mission."
+                        },
+                        "REVISION_ID": {
+                            "type": "string",
+                            "description": "Publisher-assigned revision identifier distinguishing multiple coexisting\narchived revisions for the same mission and object; empty when unversioned."
+                        },
+                        "SUPERSEDES_PPE_CID": {
+                            "type": "string",
+                            "description": "Optional CIDv1 of the prior `$PPE` revision superseded by this record,\nretaining immutable revision lineage across coexisting archive snapshots."
+                        },
+                        "INTERVAL_PROVENANCE": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEIntervalProvenance"
+                            },
+                            "description": "Chronologically ordered typed provenance intervals classifying each\nreconstruction, gap-fill, observation, interpolation, and modeled span."
+                        },
+                        "INPUT_LINKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEInputLink"
+                            },
+                            "description": "Message-level immutable input links for record-level replay."
                         }
                     },
                     "additionalProperties": false
@@ -255111,6 +257095,24 @@
                             "minimum": 0,
                             "maximum": 4294967295,
                             "description": "Catalog number of the first satellite; the others follow it in order."
+                        },
+                        "CENTER_NAME": {
+                            "type": "string",
+                            "description": "Attraction center / central body name (e.g., \"EARTH\", \"MOON\", \"MARS\").\nEmpty defaults to Earth (WGS 84) for compatibility with existing records."
+                        },
+                        "CENTER_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer code of the attraction center (e.g., 399 Earth, 301 Moon,\n499 Mars). 0 means unspecified (default Earth 399)."
+                        },
+                        "BODY_RADIUS_KM": {
+                            "type": "number",
+                            "description": "Equatorial radius of the attraction center in km used when ALTITUDE_KM is\nmeasured above a non-WGS-84 central body (e.g., 1737.4 km for Moon).\n0 means derive from CENTER_NAIF_ID (or WGS 84 when unset)."
+                        },
+                        "GM_KM3_S2": {
+                            "type": "number",
+                            "description": "Gravitational parameter GM of the attraction center in km^3/s^2.\n0 means derive from CENTER_NAIF_ID (or Earth GM when unset)."
                         }
                     },
                     "additionalProperties": false
@@ -275595,6 +277597,42 @@
                                 "$ref": "#/definitions/MLSMilestone"
                             },
                             "description": "The milestones, in EPOCH order."
+                        },
+                        "OBJECT_NAME": {
+                            "type": "string",
+                            "description": "Name of the space object whose trajectory PPE_CID carries (for cold\nmission/archive discovery without fetching raw $PPE bytes)."
+                        },
+                        "OBJECT_ID": {
+                            "type": "string",
+                            "description": "Catalog or international designator object ID of the trajectory target\n(e.g. \"2026-069A\"), matching $CAT.OBJECT_ID / $SCNReference.OBJECT_ID."
+                        },
+                        "OBJECT_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer body code of the trajectory target (e.g. -1024), matching\n$PPE.OBJECT_NAIF_ID; 0 when unset."
+                        },
+                        "CENTER_NAIF_ID": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "NAIF integer body code of the trajectory center body (e.g. 399 Earth,\n301 Moon), matching $PPE.CENTER_NAIF_ID; 0 when unset."
+                        },
+                        "TRAJECTORY_START_EPOCH": {
+                            "type": "string",
+                            "description": "Inclusive UTC ISO-8601 start bound of the trajectory named by PPE_CID,\nfor cold mission discovery and time-span indexing."
+                        },
+                        "TRAJECTORY_STOP_EPOCH": {
+                            "type": "string",
+                            "description": "Inclusive UTC ISO-8601 stop bound of the trajectory named by PPE_CID,\nfor cold mission discovery and time-span indexing."
+                        },
+                        "REVISION_ID": {
+                            "type": "string",
+                            "description": "Publisher-assigned revision identifier distinguishing coexisting archived\nrevisions of the same MISSION_ID; empty when unversioned."
+                        },
+                        "SUPERSEDES_MLS_CID": {
+                            "type": "string",
+                            "description": "Optional CIDv1 of the prior $MLS revision superseded by this record,\nforming an immutable revision chain across archived publications."
                         }
                     },
                     "required": [
@@ -291856,6 +293894,14 @@
                             "minimum": -2147483648,
                             "maximum": 2147483647,
                             "description": "NAIF integer code of the encounter target. Zero means no encounter\ntarget selected. This does not change the trajectory's central body."
+                        },
+                        "CONSTELLATION_DESIGN_CID": {
+                            "type": "string",
+                            "description": "CIDv1 of the exact `$CDS` constellation design record governing this\nreference or constellation group (keeps `$SCN` strictly reference-based)."
+                        },
+                        "ACCESS_CHAIN_CID": {
+                            "type": "string",
+                            "description": "CIDv1 of the exact `$ACH` multi-body access chain / optical relay result\nrecord governing this reference or relay network (keeps `$SCN` replayable\nwithout duplicating relay evidence)."
                         }
                     },
                     "additionalProperties": false
@@ -307795,6 +309841,10 @@
                         "SEPARATION_MILESTONE_ID": {
                             "type": "string",
                             "description": "ID of the $MLS milestone at which the part leaves its parent. Empty when it never does or no milestone is stated."
+                        },
+                        "ACTIVATION_MILESTONE_ID": {
+                            "type": "string",
+                            "description": "ID of the $MLS milestone at which a deployable assembly part activates or\ndeploys (for example, drogue or main recovery parachutes deploying prior\nto release at SEPARATION_MILESTONE_ID). Empty for ordinary parts present\nfrom launch or when no activation milestone is stated."
                         }
                     },
                     "required": [
@@ -315069,6 +317119,17 @@
                         "TOLERANCE_NOT_HELD"
                     ]
                 },
+                "ppeIntervalSourceKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "RECONSTRUCTION",
+                        "GAP_FILL",
+                        "OBSERVATION",
+                        "INTERPOLATION",
+                        "MODELED"
+                    ]
+                },
                 "covarianceCalibration": {
                     "type": "string",
                     "enum": [
@@ -317405,6 +319466,78 @@
                     ],
                     "additionalProperties": false
                 },
+                "PPEInputLink": {
+                    "type": "object",
+                    "description": "Immutable content-addressed link to one input record used to build or\nreplay a `$PPE` trajectory or one of its provenance intervals.",
+                    "properties": {
+                        "STANDARD": {
+                            "type": "string",
+                            "description": "Four-character SDS standard code (e.g., `$OEM`, `$OMM`, `$OCM`, `$MLS`,\n`$PCF`, `$EOP`, `$SPW`, `$TDM`, `$PPE`) or upstream artifact type when\nreferencing raw source bytes."
+                        },
+                        "CID": {
+                            "type": "string",
+                            "description": "Immutable CIDv1 (raw codec, sha2-256) of the exact input bytes."
+                        },
+                        "SHA256": {
+                            "type": "string",
+                            "description": "Lowercase 64-hex SHA-256 of the exact input bytes (empty when redundant with CID)."
+                        },
+                        "ROLE": {
+                            "type": "string",
+                            "description": "Role of this input (e.g., `ephemeris`, `anchor`, `observations`, `force_model`, `eop`, `space_weather`)."
+                        },
+                        "RECORD_ID": {
+                            "type": "string",
+                            "description": "Optional stable record identifier within the referenced standard."
+                        }
+                    },
+                    "required": [
+                        "CID"
+                    ],
+                    "additionalProperties": false
+                },
+                "PPEIntervalProvenance": {
+                    "type": "object",
+                    "description": "Typed trajectory source provenance for one UTC interval of a `$PPE` message.\nIntervals should be ordered chronologically by START_TIME and document every\nreconstruction, gap-fill, observation, interpolation, and modeled span.",
+                    "properties": {
+                        "INTERVAL_ID": {
+                            "type": "string",
+                            "description": "Stable identifier for this interval within the `$PPE`."
+                        },
+                        "SOURCE_KIND": {
+                            "$ref": "#/definitions/ppeIntervalSourceKind",
+                            "description": "Classification of how states in this interval were produced."
+                        },
+                        "START_TIME": {
+                            "type": "string",
+                            "description": "Inclusive start epoch of this provenance interval (ISO-8601 UTC)."
+                        },
+                        "STOP_TIME": {
+                            "type": "string",
+                            "description": "Inclusive stop epoch of this provenance interval (ISO-8601 UTC)."
+                        },
+                        "PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Product provenance (`$PVN`) governing this interval's source, originator,\nprovider, license class, and retrieval receipts."
+                        },
+                        "INPUT_LINKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEInputLink"
+                            },
+                            "description": "Immutable content-addressed links to the exact input records used for\nrecord-level replay of this interval."
+                        },
+                        "DESCRIPTION": {
+                            "type": "string",
+                            "description": "Human-readable description of the reconstruction, fill, interpolation, or\npropagation method applied over this interval."
+                        }
+                    },
+                    "required": [
+                        "START_TIME",
+                        "STOP_TIME"
+                    ],
+                    "additionalProperties": false
+                },
                 "PPEBuild": {
                     "type": "object",
                     "description": "The builder of a derived ephemeris and the inputs its records are bound to.\nThe records are a derived convenience: the source they were built from remains\nthe authoritative content, and a reader may ignore them. BUILDER_NAME and\nBUILDER_VERSION identify the published rule that defines RECORD_DIGEST and\nENVIRONMENT_DIGEST; a consumer that cannot reproduce both must not use the records.",
@@ -317658,6 +319791,32 @@
                             "minimum": -2147483648,
                             "maximum": 2147483647,
                             "description": "NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK\nsegment center), as $OEM CENTER_NAIF_ID."
+                        },
+                        "MISSION_ID": {
+                            "type": "string",
+                            "description": "Stable mission identifier matching `$MLS.MISSION_ID` so archived `$PPE`\ntrajectories can be indexed and discovered by mission."
+                        },
+                        "REVISION_ID": {
+                            "type": "string",
+                            "description": "Publisher-assigned revision identifier distinguishing multiple coexisting\narchived revisions for the same mission and object; empty when unversioned."
+                        },
+                        "SUPERSEDES_PPE_CID": {
+                            "type": "string",
+                            "description": "Optional CIDv1 of the prior `$PPE` revision superseded by this record,\nretaining immutable revision lineage across coexisting archive snapshots."
+                        },
+                        "INTERVAL_PROVENANCE": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEIntervalProvenance"
+                            },
+                            "description": "Chronologically ordered typed provenance intervals classifying each\nreconstruction, gap-fill, observation, interpolation, and modeled span."
+                        },
+                        "INPUT_LINKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEInputLink"
+                            },
+                            "description": "Message-level immutable input links for record-level replay."
                         }
                     },
                     "additionalProperties": false
@@ -333339,6 +335498,17 @@
                         "TOLERANCE_NOT_HELD"
                     ]
                 },
+                "ppeIntervalSourceKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "RECONSTRUCTION",
+                        "GAP_FILL",
+                        "OBSERVATION",
+                        "INTERPOLATION",
+                        "MODELED"
+                    ]
+                },
                 "meanElementSource": {
                     "type": "string",
                     "enum": [
@@ -335734,6 +337904,78 @@
                     ],
                     "additionalProperties": false
                 },
+                "PPEInputLink": {
+                    "type": "object",
+                    "description": "Immutable content-addressed link to one input record used to build or\nreplay a `$PPE` trajectory or one of its provenance intervals.",
+                    "properties": {
+                        "STANDARD": {
+                            "type": "string",
+                            "description": "Four-character SDS standard code (e.g., `$OEM`, `$OMM`, `$OCM`, `$MLS`,\n`$PCF`, `$EOP`, `$SPW`, `$TDM`, `$PPE`) or upstream artifact type when\nreferencing raw source bytes."
+                        },
+                        "CID": {
+                            "type": "string",
+                            "description": "Immutable CIDv1 (raw codec, sha2-256) of the exact input bytes."
+                        },
+                        "SHA256": {
+                            "type": "string",
+                            "description": "Lowercase 64-hex SHA-256 of the exact input bytes (empty when redundant with CID)."
+                        },
+                        "ROLE": {
+                            "type": "string",
+                            "description": "Role of this input (e.g., `ephemeris`, `anchor`, `observations`, `force_model`, `eop`, `space_weather`)."
+                        },
+                        "RECORD_ID": {
+                            "type": "string",
+                            "description": "Optional stable record identifier within the referenced standard."
+                        }
+                    },
+                    "required": [
+                        "CID"
+                    ],
+                    "additionalProperties": false
+                },
+                "PPEIntervalProvenance": {
+                    "type": "object",
+                    "description": "Typed trajectory source provenance for one UTC interval of a `$PPE` message.\nIntervals should be ordered chronologically by START_TIME and document every\nreconstruction, gap-fill, observation, interpolation, and modeled span.",
+                    "properties": {
+                        "INTERVAL_ID": {
+                            "type": "string",
+                            "description": "Stable identifier for this interval within the `$PPE`."
+                        },
+                        "SOURCE_KIND": {
+                            "$ref": "#/definitions/ppeIntervalSourceKind",
+                            "description": "Classification of how states in this interval were produced."
+                        },
+                        "START_TIME": {
+                            "type": "string",
+                            "description": "Inclusive start epoch of this provenance interval (ISO-8601 UTC)."
+                        },
+                        "STOP_TIME": {
+                            "type": "string",
+                            "description": "Inclusive stop epoch of this provenance interval (ISO-8601 UTC)."
+                        },
+                        "PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Product provenance (`$PVN`) governing this interval's source, originator,\nprovider, license class, and retrieval receipts."
+                        },
+                        "INPUT_LINKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEInputLink"
+                            },
+                            "description": "Immutable content-addressed links to the exact input records used for\nrecord-level replay of this interval."
+                        },
+                        "DESCRIPTION": {
+                            "type": "string",
+                            "description": "Human-readable description of the reconstruction, fill, interpolation, or\npropagation method applied over this interval."
+                        }
+                    },
+                    "required": [
+                        "START_TIME",
+                        "STOP_TIME"
+                    ],
+                    "additionalProperties": false
+                },
                 "PPEBuild": {
                     "type": "object",
                     "description": "The builder of a derived ephemeris and the inputs its records are bound to.\nThe records are a derived convenience: the source they were built from remains\nthe authoritative content, and a reader may ignore them. BUILDER_NAME and\nBUILDER_VERSION identify the published rule that defines RECORD_DIGEST and\nENVIRONMENT_DIGEST; a consumer that cannot reproduce both must not use the records.",
@@ -335987,6 +338229,32 @@
                             "minimum": -2147483648,
                             "maximum": 2147483647,
                             "description": "NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK\nsegment center), as $OEM CENTER_NAIF_ID."
+                        },
+                        "MISSION_ID": {
+                            "type": "string",
+                            "description": "Stable mission identifier matching `$MLS.MISSION_ID` so archived `$PPE`\ntrajectories can be indexed and discovered by mission."
+                        },
+                        "REVISION_ID": {
+                            "type": "string",
+                            "description": "Publisher-assigned revision identifier distinguishing multiple coexisting\narchived revisions for the same mission and object; empty when unversioned."
+                        },
+                        "SUPERSEDES_PPE_CID": {
+                            "type": "string",
+                            "description": "Optional CIDv1 of the prior `$PPE` revision superseded by this record,\nretaining immutable revision lineage across coexisting archive snapshots."
+                        },
+                        "INTERVAL_PROVENANCE": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEIntervalProvenance"
+                            },
+                            "description": "Chronologically ordered typed provenance intervals classifying each\nreconstruction, gap-fill, observation, interpolation, and modeled span."
+                        },
+                        "INPUT_LINKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEInputLink"
+                            },
+                            "description": "Message-level immutable input links for record-level replay."
                         }
                     },
                     "additionalProperties": false
@@ -348327,6 +350595,14 @@
                             "minimum": -2147483648,
                             "maximum": 2147483647,
                             "description": "NAIF integer code of the encounter target. Zero means no encounter\ntarget selected. This does not change the trajectory's central body."
+                        },
+                        "CONSTELLATION_DESIGN_CID": {
+                            "type": "string",
+                            "description": "CIDv1 of the exact `$CDS` constellation design record governing this\nreference or constellation group (keeps `$SCN` strictly reference-based)."
+                        },
+                        "ACCESS_CHAIN_CID": {
+                            "type": "string",
+                            "description": "CIDv1 of the exact `$ACH` multi-body access chain / optical relay result\nrecord governing this reference or relay network (keeps `$SCN` replayable\nwithout duplicating relay evidence)."
                         }
                     },
                     "additionalProperties": false
@@ -353768,6 +356044,14 @@
                             "minimum": -2147483648,
                             "maximum": 2147483647,
                             "description": "NAIF integer code of the encounter target. Zero means no encounter\ntarget selected. This does not change the trajectory's central body."
+                        },
+                        "CONSTELLATION_DESIGN_CID": {
+                            "type": "string",
+                            "description": "CIDv1 of the exact `$CDS` constellation design record governing this\nreference or constellation group (keeps `$SCN` strictly reference-based)."
+                        },
+                        "ACCESS_CHAIN_CID": {
+                            "type": "string",
+                            "description": "CIDv1 of the exact `$ACH` multi-body access chain / optical relay result\nrecord governing this reference or relay network (keeps `$SCN` replayable\nwithout duplicating relay evidence)."
                         }
                     },
                     "additionalProperties": false
@@ -382249,6 +384533,17 @@
                         "TOLERANCE_NOT_HELD"
                     ]
                 },
+                "ppeIntervalSourceKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "RECONSTRUCTION",
+                        "GAP_FILL",
+                        "OBSERVATION",
+                        "INTERPOLATION",
+                        "MODELED"
+                    ]
+                },
                 "maneuverStatus": {
                     "type": "string",
                     "enum": [
@@ -383959,6 +386254,78 @@
                     ],
                     "additionalProperties": false
                 },
+                "PPEInputLink": {
+                    "type": "object",
+                    "description": "Immutable content-addressed link to one input record used to build or\nreplay a `$PPE` trajectory or one of its provenance intervals.",
+                    "properties": {
+                        "STANDARD": {
+                            "type": "string",
+                            "description": "Four-character SDS standard code (e.g., `$OEM`, `$OMM`, `$OCM`, `$MLS`,\n`$PCF`, `$EOP`, `$SPW`, `$TDM`, `$PPE`) or upstream artifact type when\nreferencing raw source bytes."
+                        },
+                        "CID": {
+                            "type": "string",
+                            "description": "Immutable CIDv1 (raw codec, sha2-256) of the exact input bytes."
+                        },
+                        "SHA256": {
+                            "type": "string",
+                            "description": "Lowercase 64-hex SHA-256 of the exact input bytes (empty when redundant with CID)."
+                        },
+                        "ROLE": {
+                            "type": "string",
+                            "description": "Role of this input (e.g., `ephemeris`, `anchor`, `observations`, `force_model`, `eop`, `space_weather`)."
+                        },
+                        "RECORD_ID": {
+                            "type": "string",
+                            "description": "Optional stable record identifier within the referenced standard."
+                        }
+                    },
+                    "required": [
+                        "CID"
+                    ],
+                    "additionalProperties": false
+                },
+                "PPEIntervalProvenance": {
+                    "type": "object",
+                    "description": "Typed trajectory source provenance for one UTC interval of a `$PPE` message.\nIntervals should be ordered chronologically by START_TIME and document every\nreconstruction, gap-fill, observation, interpolation, and modeled span.",
+                    "properties": {
+                        "INTERVAL_ID": {
+                            "type": "string",
+                            "description": "Stable identifier for this interval within the `$PPE`."
+                        },
+                        "SOURCE_KIND": {
+                            "$ref": "#/definitions/ppeIntervalSourceKind",
+                            "description": "Classification of how states in this interval were produced."
+                        },
+                        "START_TIME": {
+                            "type": "string",
+                            "description": "Inclusive start epoch of this provenance interval (ISO-8601 UTC)."
+                        },
+                        "STOP_TIME": {
+                            "type": "string",
+                            "description": "Inclusive stop epoch of this provenance interval (ISO-8601 UTC)."
+                        },
+                        "PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Product provenance (`$PVN`) governing this interval's source, originator,\nprovider, license class, and retrieval receipts."
+                        },
+                        "INPUT_LINKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEInputLink"
+                            },
+                            "description": "Immutable content-addressed links to the exact input records used for\nrecord-level replay of this interval."
+                        },
+                        "DESCRIPTION": {
+                            "type": "string",
+                            "description": "Human-readable description of the reconstruction, fill, interpolation, or\npropagation method applied over this interval."
+                        }
+                    },
+                    "required": [
+                        "START_TIME",
+                        "STOP_TIME"
+                    ],
+                    "additionalProperties": false
+                },
                 "PPEBuild": {
                     "type": "object",
                     "description": "The builder of a derived ephemeris and the inputs its records are bound to.\nThe records are a derived convenience: the source they were built from remains\nthe authoritative content, and a reader may ignore them. BUILDER_NAME and\nBUILDER_VERSION identify the published rule that defines RECORD_DIGEST and\nENVIRONMENT_DIGEST; a consumer that cannot reproduce both must not use the records.",
@@ -384212,6 +386579,32 @@
                             "minimum": -2147483648,
                             "maximum": 2147483647,
                             "description": "NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK\nsegment center), as $OEM CENTER_NAIF_ID."
+                        },
+                        "MISSION_ID": {
+                            "type": "string",
+                            "description": "Stable mission identifier matching `$MLS.MISSION_ID` so archived `$PPE`\ntrajectories can be indexed and discovered by mission."
+                        },
+                        "REVISION_ID": {
+                            "type": "string",
+                            "description": "Publisher-assigned revision identifier distinguishing multiple coexisting\narchived revisions for the same mission and object; empty when unversioned."
+                        },
+                        "SUPERSEDES_PPE_CID": {
+                            "type": "string",
+                            "description": "Optional CIDv1 of the prior `$PPE` revision superseded by this record,\nretaining immutable revision lineage across coexisting archive snapshots."
+                        },
+                        "INTERVAL_PROVENANCE": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEIntervalProvenance"
+                            },
+                            "description": "Chronologically ordered typed provenance intervals classifying each\nreconstruction, gap-fill, observation, interpolation, and modeled span."
+                        },
+                        "INPUT_LINKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEInputLink"
+                            },
+                            "description": "Message-level immutable input links for record-level replay."
                         }
                     },
                     "additionalProperties": false
@@ -398061,6 +400454,10 @@
                         "SEPARATION_MILESTONE_ID": {
                             "type": "string",
                             "description": "ID of the $MLS milestone at which the part leaves its parent. Empty when it never does or no milestone is stated."
+                        },
+                        "ACTIVATION_MILESTONE_ID": {
+                            "type": "string",
+                            "description": "ID of the $MLS milestone at which a deployable assembly part activates or\ndeploys (for example, drogue or main recovery parachutes deploying prior\nto release at SEPARATION_MILESTONE_ID). Empty for ordinary parts present\nfrom launch or when no activation milestone is stated."
                         }
                     },
                     "required": [
@@ -406242,6 +408639,17 @@
                         "TOLERANCE_NOT_HELD"
                     ]
                 },
+                "ppeIntervalSourceKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "RECONSTRUCTION",
+                        "GAP_FILL",
+                        "OBSERVATION",
+                        "INTERPOLATION",
+                        "MODELED"
+                    ]
+                },
                 "ncdContainerFormat": {
                     "type": "string",
                     "enum": [
@@ -409511,6 +411919,78 @@
                     ],
                     "additionalProperties": false
                 },
+                "PPEInputLink": {
+                    "type": "object",
+                    "description": "Immutable content-addressed link to one input record used to build or\nreplay a `$PPE` trajectory or one of its provenance intervals.",
+                    "properties": {
+                        "STANDARD": {
+                            "type": "string",
+                            "description": "Four-character SDS standard code (e.g., `$OEM`, `$OMM`, `$OCM`, `$MLS`,\n`$PCF`, `$EOP`, `$SPW`, `$TDM`, `$PPE`) or upstream artifact type when\nreferencing raw source bytes."
+                        },
+                        "CID": {
+                            "type": "string",
+                            "description": "Immutable CIDv1 (raw codec, sha2-256) of the exact input bytes."
+                        },
+                        "SHA256": {
+                            "type": "string",
+                            "description": "Lowercase 64-hex SHA-256 of the exact input bytes (empty when redundant with CID)."
+                        },
+                        "ROLE": {
+                            "type": "string",
+                            "description": "Role of this input (e.g., `ephemeris`, `anchor`, `observations`, `force_model`, `eop`, `space_weather`)."
+                        },
+                        "RECORD_ID": {
+                            "type": "string",
+                            "description": "Optional stable record identifier within the referenced standard."
+                        }
+                    },
+                    "required": [
+                        "CID"
+                    ],
+                    "additionalProperties": false
+                },
+                "PPEIntervalProvenance": {
+                    "type": "object",
+                    "description": "Typed trajectory source provenance for one UTC interval of a `$PPE` message.\nIntervals should be ordered chronologically by START_TIME and document every\nreconstruction, gap-fill, observation, interpolation, and modeled span.",
+                    "properties": {
+                        "INTERVAL_ID": {
+                            "type": "string",
+                            "description": "Stable identifier for this interval within the `$PPE`."
+                        },
+                        "SOURCE_KIND": {
+                            "$ref": "#/definitions/ppeIntervalSourceKind",
+                            "description": "Classification of how states in this interval were produced."
+                        },
+                        "START_TIME": {
+                            "type": "string",
+                            "description": "Inclusive start epoch of this provenance interval (ISO-8601 UTC)."
+                        },
+                        "STOP_TIME": {
+                            "type": "string",
+                            "description": "Inclusive stop epoch of this provenance interval (ISO-8601 UTC)."
+                        },
+                        "PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Product provenance (`$PVN`) governing this interval's source, originator,\nprovider, license class, and retrieval receipts."
+                        },
+                        "INPUT_LINKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEInputLink"
+                            },
+                            "description": "Immutable content-addressed links to the exact input records used for\nrecord-level replay of this interval."
+                        },
+                        "DESCRIPTION": {
+                            "type": "string",
+                            "description": "Human-readable description of the reconstruction, fill, interpolation, or\npropagation method applied over this interval."
+                        }
+                    },
+                    "required": [
+                        "START_TIME",
+                        "STOP_TIME"
+                    ],
+                    "additionalProperties": false
+                },
                 "PPEBuild": {
                     "type": "object",
                     "description": "The builder of a derived ephemeris and the inputs its records are bound to.\nThe records are a derived convenience: the source they were built from remains\nthe authoritative content, and a reader may ignore them. BUILDER_NAME and\nBUILDER_VERSION identify the published rule that defines RECORD_DIGEST and\nENVIRONMENT_DIGEST; a consumer that cannot reproduce both must not use the records.",
@@ -409764,6 +412244,32 @@
                             "minimum": -2147483648,
                             "maximum": 2147483647,
                             "description": "NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK\nsegment center), as $OEM CENTER_NAIF_ID."
+                        },
+                        "MISSION_ID": {
+                            "type": "string",
+                            "description": "Stable mission identifier matching `$MLS.MISSION_ID` so archived `$PPE`\ntrajectories can be indexed and discovered by mission."
+                        },
+                        "REVISION_ID": {
+                            "type": "string",
+                            "description": "Publisher-assigned revision identifier distinguishing multiple coexisting\narchived revisions for the same mission and object; empty when unversioned."
+                        },
+                        "SUPERSEDES_PPE_CID": {
+                            "type": "string",
+                            "description": "Optional CIDv1 of the prior `$PPE` revision superseded by this record,\nretaining immutable revision lineage across coexisting archive snapshots."
+                        },
+                        "INTERVAL_PROVENANCE": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEIntervalProvenance"
+                            },
+                            "description": "Chronologically ordered typed provenance intervals classifying each\nreconstruction, gap-fill, observation, interpolation, and modeled span."
+                        },
+                        "INPUT_LINKS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PPEInputLink"
+                            },
+                            "description": "Message-level immutable input links for record-level replay."
                         }
                     },
                     "additionalProperties": false

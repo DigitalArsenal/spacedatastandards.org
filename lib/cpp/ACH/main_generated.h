@@ -28,6 +28,21 @@ struct ACHPathResultBuilder;
 struct ACHRankedSample;
 struct ACHRankedSampleBuilder;
 
+struct ACHRelayConfig;
+struct ACHRelayConfigBuilder;
+
+struct ACHRecordRef;
+struct ACHRecordRefBuilder;
+
+struct ACHRelayNodePhase;
+struct ACHRelayNodePhaseBuilder;
+
+struct ACHSeparationEvidence;
+struct ACHSeparationEvidenceBuilder;
+
+struct ACHRoutedInterval;
+struct ACHRoutedIntervalBuilder;
+
 struct ACH;
 struct ACHBuilder;
 
@@ -690,6 +705,975 @@ inline ::flatbuffers::Offset<ACHRankedSample> CreateACHRankedSampleDirect(
       AVAILABLE_PATH_COUNT);
 }
 
+/// Typed configuration governing a multi-body optical or RF relay access chain
+/// evaluation so the result is self-describing and replayable without JSON.
+struct ACHRelayConfig FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef ACHRelayConfigBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_EPOCH_UTC = 4,
+    VT_STEP_SECONDS = 6,
+    VT_WAVELENGTH_NM = 8,
+    VT_MIN_ELEVATION_DEG = 10,
+    VT_MAX_SLANT_RANGE_KM = 12,
+    VT_MIN_MARGIN_DB = 14,
+    VT_MIN_SEPARATION_KM = 16,
+    VT_MIN_SEPARATION_DEG = 18,
+    VT_OCCULTING_BODY_NAIF_IDS = 20,
+    VT_OPTICAL_ONLY = 22,
+    VT_MAKE_BEFORE_BREAK = 24
+  };
+  /// ISO-8601 UTC epoch anchor for STUDY_START_S, STUDY_END_S, and interval times.
+  const ::flatbuffers::String *EPOCH_UTC() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_EPOCH_UTC);
+  }
+  /// Sampling step size used for coarse search before root refinement, seconds.
+  double STEP_SECONDS() const {
+    return GetField<double>(VT_STEP_SECONDS, 0.0);
+  }
+  /// Optical carrier wavelength in nanometers (e.g., 1550.0); 0 when non-optical or unset.
+  double WAVELENGTH_NM() const {
+    return GetField<double>(VT_WAVELENGTH_NM, 0.0);
+  }
+  /// Minimum surface horizon elevation mask in degrees.
+  double MIN_ELEVATION_DEG() const {
+    return GetField<double>(VT_MIN_ELEVATION_DEG, 0.0);
+  }
+  /// Maximum permitted single-hop slant range in km; 0 when unconstrained.
+  double MAX_SLANT_RANGE_KM() const {
+    return GetField<double>(VT_MAX_SLANT_RANGE_KM, 0.0);
+  }
+  /// Minimum required link margin in dB for an interval to qualify as usable.
+  double MIN_MARGIN_DB() const {
+    return GetField<double>(VT_MIN_MARGIN_DB, 0.0);
+  }
+  /// Minimum required 3D pairwise inter-satellite separation in km; 0 when unchecked.
+  double MIN_SEPARATION_KM() const {
+    return GetField<double>(VT_MIN_SEPARATION_KM, 0.0);
+  }
+  /// Minimum required angular pairwise separation in degrees; 0 when unchecked.
+  double MIN_SEPARATION_DEG() const {
+    return GetField<double>(VT_MIN_SEPARATION_DEG, 0.0);
+  }
+  /// NAIF integer body codes checked for line-of-sight occultation (e.g., [301, 399]).
+  const ::flatbuffers::Vector<int32_t> *OCCULTING_BODY_NAIF_IDS() const {
+    return GetPointer<const ::flatbuffers::Vector<int32_t> *>(VT_OCCULTING_BODY_NAIF_IDS);
+  }
+  /// True when every hop in the chain is evaluated as an optical laser link.
+  bool OPTICAL_ONLY() const {
+    return GetField<uint8_t>(VT_OPTICAL_ONLY, 0) != 0;
+  }
+  /// True when handover scheduling requires make-before-break overlap.
+  bool MAKE_BEFORE_BREAK() const {
+    return GetField<uint8_t>(VT_MAKE_BEFORE_BREAK, 0) != 0;
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_EPOCH_UTC) &&
+           verifier.VerifyString(EPOCH_UTC()) &&
+           VerifyField<double>(verifier, VT_STEP_SECONDS, 8) &&
+           VerifyField<double>(verifier, VT_WAVELENGTH_NM, 8) &&
+           VerifyField<double>(verifier, VT_MIN_ELEVATION_DEG, 8) &&
+           VerifyField<double>(verifier, VT_MAX_SLANT_RANGE_KM, 8) &&
+           VerifyField<double>(verifier, VT_MIN_MARGIN_DB, 8) &&
+           VerifyField<double>(verifier, VT_MIN_SEPARATION_KM, 8) &&
+           VerifyField<double>(verifier, VT_MIN_SEPARATION_DEG, 8) &&
+           VerifyOffset(verifier, VT_OCCULTING_BODY_NAIF_IDS) &&
+           verifier.VerifyVector(OCCULTING_BODY_NAIF_IDS()) &&
+           VerifyField<uint8_t>(verifier, VT_OPTICAL_ONLY, 1) &&
+           VerifyField<uint8_t>(verifier, VT_MAKE_BEFORE_BREAK, 1) &&
+           verifier.EndTable();
+  }
+};
+
+struct ACHRelayConfigBuilder {
+  typedef ACHRelayConfig Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_EPOCH_UTC(::flatbuffers::Offset<::flatbuffers::String> EPOCH_UTC) {
+    fbb_.AddOffset(ACHRelayConfig::VT_EPOCH_UTC, EPOCH_UTC);
+  }
+  void add_STEP_SECONDS(double STEP_SECONDS) {
+    fbb_.AddElement<double>(ACHRelayConfig::VT_STEP_SECONDS, STEP_SECONDS, 0.0);
+  }
+  void add_WAVELENGTH_NM(double WAVELENGTH_NM) {
+    fbb_.AddElement<double>(ACHRelayConfig::VT_WAVELENGTH_NM, WAVELENGTH_NM, 0.0);
+  }
+  void add_MIN_ELEVATION_DEG(double MIN_ELEVATION_DEG) {
+    fbb_.AddElement<double>(ACHRelayConfig::VT_MIN_ELEVATION_DEG, MIN_ELEVATION_DEG, 0.0);
+  }
+  void add_MAX_SLANT_RANGE_KM(double MAX_SLANT_RANGE_KM) {
+    fbb_.AddElement<double>(ACHRelayConfig::VT_MAX_SLANT_RANGE_KM, MAX_SLANT_RANGE_KM, 0.0);
+  }
+  void add_MIN_MARGIN_DB(double MIN_MARGIN_DB) {
+    fbb_.AddElement<double>(ACHRelayConfig::VT_MIN_MARGIN_DB, MIN_MARGIN_DB, 0.0);
+  }
+  void add_MIN_SEPARATION_KM(double MIN_SEPARATION_KM) {
+    fbb_.AddElement<double>(ACHRelayConfig::VT_MIN_SEPARATION_KM, MIN_SEPARATION_KM, 0.0);
+  }
+  void add_MIN_SEPARATION_DEG(double MIN_SEPARATION_DEG) {
+    fbb_.AddElement<double>(ACHRelayConfig::VT_MIN_SEPARATION_DEG, MIN_SEPARATION_DEG, 0.0);
+  }
+  void add_OCCULTING_BODY_NAIF_IDS(::flatbuffers::Offset<::flatbuffers::Vector<int32_t>> OCCULTING_BODY_NAIF_IDS) {
+    fbb_.AddOffset(ACHRelayConfig::VT_OCCULTING_BODY_NAIF_IDS, OCCULTING_BODY_NAIF_IDS);
+  }
+  void add_OPTICAL_ONLY(bool OPTICAL_ONLY) {
+    fbb_.AddElement<uint8_t>(ACHRelayConfig::VT_OPTICAL_ONLY, static_cast<uint8_t>(OPTICAL_ONLY), 0);
+  }
+  void add_MAKE_BEFORE_BREAK(bool MAKE_BEFORE_BREAK) {
+    fbb_.AddElement<uint8_t>(ACHRelayConfig::VT_MAKE_BEFORE_BREAK, static_cast<uint8_t>(MAKE_BEFORE_BREAK), 0);
+  }
+  explicit ACHRelayConfigBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<ACHRelayConfig> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<ACHRelayConfig>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<ACHRelayConfig> CreateACHRelayConfig(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> EPOCH_UTC = 0,
+    double STEP_SECONDS = 0.0,
+    double WAVELENGTH_NM = 0.0,
+    double MIN_ELEVATION_DEG = 0.0,
+    double MAX_SLANT_RANGE_KM = 0.0,
+    double MIN_MARGIN_DB = 0.0,
+    double MIN_SEPARATION_KM = 0.0,
+    double MIN_SEPARATION_DEG = 0.0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<int32_t>> OCCULTING_BODY_NAIF_IDS = 0,
+    bool OPTICAL_ONLY = false,
+    bool MAKE_BEFORE_BREAK = false) {
+  ACHRelayConfigBuilder builder_(_fbb);
+  builder_.add_MIN_SEPARATION_DEG(MIN_SEPARATION_DEG);
+  builder_.add_MIN_SEPARATION_KM(MIN_SEPARATION_KM);
+  builder_.add_MIN_MARGIN_DB(MIN_MARGIN_DB);
+  builder_.add_MAX_SLANT_RANGE_KM(MAX_SLANT_RANGE_KM);
+  builder_.add_MIN_ELEVATION_DEG(MIN_ELEVATION_DEG);
+  builder_.add_WAVELENGTH_NM(WAVELENGTH_NM);
+  builder_.add_STEP_SECONDS(STEP_SECONDS);
+  builder_.add_OCCULTING_BODY_NAIF_IDS(OCCULTING_BODY_NAIF_IDS);
+  builder_.add_EPOCH_UTC(EPOCH_UTC);
+  builder_.add_MAKE_BEFORE_BREAK(MAKE_BEFORE_BREAK);
+  builder_.add_OPTICAL_ONLY(OPTICAL_ONLY);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<ACHRelayConfig> CreateACHRelayConfigDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *EPOCH_UTC = nullptr,
+    double STEP_SECONDS = 0.0,
+    double WAVELENGTH_NM = 0.0,
+    double MIN_ELEVATION_DEG = 0.0,
+    double MAX_SLANT_RANGE_KM = 0.0,
+    double MIN_MARGIN_DB = 0.0,
+    double MIN_SEPARATION_KM = 0.0,
+    double MIN_SEPARATION_DEG = 0.0,
+    const std::vector<int32_t> *OCCULTING_BODY_NAIF_IDS = nullptr,
+    bool OPTICAL_ONLY = false,
+    bool MAKE_BEFORE_BREAK = false) {
+  auto EPOCH_UTC__ = EPOCH_UTC ? _fbb.CreateString(EPOCH_UTC) : 0;
+  auto OCCULTING_BODY_NAIF_IDS__ = OCCULTING_BODY_NAIF_IDS ? _fbb.CreateVector<int32_t>(*OCCULTING_BODY_NAIF_IDS) : 0;
+  return CreateACHRelayConfig(
+      _fbb,
+      EPOCH_UTC__,
+      STEP_SECONDS,
+      WAVELENGTH_NM,
+      MIN_ELEVATION_DEG,
+      MAX_SLANT_RANGE_KM,
+      MIN_MARGIN_DB,
+      MIN_SEPARATION_KM,
+      MIN_SEPARATION_DEG,
+      OCCULTING_BODY_NAIF_IDS__,
+      OPTICAL_ONLY,
+      MAKE_BEFORE_BREAK);
+}
+
+/// Typed reference to an SDS domain record participating in a multi-body relay
+/// design or access chain without duplicating its payload.
+struct ACHRecordRef FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef ACHRecordRefBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_ROLE = 4,
+    VT_STANDARD = 6,
+    VT_REFERENCE_ID = 8,
+    VT_RECORD_ID = 10,
+    VT_CID = 12,
+    VT_BODY_NAIF_ID = 14
+  };
+  /// Role in the relay chain (e.g., `source_site`, `destination_site`,
+  /// `lunar_constellation`, `geo_constellation`, `ephemeris`, `design`, `hop_access`, `link_budget`).
+  const ::flatbuffers::String *ROLE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ROLE);
+  }
+  /// Four-character SDS standard code (`$SIT`, `$EGP`, `$OMM`, `$OEM`, `$PPE`, `$CDS`, `$ACW`, `$SNR`, `$PCE`).
+  const ::flatbuffers::String *STANDARD() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_STANDARD);
+  }
+  /// Scenario-local reference ID (`SCNReference.REFERENCE_ID`) when bound to a scenario.
+  const ::flatbuffers::String *REFERENCE_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_REFERENCE_ID);
+  }
+  /// Stable domain record identifier within STANDARD.
+  const ::flatbuffers::String *RECORD_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_RECORD_ID);
+  }
+  /// Immutable CIDv1 of the exact referenced SDS record bytes.
+  const ::flatbuffers::String *CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_CID);
+  }
+  /// NAIF integer code of the body associated with this reference (0 when unset).
+  int32_t BODY_NAIF_ID() const {
+    return GetField<int32_t>(VT_BODY_NAIF_ID, 0);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_ROLE) &&
+           verifier.VerifyString(ROLE()) &&
+           VerifyOffset(verifier, VT_STANDARD) &&
+           verifier.VerifyString(STANDARD()) &&
+           VerifyOffset(verifier, VT_REFERENCE_ID) &&
+           verifier.VerifyString(REFERENCE_ID()) &&
+           VerifyOffset(verifier, VT_RECORD_ID) &&
+           verifier.VerifyString(RECORD_ID()) &&
+           VerifyOffset(verifier, VT_CID) &&
+           verifier.VerifyString(CID()) &&
+           VerifyField<int32_t>(verifier, VT_BODY_NAIF_ID, 4) &&
+           verifier.EndTable();
+  }
+};
+
+struct ACHRecordRefBuilder {
+  typedef ACHRecordRef Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_ROLE(::flatbuffers::Offset<::flatbuffers::String> ROLE) {
+    fbb_.AddOffset(ACHRecordRef::VT_ROLE, ROLE);
+  }
+  void add_STANDARD(::flatbuffers::Offset<::flatbuffers::String> STANDARD) {
+    fbb_.AddOffset(ACHRecordRef::VT_STANDARD, STANDARD);
+  }
+  void add_REFERENCE_ID(::flatbuffers::Offset<::flatbuffers::String> REFERENCE_ID) {
+    fbb_.AddOffset(ACHRecordRef::VT_REFERENCE_ID, REFERENCE_ID);
+  }
+  void add_RECORD_ID(::flatbuffers::Offset<::flatbuffers::String> RECORD_ID) {
+    fbb_.AddOffset(ACHRecordRef::VT_RECORD_ID, RECORD_ID);
+  }
+  void add_CID(::flatbuffers::Offset<::flatbuffers::String> CID) {
+    fbb_.AddOffset(ACHRecordRef::VT_CID, CID);
+  }
+  void add_BODY_NAIF_ID(int32_t BODY_NAIF_ID) {
+    fbb_.AddElement<int32_t>(ACHRecordRef::VT_BODY_NAIF_ID, BODY_NAIF_ID, 0);
+  }
+  explicit ACHRecordRefBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<ACHRecordRef> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<ACHRecordRef>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<ACHRecordRef> CreateACHRecordRef(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> ROLE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> STANDARD = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> REFERENCE_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> RECORD_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> CID = 0,
+    int32_t BODY_NAIF_ID = 0) {
+  ACHRecordRefBuilder builder_(_fbb);
+  builder_.add_BODY_NAIF_ID(BODY_NAIF_ID);
+  builder_.add_CID(CID);
+  builder_.add_RECORD_ID(RECORD_ID);
+  builder_.add_REFERENCE_ID(REFERENCE_ID);
+  builder_.add_STANDARD(STANDARD);
+  builder_.add_ROLE(ROLE);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<ACHRecordRef> CreateACHRecordRefDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *ROLE = nullptr,
+    const char *STANDARD = nullptr,
+    const char *REFERENCE_ID = nullptr,
+    const char *RECORD_ID = nullptr,
+    const char *CID = nullptr,
+    int32_t BODY_NAIF_ID = 0) {
+  auto ROLE__ = ROLE ? _fbb.CreateString(ROLE) : 0;
+  auto STANDARD__ = STANDARD ? _fbb.CreateString(STANDARD) : 0;
+  auto REFERENCE_ID__ = REFERENCE_ID ? _fbb.CreateString(REFERENCE_ID) : 0;
+  auto RECORD_ID__ = RECORD_ID ? _fbb.CreateString(RECORD_ID) : 0;
+  auto CID__ = CID ? _fbb.CreateString(CID) : 0;
+  return CreateACHRecordRef(
+      _fbb,
+      ROLE__,
+      STANDARD__,
+      REFERENCE_ID__,
+      RECORD_ID__,
+      CID__,
+      BODY_NAIF_ID);
+}
+
+/// Typed orbital plane, phasing, and attraction center of one relay satellite
+/// node participating in a multi-body relay constellation design.
+struct ACHRelayNodePhase FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef ACHRelayNodePhaseBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_NODE_ID = 4,
+    VT_GROUP_ID = 6,
+    VT_CENTER_NAIF_ID = 8,
+    VT_PLANE_INDEX = 10,
+    VT_SLOT_INDEX = 12,
+    VT_RAAN_DEG = 14,
+    VT_PHASE_DEG = 16,
+    VT_INCLINATION_DEG = 18,
+    VT_SEMI_MAJOR_AXIS_KM = 20,
+    VT_ECCENTRICITY = 22,
+    VT_ARG_OF_PERICENTER_DEG = 24,
+    VT_HAS_GEO_LONGITUDE = 26,
+    VT_GEO_LONGITUDE_DEG = 28
+  };
+  /// Stable satellite/node identifier (matching `$OEM`/`$OMM`/`$EGP` member ID).
+  const ::flatbuffers::String *NODE_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_NODE_ID);
+  }
+  /// Owning constellation group ID (`$EGP.GROUP_ID`), when part of a constellation.
+  const ::flatbuffers::String *GROUP_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_GROUP_ID);
+  }
+  /// NAIF integer code of the satellite's attraction center (e.g., 301 Moon, 399 Earth).
+  int32_t CENTER_NAIF_ID() const {
+    return GetField<int32_t>(VT_CENTER_NAIF_ID, 0);
+  }
+  /// Zero-based orbital plane index within the constellation shell.
+  uint32_t PLANE_INDEX() const {
+    return GetField<uint32_t>(VT_PLANE_INDEX, 0);
+  }
+  /// Zero-based satellite slot index within its plane.
+  uint32_t SLOT_INDEX() const {
+    return GetField<uint32_t>(VT_SLOT_INDEX, 0);
+  }
+  /// Right ascension of the ascending node at EPOCH_UTC, degrees.
+  double RAAN_DEG() const {
+    return GetField<double>(VT_RAAN_DEG, 0.0);
+  }
+  /// Orbital phase (argument of latitude or mean anomaly) at EPOCH_UTC, degrees.
+  double PHASE_DEG() const {
+    return GetField<double>(VT_PHASE_DEG, 0.0);
+  }
+  /// Orbit inclination about CENTER_NAIF_ID, degrees.
+  double INCLINATION_DEG() const {
+    return GetField<double>(VT_INCLINATION_DEG, 0.0);
+  }
+  /// Orbit semi-major axis, km.
+  double SEMI_MAJOR_AXIS_KM() const {
+    return GetField<double>(VT_SEMI_MAJOR_AXIS_KM, 0.0);
+  }
+  /// Orbit eccentricity (dimensionless).
+  double ECCENTRICITY() const {
+    return GetField<double>(VT_ECCENTRICITY, 0.0);
+  }
+  /// Argument of pericenter, degrees.
+  double ARG_OF_PERICENTER_DEG() const {
+    return GetField<double>(VT_ARG_OF_PERICENTER_DEG, 0.0);
+  }
+  /// True when GEO_LONGITUDE_DEG carries an explicit geosynchronous slot longitude.
+  bool HAS_GEO_LONGITUDE() const {
+    return GetField<uint8_t>(VT_HAS_GEO_LONGITUDE, 0) != 0;
+  }
+  /// Sub-satellite east longitude in degrees for GEO relays; meaningful only when HAS_GEO_LONGITUDE is true.
+  double GEO_LONGITUDE_DEG() const {
+    return GetField<double>(VT_GEO_LONGITUDE_DEG, 0.0);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_NODE_ID) &&
+           verifier.VerifyString(NODE_ID()) &&
+           VerifyOffset(verifier, VT_GROUP_ID) &&
+           verifier.VerifyString(GROUP_ID()) &&
+           VerifyField<int32_t>(verifier, VT_CENTER_NAIF_ID, 4) &&
+           VerifyField<uint32_t>(verifier, VT_PLANE_INDEX, 4) &&
+           VerifyField<uint32_t>(verifier, VT_SLOT_INDEX, 4) &&
+           VerifyField<double>(verifier, VT_RAAN_DEG, 8) &&
+           VerifyField<double>(verifier, VT_PHASE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_INCLINATION_DEG, 8) &&
+           VerifyField<double>(verifier, VT_SEMI_MAJOR_AXIS_KM, 8) &&
+           VerifyField<double>(verifier, VT_ECCENTRICITY, 8) &&
+           VerifyField<double>(verifier, VT_ARG_OF_PERICENTER_DEG, 8) &&
+           VerifyField<uint8_t>(verifier, VT_HAS_GEO_LONGITUDE, 1) &&
+           VerifyField<double>(verifier, VT_GEO_LONGITUDE_DEG, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct ACHRelayNodePhaseBuilder {
+  typedef ACHRelayNodePhase Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_NODE_ID(::flatbuffers::Offset<::flatbuffers::String> NODE_ID) {
+    fbb_.AddOffset(ACHRelayNodePhase::VT_NODE_ID, NODE_ID);
+  }
+  void add_GROUP_ID(::flatbuffers::Offset<::flatbuffers::String> GROUP_ID) {
+    fbb_.AddOffset(ACHRelayNodePhase::VT_GROUP_ID, GROUP_ID);
+  }
+  void add_CENTER_NAIF_ID(int32_t CENTER_NAIF_ID) {
+    fbb_.AddElement<int32_t>(ACHRelayNodePhase::VT_CENTER_NAIF_ID, CENTER_NAIF_ID, 0);
+  }
+  void add_PLANE_INDEX(uint32_t PLANE_INDEX) {
+    fbb_.AddElement<uint32_t>(ACHRelayNodePhase::VT_PLANE_INDEX, PLANE_INDEX, 0);
+  }
+  void add_SLOT_INDEX(uint32_t SLOT_INDEX) {
+    fbb_.AddElement<uint32_t>(ACHRelayNodePhase::VT_SLOT_INDEX, SLOT_INDEX, 0);
+  }
+  void add_RAAN_DEG(double RAAN_DEG) {
+    fbb_.AddElement<double>(ACHRelayNodePhase::VT_RAAN_DEG, RAAN_DEG, 0.0);
+  }
+  void add_PHASE_DEG(double PHASE_DEG) {
+    fbb_.AddElement<double>(ACHRelayNodePhase::VT_PHASE_DEG, PHASE_DEG, 0.0);
+  }
+  void add_INCLINATION_DEG(double INCLINATION_DEG) {
+    fbb_.AddElement<double>(ACHRelayNodePhase::VT_INCLINATION_DEG, INCLINATION_DEG, 0.0);
+  }
+  void add_SEMI_MAJOR_AXIS_KM(double SEMI_MAJOR_AXIS_KM) {
+    fbb_.AddElement<double>(ACHRelayNodePhase::VT_SEMI_MAJOR_AXIS_KM, SEMI_MAJOR_AXIS_KM, 0.0);
+  }
+  void add_ECCENTRICITY(double ECCENTRICITY) {
+    fbb_.AddElement<double>(ACHRelayNodePhase::VT_ECCENTRICITY, ECCENTRICITY, 0.0);
+  }
+  void add_ARG_OF_PERICENTER_DEG(double ARG_OF_PERICENTER_DEG) {
+    fbb_.AddElement<double>(ACHRelayNodePhase::VT_ARG_OF_PERICENTER_DEG, ARG_OF_PERICENTER_DEG, 0.0);
+  }
+  void add_HAS_GEO_LONGITUDE(bool HAS_GEO_LONGITUDE) {
+    fbb_.AddElement<uint8_t>(ACHRelayNodePhase::VT_HAS_GEO_LONGITUDE, static_cast<uint8_t>(HAS_GEO_LONGITUDE), 0);
+  }
+  void add_GEO_LONGITUDE_DEG(double GEO_LONGITUDE_DEG) {
+    fbb_.AddElement<double>(ACHRelayNodePhase::VT_GEO_LONGITUDE_DEG, GEO_LONGITUDE_DEG, 0.0);
+  }
+  explicit ACHRelayNodePhaseBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<ACHRelayNodePhase> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<ACHRelayNodePhase>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<ACHRelayNodePhase> CreateACHRelayNodePhase(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> NODE_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> GROUP_ID = 0,
+    int32_t CENTER_NAIF_ID = 0,
+    uint32_t PLANE_INDEX = 0,
+    uint32_t SLOT_INDEX = 0,
+    double RAAN_DEG = 0.0,
+    double PHASE_DEG = 0.0,
+    double INCLINATION_DEG = 0.0,
+    double SEMI_MAJOR_AXIS_KM = 0.0,
+    double ECCENTRICITY = 0.0,
+    double ARG_OF_PERICENTER_DEG = 0.0,
+    bool HAS_GEO_LONGITUDE = false,
+    double GEO_LONGITUDE_DEG = 0.0) {
+  ACHRelayNodePhaseBuilder builder_(_fbb);
+  builder_.add_GEO_LONGITUDE_DEG(GEO_LONGITUDE_DEG);
+  builder_.add_ARG_OF_PERICENTER_DEG(ARG_OF_PERICENTER_DEG);
+  builder_.add_ECCENTRICITY(ECCENTRICITY);
+  builder_.add_SEMI_MAJOR_AXIS_KM(SEMI_MAJOR_AXIS_KM);
+  builder_.add_INCLINATION_DEG(INCLINATION_DEG);
+  builder_.add_PHASE_DEG(PHASE_DEG);
+  builder_.add_RAAN_DEG(RAAN_DEG);
+  builder_.add_SLOT_INDEX(SLOT_INDEX);
+  builder_.add_PLANE_INDEX(PLANE_INDEX);
+  builder_.add_CENTER_NAIF_ID(CENTER_NAIF_ID);
+  builder_.add_GROUP_ID(GROUP_ID);
+  builder_.add_NODE_ID(NODE_ID);
+  builder_.add_HAS_GEO_LONGITUDE(HAS_GEO_LONGITUDE);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<ACHRelayNodePhase> CreateACHRelayNodePhaseDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *NODE_ID = nullptr,
+    const char *GROUP_ID = nullptr,
+    int32_t CENTER_NAIF_ID = 0,
+    uint32_t PLANE_INDEX = 0,
+    uint32_t SLOT_INDEX = 0,
+    double RAAN_DEG = 0.0,
+    double PHASE_DEG = 0.0,
+    double INCLINATION_DEG = 0.0,
+    double SEMI_MAJOR_AXIS_KM = 0.0,
+    double ECCENTRICITY = 0.0,
+    double ARG_OF_PERICENTER_DEG = 0.0,
+    bool HAS_GEO_LONGITUDE = false,
+    double GEO_LONGITUDE_DEG = 0.0) {
+  auto NODE_ID__ = NODE_ID ? _fbb.CreateString(NODE_ID) : 0;
+  auto GROUP_ID__ = GROUP_ID ? _fbb.CreateString(GROUP_ID) : 0;
+  return CreateACHRelayNodePhase(
+      _fbb,
+      NODE_ID__,
+      GROUP_ID__,
+      CENTER_NAIF_ID,
+      PLANE_INDEX,
+      SLOT_INDEX,
+      RAAN_DEG,
+      PHASE_DEG,
+      INCLINATION_DEG,
+      SEMI_MAJOR_AXIS_KM,
+      ECCENTRICITY,
+      ARG_OF_PERICENTER_DEG,
+      HAS_GEO_LONGITUDE,
+      GEO_LONGITUDE_DEG);
+}
+
+/// Typed geometric inter-satellite separation verification evidence for a
+/// multi-body relay design (e.g., rejecting coincident or colliding relays).
+struct ACHSeparationEvidence FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef ACHSeparationEvidenceBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_CHECKED = 4,
+    VT_ACCEPTED = 6,
+    VT_COLLIDING = 8,
+    VT_MIN_SEPARATION_KM = 10,
+    VT_MIN_SEPARATION_DEG = 12,
+    VT_WORST_TIME_S = 14,
+    VT_WORST_EPOCH_UTC = 16,
+    VT_WORST_PAIR_A_ID = 18,
+    VT_WORST_PAIR_B_ID = 20,
+    VT_THRESHOLD_KM = 22,
+    VT_THRESHOLD_DEG = 24,
+    VT_REJECTION_REASON = 26
+  };
+  /// True when pairwise inter-satellite separation was evaluated.
+  bool CHECKED() const {
+    return GetField<uint8_t>(VT_CHECKED, 0) != 0;
+  }
+  /// True when the evaluated design satisfied both separation thresholds.
+  bool ACCEPTED() const {
+    return GetField<uint8_t>(VT_ACCEPTED, 0) != 0;
+  }
+  /// True when any satellite pair violated the minimum separation or coincided.
+  bool COLLIDING() const {
+    return GetField<uint8_t>(VT_COLLIDING, 0) != 0;
+  }
+  /// Minimum 3D Euclidean pairwise separation attained over the study window, km.
+  double MIN_SEPARATION_KM() const {
+    return GetField<double>(VT_MIN_SEPARATION_KM, 0.0);
+  }
+  /// Minimum central-body angular pairwise separation attained over the study window, degrees.
+  double MIN_SEPARATION_DEG() const {
+    return GetField<double>(VT_MIN_SEPARATION_DEG, 0.0);
+  }
+  /// Elapsed study time in seconds at which the minimum separation occurred.
+  double WORST_TIME_S() const {
+    return GetField<double>(VT_WORST_TIME_S, 0.0);
+  }
+  /// ISO-8601 UTC epoch at which the minimum separation occurred.
+  const ::flatbuffers::String *WORST_EPOCH_UTC() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_WORST_EPOCH_UTC);
+  }
+  /// Identifier of the first satellite in the worst-separation pair.
+  const ::flatbuffers::String *WORST_PAIR_A_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_WORST_PAIR_A_ID);
+  }
+  /// Identifier of the second satellite in the worst-separation pair.
+  const ::flatbuffers::String *WORST_PAIR_B_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_WORST_PAIR_B_ID);
+  }
+  /// Applied 3D separation threshold in km.
+  double THRESHOLD_KM() const {
+    return GetField<double>(VT_THRESHOLD_KM, 0.0);
+  }
+  /// Applied angular separation threshold in degrees.
+  double THRESHOLD_DEG() const {
+    return GetField<double>(VT_THRESHOLD_DEG, 0.0);
+  }
+  /// Human-readable refusal reason when ACCEPTED is false; empty when accepted.
+  const ::flatbuffers::String *REJECTION_REASON() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_REJECTION_REASON);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<uint8_t>(verifier, VT_CHECKED, 1) &&
+           VerifyField<uint8_t>(verifier, VT_ACCEPTED, 1) &&
+           VerifyField<uint8_t>(verifier, VT_COLLIDING, 1) &&
+           VerifyField<double>(verifier, VT_MIN_SEPARATION_KM, 8) &&
+           VerifyField<double>(verifier, VT_MIN_SEPARATION_DEG, 8) &&
+           VerifyField<double>(verifier, VT_WORST_TIME_S, 8) &&
+           VerifyOffset(verifier, VT_WORST_EPOCH_UTC) &&
+           verifier.VerifyString(WORST_EPOCH_UTC()) &&
+           VerifyOffset(verifier, VT_WORST_PAIR_A_ID) &&
+           verifier.VerifyString(WORST_PAIR_A_ID()) &&
+           VerifyOffset(verifier, VT_WORST_PAIR_B_ID) &&
+           verifier.VerifyString(WORST_PAIR_B_ID()) &&
+           VerifyField<double>(verifier, VT_THRESHOLD_KM, 8) &&
+           VerifyField<double>(verifier, VT_THRESHOLD_DEG, 8) &&
+           VerifyOffset(verifier, VT_REJECTION_REASON) &&
+           verifier.VerifyString(REJECTION_REASON()) &&
+           verifier.EndTable();
+  }
+};
+
+struct ACHSeparationEvidenceBuilder {
+  typedef ACHSeparationEvidence Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_CHECKED(bool CHECKED) {
+    fbb_.AddElement<uint8_t>(ACHSeparationEvidence::VT_CHECKED, static_cast<uint8_t>(CHECKED), 0);
+  }
+  void add_ACCEPTED(bool ACCEPTED) {
+    fbb_.AddElement<uint8_t>(ACHSeparationEvidence::VT_ACCEPTED, static_cast<uint8_t>(ACCEPTED), 0);
+  }
+  void add_COLLIDING(bool COLLIDING) {
+    fbb_.AddElement<uint8_t>(ACHSeparationEvidence::VT_COLLIDING, static_cast<uint8_t>(COLLIDING), 0);
+  }
+  void add_MIN_SEPARATION_KM(double MIN_SEPARATION_KM) {
+    fbb_.AddElement<double>(ACHSeparationEvidence::VT_MIN_SEPARATION_KM, MIN_SEPARATION_KM, 0.0);
+  }
+  void add_MIN_SEPARATION_DEG(double MIN_SEPARATION_DEG) {
+    fbb_.AddElement<double>(ACHSeparationEvidence::VT_MIN_SEPARATION_DEG, MIN_SEPARATION_DEG, 0.0);
+  }
+  void add_WORST_TIME_S(double WORST_TIME_S) {
+    fbb_.AddElement<double>(ACHSeparationEvidence::VT_WORST_TIME_S, WORST_TIME_S, 0.0);
+  }
+  void add_WORST_EPOCH_UTC(::flatbuffers::Offset<::flatbuffers::String> WORST_EPOCH_UTC) {
+    fbb_.AddOffset(ACHSeparationEvidence::VT_WORST_EPOCH_UTC, WORST_EPOCH_UTC);
+  }
+  void add_WORST_PAIR_A_ID(::flatbuffers::Offset<::flatbuffers::String> WORST_PAIR_A_ID) {
+    fbb_.AddOffset(ACHSeparationEvidence::VT_WORST_PAIR_A_ID, WORST_PAIR_A_ID);
+  }
+  void add_WORST_PAIR_B_ID(::flatbuffers::Offset<::flatbuffers::String> WORST_PAIR_B_ID) {
+    fbb_.AddOffset(ACHSeparationEvidence::VT_WORST_PAIR_B_ID, WORST_PAIR_B_ID);
+  }
+  void add_THRESHOLD_KM(double THRESHOLD_KM) {
+    fbb_.AddElement<double>(ACHSeparationEvidence::VT_THRESHOLD_KM, THRESHOLD_KM, 0.0);
+  }
+  void add_THRESHOLD_DEG(double THRESHOLD_DEG) {
+    fbb_.AddElement<double>(ACHSeparationEvidence::VT_THRESHOLD_DEG, THRESHOLD_DEG, 0.0);
+  }
+  void add_REJECTION_REASON(::flatbuffers::Offset<::flatbuffers::String> REJECTION_REASON) {
+    fbb_.AddOffset(ACHSeparationEvidence::VT_REJECTION_REASON, REJECTION_REASON);
+  }
+  explicit ACHSeparationEvidenceBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<ACHSeparationEvidence> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<ACHSeparationEvidence>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<ACHSeparationEvidence> CreateACHSeparationEvidence(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    bool CHECKED = false,
+    bool ACCEPTED = false,
+    bool COLLIDING = false,
+    double MIN_SEPARATION_KM = 0.0,
+    double MIN_SEPARATION_DEG = 0.0,
+    double WORST_TIME_S = 0.0,
+    ::flatbuffers::Offset<::flatbuffers::String> WORST_EPOCH_UTC = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> WORST_PAIR_A_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> WORST_PAIR_B_ID = 0,
+    double THRESHOLD_KM = 0.0,
+    double THRESHOLD_DEG = 0.0,
+    ::flatbuffers::Offset<::flatbuffers::String> REJECTION_REASON = 0) {
+  ACHSeparationEvidenceBuilder builder_(_fbb);
+  builder_.add_THRESHOLD_DEG(THRESHOLD_DEG);
+  builder_.add_THRESHOLD_KM(THRESHOLD_KM);
+  builder_.add_WORST_TIME_S(WORST_TIME_S);
+  builder_.add_MIN_SEPARATION_DEG(MIN_SEPARATION_DEG);
+  builder_.add_MIN_SEPARATION_KM(MIN_SEPARATION_KM);
+  builder_.add_REJECTION_REASON(REJECTION_REASON);
+  builder_.add_WORST_PAIR_B_ID(WORST_PAIR_B_ID);
+  builder_.add_WORST_PAIR_A_ID(WORST_PAIR_A_ID);
+  builder_.add_WORST_EPOCH_UTC(WORST_EPOCH_UTC);
+  builder_.add_COLLIDING(COLLIDING);
+  builder_.add_ACCEPTED(ACCEPTED);
+  builder_.add_CHECKED(CHECKED);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<ACHSeparationEvidence> CreateACHSeparationEvidenceDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    bool CHECKED = false,
+    bool ACCEPTED = false,
+    bool COLLIDING = false,
+    double MIN_SEPARATION_KM = 0.0,
+    double MIN_SEPARATION_DEG = 0.0,
+    double WORST_TIME_S = 0.0,
+    const char *WORST_EPOCH_UTC = nullptr,
+    const char *WORST_PAIR_A_ID = nullptr,
+    const char *WORST_PAIR_B_ID = nullptr,
+    double THRESHOLD_KM = 0.0,
+    double THRESHOLD_DEG = 0.0,
+    const char *REJECTION_REASON = nullptr) {
+  auto WORST_EPOCH_UTC__ = WORST_EPOCH_UTC ? _fbb.CreateString(WORST_EPOCH_UTC) : 0;
+  auto WORST_PAIR_A_ID__ = WORST_PAIR_A_ID ? _fbb.CreateString(WORST_PAIR_A_ID) : 0;
+  auto WORST_PAIR_B_ID__ = WORST_PAIR_B_ID ? _fbb.CreateString(WORST_PAIR_B_ID) : 0;
+  auto REJECTION_REASON__ = REJECTION_REASON ? _fbb.CreateString(REJECTION_REASON) : 0;
+  return CreateACHSeparationEvidence(
+      _fbb,
+      CHECKED,
+      ACCEPTED,
+      COLLIDING,
+      MIN_SEPARATION_KM,
+      MIN_SEPARATION_DEG,
+      WORST_TIME_S,
+      WORST_EPOCH_UTC__,
+      WORST_PAIR_A_ID__,
+      WORST_PAIR_B_ID__,
+      THRESHOLD_KM,
+      THRESHOLD_DEG,
+      REJECTION_REASON__);
+}
+
+/// One chronologically ordered, Brent-refined active routed interval with
+/// explicit hop sequence and handover transition metadata.
+struct ACHRoutedInterval FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef ACHRoutedIntervalBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_SEGMENT_INDEX = 4,
+    VT_START_S = 6,
+    VT_END_S = 8,
+    VT_DURATION_S = 10,
+    VT_START_EPOCH_UTC = 12,
+    VT_END_EPOCH_UTC = 14,
+    VT_PATH_ID = 16,
+    VT_HOP_NODE_IDS = 18,
+    VT_HOP_LINK_IDS = 20,
+    VT_MIN_MARGIN_DB = 22,
+    VT_MAX_LATENCY_S = 24,
+    VT_AVAILABLE_PATH_COUNT = 26,
+    VT_HANDOVER_FROM_PATH_ID = 28,
+    VT_MAKE_BEFORE_BREAK = 30
+  };
+  /// Zero-based sequential segment index in the routed handover schedule.
+  uint32_t SEGMENT_INDEX() const {
+    return GetField<uint32_t>(VT_SEGMENT_INDEX, 0);
+  }
+  /// Interval start in elapsed seconds from RELAY_CONFIG.EPOCH_UTC.
+  double START_S() const {
+    return GetField<double>(VT_START_S, 0.0);
+  }
+  /// Interval end in elapsed seconds from RELAY_CONFIG.EPOCH_UTC.
+  double END_S() const {
+    return GetField<double>(VT_END_S, 0.0);
+  }
+  /// Interval duration in seconds (END_S - START_S).
+  double DURATION_S() const {
+    return GetField<double>(VT_DURATION_S, 0.0);
+  }
+  /// Interval start as an ISO-8601 UTC timestamp.
+  const ::flatbuffers::String *START_EPOCH_UTC() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_START_EPOCH_UTC);
+  }
+  /// Interval end as an ISO-8601 UTC timestamp.
+  const ::flatbuffers::String *END_EPOCH_UTC() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_END_EPOCH_UTC);
+  }
+  /// Active end-to-end route identifier (matching ACHPathResult.PATH_ID).
+  const ::flatbuffers::String *PATH_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PATH_ID);
+  }
+  /// Ordered endpoint and relay node IDs along this active route.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *HOP_NODE_IDS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_HOP_NODE_IDS);
+  }
+  /// Ordered directed-link analysis IDs along this active route.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *HOP_LINK_IDS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_HOP_LINK_IDS);
+  }
+  /// Bottleneck link margin across all hops during this routed interval, dB.
+  double MIN_MARGIN_DB() const {
+    return GetField<double>(VT_MIN_MARGIN_DB, 0.0);
+  }
+  /// Maximum end-to-end propagation/routing latency during this interval, seconds.
+  double MAX_LATENCY_S() const {
+    return GetField<double>(VT_MAX_LATENCY_S, 0.0);
+  }
+  /// Number of simultaneously valid end-to-end paths during this interval.
+  uint16_t AVAILABLE_PATH_COUNT() const {
+    return GetField<uint16_t>(VT_AVAILABLE_PATH_COUNT, 0);
+  }
+  /// PATH_ID of the immediately preceding routed segment; empty on segment 0.
+  const ::flatbuffers::String *HANDOVER_FROM_PATH_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_HANDOVER_FROM_PATH_ID);
+  }
+  /// True when the transition from HANDOVER_FROM_PATH_ID was make-before-break.
+  bool MAKE_BEFORE_BREAK() const {
+    return GetField<uint8_t>(VT_MAKE_BEFORE_BREAK, 0) != 0;
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<uint32_t>(verifier, VT_SEGMENT_INDEX, 4) &&
+           VerifyField<double>(verifier, VT_START_S, 8) &&
+           VerifyField<double>(verifier, VT_END_S, 8) &&
+           VerifyField<double>(verifier, VT_DURATION_S, 8) &&
+           VerifyOffset(verifier, VT_START_EPOCH_UTC) &&
+           verifier.VerifyString(START_EPOCH_UTC()) &&
+           VerifyOffset(verifier, VT_END_EPOCH_UTC) &&
+           verifier.VerifyString(END_EPOCH_UTC()) &&
+           VerifyOffset(verifier, VT_PATH_ID) &&
+           verifier.VerifyString(PATH_ID()) &&
+           VerifyOffset(verifier, VT_HOP_NODE_IDS) &&
+           verifier.VerifyVector(HOP_NODE_IDS()) &&
+           verifier.VerifyVectorOfStrings(HOP_NODE_IDS()) &&
+           VerifyOffset(verifier, VT_HOP_LINK_IDS) &&
+           verifier.VerifyVector(HOP_LINK_IDS()) &&
+           verifier.VerifyVectorOfStrings(HOP_LINK_IDS()) &&
+           VerifyField<double>(verifier, VT_MIN_MARGIN_DB, 8) &&
+           VerifyField<double>(verifier, VT_MAX_LATENCY_S, 8) &&
+           VerifyField<uint16_t>(verifier, VT_AVAILABLE_PATH_COUNT, 2) &&
+           VerifyOffset(verifier, VT_HANDOVER_FROM_PATH_ID) &&
+           verifier.VerifyString(HANDOVER_FROM_PATH_ID()) &&
+           VerifyField<uint8_t>(verifier, VT_MAKE_BEFORE_BREAK, 1) &&
+           verifier.EndTable();
+  }
+};
+
+struct ACHRoutedIntervalBuilder {
+  typedef ACHRoutedInterval Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_SEGMENT_INDEX(uint32_t SEGMENT_INDEX) {
+    fbb_.AddElement<uint32_t>(ACHRoutedInterval::VT_SEGMENT_INDEX, SEGMENT_INDEX, 0);
+  }
+  void add_START_S(double START_S) {
+    fbb_.AddElement<double>(ACHRoutedInterval::VT_START_S, START_S, 0.0);
+  }
+  void add_END_S(double END_S) {
+    fbb_.AddElement<double>(ACHRoutedInterval::VT_END_S, END_S, 0.0);
+  }
+  void add_DURATION_S(double DURATION_S) {
+    fbb_.AddElement<double>(ACHRoutedInterval::VT_DURATION_S, DURATION_S, 0.0);
+  }
+  void add_START_EPOCH_UTC(::flatbuffers::Offset<::flatbuffers::String> START_EPOCH_UTC) {
+    fbb_.AddOffset(ACHRoutedInterval::VT_START_EPOCH_UTC, START_EPOCH_UTC);
+  }
+  void add_END_EPOCH_UTC(::flatbuffers::Offset<::flatbuffers::String> END_EPOCH_UTC) {
+    fbb_.AddOffset(ACHRoutedInterval::VT_END_EPOCH_UTC, END_EPOCH_UTC);
+  }
+  void add_PATH_ID(::flatbuffers::Offset<::flatbuffers::String> PATH_ID) {
+    fbb_.AddOffset(ACHRoutedInterval::VT_PATH_ID, PATH_ID);
+  }
+  void add_HOP_NODE_IDS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> HOP_NODE_IDS) {
+    fbb_.AddOffset(ACHRoutedInterval::VT_HOP_NODE_IDS, HOP_NODE_IDS);
+  }
+  void add_HOP_LINK_IDS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> HOP_LINK_IDS) {
+    fbb_.AddOffset(ACHRoutedInterval::VT_HOP_LINK_IDS, HOP_LINK_IDS);
+  }
+  void add_MIN_MARGIN_DB(double MIN_MARGIN_DB) {
+    fbb_.AddElement<double>(ACHRoutedInterval::VT_MIN_MARGIN_DB, MIN_MARGIN_DB, 0.0);
+  }
+  void add_MAX_LATENCY_S(double MAX_LATENCY_S) {
+    fbb_.AddElement<double>(ACHRoutedInterval::VT_MAX_LATENCY_S, MAX_LATENCY_S, 0.0);
+  }
+  void add_AVAILABLE_PATH_COUNT(uint16_t AVAILABLE_PATH_COUNT) {
+    fbb_.AddElement<uint16_t>(ACHRoutedInterval::VT_AVAILABLE_PATH_COUNT, AVAILABLE_PATH_COUNT, 0);
+  }
+  void add_HANDOVER_FROM_PATH_ID(::flatbuffers::Offset<::flatbuffers::String> HANDOVER_FROM_PATH_ID) {
+    fbb_.AddOffset(ACHRoutedInterval::VT_HANDOVER_FROM_PATH_ID, HANDOVER_FROM_PATH_ID);
+  }
+  void add_MAKE_BEFORE_BREAK(bool MAKE_BEFORE_BREAK) {
+    fbb_.AddElement<uint8_t>(ACHRoutedInterval::VT_MAKE_BEFORE_BREAK, static_cast<uint8_t>(MAKE_BEFORE_BREAK), 0);
+  }
+  explicit ACHRoutedIntervalBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<ACHRoutedInterval> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<ACHRoutedInterval>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<ACHRoutedInterval> CreateACHRoutedInterval(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    uint32_t SEGMENT_INDEX = 0,
+    double START_S = 0.0,
+    double END_S = 0.0,
+    double DURATION_S = 0.0,
+    ::flatbuffers::Offset<::flatbuffers::String> START_EPOCH_UTC = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> END_EPOCH_UTC = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PATH_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> HOP_NODE_IDS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> HOP_LINK_IDS = 0,
+    double MIN_MARGIN_DB = 0.0,
+    double MAX_LATENCY_S = 0.0,
+    uint16_t AVAILABLE_PATH_COUNT = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> HANDOVER_FROM_PATH_ID = 0,
+    bool MAKE_BEFORE_BREAK = false) {
+  ACHRoutedIntervalBuilder builder_(_fbb);
+  builder_.add_MAX_LATENCY_S(MAX_LATENCY_S);
+  builder_.add_MIN_MARGIN_DB(MIN_MARGIN_DB);
+  builder_.add_DURATION_S(DURATION_S);
+  builder_.add_END_S(END_S);
+  builder_.add_START_S(START_S);
+  builder_.add_HANDOVER_FROM_PATH_ID(HANDOVER_FROM_PATH_ID);
+  builder_.add_HOP_LINK_IDS(HOP_LINK_IDS);
+  builder_.add_HOP_NODE_IDS(HOP_NODE_IDS);
+  builder_.add_PATH_ID(PATH_ID);
+  builder_.add_END_EPOCH_UTC(END_EPOCH_UTC);
+  builder_.add_START_EPOCH_UTC(START_EPOCH_UTC);
+  builder_.add_SEGMENT_INDEX(SEGMENT_INDEX);
+  builder_.add_AVAILABLE_PATH_COUNT(AVAILABLE_PATH_COUNT);
+  builder_.add_MAKE_BEFORE_BREAK(MAKE_BEFORE_BREAK);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<ACHRoutedInterval> CreateACHRoutedIntervalDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    uint32_t SEGMENT_INDEX = 0,
+    double START_S = 0.0,
+    double END_S = 0.0,
+    double DURATION_S = 0.0,
+    const char *START_EPOCH_UTC = nullptr,
+    const char *END_EPOCH_UTC = nullptr,
+    const char *PATH_ID = nullptr,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *HOP_NODE_IDS = nullptr,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *HOP_LINK_IDS = nullptr,
+    double MIN_MARGIN_DB = 0.0,
+    double MAX_LATENCY_S = 0.0,
+    uint16_t AVAILABLE_PATH_COUNT = 0,
+    const char *HANDOVER_FROM_PATH_ID = nullptr,
+    bool MAKE_BEFORE_BREAK = false) {
+  auto START_EPOCH_UTC__ = START_EPOCH_UTC ? _fbb.CreateString(START_EPOCH_UTC) : 0;
+  auto END_EPOCH_UTC__ = END_EPOCH_UTC ? _fbb.CreateString(END_EPOCH_UTC) : 0;
+  auto PATH_ID__ = PATH_ID ? _fbb.CreateString(PATH_ID) : 0;
+  auto HOP_NODE_IDS__ = HOP_NODE_IDS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*HOP_NODE_IDS) : 0;
+  auto HOP_LINK_IDS__ = HOP_LINK_IDS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*HOP_LINK_IDS) : 0;
+  auto HANDOVER_FROM_PATH_ID__ = HANDOVER_FROM_PATH_ID ? _fbb.CreateString(HANDOVER_FROM_PATH_ID) : 0;
+  return CreateACHRoutedInterval(
+      _fbb,
+      SEGMENT_INDEX,
+      START_S,
+      END_S,
+      DURATION_S,
+      START_EPOCH_UTC__,
+      END_EPOCH_UTC__,
+      PATH_ID__,
+      HOP_NODE_IDS__,
+      HOP_LINK_IDS__,
+      MIN_MARGIN_DB,
+      MAX_LATENCY_S,
+      AVAILABLE_PATH_COUNT,
+      HANDOVER_FROM_PATH_ID__,
+      MAKE_BEFORE_BREAK);
+}
+
 /// Access Chain Analysis request or result.
 struct ACH FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef ACHBuilder Builder;
@@ -719,7 +1703,12 @@ struct ACH FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_PATH_RESULTS = 48,
     VT_UNION_WINDOWS = 50,
     VT_LOST_WINDOWS = 52,
-    VT_RANKED_SAMPLES = 54
+    VT_RANKED_SAMPLES = 54,
+    VT_RELAY_CONFIG = 56,
+    VT_INPUT_REFERENCES = 58,
+    VT_RELAY_PHASES = 60,
+    VT_SEPARATION_EVIDENCE = 62,
+    VT_ROUTED_INTERVALS = 64
   };
   const ::flatbuffers::String *ANALYSIS_ID() const {
     return GetPointer<const ::flatbuffers::String *>(VT_ANALYSIS_ID);
@@ -799,6 +1788,30 @@ struct ACH FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<ACHRankedSample>> *RANKED_SAMPLES() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<ACHRankedSample>> *>(VT_RANKED_SAMPLES);
   }
+  /// Optional typed configuration for multi-body optical/RF relay evaluation.
+  /// Absent (`null`) on single-body or legacy `$ACH` records.
+  const ACHRelayConfig *RELAY_CONFIG() const {
+    return GetPointer<const ACHRelayConfig *>(VT_RELAY_CONFIG);
+  }
+  /// Typed immutable references to participating `$SIT`, `$EGP`, `$OMM`, `$OEM`,
+  /// `$PPE`, `$CDS`, `$ACW`, `$SNR`, and `$PCE` records.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<ACHRecordRef>> *INPUT_REFERENCES() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<ACHRecordRef>> *>(VT_INPUT_REFERENCES);
+  }
+  /// Typed orbital plane, phasing, and attraction-center definitions for every
+  /// relay satellite node evaluated in the multi-body design.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<ACHRelayNodePhase>> *RELAY_PHASES() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<ACHRelayNodePhase>> *>(VT_RELAY_PHASES);
+  }
+  /// Optional geometric pairwise separation verification evidence for the relay design.
+  const ACHSeparationEvidence *SEPARATION_EVIDENCE() const {
+    return GetPointer<const ACHSeparationEvidence *>(VT_SEPARATION_EVIDENCE);
+  }
+  /// Chronologically ordered active routed handover intervals (exact routed times,
+  /// hop sequences, bottleneck margins, latencies, and make-before-break flags).
+  const ::flatbuffers::Vector<::flatbuffers::Offset<ACHRoutedInterval>> *ROUTED_INTERVALS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<ACHRoutedInterval>> *>(VT_ROUTED_INTERVALS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -852,6 +1865,19 @@ struct ACH FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_RANKED_SAMPLES) &&
            verifier.VerifyVector(RANKED_SAMPLES()) &&
            verifier.VerifyVectorOfTables(RANKED_SAMPLES()) &&
+           VerifyOffset(verifier, VT_RELAY_CONFIG) &&
+           verifier.VerifyTable(RELAY_CONFIG()) &&
+           VerifyOffset(verifier, VT_INPUT_REFERENCES) &&
+           verifier.VerifyVector(INPUT_REFERENCES()) &&
+           verifier.VerifyVectorOfTables(INPUT_REFERENCES()) &&
+           VerifyOffset(verifier, VT_RELAY_PHASES) &&
+           verifier.VerifyVector(RELAY_PHASES()) &&
+           verifier.VerifyVectorOfTables(RELAY_PHASES()) &&
+           VerifyOffset(verifier, VT_SEPARATION_EVIDENCE) &&
+           verifier.VerifyTable(SEPARATION_EVIDENCE()) &&
+           VerifyOffset(verifier, VT_ROUTED_INTERVALS) &&
+           verifier.VerifyVector(ROUTED_INTERVALS()) &&
+           verifier.VerifyVectorOfTables(ROUTED_INTERVALS()) &&
            verifier.EndTable();
   }
 };
@@ -938,6 +1964,21 @@ struct ACHBuilder {
   void add_RANKED_SAMPLES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ACHRankedSample>>> RANKED_SAMPLES) {
     fbb_.AddOffset(ACH::VT_RANKED_SAMPLES, RANKED_SAMPLES);
   }
+  void add_RELAY_CONFIG(::flatbuffers::Offset<ACHRelayConfig> RELAY_CONFIG) {
+    fbb_.AddOffset(ACH::VT_RELAY_CONFIG, RELAY_CONFIG);
+  }
+  void add_INPUT_REFERENCES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ACHRecordRef>>> INPUT_REFERENCES) {
+    fbb_.AddOffset(ACH::VT_INPUT_REFERENCES, INPUT_REFERENCES);
+  }
+  void add_RELAY_PHASES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ACHRelayNodePhase>>> RELAY_PHASES) {
+    fbb_.AddOffset(ACH::VT_RELAY_PHASES, RELAY_PHASES);
+  }
+  void add_SEPARATION_EVIDENCE(::flatbuffers::Offset<ACHSeparationEvidence> SEPARATION_EVIDENCE) {
+    fbb_.AddOffset(ACH::VT_SEPARATION_EVIDENCE, SEPARATION_EVIDENCE);
+  }
+  void add_ROUTED_INTERVALS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ACHRoutedInterval>>> ROUTED_INTERVALS) {
+    fbb_.AddOffset(ACH::VT_ROUTED_INTERVALS, ROUTED_INTERVALS);
+  }
   explicit ACHBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -976,7 +2017,12 @@ inline ::flatbuffers::Offset<ACH> CreateACH(
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ACHPathResult>>> PATH_RESULTS = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ACHWindow>>> UNION_WINDOWS = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ACHWindow>>> LOST_WINDOWS = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ACHRankedSample>>> RANKED_SAMPLES = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ACHRankedSample>>> RANKED_SAMPLES = 0,
+    ::flatbuffers::Offset<ACHRelayConfig> RELAY_CONFIG = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ACHRecordRef>>> INPUT_REFERENCES = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ACHRelayNodePhase>>> RELAY_PHASES = 0,
+    ::flatbuffers::Offset<ACHSeparationEvidence> SEPARATION_EVIDENCE = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ACHRoutedInterval>>> ROUTED_INTERVALS = 0) {
   ACHBuilder builder_(_fbb);
   builder_.add_LOST_DURATION_S(LOST_DURATION_S);
   builder_.add_SERVICE_AVAILABILITY_FRACTION(SERVICE_AVAILABILITY_FRACTION);
@@ -984,6 +2030,11 @@ inline ::flatbuffers::Offset<ACH> CreateACH(
   builder_.add_STUDY_END_S(STUDY_END_S);
   builder_.add_STUDY_START_S(STUDY_START_S);
   builder_.add_SERVICE_RATE_BPS(SERVICE_RATE_BPS);
+  builder_.add_ROUTED_INTERVALS(ROUTED_INTERVALS);
+  builder_.add_SEPARATION_EVIDENCE(SEPARATION_EVIDENCE);
+  builder_.add_RELAY_PHASES(RELAY_PHASES);
+  builder_.add_INPUT_REFERENCES(INPUT_REFERENCES);
+  builder_.add_RELAY_CONFIG(RELAY_CONFIG);
   builder_.add_RANKED_SAMPLES(RANKED_SAMPLES);
   builder_.add_LOST_WINDOWS(LOST_WINDOWS);
   builder_.add_UNION_WINDOWS(UNION_WINDOWS);
@@ -1034,7 +2085,12 @@ inline ::flatbuffers::Offset<ACH> CreateACHDirect(
     const std::vector<::flatbuffers::Offset<ACHPathResult>> *PATH_RESULTS = nullptr,
     const std::vector<::flatbuffers::Offset<ACHWindow>> *UNION_WINDOWS = nullptr,
     const std::vector<::flatbuffers::Offset<ACHWindow>> *LOST_WINDOWS = nullptr,
-    const std::vector<::flatbuffers::Offset<ACHRankedSample>> *RANKED_SAMPLES = nullptr) {
+    const std::vector<::flatbuffers::Offset<ACHRankedSample>> *RANKED_SAMPLES = nullptr,
+    ::flatbuffers::Offset<ACHRelayConfig> RELAY_CONFIG = 0,
+    const std::vector<::flatbuffers::Offset<ACHRecordRef>> *INPUT_REFERENCES = nullptr,
+    const std::vector<::flatbuffers::Offset<ACHRelayNodePhase>> *RELAY_PHASES = nullptr,
+    ::flatbuffers::Offset<ACHSeparationEvidence> SEPARATION_EVIDENCE = 0,
+    const std::vector<::flatbuffers::Offset<ACHRoutedInterval>> *ROUTED_INTERVALS = nullptr) {
   auto ANALYSIS_ID__ = ANALYSIS_ID ? _fbb.CreateString(ANALYSIS_ID) : 0;
   auto SOURCE_OBJECT_ID__ = SOURCE_OBJECT_ID ? _fbb.CreateString(SOURCE_OBJECT_ID) : 0;
   auto SOURCE_DIGEST_SHA256__ = SOURCE_DIGEST_SHA256 ? _fbb.CreateString(SOURCE_DIGEST_SHA256) : 0;
@@ -1049,6 +2105,9 @@ inline ::flatbuffers::Offset<ACH> CreateACHDirect(
   auto UNION_WINDOWS__ = UNION_WINDOWS ? _fbb.CreateVector<::flatbuffers::Offset<ACHWindow>>(*UNION_WINDOWS) : 0;
   auto LOST_WINDOWS__ = LOST_WINDOWS ? _fbb.CreateVector<::flatbuffers::Offset<ACHWindow>>(*LOST_WINDOWS) : 0;
   auto RANKED_SAMPLES__ = RANKED_SAMPLES ? _fbb.CreateVector<::flatbuffers::Offset<ACHRankedSample>>(*RANKED_SAMPLES) : 0;
+  auto INPUT_REFERENCES__ = INPUT_REFERENCES ? _fbb.CreateVector<::flatbuffers::Offset<ACHRecordRef>>(*INPUT_REFERENCES) : 0;
+  auto RELAY_PHASES__ = RELAY_PHASES ? _fbb.CreateVector<::flatbuffers::Offset<ACHRelayNodePhase>>(*RELAY_PHASES) : 0;
+  auto ROUTED_INTERVALS__ = ROUTED_INTERVALS ? _fbb.CreateVector<::flatbuffers::Offset<ACHRoutedInterval>>(*ROUTED_INTERVALS) : 0;
   return CreateACH(
       _fbb,
       ANALYSIS_ID__,
@@ -1076,7 +2135,12 @@ inline ::flatbuffers::Offset<ACH> CreateACHDirect(
       PATH_RESULTS__,
       UNION_WINDOWS__,
       LOST_WINDOWS__,
-      RANKED_SAMPLES__);
+      RANKED_SAMPLES__,
+      RELAY_CONFIG,
+      INPUT_REFERENCES__,
+      RELAY_PHASES__,
+      SEPARATION_EVIDENCE,
+      ROUTED_INTERVALS__);
 }
 
 inline const ACH *GetACH(const void *buf) {

@@ -119,8 +119,92 @@ milestonesLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Name of the space object whose trajectory PPE_CID carries (for cold
+ * mission/archive discovery without fetching raw $PPE bytes).
+ */
+OBJECT_NAME():string|null
+OBJECT_NAME(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+OBJECT_NAME(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 20);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Catalog or international designator object ID of the trajectory target
+ * (e.g. "2026-069A"), matching $CAT.OBJECT_ID / $SCNReference.OBJECT_ID.
+ */
+OBJECT_ID():string|null
+OBJECT_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+OBJECT_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 22);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * NAIF integer body code of the trajectory target (e.g. -1024), matching
+ * $PPE.OBJECT_NAIF_ID; 0 when unset.
+ */
+OBJECT_NAIF_ID():number {
+  const offset = this.bb!.__offset(this.bb_pos, 24);
+  return offset ? this.bb!.readInt32(this.bb_pos + offset) : 0;
+}
+
+/**
+ * NAIF integer body code of the trajectory center body (e.g. 399 Earth,
+ * 301 Moon), matching $PPE.CENTER_NAIF_ID; 0 when unset.
+ */
+CENTER_NAIF_ID():number {
+  const offset = this.bb!.__offset(this.bb_pos, 26);
+  return offset ? this.bb!.readInt32(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Inclusive UTC ISO-8601 start bound of the trajectory named by PPE_CID,
+ * for cold mission discovery and time-span indexing.
+ */
+TRAJECTORY_START_EPOCH():string|null
+TRAJECTORY_START_EPOCH(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+TRAJECTORY_START_EPOCH(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 28);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Inclusive UTC ISO-8601 stop bound of the trajectory named by PPE_CID,
+ * for cold mission discovery and time-span indexing.
+ */
+TRAJECTORY_STOP_EPOCH():string|null
+TRAJECTORY_STOP_EPOCH(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+TRAJECTORY_STOP_EPOCH(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 30);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Publisher-assigned revision identifier distinguishing coexisting archived
+ * revisions of the same MISSION_ID; empty when unversioned.
+ */
+REVISION_ID():string|null
+REVISION_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+REVISION_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 32);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Optional CIDv1 of the prior $MLS revision superseded by this record,
+ * forming an immutable revision chain across archived publications.
+ */
+SUPERSEDES_MLS_CID():string|null
+SUPERSEDES_MLS_CID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+SUPERSEDES_MLS_CID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 34);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startMLS(builder:flatbuffers.Builder) {
-  builder.startObject(8);
+  builder.startObject(16);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -167,6 +251,38 @@ static startMilestonesVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addObjectName(builder:flatbuffers.Builder, OBJECT_NAMEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(8, OBJECT_NAMEOffset, 0);
+}
+
+static addObjectId(builder:flatbuffers.Builder, OBJECT_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(9, OBJECT_IDOffset, 0);
+}
+
+static addObjectNaifId(builder:flatbuffers.Builder, OBJECT_NAIF_ID:number) {
+  builder.addFieldInt32(10, OBJECT_NAIF_ID, 0);
+}
+
+static addCenterNaifId(builder:flatbuffers.Builder, CENTER_NAIF_ID:number) {
+  builder.addFieldInt32(11, CENTER_NAIF_ID, 0);
+}
+
+static addTrajectoryStartEpoch(builder:flatbuffers.Builder, TRAJECTORY_START_EPOCHOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(12, TRAJECTORY_START_EPOCHOffset, 0);
+}
+
+static addTrajectoryStopEpoch(builder:flatbuffers.Builder, TRAJECTORY_STOP_EPOCHOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(13, TRAJECTORY_STOP_EPOCHOffset, 0);
+}
+
+static addRevisionId(builder:flatbuffers.Builder, REVISION_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(14, REVISION_IDOffset, 0);
+}
+
+static addSupersedesMlsCid(builder:flatbuffers.Builder, SUPERSEDES_MLS_CIDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(15, SUPERSEDES_MLS_CIDOffset, 0);
+}
+
 static endMLS(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // ID
@@ -191,7 +307,15 @@ unpack(): MLST {
     this.REFERENCE_ID(),
     this.PPE_CID(),
     (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null),
-    this.bb!.createObjList<MLSMilestone, MLSMilestoneT>(this.MILESTONES.bind(this), this.milestonesLength())
+    this.bb!.createObjList<MLSMilestone, MLSMilestoneT>(this.MILESTONES.bind(this), this.milestonesLength()),
+    this.OBJECT_NAME(),
+    this.OBJECT_ID(),
+    this.OBJECT_NAIF_ID(),
+    this.CENTER_NAIF_ID(),
+    this.TRAJECTORY_START_EPOCH(),
+    this.TRAJECTORY_STOP_EPOCH(),
+    this.REVISION_ID(),
+    this.SUPERSEDES_MLS_CID()
   );
 }
 
@@ -205,6 +329,14 @@ unpackTo(_o: MLST): void {
   _o.PPE_CID = this.PPE_CID();
   _o.PROVENANCE = (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null);
   _o.MILESTONES = this.bb!.createObjList<MLSMilestone, MLSMilestoneT>(this.MILESTONES.bind(this), this.milestonesLength());
+  _o.OBJECT_NAME = this.OBJECT_NAME();
+  _o.OBJECT_ID = this.OBJECT_ID();
+  _o.OBJECT_NAIF_ID = this.OBJECT_NAIF_ID();
+  _o.CENTER_NAIF_ID = this.CENTER_NAIF_ID();
+  _o.TRAJECTORY_START_EPOCH = this.TRAJECTORY_START_EPOCH();
+  _o.TRAJECTORY_STOP_EPOCH = this.TRAJECTORY_STOP_EPOCH();
+  _o.REVISION_ID = this.REVISION_ID();
+  _o.SUPERSEDES_MLS_CID = this.SUPERSEDES_MLS_CID();
 }
 }
 
@@ -217,7 +349,15 @@ constructor(
   public REFERENCE_ID: string|Uint8Array|null = null,
   public PPE_CID: string|Uint8Array|null = null,
   public PROVENANCE: PVNT|null = null,
-  public MILESTONES: (MLSMilestoneT)[] = []
+  public MILESTONES: (MLSMilestoneT)[] = [],
+  public OBJECT_NAME: string|Uint8Array|null = null,
+  public OBJECT_ID: string|Uint8Array|null = null,
+  public OBJECT_NAIF_ID: number = 0,
+  public CENTER_NAIF_ID: number = 0,
+  public TRAJECTORY_START_EPOCH: string|Uint8Array|null = null,
+  public TRAJECTORY_STOP_EPOCH: string|Uint8Array|null = null,
+  public REVISION_ID: string|Uint8Array|null = null,
+  public SUPERSEDES_MLS_CID: string|Uint8Array|null = null
 ){}
 
 
@@ -230,6 +370,12 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const PPE_CID = (this.PPE_CID !== null ? builder.createString(this.PPE_CID!) : 0);
   const PROVENANCE = (this.PROVENANCE !== null ? this.PROVENANCE!.pack(builder) : 0);
   const MILESTONES = MLS.createMilestonesVector(builder, builder.createObjectOffsetList(this.MILESTONES));
+  const OBJECT_NAME = (this.OBJECT_NAME !== null ? builder.createString(this.OBJECT_NAME!) : 0);
+  const OBJECT_ID = (this.OBJECT_ID !== null ? builder.createString(this.OBJECT_ID!) : 0);
+  const TRAJECTORY_START_EPOCH = (this.TRAJECTORY_START_EPOCH !== null ? builder.createString(this.TRAJECTORY_START_EPOCH!) : 0);
+  const TRAJECTORY_STOP_EPOCH = (this.TRAJECTORY_STOP_EPOCH !== null ? builder.createString(this.TRAJECTORY_STOP_EPOCH!) : 0);
+  const REVISION_ID = (this.REVISION_ID !== null ? builder.createString(this.REVISION_ID!) : 0);
+  const SUPERSEDES_MLS_CID = (this.SUPERSEDES_MLS_CID !== null ? builder.createString(this.SUPERSEDES_MLS_CID!) : 0);
 
   MLS.startMLS(builder);
   MLS.addId(builder, ID);
@@ -240,6 +386,14 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   MLS.addPpeCid(builder, PPE_CID);
   MLS.addProvenance(builder, PROVENANCE);
   MLS.addMilestones(builder, MILESTONES);
+  MLS.addObjectName(builder, OBJECT_NAME);
+  MLS.addObjectId(builder, OBJECT_ID);
+  MLS.addObjectNaifId(builder, this.OBJECT_NAIF_ID);
+  MLS.addCenterNaifId(builder, this.CENTER_NAIF_ID);
+  MLS.addTrajectoryStartEpoch(builder, TRAJECTORY_START_EPOCH);
+  MLS.addTrajectoryStopEpoch(builder, TRAJECTORY_STOP_EPOCH);
+  MLS.addRevisionId(builder, REVISION_ID);
+  MLS.addSupersedesMlsCid(builder, SUPERSEDES_MLS_CID);
 
   return MLS.endMLS(builder);
 }

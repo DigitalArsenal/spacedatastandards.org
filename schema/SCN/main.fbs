@@ -1,5 +1,5 @@
-// Hash: f2166e9f935f0b3164eb1ebdbbd27c445a542d50b2b61f7e2c8215c87c502f17
-// Version: 1.136.19
+// Hash: 2d813077a0b546a8ab1547a5be7b559b3cea16155688720d0f4f494f129f03f6
+// Version: 1.136.20
 // -----------------------------------END_HEADER
 include "../EOO/main.fbs";
 include "../RDO/main.fbs";
@@ -388,6 +388,13 @@ table SCNReference {
   /// NAIF integer code of the encounter target. Zero means no encounter
   /// target selected. This does not change the trajectory's central body.
   TARGET_NAIF_ID:int;
+  /// CIDv1 of the exact `$CDS` constellation design record governing this
+  /// reference or constellation group (keeps `$SCN` strictly reference-based).
+  CONSTELLATION_DESIGN_CID:string;
+  /// CIDv1 of the exact `$ACH` multi-body access chain / optical relay result
+  /// record governing this reference or relay network (keeps `$SCN` replayable
+  /// without duplicating relay evidence).
+  ACCESS_CHAIN_CID:string;
 }
 
 /// Imported scenario event payload composed from existing SDS records.

@@ -97,6 +97,44 @@ public final class ACH extends com.google.flatbuffers.Table {
   public int RANKED_SAMPLESLength() { int o = __offset(54); return o != 0 ? __vector_len(o) : 0; }
   public ACHRankedSample.Vector rankedSamplesVector() { return rankedSamplesVector(new ACHRankedSample.Vector()); }
   public ACHRankedSample.Vector rankedSamplesVector(ACHRankedSample.Vector obj) { int o = __offset(54); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Optional typed configuration for multi-body optical/RF relay evaluation.
+   * Absent (`null`) on single-body or legacy `$ACH` records.
+   */
+  public ACHRelayConfig RELAY_CONFIG() { return RELAY_CONFIG(new ACHRelayConfig()); }
+  public ACHRelayConfig RELAY_CONFIG(ACHRelayConfig obj) { int o = __offset(56); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Typed immutable references to participating `$SIT`, `$EGP`, `$OMM`, `$OEM`,
+   * `$PPE`, `$CDS`, `$ACW`, `$SNR`, and `$PCE` records.
+   */
+  public ACHRecordRef INPUT_REFERENCES(int j) { return INPUT_REFERENCES(new ACHRecordRef(), j); }
+  public ACHRecordRef INPUT_REFERENCES(ACHRecordRef obj, int j) { int o = __offset(58); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int INPUT_REFERENCESLength() { int o = __offset(58); return o != 0 ? __vector_len(o) : 0; }
+  public ACHRecordRef.Vector inputReferencesVector() { return inputReferencesVector(new ACHRecordRef.Vector()); }
+  public ACHRecordRef.Vector inputReferencesVector(ACHRecordRef.Vector obj) { int o = __offset(58); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Typed orbital plane, phasing, and attraction-center definitions for every
+   * relay satellite node evaluated in the multi-body design.
+   */
+  public ACHRelayNodePhase RELAY_PHASES(int j) { return RELAY_PHASES(new ACHRelayNodePhase(), j); }
+  public ACHRelayNodePhase RELAY_PHASES(ACHRelayNodePhase obj, int j) { int o = __offset(60); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int RELAY_PHASESLength() { int o = __offset(60); return o != 0 ? __vector_len(o) : 0; }
+  public ACHRelayNodePhase.Vector relayPhasesVector() { return relayPhasesVector(new ACHRelayNodePhase.Vector()); }
+  public ACHRelayNodePhase.Vector relayPhasesVector(ACHRelayNodePhase.Vector obj) { int o = __offset(60); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Optional geometric pairwise separation verification evidence for the relay design.
+   */
+  public ACHSeparationEvidence SEPARATION_EVIDENCE() { return SEPARATION_EVIDENCE(new ACHSeparationEvidence()); }
+  public ACHSeparationEvidence SEPARATION_EVIDENCE(ACHSeparationEvidence obj) { int o = __offset(62); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Chronologically ordered active routed handover intervals (exact routed times,
+   * hop sequences, bottleneck margins, latencies, and make-before-break flags).
+   */
+  public ACHRoutedInterval ROUTED_INTERVALS(int j) { return ROUTED_INTERVALS(new ACHRoutedInterval(), j); }
+  public ACHRoutedInterval ROUTED_INTERVALS(ACHRoutedInterval obj, int j) { int o = __offset(64); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int ROUTED_INTERVALSLength() { int o = __offset(64); return o != 0 ? __vector_len(o) : 0; }
+  public ACHRoutedInterval.Vector routedIntervalsVector() { return routedIntervalsVector(new ACHRoutedInterval.Vector()); }
+  public ACHRoutedInterval.Vector routedIntervalsVector(ACHRoutedInterval.Vector obj) { int o = __offset(64); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createACH(FlatBufferBuilder builder,
       int ANALYSIS_IDOffset,
@@ -124,14 +162,24 @@ public final class ACH extends com.google.flatbuffers.Table {
       int PATH_RESULTSOffset,
       int UNION_WINDOWSOffset,
       int LOST_WINDOWSOffset,
-      int RANKED_SAMPLESOffset) {
-    builder.startTable(26);
+      int RANKED_SAMPLESOffset,
+      int RELAY_CONFIGOffset,
+      int INPUT_REFERENCESOffset,
+      int RELAY_PHASESOffset,
+      int SEPARATION_EVIDENCEOffset,
+      int ROUTED_INTERVALSOffset) {
+    builder.startTable(31);
     ACH.addLostDurationS(builder, LOST_DURATION_S);
     ACH.addServiceAvailabilityFraction(builder, SERVICE_AVAILABILITY_FRACTION);
     ACH.addTotalServiceDurationS(builder, TOTAL_SERVICE_DURATION_S);
     ACH.addStudyEndS(builder, STUDY_END_S);
     ACH.addStudyStartS(builder, STUDY_START_S);
     ACH.addServiceRateBps(builder, SERVICE_RATE_BPS);
+    ACH.addRoutedIntervals(builder, ROUTED_INTERVALSOffset);
+    ACH.addSeparationEvidence(builder, SEPARATION_EVIDENCEOffset);
+    ACH.addRelayPhases(builder, RELAY_PHASESOffset);
+    ACH.addInputReferences(builder, INPUT_REFERENCESOffset);
+    ACH.addRelayConfig(builder, RELAY_CONFIGOffset);
     ACH.addRankedSamples(builder, RANKED_SAMPLESOffset);
     ACH.addLostWindows(builder, LOST_WINDOWSOffset);
     ACH.addUnionWindows(builder, UNION_WINDOWSOffset);
@@ -155,7 +203,7 @@ public final class ACH extends com.google.flatbuffers.Table {
     return ACH.endACH(builder);
   }
 
-  public static void startACH(FlatBufferBuilder builder) { builder.startTable(26); }
+  public static void startACH(FlatBufferBuilder builder) { builder.startTable(31); }
   public static void addAnalysisId(FlatBufferBuilder builder, int ANALYSIS_IDOffset) { builder.addOffset(0, ANALYSIS_IDOffset, 0); }
   public static void addEnvelopeKind(FlatBufferBuilder builder, byte ENVELOPE_KIND) { builder.addByte(1, ENVELOPE_KIND, 1); }
   public static void addResultState(FlatBufferBuilder builder, byte RESULT_STATE) { builder.addByte(2, RESULT_STATE, 0); }
@@ -200,6 +248,17 @@ public final class ACH extends com.google.flatbuffers.Table {
   public static void addRankedSamples(FlatBufferBuilder builder, int RANKED_SAMPLESOffset) { builder.addOffset(25, RANKED_SAMPLESOffset, 0); }
   public static int createRankedSamplesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startRankedSamplesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addRelayConfig(FlatBufferBuilder builder, int RELAY_CONFIGOffset) { builder.addOffset(26, RELAY_CONFIGOffset, 0); }
+  public static void addInputReferences(FlatBufferBuilder builder, int INPUT_REFERENCESOffset) { builder.addOffset(27, INPUT_REFERENCESOffset, 0); }
+  public static int createInputReferencesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startInputReferencesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addRelayPhases(FlatBufferBuilder builder, int RELAY_PHASESOffset) { builder.addOffset(28, RELAY_PHASESOffset, 0); }
+  public static int createRelayPhasesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startRelayPhasesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addSeparationEvidence(FlatBufferBuilder builder, int SEPARATION_EVIDENCEOffset) { builder.addOffset(29, SEPARATION_EVIDENCEOffset, 0); }
+  public static void addRoutedIntervals(FlatBufferBuilder builder, int ROUTED_INTERVALSOffset) { builder.addOffset(30, ROUTED_INTERVALSOffset, 0); }
+  public static int createRoutedIntervalsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startRoutedIntervalsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endACH(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

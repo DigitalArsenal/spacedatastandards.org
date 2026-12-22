@@ -185,8 +185,28 @@ func (rcv *VAMPart) SeparationMilestoneId() []byte {
 }
 
 /// ID of the $MLS milestone at which the part leaves its parent. Empty when it never does or no milestone is stated.
+/// ID of the $MLS milestone at which a deployable assembly part activates or
+/// deploys (for example, drogue or main recovery parachutes deploying prior
+/// to release at SEPARATION_MILESTONE_ID). Empty for ordinary parts present
+/// from launch or when no activation milestone is stated.
+func (rcv *VAMPart) ACTIVATION_MILESTONE_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *VAMPart) ActivationMilestoneId() []byte {
+	return rcv.ACTIVATION_MILESTONE_ID()
+}
+
+/// ID of the $MLS milestone at which a deployable assembly part activates or
+/// deploys (for example, drogue or main recovery parachutes deploying prior
+/// to release at SEPARATION_MILESTONE_ID). Empty for ordinary parts present
+/// from launch or when no activation milestone is stated.
 func VAMPartStart(builder *flatbuffers.Builder) {
-	builder.StartObject(9)
+	builder.StartObject(10)
 }
 func VAMPartAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -241,6 +261,12 @@ func VAMPartAddSEPARATION_MILESTONE_ID(builder *flatbuffers.Builder, SEPARATION_
 }
 func VAMPartAddSeparationMilestoneId(builder *flatbuffers.Builder, SEPARATION_MILESTONE_ID flatbuffers.UOffsetT) {
 	VAMPartAddSEPARATION_MILESTONE_ID(builder, SEPARATION_MILESTONE_ID)
+}
+func VAMPartAddACTIVATION_MILESTONE_ID(builder *flatbuffers.Builder, ACTIVATION_MILESTONE_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(9, flatbuffers.UOffsetT(ACTIVATION_MILESTONE_ID), 0)
+}
+func VAMPartAddActivationMilestoneId(builder *flatbuffers.Builder, ACTIVATION_MILESTONE_ID flatbuffers.UOffsetT) {
+	VAMPartAddACTIVATION_MILESTONE_ID(builder, ACTIVATION_MILESTONE_ID)
 }
 func VAMPartEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

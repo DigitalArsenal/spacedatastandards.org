@@ -311,6 +311,84 @@ class PPE : Table() {
             val o = __offset(44)
             return if(o != 0) bb.getInt(o + bb_pos) else 0
         }
+    /**
+     * Stable mission identifier matching `$MLS.MISSION_ID` so archived `$PPE`
+     * trajectories can be indexed and discovered by mission.
+     */
+    val missionId : String?
+        get() {
+            val o = __offset(46)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val missionIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(46, 1)
+    fun missionIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 46, 1)
+    /**
+     * Publisher-assigned revision identifier distinguishing multiple coexisting
+     * archived revisions for the same mission and object; empty when unversioned.
+     */
+    val revisionId : String?
+        get() {
+            val o = __offset(48)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val revisionIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(48, 1)
+    fun revisionIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 48, 1)
+    /**
+     * Optional CIDv1 of the prior `$PPE` revision superseded by this record,
+     * retaining immutable revision lineage across coexisting archive snapshots.
+     */
+    val supersedesPpeCid : String?
+        get() {
+            val o = __offset(50)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val supersedesPpeCidAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(50, 1)
+    fun supersedesPpeCidInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 50, 1)
+    /**
+     * Chronologically ordered typed provenance intervals classifying each
+     * reconstruction, gap-fill, observation, interpolation, and modeled span.
+     */
+    fun intervalProvenance(j: Int) : PPEIntervalProvenance? = intervalProvenance(PPEIntervalProvenance(), j)
+    fun intervalProvenance(obj: PPEIntervalProvenance, j: Int) : PPEIntervalProvenance? {
+        val o = __offset(52)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val intervalProvenanceLength : Int
+        get() {
+            val o = __offset(52); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * Message-level immutable input links for record-level replay.
+     */
+    fun inputLinks(j: Int) : PPEInputLink? = inputLinks(PPEInputLink(), j)
+    fun inputLinks(obj: PPEInputLink, j: Int) : PPEInputLink? {
+        val o = __offset(54)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val inputLinksLength : Int
+        get() {
+            val o = __offset(54); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsPPE(_bb: ByteBuffer): PPE = getRootAsPPE(_bb, PPE())
@@ -319,9 +397,14 @@ class PPE : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun PPEBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$PPE")
-        fun createPPE(builder: FlatBufferBuilder, commentOffset: Int, objectOffset: Int, centerNameOffset: Int, referenceFrameOffset: Int, timeSystem: Byte, startTimeOffset: Int, stopTimeOffset: Int, defaultBasisType: Byte, positionRecordsOffset: Int, orbitalElementRecordsOffset: Int, ephemerisSourceOffset: Int, nominalSegmentSpan: Double, nominalNumCoefficients: UShort, provenanceOffset: Int, referenceEpochOffset: Int, buildOffset: Int, unservedMidSecondsOffset: Int, unservedHalfSpanOffset: Int, unservedStatusOffset: Int, objectNaifId: Int, centerNaifId: Int) : Int {
-            builder.startTable(21)
+        fun createPPE(builder: FlatBufferBuilder, commentOffset: Int, objectOffset: Int, centerNameOffset: Int, referenceFrameOffset: Int, timeSystem: Byte, startTimeOffset: Int, stopTimeOffset: Int, defaultBasisType: Byte, positionRecordsOffset: Int, orbitalElementRecordsOffset: Int, ephemerisSourceOffset: Int, nominalSegmentSpan: Double, nominalNumCoefficients: UShort, provenanceOffset: Int, referenceEpochOffset: Int, buildOffset: Int, unservedMidSecondsOffset: Int, unservedHalfSpanOffset: Int, unservedStatusOffset: Int, objectNaifId: Int, centerNaifId: Int, missionIdOffset: Int, revisionIdOffset: Int, supersedesPpeCidOffset: Int, intervalProvenanceOffset: Int, inputLinksOffset: Int) : Int {
+            builder.startTable(26)
             addNOMINALSEGMENTSPAN(builder, nominalSegmentSpan)
+            addINPUTLINKS(builder, inputLinksOffset)
+            addINTERVALPROVENANCE(builder, intervalProvenanceOffset)
+            addSUPERSEDESPPECID(builder, supersedesPpeCidOffset)
+            addREVISIONID(builder, revisionIdOffset)
+            addMISSIONID(builder, missionIdOffset)
             addCENTERNAIFID(builder, centerNaifId)
             addOBJECTNAIFID(builder, objectNaifId)
             addUNSERVEDSTATUS(builder, unservedStatusOffset)
@@ -344,7 +427,7 @@ class PPE : Table() {
             addTIMESYSTEM(builder, timeSystem)
             return endPPE(builder)
         }
-        fun startPPE(builder: FlatBufferBuilder) = builder.startTable(21)
+        fun startPPE(builder: FlatBufferBuilder) = builder.startTable(26)
         fun addCOMMENT(builder: FlatBufferBuilder, comment: Int) = builder.addOffset(0, comment, 0)
         fun createCommentVector(builder: FlatBufferBuilder, data: IntArray) : Int {
             builder.startVector(4, data.size, 4)
@@ -415,6 +498,27 @@ class PPE : Table() {
         fun startUnservedStatusVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
         fun addOBJECTNAIFID(builder: FlatBufferBuilder, objectNaifId: Int) = builder.addInt(19, objectNaifId, 0)
         fun addCENTERNAIFID(builder: FlatBufferBuilder, centerNaifId: Int) = builder.addInt(20, centerNaifId, 0)
+        fun addMISSIONID(builder: FlatBufferBuilder, missionId: Int) = builder.addOffset(21, missionId, 0)
+        fun addREVISIONID(builder: FlatBufferBuilder, revisionId: Int) = builder.addOffset(22, revisionId, 0)
+        fun addSUPERSEDESPPECID(builder: FlatBufferBuilder, supersedesPpeCid: Int) = builder.addOffset(23, supersedesPpeCid, 0)
+        fun addINTERVALPROVENANCE(builder: FlatBufferBuilder, intervalProvenance: Int) = builder.addOffset(24, intervalProvenance, 0)
+        fun createIntervalProvenanceVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startIntervalProvenanceVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addINPUTLINKS(builder: FlatBufferBuilder, inputLinks: Int) = builder.addOffset(25, inputLinks, 0)
+        fun createInputLinksVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startInputLinksVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endPPE(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

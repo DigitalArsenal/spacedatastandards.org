@@ -1640,6 +1640,2104 @@ impl ACHRankedSampleT {
     }
 }
 
+pub enum ACHRelayConfigOffset {}
+
+/// Typed configuration governing a multi-body optical or RF relay access chain
+/// evaluation so the result is self-describing and replayable without JSON.
+#[derive(Copy, Clone, PartialEq)]
+pub struct ACHRelayConfig<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ACHRelayConfig<'a> {
+    type Inner = ACHRelayConfig<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> ACHRelayConfig<'a> {
+    pub const VT_EPOCH_UTC: ::flatbuffers::VOffsetT = 4;
+    pub const VT_STEP_SECONDS: ::flatbuffers::VOffsetT = 6;
+    pub const VT_WAVELENGTH_NM: ::flatbuffers::VOffsetT = 8;
+    pub const VT_MIN_ELEVATION_DEG: ::flatbuffers::VOffsetT = 10;
+    pub const VT_MAX_SLANT_RANGE_KM: ::flatbuffers::VOffsetT = 12;
+    pub const VT_MIN_MARGIN_DB: ::flatbuffers::VOffsetT = 14;
+    pub const VT_MIN_SEPARATION_KM: ::flatbuffers::VOffsetT = 16;
+    pub const VT_MIN_SEPARATION_DEG: ::flatbuffers::VOffsetT = 18;
+    pub const VT_OCCULTING_BODY_NAIF_IDS: ::flatbuffers::VOffsetT = 20;
+    pub const VT_OPTICAL_ONLY: ::flatbuffers::VOffsetT = 22;
+    pub const VT_MAKE_BEFORE_BREAK: ::flatbuffers::VOffsetT = 24;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        ACHRelayConfig { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args ACHRelayConfigArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<ACHRelayConfig<'bldr>> {
+        let mut builder = ACHRelayConfigBuilder::new(_fbb);
+        builder.add_MIN_SEPARATION_DEG(args.MIN_SEPARATION_DEG);
+        builder.add_MIN_SEPARATION_KM(args.MIN_SEPARATION_KM);
+        builder.add_MIN_MARGIN_DB(args.MIN_MARGIN_DB);
+        builder.add_MAX_SLANT_RANGE_KM(args.MAX_SLANT_RANGE_KM);
+        builder.add_MIN_ELEVATION_DEG(args.MIN_ELEVATION_DEG);
+        builder.add_WAVELENGTH_NM(args.WAVELENGTH_NM);
+        builder.add_STEP_SECONDS(args.STEP_SECONDS);
+        if let Some(x) = args.OCCULTING_BODY_NAIF_IDS { builder.add_OCCULTING_BODY_NAIF_IDS(x); }
+        if let Some(x) = args.EPOCH_UTC { builder.add_EPOCH_UTC(x); }
+        builder.add_MAKE_BEFORE_BREAK(args.MAKE_BEFORE_BREAK);
+        builder.add_OPTICAL_ONLY(args.OPTICAL_ONLY);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> ACHRelayConfigT {
+        let EPOCH_UTC = self.EPOCH_UTC().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let STEP_SECONDS = self.STEP_SECONDS();
+        let WAVELENGTH_NM = self.WAVELENGTH_NM();
+        let MIN_ELEVATION_DEG = self.MIN_ELEVATION_DEG();
+        let MAX_SLANT_RANGE_KM = self.MAX_SLANT_RANGE_KM();
+        let MIN_MARGIN_DB = self.MIN_MARGIN_DB();
+        let MIN_SEPARATION_KM = self.MIN_SEPARATION_KM();
+        let MIN_SEPARATION_DEG = self.MIN_SEPARATION_DEG();
+        let OCCULTING_BODY_NAIF_IDS = self.OCCULTING_BODY_NAIF_IDS().map(|x| {
+            x.into_iter().collect()
+        });
+        let OPTICAL_ONLY = self.OPTICAL_ONLY();
+        let MAKE_BEFORE_BREAK = self.MAKE_BEFORE_BREAK();
+        ACHRelayConfigT {
+            EPOCH_UTC,
+            STEP_SECONDS,
+            WAVELENGTH_NM,
+            MIN_ELEVATION_DEG,
+            MAX_SLANT_RANGE_KM,
+            MIN_MARGIN_DB,
+            MIN_SEPARATION_KM,
+            MIN_SEPARATION_DEG,
+            OCCULTING_BODY_NAIF_IDS,
+            OPTICAL_ONLY,
+            MAKE_BEFORE_BREAK,
+        }
+    }
+
+    /// ISO-8601 UTC epoch anchor for STUDY_START_S, STUDY_END_S, and interval times.
+    #[inline]
+    pub fn EPOCH_UTC(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ACHRelayConfig::VT_EPOCH_UTC, None)}
+    }
+
+    /// Sampling step size used for coarse search before root refinement, seconds.
+    #[inline]
+    pub fn STEP_SECONDS(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACHRelayConfig::VT_STEP_SECONDS, Some(0.0)).unwrap()}
+    }
+
+    /// Optical carrier wavelength in nanometers (e.g., 1550.0); 0 when non-optical or unset.
+    #[inline]
+    pub fn WAVELENGTH_NM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACHRelayConfig::VT_WAVELENGTH_NM, Some(0.0)).unwrap()}
+    }
+
+    /// Minimum surface horizon elevation mask in degrees.
+    #[inline]
+    pub fn MIN_ELEVATION_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACHRelayConfig::VT_MIN_ELEVATION_DEG, Some(0.0)).unwrap()}
+    }
+
+    /// Maximum permitted single-hop slant range in km; 0 when unconstrained.
+    #[inline]
+    pub fn MAX_SLANT_RANGE_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACHRelayConfig::VT_MAX_SLANT_RANGE_KM, Some(0.0)).unwrap()}
+    }
+
+    /// Minimum required link margin in dB for an interval to qualify as usable.
+    #[inline]
+    pub fn MIN_MARGIN_DB(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACHRelayConfig::VT_MIN_MARGIN_DB, Some(0.0)).unwrap()}
+    }
+
+    /// Minimum required 3D pairwise inter-satellite separation in km; 0 when unchecked.
+    #[inline]
+    pub fn MIN_SEPARATION_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACHRelayConfig::VT_MIN_SEPARATION_KM, Some(0.0)).unwrap()}
+    }
+
+    /// Minimum required angular pairwise separation in degrees; 0 when unchecked.
+    #[inline]
+    pub fn MIN_SEPARATION_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACHRelayConfig::VT_MIN_SEPARATION_DEG, Some(0.0)).unwrap()}
+    }
+
+    /// NAIF integer body codes checked for line-of-sight occultation (e.g., [301, 399]).
+    #[inline]
+    pub fn OCCULTING_BODY_NAIF_IDS(&self) -> Option<::flatbuffers::Vector<'a, i32>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, i32>>>(ACHRelayConfig::VT_OCCULTING_BODY_NAIF_IDS, None)}
+    }
+
+    /// True when every hop in the chain is evaluated as an optical laser link.
+    #[inline]
+    pub fn OPTICAL_ONLY(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(ACHRelayConfig::VT_OPTICAL_ONLY, Some(false)).unwrap()}
+    }
+
+    /// True when handover scheduling requires make-before-break overlap.
+    #[inline]
+    pub fn MAKE_BEFORE_BREAK(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(ACHRelayConfig::VT_MAKE_BEFORE_BREAK, Some(false)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for ACHRelayConfig<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("EPOCH_UTC", Self::VT_EPOCH_UTC, false)?
+            .visit_field::<f64>("STEP_SECONDS", Self::VT_STEP_SECONDS, false)?
+            .visit_field::<f64>("WAVELENGTH_NM", Self::VT_WAVELENGTH_NM, false)?
+            .visit_field::<f64>("MIN_ELEVATION_DEG", Self::VT_MIN_ELEVATION_DEG, false)?
+            .visit_field::<f64>("MAX_SLANT_RANGE_KM", Self::VT_MAX_SLANT_RANGE_KM, false)?
+            .visit_field::<f64>("MIN_MARGIN_DB", Self::VT_MIN_MARGIN_DB, false)?
+            .visit_field::<f64>("MIN_SEPARATION_KM", Self::VT_MIN_SEPARATION_KM, false)?
+            .visit_field::<f64>("MIN_SEPARATION_DEG", Self::VT_MIN_SEPARATION_DEG, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, i32>>>("OCCULTING_BODY_NAIF_IDS", Self::VT_OCCULTING_BODY_NAIF_IDS, false)?
+            .visit_field::<bool>("OPTICAL_ONLY", Self::VT_OPTICAL_ONLY, false)?
+            .visit_field::<bool>("MAKE_BEFORE_BREAK", Self::VT_MAKE_BEFORE_BREAK, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct ACHRelayConfigArgs<'a> {
+    pub EPOCH_UTC: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub STEP_SECONDS: f64,
+    pub WAVELENGTH_NM: f64,
+    pub MIN_ELEVATION_DEG: f64,
+    pub MAX_SLANT_RANGE_KM: f64,
+    pub MIN_MARGIN_DB: f64,
+    pub MIN_SEPARATION_KM: f64,
+    pub MIN_SEPARATION_DEG: f64,
+    pub OCCULTING_BODY_NAIF_IDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, i32>>>,
+    pub OPTICAL_ONLY: bool,
+    pub MAKE_BEFORE_BREAK: bool,
+}
+
+impl<'a> Default for ACHRelayConfigArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        ACHRelayConfigArgs {
+            EPOCH_UTC: None,
+            STEP_SECONDS: 0.0,
+            WAVELENGTH_NM: 0.0,
+            MIN_ELEVATION_DEG: 0.0,
+            MAX_SLANT_RANGE_KM: 0.0,
+            MIN_MARGIN_DB: 0.0,
+            MIN_SEPARATION_KM: 0.0,
+            MIN_SEPARATION_DEG: 0.0,
+            OCCULTING_BODY_NAIF_IDS: None,
+            OPTICAL_ONLY: false,
+            MAKE_BEFORE_BREAK: false,
+        }
+    }
+}
+
+pub struct ACHRelayConfigBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ACHRelayConfigBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_EPOCH_UTC(&mut self, EPOCH_UTC: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACHRelayConfig::VT_EPOCH_UTC, EPOCH_UTC);
+    }
+
+    #[inline]
+    pub fn add_STEP_SECONDS(&mut self, STEP_SECONDS: f64) {
+        self.fbb_.push_slot::<f64>(ACHRelayConfig::VT_STEP_SECONDS, STEP_SECONDS, 0.0);
+    }
+
+    #[inline]
+    pub fn add_WAVELENGTH_NM(&mut self, WAVELENGTH_NM: f64) {
+        self.fbb_.push_slot::<f64>(ACHRelayConfig::VT_WAVELENGTH_NM, WAVELENGTH_NM, 0.0);
+    }
+
+    #[inline]
+    pub fn add_MIN_ELEVATION_DEG(&mut self, MIN_ELEVATION_DEG: f64) {
+        self.fbb_.push_slot::<f64>(ACHRelayConfig::VT_MIN_ELEVATION_DEG, MIN_ELEVATION_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_MAX_SLANT_RANGE_KM(&mut self, MAX_SLANT_RANGE_KM: f64) {
+        self.fbb_.push_slot::<f64>(ACHRelayConfig::VT_MAX_SLANT_RANGE_KM, MAX_SLANT_RANGE_KM, 0.0);
+    }
+
+    #[inline]
+    pub fn add_MIN_MARGIN_DB(&mut self, MIN_MARGIN_DB: f64) {
+        self.fbb_.push_slot::<f64>(ACHRelayConfig::VT_MIN_MARGIN_DB, MIN_MARGIN_DB, 0.0);
+    }
+
+    #[inline]
+    pub fn add_MIN_SEPARATION_KM(&mut self, MIN_SEPARATION_KM: f64) {
+        self.fbb_.push_slot::<f64>(ACHRelayConfig::VT_MIN_SEPARATION_KM, MIN_SEPARATION_KM, 0.0);
+    }
+
+    #[inline]
+    pub fn add_MIN_SEPARATION_DEG(&mut self, MIN_SEPARATION_DEG: f64) {
+        self.fbb_.push_slot::<f64>(ACHRelayConfig::VT_MIN_SEPARATION_DEG, MIN_SEPARATION_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_OCCULTING_BODY_NAIF_IDS(&mut self, OCCULTING_BODY_NAIF_IDS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , i32>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACHRelayConfig::VT_OCCULTING_BODY_NAIF_IDS, OCCULTING_BODY_NAIF_IDS);
+    }
+
+    #[inline]
+    pub fn add_OPTICAL_ONLY(&mut self, OPTICAL_ONLY: bool) {
+        self.fbb_.push_slot::<bool>(ACHRelayConfig::VT_OPTICAL_ONLY, OPTICAL_ONLY, false);
+    }
+
+    #[inline]
+    pub fn add_MAKE_BEFORE_BREAK(&mut self, MAKE_BEFORE_BREAK: bool) {
+        self.fbb_.push_slot::<bool>(ACHRelayConfig::VT_MAKE_BEFORE_BREAK, MAKE_BEFORE_BREAK, false);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ACHRelayConfigBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        ACHRelayConfigBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<ACHRelayConfig<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for ACHRelayConfig<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("ACHRelayConfig");
+        ds.field("EPOCH_UTC", &self.EPOCH_UTC());
+        ds.field("STEP_SECONDS", &self.STEP_SECONDS());
+        ds.field("WAVELENGTH_NM", &self.WAVELENGTH_NM());
+        ds.field("MIN_ELEVATION_DEG", &self.MIN_ELEVATION_DEG());
+        ds.field("MAX_SLANT_RANGE_KM", &self.MAX_SLANT_RANGE_KM());
+        ds.field("MIN_MARGIN_DB", &self.MIN_MARGIN_DB());
+        ds.field("MIN_SEPARATION_KM", &self.MIN_SEPARATION_KM());
+        ds.field("MIN_SEPARATION_DEG", &self.MIN_SEPARATION_DEG());
+        ds.field("OCCULTING_BODY_NAIF_IDS", &self.OCCULTING_BODY_NAIF_IDS());
+        ds.field("OPTICAL_ONLY", &self.OPTICAL_ONLY());
+        ds.field("MAKE_BEFORE_BREAK", &self.MAKE_BEFORE_BREAK());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct ACHRelayConfigT {
+    pub EPOCH_UTC: Option<alloc::string::String>,
+    pub STEP_SECONDS: f64,
+    pub WAVELENGTH_NM: f64,
+    pub MIN_ELEVATION_DEG: f64,
+    pub MAX_SLANT_RANGE_KM: f64,
+    pub MIN_MARGIN_DB: f64,
+    pub MIN_SEPARATION_KM: f64,
+    pub MIN_SEPARATION_DEG: f64,
+    pub OCCULTING_BODY_NAIF_IDS: Option<alloc::vec::Vec<i32>>,
+    pub OPTICAL_ONLY: bool,
+    pub MAKE_BEFORE_BREAK: bool,
+}
+
+impl Default for ACHRelayConfigT {
+    fn default() -> Self {
+        Self {
+            EPOCH_UTC: None,
+            STEP_SECONDS: 0.0,
+            WAVELENGTH_NM: 0.0,
+            MIN_ELEVATION_DEG: 0.0,
+            MAX_SLANT_RANGE_KM: 0.0,
+            MIN_MARGIN_DB: 0.0,
+            MIN_SEPARATION_KM: 0.0,
+            MIN_SEPARATION_DEG: 0.0,
+            OCCULTING_BODY_NAIF_IDS: None,
+            OPTICAL_ONLY: false,
+            MAKE_BEFORE_BREAK: false,
+        }
+    }
+}
+
+impl ACHRelayConfigT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<ACHRelayConfig<'b>> {
+        let EPOCH_UTC = self.EPOCH_UTC.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let STEP_SECONDS = self.STEP_SECONDS;
+        let WAVELENGTH_NM = self.WAVELENGTH_NM;
+        let MIN_ELEVATION_DEG = self.MIN_ELEVATION_DEG;
+        let MAX_SLANT_RANGE_KM = self.MAX_SLANT_RANGE_KM;
+        let MIN_MARGIN_DB = self.MIN_MARGIN_DB;
+        let MIN_SEPARATION_KM = self.MIN_SEPARATION_KM;
+        let MIN_SEPARATION_DEG = self.MIN_SEPARATION_DEG;
+        let OCCULTING_BODY_NAIF_IDS = self.OCCULTING_BODY_NAIF_IDS.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let OPTICAL_ONLY = self.OPTICAL_ONLY;
+        let MAKE_BEFORE_BREAK = self.MAKE_BEFORE_BREAK;
+        ACHRelayConfig::create(_fbb, &ACHRelayConfigArgs{
+            EPOCH_UTC,
+            STEP_SECONDS,
+            WAVELENGTH_NM,
+            MIN_ELEVATION_DEG,
+            MAX_SLANT_RANGE_KM,
+            MIN_MARGIN_DB,
+            MIN_SEPARATION_KM,
+            MIN_SEPARATION_DEG,
+            OCCULTING_BODY_NAIF_IDS,
+            OPTICAL_ONLY,
+            MAKE_BEFORE_BREAK,
+        })
+    }
+}
+
+pub enum ACHRecordRefOffset {}
+
+/// Typed reference to an SDS domain record participating in a multi-body relay
+/// design or access chain without duplicating its payload.
+#[derive(Copy, Clone, PartialEq)]
+pub struct ACHRecordRef<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ACHRecordRef<'a> {
+    type Inner = ACHRecordRef<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> ACHRecordRef<'a> {
+    pub const VT_ROLE: ::flatbuffers::VOffsetT = 4;
+    pub const VT_STANDARD: ::flatbuffers::VOffsetT = 6;
+    pub const VT_REFERENCE_ID: ::flatbuffers::VOffsetT = 8;
+    pub const VT_RECORD_ID: ::flatbuffers::VOffsetT = 10;
+    pub const VT_CID: ::flatbuffers::VOffsetT = 12;
+    pub const VT_BODY_NAIF_ID: ::flatbuffers::VOffsetT = 14;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        ACHRecordRef { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args ACHRecordRefArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<ACHRecordRef<'bldr>> {
+        let mut builder = ACHRecordRefBuilder::new(_fbb);
+        builder.add_BODY_NAIF_ID(args.BODY_NAIF_ID);
+        if let Some(x) = args.CID { builder.add_CID(x); }
+        if let Some(x) = args.RECORD_ID { builder.add_RECORD_ID(x); }
+        if let Some(x) = args.REFERENCE_ID { builder.add_REFERENCE_ID(x); }
+        if let Some(x) = args.STANDARD { builder.add_STANDARD(x); }
+        if let Some(x) = args.ROLE { builder.add_ROLE(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> ACHRecordRefT {
+        let ROLE = self.ROLE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let STANDARD = self.STANDARD().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let REFERENCE_ID = self.REFERENCE_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let RECORD_ID = self.RECORD_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let CID = self.CID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let BODY_NAIF_ID = self.BODY_NAIF_ID();
+        ACHRecordRefT {
+            ROLE,
+            STANDARD,
+            REFERENCE_ID,
+            RECORD_ID,
+            CID,
+            BODY_NAIF_ID,
+        }
+    }
+
+    /// Role in the relay chain (e.g., `source_site`, `destination_site`,
+    /// `lunar_constellation`, `geo_constellation`, `ephemeris`, `design`, `hop_access`, `link_budget`).
+    #[inline]
+    pub fn ROLE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ACHRecordRef::VT_ROLE, None)}
+    }
+
+    /// Four-character SDS standard code (`$SIT`, `$EGP`, `$OMM`, `$OEM`, `$PPE`, `$CDS`, `$ACW`, `$SNR`, `$PCE`).
+    #[inline]
+    pub fn STANDARD(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ACHRecordRef::VT_STANDARD, None)}
+    }
+
+    /// Scenario-local reference ID (`SCNReference.REFERENCE_ID`) when bound to a scenario.
+    #[inline]
+    pub fn REFERENCE_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ACHRecordRef::VT_REFERENCE_ID, None)}
+    }
+
+    /// Stable domain record identifier within STANDARD.
+    #[inline]
+    pub fn RECORD_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ACHRecordRef::VT_RECORD_ID, None)}
+    }
+
+    /// Immutable CIDv1 of the exact referenced SDS record bytes.
+    #[inline]
+    pub fn CID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ACHRecordRef::VT_CID, None)}
+    }
+
+    /// NAIF integer code of the body associated with this reference (0 when unset).
+    #[inline]
+    pub fn BODY_NAIF_ID(&self) -> i32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i32>(ACHRecordRef::VT_BODY_NAIF_ID, Some(0)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for ACHRecordRef<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ROLE", Self::VT_ROLE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("STANDARD", Self::VT_STANDARD, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("REFERENCE_ID", Self::VT_REFERENCE_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("RECORD_ID", Self::VT_RECORD_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CID", Self::VT_CID, false)?
+            .visit_field::<i32>("BODY_NAIF_ID", Self::VT_BODY_NAIF_ID, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct ACHRecordRefArgs<'a> {
+    pub ROLE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub STANDARD: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub REFERENCE_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub RECORD_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub BODY_NAIF_ID: i32,
+}
+
+impl<'a> Default for ACHRecordRefArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        ACHRecordRefArgs {
+            ROLE: None,
+            STANDARD: None,
+            REFERENCE_ID: None,
+            RECORD_ID: None,
+            CID: None,
+            BODY_NAIF_ID: 0,
+        }
+    }
+}
+
+pub struct ACHRecordRefBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ACHRecordRefBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_ROLE(&mut self, ROLE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACHRecordRef::VT_ROLE, ROLE);
+    }
+
+    #[inline]
+    pub fn add_STANDARD(&mut self, STANDARD: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACHRecordRef::VT_STANDARD, STANDARD);
+    }
+
+    #[inline]
+    pub fn add_REFERENCE_ID(&mut self, REFERENCE_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACHRecordRef::VT_REFERENCE_ID, REFERENCE_ID);
+    }
+
+    #[inline]
+    pub fn add_RECORD_ID(&mut self, RECORD_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACHRecordRef::VT_RECORD_ID, RECORD_ID);
+    }
+
+    #[inline]
+    pub fn add_CID(&mut self, CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACHRecordRef::VT_CID, CID);
+    }
+
+    #[inline]
+    pub fn add_BODY_NAIF_ID(&mut self, BODY_NAIF_ID: i32) {
+        self.fbb_.push_slot::<i32>(ACHRecordRef::VT_BODY_NAIF_ID, BODY_NAIF_ID, 0);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ACHRecordRefBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        ACHRecordRefBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<ACHRecordRef<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for ACHRecordRef<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("ACHRecordRef");
+        ds.field("ROLE", &self.ROLE());
+        ds.field("STANDARD", &self.STANDARD());
+        ds.field("REFERENCE_ID", &self.REFERENCE_ID());
+        ds.field("RECORD_ID", &self.RECORD_ID());
+        ds.field("CID", &self.CID());
+        ds.field("BODY_NAIF_ID", &self.BODY_NAIF_ID());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct ACHRecordRefT {
+    pub ROLE: Option<alloc::string::String>,
+    pub STANDARD: Option<alloc::string::String>,
+    pub REFERENCE_ID: Option<alloc::string::String>,
+    pub RECORD_ID: Option<alloc::string::String>,
+    pub CID: Option<alloc::string::String>,
+    pub BODY_NAIF_ID: i32,
+}
+
+impl Default for ACHRecordRefT {
+    fn default() -> Self {
+        Self {
+            ROLE: None,
+            STANDARD: None,
+            REFERENCE_ID: None,
+            RECORD_ID: None,
+            CID: None,
+            BODY_NAIF_ID: 0,
+        }
+    }
+}
+
+impl ACHRecordRefT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<ACHRecordRef<'b>> {
+        let ROLE = self.ROLE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let STANDARD = self.STANDARD.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let REFERENCE_ID = self.REFERENCE_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let RECORD_ID = self.RECORD_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let CID = self.CID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let BODY_NAIF_ID = self.BODY_NAIF_ID;
+        ACHRecordRef::create(_fbb, &ACHRecordRefArgs{
+            ROLE,
+            STANDARD,
+            REFERENCE_ID,
+            RECORD_ID,
+            CID,
+            BODY_NAIF_ID,
+        })
+    }
+}
+
+pub enum ACHRelayNodePhaseOffset {}
+
+/// Typed orbital plane, phasing, and attraction center of one relay satellite
+/// node participating in a multi-body relay constellation design.
+#[derive(Copy, Clone, PartialEq)]
+pub struct ACHRelayNodePhase<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ACHRelayNodePhase<'a> {
+    type Inner = ACHRelayNodePhase<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> ACHRelayNodePhase<'a> {
+    pub const VT_NODE_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_GROUP_ID: ::flatbuffers::VOffsetT = 6;
+    pub const VT_CENTER_NAIF_ID: ::flatbuffers::VOffsetT = 8;
+    pub const VT_PLANE_INDEX: ::flatbuffers::VOffsetT = 10;
+    pub const VT_SLOT_INDEX: ::flatbuffers::VOffsetT = 12;
+    pub const VT_RAAN_DEG: ::flatbuffers::VOffsetT = 14;
+    pub const VT_PHASE_DEG: ::flatbuffers::VOffsetT = 16;
+    pub const VT_INCLINATION_DEG: ::flatbuffers::VOffsetT = 18;
+    pub const VT_SEMI_MAJOR_AXIS_KM: ::flatbuffers::VOffsetT = 20;
+    pub const VT_ECCENTRICITY: ::flatbuffers::VOffsetT = 22;
+    pub const VT_ARG_OF_PERICENTER_DEG: ::flatbuffers::VOffsetT = 24;
+    pub const VT_HAS_GEO_LONGITUDE: ::flatbuffers::VOffsetT = 26;
+    pub const VT_GEO_LONGITUDE_DEG: ::flatbuffers::VOffsetT = 28;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        ACHRelayNodePhase { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args ACHRelayNodePhaseArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<ACHRelayNodePhase<'bldr>> {
+        let mut builder = ACHRelayNodePhaseBuilder::new(_fbb);
+        builder.add_GEO_LONGITUDE_DEG(args.GEO_LONGITUDE_DEG);
+        builder.add_ARG_OF_PERICENTER_DEG(args.ARG_OF_PERICENTER_DEG);
+        builder.add_ECCENTRICITY(args.ECCENTRICITY);
+        builder.add_SEMI_MAJOR_AXIS_KM(args.SEMI_MAJOR_AXIS_KM);
+        builder.add_INCLINATION_DEG(args.INCLINATION_DEG);
+        builder.add_PHASE_DEG(args.PHASE_DEG);
+        builder.add_RAAN_DEG(args.RAAN_DEG);
+        builder.add_SLOT_INDEX(args.SLOT_INDEX);
+        builder.add_PLANE_INDEX(args.PLANE_INDEX);
+        builder.add_CENTER_NAIF_ID(args.CENTER_NAIF_ID);
+        if let Some(x) = args.GROUP_ID { builder.add_GROUP_ID(x); }
+        if let Some(x) = args.NODE_ID { builder.add_NODE_ID(x); }
+        builder.add_HAS_GEO_LONGITUDE(args.HAS_GEO_LONGITUDE);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> ACHRelayNodePhaseT {
+        let NODE_ID = self.NODE_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let GROUP_ID = self.GROUP_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let CENTER_NAIF_ID = self.CENTER_NAIF_ID();
+        let PLANE_INDEX = self.PLANE_INDEX();
+        let SLOT_INDEX = self.SLOT_INDEX();
+        let RAAN_DEG = self.RAAN_DEG();
+        let PHASE_DEG = self.PHASE_DEG();
+        let INCLINATION_DEG = self.INCLINATION_DEG();
+        let SEMI_MAJOR_AXIS_KM = self.SEMI_MAJOR_AXIS_KM();
+        let ECCENTRICITY = self.ECCENTRICITY();
+        let ARG_OF_PERICENTER_DEG = self.ARG_OF_PERICENTER_DEG();
+        let HAS_GEO_LONGITUDE = self.HAS_GEO_LONGITUDE();
+        let GEO_LONGITUDE_DEG = self.GEO_LONGITUDE_DEG();
+        ACHRelayNodePhaseT {
+            NODE_ID,
+            GROUP_ID,
+            CENTER_NAIF_ID,
+            PLANE_INDEX,
+            SLOT_INDEX,
+            RAAN_DEG,
+            PHASE_DEG,
+            INCLINATION_DEG,
+            SEMI_MAJOR_AXIS_KM,
+            ECCENTRICITY,
+            ARG_OF_PERICENTER_DEG,
+            HAS_GEO_LONGITUDE,
+            GEO_LONGITUDE_DEG,
+        }
+    }
+
+    /// Stable satellite/node identifier (matching `$OEM`/`$OMM`/`$EGP` member ID).
+    #[inline]
+    pub fn NODE_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ACHRelayNodePhase::VT_NODE_ID, None)}
+    }
+
+    /// Owning constellation group ID (`$EGP.GROUP_ID`), when part of a constellation.
+    #[inline]
+    pub fn GROUP_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ACHRelayNodePhase::VT_GROUP_ID, None)}
+    }
+
+    /// NAIF integer code of the satellite's attraction center (e.g., 301 Moon, 399 Earth).
+    #[inline]
+    pub fn CENTER_NAIF_ID(&self) -> i32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i32>(ACHRelayNodePhase::VT_CENTER_NAIF_ID, Some(0)).unwrap()}
+    }
+
+    /// Zero-based orbital plane index within the constellation shell.
+    #[inline]
+    pub fn PLANE_INDEX(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(ACHRelayNodePhase::VT_PLANE_INDEX, Some(0)).unwrap()}
+    }
+
+    /// Zero-based satellite slot index within its plane.
+    #[inline]
+    pub fn SLOT_INDEX(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(ACHRelayNodePhase::VT_SLOT_INDEX, Some(0)).unwrap()}
+    }
+
+    /// Right ascension of the ascending node at EPOCH_UTC, degrees.
+    #[inline]
+    pub fn RAAN_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACHRelayNodePhase::VT_RAAN_DEG, Some(0.0)).unwrap()}
+    }
+
+    /// Orbital phase (argument of latitude or mean anomaly) at EPOCH_UTC, degrees.
+    #[inline]
+    pub fn PHASE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACHRelayNodePhase::VT_PHASE_DEG, Some(0.0)).unwrap()}
+    }
+
+    /// Orbit inclination about CENTER_NAIF_ID, degrees.
+    #[inline]
+    pub fn INCLINATION_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACHRelayNodePhase::VT_INCLINATION_DEG, Some(0.0)).unwrap()}
+    }
+
+    /// Orbit semi-major axis, km.
+    #[inline]
+    pub fn SEMI_MAJOR_AXIS_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACHRelayNodePhase::VT_SEMI_MAJOR_AXIS_KM, Some(0.0)).unwrap()}
+    }
+
+    /// Orbit eccentricity (dimensionless).
+    #[inline]
+    pub fn ECCENTRICITY(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACHRelayNodePhase::VT_ECCENTRICITY, Some(0.0)).unwrap()}
+    }
+
+    /// Argument of pericenter, degrees.
+    #[inline]
+    pub fn ARG_OF_PERICENTER_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACHRelayNodePhase::VT_ARG_OF_PERICENTER_DEG, Some(0.0)).unwrap()}
+    }
+
+    /// True when GEO_LONGITUDE_DEG carries an explicit geosynchronous slot longitude.
+    #[inline]
+    pub fn HAS_GEO_LONGITUDE(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(ACHRelayNodePhase::VT_HAS_GEO_LONGITUDE, Some(false)).unwrap()}
+    }
+
+    /// Sub-satellite east longitude in degrees for GEO relays; meaningful only when HAS_GEO_LONGITUDE is true.
+    #[inline]
+    pub fn GEO_LONGITUDE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACHRelayNodePhase::VT_GEO_LONGITUDE_DEG, Some(0.0)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for ACHRelayNodePhase<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NODE_ID", Self::VT_NODE_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("GROUP_ID", Self::VT_GROUP_ID, false)?
+            .visit_field::<i32>("CENTER_NAIF_ID", Self::VT_CENTER_NAIF_ID, false)?
+            .visit_field::<u32>("PLANE_INDEX", Self::VT_PLANE_INDEX, false)?
+            .visit_field::<u32>("SLOT_INDEX", Self::VT_SLOT_INDEX, false)?
+            .visit_field::<f64>("RAAN_DEG", Self::VT_RAAN_DEG, false)?
+            .visit_field::<f64>("PHASE_DEG", Self::VT_PHASE_DEG, false)?
+            .visit_field::<f64>("INCLINATION_DEG", Self::VT_INCLINATION_DEG, false)?
+            .visit_field::<f64>("SEMI_MAJOR_AXIS_KM", Self::VT_SEMI_MAJOR_AXIS_KM, false)?
+            .visit_field::<f64>("ECCENTRICITY", Self::VT_ECCENTRICITY, false)?
+            .visit_field::<f64>("ARG_OF_PERICENTER_DEG", Self::VT_ARG_OF_PERICENTER_DEG, false)?
+            .visit_field::<bool>("HAS_GEO_LONGITUDE", Self::VT_HAS_GEO_LONGITUDE, false)?
+            .visit_field::<f64>("GEO_LONGITUDE_DEG", Self::VT_GEO_LONGITUDE_DEG, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct ACHRelayNodePhaseArgs<'a> {
+    pub NODE_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub GROUP_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub CENTER_NAIF_ID: i32,
+    pub PLANE_INDEX: u32,
+    pub SLOT_INDEX: u32,
+    pub RAAN_DEG: f64,
+    pub PHASE_DEG: f64,
+    pub INCLINATION_DEG: f64,
+    pub SEMI_MAJOR_AXIS_KM: f64,
+    pub ECCENTRICITY: f64,
+    pub ARG_OF_PERICENTER_DEG: f64,
+    pub HAS_GEO_LONGITUDE: bool,
+    pub GEO_LONGITUDE_DEG: f64,
+}
+
+impl<'a> Default for ACHRelayNodePhaseArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        ACHRelayNodePhaseArgs {
+            NODE_ID: None,
+            GROUP_ID: None,
+            CENTER_NAIF_ID: 0,
+            PLANE_INDEX: 0,
+            SLOT_INDEX: 0,
+            RAAN_DEG: 0.0,
+            PHASE_DEG: 0.0,
+            INCLINATION_DEG: 0.0,
+            SEMI_MAJOR_AXIS_KM: 0.0,
+            ECCENTRICITY: 0.0,
+            ARG_OF_PERICENTER_DEG: 0.0,
+            HAS_GEO_LONGITUDE: false,
+            GEO_LONGITUDE_DEG: 0.0,
+        }
+    }
+}
+
+pub struct ACHRelayNodePhaseBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ACHRelayNodePhaseBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_NODE_ID(&mut self, NODE_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACHRelayNodePhase::VT_NODE_ID, NODE_ID);
+    }
+
+    #[inline]
+    pub fn add_GROUP_ID(&mut self, GROUP_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACHRelayNodePhase::VT_GROUP_ID, GROUP_ID);
+    }
+
+    #[inline]
+    pub fn add_CENTER_NAIF_ID(&mut self, CENTER_NAIF_ID: i32) {
+        self.fbb_.push_slot::<i32>(ACHRelayNodePhase::VT_CENTER_NAIF_ID, CENTER_NAIF_ID, 0);
+    }
+
+    #[inline]
+    pub fn add_PLANE_INDEX(&mut self, PLANE_INDEX: u32) {
+        self.fbb_.push_slot::<u32>(ACHRelayNodePhase::VT_PLANE_INDEX, PLANE_INDEX, 0);
+    }
+
+    #[inline]
+    pub fn add_SLOT_INDEX(&mut self, SLOT_INDEX: u32) {
+        self.fbb_.push_slot::<u32>(ACHRelayNodePhase::VT_SLOT_INDEX, SLOT_INDEX, 0);
+    }
+
+    #[inline]
+    pub fn add_RAAN_DEG(&mut self, RAAN_DEG: f64) {
+        self.fbb_.push_slot::<f64>(ACHRelayNodePhase::VT_RAAN_DEG, RAAN_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_PHASE_DEG(&mut self, PHASE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(ACHRelayNodePhase::VT_PHASE_DEG, PHASE_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_INCLINATION_DEG(&mut self, INCLINATION_DEG: f64) {
+        self.fbb_.push_slot::<f64>(ACHRelayNodePhase::VT_INCLINATION_DEG, INCLINATION_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_SEMI_MAJOR_AXIS_KM(&mut self, SEMI_MAJOR_AXIS_KM: f64) {
+        self.fbb_.push_slot::<f64>(ACHRelayNodePhase::VT_SEMI_MAJOR_AXIS_KM, SEMI_MAJOR_AXIS_KM, 0.0);
+    }
+
+    #[inline]
+    pub fn add_ECCENTRICITY(&mut self, ECCENTRICITY: f64) {
+        self.fbb_.push_slot::<f64>(ACHRelayNodePhase::VT_ECCENTRICITY, ECCENTRICITY, 0.0);
+    }
+
+    #[inline]
+    pub fn add_ARG_OF_PERICENTER_DEG(&mut self, ARG_OF_PERICENTER_DEG: f64) {
+        self.fbb_.push_slot::<f64>(ACHRelayNodePhase::VT_ARG_OF_PERICENTER_DEG, ARG_OF_PERICENTER_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_HAS_GEO_LONGITUDE(&mut self, HAS_GEO_LONGITUDE: bool) {
+        self.fbb_.push_slot::<bool>(ACHRelayNodePhase::VT_HAS_GEO_LONGITUDE, HAS_GEO_LONGITUDE, false);
+    }
+
+    #[inline]
+    pub fn add_GEO_LONGITUDE_DEG(&mut self, GEO_LONGITUDE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(ACHRelayNodePhase::VT_GEO_LONGITUDE_DEG, GEO_LONGITUDE_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ACHRelayNodePhaseBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        ACHRelayNodePhaseBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<ACHRelayNodePhase<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for ACHRelayNodePhase<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("ACHRelayNodePhase");
+        ds.field("NODE_ID", &self.NODE_ID());
+        ds.field("GROUP_ID", &self.GROUP_ID());
+        ds.field("CENTER_NAIF_ID", &self.CENTER_NAIF_ID());
+        ds.field("PLANE_INDEX", &self.PLANE_INDEX());
+        ds.field("SLOT_INDEX", &self.SLOT_INDEX());
+        ds.field("RAAN_DEG", &self.RAAN_DEG());
+        ds.field("PHASE_DEG", &self.PHASE_DEG());
+        ds.field("INCLINATION_DEG", &self.INCLINATION_DEG());
+        ds.field("SEMI_MAJOR_AXIS_KM", &self.SEMI_MAJOR_AXIS_KM());
+        ds.field("ECCENTRICITY", &self.ECCENTRICITY());
+        ds.field("ARG_OF_PERICENTER_DEG", &self.ARG_OF_PERICENTER_DEG());
+        ds.field("HAS_GEO_LONGITUDE", &self.HAS_GEO_LONGITUDE());
+        ds.field("GEO_LONGITUDE_DEG", &self.GEO_LONGITUDE_DEG());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct ACHRelayNodePhaseT {
+    pub NODE_ID: Option<alloc::string::String>,
+    pub GROUP_ID: Option<alloc::string::String>,
+    pub CENTER_NAIF_ID: i32,
+    pub PLANE_INDEX: u32,
+    pub SLOT_INDEX: u32,
+    pub RAAN_DEG: f64,
+    pub PHASE_DEG: f64,
+    pub INCLINATION_DEG: f64,
+    pub SEMI_MAJOR_AXIS_KM: f64,
+    pub ECCENTRICITY: f64,
+    pub ARG_OF_PERICENTER_DEG: f64,
+    pub HAS_GEO_LONGITUDE: bool,
+    pub GEO_LONGITUDE_DEG: f64,
+}
+
+impl Default for ACHRelayNodePhaseT {
+    fn default() -> Self {
+        Self {
+            NODE_ID: None,
+            GROUP_ID: None,
+            CENTER_NAIF_ID: 0,
+            PLANE_INDEX: 0,
+            SLOT_INDEX: 0,
+            RAAN_DEG: 0.0,
+            PHASE_DEG: 0.0,
+            INCLINATION_DEG: 0.0,
+            SEMI_MAJOR_AXIS_KM: 0.0,
+            ECCENTRICITY: 0.0,
+            ARG_OF_PERICENTER_DEG: 0.0,
+            HAS_GEO_LONGITUDE: false,
+            GEO_LONGITUDE_DEG: 0.0,
+        }
+    }
+}
+
+impl ACHRelayNodePhaseT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<ACHRelayNodePhase<'b>> {
+        let NODE_ID = self.NODE_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let GROUP_ID = self.GROUP_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let CENTER_NAIF_ID = self.CENTER_NAIF_ID;
+        let PLANE_INDEX = self.PLANE_INDEX;
+        let SLOT_INDEX = self.SLOT_INDEX;
+        let RAAN_DEG = self.RAAN_DEG;
+        let PHASE_DEG = self.PHASE_DEG;
+        let INCLINATION_DEG = self.INCLINATION_DEG;
+        let SEMI_MAJOR_AXIS_KM = self.SEMI_MAJOR_AXIS_KM;
+        let ECCENTRICITY = self.ECCENTRICITY;
+        let ARG_OF_PERICENTER_DEG = self.ARG_OF_PERICENTER_DEG;
+        let HAS_GEO_LONGITUDE = self.HAS_GEO_LONGITUDE;
+        let GEO_LONGITUDE_DEG = self.GEO_LONGITUDE_DEG;
+        ACHRelayNodePhase::create(_fbb, &ACHRelayNodePhaseArgs{
+            NODE_ID,
+            GROUP_ID,
+            CENTER_NAIF_ID,
+            PLANE_INDEX,
+            SLOT_INDEX,
+            RAAN_DEG,
+            PHASE_DEG,
+            INCLINATION_DEG,
+            SEMI_MAJOR_AXIS_KM,
+            ECCENTRICITY,
+            ARG_OF_PERICENTER_DEG,
+            HAS_GEO_LONGITUDE,
+            GEO_LONGITUDE_DEG,
+        })
+    }
+}
+
+pub enum ACHSeparationEvidenceOffset {}
+
+/// Typed geometric inter-satellite separation verification evidence for a
+/// multi-body relay design (e.g., rejecting coincident or colliding relays).
+#[derive(Copy, Clone, PartialEq)]
+pub struct ACHSeparationEvidence<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ACHSeparationEvidence<'a> {
+    type Inner = ACHSeparationEvidence<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> ACHSeparationEvidence<'a> {
+    pub const VT_CHECKED: ::flatbuffers::VOffsetT = 4;
+    pub const VT_ACCEPTED: ::flatbuffers::VOffsetT = 6;
+    pub const VT_COLLIDING: ::flatbuffers::VOffsetT = 8;
+    pub const VT_MIN_SEPARATION_KM: ::flatbuffers::VOffsetT = 10;
+    pub const VT_MIN_SEPARATION_DEG: ::flatbuffers::VOffsetT = 12;
+    pub const VT_WORST_TIME_S: ::flatbuffers::VOffsetT = 14;
+    pub const VT_WORST_EPOCH_UTC: ::flatbuffers::VOffsetT = 16;
+    pub const VT_WORST_PAIR_A_ID: ::flatbuffers::VOffsetT = 18;
+    pub const VT_WORST_PAIR_B_ID: ::flatbuffers::VOffsetT = 20;
+    pub const VT_THRESHOLD_KM: ::flatbuffers::VOffsetT = 22;
+    pub const VT_THRESHOLD_DEG: ::flatbuffers::VOffsetT = 24;
+    pub const VT_REJECTION_REASON: ::flatbuffers::VOffsetT = 26;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        ACHSeparationEvidence { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args ACHSeparationEvidenceArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<ACHSeparationEvidence<'bldr>> {
+        let mut builder = ACHSeparationEvidenceBuilder::new(_fbb);
+        builder.add_THRESHOLD_DEG(args.THRESHOLD_DEG);
+        builder.add_THRESHOLD_KM(args.THRESHOLD_KM);
+        builder.add_WORST_TIME_S(args.WORST_TIME_S);
+        builder.add_MIN_SEPARATION_DEG(args.MIN_SEPARATION_DEG);
+        builder.add_MIN_SEPARATION_KM(args.MIN_SEPARATION_KM);
+        if let Some(x) = args.REJECTION_REASON { builder.add_REJECTION_REASON(x); }
+        if let Some(x) = args.WORST_PAIR_B_ID { builder.add_WORST_PAIR_B_ID(x); }
+        if let Some(x) = args.WORST_PAIR_A_ID { builder.add_WORST_PAIR_A_ID(x); }
+        if let Some(x) = args.WORST_EPOCH_UTC { builder.add_WORST_EPOCH_UTC(x); }
+        builder.add_COLLIDING(args.COLLIDING);
+        builder.add_ACCEPTED(args.ACCEPTED);
+        builder.add_CHECKED(args.CHECKED);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> ACHSeparationEvidenceT {
+        let CHECKED = self.CHECKED();
+        let ACCEPTED = self.ACCEPTED();
+        let COLLIDING = self.COLLIDING();
+        let MIN_SEPARATION_KM = self.MIN_SEPARATION_KM();
+        let MIN_SEPARATION_DEG = self.MIN_SEPARATION_DEG();
+        let WORST_TIME_S = self.WORST_TIME_S();
+        let WORST_EPOCH_UTC = self.WORST_EPOCH_UTC().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let WORST_PAIR_A_ID = self.WORST_PAIR_A_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let WORST_PAIR_B_ID = self.WORST_PAIR_B_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let THRESHOLD_KM = self.THRESHOLD_KM();
+        let THRESHOLD_DEG = self.THRESHOLD_DEG();
+        let REJECTION_REASON = self.REJECTION_REASON().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        ACHSeparationEvidenceT {
+            CHECKED,
+            ACCEPTED,
+            COLLIDING,
+            MIN_SEPARATION_KM,
+            MIN_SEPARATION_DEG,
+            WORST_TIME_S,
+            WORST_EPOCH_UTC,
+            WORST_PAIR_A_ID,
+            WORST_PAIR_B_ID,
+            THRESHOLD_KM,
+            THRESHOLD_DEG,
+            REJECTION_REASON,
+        }
+    }
+
+    /// True when pairwise inter-satellite separation was evaluated.
+    #[inline]
+    pub fn CHECKED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(ACHSeparationEvidence::VT_CHECKED, Some(false)).unwrap()}
+    }
+
+    /// True when the evaluated design satisfied both separation thresholds.
+    #[inline]
+    pub fn ACCEPTED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(ACHSeparationEvidence::VT_ACCEPTED, Some(false)).unwrap()}
+    }
+
+    /// True when any satellite pair violated the minimum separation or coincided.
+    #[inline]
+    pub fn COLLIDING(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(ACHSeparationEvidence::VT_COLLIDING, Some(false)).unwrap()}
+    }
+
+    /// Minimum 3D Euclidean pairwise separation attained over the study window, km.
+    #[inline]
+    pub fn MIN_SEPARATION_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACHSeparationEvidence::VT_MIN_SEPARATION_KM, Some(0.0)).unwrap()}
+    }
+
+    /// Minimum central-body angular pairwise separation attained over the study window, degrees.
+    #[inline]
+    pub fn MIN_SEPARATION_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACHSeparationEvidence::VT_MIN_SEPARATION_DEG, Some(0.0)).unwrap()}
+    }
+
+    /// Elapsed study time in seconds at which the minimum separation occurred.
+    #[inline]
+    pub fn WORST_TIME_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACHSeparationEvidence::VT_WORST_TIME_S, Some(0.0)).unwrap()}
+    }
+
+    /// ISO-8601 UTC epoch at which the minimum separation occurred.
+    #[inline]
+    pub fn WORST_EPOCH_UTC(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ACHSeparationEvidence::VT_WORST_EPOCH_UTC, None)}
+    }
+
+    /// Identifier of the first satellite in the worst-separation pair.
+    #[inline]
+    pub fn WORST_PAIR_A_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ACHSeparationEvidence::VT_WORST_PAIR_A_ID, None)}
+    }
+
+    /// Identifier of the second satellite in the worst-separation pair.
+    #[inline]
+    pub fn WORST_PAIR_B_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ACHSeparationEvidence::VT_WORST_PAIR_B_ID, None)}
+    }
+
+    /// Applied 3D separation threshold in km.
+    #[inline]
+    pub fn THRESHOLD_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACHSeparationEvidence::VT_THRESHOLD_KM, Some(0.0)).unwrap()}
+    }
+
+    /// Applied angular separation threshold in degrees.
+    #[inline]
+    pub fn THRESHOLD_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACHSeparationEvidence::VT_THRESHOLD_DEG, Some(0.0)).unwrap()}
+    }
+
+    /// Human-readable refusal reason when ACCEPTED is false; empty when accepted.
+    #[inline]
+    pub fn REJECTION_REASON(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ACHSeparationEvidence::VT_REJECTION_REASON, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for ACHSeparationEvidence<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<bool>("CHECKED", Self::VT_CHECKED, false)?
+            .visit_field::<bool>("ACCEPTED", Self::VT_ACCEPTED, false)?
+            .visit_field::<bool>("COLLIDING", Self::VT_COLLIDING, false)?
+            .visit_field::<f64>("MIN_SEPARATION_KM", Self::VT_MIN_SEPARATION_KM, false)?
+            .visit_field::<f64>("MIN_SEPARATION_DEG", Self::VT_MIN_SEPARATION_DEG, false)?
+            .visit_field::<f64>("WORST_TIME_S", Self::VT_WORST_TIME_S, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("WORST_EPOCH_UTC", Self::VT_WORST_EPOCH_UTC, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("WORST_PAIR_A_ID", Self::VT_WORST_PAIR_A_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("WORST_PAIR_B_ID", Self::VT_WORST_PAIR_B_ID, false)?
+            .visit_field::<f64>("THRESHOLD_KM", Self::VT_THRESHOLD_KM, false)?
+            .visit_field::<f64>("THRESHOLD_DEG", Self::VT_THRESHOLD_DEG, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("REJECTION_REASON", Self::VT_REJECTION_REASON, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct ACHSeparationEvidenceArgs<'a> {
+    pub CHECKED: bool,
+    pub ACCEPTED: bool,
+    pub COLLIDING: bool,
+    pub MIN_SEPARATION_KM: f64,
+    pub MIN_SEPARATION_DEG: f64,
+    pub WORST_TIME_S: f64,
+    pub WORST_EPOCH_UTC: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub WORST_PAIR_A_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub WORST_PAIR_B_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub THRESHOLD_KM: f64,
+    pub THRESHOLD_DEG: f64,
+    pub REJECTION_REASON: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for ACHSeparationEvidenceArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        ACHSeparationEvidenceArgs {
+            CHECKED: false,
+            ACCEPTED: false,
+            COLLIDING: false,
+            MIN_SEPARATION_KM: 0.0,
+            MIN_SEPARATION_DEG: 0.0,
+            WORST_TIME_S: 0.0,
+            WORST_EPOCH_UTC: None,
+            WORST_PAIR_A_ID: None,
+            WORST_PAIR_B_ID: None,
+            THRESHOLD_KM: 0.0,
+            THRESHOLD_DEG: 0.0,
+            REJECTION_REASON: None,
+        }
+    }
+}
+
+pub struct ACHSeparationEvidenceBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ACHSeparationEvidenceBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_CHECKED(&mut self, CHECKED: bool) {
+        self.fbb_.push_slot::<bool>(ACHSeparationEvidence::VT_CHECKED, CHECKED, false);
+    }
+
+    #[inline]
+    pub fn add_ACCEPTED(&mut self, ACCEPTED: bool) {
+        self.fbb_.push_slot::<bool>(ACHSeparationEvidence::VT_ACCEPTED, ACCEPTED, false);
+    }
+
+    #[inline]
+    pub fn add_COLLIDING(&mut self, COLLIDING: bool) {
+        self.fbb_.push_slot::<bool>(ACHSeparationEvidence::VT_COLLIDING, COLLIDING, false);
+    }
+
+    #[inline]
+    pub fn add_MIN_SEPARATION_KM(&mut self, MIN_SEPARATION_KM: f64) {
+        self.fbb_.push_slot::<f64>(ACHSeparationEvidence::VT_MIN_SEPARATION_KM, MIN_SEPARATION_KM, 0.0);
+    }
+
+    #[inline]
+    pub fn add_MIN_SEPARATION_DEG(&mut self, MIN_SEPARATION_DEG: f64) {
+        self.fbb_.push_slot::<f64>(ACHSeparationEvidence::VT_MIN_SEPARATION_DEG, MIN_SEPARATION_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_WORST_TIME_S(&mut self, WORST_TIME_S: f64) {
+        self.fbb_.push_slot::<f64>(ACHSeparationEvidence::VT_WORST_TIME_S, WORST_TIME_S, 0.0);
+    }
+
+    #[inline]
+    pub fn add_WORST_EPOCH_UTC(&mut self, WORST_EPOCH_UTC: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACHSeparationEvidence::VT_WORST_EPOCH_UTC, WORST_EPOCH_UTC);
+    }
+
+    #[inline]
+    pub fn add_WORST_PAIR_A_ID(&mut self, WORST_PAIR_A_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACHSeparationEvidence::VT_WORST_PAIR_A_ID, WORST_PAIR_A_ID);
+    }
+
+    #[inline]
+    pub fn add_WORST_PAIR_B_ID(&mut self, WORST_PAIR_B_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACHSeparationEvidence::VT_WORST_PAIR_B_ID, WORST_PAIR_B_ID);
+    }
+
+    #[inline]
+    pub fn add_THRESHOLD_KM(&mut self, THRESHOLD_KM: f64) {
+        self.fbb_.push_slot::<f64>(ACHSeparationEvidence::VT_THRESHOLD_KM, THRESHOLD_KM, 0.0);
+    }
+
+    #[inline]
+    pub fn add_THRESHOLD_DEG(&mut self, THRESHOLD_DEG: f64) {
+        self.fbb_.push_slot::<f64>(ACHSeparationEvidence::VT_THRESHOLD_DEG, THRESHOLD_DEG, 0.0);
+    }
+
+    #[inline]
+    pub fn add_REJECTION_REASON(&mut self, REJECTION_REASON: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACHSeparationEvidence::VT_REJECTION_REASON, REJECTION_REASON);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ACHSeparationEvidenceBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        ACHSeparationEvidenceBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<ACHSeparationEvidence<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for ACHSeparationEvidence<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("ACHSeparationEvidence");
+        ds.field("CHECKED", &self.CHECKED());
+        ds.field("ACCEPTED", &self.ACCEPTED());
+        ds.field("COLLIDING", &self.COLLIDING());
+        ds.field("MIN_SEPARATION_KM", &self.MIN_SEPARATION_KM());
+        ds.field("MIN_SEPARATION_DEG", &self.MIN_SEPARATION_DEG());
+        ds.field("WORST_TIME_S", &self.WORST_TIME_S());
+        ds.field("WORST_EPOCH_UTC", &self.WORST_EPOCH_UTC());
+        ds.field("WORST_PAIR_A_ID", &self.WORST_PAIR_A_ID());
+        ds.field("WORST_PAIR_B_ID", &self.WORST_PAIR_B_ID());
+        ds.field("THRESHOLD_KM", &self.THRESHOLD_KM());
+        ds.field("THRESHOLD_DEG", &self.THRESHOLD_DEG());
+        ds.field("REJECTION_REASON", &self.REJECTION_REASON());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct ACHSeparationEvidenceT {
+    pub CHECKED: bool,
+    pub ACCEPTED: bool,
+    pub COLLIDING: bool,
+    pub MIN_SEPARATION_KM: f64,
+    pub MIN_SEPARATION_DEG: f64,
+    pub WORST_TIME_S: f64,
+    pub WORST_EPOCH_UTC: Option<alloc::string::String>,
+    pub WORST_PAIR_A_ID: Option<alloc::string::String>,
+    pub WORST_PAIR_B_ID: Option<alloc::string::String>,
+    pub THRESHOLD_KM: f64,
+    pub THRESHOLD_DEG: f64,
+    pub REJECTION_REASON: Option<alloc::string::String>,
+}
+
+impl Default for ACHSeparationEvidenceT {
+    fn default() -> Self {
+        Self {
+            CHECKED: false,
+            ACCEPTED: false,
+            COLLIDING: false,
+            MIN_SEPARATION_KM: 0.0,
+            MIN_SEPARATION_DEG: 0.0,
+            WORST_TIME_S: 0.0,
+            WORST_EPOCH_UTC: None,
+            WORST_PAIR_A_ID: None,
+            WORST_PAIR_B_ID: None,
+            THRESHOLD_KM: 0.0,
+            THRESHOLD_DEG: 0.0,
+            REJECTION_REASON: None,
+        }
+    }
+}
+
+impl ACHSeparationEvidenceT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<ACHSeparationEvidence<'b>> {
+        let CHECKED = self.CHECKED;
+        let ACCEPTED = self.ACCEPTED;
+        let COLLIDING = self.COLLIDING;
+        let MIN_SEPARATION_KM = self.MIN_SEPARATION_KM;
+        let MIN_SEPARATION_DEG = self.MIN_SEPARATION_DEG;
+        let WORST_TIME_S = self.WORST_TIME_S;
+        let WORST_EPOCH_UTC = self.WORST_EPOCH_UTC.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let WORST_PAIR_A_ID = self.WORST_PAIR_A_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let WORST_PAIR_B_ID = self.WORST_PAIR_B_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let THRESHOLD_KM = self.THRESHOLD_KM;
+        let THRESHOLD_DEG = self.THRESHOLD_DEG;
+        let REJECTION_REASON = self.REJECTION_REASON.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        ACHSeparationEvidence::create(_fbb, &ACHSeparationEvidenceArgs{
+            CHECKED,
+            ACCEPTED,
+            COLLIDING,
+            MIN_SEPARATION_KM,
+            MIN_SEPARATION_DEG,
+            WORST_TIME_S,
+            WORST_EPOCH_UTC,
+            WORST_PAIR_A_ID,
+            WORST_PAIR_B_ID,
+            THRESHOLD_KM,
+            THRESHOLD_DEG,
+            REJECTION_REASON,
+        })
+    }
+}
+
+pub enum ACHRoutedIntervalOffset {}
+
+/// One chronologically ordered, Brent-refined active routed interval with
+/// explicit hop sequence and handover transition metadata.
+#[derive(Copy, Clone, PartialEq)]
+pub struct ACHRoutedInterval<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ACHRoutedInterval<'a> {
+    type Inner = ACHRoutedInterval<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> ACHRoutedInterval<'a> {
+    pub const VT_SEGMENT_INDEX: ::flatbuffers::VOffsetT = 4;
+    pub const VT_START_S: ::flatbuffers::VOffsetT = 6;
+    pub const VT_END_S: ::flatbuffers::VOffsetT = 8;
+    pub const VT_DURATION_S: ::flatbuffers::VOffsetT = 10;
+    pub const VT_START_EPOCH_UTC: ::flatbuffers::VOffsetT = 12;
+    pub const VT_END_EPOCH_UTC: ::flatbuffers::VOffsetT = 14;
+    pub const VT_PATH_ID: ::flatbuffers::VOffsetT = 16;
+    pub const VT_HOP_NODE_IDS: ::flatbuffers::VOffsetT = 18;
+    pub const VT_HOP_LINK_IDS: ::flatbuffers::VOffsetT = 20;
+    pub const VT_MIN_MARGIN_DB: ::flatbuffers::VOffsetT = 22;
+    pub const VT_MAX_LATENCY_S: ::flatbuffers::VOffsetT = 24;
+    pub const VT_AVAILABLE_PATH_COUNT: ::flatbuffers::VOffsetT = 26;
+    pub const VT_HANDOVER_FROM_PATH_ID: ::flatbuffers::VOffsetT = 28;
+    pub const VT_MAKE_BEFORE_BREAK: ::flatbuffers::VOffsetT = 30;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        ACHRoutedInterval { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args ACHRoutedIntervalArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<ACHRoutedInterval<'bldr>> {
+        let mut builder = ACHRoutedIntervalBuilder::new(_fbb);
+        builder.add_MAX_LATENCY_S(args.MAX_LATENCY_S);
+        builder.add_MIN_MARGIN_DB(args.MIN_MARGIN_DB);
+        builder.add_DURATION_S(args.DURATION_S);
+        builder.add_END_S(args.END_S);
+        builder.add_START_S(args.START_S);
+        if let Some(x) = args.HANDOVER_FROM_PATH_ID { builder.add_HANDOVER_FROM_PATH_ID(x); }
+        if let Some(x) = args.HOP_LINK_IDS { builder.add_HOP_LINK_IDS(x); }
+        if let Some(x) = args.HOP_NODE_IDS { builder.add_HOP_NODE_IDS(x); }
+        if let Some(x) = args.PATH_ID { builder.add_PATH_ID(x); }
+        if let Some(x) = args.END_EPOCH_UTC { builder.add_END_EPOCH_UTC(x); }
+        if let Some(x) = args.START_EPOCH_UTC { builder.add_START_EPOCH_UTC(x); }
+        builder.add_SEGMENT_INDEX(args.SEGMENT_INDEX);
+        builder.add_AVAILABLE_PATH_COUNT(args.AVAILABLE_PATH_COUNT);
+        builder.add_MAKE_BEFORE_BREAK(args.MAKE_BEFORE_BREAK);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> ACHRoutedIntervalT {
+        let SEGMENT_INDEX = self.SEGMENT_INDEX();
+        let START_S = self.START_S();
+        let END_S = self.END_S();
+        let DURATION_S = self.DURATION_S();
+        let START_EPOCH_UTC = self.START_EPOCH_UTC().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let END_EPOCH_UTC = self.END_EPOCH_UTC().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let PATH_ID = self.PATH_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let HOP_NODE_IDS = self.HOP_NODE_IDS().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
+        let HOP_LINK_IDS = self.HOP_LINK_IDS().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
+        let MIN_MARGIN_DB = self.MIN_MARGIN_DB();
+        let MAX_LATENCY_S = self.MAX_LATENCY_S();
+        let AVAILABLE_PATH_COUNT = self.AVAILABLE_PATH_COUNT();
+        let HANDOVER_FROM_PATH_ID = self.HANDOVER_FROM_PATH_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let MAKE_BEFORE_BREAK = self.MAKE_BEFORE_BREAK();
+        ACHRoutedIntervalT {
+            SEGMENT_INDEX,
+            START_S,
+            END_S,
+            DURATION_S,
+            START_EPOCH_UTC,
+            END_EPOCH_UTC,
+            PATH_ID,
+            HOP_NODE_IDS,
+            HOP_LINK_IDS,
+            MIN_MARGIN_DB,
+            MAX_LATENCY_S,
+            AVAILABLE_PATH_COUNT,
+            HANDOVER_FROM_PATH_ID,
+            MAKE_BEFORE_BREAK,
+        }
+    }
+
+    /// Zero-based sequential segment index in the routed handover schedule.
+    #[inline]
+    pub fn SEGMENT_INDEX(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(ACHRoutedInterval::VT_SEGMENT_INDEX, Some(0)).unwrap()}
+    }
+
+    /// Interval start in elapsed seconds from RELAY_CONFIG.EPOCH_UTC.
+    #[inline]
+    pub fn START_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACHRoutedInterval::VT_START_S, Some(0.0)).unwrap()}
+    }
+
+    /// Interval end in elapsed seconds from RELAY_CONFIG.EPOCH_UTC.
+    #[inline]
+    pub fn END_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACHRoutedInterval::VT_END_S, Some(0.0)).unwrap()}
+    }
+
+    /// Interval duration in seconds (END_S - START_S).
+    #[inline]
+    pub fn DURATION_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACHRoutedInterval::VT_DURATION_S, Some(0.0)).unwrap()}
+    }
+
+    /// Interval start as an ISO-8601 UTC timestamp.
+    #[inline]
+    pub fn START_EPOCH_UTC(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ACHRoutedInterval::VT_START_EPOCH_UTC, None)}
+    }
+
+    /// Interval end as an ISO-8601 UTC timestamp.
+    #[inline]
+    pub fn END_EPOCH_UTC(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ACHRoutedInterval::VT_END_EPOCH_UTC, None)}
+    }
+
+    /// Active end-to-end route identifier (matching ACHPathResult.PATH_ID).
+    #[inline]
+    pub fn PATH_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ACHRoutedInterval::VT_PATH_ID, None)}
+    }
+
+    /// Ordered endpoint and relay node IDs along this active route.
+    #[inline]
+    pub fn HOP_NODE_IDS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(ACHRoutedInterval::VT_HOP_NODE_IDS, None)}
+    }
+
+    /// Ordered directed-link analysis IDs along this active route.
+    #[inline]
+    pub fn HOP_LINK_IDS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(ACHRoutedInterval::VT_HOP_LINK_IDS, None)}
+    }
+
+    /// Bottleneck link margin across all hops during this routed interval, dB.
+    #[inline]
+    pub fn MIN_MARGIN_DB(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACHRoutedInterval::VT_MIN_MARGIN_DB, Some(0.0)).unwrap()}
+    }
+
+    /// Maximum end-to-end propagation/routing latency during this interval, seconds.
+    #[inline]
+    pub fn MAX_LATENCY_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ACHRoutedInterval::VT_MAX_LATENCY_S, Some(0.0)).unwrap()}
+    }
+
+    /// Number of simultaneously valid end-to-end paths during this interval.
+    #[inline]
+    pub fn AVAILABLE_PATH_COUNT(&self) -> u16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u16>(ACHRoutedInterval::VT_AVAILABLE_PATH_COUNT, Some(0)).unwrap()}
+    }
+
+    /// PATH_ID of the immediately preceding routed segment; empty on segment 0.
+    #[inline]
+    pub fn HANDOVER_FROM_PATH_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ACHRoutedInterval::VT_HANDOVER_FROM_PATH_ID, None)}
+    }
+
+    /// True when the transition from HANDOVER_FROM_PATH_ID was make-before-break.
+    #[inline]
+    pub fn MAKE_BEFORE_BREAK(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(ACHRoutedInterval::VT_MAKE_BEFORE_BREAK, Some(false)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for ACHRoutedInterval<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<u32>("SEGMENT_INDEX", Self::VT_SEGMENT_INDEX, false)?
+            .visit_field::<f64>("START_S", Self::VT_START_S, false)?
+            .visit_field::<f64>("END_S", Self::VT_END_S, false)?
+            .visit_field::<f64>("DURATION_S", Self::VT_DURATION_S, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("START_EPOCH_UTC", Self::VT_START_EPOCH_UTC, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("END_EPOCH_UTC", Self::VT_END_EPOCH_UTC, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PATH_ID", Self::VT_PATH_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("HOP_NODE_IDS", Self::VT_HOP_NODE_IDS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("HOP_LINK_IDS", Self::VT_HOP_LINK_IDS, false)?
+            .visit_field::<f64>("MIN_MARGIN_DB", Self::VT_MIN_MARGIN_DB, false)?
+            .visit_field::<f64>("MAX_LATENCY_S", Self::VT_MAX_LATENCY_S, false)?
+            .visit_field::<u16>("AVAILABLE_PATH_COUNT", Self::VT_AVAILABLE_PATH_COUNT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("HANDOVER_FROM_PATH_ID", Self::VT_HANDOVER_FROM_PATH_ID, false)?
+            .visit_field::<bool>("MAKE_BEFORE_BREAK", Self::VT_MAKE_BEFORE_BREAK, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct ACHRoutedIntervalArgs<'a> {
+    pub SEGMENT_INDEX: u32,
+    pub START_S: f64,
+    pub END_S: f64,
+    pub DURATION_S: f64,
+    pub START_EPOCH_UTC: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub END_EPOCH_UTC: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PATH_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub HOP_NODE_IDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub HOP_LINK_IDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub MIN_MARGIN_DB: f64,
+    pub MAX_LATENCY_S: f64,
+    pub AVAILABLE_PATH_COUNT: u16,
+    pub HANDOVER_FROM_PATH_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub MAKE_BEFORE_BREAK: bool,
+}
+
+impl<'a> Default for ACHRoutedIntervalArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        ACHRoutedIntervalArgs {
+            SEGMENT_INDEX: 0,
+            START_S: 0.0,
+            END_S: 0.0,
+            DURATION_S: 0.0,
+            START_EPOCH_UTC: None,
+            END_EPOCH_UTC: None,
+            PATH_ID: None,
+            HOP_NODE_IDS: None,
+            HOP_LINK_IDS: None,
+            MIN_MARGIN_DB: 0.0,
+            MAX_LATENCY_S: 0.0,
+            AVAILABLE_PATH_COUNT: 0,
+            HANDOVER_FROM_PATH_ID: None,
+            MAKE_BEFORE_BREAK: false,
+        }
+    }
+}
+
+pub struct ACHRoutedIntervalBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ACHRoutedIntervalBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_SEGMENT_INDEX(&mut self, SEGMENT_INDEX: u32) {
+        self.fbb_.push_slot::<u32>(ACHRoutedInterval::VT_SEGMENT_INDEX, SEGMENT_INDEX, 0);
+    }
+
+    #[inline]
+    pub fn add_START_S(&mut self, START_S: f64) {
+        self.fbb_.push_slot::<f64>(ACHRoutedInterval::VT_START_S, START_S, 0.0);
+    }
+
+    #[inline]
+    pub fn add_END_S(&mut self, END_S: f64) {
+        self.fbb_.push_slot::<f64>(ACHRoutedInterval::VT_END_S, END_S, 0.0);
+    }
+
+    #[inline]
+    pub fn add_DURATION_S(&mut self, DURATION_S: f64) {
+        self.fbb_.push_slot::<f64>(ACHRoutedInterval::VT_DURATION_S, DURATION_S, 0.0);
+    }
+
+    #[inline]
+    pub fn add_START_EPOCH_UTC(&mut self, START_EPOCH_UTC: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACHRoutedInterval::VT_START_EPOCH_UTC, START_EPOCH_UTC);
+    }
+
+    #[inline]
+    pub fn add_END_EPOCH_UTC(&mut self, END_EPOCH_UTC: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACHRoutedInterval::VT_END_EPOCH_UTC, END_EPOCH_UTC);
+    }
+
+    #[inline]
+    pub fn add_PATH_ID(&mut self, PATH_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACHRoutedInterval::VT_PATH_ID, PATH_ID);
+    }
+
+    #[inline]
+    pub fn add_HOP_NODE_IDS(&mut self, HOP_NODE_IDS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACHRoutedInterval::VT_HOP_NODE_IDS, HOP_NODE_IDS);
+    }
+
+    #[inline]
+    pub fn add_HOP_LINK_IDS(&mut self, HOP_LINK_IDS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACHRoutedInterval::VT_HOP_LINK_IDS, HOP_LINK_IDS);
+    }
+
+    #[inline]
+    pub fn add_MIN_MARGIN_DB(&mut self, MIN_MARGIN_DB: f64) {
+        self.fbb_.push_slot::<f64>(ACHRoutedInterval::VT_MIN_MARGIN_DB, MIN_MARGIN_DB, 0.0);
+    }
+
+    #[inline]
+    pub fn add_MAX_LATENCY_S(&mut self, MAX_LATENCY_S: f64) {
+        self.fbb_.push_slot::<f64>(ACHRoutedInterval::VT_MAX_LATENCY_S, MAX_LATENCY_S, 0.0);
+    }
+
+    #[inline]
+    pub fn add_AVAILABLE_PATH_COUNT(&mut self, AVAILABLE_PATH_COUNT: u16) {
+        self.fbb_.push_slot::<u16>(ACHRoutedInterval::VT_AVAILABLE_PATH_COUNT, AVAILABLE_PATH_COUNT, 0);
+    }
+
+    #[inline]
+    pub fn add_HANDOVER_FROM_PATH_ID(&mut self, HANDOVER_FROM_PATH_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACHRoutedInterval::VT_HANDOVER_FROM_PATH_ID, HANDOVER_FROM_PATH_ID);
+    }
+
+    #[inline]
+    pub fn add_MAKE_BEFORE_BREAK(&mut self, MAKE_BEFORE_BREAK: bool) {
+        self.fbb_.push_slot::<bool>(ACHRoutedInterval::VT_MAKE_BEFORE_BREAK, MAKE_BEFORE_BREAK, false);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ACHRoutedIntervalBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        ACHRoutedIntervalBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<ACHRoutedInterval<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for ACHRoutedInterval<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("ACHRoutedInterval");
+        ds.field("SEGMENT_INDEX", &self.SEGMENT_INDEX());
+        ds.field("START_S", &self.START_S());
+        ds.field("END_S", &self.END_S());
+        ds.field("DURATION_S", &self.DURATION_S());
+        ds.field("START_EPOCH_UTC", &self.START_EPOCH_UTC());
+        ds.field("END_EPOCH_UTC", &self.END_EPOCH_UTC());
+        ds.field("PATH_ID", &self.PATH_ID());
+        ds.field("HOP_NODE_IDS", &self.HOP_NODE_IDS());
+        ds.field("HOP_LINK_IDS", &self.HOP_LINK_IDS());
+        ds.field("MIN_MARGIN_DB", &self.MIN_MARGIN_DB());
+        ds.field("MAX_LATENCY_S", &self.MAX_LATENCY_S());
+        ds.field("AVAILABLE_PATH_COUNT", &self.AVAILABLE_PATH_COUNT());
+        ds.field("HANDOVER_FROM_PATH_ID", &self.HANDOVER_FROM_PATH_ID());
+        ds.field("MAKE_BEFORE_BREAK", &self.MAKE_BEFORE_BREAK());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct ACHRoutedIntervalT {
+    pub SEGMENT_INDEX: u32,
+    pub START_S: f64,
+    pub END_S: f64,
+    pub DURATION_S: f64,
+    pub START_EPOCH_UTC: Option<alloc::string::String>,
+    pub END_EPOCH_UTC: Option<alloc::string::String>,
+    pub PATH_ID: Option<alloc::string::String>,
+    pub HOP_NODE_IDS: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub HOP_LINK_IDS: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub MIN_MARGIN_DB: f64,
+    pub MAX_LATENCY_S: f64,
+    pub AVAILABLE_PATH_COUNT: u16,
+    pub HANDOVER_FROM_PATH_ID: Option<alloc::string::String>,
+    pub MAKE_BEFORE_BREAK: bool,
+}
+
+impl Default for ACHRoutedIntervalT {
+    fn default() -> Self {
+        Self {
+            SEGMENT_INDEX: 0,
+            START_S: 0.0,
+            END_S: 0.0,
+            DURATION_S: 0.0,
+            START_EPOCH_UTC: None,
+            END_EPOCH_UTC: None,
+            PATH_ID: None,
+            HOP_NODE_IDS: None,
+            HOP_LINK_IDS: None,
+            MIN_MARGIN_DB: 0.0,
+            MAX_LATENCY_S: 0.0,
+            AVAILABLE_PATH_COUNT: 0,
+            HANDOVER_FROM_PATH_ID: None,
+            MAKE_BEFORE_BREAK: false,
+        }
+    }
+}
+
+impl ACHRoutedIntervalT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<ACHRoutedInterval<'b>> {
+        let SEGMENT_INDEX = self.SEGMENT_INDEX;
+        let START_S = self.START_S;
+        let END_S = self.END_S;
+        let DURATION_S = self.DURATION_S;
+        let START_EPOCH_UTC = self.START_EPOCH_UTC.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let END_EPOCH_UTC = self.END_EPOCH_UTC.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let PATH_ID = self.PATH_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let HOP_NODE_IDS = self.HOP_NODE_IDS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
+        let HOP_LINK_IDS = self.HOP_LINK_IDS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
+        let MIN_MARGIN_DB = self.MIN_MARGIN_DB;
+        let MAX_LATENCY_S = self.MAX_LATENCY_S;
+        let AVAILABLE_PATH_COUNT = self.AVAILABLE_PATH_COUNT;
+        let HANDOVER_FROM_PATH_ID = self.HANDOVER_FROM_PATH_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let MAKE_BEFORE_BREAK = self.MAKE_BEFORE_BREAK;
+        ACHRoutedInterval::create(_fbb, &ACHRoutedIntervalArgs{
+            SEGMENT_INDEX,
+            START_S,
+            END_S,
+            DURATION_S,
+            START_EPOCH_UTC,
+            END_EPOCH_UTC,
+            PATH_ID,
+            HOP_NODE_IDS,
+            HOP_LINK_IDS,
+            MIN_MARGIN_DB,
+            MAX_LATENCY_S,
+            AVAILABLE_PATH_COUNT,
+            HANDOVER_FROM_PATH_ID,
+            MAKE_BEFORE_BREAK,
+        })
+    }
+}
+
 pub enum ACHOffset {}
 
 /// Access Chain Analysis request or result.
@@ -1684,6 +3782,11 @@ impl<'a> ACH<'a> {
     pub const VT_UNION_WINDOWS: ::flatbuffers::VOffsetT = 50;
     pub const VT_LOST_WINDOWS: ::flatbuffers::VOffsetT = 52;
     pub const VT_RANKED_SAMPLES: ::flatbuffers::VOffsetT = 54;
+    pub const VT_RELAY_CONFIG: ::flatbuffers::VOffsetT = 56;
+    pub const VT_INPUT_REFERENCES: ::flatbuffers::VOffsetT = 58;
+    pub const VT_RELAY_PHASES: ::flatbuffers::VOffsetT = 60;
+    pub const VT_SEPARATION_EVIDENCE: ::flatbuffers::VOffsetT = 62;
+    pub const VT_ROUTED_INTERVALS: ::flatbuffers::VOffsetT = 64;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1702,6 +3805,11 @@ impl<'a> ACH<'a> {
         builder.add_STUDY_END_S(args.STUDY_END_S);
         builder.add_STUDY_START_S(args.STUDY_START_S);
         builder.add_SERVICE_RATE_BPS(args.SERVICE_RATE_BPS);
+        if let Some(x) = args.ROUTED_INTERVALS { builder.add_ROUTED_INTERVALS(x); }
+        if let Some(x) = args.SEPARATION_EVIDENCE { builder.add_SEPARATION_EVIDENCE(x); }
+        if let Some(x) = args.RELAY_PHASES { builder.add_RELAY_PHASES(x); }
+        if let Some(x) = args.INPUT_REFERENCES { builder.add_INPUT_REFERENCES(x); }
+        if let Some(x) = args.RELAY_CONFIG { builder.add_RELAY_CONFIG(x); }
         if let Some(x) = args.RANKED_SAMPLES { builder.add_RANKED_SAMPLES(x); }
         if let Some(x) = args.LOST_WINDOWS { builder.add_LOST_WINDOWS(x); }
         if let Some(x) = args.UNION_WINDOWS { builder.add_UNION_WINDOWS(x); }
@@ -1782,6 +3890,21 @@ impl<'a> ACH<'a> {
         let RANKED_SAMPLES = self.RANKED_SAMPLES().map(|x| {
             x.iter().map(|t| t.unpack()).collect()
         });
+        let RELAY_CONFIG = self.RELAY_CONFIG().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let INPUT_REFERENCES = self.INPUT_REFERENCES().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let RELAY_PHASES = self.RELAY_PHASES().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let SEPARATION_EVIDENCE = self.SEPARATION_EVIDENCE().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let ROUTED_INTERVALS = self.ROUTED_INTERVALS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         ACHT {
             ANALYSIS_ID,
             ENVELOPE_KIND,
@@ -1809,6 +3932,11 @@ impl<'a> ACH<'a> {
             UNION_WINDOWS,
             LOST_WINDOWS,
             RANKED_SAMPLES,
+            RELAY_CONFIG,
+            INPUT_REFERENCES,
+            RELAY_PHASES,
+            SEPARATION_EVIDENCE,
+            ROUTED_INTERVALS,
         }
     }
 
@@ -2019,6 +4147,55 @@ impl<'a> ACH<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ACHRankedSample>>>>(ACH::VT_RANKED_SAMPLES, None)}
     }
+
+    /// Optional typed configuration for multi-body optical/RF relay evaluation.
+    /// Absent (`null`) on single-body or legacy `$ACH` records.
+    #[inline]
+    pub fn RELAY_CONFIG(&self) -> Option<ACHRelayConfig<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<ACHRelayConfig>>(ACH::VT_RELAY_CONFIG, None)}
+    }
+
+    /// Typed immutable references to participating `$SIT`, `$EGP`, `$OMM`, `$OEM`,
+    /// `$PPE`, `$CDS`, `$ACW`, `$SNR`, and `$PCE` records.
+    #[inline]
+    pub fn INPUT_REFERENCES(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ACHRecordRef<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ACHRecordRef>>>>(ACH::VT_INPUT_REFERENCES, None)}
+    }
+
+    /// Typed orbital plane, phasing, and attraction-center definitions for every
+    /// relay satellite node evaluated in the multi-body design.
+    #[inline]
+    pub fn RELAY_PHASES(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ACHRelayNodePhase<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ACHRelayNodePhase>>>>(ACH::VT_RELAY_PHASES, None)}
+    }
+
+    /// Optional geometric pairwise separation verification evidence for the relay design.
+    #[inline]
+    pub fn SEPARATION_EVIDENCE(&self) -> Option<ACHSeparationEvidence<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<ACHSeparationEvidence>>(ACH::VT_SEPARATION_EVIDENCE, None)}
+    }
+
+    /// Chronologically ordered active routed handover intervals (exact routed times,
+    /// hop sequences, bottleneck margins, latencies, and make-before-break flags).
+    #[inline]
+    pub fn ROUTED_INTERVALS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ACHRoutedInterval<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ACHRoutedInterval>>>>(ACH::VT_ROUTED_INTERVALS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for ACH<'_> {
@@ -2053,6 +4230,11 @@ impl ::flatbuffers::Verifiable for ACH<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ACHWindow>>>>("UNION_WINDOWS", Self::VT_UNION_WINDOWS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ACHWindow>>>>("LOST_WINDOWS", Self::VT_LOST_WINDOWS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ACHRankedSample>>>>("RANKED_SAMPLES", Self::VT_RANKED_SAMPLES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<ACHRelayConfig>>("RELAY_CONFIG", Self::VT_RELAY_CONFIG, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ACHRecordRef>>>>("INPUT_REFERENCES", Self::VT_INPUT_REFERENCES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ACHRelayNodePhase>>>>("RELAY_PHASES", Self::VT_RELAY_PHASES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<ACHSeparationEvidence>>("SEPARATION_EVIDENCE", Self::VT_SEPARATION_EVIDENCE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ACHRoutedInterval>>>>("ROUTED_INTERVALS", Self::VT_ROUTED_INTERVALS, false)?
             .finish();
         Ok(())
     }
@@ -2085,6 +4267,11 @@ pub struct ACHArgs<'a> {
     pub UNION_WINDOWS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ACHWindow<'a>>>>>,
     pub LOST_WINDOWS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ACHWindow<'a>>>>>,
     pub RANKED_SAMPLES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ACHRankedSample<'a>>>>>,
+    pub RELAY_CONFIG: Option<::flatbuffers::WIPOffset<ACHRelayConfig<'a>>>,
+    pub INPUT_REFERENCES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ACHRecordRef<'a>>>>>,
+    pub RELAY_PHASES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ACHRelayNodePhase<'a>>>>>,
+    pub SEPARATION_EVIDENCE: Option<::flatbuffers::WIPOffset<ACHSeparationEvidence<'a>>>,
+    pub ROUTED_INTERVALS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ACHRoutedInterval<'a>>>>>,
 }
 
 impl<'a> Default for ACHArgs<'a> {
@@ -2117,6 +4304,11 @@ impl<'a> Default for ACHArgs<'a> {
             UNION_WINDOWS: None,
             LOST_WINDOWS: None,
             RANKED_SAMPLES: None,
+            RELAY_CONFIG: None,
+            INPUT_REFERENCES: None,
+            RELAY_PHASES: None,
+            SEPARATION_EVIDENCE: None,
+            ROUTED_INTERVALS: None,
         }
     }
 }
@@ -2258,6 +4450,31 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ACHBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_RELAY_CONFIG(&mut self, RELAY_CONFIG: ::flatbuffers::WIPOffset<ACHRelayConfig<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<ACHRelayConfig>>(ACH::VT_RELAY_CONFIG, RELAY_CONFIG);
+    }
+
+    #[inline]
+    pub fn add_INPUT_REFERENCES(&mut self, INPUT_REFERENCES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<ACHRecordRef<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACH::VT_INPUT_REFERENCES, INPUT_REFERENCES);
+    }
+
+    #[inline]
+    pub fn add_RELAY_PHASES(&mut self, RELAY_PHASES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<ACHRelayNodePhase<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACH::VT_RELAY_PHASES, RELAY_PHASES);
+    }
+
+    #[inline]
+    pub fn add_SEPARATION_EVIDENCE(&mut self, SEPARATION_EVIDENCE: ::flatbuffers::WIPOffset<ACHSeparationEvidence<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<ACHSeparationEvidence>>(ACH::VT_SEPARATION_EVIDENCE, SEPARATION_EVIDENCE);
+    }
+
+    #[inline]
+    pub fn add_ROUTED_INTERVALS(&mut self, ROUTED_INTERVALS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<ACHRoutedInterval<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ACH::VT_ROUTED_INTERVALS, ROUTED_INTERVALS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ACHBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         ACHBuilder {
@@ -2302,6 +4519,11 @@ impl ::core::fmt::Debug for ACH<'_> {
         ds.field("UNION_WINDOWS", &self.UNION_WINDOWS());
         ds.field("LOST_WINDOWS", &self.LOST_WINDOWS());
         ds.field("RANKED_SAMPLES", &self.RANKED_SAMPLES());
+        ds.field("RELAY_CONFIG", &self.RELAY_CONFIG());
+        ds.field("INPUT_REFERENCES", &self.INPUT_REFERENCES());
+        ds.field("RELAY_PHASES", &self.RELAY_PHASES());
+        ds.field("SEPARATION_EVIDENCE", &self.SEPARATION_EVIDENCE());
+        ds.field("ROUTED_INTERVALS", &self.ROUTED_INTERVALS());
         ds.finish()
     }
 }
@@ -2335,6 +4557,11 @@ pub struct ACHT {
     pub UNION_WINDOWS: Option<alloc::vec::Vec<ACHWindowT>>,
     pub LOST_WINDOWS: Option<alloc::vec::Vec<ACHWindowT>>,
     pub RANKED_SAMPLES: Option<alloc::vec::Vec<ACHRankedSampleT>>,
+    pub RELAY_CONFIG: Option<alloc::boxed::Box<ACHRelayConfigT>>,
+    pub INPUT_REFERENCES: Option<alloc::vec::Vec<ACHRecordRefT>>,
+    pub RELAY_PHASES: Option<alloc::vec::Vec<ACHRelayNodePhaseT>>,
+    pub SEPARATION_EVIDENCE: Option<alloc::boxed::Box<ACHSeparationEvidenceT>>,
+    pub ROUTED_INTERVALS: Option<alloc::vec::Vec<ACHRoutedIntervalT>>,
 }
 
 impl Default for ACHT {
@@ -2366,6 +4593,11 @@ impl Default for ACHT {
             UNION_WINDOWS: None,
             LOST_WINDOWS: None,
             RANKED_SAMPLES: None,
+            RELAY_CONFIG: None,
+            INPUT_REFERENCES: None,
+            RELAY_PHASES: None,
+            SEPARATION_EVIDENCE: None,
+            ROUTED_INTERVALS: None,
         }
     }
 }
@@ -2431,6 +4663,21 @@ impl ACHT {
         let RANKED_SAMPLES = self.RANKED_SAMPLES.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
+        let RELAY_CONFIG = self.RELAY_CONFIG.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let INPUT_REFERENCES = self.INPUT_REFERENCES.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let RELAY_PHASES = self.RELAY_PHASES.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let SEPARATION_EVIDENCE = self.SEPARATION_EVIDENCE.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let ROUTED_INTERVALS = self.ROUTED_INTERVALS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         ACH::create(_fbb, &ACHArgs{
             ANALYSIS_ID,
             ENVELOPE_KIND,
@@ -2458,6 +4705,11 @@ impl ACHT {
             UNION_WINDOWS,
             LOST_WINDOWS,
             RANKED_SAMPLES,
+            RELAY_CONFIG,
+            INPUT_REFERENCES,
+            RELAY_PHASES,
+            SEPARATION_EVIDENCE,
+            ROUTED_INTERVALS,
         })
     }
 }

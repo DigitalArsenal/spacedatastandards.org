@@ -2003,7 +2003,9 @@ struct SCNReference FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_BRANCH_EPOCH = 74,
     VT_TRAJECTORY_START_EPOCH = 76,
     VT_TRAJECTORY_STOP_EPOCH = 78,
-    VT_TARGET_NAIF_ID = 80
+    VT_TARGET_NAIF_ID = 80,
+    VT_CONSTELLATION_DESIGN_CID = 82,
+    VT_ACCESS_CHAIN_CID = 84
   };
   /// Stable scenario-local id for this reference.
   const ::flatbuffers::String *REFERENCE_ID() const {
@@ -2168,6 +2170,17 @@ struct SCNReference FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   int32_t TARGET_NAIF_ID() const {
     return GetField<int32_t>(VT_TARGET_NAIF_ID, 0);
   }
+  /// CIDv1 of the exact `$CDS` constellation design record governing this
+  /// reference or constellation group (keeps `$SCN` strictly reference-based).
+  const ::flatbuffers::String *CONSTELLATION_DESIGN_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_CONSTELLATION_DESIGN_CID);
+  }
+  /// CIDv1 of the exact `$ACH` multi-body access chain / optical relay result
+  /// record governing this reference or relay network (keeps `$SCN` replayable
+  /// without duplicating relay evidence).
+  const ::flatbuffers::String *ACCESS_CHAIN_CID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ACCESS_CHAIN_CID);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -2250,6 +2263,10 @@ struct SCNReference FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_TRAJECTORY_STOP_EPOCH) &&
            verifier.VerifyString(TRAJECTORY_STOP_EPOCH()) &&
            VerifyField<int32_t>(verifier, VT_TARGET_NAIF_ID, 4) &&
+           VerifyOffset(verifier, VT_CONSTELLATION_DESIGN_CID) &&
+           verifier.VerifyString(CONSTELLATION_DESIGN_CID()) &&
+           VerifyOffset(verifier, VT_ACCESS_CHAIN_CID) &&
+           verifier.VerifyString(ACCESS_CHAIN_CID()) &&
            verifier.EndTable();
   }
 };
@@ -2375,6 +2392,12 @@ struct SCNReferenceBuilder {
   void add_TARGET_NAIF_ID(int32_t TARGET_NAIF_ID) {
     fbb_.AddElement<int32_t>(SCNReference::VT_TARGET_NAIF_ID, TARGET_NAIF_ID, 0);
   }
+  void add_CONSTELLATION_DESIGN_CID(::flatbuffers::Offset<::flatbuffers::String> CONSTELLATION_DESIGN_CID) {
+    fbb_.AddOffset(SCNReference::VT_CONSTELLATION_DESIGN_CID, CONSTELLATION_DESIGN_CID);
+  }
+  void add_ACCESS_CHAIN_CID(::flatbuffers::Offset<::flatbuffers::String> ACCESS_CHAIN_CID) {
+    fbb_.AddOffset(SCNReference::VT_ACCESS_CHAIN_CID, ACCESS_CHAIN_CID);
+  }
   explicit SCNReferenceBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2426,8 +2449,12 @@ inline ::flatbuffers::Offset<SCNReference> CreateSCNReference(
     ::flatbuffers::Offset<::flatbuffers::String> BRANCH_EPOCH = 0,
     ::flatbuffers::Offset<::flatbuffers::String> TRAJECTORY_START_EPOCH = 0,
     ::flatbuffers::Offset<::flatbuffers::String> TRAJECTORY_STOP_EPOCH = 0,
-    int32_t TARGET_NAIF_ID = 0) {
+    int32_t TARGET_NAIF_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> CONSTELLATION_DESIGN_CID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ACCESS_CHAIN_CID = 0) {
   SCNReferenceBuilder builder_(_fbb);
+  builder_.add_ACCESS_CHAIN_CID(ACCESS_CHAIN_CID);
+  builder_.add_CONSTELLATION_DESIGN_CID(CONSTELLATION_DESIGN_CID);
   builder_.add_TARGET_NAIF_ID(TARGET_NAIF_ID);
   builder_.add_TRAJECTORY_STOP_EPOCH(TRAJECTORY_STOP_EPOCH);
   builder_.add_TRAJECTORY_START_EPOCH(TRAJECTORY_START_EPOCH);
@@ -2510,7 +2537,9 @@ inline ::flatbuffers::Offset<SCNReference> CreateSCNReferenceDirect(
     const char *BRANCH_EPOCH = nullptr,
     const char *TRAJECTORY_START_EPOCH = nullptr,
     const char *TRAJECTORY_STOP_EPOCH = nullptr,
-    int32_t TARGET_NAIF_ID = 0) {
+    int32_t TARGET_NAIF_ID = 0,
+    const char *CONSTELLATION_DESIGN_CID = nullptr,
+    const char *ACCESS_CHAIN_CID = nullptr) {
   auto REFERENCE_ID__ = REFERENCE_ID ? _fbb.CreateString(REFERENCE_ID) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto OBJECT_ID__ = OBJECT_ID ? _fbb.CreateString(OBJECT_ID) : 0;
@@ -2536,6 +2565,8 @@ inline ::flatbuffers::Offset<SCNReference> CreateSCNReferenceDirect(
   auto BRANCH_EPOCH__ = BRANCH_EPOCH ? _fbb.CreateString(BRANCH_EPOCH) : 0;
   auto TRAJECTORY_START_EPOCH__ = TRAJECTORY_START_EPOCH ? _fbb.CreateString(TRAJECTORY_START_EPOCH) : 0;
   auto TRAJECTORY_STOP_EPOCH__ = TRAJECTORY_STOP_EPOCH ? _fbb.CreateString(TRAJECTORY_STOP_EPOCH) : 0;
+  auto CONSTELLATION_DESIGN_CID__ = CONSTELLATION_DESIGN_CID ? _fbb.CreateString(CONSTELLATION_DESIGN_CID) : 0;
+  auto ACCESS_CHAIN_CID__ = ACCESS_CHAIN_CID ? _fbb.CreateString(ACCESS_CHAIN_CID) : 0;
   return CreateSCNReference(
       _fbb,
       REFERENCE_ID__,
@@ -2576,7 +2607,9 @@ inline ::flatbuffers::Offset<SCNReference> CreateSCNReferenceDirect(
       BRANCH_EPOCH__,
       TRAJECTORY_START_EPOCH__,
       TRAJECTORY_STOP_EPOCH__,
-      TARGET_NAIF_ID);
+      TARGET_NAIF_ID,
+      CONSTELLATION_DESIGN_CID__,
+      ACCESS_CHAIN_CID__);
 }
 
 /// Imported scenario event payload composed from existing SDS records.

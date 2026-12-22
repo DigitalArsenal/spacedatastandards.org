@@ -74,13 +74,30 @@ class EGPWalker : flatbuffers.handle
     /// Catalog number of the first satellite; the others follow it in order.
     def FIRST_NORAD_CAT_ID() -> int:
         return flatbuffers.field_uint32(buf_, pos_, 28, 0)
+    /// Attraction center / central body name (e.g., "EARTH", "MOON", "MARS").
+    /// Empty defaults to Earth (WGS 84) for compatibility with existing records.
+    def CENTER_NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 30)
+    /// NAIF integer code of the attraction center (e.g., 399 Earth, 301 Moon,
+    /// 499 Mars). 0 means unspecified (default Earth 399).
+    def CENTER_NAIF_ID() -> int:
+        return flatbuffers.field_int32(buf_, pos_, 32, 0)
+    /// Equatorial radius of the attraction center in km used when ALTITUDE_KM is
+    /// measured above a non-WGS-84 central body (e.g., 1737.4 km for Moon).
+    /// 0 means derive from CENTER_NAIF_ID (or WGS 84 when unset).
+    def BODY_RADIUS_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 34, 0.0)
+    /// Gravitational parameter GM of the attraction center in km^3/s^2.
+    /// 0 means derive from CENTER_NAIF_ID (or Earth GM when unset).
+    def GM_KM3_S2() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 36, 0.0)
 
 def GetRootAsEGPWalker(buf:string): return EGPWalker { buf, flatbuffers.indirect(buf, 0) }
 
 struct EGPWalkerBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(13)
+        b_.StartObject(17)
         return this
     def add_PATTERN(PATTERN:egpWalkerPattern):
         b_.PrependInt8Slot(0, PATTERN, 0)
@@ -120,6 +137,18 @@ struct EGPWalkerBuilder:
         return this
     def add_FIRST_NORAD_CAT_ID(FIRST_NORAD_CAT_ID:int):
         b_.PrependUint32Slot(12, FIRST_NORAD_CAT_ID, 0)
+        return this
+    def add_CENTER_NAME(CENTER_NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(13, CENTER_NAME)
+        return this
+    def add_CENTER_NAIF_ID(CENTER_NAIF_ID:int):
+        b_.PrependInt32Slot(14, CENTER_NAIF_ID, 0)
+        return this
+    def add_BODY_RADIUS_KM(BODY_RADIUS_KM:float):
+        b_.PrependFloat64Slot(15, BODY_RADIUS_KM, 0.0)
+        return this
+    def add_GM_KM3_S2(GM_KM3_S2:float):
+        b_.PrependFloat64Slot(16, GM_KM3_S2, 0.0)
         return this
     def end():
         return b_.EndObject()

@@ -133,6 +133,40 @@ public struct PPE : IFlatbufferObject
   /// NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK
   /// segment center), as $OEM CENTER_NAIF_ID.
   public int CENTER_NAIF_ID { get { int o = __p.__offset(44); return o != 0 ? __p.bb.GetInt(o + __p.bb_pos) : (int)0; } }
+  /// Stable mission identifier matching `$MLS.MISSION_ID` so archived `$PPE`
+  /// trajectories can be indexed and discovered by mission.
+  public string MISSION_ID { get { int o = __p.__offset(46); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetMISSION_IDBytes() { return __p.__vector_as_span<byte>(46, 1); }
+#else
+  public ArraySegment<byte>? GetMISSION_IDBytes() { return __p.__vector_as_arraysegment(46); }
+#endif
+  public byte[] GetMISSION_IDArray() { return __p.__vector_as_array<byte>(46); }
+  /// Publisher-assigned revision identifier distinguishing multiple coexisting
+  /// archived revisions for the same mission and object; empty when unversioned.
+  public string REVISION_ID { get { int o = __p.__offset(48); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetREVISION_IDBytes() { return __p.__vector_as_span<byte>(48, 1); }
+#else
+  public ArraySegment<byte>? GetREVISION_IDBytes() { return __p.__vector_as_arraysegment(48); }
+#endif
+  public byte[] GetREVISION_IDArray() { return __p.__vector_as_array<byte>(48); }
+  /// Optional CIDv1 of the prior `$PPE` revision superseded by this record,
+  /// retaining immutable revision lineage across coexisting archive snapshots.
+  public string SUPERSEDES_PPE_CID { get { int o = __p.__offset(50); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSUPERSEDES_PPE_CIDBytes() { return __p.__vector_as_span<byte>(50, 1); }
+#else
+  public ArraySegment<byte>? GetSUPERSEDES_PPE_CIDBytes() { return __p.__vector_as_arraysegment(50); }
+#endif
+  public byte[] GetSUPERSEDES_PPE_CIDArray() { return __p.__vector_as_array<byte>(50); }
+  /// Chronologically ordered typed provenance intervals classifying each
+  /// reconstruction, gap-fill, observation, interpolation, and modeled span.
+  public PPEIntervalProvenance? INTERVAL_PROVENANCE(int j) { int o = __p.__offset(52); return o != 0 ? (PPEIntervalProvenance?)(new PPEIntervalProvenance()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int INTERVAL_PROVENANCELength { get { int o = __p.__offset(52); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Message-level immutable input links for record-level replay.
+  public PPEInputLink? INPUT_LINKS(int j) { int o = __p.__offset(54); return o != 0 ? (PPEInputLink?)(new PPEInputLink()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int INPUT_LINKSLength { get { int o = __p.__offset(54); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<PPE> CreatePPE(FlatBufferBuilder builder,
       VectorOffset COMMENTOffset = default(VectorOffset),
@@ -155,9 +189,19 @@ public struct PPE : IFlatbufferObject
       VectorOffset UNSERVED_HALF_SPANOffset = default(VectorOffset),
       VectorOffset UNSERVED_STATUSOffset = default(VectorOffset),
       int OBJECT_NAIF_ID = 0,
-      int CENTER_NAIF_ID = 0) {
-    builder.StartTable(21);
+      int CENTER_NAIF_ID = 0,
+      StringOffset MISSION_IDOffset = default(StringOffset),
+      StringOffset REVISION_IDOffset = default(StringOffset),
+      StringOffset SUPERSEDES_PPE_CIDOffset = default(StringOffset),
+      VectorOffset INTERVAL_PROVENANCEOffset = default(VectorOffset),
+      VectorOffset INPUT_LINKSOffset = default(VectorOffset)) {
+    builder.StartTable(26);
     PPE.AddNOMINAL_SEGMENT_SPAN(builder, NOMINAL_SEGMENT_SPAN);
+    PPE.AddINPUT_LINKS(builder, INPUT_LINKSOffset);
+    PPE.AddINTERVAL_PROVENANCE(builder, INTERVAL_PROVENANCEOffset);
+    PPE.AddSUPERSEDES_PPE_CID(builder, SUPERSEDES_PPE_CIDOffset);
+    PPE.AddREVISION_ID(builder, REVISION_IDOffset);
+    PPE.AddMISSION_ID(builder, MISSION_IDOffset);
     PPE.AddCENTER_NAIF_ID(builder, CENTER_NAIF_ID);
     PPE.AddOBJECT_NAIF_ID(builder, OBJECT_NAIF_ID);
     PPE.AddUNSERVED_STATUS(builder, UNSERVED_STATUSOffset);
@@ -181,7 +225,7 @@ public struct PPE : IFlatbufferObject
     return PPE.EndPPE(builder);
   }
 
-  public static void StartPPE(FlatBufferBuilder builder) { builder.StartTable(21); }
+  public static void StartPPE(FlatBufferBuilder builder) { builder.StartTable(26); }
   public static void AddCOMMENT(FlatBufferBuilder builder, VectorOffset COMMENTOffset) { builder.AddOffset(0, COMMENTOffset.Value, 0); }
   public static VectorOffset CreateCOMMENTVector(FlatBufferBuilder builder, StringOffset[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
   public static VectorOffset CreateCOMMENTVectorBlock(FlatBufferBuilder builder, StringOffset[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
@@ -233,6 +277,21 @@ public struct PPE : IFlatbufferObject
   public static void StartUNSERVED_STATUSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
   public static void AddOBJECT_NAIF_ID(FlatBufferBuilder builder, int OBJECT_NAIF_ID) { builder.AddInt(19, OBJECT_NAIF_ID, 0); }
   public static void AddCENTER_NAIF_ID(FlatBufferBuilder builder, int CENTER_NAIF_ID) { builder.AddInt(20, CENTER_NAIF_ID, 0); }
+  public static void AddMISSION_ID(FlatBufferBuilder builder, StringOffset MISSION_IDOffset) { builder.AddOffset(21, MISSION_IDOffset.Value, 0); }
+  public static void AddREVISION_ID(FlatBufferBuilder builder, StringOffset REVISION_IDOffset) { builder.AddOffset(22, REVISION_IDOffset.Value, 0); }
+  public static void AddSUPERSEDES_PPE_CID(FlatBufferBuilder builder, StringOffset SUPERSEDES_PPE_CIDOffset) { builder.AddOffset(23, SUPERSEDES_PPE_CIDOffset.Value, 0); }
+  public static void AddINTERVAL_PROVENANCE(FlatBufferBuilder builder, VectorOffset INTERVAL_PROVENANCEOffset) { builder.AddOffset(24, INTERVAL_PROVENANCEOffset.Value, 0); }
+  public static VectorOffset CreateINTERVAL_PROVENANCEVector(FlatBufferBuilder builder, Offset<PPEIntervalProvenance>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateINTERVAL_PROVENANCEVectorBlock(FlatBufferBuilder builder, Offset<PPEIntervalProvenance>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateINTERVAL_PROVENANCEVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<PPEIntervalProvenance>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateINTERVAL_PROVENANCEVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<PPEIntervalProvenance>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartINTERVAL_PROVENANCEVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddINPUT_LINKS(FlatBufferBuilder builder, VectorOffset INPUT_LINKSOffset) { builder.AddOffset(25, INPUT_LINKSOffset.Value, 0); }
+  public static VectorOffset CreateINPUT_LINKSVector(FlatBufferBuilder builder, Offset<PPEInputLink>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateINPUT_LINKSVectorBlock(FlatBufferBuilder builder, Offset<PPEInputLink>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateINPUT_LINKSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<PPEInputLink>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateINPUT_LINKSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<PPEInputLink>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartINPUT_LINKSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<PPE> EndPPE(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<PPE>(o);
@@ -272,6 +331,13 @@ public struct PPE : IFlatbufferObject
     for (var _j = 0; _j < this.UNSERVED_STATUSLength; ++_j) {_o.UNSERVED_STATUS.Add(this.UNSERVED_STATUS(_j));}
     _o.OBJECT_NAIF_ID = this.OBJECT_NAIF_ID;
     _o.CENTER_NAIF_ID = this.CENTER_NAIF_ID;
+    _o.MISSION_ID = this.MISSION_ID;
+    _o.REVISION_ID = this.REVISION_ID;
+    _o.SUPERSEDES_PPE_CID = this.SUPERSEDES_PPE_CID;
+    _o.INTERVAL_PROVENANCE = new List<PPEIntervalProvenanceT>();
+    for (var _j = 0; _j < this.INTERVAL_PROVENANCELength; ++_j) {_o.INTERVAL_PROVENANCE.Add(this.INTERVAL_PROVENANCE(_j).HasValue ? this.INTERVAL_PROVENANCE(_j).Value.UnPack() : null);}
+    _o.INPUT_LINKS = new List<PPEInputLinkT>();
+    for (var _j = 0; _j < this.INPUT_LINKSLength; ++_j) {_o.INPUT_LINKS.Add(this.INPUT_LINKS(_j).HasValue ? this.INPUT_LINKS(_j).Value.UnPack() : null);}
   }
   public static Offset<PPE> Pack(FlatBufferBuilder builder, PPET _o) {
     if (_o == null) return default(Offset<PPE>);
@@ -317,6 +383,21 @@ public struct PPE : IFlatbufferObject
       var __UNSERVED_STATUS = _o.UNSERVED_STATUS.ToArray();
       _UNSERVED_STATUS = CreateUNSERVED_STATUSVector(builder, __UNSERVED_STATUS);
     }
+    var _MISSION_ID = _o.MISSION_ID == null ? default(StringOffset) : builder.CreateString(_o.MISSION_ID);
+    var _REVISION_ID = _o.REVISION_ID == null ? default(StringOffset) : builder.CreateString(_o.REVISION_ID);
+    var _SUPERSEDES_PPE_CID = _o.SUPERSEDES_PPE_CID == null ? default(StringOffset) : builder.CreateString(_o.SUPERSEDES_PPE_CID);
+    var _INTERVAL_PROVENANCE = default(VectorOffset);
+    if (_o.INTERVAL_PROVENANCE != null) {
+      var __INTERVAL_PROVENANCE = new Offset<PPEIntervalProvenance>[_o.INTERVAL_PROVENANCE.Count];
+      for (var _j = 0; _j < __INTERVAL_PROVENANCE.Length; ++_j) { __INTERVAL_PROVENANCE[_j] = PPEIntervalProvenance.Pack(builder, _o.INTERVAL_PROVENANCE[_j]); }
+      _INTERVAL_PROVENANCE = CreateINTERVAL_PROVENANCEVector(builder, __INTERVAL_PROVENANCE);
+    }
+    var _INPUT_LINKS = default(VectorOffset);
+    if (_o.INPUT_LINKS != null) {
+      var __INPUT_LINKS = new Offset<PPEInputLink>[_o.INPUT_LINKS.Count];
+      for (var _j = 0; _j < __INPUT_LINKS.Length; ++_j) { __INPUT_LINKS[_j] = PPEInputLink.Pack(builder, _o.INPUT_LINKS[_j]); }
+      _INPUT_LINKS = CreateINPUT_LINKSVector(builder, __INPUT_LINKS);
+    }
     return CreatePPE(
       builder,
       _COMMENT,
@@ -339,7 +420,12 @@ public struct PPE : IFlatbufferObject
       _UNSERVED_HALF_SPAN,
       _UNSERVED_STATUS,
       _o.OBJECT_NAIF_ID,
-      _o.CENTER_NAIF_ID);
+      _o.CENTER_NAIF_ID,
+      _MISSION_ID,
+      _REVISION_ID,
+      _SUPERSEDES_PPE_CID,
+      _INTERVAL_PROVENANCE,
+      _INPUT_LINKS);
   }
 }
 
@@ -366,6 +452,11 @@ public class PPET
   public List<ppeWindowStatus> UNSERVED_STATUS { get; set; }
   public int OBJECT_NAIF_ID { get; set; }
   public int CENTER_NAIF_ID { get; set; }
+  public string MISSION_ID { get; set; }
+  public string REVISION_ID { get; set; }
+  public string SUPERSEDES_PPE_CID { get; set; }
+  public List<PPEIntervalProvenanceT> INTERVAL_PROVENANCE { get; set; }
+  public List<PPEInputLinkT> INPUT_LINKS { get; set; }
 
   public PPET() {
     this.COMMENT = null;
@@ -389,6 +480,11 @@ public class PPET
     this.UNSERVED_STATUS = null;
     this.OBJECT_NAIF_ID = 0;
     this.CENTER_NAIF_ID = 0;
+    this.MISSION_ID = null;
+    this.REVISION_ID = null;
+    this.SUPERSEDES_PPE_CID = null;
+    this.INTERVAL_PROVENANCE = null;
+    this.INPUT_LINKS = null;
   }
   public static PPET DeserializeFromBinary(byte[] fbBuffer) {
     return PPE.GetRootAsPPE(new ByteBuffer(fbBuffer)).UnPack();
@@ -427,6 +523,11 @@ static public class PPEVerify
       && verifier.VerifyVectorOfData(tablePos, 40 /*UNSERVED_STATUS*/, 1 /*ppeWindowStatus*/, false)
       && verifier.VerifyField(tablePos, 42 /*OBJECT_NAIF_ID*/, 4 /*int*/, 4, false)
       && verifier.VerifyField(tablePos, 44 /*CENTER_NAIF_ID*/, 4 /*int*/, 4, false)
+      && verifier.VerifyString(tablePos, 46 /*MISSION_ID*/, false)
+      && verifier.VerifyString(tablePos, 48 /*REVISION_ID*/, false)
+      && verifier.VerifyString(tablePos, 50 /*SUPERSEDES_PPE_CID*/, false)
+      && verifier.VerifyVectorOfTables(tablePos, 52 /*INTERVAL_PROVENANCE*/, PPEIntervalProvenanceVerify.Verify, false)
+      && verifier.VerifyVectorOfTables(tablePos, 54 /*INPUT_LINKS*/, PPEInputLinkVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

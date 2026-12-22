@@ -120,8 +120,80 @@ class MLS(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(18))
         return o == 0
 
+    # Name of the space object whose trajectory PPE_CID carries (for cold
+    # mission/archive discovery without fetching raw $PPE bytes).
+    # MLS
+    def OBJECT_NAME(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(20))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Catalog or international designator object ID of the trajectory target
+    # (e.g. "2026-069A"), matching $CAT.OBJECT_ID / $SCNReference.OBJECT_ID.
+    # MLS
+    def OBJECT_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(22))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # NAIF integer body code of the trajectory target (e.g. -1024), matching
+    # $PPE.OBJECT_NAIF_ID; 0 when unset.
+    # MLS
+    def OBJECT_NAIF_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(24))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int32Flags, o + self._tab.Pos)
+        return 0
+
+    # NAIF integer body code of the trajectory center body (e.g. 399 Earth,
+    # 301 Moon), matching $PPE.CENTER_NAIF_ID; 0 when unset.
+    # MLS
+    def CENTER_NAIF_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(26))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int32Flags, o + self._tab.Pos)
+        return 0
+
+    # Inclusive UTC ISO-8601 start bound of the trajectory named by PPE_CID,
+    # for cold mission discovery and time-span indexing.
+    # MLS
+    def TRAJECTORY_START_EPOCH(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Inclusive UTC ISO-8601 stop bound of the trajectory named by PPE_CID,
+    # for cold mission discovery and time-span indexing.
+    # MLS
+    def TRAJECTORY_STOP_EPOCH(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Publisher-assigned revision identifier distinguishing coexisting archived
+    # revisions of the same MISSION_ID; empty when unversioned.
+    # MLS
+    def REVISION_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(32))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Optional CIDv1 of the prior $MLS revision superseded by this record,
+    # forming an immutable revision chain across archived publications.
+    # MLS
+    def SUPERSEDES_MLS_CID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(34))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def MLSStart(builder):
-    builder.StartObject(8)
+    builder.StartObject(16)
 
 def Start(builder):
     MLSStart(builder)
@@ -186,6 +258,54 @@ def MLSCreateMILESTONESVector(builder, data):
 def CreateMILESTONESVector(builder, data):
     return MLSCreateMILESTONESVector(builder, data)
 
+def MLSAddOBJECT_NAME(builder, OBJECT_NAME):
+    builder.PrependUOffsetTRelativeSlot(8, flatbuffers.number_types.UOffsetTFlags.py_type(OBJECT_NAME), 0)
+
+def AddOBJECT_NAME(builder, OBJECT_NAME):
+    MLSAddOBJECT_NAME(builder, OBJECT_NAME)
+
+def MLSAddOBJECT_ID(builder, OBJECT_ID):
+    builder.PrependUOffsetTRelativeSlot(9, flatbuffers.number_types.UOffsetTFlags.py_type(OBJECT_ID), 0)
+
+def AddOBJECT_ID(builder, OBJECT_ID):
+    MLSAddOBJECT_ID(builder, OBJECT_ID)
+
+def MLSAddOBJECT_NAIF_ID(builder, OBJECT_NAIF_ID):
+    builder.PrependInt32Slot(10, OBJECT_NAIF_ID, 0)
+
+def AddOBJECT_NAIF_ID(builder, OBJECT_NAIF_ID):
+    MLSAddOBJECT_NAIF_ID(builder, OBJECT_NAIF_ID)
+
+def MLSAddCENTER_NAIF_ID(builder, CENTER_NAIF_ID):
+    builder.PrependInt32Slot(11, CENTER_NAIF_ID, 0)
+
+def AddCENTER_NAIF_ID(builder, CENTER_NAIF_ID):
+    MLSAddCENTER_NAIF_ID(builder, CENTER_NAIF_ID)
+
+def MLSAddTRAJECTORY_START_EPOCH(builder, TRAJECTORY_START_EPOCH):
+    builder.PrependUOffsetTRelativeSlot(12, flatbuffers.number_types.UOffsetTFlags.py_type(TRAJECTORY_START_EPOCH), 0)
+
+def AddTRAJECTORY_START_EPOCH(builder, TRAJECTORY_START_EPOCH):
+    MLSAddTRAJECTORY_START_EPOCH(builder, TRAJECTORY_START_EPOCH)
+
+def MLSAddTRAJECTORY_STOP_EPOCH(builder, TRAJECTORY_STOP_EPOCH):
+    builder.PrependUOffsetTRelativeSlot(13, flatbuffers.number_types.UOffsetTFlags.py_type(TRAJECTORY_STOP_EPOCH), 0)
+
+def AddTRAJECTORY_STOP_EPOCH(builder, TRAJECTORY_STOP_EPOCH):
+    MLSAddTRAJECTORY_STOP_EPOCH(builder, TRAJECTORY_STOP_EPOCH)
+
+def MLSAddREVISION_ID(builder, REVISION_ID):
+    builder.PrependUOffsetTRelativeSlot(14, flatbuffers.number_types.UOffsetTFlags.py_type(REVISION_ID), 0)
+
+def AddREVISION_ID(builder, REVISION_ID):
+    MLSAddREVISION_ID(builder, REVISION_ID)
+
+def MLSAddSUPERSEDES_MLS_CID(builder, SUPERSEDES_MLS_CID):
+    builder.PrependUOffsetTRelativeSlot(15, flatbuffers.number_types.UOffsetTFlags.py_type(SUPERSEDES_MLS_CID), 0)
+
+def AddSUPERSEDES_MLS_CID(builder, SUPERSEDES_MLS_CID):
+    MLSAddSUPERSEDES_MLS_CID(builder, SUPERSEDES_MLS_CID)
+
 def MLSEnd(builder):
     return builder.EndObject()
 
@@ -212,6 +332,14 @@ class MLST(object):
         PPE_CID = None,
         PROVENANCE = None,
         MILESTONES = None,
+        OBJECT_NAME = None,
+        OBJECT_ID = None,
+        OBJECT_NAIF_ID = 0,
+        CENTER_NAIF_ID = 0,
+        TRAJECTORY_START_EPOCH = None,
+        TRAJECTORY_STOP_EPOCH = None,
+        REVISION_ID = None,
+        SUPERSEDES_MLS_CID = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
@@ -221,6 +349,14 @@ class MLST(object):
         self.PPE_CID = PPE_CID  # type: Optional[str]
         self.PROVENANCE = PROVENANCE  # type: Optional[PVN.PVNT]
         self.MILESTONES = MILESTONES  # type: Optional[List[MLSMilestone.MLSMilestoneT]]
+        self.OBJECT_NAME = OBJECT_NAME  # type: Optional[str]
+        self.OBJECT_ID = OBJECT_ID  # type: Optional[str]
+        self.OBJECT_NAIF_ID = OBJECT_NAIF_ID  # type: int
+        self.CENTER_NAIF_ID = CENTER_NAIF_ID  # type: int
+        self.TRAJECTORY_START_EPOCH = TRAJECTORY_START_EPOCH  # type: Optional[str]
+        self.TRAJECTORY_STOP_EPOCH = TRAJECTORY_STOP_EPOCH  # type: Optional[str]
+        self.REVISION_ID = REVISION_ID  # type: Optional[str]
+        self.SUPERSEDES_MLS_CID = SUPERSEDES_MLS_CID  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -259,6 +395,14 @@ class MLST(object):
                 else:
                     mLSMilestone_ = MLSMilestone.MLSMilestoneT.InitFromObj(MLS.MILESTONES(i))
                     self.MILESTONES.append(mLSMilestone_)
+        self.OBJECT_NAME = MLS.OBJECT_NAME()
+        self.OBJECT_ID = MLS.OBJECT_ID()
+        self.OBJECT_NAIF_ID = MLS.OBJECT_NAIF_ID()
+        self.CENTER_NAIF_ID = MLS.CENTER_NAIF_ID()
+        self.TRAJECTORY_START_EPOCH = MLS.TRAJECTORY_START_EPOCH()
+        self.TRAJECTORY_STOP_EPOCH = MLS.TRAJECTORY_STOP_EPOCH()
+        self.REVISION_ID = MLS.REVISION_ID()
+        self.SUPERSEDES_MLS_CID = MLS.SUPERSEDES_MLS_CID()
 
     # MLST
     def Pack(self, builder):
@@ -284,6 +428,18 @@ class MLST(object):
             for i in reversed(range(len(self.MILESTONES))):
                 builder.PrependUOffsetTRelative(MILESTONESlist[i])
             MILESTONES = builder.EndVector()
+        if self.OBJECT_NAME is not None:
+            OBJECT_NAME = builder.CreateString(self.OBJECT_NAME)
+        if self.OBJECT_ID is not None:
+            OBJECT_ID = builder.CreateString(self.OBJECT_ID)
+        if self.TRAJECTORY_START_EPOCH is not None:
+            TRAJECTORY_START_EPOCH = builder.CreateString(self.TRAJECTORY_START_EPOCH)
+        if self.TRAJECTORY_STOP_EPOCH is not None:
+            TRAJECTORY_STOP_EPOCH = builder.CreateString(self.TRAJECTORY_STOP_EPOCH)
+        if self.REVISION_ID is not None:
+            REVISION_ID = builder.CreateString(self.REVISION_ID)
+        if self.SUPERSEDES_MLS_CID is not None:
+            SUPERSEDES_MLS_CID = builder.CreateString(self.SUPERSEDES_MLS_CID)
         MLSStart(builder)
         if self.ID is not None:
             MLSAddID(builder, ID)
@@ -301,5 +457,19 @@ class MLST(object):
             MLSAddPROVENANCE(builder, PROVENANCE)
         if self.MILESTONES is not None:
             MLSAddMILESTONES(builder, MILESTONES)
+        if self.OBJECT_NAME is not None:
+            MLSAddOBJECT_NAME(builder, OBJECT_NAME)
+        if self.OBJECT_ID is not None:
+            MLSAddOBJECT_ID(builder, OBJECT_ID)
+        MLSAddOBJECT_NAIF_ID(builder, self.OBJECT_NAIF_ID)
+        MLSAddCENTER_NAIF_ID(builder, self.CENTER_NAIF_ID)
+        if self.TRAJECTORY_START_EPOCH is not None:
+            MLSAddTRAJECTORY_START_EPOCH(builder, TRAJECTORY_START_EPOCH)
+        if self.TRAJECTORY_STOP_EPOCH is not None:
+            MLSAddTRAJECTORY_STOP_EPOCH(builder, TRAJECTORY_STOP_EPOCH)
+        if self.REVISION_ID is not None:
+            MLSAddREVISION_ID(builder, REVISION_ID)
+        if self.SUPERSEDES_MLS_CID is not None:
+            MLSAddSUPERSEDES_MLS_CID(builder, SUPERSEDES_MLS_CID)
         MLS = MLSEnd(builder)
         return MLS

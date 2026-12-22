@@ -313,8 +313,98 @@ func (rcv *EGPWalker) MutateFirstNoradCatId(n uint32) bool {
 	return rcv.MutateFIRST_NORAD_CAT_ID(n)
 }
 
+/// Attraction center / central body name (e.g., "EARTH", "MOON", "MARS").
+/// Empty defaults to Earth (WGS 84) for compatibility with existing records.
+func (rcv *EGPWalker) CENTER_NAME() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(30))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *EGPWalker) CenterName() []byte {
+	return rcv.CENTER_NAME()
+}
+
+/// Attraction center / central body name (e.g., "EARTH", "MOON", "MARS").
+/// Empty defaults to Earth (WGS 84) for compatibility with existing records.
+/// NAIF integer code of the attraction center (e.g., 399 Earth, 301 Moon,
+/// 499 Mars). 0 means unspecified (default Earth 399).
+func (rcv *EGPWalker) CENTER_NAIF_ID() int32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(32))
+	if o != 0 {
+		return rcv._tab.GetInt32(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *EGPWalker) CenterNaifId() int32 {
+	return rcv.CENTER_NAIF_ID()
+}
+
+/// NAIF integer code of the attraction center (e.g., 399 Earth, 301 Moon,
+/// 499 Mars). 0 means unspecified (default Earth 399).
+func (rcv *EGPWalker) MutateCENTER_NAIF_ID(n int32) bool {
+	return rcv._tab.MutateInt32Slot(32, n)
+}
+
+func (rcv *EGPWalker) MutateCenterNaifId(n int32) bool {
+	return rcv.MutateCENTER_NAIF_ID(n)
+}
+
+/// Equatorial radius of the attraction center in km used when ALTITUDE_KM is
+/// measured above a non-WGS-84 central body (e.g., 1737.4 km for Moon).
+/// 0 means derive from CENTER_NAIF_ID (or WGS 84 when unset).
+func (rcv *EGPWalker) BODY_RADIUS_KM() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(34))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *EGPWalker) BodyRadiusKm() float64 {
+	return rcv.BODY_RADIUS_KM()
+}
+
+/// Equatorial radius of the attraction center in km used when ALTITUDE_KM is
+/// measured above a non-WGS-84 central body (e.g., 1737.4 km for Moon).
+/// 0 means derive from CENTER_NAIF_ID (or WGS 84 when unset).
+func (rcv *EGPWalker) MutateBODY_RADIUS_KM(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(34, n)
+}
+
+func (rcv *EGPWalker) MutateBodyRadiusKm(n float64) bool {
+	return rcv.MutateBODY_RADIUS_KM(n)
+}
+
+/// Gravitational parameter GM of the attraction center in km^3/s^2.
+/// 0 means derive from CENTER_NAIF_ID (or Earth GM when unset).
+func (rcv *EGPWalker) GM_KM3_S2() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(36))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return 0.0
+}
+
+func (rcv *EGPWalker) GmKm3S2() float64 {
+	return rcv.GM_KM3_S2()
+}
+
+/// Gravitational parameter GM of the attraction center in km^3/s^2.
+/// 0 means derive from CENTER_NAIF_ID (or Earth GM when unset).
+func (rcv *EGPWalker) MutateGM_KM3_S2(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(36, n)
+}
+
+func (rcv *EGPWalker) MutateGmKm3S2(n float64) bool {
+	return rcv.MutateGM_KM3_S2(n)
+}
+
 func EGPWalkerStart(builder *flatbuffers.Builder) {
-	builder.StartObject(13)
+	builder.StartObject(17)
 }
 func EGPWalkerAddPATTERN(builder *flatbuffers.Builder, PATTERN egpWalkerPattern) {
 	builder.PrependInt8Slot(0, int8(PATTERN), 0)
@@ -393,6 +483,30 @@ func EGPWalkerAddFIRST_NORAD_CAT_ID(builder *flatbuffers.Builder, FIRST_NORAD_CA
 }
 func EGPWalkerAddFirstNoradCatId(builder *flatbuffers.Builder, FIRST_NORAD_CAT_ID uint32) {
 	EGPWalkerAddFIRST_NORAD_CAT_ID(builder, FIRST_NORAD_CAT_ID)
+}
+func EGPWalkerAddCENTER_NAME(builder *flatbuffers.Builder, CENTER_NAME flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(13, flatbuffers.UOffsetT(CENTER_NAME), 0)
+}
+func EGPWalkerAddCenterName(builder *flatbuffers.Builder, CENTER_NAME flatbuffers.UOffsetT) {
+	EGPWalkerAddCENTER_NAME(builder, CENTER_NAME)
+}
+func EGPWalkerAddCENTER_NAIF_ID(builder *flatbuffers.Builder, CENTER_NAIF_ID int32) {
+	builder.PrependInt32Slot(14, CENTER_NAIF_ID, 0)
+}
+func EGPWalkerAddCenterNaifId(builder *flatbuffers.Builder, CENTER_NAIF_ID int32) {
+	EGPWalkerAddCENTER_NAIF_ID(builder, CENTER_NAIF_ID)
+}
+func EGPWalkerAddBODY_RADIUS_KM(builder *flatbuffers.Builder, BODY_RADIUS_KM float64) {
+	builder.PrependFloat64Slot(15, BODY_RADIUS_KM, 0.0)
+}
+func EGPWalkerAddBodyRadiusKm(builder *flatbuffers.Builder, BODY_RADIUS_KM float64) {
+	EGPWalkerAddBODY_RADIUS_KM(builder, BODY_RADIUS_KM)
+}
+func EGPWalkerAddGM_KM3_S2(builder *flatbuffers.Builder, GM_KM3_S2 float64) {
+	builder.PrependFloat64Slot(16, GM_KM3_S2, 0.0)
+}
+func EGPWalkerAddGmKm3S2(builder *flatbuffers.Builder, GM_KM3_S2 float64) {
+	EGPWalkerAddGM_KM3_S2(builder, GM_KM3_S2)
 }
 func EGPWalkerEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

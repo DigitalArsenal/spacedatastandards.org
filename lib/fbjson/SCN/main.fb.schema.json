@@ -9767,6 +9767,16 @@
           "maximum": 2147483647,
           "description": "NAIF integer code of the encounter target. Zero means no encounter\ntarget selected. This does not change the trajectory's central body.",
           "x-flatbuffer-type": "int"
+        },
+        "CONSTELLATION_DESIGN_CID": {
+          "type": "string",
+          "description": "CIDv1 of the exact `$CDS` constellation design record governing this\nreference or constellation group (keeps `$SCN` strictly reference-based).",
+          "x-flatbuffer-type": "string"
+        },
+        "ACCESS_CHAIN_CID": {
+          "type": "string",
+          "description": "CIDv1 of the exact `$ACH` multi-body access chain / optical relay result\nrecord governing this reference or relay network (keeps `$SCN` replayable\nwithout duplicating relay evidence).",
+          "x-flatbuffer-type": "string"
         }
       },
       "additionalProperties": false

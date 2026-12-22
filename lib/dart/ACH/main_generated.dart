@@ -767,6 +767,1023 @@ class ACHRankedSampleObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  Typed configuration governing a multi-body optical or RF relay access chain
+///  evaluation so the result is self-describing and replayable without JSON.
+class ACHRelayConfig {
+  ACHRelayConfig._(this._bc, this._bcOffset);
+  factory ACHRelayConfig(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<ACHRelayConfig> reader = _ACHRelayConfigReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  ISO-8601 UTC epoch anchor for STUDY_START_S, STUDY_END_S, and interval times.
+  String? get EPOCH_UTC => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get epochUtc => EPOCH_UTC;
+  ///  Sampling step size used for coarse search before root refinement, seconds.
+  double get STEP_SECONDS => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, 0.0);
+  double get stepSeconds => STEP_SECONDS;
+  ///  Optical carrier wavelength in nanometers (e.g., 1550.0); 0 when non-optical or unset.
+  double get WAVELENGTH_NM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, 0.0);
+  double get wavelengthNm => WAVELENGTH_NM;
+  ///  Minimum surface horizon elevation mask in degrees.
+  double get MIN_ELEVATION_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, 0.0);
+  double get minElevationDeg => MIN_ELEVATION_DEG;
+  ///  Maximum permitted single-hop slant range in km; 0 when unconstrained.
+  double get MAX_SLANT_RANGE_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, 0.0);
+  double get maxSlantRangeKm => MAX_SLANT_RANGE_KM;
+  ///  Minimum required link margin in dB for an interval to qualify as usable.
+  double get MIN_MARGIN_DB => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, 0.0);
+  double get minMarginDb => MIN_MARGIN_DB;
+  ///  Minimum required 3D pairwise inter-satellite separation in km; 0 when unchecked.
+  double get MIN_SEPARATION_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, 0.0);
+  double get minSeparationKm => MIN_SEPARATION_KM;
+  ///  Minimum required angular pairwise separation in degrees; 0 when unchecked.
+  double get MIN_SEPARATION_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, 0.0);
+  double get minSeparationDeg => MIN_SEPARATION_DEG;
+  ///  NAIF integer body codes checked for line-of-sight occultation (e.g., [301, 399]).
+  List<int>? get OCCULTING_BODY_NAIF_IDS => const fb.ListReader<int>(fb.Int32Reader()).vTableGetNullable(_bc, _bcOffset, 20);
+  List<int>? get occultingBodyNaifIds => OCCULTING_BODY_NAIF_IDS;
+  ///  True when every hop in the chain is evaluated as an optical laser link.
+  bool get OPTICAL_ONLY => const fb.BoolReader().vTableGet(_bc, _bcOffset, 22, false);
+  bool get opticalOnly => OPTICAL_ONLY;
+  ///  True when handover scheduling requires make-before-break overlap.
+  bool get MAKE_BEFORE_BREAK => const fb.BoolReader().vTableGet(_bc, _bcOffset, 24, false);
+  bool get makeBeforeBreak => MAKE_BEFORE_BREAK;
+
+  @override
+  String toString() {
+    return 'ACHRelayConfig{epochUtc: ${epochUtc}, stepSeconds: ${stepSeconds}, wavelengthNm: ${wavelengthNm}, minElevationDeg: ${minElevationDeg}, maxSlantRangeKm: ${maxSlantRangeKm}, minMarginDb: ${minMarginDb}, minSeparationKm: ${minSeparationKm}, minSeparationDeg: ${minSeparationDeg}, occultingBodyNaifIds: ${occultingBodyNaifIds}, opticalOnly: ${opticalOnly}, makeBeforeBreak: ${makeBeforeBreak}}';
+  }
+}
+
+class _ACHRelayConfigReader extends fb.TableReader<ACHRelayConfig> {
+  const _ACHRelayConfigReader();
+
+  @override
+  ACHRelayConfig createObject(fb.BufferContext bc, int offset) =>
+    ACHRelayConfig._(bc, offset);
+}
+
+class ACHRelayConfigBuilder {
+  ACHRelayConfigBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(11);
+  }
+
+  int addEpochUtcOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addStepSeconds(double? STEP_SECONDS) {
+    fbBuilder.addFloat64(1, STEP_SECONDS);
+    return fbBuilder.offset;
+  }
+  int addWavelengthNm(double? WAVELENGTH_NM) {
+    fbBuilder.addFloat64(2, WAVELENGTH_NM);
+    return fbBuilder.offset;
+  }
+  int addMinElevationDeg(double? MIN_ELEVATION_DEG) {
+    fbBuilder.addFloat64(3, MIN_ELEVATION_DEG);
+    return fbBuilder.offset;
+  }
+  int addMaxSlantRangeKm(double? MAX_SLANT_RANGE_KM) {
+    fbBuilder.addFloat64(4, MAX_SLANT_RANGE_KM);
+    return fbBuilder.offset;
+  }
+  int addMinMarginDb(double? MIN_MARGIN_DB) {
+    fbBuilder.addFloat64(5, MIN_MARGIN_DB);
+    return fbBuilder.offset;
+  }
+  int addMinSeparationKm(double? MIN_SEPARATION_KM) {
+    fbBuilder.addFloat64(6, MIN_SEPARATION_KM);
+    return fbBuilder.offset;
+  }
+  int addMinSeparationDeg(double? MIN_SEPARATION_DEG) {
+    fbBuilder.addFloat64(7, MIN_SEPARATION_DEG);
+    return fbBuilder.offset;
+  }
+  int addOccultingBodyNaifIdsOffset(int? offset) {
+    fbBuilder.addOffset(8, offset);
+    return fbBuilder.offset;
+  }
+  int addOpticalOnly(bool? OPTICAL_ONLY) {
+    fbBuilder.addBool(9, OPTICAL_ONLY);
+    return fbBuilder.offset;
+  }
+  int addMakeBeforeBreak(bool? MAKE_BEFORE_BREAK) {
+    fbBuilder.addBool(10, MAKE_BEFORE_BREAK);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class ACHRelayConfigObjectBuilder extends fb.ObjectBuilder {
+  final String? _EPOCH_UTC;
+  final double? _STEP_SECONDS;
+  final double? _WAVELENGTH_NM;
+  final double? _MIN_ELEVATION_DEG;
+  final double? _MAX_SLANT_RANGE_KM;
+  final double? _MIN_MARGIN_DB;
+  final double? _MIN_SEPARATION_KM;
+  final double? _MIN_SEPARATION_DEG;
+  final List<int>? _OCCULTING_BODY_NAIF_IDS;
+  final bool? _OPTICAL_ONLY;
+  final bool? _MAKE_BEFORE_BREAK;
+
+  ACHRelayConfigObjectBuilder({
+    String? EPOCH_UTC,
+    String? epochUtc,
+    double? STEP_SECONDS,
+    double? stepSeconds,
+    double? WAVELENGTH_NM,
+    double? wavelengthNm,
+    double? MIN_ELEVATION_DEG,
+    double? minElevationDeg,
+    double? MAX_SLANT_RANGE_KM,
+    double? maxSlantRangeKm,
+    double? MIN_MARGIN_DB,
+    double? minMarginDb,
+    double? MIN_SEPARATION_KM,
+    double? minSeparationKm,
+    double? MIN_SEPARATION_DEG,
+    double? minSeparationDeg,
+    List<int>? OCCULTING_BODY_NAIF_IDS,
+    List<int>? occultingBodyNaifIds,
+    bool? OPTICAL_ONLY,
+    bool? opticalOnly,
+    bool? MAKE_BEFORE_BREAK,
+    bool? makeBeforeBreak,
+  })
+      : _EPOCH_UTC = epochUtc ?? EPOCH_UTC,
+        _STEP_SECONDS = stepSeconds ?? STEP_SECONDS,
+        _WAVELENGTH_NM = wavelengthNm ?? WAVELENGTH_NM,
+        _MIN_ELEVATION_DEG = minElevationDeg ?? MIN_ELEVATION_DEG,
+        _MAX_SLANT_RANGE_KM = maxSlantRangeKm ?? MAX_SLANT_RANGE_KM,
+        _MIN_MARGIN_DB = minMarginDb ?? MIN_MARGIN_DB,
+        _MIN_SEPARATION_KM = minSeparationKm ?? MIN_SEPARATION_KM,
+        _MIN_SEPARATION_DEG = minSeparationDeg ?? MIN_SEPARATION_DEG,
+        _OCCULTING_BODY_NAIF_IDS = occultingBodyNaifIds ?? OCCULTING_BODY_NAIF_IDS,
+        _OPTICAL_ONLY = opticalOnly ?? OPTICAL_ONLY,
+        _MAKE_BEFORE_BREAK = makeBeforeBreak ?? MAKE_BEFORE_BREAK;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? EPOCH_UTCOffset = _EPOCH_UTC == null ? null
+        : fbBuilder.writeString(_EPOCH_UTC!);
+    final int? OCCULTING_BODY_NAIF_IDSOffset = _OCCULTING_BODY_NAIF_IDS == null ? null
+        : fbBuilder.writeListInt32(_OCCULTING_BODY_NAIF_IDS!);
+    fbBuilder.startTable(11);
+    fbBuilder.addOffset(0, EPOCH_UTCOffset);
+    fbBuilder.addFloat64(1, _STEP_SECONDS);
+    fbBuilder.addFloat64(2, _WAVELENGTH_NM);
+    fbBuilder.addFloat64(3, _MIN_ELEVATION_DEG);
+    fbBuilder.addFloat64(4, _MAX_SLANT_RANGE_KM);
+    fbBuilder.addFloat64(5, _MIN_MARGIN_DB);
+    fbBuilder.addFloat64(6, _MIN_SEPARATION_KM);
+    fbBuilder.addFloat64(7, _MIN_SEPARATION_DEG);
+    fbBuilder.addOffset(8, OCCULTING_BODY_NAIF_IDSOffset);
+    fbBuilder.addBool(9, _OPTICAL_ONLY);
+    fbBuilder.addBool(10, _MAKE_BEFORE_BREAK);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Typed reference to an SDS domain record participating in a multi-body relay
+///  design or access chain without duplicating its payload.
+class ACHRecordRef {
+  ACHRecordRef._(this._bc, this._bcOffset);
+  factory ACHRecordRef(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<ACHRecordRef> reader = _ACHRecordRefReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Role in the relay chain (e.g., `source_site`, `destination_site`,
+  ///  `lunar_constellation`, `geo_constellation`, `ephemeris`, `design`, `hop_access`, `link_budget`).
+  String? get ROLE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  ///  Four-character SDS standard code (`$SIT`, `$EGP`, `$OMM`, `$OEM`, `$PPE`, `$CDS`, `$ACW`, `$SNR`, `$PCE`).
+  String? get STANDARD => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  ///  Scenario-local reference ID (`SCNReference.REFERENCE_ID`) when bound to a scenario.
+  String? get REFERENCE_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  String? get referenceId => REFERENCE_ID;
+  ///  Stable domain record identifier within STANDARD.
+  String? get RECORD_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
+  String? get recordId => RECORD_ID;
+  ///  Immutable CIDv1 of the exact referenced SDS record bytes.
+  String? get CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+  ///  NAIF integer code of the body associated with this reference (0 when unset).
+  int get BODY_NAIF_ID => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 14, 0);
+  int get bodyNaifId => BODY_NAIF_ID;
+
+  @override
+  String toString() {
+    return 'ACHRecordRef{ROLE: ${ROLE}, STANDARD: ${STANDARD}, referenceId: ${referenceId}, recordId: ${recordId}, CID: ${CID}, bodyNaifId: ${bodyNaifId}}';
+  }
+}
+
+class _ACHRecordRefReader extends fb.TableReader<ACHRecordRef> {
+  const _ACHRecordRefReader();
+
+  @override
+  ACHRecordRef createObject(fb.BufferContext bc, int offset) =>
+    ACHRecordRef._(bc, offset);
+}
+
+class ACHRecordRefBuilder {
+  ACHRecordRefBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(6);
+  }
+
+  int addRoleOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addStandardOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addReferenceIdOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addRecordIdOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addCidOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addBodyNaifId(int? BODY_NAIF_ID) {
+    fbBuilder.addInt32(5, BODY_NAIF_ID);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class ACHRecordRefObjectBuilder extends fb.ObjectBuilder {
+  final String? _ROLE;
+  final String? _STANDARD;
+  final String? _REFERENCE_ID;
+  final String? _RECORD_ID;
+  final String? _CID;
+  final int? _BODY_NAIF_ID;
+
+  ACHRecordRefObjectBuilder({
+    String? ROLE,
+    String? STANDARD,
+    String? REFERENCE_ID,
+    String? referenceId,
+    String? RECORD_ID,
+    String? recordId,
+    String? CID,
+    int? BODY_NAIF_ID,
+    int? bodyNaifId,
+  })
+      : _ROLE = ROLE,
+        _STANDARD = STANDARD,
+        _REFERENCE_ID = referenceId ?? REFERENCE_ID,
+        _RECORD_ID = recordId ?? RECORD_ID,
+        _CID = CID,
+        _BODY_NAIF_ID = bodyNaifId ?? BODY_NAIF_ID;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? ROLEOffset = _ROLE == null ? null
+        : fbBuilder.writeString(_ROLE!);
+    final int? STANDARDOffset = _STANDARD == null ? null
+        : fbBuilder.writeString(_STANDARD!);
+    final int? REFERENCE_IDOffset = _REFERENCE_ID == null ? null
+        : fbBuilder.writeString(_REFERENCE_ID!);
+    final int? RECORD_IDOffset = _RECORD_ID == null ? null
+        : fbBuilder.writeString(_RECORD_ID!);
+    final int? CIDOffset = _CID == null ? null
+        : fbBuilder.writeString(_CID!);
+    fbBuilder.startTable(6);
+    fbBuilder.addOffset(0, ROLEOffset);
+    fbBuilder.addOffset(1, STANDARDOffset);
+    fbBuilder.addOffset(2, REFERENCE_IDOffset);
+    fbBuilder.addOffset(3, RECORD_IDOffset);
+    fbBuilder.addOffset(4, CIDOffset);
+    fbBuilder.addInt32(5, _BODY_NAIF_ID);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Typed orbital plane, phasing, and attraction center of one relay satellite
+///  node participating in a multi-body relay constellation design.
+class ACHRelayNodePhase {
+  ACHRelayNodePhase._(this._bc, this._bcOffset);
+  factory ACHRelayNodePhase(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<ACHRelayNodePhase> reader = _ACHRelayNodePhaseReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Stable satellite/node identifier (matching `$OEM`/`$OMM`/`$EGP` member ID).
+  String? get NODE_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get nodeId => NODE_ID;
+  ///  Owning constellation group ID (`$EGP.GROUP_ID`), when part of a constellation.
+  String? get GROUP_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get groupId => GROUP_ID;
+  ///  NAIF integer code of the satellite's attraction center (e.g., 301 Moon, 399 Earth).
+  int get CENTER_NAIF_ID => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 8, 0);
+  int get centerNaifId => CENTER_NAIF_ID;
+  ///  Zero-based orbital plane index within the constellation shell.
+  int get PLANE_INDEX => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 10, 0);
+  int get planeIndex => PLANE_INDEX;
+  ///  Zero-based satellite slot index within its plane.
+  int get SLOT_INDEX => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 12, 0);
+  int get slotIndex => SLOT_INDEX;
+  ///  Right ascension of the ascending node at EPOCH_UTC, degrees.
+  double get RAAN_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, 0.0);
+  double get raanDeg => RAAN_DEG;
+  ///  Orbital phase (argument of latitude or mean anomaly) at EPOCH_UTC, degrees.
+  double get PHASE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, 0.0);
+  double get phaseDeg => PHASE_DEG;
+  ///  Orbit inclination about CENTER_NAIF_ID, degrees.
+  double get INCLINATION_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, 0.0);
+  double get inclinationDeg => INCLINATION_DEG;
+  ///  Orbit semi-major axis, km.
+  double get SEMI_MAJOR_AXIS_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, 0.0);
+  double get semiMajorAxisKm => SEMI_MAJOR_AXIS_KM;
+  ///  Orbit eccentricity (dimensionless).
+  double get ECCENTRICITY => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 22, 0.0);
+  ///  Argument of pericenter, degrees.
+  double get ARG_OF_PERICENTER_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 24, 0.0);
+  double get argOfPericenterDeg => ARG_OF_PERICENTER_DEG;
+  ///  True when GEO_LONGITUDE_DEG carries an explicit geosynchronous slot longitude.
+  bool get HAS_GEO_LONGITUDE => const fb.BoolReader().vTableGet(_bc, _bcOffset, 26, false);
+  bool get hasGeoLongitude => HAS_GEO_LONGITUDE;
+  ///  Sub-satellite east longitude in degrees for GEO relays; meaningful only when HAS_GEO_LONGITUDE is true.
+  double get GEO_LONGITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 28, 0.0);
+  double get geoLongitudeDeg => GEO_LONGITUDE_DEG;
+
+  @override
+  String toString() {
+    return 'ACHRelayNodePhase{nodeId: ${nodeId}, groupId: ${groupId}, centerNaifId: ${centerNaifId}, planeIndex: ${planeIndex}, slotIndex: ${slotIndex}, raanDeg: ${raanDeg}, phaseDeg: ${phaseDeg}, inclinationDeg: ${inclinationDeg}, semiMajorAxisKm: ${semiMajorAxisKm}, ECCENTRICITY: ${ECCENTRICITY}, argOfPericenterDeg: ${argOfPericenterDeg}, hasGeoLongitude: ${hasGeoLongitude}, geoLongitudeDeg: ${geoLongitudeDeg}}';
+  }
+}
+
+class _ACHRelayNodePhaseReader extends fb.TableReader<ACHRelayNodePhase> {
+  const _ACHRelayNodePhaseReader();
+
+  @override
+  ACHRelayNodePhase createObject(fb.BufferContext bc, int offset) =>
+    ACHRelayNodePhase._(bc, offset);
+}
+
+class ACHRelayNodePhaseBuilder {
+  ACHRelayNodePhaseBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(13);
+  }
+
+  int addNodeIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addGroupIdOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addCenterNaifId(int? CENTER_NAIF_ID) {
+    fbBuilder.addInt32(2, CENTER_NAIF_ID);
+    return fbBuilder.offset;
+  }
+  int addPlaneIndex(int? PLANE_INDEX) {
+    fbBuilder.addUint32(3, PLANE_INDEX);
+    return fbBuilder.offset;
+  }
+  int addSlotIndex(int? SLOT_INDEX) {
+    fbBuilder.addUint32(4, SLOT_INDEX);
+    return fbBuilder.offset;
+  }
+  int addRaanDeg(double? RAAN_DEG) {
+    fbBuilder.addFloat64(5, RAAN_DEG);
+    return fbBuilder.offset;
+  }
+  int addPhaseDeg(double? PHASE_DEG) {
+    fbBuilder.addFloat64(6, PHASE_DEG);
+    return fbBuilder.offset;
+  }
+  int addInclinationDeg(double? INCLINATION_DEG) {
+    fbBuilder.addFloat64(7, INCLINATION_DEG);
+    return fbBuilder.offset;
+  }
+  int addSemiMajorAxisKm(double? SEMI_MAJOR_AXIS_KM) {
+    fbBuilder.addFloat64(8, SEMI_MAJOR_AXIS_KM);
+    return fbBuilder.offset;
+  }
+  int addEccentricity(double? ECCENTRICITY) {
+    fbBuilder.addFloat64(9, ECCENTRICITY);
+    return fbBuilder.offset;
+  }
+  int addArgOfPericenterDeg(double? ARG_OF_PERICENTER_DEG) {
+    fbBuilder.addFloat64(10, ARG_OF_PERICENTER_DEG);
+    return fbBuilder.offset;
+  }
+  int addHasGeoLongitude(bool? HAS_GEO_LONGITUDE) {
+    fbBuilder.addBool(11, HAS_GEO_LONGITUDE);
+    return fbBuilder.offset;
+  }
+  int addGeoLongitudeDeg(double? GEO_LONGITUDE_DEG) {
+    fbBuilder.addFloat64(12, GEO_LONGITUDE_DEG);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class ACHRelayNodePhaseObjectBuilder extends fb.ObjectBuilder {
+  final String? _NODE_ID;
+  final String? _GROUP_ID;
+  final int? _CENTER_NAIF_ID;
+  final int? _PLANE_INDEX;
+  final int? _SLOT_INDEX;
+  final double? _RAAN_DEG;
+  final double? _PHASE_DEG;
+  final double? _INCLINATION_DEG;
+  final double? _SEMI_MAJOR_AXIS_KM;
+  final double? _ECCENTRICITY;
+  final double? _ARG_OF_PERICENTER_DEG;
+  final bool? _HAS_GEO_LONGITUDE;
+  final double? _GEO_LONGITUDE_DEG;
+
+  ACHRelayNodePhaseObjectBuilder({
+    String? NODE_ID,
+    String? nodeId,
+    String? GROUP_ID,
+    String? groupId,
+    int? CENTER_NAIF_ID,
+    int? centerNaifId,
+    int? PLANE_INDEX,
+    int? planeIndex,
+    int? SLOT_INDEX,
+    int? slotIndex,
+    double? RAAN_DEG,
+    double? raanDeg,
+    double? PHASE_DEG,
+    double? phaseDeg,
+    double? INCLINATION_DEG,
+    double? inclinationDeg,
+    double? SEMI_MAJOR_AXIS_KM,
+    double? semiMajorAxisKm,
+    double? ECCENTRICITY,
+    double? ARG_OF_PERICENTER_DEG,
+    double? argOfPericenterDeg,
+    bool? HAS_GEO_LONGITUDE,
+    bool? hasGeoLongitude,
+    double? GEO_LONGITUDE_DEG,
+    double? geoLongitudeDeg,
+  })
+      : _NODE_ID = nodeId ?? NODE_ID,
+        _GROUP_ID = groupId ?? GROUP_ID,
+        _CENTER_NAIF_ID = centerNaifId ?? CENTER_NAIF_ID,
+        _PLANE_INDEX = planeIndex ?? PLANE_INDEX,
+        _SLOT_INDEX = slotIndex ?? SLOT_INDEX,
+        _RAAN_DEG = raanDeg ?? RAAN_DEG,
+        _PHASE_DEG = phaseDeg ?? PHASE_DEG,
+        _INCLINATION_DEG = inclinationDeg ?? INCLINATION_DEG,
+        _SEMI_MAJOR_AXIS_KM = semiMajorAxisKm ?? SEMI_MAJOR_AXIS_KM,
+        _ECCENTRICITY = ECCENTRICITY,
+        _ARG_OF_PERICENTER_DEG = argOfPericenterDeg ?? ARG_OF_PERICENTER_DEG,
+        _HAS_GEO_LONGITUDE = hasGeoLongitude ?? HAS_GEO_LONGITUDE,
+        _GEO_LONGITUDE_DEG = geoLongitudeDeg ?? GEO_LONGITUDE_DEG;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? NODE_IDOffset = _NODE_ID == null ? null
+        : fbBuilder.writeString(_NODE_ID!);
+    final int? GROUP_IDOffset = _GROUP_ID == null ? null
+        : fbBuilder.writeString(_GROUP_ID!);
+    fbBuilder.startTable(13);
+    fbBuilder.addOffset(0, NODE_IDOffset);
+    fbBuilder.addOffset(1, GROUP_IDOffset);
+    fbBuilder.addInt32(2, _CENTER_NAIF_ID);
+    fbBuilder.addUint32(3, _PLANE_INDEX);
+    fbBuilder.addUint32(4, _SLOT_INDEX);
+    fbBuilder.addFloat64(5, _RAAN_DEG);
+    fbBuilder.addFloat64(6, _PHASE_DEG);
+    fbBuilder.addFloat64(7, _INCLINATION_DEG);
+    fbBuilder.addFloat64(8, _SEMI_MAJOR_AXIS_KM);
+    fbBuilder.addFloat64(9, _ECCENTRICITY);
+    fbBuilder.addFloat64(10, _ARG_OF_PERICENTER_DEG);
+    fbBuilder.addBool(11, _HAS_GEO_LONGITUDE);
+    fbBuilder.addFloat64(12, _GEO_LONGITUDE_DEG);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Typed geometric inter-satellite separation verification evidence for a
+///  multi-body relay design (e.g., rejecting coincident or colliding relays).
+class ACHSeparationEvidence {
+  ACHSeparationEvidence._(this._bc, this._bcOffset);
+  factory ACHSeparationEvidence(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<ACHSeparationEvidence> reader = _ACHSeparationEvidenceReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  True when pairwise inter-satellite separation was evaluated.
+  bool get CHECKED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 4, false);
+  ///  True when the evaluated design satisfied both separation thresholds.
+  bool get ACCEPTED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 6, false);
+  ///  True when any satellite pair violated the minimum separation or coincided.
+  bool get COLLIDING => const fb.BoolReader().vTableGet(_bc, _bcOffset, 8, false);
+  ///  Minimum 3D Euclidean pairwise separation attained over the study window, km.
+  double get MIN_SEPARATION_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, 0.0);
+  double get minSeparationKm => MIN_SEPARATION_KM;
+  ///  Minimum central-body angular pairwise separation attained over the study window, degrees.
+  double get MIN_SEPARATION_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, 0.0);
+  double get minSeparationDeg => MIN_SEPARATION_DEG;
+  ///  Elapsed study time in seconds at which the minimum separation occurred.
+  double get WORST_TIME_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, 0.0);
+  double get worstTimeS => WORST_TIME_S;
+  ///  ISO-8601 UTC epoch at which the minimum separation occurred.
+  String? get WORST_EPOCH_UTC => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 16);
+  String? get worstEpochUtc => WORST_EPOCH_UTC;
+  ///  Identifier of the first satellite in the worst-separation pair.
+  String? get WORST_PAIR_A_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 18);
+  String? get worstPairAId => WORST_PAIR_A_ID;
+  ///  Identifier of the second satellite in the worst-separation pair.
+  String? get WORST_PAIR_B_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 20);
+  String? get worstPairBId => WORST_PAIR_B_ID;
+  ///  Applied 3D separation threshold in km.
+  double get THRESHOLD_KM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 22, 0.0);
+  double get thresholdKm => THRESHOLD_KM;
+  ///  Applied angular separation threshold in degrees.
+  double get THRESHOLD_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 24, 0.0);
+  double get thresholdDeg => THRESHOLD_DEG;
+  ///  Human-readable refusal reason when ACCEPTED is false; empty when accepted.
+  String? get REJECTION_REASON => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 26);
+  String? get rejectionReason => REJECTION_REASON;
+
+  @override
+  String toString() {
+    return 'ACHSeparationEvidence{CHECKED: ${CHECKED}, ACCEPTED: ${ACCEPTED}, COLLIDING: ${COLLIDING}, minSeparationKm: ${minSeparationKm}, minSeparationDeg: ${minSeparationDeg}, worstTimeS: ${worstTimeS}, worstEpochUtc: ${worstEpochUtc}, worstPairAId: ${worstPairAId}, worstPairBId: ${worstPairBId}, thresholdKm: ${thresholdKm}, thresholdDeg: ${thresholdDeg}, rejectionReason: ${rejectionReason}}';
+  }
+}
+
+class _ACHSeparationEvidenceReader extends fb.TableReader<ACHSeparationEvidence> {
+  const _ACHSeparationEvidenceReader();
+
+  @override
+  ACHSeparationEvidence createObject(fb.BufferContext bc, int offset) =>
+    ACHSeparationEvidence._(bc, offset);
+}
+
+class ACHSeparationEvidenceBuilder {
+  ACHSeparationEvidenceBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(12);
+  }
+
+  int addChecked(bool? CHECKED) {
+    fbBuilder.addBool(0, CHECKED);
+    return fbBuilder.offset;
+  }
+  int addAccepted(bool? ACCEPTED) {
+    fbBuilder.addBool(1, ACCEPTED);
+    return fbBuilder.offset;
+  }
+  int addColliding(bool? COLLIDING) {
+    fbBuilder.addBool(2, COLLIDING);
+    return fbBuilder.offset;
+  }
+  int addMinSeparationKm(double? MIN_SEPARATION_KM) {
+    fbBuilder.addFloat64(3, MIN_SEPARATION_KM);
+    return fbBuilder.offset;
+  }
+  int addMinSeparationDeg(double? MIN_SEPARATION_DEG) {
+    fbBuilder.addFloat64(4, MIN_SEPARATION_DEG);
+    return fbBuilder.offset;
+  }
+  int addWorstTimeS(double? WORST_TIME_S) {
+    fbBuilder.addFloat64(5, WORST_TIME_S);
+    return fbBuilder.offset;
+  }
+  int addWorstEpochUtcOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+  int addWorstPairAIdOffset(int? offset) {
+    fbBuilder.addOffset(7, offset);
+    return fbBuilder.offset;
+  }
+  int addWorstPairBIdOffset(int? offset) {
+    fbBuilder.addOffset(8, offset);
+    return fbBuilder.offset;
+  }
+  int addThresholdKm(double? THRESHOLD_KM) {
+    fbBuilder.addFloat64(9, THRESHOLD_KM);
+    return fbBuilder.offset;
+  }
+  int addThresholdDeg(double? THRESHOLD_DEG) {
+    fbBuilder.addFloat64(10, THRESHOLD_DEG);
+    return fbBuilder.offset;
+  }
+  int addRejectionReasonOffset(int? offset) {
+    fbBuilder.addOffset(11, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class ACHSeparationEvidenceObjectBuilder extends fb.ObjectBuilder {
+  final bool? _CHECKED;
+  final bool? _ACCEPTED;
+  final bool? _COLLIDING;
+  final double? _MIN_SEPARATION_KM;
+  final double? _MIN_SEPARATION_DEG;
+  final double? _WORST_TIME_S;
+  final String? _WORST_EPOCH_UTC;
+  final String? _WORST_PAIR_A_ID;
+  final String? _WORST_PAIR_B_ID;
+  final double? _THRESHOLD_KM;
+  final double? _THRESHOLD_DEG;
+  final String? _REJECTION_REASON;
+
+  ACHSeparationEvidenceObjectBuilder({
+    bool? CHECKED,
+    bool? ACCEPTED,
+    bool? COLLIDING,
+    double? MIN_SEPARATION_KM,
+    double? minSeparationKm,
+    double? MIN_SEPARATION_DEG,
+    double? minSeparationDeg,
+    double? WORST_TIME_S,
+    double? worstTimeS,
+    String? WORST_EPOCH_UTC,
+    String? worstEpochUtc,
+    String? WORST_PAIR_A_ID,
+    String? worstPairAId,
+    String? WORST_PAIR_B_ID,
+    String? worstPairBId,
+    double? THRESHOLD_KM,
+    double? thresholdKm,
+    double? THRESHOLD_DEG,
+    double? thresholdDeg,
+    String? REJECTION_REASON,
+    String? rejectionReason,
+  })
+      : _CHECKED = CHECKED,
+        _ACCEPTED = ACCEPTED,
+        _COLLIDING = COLLIDING,
+        _MIN_SEPARATION_KM = minSeparationKm ?? MIN_SEPARATION_KM,
+        _MIN_SEPARATION_DEG = minSeparationDeg ?? MIN_SEPARATION_DEG,
+        _WORST_TIME_S = worstTimeS ?? WORST_TIME_S,
+        _WORST_EPOCH_UTC = worstEpochUtc ?? WORST_EPOCH_UTC,
+        _WORST_PAIR_A_ID = worstPairAId ?? WORST_PAIR_A_ID,
+        _WORST_PAIR_B_ID = worstPairBId ?? WORST_PAIR_B_ID,
+        _THRESHOLD_KM = thresholdKm ?? THRESHOLD_KM,
+        _THRESHOLD_DEG = thresholdDeg ?? THRESHOLD_DEG,
+        _REJECTION_REASON = rejectionReason ?? REJECTION_REASON;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? WORST_EPOCH_UTCOffset = _WORST_EPOCH_UTC == null ? null
+        : fbBuilder.writeString(_WORST_EPOCH_UTC!);
+    final int? WORST_PAIR_A_IDOffset = _WORST_PAIR_A_ID == null ? null
+        : fbBuilder.writeString(_WORST_PAIR_A_ID!);
+    final int? WORST_PAIR_B_IDOffset = _WORST_PAIR_B_ID == null ? null
+        : fbBuilder.writeString(_WORST_PAIR_B_ID!);
+    final int? REJECTION_REASONOffset = _REJECTION_REASON == null ? null
+        : fbBuilder.writeString(_REJECTION_REASON!);
+    fbBuilder.startTable(12);
+    fbBuilder.addBool(0, _CHECKED);
+    fbBuilder.addBool(1, _ACCEPTED);
+    fbBuilder.addBool(2, _COLLIDING);
+    fbBuilder.addFloat64(3, _MIN_SEPARATION_KM);
+    fbBuilder.addFloat64(4, _MIN_SEPARATION_DEG);
+    fbBuilder.addFloat64(5, _WORST_TIME_S);
+    fbBuilder.addOffset(6, WORST_EPOCH_UTCOffset);
+    fbBuilder.addOffset(7, WORST_PAIR_A_IDOffset);
+    fbBuilder.addOffset(8, WORST_PAIR_B_IDOffset);
+    fbBuilder.addFloat64(9, _THRESHOLD_KM);
+    fbBuilder.addFloat64(10, _THRESHOLD_DEG);
+    fbBuilder.addOffset(11, REJECTION_REASONOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  One chronologically ordered, Brent-refined active routed interval with
+///  explicit hop sequence and handover transition metadata.
+class ACHRoutedInterval {
+  ACHRoutedInterval._(this._bc, this._bcOffset);
+  factory ACHRoutedInterval(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<ACHRoutedInterval> reader = _ACHRoutedIntervalReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Zero-based sequential segment index in the routed handover schedule.
+  int get SEGMENT_INDEX => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 4, 0);
+  int get segmentIndex => SEGMENT_INDEX;
+  ///  Interval start in elapsed seconds from RELAY_CONFIG.EPOCH_UTC.
+  double get START_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, 0.0);
+  double get startS => START_S;
+  ///  Interval end in elapsed seconds from RELAY_CONFIG.EPOCH_UTC.
+  double get END_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, 0.0);
+  double get endS => END_S;
+  ///  Interval duration in seconds (END_S - START_S).
+  double get DURATION_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, 0.0);
+  double get durationS => DURATION_S;
+  ///  Interval start as an ISO-8601 UTC timestamp.
+  String? get START_EPOCH_UTC => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+  String? get startEpochUtc => START_EPOCH_UTC;
+  ///  Interval end as an ISO-8601 UTC timestamp.
+  String? get END_EPOCH_UTC => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 14);
+  String? get endEpochUtc => END_EPOCH_UTC;
+  ///  Active end-to-end route identifier (matching ACHPathResult.PATH_ID).
+  String? get PATH_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 16);
+  String? get pathId => PATH_ID;
+  ///  Ordered endpoint and relay node IDs along this active route.
+  List<String>? get HOP_NODE_IDS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 18);
+  List<String>? get hopNodeIds => HOP_NODE_IDS;
+  ///  Ordered directed-link analysis IDs along this active route.
+  List<String>? get HOP_LINK_IDS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 20);
+  List<String>? get hopLinkIds => HOP_LINK_IDS;
+  ///  Bottleneck link margin across all hops during this routed interval, dB.
+  double get MIN_MARGIN_DB => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 22, 0.0);
+  double get minMarginDb => MIN_MARGIN_DB;
+  ///  Maximum end-to-end propagation/routing latency during this interval, seconds.
+  double get MAX_LATENCY_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 24, 0.0);
+  double get maxLatencyS => MAX_LATENCY_S;
+  ///  Number of simultaneously valid end-to-end paths during this interval.
+  int get AVAILABLE_PATH_COUNT => const fb.Uint16Reader().vTableGet(_bc, _bcOffset, 26, 0);
+  int get availablePathCount => AVAILABLE_PATH_COUNT;
+  ///  PATH_ID of the immediately preceding routed segment; empty on segment 0.
+  String? get HANDOVER_FROM_PATH_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 28);
+  String? get handoverFromPathId => HANDOVER_FROM_PATH_ID;
+  ///  True when the transition from HANDOVER_FROM_PATH_ID was make-before-break.
+  bool get MAKE_BEFORE_BREAK => const fb.BoolReader().vTableGet(_bc, _bcOffset, 30, false);
+  bool get makeBeforeBreak => MAKE_BEFORE_BREAK;
+
+  @override
+  String toString() {
+    return 'ACHRoutedInterval{segmentIndex: ${segmentIndex}, startS: ${startS}, endS: ${endS}, durationS: ${durationS}, startEpochUtc: ${startEpochUtc}, endEpochUtc: ${endEpochUtc}, pathId: ${pathId}, hopNodeIds: ${hopNodeIds}, hopLinkIds: ${hopLinkIds}, minMarginDb: ${minMarginDb}, maxLatencyS: ${maxLatencyS}, availablePathCount: ${availablePathCount}, handoverFromPathId: ${handoverFromPathId}, makeBeforeBreak: ${makeBeforeBreak}}';
+  }
+}
+
+class _ACHRoutedIntervalReader extends fb.TableReader<ACHRoutedInterval> {
+  const _ACHRoutedIntervalReader();
+
+  @override
+  ACHRoutedInterval createObject(fb.BufferContext bc, int offset) =>
+    ACHRoutedInterval._(bc, offset);
+}
+
+class ACHRoutedIntervalBuilder {
+  ACHRoutedIntervalBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(14);
+  }
+
+  int addSegmentIndex(int? SEGMENT_INDEX) {
+    fbBuilder.addUint32(0, SEGMENT_INDEX);
+    return fbBuilder.offset;
+  }
+  int addStartS(double? START_S) {
+    fbBuilder.addFloat64(1, START_S);
+    return fbBuilder.offset;
+  }
+  int addEndS(double? END_S) {
+    fbBuilder.addFloat64(2, END_S);
+    return fbBuilder.offset;
+  }
+  int addDurationS(double? DURATION_S) {
+    fbBuilder.addFloat64(3, DURATION_S);
+    return fbBuilder.offset;
+  }
+  int addStartEpochUtcOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addEndEpochUtcOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+  int addPathIdOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+  int addHopNodeIdsOffset(int? offset) {
+    fbBuilder.addOffset(7, offset);
+    return fbBuilder.offset;
+  }
+  int addHopLinkIdsOffset(int? offset) {
+    fbBuilder.addOffset(8, offset);
+    return fbBuilder.offset;
+  }
+  int addMinMarginDb(double? MIN_MARGIN_DB) {
+    fbBuilder.addFloat64(9, MIN_MARGIN_DB);
+    return fbBuilder.offset;
+  }
+  int addMaxLatencyS(double? MAX_LATENCY_S) {
+    fbBuilder.addFloat64(10, MAX_LATENCY_S);
+    return fbBuilder.offset;
+  }
+  int addAvailablePathCount(int? AVAILABLE_PATH_COUNT) {
+    fbBuilder.addUint16(11, AVAILABLE_PATH_COUNT);
+    return fbBuilder.offset;
+  }
+  int addHandoverFromPathIdOffset(int? offset) {
+    fbBuilder.addOffset(12, offset);
+    return fbBuilder.offset;
+  }
+  int addMakeBeforeBreak(bool? MAKE_BEFORE_BREAK) {
+    fbBuilder.addBool(13, MAKE_BEFORE_BREAK);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class ACHRoutedIntervalObjectBuilder extends fb.ObjectBuilder {
+  final int? _SEGMENT_INDEX;
+  final double? _START_S;
+  final double? _END_S;
+  final double? _DURATION_S;
+  final String? _START_EPOCH_UTC;
+  final String? _END_EPOCH_UTC;
+  final String? _PATH_ID;
+  final List<String>? _HOP_NODE_IDS;
+  final List<String>? _HOP_LINK_IDS;
+  final double? _MIN_MARGIN_DB;
+  final double? _MAX_LATENCY_S;
+  final int? _AVAILABLE_PATH_COUNT;
+  final String? _HANDOVER_FROM_PATH_ID;
+  final bool? _MAKE_BEFORE_BREAK;
+
+  ACHRoutedIntervalObjectBuilder({
+    int? SEGMENT_INDEX,
+    int? segmentIndex,
+    double? START_S,
+    double? startS,
+    double? END_S,
+    double? endS,
+    double? DURATION_S,
+    double? durationS,
+    String? START_EPOCH_UTC,
+    String? startEpochUtc,
+    String? END_EPOCH_UTC,
+    String? endEpochUtc,
+    String? PATH_ID,
+    String? pathId,
+    List<String>? HOP_NODE_IDS,
+    List<String>? hopNodeIds,
+    List<String>? HOP_LINK_IDS,
+    List<String>? hopLinkIds,
+    double? MIN_MARGIN_DB,
+    double? minMarginDb,
+    double? MAX_LATENCY_S,
+    double? maxLatencyS,
+    int? AVAILABLE_PATH_COUNT,
+    int? availablePathCount,
+    String? HANDOVER_FROM_PATH_ID,
+    String? handoverFromPathId,
+    bool? MAKE_BEFORE_BREAK,
+    bool? makeBeforeBreak,
+  })
+      : _SEGMENT_INDEX = segmentIndex ?? SEGMENT_INDEX,
+        _START_S = startS ?? START_S,
+        _END_S = endS ?? END_S,
+        _DURATION_S = durationS ?? DURATION_S,
+        _START_EPOCH_UTC = startEpochUtc ?? START_EPOCH_UTC,
+        _END_EPOCH_UTC = endEpochUtc ?? END_EPOCH_UTC,
+        _PATH_ID = pathId ?? PATH_ID,
+        _HOP_NODE_IDS = hopNodeIds ?? HOP_NODE_IDS,
+        _HOP_LINK_IDS = hopLinkIds ?? HOP_LINK_IDS,
+        _MIN_MARGIN_DB = minMarginDb ?? MIN_MARGIN_DB,
+        _MAX_LATENCY_S = maxLatencyS ?? MAX_LATENCY_S,
+        _AVAILABLE_PATH_COUNT = availablePathCount ?? AVAILABLE_PATH_COUNT,
+        _HANDOVER_FROM_PATH_ID = handoverFromPathId ?? HANDOVER_FROM_PATH_ID,
+        _MAKE_BEFORE_BREAK = makeBeforeBreak ?? MAKE_BEFORE_BREAK;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? START_EPOCH_UTCOffset = _START_EPOCH_UTC == null ? null
+        : fbBuilder.writeString(_START_EPOCH_UTC!);
+    final int? END_EPOCH_UTCOffset = _END_EPOCH_UTC == null ? null
+        : fbBuilder.writeString(_END_EPOCH_UTC!);
+    final int? PATH_IDOffset = _PATH_ID == null ? null
+        : fbBuilder.writeString(_PATH_ID!);
+    final int? HOP_NODE_IDSOffset = _HOP_NODE_IDS == null ? null
+        : fbBuilder.writeList(_HOP_NODE_IDS!.map(fbBuilder.writeString).toList());
+    final int? HOP_LINK_IDSOffset = _HOP_LINK_IDS == null ? null
+        : fbBuilder.writeList(_HOP_LINK_IDS!.map(fbBuilder.writeString).toList());
+    final int? HANDOVER_FROM_PATH_IDOffset = _HANDOVER_FROM_PATH_ID == null ? null
+        : fbBuilder.writeString(_HANDOVER_FROM_PATH_ID!);
+    fbBuilder.startTable(14);
+    fbBuilder.addUint32(0, _SEGMENT_INDEX);
+    fbBuilder.addFloat64(1, _START_S);
+    fbBuilder.addFloat64(2, _END_S);
+    fbBuilder.addFloat64(3, _DURATION_S);
+    fbBuilder.addOffset(4, START_EPOCH_UTCOffset);
+    fbBuilder.addOffset(5, END_EPOCH_UTCOffset);
+    fbBuilder.addOffset(6, PATH_IDOffset);
+    fbBuilder.addOffset(7, HOP_NODE_IDSOffset);
+    fbBuilder.addOffset(8, HOP_LINK_IDSOffset);
+    fbBuilder.addFloat64(9, _MIN_MARGIN_DB);
+    fbBuilder.addFloat64(10, _MAX_LATENCY_S);
+    fbBuilder.addUint16(11, _AVAILABLE_PATH_COUNT);
+    fbBuilder.addOffset(12, HANDOVER_FROM_PATH_IDOffset);
+    fbBuilder.addBool(13, _MAKE_BEFORE_BREAK);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Access Chain Analysis request or result.
 class ACH {
   ACH._(this._bc, this._bcOffset);
@@ -832,10 +1849,29 @@ class ACH {
   List<ACHWindow>? get lostWindows => LOST_WINDOWS;
   List<ACHRankedSample>? get RANKED_SAMPLES => const fb.ListReader<ACHRankedSample>(ACHRankedSample.reader).vTableGetNullable(_bc, _bcOffset, 54);
   List<ACHRankedSample>? get rankedSamples => RANKED_SAMPLES;
+  ///  Optional typed configuration for multi-body optical/RF relay evaluation.
+  ///  Absent (`null`) on single-body or legacy `$ACH` records.
+  ACHRelayConfig? get RELAY_CONFIG => ACHRelayConfig.reader.vTableGetNullable(_bc, _bcOffset, 56);
+  ACHRelayConfig? get relayConfig => RELAY_CONFIG;
+  ///  Typed immutable references to participating `$SIT`, `$EGP`, `$OMM`, `$OEM`,
+  ///  `$PPE`, `$CDS`, `$ACW`, `$SNR`, and `$PCE` records.
+  List<ACHRecordRef>? get INPUT_REFERENCES => const fb.ListReader<ACHRecordRef>(ACHRecordRef.reader).vTableGetNullable(_bc, _bcOffset, 58);
+  List<ACHRecordRef>? get inputReferences => INPUT_REFERENCES;
+  ///  Typed orbital plane, phasing, and attraction-center definitions for every
+  ///  relay satellite node evaluated in the multi-body design.
+  List<ACHRelayNodePhase>? get RELAY_PHASES => const fb.ListReader<ACHRelayNodePhase>(ACHRelayNodePhase.reader).vTableGetNullable(_bc, _bcOffset, 60);
+  List<ACHRelayNodePhase>? get relayPhases => RELAY_PHASES;
+  ///  Optional geometric pairwise separation verification evidence for the relay design.
+  ACHSeparationEvidence? get SEPARATION_EVIDENCE => ACHSeparationEvidence.reader.vTableGetNullable(_bc, _bcOffset, 62);
+  ACHSeparationEvidence? get separationEvidence => SEPARATION_EVIDENCE;
+  ///  Chronologically ordered active routed handover intervals (exact routed times,
+  ///  hop sequences, bottleneck margins, latencies, and make-before-break flags).
+  List<ACHRoutedInterval>? get ROUTED_INTERVALS => const fb.ListReader<ACHRoutedInterval>(ACHRoutedInterval.reader).vTableGetNullable(_bc, _bcOffset, 64);
+  List<ACHRoutedInterval>? get routedIntervals => ROUTED_INTERVALS;
 
   @override
   String toString() {
-    return 'ACH{analysisId: ${analysisId}, envelopeKind: ${envelopeKind}, resultState: ${resultState}, searchMode: ${searchMode}, sourceObjectId: ${sourceObjectId}, serviceRateBps: ${serviceRateBps}, maxHops: ${maxHops}, maxCandidatePaths: ${maxCandidatePaths}, studyStartS: ${studyStartS}, studyEndS: ${studyEndS}, totalServiceDurationS: ${totalServiceDurationS}, serviceAvailabilityFraction: ${serviceAvailabilityFraction}, lostDurationS: ${lostDurationS}, sourceDigestSha256: ${sourceDigestSha256}, errorCode: ${errorCode}, errorMessage: ${errorMessage}, simultaneousRelays: ${simultaneousRelays}, destinationSiteIds: ${destinationSiteIds}, linkAnalysisFilter: ${linkAnalysisFilter}, excludedGroundStations: ${excludedGroundStations}, sensorGate: ${sensorGate}, explicitPaths: ${explicitPaths}, pathResults: ${pathResults}, unionWindows: ${unionWindows}, lostWindows: ${lostWindows}, rankedSamples: ${rankedSamples}}';
+    return 'ACH{analysisId: ${analysisId}, envelopeKind: ${envelopeKind}, resultState: ${resultState}, searchMode: ${searchMode}, sourceObjectId: ${sourceObjectId}, serviceRateBps: ${serviceRateBps}, maxHops: ${maxHops}, maxCandidatePaths: ${maxCandidatePaths}, studyStartS: ${studyStartS}, studyEndS: ${studyEndS}, totalServiceDurationS: ${totalServiceDurationS}, serviceAvailabilityFraction: ${serviceAvailabilityFraction}, lostDurationS: ${lostDurationS}, sourceDigestSha256: ${sourceDigestSha256}, errorCode: ${errorCode}, errorMessage: ${errorMessage}, simultaneousRelays: ${simultaneousRelays}, destinationSiteIds: ${destinationSiteIds}, linkAnalysisFilter: ${linkAnalysisFilter}, excludedGroundStations: ${excludedGroundStations}, sensorGate: ${sensorGate}, explicitPaths: ${explicitPaths}, pathResults: ${pathResults}, unionWindows: ${unionWindows}, lostWindows: ${lostWindows}, rankedSamples: ${rankedSamples}, relayConfig: ${relayConfig}, inputReferences: ${inputReferences}, relayPhases: ${relayPhases}, separationEvidence: ${separationEvidence}, routedIntervals: ${routedIntervals}}';
   }
 }
 
@@ -853,7 +1889,7 @@ class ACHBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(26);
+    fbBuilder.startTable(31);
   }
 
   int addAnalysisIdOffset(int? offset) {
@@ -960,6 +1996,26 @@ class ACHBuilder {
     fbBuilder.addOffset(25, offset);
     return fbBuilder.offset;
   }
+  int addRelayConfigOffset(int? offset) {
+    fbBuilder.addOffset(26, offset);
+    return fbBuilder.offset;
+  }
+  int addInputReferencesOffset(int? offset) {
+    fbBuilder.addOffset(27, offset);
+    return fbBuilder.offset;
+  }
+  int addRelayPhasesOffset(int? offset) {
+    fbBuilder.addOffset(28, offset);
+    return fbBuilder.offset;
+  }
+  int addSeparationEvidenceOffset(int? offset) {
+    fbBuilder.addOffset(29, offset);
+    return fbBuilder.offset;
+  }
+  int addRoutedIntervalsOffset(int? offset) {
+    fbBuilder.addOffset(30, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -993,6 +2049,11 @@ class ACHObjectBuilder extends fb.ObjectBuilder {
   final List<ACHWindowObjectBuilder>? _UNION_WINDOWS;
   final List<ACHWindowObjectBuilder>? _LOST_WINDOWS;
   final List<ACHRankedSampleObjectBuilder>? _RANKED_SAMPLES;
+  final ACHRelayConfigObjectBuilder? _RELAY_CONFIG;
+  final List<ACHRecordRefObjectBuilder>? _INPUT_REFERENCES;
+  final List<ACHRelayNodePhaseObjectBuilder>? _RELAY_PHASES;
+  final ACHSeparationEvidenceObjectBuilder? _SEPARATION_EVIDENCE;
+  final List<ACHRoutedIntervalObjectBuilder>? _ROUTED_INTERVALS;
 
   ACHObjectBuilder({
     String? ANALYSIS_ID,
@@ -1047,6 +2108,16 @@ class ACHObjectBuilder extends fb.ObjectBuilder {
     List<ACHWindowObjectBuilder>? lostWindows,
     List<ACHRankedSampleObjectBuilder>? RANKED_SAMPLES,
     List<ACHRankedSampleObjectBuilder>? rankedSamples,
+    ACHRelayConfigObjectBuilder? RELAY_CONFIG,
+    ACHRelayConfigObjectBuilder? relayConfig,
+    List<ACHRecordRefObjectBuilder>? INPUT_REFERENCES,
+    List<ACHRecordRefObjectBuilder>? inputReferences,
+    List<ACHRelayNodePhaseObjectBuilder>? RELAY_PHASES,
+    List<ACHRelayNodePhaseObjectBuilder>? relayPhases,
+    ACHSeparationEvidenceObjectBuilder? SEPARATION_EVIDENCE,
+    ACHSeparationEvidenceObjectBuilder? separationEvidence,
+    List<ACHRoutedIntervalObjectBuilder>? ROUTED_INTERVALS,
+    List<ACHRoutedIntervalObjectBuilder>? routedIntervals,
   })
       : _ANALYSIS_ID = analysisId ?? ANALYSIS_ID,
         _ENVELOPE_KIND = envelopeKind ?? ENVELOPE_KIND,
@@ -1073,7 +2144,12 @@ class ACHObjectBuilder extends fb.ObjectBuilder {
         _PATH_RESULTS = pathResults ?? PATH_RESULTS,
         _UNION_WINDOWS = unionWindows ?? UNION_WINDOWS,
         _LOST_WINDOWS = lostWindows ?? LOST_WINDOWS,
-        _RANKED_SAMPLES = rankedSamples ?? RANKED_SAMPLES;
+        _RANKED_SAMPLES = rankedSamples ?? RANKED_SAMPLES,
+        _RELAY_CONFIG = relayConfig ?? RELAY_CONFIG,
+        _INPUT_REFERENCES = inputReferences ?? INPUT_REFERENCES,
+        _RELAY_PHASES = relayPhases ?? RELAY_PHASES,
+        _SEPARATION_EVIDENCE = separationEvidence ?? SEPARATION_EVIDENCE,
+        _ROUTED_INTERVALS = routedIntervals ?? ROUTED_INTERVALS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1107,7 +2183,15 @@ class ACHObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_LOST_WINDOWS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? RANKED_SAMPLESOffset = _RANKED_SAMPLES == null ? null
         : fbBuilder.writeList(_RANKED_SAMPLES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(26);
+    final int? RELAY_CONFIGOffset = _RELAY_CONFIG?.getOrCreateOffset(fbBuilder);
+    final int? INPUT_REFERENCESOffset = _INPUT_REFERENCES == null ? null
+        : fbBuilder.writeList(_INPUT_REFERENCES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? RELAY_PHASESOffset = _RELAY_PHASES == null ? null
+        : fbBuilder.writeList(_RELAY_PHASES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? SEPARATION_EVIDENCEOffset = _SEPARATION_EVIDENCE?.getOrCreateOffset(fbBuilder);
+    final int? ROUTED_INTERVALSOffset = _ROUTED_INTERVALS == null ? null
+        : fbBuilder.writeList(_ROUTED_INTERVALS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(31);
     fbBuilder.addOffset(0, ANALYSIS_IDOffset);
     fbBuilder.addInt8(1, _ENVELOPE_KIND?.value);
     fbBuilder.addInt8(2, _RESULT_STATE?.value);
@@ -1134,6 +2218,11 @@ class ACHObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(23, UNION_WINDOWSOffset);
     fbBuilder.addOffset(24, LOST_WINDOWSOffset);
     fbBuilder.addOffset(25, RANKED_SAMPLESOffset);
+    fbBuilder.addOffset(26, RELAY_CONFIGOffset);
+    fbBuilder.addOffset(27, INPUT_REFERENCESOffset);
+    fbBuilder.addOffset(28, RELAY_PHASESOffset);
+    fbBuilder.addOffset(29, SEPARATION_EVIDENCEOffset);
+    fbBuilder.addOffset(30, ROUTED_INTERVALSOffset);
     return fbBuilder.endTable();
   }
 

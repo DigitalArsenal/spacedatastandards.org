@@ -4230,6 +4230,8 @@ impl<'a> SCNReference<'a> {
     pub const VT_TRAJECTORY_START_EPOCH: ::flatbuffers::VOffsetT = 76;
     pub const VT_TRAJECTORY_STOP_EPOCH: ::flatbuffers::VOffsetT = 78;
     pub const VT_TARGET_NAIF_ID: ::flatbuffers::VOffsetT = 80;
+    pub const VT_CONSTELLATION_DESIGN_CID: ::flatbuffers::VOffsetT = 82;
+    pub const VT_ACCESS_CHAIN_CID: ::flatbuffers::VOffsetT = 84;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -4242,6 +4244,8 @@ impl<'a> SCNReference<'a> {
         args: &'args SCNReferenceArgs<'args>
     ) -> ::flatbuffers::WIPOffset<SCNReference<'bldr>> {
         let mut builder = SCNReferenceBuilder::new(_fbb);
+        if let Some(x) = args.ACCESS_CHAIN_CID { builder.add_ACCESS_CHAIN_CID(x); }
+        if let Some(x) = args.CONSTELLATION_DESIGN_CID { builder.add_CONSTELLATION_DESIGN_CID(x); }
         builder.add_TARGET_NAIF_ID(args.TARGET_NAIF_ID);
         if let Some(x) = args.TRAJECTORY_STOP_EPOCH { builder.add_TRAJECTORY_STOP_EPOCH(x); }
         if let Some(x) = args.TRAJECTORY_START_EPOCH { builder.add_TRAJECTORY_START_EPOCH(x); }
@@ -4392,6 +4396,12 @@ impl<'a> SCNReference<'a> {
             alloc::string::ToString::to_string(x)
         });
         let TARGET_NAIF_ID = self.TARGET_NAIF_ID();
+        let CONSTELLATION_DESIGN_CID = self.CONSTELLATION_DESIGN_CID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ACCESS_CHAIN_CID = self.ACCESS_CHAIN_CID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         SCNReferenceT {
             REFERENCE_ID,
             NAME,
@@ -4432,6 +4442,8 @@ impl<'a> SCNReference<'a> {
             TRAJECTORY_START_EPOCH,
             TRAJECTORY_STOP_EPOCH,
             TARGET_NAIF_ID,
+            CONSTELLATION_DESIGN_CID,
+            ACCESS_CHAIN_CID,
         }
     }
 
@@ -4792,6 +4804,27 @@ impl<'a> SCNReference<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<i32>(SCNReference::VT_TARGET_NAIF_ID, Some(0)).unwrap()}
     }
+
+    /// CIDv1 of the exact `$CDS` constellation design record governing this
+    /// reference or constellation group (keeps `$SCN` strictly reference-based).
+    #[inline]
+    pub fn CONSTELLATION_DESIGN_CID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNReference::VT_CONSTELLATION_DESIGN_CID, None)}
+    }
+
+    /// CIDv1 of the exact `$ACH` multi-body access chain / optical relay result
+    /// record governing this reference or relay network (keeps `$SCN` replayable
+    /// without duplicating relay evidence).
+    #[inline]
+    pub fn ACCESS_CHAIN_CID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNReference::VT_ACCESS_CHAIN_CID, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SCNReference<'_> {
@@ -4839,6 +4872,8 @@ impl ::flatbuffers::Verifiable for SCNReference<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TRAJECTORY_START_EPOCH", Self::VT_TRAJECTORY_START_EPOCH, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TRAJECTORY_STOP_EPOCH", Self::VT_TRAJECTORY_STOP_EPOCH, false)?
             .visit_field::<i32>("TARGET_NAIF_ID", Self::VT_TARGET_NAIF_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CONSTELLATION_DESIGN_CID", Self::VT_CONSTELLATION_DESIGN_CID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ACCESS_CHAIN_CID", Self::VT_ACCESS_CHAIN_CID, false)?
             .finish();
         Ok(())
     }
@@ -4884,6 +4919,8 @@ pub struct SCNReferenceArgs<'a> {
     pub TRAJECTORY_START_EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub TRAJECTORY_STOP_EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub TARGET_NAIF_ID: i32,
+    pub CONSTELLATION_DESIGN_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ACCESS_CHAIN_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for SCNReferenceArgs<'a> {
@@ -4929,6 +4966,8 @@ impl<'a> Default for SCNReferenceArgs<'a> {
             TRAJECTORY_START_EPOCH: None,
             TRAJECTORY_STOP_EPOCH: None,
             TARGET_NAIF_ID: 0,
+            CONSTELLATION_DESIGN_CID: None,
+            ACCESS_CHAIN_CID: None,
         }
     }
 }
@@ -5135,6 +5174,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SCNReferenceBuilder<'a, 'b, A
     }
 
     #[inline]
+    pub fn add_CONSTELLATION_DESIGN_CID(&mut self, CONSTELLATION_DESIGN_CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNReference::VT_CONSTELLATION_DESIGN_CID, CONSTELLATION_DESIGN_CID);
+    }
+
+    #[inline]
+    pub fn add_ACCESS_CHAIN_CID(&mut self, ACCESS_CHAIN_CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNReference::VT_ACCESS_CHAIN_CID, ACCESS_CHAIN_CID);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SCNReferenceBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SCNReferenceBuilder {
@@ -5192,6 +5241,8 @@ impl ::core::fmt::Debug for SCNReference<'_> {
         ds.field("TRAJECTORY_START_EPOCH", &self.TRAJECTORY_START_EPOCH());
         ds.field("TRAJECTORY_STOP_EPOCH", &self.TRAJECTORY_STOP_EPOCH());
         ds.field("TARGET_NAIF_ID", &self.TARGET_NAIF_ID());
+        ds.field("CONSTELLATION_DESIGN_CID", &self.CONSTELLATION_DESIGN_CID());
+        ds.field("ACCESS_CHAIN_CID", &self.ACCESS_CHAIN_CID());
         ds.finish()
     }
 }
@@ -5238,6 +5289,8 @@ pub struct SCNReferenceT {
     pub TRAJECTORY_START_EPOCH: Option<alloc::string::String>,
     pub TRAJECTORY_STOP_EPOCH: Option<alloc::string::String>,
     pub TARGET_NAIF_ID: i32,
+    pub CONSTELLATION_DESIGN_CID: Option<alloc::string::String>,
+    pub ACCESS_CHAIN_CID: Option<alloc::string::String>,
 }
 
 impl Default for SCNReferenceT {
@@ -5282,6 +5335,8 @@ impl Default for SCNReferenceT {
             TRAJECTORY_START_EPOCH: None,
             TRAJECTORY_STOP_EPOCH: None,
             TARGET_NAIF_ID: 0,
+            CONSTELLATION_DESIGN_CID: None,
+            ACCESS_CHAIN_CID: None,
         }
     }
 }
@@ -5398,6 +5453,12 @@ impl SCNReferenceT {
             _fbb.create_string(x)
         });
         let TARGET_NAIF_ID = self.TARGET_NAIF_ID;
+        let CONSTELLATION_DESIGN_CID = self.CONSTELLATION_DESIGN_CID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ACCESS_CHAIN_CID = self.ACCESS_CHAIN_CID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         SCNReference::create(_fbb, &SCNReferenceArgs{
             REFERENCE_ID,
             NAME,
@@ -5438,6 +5499,8 @@ impl SCNReferenceT {
             TRAJECTORY_START_EPOCH,
             TRAJECTORY_STOP_EPOCH,
             TARGET_NAIF_ID,
+            CONSTELLATION_DESIGN_CID,
+            ACCESS_CHAIN_CID,
         })
     }
 }

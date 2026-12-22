@@ -128,6 +128,49 @@ class EGPWalker : Table() {
             val o = __offset(28)
             return if(o != 0) bb.getInt(o + bb_pos).toUInt() else 0u
         }
+    /**
+     * Attraction center / central body name (e.g., "EARTH", "MOON", "MARS").
+     * Empty defaults to Earth (WGS 84) for compatibility with existing records.
+     */
+    val centerName : String?
+        get() {
+            val o = __offset(30)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val centerNameAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(30, 1)
+    fun centerNameInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 30, 1)
+    /**
+     * NAIF integer code of the attraction center (e.g., 399 Earth, 301 Moon,
+     * 499 Mars). 0 means unspecified (default Earth 399).
+     */
+    val centerNaifId : Int
+        get() {
+            val o = __offset(32)
+            return if(o != 0) bb.getInt(o + bb_pos) else 0
+        }
+    /**
+     * Equatorial radius of the attraction center in km used when ALTITUDE_KM is
+     * measured above a non-WGS-84 central body (e.g., 1737.4 km for Moon).
+     * 0 means derive from CENTER_NAIF_ID (or WGS 84 when unset).
+     */
+    val bodyRadiusKm : Double
+        get() {
+            val o = __offset(34)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+        }
+    /**
+     * Gravitational parameter GM of the attraction center in km^3/s^2.
+     * 0 means derive from CENTER_NAIF_ID (or Earth GM when unset).
+     */
+    val gmKm3S2 : Double
+        get() {
+            val o = __offset(36)
+            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsEGPWalker(_bb: ByteBuffer): EGPWalker = getRootAsEGPWalker(_bb, EGPWalker())
@@ -135,8 +178,10 @@ class EGPWalker : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createEGPWalker(builder: FlatBufferBuilder, pattern: Byte, totalSatellites: UInt, planes: UInt, phasing: UInt, inclination: Double, altitudeKm: Double, raOfAscNodeSpread: Double, firstRaOfAscNode: Double, firstMeanAnomaly: Double, eccentricity: Double, argOfPericenter: Double, epochOffset: Int, firstNoradCatId: UInt) : Int {
-            builder.startTable(13)
+        fun createEGPWalker(builder: FlatBufferBuilder, pattern: Byte, totalSatellites: UInt, planes: UInt, phasing: UInt, inclination: Double, altitudeKm: Double, raOfAscNodeSpread: Double, firstRaOfAscNode: Double, firstMeanAnomaly: Double, eccentricity: Double, argOfPericenter: Double, epochOffset: Int, firstNoradCatId: UInt, centerNameOffset: Int, centerNaifId: Int, bodyRadiusKm: Double, gmKm3S2: Double) : Int {
+            builder.startTable(17)
+            addGMKM3S2(builder, gmKm3S2)
+            addBODYRADIUSKM(builder, bodyRadiusKm)
             addARGOFPERICENTER(builder, argOfPericenter)
             addECCENTRICITY(builder, eccentricity)
             addFIRSTMEANANOMALY(builder, firstMeanAnomaly)
@@ -144,6 +189,8 @@ class EGPWalker : Table() {
             addRAOFASCNODESPREAD(builder, raOfAscNodeSpread)
             addALTITUDEKM(builder, altitudeKm)
             addINCLINATION(builder, inclination)
+            addCENTERNAIFID(builder, centerNaifId)
+            addCENTERNAME(builder, centerNameOffset)
             addFIRSTNORADCATID(builder, firstNoradCatId)
             addEPOCH(builder, epochOffset)
             addPHASING(builder, phasing)
@@ -152,7 +199,7 @@ class EGPWalker : Table() {
             addPATTERN(builder, pattern)
             return endEGPWalker(builder)
         }
-        fun startEGPWalker(builder: FlatBufferBuilder) = builder.startTable(13)
+        fun startEGPWalker(builder: FlatBufferBuilder) = builder.startTable(17)
         fun addPATTERN(builder: FlatBufferBuilder, pattern: Byte) = builder.addByte(0, pattern, 0)
         fun addTOTALSATELLITES(builder: FlatBufferBuilder, totalSatellites: UInt) = builder.addInt(1, totalSatellites.toInt(), 0)
         fun addPLANES(builder: FlatBufferBuilder, planes: UInt) = builder.addInt(2, planes.toInt(), 0)
@@ -166,6 +213,10 @@ class EGPWalker : Table() {
         fun addARGOFPERICENTER(builder: FlatBufferBuilder, argOfPericenter: Double) = builder.addDouble(10, argOfPericenter, 0.0)
         fun addEPOCH(builder: FlatBufferBuilder, epoch: Int) = builder.addOffset(11, epoch, 0)
         fun addFIRSTNORADCATID(builder: FlatBufferBuilder, firstNoradCatId: UInt) = builder.addInt(12, firstNoradCatId.toInt(), 0)
+        fun addCENTERNAME(builder: FlatBufferBuilder, centerName: Int) = builder.addOffset(13, centerName, 0)
+        fun addCENTERNAIFID(builder: FlatBufferBuilder, centerNaifId: Int) = builder.addInt(14, centerNaifId, 0)
+        fun addBODYRADIUSKM(builder: FlatBufferBuilder, bodyRadiusKm: Double) = builder.addDouble(15, bodyRadiusKm, 0.0)
+        fun addGMKM3S2(builder: FlatBufferBuilder, gmKm3S2: Double) = builder.addDouble(16, gmKm3S2, 0.0)
         fun endEGPWalker(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

@@ -260,6 +260,21 @@ public final class SCNReference extends com.google.flatbuffers.Table {
    * target selected. This does not change the trajectory's central body.
    */
   public int TARGET_NAIF_ID() { int o = __offset(80); return o != 0 ? bb.getInt(o + bb_pos) : 0; }
+  /**
+   * CIDv1 of the exact `$CDS` constellation design record governing this
+   * reference or constellation group (keeps `$SCN` strictly reference-based).
+   */
+  public String CONSTELLATION_DESIGN_CID() { int o = __offset(82); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer CONSTELLATION_DESIGN_CIDAsByteBuffer() { return __vector_as_bytebuffer(82, 1); }
+  public ByteBuffer CONSTELLATION_DESIGN_CIDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 82, 1); }
+  /**
+   * CIDv1 of the exact `$ACH` multi-body access chain / optical relay result
+   * record governing this reference or relay network (keeps `$SCN` replayable
+   * without duplicating relay evidence).
+   */
+  public String ACCESS_CHAIN_CID() { int o = __offset(84); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer ACCESS_CHAIN_CIDAsByteBuffer() { return __vector_as_bytebuffer(84, 1); }
+  public ByteBuffer ACCESS_CHAIN_CIDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 84, 1); }
 
   public static int createSCNReference(FlatBufferBuilder builder,
       int REFERENCE_IDOffset,
@@ -300,8 +315,12 @@ public final class SCNReference extends com.google.flatbuffers.Table {
       int BRANCH_EPOCHOffset,
       int TRAJECTORY_START_EPOCHOffset,
       int TRAJECTORY_STOP_EPOCHOffset,
-      int TARGET_NAIF_ID) {
-    builder.startTable(39);
+      int TARGET_NAIF_ID,
+      int CONSTELLATION_DESIGN_CIDOffset,
+      int ACCESS_CHAIN_CIDOffset) {
+    builder.startTable(41);
+    SCNReference.addAccessChainCid(builder, ACCESS_CHAIN_CIDOffset);
+    SCNReference.addConstellationDesignCid(builder, CONSTELLATION_DESIGN_CIDOffset);
     SCNReference.addTargetNaifId(builder, TARGET_NAIF_ID);
     SCNReference.addTrajectoryStopEpoch(builder, TRAJECTORY_STOP_EPOCHOffset);
     SCNReference.addTrajectoryStartEpoch(builder, TRAJECTORY_START_EPOCHOffset);
@@ -344,7 +363,7 @@ public final class SCNReference extends com.google.flatbuffers.Table {
     return SCNReference.endSCNReference(builder);
   }
 
-  public static void startSCNReference(FlatBufferBuilder builder) { builder.startTable(39); }
+  public static void startSCNReference(FlatBufferBuilder builder) { builder.startTable(41); }
   public static void addReferenceId(FlatBufferBuilder builder, int REFERENCE_IDOffset) { builder.addOffset(0, REFERENCE_IDOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(1, NAMEOffset, 0); }
   public static void addReferenceKind(FlatBufferBuilder builder, byte REFERENCE_KIND) { builder.addByte(2, REFERENCE_KIND, 0); }
@@ -396,6 +415,8 @@ public final class SCNReference extends com.google.flatbuffers.Table {
   public static void addTrajectoryStartEpoch(FlatBufferBuilder builder, int TRAJECTORY_START_EPOCHOffset) { builder.addOffset(36, TRAJECTORY_START_EPOCHOffset, 0); }
   public static void addTrajectoryStopEpoch(FlatBufferBuilder builder, int TRAJECTORY_STOP_EPOCHOffset) { builder.addOffset(37, TRAJECTORY_STOP_EPOCHOffset, 0); }
   public static void addTargetNaifId(FlatBufferBuilder builder, int TARGET_NAIF_ID) { builder.addInt(38, TARGET_NAIF_ID, 0); }
+  public static void addConstellationDesignCid(FlatBufferBuilder builder, int CONSTELLATION_DESIGN_CIDOffset) { builder.addOffset(39, CONSTELLATION_DESIGN_CIDOffset, 0); }
+  public static void addAccessChainCid(FlatBufferBuilder builder, int ACCESS_CHAIN_CIDOffset) { builder.addOffset(40, ACCESS_CHAIN_CIDOffset, 0); }
   public static int endSCNReference(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;
