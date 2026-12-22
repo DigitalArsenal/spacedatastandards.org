@@ -4,6 +4,7 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { DPMRecordWindow, DPMRecordWindowT } from './DPMRecordWindow.js';
 
 
 /**
@@ -28,7 +29,51 @@ static getSizePrefixedRootAsDPMQueryBinding(bb:flatbuffers.ByteBuffer, obj?:DPMQ
 }
 
 /**
- * Canonical query text or canonical JSON representation.
+ * Deterministic non-JSON canonical query text derived solely from the
+ * complete typed selection fields of this `DPMQueryBinding`.
+ *
+ * Encoding rules (exact ordering, presence, bounds, and digest):
+ *   - UTF-8 `key=value` pairs joined by `&` in strictly ascending ASCII
+ *     lexicographical order of `key`, with each `value` percent-encoded
+ *     using URL query escaping (RFC 3986 / `application/x-www-form-urlencoded`).
+ *   - JSON representations (e.g. text starting with `{` or `[`) are NOT
+ *     permitted on the typed read path and MUST be refused by verifiers.
+ *   - Exact key set, typed-field mapping, and presence rules (in ASCII order):
+ *     1. `activePayloads=true` iff `ACTIVE_PAYLOADS == true`.
+ *     2. `allowLargeResultSet=true` iff `ALLOW_LARGE_RESULT_SET == true`.
+ *     3. `batchId=<v>` iff `BATCH_IDS` is non-empty (sorted unique non-empty
+ *        values, comma-joined when multiple).
+ *     4. `caReadyResidentSet=true` iff `CA_READY_RESIDENT_SET == true`.
+ *     5. `day=<v>` iff `EPOCH_DAY` is non-empty (`YYYY-MM-DD` UTC).
+ *     6. `entityId=<v>` iff `ENTITY_ID` is non-empty.
+ *     7. `from=<v>` iff `WINDOW_START` is non-empty (ISO 8601 UTC).
+ *     8. `limit=<n>` iff `RECORD_WINDOW` is present (`REQUESTED_LIMIT`,
+ *        unsigned base-10 integer; `0` means unbounded).
+ *     9. `noradCatId=<n>` iff `HAS_NORAD_CAT_ID == true` (`NORAD_CAT_ID`,
+ *        unsigned base-10 integer, including `0`).
+ *     10. `objectType=<v>` iff `OBJECT_TYPE` is non-empty.
+ *     11. `offset=<n>` iff `RECORD_WINDOW` is present (`RECORD_OFFSET`,
+ *         unsigned base-10 integer, including `0`).
+ *     12. `opsStatusCode=<v>` iff `OPS_STATUS_CODE` is non-empty.
+ *     13. `orderByCid=true` iff `ORDER_BY_CID == true`.
+ *     14. `providerId=<v>` iff `PROVIDER_IDS` is non-empty (sorted unique
+ *         non-empty values, comma-joined when multiple).
+ *     15. `publicationCutoff=<n>` iff `PUBLICATION_CUTOFF > 0`.
+ *     16. `publicationSourceCutoff=<n>` iff `PUBLICATION_SOURCE_CUTOFF > 0`.
+ *     17. `publicationSourceSequences=<n1,n2,...>` iff
+ *         `PUBLICATION_SOURCE_SEQUENCES` is non-empty (exact sequence order,
+ *         comma-joined unsigned base-10 integers).
+ *     18. `schemaName=<v>` iff `SCHEMA_NAMES` is non-empty (sorted unique
+ *         non-empty values, comma-joined when multiple).
+ *     19. `sourceName=<v>` iff `SOURCE_NAMES` is non-empty (sorted unique
+ *         non-empty values, comma-joined when multiple).
+ *     20. `to=<v>` iff `WINDOW_END` is non-empty (ISO 8601 UTC).
+ *     21. `totalRecordCount=<n>` iff `RECORD_WINDOW` is present
+ *         (`TOTAL_RECORD_COUNT`, unsigned base-10 integer, including `0`).
+ *   - Digest rule: `QUERY_SHA256` MUST equal the lowercase 64-hex SHA-256
+ *     of the exact UTF-8 bytes of `CANONICAL_QUERY`. Verifiers MUST
+ *     reconstruct canonical text from the typed fields, verify exact string
+ *     equality with `CANONICAL_QUERY`, and verify `QUERY_SHA256`.
  */
 CANONICAL_QUERY():string
 CANONICAL_QUERY(optionalEncoding:flatbuffers.Encoding):string|Uint8Array
@@ -184,8 +229,140 @@ WINDOW_END(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Optional signed row-window bounds and full pre-pagination batch count for
+ * paginated shard publications. Absent (`null`) when unpaginated or legacy.
+ */
+RECORD_WINDOW(obj?:DPMRecordWindow):DPMRecordWindow|null {
+  const offset = this.bb!.__offset(this.bb_pos, 30);
+  return offset ? (obj || new DPMRecordWindow()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+/**
+ * Publication journal global cutoff sequence pinning the exact snapshot;
+ * 0 when unset.
+ */
+PUBLICATION_CUTOFF():bigint {
+  const offset = this.bb!.__offset(this.bb_pos, 32);
+  return offset ? this.bb!.readUint64(this.bb_pos + offset) : BigInt('0');
+}
+
+/**
+ * Publication journal source-local cutoff sequence pinning the source
+ * snapshot; 0 when unset.
+ */
+PUBLICATION_SOURCE_CUTOFF():bigint {
+  const offset = this.bb!.__offset(this.bb_pos, 34);
+  return offset ? this.bb!.readUint64(this.bb_pos + offset) : BigInt('0');
+}
+
+/**
+ * Exact ordered publication journal source sequences bound to this snapshot;
+ * empty when unset.
+ */
+PUBLICATION_SOURCE_SEQUENCES(index: number):bigint|null {
+  const offset = this.bb!.__offset(this.bb_pos, 36);
+  return offset ? this.bb!.readUint64(this.bb!.__vector(this.bb_pos + offset) + index * 8) : BigInt(0);
+}
+
+publicationSourceSequencesLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 36);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * UTC epoch day predicate in YYYY-MM-DD format; empty when unset.
+ */
+EPOCH_DAY():string|null
+EPOCH_DAY(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+EPOCH_DAY(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 38);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * True when NORAD_CAT_ID carries an explicit numeric filter predicate
+ * (distinguishes an explicit 0 predicate from an unset filter).
+ */
+HAS_NORAD_CAT_ID():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 40);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
+/**
+ * NORAD catalog identifier predicate; meaningful only when HAS_NORAD_CAT_ID
+ * is true.
+ */
+NORAD_CAT_ID():number {
+  const offset = this.bb!.__offset(this.bb_pos, 42);
+  return offset ? this.bb!.readUint32(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Entity identifier predicate; empty when unset.
+ */
+ENTITY_ID():string|null
+ENTITY_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+ENTITY_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 44);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Object type predicate, e.g. PAYLOAD, ROCKET_BODY, DEBRIS; empty when unset.
+ */
+OBJECT_TYPE():string|null
+OBJECT_TYPE(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+OBJECT_TYPE(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 46);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Operational status code predicate, e.g. OPERATIONAL; empty when unset.
+ */
+OPS_STATUS_CODE():string|null
+OPS_STATUS_CODE(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+OPS_STATUS_CODE(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * True when selection is restricted to active payload records.
+ */
+ACTIVE_PAYLOADS():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 50);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
+/**
+ * True when selection is restricted to conjunction-assessment-ready resident
+ * space objects.
+ */
+CA_READY_RESIDENT_SET():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 52);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
+/**
+ * True when the query explicitly permitted large result sets.
+ */
+ALLOW_LARGE_RESULT_SET():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 54);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
+/**
+ * True when result ordering is explicitly ascending record CID order.
+ */
+ORDER_BY_CID():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 56);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
 static startDPMQueryBinding(builder:flatbuffers.Builder) {
-  builder.startObject(13);
+  builder.startObject(27);
 }
 
 static addCanonicalQuery(builder:flatbuffers.Builder, CANONICAL_QUERYOffset:flatbuffers.Offset) {
@@ -288,6 +465,74 @@ static addWindowEnd(builder:flatbuffers.Builder, WINDOW_ENDOffset:flatbuffers.Of
   builder.addFieldOffset(12, WINDOW_ENDOffset, 0);
 }
 
+static addRecordWindow(builder:flatbuffers.Builder, RECORD_WINDOWOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(13, RECORD_WINDOWOffset, 0);
+}
+
+static addPublicationCutoff(builder:flatbuffers.Builder, PUBLICATION_CUTOFF:bigint) {
+  builder.addFieldInt64(14, PUBLICATION_CUTOFF, BigInt('0'));
+}
+
+static addPublicationSourceCutoff(builder:flatbuffers.Builder, PUBLICATION_SOURCE_CUTOFF:bigint) {
+  builder.addFieldInt64(15, PUBLICATION_SOURCE_CUTOFF, BigInt('0'));
+}
+
+static addPublicationSourceSequences(builder:flatbuffers.Builder, PUBLICATION_SOURCE_SEQUENCESOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(16, PUBLICATION_SOURCE_SEQUENCESOffset, 0);
+}
+
+static createPublicationSourceSequencesVector(builder:flatbuffers.Builder, data:bigint[]):flatbuffers.Offset {
+  builder.startVector(8, data.length, 8);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addInt64(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startPublicationSourceSequencesVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(8, numElems, 8);
+}
+
+static addEpochDay(builder:flatbuffers.Builder, EPOCH_DAYOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(17, EPOCH_DAYOffset, 0);
+}
+
+static addHasNoradCatId(builder:flatbuffers.Builder, HAS_NORAD_CAT_ID:boolean) {
+  builder.addFieldInt8(18, +HAS_NORAD_CAT_ID, +false);
+}
+
+static addNoradCatId(builder:flatbuffers.Builder, NORAD_CAT_ID:number) {
+  builder.addFieldInt32(19, NORAD_CAT_ID, 0);
+}
+
+static addEntityId(builder:flatbuffers.Builder, ENTITY_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(20, ENTITY_IDOffset, 0);
+}
+
+static addObjectType(builder:flatbuffers.Builder, OBJECT_TYPEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(21, OBJECT_TYPEOffset, 0);
+}
+
+static addOpsStatusCode(builder:flatbuffers.Builder, OPS_STATUS_CODEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(22, OPS_STATUS_CODEOffset, 0);
+}
+
+static addActivePayloads(builder:flatbuffers.Builder, ACTIVE_PAYLOADS:boolean) {
+  builder.addFieldInt8(23, +ACTIVE_PAYLOADS, +false);
+}
+
+static addCaReadyResidentSet(builder:flatbuffers.Builder, CA_READY_RESIDENT_SET:boolean) {
+  builder.addFieldInt8(24, +CA_READY_RESIDENT_SET, +false);
+}
+
+static addAllowLargeResultSet(builder:flatbuffers.Builder, ALLOW_LARGE_RESULT_SET:boolean) {
+  builder.addFieldInt8(25, +ALLOW_LARGE_RESULT_SET, +false);
+}
+
+static addOrderByCid(builder:flatbuffers.Builder, ORDER_BY_CID:boolean) {
+  builder.addFieldInt8(26, +ORDER_BY_CID, +false);
+}
+
 static endDPMQueryBinding(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // CANONICAL_QUERY
@@ -296,23 +541,6 @@ static endDPMQueryBinding(builder:flatbuffers.Builder):flatbuffers.Offset {
   return offset;
 }
 
-static createDPMQueryBinding(builder:flatbuffers.Builder, CANONICAL_QUERYOffset:flatbuffers.Offset, QUERY_SHA256Offset:flatbuffers.Offset, RESULT_SHA256Offset:flatbuffers.Offset, QUERY_ENGINEOffset:flatbuffers.Offset, QUERY_ENGINE_VERSIONOffset:flatbuffers.Offset, CANONICAL_ORDEROffset:flatbuffers.Offset, QUERY_PROTOCOLOffset:flatbuffers.Offset, SCHEMA_NAMESOffset:flatbuffers.Offset, PROVIDER_IDSOffset:flatbuffers.Offset, SOURCE_NAMESOffset:flatbuffers.Offset, BATCH_IDSOffset:flatbuffers.Offset, WINDOW_STARTOffset:flatbuffers.Offset, WINDOW_ENDOffset:flatbuffers.Offset):flatbuffers.Offset {
-  DPMQueryBinding.startDPMQueryBinding(builder);
-  DPMQueryBinding.addCanonicalQuery(builder, CANONICAL_QUERYOffset);
-  DPMQueryBinding.addQuerySha256(builder, QUERY_SHA256Offset);
-  DPMQueryBinding.addResultSha256(builder, RESULT_SHA256Offset);
-  DPMQueryBinding.addQueryEngine(builder, QUERY_ENGINEOffset);
-  DPMQueryBinding.addQueryEngineVersion(builder, QUERY_ENGINE_VERSIONOffset);
-  DPMQueryBinding.addCanonicalOrder(builder, CANONICAL_ORDEROffset);
-  DPMQueryBinding.addQueryProtocol(builder, QUERY_PROTOCOLOffset);
-  DPMQueryBinding.addSchemaNames(builder, SCHEMA_NAMESOffset);
-  DPMQueryBinding.addProviderIds(builder, PROVIDER_IDSOffset);
-  DPMQueryBinding.addSourceNames(builder, SOURCE_NAMESOffset);
-  DPMQueryBinding.addBatchIds(builder, BATCH_IDSOffset);
-  DPMQueryBinding.addWindowStart(builder, WINDOW_STARTOffset);
-  DPMQueryBinding.addWindowEnd(builder, WINDOW_ENDOffset);
-  return DPMQueryBinding.endDPMQueryBinding(builder);
-}
 
 unpack(): DPMQueryBindingT {
   return new DPMQueryBindingT(
@@ -328,7 +556,21 @@ unpack(): DPMQueryBindingT {
     this.bb!.createScalarList<string>(this.SOURCE_NAMES.bind(this), this.sourceNamesLength()),
     this.bb!.createScalarList<string>(this.BATCH_IDS.bind(this), this.batchIdsLength()),
     this.WINDOW_START(),
-    this.WINDOW_END()
+    this.WINDOW_END(),
+    (this.RECORD_WINDOW() !== null ? this.RECORD_WINDOW()!.unpack() : null),
+    this.PUBLICATION_CUTOFF(),
+    this.PUBLICATION_SOURCE_CUTOFF(),
+    this.bb!.createScalarList<bigint>(this.PUBLICATION_SOURCE_SEQUENCES.bind(this), this.publicationSourceSequencesLength()),
+    this.EPOCH_DAY(),
+    this.HAS_NORAD_CAT_ID(),
+    this.NORAD_CAT_ID(),
+    this.ENTITY_ID(),
+    this.OBJECT_TYPE(),
+    this.OPS_STATUS_CODE(),
+    this.ACTIVE_PAYLOADS(),
+    this.CA_READY_RESIDENT_SET(),
+    this.ALLOW_LARGE_RESULT_SET(),
+    this.ORDER_BY_CID()
   );
 }
 
@@ -347,6 +589,20 @@ unpackTo(_o: DPMQueryBindingT): void {
   _o.BATCH_IDS = this.bb!.createScalarList<string>(this.BATCH_IDS.bind(this), this.batchIdsLength());
   _o.WINDOW_START = this.WINDOW_START();
   _o.WINDOW_END = this.WINDOW_END();
+  _o.RECORD_WINDOW = (this.RECORD_WINDOW() !== null ? this.RECORD_WINDOW()!.unpack() : null);
+  _o.PUBLICATION_CUTOFF = this.PUBLICATION_CUTOFF();
+  _o.PUBLICATION_SOURCE_CUTOFF = this.PUBLICATION_SOURCE_CUTOFF();
+  _o.PUBLICATION_SOURCE_SEQUENCES = this.bb!.createScalarList<bigint>(this.PUBLICATION_SOURCE_SEQUENCES.bind(this), this.publicationSourceSequencesLength());
+  _o.EPOCH_DAY = this.EPOCH_DAY();
+  _o.HAS_NORAD_CAT_ID = this.HAS_NORAD_CAT_ID();
+  _o.NORAD_CAT_ID = this.NORAD_CAT_ID();
+  _o.ENTITY_ID = this.ENTITY_ID();
+  _o.OBJECT_TYPE = this.OBJECT_TYPE();
+  _o.OPS_STATUS_CODE = this.OPS_STATUS_CODE();
+  _o.ACTIVE_PAYLOADS = this.ACTIVE_PAYLOADS();
+  _o.CA_READY_RESIDENT_SET = this.CA_READY_RESIDENT_SET();
+  _o.ALLOW_LARGE_RESULT_SET = this.ALLOW_LARGE_RESULT_SET();
+  _o.ORDER_BY_CID = this.ORDER_BY_CID();
 }
 }
 
@@ -364,7 +620,21 @@ constructor(
   public SOURCE_NAMES: (string)[] = [],
   public BATCH_IDS: (string)[] = [],
   public WINDOW_START: string|Uint8Array|null = null,
-  public WINDOW_END: string|Uint8Array|null = null
+  public WINDOW_END: string|Uint8Array|null = null,
+  public RECORD_WINDOW: DPMRecordWindowT|null = null,
+  public PUBLICATION_CUTOFF: bigint = BigInt('0'),
+  public PUBLICATION_SOURCE_CUTOFF: bigint = BigInt('0'),
+  public PUBLICATION_SOURCE_SEQUENCES: (bigint)[] = [],
+  public EPOCH_DAY: string|Uint8Array|null = null,
+  public HAS_NORAD_CAT_ID: boolean = false,
+  public NORAD_CAT_ID: number = 0,
+  public ENTITY_ID: string|Uint8Array|null = null,
+  public OBJECT_TYPE: string|Uint8Array|null = null,
+  public OPS_STATUS_CODE: string|Uint8Array|null = null,
+  public ACTIVE_PAYLOADS: boolean = false,
+  public CA_READY_RESIDENT_SET: boolean = false,
+  public ALLOW_LARGE_RESULT_SET: boolean = false,
+  public ORDER_BY_CID: boolean = false
 ){}
 
 
@@ -382,21 +652,42 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const BATCH_IDS = DPMQueryBinding.createBatchIdsVector(builder, builder.createObjectOffsetList(this.BATCH_IDS));
   const WINDOW_START = (this.WINDOW_START !== null ? builder.createString(this.WINDOW_START!) : 0);
   const WINDOW_END = (this.WINDOW_END !== null ? builder.createString(this.WINDOW_END!) : 0);
+  const RECORD_WINDOW = (this.RECORD_WINDOW !== null ? this.RECORD_WINDOW!.pack(builder) : 0);
+  const PUBLICATION_SOURCE_SEQUENCES = DPMQueryBinding.createPublicationSourceSequencesVector(builder, this.PUBLICATION_SOURCE_SEQUENCES);
+  const EPOCH_DAY = (this.EPOCH_DAY !== null ? builder.createString(this.EPOCH_DAY!) : 0);
+  const ENTITY_ID = (this.ENTITY_ID !== null ? builder.createString(this.ENTITY_ID!) : 0);
+  const OBJECT_TYPE = (this.OBJECT_TYPE !== null ? builder.createString(this.OBJECT_TYPE!) : 0);
+  const OPS_STATUS_CODE = (this.OPS_STATUS_CODE !== null ? builder.createString(this.OPS_STATUS_CODE!) : 0);
 
-  return DPMQueryBinding.createDPMQueryBinding(builder,
-    CANONICAL_QUERY,
-    QUERY_SHA256,
-    RESULT_SHA256,
-    QUERY_ENGINE,
-    QUERY_ENGINE_VERSION,
-    CANONICAL_ORDER,
-    QUERY_PROTOCOL,
-    SCHEMA_NAMES,
-    PROVIDER_IDS,
-    SOURCE_NAMES,
-    BATCH_IDS,
-    WINDOW_START,
-    WINDOW_END
-  );
+  DPMQueryBinding.startDPMQueryBinding(builder);
+  DPMQueryBinding.addCanonicalQuery(builder, CANONICAL_QUERY);
+  DPMQueryBinding.addQuerySha256(builder, QUERY_SHA256);
+  DPMQueryBinding.addResultSha256(builder, RESULT_SHA256);
+  DPMQueryBinding.addQueryEngine(builder, QUERY_ENGINE);
+  DPMQueryBinding.addQueryEngineVersion(builder, QUERY_ENGINE_VERSION);
+  DPMQueryBinding.addCanonicalOrder(builder, CANONICAL_ORDER);
+  DPMQueryBinding.addQueryProtocol(builder, QUERY_PROTOCOL);
+  DPMQueryBinding.addSchemaNames(builder, SCHEMA_NAMES);
+  DPMQueryBinding.addProviderIds(builder, PROVIDER_IDS);
+  DPMQueryBinding.addSourceNames(builder, SOURCE_NAMES);
+  DPMQueryBinding.addBatchIds(builder, BATCH_IDS);
+  DPMQueryBinding.addWindowStart(builder, WINDOW_START);
+  DPMQueryBinding.addWindowEnd(builder, WINDOW_END);
+  DPMQueryBinding.addRecordWindow(builder, RECORD_WINDOW);
+  DPMQueryBinding.addPublicationCutoff(builder, this.PUBLICATION_CUTOFF);
+  DPMQueryBinding.addPublicationSourceCutoff(builder, this.PUBLICATION_SOURCE_CUTOFF);
+  DPMQueryBinding.addPublicationSourceSequences(builder, PUBLICATION_SOURCE_SEQUENCES);
+  DPMQueryBinding.addEpochDay(builder, EPOCH_DAY);
+  DPMQueryBinding.addHasNoradCatId(builder, this.HAS_NORAD_CAT_ID);
+  DPMQueryBinding.addNoradCatId(builder, this.NORAD_CAT_ID);
+  DPMQueryBinding.addEntityId(builder, ENTITY_ID);
+  DPMQueryBinding.addObjectType(builder, OBJECT_TYPE);
+  DPMQueryBinding.addOpsStatusCode(builder, OPS_STATUS_CODE);
+  DPMQueryBinding.addActivePayloads(builder, this.ACTIVE_PAYLOADS);
+  DPMQueryBinding.addCaReadyResidentSet(builder, this.CA_READY_RESIDENT_SET);
+  DPMQueryBinding.addAllowLargeResultSet(builder, this.ALLOW_LARGE_RESULT_SET);
+  DPMQueryBinding.addOrderByCid(builder, this.ORDER_BY_CID);
+
+  return DPMQueryBinding.endDPMQueryBinding(builder);
 }
 }

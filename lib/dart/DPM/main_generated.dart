@@ -1129,6 +1129,124 @@ class DPMSourceBatchObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  Signed row-window bounds and full pre-pagination count for one published
+///  shard slice. Absent (`null`) on `DPMQueryBinding` when the manifest covers
+///  an unpaginated full selection or predates signed window binding. When
+///  present, every field is covered by `DPM.PROVIDER_SIGNATURE` and MUST agree
+///  with the absolute ordering established by `DPMQueryBinding.CANONICAL_ORDER`:
+///    - `RECORD_OFFSET` is the 0-based absolute starting row index in the
+///      ordered selection before pagination.
+///    - `REQUESTED_LIMIT` is the requested page/window row limit (0 when
+///      unbounded).
+///    - `TOTAL_RECORD_COUNT` is the full matching record count of the complete
+///      ordered selection before pagination (the full batch count across all
+///      windows).
+///  A short final window is valid when
+///  `RECORD_OFFSET + window_record_count == TOTAL_RECORD_COUNT` and
+///  `window_record_count <= REQUESTED_LIMIT` (when `REQUESTED_LIMIT > 0`).
+///  Multi-window readers MUST verify contiguous absolute offsets starting at 0
+///  (`next.RECORD_OFFSET == prev.RECORD_OFFSET + prev_record_count`), identical
+///  `TOTAL_RECORD_COUNT` and publication snapshot bindings across every window,
+///  and reject overlapping, reordered, omitted, out-of-range, or substituted
+///  pages.
+class DPMRecordWindow {
+  DPMRecordWindow._(this._bc, this._bcOffset);
+  factory DPMRecordWindow(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<DPMRecordWindow> reader = _DPMRecordWindowReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  0-based absolute row offset in the ordered selection before pagination.
+  int get RECORD_OFFSET => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 4, 0);
+  int get recordOffset => RECORD_OFFSET;
+  ///  Requested maximum record count for this published window (0 = unbounded).
+  int get REQUESTED_LIMIT => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 6, 0);
+  int get requestedLimit => REQUESTED_LIMIT;
+  ///  Full record count of the complete ordered selection before pagination.
+  int get TOTAL_RECORD_COUNT => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 8, 0);
+  int get totalRecordCount => TOTAL_RECORD_COUNT;
+
+  @override
+  String toString() {
+    return 'DPMRecordWindow{recordOffset: ${recordOffset}, requestedLimit: ${requestedLimit}, totalRecordCount: ${totalRecordCount}}';
+  }
+}
+
+class _DPMRecordWindowReader extends fb.TableReader<DPMRecordWindow> {
+  const _DPMRecordWindowReader();
+
+  @override
+  DPMRecordWindow createObject(fb.BufferContext bc, int offset) =>
+    DPMRecordWindow._(bc, offset);
+}
+
+class DPMRecordWindowBuilder {
+  DPMRecordWindowBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(3);
+  }
+
+  int addRecordOffset(int? RECORD_OFFSET) {
+    fbBuilder.addUint64(0, RECORD_OFFSET);
+    return fbBuilder.offset;
+  }
+  int addRequestedLimit(int? REQUESTED_LIMIT) {
+    fbBuilder.addUint64(1, REQUESTED_LIMIT);
+    return fbBuilder.offset;
+  }
+  int addTotalRecordCount(int? TOTAL_RECORD_COUNT) {
+    fbBuilder.addUint64(2, TOTAL_RECORD_COUNT);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class DPMRecordWindowObjectBuilder extends fb.ObjectBuilder {
+  final int? _RECORD_OFFSET;
+  final int? _REQUESTED_LIMIT;
+  final int? _TOTAL_RECORD_COUNT;
+
+  DPMRecordWindowObjectBuilder({
+    int? RECORD_OFFSET,
+    int? recordOffset,
+    int? REQUESTED_LIMIT,
+    int? requestedLimit,
+    int? TOTAL_RECORD_COUNT,
+    int? totalRecordCount,
+  })
+      : _RECORD_OFFSET = recordOffset ?? RECORD_OFFSET,
+        _REQUESTED_LIMIT = requestedLimit ?? REQUESTED_LIMIT,
+        _TOTAL_RECORD_COUNT = totalRecordCount ?? TOTAL_RECORD_COUNT;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    fbBuilder.startTable(3);
+    fbBuilder.addUint64(0, _RECORD_OFFSET);
+    fbBuilder.addUint64(1, _REQUESTED_LIMIT);
+    fbBuilder.addUint64(2, _TOTAL_RECORD_COUNT);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Canonical query metadata that can replay the dataset selection.
 class DPMQueryBinding {
   DPMQueryBinding._(this._bc, this._bcOffset);
@@ -1142,7 +1260,51 @@ class DPMQueryBinding {
   final fb.BufferContext _bc;
   final int _bcOffset;
 
-  ///  Canonical query text or canonical JSON representation.
+  ///  Deterministic non-JSON canonical query text derived solely from the
+  ///  complete typed selection fields of this `DPMQueryBinding`.
+  ///
+  ///  Encoding rules (exact ordering, presence, bounds, and digest):
+  ///    - UTF-8 `key=value` pairs joined by `&` in strictly ascending ASCII
+  ///      lexicographical order of `key`, with each `value` percent-encoded
+  ///      using URL query escaping (RFC 3986 / `application/x-www-form-urlencoded`).
+  ///    - JSON representations (e.g. text starting with `{` or `[`) are NOT
+  ///      permitted on the typed read path and MUST be refused by verifiers.
+  ///    - Exact key set, typed-field mapping, and presence rules (in ASCII order):
+  ///      1. `activePayloads=true` iff `ACTIVE_PAYLOADS == true`.
+  ///      2. `allowLargeResultSet=true` iff `ALLOW_LARGE_RESULT_SET == true`.
+  ///      3. `batchId=<v>` iff `BATCH_IDS` is non-empty (sorted unique non-empty
+  ///         values, comma-joined when multiple).
+  ///      4. `caReadyResidentSet=true` iff `CA_READY_RESIDENT_SET == true`.
+  ///      5. `day=<v>` iff `EPOCH_DAY` is non-empty (`YYYY-MM-DD` UTC).
+  ///      6. `entityId=<v>` iff `ENTITY_ID` is non-empty.
+  ///      7. `from=<v>` iff `WINDOW_START` is non-empty (ISO 8601 UTC).
+  ///      8. `limit=<n>` iff `RECORD_WINDOW` is present (`REQUESTED_LIMIT`,
+  ///         unsigned base-10 integer; `0` means unbounded).
+  ///      9. `noradCatId=<n>` iff `HAS_NORAD_CAT_ID == true` (`NORAD_CAT_ID`,
+  ///         unsigned base-10 integer, including `0`).
+  ///      10. `objectType=<v>` iff `OBJECT_TYPE` is non-empty.
+  ///      11. `offset=<n>` iff `RECORD_WINDOW` is present (`RECORD_OFFSET`,
+  ///          unsigned base-10 integer, including `0`).
+  ///      12. `opsStatusCode=<v>` iff `OPS_STATUS_CODE` is non-empty.
+  ///      13. `orderByCid=true` iff `ORDER_BY_CID == true`.
+  ///      14. `providerId=<v>` iff `PROVIDER_IDS` is non-empty (sorted unique
+  ///          non-empty values, comma-joined when multiple).
+  ///      15. `publicationCutoff=<n>` iff `PUBLICATION_CUTOFF > 0`.
+  ///      16. `publicationSourceCutoff=<n>` iff `PUBLICATION_SOURCE_CUTOFF > 0`.
+  ///      17. `publicationSourceSequences=<n1,n2,...>` iff
+  ///          `PUBLICATION_SOURCE_SEQUENCES` is non-empty (exact sequence order,
+  ///          comma-joined unsigned base-10 integers).
+  ///      18. `schemaName=<v>` iff `SCHEMA_NAMES` is non-empty (sorted unique
+  ///          non-empty values, comma-joined when multiple).
+  ///      19. `sourceName=<v>` iff `SOURCE_NAMES` is non-empty (sorted unique
+  ///          non-empty values, comma-joined when multiple).
+  ///      20. `to=<v>` iff `WINDOW_END` is non-empty (ISO 8601 UTC).
+  ///      21. `totalRecordCount=<n>` iff `RECORD_WINDOW` is present
+  ///          (`TOTAL_RECORD_COUNT`, unsigned base-10 integer, including `0`).
+  ///    - Digest rule: `QUERY_SHA256` MUST equal the lowercase 64-hex SHA-256
+  ///      of the exact UTF-8 bytes of `CANONICAL_QUERY`. Verifiers MUST
+  ///      reconstruct canonical text from the typed fields, verify exact string
+  ///      equality with `CANONICAL_QUERY`, and verify `QUERY_SHA256`.
   String? get CANONICAL_QUERY => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
   String? get canonicalQuery => CANONICAL_QUERY;
   ///  SHA-256 hash of CANONICAL_QUERY, lowercase hex.
@@ -1188,10 +1350,59 @@ class DPMQueryBinding {
   ///  Inclusive query window end in ISO 8601 UTC.
   String? get WINDOW_END => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 28);
   String? get windowEnd => WINDOW_END;
+  ///  Optional signed row-window bounds and full pre-pagination batch count for
+  ///  paginated shard publications. Absent (`null`) when unpaginated or legacy.
+  DPMRecordWindow? get RECORD_WINDOW => DPMRecordWindow.reader.vTableGetNullable(_bc, _bcOffset, 30);
+  DPMRecordWindow? get recordWindow => RECORD_WINDOW;
+  ///  Publication journal global cutoff sequence pinning the exact snapshot;
+  ///  0 when unset.
+  int get PUBLICATION_CUTOFF => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 32, 0);
+  int get publicationCutoff => PUBLICATION_CUTOFF;
+  ///  Publication journal source-local cutoff sequence pinning the source
+  ///  snapshot; 0 when unset.
+  int get PUBLICATION_SOURCE_CUTOFF => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 34, 0);
+  int get publicationSourceCutoff => PUBLICATION_SOURCE_CUTOFF;
+  ///  Exact ordered publication journal source sequences bound to this snapshot;
+  ///  empty when unset.
+  List<int>? get PUBLICATION_SOURCE_SEQUENCES => const fb.ListReader<int>(fb.Uint64Reader()).vTableGetNullable(_bc, _bcOffset, 36);
+  List<int>? get publicationSourceSequences => PUBLICATION_SOURCE_SEQUENCES;
+  ///  UTC epoch day predicate in YYYY-MM-DD format; empty when unset.
+  String? get EPOCH_DAY => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 38);
+  String? get epochDay => EPOCH_DAY;
+  ///  True when NORAD_CAT_ID carries an explicit numeric filter predicate
+  ///  (distinguishes an explicit 0 predicate from an unset filter).
+  bool get HAS_NORAD_CAT_ID => const fb.BoolReader().vTableGet(_bc, _bcOffset, 40, false);
+  bool get hasNoradCatId => HAS_NORAD_CAT_ID;
+  ///  NORAD catalog identifier predicate; meaningful only when HAS_NORAD_CAT_ID
+  ///  is true.
+  int get NORAD_CAT_ID => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 42, 0);
+  int get noradCatId => NORAD_CAT_ID;
+  ///  Entity identifier predicate; empty when unset.
+  String? get ENTITY_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 44);
+  String? get entityId => ENTITY_ID;
+  ///  Object type predicate, e.g. PAYLOAD, ROCKET_BODY, DEBRIS; empty when unset.
+  String? get OBJECT_TYPE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 46);
+  String? get objectType => OBJECT_TYPE;
+  ///  Operational status code predicate, e.g. OPERATIONAL; empty when unset.
+  String? get OPS_STATUS_CODE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 48);
+  String? get opsStatusCode => OPS_STATUS_CODE;
+  ///  True when selection is restricted to active payload records.
+  bool get ACTIVE_PAYLOADS => const fb.BoolReader().vTableGet(_bc, _bcOffset, 50, false);
+  bool get activePayloads => ACTIVE_PAYLOADS;
+  ///  True when selection is restricted to conjunction-assessment-ready resident
+  ///  space objects.
+  bool get CA_READY_RESIDENT_SET => const fb.BoolReader().vTableGet(_bc, _bcOffset, 52, false);
+  bool get caReadyResidentSet => CA_READY_RESIDENT_SET;
+  ///  True when the query explicitly permitted large result sets.
+  bool get ALLOW_LARGE_RESULT_SET => const fb.BoolReader().vTableGet(_bc, _bcOffset, 54, false);
+  bool get allowLargeResultSet => ALLOW_LARGE_RESULT_SET;
+  ///  True when result ordering is explicitly ascending record CID order.
+  bool get ORDER_BY_CID => const fb.BoolReader().vTableGet(_bc, _bcOffset, 56, false);
+  bool get orderByCid => ORDER_BY_CID;
 
   @override
   String toString() {
-    return 'DPMQueryBinding{canonicalQuery: ${canonicalQuery}, querySha256: ${querySha256}, resultSha256: ${resultSha256}, queryEngine: ${queryEngine}, queryEngineVersion: ${queryEngineVersion}, canonicalOrder: ${canonicalOrder}, queryProtocol: ${queryProtocol}, schemaNames: ${schemaNames}, providerIds: ${providerIds}, sourceNames: ${sourceNames}, batchIds: ${batchIds}, windowStart: ${windowStart}, windowEnd: ${windowEnd}}';
+    return 'DPMQueryBinding{canonicalQuery: ${canonicalQuery}, querySha256: ${querySha256}, resultSha256: ${resultSha256}, queryEngine: ${queryEngine}, queryEngineVersion: ${queryEngineVersion}, canonicalOrder: ${canonicalOrder}, queryProtocol: ${queryProtocol}, schemaNames: ${schemaNames}, providerIds: ${providerIds}, sourceNames: ${sourceNames}, batchIds: ${batchIds}, windowStart: ${windowStart}, windowEnd: ${windowEnd}, recordWindow: ${recordWindow}, publicationCutoff: ${publicationCutoff}, publicationSourceCutoff: ${publicationSourceCutoff}, publicationSourceSequences: ${publicationSourceSequences}, epochDay: ${epochDay}, hasNoradCatId: ${hasNoradCatId}, noradCatId: ${noradCatId}, entityId: ${entityId}, objectType: ${objectType}, opsStatusCode: ${opsStatusCode}, activePayloads: ${activePayloads}, caReadyResidentSet: ${caReadyResidentSet}, allowLargeResultSet: ${allowLargeResultSet}, orderByCid: ${orderByCid}}';
   }
 }
 
@@ -1209,7 +1420,7 @@ class DPMQueryBindingBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(13);
+    fbBuilder.startTable(27);
   }
 
   int addCanonicalQueryOffset(int? offset) {
@@ -1264,6 +1475,62 @@ class DPMQueryBindingBuilder {
     fbBuilder.addOffset(12, offset);
     return fbBuilder.offset;
   }
+  int addRecordWindowOffset(int? offset) {
+    fbBuilder.addOffset(13, offset);
+    return fbBuilder.offset;
+  }
+  int addPublicationCutoff(int? PUBLICATION_CUTOFF) {
+    fbBuilder.addUint64(14, PUBLICATION_CUTOFF);
+    return fbBuilder.offset;
+  }
+  int addPublicationSourceCutoff(int? PUBLICATION_SOURCE_CUTOFF) {
+    fbBuilder.addUint64(15, PUBLICATION_SOURCE_CUTOFF);
+    return fbBuilder.offset;
+  }
+  int addPublicationSourceSequencesOffset(int? offset) {
+    fbBuilder.addOffset(16, offset);
+    return fbBuilder.offset;
+  }
+  int addEpochDayOffset(int? offset) {
+    fbBuilder.addOffset(17, offset);
+    return fbBuilder.offset;
+  }
+  int addHasNoradCatId(bool? HAS_NORAD_CAT_ID) {
+    fbBuilder.addBool(18, HAS_NORAD_CAT_ID);
+    return fbBuilder.offset;
+  }
+  int addNoradCatId(int? NORAD_CAT_ID) {
+    fbBuilder.addUint32(19, NORAD_CAT_ID);
+    return fbBuilder.offset;
+  }
+  int addEntityIdOffset(int? offset) {
+    fbBuilder.addOffset(20, offset);
+    return fbBuilder.offset;
+  }
+  int addObjectTypeOffset(int? offset) {
+    fbBuilder.addOffset(21, offset);
+    return fbBuilder.offset;
+  }
+  int addOpsStatusCodeOffset(int? offset) {
+    fbBuilder.addOffset(22, offset);
+    return fbBuilder.offset;
+  }
+  int addActivePayloads(bool? ACTIVE_PAYLOADS) {
+    fbBuilder.addBool(23, ACTIVE_PAYLOADS);
+    return fbBuilder.offset;
+  }
+  int addCaReadyResidentSet(bool? CA_READY_RESIDENT_SET) {
+    fbBuilder.addBool(24, CA_READY_RESIDENT_SET);
+    return fbBuilder.offset;
+  }
+  int addAllowLargeResultSet(bool? ALLOW_LARGE_RESULT_SET) {
+    fbBuilder.addBool(25, ALLOW_LARGE_RESULT_SET);
+    return fbBuilder.offset;
+  }
+  int addOrderByCid(bool? ORDER_BY_CID) {
+    fbBuilder.addBool(26, ORDER_BY_CID);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1284,6 +1551,20 @@ class DPMQueryBindingObjectBuilder extends fb.ObjectBuilder {
   final List<String>? _BATCH_IDS;
   final String? _WINDOW_START;
   final String? _WINDOW_END;
+  final DPMRecordWindowObjectBuilder? _RECORD_WINDOW;
+  final int? _PUBLICATION_CUTOFF;
+  final int? _PUBLICATION_SOURCE_CUTOFF;
+  final List<int>? _PUBLICATION_SOURCE_SEQUENCES;
+  final String? _EPOCH_DAY;
+  final bool? _HAS_NORAD_CAT_ID;
+  final int? _NORAD_CAT_ID;
+  final String? _ENTITY_ID;
+  final String? _OBJECT_TYPE;
+  final String? _OPS_STATUS_CODE;
+  final bool? _ACTIVE_PAYLOADS;
+  final bool? _CA_READY_RESIDENT_SET;
+  final bool? _ALLOW_LARGE_RESULT_SET;
+  final bool? _ORDER_BY_CID;
 
   DPMQueryBindingObjectBuilder({
     String? CANONICAL_QUERY,
@@ -1312,6 +1593,34 @@ class DPMQueryBindingObjectBuilder extends fb.ObjectBuilder {
     String? windowStart,
     String? WINDOW_END,
     String? windowEnd,
+    DPMRecordWindowObjectBuilder? RECORD_WINDOW,
+    DPMRecordWindowObjectBuilder? recordWindow,
+    int? PUBLICATION_CUTOFF,
+    int? publicationCutoff,
+    int? PUBLICATION_SOURCE_CUTOFF,
+    int? publicationSourceCutoff,
+    List<int>? PUBLICATION_SOURCE_SEQUENCES,
+    List<int>? publicationSourceSequences,
+    String? EPOCH_DAY,
+    String? epochDay,
+    bool? HAS_NORAD_CAT_ID,
+    bool? hasNoradCatId,
+    int? NORAD_CAT_ID,
+    int? noradCatId,
+    String? ENTITY_ID,
+    String? entityId,
+    String? OBJECT_TYPE,
+    String? objectType,
+    String? OPS_STATUS_CODE,
+    String? opsStatusCode,
+    bool? ACTIVE_PAYLOADS,
+    bool? activePayloads,
+    bool? CA_READY_RESIDENT_SET,
+    bool? caReadyResidentSet,
+    bool? ALLOW_LARGE_RESULT_SET,
+    bool? allowLargeResultSet,
+    bool? ORDER_BY_CID,
+    bool? orderByCid,
   })
       : _CANONICAL_QUERY = canonicalQuery ?? CANONICAL_QUERY,
         _QUERY_SHA256 = querySha256 ?? QUERY_SHA256,
@@ -1325,7 +1634,21 @@ class DPMQueryBindingObjectBuilder extends fb.ObjectBuilder {
         _SOURCE_NAMES = sourceNames ?? SOURCE_NAMES,
         _BATCH_IDS = batchIds ?? BATCH_IDS,
         _WINDOW_START = windowStart ?? WINDOW_START,
-        _WINDOW_END = windowEnd ?? WINDOW_END;
+        _WINDOW_END = windowEnd ?? WINDOW_END,
+        _RECORD_WINDOW = recordWindow ?? RECORD_WINDOW,
+        _PUBLICATION_CUTOFF = publicationCutoff ?? PUBLICATION_CUTOFF,
+        _PUBLICATION_SOURCE_CUTOFF = publicationSourceCutoff ?? PUBLICATION_SOURCE_CUTOFF,
+        _PUBLICATION_SOURCE_SEQUENCES = publicationSourceSequences ?? PUBLICATION_SOURCE_SEQUENCES,
+        _EPOCH_DAY = epochDay ?? EPOCH_DAY,
+        _HAS_NORAD_CAT_ID = hasNoradCatId ?? HAS_NORAD_CAT_ID,
+        _NORAD_CAT_ID = noradCatId ?? NORAD_CAT_ID,
+        _ENTITY_ID = entityId ?? ENTITY_ID,
+        _OBJECT_TYPE = objectType ?? OBJECT_TYPE,
+        _OPS_STATUS_CODE = opsStatusCode ?? OPS_STATUS_CODE,
+        _ACTIVE_PAYLOADS = activePayloads ?? ACTIVE_PAYLOADS,
+        _CA_READY_RESIDENT_SET = caReadyResidentSet ?? CA_READY_RESIDENT_SET,
+        _ALLOW_LARGE_RESULT_SET = allowLargeResultSet ?? ALLOW_LARGE_RESULT_SET,
+        _ORDER_BY_CID = orderByCid ?? ORDER_BY_CID;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1356,7 +1679,18 @@ class DPMQueryBindingObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_WINDOW_START!);
     final int? WINDOW_ENDOffset = _WINDOW_END == null ? null
         : fbBuilder.writeString(_WINDOW_END!);
-    fbBuilder.startTable(13);
+    final int? RECORD_WINDOWOffset = _RECORD_WINDOW?.getOrCreateOffset(fbBuilder);
+    final int? PUBLICATION_SOURCE_SEQUENCESOffset = _PUBLICATION_SOURCE_SEQUENCES == null ? null
+        : fbBuilder.writeListUint64(_PUBLICATION_SOURCE_SEQUENCES!);
+    final int? EPOCH_DAYOffset = _EPOCH_DAY == null ? null
+        : fbBuilder.writeString(_EPOCH_DAY!);
+    final int? ENTITY_IDOffset = _ENTITY_ID == null ? null
+        : fbBuilder.writeString(_ENTITY_ID!);
+    final int? OBJECT_TYPEOffset = _OBJECT_TYPE == null ? null
+        : fbBuilder.writeString(_OBJECT_TYPE!);
+    final int? OPS_STATUS_CODEOffset = _OPS_STATUS_CODE == null ? null
+        : fbBuilder.writeString(_OPS_STATUS_CODE!);
+    fbBuilder.startTable(27);
     fbBuilder.addOffset(0, CANONICAL_QUERYOffset);
     fbBuilder.addOffset(1, QUERY_SHA256Offset);
     fbBuilder.addOffset(2, RESULT_SHA256Offset);
@@ -1370,6 +1704,20 @@ class DPMQueryBindingObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(10, BATCH_IDSOffset);
     fbBuilder.addOffset(11, WINDOW_STARTOffset);
     fbBuilder.addOffset(12, WINDOW_ENDOffset);
+    fbBuilder.addOffset(13, RECORD_WINDOWOffset);
+    fbBuilder.addUint64(14, _PUBLICATION_CUTOFF);
+    fbBuilder.addUint64(15, _PUBLICATION_SOURCE_CUTOFF);
+    fbBuilder.addOffset(16, PUBLICATION_SOURCE_SEQUENCESOffset);
+    fbBuilder.addOffset(17, EPOCH_DAYOffset);
+    fbBuilder.addBool(18, _HAS_NORAD_CAT_ID);
+    fbBuilder.addUint32(19, _NORAD_CAT_ID);
+    fbBuilder.addOffset(20, ENTITY_IDOffset);
+    fbBuilder.addOffset(21, OBJECT_TYPEOffset);
+    fbBuilder.addOffset(22, OPS_STATUS_CODEOffset);
+    fbBuilder.addBool(23, _ACTIVE_PAYLOADS);
+    fbBuilder.addBool(24, _CA_READY_RESIDENT_SET);
+    fbBuilder.addBool(25, _ALLOW_LARGE_RESULT_SET);
+    fbBuilder.addBool(26, _ORDER_BY_CID);
     return fbBuilder.endTable();
   }
 

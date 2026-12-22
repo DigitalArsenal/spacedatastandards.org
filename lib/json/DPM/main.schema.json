@@ -433,13 +433,32 @@
       },
       "additionalProperties" : false
     },
+    "DPMRecordWindow" : {
+      "type" : "object",
+      "description" : "Signed row-window bounds and full pre-pagination count for one published\nshard slice. Absent (`null`) on `DPMQueryBinding` when the manifest covers\nan unpaginated full selection or predates signed window binding. When\npresent, every field is covered by `DPM.PROVIDER_SIGNATURE` and MUST agree\nwith the absolute ordering established by `DPMQueryBinding.CANONICAL_ORDER`:\n- `RECORD_OFFSET` is the 0-based absolute starting row index in the\nordered selection before pagination.\n- `REQUESTED_LIMIT` is the requested page/window row limit (0 when\nunbounded).\n- `TOTAL_RECORD_COUNT` is the full matching record count of the complete\nordered selection before pagination (the full batch count across all\nwindows).\nA short final window is valid when\n`RECORD_OFFSET + window_record_count == TOTAL_RECORD_COUNT` and\n`window_record_count <= REQUESTED_LIMIT` (when `REQUESTED_LIMIT > 0`).\nMulti-window readers MUST verify contiguous absolute offsets starting at 0\n(`next.RECORD_OFFSET == prev.RECORD_OFFSET + prev_record_count`), identical\n`TOTAL_RECORD_COUNT` and publication snapshot bindings across every window,\nand reject overlapping, reordered, omitted, out-of-range, or substituted\npages.",
+      "properties" : {
+        "RECORD_OFFSET" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "0-based absolute row offset in the ordered selection before pagination."
+              },
+        "REQUESTED_LIMIT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Requested maximum record count for this published window (0 = unbounded)."
+              },
+        "TOTAL_RECORD_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Full record count of the complete ordered selection before pagination."
+              }
+      },
+      "additionalProperties" : false
+    },
     "DPMQueryBinding" : {
       "type" : "object",
       "description" : "Canonical query metadata that can replay the dataset selection.",
       "properties" : {
         "CANONICAL_QUERY" : {
                 "type" : "string",
-                "description" : "Canonical query text or canonical JSON representation."
+                "description" : "Deterministic non-JSON canonical query text derived solely from the\ncomplete typed selection fields of this `DPMQueryBinding`.\n\nEncoding rules (exact ordering, presence, bounds, and digest):\n- UTF-8 `key=value` pairs joined by `&` in strictly ascending ASCII\nlexicographical order of `key`, with each `value` percent-encoded\nusing URL query escaping (RFC 3986 / `application/x-www-form-urlencoded`).\n- JSON representations (e.g. text starting with `{` or `[`) are NOT\npermitted on the typed read path and MUST be refused by verifiers.\n- Exact key set, typed-field mapping, and presence rules (in ASCII order):\n1. `activePayloads=true` iff `ACTIVE_PAYLOADS == true`.\n2. `allowLargeResultSet=true` iff `ALLOW_LARGE_RESULT_SET == true`.\n3. `batchId=<v>` iff `BATCH_IDS` is non-empty (sorted unique non-empty\nvalues, comma-joined when multiple).\n4. `caReadyResidentSet=true` iff `CA_READY_RESIDENT_SET == true`.\n5. `day=<v>` iff `EPOCH_DAY` is non-empty (`YYYY-MM-DD` UTC).\n6. `entityId=<v>` iff `ENTITY_ID` is non-empty.\n7. `from=<v>` iff `WINDOW_START` is non-empty (ISO 8601 UTC).\n8. `limit=<n>` iff `RECORD_WINDOW` is present (`REQUESTED_LIMIT`,\nunsigned base-10 integer; `0` means unbounded).\n9. `noradCatId=<n>` iff `HAS_NORAD_CAT_ID == true` (`NORAD_CAT_ID`,\nunsigned base-10 integer, including `0`).\n10. `objectType=<v>` iff `OBJECT_TYPE` is non-empty.\n11. `offset=<n>` iff `RECORD_WINDOW` is present (`RECORD_OFFSET`,\nunsigned base-10 integer, including `0`).\n12. `opsStatusCode=<v>` iff `OPS_STATUS_CODE` is non-empty.\n13. `orderByCid=true` iff `ORDER_BY_CID == true`.\n14. `providerId=<v>` iff `PROVIDER_IDS` is non-empty (sorted unique\nnon-empty values, comma-joined when multiple).\n15. `publicationCutoff=<n>` iff `PUBLICATION_CUTOFF > 0`.\n16. `publicationSourceCutoff=<n>` iff `PUBLICATION_SOURCE_CUTOFF > 0`.\n17. `publicationSourceSequences=<n1,n2,...>` iff\n`PUBLICATION_SOURCE_SEQUENCES` is non-empty (exact sequence order,\ncomma-joined unsigned base-10 integers).\n18. `schemaName=<v>` iff `SCHEMA_NAMES` is non-empty (sorted unique\nnon-empty values, comma-joined when multiple).\n19. `sourceName=<v>` iff `SOURCE_NAMES` is non-empty (sorted unique\nnon-empty values, comma-joined when multiple).\n20. `to=<v>` iff `WINDOW_END` is non-empty (ISO 8601 UTC).\n21. `totalRecordCount=<n>` iff `RECORD_WINDOW` is present\n(`TOTAL_RECORD_COUNT`, unsigned base-10 integer, including `0`).\n- Digest rule: `QUERY_SHA256` MUST equal the lowercase 64-hex SHA-256\nof the exact UTF-8 bytes of `CANONICAL_QUERY`. Verifiers MUST\nreconstruct canonical text from the typed fields, verify exact string\nequality with `CANONICAL_QUERY`, and verify `QUERY_SHA256`."
               },
         "QUERY_SHA256" : {
                 "type" : "string",
@@ -488,6 +507,62 @@
         "WINDOW_END" : {
                 "type" : "string",
                 "description" : "Inclusive query window end in ISO 8601 UTC."
+              },
+        "RECORD_WINDOW" : {
+                "$ref" : "#/definitions/DPMRecordWindow",
+                "description" : "Optional signed row-window bounds and full pre-pagination batch count for\npaginated shard publications. Absent (`null`) when unpaginated or legacy."
+              },
+        "PUBLICATION_CUTOFF" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Publication journal global cutoff sequence pinning the exact snapshot;\n0 when unset."
+              },
+        "PUBLICATION_SOURCE_CUTOFF" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615,
+                "description" : "Publication journal source-local cutoff sequence pinning the source\nsnapshot; 0 when unset."
+              },
+        "PUBLICATION_SOURCE_SEQUENCES" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" : 18446744073709551615},
+                "description" : "Exact ordered publication journal source sequences bound to this snapshot;\nempty when unset."
+              },
+        "EPOCH_DAY" : {
+                "type" : "string",
+                "description" : "UTC epoch day predicate in YYYY-MM-DD format; empty when unset."
+              },
+        "HAS_NORAD_CAT_ID" : {
+                "type" : "boolean",
+                "description" : "True when NORAD_CAT_ID carries an explicit numeric filter predicate\n(distinguishes an explicit 0 predicate from an unset filter)."
+              },
+        "NORAD_CAT_ID" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "NORAD catalog identifier predicate; meaningful only when HAS_NORAD_CAT_ID\nis true."
+              },
+        "ENTITY_ID" : {
+                "type" : "string",
+                "description" : "Entity identifier predicate; empty when unset."
+              },
+        "OBJECT_TYPE" : {
+                "type" : "string",
+                "description" : "Object type predicate, e.g. PAYLOAD, ROCKET_BODY, DEBRIS; empty when unset."
+              },
+        "OPS_STATUS_CODE" : {
+                "type" : "string",
+                "description" : "Operational status code predicate, e.g. OPERATIONAL; empty when unset."
+              },
+        "ACTIVE_PAYLOADS" : {
+                "type" : "boolean",
+                "description" : "True when selection is restricted to active payload records."
+              },
+        "CA_READY_RESIDENT_SET" : {
+                "type" : "boolean",
+                "description" : "True when selection is restricted to conjunction-assessment-ready resident\nspace objects."
+              },
+        "ALLOW_LARGE_RESULT_SET" : {
+                "type" : "boolean",
+                "description" : "True when the query explicitly permitted large result sets."
+              },
+        "ORDER_BY_CID" : {
+                "type" : "boolean",
+                "description" : "True when result ordering is explicitly ascending record CID order."
               }
       },
       "required" : ["CANONICAL_QUERY", "QUERY_SHA256", "RESULT_SHA256"],

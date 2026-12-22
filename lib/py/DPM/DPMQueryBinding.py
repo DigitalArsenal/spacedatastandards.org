@@ -29,7 +29,51 @@ class DPMQueryBinding(object):
     def Init(self, buf, pos):
         self._tab = flatbuffers.table.Table(buf, pos)
 
-    # Canonical query text or canonical JSON representation.
+    # Deterministic non-JSON canonical query text derived solely from the
+    # complete typed selection fields of this `DPMQueryBinding`.
+    #
+    # Encoding rules (exact ordering, presence, bounds, and digest):
+    #   - UTF-8 `key=value` pairs joined by `&` in strictly ascending ASCII
+    #     lexicographical order of `key`, with each `value` percent-encoded
+    #     using URL query escaping (RFC 3986 / `application/x-www-form-urlencoded`).
+    #   - JSON representations (e.g. text starting with `{` or `[`) are NOT
+    #     permitted on the typed read path and MUST be refused by verifiers.
+    #   - Exact key set, typed-field mapping, and presence rules (in ASCII order):
+    #     1. `activePayloads=true` iff `ACTIVE_PAYLOADS == true`.
+    #     2. `allowLargeResultSet=true` iff `ALLOW_LARGE_RESULT_SET == true`.
+    #     3. `batchId=<v>` iff `BATCH_IDS` is non-empty (sorted unique non-empty
+    #        values, comma-joined when multiple).
+    #     4. `caReadyResidentSet=true` iff `CA_READY_RESIDENT_SET == true`.
+    #     5. `day=<v>` iff `EPOCH_DAY` is non-empty (`YYYY-MM-DD` UTC).
+    #     6. `entityId=<v>` iff `ENTITY_ID` is non-empty.
+    #     7. `from=<v>` iff `WINDOW_START` is non-empty (ISO 8601 UTC).
+    #     8. `limit=<n>` iff `RECORD_WINDOW` is present (`REQUESTED_LIMIT`,
+    #        unsigned base-10 integer; `0` means unbounded).
+    #     9. `noradCatId=<n>` iff `HAS_NORAD_CAT_ID == true` (`NORAD_CAT_ID`,
+    #        unsigned base-10 integer, including `0`).
+    #     10. `objectType=<v>` iff `OBJECT_TYPE` is non-empty.
+    #     11. `offset=<n>` iff `RECORD_WINDOW` is present (`RECORD_OFFSET`,
+    #         unsigned base-10 integer, including `0`).
+    #     12. `opsStatusCode=<v>` iff `OPS_STATUS_CODE` is non-empty.
+    #     13. `orderByCid=true` iff `ORDER_BY_CID == true`.
+    #     14. `providerId=<v>` iff `PROVIDER_IDS` is non-empty (sorted unique
+    #         non-empty values, comma-joined when multiple).
+    #     15. `publicationCutoff=<n>` iff `PUBLICATION_CUTOFF > 0`.
+    #     16. `publicationSourceCutoff=<n>` iff `PUBLICATION_SOURCE_CUTOFF > 0`.
+    #     17. `publicationSourceSequences=<n1,n2,...>` iff
+    #         `PUBLICATION_SOURCE_SEQUENCES` is non-empty (exact sequence order,
+    #         comma-joined unsigned base-10 integers).
+    #     18. `schemaName=<v>` iff `SCHEMA_NAMES` is non-empty (sorted unique
+    #         non-empty values, comma-joined when multiple).
+    #     19. `sourceName=<v>` iff `SOURCE_NAMES` is non-empty (sorted unique
+    #         non-empty values, comma-joined when multiple).
+    #     20. `to=<v>` iff `WINDOW_END` is non-empty (ISO 8601 UTC).
+    #     21. `totalRecordCount=<n>` iff `RECORD_WINDOW` is present
+    #         (`TOTAL_RECORD_COUNT`, unsigned base-10 integer, including `0`).
+    #   - Digest rule: `QUERY_SHA256` MUST equal the lowercase 64-hex SHA-256
+    #     of the exact UTF-8 bytes of `CANONICAL_QUERY`. Verifiers MUST
+    #     reconstruct canonical text from the typed fields, verify exact string
+    #     equality with `CANONICAL_QUERY`, and verify `QUERY_SHA256`.
     # DPMQueryBinding
     def CANONICAL_QUERY(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(4))
@@ -192,8 +236,151 @@ class DPMQueryBinding(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Optional signed row-window bounds and full pre-pagination batch count for
+    # paginated shard publications. Absent (`null`) when unpaginated or legacy.
+    # DPMQueryBinding
+    def RECORD_WINDOW(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from DPMRecordWindow import DPMRecordWindow
+            obj = DPMRecordWindow()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # Publication journal global cutoff sequence pinning the exact snapshot;
+    # 0 when unset.
+    # DPMQueryBinding
+    def PUBLICATION_CUTOFF(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(32))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint64Flags, o + self._tab.Pos)
+        return 0
+
+    # Publication journal source-local cutoff sequence pinning the source
+    # snapshot; 0 when unset.
+    # DPMQueryBinding
+    def PUBLICATION_SOURCE_CUTOFF(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(34))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint64Flags, o + self._tab.Pos)
+        return 0
+
+    # Exact ordered publication journal source sequences bound to this snapshot;
+    # empty when unset.
+    # DPMQueryBinding
+    def PUBLICATION_SOURCE_SEQUENCES(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(36))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Uint64Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 8))
+        return 0
+
+    # DPMQueryBinding
+    def PUBLICATION_SOURCE_SEQUENCESAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(36))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Uint64Flags, o)
+        return 0
+
+    # DPMQueryBinding
+    def PUBLICATION_SOURCE_SEQUENCESLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(36))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # DPMQueryBinding
+    def PUBLICATION_SOURCE_SEQUENCESIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(36))
+        return o == 0
+
+    # UTC epoch day predicate in YYYY-MM-DD format; empty when unset.
+    # DPMQueryBinding
+    def EPOCH_DAY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # True when NORAD_CAT_ID carries an explicit numeric filter predicate
+    # (distinguishes an explicit 0 predicate from an unset filter).
+    # DPMQueryBinding
+    def HAS_NORAD_CAT_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(40))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
+    # NORAD catalog identifier predicate; meaningful only when HAS_NORAD_CAT_ID
+    # is true.
+    # DPMQueryBinding
+    def NORAD_CAT_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(42))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint32Flags, o + self._tab.Pos)
+        return 0
+
+    # Entity identifier predicate; empty when unset.
+    # DPMQueryBinding
+    def ENTITY_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(44))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Object type predicate, e.g. PAYLOAD, ROCKET_BODY, DEBRIS; empty when unset.
+    # DPMQueryBinding
+    def OBJECT_TYPE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Operational status code predicate, e.g. OPERATIONAL; empty when unset.
+    # DPMQueryBinding
+    def OPS_STATUS_CODE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # True when selection is restricted to active payload records.
+    # DPMQueryBinding
+    def ACTIVE_PAYLOADS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(50))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
+    # True when selection is restricted to conjunction-assessment-ready resident
+    # space objects.
+    # DPMQueryBinding
+    def CA_READY_RESIDENT_SET(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
+    # True when the query explicitly permitted large result sets.
+    # DPMQueryBinding
+    def ALLOW_LARGE_RESULT_SET(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
+    # True when result ordering is explicitly ascending record CID order.
+    # DPMQueryBinding
+    def ORDER_BY_CID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
 def DPMQueryBindingStart(builder):
-    builder.StartObject(13)
+    builder.StartObject(27)
 
 def Start(builder):
     DPMQueryBindingStart(builder)
@@ -324,14 +511,115 @@ def DPMQueryBindingAddWINDOW_END(builder, WINDOW_END):
 def AddWINDOW_END(builder, WINDOW_END):
     DPMQueryBindingAddWINDOW_END(builder, WINDOW_END)
 
+def DPMQueryBindingAddRECORD_WINDOW(builder, RECORD_WINDOW):
+    builder.PrependUOffsetTRelativeSlot(13, flatbuffers.number_types.UOffsetTFlags.py_type(RECORD_WINDOW), 0)
+
+def AddRECORD_WINDOW(builder, RECORD_WINDOW):
+    DPMQueryBindingAddRECORD_WINDOW(builder, RECORD_WINDOW)
+
+def DPMQueryBindingAddPUBLICATION_CUTOFF(builder, PUBLICATION_CUTOFF):
+    builder.PrependUint64Slot(14, PUBLICATION_CUTOFF, 0)
+
+def AddPUBLICATION_CUTOFF(builder, PUBLICATION_CUTOFF):
+    DPMQueryBindingAddPUBLICATION_CUTOFF(builder, PUBLICATION_CUTOFF)
+
+def DPMQueryBindingAddPUBLICATION_SOURCE_CUTOFF(builder, PUBLICATION_SOURCE_CUTOFF):
+    builder.PrependUint64Slot(15, PUBLICATION_SOURCE_CUTOFF, 0)
+
+def AddPUBLICATION_SOURCE_CUTOFF(builder, PUBLICATION_SOURCE_CUTOFF):
+    DPMQueryBindingAddPUBLICATION_SOURCE_CUTOFF(builder, PUBLICATION_SOURCE_CUTOFF)
+
+def DPMQueryBindingAddPUBLICATION_SOURCE_SEQUENCES(builder, PUBLICATION_SOURCE_SEQUENCES):
+    builder.PrependUOffsetTRelativeSlot(16, flatbuffers.number_types.UOffsetTFlags.py_type(PUBLICATION_SOURCE_SEQUENCES), 0)
+
+def AddPUBLICATION_SOURCE_SEQUENCES(builder, PUBLICATION_SOURCE_SEQUENCES):
+    DPMQueryBindingAddPUBLICATION_SOURCE_SEQUENCES(builder, PUBLICATION_SOURCE_SEQUENCES)
+
+def DPMQueryBindingStartPUBLICATION_SOURCE_SEQUENCESVector(builder, numElems):
+    return builder.StartVector(8, numElems, 8)
+
+def StartPUBLICATION_SOURCE_SEQUENCESVector(builder, numElems):
+    return DPMQueryBindingStartPUBLICATION_SOURCE_SEQUENCESVector(builder, numElems)
+
+def DPMQueryBindingCreatePUBLICATION_SOURCE_SEQUENCESVector(builder, data):
+    data = list(data)
+    builder.StartVector(8, len(data), 8)
+    for item in reversed(data):
+        builder.PrependUint64(item)
+    return builder.EndVector()
+
+def CreatePUBLICATION_SOURCE_SEQUENCESVector(builder, data):
+    return DPMQueryBindingCreatePUBLICATION_SOURCE_SEQUENCESVector(builder, data)
+
+def DPMQueryBindingAddEPOCH_DAY(builder, EPOCH_DAY):
+    builder.PrependUOffsetTRelativeSlot(17, flatbuffers.number_types.UOffsetTFlags.py_type(EPOCH_DAY), 0)
+
+def AddEPOCH_DAY(builder, EPOCH_DAY):
+    DPMQueryBindingAddEPOCH_DAY(builder, EPOCH_DAY)
+
+def DPMQueryBindingAddHAS_NORAD_CAT_ID(builder, HAS_NORAD_CAT_ID):
+    builder.PrependBoolSlot(18, HAS_NORAD_CAT_ID, 0)
+
+def AddHAS_NORAD_CAT_ID(builder, HAS_NORAD_CAT_ID):
+    DPMQueryBindingAddHAS_NORAD_CAT_ID(builder, HAS_NORAD_CAT_ID)
+
+def DPMQueryBindingAddNORAD_CAT_ID(builder, NORAD_CAT_ID):
+    builder.PrependUint32Slot(19, NORAD_CAT_ID, 0)
+
+def AddNORAD_CAT_ID(builder, NORAD_CAT_ID):
+    DPMQueryBindingAddNORAD_CAT_ID(builder, NORAD_CAT_ID)
+
+def DPMQueryBindingAddENTITY_ID(builder, ENTITY_ID):
+    builder.PrependUOffsetTRelativeSlot(20, flatbuffers.number_types.UOffsetTFlags.py_type(ENTITY_ID), 0)
+
+def AddENTITY_ID(builder, ENTITY_ID):
+    DPMQueryBindingAddENTITY_ID(builder, ENTITY_ID)
+
+def DPMQueryBindingAddOBJECT_TYPE(builder, OBJECT_TYPE):
+    builder.PrependUOffsetTRelativeSlot(21, flatbuffers.number_types.UOffsetTFlags.py_type(OBJECT_TYPE), 0)
+
+def AddOBJECT_TYPE(builder, OBJECT_TYPE):
+    DPMQueryBindingAddOBJECT_TYPE(builder, OBJECT_TYPE)
+
+def DPMQueryBindingAddOPS_STATUS_CODE(builder, OPS_STATUS_CODE):
+    builder.PrependUOffsetTRelativeSlot(22, flatbuffers.number_types.UOffsetTFlags.py_type(OPS_STATUS_CODE), 0)
+
+def AddOPS_STATUS_CODE(builder, OPS_STATUS_CODE):
+    DPMQueryBindingAddOPS_STATUS_CODE(builder, OPS_STATUS_CODE)
+
+def DPMQueryBindingAddACTIVE_PAYLOADS(builder, ACTIVE_PAYLOADS):
+    builder.PrependBoolSlot(23, ACTIVE_PAYLOADS, 0)
+
+def AddACTIVE_PAYLOADS(builder, ACTIVE_PAYLOADS):
+    DPMQueryBindingAddACTIVE_PAYLOADS(builder, ACTIVE_PAYLOADS)
+
+def DPMQueryBindingAddCA_READY_RESIDENT_SET(builder, CA_READY_RESIDENT_SET):
+    builder.PrependBoolSlot(24, CA_READY_RESIDENT_SET, 0)
+
+def AddCA_READY_RESIDENT_SET(builder, CA_READY_RESIDENT_SET):
+    DPMQueryBindingAddCA_READY_RESIDENT_SET(builder, CA_READY_RESIDENT_SET)
+
+def DPMQueryBindingAddALLOW_LARGE_RESULT_SET(builder, ALLOW_LARGE_RESULT_SET):
+    builder.PrependBoolSlot(25, ALLOW_LARGE_RESULT_SET, 0)
+
+def AddALLOW_LARGE_RESULT_SET(builder, ALLOW_LARGE_RESULT_SET):
+    DPMQueryBindingAddALLOW_LARGE_RESULT_SET(builder, ALLOW_LARGE_RESULT_SET)
+
+def DPMQueryBindingAddORDER_BY_CID(builder, ORDER_BY_CID):
+    builder.PrependBoolSlot(26, ORDER_BY_CID, 0)
+
+def AddORDER_BY_CID(builder, ORDER_BY_CID):
+    DPMQueryBindingAddORDER_BY_CID(builder, ORDER_BY_CID)
+
 def DPMQueryBindingEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return DPMQueryBindingEnd(builder)
 
+import DPMRecordWindow
 try:
-    from typing import List
+    from typing import List, Optional
 except:
     pass
 
@@ -353,6 +641,20 @@ class DPMQueryBindingT(object):
         BATCH_IDS = None,
         WINDOW_START = None,
         WINDOW_END = None,
+        RECORD_WINDOW = None,
+        PUBLICATION_CUTOFF = 0,
+        PUBLICATION_SOURCE_CUTOFF = 0,
+        PUBLICATION_SOURCE_SEQUENCES = None,
+        EPOCH_DAY = None,
+        HAS_NORAD_CAT_ID = False,
+        NORAD_CAT_ID = 0,
+        ENTITY_ID = None,
+        OBJECT_TYPE = None,
+        OPS_STATUS_CODE = None,
+        ACTIVE_PAYLOADS = False,
+        CA_READY_RESIDENT_SET = False,
+        ALLOW_LARGE_RESULT_SET = False,
+        ORDER_BY_CID = False,
     ):
         self.CANONICAL_QUERY = CANONICAL_QUERY  # type: Optional[str]
         self.QUERY_SHA256 = QUERY_SHA256  # type: Optional[str]
@@ -367,6 +669,20 @@ class DPMQueryBindingT(object):
         self.BATCH_IDS = BATCH_IDS  # type: Optional[List[Optional[str]]]
         self.WINDOW_START = WINDOW_START  # type: Optional[str]
         self.WINDOW_END = WINDOW_END  # type: Optional[str]
+        self.RECORD_WINDOW = RECORD_WINDOW  # type: Optional[DPMRecordWindow.DPMRecordWindowT]
+        self.PUBLICATION_CUTOFF = PUBLICATION_CUTOFF  # type: int
+        self.PUBLICATION_SOURCE_CUTOFF = PUBLICATION_SOURCE_CUTOFF  # type: int
+        self.PUBLICATION_SOURCE_SEQUENCES = PUBLICATION_SOURCE_SEQUENCES  # type: Optional[List[int]]
+        self.EPOCH_DAY = EPOCH_DAY  # type: Optional[str]
+        self.HAS_NORAD_CAT_ID = HAS_NORAD_CAT_ID  # type: bool
+        self.NORAD_CAT_ID = NORAD_CAT_ID  # type: int
+        self.ENTITY_ID = ENTITY_ID  # type: Optional[str]
+        self.OBJECT_TYPE = OBJECT_TYPE  # type: Optional[str]
+        self.OPS_STATUS_CODE = OPS_STATUS_CODE  # type: Optional[str]
+        self.ACTIVE_PAYLOADS = ACTIVE_PAYLOADS  # type: bool
+        self.CA_READY_RESIDENT_SET = CA_READY_RESIDENT_SET  # type: bool
+        self.ALLOW_LARGE_RESULT_SET = ALLOW_LARGE_RESULT_SET  # type: bool
+        self.ORDER_BY_CID = ORDER_BY_CID  # type: bool
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -414,6 +730,27 @@ class DPMQueryBindingT(object):
                 self.BATCH_IDS.append(DPMQueryBinding.BATCH_IDS(i))
         self.WINDOW_START = DPMQueryBinding.WINDOW_START()
         self.WINDOW_END = DPMQueryBinding.WINDOW_END()
+        if DPMQueryBinding.RECORD_WINDOW() is not None:
+            self.RECORD_WINDOW = DPMRecordWindow.DPMRecordWindowT.InitFromObj(DPMQueryBinding.RECORD_WINDOW())
+        self.PUBLICATION_CUTOFF = DPMQueryBinding.PUBLICATION_CUTOFF()
+        self.PUBLICATION_SOURCE_CUTOFF = DPMQueryBinding.PUBLICATION_SOURCE_CUTOFF()
+        if not DPMQueryBinding.PUBLICATION_SOURCE_SEQUENCESIsNone():
+            if np is None:
+                self.PUBLICATION_SOURCE_SEQUENCES = []
+                for i in range(DPMQueryBinding.PUBLICATION_SOURCE_SEQUENCESLength()):
+                    self.PUBLICATION_SOURCE_SEQUENCES.append(DPMQueryBinding.PUBLICATION_SOURCE_SEQUENCES(i))
+            else:
+                self.PUBLICATION_SOURCE_SEQUENCES = DPMQueryBinding.PUBLICATION_SOURCE_SEQUENCESAsNumpy()
+        self.EPOCH_DAY = DPMQueryBinding.EPOCH_DAY()
+        self.HAS_NORAD_CAT_ID = DPMQueryBinding.HAS_NORAD_CAT_ID()
+        self.NORAD_CAT_ID = DPMQueryBinding.NORAD_CAT_ID()
+        self.ENTITY_ID = DPMQueryBinding.ENTITY_ID()
+        self.OBJECT_TYPE = DPMQueryBinding.OBJECT_TYPE()
+        self.OPS_STATUS_CODE = DPMQueryBinding.OPS_STATUS_CODE()
+        self.ACTIVE_PAYLOADS = DPMQueryBinding.ACTIVE_PAYLOADS()
+        self.CA_READY_RESIDENT_SET = DPMQueryBinding.CA_READY_RESIDENT_SET()
+        self.ALLOW_LARGE_RESULT_SET = DPMQueryBinding.ALLOW_LARGE_RESULT_SET()
+        self.ORDER_BY_CID = DPMQueryBinding.ORDER_BY_CID()
 
     # DPMQueryBindingT
     def Pack(self, builder):
@@ -467,6 +804,24 @@ class DPMQueryBindingT(object):
             WINDOW_START = builder.CreateString(self.WINDOW_START)
         if self.WINDOW_END is not None:
             WINDOW_END = builder.CreateString(self.WINDOW_END)
+        if self.RECORD_WINDOW is not None:
+            RECORD_WINDOW = self.RECORD_WINDOW.Pack(builder)
+        if self.PUBLICATION_SOURCE_SEQUENCES is not None:
+            if np is not None and type(self.PUBLICATION_SOURCE_SEQUENCES) is np.ndarray:
+                PUBLICATION_SOURCE_SEQUENCES = builder.CreateNumpyVector(self.PUBLICATION_SOURCE_SEQUENCES)
+            else:
+                DPMQueryBindingStartPUBLICATION_SOURCE_SEQUENCESVector(builder, len(self.PUBLICATION_SOURCE_SEQUENCES))
+                for i in reversed(range(len(self.PUBLICATION_SOURCE_SEQUENCES))):
+                    builder.PrependUint64(self.PUBLICATION_SOURCE_SEQUENCES[i])
+                PUBLICATION_SOURCE_SEQUENCES = builder.EndVector()
+        if self.EPOCH_DAY is not None:
+            EPOCH_DAY = builder.CreateString(self.EPOCH_DAY)
+        if self.ENTITY_ID is not None:
+            ENTITY_ID = builder.CreateString(self.ENTITY_ID)
+        if self.OBJECT_TYPE is not None:
+            OBJECT_TYPE = builder.CreateString(self.OBJECT_TYPE)
+        if self.OPS_STATUS_CODE is not None:
+            OPS_STATUS_CODE = builder.CreateString(self.OPS_STATUS_CODE)
         DPMQueryBindingStart(builder)
         if self.CANONICAL_QUERY is not None:
             DPMQueryBindingAddCANONICAL_QUERY(builder, CANONICAL_QUERY)
@@ -494,5 +849,25 @@ class DPMQueryBindingT(object):
             DPMQueryBindingAddWINDOW_START(builder, WINDOW_START)
         if self.WINDOW_END is not None:
             DPMQueryBindingAddWINDOW_END(builder, WINDOW_END)
+        if self.RECORD_WINDOW is not None:
+            DPMQueryBindingAddRECORD_WINDOW(builder, RECORD_WINDOW)
+        DPMQueryBindingAddPUBLICATION_CUTOFF(builder, self.PUBLICATION_CUTOFF)
+        DPMQueryBindingAddPUBLICATION_SOURCE_CUTOFF(builder, self.PUBLICATION_SOURCE_CUTOFF)
+        if self.PUBLICATION_SOURCE_SEQUENCES is not None:
+            DPMQueryBindingAddPUBLICATION_SOURCE_SEQUENCES(builder, PUBLICATION_SOURCE_SEQUENCES)
+        if self.EPOCH_DAY is not None:
+            DPMQueryBindingAddEPOCH_DAY(builder, EPOCH_DAY)
+        DPMQueryBindingAddHAS_NORAD_CAT_ID(builder, self.HAS_NORAD_CAT_ID)
+        DPMQueryBindingAddNORAD_CAT_ID(builder, self.NORAD_CAT_ID)
+        if self.ENTITY_ID is not None:
+            DPMQueryBindingAddENTITY_ID(builder, ENTITY_ID)
+        if self.OBJECT_TYPE is not None:
+            DPMQueryBindingAddOBJECT_TYPE(builder, OBJECT_TYPE)
+        if self.OPS_STATUS_CODE is not None:
+            DPMQueryBindingAddOPS_STATUS_CODE(builder, OPS_STATUS_CODE)
+        DPMQueryBindingAddACTIVE_PAYLOADS(builder, self.ACTIVE_PAYLOADS)
+        DPMQueryBindingAddCA_READY_RESIDENT_SET(builder, self.CA_READY_RESIDENT_SET)
+        DPMQueryBindingAddALLOW_LARGE_RESULT_SET(builder, self.ALLOW_LARGE_RESULT_SET)
+        DPMQueryBindingAddORDER_BY_CID(builder, self.ORDER_BY_CID)
         DPMQueryBinding = DPMQueryBindingEnd(builder)
         return DPMQueryBinding

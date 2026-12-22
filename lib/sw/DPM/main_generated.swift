@@ -652,6 +652,76 @@ public struct DPMSourceBatch: FlatBufferVerifiableTable, FlatbuffersVectorInitia
   }
 }
 
+///  Signed row-window bounds and full pre-pagination count for one published
+///  shard slice. Absent (`null`) on `DPMQueryBinding` when the manifest covers
+///  an unpaginated full selection or predates signed window binding. When
+///  present, every field is covered by `DPM.PROVIDER_SIGNATURE` and MUST agree
+///  with the absolute ordering established by `DPMQueryBinding.CANONICAL_ORDER`:
+///    - `RECORD_OFFSET` is the 0-based absolute starting row index in the
+///      ordered selection before pagination.
+///    - `REQUESTED_LIMIT` is the requested page/window row limit (0 when
+///      unbounded).
+///    - `TOTAL_RECORD_COUNT` is the full matching record count of the complete
+///      ordered selection before pagination (the full batch count across all
+///      windows).
+///  A short final window is valid when
+///  `RECORD_OFFSET + window_record_count == TOTAL_RECORD_COUNT` and
+///  `window_record_count <= REQUESTED_LIMIT` (when `REQUESTED_LIMIT > 0`).
+///  Multi-window readers MUST verify contiguous absolute offsets starting at 0
+///  (`next.RECORD_OFFSET == prev.RECORD_OFFSET + prev_record_count`), identical
+///  `TOTAL_RECORD_COUNT` and publication snapshot bindings across every window,
+///  and reject overlapping, reordered, omitted, out-of-range, or substituted
+///  pages.
+public struct DPMRecordWindow: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$DPM" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: DPMRecordWindow.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let RECORD_OFFSET: VOffset = 4
+    static let REQUESTED_LIMIT: VOffset = 6
+    static let TOTAL_RECORD_COUNT: VOffset = 8
+  }
+
+  ///  0-based absolute row offset in the ordered selection before pagination.
+  public var RECORD_OFFSET: UInt64 { let o = _accessor.offset(VT.RECORD_OFFSET); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  ///  Requested maximum record count for this published window (0 = unbounded).
+  public var REQUESTED_LIMIT: UInt64 { let o = _accessor.offset(VT.REQUESTED_LIMIT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  ///  Full record count of the complete ordered selection before pagination.
+  public var TOTAL_RECORD_COUNT: UInt64 { let o = _accessor.offset(VT.TOTAL_RECORD_COUNT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  public static func startDPMRecordWindow(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 3) }
+  public static func add(RECORD_OFFSET: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RECORD_OFFSET, def: 0, at: VT.RECORD_OFFSET) }
+  public static func add(REQUESTED_LIMIT: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REQUESTED_LIMIT, def: 0, at: VT.REQUESTED_LIMIT) }
+  public static func add(TOTAL_RECORD_COUNT: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TOTAL_RECORD_COUNT, def: 0, at: VT.TOTAL_RECORD_COUNT) }
+  public static func endDPMRecordWindow(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createDPMRecordWindow(
+    _ fbb: inout FlatBufferBuilder,
+    RECORD_OFFSET: UInt64 = 0,
+    REQUESTED_LIMIT: UInt64 = 0,
+    TOTAL_RECORD_COUNT: UInt64 = 0
+  ) -> Offset {
+    let __start = DPMRecordWindow.startDPMRecordWindow(&fbb)
+    DPMRecordWindow.add(RECORD_OFFSET: RECORD_OFFSET, &fbb)
+    DPMRecordWindow.add(REQUESTED_LIMIT: REQUESTED_LIMIT, &fbb)
+    DPMRecordWindow.add(TOTAL_RECORD_COUNT: TOTAL_RECORD_COUNT, &fbb)
+    return DPMRecordWindow.endDPMRecordWindow(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.RECORD_OFFSET, fieldName: "RECORD_OFFSET", required: false, type: UInt64.self)
+    try _v.visit(field: VT.REQUESTED_LIMIT, fieldName: "REQUESTED_LIMIT", required: false, type: UInt64.self)
+    try _v.visit(field: VT.TOTAL_RECORD_COUNT, fieldName: "TOTAL_RECORD_COUNT", required: false, type: UInt64.self)
+    _v.finish()
+  }
+}
+
 ///  Canonical query metadata that can replay the dataset selection.
 public struct DPMQueryBinding: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -678,9 +748,67 @@ public struct DPMQueryBinding: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     static let BATCH_IDS: VOffset = 24
     static let WINDOW_START: VOffset = 26
     static let WINDOW_END: VOffset = 28
+    static let RECORD_WINDOW: VOffset = 30
+    static let PUBLICATION_CUTOFF: VOffset = 32
+    static let PUBLICATION_SOURCE_CUTOFF: VOffset = 34
+    static let PUBLICATION_SOURCE_SEQUENCES: VOffset = 36
+    static let EPOCH_DAY: VOffset = 38
+    static let HAS_NORAD_CAT_ID: VOffset = 40
+    static let NORAD_CAT_ID: VOffset = 42
+    static let ENTITY_ID: VOffset = 44
+    static let OBJECT_TYPE: VOffset = 46
+    static let OPS_STATUS_CODE: VOffset = 48
+    static let ACTIVE_PAYLOADS: VOffset = 50
+    static let CA_READY_RESIDENT_SET: VOffset = 52
+    static let ALLOW_LARGE_RESULT_SET: VOffset = 54
+    static let ORDER_BY_CID: VOffset = 56
   }
 
-  ///  Canonical query text or canonical JSON representation.
+  ///  Deterministic non-JSON canonical query text derived solely from the
+  ///  complete typed selection fields of this `DPMQueryBinding`.
+  ///
+  ///  Encoding rules (exact ordering, presence, bounds, and digest):
+  ///    - UTF-8 `key=value` pairs joined by `&` in strictly ascending ASCII
+  ///      lexicographical order of `key`, with each `value` percent-encoded
+  ///      using URL query escaping (RFC 3986 / `application/x-www-form-urlencoded`).
+  ///    - JSON representations (e.g. text starting with `{` or `[`) are NOT
+  ///      permitted on the typed read path and MUST be refused by verifiers.
+  ///    - Exact key set, typed-field mapping, and presence rules (in ASCII order):
+  ///      1. `activePayloads=true` iff `ACTIVE_PAYLOADS == true`.
+  ///      2. `allowLargeResultSet=true` iff `ALLOW_LARGE_RESULT_SET == true`.
+  ///      3. `batchId=<v>` iff `BATCH_IDS` is non-empty (sorted unique non-empty
+  ///         values, comma-joined when multiple).
+  ///      4. `caReadyResidentSet=true` iff `CA_READY_RESIDENT_SET == true`.
+  ///      5. `day=<v>` iff `EPOCH_DAY` is non-empty (`YYYY-MM-DD` UTC).
+  ///      6. `entityId=<v>` iff `ENTITY_ID` is non-empty.
+  ///      7. `from=<v>` iff `WINDOW_START` is non-empty (ISO 8601 UTC).
+  ///      8. `limit=<n>` iff `RECORD_WINDOW` is present (`REQUESTED_LIMIT`,
+  ///         unsigned base-10 integer; `0` means unbounded).
+  ///      9. `noradCatId=<n>` iff `HAS_NORAD_CAT_ID == true` (`NORAD_CAT_ID`,
+  ///         unsigned base-10 integer, including `0`).
+  ///      10. `objectType=<v>` iff `OBJECT_TYPE` is non-empty.
+  ///      11. `offset=<n>` iff `RECORD_WINDOW` is present (`RECORD_OFFSET`,
+  ///          unsigned base-10 integer, including `0`).
+  ///      12. `opsStatusCode=<v>` iff `OPS_STATUS_CODE` is non-empty.
+  ///      13. `orderByCid=true` iff `ORDER_BY_CID == true`.
+  ///      14. `providerId=<v>` iff `PROVIDER_IDS` is non-empty (sorted unique
+  ///          non-empty values, comma-joined when multiple).
+  ///      15. `publicationCutoff=<n>` iff `PUBLICATION_CUTOFF > 0`.
+  ///      16. `publicationSourceCutoff=<n>` iff `PUBLICATION_SOURCE_CUTOFF > 0`.
+  ///      17. `publicationSourceSequences=<n1,n2,...>` iff
+  ///          `PUBLICATION_SOURCE_SEQUENCES` is non-empty (exact sequence order,
+  ///          comma-joined unsigned base-10 integers).
+  ///      18. `schemaName=<v>` iff `SCHEMA_NAMES` is non-empty (sorted unique
+  ///          non-empty values, comma-joined when multiple).
+  ///      19. `sourceName=<v>` iff `SOURCE_NAMES` is non-empty (sorted unique
+  ///          non-empty values, comma-joined when multiple).
+  ///      20. `to=<v>` iff `WINDOW_END` is non-empty (ISO 8601 UTC).
+  ///      21. `totalRecordCount=<n>` iff `RECORD_WINDOW` is present
+  ///          (`TOTAL_RECORD_COUNT`, unsigned base-10 integer, including `0`).
+  ///    - Digest rule: `QUERY_SHA256` MUST equal the lowercase 64-hex SHA-256
+  ///      of the exact UTF-8 bytes of `CANONICAL_QUERY`. Verifiers MUST
+  ///      reconstruct canonical text from the typed fields, verify exact string
+  ///      equality with `CANONICAL_QUERY`, and verify `QUERY_SHA256`.
   public var CANONICAL_QUERY: String! { let o = _accessor.offset(VT.CANONICAL_QUERY); return _accessor.string(at: o) }
   public var CANONICAL_QUERYSegmentArray: [UInt8]! { return _accessor.getVector(at: VT.CANONICAL_QUERY) }
   ///  SHA-256 hash of CANONICAL_QUERY, lowercase hex.
@@ -722,7 +850,47 @@ public struct DPMQueryBinding: FlatBufferVerifiableTable, FlatbuffersVectorIniti
   ///  Inclusive query window end in ISO 8601 UTC.
   public var WINDOW_END: String? { let o = _accessor.offset(VT.WINDOW_END); return o == 0 ? nil : _accessor.string(at: o) }
   public var WINDOW_ENDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.WINDOW_END) }
-  public static func startDPMQueryBinding(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 13) }
+  ///  Optional signed row-window bounds and full pre-pagination batch count for
+  ///  paginated shard publications. Absent (`null`) when unpaginated or legacy.
+  public var RECORD_WINDOW: DPMRecordWindow? { let o = _accessor.offset(VT.RECORD_WINDOW); return o == 0 ? nil : DPMRecordWindow(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  Publication journal global cutoff sequence pinning the exact snapshot;
+  ///  0 when unset.
+  public var PUBLICATION_CUTOFF: UInt64 { let o = _accessor.offset(VT.PUBLICATION_CUTOFF); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  ///  Publication journal source-local cutoff sequence pinning the source
+  ///  snapshot; 0 when unset.
+  public var PUBLICATION_SOURCE_CUTOFF: UInt64 { let o = _accessor.offset(VT.PUBLICATION_SOURCE_CUTOFF); return o == 0 ? 0 : _accessor.readBuffer(of: UInt64.self, at: o) }
+  ///  Exact ordered publication journal source sequences bound to this snapshot;
+  ///  empty when unset.
+  public var PUBLICATION_SOURCE_SEQUENCES: FlatbufferVector<UInt64> { return _accessor.vector(at: VT.PUBLICATION_SOURCE_SEQUENCES, byteSize: 8) }
+  public func withUnsafePointerToPublicationSourceSequences<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.PUBLICATION_SOURCE_SEQUENCES, body: body) }
+  ///  UTC epoch day predicate in YYYY-MM-DD format; empty when unset.
+  public var EPOCH_DAY: String? { let o = _accessor.offset(VT.EPOCH_DAY); return o == 0 ? nil : _accessor.string(at: o) }
+  public var EPOCH_DAYSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.EPOCH_DAY) }
+  ///  True when NORAD_CAT_ID carries an explicit numeric filter predicate
+  ///  (distinguishes an explicit 0 predicate from an unset filter).
+  public var HAS_NORAD_CAT_ID: Bool { let o = _accessor.offset(VT.HAS_NORAD_CAT_ID); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  NORAD catalog identifier predicate; meaningful only when HAS_NORAD_CAT_ID
+  ///  is true.
+  public var NORAD_CAT_ID: UInt32 { let o = _accessor.offset(VT.NORAD_CAT_ID); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  Entity identifier predicate; empty when unset.
+  public var ENTITY_ID: String? { let o = _accessor.offset(VT.ENTITY_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ENTITY_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ENTITY_ID) }
+  ///  Object type predicate, e.g. PAYLOAD, ROCKET_BODY, DEBRIS; empty when unset.
+  public var OBJECT_TYPE: String? { let o = _accessor.offset(VT.OBJECT_TYPE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var OBJECT_TYPESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.OBJECT_TYPE) }
+  ///  Operational status code predicate, e.g. OPERATIONAL; empty when unset.
+  public var OPS_STATUS_CODE: String? { let o = _accessor.offset(VT.OPS_STATUS_CODE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var OPS_STATUS_CODESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.OPS_STATUS_CODE) }
+  ///  True when selection is restricted to active payload records.
+  public var ACTIVE_PAYLOADS: Bool { let o = _accessor.offset(VT.ACTIVE_PAYLOADS); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  True when selection is restricted to conjunction-assessment-ready resident
+  ///  space objects.
+  public var CA_READY_RESIDENT_SET: Bool { let o = _accessor.offset(VT.CA_READY_RESIDENT_SET); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  True when the query explicitly permitted large result sets.
+  public var ALLOW_LARGE_RESULT_SET: Bool { let o = _accessor.offset(VT.ALLOW_LARGE_RESULT_SET); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  True when result ordering is explicitly ascending record CID order.
+  public var ORDER_BY_CID: Bool { let o = _accessor.offset(VT.ORDER_BY_CID); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startDPMQueryBinding(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 27) }
   public static func add(CANONICAL_QUERY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CANONICAL_QUERY, at: VT.CANONICAL_QUERY) }
   public static func add(QUERY_SHA256: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: QUERY_SHA256, at: VT.QUERY_SHA256) }
   public static func add(RESULT_SHA256: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RESULT_SHA256, at: VT.RESULT_SHA256) }
@@ -736,6 +904,25 @@ public struct DPMQueryBinding: FlatBufferVerifiableTable, FlatbuffersVectorIniti
   public static func addVectorOf(BATCH_IDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BATCH_IDS, at: VT.BATCH_IDS) }
   public static func add(WINDOW_START: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WINDOW_START, at: VT.WINDOW_START) }
   public static func add(WINDOW_END: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WINDOW_END, at: VT.WINDOW_END) }
+  public static func add(RECORD_WINDOW: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RECORD_WINDOW, at: VT.RECORD_WINDOW) }
+  public static func add(PUBLICATION_CUTOFF: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PUBLICATION_CUTOFF, def: 0, at: VT.PUBLICATION_CUTOFF) }
+  public static func add(PUBLICATION_SOURCE_CUTOFF: UInt64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PUBLICATION_SOURCE_CUTOFF, def: 0, at: VT.PUBLICATION_SOURCE_CUTOFF) }
+  public static func addVectorOf(PUBLICATION_SOURCE_SEQUENCES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PUBLICATION_SOURCE_SEQUENCES, at: VT.PUBLICATION_SOURCE_SEQUENCES) }
+  public static func add(EPOCH_DAY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EPOCH_DAY, at: VT.EPOCH_DAY) }
+  public static func add(HAS_NORAD_CAT_ID: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HAS_NORAD_CAT_ID, def: false,
+   at: VT.HAS_NORAD_CAT_ID) }
+  public static func add(NORAD_CAT_ID: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NORAD_CAT_ID, def: 0, at: VT.NORAD_CAT_ID) }
+  public static func add(ENTITY_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ENTITY_ID, at: VT.ENTITY_ID) }
+  public static func add(OBJECT_TYPE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OBJECT_TYPE, at: VT.OBJECT_TYPE) }
+  public static func add(OPS_STATUS_CODE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OPS_STATUS_CODE, at: VT.OPS_STATUS_CODE) }
+  public static func add(ACTIVE_PAYLOADS: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ACTIVE_PAYLOADS, def: false,
+   at: VT.ACTIVE_PAYLOADS) }
+  public static func add(CA_READY_RESIDENT_SET: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CA_READY_RESIDENT_SET, def: false,
+   at: VT.CA_READY_RESIDENT_SET) }
+  public static func add(ALLOW_LARGE_RESULT_SET: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ALLOW_LARGE_RESULT_SET, def: false,
+   at: VT.ALLOW_LARGE_RESULT_SET) }
+  public static func add(ORDER_BY_CID: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ORDER_BY_CID, def: false,
+   at: VT.ORDER_BY_CID) }
   public static func endDPMQueryBinding(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4, 6, 8]); return end }
   public static func createDPMQueryBinding(
     _ fbb: inout FlatBufferBuilder,
@@ -751,7 +938,21 @@ public struct DPMQueryBinding: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     SOURCE_NAMESVectorOffset SOURCE_NAMES: Offset = Offset(),
     BATCH_IDSVectorOffset BATCH_IDS: Offset = Offset(),
     WINDOW_STARTOffset WINDOW_START: Offset = Offset(),
-    WINDOW_ENDOffset WINDOW_END: Offset = Offset()
+    WINDOW_ENDOffset WINDOW_END: Offset = Offset(),
+    RECORD_WINDOWOffset RECORD_WINDOW: Offset = Offset(),
+    PUBLICATION_CUTOFF: UInt64 = 0,
+    PUBLICATION_SOURCE_CUTOFF: UInt64 = 0,
+    PUBLICATION_SOURCE_SEQUENCESVectorOffset PUBLICATION_SOURCE_SEQUENCES: Offset = Offset(),
+    EPOCH_DAYOffset EPOCH_DAY: Offset = Offset(),
+    HAS_NORAD_CAT_ID: Bool = false,
+    NORAD_CAT_ID: UInt32 = 0,
+    ENTITY_IDOffset ENTITY_ID: Offset = Offset(),
+    OBJECT_TYPEOffset OBJECT_TYPE: Offset = Offset(),
+    OPS_STATUS_CODEOffset OPS_STATUS_CODE: Offset = Offset(),
+    ACTIVE_PAYLOADS: Bool = false,
+    CA_READY_RESIDENT_SET: Bool = false,
+    ALLOW_LARGE_RESULT_SET: Bool = false,
+    ORDER_BY_CID: Bool = false
   ) -> Offset {
     let __start = DPMQueryBinding.startDPMQueryBinding(&fbb)
     DPMQueryBinding.add(CANONICAL_QUERY: CANONICAL_QUERY, &fbb)
@@ -767,6 +968,20 @@ public struct DPMQueryBinding: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     DPMQueryBinding.addVectorOf(BATCH_IDS: BATCH_IDS, &fbb)
     DPMQueryBinding.add(WINDOW_START: WINDOW_START, &fbb)
     DPMQueryBinding.add(WINDOW_END: WINDOW_END, &fbb)
+    DPMQueryBinding.add(RECORD_WINDOW: RECORD_WINDOW, &fbb)
+    DPMQueryBinding.add(PUBLICATION_CUTOFF: PUBLICATION_CUTOFF, &fbb)
+    DPMQueryBinding.add(PUBLICATION_SOURCE_CUTOFF: PUBLICATION_SOURCE_CUTOFF, &fbb)
+    DPMQueryBinding.addVectorOf(PUBLICATION_SOURCE_SEQUENCES: PUBLICATION_SOURCE_SEQUENCES, &fbb)
+    DPMQueryBinding.add(EPOCH_DAY: EPOCH_DAY, &fbb)
+    DPMQueryBinding.add(HAS_NORAD_CAT_ID: HAS_NORAD_CAT_ID, &fbb)
+    DPMQueryBinding.add(NORAD_CAT_ID: NORAD_CAT_ID, &fbb)
+    DPMQueryBinding.add(ENTITY_ID: ENTITY_ID, &fbb)
+    DPMQueryBinding.add(OBJECT_TYPE: OBJECT_TYPE, &fbb)
+    DPMQueryBinding.add(OPS_STATUS_CODE: OPS_STATUS_CODE, &fbb)
+    DPMQueryBinding.add(ACTIVE_PAYLOADS: ACTIVE_PAYLOADS, &fbb)
+    DPMQueryBinding.add(CA_READY_RESIDENT_SET: CA_READY_RESIDENT_SET, &fbb)
+    DPMQueryBinding.add(ALLOW_LARGE_RESULT_SET: ALLOW_LARGE_RESULT_SET, &fbb)
+    DPMQueryBinding.add(ORDER_BY_CID: ORDER_BY_CID, &fbb)
     return DPMQueryBinding.endDPMQueryBinding(&fbb, start: __start)
   }
 
@@ -785,6 +1000,20 @@ public struct DPMQueryBinding: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     try _v.visit(field: VT.BATCH_IDS, fieldName: "BATCH_IDS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
     try _v.visit(field: VT.WINDOW_START, fieldName: "WINDOW_START", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.WINDOW_END, fieldName: "WINDOW_END", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.RECORD_WINDOW, fieldName: "RECORD_WINDOW", required: false, type: ForwardOffset<DPMRecordWindow>.self)
+    try _v.visit(field: VT.PUBLICATION_CUTOFF, fieldName: "PUBLICATION_CUTOFF", required: false, type: UInt64.self)
+    try _v.visit(field: VT.PUBLICATION_SOURCE_CUTOFF, fieldName: "PUBLICATION_SOURCE_CUTOFF", required: false, type: UInt64.self)
+    try _v.visit(field: VT.PUBLICATION_SOURCE_SEQUENCES, fieldName: "PUBLICATION_SOURCE_SEQUENCES", required: false, type: ForwardOffset<Vector<UInt64, UInt64>>.self)
+    try _v.visit(field: VT.EPOCH_DAY, fieldName: "EPOCH_DAY", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.HAS_NORAD_CAT_ID, fieldName: "HAS_NORAD_CAT_ID", required: false, type: Bool.self)
+    try _v.visit(field: VT.NORAD_CAT_ID, fieldName: "NORAD_CAT_ID", required: false, type: UInt32.self)
+    try _v.visit(field: VT.ENTITY_ID, fieldName: "ENTITY_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.OBJECT_TYPE, fieldName: "OBJECT_TYPE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.OPS_STATUS_CODE, fieldName: "OPS_STATUS_CODE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ACTIVE_PAYLOADS, fieldName: "ACTIVE_PAYLOADS", required: false, type: Bool.self)
+    try _v.visit(field: VT.CA_READY_RESIDENT_SET, fieldName: "CA_READY_RESIDENT_SET", required: false, type: Bool.self)
+    try _v.visit(field: VT.ALLOW_LARGE_RESULT_SET, fieldName: "ALLOW_LARGE_RESULT_SET", required: false, type: Bool.self)
+    try _v.visit(field: VT.ORDER_BY_CID, fieldName: "ORDER_BY_CID", required: false, type: Bool.self)
     _v.finish()
   }
 }

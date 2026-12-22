@@ -31,6 +31,9 @@ struct DPMDerivedBuildBuilder;
 struct DPMSourceBatch;
 struct DPMSourceBatchBuilder;
 
+struct DPMRecordWindow;
+struct DPMRecordWindowBuilder;
+
 struct DPMQueryBinding;
 struct DPMQueryBindingBuilder;
 
@@ -1107,6 +1110,91 @@ inline ::flatbuffers::Offset<DPMSourceBatch> CreateDPMSourceBatchDirect(
       CITATION__);
 }
 
+/// Signed row-window bounds and full pre-pagination count for one published
+/// shard slice. Absent (`null`) on `DPMQueryBinding` when the manifest covers
+/// an unpaginated full selection or predates signed window binding. When
+/// present, every field is covered by `DPM.PROVIDER_SIGNATURE` and MUST agree
+/// with the absolute ordering established by `DPMQueryBinding.CANONICAL_ORDER`:
+///   - `RECORD_OFFSET` is the 0-based absolute starting row index in the
+///     ordered selection before pagination.
+///   - `REQUESTED_LIMIT` is the requested page/window row limit (0 when
+///     unbounded).
+///   - `TOTAL_RECORD_COUNT` is the full matching record count of the complete
+///     ordered selection before pagination (the full batch count across all
+///     windows).
+/// A short final window is valid when
+/// `RECORD_OFFSET + window_record_count == TOTAL_RECORD_COUNT` and
+/// `window_record_count <= REQUESTED_LIMIT` (when `REQUESTED_LIMIT > 0`).
+/// Multi-window readers MUST verify contiguous absolute offsets starting at 0
+/// (`next.RECORD_OFFSET == prev.RECORD_OFFSET + prev_record_count`), identical
+/// `TOTAL_RECORD_COUNT` and publication snapshot bindings across every window,
+/// and reject overlapping, reordered, omitted, out-of-range, or substituted
+/// pages.
+struct DPMRecordWindow FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef DPMRecordWindowBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_RECORD_OFFSET = 4,
+    VT_REQUESTED_LIMIT = 6,
+    VT_TOTAL_RECORD_COUNT = 8
+  };
+  /// 0-based absolute row offset in the ordered selection before pagination.
+  uint64_t RECORD_OFFSET() const {
+    return GetField<uint64_t>(VT_RECORD_OFFSET, 0);
+  }
+  /// Requested maximum record count for this published window (0 = unbounded).
+  uint64_t REQUESTED_LIMIT() const {
+    return GetField<uint64_t>(VT_REQUESTED_LIMIT, 0);
+  }
+  /// Full record count of the complete ordered selection before pagination.
+  uint64_t TOTAL_RECORD_COUNT() const {
+    return GetField<uint64_t>(VT_TOTAL_RECORD_COUNT, 0);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<uint64_t>(verifier, VT_RECORD_OFFSET, 8) &&
+           VerifyField<uint64_t>(verifier, VT_REQUESTED_LIMIT, 8) &&
+           VerifyField<uint64_t>(verifier, VT_TOTAL_RECORD_COUNT, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct DPMRecordWindowBuilder {
+  typedef DPMRecordWindow Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_RECORD_OFFSET(uint64_t RECORD_OFFSET) {
+    fbb_.AddElement<uint64_t>(DPMRecordWindow::VT_RECORD_OFFSET, RECORD_OFFSET, 0);
+  }
+  void add_REQUESTED_LIMIT(uint64_t REQUESTED_LIMIT) {
+    fbb_.AddElement<uint64_t>(DPMRecordWindow::VT_REQUESTED_LIMIT, REQUESTED_LIMIT, 0);
+  }
+  void add_TOTAL_RECORD_COUNT(uint64_t TOTAL_RECORD_COUNT) {
+    fbb_.AddElement<uint64_t>(DPMRecordWindow::VT_TOTAL_RECORD_COUNT, TOTAL_RECORD_COUNT, 0);
+  }
+  explicit DPMRecordWindowBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<DPMRecordWindow> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<DPMRecordWindow>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<DPMRecordWindow> CreateDPMRecordWindow(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    uint64_t RECORD_OFFSET = 0,
+    uint64_t REQUESTED_LIMIT = 0,
+    uint64_t TOTAL_RECORD_COUNT = 0) {
+  DPMRecordWindowBuilder builder_(_fbb);
+  builder_.add_TOTAL_RECORD_COUNT(TOTAL_RECORD_COUNT);
+  builder_.add_REQUESTED_LIMIT(REQUESTED_LIMIT);
+  builder_.add_RECORD_OFFSET(RECORD_OFFSET);
+  return builder_.Finish();
+}
+
 /// Canonical query metadata that can replay the dataset selection.
 struct DPMQueryBinding FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef DPMQueryBindingBuilder Builder;
@@ -1123,9 +1211,67 @@ struct DPMQueryBinding FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_SOURCE_NAMES = 22,
     VT_BATCH_IDS = 24,
     VT_WINDOW_START = 26,
-    VT_WINDOW_END = 28
+    VT_WINDOW_END = 28,
+    VT_RECORD_WINDOW = 30,
+    VT_PUBLICATION_CUTOFF = 32,
+    VT_PUBLICATION_SOURCE_CUTOFF = 34,
+    VT_PUBLICATION_SOURCE_SEQUENCES = 36,
+    VT_EPOCH_DAY = 38,
+    VT_HAS_NORAD_CAT_ID = 40,
+    VT_NORAD_CAT_ID = 42,
+    VT_ENTITY_ID = 44,
+    VT_OBJECT_TYPE = 46,
+    VT_OPS_STATUS_CODE = 48,
+    VT_ACTIVE_PAYLOADS = 50,
+    VT_CA_READY_RESIDENT_SET = 52,
+    VT_ALLOW_LARGE_RESULT_SET = 54,
+    VT_ORDER_BY_CID = 56
   };
-  /// Canonical query text or canonical JSON representation.
+  /// Deterministic non-JSON canonical query text derived solely from the
+  /// complete typed selection fields of this `DPMQueryBinding`.
+  ///
+  /// Encoding rules (exact ordering, presence, bounds, and digest):
+  ///   - UTF-8 `key=value` pairs joined by `&` in strictly ascending ASCII
+  ///     lexicographical order of `key`, with each `value` percent-encoded
+  ///     using URL query escaping (RFC 3986 / `application/x-www-form-urlencoded`).
+  ///   - JSON representations (e.g. text starting with `{` or `[`) are NOT
+  ///     permitted on the typed read path and MUST be refused by verifiers.
+  ///   - Exact key set, typed-field mapping, and presence rules (in ASCII order):
+  ///     1. `activePayloads=true` iff `ACTIVE_PAYLOADS == true`.
+  ///     2. `allowLargeResultSet=true` iff `ALLOW_LARGE_RESULT_SET == true`.
+  ///     3. `batchId=<v>` iff `BATCH_IDS` is non-empty (sorted unique non-empty
+  ///        values, comma-joined when multiple).
+  ///     4. `caReadyResidentSet=true` iff `CA_READY_RESIDENT_SET == true`.
+  ///     5. `day=<v>` iff `EPOCH_DAY` is non-empty (`YYYY-MM-DD` UTC).
+  ///     6. `entityId=<v>` iff `ENTITY_ID` is non-empty.
+  ///     7. `from=<v>` iff `WINDOW_START` is non-empty (ISO 8601 UTC).
+  ///     8. `limit=<n>` iff `RECORD_WINDOW` is present (`REQUESTED_LIMIT`,
+  ///        unsigned base-10 integer; `0` means unbounded).
+  ///     9. `noradCatId=<n>` iff `HAS_NORAD_CAT_ID == true` (`NORAD_CAT_ID`,
+  ///        unsigned base-10 integer, including `0`).
+  ///     10. `objectType=<v>` iff `OBJECT_TYPE` is non-empty.
+  ///     11. `offset=<n>` iff `RECORD_WINDOW` is present (`RECORD_OFFSET`,
+  ///         unsigned base-10 integer, including `0`).
+  ///     12. `opsStatusCode=<v>` iff `OPS_STATUS_CODE` is non-empty.
+  ///     13. `orderByCid=true` iff `ORDER_BY_CID == true`.
+  ///     14. `providerId=<v>` iff `PROVIDER_IDS` is non-empty (sorted unique
+  ///         non-empty values, comma-joined when multiple).
+  ///     15. `publicationCutoff=<n>` iff `PUBLICATION_CUTOFF > 0`.
+  ///     16. `publicationSourceCutoff=<n>` iff `PUBLICATION_SOURCE_CUTOFF > 0`.
+  ///     17. `publicationSourceSequences=<n1,n2,...>` iff
+  ///         `PUBLICATION_SOURCE_SEQUENCES` is non-empty (exact sequence order,
+  ///         comma-joined unsigned base-10 integers).
+  ///     18. `schemaName=<v>` iff `SCHEMA_NAMES` is non-empty (sorted unique
+  ///         non-empty values, comma-joined when multiple).
+  ///     19. `sourceName=<v>` iff `SOURCE_NAMES` is non-empty (sorted unique
+  ///         non-empty values, comma-joined when multiple).
+  ///     20. `to=<v>` iff `WINDOW_END` is non-empty (ISO 8601 UTC).
+  ///     21. `totalRecordCount=<n>` iff `RECORD_WINDOW` is present
+  ///         (`TOTAL_RECORD_COUNT`, unsigned base-10 integer, including `0`).
+  ///   - Digest rule: `QUERY_SHA256` MUST equal the lowercase 64-hex SHA-256
+  ///     of the exact UTF-8 bytes of `CANONICAL_QUERY`. Verifiers MUST
+  ///     reconstruct canonical text from the typed fields, verify exact string
+  ///     equality with `CANONICAL_QUERY`, and verify `QUERY_SHA256`.
   const ::flatbuffers::String *CANONICAL_QUERY() const {
     return GetPointer<const ::flatbuffers::String *>(VT_CANONICAL_QUERY);
   }
@@ -1184,6 +1330,69 @@ struct DPMQueryBinding FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *WINDOW_END() const {
     return GetPointer<const ::flatbuffers::String *>(VT_WINDOW_END);
   }
+  /// Optional signed row-window bounds and full pre-pagination batch count for
+  /// paginated shard publications. Absent (`null`) when unpaginated or legacy.
+  const DPMRecordWindow *RECORD_WINDOW() const {
+    return GetPointer<const DPMRecordWindow *>(VT_RECORD_WINDOW);
+  }
+  /// Publication journal global cutoff sequence pinning the exact snapshot;
+  /// 0 when unset.
+  uint64_t PUBLICATION_CUTOFF() const {
+    return GetField<uint64_t>(VT_PUBLICATION_CUTOFF, 0);
+  }
+  /// Publication journal source-local cutoff sequence pinning the source
+  /// snapshot; 0 when unset.
+  uint64_t PUBLICATION_SOURCE_CUTOFF() const {
+    return GetField<uint64_t>(VT_PUBLICATION_SOURCE_CUTOFF, 0);
+  }
+  /// Exact ordered publication journal source sequences bound to this snapshot;
+  /// empty when unset.
+  const ::flatbuffers::Vector<uint64_t> *PUBLICATION_SOURCE_SEQUENCES() const {
+    return GetPointer<const ::flatbuffers::Vector<uint64_t> *>(VT_PUBLICATION_SOURCE_SEQUENCES);
+  }
+  /// UTC epoch day predicate in YYYY-MM-DD format; empty when unset.
+  const ::flatbuffers::String *EPOCH_DAY() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_EPOCH_DAY);
+  }
+  /// True when NORAD_CAT_ID carries an explicit numeric filter predicate
+  /// (distinguishes an explicit 0 predicate from an unset filter).
+  bool HAS_NORAD_CAT_ID() const {
+    return GetField<uint8_t>(VT_HAS_NORAD_CAT_ID, 0) != 0;
+  }
+  /// NORAD catalog identifier predicate; meaningful only when HAS_NORAD_CAT_ID
+  /// is true.
+  uint32_t NORAD_CAT_ID() const {
+    return GetField<uint32_t>(VT_NORAD_CAT_ID, 0);
+  }
+  /// Entity identifier predicate; empty when unset.
+  const ::flatbuffers::String *ENTITY_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ENTITY_ID);
+  }
+  /// Object type predicate, e.g. PAYLOAD, ROCKET_BODY, DEBRIS; empty when unset.
+  const ::flatbuffers::String *OBJECT_TYPE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_OBJECT_TYPE);
+  }
+  /// Operational status code predicate, e.g. OPERATIONAL; empty when unset.
+  const ::flatbuffers::String *OPS_STATUS_CODE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_OPS_STATUS_CODE);
+  }
+  /// True when selection is restricted to active payload records.
+  bool ACTIVE_PAYLOADS() const {
+    return GetField<uint8_t>(VT_ACTIVE_PAYLOADS, 0) != 0;
+  }
+  /// True when selection is restricted to conjunction-assessment-ready resident
+  /// space objects.
+  bool CA_READY_RESIDENT_SET() const {
+    return GetField<uint8_t>(VT_CA_READY_RESIDENT_SET, 0) != 0;
+  }
+  /// True when the query explicitly permitted large result sets.
+  bool ALLOW_LARGE_RESULT_SET() const {
+    return GetField<uint8_t>(VT_ALLOW_LARGE_RESULT_SET, 0) != 0;
+  }
+  /// True when result ordering is explicitly ascending record CID order.
+  bool ORDER_BY_CID() const {
+    return GetField<uint8_t>(VT_ORDER_BY_CID, 0) != 0;
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1217,6 +1426,26 @@ struct DPMQueryBinding FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(WINDOW_START()) &&
            VerifyOffset(verifier, VT_WINDOW_END) &&
            verifier.VerifyString(WINDOW_END()) &&
+           VerifyOffset(verifier, VT_RECORD_WINDOW) &&
+           verifier.VerifyTable(RECORD_WINDOW()) &&
+           VerifyField<uint64_t>(verifier, VT_PUBLICATION_CUTOFF, 8) &&
+           VerifyField<uint64_t>(verifier, VT_PUBLICATION_SOURCE_CUTOFF, 8) &&
+           VerifyOffset(verifier, VT_PUBLICATION_SOURCE_SEQUENCES) &&
+           verifier.VerifyVector(PUBLICATION_SOURCE_SEQUENCES()) &&
+           VerifyOffset(verifier, VT_EPOCH_DAY) &&
+           verifier.VerifyString(EPOCH_DAY()) &&
+           VerifyField<uint8_t>(verifier, VT_HAS_NORAD_CAT_ID, 1) &&
+           VerifyField<uint32_t>(verifier, VT_NORAD_CAT_ID, 4) &&
+           VerifyOffset(verifier, VT_ENTITY_ID) &&
+           verifier.VerifyString(ENTITY_ID()) &&
+           VerifyOffset(verifier, VT_OBJECT_TYPE) &&
+           verifier.VerifyString(OBJECT_TYPE()) &&
+           VerifyOffset(verifier, VT_OPS_STATUS_CODE) &&
+           verifier.VerifyString(OPS_STATUS_CODE()) &&
+           VerifyField<uint8_t>(verifier, VT_ACTIVE_PAYLOADS, 1) &&
+           VerifyField<uint8_t>(verifier, VT_CA_READY_RESIDENT_SET, 1) &&
+           VerifyField<uint8_t>(verifier, VT_ALLOW_LARGE_RESULT_SET, 1) &&
+           VerifyField<uint8_t>(verifier, VT_ORDER_BY_CID, 1) &&
            verifier.EndTable();
   }
 };
@@ -1264,6 +1493,48 @@ struct DPMQueryBindingBuilder {
   void add_WINDOW_END(::flatbuffers::Offset<::flatbuffers::String> WINDOW_END) {
     fbb_.AddOffset(DPMQueryBinding::VT_WINDOW_END, WINDOW_END);
   }
+  void add_RECORD_WINDOW(::flatbuffers::Offset<DPMRecordWindow> RECORD_WINDOW) {
+    fbb_.AddOffset(DPMQueryBinding::VT_RECORD_WINDOW, RECORD_WINDOW);
+  }
+  void add_PUBLICATION_CUTOFF(uint64_t PUBLICATION_CUTOFF) {
+    fbb_.AddElement<uint64_t>(DPMQueryBinding::VT_PUBLICATION_CUTOFF, PUBLICATION_CUTOFF, 0);
+  }
+  void add_PUBLICATION_SOURCE_CUTOFF(uint64_t PUBLICATION_SOURCE_CUTOFF) {
+    fbb_.AddElement<uint64_t>(DPMQueryBinding::VT_PUBLICATION_SOURCE_CUTOFF, PUBLICATION_SOURCE_CUTOFF, 0);
+  }
+  void add_PUBLICATION_SOURCE_SEQUENCES(::flatbuffers::Offset<::flatbuffers::Vector<uint64_t>> PUBLICATION_SOURCE_SEQUENCES) {
+    fbb_.AddOffset(DPMQueryBinding::VT_PUBLICATION_SOURCE_SEQUENCES, PUBLICATION_SOURCE_SEQUENCES);
+  }
+  void add_EPOCH_DAY(::flatbuffers::Offset<::flatbuffers::String> EPOCH_DAY) {
+    fbb_.AddOffset(DPMQueryBinding::VT_EPOCH_DAY, EPOCH_DAY);
+  }
+  void add_HAS_NORAD_CAT_ID(bool HAS_NORAD_CAT_ID) {
+    fbb_.AddElement<uint8_t>(DPMQueryBinding::VT_HAS_NORAD_CAT_ID, static_cast<uint8_t>(HAS_NORAD_CAT_ID), 0);
+  }
+  void add_NORAD_CAT_ID(uint32_t NORAD_CAT_ID) {
+    fbb_.AddElement<uint32_t>(DPMQueryBinding::VT_NORAD_CAT_ID, NORAD_CAT_ID, 0);
+  }
+  void add_ENTITY_ID(::flatbuffers::Offset<::flatbuffers::String> ENTITY_ID) {
+    fbb_.AddOffset(DPMQueryBinding::VT_ENTITY_ID, ENTITY_ID);
+  }
+  void add_OBJECT_TYPE(::flatbuffers::Offset<::flatbuffers::String> OBJECT_TYPE) {
+    fbb_.AddOffset(DPMQueryBinding::VT_OBJECT_TYPE, OBJECT_TYPE);
+  }
+  void add_OPS_STATUS_CODE(::flatbuffers::Offset<::flatbuffers::String> OPS_STATUS_CODE) {
+    fbb_.AddOffset(DPMQueryBinding::VT_OPS_STATUS_CODE, OPS_STATUS_CODE);
+  }
+  void add_ACTIVE_PAYLOADS(bool ACTIVE_PAYLOADS) {
+    fbb_.AddElement<uint8_t>(DPMQueryBinding::VT_ACTIVE_PAYLOADS, static_cast<uint8_t>(ACTIVE_PAYLOADS), 0);
+  }
+  void add_CA_READY_RESIDENT_SET(bool CA_READY_RESIDENT_SET) {
+    fbb_.AddElement<uint8_t>(DPMQueryBinding::VT_CA_READY_RESIDENT_SET, static_cast<uint8_t>(CA_READY_RESIDENT_SET), 0);
+  }
+  void add_ALLOW_LARGE_RESULT_SET(bool ALLOW_LARGE_RESULT_SET) {
+    fbb_.AddElement<uint8_t>(DPMQueryBinding::VT_ALLOW_LARGE_RESULT_SET, static_cast<uint8_t>(ALLOW_LARGE_RESULT_SET), 0);
+  }
+  void add_ORDER_BY_CID(bool ORDER_BY_CID) {
+    fbb_.AddElement<uint8_t>(DPMQueryBinding::VT_ORDER_BY_CID, static_cast<uint8_t>(ORDER_BY_CID), 0);
+  }
   explicit DPMQueryBindingBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1292,8 +1563,31 @@ inline ::flatbuffers::Offset<DPMQueryBinding> CreateDPMQueryBinding(
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> SOURCE_NAMES = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> BATCH_IDS = 0,
     ::flatbuffers::Offset<::flatbuffers::String> WINDOW_START = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> WINDOW_END = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> WINDOW_END = 0,
+    ::flatbuffers::Offset<DPMRecordWindow> RECORD_WINDOW = 0,
+    uint64_t PUBLICATION_CUTOFF = 0,
+    uint64_t PUBLICATION_SOURCE_CUTOFF = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<uint64_t>> PUBLICATION_SOURCE_SEQUENCES = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> EPOCH_DAY = 0,
+    bool HAS_NORAD_CAT_ID = false,
+    uint32_t NORAD_CAT_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ENTITY_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> OBJECT_TYPE = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> OPS_STATUS_CODE = 0,
+    bool ACTIVE_PAYLOADS = false,
+    bool CA_READY_RESIDENT_SET = false,
+    bool ALLOW_LARGE_RESULT_SET = false,
+    bool ORDER_BY_CID = false) {
   DPMQueryBindingBuilder builder_(_fbb);
+  builder_.add_PUBLICATION_SOURCE_CUTOFF(PUBLICATION_SOURCE_CUTOFF);
+  builder_.add_PUBLICATION_CUTOFF(PUBLICATION_CUTOFF);
+  builder_.add_OPS_STATUS_CODE(OPS_STATUS_CODE);
+  builder_.add_OBJECT_TYPE(OBJECT_TYPE);
+  builder_.add_ENTITY_ID(ENTITY_ID);
+  builder_.add_NORAD_CAT_ID(NORAD_CAT_ID);
+  builder_.add_EPOCH_DAY(EPOCH_DAY);
+  builder_.add_PUBLICATION_SOURCE_SEQUENCES(PUBLICATION_SOURCE_SEQUENCES);
+  builder_.add_RECORD_WINDOW(RECORD_WINDOW);
   builder_.add_WINDOW_END(WINDOW_END);
   builder_.add_WINDOW_START(WINDOW_START);
   builder_.add_BATCH_IDS(BATCH_IDS);
@@ -1307,6 +1601,11 @@ inline ::flatbuffers::Offset<DPMQueryBinding> CreateDPMQueryBinding(
   builder_.add_RESULT_SHA256(RESULT_SHA256);
   builder_.add_QUERY_SHA256(QUERY_SHA256);
   builder_.add_CANONICAL_QUERY(CANONICAL_QUERY);
+  builder_.add_ORDER_BY_CID(ORDER_BY_CID);
+  builder_.add_ALLOW_LARGE_RESULT_SET(ALLOW_LARGE_RESULT_SET);
+  builder_.add_CA_READY_RESIDENT_SET(CA_READY_RESIDENT_SET);
+  builder_.add_ACTIVE_PAYLOADS(ACTIVE_PAYLOADS);
+  builder_.add_HAS_NORAD_CAT_ID(HAS_NORAD_CAT_ID);
   return builder_.Finish();
 }
 
@@ -1324,7 +1623,21 @@ inline ::flatbuffers::Offset<DPMQueryBinding> CreateDPMQueryBindingDirect(
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *SOURCE_NAMES = nullptr,
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *BATCH_IDS = nullptr,
     const char *WINDOW_START = nullptr,
-    const char *WINDOW_END = nullptr) {
+    const char *WINDOW_END = nullptr,
+    ::flatbuffers::Offset<DPMRecordWindow> RECORD_WINDOW = 0,
+    uint64_t PUBLICATION_CUTOFF = 0,
+    uint64_t PUBLICATION_SOURCE_CUTOFF = 0,
+    const std::vector<uint64_t> *PUBLICATION_SOURCE_SEQUENCES = nullptr,
+    const char *EPOCH_DAY = nullptr,
+    bool HAS_NORAD_CAT_ID = false,
+    uint32_t NORAD_CAT_ID = 0,
+    const char *ENTITY_ID = nullptr,
+    const char *OBJECT_TYPE = nullptr,
+    const char *OPS_STATUS_CODE = nullptr,
+    bool ACTIVE_PAYLOADS = false,
+    bool CA_READY_RESIDENT_SET = false,
+    bool ALLOW_LARGE_RESULT_SET = false,
+    bool ORDER_BY_CID = false) {
   auto CANONICAL_QUERY__ = CANONICAL_QUERY ? _fbb.CreateString(CANONICAL_QUERY) : 0;
   auto QUERY_SHA256__ = QUERY_SHA256 ? _fbb.CreateString(QUERY_SHA256) : 0;
   auto RESULT_SHA256__ = RESULT_SHA256 ? _fbb.CreateString(RESULT_SHA256) : 0;
@@ -1338,6 +1651,11 @@ inline ::flatbuffers::Offset<DPMQueryBinding> CreateDPMQueryBindingDirect(
   auto BATCH_IDS__ = BATCH_IDS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*BATCH_IDS) : 0;
   auto WINDOW_START__ = WINDOW_START ? _fbb.CreateString(WINDOW_START) : 0;
   auto WINDOW_END__ = WINDOW_END ? _fbb.CreateString(WINDOW_END) : 0;
+  auto PUBLICATION_SOURCE_SEQUENCES__ = PUBLICATION_SOURCE_SEQUENCES ? _fbb.CreateVector<uint64_t>(*PUBLICATION_SOURCE_SEQUENCES) : 0;
+  auto EPOCH_DAY__ = EPOCH_DAY ? _fbb.CreateString(EPOCH_DAY) : 0;
+  auto ENTITY_ID__ = ENTITY_ID ? _fbb.CreateString(ENTITY_ID) : 0;
+  auto OBJECT_TYPE__ = OBJECT_TYPE ? _fbb.CreateString(OBJECT_TYPE) : 0;
+  auto OPS_STATUS_CODE__ = OPS_STATUS_CODE ? _fbb.CreateString(OPS_STATUS_CODE) : 0;
   return CreateDPMQueryBinding(
       _fbb,
       CANONICAL_QUERY__,
@@ -1352,7 +1670,21 @@ inline ::flatbuffers::Offset<DPMQueryBinding> CreateDPMQueryBindingDirect(
       SOURCE_NAMES__,
       BATCH_IDS__,
       WINDOW_START__,
-      WINDOW_END__);
+      WINDOW_END__,
+      RECORD_WINDOW,
+      PUBLICATION_CUTOFF,
+      PUBLICATION_SOURCE_CUTOFF,
+      PUBLICATION_SOURCE_SEQUENCES__,
+      EPOCH_DAY__,
+      HAS_NORAD_CAT_ID,
+      NORAD_CAT_ID,
+      ENTITY_ID__,
+      OBJECT_TYPE__,
+      OPS_STATUS_CODE__,
+      ACTIVE_PAYLOADS,
+      CA_READY_RESIDENT_SET,
+      ALLOW_LARGE_RESULT_SET,
+      ORDER_BY_CID);
 }
 
 /// Encryption metadata for protected dataset artifacts.
