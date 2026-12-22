@@ -4,6 +4,7 @@ package REC
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Ground Imagery
@@ -392,8 +393,279 @@ func (rcv *GDI) Notes() []byte {
 }
 
 /// Notes
+/// Addresses that serve this imagery. Absent means no stream is stated.
+func (rcv *GDI) STREAMS(obj *GDIStream, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(44))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(GDIStream)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *GDI) Streams(obj *GDIStream, j int) bool {
+	return rcv.STREAMS(obj, j)
+}
+
+func (rcv *GDI) STREAMSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(44))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *GDI) StreamsLength() int {
+	return rcv.STREAMSLength()
+}
+
+/// Addresses that serve this imagery. Absent means no stream is stated.
+/// URL of a small preview or thumbnail image.
+func (rcv *GDI) PREVIEW_URL() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *GDI) PreviewUrl() []byte {
+	return rcv.PREVIEW_URL()
+}
+
+/// URL of a small preview or thumbnail image.
+/// Geodetic bounding box of the imagery. Absent means not stated, never
+/// global and never 0, 0.
+func (rcv *GDI) BOUNDS(obj *GDIBoundingBox) *GDIBoundingBox {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(GDIBoundingBox)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *GDI) Bounds(obj *GDIBoundingBox) *GDIBoundingBox {
+	return rcv.BOUNDS(obj)
+}
+
+/// Geodetic bounding box of the imagery. Absent means not stated, never
+/// global and never 0, 0.
+/// Outline of the imaged area, one entry per ring. Absent means not stated.
+func (rcv *GDI) FOOTPRINT(obj *GDIRing, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(50))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(GDIRing)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *GDI) Footprint(obj *GDIRing, j int) bool {
+	return rcv.FOOTPRINT(obj, j)
+}
+
+func (rcv *GDI) FOOTPRINTLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(50))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *GDI) FootprintLength() int {
+	return rcv.FOOTPRINTLength()
+}
+
+/// Outline of the imaged area, one entry per ring. Absent means not stated.
+/// Start of the validity interval stated by the upstream provider (ISO 8601
+/// UTC). Absent means not stated; never derived from IMAGE_TIME.
+func (rcv *GDI) VALID_FROM() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *GDI) ValidFrom() []byte {
+	return rcv.VALID_FROM()
+}
+
+/// Start of the validity interval stated by the upstream provider (ISO 8601
+/// UTC). Absent means not stated; never derived from IMAGE_TIME.
+/// End of the validity interval stated by the upstream provider (ISO 8601
+/// UTC). Absent means not stated; never derived from IMAGE_TIME.
+func (rcv *GDI) VALID_UNTIL() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(54))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *GDI) ValidUntil() []byte {
+	return rcv.VALID_UNTIL()
+}
+
+/// End of the validity interval stated by the upstream provider (ISO 8601
+/// UTC). Absent means not stated; never derived from IMAGE_TIME.
+/// Stable identifier of the imagery provider.
+func (rcv *GDI) PROVIDER_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(56))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *GDI) ProviderId() []byte {
+	return rcv.PROVIDER_ID()
+}
+
+/// Stable identifier of the imagery provider.
+/// Display name of the imagery provider.
+func (rcv *GDI) PROVIDER_NAME() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(58))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *GDI) ProviderName() []byte {
+	return rcv.PROVIDER_NAME()
+}
+
+/// Display name of the imagery provider.
+/// Sensing modality.
+func (rcv *GDI) MODALITY() gdiModality {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(60))
+	if o != 0 {
+		return gdiModality(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *GDI) Modality() gdiModality {
+	return rcv.MODALITY()
+}
+
+/// Sensing modality.
+func (rcv *GDI) MutateMODALITY(n gdiModality) bool {
+	return rcv._tab.MutateInt8Slot(60, int8(n))
+}
+
+func (rcv *GDI) MutateModality(n gdiModality) bool {
+	return rcv.MutateMODALITY(n)
+}
+
+/// Attribution text the provider requires, verbatim.
+func (rcv *GDI) ATTRIBUTION() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(62))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *GDI) Attribution() []byte {
+	return rcv.ATTRIBUTION()
+}
+
+/// Attribution text the provider requires, verbatim.
+/// Licence name or SPDX identifier as the provider states it. Absent means
+/// unknown terms, never public domain.
+func (rcv *GDI) LICENSE() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(64))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *GDI) License() []byte {
+	return rcv.LICENSE()
+}
+
+/// Licence name or SPDX identifier as the provider states it. Absent means
+/// unknown terms, never public domain.
+/// URL of the licence text or terms of use.
+func (rcv *GDI) LICENSE_URL() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(66))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *GDI) LicenseUrl() []byte {
+	return rcv.LICENSE_URL()
+}
+
+/// URL of the licence text or terms of use.
+/// Cloud cover, percent, 0 to 100. 0 means cloud-free; NaN means not stated.
+func (rcv *GDI) CLOUD_COVER_PCT() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(68))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *GDI) CloudCoverPct() float64 {
+	return rcv.CLOUD_COVER_PCT()
+}
+
+/// Cloud cover, percent, 0 to 100. 0 means cloud-free; NaN means not stated.
+func (rcv *GDI) MutateCLOUD_COVER_PCT(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(68, n)
+}
+
+func (rcv *GDI) MutateCloudCoverPct(n float64) bool {
+	return rcv.MutateCLOUD_COVER_PCT(n)
+}
+
+/// Ground sample distance, metres. NaN means not stated.
+func (rcv *GDI) GROUND_SAMPLE_DISTANCE_M() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(70))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *GDI) GroundSampleDistanceM() float64 {
+	return rcv.GROUND_SAMPLE_DISTANCE_M()
+}
+
+/// Ground sample distance, metres. NaN means not stated.
+func (rcv *GDI) MutateGROUND_SAMPLE_DISTANCE_M(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(70, n)
+}
+
+func (rcv *GDI) MutateGroundSampleDistanceM(n float64) bool {
+	return rcv.MutateGROUND_SAMPLE_DISTANCE_M(n)
+}
+
 func GDIStart(builder *flatbuffers.Builder) {
-	builder.StartObject(20)
+	builder.StartObject(34)
 }
 func GDIAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -526,6 +798,102 @@ func GDIAddNOTES(builder *flatbuffers.Builder, NOTES flatbuffers.UOffsetT) {
 }
 func GDIAddNotes(builder *flatbuffers.Builder, NOTES flatbuffers.UOffsetT) {
 	GDIAddNOTES(builder, NOTES)
+}
+func GDIAddSTREAMS(builder *flatbuffers.Builder, STREAMS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(20, flatbuffers.UOffsetT(STREAMS), 0)
+}
+func GDIAddStreams(builder *flatbuffers.Builder, STREAMS flatbuffers.UOffsetT) {
+	GDIAddSTREAMS(builder, STREAMS)
+}
+func GDIStartSTREAMSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func GDIStartStreamsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return GDIStartSTREAMSVector(builder, numElems)
+}
+func GDIAddPREVIEW_URL(builder *flatbuffers.Builder, PREVIEW_URL flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(21, flatbuffers.UOffsetT(PREVIEW_URL), 0)
+}
+func GDIAddPreviewUrl(builder *flatbuffers.Builder, PREVIEW_URL flatbuffers.UOffsetT) {
+	GDIAddPREVIEW_URL(builder, PREVIEW_URL)
+}
+func GDIAddBOUNDS(builder *flatbuffers.Builder, BOUNDS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(22, flatbuffers.UOffsetT(BOUNDS), 0)
+}
+func GDIAddBounds(builder *flatbuffers.Builder, BOUNDS flatbuffers.UOffsetT) {
+	GDIAddBOUNDS(builder, BOUNDS)
+}
+func GDIAddFOOTPRINT(builder *flatbuffers.Builder, FOOTPRINT flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(23, flatbuffers.UOffsetT(FOOTPRINT), 0)
+}
+func GDIAddFootprint(builder *flatbuffers.Builder, FOOTPRINT flatbuffers.UOffsetT) {
+	GDIAddFOOTPRINT(builder, FOOTPRINT)
+}
+func GDIStartFOOTPRINTVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func GDIStartFootprintVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return GDIStartFOOTPRINTVector(builder, numElems)
+}
+func GDIAddVALID_FROM(builder *flatbuffers.Builder, VALID_FROM flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(24, flatbuffers.UOffsetT(VALID_FROM), 0)
+}
+func GDIAddValidFrom(builder *flatbuffers.Builder, VALID_FROM flatbuffers.UOffsetT) {
+	GDIAddVALID_FROM(builder, VALID_FROM)
+}
+func GDIAddVALID_UNTIL(builder *flatbuffers.Builder, VALID_UNTIL flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(25, flatbuffers.UOffsetT(VALID_UNTIL), 0)
+}
+func GDIAddValidUntil(builder *flatbuffers.Builder, VALID_UNTIL flatbuffers.UOffsetT) {
+	GDIAddVALID_UNTIL(builder, VALID_UNTIL)
+}
+func GDIAddPROVIDER_ID(builder *flatbuffers.Builder, PROVIDER_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(26, flatbuffers.UOffsetT(PROVIDER_ID), 0)
+}
+func GDIAddProviderId(builder *flatbuffers.Builder, PROVIDER_ID flatbuffers.UOffsetT) {
+	GDIAddPROVIDER_ID(builder, PROVIDER_ID)
+}
+func GDIAddPROVIDER_NAME(builder *flatbuffers.Builder, PROVIDER_NAME flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(27, flatbuffers.UOffsetT(PROVIDER_NAME), 0)
+}
+func GDIAddProviderName(builder *flatbuffers.Builder, PROVIDER_NAME flatbuffers.UOffsetT) {
+	GDIAddPROVIDER_NAME(builder, PROVIDER_NAME)
+}
+func GDIAddMODALITY(builder *flatbuffers.Builder, MODALITY gdiModality) {
+	builder.PrependInt8Slot(28, int8(MODALITY), 0)
+}
+func GDIAddModality(builder *flatbuffers.Builder, MODALITY gdiModality) {
+	GDIAddMODALITY(builder, MODALITY)
+}
+func GDIAddATTRIBUTION(builder *flatbuffers.Builder, ATTRIBUTION flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(29, flatbuffers.UOffsetT(ATTRIBUTION), 0)
+}
+func GDIAddAttribution(builder *flatbuffers.Builder, ATTRIBUTION flatbuffers.UOffsetT) {
+	GDIAddATTRIBUTION(builder, ATTRIBUTION)
+}
+func GDIAddLICENSE(builder *flatbuffers.Builder, LICENSE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(30, flatbuffers.UOffsetT(LICENSE), 0)
+}
+func GDIAddLicense(builder *flatbuffers.Builder, LICENSE flatbuffers.UOffsetT) {
+	GDIAddLICENSE(builder, LICENSE)
+}
+func GDIAddLICENSE_URL(builder *flatbuffers.Builder, LICENSE_URL flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(31, flatbuffers.UOffsetT(LICENSE_URL), 0)
+}
+func GDIAddLicenseUrl(builder *flatbuffers.Builder, LICENSE_URL flatbuffers.UOffsetT) {
+	GDIAddLICENSE_URL(builder, LICENSE_URL)
+}
+func GDIAddCLOUD_COVER_PCT(builder *flatbuffers.Builder, CLOUD_COVER_PCT float64) {
+	builder.PrependFloat64Slot(32, CLOUD_COVER_PCT, float64(math.NaN()))
+}
+func GDIAddCloudCoverPct(builder *flatbuffers.Builder, CLOUD_COVER_PCT float64) {
+	GDIAddCLOUD_COVER_PCT(builder, CLOUD_COVER_PCT)
+}
+func GDIAddGROUND_SAMPLE_DISTANCE_M(builder *flatbuffers.Builder, GROUND_SAMPLE_DISTANCE_M float64) {
+	builder.PrependFloat64Slot(33, GROUND_SAMPLE_DISTANCE_M, float64(math.NaN()))
+}
+func GDIAddGroundSampleDistanceM(builder *flatbuffers.Builder, GROUND_SAMPLE_DISTANCE_M float64) {
+	GDIAddGROUND_SAMPLE_DISTANCE_M(builder, GROUND_SAMPLE_DISTANCE_M)
 }
 func GDIEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

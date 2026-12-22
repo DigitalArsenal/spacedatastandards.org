@@ -52,6 +52,453 @@ class _imageFormatReader extends fb.Reader<imageFormat> {
       imageFormat.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  Sensing modality of the imagery, as the provider states it.
+enum gdiModality {
+  UNSPECIFIED(0),
+  OPTICAL(1),
+  SAR(2),
+  INFRARED(3),
+  MULTISPECTRAL(4),
+  HYPERSPECTRAL(5),
+  OTHER(6);
+
+  final int value;
+  const gdiModality(this.value);
+
+  factory gdiModality.fromValue(int value) {
+    switch (value) {
+      case 0: return gdiModality.UNSPECIFIED;
+      case 1: return gdiModality.OPTICAL;
+      case 2: return gdiModality.SAR;
+      case 3: return gdiModality.INFRARED;
+      case 4: return gdiModality.MULTISPECTRAL;
+      case 5: return gdiModality.HYPERSPECTRAL;
+      case 6: return gdiModality.OTHER;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static gdiModality? _createOrNull(int? value) =>
+      value == null ? null : gdiModality.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 6;
+  static const fb.Reader<gdiModality> reader = _gdiModalityReader();
+}
+
+class _gdiModalityReader extends fb.Reader<gdiModality> {
+  const _gdiModalityReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  gdiModality read(fb.BufferContext bc, int offset) =>
+      gdiModality.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  How a client requests imagery from GDIStream.URL.
+enum gdiStreamProtocol {
+  UNSPECIFIED(0),
+  XYZ(1),
+  TMS(2),
+  WMTS(3),
+  WMS(4),
+  ARCGIS_MAPSERVER(5),
+  ARCGIS_IMAGESERVER(6),
+  COG(7),
+  SINGLE_IMAGE(8);
+
+  final int value;
+  const gdiStreamProtocol(this.value);
+
+  factory gdiStreamProtocol.fromValue(int value) {
+    switch (value) {
+      case 0: return gdiStreamProtocol.UNSPECIFIED;
+      case 1: return gdiStreamProtocol.XYZ;
+      case 2: return gdiStreamProtocol.TMS;
+      case 3: return gdiStreamProtocol.WMTS;
+      case 4: return gdiStreamProtocol.WMS;
+      case 5: return gdiStreamProtocol.ARCGIS_MAPSERVER;
+      case 6: return gdiStreamProtocol.ARCGIS_IMAGESERVER;
+      case 7: return gdiStreamProtocol.COG;
+      case 8: return gdiStreamProtocol.SINGLE_IMAGE;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static gdiStreamProtocol? _createOrNull(int? value) =>
+      value == null ? null : gdiStreamProtocol.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 8;
+  static const fb.Reader<gdiStreamProtocol> reader = _gdiStreamProtocolReader();
+}
+
+class _gdiStreamProtocolReader extends fb.Reader<gdiStreamProtocol> {
+  const _gdiStreamProtocolReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  gdiStreamProtocol read(fb.BufferContext bc, int offset) =>
+      gdiStreamProtocol.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  One address that serves the imagery, and how to request it.
+class GDIStream {
+  GDIStream._(this._bc, this._bcOffset);
+  factory GDIStream(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<GDIStream> reader = _GDIStreamReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Service endpoint, tile URL template or file URL, as the protocol requires.
+  String? get URL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  ///  Protocol spoken at URL.
+  gdiStreamProtocol get PROTOCOL => gdiStreamProtocol.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 6, 0));
+  ///  Tile matrix set identifier, verbatim from the service, e.g.
+  ///  GoogleMapsCompatible. Absent means not stated.
+  String? get TILE_MATRIX_SET => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  String? get tileMatrixSet => TILE_MATRIX_SET;
+  ///  Layer identifier, verbatim from the service. Absent means not stated.
+  String? get LAYER => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
+  ///  Media type of the served images, e.g. image/png. Absent means not stated.
+  String? get MEDIA_TYPE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+  String? get mediaType => MEDIA_TYPE;
+  ///  Lowest zoom level served. 0 is a real level; 255 means not stated.
+  int get MIN_ZOOM => const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 14, 255);
+  int get minZoom => MIN_ZOOM;
+  ///  Highest zoom level served. 0 is a real level; 255 means not stated.
+  int get MAX_ZOOM => const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 16, 255);
+  int get maxZoom => MAX_ZOOM;
+
+  @override
+  String toString() {
+    return 'GDIStream{URL: ${URL}, PROTOCOL: ${PROTOCOL}, tileMatrixSet: ${tileMatrixSet}, LAYER: ${LAYER}, mediaType: ${mediaType}, minZoom: ${minZoom}, maxZoom: ${maxZoom}}';
+  }
+}
+
+class _GDIStreamReader extends fb.TableReader<GDIStream> {
+  const _GDIStreamReader();
+
+  @override
+  GDIStream createObject(fb.BufferContext bc, int offset) =>
+    GDIStream._(bc, offset);
+}
+
+class GDIStreamBuilder {
+  GDIStreamBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(7);
+  }
+
+  int addUrlOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addProtocol(gdiStreamProtocol? PROTOCOL) {
+    fbBuilder.addInt8(1, PROTOCOL?.value);
+    return fbBuilder.offset;
+  }
+  int addTileMatrixSetOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addLayerOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addMediaTypeOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addMinZoom(int? MIN_ZOOM) {
+    fbBuilder.addUint8(5, MIN_ZOOM);
+    return fbBuilder.offset;
+  }
+  int addMaxZoom(int? MAX_ZOOM) {
+    fbBuilder.addUint8(6, MAX_ZOOM);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class GDIStreamObjectBuilder extends fb.ObjectBuilder {
+  final String? _URL;
+  final gdiStreamProtocol? _PROTOCOL;
+  final String? _TILE_MATRIX_SET;
+  final String? _LAYER;
+  final String? _MEDIA_TYPE;
+  final int? _MIN_ZOOM;
+  final int? _MAX_ZOOM;
+
+  GDIStreamObjectBuilder({
+    String? URL,
+    gdiStreamProtocol? PROTOCOL,
+    String? TILE_MATRIX_SET,
+    String? tileMatrixSet,
+    String? LAYER,
+    String? MEDIA_TYPE,
+    String? mediaType,
+    int? MIN_ZOOM,
+    int? minZoom,
+    int? MAX_ZOOM,
+    int? maxZoom,
+  })
+      : _URL = URL,
+        _PROTOCOL = PROTOCOL,
+        _TILE_MATRIX_SET = tileMatrixSet ?? TILE_MATRIX_SET,
+        _LAYER = LAYER,
+        _MEDIA_TYPE = mediaType ?? MEDIA_TYPE,
+        _MIN_ZOOM = minZoom ?? MIN_ZOOM,
+        _MAX_ZOOM = maxZoom ?? MAX_ZOOM;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? URLOffset = _URL == null ? null
+        : fbBuilder.writeString(_URL!);
+    final int? TILE_MATRIX_SETOffset = _TILE_MATRIX_SET == null ? null
+        : fbBuilder.writeString(_TILE_MATRIX_SET!);
+    final int? LAYEROffset = _LAYER == null ? null
+        : fbBuilder.writeString(_LAYER!);
+    final int? MEDIA_TYPEOffset = _MEDIA_TYPE == null ? null
+        : fbBuilder.writeString(_MEDIA_TYPE!);
+    fbBuilder.startTable(7);
+    fbBuilder.addOffset(0, URLOffset);
+    fbBuilder.addInt8(1, _PROTOCOL?.value);
+    fbBuilder.addOffset(2, TILE_MATRIX_SETOffset);
+    fbBuilder.addOffset(3, LAYEROffset);
+    fbBuilder.addOffset(4, MEDIA_TYPEOffset);
+    fbBuilder.addUint8(5, _MIN_ZOOM);
+    fbBuilder.addUint8(6, _MAX_ZOOM);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Geodetic bounding box, WGS-84 degrees. A box that is present states all
+///  four edges; when the extent is unknown, the whole table is absent.
+class GDIBoundingBox {
+  GDIBoundingBox._(this._bc, this._bcOffset);
+  factory GDIBoundingBox(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<GDIBoundingBox> reader = _GDIBoundingBoxReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  West edge longitude, WGS-84 degrees east, -180 to 180. WEST_DEG greater
+  ///  than EAST_DEG means the box crosses the antimeridian.
+  double get WEST_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 4, 0.0);
+  double get westDeg => WEST_DEG;
+  ///  South edge geodetic latitude, WGS-84 degrees north, -90 to 90.
+  double get SOUTH_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, 0.0);
+  double get southDeg => SOUTH_DEG;
+  ///  East edge longitude, WGS-84 degrees east, -180 to 180. Less than WEST_DEG
+  ///  when the box crosses the antimeridian.
+  double get EAST_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, 0.0);
+  double get eastDeg => EAST_DEG;
+  ///  North edge geodetic latitude, WGS-84 degrees north, -90 to 90.
+  double get NORTH_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, 0.0);
+  double get northDeg => NORTH_DEG;
+  ///  True when the imagery is stated to cover the whole globe. Never set
+  ///  because the extent is unknown.
+  bool get GLOBAL => const fb.BoolReader().vTableGet(_bc, _bcOffset, 12, false);
+
+  @override
+  String toString() {
+    return 'GDIBoundingBox{westDeg: ${westDeg}, southDeg: ${southDeg}, eastDeg: ${eastDeg}, northDeg: ${northDeg}, GLOBAL: ${GLOBAL}}';
+  }
+}
+
+class _GDIBoundingBoxReader extends fb.TableReader<GDIBoundingBox> {
+  const _GDIBoundingBoxReader();
+
+  @override
+  GDIBoundingBox createObject(fb.BufferContext bc, int offset) =>
+    GDIBoundingBox._(bc, offset);
+}
+
+class GDIBoundingBoxBuilder {
+  GDIBoundingBoxBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(5);
+  }
+
+  int addWestDeg(double? WEST_DEG) {
+    fbBuilder.addFloat64(0, WEST_DEG);
+    return fbBuilder.offset;
+  }
+  int addSouthDeg(double? SOUTH_DEG) {
+    fbBuilder.addFloat64(1, SOUTH_DEG);
+    return fbBuilder.offset;
+  }
+  int addEastDeg(double? EAST_DEG) {
+    fbBuilder.addFloat64(2, EAST_DEG);
+    return fbBuilder.offset;
+  }
+  int addNorthDeg(double? NORTH_DEG) {
+    fbBuilder.addFloat64(3, NORTH_DEG);
+    return fbBuilder.offset;
+  }
+  int addGlobal(bool? GLOBAL) {
+    fbBuilder.addBool(4, GLOBAL);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class GDIBoundingBoxObjectBuilder extends fb.ObjectBuilder {
+  final double? _WEST_DEG;
+  final double? _SOUTH_DEG;
+  final double? _EAST_DEG;
+  final double? _NORTH_DEG;
+  final bool? _GLOBAL;
+
+  GDIBoundingBoxObjectBuilder({
+    double? WEST_DEG,
+    double? westDeg,
+    double? SOUTH_DEG,
+    double? southDeg,
+    double? EAST_DEG,
+    double? eastDeg,
+    double? NORTH_DEG,
+    double? northDeg,
+    bool? GLOBAL,
+  })
+      : _WEST_DEG = westDeg ?? WEST_DEG,
+        _SOUTH_DEG = southDeg ?? SOUTH_DEG,
+        _EAST_DEG = eastDeg ?? EAST_DEG,
+        _NORTH_DEG = northDeg ?? NORTH_DEG,
+        _GLOBAL = GLOBAL;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    fbBuilder.startTable(5);
+    fbBuilder.addFloat64(0, _WEST_DEG);
+    fbBuilder.addFloat64(1, _SOUTH_DEG);
+    fbBuilder.addFloat64(2, _EAST_DEG);
+    fbBuilder.addFloat64(3, _NORTH_DEG);
+    fbBuilder.addBool(4, _GLOBAL);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  One closed outline of the imaged area. The record does not mark holes.
+class GDIRing {
+  GDIRing._(this._bc, this._bcOffset);
+  factory GDIRing(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<GDIRing> reader = _GDIRingReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Vertices as consecutive longitude, latitude pairs, WGS-84 degrees east
+  ///  and north. The length is even. The last vertex joins the first.
+  List<double>? get LON_LAT_DEG => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 4);
+  List<double>? get lonLatDeg => LON_LAT_DEG;
+
+  @override
+  String toString() {
+    return 'GDIRing{lonLatDeg: ${lonLatDeg}}';
+  }
+}
+
+class _GDIRingReader extends fb.TableReader<GDIRing> {
+  const _GDIRingReader();
+
+  @override
+  GDIRing createObject(fb.BufferContext bc, int offset) =>
+    GDIRing._(bc, offset);
+}
+
+class GDIRingBuilder {
+  GDIRingBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(1);
+  }
+
+  int addLonLatDegOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class GDIRingObjectBuilder extends fb.ObjectBuilder {
+  final List<double>? _LON_LAT_DEG;
+
+  GDIRingObjectBuilder({
+    List<double>? LON_LAT_DEG,
+    List<double>? lonLatDeg,
+  })
+      : _LON_LAT_DEG = lonLatDeg ?? LON_LAT_DEG;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? LON_LAT_DEGOffset = _LON_LAT_DEG == null ? null
+        : fbBuilder.writeListFloat64(_LON_LAT_DEG!);
+    fbBuilder.startTable(1);
+    fbBuilder.addOffset(0, LON_LAT_DEGOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Ground Imagery
 class GDI {
   GDI._(this._bc, this._bcOffset);
@@ -116,10 +563,50 @@ class GDI {
   List<String>? get KEYWORDS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 40);
   ///  Notes
   String? get NOTES => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 42);
+  ///  Addresses that serve this imagery. Absent means no stream is stated.
+  List<GDIStream>? get STREAMS => const fb.ListReader<GDIStream>(GDIStream.reader).vTableGetNullable(_bc, _bcOffset, 44);
+  ///  URL of a small preview or thumbnail image.
+  String? get PREVIEW_URL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 46);
+  String? get previewUrl => PREVIEW_URL;
+  ///  Geodetic bounding box of the imagery. Absent means not stated, never
+  ///  global and never 0, 0.
+  GDIBoundingBox? get BOUNDS => GDIBoundingBox.reader.vTableGetNullable(_bc, _bcOffset, 48);
+  ///  Outline of the imaged area, one entry per ring. Absent means not stated.
+  List<GDIRing>? get FOOTPRINT => const fb.ListReader<GDIRing>(GDIRing.reader).vTableGetNullable(_bc, _bcOffset, 50);
+  ///  Start of the validity interval stated by the upstream provider (ISO 8601
+  ///  UTC). Absent means not stated; never derived from IMAGE_TIME.
+  String? get VALID_FROM => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 52);
+  String? get validFrom => VALID_FROM;
+  ///  End of the validity interval stated by the upstream provider (ISO 8601
+  ///  UTC). Absent means not stated; never derived from IMAGE_TIME.
+  String? get VALID_UNTIL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 54);
+  String? get validUntil => VALID_UNTIL;
+  ///  Stable identifier of the imagery provider.
+  String? get PROVIDER_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 56);
+  String? get providerId => PROVIDER_ID;
+  ///  Display name of the imagery provider.
+  String? get PROVIDER_NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 58);
+  String? get providerName => PROVIDER_NAME;
+  ///  Sensing modality.
+  gdiModality get MODALITY => gdiModality.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 60, 0));
+  ///  Attribution text the provider requires, verbatim.
+  String? get ATTRIBUTION => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 62);
+  ///  Licence name or SPDX identifier as the provider states it. Absent means
+  ///  unknown terms, never public domain.
+  String? get LICENSE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 64);
+  ///  URL of the licence text or terms of use.
+  String? get LICENSE_URL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 66);
+  String? get licenseUrl => LICENSE_URL;
+  ///  Cloud cover, percent, 0 to 100. 0 means cloud-free; NaN means not stated.
+  double get CLOUD_COVER_PCT => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 68, double.nan);
+  double get cloudCoverPct => CLOUD_COVER_PCT;
+  ///  Ground sample distance, metres. NaN means not stated.
+  double get GROUND_SAMPLE_DISTANCE_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 70, double.nan);
+  double get groundSampleDistanceM => GROUND_SAMPLE_DISTANCE_M;
 
   @override
   String toString() {
-    return 'GDI{ID: ${ID}, idSensor: ${idSensor}, origSensorId: ${origSensorId}, imageTime: ${imageTime}, FILENAME: ${FILENAME}, FORMAT: ${FORMAT}, FILESIZE: ${FILESIZE}, checksumValue: ${checksumValue}, regionGeoJson: ${regionGeoJson}, regionText: ${regionText}, REGION: ${REGION}, regionType: ${regionType}, regionNdims: ${regionNdims}, regionSrid: ${regionSrid}, subjectId: ${subjectId}, NAME: ${NAME}, transactionId: ${transactionId}, TAGS: ${TAGS}, KEYWORDS: ${KEYWORDS}, NOTES: ${NOTES}}';
+    return 'GDI{ID: ${ID}, idSensor: ${idSensor}, origSensorId: ${origSensorId}, imageTime: ${imageTime}, FILENAME: ${FILENAME}, FORMAT: ${FORMAT}, FILESIZE: ${FILESIZE}, checksumValue: ${checksumValue}, regionGeoJson: ${regionGeoJson}, regionText: ${regionText}, REGION: ${REGION}, regionType: ${regionType}, regionNdims: ${regionNdims}, regionSrid: ${regionSrid}, subjectId: ${subjectId}, NAME: ${NAME}, transactionId: ${transactionId}, TAGS: ${TAGS}, KEYWORDS: ${KEYWORDS}, NOTES: ${NOTES}, STREAMS: ${STREAMS}, previewUrl: ${previewUrl}, BOUNDS: ${BOUNDS}, FOOTPRINT: ${FOOTPRINT}, validFrom: ${validFrom}, validUntil: ${validUntil}, providerId: ${providerId}, providerName: ${providerName}, MODALITY: ${MODALITY}, ATTRIBUTION: ${ATTRIBUTION}, LICENSE: ${LICENSE}, licenseUrl: ${licenseUrl}, cloudCoverPct: ${cloudCoverPct}, groundSampleDistanceM: ${groundSampleDistanceM}}';
   }
 }
 
@@ -137,7 +624,7 @@ class GDIBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(20);
+    fbBuilder.startTable(34);
   }
 
   int addIdOffset(int? offset) {
@@ -220,6 +707,62 @@ class GDIBuilder {
     fbBuilder.addOffset(19, offset);
     return fbBuilder.offset;
   }
+  int addStreamsOffset(int? offset) {
+    fbBuilder.addOffset(20, offset);
+    return fbBuilder.offset;
+  }
+  int addPreviewUrlOffset(int? offset) {
+    fbBuilder.addOffset(21, offset);
+    return fbBuilder.offset;
+  }
+  int addBoundsOffset(int? offset) {
+    fbBuilder.addOffset(22, offset);
+    return fbBuilder.offset;
+  }
+  int addFootprintOffset(int? offset) {
+    fbBuilder.addOffset(23, offset);
+    return fbBuilder.offset;
+  }
+  int addValidFromOffset(int? offset) {
+    fbBuilder.addOffset(24, offset);
+    return fbBuilder.offset;
+  }
+  int addValidUntilOffset(int? offset) {
+    fbBuilder.addOffset(25, offset);
+    return fbBuilder.offset;
+  }
+  int addProviderIdOffset(int? offset) {
+    fbBuilder.addOffset(26, offset);
+    return fbBuilder.offset;
+  }
+  int addProviderNameOffset(int? offset) {
+    fbBuilder.addOffset(27, offset);
+    return fbBuilder.offset;
+  }
+  int addModality(gdiModality? MODALITY) {
+    fbBuilder.addInt8(28, MODALITY?.value);
+    return fbBuilder.offset;
+  }
+  int addAttributionOffset(int? offset) {
+    fbBuilder.addOffset(29, offset);
+    return fbBuilder.offset;
+  }
+  int addLicenseOffset(int? offset) {
+    fbBuilder.addOffset(30, offset);
+    return fbBuilder.offset;
+  }
+  int addLicenseUrlOffset(int? offset) {
+    fbBuilder.addOffset(31, offset);
+    return fbBuilder.offset;
+  }
+  int addCloudCoverPct(double? CLOUD_COVER_PCT) {
+    fbBuilder.addFloat64(32, CLOUD_COVER_PCT);
+    return fbBuilder.offset;
+  }
+  int addGroundSampleDistanceM(double? GROUND_SAMPLE_DISTANCE_M) {
+    fbBuilder.addFloat64(33, GROUND_SAMPLE_DISTANCE_M);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -247,6 +790,20 @@ class GDIObjectBuilder extends fb.ObjectBuilder {
   final List<String>? _TAGS;
   final List<String>? _KEYWORDS;
   final String? _NOTES;
+  final List<GDIStreamObjectBuilder>? _STREAMS;
+  final String? _PREVIEW_URL;
+  final GDIBoundingBoxObjectBuilder? _BOUNDS;
+  final List<GDIRingObjectBuilder>? _FOOTPRINT;
+  final String? _VALID_FROM;
+  final String? _VALID_UNTIL;
+  final String? _PROVIDER_ID;
+  final String? _PROVIDER_NAME;
+  final gdiModality? _MODALITY;
+  final String? _ATTRIBUTION;
+  final String? _LICENSE;
+  final String? _LICENSE_URL;
+  final double? _CLOUD_COVER_PCT;
+  final double? _GROUND_SAMPLE_DISTANCE_M;
 
   GDIObjectBuilder({
     String? ID,
@@ -280,6 +837,28 @@ class GDIObjectBuilder extends fb.ObjectBuilder {
     List<String>? TAGS,
     List<String>? KEYWORDS,
     String? NOTES,
+    List<GDIStreamObjectBuilder>? STREAMS,
+    String? PREVIEW_URL,
+    String? previewUrl,
+    GDIBoundingBoxObjectBuilder? BOUNDS,
+    List<GDIRingObjectBuilder>? FOOTPRINT,
+    String? VALID_FROM,
+    String? validFrom,
+    String? VALID_UNTIL,
+    String? validUntil,
+    String? PROVIDER_ID,
+    String? providerId,
+    String? PROVIDER_NAME,
+    String? providerName,
+    gdiModality? MODALITY,
+    String? ATTRIBUTION,
+    String? LICENSE,
+    String? LICENSE_URL,
+    String? licenseUrl,
+    double? CLOUD_COVER_PCT,
+    double? cloudCoverPct,
+    double? GROUND_SAMPLE_DISTANCE_M,
+    double? groundSampleDistanceM,
   })
       : _ID = ID,
         _ID_SENSOR = idSensor ?? ID_SENSOR,
@@ -300,7 +879,21 @@ class GDIObjectBuilder extends fb.ObjectBuilder {
         _TRANSACTION_ID = transactionId ?? TRANSACTION_ID,
         _TAGS = TAGS,
         _KEYWORDS = KEYWORDS,
-        _NOTES = NOTES;
+        _NOTES = NOTES,
+        _STREAMS = STREAMS,
+        _PREVIEW_URL = previewUrl ?? PREVIEW_URL,
+        _BOUNDS = BOUNDS,
+        _FOOTPRINT = FOOTPRINT,
+        _VALID_FROM = validFrom ?? VALID_FROM,
+        _VALID_UNTIL = validUntil ?? VALID_UNTIL,
+        _PROVIDER_ID = providerId ?? PROVIDER_ID,
+        _PROVIDER_NAME = providerName ?? PROVIDER_NAME,
+        _MODALITY = MODALITY,
+        _ATTRIBUTION = ATTRIBUTION,
+        _LICENSE = LICENSE,
+        _LICENSE_URL = licenseUrl ?? LICENSE_URL,
+        _CLOUD_COVER_PCT = cloudCoverPct ?? CLOUD_COVER_PCT,
+        _GROUND_SAMPLE_DISTANCE_M = groundSampleDistanceM ?? GROUND_SAMPLE_DISTANCE_M;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -337,7 +930,28 @@ class GDIObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_KEYWORDS!.map(fbBuilder.writeString).toList());
     final int? NOTESOffset = _NOTES == null ? null
         : fbBuilder.writeString(_NOTES!);
-    fbBuilder.startTable(20);
+    final int? STREAMSOffset = _STREAMS == null ? null
+        : fbBuilder.writeList(_STREAMS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? PREVIEW_URLOffset = _PREVIEW_URL == null ? null
+        : fbBuilder.writeString(_PREVIEW_URL!);
+    final int? BOUNDSOffset = _BOUNDS?.getOrCreateOffset(fbBuilder);
+    final int? FOOTPRINTOffset = _FOOTPRINT == null ? null
+        : fbBuilder.writeList(_FOOTPRINT!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? VALID_FROMOffset = _VALID_FROM == null ? null
+        : fbBuilder.writeString(_VALID_FROM!);
+    final int? VALID_UNTILOffset = _VALID_UNTIL == null ? null
+        : fbBuilder.writeString(_VALID_UNTIL!);
+    final int? PROVIDER_IDOffset = _PROVIDER_ID == null ? null
+        : fbBuilder.writeString(_PROVIDER_ID!);
+    final int? PROVIDER_NAMEOffset = _PROVIDER_NAME == null ? null
+        : fbBuilder.writeString(_PROVIDER_NAME!);
+    final int? ATTRIBUTIONOffset = _ATTRIBUTION == null ? null
+        : fbBuilder.writeString(_ATTRIBUTION!);
+    final int? LICENSEOffset = _LICENSE == null ? null
+        : fbBuilder.writeString(_LICENSE!);
+    final int? LICENSE_URLOffset = _LICENSE_URL == null ? null
+        : fbBuilder.writeString(_LICENSE_URL!);
+    fbBuilder.startTable(34);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, ID_SENSOROffset);
     fbBuilder.addOffset(2, ORIG_SENSOR_IDOffset);
@@ -358,6 +972,20 @@ class GDIObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(17, TAGSOffset);
     fbBuilder.addOffset(18, KEYWORDSOffset);
     fbBuilder.addOffset(19, NOTESOffset);
+    fbBuilder.addOffset(20, STREAMSOffset);
+    fbBuilder.addOffset(21, PREVIEW_URLOffset);
+    fbBuilder.addOffset(22, BOUNDSOffset);
+    fbBuilder.addOffset(23, FOOTPRINTOffset);
+    fbBuilder.addOffset(24, VALID_FROMOffset);
+    fbBuilder.addOffset(25, VALID_UNTILOffset);
+    fbBuilder.addOffset(26, PROVIDER_IDOffset);
+    fbBuilder.addOffset(27, PROVIDER_NAMEOffset);
+    fbBuilder.addInt8(28, _MODALITY?.value);
+    fbBuilder.addOffset(29, ATTRIBUTIONOffset);
+    fbBuilder.addOffset(30, LICENSEOffset);
+    fbBuilder.addOffset(31, LICENSE_URLOffset);
+    fbBuilder.addFloat64(32, _CLOUD_COVER_PCT);
+    fbBuilder.addFloat64(33, _GROUND_SAMPLE_DISTANCE_M);
     return fbBuilder.endTable();
   }
 

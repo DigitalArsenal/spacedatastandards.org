@@ -287,6 +287,190 @@ class GDI : Table() {
         }
     val notesAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(42, 1)
     fun notesInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 42, 1)
+    /**
+     * Addresses that serve this imagery. Absent means no stream is stated.
+     */
+    fun streams(j: Int) : GDIStream? = streams(GDIStream(), j)
+    fun streams(obj: GDIStream, j: Int) : GDIStream? {
+        val o = __offset(44)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val streamsLength : Int
+        get() {
+            val o = __offset(44); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * URL of a small preview or thumbnail image.
+     */
+    val previewUrl : String?
+        get() {
+            val o = __offset(46)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val previewUrlAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(46, 1)
+    fun previewUrlInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 46, 1)
+    /**
+     * Geodetic bounding box of the imagery. Absent means not stated, never
+     * global and never 0, 0.
+     */
+    val bounds : GDIBoundingBox? get() = bounds(GDIBoundingBox())
+    fun bounds(obj: GDIBoundingBox) : GDIBoundingBox? {
+        val o = __offset(48)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
+    /**
+     * Outline of the imaged area, one entry per ring. Absent means not stated.
+     */
+    fun footprint(j: Int) : GDIRing? = footprint(GDIRing(), j)
+    fun footprint(obj: GDIRing, j: Int) : GDIRing? {
+        val o = __offset(50)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val footprintLength : Int
+        get() {
+            val o = __offset(50); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * Start of the validity interval stated by the upstream provider (ISO 8601
+     * UTC). Absent means not stated; never derived from IMAGE_TIME.
+     */
+    val validFrom : String?
+        get() {
+            val o = __offset(52)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val validFromAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(52, 1)
+    fun validFromInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 52, 1)
+    /**
+     * End of the validity interval stated by the upstream provider (ISO 8601
+     * UTC). Absent means not stated; never derived from IMAGE_TIME.
+     */
+    val validUntil : String?
+        get() {
+            val o = __offset(54)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val validUntilAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(54, 1)
+    fun validUntilInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 54, 1)
+    /**
+     * Stable identifier of the imagery provider.
+     */
+    val providerId : String?
+        get() {
+            val o = __offset(56)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val providerIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(56, 1)
+    fun providerIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 56, 1)
+    /**
+     * Display name of the imagery provider.
+     */
+    val providerName : String?
+        get() {
+            val o = __offset(58)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val providerNameAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(58, 1)
+    fun providerNameInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 58, 1)
+    /**
+     * Sensing modality.
+     */
+    val modality : Byte
+        get() {
+            val o = __offset(60)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Attribution text the provider requires, verbatim.
+     */
+    val attribution : String?
+        get() {
+            val o = __offset(62)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val attributionAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(62, 1)
+    fun attributionInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 62, 1)
+    /**
+     * Licence name or SPDX identifier as the provider states it. Absent means
+     * unknown terms, never public domain.
+     */
+    val license : String?
+        get() {
+            val o = __offset(64)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val licenseAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(64, 1)
+    fun licenseInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 64, 1)
+    /**
+     * URL of the licence text or terms of use.
+     */
+    val licenseUrl : String?
+        get() {
+            val o = __offset(66)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val licenseUrlAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(66, 1)
+    fun licenseUrlInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 66, 1)
+    /**
+     * Cloud cover, percent, 0 to 100. 0 means cloud-free; NaN means not stated.
+     */
+    val cloudCoverPct : Double
+        get() {
+            val o = __offset(68)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Ground sample distance, metres. NaN means not stated.
+     */
+    val groundSampleDistanceM : Double
+        get() {
+            val o = __offset(70)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsGDI(_bb: ByteBuffer): GDI = getRootAsGDI(_bb, GDI())
@@ -295,9 +479,22 @@ class GDI : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun GDIBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$GDI")
-        fun createGDI(builder: FlatBufferBuilder, idOffset: Int, idSensorOffset: Int, origSensorIdOffset: Int, imageTimeOffset: Int, filenameOffset: Int, format: Byte, filesize: Long, checksumValueOffset: Int, regionGeoJsonOffset: Int, regionTextOffset: Int, regionOffset: Int, regionTypeOffset: Int, regionNdims: UByte, regionSrid: UShort, subjectIdOffset: Int, nameOffset: Int, transactionIdOffset: Int, tagsOffset: Int, keywordsOffset: Int, notesOffset: Int) : Int {
-            builder.startTable(20)
+        fun createGDI(builder: FlatBufferBuilder, idOffset: Int, idSensorOffset: Int, origSensorIdOffset: Int, imageTimeOffset: Int, filenameOffset: Int, format: Byte, filesize: Long, checksumValueOffset: Int, regionGeoJsonOffset: Int, regionTextOffset: Int, regionOffset: Int, regionTypeOffset: Int, regionNdims: UByte, regionSrid: UShort, subjectIdOffset: Int, nameOffset: Int, transactionIdOffset: Int, tagsOffset: Int, keywordsOffset: Int, notesOffset: Int, streamsOffset: Int, previewUrlOffset: Int, boundsOffset: Int, footprintOffset: Int, validFromOffset: Int, validUntilOffset: Int, providerIdOffset: Int, providerNameOffset: Int, modality: Byte, attributionOffset: Int, licenseOffset: Int, licenseUrlOffset: Int, cloudCoverPct: Double, groundSampleDistanceM: Double) : Int {
+            builder.startTable(34)
+            addGROUNDSAMPLEDISTANCEM(builder, groundSampleDistanceM)
+            addCLOUDCOVERPCT(builder, cloudCoverPct)
             addFILESIZE(builder, filesize)
+            addLICENSEURL(builder, licenseUrlOffset)
+            addLICENSE(builder, licenseOffset)
+            addATTRIBUTION(builder, attributionOffset)
+            addPROVIDERNAME(builder, providerNameOffset)
+            addPROVIDERID(builder, providerIdOffset)
+            addVALIDUNTIL(builder, validUntilOffset)
+            addVALIDFROM(builder, validFromOffset)
+            addFOOTPRINT(builder, footprintOffset)
+            addBOUNDS(builder, boundsOffset)
+            addPREVIEWURL(builder, previewUrlOffset)
+            addSTREAMS(builder, streamsOffset)
             addNOTES(builder, notesOffset)
             addKEYWORDS(builder, keywordsOffset)
             addTAGS(builder, tagsOffset)
@@ -315,11 +512,12 @@ class GDI : Table() {
             addIDSENSOR(builder, idSensorOffset)
             addID(builder, idOffset)
             addREGIONSRID(builder, regionSrid)
+            addMODALITY(builder, modality)
             addREGIONNDIMS(builder, regionNdims)
             addFORMAT(builder, format)
             return endGDI(builder)
         }
-        fun startGDI(builder: FlatBufferBuilder) = builder.startTable(20)
+        fun startGDI(builder: FlatBufferBuilder) = builder.startTable(34)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addIDSENSOR(builder: FlatBufferBuilder, idSensor: Int) = builder.addOffset(1, idSensor, 0)
         fun addORIGSENSORID(builder: FlatBufferBuilder, origSensorId: Int) = builder.addOffset(2, origSensorId, 0)
@@ -356,6 +554,36 @@ class GDI : Table() {
         }
         fun startKeywordsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun addNOTES(builder: FlatBufferBuilder, notes: Int) = builder.addOffset(19, notes, 0)
+        fun addSTREAMS(builder: FlatBufferBuilder, streams: Int) = builder.addOffset(20, streams, 0)
+        fun createStreamsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startStreamsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addPREVIEWURL(builder: FlatBufferBuilder, previewUrl: Int) = builder.addOffset(21, previewUrl, 0)
+        fun addBOUNDS(builder: FlatBufferBuilder, bounds: Int) = builder.addOffset(22, bounds, 0)
+        fun addFOOTPRINT(builder: FlatBufferBuilder, footprint: Int) = builder.addOffset(23, footprint, 0)
+        fun createFootprintVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startFootprintVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addVALIDFROM(builder: FlatBufferBuilder, validFrom: Int) = builder.addOffset(24, validFrom, 0)
+        fun addVALIDUNTIL(builder: FlatBufferBuilder, validUntil: Int) = builder.addOffset(25, validUntil, 0)
+        fun addPROVIDERID(builder: FlatBufferBuilder, providerId: Int) = builder.addOffset(26, providerId, 0)
+        fun addPROVIDERNAME(builder: FlatBufferBuilder, providerName: Int) = builder.addOffset(27, providerName, 0)
+        fun addMODALITY(builder: FlatBufferBuilder, modality: Byte) = builder.addByte(28, modality, 0)
+        fun addATTRIBUTION(builder: FlatBufferBuilder, attribution: Int) = builder.addOffset(29, attribution, 0)
+        fun addLICENSE(builder: FlatBufferBuilder, license: Int) = builder.addOffset(30, license, 0)
+        fun addLICENSEURL(builder: FlatBufferBuilder, licenseUrl: Int) = builder.addOffset(31, licenseUrl, 0)
+        fun addCLOUDCOVERPCT(builder: FlatBufferBuilder, cloudCoverPct: Double) = builder.addDouble(32, cloudCoverPct, Double.NaN)
+        fun addGROUNDSAMPLEDISTANCEM(builder: FlatBufferBuilder, groundSampleDistanceM: Double) = builder.addDouble(33, groundSampleDistanceM, Double.NaN)
         fun endGDI(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

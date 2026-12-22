@@ -228303,6 +228303,244 @@
                         }
                     }
                 },
+                "gdiModality": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "OPTICAL",
+                        "SAR",
+                        "INFRARED",
+                        "MULTISPECTRAL",
+                        "HYPERSPECTRAL",
+                        "OTHER"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0,
+                            "description": "Modality not stated."
+                        },
+                        "OPTICAL": {
+                            "value": 1,
+                            "description": "Visible-light imagery, panchromatic or true colour."
+                        },
+                        "SAR": {
+                            "value": 2,
+                            "description": "Synthetic aperture radar."
+                        },
+                        "INFRARED": {
+                            "value": 3,
+                            "description": "Infrared imagery, including thermal."
+                        },
+                        "MULTISPECTRAL": {
+                            "value": 4,
+                            "description": "Several discrete spectral bands."
+                        },
+                        "HYPERSPECTRAL": {
+                            "value": 5,
+                            "description": "Many narrow contiguous spectral bands."
+                        },
+                        "OTHER": {
+                            "value": 6,
+                            "description": "A stated modality that no other member names."
+                        }
+                    }
+                },
+                "gdiStreamProtocol": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "XYZ",
+                        "TMS",
+                        "WMTS",
+                        "WMS",
+                        "ARCGIS_MAPSERVER",
+                        "ARCGIS_IMAGESERVER",
+                        "COG",
+                        "SINGLE_IMAGE"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0,
+                            "description": "Protocol not stated. A client must not guess it from the URL."
+                        },
+                        "XYZ": {
+                            "value": 1,
+                            "description": "XYZ tile template; rows count south from the north edge."
+                        },
+                        "TMS": {
+                            "value": 2,
+                            "description": "Tile Map Service; rows count north from the south edge."
+                        },
+                        "WMTS": {
+                            "value": 3,
+                            "description": "OGC Web Map Tile Service."
+                        },
+                        "WMS": {
+                            "value": 4,
+                            "description": "OGC Web Map Service."
+                        },
+                        "ARCGIS_MAPSERVER": {
+                            "value": 5,
+                            "description": "ArcGIS REST MapServer."
+                        },
+                        "ARCGIS_IMAGESERVER": {
+                            "value": 6,
+                            "description": "ArcGIS REST ImageServer."
+                        },
+                        "COG": {
+                            "value": 7,
+                            "description": "Cloud Optimized GeoTIFF read by HTTP range requests."
+                        },
+                        "SINGLE_IMAGE": {
+                            "value": 8,
+                            "description": "One whole image at the URL, not tiled."
+                        }
+                    }
+                },
+                "GDIStream": {
+                    "type": "object",
+                    "description": "One address that serves the imagery, and how to request it.",
+                    "properties": {
+                        "URL": {
+                            "type": "string",
+                            "description": "Service endpoint, tile URL template or file URL, as the protocol requires.",
+                            "x-flatbuffer-type": "string",
+                            "x-flatbuffer-required": true
+                        },
+                        "PROTOCOL": {
+                            "$ref": "#/definitions/gdiStreamProtocol",
+                            "description": "Protocol spoken at URL.",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0,
+                                    "description": "Protocol not stated. A client must not guess it from the URL."
+                                },
+                                "XYZ": {
+                                    "value": 1,
+                                    "description": "XYZ tile template; rows count south from the north edge."
+                                },
+                                "TMS": {
+                                    "value": 2,
+                                    "description": "Tile Map Service; rows count north from the south edge."
+                                },
+                                "WMTS": {
+                                    "value": 3,
+                                    "description": "OGC Web Map Tile Service."
+                                },
+                                "WMS": {
+                                    "value": 4,
+                                    "description": "OGC Web Map Service."
+                                },
+                                "ARCGIS_MAPSERVER": {
+                                    "value": 5,
+                                    "description": "ArcGIS REST MapServer."
+                                },
+                                "ARCGIS_IMAGESERVER": {
+                                    "value": 6,
+                                    "description": "ArcGIS REST ImageServer."
+                                },
+                                "COG": {
+                                    "value": 7,
+                                    "description": "Cloud Optimized GeoTIFF read by HTTP range requests."
+                                },
+                                "SINGLE_IMAGE": {
+                                    "value": 8,
+                                    "description": "One whole image at the URL, not tiled."
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSPECIFIED"
+                        },
+                        "TILE_MATRIX_SET": {
+                            "type": "string",
+                            "description": "Tile matrix set identifier, verbatim from the service, e.g.\nGoogleMapsCompatible. Absent means not stated.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "LAYER": {
+                            "type": "string",
+                            "description": "Layer identifier, verbatim from the service. Absent means not stated.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "MEDIA_TYPE": {
+                            "type": "string",
+                            "description": "Media type of the served images, e.g. image/png. Absent means not stated.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "MIN_ZOOM": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 255,
+                            "description": "Lowest zoom level served. 0 is a real level; 255 means not stated.",
+                            "x-flatbuffer-type": "uint8",
+                            "x-flatbuffer-default": "255"
+                        },
+                        "MAX_ZOOM": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 255,
+                            "description": "Highest zoom level served. 0 is a real level; 255 means not stated.",
+                            "x-flatbuffer-type": "uint8",
+                            "x-flatbuffer-default": "255"
+                        }
+                    },
+                    "required": [
+                        "URL"
+                    ],
+                    "additionalProperties": false
+                },
+                "GDIBoundingBox": {
+                    "type": "object",
+                    "description": "Geodetic bounding box, WGS-84 degrees. A box that is present states all\nfour edges; when the extent is unknown, the whole table is absent.",
+                    "properties": {
+                        "WEST_DEG": {
+                            "type": "number",
+                            "description": "West edge longitude, WGS-84 degrees east, -180 to 180. WEST_DEG greater\nthan EAST_DEG means the box crosses the antimeridian.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "SOUTH_DEG": {
+                            "type": "number",
+                            "description": "South edge geodetic latitude, WGS-84 degrees north, -90 to 90.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "EAST_DEG": {
+                            "type": "number",
+                            "description": "East edge longitude, WGS-84 degrees east, -180 to 180. Less than WEST_DEG\nwhen the box crosses the antimeridian.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "NORTH_DEG": {
+                            "type": "number",
+                            "description": "North edge geodetic latitude, WGS-84 degrees north, -90 to 90.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "GLOBAL": {
+                            "type": "boolean",
+                            "description": "True when the imagery is stated to cover the whole globe. Never set\nbecause the extent is unknown.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "GDIRing": {
+                    "type": "object",
+                    "description": "One closed outline of the imaged area. The record does not mark holes.",
+                    "properties": {
+                        "LON_LAT_DEG": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Vertices as consecutive longitude, latitude pairs, WGS-84 degrees east\nand north. The length is even. The last vertex joins the first.",
+                            "x-flatbuffer-type": "[double]"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "GDI": {
                     "type": "object",
                     "description": "Ground Imagery",
@@ -228445,6 +228683,116 @@
                             "type": "string",
                             "description": "Notes",
                             "x-flatbuffer-type": "string"
+                        },
+                        "STREAMS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/GDIStream"
+                            },
+                            "description": "Addresses that serve this imagery. Absent means no stream is stated.",
+                            "x-flatbuffer-type": "[GDIStream]"
+                        },
+                        "PREVIEW_URL": {
+                            "type": "string",
+                            "description": "URL of a small preview or thumbnail image.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "BOUNDS": {
+                            "$ref": "#/definitions/GDIBoundingBox",
+                            "description": "Geodetic bounding box of the imagery. Absent means not stated, never\nglobal and never 0, 0.",
+                            "x-flatbuffer-type": "GDIBoundingBox"
+                        },
+                        "FOOTPRINT": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/GDIRing"
+                            },
+                            "description": "Outline of the imaged area, one entry per ring. Absent means not stated.",
+                            "x-flatbuffer-type": "[GDIRing]"
+                        },
+                        "VALID_FROM": {
+                            "type": "string",
+                            "description": "Start of the validity interval stated by the upstream provider (ISO 8601\nUTC). Absent means not stated; never derived from IMAGE_TIME.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "VALID_UNTIL": {
+                            "type": "string",
+                            "description": "End of the validity interval stated by the upstream provider (ISO 8601\nUTC). Absent means not stated; never derived from IMAGE_TIME.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "PROVIDER_ID": {
+                            "type": "string",
+                            "description": "Stable identifier of the imagery provider.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "PROVIDER_NAME": {
+                            "type": "string",
+                            "description": "Display name of the imagery provider.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "MODALITY": {
+                            "$ref": "#/definitions/gdiModality",
+                            "description": "Sensing modality.",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0,
+                                    "description": "Modality not stated."
+                                },
+                                "OPTICAL": {
+                                    "value": 1,
+                                    "description": "Visible-light imagery, panchromatic or true colour."
+                                },
+                                "SAR": {
+                                    "value": 2,
+                                    "description": "Synthetic aperture radar."
+                                },
+                                "INFRARED": {
+                                    "value": 3,
+                                    "description": "Infrared imagery, including thermal."
+                                },
+                                "MULTISPECTRAL": {
+                                    "value": 4,
+                                    "description": "Several discrete spectral bands."
+                                },
+                                "HYPERSPECTRAL": {
+                                    "value": 5,
+                                    "description": "Many narrow contiguous spectral bands."
+                                },
+                                "OTHER": {
+                                    "value": 6,
+                                    "description": "A stated modality that no other member names."
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSPECIFIED"
+                        },
+                        "ATTRIBUTION": {
+                            "type": "string",
+                            "description": "Attribution text the provider requires, verbatim.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "LICENSE": {
+                            "type": "string",
+                            "description": "Licence name or SPDX identifier as the provider states it. Absent means\nunknown terms, never public domain.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "LICENSE_URL": {
+                            "type": "string",
+                            "description": "URL of the licence text or terms of use.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "CLOUD_COVER_PCT": {
+                            "type": "number",
+                            "description": "Cloud cover, percent, 0 to 100. 0 means cloud-free; NaN means not stated.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "GROUND_SAMPLE_DISTANCE_M": {
+                            "type": "number",
+                            "description": "Ground sample distance, metres. NaN means not stated.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
                         }
                     },
                     "additionalProperties": false
@@ -524894,6 +525242,104 @@
                         }
                     }
                 },
+                "gdiModality": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "OPTICAL",
+                        "SAR",
+                        "INFRARED",
+                        "MULTISPECTRAL",
+                        "HYPERSPECTRAL",
+                        "OTHER"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0,
+                            "description": "Modality not stated."
+                        },
+                        "OPTICAL": {
+                            "value": 1,
+                            "description": "Visible-light imagery, panchromatic or true colour."
+                        },
+                        "SAR": {
+                            "value": 2,
+                            "description": "Synthetic aperture radar."
+                        },
+                        "INFRARED": {
+                            "value": 3,
+                            "description": "Infrared imagery, including thermal."
+                        },
+                        "MULTISPECTRAL": {
+                            "value": 4,
+                            "description": "Several discrete spectral bands."
+                        },
+                        "HYPERSPECTRAL": {
+                            "value": 5,
+                            "description": "Many narrow contiguous spectral bands."
+                        },
+                        "OTHER": {
+                            "value": 6,
+                            "description": "A stated modality that no other member names."
+                        }
+                    }
+                },
+                "gdiStreamProtocol": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "XYZ",
+                        "TMS",
+                        "WMTS",
+                        "WMS",
+                        "ARCGIS_MAPSERVER",
+                        "ARCGIS_IMAGESERVER",
+                        "COG",
+                        "SINGLE_IMAGE"
+                    ],
+                    "x-flatbuffer-type": "enum",
+                    "x-flatbuffer-enum-type": "byte",
+                    "x-flatbuffer-enum-values": {
+                        "UNSPECIFIED": {
+                            "value": 0,
+                            "description": "Protocol not stated. A client must not guess it from the URL."
+                        },
+                        "XYZ": {
+                            "value": 1,
+                            "description": "XYZ tile template; rows count south from the north edge."
+                        },
+                        "TMS": {
+                            "value": 2,
+                            "description": "Tile Map Service; rows count north from the south edge."
+                        },
+                        "WMTS": {
+                            "value": 3,
+                            "description": "OGC Web Map Tile Service."
+                        },
+                        "WMS": {
+                            "value": 4,
+                            "description": "OGC Web Map Service."
+                        },
+                        "ARCGIS_MAPSERVER": {
+                            "value": 5,
+                            "description": "ArcGIS REST MapServer."
+                        },
+                        "ARCGIS_IMAGESERVER": {
+                            "value": 6,
+                            "description": "ArcGIS REST ImageServer."
+                        },
+                        "COG": {
+                            "value": 7,
+                            "description": "Cloud Optimized GeoTIFF read by HTTP range requests."
+                        },
+                        "SINGLE_IMAGE": {
+                            "value": 8,
+                            "description": "One whole image at the URL, not tiled."
+                        }
+                    }
+                },
                 "gelTechniqueClass": {
                     "type": "string",
                     "enum": [
@@ -620910,6 +621356,146 @@
                     ],
                     "additionalProperties": false
                 },
+                "GDIStream": {
+                    "type": "object",
+                    "description": "One address that serves the imagery, and how to request it.",
+                    "properties": {
+                        "URL": {
+                            "type": "string",
+                            "description": "Service endpoint, tile URL template or file URL, as the protocol requires.",
+                            "x-flatbuffer-type": "string",
+                            "x-flatbuffer-required": true
+                        },
+                        "PROTOCOL": {
+                            "$ref": "#/definitions/gdiStreamProtocol",
+                            "description": "Protocol spoken at URL.",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0,
+                                    "description": "Protocol not stated. A client must not guess it from the URL."
+                                },
+                                "XYZ": {
+                                    "value": 1,
+                                    "description": "XYZ tile template; rows count south from the north edge."
+                                },
+                                "TMS": {
+                                    "value": 2,
+                                    "description": "Tile Map Service; rows count north from the south edge."
+                                },
+                                "WMTS": {
+                                    "value": 3,
+                                    "description": "OGC Web Map Tile Service."
+                                },
+                                "WMS": {
+                                    "value": 4,
+                                    "description": "OGC Web Map Service."
+                                },
+                                "ARCGIS_MAPSERVER": {
+                                    "value": 5,
+                                    "description": "ArcGIS REST MapServer."
+                                },
+                                "ARCGIS_IMAGESERVER": {
+                                    "value": 6,
+                                    "description": "ArcGIS REST ImageServer."
+                                },
+                                "COG": {
+                                    "value": 7,
+                                    "description": "Cloud Optimized GeoTIFF read by HTTP range requests."
+                                },
+                                "SINGLE_IMAGE": {
+                                    "value": 8,
+                                    "description": "One whole image at the URL, not tiled."
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSPECIFIED"
+                        },
+                        "TILE_MATRIX_SET": {
+                            "type": "string",
+                            "description": "Tile matrix set identifier, verbatim from the service, e.g.\nGoogleMapsCompatible. Absent means not stated.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "LAYER": {
+                            "type": "string",
+                            "description": "Layer identifier, verbatim from the service. Absent means not stated.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "MEDIA_TYPE": {
+                            "type": "string",
+                            "description": "Media type of the served images, e.g. image/png. Absent means not stated.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "MIN_ZOOM": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 255,
+                            "description": "Lowest zoom level served. 0 is a real level; 255 means not stated.",
+                            "x-flatbuffer-type": "uint8",
+                            "x-flatbuffer-default": "255"
+                        },
+                        "MAX_ZOOM": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 255,
+                            "description": "Highest zoom level served. 0 is a real level; 255 means not stated.",
+                            "x-flatbuffer-type": "uint8",
+                            "x-flatbuffer-default": "255"
+                        }
+                    },
+                    "required": [
+                        "URL"
+                    ],
+                    "additionalProperties": false
+                },
+                "GDIBoundingBox": {
+                    "type": "object",
+                    "description": "Geodetic bounding box, WGS-84 degrees. A box that is present states all\nfour edges; when the extent is unknown, the whole table is absent.",
+                    "properties": {
+                        "WEST_DEG": {
+                            "type": "number",
+                            "description": "West edge longitude, WGS-84 degrees east, -180 to 180. WEST_DEG greater\nthan EAST_DEG means the box crosses the antimeridian.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "SOUTH_DEG": {
+                            "type": "number",
+                            "description": "South edge geodetic latitude, WGS-84 degrees north, -90 to 90.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "EAST_DEG": {
+                            "type": "number",
+                            "description": "East edge longitude, WGS-84 degrees east, -180 to 180. Less than WEST_DEG\nwhen the box crosses the antimeridian.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "NORTH_DEG": {
+                            "type": "number",
+                            "description": "North edge geodetic latitude, WGS-84 degrees north, -90 to 90.",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "GLOBAL": {
+                            "type": "boolean",
+                            "description": "True when the imagery is stated to cover the whole globe. Never set\nbecause the extent is unknown.",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "GDIRing": {
+                    "type": "object",
+                    "description": "One closed outline of the imaged area. The record does not mark holes.",
+                    "properties": {
+                        "LON_LAT_DEG": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Vertices as consecutive longitude, latitude pairs, WGS-84 degrees east\nand north. The length is even. The last vertex joins the first.",
+                            "x-flatbuffer-type": "[double]"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "GDI": {
                     "type": "object",
                     "description": "Ground Imagery",
@@ -621052,6 +621638,116 @@
                             "type": "string",
                             "description": "Notes",
                             "x-flatbuffer-type": "string"
+                        },
+                        "STREAMS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/GDIStream"
+                            },
+                            "description": "Addresses that serve this imagery. Absent means no stream is stated.",
+                            "x-flatbuffer-type": "[GDIStream]"
+                        },
+                        "PREVIEW_URL": {
+                            "type": "string",
+                            "description": "URL of a small preview or thumbnail image.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "BOUNDS": {
+                            "$ref": "#/definitions/GDIBoundingBox",
+                            "description": "Geodetic bounding box of the imagery. Absent means not stated, never\nglobal and never 0, 0.",
+                            "x-flatbuffer-type": "GDIBoundingBox"
+                        },
+                        "FOOTPRINT": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/GDIRing"
+                            },
+                            "description": "Outline of the imaged area, one entry per ring. Absent means not stated.",
+                            "x-flatbuffer-type": "[GDIRing]"
+                        },
+                        "VALID_FROM": {
+                            "type": "string",
+                            "description": "Start of the validity interval stated by the upstream provider (ISO 8601\nUTC). Absent means not stated; never derived from IMAGE_TIME.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "VALID_UNTIL": {
+                            "type": "string",
+                            "description": "End of the validity interval stated by the upstream provider (ISO 8601\nUTC). Absent means not stated; never derived from IMAGE_TIME.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "PROVIDER_ID": {
+                            "type": "string",
+                            "description": "Stable identifier of the imagery provider.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "PROVIDER_NAME": {
+                            "type": "string",
+                            "description": "Display name of the imagery provider.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "MODALITY": {
+                            "$ref": "#/definitions/gdiModality",
+                            "description": "Sensing modality.",
+                            "x-flatbuffer-type": "enum",
+                            "x-flatbuffer-enum-type": "byte",
+                            "x-flatbuffer-enum-values": {
+                                "UNSPECIFIED": {
+                                    "value": 0,
+                                    "description": "Modality not stated."
+                                },
+                                "OPTICAL": {
+                                    "value": 1,
+                                    "description": "Visible-light imagery, panchromatic or true colour."
+                                },
+                                "SAR": {
+                                    "value": 2,
+                                    "description": "Synthetic aperture radar."
+                                },
+                                "INFRARED": {
+                                    "value": 3,
+                                    "description": "Infrared imagery, including thermal."
+                                },
+                                "MULTISPECTRAL": {
+                                    "value": 4,
+                                    "description": "Several discrete spectral bands."
+                                },
+                                "HYPERSPECTRAL": {
+                                    "value": 5,
+                                    "description": "Many narrow contiguous spectral bands."
+                                },
+                                "OTHER": {
+                                    "value": 6,
+                                    "description": "A stated modality that no other member names."
+                                }
+                            },
+                            "x-flatbuffer-default": "UNSPECIFIED"
+                        },
+                        "ATTRIBUTION": {
+                            "type": "string",
+                            "description": "Attribution text the provider requires, verbatim.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "LICENSE": {
+                            "type": "string",
+                            "description": "Licence name or SPDX identifier as the provider states it. Absent means\nunknown terms, never public domain.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "LICENSE_URL": {
+                            "type": "string",
+                            "description": "URL of the licence text or terms of use.",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "CLOUD_COVER_PCT": {
+                            "type": "number",
+                            "description": "Cloud cover, percent, 0 to 100. 0 means cloud-free; NaN means not stated.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "GROUND_SAMPLE_DISTANCE_M": {
+                            "type": "number",
+                            "description": "Ground sample distance, metres. NaN means not stated.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
                         }
                     },
                     "additionalProperties": false

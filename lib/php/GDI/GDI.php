@@ -219,22 +219,160 @@ class GDI extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Addresses that serve this imagery. Absent means no stream is stated.
+    /**
+     * @returnVectorOffset
+     */
+    public function getSTREAMS($j)
+    {
+        $o = $this->__offset(44);
+        $obj = new GDIStream();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getSTREAMSLength()
+    {
+        $o = $this->__offset(44);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// URL of a small preview or thumbnail image.
+    public function getPREVIEW_URL()
+    {
+        $o = $this->__offset(46);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Geodetic bounding box of the imagery. Absent means not stated, never
+    /// global and never 0, 0.
+    public function getBOUNDS()
+    {
+        $obj = new GDIBoundingBox();
+        $o = $this->__offset(48);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
+    /// Outline of the imaged area, one entry per ring. Absent means not stated.
+    /**
+     * @returnVectorOffset
+     */
+    public function getFOOTPRINT($j)
+    {
+        $o = $this->__offset(50);
+        $obj = new GDIRing();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getFOOTPRINTLength()
+    {
+        $o = $this->__offset(50);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Start of the validity interval stated by the upstream provider (ISO 8601
+    /// UTC). Absent means not stated; never derived from IMAGE_TIME.
+    public function getVALID_FROM()
+    {
+        $o = $this->__offset(52);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// End of the validity interval stated by the upstream provider (ISO 8601
+    /// UTC). Absent means not stated; never derived from IMAGE_TIME.
+    public function getVALID_UNTIL()
+    {
+        $o = $this->__offset(54);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Stable identifier of the imagery provider.
+    public function getPROVIDER_ID()
+    {
+        $o = $this->__offset(56);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Display name of the imagery provider.
+    public function getPROVIDER_NAME()
+    {
+        $o = $this->__offset(58);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Sensing modality.
+    /**
+     * @return sbyte
+     */
+    public function getMODALITY()
+    {
+        $o = $this->__offset(60);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \gdiModality::UNSPECIFIED;
+    }
+
+    /// Attribution text the provider requires, verbatim.
+    public function getATTRIBUTION()
+    {
+        $o = $this->__offset(62);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Licence name or SPDX identifier as the provider states it. Absent means
+    /// unknown terms, never public domain.
+    public function getLICENSE()
+    {
+        $o = $this->__offset(64);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// URL of the licence text or terms of use.
+    public function getLICENSE_URL()
+    {
+        $o = $this->__offset(66);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Cloud cover, percent, 0 to 100. 0 means cloud-free; NaN means not stated.
+    /**
+     * @return double
+     */
+    public function getCLOUD_COVER_PCT()
+    {
+        $o = $this->__offset(68);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Ground sample distance, metres. NaN means not stated.
+    /**
+     * @return double
+     */
+    public function getGROUND_SAMPLE_DISTANCE_M()
+    {
+        $o = $this->__offset(70);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startGDI(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(20);
+        $builder->StartObject(34);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return GDI
      */
-    public static function createGDI(FlatBufferBuilder $builder, $ID, $ID_SENSOR, $ORIG_SENSOR_ID, $IMAGE_TIME, $FILENAME, $FORMAT, $FILESIZE, $CHECKSUM_VALUE, $REGION_GEO_JSON, $REGION_TEXT, $REGION, $REGION_TYPE, $REGION_NDIMS, $REGION_SRID, $SUBJECT_ID, $NAME, $TRANSACTION_ID, $TAGS, $KEYWORDS, $NOTES)
+    public static function createGDI(FlatBufferBuilder $builder, $ID, $ID_SENSOR, $ORIG_SENSOR_ID, $IMAGE_TIME, $FILENAME, $FORMAT, $FILESIZE, $CHECKSUM_VALUE, $REGION_GEO_JSON, $REGION_TEXT, $REGION, $REGION_TYPE, $REGION_NDIMS, $REGION_SRID, $SUBJECT_ID, $NAME, $TRANSACTION_ID, $TAGS, $KEYWORDS, $NOTES, $STREAMS, $PREVIEW_URL, $BOUNDS, $FOOTPRINT, $VALID_FROM, $VALID_UNTIL, $PROVIDER_ID, $PROVIDER_NAME, $MODALITY, $ATTRIBUTION, $LICENSE, $LICENSE_URL, $CLOUD_COVER_PCT, $GROUND_SAMPLE_DISTANCE_M)
     {
-        $builder->startObject(20);
+        $builder->startObject(34);
         self::addID($builder, $ID);
         self::addID_SENSOR($builder, $ID_SENSOR);
         self::addORIG_SENSOR_ID($builder, $ORIG_SENSOR_ID);
@@ -255,6 +393,20 @@ class GDI extends Table
         self::addTAGS($builder, $TAGS);
         self::addKEYWORDS($builder, $KEYWORDS);
         self::addNOTES($builder, $NOTES);
+        self::addSTREAMS($builder, $STREAMS);
+        self::addPREVIEW_URL($builder, $PREVIEW_URL);
+        self::addBOUNDS($builder, $BOUNDS);
+        self::addFOOTPRINT($builder, $FOOTPRINT);
+        self::addVALID_FROM($builder, $VALID_FROM);
+        self::addVALID_UNTIL($builder, $VALID_UNTIL);
+        self::addPROVIDER_ID($builder, $PROVIDER_ID);
+        self::addPROVIDER_NAME($builder, $PROVIDER_NAME);
+        self::addMODALITY($builder, $MODALITY);
+        self::addATTRIBUTION($builder, $ATTRIBUTION);
+        self::addLICENSE($builder, $LICENSE);
+        self::addLICENSE_URL($builder, $LICENSE_URL);
+        self::addCLOUD_COVER_PCT($builder, $CLOUD_COVER_PCT);
+        self::addGROUND_SAMPLE_DISTANCE_M($builder, $GROUND_SAMPLE_DISTANCE_M);
         $o = $builder->endObject();
         return $o;
     }
@@ -505,6 +657,194 @@ class GDI extends Table
     public static function addNOTES(FlatBufferBuilder $builder, $NOTES)
     {
         $builder->addOffsetX(19, $NOTES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addSTREAMS(FlatBufferBuilder $builder, $STREAMS)
+    {
+        $builder->addOffsetX(20, $STREAMS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createSTREAMSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startSTREAMSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addPREVIEW_URL(FlatBufferBuilder $builder, $PREVIEW_URL)
+    {
+        $builder->addOffsetX(21, $PREVIEW_URL, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addBOUNDS(FlatBufferBuilder $builder, $BOUNDS)
+    {
+        $builder->addOffsetX(22, $BOUNDS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addFOOTPRINT(FlatBufferBuilder $builder, $FOOTPRINT)
+    {
+        $builder->addOffsetX(23, $FOOTPRINT, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createFOOTPRINTVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startFOOTPRINTVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addVALID_FROM(FlatBufferBuilder $builder, $VALID_FROM)
+    {
+        $builder->addOffsetX(24, $VALID_FROM, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addVALID_UNTIL(FlatBufferBuilder $builder, $VALID_UNTIL)
+    {
+        $builder->addOffsetX(25, $VALID_UNTIL, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addPROVIDER_ID(FlatBufferBuilder $builder, $PROVIDER_ID)
+    {
+        $builder->addOffsetX(26, $PROVIDER_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addPROVIDER_NAME(FlatBufferBuilder $builder, $PROVIDER_NAME)
+    {
+        $builder->addOffsetX(27, $PROVIDER_NAME, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addMODALITY(FlatBufferBuilder $builder, $MODALITY)
+    {
+        $builder->addSbyteX(28, $MODALITY, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addATTRIBUTION(FlatBufferBuilder $builder, $ATTRIBUTION)
+    {
+        $builder->addOffsetX(29, $ATTRIBUTION, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addLICENSE(FlatBufferBuilder $builder, $LICENSE)
+    {
+        $builder->addOffsetX(30, $LICENSE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addLICENSE_URL(FlatBufferBuilder $builder, $LICENSE_URL)
+    {
+        $builder->addOffsetX(31, $LICENSE_URL, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addCLOUD_COVER_PCT(FlatBufferBuilder $builder, $CLOUD_COVER_PCT)
+    {
+        $builder->addDoubleX(32, $CLOUD_COVER_PCT, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addGROUND_SAMPLE_DISTANCE_M(FlatBufferBuilder $builder, $GROUND_SAMPLE_DISTANCE_M)
+    {
+        $builder->addDoubleX(33, $GROUND_SAMPLE_DISTANCE_M, NAN);
     }
 
     /**

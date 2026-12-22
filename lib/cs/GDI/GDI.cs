@@ -145,6 +145,88 @@ public struct GDI : IFlatbufferObject
   public ArraySegment<byte>? GetNOTESBytes() { return __p.__vector_as_arraysegment(42); }
 #endif
   public byte[] GetNOTESArray() { return __p.__vector_as_array<byte>(42); }
+  /// Addresses that serve this imagery. Absent means no stream is stated.
+  public GDIStream? STREAMS(int j) { int o = __p.__offset(44); return o != 0 ? (GDIStream?)(new GDIStream()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int STREAMSLength { get { int o = __p.__offset(44); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// URL of a small preview or thumbnail image.
+  public string PREVIEW_URL { get { int o = __p.__offset(46); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetPREVIEW_URLBytes() { return __p.__vector_as_span<byte>(46, 1); }
+#else
+  public ArraySegment<byte>? GetPREVIEW_URLBytes() { return __p.__vector_as_arraysegment(46); }
+#endif
+  public byte[] GetPREVIEW_URLArray() { return __p.__vector_as_array<byte>(46); }
+  /// Geodetic bounding box of the imagery. Absent means not stated, never
+  /// global and never 0, 0.
+  public GDIBoundingBox? BOUNDS { get { int o = __p.__offset(48); return o != 0 ? (GDIBoundingBox?)(new GDIBoundingBox()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Outline of the imaged area, one entry per ring. Absent means not stated.
+  public GDIRing? FOOTPRINT(int j) { int o = __p.__offset(50); return o != 0 ? (GDIRing?)(new GDIRing()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int FOOTPRINTLength { get { int o = __p.__offset(50); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Start of the validity interval stated by the upstream provider (ISO 8601
+  /// UTC). Absent means not stated; never derived from IMAGE_TIME.
+  public string VALID_FROM { get { int o = __p.__offset(52); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetVALID_FROMBytes() { return __p.__vector_as_span<byte>(52, 1); }
+#else
+  public ArraySegment<byte>? GetVALID_FROMBytes() { return __p.__vector_as_arraysegment(52); }
+#endif
+  public byte[] GetVALID_FROMArray() { return __p.__vector_as_array<byte>(52); }
+  /// End of the validity interval stated by the upstream provider (ISO 8601
+  /// UTC). Absent means not stated; never derived from IMAGE_TIME.
+  public string VALID_UNTIL { get { int o = __p.__offset(54); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetVALID_UNTILBytes() { return __p.__vector_as_span<byte>(54, 1); }
+#else
+  public ArraySegment<byte>? GetVALID_UNTILBytes() { return __p.__vector_as_arraysegment(54); }
+#endif
+  public byte[] GetVALID_UNTILArray() { return __p.__vector_as_array<byte>(54); }
+  /// Stable identifier of the imagery provider.
+  public string PROVIDER_ID { get { int o = __p.__offset(56); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetPROVIDER_IDBytes() { return __p.__vector_as_span<byte>(56, 1); }
+#else
+  public ArraySegment<byte>? GetPROVIDER_IDBytes() { return __p.__vector_as_arraysegment(56); }
+#endif
+  public byte[] GetPROVIDER_IDArray() { return __p.__vector_as_array<byte>(56); }
+  /// Display name of the imagery provider.
+  public string PROVIDER_NAME { get { int o = __p.__offset(58); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetPROVIDER_NAMEBytes() { return __p.__vector_as_span<byte>(58, 1); }
+#else
+  public ArraySegment<byte>? GetPROVIDER_NAMEBytes() { return __p.__vector_as_arraysegment(58); }
+#endif
+  public byte[] GetPROVIDER_NAMEArray() { return __p.__vector_as_array<byte>(58); }
+  /// Sensing modality.
+  public gdiModality MODALITY { get { int o = __p.__offset(60); return o != 0 ? (gdiModality)__p.bb.GetSbyte(o + __p.bb_pos) : gdiModality.UNSPECIFIED; } }
+  /// Attribution text the provider requires, verbatim.
+  public string ATTRIBUTION { get { int o = __p.__offset(62); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetATTRIBUTIONBytes() { return __p.__vector_as_span<byte>(62, 1); }
+#else
+  public ArraySegment<byte>? GetATTRIBUTIONBytes() { return __p.__vector_as_arraysegment(62); }
+#endif
+  public byte[] GetATTRIBUTIONArray() { return __p.__vector_as_array<byte>(62); }
+  /// Licence name or SPDX identifier as the provider states it. Absent means
+  /// unknown terms, never public domain.
+  public string LICENSE { get { int o = __p.__offset(64); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetLICENSEBytes() { return __p.__vector_as_span<byte>(64, 1); }
+#else
+  public ArraySegment<byte>? GetLICENSEBytes() { return __p.__vector_as_arraysegment(64); }
+#endif
+  public byte[] GetLICENSEArray() { return __p.__vector_as_array<byte>(64); }
+  /// URL of the licence text or terms of use.
+  public string LICENSE_URL { get { int o = __p.__offset(66); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetLICENSE_URLBytes() { return __p.__vector_as_span<byte>(66, 1); }
+#else
+  public ArraySegment<byte>? GetLICENSE_URLBytes() { return __p.__vector_as_arraysegment(66); }
+#endif
+  public byte[] GetLICENSE_URLArray() { return __p.__vector_as_array<byte>(66); }
+  /// Cloud cover, percent, 0 to 100. 0 means cloud-free; NaN means not stated.
+  public double CLOUD_COVER_PCT { get { int o = __p.__offset(68); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Ground sample distance, metres. NaN means not stated.
+  public double GROUND_SAMPLE_DISTANCE_M { get { int o = __p.__offset(70); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<GDI> CreateGDI(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -166,9 +248,36 @@ public struct GDI : IFlatbufferObject
       StringOffset TRANSACTION_IDOffset = default(StringOffset),
       VectorOffset TAGSOffset = default(VectorOffset),
       VectorOffset KEYWORDSOffset = default(VectorOffset),
-      StringOffset NOTESOffset = default(StringOffset)) {
-    builder.StartTable(20);
+      StringOffset NOTESOffset = default(StringOffset),
+      VectorOffset STREAMSOffset = default(VectorOffset),
+      StringOffset PREVIEW_URLOffset = default(StringOffset),
+      Offset<GDIBoundingBox> BOUNDSOffset = default(Offset<GDIBoundingBox>),
+      VectorOffset FOOTPRINTOffset = default(VectorOffset),
+      StringOffset VALID_FROMOffset = default(StringOffset),
+      StringOffset VALID_UNTILOffset = default(StringOffset),
+      StringOffset PROVIDER_IDOffset = default(StringOffset),
+      StringOffset PROVIDER_NAMEOffset = default(StringOffset),
+      gdiModality MODALITY = gdiModality.UNSPECIFIED,
+      StringOffset ATTRIBUTIONOffset = default(StringOffset),
+      StringOffset LICENSEOffset = default(StringOffset),
+      StringOffset LICENSE_URLOffset = default(StringOffset),
+      double CLOUD_COVER_PCT = Double.NaN,
+      double GROUND_SAMPLE_DISTANCE_M = Double.NaN) {
+    builder.StartTable(34);
+    GDI.AddGROUND_SAMPLE_DISTANCE_M(builder, GROUND_SAMPLE_DISTANCE_M);
+    GDI.AddCLOUD_COVER_PCT(builder, CLOUD_COVER_PCT);
     GDI.AddFILESIZE(builder, FILESIZE);
+    GDI.AddLICENSE_URL(builder, LICENSE_URLOffset);
+    GDI.AddLICENSE(builder, LICENSEOffset);
+    GDI.AddATTRIBUTION(builder, ATTRIBUTIONOffset);
+    GDI.AddPROVIDER_NAME(builder, PROVIDER_NAMEOffset);
+    GDI.AddPROVIDER_ID(builder, PROVIDER_IDOffset);
+    GDI.AddVALID_UNTIL(builder, VALID_UNTILOffset);
+    GDI.AddVALID_FROM(builder, VALID_FROMOffset);
+    GDI.AddFOOTPRINT(builder, FOOTPRINTOffset);
+    GDI.AddBOUNDS(builder, BOUNDSOffset);
+    GDI.AddPREVIEW_URL(builder, PREVIEW_URLOffset);
+    GDI.AddSTREAMS(builder, STREAMSOffset);
     GDI.AddNOTES(builder, NOTESOffset);
     GDI.AddKEYWORDS(builder, KEYWORDSOffset);
     GDI.AddTAGS(builder, TAGSOffset);
@@ -186,12 +295,13 @@ public struct GDI : IFlatbufferObject
     GDI.AddID_SENSOR(builder, ID_SENSOROffset);
     GDI.AddID(builder, IDOffset);
     GDI.AddREGION_SRID(builder, REGION_SRID);
+    GDI.AddMODALITY(builder, MODALITY);
     GDI.AddREGION_NDIMS(builder, REGION_NDIMS);
     GDI.AddFORMAT(builder, FORMAT);
     return GDI.EndGDI(builder);
   }
 
-  public static void StartGDI(FlatBufferBuilder builder) { builder.StartTable(20); }
+  public static void StartGDI(FlatBufferBuilder builder) { builder.StartTable(34); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddID_SENSOR(FlatBufferBuilder builder, StringOffset ID_SENSOROffset) { builder.AddOffset(1, ID_SENSOROffset.Value, 0); }
   public static void AddORIG_SENSOR_ID(FlatBufferBuilder builder, StringOffset ORIG_SENSOR_IDOffset) { builder.AddOffset(2, ORIG_SENSOR_IDOffset.Value, 0); }
@@ -222,6 +332,30 @@ public struct GDI : IFlatbufferObject
   public static VectorOffset CreateKEYWORDSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<StringOffset>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartKEYWORDSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddNOTES(FlatBufferBuilder builder, StringOffset NOTESOffset) { builder.AddOffset(19, NOTESOffset.Value, 0); }
+  public static void AddSTREAMS(FlatBufferBuilder builder, VectorOffset STREAMSOffset) { builder.AddOffset(20, STREAMSOffset.Value, 0); }
+  public static VectorOffset CreateSTREAMSVector(FlatBufferBuilder builder, Offset<GDIStream>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateSTREAMSVectorBlock(FlatBufferBuilder builder, Offset<GDIStream>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSTREAMSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<GDIStream>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateSTREAMSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<GDIStream>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartSTREAMSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddPREVIEW_URL(FlatBufferBuilder builder, StringOffset PREVIEW_URLOffset) { builder.AddOffset(21, PREVIEW_URLOffset.Value, 0); }
+  public static void AddBOUNDS(FlatBufferBuilder builder, Offset<GDIBoundingBox> BOUNDSOffset) { builder.AddOffset(22, BOUNDSOffset.Value, 0); }
+  public static void AddFOOTPRINT(FlatBufferBuilder builder, VectorOffset FOOTPRINTOffset) { builder.AddOffset(23, FOOTPRINTOffset.Value, 0); }
+  public static VectorOffset CreateFOOTPRINTVector(FlatBufferBuilder builder, Offset<GDIRing>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateFOOTPRINTVectorBlock(FlatBufferBuilder builder, Offset<GDIRing>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateFOOTPRINTVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<GDIRing>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateFOOTPRINTVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<GDIRing>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartFOOTPRINTVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddVALID_FROM(FlatBufferBuilder builder, StringOffset VALID_FROMOffset) { builder.AddOffset(24, VALID_FROMOffset.Value, 0); }
+  public static void AddVALID_UNTIL(FlatBufferBuilder builder, StringOffset VALID_UNTILOffset) { builder.AddOffset(25, VALID_UNTILOffset.Value, 0); }
+  public static void AddPROVIDER_ID(FlatBufferBuilder builder, StringOffset PROVIDER_IDOffset) { builder.AddOffset(26, PROVIDER_IDOffset.Value, 0); }
+  public static void AddPROVIDER_NAME(FlatBufferBuilder builder, StringOffset PROVIDER_NAMEOffset) { builder.AddOffset(27, PROVIDER_NAMEOffset.Value, 0); }
+  public static void AddMODALITY(FlatBufferBuilder builder, gdiModality MODALITY) { builder.AddSbyte(28, (sbyte)MODALITY, 0); }
+  public static void AddATTRIBUTION(FlatBufferBuilder builder, StringOffset ATTRIBUTIONOffset) { builder.AddOffset(29, ATTRIBUTIONOffset.Value, 0); }
+  public static void AddLICENSE(FlatBufferBuilder builder, StringOffset LICENSEOffset) { builder.AddOffset(30, LICENSEOffset.Value, 0); }
+  public static void AddLICENSE_URL(FlatBufferBuilder builder, StringOffset LICENSE_URLOffset) { builder.AddOffset(31, LICENSE_URLOffset.Value, 0); }
+  public static void AddCLOUD_COVER_PCT(FlatBufferBuilder builder, double CLOUD_COVER_PCT) { builder.AddDouble(32, CLOUD_COVER_PCT, Double.NaN); }
+  public static void AddGROUND_SAMPLE_DISTANCE_M(FlatBufferBuilder builder, double GROUND_SAMPLE_DISTANCE_M) { builder.AddDouble(33, GROUND_SAMPLE_DISTANCE_M, Double.NaN); }
   public static Offset<GDI> EndGDI(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<GDI>(o);
@@ -256,6 +390,22 @@ public struct GDI : IFlatbufferObject
     _o.KEYWORDS = new List<string>();
     for (var _j = 0; _j < this.KEYWORDSLength; ++_j) {_o.KEYWORDS.Add(this.KEYWORDS(_j));}
     _o.NOTES = this.NOTES;
+    _o.STREAMS = new List<GDIStreamT>();
+    for (var _j = 0; _j < this.STREAMSLength; ++_j) {_o.STREAMS.Add(this.STREAMS(_j).HasValue ? this.STREAMS(_j).Value.UnPack() : null);}
+    _o.PREVIEW_URL = this.PREVIEW_URL;
+    _o.BOUNDS = this.BOUNDS.HasValue ? this.BOUNDS.Value.UnPack() : null;
+    _o.FOOTPRINT = new List<GDIRingT>();
+    for (var _j = 0; _j < this.FOOTPRINTLength; ++_j) {_o.FOOTPRINT.Add(this.FOOTPRINT(_j).HasValue ? this.FOOTPRINT(_j).Value.UnPack() : null);}
+    _o.VALID_FROM = this.VALID_FROM;
+    _o.VALID_UNTIL = this.VALID_UNTIL;
+    _o.PROVIDER_ID = this.PROVIDER_ID;
+    _o.PROVIDER_NAME = this.PROVIDER_NAME;
+    _o.MODALITY = this.MODALITY;
+    _o.ATTRIBUTION = this.ATTRIBUTION;
+    _o.LICENSE = this.LICENSE;
+    _o.LICENSE_URL = this.LICENSE_URL;
+    _o.CLOUD_COVER_PCT = this.CLOUD_COVER_PCT;
+    _o.GROUND_SAMPLE_DISTANCE_M = this.GROUND_SAMPLE_DISTANCE_M;
   }
   public static Offset<GDI> Pack(FlatBufferBuilder builder, GDIT _o) {
     if (_o == null) return default(Offset<GDI>);
@@ -285,6 +435,27 @@ public struct GDI : IFlatbufferObject
       _KEYWORDS = CreateKEYWORDSVector(builder, __KEYWORDS);
     }
     var _NOTES = _o.NOTES == null ? default(StringOffset) : builder.CreateString(_o.NOTES);
+    var _STREAMS = default(VectorOffset);
+    if (_o.STREAMS != null) {
+      var __STREAMS = new Offset<GDIStream>[_o.STREAMS.Count];
+      for (var _j = 0; _j < __STREAMS.Length; ++_j) { __STREAMS[_j] = GDIStream.Pack(builder, _o.STREAMS[_j]); }
+      _STREAMS = CreateSTREAMSVector(builder, __STREAMS);
+    }
+    var _PREVIEW_URL = _o.PREVIEW_URL == null ? default(StringOffset) : builder.CreateString(_o.PREVIEW_URL);
+    var _BOUNDS = _o.BOUNDS == null ? default(Offset<GDIBoundingBox>) : GDIBoundingBox.Pack(builder, _o.BOUNDS);
+    var _FOOTPRINT = default(VectorOffset);
+    if (_o.FOOTPRINT != null) {
+      var __FOOTPRINT = new Offset<GDIRing>[_o.FOOTPRINT.Count];
+      for (var _j = 0; _j < __FOOTPRINT.Length; ++_j) { __FOOTPRINT[_j] = GDIRing.Pack(builder, _o.FOOTPRINT[_j]); }
+      _FOOTPRINT = CreateFOOTPRINTVector(builder, __FOOTPRINT);
+    }
+    var _VALID_FROM = _o.VALID_FROM == null ? default(StringOffset) : builder.CreateString(_o.VALID_FROM);
+    var _VALID_UNTIL = _o.VALID_UNTIL == null ? default(StringOffset) : builder.CreateString(_o.VALID_UNTIL);
+    var _PROVIDER_ID = _o.PROVIDER_ID == null ? default(StringOffset) : builder.CreateString(_o.PROVIDER_ID);
+    var _PROVIDER_NAME = _o.PROVIDER_NAME == null ? default(StringOffset) : builder.CreateString(_o.PROVIDER_NAME);
+    var _ATTRIBUTION = _o.ATTRIBUTION == null ? default(StringOffset) : builder.CreateString(_o.ATTRIBUTION);
+    var _LICENSE = _o.LICENSE == null ? default(StringOffset) : builder.CreateString(_o.LICENSE);
+    var _LICENSE_URL = _o.LICENSE_URL == null ? default(StringOffset) : builder.CreateString(_o.LICENSE_URL);
     return CreateGDI(
       builder,
       _ID,
@@ -306,7 +477,21 @@ public struct GDI : IFlatbufferObject
       _TRANSACTION_ID,
       _TAGS,
       _KEYWORDS,
-      _NOTES);
+      _NOTES,
+      _STREAMS,
+      _PREVIEW_URL,
+      _BOUNDS,
+      _FOOTPRINT,
+      _VALID_FROM,
+      _VALID_UNTIL,
+      _PROVIDER_ID,
+      _PROVIDER_NAME,
+      _o.MODALITY,
+      _ATTRIBUTION,
+      _LICENSE,
+      _LICENSE_URL,
+      _o.CLOUD_COVER_PCT,
+      _o.GROUND_SAMPLE_DISTANCE_M);
   }
 }
 
@@ -332,6 +517,20 @@ public class GDIT
   public List<string> TAGS { get; set; }
   public List<string> KEYWORDS { get; set; }
   public string NOTES { get; set; }
+  public List<GDIStreamT> STREAMS { get; set; }
+  public string PREVIEW_URL { get; set; }
+  public GDIBoundingBoxT BOUNDS { get; set; }
+  public List<GDIRingT> FOOTPRINT { get; set; }
+  public string VALID_FROM { get; set; }
+  public string VALID_UNTIL { get; set; }
+  public string PROVIDER_ID { get; set; }
+  public string PROVIDER_NAME { get; set; }
+  public gdiModality MODALITY { get; set; }
+  public string ATTRIBUTION { get; set; }
+  public string LICENSE { get; set; }
+  public string LICENSE_URL { get; set; }
+  public double CLOUD_COVER_PCT { get; set; }
+  public double GROUND_SAMPLE_DISTANCE_M { get; set; }
 
   public GDIT() {
     this.ID = null;
@@ -354,6 +553,20 @@ public class GDIT
     this.TAGS = null;
     this.KEYWORDS = null;
     this.NOTES = null;
+    this.STREAMS = null;
+    this.PREVIEW_URL = null;
+    this.BOUNDS = null;
+    this.FOOTPRINT = null;
+    this.VALID_FROM = null;
+    this.VALID_UNTIL = null;
+    this.PROVIDER_ID = null;
+    this.PROVIDER_NAME = null;
+    this.MODALITY = gdiModality.UNSPECIFIED;
+    this.ATTRIBUTION = null;
+    this.LICENSE = null;
+    this.LICENSE_URL = null;
+    this.CLOUD_COVER_PCT = Double.NaN;
+    this.GROUND_SAMPLE_DISTANCE_M = Double.NaN;
   }
   public static GDIT DeserializeFromBinary(byte[] fbBuffer) {
     return GDI.GetRootAsGDI(new ByteBuffer(fbBuffer)).UnPack();
@@ -391,6 +604,20 @@ static public class GDIVerify
       && verifier.VerifyVectorOfStrings(tablePos, 38 /*TAGS*/, false)
       && verifier.VerifyVectorOfStrings(tablePos, 40 /*KEYWORDS*/, false)
       && verifier.VerifyString(tablePos, 42 /*NOTES*/, false)
+      && verifier.VerifyVectorOfTables(tablePos, 44 /*STREAMS*/, GDIStreamVerify.Verify, false)
+      && verifier.VerifyString(tablePos, 46 /*PREVIEW_URL*/, false)
+      && verifier.VerifyTable(tablePos, 48 /*BOUNDS*/, GDIBoundingBoxVerify.Verify, false)
+      && verifier.VerifyVectorOfTables(tablePos, 50 /*FOOTPRINT*/, GDIRingVerify.Verify, false)
+      && verifier.VerifyString(tablePos, 52 /*VALID_FROM*/, false)
+      && verifier.VerifyString(tablePos, 54 /*VALID_UNTIL*/, false)
+      && verifier.VerifyString(tablePos, 56 /*PROVIDER_ID*/, false)
+      && verifier.VerifyString(tablePos, 58 /*PROVIDER_NAME*/, false)
+      && verifier.VerifyField(tablePos, 60 /*MODALITY*/, 1 /*gdiModality*/, 1, false)
+      && verifier.VerifyString(tablePos, 62 /*ATTRIBUTION*/, false)
+      && verifier.VerifyString(tablePos, 64 /*LICENSE*/, false)
+      && verifier.VerifyString(tablePos, 66 /*LICENSE_URL*/, false)
+      && verifier.VerifyField(tablePos, 68 /*CLOUD_COVER_PCT*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 70 /*GROUND_SAMPLE_DISTANCE_M*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

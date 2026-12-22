@@ -26,6 +26,253 @@ public enum imageFormat: Int8, FlatbuffersVectorInitializable, Enum, Verifiable 
 }
 
 
+///  Sensing modality of the imagery, as the provider states it.
+public enum gdiModality: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Modality not stated.
+  case unspecified = 0
+  ///  Visible-light imagery, panchromatic or true colour.
+  case optical = 1
+  ///  Synthetic aperture radar.
+  case sar = 2
+  ///  Infrared imagery, including thermal.
+  case infrared = 3
+  ///  Several discrete spectral bands.
+  case multispectral = 4
+  ///  Many narrow contiguous spectral bands.
+  case hyperspectral = 5
+  ///  A stated modality that no other member names.
+  case other = 6
+
+  public static var max: gdiModality { return .other }
+  public static var min: gdiModality { return .unspecified }
+}
+
+
+///  How a client requests imagery from GDIStream.URL.
+public enum gdiStreamProtocol: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Protocol not stated. A client must not guess it from the URL.
+  case unspecified = 0
+  ///  XYZ tile template; rows count south from the north edge.
+  case xyz = 1
+  ///  Tile Map Service; rows count north from the south edge.
+  case tms = 2
+  ///  OGC Web Map Tile Service.
+  case wmts = 3
+  ///  OGC Web Map Service.
+  case wms = 4
+  ///  ArcGIS REST MapServer.
+  case arcgisMapserver = 5
+  ///  ArcGIS REST ImageServer.
+  case arcgisImageserver = 6
+  ///  Cloud Optimized GeoTIFF read by HTTP range requests.
+  case cog = 7
+  ///  One whole image at the URL, not tiled.
+  case singleImage = 8
+
+  public static var max: gdiStreamProtocol { return .singleImage }
+  public static var min: gdiStreamProtocol { return .unspecified }
+}
+
+
+///  One address that serves the imagery, and how to request it.
+public struct GDIStream: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$GDI" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: GDIStream.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let URL: VOffset = 4
+    static let PROTOCOL: VOffset = 6
+    static let TILE_MATRIX_SET: VOffset = 8
+    static let LAYER: VOffset = 10
+    static let MEDIA_TYPE: VOffset = 12
+    static let MIN_ZOOM: VOffset = 14
+    static let MAX_ZOOM: VOffset = 16
+  }
+
+  ///  Service endpoint, tile URL template or file URL, as the protocol requires.
+  public var URL: String! { let o = _accessor.offset(VT.URL); return _accessor.string(at: o) }
+  public var URLSegmentArray: [UInt8]! { return _accessor.getVector(at: VT.URL) }
+  ///  Protocol spoken at URL.
+  public var PROTOCOL: gdiStreamProtocol { let o = _accessor.offset(VT.PROTOCOL); return o == 0 ? .unspecified : gdiStreamProtocol(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Tile matrix set identifier, verbatim from the service, e.g.
+  ///  GoogleMapsCompatible. Absent means not stated.
+  public var TILE_MATRIX_SET: String? { let o = _accessor.offset(VT.TILE_MATRIX_SET); return o == 0 ? nil : _accessor.string(at: o) }
+  public var TILE_MATRIX_SETSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TILE_MATRIX_SET) }
+  ///  Layer identifier, verbatim from the service. Absent means not stated.
+  public var LAYER: String? { let o = _accessor.offset(VT.LAYER); return o == 0 ? nil : _accessor.string(at: o) }
+  public var LAYERSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.LAYER) }
+  ///  Media type of the served images, e.g. image/png. Absent means not stated.
+  public var MEDIA_TYPE: String? { let o = _accessor.offset(VT.MEDIA_TYPE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var MEDIA_TYPESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.MEDIA_TYPE) }
+  ///  Lowest zoom level served. 0 is a real level; 255 means not stated.
+  public var MIN_ZOOM: UInt8 { let o = _accessor.offset(VT.MIN_ZOOM); return o == 0 ? 255 : _accessor.readBuffer(of: UInt8.self, at: o) }
+  ///  Highest zoom level served. 0 is a real level; 255 means not stated.
+  public var MAX_ZOOM: UInt8 { let o = _accessor.offset(VT.MAX_ZOOM); return o == 0 ? 255 : _accessor.readBuffer(of: UInt8.self, at: o) }
+  public static func startGDIStream(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
+  public static func add(URL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: URL, at: VT.URL) }
+  public static func add(PROTOCOL: gdiStreamProtocol, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PROTOCOL.rawValue, def: 0, at: VT.PROTOCOL) }
+  public static func add(TILE_MATRIX_SET: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TILE_MATRIX_SET, at: VT.TILE_MATRIX_SET) }
+  public static func add(LAYER: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LAYER, at: VT.LAYER) }
+  public static func add(MEDIA_TYPE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MEDIA_TYPE, at: VT.MEDIA_TYPE) }
+  public static func add(MIN_ZOOM: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MIN_ZOOM, def: 255, at: VT.MIN_ZOOM) }
+  public static func add(MAX_ZOOM: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_ZOOM, def: 255, at: VT.MAX_ZOOM) }
+  public static func endGDIStream(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
+  public static func createGDIStream(
+    _ fbb: inout FlatBufferBuilder,
+    URLOffset URL: Offset,
+    PROTOCOL: gdiStreamProtocol = .unspecified,
+    TILE_MATRIX_SETOffset TILE_MATRIX_SET: Offset = Offset(),
+    LAYEROffset LAYER: Offset = Offset(),
+    MEDIA_TYPEOffset MEDIA_TYPE: Offset = Offset(),
+    MIN_ZOOM: UInt8 = 255,
+    MAX_ZOOM: UInt8 = 255
+  ) -> Offset {
+    let __start = GDIStream.startGDIStream(&fbb)
+    GDIStream.add(URL: URL, &fbb)
+    GDIStream.add(PROTOCOL: PROTOCOL, &fbb)
+    GDIStream.add(TILE_MATRIX_SET: TILE_MATRIX_SET, &fbb)
+    GDIStream.add(LAYER: LAYER, &fbb)
+    GDIStream.add(MEDIA_TYPE: MEDIA_TYPE, &fbb)
+    GDIStream.add(MIN_ZOOM: MIN_ZOOM, &fbb)
+    GDIStream.add(MAX_ZOOM: MAX_ZOOM, &fbb)
+    return GDIStream.endGDIStream(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.URL, fieldName: "URL", required: true, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PROTOCOL, fieldName: "PROTOCOL", required: false, type: gdiStreamProtocol.self)
+    try _v.visit(field: VT.TILE_MATRIX_SET, fieldName: "TILE_MATRIX_SET", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.LAYER, fieldName: "LAYER", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.MEDIA_TYPE, fieldName: "MEDIA_TYPE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.MIN_ZOOM, fieldName: "MIN_ZOOM", required: false, type: UInt8.self)
+    try _v.visit(field: VT.MAX_ZOOM, fieldName: "MAX_ZOOM", required: false, type: UInt8.self)
+    _v.finish()
+  }
+}
+
+///  Geodetic bounding box, WGS-84 degrees. A box that is present states all
+///  four edges; when the extent is unknown, the whole table is absent.
+public struct GDIBoundingBox: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$GDI" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: GDIBoundingBox.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let WEST_DEG: VOffset = 4
+    static let SOUTH_DEG: VOffset = 6
+    static let EAST_DEG: VOffset = 8
+    static let NORTH_DEG: VOffset = 10
+    static let GLOBAL: VOffset = 12
+  }
+
+  ///  West edge longitude, WGS-84 degrees east, -180 to 180. WEST_DEG greater
+  ///  than EAST_DEG means the box crosses the antimeridian.
+  public var WEST_DEG: Double { let o = _accessor.offset(VT.WEST_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  South edge geodetic latitude, WGS-84 degrees north, -90 to 90.
+  public var SOUTH_DEG: Double { let o = _accessor.offset(VT.SOUTH_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  East edge longitude, WGS-84 degrees east, -180 to 180. Less than WEST_DEG
+  ///  when the box crosses the antimeridian.
+  public var EAST_DEG: Double { let o = _accessor.offset(VT.EAST_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  North edge geodetic latitude, WGS-84 degrees north, -90 to 90.
+  public var NORTH_DEG: Double { let o = _accessor.offset(VT.NORTH_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  True when the imagery is stated to cover the whole globe. Never set
+  ///  because the extent is unknown.
+  public var GLOBAL: Bool { let o = _accessor.offset(VT.GLOBAL); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startGDIBoundingBox(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 5) }
+  public static func add(WEST_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WEST_DEG, def: 0.0, at: VT.WEST_DEG) }
+  public static func add(SOUTH_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SOUTH_DEG, def: 0.0, at: VT.SOUTH_DEG) }
+  public static func add(EAST_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EAST_DEG, def: 0.0, at: VT.EAST_DEG) }
+  public static func add(NORTH_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NORTH_DEG, def: 0.0, at: VT.NORTH_DEG) }
+  public static func add(GLOBAL: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GLOBAL, def: false,
+   at: VT.GLOBAL) }
+  public static func endGDIBoundingBox(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createGDIBoundingBox(
+    _ fbb: inout FlatBufferBuilder,
+    WEST_DEG: Double = 0.0,
+    SOUTH_DEG: Double = 0.0,
+    EAST_DEG: Double = 0.0,
+    NORTH_DEG: Double = 0.0,
+    GLOBAL: Bool = false
+  ) -> Offset {
+    let __start = GDIBoundingBox.startGDIBoundingBox(&fbb)
+    GDIBoundingBox.add(WEST_DEG: WEST_DEG, &fbb)
+    GDIBoundingBox.add(SOUTH_DEG: SOUTH_DEG, &fbb)
+    GDIBoundingBox.add(EAST_DEG: EAST_DEG, &fbb)
+    GDIBoundingBox.add(NORTH_DEG: NORTH_DEG, &fbb)
+    GDIBoundingBox.add(GLOBAL: GLOBAL, &fbb)
+    return GDIBoundingBox.endGDIBoundingBox(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.WEST_DEG, fieldName: "WEST_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.SOUTH_DEG, fieldName: "SOUTH_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.EAST_DEG, fieldName: "EAST_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.NORTH_DEG, fieldName: "NORTH_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.GLOBAL, fieldName: "GLOBAL", required: false, type: Bool.self)
+    _v.finish()
+  }
+}
+
+///  One closed outline of the imaged area. The record does not mark holes.
+public struct GDIRing: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$GDI" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: GDIRing.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let LON_LAT_DEG: VOffset = 4
+  }
+
+  ///  Vertices as consecutive longitude, latitude pairs, WGS-84 degrees east
+  ///  and north. The length is even. The last vertex joins the first.
+  public var LON_LAT_DEG: FlatbufferVector<Double> { return _accessor.vector(at: VT.LON_LAT_DEG, byteSize: 8) }
+  public func withUnsafePointerToLonLatDeg<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.LON_LAT_DEG, body: body) }
+  public static func startGDIRing(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 1) }
+  public static func addVectorOf(LON_LAT_DEG: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LON_LAT_DEG, at: VT.LON_LAT_DEG) }
+  public static func endGDIRing(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createGDIRing(
+    _ fbb: inout FlatBufferBuilder,
+    LON_LAT_DEGVectorOffset LON_LAT_DEG: Offset = Offset()
+  ) -> Offset {
+    let __start = GDIRing.startGDIRing(&fbb)
+    GDIRing.addVectorOf(LON_LAT_DEG: LON_LAT_DEG, &fbb)
+    return GDIRing.endGDIRing(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.LON_LAT_DEG, fieldName: "LON_LAT_DEG", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
+    _v.finish()
+  }
+}
+
 ///  Ground Imagery
 public struct GDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -59,6 +306,20 @@ public struct GDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let TAGS: VOffset = 38
     static let KEYWORDS: VOffset = 40
     static let NOTES: VOffset = 42
+    static let STREAMS: VOffset = 44
+    static let PREVIEW_URL: VOffset = 46
+    static let BOUNDS: VOffset = 48
+    static let FOOTPRINT: VOffset = 50
+    static let VALID_FROM: VOffset = 52
+    static let VALID_UNTIL: VOffset = 54
+    static let PROVIDER_ID: VOffset = 56
+    static let PROVIDER_NAME: VOffset = 58
+    static let MODALITY: VOffset = 60
+    static let ATTRIBUTION: VOffset = 62
+    static let LICENSE: VOffset = 64
+    static let LICENSE_URL: VOffset = 66
+    static let CLOUD_COVER_PCT: VOffset = 68
+    static let GROUND_SAMPLE_DISTANCE_M: VOffset = 70
   }
 
   ///  Unique identifier
@@ -115,7 +376,47 @@ public struct GDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Notes
   public var NOTES: String? { let o = _accessor.offset(VT.NOTES); return o == 0 ? nil : _accessor.string(at: o) }
   public var NOTESSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.NOTES) }
-  public static func startGDI(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 20) }
+  ///  Addresses that serve this imagery. Absent means no stream is stated.
+  public var STREAMS: FlatbufferVector<GDIStream> { return _accessor.vector(at: VT.STREAMS, byteSize: 4) }
+  ///  URL of a small preview or thumbnail image.
+  public var PREVIEW_URL: String? { let o = _accessor.offset(VT.PREVIEW_URL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PREVIEW_URLSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PREVIEW_URL) }
+  ///  Geodetic bounding box of the imagery. Absent means not stated, never
+  ///  global and never 0, 0.
+  public var BOUNDS: GDIBoundingBox? { let o = _accessor.offset(VT.BOUNDS); return o == 0 ? nil : GDIBoundingBox(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  Outline of the imaged area, one entry per ring. Absent means not stated.
+  public var FOOTPRINT: FlatbufferVector<GDIRing> { return _accessor.vector(at: VT.FOOTPRINT, byteSize: 4) }
+  ///  Start of the validity interval stated by the upstream provider (ISO 8601
+  ///  UTC). Absent means not stated; never derived from IMAGE_TIME.
+  public var VALID_FROM: String? { let o = _accessor.offset(VT.VALID_FROM); return o == 0 ? nil : _accessor.string(at: o) }
+  public var VALID_FROMSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.VALID_FROM) }
+  ///  End of the validity interval stated by the upstream provider (ISO 8601
+  ///  UTC). Absent means not stated; never derived from IMAGE_TIME.
+  public var VALID_UNTIL: String? { let o = _accessor.offset(VT.VALID_UNTIL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var VALID_UNTILSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.VALID_UNTIL) }
+  ///  Stable identifier of the imagery provider.
+  public var PROVIDER_ID: String? { let o = _accessor.offset(VT.PROVIDER_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PROVIDER_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PROVIDER_ID) }
+  ///  Display name of the imagery provider.
+  public var PROVIDER_NAME: String? { let o = _accessor.offset(VT.PROVIDER_NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PROVIDER_NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PROVIDER_NAME) }
+  ///  Sensing modality.
+  public var MODALITY: gdiModality { let o = _accessor.offset(VT.MODALITY); return o == 0 ? .unspecified : gdiModality(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Attribution text the provider requires, verbatim.
+  public var ATTRIBUTION: String? { let o = _accessor.offset(VT.ATTRIBUTION); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ATTRIBUTIONSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ATTRIBUTION) }
+  ///  Licence name or SPDX identifier as the provider states it. Absent means
+  ///  unknown terms, never public domain.
+  public var LICENSE: String? { let o = _accessor.offset(VT.LICENSE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var LICENSESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.LICENSE) }
+  ///  URL of the licence text or terms of use.
+  public var LICENSE_URL: String? { let o = _accessor.offset(VT.LICENSE_URL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var LICENSE_URLSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.LICENSE_URL) }
+  ///  Cloud cover, percent, 0 to 100. 0 means cloud-free; NaN means not stated.
+  public var CLOUD_COVER_PCT: Double { let o = _accessor.offset(VT.CLOUD_COVER_PCT); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Ground sample distance, metres. NaN means not stated.
+  public var GROUND_SAMPLE_DISTANCE_M: Double { let o = _accessor.offset(VT.GROUND_SAMPLE_DISTANCE_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startGDI(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 34) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(ID_SENSOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID_SENSOR, at: VT.ID_SENSOR) }
   public static func add(ORIG_SENSOR_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORIG_SENSOR_ID, at: VT.ORIG_SENSOR_ID) }
@@ -136,6 +437,20 @@ public struct GDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(TAGS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TAGS, at: VT.TAGS) }
   public static func addVectorOf(KEYWORDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: KEYWORDS, at: VT.KEYWORDS) }
   public static func add(NOTES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NOTES, at: VT.NOTES) }
+  public static func addVectorOf(STREAMS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: STREAMS, at: VT.STREAMS) }
+  public static func add(PREVIEW_URL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PREVIEW_URL, at: VT.PREVIEW_URL) }
+  public static func add(BOUNDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BOUNDS, at: VT.BOUNDS) }
+  public static func addVectorOf(FOOTPRINT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FOOTPRINT, at: VT.FOOTPRINT) }
+  public static func add(VALID_FROM: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VALID_FROM, at: VT.VALID_FROM) }
+  public static func add(VALID_UNTIL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VALID_UNTIL, at: VT.VALID_UNTIL) }
+  public static func add(PROVIDER_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVIDER_ID, at: VT.PROVIDER_ID) }
+  public static func add(PROVIDER_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVIDER_NAME, at: VT.PROVIDER_NAME) }
+  public static func add(MODALITY: gdiModality, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MODALITY.rawValue, def: 0, at: VT.MODALITY) }
+  public static func add(ATTRIBUTION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ATTRIBUTION, at: VT.ATTRIBUTION) }
+  public static func add(LICENSE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LICENSE, at: VT.LICENSE) }
+  public static func add(LICENSE_URL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LICENSE_URL, at: VT.LICENSE_URL) }
+  public static func add(CLOUD_COVER_PCT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CLOUD_COVER_PCT, def: .nan, at: VT.CLOUD_COVER_PCT) }
+  public static func add(GROUND_SAMPLE_DISTANCE_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GROUND_SAMPLE_DISTANCE_M, def: .nan, at: VT.GROUND_SAMPLE_DISTANCE_M) }
   public static func endGDI(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createGDI(
     _ fbb: inout FlatBufferBuilder,
@@ -158,7 +473,21 @@ public struct GDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     TRANSACTION_IDOffset TRANSACTION_ID: Offset = Offset(),
     TAGSVectorOffset TAGS: Offset = Offset(),
     KEYWORDSVectorOffset KEYWORDS: Offset = Offset(),
-    NOTESOffset NOTES: Offset = Offset()
+    NOTESOffset NOTES: Offset = Offset(),
+    STREAMSVectorOffset STREAMS: Offset = Offset(),
+    PREVIEW_URLOffset PREVIEW_URL: Offset = Offset(),
+    BOUNDSOffset BOUNDS: Offset = Offset(),
+    FOOTPRINTVectorOffset FOOTPRINT: Offset = Offset(),
+    VALID_FROMOffset VALID_FROM: Offset = Offset(),
+    VALID_UNTILOffset VALID_UNTIL: Offset = Offset(),
+    PROVIDER_IDOffset PROVIDER_ID: Offset = Offset(),
+    PROVIDER_NAMEOffset PROVIDER_NAME: Offset = Offset(),
+    MODALITY: gdiModality = .unspecified,
+    ATTRIBUTIONOffset ATTRIBUTION: Offset = Offset(),
+    LICENSEOffset LICENSE: Offset = Offset(),
+    LICENSE_URLOffset LICENSE_URL: Offset = Offset(),
+    CLOUD_COVER_PCT: Double = .nan,
+    GROUND_SAMPLE_DISTANCE_M: Double = .nan
   ) -> Offset {
     let __start = GDI.startGDI(&fbb)
     GDI.add(ID: ID, &fbb)
@@ -181,6 +510,20 @@ public struct GDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     GDI.addVectorOf(TAGS: TAGS, &fbb)
     GDI.addVectorOf(KEYWORDS: KEYWORDS, &fbb)
     GDI.add(NOTES: NOTES, &fbb)
+    GDI.addVectorOf(STREAMS: STREAMS, &fbb)
+    GDI.add(PREVIEW_URL: PREVIEW_URL, &fbb)
+    GDI.add(BOUNDS: BOUNDS, &fbb)
+    GDI.addVectorOf(FOOTPRINT: FOOTPRINT, &fbb)
+    GDI.add(VALID_FROM: VALID_FROM, &fbb)
+    GDI.add(VALID_UNTIL: VALID_UNTIL, &fbb)
+    GDI.add(PROVIDER_ID: PROVIDER_ID, &fbb)
+    GDI.add(PROVIDER_NAME: PROVIDER_NAME, &fbb)
+    GDI.add(MODALITY: MODALITY, &fbb)
+    GDI.add(ATTRIBUTION: ATTRIBUTION, &fbb)
+    GDI.add(LICENSE: LICENSE, &fbb)
+    GDI.add(LICENSE_URL: LICENSE_URL, &fbb)
+    GDI.add(CLOUD_COVER_PCT: CLOUD_COVER_PCT, &fbb)
+    GDI.add(GROUND_SAMPLE_DISTANCE_M: GROUND_SAMPLE_DISTANCE_M, &fbb)
     return GDI.endGDI(&fbb, start: __start)
   }
 
@@ -206,6 +549,20 @@ public struct GDI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.TAGS, fieldName: "TAGS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
     try _v.visit(field: VT.KEYWORDS, fieldName: "KEYWORDS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
     try _v.visit(field: VT.NOTES, fieldName: "NOTES", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.STREAMS, fieldName: "STREAMS", required: false, type: ForwardOffset<Vector<ForwardOffset<GDIStream>, GDIStream>>.self)
+    try _v.visit(field: VT.PREVIEW_URL, fieldName: "PREVIEW_URL", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.BOUNDS, fieldName: "BOUNDS", required: false, type: ForwardOffset<GDIBoundingBox>.self)
+    try _v.visit(field: VT.FOOTPRINT, fieldName: "FOOTPRINT", required: false, type: ForwardOffset<Vector<ForwardOffset<GDIRing>, GDIRing>>.self)
+    try _v.visit(field: VT.VALID_FROM, fieldName: "VALID_FROM", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.VALID_UNTIL, fieldName: "VALID_UNTIL", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PROVIDER_ID, fieldName: "PROVIDER_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PROVIDER_NAME, fieldName: "PROVIDER_NAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.MODALITY, fieldName: "MODALITY", required: false, type: gdiModality.self)
+    try _v.visit(field: VT.ATTRIBUTION, fieldName: "ATTRIBUTION", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.LICENSE, fieldName: "LICENSE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.LICENSE_URL, fieldName: "LICENSE_URL", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.CLOUD_COVER_PCT, fieldName: "CLOUD_COVER_PCT", required: false, type: Double.self)
+    try _v.visit(field: VT.GROUND_SAMPLE_DISTANCE_M, fieldName: "GROUND_SAMPLE_DISTANCE_M", required: false, type: Double.self)
     _v.finish()
   }
 }
