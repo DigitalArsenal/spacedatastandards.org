@@ -14,6 +14,16 @@ const DEFAULT_BASE = 'de6bb83c19cff967c3efac7d4d4c11776e1528bb';
 const SCHEMA_PATH = 'schema/PRW/main.fbs';
 const DECLARATION_KINDS = new Set(['table', 'struct', 'enum', 'union']);
 
+// Default changes the owner approved (2026-12-21, stack #3421): these fields
+// invented space weather when omitted. Any other change still fails.
+const APPROVED_CHANGES = new Map([
+  ['PRWAtmosphereRequest', new Map([
+    ['F107 : double = 150', 'F107 : double = nan'],
+    ['F107_AVERAGE : double = 150', 'F107_AVERAGE : double = nan'],
+    ['AP_INDEX : double = 4', 'AP_INDEX : double = nan'],
+  ])],
+]);
+
 function requireInvariant(condition, message) {
   assert.ok(condition, `PRW append-only violation: ${message}`);
 }
@@ -117,7 +127,8 @@ export function assertPrwAppendOnly(oldSource, newSource) {
     for (const [slot, member] of previous.members.entries()) {
       // Keeping explicit values AND the complete implicit member prefix means
       // enum values (including bit_flags positions) cannot shift silently.
-      requireInvariant(member === next.members[slot], `${previous.name} member ${slot} changed: ${member} -> ${next.members[slot]}`);
+      const approved = APPROVED_CHANGES.get(previous.name)?.get(member);
+      requireInvariant(next.members[slot] === member || next.members[slot] === approved, `${previous.name} member ${slot} changed: ${member} -> ${next.members[slot]}`);
     }
     const appended = next.members.slice(previous.members.length);
     if (appended.length) {

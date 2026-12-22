@@ -4,6 +4,7 @@ package REM
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Instantaneous space weather, held for an arc when WEATHER_SOURCE selects it.
@@ -62,34 +63,36 @@ func (rcv *PCFSpaceWeather) Epoch(obj *TIMInstant) *TIMInstant {
 }
 
 /// Epoch the values apply to. Required; no default.
-/// Daily F10.7 solar radio flux, SFU. Default 150.
+/// Daily F10.7 solar radio flux, SFU. NaN means not given; there is no
+/// default value.
 func (rcv *PCFSpaceWeather) F107() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(6))
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 150.0
+	return float64(math.NaN())
 }
 
-/// Daily F10.7 solar radio flux, SFU. Default 150.
+/// Daily F10.7 solar radio flux, SFU. NaN means not given; there is no
+/// default value.
 func (rcv *PCFSpaceWeather) MutateF107(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(6, n)
 }
 
-/// Centered 81-day average of F10.7, SFU. Default 150.
+/// Centered 81-day average of F10.7, SFU. NaN means not given.
 func (rcv *PCFSpaceWeather) F107_AVERAGE() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(8))
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 150.0
+	return float64(math.NaN())
 }
 
 func (rcv *PCFSpaceWeather) F107Average() float64 {
 	return rcv.F107_AVERAGE()
 }
 
-/// Centered 81-day average of F10.7, SFU. Default 150.
+/// Centered 81-day average of F10.7, SFU. NaN means not given.
 func (rcv *PCFSpaceWeather) MutateF107_AVERAGE(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(8, n)
 }
@@ -99,13 +102,13 @@ func (rcv *PCFSpaceWeather) MutateF107Average(n float64) bool {
 }
 
 /// Conventional daily Ap index value, dimensionless (not an acceleration).
-/// Default 15.
+/// NaN means not given.
 func (rcv *PCFSpaceWeather) AP_INDEX() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(10))
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 15.0
+	return float64(math.NaN())
 }
 
 func (rcv *PCFSpaceWeather) ApIndex() float64 {
@@ -113,7 +116,7 @@ func (rcv *PCFSpaceWeather) ApIndex() float64 {
 }
 
 /// Conventional daily Ap index value, dimensionless (not an acceleration).
-/// Default 15.
+/// NaN means not given.
 func (rcv *PCFSpaceWeather) MutateAP_INDEX(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(10, n)
 }
@@ -123,13 +126,13 @@ func (rcv *PCFSpaceWeather) MutateApIndex(n float64) bool {
 }
 
 /// Conventional three-hour Kp index value, dimensionless (not an
-/// acceleration). Default 3.
+/// acceleration). NaN means not given.
 func (rcv *PCFSpaceWeather) KP_INDEX() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(12))
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 3.0
+	return float64(math.NaN())
 }
 
 func (rcv *PCFSpaceWeather) KpIndex() float64 {
@@ -137,7 +140,7 @@ func (rcv *PCFSpaceWeather) KpIndex() float64 {
 }
 
 /// Conventional three-hour Kp index value, dimensionless (not an
-/// acceleration). Default 3.
+/// acceleration). NaN means not given.
 func (rcv *PCFSpaceWeather) MutateKP_INDEX(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(12, n)
 }
@@ -179,22 +182,22 @@ func PCFSpaceWeatherAddEpoch(builder *flatbuffers.Builder, EPOCH flatbuffers.UOf
 	PCFSpaceWeatherAddEPOCH(builder, EPOCH)
 }
 func PCFSpaceWeatherAddF107(builder *flatbuffers.Builder, F107 float64) {
-	builder.PrependFloat64Slot(1, F107, 150.0)
+	builder.PrependFloat64Slot(1, F107, float64(math.NaN()))
 }
 func PCFSpaceWeatherAddF107_AVERAGE(builder *flatbuffers.Builder, F107_AVERAGE float64) {
-	builder.PrependFloat64Slot(2, F107_AVERAGE, 150.0)
+	builder.PrependFloat64Slot(2, F107_AVERAGE, float64(math.NaN()))
 }
 func PCFSpaceWeatherAddF107Average(builder *flatbuffers.Builder, F107_AVERAGE float64) {
 	PCFSpaceWeatherAddF107_AVERAGE(builder, F107_AVERAGE)
 }
 func PCFSpaceWeatherAddAP_INDEX(builder *flatbuffers.Builder, AP_INDEX float64) {
-	builder.PrependFloat64Slot(3, AP_INDEX, 15.0)
+	builder.PrependFloat64Slot(3, AP_INDEX, float64(math.NaN()))
 }
 func PCFSpaceWeatherAddApIndex(builder *flatbuffers.Builder, AP_INDEX float64) {
 	PCFSpaceWeatherAddAP_INDEX(builder, AP_INDEX)
 }
 func PCFSpaceWeatherAddKP_INDEX(builder *flatbuffers.Builder, KP_INDEX float64) {
-	builder.PrependFloat64Slot(4, KP_INDEX, 3.0)
+	builder.PrependFloat64Slot(4, KP_INDEX, float64(math.NaN()))
 }
 func PCFSpaceWeatherAddKpIndex(builder *flatbuffers.Builder, KP_INDEX float64) {
 	PCFSpaceWeatherAddKP_INDEX(builder, KP_INDEX)

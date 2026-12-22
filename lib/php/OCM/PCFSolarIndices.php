@@ -7,8 +7,8 @@ use \Google\FlatBuffers\ByteBuffer;
 use \Google\FlatBuffers\FlatBufferBuilder;
 
 /// Constant study inputs in SFU and their centered 81-day averages. These
-/// apply to a complete, constant design case. Each index defaults to zero.
-/// Omit SOLAR_INDICES when those inputs are unavailable.
+/// apply to a complete, constant design case. NaN means not given; zero is a
+/// value. Omit SOLAR_INDICES when none of those inputs is available.
 class PCFSolarIndices extends Table
 {
     /**
@@ -49,7 +49,7 @@ class PCFSolarIndices extends Table
     public function getS10()
     {
         $o = $this->__offset(4);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
     /**
@@ -58,7 +58,7 @@ class PCFSolarIndices extends Table
     public function getS10_CENTRED_81()
     {
         $o = $this->__offset(6);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
     /**
@@ -67,7 +67,7 @@ class PCFSolarIndices extends Table
     public function getM10()
     {
         $o = $this->__offset(8);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
     /**
@@ -76,7 +76,7 @@ class PCFSolarIndices extends Table
     public function getM10_CENTRED_81()
     {
         $o = $this->__offset(10);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
     /**
@@ -85,7 +85,7 @@ class PCFSolarIndices extends Table
     public function getY10()
     {
         $o = $this->__offset(12);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
     /**
@@ -94,7 +94,7 @@ class PCFSolarIndices extends Table
     public function getY10_CENTRED_81()
     {
         $o = $this->__offset(14);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
     /// Dst-derived exospheric temperature correction, kelvin.
@@ -104,7 +104,7 @@ class PCFSolarIndices extends Table
     public function getDTC_K()
     {
         $o = $this->__offset(16);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
     /**
@@ -141,7 +141,7 @@ class PCFSolarIndices extends Table
      */
     public static function addS10(FlatBufferBuilder $builder, $S10)
     {
-        $builder->addDoubleX(0, $S10, 0.0);
+        $builder->addDoubleX(0, $S10, NAN);
     }
 
     /**
@@ -151,7 +151,7 @@ class PCFSolarIndices extends Table
      */
     public static function addS10_CENTRED_81(FlatBufferBuilder $builder, $S10_CENTRED_81)
     {
-        $builder->addDoubleX(1, $S10_CENTRED_81, 0.0);
+        $builder->addDoubleX(1, $S10_CENTRED_81, NAN);
     }
 
     /**
@@ -161,7 +161,7 @@ class PCFSolarIndices extends Table
      */
     public static function addM10(FlatBufferBuilder $builder, $M10)
     {
-        $builder->addDoubleX(2, $M10, 0.0);
+        $builder->addDoubleX(2, $M10, NAN);
     }
 
     /**
@@ -171,7 +171,7 @@ class PCFSolarIndices extends Table
      */
     public static function addM10_CENTRED_81(FlatBufferBuilder $builder, $M10_CENTRED_81)
     {
-        $builder->addDoubleX(3, $M10_CENTRED_81, 0.0);
+        $builder->addDoubleX(3, $M10_CENTRED_81, NAN);
     }
 
     /**
@@ -181,7 +181,7 @@ class PCFSolarIndices extends Table
      */
     public static function addY10(FlatBufferBuilder $builder, $Y10)
     {
-        $builder->addDoubleX(4, $Y10, 0.0);
+        $builder->addDoubleX(4, $Y10, NAN);
     }
 
     /**
@@ -191,7 +191,7 @@ class PCFSolarIndices extends Table
      */
     public static function addY10_CENTRED_81(FlatBufferBuilder $builder, $Y10_CENTRED_81)
     {
-        $builder->addDoubleX(5, $Y10_CENTRED_81, 0.0);
+        $builder->addDoubleX(5, $Y10_CENTRED_81, NAN);
     }
 
     /**
@@ -201,7 +201,7 @@ class PCFSolarIndices extends Table
      */
     public static function addDTC_K(FlatBufferBuilder $builder, $DTC_K)
     {
-        $builder->addDoubleX(6, $DTC_K, 0.0);
+        $builder->addDoubleX(6, $DTC_K, NAN);
     }
 
     /**

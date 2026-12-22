@@ -26,9 +26,13 @@ public struct PRWAtmosphereRequest : IFlatbufferObject
   public double LOCAL_SOLAR_TIME_HOURS { get { int o = __p.__offset(14); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
   /// True when LOCAL_SOLAR_TIME_HOURS carries a value; false means absent.
   public bool HAS_LOCAL_SOLAR_TIME_HOURS { get { int o = __p.__offset(16); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
-  public double F107 { get { int o = __p.__offset(18); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)150.0; } }
-  public double F107_AVERAGE { get { int o = __p.__offset(20); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)150.0; } }
-  public double AP_INDEX { get { int o = __p.__offset(22); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)4.0; } }
+  /// Daily F10.7 solar radio flux, SFU. NaN means not given; there is no
+  /// default value.
+  public double F107 { get { int o = __p.__offset(18); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Centered 81-day average of F10.7, SFU. NaN means not given.
+  public double F107_AVERAGE { get { int o = __p.__offset(20); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Daily Ap index, dimensionless. NaN means not given.
+  public double AP_INDEX { get { int o = __p.__offset(22); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
   public bool INCLUDE_ANOMALOUS_OXYGEN { get { int o = __p.__offset(24); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
 
   public static Offset<PRWAtmosphereRequest> CreatePRWAtmosphereRequest(FlatBufferBuilder builder,
@@ -39,9 +43,9 @@ public struct PRWAtmosphereRequest : IFlatbufferObject
       double LONGITUDE_RAD = 0.0,
       double LOCAL_SOLAR_TIME_HOURS = 0.0,
       bool HAS_LOCAL_SOLAR_TIME_HOURS = false,
-      double F107 = 150.0,
-      double F107_AVERAGE = 150.0,
-      double AP_INDEX = 4.0,
+      double F107 = Double.NaN,
+      double F107_AVERAGE = Double.NaN,
+      double AP_INDEX = Double.NaN,
       bool INCLUDE_ANOMALOUS_OXYGEN = false) {
     builder.StartTable(11);
     PRWAtmosphereRequest.AddAP_INDEX(builder, AP_INDEX);
@@ -66,9 +70,9 @@ public struct PRWAtmosphereRequest : IFlatbufferObject
   public static void AddLONGITUDE_RAD(FlatBufferBuilder builder, double LONGITUDE_RAD) { builder.AddDouble(4, LONGITUDE_RAD, 0.0); }
   public static void AddLOCAL_SOLAR_TIME_HOURS(FlatBufferBuilder builder, double LOCAL_SOLAR_TIME_HOURS) { builder.AddDouble(5, LOCAL_SOLAR_TIME_HOURS, 0.0); }
   public static void AddHAS_LOCAL_SOLAR_TIME_HOURS(FlatBufferBuilder builder, bool HAS_LOCAL_SOLAR_TIME_HOURS) { builder.AddBool(6, HAS_LOCAL_SOLAR_TIME_HOURS, false); }
-  public static void AddF107(FlatBufferBuilder builder, double F107) { builder.AddDouble(7, F107, 150.0); }
-  public static void AddF107_AVERAGE(FlatBufferBuilder builder, double F107_AVERAGE) { builder.AddDouble(8, F107_AVERAGE, 150.0); }
-  public static void AddAP_INDEX(FlatBufferBuilder builder, double AP_INDEX) { builder.AddDouble(9, AP_INDEX, 4.0); }
+  public static void AddF107(FlatBufferBuilder builder, double F107) { builder.AddDouble(7, F107, Double.NaN); }
+  public static void AddF107_AVERAGE(FlatBufferBuilder builder, double F107_AVERAGE) { builder.AddDouble(8, F107_AVERAGE, Double.NaN); }
+  public static void AddAP_INDEX(FlatBufferBuilder builder, double AP_INDEX) { builder.AddDouble(9, AP_INDEX, Double.NaN); }
   public static void AddINCLUDE_ANOMALOUS_OXYGEN(FlatBufferBuilder builder, bool INCLUDE_ANOMALOUS_OXYGEN) { builder.AddBool(10, INCLUDE_ANOMALOUS_OXYGEN, false); }
   public static Offset<PRWAtmosphereRequest> EndPRWAtmosphereRequest(FlatBufferBuilder builder) {
     int o = builder.EndTable();
@@ -134,9 +138,9 @@ public class PRWAtmosphereRequestT
     this.LONGITUDE_RAD = 0.0;
     this.LOCAL_SOLAR_TIME_HOURS = 0.0;
     this.HAS_LOCAL_SOLAR_TIME_HOURS = false;
-    this.F107 = 150.0;
-    this.F107_AVERAGE = 150.0;
-    this.AP_INDEX = 4.0;
+    this.F107 = Double.NaN;
+    this.F107_AVERAGE = Double.NaN;
+    this.AP_INDEX = Double.NaN;
     this.INCLUDE_ANOMALOUS_OXYGEN = false;
   }
 }

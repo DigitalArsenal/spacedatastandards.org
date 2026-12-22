@@ -8,8 +8,8 @@ import * as flatbuffers from 'flatbuffers';
 
 /**
  * Constant study inputs in SFU and their centered 81-day averages. These
- * apply to a complete, constant design case. Each index defaults to zero.
- * Omit SOLAR_INDICES when those inputs are unavailable.
+ * apply to a complete, constant design case. NaN means not given; zero is a
+ * value. Omit SOLAR_INDICES when none of those inputs is available.
  */
 export class PCFSolarIndices implements flatbuffers.IUnpackableObject<PCFSolarIndicesT> {
   bb: flatbuffers.ByteBuffer|null = null;
@@ -31,32 +31,32 @@ static getSizePrefixedRootAsPCFSolarIndices(bb:flatbuffers.ByteBuffer, obj?:PCFS
 
 S10():number {
   const offset = this.bb!.__offset(this.bb_pos, 4);
-  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
 S10_CENTRED_81():number {
   const offset = this.bb!.__offset(this.bb_pos, 6);
-  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
 M10():number {
   const offset = this.bb!.__offset(this.bb_pos, 8);
-  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
 M10_CENTRED_81():number {
   const offset = this.bb!.__offset(this.bb_pos, 10);
-  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
 Y10():number {
   const offset = this.bb!.__offset(this.bb_pos, 12);
-  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
 Y10_CENTRED_81():number {
   const offset = this.bb!.__offset(this.bb_pos, 14);
-  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
 /**
@@ -64,7 +64,7 @@ Y10_CENTRED_81():number {
  */
 DTC_K():number {
   const offset = this.bb!.__offset(this.bb_pos, 16);
-  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
 static startPCFSolarIndices(builder:flatbuffers.Builder) {
@@ -72,31 +72,31 @@ static startPCFSolarIndices(builder:flatbuffers.Builder) {
 }
 
 static addS10(builder:flatbuffers.Builder, S10:number) {
-  builder.addFieldFloat64(0, S10, 0.0);
+  builder.addFieldFloat64(0, S10, NaN);
 }
 
 static addS10Centred81(builder:flatbuffers.Builder, S10_CENTRED_81:number) {
-  builder.addFieldFloat64(1, S10_CENTRED_81, 0.0);
+  builder.addFieldFloat64(1, S10_CENTRED_81, NaN);
 }
 
 static addM10(builder:flatbuffers.Builder, M10:number) {
-  builder.addFieldFloat64(2, M10, 0.0);
+  builder.addFieldFloat64(2, M10, NaN);
 }
 
 static addM10Centred81(builder:flatbuffers.Builder, M10_CENTRED_81:number) {
-  builder.addFieldFloat64(3, M10_CENTRED_81, 0.0);
+  builder.addFieldFloat64(3, M10_CENTRED_81, NaN);
 }
 
 static addY10(builder:flatbuffers.Builder, Y10:number) {
-  builder.addFieldFloat64(4, Y10, 0.0);
+  builder.addFieldFloat64(4, Y10, NaN);
 }
 
 static addY10Centred81(builder:flatbuffers.Builder, Y10_CENTRED_81:number) {
-  builder.addFieldFloat64(5, Y10_CENTRED_81, 0.0);
+  builder.addFieldFloat64(5, Y10_CENTRED_81, NaN);
 }
 
 static addDtcK(builder:flatbuffers.Builder, DTC_K:number) {
-  builder.addFieldFloat64(6, DTC_K, 0.0);
+  builder.addFieldFloat64(6, DTC_K, NaN);
 }
 
 static endPCFSolarIndices(builder:flatbuffers.Builder):flatbuffers.Offset {
@@ -142,13 +142,13 @@ unpackTo(_o: PCFSolarIndicesT): void {
 
 export class PCFSolarIndicesT implements flatbuffers.IGeneratedObject {
 constructor(
-  public S10: number = 0.0,
-  public S10_CENTRED_81: number = 0.0,
-  public M10: number = 0.0,
-  public M10_CENTRED_81: number = 0.0,
-  public Y10: number = 0.0,
-  public Y10_CENTRED_81: number = 0.0,
-  public DTC_K: number = 0.0
+  public S10: number = NaN,
+  public S10_CENTRED_81: number = NaN,
+  public M10: number = NaN,
+  public M10_CENTRED_81: number = NaN,
+  public Y10: number = NaN,
+  public Y10_CENTRED_81: number = NaN,
+  public DTC_K: number = NaN
 ){}
 
 

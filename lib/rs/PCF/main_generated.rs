@@ -4759,42 +4759,43 @@ impl<'a> PCFSpaceWeather<'a> {
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<TIMInstant>>(PCFSpaceWeather::VT_EPOCH, None).unwrap()}
     }
 
-    /// Daily F10.7 solar radio flux, SFU. Default 150.
+    /// Daily F10.7 solar radio flux, SFU. NaN means not given; there is no
+    /// default value.
     #[inline]
     pub fn F107(&self) -> f64 {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PCFSpaceWeather::VT_F107, Some(150.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PCFSpaceWeather::VT_F107, Some(f64::NAN)).unwrap()}
     }
 
-    /// Centered 81-day average of F10.7, SFU. Default 150.
+    /// Centered 81-day average of F10.7, SFU. NaN means not given.
     #[inline]
     pub fn F107_AVERAGE(&self) -> f64 {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PCFSpaceWeather::VT_F107_AVERAGE, Some(150.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PCFSpaceWeather::VT_F107_AVERAGE, Some(f64::NAN)).unwrap()}
     }
 
     /// Conventional daily Ap index value, dimensionless (not an acceleration).
-    /// Default 15.
+    /// NaN means not given.
     #[inline]
     pub fn AP_INDEX(&self) -> f64 {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PCFSpaceWeather::VT_AP_INDEX, Some(15.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PCFSpaceWeather::VT_AP_INDEX, Some(f64::NAN)).unwrap()}
     }
 
     /// Conventional three-hour Kp index value, dimensionless (not an
-    /// acceleration). Default 3.
+    /// acceleration). NaN means not given.
     #[inline]
     pub fn KP_INDEX(&self) -> f64 {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PCFSpaceWeather::VT_KP_INDEX, Some(3.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PCFSpaceWeather::VT_KP_INDEX, Some(f64::NAN)).unwrap()}
     }
 
     /// Additional solar and storm indices held constant for a design study.
@@ -4840,10 +4841,10 @@ impl<'a> Default for PCFSpaceWeatherArgs<'a> {
     fn default() -> Self {
         PCFSpaceWeatherArgs {
             EPOCH: None, // required field
-            F107: 150.0,
-            F107_AVERAGE: 150.0,
-            AP_INDEX: 15.0,
-            KP_INDEX: 3.0,
+            F107: f64::NAN,
+            F107_AVERAGE: f64::NAN,
+            AP_INDEX: f64::NAN,
+            KP_INDEX: f64::NAN,
             SOLAR_INDICES: None,
         }
     }
@@ -4862,22 +4863,22 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PCFSpaceWeatherBuilder<'a, 'b
 
     #[inline]
     pub fn add_F107(&mut self, F107: f64) {
-        self.fbb_.push_slot::<f64>(PCFSpaceWeather::VT_F107, F107, 150.0);
+        self.fbb_.push_slot::<f64>(PCFSpaceWeather::VT_F107, F107, f64::NAN);
     }
 
     #[inline]
     pub fn add_F107_AVERAGE(&mut self, F107_AVERAGE: f64) {
-        self.fbb_.push_slot::<f64>(PCFSpaceWeather::VT_F107_AVERAGE, F107_AVERAGE, 150.0);
+        self.fbb_.push_slot::<f64>(PCFSpaceWeather::VT_F107_AVERAGE, F107_AVERAGE, f64::NAN);
     }
 
     #[inline]
     pub fn add_AP_INDEX(&mut self, AP_INDEX: f64) {
-        self.fbb_.push_slot::<f64>(PCFSpaceWeather::VT_AP_INDEX, AP_INDEX, 15.0);
+        self.fbb_.push_slot::<f64>(PCFSpaceWeather::VT_AP_INDEX, AP_INDEX, f64::NAN);
     }
 
     #[inline]
     pub fn add_KP_INDEX(&mut self, KP_INDEX: f64) {
-        self.fbb_.push_slot::<f64>(PCFSpaceWeather::VT_KP_INDEX, KP_INDEX, 3.0);
+        self.fbb_.push_slot::<f64>(PCFSpaceWeather::VT_KP_INDEX, KP_INDEX, f64::NAN);
     }
 
     #[inline]
@@ -4930,10 +4931,10 @@ impl Default for PCFSpaceWeatherT {
     fn default() -> Self {
         Self {
             EPOCH: Default::default(),
-            F107: 150.0,
-            F107_AVERAGE: 150.0,
-            AP_INDEX: 15.0,
-            KP_INDEX: 3.0,
+            F107: f64::NAN,
+            F107_AVERAGE: f64::NAN,
+            AP_INDEX: f64::NAN,
+            KP_INDEX: f64::NAN,
             SOLAR_INDICES: None,
         }
     }
@@ -4969,8 +4970,8 @@ impl PCFSpaceWeatherT {
 pub enum PCFSolarIndicesOffset {}
 
 /// Constant study inputs in SFU and their centered 81-day averages. These
-/// apply to a complete, constant design case. Each index defaults to zero.
-/// Omit SOLAR_INDICES when those inputs are unavailable.
+/// apply to a complete, constant design case. NaN means not given; zero is a
+/// value. Omit SOLAR_INDICES when none of those inputs is available.
 #[derive(Copy, Clone, PartialEq)]
 pub struct PCFSolarIndices<'a> {
     pub _tab: ::flatbuffers::Table<'a>,
@@ -5039,7 +5040,7 @@ impl<'a> PCFSolarIndices<'a> {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PCFSolarIndices::VT_S10, Some(0.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PCFSolarIndices::VT_S10, Some(f64::NAN)).unwrap()}
     }
 
     #[inline]
@@ -5047,7 +5048,7 @@ impl<'a> PCFSolarIndices<'a> {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PCFSolarIndices::VT_S10_CENTRED_81, Some(0.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PCFSolarIndices::VT_S10_CENTRED_81, Some(f64::NAN)).unwrap()}
     }
 
     #[inline]
@@ -5055,7 +5056,7 @@ impl<'a> PCFSolarIndices<'a> {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PCFSolarIndices::VT_M10, Some(0.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PCFSolarIndices::VT_M10, Some(f64::NAN)).unwrap()}
     }
 
     #[inline]
@@ -5063,7 +5064,7 @@ impl<'a> PCFSolarIndices<'a> {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PCFSolarIndices::VT_M10_CENTRED_81, Some(0.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PCFSolarIndices::VT_M10_CENTRED_81, Some(f64::NAN)).unwrap()}
     }
 
     #[inline]
@@ -5071,7 +5072,7 @@ impl<'a> PCFSolarIndices<'a> {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PCFSolarIndices::VT_Y10, Some(0.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PCFSolarIndices::VT_Y10, Some(f64::NAN)).unwrap()}
     }
 
     #[inline]
@@ -5079,7 +5080,7 @@ impl<'a> PCFSolarIndices<'a> {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PCFSolarIndices::VT_Y10_CENTRED_81, Some(0.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PCFSolarIndices::VT_Y10_CENTRED_81, Some(f64::NAN)).unwrap()}
     }
 
     /// Dst-derived exospheric temperature correction, kelvin.
@@ -5088,7 +5089,7 @@ impl<'a> PCFSolarIndices<'a> {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PCFSolarIndices::VT_DTC_K, Some(0.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PCFSolarIndices::VT_DTC_K, Some(f64::NAN)).unwrap()}
     }
 }
 
@@ -5124,13 +5125,13 @@ impl<'a> Default for PCFSolarIndicesArgs {
     #[inline]
     fn default() -> Self {
         PCFSolarIndicesArgs {
-            S10: 0.0,
-            S10_CENTRED_81: 0.0,
-            M10: 0.0,
-            M10_CENTRED_81: 0.0,
-            Y10: 0.0,
-            Y10_CENTRED_81: 0.0,
-            DTC_K: 0.0,
+            S10: f64::NAN,
+            S10_CENTRED_81: f64::NAN,
+            M10: f64::NAN,
+            M10_CENTRED_81: f64::NAN,
+            Y10: f64::NAN,
+            Y10_CENTRED_81: f64::NAN,
+            DTC_K: f64::NAN,
         }
     }
 }
@@ -5143,37 +5144,37 @@ pub struct PCFSolarIndicesBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> 
 impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PCFSolarIndicesBuilder<'a, 'b, A> {
     #[inline]
     pub fn add_S10(&mut self, S10: f64) {
-        self.fbb_.push_slot::<f64>(PCFSolarIndices::VT_S10, S10, 0.0);
+        self.fbb_.push_slot::<f64>(PCFSolarIndices::VT_S10, S10, f64::NAN);
     }
 
     #[inline]
     pub fn add_S10_CENTRED_81(&mut self, S10_CENTRED_81: f64) {
-        self.fbb_.push_slot::<f64>(PCFSolarIndices::VT_S10_CENTRED_81, S10_CENTRED_81, 0.0);
+        self.fbb_.push_slot::<f64>(PCFSolarIndices::VT_S10_CENTRED_81, S10_CENTRED_81, f64::NAN);
     }
 
     #[inline]
     pub fn add_M10(&mut self, M10: f64) {
-        self.fbb_.push_slot::<f64>(PCFSolarIndices::VT_M10, M10, 0.0);
+        self.fbb_.push_slot::<f64>(PCFSolarIndices::VT_M10, M10, f64::NAN);
     }
 
     #[inline]
     pub fn add_M10_CENTRED_81(&mut self, M10_CENTRED_81: f64) {
-        self.fbb_.push_slot::<f64>(PCFSolarIndices::VT_M10_CENTRED_81, M10_CENTRED_81, 0.0);
+        self.fbb_.push_slot::<f64>(PCFSolarIndices::VT_M10_CENTRED_81, M10_CENTRED_81, f64::NAN);
     }
 
     #[inline]
     pub fn add_Y10(&mut self, Y10: f64) {
-        self.fbb_.push_slot::<f64>(PCFSolarIndices::VT_Y10, Y10, 0.0);
+        self.fbb_.push_slot::<f64>(PCFSolarIndices::VT_Y10, Y10, f64::NAN);
     }
 
     #[inline]
     pub fn add_Y10_CENTRED_81(&mut self, Y10_CENTRED_81: f64) {
-        self.fbb_.push_slot::<f64>(PCFSolarIndices::VT_Y10_CENTRED_81, Y10_CENTRED_81, 0.0);
+        self.fbb_.push_slot::<f64>(PCFSolarIndices::VT_Y10_CENTRED_81, Y10_CENTRED_81, f64::NAN);
     }
 
     #[inline]
     pub fn add_DTC_K(&mut self, DTC_K: f64) {
-        self.fbb_.push_slot::<f64>(PCFSolarIndices::VT_DTC_K, DTC_K, 0.0);
+        self.fbb_.push_slot::<f64>(PCFSolarIndices::VT_DTC_K, DTC_K, f64::NAN);
     }
 
     #[inline]
@@ -5221,13 +5222,13 @@ pub struct PCFSolarIndicesT {
 impl Default for PCFSolarIndicesT {
     fn default() -> Self {
         Self {
-            S10: 0.0,
-            S10_CENTRED_81: 0.0,
-            M10: 0.0,
-            M10_CENTRED_81: 0.0,
-            Y10: 0.0,
-            Y10_CENTRED_81: 0.0,
-            DTC_K: 0.0,
+            S10: f64::NAN,
+            S10_CENTRED_81: f64::NAN,
+            M10: f64::NAN,
+            M10_CENTRED_81: f64::NAN,
+            Y10: f64::NAN,
+            Y10_CENTRED_81: f64::NAN,
+            DTC_K: f64::NAN,
         }
     }
 }

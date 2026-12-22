@@ -43,38 +43,39 @@ class PCFSpaceWeather : Table() {
         }
     }
     /**
-     * Daily F10.7 solar radio flux, SFU. Default 150.
+     * Daily F10.7 solar radio flux, SFU. NaN means not given; there is no
+     * default value.
      */
     val f107 : Double
         get() {
             val o = __offset(6)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 150.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     /**
-     * Centered 81-day average of F10.7, SFU. Default 150.
+     * Centered 81-day average of F10.7, SFU. NaN means not given.
      */
     val f107Average : Double
         get() {
             val o = __offset(8)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 150.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     /**
      * Conventional daily Ap index value, dimensionless (not an acceleration).
-     * Default 15.
+     * NaN means not given.
      */
     val apIndex : Double
         get() {
             val o = __offset(10)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 15.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     /**
      * Conventional three-hour Kp index value, dimensionless (not an
-     * acceleration). Default 3.
+     * acceleration). NaN means not given.
      */
     val kpIndex : Double
         get() {
             val o = __offset(12)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 3.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     /**
      * Additional solar and storm indices held constant for a design study.
@@ -109,10 +110,10 @@ class PCFSpaceWeather : Table() {
         }
         fun startPCFSpaceWeather(builder: FlatBufferBuilder) = builder.startTable(6)
         fun addEPOCH(builder: FlatBufferBuilder, epoch: Int) = builder.addOffset(0, epoch, 0)
-        fun addF107(builder: FlatBufferBuilder, f107: Double) = builder.addDouble(1, f107, 150.0)
-        fun addF107AVERAGE(builder: FlatBufferBuilder, f107Average: Double) = builder.addDouble(2, f107Average, 150.0)
-        fun addAPINDEX(builder: FlatBufferBuilder, apIndex: Double) = builder.addDouble(3, apIndex, 15.0)
-        fun addKPINDEX(builder: FlatBufferBuilder, kpIndex: Double) = builder.addDouble(4, kpIndex, 3.0)
+        fun addF107(builder: FlatBufferBuilder, f107: Double) = builder.addDouble(1, f107, Double.NaN)
+        fun addF107AVERAGE(builder: FlatBufferBuilder, f107Average: Double) = builder.addDouble(2, f107Average, Double.NaN)
+        fun addAPINDEX(builder: FlatBufferBuilder, apIndex: Double) = builder.addDouble(3, apIndex, Double.NaN)
+        fun addKPINDEX(builder: FlatBufferBuilder, kpIndex: Double) = builder.addDouble(4, kpIndex, Double.NaN)
         fun addSOLARINDICES(builder: FlatBufferBuilder, solarIndices: Int) = builder.addOffset(5, solarIndices, 0)
         fun endPCFSpaceWeather(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()

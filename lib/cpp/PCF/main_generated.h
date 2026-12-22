@@ -2039,23 +2039,24 @@ struct PCFSpaceWeather FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const TIMInstant *EPOCH() const {
     return GetPointer<const TIMInstant *>(VT_EPOCH);
   }
-  /// Daily F10.7 solar radio flux, SFU. Default 150.
+  /// Daily F10.7 solar radio flux, SFU. NaN means not given; there is no
+  /// default value.
   double F107() const {
-    return GetField<double>(VT_F107, 150.0);
+    return GetField<double>(VT_F107, std::numeric_limits<double>::quiet_NaN());
   }
-  /// Centered 81-day average of F10.7, SFU. Default 150.
+  /// Centered 81-day average of F10.7, SFU. NaN means not given.
   double F107_AVERAGE() const {
-    return GetField<double>(VT_F107_AVERAGE, 150.0);
+    return GetField<double>(VT_F107_AVERAGE, std::numeric_limits<double>::quiet_NaN());
   }
   /// Conventional daily Ap index value, dimensionless (not an acceleration).
-  /// Default 15.
+  /// NaN means not given.
   double AP_INDEX() const {
-    return GetField<double>(VT_AP_INDEX, 15.0);
+    return GetField<double>(VT_AP_INDEX, std::numeric_limits<double>::quiet_NaN());
   }
   /// Conventional three-hour Kp index value, dimensionless (not an
-  /// acceleration). Default 3.
+  /// acceleration). NaN means not given.
   double KP_INDEX() const {
-    return GetField<double>(VT_KP_INDEX, 3.0);
+    return GetField<double>(VT_KP_INDEX, std::numeric_limits<double>::quiet_NaN());
   }
   /// Additional solar and storm indices held constant for a design study.
   /// F107 and F107_AVERAGE above supply the F10 pair. No time lags apply
@@ -2086,16 +2087,16 @@ struct PCFSpaceWeatherBuilder {
     fbb_.AddOffset(PCFSpaceWeather::VT_EPOCH, EPOCH);
   }
   void add_F107(double F107) {
-    fbb_.AddElement<double>(PCFSpaceWeather::VT_F107, F107, 150.0);
+    fbb_.AddElement<double>(PCFSpaceWeather::VT_F107, F107, std::numeric_limits<double>::quiet_NaN());
   }
   void add_F107_AVERAGE(double F107_AVERAGE) {
-    fbb_.AddElement<double>(PCFSpaceWeather::VT_F107_AVERAGE, F107_AVERAGE, 150.0);
+    fbb_.AddElement<double>(PCFSpaceWeather::VT_F107_AVERAGE, F107_AVERAGE, std::numeric_limits<double>::quiet_NaN());
   }
   void add_AP_INDEX(double AP_INDEX) {
-    fbb_.AddElement<double>(PCFSpaceWeather::VT_AP_INDEX, AP_INDEX, 15.0);
+    fbb_.AddElement<double>(PCFSpaceWeather::VT_AP_INDEX, AP_INDEX, std::numeric_limits<double>::quiet_NaN());
   }
   void add_KP_INDEX(double KP_INDEX) {
-    fbb_.AddElement<double>(PCFSpaceWeather::VT_KP_INDEX, KP_INDEX, 3.0);
+    fbb_.AddElement<double>(PCFSpaceWeather::VT_KP_INDEX, KP_INDEX, std::numeric_limits<double>::quiet_NaN());
   }
   void add_SOLAR_INDICES(::flatbuffers::Offset<PCFSolarIndices> SOLAR_INDICES) {
     fbb_.AddOffset(PCFSpaceWeather::VT_SOLAR_INDICES, SOLAR_INDICES);
@@ -2115,10 +2116,10 @@ struct PCFSpaceWeatherBuilder {
 inline ::flatbuffers::Offset<PCFSpaceWeather> CreatePCFSpaceWeather(
     ::flatbuffers::FlatBufferBuilder &_fbb,
     ::flatbuffers::Offset<TIMInstant> EPOCH = 0,
-    double F107 = 150.0,
-    double F107_AVERAGE = 150.0,
-    double AP_INDEX = 15.0,
-    double KP_INDEX = 3.0,
+    double F107 = std::numeric_limits<double>::quiet_NaN(),
+    double F107_AVERAGE = std::numeric_limits<double>::quiet_NaN(),
+    double AP_INDEX = std::numeric_limits<double>::quiet_NaN(),
+    double KP_INDEX = std::numeric_limits<double>::quiet_NaN(),
     ::flatbuffers::Offset<PCFSolarIndices> SOLAR_INDICES = 0) {
   PCFSpaceWeatherBuilder builder_(_fbb);
   builder_.add_KP_INDEX(KP_INDEX);
@@ -2131,8 +2132,8 @@ inline ::flatbuffers::Offset<PCFSpaceWeather> CreatePCFSpaceWeather(
 }
 
 /// Constant study inputs in SFU and their centered 81-day averages. These
-/// apply to a complete, constant design case. Each index defaults to zero.
-/// Omit SOLAR_INDICES when those inputs are unavailable.
+/// apply to a complete, constant design case. NaN means not given; zero is a
+/// value. Omit SOLAR_INDICES when none of those inputs is available.
 struct PCFSolarIndices FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef PCFSolarIndicesBuilder Builder;
   enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
@@ -2145,26 +2146,26 @@ struct PCFSolarIndices FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_DTC_K = 16
   };
   double S10() const {
-    return GetField<double>(VT_S10, 0.0);
+    return GetField<double>(VT_S10, std::numeric_limits<double>::quiet_NaN());
   }
   double S10_CENTRED_81() const {
-    return GetField<double>(VT_S10_CENTRED_81, 0.0);
+    return GetField<double>(VT_S10_CENTRED_81, std::numeric_limits<double>::quiet_NaN());
   }
   double M10() const {
-    return GetField<double>(VT_M10, 0.0);
+    return GetField<double>(VT_M10, std::numeric_limits<double>::quiet_NaN());
   }
   double M10_CENTRED_81() const {
-    return GetField<double>(VT_M10_CENTRED_81, 0.0);
+    return GetField<double>(VT_M10_CENTRED_81, std::numeric_limits<double>::quiet_NaN());
   }
   double Y10() const {
-    return GetField<double>(VT_Y10, 0.0);
+    return GetField<double>(VT_Y10, std::numeric_limits<double>::quiet_NaN());
   }
   double Y10_CENTRED_81() const {
-    return GetField<double>(VT_Y10_CENTRED_81, 0.0);
+    return GetField<double>(VT_Y10_CENTRED_81, std::numeric_limits<double>::quiet_NaN());
   }
   /// Dst-derived exospheric temperature correction, kelvin.
   double DTC_K() const {
-    return GetField<double>(VT_DTC_K, 0.0);
+    return GetField<double>(VT_DTC_K, std::numeric_limits<double>::quiet_NaN());
   }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
@@ -2185,25 +2186,25 @@ struct PCFSolarIndicesBuilder {
   ::flatbuffers::FlatBufferBuilder &fbb_;
   ::flatbuffers::uoffset_t start_;
   void add_S10(double S10) {
-    fbb_.AddElement<double>(PCFSolarIndices::VT_S10, S10, 0.0);
+    fbb_.AddElement<double>(PCFSolarIndices::VT_S10, S10, std::numeric_limits<double>::quiet_NaN());
   }
   void add_S10_CENTRED_81(double S10_CENTRED_81) {
-    fbb_.AddElement<double>(PCFSolarIndices::VT_S10_CENTRED_81, S10_CENTRED_81, 0.0);
+    fbb_.AddElement<double>(PCFSolarIndices::VT_S10_CENTRED_81, S10_CENTRED_81, std::numeric_limits<double>::quiet_NaN());
   }
   void add_M10(double M10) {
-    fbb_.AddElement<double>(PCFSolarIndices::VT_M10, M10, 0.0);
+    fbb_.AddElement<double>(PCFSolarIndices::VT_M10, M10, std::numeric_limits<double>::quiet_NaN());
   }
   void add_M10_CENTRED_81(double M10_CENTRED_81) {
-    fbb_.AddElement<double>(PCFSolarIndices::VT_M10_CENTRED_81, M10_CENTRED_81, 0.0);
+    fbb_.AddElement<double>(PCFSolarIndices::VT_M10_CENTRED_81, M10_CENTRED_81, std::numeric_limits<double>::quiet_NaN());
   }
   void add_Y10(double Y10) {
-    fbb_.AddElement<double>(PCFSolarIndices::VT_Y10, Y10, 0.0);
+    fbb_.AddElement<double>(PCFSolarIndices::VT_Y10, Y10, std::numeric_limits<double>::quiet_NaN());
   }
   void add_Y10_CENTRED_81(double Y10_CENTRED_81) {
-    fbb_.AddElement<double>(PCFSolarIndices::VT_Y10_CENTRED_81, Y10_CENTRED_81, 0.0);
+    fbb_.AddElement<double>(PCFSolarIndices::VT_Y10_CENTRED_81, Y10_CENTRED_81, std::numeric_limits<double>::quiet_NaN());
   }
   void add_DTC_K(double DTC_K) {
-    fbb_.AddElement<double>(PCFSolarIndices::VT_DTC_K, DTC_K, 0.0);
+    fbb_.AddElement<double>(PCFSolarIndices::VT_DTC_K, DTC_K, std::numeric_limits<double>::quiet_NaN());
   }
   explicit PCFSolarIndicesBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
@@ -2218,13 +2219,13 @@ struct PCFSolarIndicesBuilder {
 
 inline ::flatbuffers::Offset<PCFSolarIndices> CreatePCFSolarIndices(
     ::flatbuffers::FlatBufferBuilder &_fbb,
-    double S10 = 0.0,
-    double S10_CENTRED_81 = 0.0,
-    double M10 = 0.0,
-    double M10_CENTRED_81 = 0.0,
-    double Y10 = 0.0,
-    double Y10_CENTRED_81 = 0.0,
-    double DTC_K = 0.0) {
+    double S10 = std::numeric_limits<double>::quiet_NaN(),
+    double S10_CENTRED_81 = std::numeric_limits<double>::quiet_NaN(),
+    double M10 = std::numeric_limits<double>::quiet_NaN(),
+    double M10_CENTRED_81 = std::numeric_limits<double>::quiet_NaN(),
+    double Y10 = std::numeric_limits<double>::quiet_NaN(),
+    double Y10_CENTRED_81 = std::numeric_limits<double>::quiet_NaN(),
+    double DTC_K = std::numeric_limits<double>::quiet_NaN()) {
   PCFSolarIndicesBuilder builder_(_fbb);
   builder_.add_DTC_K(DTC_K);
   builder_.add_Y10_CENTRED_81(Y10_CENTRED_81);

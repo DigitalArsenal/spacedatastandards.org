@@ -50,46 +50,47 @@ class PCFSpaceWeather extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
-    /// Daily F10.7 solar radio flux, SFU. Default 150.
+    /// Daily F10.7 solar radio flux, SFU. NaN means not given; there is no
+    /// default value.
     /**
      * @return double
      */
     public function getF107()
     {
         $o = $this->__offset(6);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 150.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
-    /// Centered 81-day average of F10.7, SFU. Default 150.
+    /// Centered 81-day average of F10.7, SFU. NaN means not given.
     /**
      * @return double
      */
     public function getF107_AVERAGE()
     {
         $o = $this->__offset(8);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 150.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
     /// Conventional daily Ap index value, dimensionless (not an acceleration).
-    /// Default 15.
+    /// NaN means not given.
     /**
      * @return double
      */
     public function getAP_INDEX()
     {
         $o = $this->__offset(10);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 15.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
     /// Conventional three-hour Kp index value, dimensionless (not an
-    /// acceleration). Default 3.
+    /// acceleration). NaN means not given.
     /**
      * @return double
      */
     public function getKP_INDEX()
     {
         $o = $this->__offset(12);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 3.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
     /// Additional solar and storm indices held constant for a design study.
@@ -146,7 +147,7 @@ class PCFSpaceWeather extends Table
      */
     public static function addF107(FlatBufferBuilder $builder, $F107)
     {
-        $builder->addDoubleX(1, $F107, 150.0);
+        $builder->addDoubleX(1, $F107, NAN);
     }
 
     /**
@@ -156,7 +157,7 @@ class PCFSpaceWeather extends Table
      */
     public static function addF107_AVERAGE(FlatBufferBuilder $builder, $F107_AVERAGE)
     {
-        $builder->addDoubleX(2, $F107_AVERAGE, 150.0);
+        $builder->addDoubleX(2, $F107_AVERAGE, NAN);
     }
 
     /**
@@ -166,7 +167,7 @@ class PCFSpaceWeather extends Table
      */
     public static function addAP_INDEX(FlatBufferBuilder $builder, $AP_INDEX)
     {
-        $builder->addDoubleX(3, $AP_INDEX, 15.0);
+        $builder->addDoubleX(3, $AP_INDEX, NAN);
     }
 
     /**
@@ -176,7 +177,7 @@ class PCFSpaceWeather extends Table
      */
     public static function addKP_INDEX(FlatBufferBuilder $builder, $KP_INDEX)
     {
-        $builder->addDoubleX(4, $KP_INDEX, 3.0);
+        $builder->addDoubleX(4, $KP_INDEX, NAN);
     }
 
     /**

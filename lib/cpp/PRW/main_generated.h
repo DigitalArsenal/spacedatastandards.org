@@ -4490,14 +4490,18 @@ struct PRWAtmosphereRequest FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Tab
   bool HAS_LOCAL_SOLAR_TIME_HOURS() const {
     return GetField<uint8_t>(VT_HAS_LOCAL_SOLAR_TIME_HOURS, 0) != 0;
   }
+  /// Daily F10.7 solar radio flux, SFU. NaN means not given; there is no
+  /// default value.
   double F107() const {
-    return GetField<double>(VT_F107, 150.0);
+    return GetField<double>(VT_F107, std::numeric_limits<double>::quiet_NaN());
   }
+  /// Centered 81-day average of F10.7, SFU. NaN means not given.
   double F107_AVERAGE() const {
-    return GetField<double>(VT_F107_AVERAGE, 150.0);
+    return GetField<double>(VT_F107_AVERAGE, std::numeric_limits<double>::quiet_NaN());
   }
+  /// Daily Ap index, dimensionless. NaN means not given.
   double AP_INDEX() const {
-    return GetField<double>(VT_AP_INDEX, 4.0);
+    return GetField<double>(VT_AP_INDEX, std::numeric_limits<double>::quiet_NaN());
   }
   bool INCLUDE_ANOMALOUS_OXYGEN() const {
     return GetField<uint8_t>(VT_INCLUDE_ANOMALOUS_OXYGEN, 0) != 0;
@@ -4547,13 +4551,13 @@ struct PRWAtmosphereRequestBuilder {
     fbb_.AddElement<uint8_t>(PRWAtmosphereRequest::VT_HAS_LOCAL_SOLAR_TIME_HOURS, static_cast<uint8_t>(HAS_LOCAL_SOLAR_TIME_HOURS), 0);
   }
   void add_F107(double F107) {
-    fbb_.AddElement<double>(PRWAtmosphereRequest::VT_F107, F107, 150.0);
+    fbb_.AddElement<double>(PRWAtmosphereRequest::VT_F107, F107, std::numeric_limits<double>::quiet_NaN());
   }
   void add_F107_AVERAGE(double F107_AVERAGE) {
-    fbb_.AddElement<double>(PRWAtmosphereRequest::VT_F107_AVERAGE, F107_AVERAGE, 150.0);
+    fbb_.AddElement<double>(PRWAtmosphereRequest::VT_F107_AVERAGE, F107_AVERAGE, std::numeric_limits<double>::quiet_NaN());
   }
   void add_AP_INDEX(double AP_INDEX) {
-    fbb_.AddElement<double>(PRWAtmosphereRequest::VT_AP_INDEX, AP_INDEX, 4.0);
+    fbb_.AddElement<double>(PRWAtmosphereRequest::VT_AP_INDEX, AP_INDEX, std::numeric_limits<double>::quiet_NaN());
   }
   void add_INCLUDE_ANOMALOUS_OXYGEN(bool INCLUDE_ANOMALOUS_OXYGEN) {
     fbb_.AddElement<uint8_t>(PRWAtmosphereRequest::VT_INCLUDE_ANOMALOUS_OXYGEN, static_cast<uint8_t>(INCLUDE_ANOMALOUS_OXYGEN), 0);
@@ -4579,9 +4583,9 @@ inline ::flatbuffers::Offset<PRWAtmosphereRequest> CreatePRWAtmosphereRequest(
     double LONGITUDE_RAD = 0.0,
     double LOCAL_SOLAR_TIME_HOURS = 0.0,
     bool HAS_LOCAL_SOLAR_TIME_HOURS = false,
-    double F107 = 150.0,
-    double F107_AVERAGE = 150.0,
-    double AP_INDEX = 4.0,
+    double F107 = std::numeric_limits<double>::quiet_NaN(),
+    double F107_AVERAGE = std::numeric_limits<double>::quiet_NaN(),
+    double AP_INDEX = std::numeric_limits<double>::quiet_NaN(),
     bool INCLUDE_ANOMALOUS_OXYGEN = false) {
   PRWAtmosphereRequestBuilder builder_(_fbb);
   builder_.add_AP_INDEX(AP_INDEX);

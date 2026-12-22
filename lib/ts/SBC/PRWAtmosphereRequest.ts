@@ -70,19 +70,29 @@ HAS_LOCAL_SOLAR_TIME_HOURS():boolean {
   return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
 }
 
+/**
+ * Daily F10.7 solar radio flux, SFU. NaN means not given; there is no
+ * default value.
+ */
 F107():number {
   const offset = this.bb!.__offset(this.bb_pos, 18);
-  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 150.0;
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
+/**
+ * Centered 81-day average of F10.7, SFU. NaN means not given.
+ */
 F107_AVERAGE():number {
   const offset = this.bb!.__offset(this.bb_pos, 20);
-  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 150.0;
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
+/**
+ * Daily Ap index, dimensionless. NaN means not given.
+ */
 AP_INDEX():number {
   const offset = this.bb!.__offset(this.bb_pos, 22);
-  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 4.0;
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
 INCLUDE_ANOMALOUS_OXYGEN():boolean {
@@ -123,15 +133,15 @@ static addHasLocalSolarTimeHours(builder:flatbuffers.Builder, HAS_LOCAL_SOLAR_TI
 }
 
 static addF107(builder:flatbuffers.Builder, F107:number) {
-  builder.addFieldFloat64(7, F107, 150.0);
+  builder.addFieldFloat64(7, F107, NaN);
 }
 
 static addF107Average(builder:flatbuffers.Builder, F107_AVERAGE:number) {
-  builder.addFieldFloat64(8, F107_AVERAGE, 150.0);
+  builder.addFieldFloat64(8, F107_AVERAGE, NaN);
 }
 
 static addApIndex(builder:flatbuffers.Builder, AP_INDEX:number) {
-  builder.addFieldFloat64(9, AP_INDEX, 4.0);
+  builder.addFieldFloat64(9, AP_INDEX, NaN);
 }
 
 static addIncludeAnomalousOxygen(builder:flatbuffers.Builder, INCLUDE_ANOMALOUS_OXYGEN:boolean) {
@@ -186,9 +196,9 @@ constructor(
   public LONGITUDE_RAD: number = 0.0,
   public LOCAL_SOLAR_TIME_HOURS: number = 0.0,
   public HAS_LOCAL_SOLAR_TIME_HOURS: boolean = false,
-  public F107: number = 150.0,
-  public F107_AVERAGE: number = 150.0,
-  public AP_INDEX: number = 4.0,
+  public F107: number = NaN,
+  public F107_AVERAGE: number = NaN,
+  public AP_INDEX: number = NaN,
   public INCLUDE_ANOMALOUS_OXYGEN: boolean = false
 ){}
 

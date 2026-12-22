@@ -4,11 +4,12 @@ package DCL
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Constant study inputs in SFU and their centered 81-day averages. These
-/// apply to a complete, constant design case. Each index defaults to zero.
-/// Omit SOLAR_INDICES when those inputs are unavailable.
+/// apply to a complete, constant design case. NaN means not given; zero is a
+/// value. Omit SOLAR_INDICES when none of those inputs is available.
 type PCFSolarIndices struct {
 	_tab flatbuffers.Table
 }
@@ -49,7 +50,7 @@ func (rcv *PCFSolarIndices) S10() float64 {
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 0.0
+	return float64(math.NaN())
 }
 
 func (rcv *PCFSolarIndices) MutateS10(n float64) bool {
@@ -61,7 +62,7 @@ func (rcv *PCFSolarIndices) S10_CENTRED_81() float64 {
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 0.0
+	return float64(math.NaN())
 }
 
 func (rcv *PCFSolarIndices) S10Centred81() float64 {
@@ -81,7 +82,7 @@ func (rcv *PCFSolarIndices) M10() float64 {
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 0.0
+	return float64(math.NaN())
 }
 
 func (rcv *PCFSolarIndices) MutateM10(n float64) bool {
@@ -93,7 +94,7 @@ func (rcv *PCFSolarIndices) M10_CENTRED_81() float64 {
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 0.0
+	return float64(math.NaN())
 }
 
 func (rcv *PCFSolarIndices) M10Centred81() float64 {
@@ -113,7 +114,7 @@ func (rcv *PCFSolarIndices) Y10() float64 {
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 0.0
+	return float64(math.NaN())
 }
 
 func (rcv *PCFSolarIndices) MutateY10(n float64) bool {
@@ -125,7 +126,7 @@ func (rcv *PCFSolarIndices) Y10_CENTRED_81() float64 {
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 0.0
+	return float64(math.NaN())
 }
 
 func (rcv *PCFSolarIndices) Y10Centred81() float64 {
@@ -146,7 +147,7 @@ func (rcv *PCFSolarIndices) DTC_K() float64 {
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 0.0
+	return float64(math.NaN())
 }
 
 func (rcv *PCFSolarIndices) DtcK() float64 {
@@ -166,34 +167,34 @@ func PCFSolarIndicesStart(builder *flatbuffers.Builder) {
 	builder.StartObject(7)
 }
 func PCFSolarIndicesAddS10(builder *flatbuffers.Builder, S10 float64) {
-	builder.PrependFloat64Slot(0, S10, 0.0)
+	builder.PrependFloat64Slot(0, S10, float64(math.NaN()))
 }
 func PCFSolarIndicesAddS10_CENTRED_81(builder *flatbuffers.Builder, S10_CENTRED_81 float64) {
-	builder.PrependFloat64Slot(1, S10_CENTRED_81, 0.0)
+	builder.PrependFloat64Slot(1, S10_CENTRED_81, float64(math.NaN()))
 }
 func PCFSolarIndicesAddS10Centred81(builder *flatbuffers.Builder, S10_CENTRED_81 float64) {
 	PCFSolarIndicesAddS10_CENTRED_81(builder, S10_CENTRED_81)
 }
 func PCFSolarIndicesAddM10(builder *flatbuffers.Builder, M10 float64) {
-	builder.PrependFloat64Slot(2, M10, 0.0)
+	builder.PrependFloat64Slot(2, M10, float64(math.NaN()))
 }
 func PCFSolarIndicesAddM10_CENTRED_81(builder *flatbuffers.Builder, M10_CENTRED_81 float64) {
-	builder.PrependFloat64Slot(3, M10_CENTRED_81, 0.0)
+	builder.PrependFloat64Slot(3, M10_CENTRED_81, float64(math.NaN()))
 }
 func PCFSolarIndicesAddM10Centred81(builder *flatbuffers.Builder, M10_CENTRED_81 float64) {
 	PCFSolarIndicesAddM10_CENTRED_81(builder, M10_CENTRED_81)
 }
 func PCFSolarIndicesAddY10(builder *flatbuffers.Builder, Y10 float64) {
-	builder.PrependFloat64Slot(4, Y10, 0.0)
+	builder.PrependFloat64Slot(4, Y10, float64(math.NaN()))
 }
 func PCFSolarIndicesAddY10_CENTRED_81(builder *flatbuffers.Builder, Y10_CENTRED_81 float64) {
-	builder.PrependFloat64Slot(5, Y10_CENTRED_81, 0.0)
+	builder.PrependFloat64Slot(5, Y10_CENTRED_81, float64(math.NaN()))
 }
 func PCFSolarIndicesAddY10Centred81(builder *flatbuffers.Builder, Y10_CENTRED_81 float64) {
 	PCFSolarIndicesAddY10_CENTRED_81(builder, Y10_CENTRED_81)
 }
 func PCFSolarIndicesAddDTC_K(builder *flatbuffers.Builder, DTC_K float64) {
-	builder.PrependFloat64Slot(6, DTC_K, 0.0)
+	builder.PrependFloat64Slot(6, DTC_K, float64(math.NaN()))
 }
 func PCFSolarIndicesAddDtcK(builder *flatbuffers.Builder, DTC_K float64) {
 	PCFSolarIndicesAddDTC_K(builder, DTC_K)

@@ -104,31 +104,35 @@ class PRWAtmosphereRequest extends Table
         return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
     }
 
+    /// Daily F10.7 solar radio flux, SFU. NaN means not given; there is no
+    /// default value.
     /**
      * @return double
      */
     public function getF107()
     {
         $o = $this->__offset(18);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 150.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
+    /// Centered 81-day average of F10.7, SFU. NaN means not given.
     /**
      * @return double
      */
     public function getF107_AVERAGE()
     {
         $o = $this->__offset(20);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 150.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
+    /// Daily Ap index, dimensionless. NaN means not given.
     /**
      * @return double
      */
     public function getAP_INDEX()
     {
         $o = $this->__offset(22);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 4.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
     /**
@@ -249,7 +253,7 @@ class PRWAtmosphereRequest extends Table
      */
     public static function addF107(FlatBufferBuilder $builder, $F107)
     {
-        $builder->addDoubleX(7, $F107, 150.0);
+        $builder->addDoubleX(7, $F107, NAN);
     }
 
     /**
@@ -259,7 +263,7 @@ class PRWAtmosphereRequest extends Table
      */
     public static function addF107_AVERAGE(FlatBufferBuilder $builder, $F107_AVERAGE)
     {
-        $builder->addDoubleX(8, $F107_AVERAGE, 150.0);
+        $builder->addDoubleX(8, $F107_AVERAGE, NAN);
     }
 
     /**
@@ -269,7 +273,7 @@ class PRWAtmosphereRequest extends Table
      */
     public static function addAP_INDEX(FlatBufferBuilder $builder, $AP_INDEX)
     {
-        $builder->addDoubleX(9, $AP_INDEX, 4.0);
+        $builder->addDoubleX(9, $AP_INDEX, NAN);
     }
 
     /**

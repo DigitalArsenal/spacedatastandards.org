@@ -2594,9 +2594,13 @@ public struct PRWAtmosphereRequest: FlatBufferVerifiableTable, FlatbuffersVector
   public var LOCAL_SOLAR_TIME_HOURS: Double { let o = _accessor.offset(VT.LOCAL_SOLAR_TIME_HOURS); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
   ///  True when LOCAL_SOLAR_TIME_HOURS carries a value; false means absent.
   public var HAS_LOCAL_SOLAR_TIME_HOURS: Bool { let o = _accessor.offset(VT.HAS_LOCAL_SOLAR_TIME_HOURS); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
-  public var F107: Double { let o = _accessor.offset(VT.F107); return o == 0 ? 150.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  public var F107_AVERAGE: Double { let o = _accessor.offset(VT.F107_AVERAGE); return o == 0 ? 150.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  public var AP_INDEX: Double { let o = _accessor.offset(VT.AP_INDEX); return o == 0 ? 4.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Daily F10.7 solar radio flux, SFU. NaN means not given; there is no
+  ///  default value.
+  public var F107: Double { let o = _accessor.offset(VT.F107); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Centered 81-day average of F10.7, SFU. NaN means not given.
+  public var F107_AVERAGE: Double { let o = _accessor.offset(VT.F107_AVERAGE); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Daily Ap index, dimensionless. NaN means not given.
+  public var AP_INDEX: Double { let o = _accessor.offset(VT.AP_INDEX); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   public var INCLUDE_ANOMALOUS_OXYGEN: Bool { let o = _accessor.offset(VT.INCLUDE_ANOMALOUS_OXYGEN); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
   public static func startPRWAtmosphereRequest(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 11) }
   public static func add(ATMOSPHERE_MODEL: pcfAtmosphereFamily, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ATMOSPHERE_MODEL.rawValue, def: 1, at: VT.ATMOSPHERE_MODEL) }
@@ -2607,9 +2611,9 @@ public struct PRWAtmosphereRequest: FlatBufferVerifiableTable, FlatbuffersVector
   public static func add(LOCAL_SOLAR_TIME_HOURS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LOCAL_SOLAR_TIME_HOURS, def: 0.0, at: VT.LOCAL_SOLAR_TIME_HOURS) }
   public static func add(HAS_LOCAL_SOLAR_TIME_HOURS: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HAS_LOCAL_SOLAR_TIME_HOURS, def: false,
    at: VT.HAS_LOCAL_SOLAR_TIME_HOURS) }
-  public static func add(F107: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: F107, def: 150.0, at: VT.F107) }
-  public static func add(F107_AVERAGE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: F107_AVERAGE, def: 150.0, at: VT.F107_AVERAGE) }
-  public static func add(AP_INDEX: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AP_INDEX, def: 4.0, at: VT.AP_INDEX) }
+  public static func add(F107: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: F107, def: .nan, at: VT.F107) }
+  public static func add(F107_AVERAGE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: F107_AVERAGE, def: .nan, at: VT.F107_AVERAGE) }
+  public static func add(AP_INDEX: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AP_INDEX, def: .nan, at: VT.AP_INDEX) }
   public static func add(INCLUDE_ANOMALOUS_OXYGEN: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INCLUDE_ANOMALOUS_OXYGEN, def: false,
    at: VT.INCLUDE_ANOMALOUS_OXYGEN) }
   public static func endPRWAtmosphereRequest(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [6]); return end }
@@ -2622,9 +2626,9 @@ public struct PRWAtmosphereRequest: FlatBufferVerifiableTable, FlatbuffersVector
     LONGITUDE_RAD: Double = 0.0,
     LOCAL_SOLAR_TIME_HOURS: Double = 0.0,
     HAS_LOCAL_SOLAR_TIME_HOURS: Bool = false,
-    F107: Double = 150.0,
-    F107_AVERAGE: Double = 150.0,
-    AP_INDEX: Double = 4.0,
+    F107: Double = .nan,
+    F107_AVERAGE: Double = .nan,
+    AP_INDEX: Double = .nan,
     INCLUDE_ANOMALOUS_OXYGEN: Bool = false
   ) -> Offset {
     let __start = PRWAtmosphereRequest.startPRWAtmosphereRequest(&fbb)

@@ -1,5 +1,5 @@
-// Hash: 1e79cc3c039f8930c16eeb28f837cccbbd9a9ff60df9ac7004fe5741849712b4
-// Version: 1.219.8
+// Hash: d510257af48d6ef0748decbab28b32feff0931f42c769ef59042e9a93fe9898a
+// Version: 1.219.9
 // -----------------------------------END_HEADER
 include "../FRM/main.fbs";
 include "../TIM/main.fbs";
@@ -580,9 +580,13 @@ table PRWAtmosphereRequest {
   LOCAL_SOLAR_TIME_HOURS:double;
   /// True when LOCAL_SOLAR_TIME_HOURS carries a value; false means absent.
   HAS_LOCAL_SOLAR_TIME_HOURS:bool = false;
-  F107:double = 150;
-  F107_AVERAGE:double = 150;
-  AP_INDEX:double = 4;
+  /// Daily F10.7 solar radio flux, SFU. NaN means not given; there is no
+  /// default value.
+  F107:double = nan;
+  /// Centered 81-day average of F10.7, SFU. NaN means not given.
+  F107_AVERAGE:double = nan;
+  /// Daily Ap index, dimensionless. NaN means not given.
+  AP_INDEX:double = nan;
   INCLUDE_ANOMALOUS_OXYGEN:bool = false;
 }
 

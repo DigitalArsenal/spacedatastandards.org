@@ -10570,28 +10570,32 @@ impl<'a> PRWAtmosphereRequest<'a> {
         unsafe { self._tab.get::<bool>(PRWAtmosphereRequest::VT_HAS_LOCAL_SOLAR_TIME_HOURS, Some(false)).unwrap()}
     }
 
+    /// Daily F10.7 solar radio flux, SFU. NaN means not given; there is no
+    /// default value.
     #[inline]
     pub fn F107(&self) -> f64 {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PRWAtmosphereRequest::VT_F107, Some(150.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PRWAtmosphereRequest::VT_F107, Some(f64::NAN)).unwrap()}
     }
 
+    /// Centered 81-day average of F10.7, SFU. NaN means not given.
     #[inline]
     pub fn F107_AVERAGE(&self) -> f64 {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PRWAtmosphereRequest::VT_F107_AVERAGE, Some(150.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PRWAtmosphereRequest::VT_F107_AVERAGE, Some(f64::NAN)).unwrap()}
     }
 
+    /// Daily Ap index, dimensionless. NaN means not given.
     #[inline]
     pub fn AP_INDEX(&self) -> f64 {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PRWAtmosphereRequest::VT_AP_INDEX, Some(4.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PRWAtmosphereRequest::VT_AP_INDEX, Some(f64::NAN)).unwrap()}
     }
 
     #[inline]
@@ -10650,9 +10654,9 @@ impl<'a> Default for PRWAtmosphereRequestArgs<'a> {
             LONGITUDE_RAD: 0.0,
             LOCAL_SOLAR_TIME_HOURS: 0.0,
             HAS_LOCAL_SOLAR_TIME_HOURS: false,
-            F107: 150.0,
-            F107_AVERAGE: 150.0,
-            AP_INDEX: 4.0,
+            F107: f64::NAN,
+            F107_AVERAGE: f64::NAN,
+            AP_INDEX: f64::NAN,
             INCLUDE_ANOMALOUS_OXYGEN: false,
         }
     }
@@ -10701,17 +10705,17 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PRWAtmosphereRequestBuilder<'
 
     #[inline]
     pub fn add_F107(&mut self, F107: f64) {
-        self.fbb_.push_slot::<f64>(PRWAtmosphereRequest::VT_F107, F107, 150.0);
+        self.fbb_.push_slot::<f64>(PRWAtmosphereRequest::VT_F107, F107, f64::NAN);
     }
 
     #[inline]
     pub fn add_F107_AVERAGE(&mut self, F107_AVERAGE: f64) {
-        self.fbb_.push_slot::<f64>(PRWAtmosphereRequest::VT_F107_AVERAGE, F107_AVERAGE, 150.0);
+        self.fbb_.push_slot::<f64>(PRWAtmosphereRequest::VT_F107_AVERAGE, F107_AVERAGE, f64::NAN);
     }
 
     #[inline]
     pub fn add_AP_INDEX(&mut self, AP_INDEX: f64) {
-        self.fbb_.push_slot::<f64>(PRWAtmosphereRequest::VT_AP_INDEX, AP_INDEX, 4.0);
+        self.fbb_.push_slot::<f64>(PRWAtmosphereRequest::VT_AP_INDEX, AP_INDEX, f64::NAN);
     }
 
     #[inline]
@@ -10780,9 +10784,9 @@ impl Default for PRWAtmosphereRequestT {
             LONGITUDE_RAD: 0.0,
             LOCAL_SOLAR_TIME_HOURS: 0.0,
             HAS_LOCAL_SOLAR_TIME_HOURS: false,
-            F107: 150.0,
-            F107_AVERAGE: 150.0,
-            AP_INDEX: 4.0,
+            F107: f64::NAN,
+            F107_AVERAGE: f64::NAN,
+            AP_INDEX: f64::NAN,
             INCLUDE_ANOMALOUS_OXYGEN: false,
         }
     }

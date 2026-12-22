@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.372.0+1797902226122",
+  version: "1.374.0+1797903196780",
   STANDARDS: {
     ABA: {
       IDL: `// Hash: 9d633afa99738792ffe6908aa6d8bce866f664c47c1e54e00cff64d65d4073aa
@@ -27013,8 +27013,8 @@ file_identifier "$PCE";`,
       ]
     },
     PCF: {
-      IDL: `// Hash: 90862d8ad05f59a5ca28093fc45447ca69f03ae99795cc0f2b42dc8c911e37f5
-// Version: 1.0.12
+      IDL: `// Hash: e4b45c8ea009a62addd9e94bfe7efe0091b7ee530e7b395f9a46074425974809
+// Version: 1.0.13
 // -----------------------------------END_HEADER
 include "../FRM/main.fbs";
 include "../TIM/main.fbs";
@@ -27534,16 +27534,17 @@ table PCFOutput {
 table PCFSpaceWeather {
   /// Epoch the values apply to. Required; no default.
   EPOCH:TIMInstant (required);
-  /// Daily F10.7 solar radio flux, SFU. Default 150.
-  F107:double = 150;
-  /// Centered 81-day average of F10.7, SFU. Default 150.
-  F107_AVERAGE:double = 150;
+  /// Daily F10.7 solar radio flux, SFU. NaN means not given; there is no
+  /// default value.
+  F107:double = nan;
+  /// Centered 81-day average of F10.7, SFU. NaN means not given.
+  F107_AVERAGE:double = nan;
   /// Conventional daily Ap index value, dimensionless (not an acceleration).
-  /// Default 15.
-  AP_INDEX:double = 15;
+  /// NaN means not given.
+  AP_INDEX:double = nan;
   /// Conventional three-hour Kp index value, dimensionless (not an
-  /// acceleration). Default 3.
-  KP_INDEX:double = 3;
+  /// acceleration). NaN means not given.
+  KP_INDEX:double = nan;
   /// Additional solar and storm indices held constant for a design study.
   /// F107 and F107_AVERAGE above supply the F10 pair. No time lags apply
   /// to constant inputs. Absent for weather supplied as daily records.
@@ -27551,17 +27552,17 @@ table PCFSpaceWeather {
 }
 
 /// Constant study inputs in SFU and their centered 81-day averages. These
-/// apply to a complete, constant design case. Each index defaults to zero.
-/// Omit SOLAR_INDICES when those inputs are unavailable.
+/// apply to a complete, constant design case. NaN means not given; zero is a
+/// value. Omit SOLAR_INDICES when none of those inputs is available.
 table PCFSolarIndices {
-  S10:double;
-  S10_CENTRED_81:double;
-  M10:double;
-  M10_CENTRED_81:double;
-  Y10:double;
-  Y10_CENTRED_81:double;
+  S10:double = nan;
+  S10_CENTRED_81:double = nan;
+  M10:double = nan;
+  M10_CENTRED_81:double = nan;
+  Y10:double = nan;
+  Y10_CENTRED_81:double = nan;
   /// Dst-derived exospheric temperature correction, kelvin.
-  DTC_K:double;
+  DTC_K:double = nan;
 }
 
 /// ECOM2 empirical solar radiation pressure (Arnold et al. 2015, J. Geod. 89,
@@ -29207,7 +29208,7 @@ file_identifier "$PRS";`,
       ]
     },
     PRW: {
-      IDL: '// Hash: 1e79cc3c039f8930c16eeb28f837cccbbd9a9ff60df9ac7004fe5741849712b4\n// Version: 1.219.8\n// -----------------------------------END_HEADER\ninclude "../FRM/main.fbs";\ninclude "../TIM/main.fbs";\ninclude "../PCE/main.fbs";\ninclude "../PPE/main.fbs";\ninclude "../NCD/main.fbs";\ninclude "../EOP/main.fbs";\ninclude "../SPW/main.fbs";\ninclude "../PCF/main.fbs";\n\n/// Propagator Runtime Wire \u2014 arena-addressed init / batch request / batch\n/// response envelopes for orbital propagators that produce state vectors\n/// into a shared memory arena.\n///\n/// Data interchange for the underlying content (state vectors, covariance,\n/// maneuvers, force models, Keplerian / TLE inputs, polynomial ephemeris,\n/// Earth orientation, space weather) lives in SDS `OCM` + `OMM` + `PPE` +\n/// `RFM` + `ATM` + `EOP` + `SPW`. PRW is the runtime wire that moves those\n/// across a JS \u2194 WASM boundary, not a substitute for any of them.\n///\n/// The integrator settings and the force model a propagation runs under are\n/// `PCF`\'s tables (PCFIntegratorSettings, PCFForceModel and their enums); PRW\n/// carries them and does not define them, so a configuration and a request\n/// share one definition of each.\n\n/// Runtime state-flag bitfield (sized to match a single uint).\n/// Data-interchange equivalents: MANEUVERING is subsumed by OCM.Maneuver;\n/// HAS_COVARIANCE is implicit from OCM.COVARIANCE_DATA. The remaining\n/// flags live here because they describe runtime propagation health, not\n/// a persisted record.\nenum propagatorStateFlags : uint (bit_flags) {\n  /// State vector data is valid.\n  VALID,\n  /// Satellite is in Earth\'s shadow at this epoch.\n  IN_ECLIPSE,\n  /// Orbit has decayed (re-entry imminent or complete).\n  DECAYED,\n  /// Propagation extrapolated beyond the input epoch.\n  EXTRAPOLATED,\n  /// Reserved.\n  RESERVED_4,\n  /// Reserved.\n  RESERVED_5,\n  /// Reserved.\n  RESERVED_6,\n  /// Reserved.\n  RESERVED_7\n}\n\n/// Error codes surfaced by runtime propagation calls.\nenum propagatorErrorCode : int {\n  /// No error.\n  OK,\n  /// Unknown / unspecified error.\n  UNKNOWN,\n  /// One or more entity handles not found.\n  UNKNOWN_ENTITY,\n  /// Invalid epoch (NaN, out of range, before earliest init epoch, etc.).\n  INVALID_EPOCH,\n  /// Output buffer too small for the requested count.\n  OUTPUT_BUFFER_OVERFLOW,\n  /// Propagator not initialized.\n  NOT_INITIALIZED\n}\n\n/// Propagator initialization request \u2014 assigns TLE / OMM / Keplerian /\n/// polynomial inputs to entity handles.\n///\n/// The actual per-entity source record is carried inline as raw bytes\n/// tagged with SOURCE_KIND and, where useful, a SDS file_identifier.\n/// Callers encode `OMM`, `OCM`, or a one-off Keplerian set and pass the\n/// bytes verbatim; the propagator uses SOURCE_KIND to decide how to\n/// consume them.\ntable PRWInit {\n  /// Entity handles to assign results to (same order as SOURCES[]).\n  ENTITY_HANDLES:[uint];\n  /// Per-entity source records, encoded as SDS FlatBuffers.\n  SOURCES:[PRWInitSource];\n}\n\nenum prwSourceKind : ubyte {\n  /// Source is an OMM (CCSDS mean elements) FlatBuffer.\n  OMM,\n  /// Source is a raw TLE line pair (3LE supported via NAME).\n  TLE,\n  /// Source is an OCM FlatBuffer.\n  OCM,\n  /// Source is an OEM FlatBuffer.\n  OEM,\n  /// Source is a PPE (polynomial ephemeris) FlatBuffer.\n  PPE,\n  /// Source is a single classical Keplerian element set.\n  KEPLERIAN\n}\n\ntable PRWKeplerianElements {\n  /// Gravitational parameter of the central body (km^3 / s^2).\n  MU:double;\n  /// Semi-major axis (km).\n  SEMI_MAJOR_AXIS:double;\n  /// Eccentricity (0 = circular, <1 = ellipse).\n  ECCENTRICITY:double;\n  /// Inclination (radians).\n  INCLINATION:double;\n  /// Right ascension of the ascending node (radians).\n  RAAN:double;\n  /// Argument of periapsis (radians).\n  ARG_PERIAPSIS:double;\n  /// True anomaly (radians).\n  TRUE_ANOMALY:double;\n  /// Epoch as Julian date.\n  EPOCH:double;\n}\n\ntable PRWTleLines {\n  /// TLE line 1 (69 characters).\n  LINE1:string;\n  /// TLE line 2 (69 characters).\n  LINE2:string;\n  /// Satellite name (optional, line 0 of 3LE).\n  NAME:string;\n  /// NORAD catalog number parsed from the TLE.\n  NORAD_ID:uint;\n}\n\ntable PRWInitSource {\n  /// Wire kind identifier for BYTES.\n  KIND:prwSourceKind;\n  /// Optional SDS file_identifier for BYTES (`$OMM`, `$OCM`, `$OEM`, `$PPE`).\n  FILE_IDENTIFIER:string;\n  /// Encoded source record as a FlatBuffer (consumed per KIND).\n  BYTES:[uint8];\n  /// Convenience inline form when KIND == KEPLERIAN.\n  KEPLERIAN:PRWKeplerianElements;\n  /// Convenience inline form when KIND == TLE.\n  TLE:PRWTleLines;\n}\n\n/// Batch propagation request \u2014 propagate every entity in ENTITY_HANDLES[] to\n/// EPOCH and write the result StateVector stream to OUTPUT_OFFSET in the\n/// shared arena.\ntable PRWBatchRequest {\n  /// Target epoch as a Julian date (TIME_SYSTEM is configured on the host).\n  EPOCH:double;\n  /// Entity handles to propagate (empty = all initialized entities).\n  ENTITY_HANDLES:[uint];\n  /// Output buffer offset in the arena where the StateVector stream begins.\n  OUTPUT_OFFSET:uint;\n  /// Maximum entities to process in this call (0 = unbounded).\n  MAX_COUNT:uint;\n  /// Target reference frame for the output state stream. Matches enum\n  /// values in SDS `RFM`. If zero, the propagator chooses its native frame.\n  TARGET_FRAME:string;\n}\n\n/// Batch propagation response header \u2014 describes the stream written to\n/// OUTPUT_OFFSET and reports errors. The stream itself is\n/// `STATE_VECTOR_SIZE`-tuple rows in the SDS `OCM` STATE_DATA layout.\ntable PRWBatchResponse {\n  /// Number of state vectors written.\n  COUNT:uint;\n  /// Offset in the arena where the state-vector stream begins.\n  OUTPUT_OFFSET:uint;\n  /// Components per state vector (6 = PV, 9 = PVA). Mirrors OCM.STATE_VECTOR_SIZE.\n  STATE_VECTOR_SIZE:uint8;\n  /// Reference frame for the stream (SDS `RFM`-compatible string tag).\n  REFERENCE_FRAME:string;\n  /// Per-entity status flags (same cardinality as COUNT).\n  FLAGS:[propagatorStateFlags];\n  /// Error code (0 == OK).\n  ERROR_CODE:propagatorErrorCode;\n  /// Optional error message when ERROR_CODE != OK.\n  ERROR_MESSAGE:string;\n}\n\nenum prwDerivativeTechnique : ubyte {\n  UNSPECIFIED = 0, ANALYTIC = 1, FINITE_DIFFERENCE = 2\n}\nenum prwDensityTreatment : ubyte {\n  UNSPECIFIED = 0, NEGLECTED = 1, FINITE_DIFFERENCE = 2\n}\nenum prwSteeringBasis : ubyte {\n  UNSPECIFIED = 0, INTEGRATION_FRAME = 1, RTN_AXES = 2, VNC_AXES = 3,\n  ALONG_VELOCITY = 4, OPPOSITE_VELOCITY = 5\n}\nenum prwThrustPrescription : ubyte {\n  UNSPECIFIED = 0, FORCE = 1, ACCELERATION = 2\n}\nenum prwQualityEvidence : ubyte {\n  UNMEASURED = 0, SAMPLED_RESIDUAL = 1, PROVEN_BOUND = 2\n}\n/// Process noise added to a propagated covariance. WHITE_ACCELERATION is\n/// zero-mean white acceleration noise (state noise compensation): over each\n/// discretization interval h it adds, per axis with spectral density q,\n/// q * [[h^3/3, h^2/2], [h^2/2, h]] to the position-velocity block, which the\n/// linearized dynamics then carry forward with the covariance.\nenum prwProcessNoiseModel : ubyte {\n  UNSPECIFIED = 0, NONE = 1, WHITE_ACCELERATION = 2\n}\n/// Axes of the process noise spectral densities.\nenum prwProcessNoiseAxes : ubyte {\n  UNSPECIFIED = 0, INERTIAL = 1, RADIAL_TRANSVERSE_NORMAL = 2\n}\nenum prwDensitySpecies : ubyte {\n  UNSPECIFIED = 0, HELIUM = 1, ATOMIC_OXYGEN = 2, MOLECULAR_NITROGEN = 3,\n  MOLECULAR_OXYGEN = 4, ARGON = 5, HYDROGEN = 6, ATOMIC_NITROGEN = 7,\n  ANOMALOUS_OXYGEN = 8\n}\n/// Dynamical model parameters a covariance and STM may carry after the state\n/// (a VCM\'s B, BDOT, AGOM and T). Values are the request\'s FORCES, in SI:\n/// DRAG_AREA_OVER_MASS Cd*A/m (m2/kg, DRAG_COEFFICIENT * AREA_M2 /\n/// INITIAL_MASS_KG); DRAG_AREA_OVER_MASS_RATE its rate (m2/kg/s,\n/// DRAG_AREA_OVER_MASS_RATE_M2_KG_S); SRP_AREA_OVER_MASS Cr*A/m (m2/kg,\n/// REFLECTIVITY_COEFFICIENT * AREA_M2 / INITIAL_MASS_KG);\n/// IN_TRACK_ACCELERATION m/s2 (IN_TRACK_ACCELERATION_M_S2);\n/// OUTGASSING_ACCELERATION km/s2, the unit its products state (the one\n/// parameter not in SI).\nenum prwDynamicParameter : ubyte {\n  UNSPECIFIED = 0, DRAG_AREA_OVER_MASS = 1, DRAG_AREA_OVER_MASS_RATE = 2,\n  SRP_AREA_OVER_MASS = 3, IN_TRACK_ACCELERATION = 4,\n  /// ECOM2 coefficients (PCFEcom2), in their order there.\n  ECOM2_D0 = 5, ECOM2_Y0 = 6, ECOM2_B0 = 7, ECOM2_D2_COS = 8, ECOM2_D2_SIN = 9,\n  ECOM2_D4_COS = 10, ECOM2_D4_SIN = 11, ECOM2_B1_COS = 12, ECOM2_B1_SIN = 13,\n  ECOM2_B3_COS = 14, ECOM2_B3_SIN = 15,\n  /// Constant outgassing acceleration an orbit determination solves for, km/s2.\n  OUTGASSING_ACCELERATION = 16\n}\n\n/// Instance identity is host-provided, opaque, and not a physical quantity.\ntable PRWInstance {\n  MODULE_ID:string (required);\n  INSTANCE_ID:string (required);\n  /// Incremented on reinitialization or configuration invalidation.\n  GENERATION:ulong;\n}\n\n/// Row-major square matrix on [x,y,z,vx,vy,vz,(mass)], then the execution\n/// request\'s DYNAMIC_PARAMETERS in order, one row per parameter, each in the\n/// unit prwDynamicParameter defines for it (m**2/kg, m**2/kg/s, m**2/kg,\n/// m/s**2 and km/s**2 for DRAG_AREA_OVER_MASS, DRAG_AREA_OVER_MASS_RATE,\n/// SRP_AREA_OVER_MASS, IN_TRACK_ACCELERATION and OUTGASSING_ACCELERATION).\n/// Covariance entries have row*column units; STM entries row/column units;\n/// an STM\'s parameter rows are the identity (parameters are constant).\ntable PRWStateMatrix {\n  DIMENSION:ubyte;\n  VALUES:[double] (required);\n}\n\n/// The process noise a propagated covariance includes: P(t) = Phi P0 Phi^T + Q.\ntable PRWProcessNoise {\n  MODEL:prwProcessNoiseModel = UNSPECIFIED;\n  AXES:prwProcessNoiseAxes = UNSPECIFIED;\n  /// Acceleration power spectral density per axis (x, y, z or R, T, N), m^2/s^3.\n  SPECTRAL_DENSITY_M2_S3:[double];\n  /// Interval over which each noise increment enters, seconds.\n  DISCRETIZATION_SECONDS:double;\n}\n\n/// Identity/state at one epoch. FRM state is m/m/s with named frame/time scale.\ntable PRWResidentState {\n  INSTANCE:PRWInstance;\n  ENTITY_HANDLE:uint;\n  CATALOG_NUMBER:uint;\n  OBJECT_ID:string;\n  STATE:FRMStateVector (required);\n  COORDINATE_SYSTEM:RFMCoordinateSystem (required);\n  COVARIANCE:PRWStateMatrix;\n  /// Optional initial dynamical mass in kg; distinct from a missing mass.\n  MASS_KG:double;\n  /// True when MASS_KG carries a value; false means absent.\n  HAS_MASS_KG:bool = false;\n  /// Explicit SI concepts Cd*A/m and Cr*A/m. Do not infer these from legacy\n  /// ignored/underspecified coefficients; require a caller-provided mapping.\n  DRAG_AREA_OVER_MASS_M2_KG:double;\n  /// True when DRAG_AREA_OVER_MASS_M2_KG carries a value; false means absent.\n  HAS_DRAG_AREA_OVER_MASS_M2_KG:bool = false;\n  SRP_AREA_OVER_MASS_M2_KG:double;\n  /// True when SRP_AREA_OVER_MASS_M2_KG carries a value; false means absent.\n  HAS_SRP_AREA_OVER_MASS_M2_KG:bool = false;\n  VALID:bool = true;\n  /// Process noise for COVARIANCE: on input, what propagation adds; on\n  /// output, what the propagated COVARIANCE includes. Absent means none.\n  PROCESS_NOISE:PRWProcessNoise;\n  /// Rate of change of DRAG_AREA_OVER_MASS_M2_KG, m2/kg/s, from STATE\'s epoch\n  /// (the BDOT of a VCM).\n  DRAG_AREA_OVER_MASS_RATE_M2_KG_S:double;\n  /// True when DRAG_AREA_OVER_MASS_RATE_M2_KG_S carries a value; false means absent.\n  HAS_DRAG_AREA_OVER_MASS_RATE_M2_KG_S:bool = false;\n  /// Constant in-track acceleration, m/s2, as PCFForceModel\'s.\n  IN_TRACK_ACCELERATION_M_S2:double;\n  /// True when IN_TRACK_ACCELERATION_M_S2 carries a value; false means absent.\n  HAS_IN_TRACK_ACCELERATION_M_S2:bool = false;\n}\n\n/// Impulsive change at TDB epoch; delta velocity is m/s in the named basis.\ntable PRWImpulse {\n  EPOCH:TIMInstant (required);\n  DELTA_V:FRMVector3 (required);\n  VECTOR_BASIS:prwSteeringBasis = UNSPECIFIED;\n}\n\n/// Piecewise-linear throttle. Clock is seconds from initial propagation epoch.\ntable PRWThrottlePoint {\n  ELAPSED_SECONDS:double;\n  FRACTION:double;\n}\n\n/// Scheduled time gates an optional condition. At least one must be present.\ntable PRWBurnBoundary {\n  ELAPSED_SECONDS:double;\n  /// True when ELAPSED_SECONDS carries a value; false means absent.\n  HAS_ELAPSED_SECONDS:bool = false;\n  /// SI PCE predicate; direction and goal tolerance explicitly populated.\n  CONDITION:PCEParameterCondition;\n}\n\n/// Finite thrust. RTN=(rhat, N cross rhat, N), N=unit(r cross v).\n/// VNC=(vhat, unit(r cross v), vhat cross unit(r cross v)).\ntable PRWFiniteBurn {\n  START:PRWBurnBoundary (required);\n  STOP:PRWBurnBoundary (required);\n  THRUST_LAW:prwThrustPrescription = UNSPECIFIED;\n  FORCE_NEWTONS:double;\n  /// True when FORCE_NEWTONS carries a value; false means absent.\n  HAS_FORCE_NEWTONS:bool = false;\n  ACCELERATION_M_S2:double;\n  /// True when ACCELERATION_M_S2 carries a value; false means absent.\n  HAS_ACCELERATION_M_S2:bool = false;\n  SPECIFIC_IMPULSE_SECONDS:double;\n  VECTOR_BASIS:prwSteeringBasis = UNSPECIFIED;\n  /// Dimensionless components; normalized after adding elapsed*time rate.\n  DIRECTION:FRMVector3;\n  /// Direction-component change per second, not radians/second.\n  DIRECTION_RATE:FRMVector3;\n  THROTTLE:[PRWThrottlePoint];\n}\n\n/// A located event.\ntable PRWEventRecord {\n  /// Index into the request\'s EVENTS.\n  EVENT_INDEX:uint;\n  /// The event function that crossed zero.\n  KIND:pcfEventKind = UNSPECIFIED;\n  /// The way g crossed zero: INCREASING or DECREASING.\n  DIRECTION:pcfEventDirection = ANY;\n  /// Epoch of the crossing.\n  EPOCH:TIMInstant (required);\n  /// Seconds from the request\'s initial epoch, negative for a backward propagation.\n  ELAPSED_SECONDS:double;\n  /// The state at EPOCH in the request\'s axes.\n  STATE:PRWResidentState (required);\n  /// g at EPOCH.\n  RESIDUAL:double;\n  /// Refinement steps taken.\n  ITERATIONS:uint;\n}\n\n/// Fixed endpoint propagation. Provider selected by the host\'s connected port.\ntable PRWExecutionRequest {\n  INITIAL:PRWResidentState (required);\n  TARGET_EPOCH:TIMInstant (required);\n  INTEGRATOR:PCFIntegratorSettings (required);\n  FORCES:PCFForceModel (required);\n  INCLUDE_STM:bool = false;\n  STM_TECHNIQUE:prwDerivativeTechnique = ANALYTIC;\n  DENSITY_TREATMENT:prwDensityTreatment = NEGLECTED;\n  INITIAL_COVARIANCE:PRWStateMatrix;\n  INITIAL_MASS_COVARIANCE:PRWStateMatrix;\n  SAMPLE_EPOCHS:[TIMInstant];\n  IMPULSES:[PRWImpulse];\n  /// Explicitly selects 7-state integration even if FINITE_BURNS is empty.\n  INCLUDE_MASS_DYNAMICS:bool = false;\n  FINITE_BURNS:[PRWFiniteBurn];\n  /// Process noise added to the propagated covariance. Absent means none.\n  PROCESS_NOISE:PRWProcessNoise;\n  /// Model parameters appended, in this order and without repeats, to\n  /// INITIAL_COVARIANCE and to every sample\'s STM and COVARIANCE, so a\n  /// covariance carries their uncertainty and correlation (a VCM\'s 7x7 to\n  /// 10x10). Each must be active in FORCES. Empty means the state alone.\n  DYNAMIC_PARAMETERS:[prwDynamicParameter];\n  /// Events located inside the integration (PCFEventDefinition, shared with $PCF).\n  /// They apply to a plain state propagation (no STM, covariance, samples, impulses\n  /// or burns) by an integrator with a continuous extension; any other request that\n  /// names events is refused. Default empty.\n  EVENTS:[PCFEventDefinition];\n}\n\n/// Burn times absent until reached; zero means an actual edge at initial epoch.\ntable PRWBurnReport {\n  BURN_INDEX:uint;\n  STARTED:bool;\n  STOPPED:bool;\n  START_BY_EVENT:bool;\n  STOP_BY_EVENT:bool;\n  START_SECONDS:double;\n  /// True when START_SECONDS carries a value; false means absent.\n  HAS_START_SECONDS:bool = false;\n  STOP_SECONDS:double;\n  /// True when STOP_SECONDS carries a value; false means absent.\n  HAS_STOP_SECONDS:bool = false;\n  START_EPOCH:TIMInstant;\n  STOP_EPOCH:TIMInstant;\n  /// Integral of thrust acceleration magnitude, m/s; not vector net delta-v.\n  DELTA_V_M_S:double;\n  PROPELLANT_KG:double;\n}\n\ntable PRWPropagationSample {\n  STATE:PRWResidentState (required);\n  /// Both STMs cumulative from request initial epoch; SI state units.\n  STM:PRWStateMatrix;\n  MASS_STM:PRWStateMatrix;\n  COVARIANCE:PRWStateMatrix;\n  MASS_COVARIANCE:PRWStateMatrix;\n  ACCEPTED_STEPS:ulong;\n  REJECTED_STEPS:ulong;\n  BURNS:[PRWBurnReport];\n  /// The process noise COVARIANCE includes. Absent means none.\n  PROCESS_NOISE:PRWProcessNoise;\n}\n\ntable PRWExecutionResult {\n  FINAL_SAMPLE:PRWPropagationSample (required);\n  SAMPLES:[PRWPropagationSample];\n  ELAPSED_SECONDS:double;\n  EPHEMERIS_SOURCE:string (required);\n  STM_TECHNIQUE:prwDerivativeTechnique = UNSPECIFIED;\n  DENSITY_TREATMENT:prwDensityTreatment = UNSPECIFIED;\n  /// The parameters the samples\' STM and COVARIANCE carry after the state.\n  DYNAMIC_PARAMETERS:[prwDynamicParameter];\n  /// The located events with ACTION RECORD or STOP, in time order of propagation.\n  EVENTS:[PRWEventRecord];\n  /// Per request EVENTS entry, the qualifying crossings the propagation passed.\n  EVENT_OCCURRENCES:[uint];\n  /// Index of the request EVENTS entry that ended the propagation, or -1. Default -1.\n  STOPPED_BY_EVENT:int = -1;\n}\n\n/// Portable batch request: no output pointer; state records returned via TAB.\ntable PRWResidentRequest {\n  INSTANCE:PRWInstance (required);\n  TARGET_EPOCH:TIMInstant (required);\n  ENTITY_HANDLES:[uint];\n  MAXIMUM_COUNT:uint;\n  TARGET_COORDINATE_SYSTEM:RFMCoordinateSystem (required);\n}\n\n/// All epochs explicit; duration seconds >=0; empty handles means all resident.\ntable PRWPrepareRequest {\n  INSTANCE:PRWInstance (required);\n  CATALOG_HANDLE:uint;\n  SOURCE_HANDLES:[uint];\n  START_EPOCH:TIMInstant (required);\n  DURATION_SECONDS:double;\n  /// Provider-advertised profile name; unrecognized nonempty values fail.\n  PROFILE:string;\n}\n\ntable PRWFitQuality {\n  EVIDENCE_KIND:prwQualityEvidence = UNMEASURED;\n  /// SI metres and metres/second; absent when UNMEASURED.\n  MAXIMUM_POSITION_ERROR_M:double;\n  /// True when MAXIMUM_POSITION_ERROR_M carries a value; false means absent.\n  HAS_MAXIMUM_POSITION_ERROR_M:bool = false;\n  MAXIMUM_VELOCITY_ERROR_M_S:double;\n  /// True when MAXIMUM_VELOCITY_ERROR_M_S carries a value; false means absent.\n  HAS_MAXIMUM_VELOCITY_ERROR_M_S:bool = false;\n  METHOD:string;\n  REFERENCE_CONTENT_ID:string;\n}\n\ntable PRWPrepareResult {\n  INSTANCE:PRWInstance (required);\n  SEGMENT_SET_HANDLE:uint;\n  COVERAGE_COMPLETE:bool;\n  QUALITY:PRWFitQuality (required);\n}\n\ntable PRWDescribeRequest {\n  INSTANCE:PRWInstance (required);\n  SEGMENT_SET_HANDLE:uint;\n  SOURCE_HANDLES:[uint];\n}\n\n/// Existing PPE retains km/km/s, midpoint/time-system and coefficient meaning.\ntable PRWTrajectorySource {\n  SOURCE_HANDLE:uint;\n  OBJECT_ID:string;\n  EPHEMERIS:PPE (required);\n  /// One quality record per PPE.POSITION_RECORDS entry, same order.\n  SEGMENT_QUALITY:[PRWFitQuality];\n}\n\ntable PRWDescribeResult {\n  INSTANCE:PRWInstance (required);\n  SEGMENT_SET_HANDLE:uint;\n  SOURCES:[PRWTrajectorySource];\n  /// Chunking indexes SOURCES; no partial polynomial coefficient vector.\n  SOURCE_OFFSET:ulong;\n  FINAL_CHUNK:bool = true;\n}\n\n/// Native container bytes wholly inside the FlatBuffer; not an NCD trailer.\ntable PRWNativeInput {\n  DESCRIPTOR:NCD (required);\n  /// Exactly DESCRIPTOR.SOURCE_BYTE_LENGTH bytes; verify declared hash.\n  CONTENT:[ubyte] (required);\n}\n\n/// Earth orientation for a propagation: one instantaneous row, or daily rows\n/// of one series (same SERIES, IAU_CONVENTION and data-set provenance) with\n/// strictly increasing MJD that cover the arc. A provider interpolates as\n/// published by the series and does not extrapolate.\ntable PRWEarthOrientation {\n  ROWS:[EOP] (required);\n}\n\n/// Daily space weather for a propagation, as published (`SPW`), with strictly\n/// increasing DATE covering the arc plus what the atmosphere model reads\n/// before it (NRLMSISE-00 reads the previous day\'s F10.7). A provider derives\n/// its model inputs from these rows and reports which ones it reads.\ntable PRWSpaceWeatherTable {\n  ROWS:[SPW] (required);\n}\n\n/// One UTC day of JB2008 drivers, as Space Environment Technologies publishes\n/// them (SOLFSMY.TXT and DTCFILE.TXT): solar indices in SFU with their\n/// 81-day centred averages, reported at 12 UT of DATE, and the hourly\n/// Dst-derived exospheric temperature change. A provider applies the model\'s\n/// own lags (1 day for F10 and S10, 2 for M10, 5 for Y10) by reading earlier\n/// rows, and states how it interpolates between them.\ntable PRWJB2008Indices {\n  /// ISO 8601 calendar date (UTC) the row\'s values apply to.\n  DATE:string (required);\n  F10:double;\n  F10_CENTRED_81:double;\n  S10:double;\n  S10_CENTRED_81:double;\n  M10:double;\n  M10_CENTRED_81:double;\n  Y10:double;\n  Y10_CENTRED_81:double;\n  /// Exospheric temperature change from Dst (K), hours 00 through 23 UTC.\n  DTC_HOURLY_K:[double];\n  /// Source flags as published (SOLFSMY Ssrc), e.g. "4B".\n  SOURCE_FLAGS:string;\n}\n\n/// JB2008 drivers for a propagation: daily rows with strictly increasing\n/// DATE covering the arc plus the days the model\'s lags read before it.\ntable PRWJB2008IndicesTable {\n  ROWS:[PRWJB2008Indices] (required);\n}\n\n/// Geometric SPK state query, TDB; NAIF IDs state origin and target explicitly.\ntable PRWEphemerisRequest {\n  EPOCH:TIMInstant (required);\n  TARGET_NAIF_ID:int;\n  CENTER_NAIF_ID:int = 399;\n}\n\ntable PRWEphemerisResult {\n  TARGET_NAIF_ID:int;\n  CENTER_NAIF_ID:int;\n  /// Explicit ICRF axes and named NAIF origin; FRM state in SI m/m/s.\n  STATE:PRWResidentState (required);\n  EPHEMERIS_SOURCE:string (required);\n}\n\n/// Diagnostic atmosphere request; UTC instant replaces ambiguous DOY/year=0.\ntable PRWAtmosphereRequest {\n  ATMOSPHERE_MODEL:pcfAtmosphereFamily = NRLMSISE00;\n  EPOCH:TIMInstant (required);\n  ALTITUDE_M:double;\n  LATITUDE_RAD:double;\n  LONGITUDE_RAD:double;\n  /// Optional local solar time; hours [0,24); absent derives from UTC/longitude.\n  LOCAL_SOLAR_TIME_HOURS:double;\n  /// True when LOCAL_SOLAR_TIME_HOURS carries a value; false means absent.\n  HAS_LOCAL_SOLAR_TIME_HOURS:bool = false;\n  F107:double = 150;\n  F107_AVERAGE:double = 150;\n  AP_INDEX:double = 4;\n  INCLUDE_ANOMALOUS_OXYGEN:bool = false;\n}\n\ntable PRWSpeciesDensity {\n  CONSTITUENT:prwDensitySpecies = UNSPECIFIED;\n  NUMBER_PER_M3:double;\n}\n\ntable PRWAtmosphereResult {\n  ATMOSPHERE_MODEL:pcfAtmosphereFamily = UNSPECIFIED;\n  VARIANT:string;\n  ALTITUDE_M:double;\n  DENSITY_KG_M3:double;\n  TEMPERATURE_K:double;\n  /// True when TEMPERATURE_K carries a value; false means absent.\n  HAS_TEMPERATURE_K:bool = false;\n  EXOSPHERIC_TEMPERATURE_K:double;\n  /// True when EXOSPHERIC_TEMPERATURE_K carries a value; false means absent.\n  HAS_EXOSPHERIC_TEMPERATURE_K:bool = false;\n  SCALE_HEIGHT_M:double;\n  /// True when SCALE_HEIGHT_M carries a value; false means absent.\n  HAS_SCALE_HEIGHT_M:bool = false;\n  NUMBER_DENSITIES:[PRWSpeciesDensity];\n}\n\n/// Runtime diagnostic version; PLG remains the authoritative manifest identity.\ntable PRWVersionResult {\n  VERSION:string (required);\n  MODULE_ID:string (required);\n}\n\n/// One propagation window: propagate one source (an element set, an\n/// initialized entity or a resident handle) from START to STOP, sampling at\n/// most STEP_SECONDS apart with the last sample exactly at STOP. The answer is\n/// one $OEM data block per query, in SEQUENCE order, covering [START, STOP];\n/// a provider that cannot answer returns an empty block whose COMMENT begins\n/// "REFUSED" and reports the reason in PRWWindowReport.\ntable PRWWindowQuery {\n  /// Position of the query in the request, 0-based; answers keep this order.\n  SEQUENCE:uint;\n  /// 0-based index of the source record among the source records passed\n  /// with the request (e.g. the $OMM element sets, across all frames, in input\n  /// order). Ignored when ENTITY_HANDLE is used.\n  SET_INDEX:uint;\n  /// Entity handle of an initialized or resident source; 0 = use SET_INDEX.\n  ENTITY_HANDLE:uint;\n  /// Object key of the source as the requester names it (e.g. "NORAD:25544");\n  /// the answer block must be of this object.\n  OBJECT_KEY:string;\n  /// NORAD catalog number of the object; 0 = none (then OBJECT_ID identifies\n  /// it).\n  NORAD_CAT_ID:uint;\n  /// International designator or provider object identifier; empty = none.\n  OBJECT_ID:string;\n  /// Epoch of the source record, for reference; absent = not stated.\n  SOURCE_EPOCH:TIMInstant;\n  /// First and last instants of the window (UTC unless TIME_SYSTEM says\n  /// otherwise).\n  START:TIMInstant (required);\n  STOP:TIMInstant (required);\n  /// Largest sample spacing, seconds (> 0).\n  STEP_SECONDS:double;\n}\n\n/// A batch of propagation windows. Existing BATCH_REQUEST propagates every\n/// entity to one EPOCH; a window request propagates each query\'s source over\n/// its own [START, STOP] at STEP_SECONDS.\ntable PRWWindowRequest {\n  QUERIES:[PRWWindowQuery];\n  /// Port of the propagator expected to answer; empty = the host\'s default.\n  PROPAGATOR_PORT_ID:string;\n  /// Neighbouring source records each window spans on either side (context\n  /// for the requester\'s replay); 0 = not stated.\n  NEIGHBOUR_SETS:uint;\n  /// Frame the answers should be in, as an RFM name (e.g. "TEME", "GCRF");\n  /// empty = the provider\'s native frame.\n  TARGET_FRAME:string;\n  /// How to answer, human-readable.\n  INSTRUCTIONS:string;\n}\n\n/// A window the provider refused.\ntable PRWWindowRefusal {\n  /// The query\'s SEQUENCE.\n  SEQUENCE:uint;\n  /// The query\'s SET_INDEX.\n  SET_INDEX:uint;\n  /// Reason code, e.g. "set-out-of-range", "mean-element-theory-not-sgp4:X",\n  /// "invalid-span", "span-too-long", "sgp4-propagate".\n  REASON:string;\n}\n\n/// Summary of the answers to a window request.\ntable PRWWindowReport {\n  /// Queries received, answered and refused.\n  QUERIES:uint;\n  ANSWERED:uint;\n  REFUSED:uint;\n  /// Source records received.\n  SOURCE_RECORDS:uint;\n  REFUSALS:[PRWWindowRefusal];\n  /// The propagator and its configuration, e.g. "SGP4, Vallado, WGS-72,\n  /// opsmode i; TEME, UTC, km and km/s".\n  PROVIDER:string;\n}\n\n/// Exactly one arm per envelope. Existing three arms keep their ordinals.\ntable PRW {\n  INIT:PRWInit;\n  BATCH_REQUEST:PRWBatchRequest;\n  BATCH_RESPONSE:PRWBatchResponse;\n  /// Appended portable arms; each method names its permitted arm.\n  EXECUTION_REQUEST:PRWExecutionRequest;\n  EXECUTION_RESULT:PRWExecutionResult;\n  RESIDENT_STATE:PRWResidentState;\n  RESIDENT_REQUEST:PRWResidentRequest;\n  PREPARE_REQUEST:PRWPrepareRequest;\n  PREPARE_RESULT:PRWPrepareResult;\n  DESCRIBE_REQUEST:PRWDescribeRequest;\n  DESCRIBE_RESULT:PRWDescribeResult;\n  NATIVE_INPUT:PRWNativeInput;\n  EPHEMERIS_REQUEST:PRWEphemerisRequest;\n  EPHEMERIS_RESULT:PRWEphemerisResult;\n  ATMOSPHERE_REQUEST:PRWAtmosphereRequest;\n  ATMOSPHERE_RESULT:PRWAtmosphereResult;\n  VERSION_QUERY:bool = false;\n  VERSION_RESULT:PRWVersionResult;\n  EARTH_ORIENTATION:PRWEarthOrientation;\n  SPACE_WEATHER:PRWSpaceWeatherTable;\n  JB2008_INDICES:PRWJB2008IndicesTable;\n  /// Propagation over windows: one $OEM block per query answers it.\n  WINDOW_REQUEST:PRWWindowRequest;\n  WINDOW_REPORT:PRWWindowReport;\n}\n\nroot_type PRW;\nfile_identifier "$PRW";',
+      IDL: '// Hash: d510257af48d6ef0748decbab28b32feff0931f42c769ef59042e9a93fe9898a\n// Version: 1.219.9\n// -----------------------------------END_HEADER\ninclude "../FRM/main.fbs";\ninclude "../TIM/main.fbs";\ninclude "../PCE/main.fbs";\ninclude "../PPE/main.fbs";\ninclude "../NCD/main.fbs";\ninclude "../EOP/main.fbs";\ninclude "../SPW/main.fbs";\ninclude "../PCF/main.fbs";\n\n/// Propagator Runtime Wire \u2014 arena-addressed init / batch request / batch\n/// response envelopes for orbital propagators that produce state vectors\n/// into a shared memory arena.\n///\n/// Data interchange for the underlying content (state vectors, covariance,\n/// maneuvers, force models, Keplerian / TLE inputs, polynomial ephemeris,\n/// Earth orientation, space weather) lives in SDS `OCM` + `OMM` + `PPE` +\n/// `RFM` + `ATM` + `EOP` + `SPW`. PRW is the runtime wire that moves those\n/// across a JS \u2194 WASM boundary, not a substitute for any of them.\n///\n/// The integrator settings and the force model a propagation runs under are\n/// `PCF`\'s tables (PCFIntegratorSettings, PCFForceModel and their enums); PRW\n/// carries them and does not define them, so a configuration and a request\n/// share one definition of each.\n\n/// Runtime state-flag bitfield (sized to match a single uint).\n/// Data-interchange equivalents: MANEUVERING is subsumed by OCM.Maneuver;\n/// HAS_COVARIANCE is implicit from OCM.COVARIANCE_DATA. The remaining\n/// flags live here because they describe runtime propagation health, not\n/// a persisted record.\nenum propagatorStateFlags : uint (bit_flags) {\n  /// State vector data is valid.\n  VALID,\n  /// Satellite is in Earth\'s shadow at this epoch.\n  IN_ECLIPSE,\n  /// Orbit has decayed (re-entry imminent or complete).\n  DECAYED,\n  /// Propagation extrapolated beyond the input epoch.\n  EXTRAPOLATED,\n  /// Reserved.\n  RESERVED_4,\n  /// Reserved.\n  RESERVED_5,\n  /// Reserved.\n  RESERVED_6,\n  /// Reserved.\n  RESERVED_7\n}\n\n/// Error codes surfaced by runtime propagation calls.\nenum propagatorErrorCode : int {\n  /// No error.\n  OK,\n  /// Unknown / unspecified error.\n  UNKNOWN,\n  /// One or more entity handles not found.\n  UNKNOWN_ENTITY,\n  /// Invalid epoch (NaN, out of range, before earliest init epoch, etc.).\n  INVALID_EPOCH,\n  /// Output buffer too small for the requested count.\n  OUTPUT_BUFFER_OVERFLOW,\n  /// Propagator not initialized.\n  NOT_INITIALIZED\n}\n\n/// Propagator initialization request \u2014 assigns TLE / OMM / Keplerian /\n/// polynomial inputs to entity handles.\n///\n/// The actual per-entity source record is carried inline as raw bytes\n/// tagged with SOURCE_KIND and, where useful, a SDS file_identifier.\n/// Callers encode `OMM`, `OCM`, or a one-off Keplerian set and pass the\n/// bytes verbatim; the propagator uses SOURCE_KIND to decide how to\n/// consume them.\ntable PRWInit {\n  /// Entity handles to assign results to (same order as SOURCES[]).\n  ENTITY_HANDLES:[uint];\n  /// Per-entity source records, encoded as SDS FlatBuffers.\n  SOURCES:[PRWInitSource];\n}\n\nenum prwSourceKind : ubyte {\n  /// Source is an OMM (CCSDS mean elements) FlatBuffer.\n  OMM,\n  /// Source is a raw TLE line pair (3LE supported via NAME).\n  TLE,\n  /// Source is an OCM FlatBuffer.\n  OCM,\n  /// Source is an OEM FlatBuffer.\n  OEM,\n  /// Source is a PPE (polynomial ephemeris) FlatBuffer.\n  PPE,\n  /// Source is a single classical Keplerian element set.\n  KEPLERIAN\n}\n\ntable PRWKeplerianElements {\n  /// Gravitational parameter of the central body (km^3 / s^2).\n  MU:double;\n  /// Semi-major axis (km).\n  SEMI_MAJOR_AXIS:double;\n  /// Eccentricity (0 = circular, <1 = ellipse).\n  ECCENTRICITY:double;\n  /// Inclination (radians).\n  INCLINATION:double;\n  /// Right ascension of the ascending node (radians).\n  RAAN:double;\n  /// Argument of periapsis (radians).\n  ARG_PERIAPSIS:double;\n  /// True anomaly (radians).\n  TRUE_ANOMALY:double;\n  /// Epoch as Julian date.\n  EPOCH:double;\n}\n\ntable PRWTleLines {\n  /// TLE line 1 (69 characters).\n  LINE1:string;\n  /// TLE line 2 (69 characters).\n  LINE2:string;\n  /// Satellite name (optional, line 0 of 3LE).\n  NAME:string;\n  /// NORAD catalog number parsed from the TLE.\n  NORAD_ID:uint;\n}\n\ntable PRWInitSource {\n  /// Wire kind identifier for BYTES.\n  KIND:prwSourceKind;\n  /// Optional SDS file_identifier for BYTES (`$OMM`, `$OCM`, `$OEM`, `$PPE`).\n  FILE_IDENTIFIER:string;\n  /// Encoded source record as a FlatBuffer (consumed per KIND).\n  BYTES:[uint8];\n  /// Convenience inline form when KIND == KEPLERIAN.\n  KEPLERIAN:PRWKeplerianElements;\n  /// Convenience inline form when KIND == TLE.\n  TLE:PRWTleLines;\n}\n\n/// Batch propagation request \u2014 propagate every entity in ENTITY_HANDLES[] to\n/// EPOCH and write the result StateVector stream to OUTPUT_OFFSET in the\n/// shared arena.\ntable PRWBatchRequest {\n  /// Target epoch as a Julian date (TIME_SYSTEM is configured on the host).\n  EPOCH:double;\n  /// Entity handles to propagate (empty = all initialized entities).\n  ENTITY_HANDLES:[uint];\n  /// Output buffer offset in the arena where the StateVector stream begins.\n  OUTPUT_OFFSET:uint;\n  /// Maximum entities to process in this call (0 = unbounded).\n  MAX_COUNT:uint;\n  /// Target reference frame for the output state stream. Matches enum\n  /// values in SDS `RFM`. If zero, the propagator chooses its native frame.\n  TARGET_FRAME:string;\n}\n\n/// Batch propagation response header \u2014 describes the stream written to\n/// OUTPUT_OFFSET and reports errors. The stream itself is\n/// `STATE_VECTOR_SIZE`-tuple rows in the SDS `OCM` STATE_DATA layout.\ntable PRWBatchResponse {\n  /// Number of state vectors written.\n  COUNT:uint;\n  /// Offset in the arena where the state-vector stream begins.\n  OUTPUT_OFFSET:uint;\n  /// Components per state vector (6 = PV, 9 = PVA). Mirrors OCM.STATE_VECTOR_SIZE.\n  STATE_VECTOR_SIZE:uint8;\n  /// Reference frame for the stream (SDS `RFM`-compatible string tag).\n  REFERENCE_FRAME:string;\n  /// Per-entity status flags (same cardinality as COUNT).\n  FLAGS:[propagatorStateFlags];\n  /// Error code (0 == OK).\n  ERROR_CODE:propagatorErrorCode;\n  /// Optional error message when ERROR_CODE != OK.\n  ERROR_MESSAGE:string;\n}\n\nenum prwDerivativeTechnique : ubyte {\n  UNSPECIFIED = 0, ANALYTIC = 1, FINITE_DIFFERENCE = 2\n}\nenum prwDensityTreatment : ubyte {\n  UNSPECIFIED = 0, NEGLECTED = 1, FINITE_DIFFERENCE = 2\n}\nenum prwSteeringBasis : ubyte {\n  UNSPECIFIED = 0, INTEGRATION_FRAME = 1, RTN_AXES = 2, VNC_AXES = 3,\n  ALONG_VELOCITY = 4, OPPOSITE_VELOCITY = 5\n}\nenum prwThrustPrescription : ubyte {\n  UNSPECIFIED = 0, FORCE = 1, ACCELERATION = 2\n}\nenum prwQualityEvidence : ubyte {\n  UNMEASURED = 0, SAMPLED_RESIDUAL = 1, PROVEN_BOUND = 2\n}\n/// Process noise added to a propagated covariance. WHITE_ACCELERATION is\n/// zero-mean white acceleration noise (state noise compensation): over each\n/// discretization interval h it adds, per axis with spectral density q,\n/// q * [[h^3/3, h^2/2], [h^2/2, h]] to the position-velocity block, which the\n/// linearized dynamics then carry forward with the covariance.\nenum prwProcessNoiseModel : ubyte {\n  UNSPECIFIED = 0, NONE = 1, WHITE_ACCELERATION = 2\n}\n/// Axes of the process noise spectral densities.\nenum prwProcessNoiseAxes : ubyte {\n  UNSPECIFIED = 0, INERTIAL = 1, RADIAL_TRANSVERSE_NORMAL = 2\n}\nenum prwDensitySpecies : ubyte {\n  UNSPECIFIED = 0, HELIUM = 1, ATOMIC_OXYGEN = 2, MOLECULAR_NITROGEN = 3,\n  MOLECULAR_OXYGEN = 4, ARGON = 5, HYDROGEN = 6, ATOMIC_NITROGEN = 7,\n  ANOMALOUS_OXYGEN = 8\n}\n/// Dynamical model parameters a covariance and STM may carry after the state\n/// (a VCM\'s B, BDOT, AGOM and T). Values are the request\'s FORCES, in SI:\n/// DRAG_AREA_OVER_MASS Cd*A/m (m2/kg, DRAG_COEFFICIENT * AREA_M2 /\n/// INITIAL_MASS_KG); DRAG_AREA_OVER_MASS_RATE its rate (m2/kg/s,\n/// DRAG_AREA_OVER_MASS_RATE_M2_KG_S); SRP_AREA_OVER_MASS Cr*A/m (m2/kg,\n/// REFLECTIVITY_COEFFICIENT * AREA_M2 / INITIAL_MASS_KG);\n/// IN_TRACK_ACCELERATION m/s2 (IN_TRACK_ACCELERATION_M_S2);\n/// OUTGASSING_ACCELERATION km/s2, the unit its products state (the one\n/// parameter not in SI).\nenum prwDynamicParameter : ubyte {\n  UNSPECIFIED = 0, DRAG_AREA_OVER_MASS = 1, DRAG_AREA_OVER_MASS_RATE = 2,\n  SRP_AREA_OVER_MASS = 3, IN_TRACK_ACCELERATION = 4,\n  /// ECOM2 coefficients (PCFEcom2), in their order there.\n  ECOM2_D0 = 5, ECOM2_Y0 = 6, ECOM2_B0 = 7, ECOM2_D2_COS = 8, ECOM2_D2_SIN = 9,\n  ECOM2_D4_COS = 10, ECOM2_D4_SIN = 11, ECOM2_B1_COS = 12, ECOM2_B1_SIN = 13,\n  ECOM2_B3_COS = 14, ECOM2_B3_SIN = 15,\n  /// Constant outgassing acceleration an orbit determination solves for, km/s2.\n  OUTGASSING_ACCELERATION = 16\n}\n\n/// Instance identity is host-provided, opaque, and not a physical quantity.\ntable PRWInstance {\n  MODULE_ID:string (required);\n  INSTANCE_ID:string (required);\n  /// Incremented on reinitialization or configuration invalidation.\n  GENERATION:ulong;\n}\n\n/// Row-major square matrix on [x,y,z,vx,vy,vz,(mass)], then the execution\n/// request\'s DYNAMIC_PARAMETERS in order, one row per parameter, each in the\n/// unit prwDynamicParameter defines for it (m**2/kg, m**2/kg/s, m**2/kg,\n/// m/s**2 and km/s**2 for DRAG_AREA_OVER_MASS, DRAG_AREA_OVER_MASS_RATE,\n/// SRP_AREA_OVER_MASS, IN_TRACK_ACCELERATION and OUTGASSING_ACCELERATION).\n/// Covariance entries have row*column units; STM entries row/column units;\n/// an STM\'s parameter rows are the identity (parameters are constant).\ntable PRWStateMatrix {\n  DIMENSION:ubyte;\n  VALUES:[double] (required);\n}\n\n/// The process noise a propagated covariance includes: P(t) = Phi P0 Phi^T + Q.\ntable PRWProcessNoise {\n  MODEL:prwProcessNoiseModel = UNSPECIFIED;\n  AXES:prwProcessNoiseAxes = UNSPECIFIED;\n  /// Acceleration power spectral density per axis (x, y, z or R, T, N), m^2/s^3.\n  SPECTRAL_DENSITY_M2_S3:[double];\n  /// Interval over which each noise increment enters, seconds.\n  DISCRETIZATION_SECONDS:double;\n}\n\n/// Identity/state at one epoch. FRM state is m/m/s with named frame/time scale.\ntable PRWResidentState {\n  INSTANCE:PRWInstance;\n  ENTITY_HANDLE:uint;\n  CATALOG_NUMBER:uint;\n  OBJECT_ID:string;\n  STATE:FRMStateVector (required);\n  COORDINATE_SYSTEM:RFMCoordinateSystem (required);\n  COVARIANCE:PRWStateMatrix;\n  /// Optional initial dynamical mass in kg; distinct from a missing mass.\n  MASS_KG:double;\n  /// True when MASS_KG carries a value; false means absent.\n  HAS_MASS_KG:bool = false;\n  /// Explicit SI concepts Cd*A/m and Cr*A/m. Do not infer these from legacy\n  /// ignored/underspecified coefficients; require a caller-provided mapping.\n  DRAG_AREA_OVER_MASS_M2_KG:double;\n  /// True when DRAG_AREA_OVER_MASS_M2_KG carries a value; false means absent.\n  HAS_DRAG_AREA_OVER_MASS_M2_KG:bool = false;\n  SRP_AREA_OVER_MASS_M2_KG:double;\n  /// True when SRP_AREA_OVER_MASS_M2_KG carries a value; false means absent.\n  HAS_SRP_AREA_OVER_MASS_M2_KG:bool = false;\n  VALID:bool = true;\n  /// Process noise for COVARIANCE: on input, what propagation adds; on\n  /// output, what the propagated COVARIANCE includes. Absent means none.\n  PROCESS_NOISE:PRWProcessNoise;\n  /// Rate of change of DRAG_AREA_OVER_MASS_M2_KG, m2/kg/s, from STATE\'s epoch\n  /// (the BDOT of a VCM).\n  DRAG_AREA_OVER_MASS_RATE_M2_KG_S:double;\n  /// True when DRAG_AREA_OVER_MASS_RATE_M2_KG_S carries a value; false means absent.\n  HAS_DRAG_AREA_OVER_MASS_RATE_M2_KG_S:bool = false;\n  /// Constant in-track acceleration, m/s2, as PCFForceModel\'s.\n  IN_TRACK_ACCELERATION_M_S2:double;\n  /// True when IN_TRACK_ACCELERATION_M_S2 carries a value; false means absent.\n  HAS_IN_TRACK_ACCELERATION_M_S2:bool = false;\n}\n\n/// Impulsive change at TDB epoch; delta velocity is m/s in the named basis.\ntable PRWImpulse {\n  EPOCH:TIMInstant (required);\n  DELTA_V:FRMVector3 (required);\n  VECTOR_BASIS:prwSteeringBasis = UNSPECIFIED;\n}\n\n/// Piecewise-linear throttle. Clock is seconds from initial propagation epoch.\ntable PRWThrottlePoint {\n  ELAPSED_SECONDS:double;\n  FRACTION:double;\n}\n\n/// Scheduled time gates an optional condition. At least one must be present.\ntable PRWBurnBoundary {\n  ELAPSED_SECONDS:double;\n  /// True when ELAPSED_SECONDS carries a value; false means absent.\n  HAS_ELAPSED_SECONDS:bool = false;\n  /// SI PCE predicate; direction and goal tolerance explicitly populated.\n  CONDITION:PCEParameterCondition;\n}\n\n/// Finite thrust. RTN=(rhat, N cross rhat, N), N=unit(r cross v).\n/// VNC=(vhat, unit(r cross v), vhat cross unit(r cross v)).\ntable PRWFiniteBurn {\n  START:PRWBurnBoundary (required);\n  STOP:PRWBurnBoundary (required);\n  THRUST_LAW:prwThrustPrescription = UNSPECIFIED;\n  FORCE_NEWTONS:double;\n  /// True when FORCE_NEWTONS carries a value; false means absent.\n  HAS_FORCE_NEWTONS:bool = false;\n  ACCELERATION_M_S2:double;\n  /// True when ACCELERATION_M_S2 carries a value; false means absent.\n  HAS_ACCELERATION_M_S2:bool = false;\n  SPECIFIC_IMPULSE_SECONDS:double;\n  VECTOR_BASIS:prwSteeringBasis = UNSPECIFIED;\n  /// Dimensionless components; normalized after adding elapsed*time rate.\n  DIRECTION:FRMVector3;\n  /// Direction-component change per second, not radians/second.\n  DIRECTION_RATE:FRMVector3;\n  THROTTLE:[PRWThrottlePoint];\n}\n\n/// A located event.\ntable PRWEventRecord {\n  /// Index into the request\'s EVENTS.\n  EVENT_INDEX:uint;\n  /// The event function that crossed zero.\n  KIND:pcfEventKind = UNSPECIFIED;\n  /// The way g crossed zero: INCREASING or DECREASING.\n  DIRECTION:pcfEventDirection = ANY;\n  /// Epoch of the crossing.\n  EPOCH:TIMInstant (required);\n  /// Seconds from the request\'s initial epoch, negative for a backward propagation.\n  ELAPSED_SECONDS:double;\n  /// The state at EPOCH in the request\'s axes.\n  STATE:PRWResidentState (required);\n  /// g at EPOCH.\n  RESIDUAL:double;\n  /// Refinement steps taken.\n  ITERATIONS:uint;\n}\n\n/// Fixed endpoint propagation. Provider selected by the host\'s connected port.\ntable PRWExecutionRequest {\n  INITIAL:PRWResidentState (required);\n  TARGET_EPOCH:TIMInstant (required);\n  INTEGRATOR:PCFIntegratorSettings (required);\n  FORCES:PCFForceModel (required);\n  INCLUDE_STM:bool = false;\n  STM_TECHNIQUE:prwDerivativeTechnique = ANALYTIC;\n  DENSITY_TREATMENT:prwDensityTreatment = NEGLECTED;\n  INITIAL_COVARIANCE:PRWStateMatrix;\n  INITIAL_MASS_COVARIANCE:PRWStateMatrix;\n  SAMPLE_EPOCHS:[TIMInstant];\n  IMPULSES:[PRWImpulse];\n  /// Explicitly selects 7-state integration even if FINITE_BURNS is empty.\n  INCLUDE_MASS_DYNAMICS:bool = false;\n  FINITE_BURNS:[PRWFiniteBurn];\n  /// Process noise added to the propagated covariance. Absent means none.\n  PROCESS_NOISE:PRWProcessNoise;\n  /// Model parameters appended, in this order and without repeats, to\n  /// INITIAL_COVARIANCE and to every sample\'s STM and COVARIANCE, so a\n  /// covariance carries their uncertainty and correlation (a VCM\'s 7x7 to\n  /// 10x10). Each must be active in FORCES. Empty means the state alone.\n  DYNAMIC_PARAMETERS:[prwDynamicParameter];\n  /// Events located inside the integration (PCFEventDefinition, shared with $PCF).\n  /// They apply to a plain state propagation (no STM, covariance, samples, impulses\n  /// or burns) by an integrator with a continuous extension; any other request that\n  /// names events is refused. Default empty.\n  EVENTS:[PCFEventDefinition];\n}\n\n/// Burn times absent until reached; zero means an actual edge at initial epoch.\ntable PRWBurnReport {\n  BURN_INDEX:uint;\n  STARTED:bool;\n  STOPPED:bool;\n  START_BY_EVENT:bool;\n  STOP_BY_EVENT:bool;\n  START_SECONDS:double;\n  /// True when START_SECONDS carries a value; false means absent.\n  HAS_START_SECONDS:bool = false;\n  STOP_SECONDS:double;\n  /// True when STOP_SECONDS carries a value; false means absent.\n  HAS_STOP_SECONDS:bool = false;\n  START_EPOCH:TIMInstant;\n  STOP_EPOCH:TIMInstant;\n  /// Integral of thrust acceleration magnitude, m/s; not vector net delta-v.\n  DELTA_V_M_S:double;\n  PROPELLANT_KG:double;\n}\n\ntable PRWPropagationSample {\n  STATE:PRWResidentState (required);\n  /// Both STMs cumulative from request initial epoch; SI state units.\n  STM:PRWStateMatrix;\n  MASS_STM:PRWStateMatrix;\n  COVARIANCE:PRWStateMatrix;\n  MASS_COVARIANCE:PRWStateMatrix;\n  ACCEPTED_STEPS:ulong;\n  REJECTED_STEPS:ulong;\n  BURNS:[PRWBurnReport];\n  /// The process noise COVARIANCE includes. Absent means none.\n  PROCESS_NOISE:PRWProcessNoise;\n}\n\ntable PRWExecutionResult {\n  FINAL_SAMPLE:PRWPropagationSample (required);\n  SAMPLES:[PRWPropagationSample];\n  ELAPSED_SECONDS:double;\n  EPHEMERIS_SOURCE:string (required);\n  STM_TECHNIQUE:prwDerivativeTechnique = UNSPECIFIED;\n  DENSITY_TREATMENT:prwDensityTreatment = UNSPECIFIED;\n  /// The parameters the samples\' STM and COVARIANCE carry after the state.\n  DYNAMIC_PARAMETERS:[prwDynamicParameter];\n  /// The located events with ACTION RECORD or STOP, in time order of propagation.\n  EVENTS:[PRWEventRecord];\n  /// Per request EVENTS entry, the qualifying crossings the propagation passed.\n  EVENT_OCCURRENCES:[uint];\n  /// Index of the request EVENTS entry that ended the propagation, or -1. Default -1.\n  STOPPED_BY_EVENT:int = -1;\n}\n\n/// Portable batch request: no output pointer; state records returned via TAB.\ntable PRWResidentRequest {\n  INSTANCE:PRWInstance (required);\n  TARGET_EPOCH:TIMInstant (required);\n  ENTITY_HANDLES:[uint];\n  MAXIMUM_COUNT:uint;\n  TARGET_COORDINATE_SYSTEM:RFMCoordinateSystem (required);\n}\n\n/// All epochs explicit; duration seconds >=0; empty handles means all resident.\ntable PRWPrepareRequest {\n  INSTANCE:PRWInstance (required);\n  CATALOG_HANDLE:uint;\n  SOURCE_HANDLES:[uint];\n  START_EPOCH:TIMInstant (required);\n  DURATION_SECONDS:double;\n  /// Provider-advertised profile name; unrecognized nonempty values fail.\n  PROFILE:string;\n}\n\ntable PRWFitQuality {\n  EVIDENCE_KIND:prwQualityEvidence = UNMEASURED;\n  /// SI metres and metres/second; absent when UNMEASURED.\n  MAXIMUM_POSITION_ERROR_M:double;\n  /// True when MAXIMUM_POSITION_ERROR_M carries a value; false means absent.\n  HAS_MAXIMUM_POSITION_ERROR_M:bool = false;\n  MAXIMUM_VELOCITY_ERROR_M_S:double;\n  /// True when MAXIMUM_VELOCITY_ERROR_M_S carries a value; false means absent.\n  HAS_MAXIMUM_VELOCITY_ERROR_M_S:bool = false;\n  METHOD:string;\n  REFERENCE_CONTENT_ID:string;\n}\n\ntable PRWPrepareResult {\n  INSTANCE:PRWInstance (required);\n  SEGMENT_SET_HANDLE:uint;\n  COVERAGE_COMPLETE:bool;\n  QUALITY:PRWFitQuality (required);\n}\n\ntable PRWDescribeRequest {\n  INSTANCE:PRWInstance (required);\n  SEGMENT_SET_HANDLE:uint;\n  SOURCE_HANDLES:[uint];\n}\n\n/// Existing PPE retains km/km/s, midpoint/time-system and coefficient meaning.\ntable PRWTrajectorySource {\n  SOURCE_HANDLE:uint;\n  OBJECT_ID:string;\n  EPHEMERIS:PPE (required);\n  /// One quality record per PPE.POSITION_RECORDS entry, same order.\n  SEGMENT_QUALITY:[PRWFitQuality];\n}\n\ntable PRWDescribeResult {\n  INSTANCE:PRWInstance (required);\n  SEGMENT_SET_HANDLE:uint;\n  SOURCES:[PRWTrajectorySource];\n  /// Chunking indexes SOURCES; no partial polynomial coefficient vector.\n  SOURCE_OFFSET:ulong;\n  FINAL_CHUNK:bool = true;\n}\n\n/// Native container bytes wholly inside the FlatBuffer; not an NCD trailer.\ntable PRWNativeInput {\n  DESCRIPTOR:NCD (required);\n  /// Exactly DESCRIPTOR.SOURCE_BYTE_LENGTH bytes; verify declared hash.\n  CONTENT:[ubyte] (required);\n}\n\n/// Earth orientation for a propagation: one instantaneous row, or daily rows\n/// of one series (same SERIES, IAU_CONVENTION and data-set provenance) with\n/// strictly increasing MJD that cover the arc. A provider interpolates as\n/// published by the series and does not extrapolate.\ntable PRWEarthOrientation {\n  ROWS:[EOP] (required);\n}\n\n/// Daily space weather for a propagation, as published (`SPW`), with strictly\n/// increasing DATE covering the arc plus what the atmosphere model reads\n/// before it (NRLMSISE-00 reads the previous day\'s F10.7). A provider derives\n/// its model inputs from these rows and reports which ones it reads.\ntable PRWSpaceWeatherTable {\n  ROWS:[SPW] (required);\n}\n\n/// One UTC day of JB2008 drivers, as Space Environment Technologies publishes\n/// them (SOLFSMY.TXT and DTCFILE.TXT): solar indices in SFU with their\n/// 81-day centred averages, reported at 12 UT of DATE, and the hourly\n/// Dst-derived exospheric temperature change. A provider applies the model\'s\n/// own lags (1 day for F10 and S10, 2 for M10, 5 for Y10) by reading earlier\n/// rows, and states how it interpolates between them.\ntable PRWJB2008Indices {\n  /// ISO 8601 calendar date (UTC) the row\'s values apply to.\n  DATE:string (required);\n  F10:double;\n  F10_CENTRED_81:double;\n  S10:double;\n  S10_CENTRED_81:double;\n  M10:double;\n  M10_CENTRED_81:double;\n  Y10:double;\n  Y10_CENTRED_81:double;\n  /// Exospheric temperature change from Dst (K), hours 00 through 23 UTC.\n  DTC_HOURLY_K:[double];\n  /// Source flags as published (SOLFSMY Ssrc), e.g. "4B".\n  SOURCE_FLAGS:string;\n}\n\n/// JB2008 drivers for a propagation: daily rows with strictly increasing\n/// DATE covering the arc plus the days the model\'s lags read before it.\ntable PRWJB2008IndicesTable {\n  ROWS:[PRWJB2008Indices] (required);\n}\n\n/// Geometric SPK state query, TDB; NAIF IDs state origin and target explicitly.\ntable PRWEphemerisRequest {\n  EPOCH:TIMInstant (required);\n  TARGET_NAIF_ID:int;\n  CENTER_NAIF_ID:int = 399;\n}\n\ntable PRWEphemerisResult {\n  TARGET_NAIF_ID:int;\n  CENTER_NAIF_ID:int;\n  /// Explicit ICRF axes and named NAIF origin; FRM state in SI m/m/s.\n  STATE:PRWResidentState (required);\n  EPHEMERIS_SOURCE:string (required);\n}\n\n/// Diagnostic atmosphere request; UTC instant replaces ambiguous DOY/year=0.\ntable PRWAtmosphereRequest {\n  ATMOSPHERE_MODEL:pcfAtmosphereFamily = NRLMSISE00;\n  EPOCH:TIMInstant (required);\n  ALTITUDE_M:double;\n  LATITUDE_RAD:double;\n  LONGITUDE_RAD:double;\n  /// Optional local solar time; hours [0,24); absent derives from UTC/longitude.\n  LOCAL_SOLAR_TIME_HOURS:double;\n  /// True when LOCAL_SOLAR_TIME_HOURS carries a value; false means absent.\n  HAS_LOCAL_SOLAR_TIME_HOURS:bool = false;\n  /// Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\n  /// default value.\n  F107:double = nan;\n  /// Centered 81-day average of F10.7, SFU. NaN means not given.\n  F107_AVERAGE:double = nan;\n  /// Daily Ap index, dimensionless. NaN means not given.\n  AP_INDEX:double = nan;\n  INCLUDE_ANOMALOUS_OXYGEN:bool = false;\n}\n\ntable PRWSpeciesDensity {\n  CONSTITUENT:prwDensitySpecies = UNSPECIFIED;\n  NUMBER_PER_M3:double;\n}\n\ntable PRWAtmosphereResult {\n  ATMOSPHERE_MODEL:pcfAtmosphereFamily = UNSPECIFIED;\n  VARIANT:string;\n  ALTITUDE_M:double;\n  DENSITY_KG_M3:double;\n  TEMPERATURE_K:double;\n  /// True when TEMPERATURE_K carries a value; false means absent.\n  HAS_TEMPERATURE_K:bool = false;\n  EXOSPHERIC_TEMPERATURE_K:double;\n  /// True when EXOSPHERIC_TEMPERATURE_K carries a value; false means absent.\n  HAS_EXOSPHERIC_TEMPERATURE_K:bool = false;\n  SCALE_HEIGHT_M:double;\n  /// True when SCALE_HEIGHT_M carries a value; false means absent.\n  HAS_SCALE_HEIGHT_M:bool = false;\n  NUMBER_DENSITIES:[PRWSpeciesDensity];\n}\n\n/// Runtime diagnostic version; PLG remains the authoritative manifest identity.\ntable PRWVersionResult {\n  VERSION:string (required);\n  MODULE_ID:string (required);\n}\n\n/// One propagation window: propagate one source (an element set, an\n/// initialized entity or a resident handle) from START to STOP, sampling at\n/// most STEP_SECONDS apart with the last sample exactly at STOP. The answer is\n/// one $OEM data block per query, in SEQUENCE order, covering [START, STOP];\n/// a provider that cannot answer returns an empty block whose COMMENT begins\n/// "REFUSED" and reports the reason in PRWWindowReport.\ntable PRWWindowQuery {\n  /// Position of the query in the request, 0-based; answers keep this order.\n  SEQUENCE:uint;\n  /// 0-based index of the source record among the source records passed\n  /// with the request (e.g. the $OMM element sets, across all frames, in input\n  /// order). Ignored when ENTITY_HANDLE is used.\n  SET_INDEX:uint;\n  /// Entity handle of an initialized or resident source; 0 = use SET_INDEX.\n  ENTITY_HANDLE:uint;\n  /// Object key of the source as the requester names it (e.g. "NORAD:25544");\n  /// the answer block must be of this object.\n  OBJECT_KEY:string;\n  /// NORAD catalog number of the object; 0 = none (then OBJECT_ID identifies\n  /// it).\n  NORAD_CAT_ID:uint;\n  /// International designator or provider object identifier; empty = none.\n  OBJECT_ID:string;\n  /// Epoch of the source record, for reference; absent = not stated.\n  SOURCE_EPOCH:TIMInstant;\n  /// First and last instants of the window (UTC unless TIME_SYSTEM says\n  /// otherwise).\n  START:TIMInstant (required);\n  STOP:TIMInstant (required);\n  /// Largest sample spacing, seconds (> 0).\n  STEP_SECONDS:double;\n}\n\n/// A batch of propagation windows. Existing BATCH_REQUEST propagates every\n/// entity to one EPOCH; a window request propagates each query\'s source over\n/// its own [START, STOP] at STEP_SECONDS.\ntable PRWWindowRequest {\n  QUERIES:[PRWWindowQuery];\n  /// Port of the propagator expected to answer; empty = the host\'s default.\n  PROPAGATOR_PORT_ID:string;\n  /// Neighbouring source records each window spans on either side (context\n  /// for the requester\'s replay); 0 = not stated.\n  NEIGHBOUR_SETS:uint;\n  /// Frame the answers should be in, as an RFM name (e.g. "TEME", "GCRF");\n  /// empty = the provider\'s native frame.\n  TARGET_FRAME:string;\n  /// How to answer, human-readable.\n  INSTRUCTIONS:string;\n}\n\n/// A window the provider refused.\ntable PRWWindowRefusal {\n  /// The query\'s SEQUENCE.\n  SEQUENCE:uint;\n  /// The query\'s SET_INDEX.\n  SET_INDEX:uint;\n  /// Reason code, e.g. "set-out-of-range", "mean-element-theory-not-sgp4:X",\n  /// "invalid-span", "span-too-long", "sgp4-propagate".\n  REASON:string;\n}\n\n/// Summary of the answers to a window request.\ntable PRWWindowReport {\n  /// Queries received, answered and refused.\n  QUERIES:uint;\n  ANSWERED:uint;\n  REFUSED:uint;\n  /// Source records received.\n  SOURCE_RECORDS:uint;\n  REFUSALS:[PRWWindowRefusal];\n  /// The propagator and its configuration, e.g. "SGP4, Vallado, WGS-72,\n  /// opsmode i; TEME, UTC, km and km/s".\n  PROVIDER:string;\n}\n\n/// Exactly one arm per envelope. Existing three arms keep their ordinals.\ntable PRW {\n  INIT:PRWInit;\n  BATCH_REQUEST:PRWBatchRequest;\n  BATCH_RESPONSE:PRWBatchResponse;\n  /// Appended portable arms; each method names its permitted arm.\n  EXECUTION_REQUEST:PRWExecutionRequest;\n  EXECUTION_RESULT:PRWExecutionResult;\n  RESIDENT_STATE:PRWResidentState;\n  RESIDENT_REQUEST:PRWResidentRequest;\n  PREPARE_REQUEST:PRWPrepareRequest;\n  PREPARE_RESULT:PRWPrepareResult;\n  DESCRIBE_REQUEST:PRWDescribeRequest;\n  DESCRIBE_RESULT:PRWDescribeResult;\n  NATIVE_INPUT:PRWNativeInput;\n  EPHEMERIS_REQUEST:PRWEphemerisRequest;\n  EPHEMERIS_RESULT:PRWEphemerisResult;\n  ATMOSPHERE_REQUEST:PRWAtmosphereRequest;\n  ATMOSPHERE_RESULT:PRWAtmosphereResult;\n  VERSION_QUERY:bool = false;\n  VERSION_RESULT:PRWVersionResult;\n  EARTH_ORIENTATION:PRWEarthOrientation;\n  SPACE_WEATHER:PRWSpaceWeatherTable;\n  JB2008_INDICES:PRWJB2008IndicesTable;\n  /// Propagation over windows: one $OEM block per query answers it.\n  WINDOW_REQUEST:PRWWindowRequest;\n  WINDOW_REPORT:PRWWindowReport;\n}\n\nroot_type PRW;\nfile_identifier "$PRW";',
       files: [
         "./dist/PRW/PRW.cpp.tar.gz",
         "./dist/PRW/PRW.cs.tar.gz",
@@ -77993,19 +77994,19 @@ matching short name never shows that two records describe one object.`
             },
             F107: {
               type: "number",
-              description: "Daily F10.7 solar radio flux, SFU. Default 150."
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value."
             },
             F107_AVERAGE: {
               type: "number",
-              description: "Centered 81-day average of F10.7, SFU. Default 150."
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given."
             },
             AP_INDEX: {
               type: "number",
-              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nDefault 15."
+              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nNaN means not given."
             },
             KP_INDEX: {
               type: "number",
-              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). Default 3."
+              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). NaN means not given."
             },
             SOLAR_INDICES: {
               $ref: "#/definitions/PCFSolarIndices",
@@ -78019,7 +78020,7 @@ matching short name never shows that two records describe one object.`
         },
         PCFSolarIndices: {
           type: "object",
-          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. Each index defaults to zero.\nOmit SOLAR_INDICES when those inputs are unavailable.",
+          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. NaN means not given; zero is a\nvalue. Omit SOLAR_INDICES when none of those inputs is available.",
           properties: {
             S10: {
               type: "number"
@@ -79628,13 +79629,16 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`
               description: "True when LOCAL_SOLAR_TIME_HOURS carries a value; false means absent."
             },
             F107: {
-              type: "number"
+              type: "number",
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value."
             },
             F107_AVERAGE: {
-              type: "number"
+              type: "number",
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given."
             },
             AP_INDEX: {
-              type: "number"
+              type: "number",
+              description: "Daily Ap index, dimensionless. NaN means not given."
             },
             INCLUDE_ANOMALOUS_OXYGEN: {
               type: "boolean"
@@ -93845,19 +93849,19 @@ matching short name never shows that two records describe one object.`
             },
             F107: {
               type: "number",
-              description: "Daily F10.7 solar radio flux, SFU. Default 150."
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value."
             },
             F107_AVERAGE: {
               type: "number",
-              description: "Centered 81-day average of F10.7, SFU. Default 150."
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given."
             },
             AP_INDEX: {
               type: "number",
-              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nDefault 15."
+              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nNaN means not given."
             },
             KP_INDEX: {
               type: "number",
-              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). Default 3."
+              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). NaN means not given."
             },
             SOLAR_INDICES: {
               $ref: "#/definitions/PCFSolarIndices",
@@ -93871,7 +93875,7 @@ matching short name never shows that two records describe one object.`
         },
         PCFSolarIndices: {
           type: "object",
-          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. Each index defaults to zero.\nOmit SOLAR_INDICES when those inputs are unavailable.",
+          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. NaN means not given; zero is a\nvalue. Omit SOLAR_INDICES when none of those inputs is available.",
           properties: {
             S10: {
               type: "number"
@@ -95480,13 +95484,16 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`
               description: "True when LOCAL_SOLAR_TIME_HOURS carries a value; false means absent."
             },
             F107: {
-              type: "number"
+              type: "number",
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value."
             },
             F107_AVERAGE: {
-              type: "number"
+              type: "number",
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given."
             },
             AP_INDEX: {
-              type: "number"
+              type: "number",
+              description: "Daily Ap index, dimensionless. NaN means not given."
             },
             INCLUDE_ANOMALOUS_OXYGEN: {
               type: "boolean"
@@ -118179,19 +118186,19 @@ matching short name never shows that two records describe one object.`
             },
             F107: {
               type: "number",
-              description: "Daily F10.7 solar radio flux, SFU. Default 150."
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value."
             },
             F107_AVERAGE: {
               type: "number",
-              description: "Centered 81-day average of F10.7, SFU. Default 150."
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given."
             },
             AP_INDEX: {
               type: "number",
-              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nDefault 15."
+              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nNaN means not given."
             },
             KP_INDEX: {
               type: "number",
-              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). Default 3."
+              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). NaN means not given."
             },
             SOLAR_INDICES: {
               $ref: "#/definitions/PCFSolarIndices",
@@ -118205,7 +118212,7 @@ matching short name never shows that two records describe one object.`
         },
         PCFSolarIndices: {
           type: "object",
-          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. Each index defaults to zero.\nOmit SOLAR_INDICES when those inputs are unavailable.",
+          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. NaN means not given; zero is a\nvalue. Omit SOLAR_INDICES when none of those inputs is available.",
           properties: {
             S10: {
               type: "number"
@@ -119814,13 +119821,16 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`
               description: "True when LOCAL_SOLAR_TIME_HOURS carries a value; false means absent."
             },
             F107: {
-              type: "number"
+              type: "number",
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value."
             },
             F107_AVERAGE: {
-              type: "number"
+              type: "number",
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given."
             },
             AP_INDEX: {
-              type: "number"
+              type: "number",
+              description: "Daily Ap index, dimensionless. NaN means not given."
             },
             INCLUDE_ANOMALOUS_OXYGEN: {
               type: "boolean"
@@ -154712,19 +154722,19 @@ matching short name never shows that two records describe one object.`
             },
             F107: {
               type: "number",
-              description: "Daily F10.7 solar radio flux, SFU. Default 150."
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value."
             },
             F107_AVERAGE: {
               type: "number",
-              description: "Centered 81-day average of F10.7, SFU. Default 150."
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given."
             },
             AP_INDEX: {
               type: "number",
-              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nDefault 15."
+              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nNaN means not given."
             },
             KP_INDEX: {
               type: "number",
-              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). Default 3."
+              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). NaN means not given."
             },
             SOLAR_INDICES: {
               $ref: "#/definitions/PCFSolarIndices",
@@ -154738,7 +154748,7 @@ matching short name never shows that two records describe one object.`
         },
         PCFSolarIndices: {
           type: "object",
-          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. Each index defaults to zero.\nOmit SOLAR_INDICES when those inputs are unavailable.",
+          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. NaN means not given; zero is a\nvalue. Omit SOLAR_INDICES when none of those inputs is available.",
           properties: {
             S10: {
               type: "number"
@@ -157149,13 +157159,16 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`
               description: "True when LOCAL_SOLAR_TIME_HOURS carries a value; false means absent."
             },
             F107: {
-              type: "number"
+              type: "number",
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value."
             },
             F107_AVERAGE: {
-              type: "number"
+              type: "number",
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given."
             },
             AP_INDEX: {
-              type: "number"
+              type: "number",
+              description: "Daily Ap index, dimensionless. NaN means not given."
             },
             INCLUDE_ANOMALOUS_OXYGEN: {
               type: "boolean"
@@ -170333,19 +170346,19 @@ matching short name never shows that two records describe one object.`
             },
             F107: {
               type: "number",
-              description: "Daily F10.7 solar radio flux, SFU. Default 150."
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value."
             },
             F107_AVERAGE: {
               type: "number",
-              description: "Centered 81-day average of F10.7, SFU. Default 150."
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given."
             },
             AP_INDEX: {
               type: "number",
-              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nDefault 15."
+              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nNaN means not given."
             },
             KP_INDEX: {
               type: "number",
-              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). Default 3."
+              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). NaN means not given."
             },
             SOLAR_INDICES: {
               $ref: "#/definitions/PCFSolarIndices",
@@ -170359,7 +170372,7 @@ matching short name never shows that two records describe one object.`
         },
         PCFSolarIndices: {
           type: "object",
-          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. Each index defaults to zero.\nOmit SOLAR_INDICES when those inputs are unavailable.",
+          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. NaN means not given; zero is a\nvalue. Omit SOLAR_INDICES when none of those inputs is available.",
           properties: {
             S10: {
               type: "number"
@@ -172770,13 +172783,16 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`
               description: "True when LOCAL_SOLAR_TIME_HOURS carries a value; false means absent."
             },
             F107: {
-              type: "number"
+              type: "number",
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value."
             },
             F107_AVERAGE: {
-              type: "number"
+              type: "number",
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given."
             },
             AP_INDEX: {
-              type: "number"
+              type: "number",
+              description: "Daily Ap index, dimensionless. NaN means not given."
             },
             INCLUDE_ANOMALOUS_OXYGEN: {
               type: "boolean"
@@ -210748,19 +210764,19 @@ matching short name never shows that two records describe one object.`
             },
             F107: {
               type: "number",
-              description: "Daily F10.7 solar radio flux, SFU. Default 150."
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value."
             },
             F107_AVERAGE: {
               type: "number",
-              description: "Centered 81-day average of F10.7, SFU. Default 150."
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given."
             },
             AP_INDEX: {
               type: "number",
-              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nDefault 15."
+              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nNaN means not given."
             },
             KP_INDEX: {
               type: "number",
-              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). Default 3."
+              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). NaN means not given."
             },
             SOLAR_INDICES: {
               $ref: "#/definitions/PCFSolarIndices",
@@ -210774,7 +210790,7 @@ matching short name never shows that two records describe one object.`
         },
         PCFSolarIndices: {
           type: "object",
-          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. Each index defaults to zero.\nOmit SOLAR_INDICES when those inputs are unavailable.",
+          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. NaN means not given; zero is a\nvalue. Omit SOLAR_INDICES when none of those inputs is available.",
           properties: {
             S10: {
               type: "number"
@@ -213185,13 +213201,16 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`
               description: "True when LOCAL_SOLAR_TIME_HOURS carries a value; false means absent."
             },
             F107: {
-              type: "number"
+              type: "number",
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value."
             },
             F107_AVERAGE: {
-              type: "number"
+              type: "number",
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given."
             },
             AP_INDEX: {
-              type: "number"
+              type: "number",
+              description: "Daily Ap index, dimensionless. NaN means not given."
             },
             INCLUDE_ANOMALOUS_OXYGEN: {
               type: "boolean"
@@ -230958,19 +230977,19 @@ turned into a number.`
             },
             F107: {
               type: "number",
-              description: "Daily F10.7 solar radio flux, SFU. Default 150."
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value."
             },
             F107_AVERAGE: {
               type: "number",
-              description: "Centered 81-day average of F10.7, SFU. Default 150."
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given."
             },
             AP_INDEX: {
               type: "number",
-              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nDefault 15."
+              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nNaN means not given."
             },
             KP_INDEX: {
               type: "number",
-              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). Default 3."
+              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). NaN means not given."
             },
             SOLAR_INDICES: {
               $ref: "#/definitions/PCFSolarIndices",
@@ -230984,7 +231003,7 @@ turned into a number.`
         },
         PCFSolarIndices: {
           type: "object",
-          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. Each index defaults to zero.\nOmit SOLAR_INDICES when those inputs are unavailable.",
+          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. NaN means not given; zero is a\nvalue. Omit SOLAR_INDICES when none of those inputs is available.",
           properties: {
             S10: {
               type: "number"
@@ -249044,19 +249063,19 @@ matching short name never shows that two records describe one object.`
             },
             F107: {
               type: "number",
-              description: "Daily F10.7 solar radio flux, SFU. Default 150."
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value."
             },
             F107_AVERAGE: {
               type: "number",
-              description: "Centered 81-day average of F10.7, SFU. Default 150."
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given."
             },
             AP_INDEX: {
               type: "number",
-              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nDefault 15."
+              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nNaN means not given."
             },
             KP_INDEX: {
               type: "number",
-              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). Default 3."
+              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). NaN means not given."
             },
             SOLAR_INDICES: {
               $ref: "#/definitions/PCFSolarIndices",
@@ -249070,7 +249089,7 @@ matching short name never shows that two records describe one object.`
         },
         PCFSolarIndices: {
           type: "object",
-          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. Each index defaults to zero.\nOmit SOLAR_INDICES when those inputs are unavailable.",
+          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. NaN means not given; zero is a\nvalue. Omit SOLAR_INDICES when none of those inputs is available.",
           properties: {
             S10: {
               type: "number"
@@ -250679,13 +250698,16 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`
               description: "True when LOCAL_SOLAR_TIME_HOURS carries a value; false means absent."
             },
             F107: {
-              type: "number"
+              type: "number",
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value."
             },
             F107_AVERAGE: {
-              type: "number"
+              type: "number",
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given."
             },
             AP_INDEX: {
-              type: "number"
+              type: "number",
+              description: "Daily Ap index, dimensionless. NaN means not given."
             },
             INCLUDE_ANOMALOUS_OXYGEN: {
               type: "boolean"
@@ -288258,19 +288280,19 @@ CONTRACTS \u2014 never by a manual or off-chain settlement step.`,
             },
             F107: {
               type: "number",
-              description: "Daily F10.7 solar radio flux, SFU. Default 150."
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value."
             },
             F107_AVERAGE: {
               type: "number",
-              description: "Centered 81-day average of F10.7, SFU. Default 150."
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given."
             },
             AP_INDEX: {
               type: "number",
-              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nDefault 15."
+              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nNaN means not given."
             },
             KP_INDEX: {
               type: "number",
-              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). Default 3."
+              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). NaN means not given."
             },
             SOLAR_INDICES: {
               $ref: "#/definitions/PCFSolarIndices",
@@ -288284,7 +288306,7 @@ CONTRACTS \u2014 never by a manual or off-chain settlement step.`,
         },
         PCFSolarIndices: {
           type: "object",
-          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. Each index defaults to zero.\nOmit SOLAR_INDICES when those inputs are unavailable.",
+          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. NaN means not given; zero is a\nvalue. Omit SOLAR_INDICES when none of those inputs is available.",
           properties: {
             S10: {
               type: "number"
@@ -289893,13 +289915,16 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`
               description: "True when LOCAL_SOLAR_TIME_HOURS carries a value; false means absent."
             },
             F107: {
-              type: "number"
+              type: "number",
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value."
             },
             F107_AVERAGE: {
-              type: "number"
+              type: "number",
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given."
             },
             AP_INDEX: {
-              type: "number"
+              type: "number",
+              description: "Daily Ap index, dimensionless. NaN means not given."
             },
             INCLUDE_ANOMALOUS_OXYGEN: {
               type: "boolean"
@@ -366956,19 +366981,19 @@ matching short name never shows that two records describe one object.`
             },
             F107: {
               type: "number",
-              description: "Daily F10.7 solar radio flux, SFU. Default 150."
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value."
             },
             F107_AVERAGE: {
               type: "number",
-              description: "Centered 81-day average of F10.7, SFU. Default 150."
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given."
             },
             AP_INDEX: {
               type: "number",
-              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nDefault 15."
+              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nNaN means not given."
             },
             KP_INDEX: {
               type: "number",
-              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). Default 3."
+              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). NaN means not given."
             },
             SOLAR_INDICES: {
               $ref: "#/definitions/PCFSolarIndices",
@@ -366982,7 +367007,7 @@ matching short name never shows that two records describe one object.`
         },
         PCFSolarIndices: {
           type: "object",
-          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. Each index defaults to zero.\nOmit SOLAR_INDICES when those inputs are unavailable.",
+          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. NaN means not given; zero is a\nvalue. Omit SOLAR_INDICES when none of those inputs is available.",
           properties: {
             S10: {
               type: "number"
@@ -369393,13 +369418,16 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`
               description: "True when LOCAL_SOLAR_TIME_HOURS carries a value; false means absent."
             },
             F107: {
-              type: "number"
+              type: "number",
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value."
             },
             F107_AVERAGE: {
-              type: "number"
+              type: "number",
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given."
             },
             AP_INDEX: {
-              type: "number"
+              type: "number",
+              description: "Daily Ap index, dimensionless. NaN means not given."
             },
             INCLUDE_ANOMALOUS_OXYGEN: {
               type: "boolean"
@@ -384921,19 +384949,19 @@ matching short name never shows that two records describe one object.`
             },
             F107: {
               type: "number",
-              description: "Daily F10.7 solar radio flux, SFU. Default 150."
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value."
             },
             F107_AVERAGE: {
               type: "number",
-              description: "Centered 81-day average of F10.7, SFU. Default 150."
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given."
             },
             AP_INDEX: {
               type: "number",
-              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nDefault 15."
+              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nNaN means not given."
             },
             KP_INDEX: {
               type: "number",
-              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). Default 3."
+              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). NaN means not given."
             },
             SOLAR_INDICES: {
               $ref: "#/definitions/PCFSolarIndices",
@@ -384947,7 +384975,7 @@ matching short name never shows that two records describe one object.`
         },
         PCFSolarIndices: {
           type: "object",
-          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. Each index defaults to zero.\nOmit SOLAR_INDICES when those inputs are unavailable.",
+          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. NaN means not given; zero is a\nvalue. Omit SOLAR_INDICES when none of those inputs is available.",
           properties: {
             S10: {
               type: "number"
@@ -387358,13 +387386,16 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`
               description: "True when LOCAL_SOLAR_TIME_HOURS carries a value; false means absent."
             },
             F107: {
-              type: "number"
+              type: "number",
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value."
             },
             F107_AVERAGE: {
-              type: "number"
+              type: "number",
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given."
             },
             AP_INDEX: {
-              type: "number"
+              type: "number",
+              description: "Daily Ap index, dimensionless. NaN means not given."
             },
             INCLUDE_ANOMALOUS_OXYGEN: {
               type: "boolean"
@@ -459192,19 +459223,19 @@ matching short name never shows that two records describe one object.`
             },
             F107: {
               type: "number",
-              description: "Daily F10.7 solar radio flux, SFU. Default 150."
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value."
             },
             F107_AVERAGE: {
               type: "number",
-              description: "Centered 81-day average of F10.7, SFU. Default 150."
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given."
             },
             AP_INDEX: {
               type: "number",
-              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nDefault 15."
+              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nNaN means not given."
             },
             KP_INDEX: {
               type: "number",
-              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). Default 3."
+              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). NaN means not given."
             },
             SOLAR_INDICES: {
               $ref: "#/definitions/PCFSolarIndices",
@@ -459218,7 +459249,7 @@ matching short name never shows that two records describe one object.`
         },
         PCFSolarIndices: {
           type: "object",
-          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. Each index defaults to zero.\nOmit SOLAR_INDICES when those inputs are unavailable.",
+          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. NaN means not given; zero is a\nvalue. Omit SOLAR_INDICES when none of those inputs is available.",
           properties: {
             S10: {
               type: "number"
@@ -460827,13 +460858,16 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`
               description: "True when LOCAL_SOLAR_TIME_HOURS carries a value; false means absent."
             },
             F107: {
-              type: "number"
+              type: "number",
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value."
             },
             F107_AVERAGE: {
-              type: "number"
+              type: "number",
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given."
             },
             AP_INDEX: {
-              type: "number"
+              type: "number",
+              description: "Daily Ap index, dimensionless. NaN means not given."
             },
             INCLUDE_ANOMALOUS_OXYGEN: {
               type: "boolean"
@@ -545668,27 +545702,27 @@ matching short name never shows that two records describe one object.`,
             },
             F107: {
               type: "number",
-              description: "Daily F10.7 solar radio flux, SFU. Default 150.",
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             F107_AVERAGE: {
               type: "number",
-              description: "Centered 81-day average of F10.7, SFU. Default 150.",
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             AP_INDEX: {
               type: "number",
-              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nDefault 15.",
+              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nNaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "15"
+              "x-flatbuffer-default": "nan"
             },
             KP_INDEX: {
               type: "number",
-              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). Default 3.",
+              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "3"
+              "x-flatbuffer-default": "nan"
             },
             SOLAR_INDICES: {
               $ref: "#/definitions/PCFSolarIndices",
@@ -545703,36 +545737,43 @@ matching short name never shows that two records describe one object.`,
         },
         PCFSolarIndices: {
           type: "object",
-          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. Each index defaults to zero.\nOmit SOLAR_INDICES when those inputs are unavailable.",
+          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. NaN means not given; zero is a\nvalue. Omit SOLAR_INDICES when none of those inputs is available.",
           properties: {
             S10: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             S10_CENTRED_81: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             M10: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             M10_CENTRED_81: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             Y10: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             Y10_CENTRED_81: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             DTC_K: {
               type: "number",
               description: "Dst-derived exospheric temperature correction, kelvin.",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -548332,18 +548373,21 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`,
             },
             F107: {
               type: "number",
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             F107_AVERAGE: {
               type: "number",
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             AP_INDEX: {
               type: "number",
+              description: "Daily Ap index, dimensionless. NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "4"
+              "x-flatbuffer-default": "nan"
             },
             INCLUDE_ANOMALOUS_OXYGEN: {
               type: "boolean",
@@ -583288,27 +583332,27 @@ matching short name never shows that two records describe one object.`,
             },
             F107: {
               type: "number",
-              description: "Daily F10.7 solar radio flux, SFU. Default 150.",
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             F107_AVERAGE: {
               type: "number",
-              description: "Centered 81-day average of F10.7, SFU. Default 150.",
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             AP_INDEX: {
               type: "number",
-              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nDefault 15.",
+              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nNaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "15"
+              "x-flatbuffer-default": "nan"
             },
             KP_INDEX: {
               type: "number",
-              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). Default 3.",
+              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "3"
+              "x-flatbuffer-default": "nan"
             },
             SOLAR_INDICES: {
               $ref: "#/definitions/PCFSolarIndices",
@@ -583323,36 +583367,43 @@ matching short name never shows that two records describe one object.`,
         },
         PCFSolarIndices: {
           type: "object",
-          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. Each index defaults to zero.\nOmit SOLAR_INDICES when those inputs are unavailable.",
+          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. NaN means not given; zero is a\nvalue. Omit SOLAR_INDICES when none of those inputs is available.",
           properties: {
             S10: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             S10_CENTRED_81: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             M10: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             M10_CENTRED_81: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             Y10: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             Y10_CENTRED_81: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             DTC_K: {
               type: "number",
               description: "Dst-derived exospheric temperature correction, kelvin.",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -585952,18 +586003,21 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`,
             },
             F107: {
               type: "number",
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             F107_AVERAGE: {
               type: "number",
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             AP_INDEX: {
               type: "number",
+              description: "Daily Ap index, dimensionless. NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "4"
+              "x-flatbuffer-default": "nan"
             },
             INCLUDE_ANOMALOUS_OXYGEN: {
               type: "boolean",
@@ -640029,27 +640083,27 @@ matching short name never shows that two records describe one object.`,
             },
             F107: {
               type: "number",
-              description: "Daily F10.7 solar radio flux, SFU. Default 150.",
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             F107_AVERAGE: {
               type: "number",
-              description: "Centered 81-day average of F10.7, SFU. Default 150.",
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             AP_INDEX: {
               type: "number",
-              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nDefault 15.",
+              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nNaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "15"
+              "x-flatbuffer-default": "nan"
             },
             KP_INDEX: {
               type: "number",
-              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). Default 3.",
+              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "3"
+              "x-flatbuffer-default": "nan"
             },
             SOLAR_INDICES: {
               $ref: "#/definitions/PCFSolarIndices",
@@ -640064,36 +640118,43 @@ matching short name never shows that two records describe one object.`,
         },
         PCFSolarIndices: {
           type: "object",
-          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. Each index defaults to zero.\nOmit SOLAR_INDICES when those inputs are unavailable.",
+          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. NaN means not given; zero is a\nvalue. Omit SOLAR_INDICES when none of those inputs is available.",
           properties: {
             S10: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             S10_CENTRED_81: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             M10: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             M10_CENTRED_81: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             Y10: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             Y10_CENTRED_81: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             DTC_K: {
               type: "number",
               description: "Dst-derived exospheric temperature correction, kelvin.",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -642693,18 +642754,21 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`,
             },
             F107: {
               type: "number",
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             F107_AVERAGE: {
               type: "number",
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             AP_INDEX: {
               type: "number",
+              description: "Daily Ap index, dimensionless. NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "4"
+              "x-flatbuffer-default": "nan"
             },
             INCLUDE_ANOMALOUS_OXYGEN: {
               type: "boolean",
@@ -723250,27 +723314,27 @@ matching short name never shows that two records describe one object.`,
             },
             F107: {
               type: "number",
-              description: "Daily F10.7 solar radio flux, SFU. Default 150.",
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             F107_AVERAGE: {
               type: "number",
-              description: "Centered 81-day average of F10.7, SFU. Default 150.",
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             AP_INDEX: {
               type: "number",
-              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nDefault 15.",
+              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nNaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "15"
+              "x-flatbuffer-default": "nan"
             },
             KP_INDEX: {
               type: "number",
-              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). Default 3.",
+              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "3"
+              "x-flatbuffer-default": "nan"
             },
             SOLAR_INDICES: {
               $ref: "#/definitions/PCFSolarIndices",
@@ -723285,36 +723349,43 @@ matching short name never shows that two records describe one object.`,
         },
         PCFSolarIndices: {
           type: "object",
-          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. Each index defaults to zero.\nOmit SOLAR_INDICES when those inputs are unavailable.",
+          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. NaN means not given; zero is a\nvalue. Omit SOLAR_INDICES when none of those inputs is available.",
           properties: {
             S10: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             S10_CENTRED_81: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             M10: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             M10_CENTRED_81: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             Y10: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             Y10_CENTRED_81: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             DTC_K: {
               type: "number",
               description: "Dst-derived exospheric temperature correction, kelvin.",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -727630,18 +727701,21 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`,
             },
             F107: {
               type: "number",
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             F107_AVERAGE: {
               type: "number",
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             AP_INDEX: {
               type: "number",
+              description: "Daily Ap index, dimensionless. NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "4"
+              "x-flatbuffer-default": "nan"
             },
             INCLUDE_ANOMALOUS_OXYGEN: {
               type: "boolean",
@@ -760905,27 +760979,27 @@ matching short name never shows that two records describe one object.`,
             },
             F107: {
               type: "number",
-              description: "Daily F10.7 solar radio flux, SFU. Default 150.",
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             F107_AVERAGE: {
               type: "number",
-              description: "Centered 81-day average of F10.7, SFU. Default 150.",
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             AP_INDEX: {
               type: "number",
-              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nDefault 15.",
+              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nNaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "15"
+              "x-flatbuffer-default": "nan"
             },
             KP_INDEX: {
               type: "number",
-              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). Default 3.",
+              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "3"
+              "x-flatbuffer-default": "nan"
             },
             SOLAR_INDICES: {
               $ref: "#/definitions/PCFSolarIndices",
@@ -760940,36 +761014,43 @@ matching short name never shows that two records describe one object.`,
         },
         PCFSolarIndices: {
           type: "object",
-          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. Each index defaults to zero.\nOmit SOLAR_INDICES when those inputs are unavailable.",
+          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. NaN means not given; zero is a\nvalue. Omit SOLAR_INDICES when none of those inputs is available.",
           properties: {
             S10: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             S10_CENTRED_81: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             M10: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             M10_CENTRED_81: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             Y10: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             Y10_CENTRED_81: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             DTC_K: {
               type: "number",
               description: "Dst-derived exospheric temperature correction, kelvin.",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -765285,18 +765366,21 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`,
             },
             F107: {
               type: "number",
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             F107_AVERAGE: {
               type: "number",
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             AP_INDEX: {
               type: "number",
+              description: "Daily Ap index, dimensionless. NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "4"
+              "x-flatbuffer-default": "nan"
             },
             INCLUDE_ANOMALOUS_OXYGEN: {
               type: "boolean",
@@ -851967,27 +852051,27 @@ matching short name never shows that two records describe one object.`,
             },
             F107: {
               type: "number",
-              description: "Daily F10.7 solar radio flux, SFU. Default 150.",
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             F107_AVERAGE: {
               type: "number",
-              description: "Centered 81-day average of F10.7, SFU. Default 150.",
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             AP_INDEX: {
               type: "number",
-              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nDefault 15.",
+              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nNaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "15"
+              "x-flatbuffer-default": "nan"
             },
             KP_INDEX: {
               type: "number",
-              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). Default 3.",
+              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "3"
+              "x-flatbuffer-default": "nan"
             },
             SOLAR_INDICES: {
               $ref: "#/definitions/PCFSolarIndices",
@@ -852002,36 +852086,43 @@ matching short name never shows that two records describe one object.`,
         },
         PCFSolarIndices: {
           type: "object",
-          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. Each index defaults to zero.\nOmit SOLAR_INDICES when those inputs are unavailable.",
+          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. NaN means not given; zero is a\nvalue. Omit SOLAR_INDICES when none of those inputs is available.",
           properties: {
             S10: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             S10_CENTRED_81: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             M10: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             M10_CENTRED_81: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             Y10: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             Y10_CENTRED_81: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             DTC_K: {
               type: "number",
               description: "Dst-derived exospheric temperature correction, kelvin.",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -856347,18 +856438,21 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`,
             },
             F107: {
               type: "number",
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             F107_AVERAGE: {
               type: "number",
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             AP_INDEX: {
               type: "number",
+              description: "Daily Ap index, dimensionless. NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "4"
+              "x-flatbuffer-default": "nan"
             },
             INCLUDE_ANOMALOUS_OXYGEN: {
               type: "boolean",
@@ -910118,27 +910212,27 @@ turned into a number.`,
             },
             F107: {
               type: "number",
-              description: "Daily F10.7 solar radio flux, SFU. Default 150.",
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             F107_AVERAGE: {
               type: "number",
-              description: "Centered 81-day average of F10.7, SFU. Default 150.",
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             AP_INDEX: {
               type: "number",
-              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nDefault 15.",
+              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nNaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "15"
+              "x-flatbuffer-default": "nan"
             },
             KP_INDEX: {
               type: "number",
-              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). Default 3.",
+              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "3"
+              "x-flatbuffer-default": "nan"
             },
             SOLAR_INDICES: {
               $ref: "#/definitions/PCFSolarIndices",
@@ -910153,36 +910247,43 @@ turned into a number.`,
         },
         PCFSolarIndices: {
           type: "object",
-          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. Each index defaults to zero.\nOmit SOLAR_INDICES when those inputs are unavailable.",
+          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. NaN means not given; zero is a\nvalue. Omit SOLAR_INDICES when none of those inputs is available.",
           properties: {
             S10: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             S10_CENTRED_81: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             M10: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             M10_CENTRED_81: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             Y10: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             Y10_CENTRED_81: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             DTC_K: {
               type: "number",
               description: "Dst-derived exospheric temperature correction, kelvin.",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -959776,27 +959877,27 @@ matching short name never shows that two records describe one object.`,
             },
             F107: {
               type: "number",
-              description: "Daily F10.7 solar radio flux, SFU. Default 150.",
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             F107_AVERAGE: {
               type: "number",
-              description: "Centered 81-day average of F10.7, SFU. Default 150.",
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             AP_INDEX: {
               type: "number",
-              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nDefault 15.",
+              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nNaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "15"
+              "x-flatbuffer-default": "nan"
             },
             KP_INDEX: {
               type: "number",
-              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). Default 3.",
+              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "3"
+              "x-flatbuffer-default": "nan"
             },
             SOLAR_INDICES: {
               $ref: "#/definitions/PCFSolarIndices",
@@ -959811,36 +959912,43 @@ matching short name never shows that two records describe one object.`,
         },
         PCFSolarIndices: {
           type: "object",
-          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. Each index defaults to zero.\nOmit SOLAR_INDICES when those inputs are unavailable.",
+          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. NaN means not given; zero is a\nvalue. Omit SOLAR_INDICES when none of those inputs is available.",
           properties: {
             S10: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             S10_CENTRED_81: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             M10: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             M10_CENTRED_81: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             Y10: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             Y10_CENTRED_81: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             DTC_K: {
               type: "number",
               description: "Dst-derived exospheric temperature correction, kelvin.",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -962440,18 +962548,21 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`,
             },
             F107: {
               type: "number",
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             F107_AVERAGE: {
               type: "number",
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             AP_INDEX: {
               type: "number",
+              description: "Daily Ap index, dimensionless. NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "4"
+              "x-flatbuffer-default": "nan"
             },
             INCLUDE_ANOMALOUS_OXYGEN: {
               type: "boolean",
@@ -1052151,27 +1052262,27 @@ CONTRACTS \u2014 never by a manual or off-chain settlement step.`,
             },
             F107: {
               type: "number",
-              description: "Daily F10.7 solar radio flux, SFU. Default 150.",
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             F107_AVERAGE: {
               type: "number",
-              description: "Centered 81-day average of F10.7, SFU. Default 150.",
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             AP_INDEX: {
               type: "number",
-              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nDefault 15.",
+              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nNaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "15"
+              "x-flatbuffer-default": "nan"
             },
             KP_INDEX: {
               type: "number",
-              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). Default 3.",
+              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "3"
+              "x-flatbuffer-default": "nan"
             },
             SOLAR_INDICES: {
               $ref: "#/definitions/PCFSolarIndices",
@@ -1052186,36 +1052297,43 @@ CONTRACTS \u2014 never by a manual or off-chain settlement step.`,
         },
         PCFSolarIndices: {
           type: "object",
-          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. Each index defaults to zero.\nOmit SOLAR_INDICES when those inputs are unavailable.",
+          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. NaN means not given; zero is a\nvalue. Omit SOLAR_INDICES when none of those inputs is available.",
           properties: {
             S10: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             S10_CENTRED_81: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             M10: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             M10_CENTRED_81: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             Y10: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             Y10_CENTRED_81: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             DTC_K: {
               type: "number",
               description: "Dst-derived exospheric temperature correction, kelvin.",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -1054815,18 +1054933,21 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`,
             },
             F107: {
               type: "number",
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             F107_AVERAGE: {
               type: "number",
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             AP_INDEX: {
               type: "number",
+              description: "Daily Ap index, dimensionless. NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "4"
+              "x-flatbuffer-default": "nan"
             },
             INCLUDE_ANOMALOUS_OXYGEN: {
               type: "boolean",
@@ -1186422,27 +1186543,27 @@ matching short name never shows that two records describe one object.`,
             },
             F107: {
               type: "number",
-              description: "Daily F10.7 solar radio flux, SFU. Default 150.",
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             F107_AVERAGE: {
               type: "number",
-              description: "Centered 81-day average of F10.7, SFU. Default 150.",
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             AP_INDEX: {
               type: "number",
-              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nDefault 15.",
+              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nNaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "15"
+              "x-flatbuffer-default": "nan"
             },
             KP_INDEX: {
               type: "number",
-              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). Default 3.",
+              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "3"
+              "x-flatbuffer-default": "nan"
             },
             SOLAR_INDICES: {
               $ref: "#/definitions/PCFSolarIndices",
@@ -1186457,36 +1186578,43 @@ matching short name never shows that two records describe one object.`,
         },
         PCFSolarIndices: {
           type: "object",
-          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. Each index defaults to zero.\nOmit SOLAR_INDICES when those inputs are unavailable.",
+          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. NaN means not given; zero is a\nvalue. Omit SOLAR_INDICES when none of those inputs is available.",
           properties: {
             S10: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             S10_CENTRED_81: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             M10: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             M10_CENTRED_81: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             Y10: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             Y10_CENTRED_81: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             DTC_K: {
               type: "number",
               description: "Dst-derived exospheric temperature correction, kelvin.",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -1190802,18 +1190930,21 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`,
             },
             F107: {
               type: "number",
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             F107_AVERAGE: {
               type: "number",
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             AP_INDEX: {
               type: "number",
+              description: "Daily Ap index, dimensionless. NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "4"
+              "x-flatbuffer-default": "nan"
             },
             INCLUDE_ANOMALOUS_OXYGEN: {
               type: "boolean",
@@ -1230121,27 +1230252,27 @@ matching short name never shows that two records describe one object.`,
             },
             F107: {
               type: "number",
-              description: "Daily F10.7 solar radio flux, SFU. Default 150.",
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             F107_AVERAGE: {
               type: "number",
-              description: "Centered 81-day average of F10.7, SFU. Default 150.",
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             AP_INDEX: {
               type: "number",
-              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nDefault 15.",
+              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nNaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "15"
+              "x-flatbuffer-default": "nan"
             },
             KP_INDEX: {
               type: "number",
-              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). Default 3.",
+              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "3"
+              "x-flatbuffer-default": "nan"
             },
             SOLAR_INDICES: {
               $ref: "#/definitions/PCFSolarIndices",
@@ -1230156,36 +1230287,43 @@ matching short name never shows that two records describe one object.`,
         },
         PCFSolarIndices: {
           type: "object",
-          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. Each index defaults to zero.\nOmit SOLAR_INDICES when those inputs are unavailable.",
+          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. NaN means not given; zero is a\nvalue. Omit SOLAR_INDICES when none of those inputs is available.",
           properties: {
             S10: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             S10_CENTRED_81: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             M10: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             M10_CENTRED_81: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             Y10: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             Y10_CENTRED_81: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             DTC_K: {
               type: "number",
               description: "Dst-derived exospheric temperature correction, kelvin.",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -1234501,18 +1234639,21 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`,
             },
             F107: {
               type: "number",
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             F107_AVERAGE: {
               type: "number",
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             AP_INDEX: {
               type: "number",
+              description: "Daily Ap index, dimensionless. NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "4"
+              "x-flatbuffer-default": "nan"
             },
             INCLUDE_ANOMALOUS_OXYGEN: {
               type: "boolean",
@@ -1395607,27 +1395748,27 @@ matching short name never shows that two records describe one object.`,
             },
             F107: {
               type: "number",
-              description: "Daily F10.7 solar radio flux, SFU. Default 150.",
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             F107_AVERAGE: {
               type: "number",
-              description: "Centered 81-day average of F10.7, SFU. Default 150.",
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             AP_INDEX: {
               type: "number",
-              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nDefault 15.",
+              description: "Conventional daily Ap index value, dimensionless (not an acceleration).\nNaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "15"
+              "x-flatbuffer-default": "nan"
             },
             KP_INDEX: {
               type: "number",
-              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). Default 3.",
+              description: "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "3"
+              "x-flatbuffer-default": "nan"
             },
             SOLAR_INDICES: {
               $ref: "#/definitions/PCFSolarIndices",
@@ -1395642,36 +1395783,43 @@ matching short name never shows that two records describe one object.`,
         },
         PCFSolarIndices: {
           type: "object",
-          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. Each index defaults to zero.\nOmit SOLAR_INDICES when those inputs are unavailable.",
+          description: "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. NaN means not given; zero is a\nvalue. Omit SOLAR_INDICES when none of those inputs is available.",
           properties: {
             S10: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             S10_CENTRED_81: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             M10: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             M10_CENTRED_81: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             Y10: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             Y10_CENTRED_81: {
               type: "number",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             },
             DTC_K: {
               type: "number",
               description: "Dst-derived exospheric temperature correction, kelvin.",
-              "x-flatbuffer-type": "double"
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
             }
           },
           additionalProperties: false
@@ -1398271,18 +1398419,21 @@ MAXIMUM_ORDER nn and MAXIMUM_TESSERAL_DEGREE nn. Default absent.`,
             },
             F107: {
               type: "number",
+              description: "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             F107_AVERAGE: {
               type: "number",
+              description: "Centered 81-day average of F10.7, SFU. NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "150"
+              "x-flatbuffer-default": "nan"
             },
             AP_INDEX: {
               type: "number",
+              description: "Daily Ap index, dimensionless. NaN means not given.",
               "x-flatbuffer-type": "double",
-              "x-flatbuffer-default": "4"
+              "x-flatbuffer-default": "nan"
             },
             INCLUDE_ANOMALOUS_OXYGEN: {
               type: "boolean",

@@ -3640,19 +3640,19 @@
               },
         "F107" : {
                 "type" : "number",
-                "description" : "Daily F10.7 solar radio flux, SFU. Default 150."
+                "description" : "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value."
               },
         "F107_AVERAGE" : {
                 "type" : "number",
-                "description" : "Centered 81-day average of F10.7, SFU. Default 150."
+                "description" : "Centered 81-day average of F10.7, SFU. NaN means not given."
               },
         "AP_INDEX" : {
                 "type" : "number",
-                "description" : "Conventional daily Ap index value, dimensionless (not an acceleration).\nDefault 15."
+                "description" : "Conventional daily Ap index value, dimensionless (not an acceleration).\nNaN means not given."
               },
         "KP_INDEX" : {
                 "type" : "number",
-                "description" : "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). Default 3."
+                "description" : "Conventional three-hour Kp index value, dimensionless (not an\nacceleration). NaN means not given."
               },
         "SOLAR_INDICES" : {
                 "$ref" : "#/definitions/PCFSolarIndices",
@@ -3664,7 +3664,7 @@
     },
     "PCFSolarIndices" : {
       "type" : "object",
-      "description" : "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. Each index defaults to zero.\nOmit SOLAR_INDICES when those inputs are unavailable.",
+      "description" : "Constant study inputs in SFU and their centered 81-day averages. These\napply to a complete, constant design case. NaN means not given; zero is a\nvalue. Omit SOLAR_INDICES when none of those inputs is available.",
       "properties" : {
         "S10" : {
                 "type" : "number"
@@ -5018,13 +5018,16 @@
                 "description" : "True when LOCAL_SOLAR_TIME_HOURS carries a value; false means absent."
               },
         "F107" : {
-                "type" : "number"
+                "type" : "number",
+                "description" : "Daily F10.7 solar radio flux, SFU. NaN means not given; there is no\ndefault value."
               },
         "F107_AVERAGE" : {
-                "type" : "number"
+                "type" : "number",
+                "description" : "Centered 81-day average of F10.7, SFU. NaN means not given."
               },
         "AP_INDEX" : {
-                "type" : "number"
+                "type" : "number",
+                "description" : "Daily Ap index, dimensionless. NaN means not given."
               },
         "INCLUDE_ANOMALOUS_OXYGEN" : {
                 "type" : "boolean"

@@ -42,39 +42,40 @@ class PCFSpaceWeather(object):
             return obj
         return None
 
-    # Daily F10.7 solar radio flux, SFU. Default 150.
+    # Daily F10.7 solar radio flux, SFU. NaN means not given; there is no
+    # default value.
     # PCFSpaceWeather
     def F107(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(6))
         if o != 0:
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
-        return 150.0
+        return float('nan')
 
-    # Centered 81-day average of F10.7, SFU. Default 150.
+    # Centered 81-day average of F10.7, SFU. NaN means not given.
     # PCFSpaceWeather
     def F107_AVERAGE(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(8))
         if o != 0:
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
-        return 150.0
+        return float('nan')
 
     # Conventional daily Ap index value, dimensionless (not an acceleration).
-    # Default 15.
+    # NaN means not given.
     # PCFSpaceWeather
     def AP_INDEX(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(10))
         if o != 0:
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
-        return 15.0
+        return float('nan')
 
     # Conventional three-hour Kp index value, dimensionless (not an
-    # acceleration). Default 3.
+    # acceleration). NaN means not given.
     # PCFSpaceWeather
     def KP_INDEX(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(12))
         if o != 0:
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
-        return 3.0
+        return float('nan')
 
     # Additional solar and storm indices held constant for a design study.
     # F107 and F107_AVERAGE above supply the F10 pair. No time lags apply
@@ -103,25 +104,25 @@ def AddEPOCH(builder, EPOCH):
     PCFSpaceWeatherAddEPOCH(builder, EPOCH)
 
 def PCFSpaceWeatherAddF107(builder, F107):
-    builder.PrependFloat64Slot(1, F107, 150.0)
+    builder.PrependFloat64Slot(1, F107, float('nan'))
 
 def AddF107(builder, F107):
     PCFSpaceWeatherAddF107(builder, F107)
 
 def PCFSpaceWeatherAddF107_AVERAGE(builder, F107_AVERAGE):
-    builder.PrependFloat64Slot(2, F107_AVERAGE, 150.0)
+    builder.PrependFloat64Slot(2, F107_AVERAGE, float('nan'))
 
 def AddF107_AVERAGE(builder, F107_AVERAGE):
     PCFSpaceWeatherAddF107_AVERAGE(builder, F107_AVERAGE)
 
 def PCFSpaceWeatherAddAP_INDEX(builder, AP_INDEX):
-    builder.PrependFloat64Slot(3, AP_INDEX, 15.0)
+    builder.PrependFloat64Slot(3, AP_INDEX, float('nan'))
 
 def AddAP_INDEX(builder, AP_INDEX):
     PCFSpaceWeatherAddAP_INDEX(builder, AP_INDEX)
 
 def PCFSpaceWeatherAddKP_INDEX(builder, KP_INDEX):
-    builder.PrependFloat64Slot(4, KP_INDEX, 3.0)
+    builder.PrependFloat64Slot(4, KP_INDEX, float('nan'))
 
 def AddKP_INDEX(builder, KP_INDEX):
     PCFSpaceWeatherAddKP_INDEX(builder, KP_INDEX)
@@ -151,10 +152,10 @@ class PCFSpaceWeatherT(object):
     def __init__(
         self,
         EPOCH = None,
-        F107 = 150.0,
-        F107_AVERAGE = 150.0,
-        AP_INDEX = 15.0,
-        KP_INDEX = 3.0,
+        F107 = float('nan'),
+        F107_AVERAGE = float('nan'),
+        AP_INDEX = float('nan'),
+        KP_INDEX = float('nan'),
         SOLAR_INDICES = None,
     ):
         self.EPOCH = EPOCH  # type: Optional[TIMInstant.TIMInstantT]

@@ -793,20 +793,21 @@ class PCFSpaceWeather : flatbuffers.handle
     def EPOCH() -> TIMInstant:
         let o = flatbuffers.field_table(buf_, pos_, 4)
         return TIMInstant { buf_, assert o }
-    /// Daily F10.7 solar radio flux, SFU. Default 150.
+    /// Daily F10.7 solar radio flux, SFU. NaN means not given; there is no
+    /// default value.
     def F107() -> float:
-        return flatbuffers.field_float64(buf_, pos_, 6, 150.0)
-    /// Centered 81-day average of F10.7, SFU. Default 150.
+        return flatbuffers.field_float64(buf_, pos_, 6, nan)
+    /// Centered 81-day average of F10.7, SFU. NaN means not given.
     def F107_AVERAGE() -> float:
-        return flatbuffers.field_float64(buf_, pos_, 8, 150.0)
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
     /// Conventional daily Ap index value, dimensionless (not an acceleration).
-    /// Default 15.
+    /// NaN means not given.
     def AP_INDEX() -> float:
-        return flatbuffers.field_float64(buf_, pos_, 10, 15.0)
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
     /// Conventional three-hour Kp index value, dimensionless (not an
-    /// acceleration). Default 3.
+    /// acceleration). NaN means not given.
     def KP_INDEX() -> float:
-        return flatbuffers.field_float64(buf_, pos_, 12, 3.0)
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
     /// Additional solar and storm indices held constant for a design study.
     /// F107 and F107_AVERAGE above supply the F10 pair. No time lags apply
     /// to constant inputs. Absent for weather supplied as daily records.
@@ -825,16 +826,16 @@ struct PCFSpaceWeatherBuilder:
         b_.PrependUOffsetTRelativeSlot(0, EPOCH)
         return this
     def add_F107(F107:float):
-        b_.PrependFloat64Slot(1, F107, 150.0)
+        b_.PrependFloat64Slot(1, F107, nan)
         return this
     def add_F107_AVERAGE(F107_AVERAGE:float):
-        b_.PrependFloat64Slot(2, F107_AVERAGE, 150.0)
+        b_.PrependFloat64Slot(2, F107_AVERAGE, nan)
         return this
     def add_AP_INDEX(AP_INDEX:float):
-        b_.PrependFloat64Slot(3, AP_INDEX, 15.0)
+        b_.PrependFloat64Slot(3, AP_INDEX, nan)
         return this
     def add_KP_INDEX(KP_INDEX:float):
-        b_.PrependFloat64Slot(4, KP_INDEX, 3.0)
+        b_.PrependFloat64Slot(4, KP_INDEX, nan)
         return this
     def add_SOLAR_INDICES(SOLAR_INDICES:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(5, SOLAR_INDICES)
@@ -843,24 +844,24 @@ struct PCFSpaceWeatherBuilder:
         return b_.EndObject()
 
 /// Constant study inputs in SFU and their centered 81-day averages. These
-/// apply to a complete, constant design case. Each index defaults to zero.
-/// Omit SOLAR_INDICES when those inputs are unavailable.
+/// apply to a complete, constant design case. NaN means not given; zero is a
+/// value. Omit SOLAR_INDICES when none of those inputs is available.
 class PCFSolarIndices : flatbuffers.handle
     def S10() -> float:
-        return flatbuffers.field_float64(buf_, pos_, 4, 0.0)
+        return flatbuffers.field_float64(buf_, pos_, 4, nan)
     def S10_CENTRED_81() -> float:
-        return flatbuffers.field_float64(buf_, pos_, 6, 0.0)
+        return flatbuffers.field_float64(buf_, pos_, 6, nan)
     def M10() -> float:
-        return flatbuffers.field_float64(buf_, pos_, 8, 0.0)
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
     def M10_CENTRED_81() -> float:
-        return flatbuffers.field_float64(buf_, pos_, 10, 0.0)
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
     def Y10() -> float:
-        return flatbuffers.field_float64(buf_, pos_, 12, 0.0)
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
     def Y10_CENTRED_81() -> float:
-        return flatbuffers.field_float64(buf_, pos_, 14, 0.0)
+        return flatbuffers.field_float64(buf_, pos_, 14, nan)
     /// Dst-derived exospheric temperature correction, kelvin.
     def DTC_K() -> float:
-        return flatbuffers.field_float64(buf_, pos_, 16, 0.0)
+        return flatbuffers.field_float64(buf_, pos_, 16, nan)
 
 def GetRootAsPCFSolarIndices(buf:string): return PCFSolarIndices { buf, flatbuffers.indirect(buf, 0) }
 
@@ -870,25 +871,25 @@ struct PCFSolarIndicesBuilder:
         b_.StartObject(7)
         return this
     def add_S10(S10:float):
-        b_.PrependFloat64Slot(0, S10, 0.0)
+        b_.PrependFloat64Slot(0, S10, nan)
         return this
     def add_S10_CENTRED_81(S10_CENTRED_81:float):
-        b_.PrependFloat64Slot(1, S10_CENTRED_81, 0.0)
+        b_.PrependFloat64Slot(1, S10_CENTRED_81, nan)
         return this
     def add_M10(M10:float):
-        b_.PrependFloat64Slot(2, M10, 0.0)
+        b_.PrependFloat64Slot(2, M10, nan)
         return this
     def add_M10_CENTRED_81(M10_CENTRED_81:float):
-        b_.PrependFloat64Slot(3, M10_CENTRED_81, 0.0)
+        b_.PrependFloat64Slot(3, M10_CENTRED_81, nan)
         return this
     def add_Y10(Y10:float):
-        b_.PrependFloat64Slot(4, Y10, 0.0)
+        b_.PrependFloat64Slot(4, Y10, nan)
         return this
     def add_Y10_CENTRED_81(Y10_CENTRED_81:float):
-        b_.PrependFloat64Slot(5, Y10_CENTRED_81, 0.0)
+        b_.PrependFloat64Slot(5, Y10_CENTRED_81, nan)
         return this
     def add_DTC_K(DTC_K:float):
-        b_.PrependFloat64Slot(6, DTC_K, 0.0)
+        b_.PrependFloat64Slot(6, DTC_K, nan)
         return this
     def end():
         return b_.EndObject()

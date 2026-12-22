@@ -34,23 +34,24 @@ public final class PCFSpaceWeather extends com.google.flatbuffers.Table {
   public TIMInstant EPOCH() { return EPOCH(new TIMInstant()); }
   public TIMInstant EPOCH(TIMInstant obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   /**
-   * Daily F10.7 solar radio flux, SFU. Default 150.
+   * Daily F10.7 solar radio flux, SFU. NaN means not given; there is no
+   * default value.
    */
-  public double F107() { int o = __offset(6); return o != 0 ? bb.getDouble(o + bb_pos) : 150.0; }
+  public double F107() { int o = __offset(6); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
-   * Centered 81-day average of F10.7, SFU. Default 150.
+   * Centered 81-day average of F10.7, SFU. NaN means not given.
    */
-  public double F107_AVERAGE() { int o = __offset(8); return o != 0 ? bb.getDouble(o + bb_pos) : 150.0; }
+  public double F107_AVERAGE() { int o = __offset(8); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
    * Conventional daily Ap index value, dimensionless (not an acceleration).
-   * Default 15.
+   * NaN means not given.
    */
-  public double AP_INDEX() { int o = __offset(10); return o != 0 ? bb.getDouble(o + bb_pos) : 15.0; }
+  public double AP_INDEX() { int o = __offset(10); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
    * Conventional three-hour Kp index value, dimensionless (not an
-   * acceleration). Default 3.
+   * acceleration). NaN means not given.
    */
-  public double KP_INDEX() { int o = __offset(12); return o != 0 ? bb.getDouble(o + bb_pos) : 3.0; }
+  public double KP_INDEX() { int o = __offset(12); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
    * Additional solar and storm indices held constant for a design study.
    * F107 and F107_AVERAGE above supply the F10 pair. No time lags apply
@@ -78,10 +79,10 @@ public final class PCFSpaceWeather extends com.google.flatbuffers.Table {
 
   public static void startPCFSpaceWeather(FlatBufferBuilder builder) { builder.startTable(6); }
   public static void addEpoch(FlatBufferBuilder builder, int EPOCHOffset) { builder.addOffset(0, EPOCHOffset, 0); }
-  public static void addF107(FlatBufferBuilder builder, double F107) { builder.addDouble(1, F107, 150.0); }
-  public static void addF107Average(FlatBufferBuilder builder, double F107_AVERAGE) { builder.addDouble(2, F107_AVERAGE, 150.0); }
-  public static void addApIndex(FlatBufferBuilder builder, double AP_INDEX) { builder.addDouble(3, AP_INDEX, 15.0); }
-  public static void addKpIndex(FlatBufferBuilder builder, double KP_INDEX) { builder.addDouble(4, KP_INDEX, 3.0); }
+  public static void addF107(FlatBufferBuilder builder, double F107) { builder.addDouble(1, F107, Double.NaN); }
+  public static void addF107Average(FlatBufferBuilder builder, double F107_AVERAGE) { builder.addDouble(2, F107_AVERAGE, Double.NaN); }
+  public static void addApIndex(FlatBufferBuilder builder, double AP_INDEX) { builder.addDouble(3, AP_INDEX, Double.NaN); }
+  public static void addKpIndex(FlatBufferBuilder builder, double KP_INDEX) { builder.addDouble(4, KP_INDEX, Double.NaN); }
   public static void addSolarIndices(FlatBufferBuilder builder, int SOLAR_INDICESOffset) { builder.addOffset(5, SOLAR_INDICESOffset, 0); }
   public static int endPCFSpaceWeather(FlatBufferBuilder builder) {
     int o = builder.endTable();

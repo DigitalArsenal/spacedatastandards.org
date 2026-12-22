@@ -1103,35 +1103,36 @@ public struct PCFSpaceWeather: FlatBufferVerifiableTable, FlatbuffersVectorIniti
 
   ///  Epoch the values apply to. Required; no default.
   public var EPOCH: TIMInstant! { let o = _accessor.offset(VT.EPOCH); return TIMInstant(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  ///  Daily F10.7 solar radio flux, SFU. Default 150.
-  public var F107: Double { let o = _accessor.offset(VT.F107); return o == 0 ? 150.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  ///  Centered 81-day average of F10.7, SFU. Default 150.
-  public var F107_AVERAGE: Double { let o = _accessor.offset(VT.F107_AVERAGE); return o == 0 ? 150.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Daily F10.7 solar radio flux, SFU. NaN means not given; there is no
+  ///  default value.
+  public var F107: Double { let o = _accessor.offset(VT.F107); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Centered 81-day average of F10.7, SFU. NaN means not given.
+  public var F107_AVERAGE: Double { let o = _accessor.offset(VT.F107_AVERAGE); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Conventional daily Ap index value, dimensionless (not an acceleration).
-  ///  Default 15.
-  public var AP_INDEX: Double { let o = _accessor.offset(VT.AP_INDEX); return o == 0 ? 15.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  NaN means not given.
+  public var AP_INDEX: Double { let o = _accessor.offset(VT.AP_INDEX); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Conventional three-hour Kp index value, dimensionless (not an
-  ///  acceleration). Default 3.
-  public var KP_INDEX: Double { let o = _accessor.offset(VT.KP_INDEX); return o == 0 ? 3.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  acceleration). NaN means not given.
+  public var KP_INDEX: Double { let o = _accessor.offset(VT.KP_INDEX); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Additional solar and storm indices held constant for a design study.
   ///  F107 and F107_AVERAGE above supply the F10 pair. No time lags apply
   ///  to constant inputs. Absent for weather supplied as daily records.
   public var SOLAR_INDICES: PCFSolarIndices? { let o = _accessor.offset(VT.SOLAR_INDICES); return o == 0 ? nil : PCFSolarIndices(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
   public static func startPCFSpaceWeather(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 6) }
   public static func add(EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EPOCH, at: VT.EPOCH) }
-  public static func add(F107: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: F107, def: 150.0, at: VT.F107) }
-  public static func add(F107_AVERAGE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: F107_AVERAGE, def: 150.0, at: VT.F107_AVERAGE) }
-  public static func add(AP_INDEX: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AP_INDEX, def: 15.0, at: VT.AP_INDEX) }
-  public static func add(KP_INDEX: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KP_INDEX, def: 3.0, at: VT.KP_INDEX) }
+  public static func add(F107: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: F107, def: .nan, at: VT.F107) }
+  public static func add(F107_AVERAGE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: F107_AVERAGE, def: .nan, at: VT.F107_AVERAGE) }
+  public static func add(AP_INDEX: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AP_INDEX, def: .nan, at: VT.AP_INDEX) }
+  public static func add(KP_INDEX: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KP_INDEX, def: .nan, at: VT.KP_INDEX) }
   public static func add(SOLAR_INDICES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOLAR_INDICES, at: VT.SOLAR_INDICES) }
   public static func endPCFSpaceWeather(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4]); return end }
   public static func createPCFSpaceWeather(
     _ fbb: inout FlatBufferBuilder,
     EPOCHOffset EPOCH: Offset,
-    F107: Double = 150.0,
-    F107_AVERAGE: Double = 150.0,
-    AP_INDEX: Double = 15.0,
-    KP_INDEX: Double = 3.0,
+    F107: Double = .nan,
+    F107_AVERAGE: Double = .nan,
+    AP_INDEX: Double = .nan,
+    KP_INDEX: Double = .nan,
     SOLAR_INDICESOffset SOLAR_INDICES: Offset = Offset()
   ) -> Offset {
     let __start = PCFSpaceWeather.startPCFSpaceWeather(&fbb)
@@ -1157,8 +1158,8 @@ public struct PCFSpaceWeather: FlatBufferVerifiableTable, FlatbuffersVectorIniti
 }
 
 ///  Constant study inputs in SFU and their centered 81-day averages. These
-///  apply to a complete, constant design case. Each index defaults to zero.
-///  Omit SOLAR_INDICES when those inputs are unavailable.
+///  apply to a complete, constant design case. NaN means not given; zero is a
+///  value. Omit SOLAR_INDICES when none of those inputs is available.
 public struct PCFSolarIndices: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
   static func validateVersion() { FlatBuffersVersion_25_12_19() }
@@ -1180,32 +1181,32 @@ public struct PCFSolarIndices: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     static let DTC_K: VOffset = 16
   }
 
-  public var S10: Double { let o = _accessor.offset(VT.S10); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  public var S10_CENTRED_81: Double { let o = _accessor.offset(VT.S10_CENTRED_81); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  public var M10: Double { let o = _accessor.offset(VT.M10); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  public var M10_CENTRED_81: Double { let o = _accessor.offset(VT.M10_CENTRED_81); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  public var Y10: Double { let o = _accessor.offset(VT.Y10); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  public var Y10_CENTRED_81: Double { let o = _accessor.offset(VT.Y10_CENTRED_81); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var S10: Double { let o = _accessor.offset(VT.S10); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var S10_CENTRED_81: Double { let o = _accessor.offset(VT.S10_CENTRED_81); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var M10: Double { let o = _accessor.offset(VT.M10); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var M10_CENTRED_81: Double { let o = _accessor.offset(VT.M10_CENTRED_81); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var Y10: Double { let o = _accessor.offset(VT.Y10); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var Y10_CENTRED_81: Double { let o = _accessor.offset(VT.Y10_CENTRED_81); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Dst-derived exospheric temperature correction, kelvin.
-  public var DTC_K: Double { let o = _accessor.offset(VT.DTC_K); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var DTC_K: Double { let o = _accessor.offset(VT.DTC_K); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   public static func startPCFSolarIndices(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
-  public static func add(S10: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: S10, def: 0.0, at: VT.S10) }
-  public static func add(S10_CENTRED_81: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: S10_CENTRED_81, def: 0.0, at: VT.S10_CENTRED_81) }
-  public static func add(M10: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: M10, def: 0.0, at: VT.M10) }
-  public static func add(M10_CENTRED_81: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: M10_CENTRED_81, def: 0.0, at: VT.M10_CENTRED_81) }
-  public static func add(Y10: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: Y10, def: 0.0, at: VT.Y10) }
-  public static func add(Y10_CENTRED_81: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: Y10_CENTRED_81, def: 0.0, at: VT.Y10_CENTRED_81) }
-  public static func add(DTC_K: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DTC_K, def: 0.0, at: VT.DTC_K) }
+  public static func add(S10: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: S10, def: .nan, at: VT.S10) }
+  public static func add(S10_CENTRED_81: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: S10_CENTRED_81, def: .nan, at: VT.S10_CENTRED_81) }
+  public static func add(M10: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: M10, def: .nan, at: VT.M10) }
+  public static func add(M10_CENTRED_81: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: M10_CENTRED_81, def: .nan, at: VT.M10_CENTRED_81) }
+  public static func add(Y10: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: Y10, def: .nan, at: VT.Y10) }
+  public static func add(Y10_CENTRED_81: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: Y10_CENTRED_81, def: .nan, at: VT.Y10_CENTRED_81) }
+  public static func add(DTC_K: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DTC_K, def: .nan, at: VT.DTC_K) }
   public static func endPCFSolarIndices(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createPCFSolarIndices(
     _ fbb: inout FlatBufferBuilder,
-    S10: Double = 0.0,
-    S10_CENTRED_81: Double = 0.0,
-    M10: Double = 0.0,
-    M10_CENTRED_81: Double = 0.0,
-    Y10: Double = 0.0,
-    Y10_CENTRED_81: Double = 0.0,
-    DTC_K: Double = 0.0
+    S10: Double = .nan,
+    S10_CENTRED_81: Double = .nan,
+    M10: Double = .nan,
+    M10_CENTRED_81: Double = .nan,
+    Y10: Double = .nan,
+    Y10_CENTRED_81: Double = .nan,
+    DTC_K: Double = .nan
   ) -> Offset {
     let __start = PCFSolarIndices.startPCFSolarIndices(&fbb)
     PCFSolarIndices.add(S10: S10, &fbb)

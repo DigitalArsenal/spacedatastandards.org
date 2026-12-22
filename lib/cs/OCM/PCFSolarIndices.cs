@@ -7,8 +7,8 @@ using global::System.Collections.Generic;
 using global::Google.FlatBuffers;
 
 /// Constant study inputs in SFU and their centered 81-day averages. These
-/// apply to a complete, constant design case. Each index defaults to zero.
-/// Omit SOLAR_INDICES when those inputs are unavailable.
+/// apply to a complete, constant design case. NaN means not given; zero is a
+/// value. Omit SOLAR_INDICES when none of those inputs is available.
 public struct PCFSolarIndices : IFlatbufferObject
 {
   private Table __p;
@@ -19,23 +19,23 @@ public struct PCFSolarIndices : IFlatbufferObject
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
   public PCFSolarIndices __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
-  public double S10 { get { int o = __p.__offset(4); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
-  public double S10_CENTRED_81 { get { int o = __p.__offset(6); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
-  public double M10 { get { int o = __p.__offset(8); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
-  public double M10_CENTRED_81 { get { int o = __p.__offset(10); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
-  public double Y10 { get { int o = __p.__offset(12); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
-  public double Y10_CENTRED_81 { get { int o = __p.__offset(14); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  public double S10 { get { int o = __p.__offset(4); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  public double S10_CENTRED_81 { get { int o = __p.__offset(6); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  public double M10 { get { int o = __p.__offset(8); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  public double M10_CENTRED_81 { get { int o = __p.__offset(10); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  public double Y10 { get { int o = __p.__offset(12); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  public double Y10_CENTRED_81 { get { int o = __p.__offset(14); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
   /// Dst-derived exospheric temperature correction, kelvin.
-  public double DTC_K { get { int o = __p.__offset(16); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  public double DTC_K { get { int o = __p.__offset(16); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<PCFSolarIndices> CreatePCFSolarIndices(FlatBufferBuilder builder,
-      double S10 = 0.0,
-      double S10_CENTRED_81 = 0.0,
-      double M10 = 0.0,
-      double M10_CENTRED_81 = 0.0,
-      double Y10 = 0.0,
-      double Y10_CENTRED_81 = 0.0,
-      double DTC_K = 0.0) {
+      double S10 = Double.NaN,
+      double S10_CENTRED_81 = Double.NaN,
+      double M10 = Double.NaN,
+      double M10_CENTRED_81 = Double.NaN,
+      double Y10 = Double.NaN,
+      double Y10_CENTRED_81 = Double.NaN,
+      double DTC_K = Double.NaN) {
     builder.StartTable(7);
     PCFSolarIndices.AddDTC_K(builder, DTC_K);
     PCFSolarIndices.AddY10_CENTRED_81(builder, Y10_CENTRED_81);
@@ -48,13 +48,13 @@ public struct PCFSolarIndices : IFlatbufferObject
   }
 
   public static void StartPCFSolarIndices(FlatBufferBuilder builder) { builder.StartTable(7); }
-  public static void AddS10(FlatBufferBuilder builder, double S10) { builder.AddDouble(0, S10, 0.0); }
-  public static void AddS10_CENTRED_81(FlatBufferBuilder builder, double S10_CENTRED_81) { builder.AddDouble(1, S10_CENTRED_81, 0.0); }
-  public static void AddM10(FlatBufferBuilder builder, double M10) { builder.AddDouble(2, M10, 0.0); }
-  public static void AddM10_CENTRED_81(FlatBufferBuilder builder, double M10_CENTRED_81) { builder.AddDouble(3, M10_CENTRED_81, 0.0); }
-  public static void AddY10(FlatBufferBuilder builder, double Y10) { builder.AddDouble(4, Y10, 0.0); }
-  public static void AddY10_CENTRED_81(FlatBufferBuilder builder, double Y10_CENTRED_81) { builder.AddDouble(5, Y10_CENTRED_81, 0.0); }
-  public static void AddDTC_K(FlatBufferBuilder builder, double DTC_K) { builder.AddDouble(6, DTC_K, 0.0); }
+  public static void AddS10(FlatBufferBuilder builder, double S10) { builder.AddDouble(0, S10, Double.NaN); }
+  public static void AddS10_CENTRED_81(FlatBufferBuilder builder, double S10_CENTRED_81) { builder.AddDouble(1, S10_CENTRED_81, Double.NaN); }
+  public static void AddM10(FlatBufferBuilder builder, double M10) { builder.AddDouble(2, M10, Double.NaN); }
+  public static void AddM10_CENTRED_81(FlatBufferBuilder builder, double M10_CENTRED_81) { builder.AddDouble(3, M10_CENTRED_81, Double.NaN); }
+  public static void AddY10(FlatBufferBuilder builder, double Y10) { builder.AddDouble(4, Y10, Double.NaN); }
+  public static void AddY10_CENTRED_81(FlatBufferBuilder builder, double Y10_CENTRED_81) { builder.AddDouble(5, Y10_CENTRED_81, Double.NaN); }
+  public static void AddDTC_K(FlatBufferBuilder builder, double DTC_K) { builder.AddDouble(6, DTC_K, Double.NaN); }
   public static Offset<PCFSolarIndices> EndPCFSolarIndices(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<PCFSolarIndices>(o);
@@ -98,13 +98,13 @@ public class PCFSolarIndicesT
   public double DTC_K { get; set; }
 
   public PCFSolarIndicesT() {
-    this.S10 = 0.0;
-    this.S10_CENTRED_81 = 0.0;
-    this.M10 = 0.0;
-    this.M10_CENTRED_81 = 0.0;
-    this.Y10 = 0.0;
-    this.Y10_CENTRED_81 = 0.0;
-    this.DTC_K = 0.0;
+    this.S10 = Double.NaN;
+    this.S10_CENTRED_81 = Double.NaN;
+    this.M10 = Double.NaN;
+    this.M10_CENTRED_81 = Double.NaN;
+    this.Y10 = Double.NaN;
+    this.Y10_CENTRED_81 = Double.NaN;
+    this.DTC_K = Double.NaN;
   }
 }
 
