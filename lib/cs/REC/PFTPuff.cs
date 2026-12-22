@@ -19,7 +19,10 @@ public struct PFTPuff : IFlatbufferObject
 
   /// Release time, s after EPOCH: when the source passed the puff's middle.
   public double RELEASE_TIME_S { get { int o = __p.__offset(4); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
-  /// Geodetic latitude of the release place, degrees, WGS 84.
+  /// Geodetic latitude of the release place, degrees, WGS 84. The release
+  /// place is where the matter came to rest against the air, or joined a
+  /// cloud that was there. A rocket's exhaust runs backward when it leaves the
+  /// nozzle, and comes to rest behind the place where it was let out.
   public double LATITUDE_DEG { get { int o = __p.__offset(6); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
   /// Longitude of the release place, degrees east.
   public double LONGITUDE_DEG { get { int o = __p.__offset(8); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
@@ -32,7 +35,8 @@ public struct PFTPuff : IFlatbufferObject
   public int STAGE_NUMBER { get { int o = __p.__offset(14); return o != 0 ? __p.bb.GetInt(o + __p.bb_pos) : (int)0; } }
   /// Everything released into the puff, gas included, kg.
   public double RELEASED_MASS_KG { get { int o = __p.__offset(16); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
-  /// Half of the puff's length along the path, to the east, m.
+  /// Half of the puff's length along the path, to the east, m. Lines of
+  /// neighbours may overlap; see the header.
   public double AXIS_E_M { get { int o = __p.__offset(18); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
   /// Half of the puff's length along the path, to the north, m.
   public double AXIS_N_M { get { int o = __p.__offset(20); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
@@ -40,7 +44,8 @@ public struct PFTPuff : IFlatbufferObject
   public double AXIS_U_M { get { int o = __p.__offset(22); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
   /// Radius once the matter has expanded to the pressure of the air, m.
   public double INITIAL_RADIUS_M { get { int o = __p.__offset(24); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
-  /// Exponent n of the growth law: 3 for LINE, 4 for BALL.
+  /// Exponent n of the growth law: 3 for a line that rises by itself, 4 for a
+  /// ball and for a line that a ball takes up.
   public double GROWTH_EXPONENT { get { int o = __p.__offset(26); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)3.0; } }
   /// Coefficient of the growth law, m^n/s^2: the push of the puff's heat.
   public double GROWTH_COEFFICIENT { get { int o = __p.__offset(28); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
@@ -58,28 +63,43 @@ public struct PFTPuff : IFlatbufferObject
   /// Speed at which larger eddies widen the puff along the horizontal, m/s,
   /// as a standard deviation.
   public double EXPANSION_H_M_PER_S { get { int o = __p.__offset(40); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
-  /// Whether the wind of this puff was given. false: the wind and shear below
+  /// Whether the wind of this puff was given. false: it was not. Where wind was
+  /// given at other heights, the nearest of it is held here, and ASSUMPTIONS
+  /// names the heights. Where none was given at all, the wind and shear below
   /// are 0 because nothing is known, not because the air is calm.
   public bool WIND_KNOWN { get { int o = __p.__offset(42); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
   /// Eastward wind while the puff rises, m/s.
   public double RISE_WIND_E_M_PER_S { get { int o = __p.__offset(44); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
   /// Northward wind while the puff rises, m/s.
   public double RISE_WIND_N_M_PER_S { get { int o = __p.__offset(46); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
-  /// Eastward wind after the rise, m/s.
+  /// Eastward wind after the rise, m/s: the mean over the heights that the
+  /// puff then fills.
   public double WIND_E_M_PER_S { get { int o = __p.__offset(48); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
-  /// Northward wind after the rise, m/s.
+  /// Northward wind after the rise, m/s: the mean over the same heights.
   public double WIND_N_M_PER_S { get { int o = __p.__offset(50); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
-  /// Change of the eastward wind with height, 1/s.
+  /// Change of the eastward wind along the line per metre of height, 1/s. The
+  /// ends of a line go with the winds of its neighbours, which keeps the trail
+  /// whole.
   public double SHEAR_E_PER_S { get { int o = __p.__offset(52); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
-  /// Change of the northward wind with height, 1/s.
+  /// Change of the northward wind along the line per metre of height, 1/s.
   public double SHEAR_N_PER_S { get { int o = __p.__offset(54); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
   /// Matter in the puff, one entry for each kind.
   public PFTLoad? LOADS(int j) { int o = __p.__offset(56); return o != 0 ? (PFTLoad?)(new PFTLoad()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int LOADSLength { get { int o = __p.__offset(56); return o != 0 ? __p.__vector_len(o) : 0; } }
-  /// Age after which the optical depth across the puff's middle stays under
-  /// the record's VISIBLE_OPTICAL_DEPTH, s. Infinite: beyond what the
+  /// Age after which the optical depth across the trail at the puff's middle,
+  /// overlapping neighbours included, stays under the record's
+  /// VISIBLE_OPTICAL_DEPTH, s. Infinite: beyond what the
   /// producer looked at. NaN: not worked out.
   public double VISIBLE_UNTIL_S { get { int o = __p.__offset(58); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Dispersion of the matter along a rising column: its coefficient over the
+  /// column's radius and speed. 0: none, as for a ball.
+  public double RISE_DISPERSION { get { int o = __p.__offset(60); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  /// Time over which the puff's matter came out, s, with RELEASE_TIME_S in its
+  /// middle: for a line, from the source's passing of its tail to its passing
+  /// of its head; for a ball, the time it was fed. Before the release is
+  /// complete, only the share already released exists; see the header. 0: not
+  /// stated.
+  public double RELEASE_DURATION_S { get { int o = __p.__offset(62); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
 
   public static Offset<PFTPuff> CreatePFTPuff(FlatBufferBuilder builder,
       double RELEASE_TIME_S = 0.0,
@@ -109,8 +129,12 @@ public struct PFTPuff : IFlatbufferObject
       double SHEAR_E_PER_S = 0.0,
       double SHEAR_N_PER_S = 0.0,
       VectorOffset LOADSOffset = default(VectorOffset),
-      double VISIBLE_UNTIL_S = Double.NaN) {
-    builder.StartTable(28);
+      double VISIBLE_UNTIL_S = Double.NaN,
+      double RISE_DISPERSION = 0.0,
+      double RELEASE_DURATION_S = 0.0) {
+    builder.StartTable(30);
+    PFTPuff.AddRELEASE_DURATION_S(builder, RELEASE_DURATION_S);
+    PFTPuff.AddRISE_DISPERSION(builder, RISE_DISPERSION);
     PFTPuff.AddVISIBLE_UNTIL_S(builder, VISIBLE_UNTIL_S);
     PFTPuff.AddSHEAR_N_PER_S(builder, SHEAR_N_PER_S);
     PFTPuff.AddSHEAR_E_PER_S(builder, SHEAR_E_PER_S);
@@ -142,7 +166,7 @@ public struct PFTPuff : IFlatbufferObject
     return PFTPuff.EndPFTPuff(builder);
   }
 
-  public static void StartPFTPuff(FlatBufferBuilder builder) { builder.StartTable(28); }
+  public static void StartPFTPuff(FlatBufferBuilder builder) { builder.StartTable(30); }
   public static void AddRELEASE_TIME_S(FlatBufferBuilder builder, double RELEASE_TIME_S) { builder.AddDouble(0, RELEASE_TIME_S, 0.0); }
   public static void AddLATITUDE_DEG(FlatBufferBuilder builder, double LATITUDE_DEG) { builder.AddDouble(1, LATITUDE_DEG, 0.0); }
   public static void AddLONGITUDE_DEG(FlatBufferBuilder builder, double LONGITUDE_DEG) { builder.AddDouble(2, LONGITUDE_DEG, 0.0); }
@@ -176,6 +200,8 @@ public struct PFTPuff : IFlatbufferObject
   public static VectorOffset CreateLOADSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<PFTLoad>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartLOADSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddVISIBLE_UNTIL_S(FlatBufferBuilder builder, double VISIBLE_UNTIL_S) { builder.AddDouble(27, VISIBLE_UNTIL_S, Double.NaN); }
+  public static void AddRISE_DISPERSION(FlatBufferBuilder builder, double RISE_DISPERSION) { builder.AddDouble(28, RISE_DISPERSION, 0.0); }
+  public static void AddRELEASE_DURATION_S(FlatBufferBuilder builder, double RELEASE_DURATION_S) { builder.AddDouble(29, RELEASE_DURATION_S, 0.0); }
   public static Offset<PFTPuff> EndPFTPuff(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<PFTPuff>(o);
@@ -215,6 +241,8 @@ public struct PFTPuff : IFlatbufferObject
     _o.LOADS = new List<PFTLoadT>();
     for (var _j = 0; _j < this.LOADSLength; ++_j) {_o.LOADS.Add(this.LOADS(_j).HasValue ? this.LOADS(_j).Value.UnPack() : null);}
     _o.VISIBLE_UNTIL_S = this.VISIBLE_UNTIL_S;
+    _o.RISE_DISPERSION = this.RISE_DISPERSION;
+    _o.RELEASE_DURATION_S = this.RELEASE_DURATION_S;
   }
   public static Offset<PFTPuff> Pack(FlatBufferBuilder builder, PFTPuffT _o) {
     if (_o == null) return default(Offset<PFTPuff>);
@@ -253,7 +281,9 @@ public struct PFTPuff : IFlatbufferObject
       _o.SHEAR_E_PER_S,
       _o.SHEAR_N_PER_S,
       _LOADS,
-      _o.VISIBLE_UNTIL_S);
+      _o.VISIBLE_UNTIL_S,
+      _o.RISE_DISPERSION,
+      _o.RELEASE_DURATION_S);
   }
 }
 
@@ -287,6 +317,8 @@ public class PFTPuffT
   public double SHEAR_N_PER_S { get; set; }
   public List<PFTLoadT> LOADS { get; set; }
   public double VISIBLE_UNTIL_S { get; set; }
+  public double RISE_DISPERSION { get; set; }
+  public double RELEASE_DURATION_S { get; set; }
 
   public PFTPuffT() {
     this.RELEASE_TIME_S = 0.0;
@@ -317,6 +349,8 @@ public class PFTPuffT
     this.SHEAR_N_PER_S = 0.0;
     this.LOADS = null;
     this.VISIBLE_UNTIL_S = Double.NaN;
+    this.RISE_DISPERSION = 0.0;
+    this.RELEASE_DURATION_S = 0.0;
   }
 }
 
@@ -354,6 +388,8 @@ static public class PFTPuffVerify
       && verifier.VerifyField(tablePos, 54 /*SHEAR_N_PER_S*/, 8 /*double*/, 8, false)
       && verifier.VerifyVectorOfTables(tablePos, 56 /*LOADS*/, PFTLoadVerify.Verify, false)
       && verifier.VerifyField(tablePos, 58 /*VISIBLE_UNTIL_S*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 60 /*RISE_DISPERSION*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 62 /*RELEASE_DURATION_S*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

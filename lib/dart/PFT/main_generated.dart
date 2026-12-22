@@ -517,7 +517,10 @@ class PFTPuff {
   ///  Release time, s after EPOCH: when the source passed the puff's middle.
   double get RELEASE_TIME_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 4, 0.0);
   double get releaseTimeS => RELEASE_TIME_S;
-  ///  Geodetic latitude of the release place, degrees, WGS 84.
+  ///  Geodetic latitude of the release place, degrees, WGS 84. The release
+  ///  place is where the matter came to rest against the air, or joined a
+  ///  cloud that was there. A rocket's exhaust runs backward when it leaves the
+  ///  nozzle, and comes to rest behind the place where it was let out.
   double get LATITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, 0.0);
   double get latitudeDeg => LATITUDE_DEG;
   ///  Longitude of the release place, degrees east.
@@ -535,7 +538,8 @@ class PFTPuff {
   ///  Everything released into the puff, gas included, kg.
   double get RELEASED_MASS_KG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
   double get releasedMassKg => RELEASED_MASS_KG;
-  ///  Half of the puff's length along the path, to the east, m.
+  ///  Half of the puff's length along the path, to the east, m. Lines of
+  ///  neighbours may overlap; see the header.
   double get AXIS_E_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, 0.0);
   double get axisEM => AXIS_E_M;
   ///  Half of the puff's length along the path, to the north, m.
@@ -547,7 +551,8 @@ class PFTPuff {
   ///  Radius once the matter has expanded to the pressure of the air, m.
   double get INITIAL_RADIUS_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 24, 0.0);
   double get initialRadiusM => INITIAL_RADIUS_M;
-  ///  Exponent n of the growth law: 3 for LINE, 4 for BALL.
+  ///  Exponent n of the growth law: 3 for a line that rises by itself, 4 for a
+  ///  ball and for a line that a ball takes up.
   double get GROWTH_EXPONENT => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 26, 3.0);
   double get growthExponent => GROWTH_EXPONENT;
   ///  Coefficient of the growth law, m^n/s^2: the push of the puff's heat.
@@ -572,7 +577,9 @@ class PFTPuff {
   ///  as a standard deviation.
   double get EXPANSION_H_M_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 40, 0.0);
   double get expansionHMPerS => EXPANSION_H_M_PER_S;
-  ///  Whether the wind of this puff was given. false: the wind and shear below
+  ///  Whether the wind of this puff was given. false: it was not. Where wind was
+  ///  given at other heights, the nearest of it is held here, and ASSUMPTIONS
+  ///  names the heights. Where none was given at all, the wind and shear below
   ///  are 0 because nothing is known, not because the air is calm.
   bool get WIND_KNOWN => const fb.BoolReader().vTableGet(_bc, _bcOffset, 42, false);
   bool get windKnown => WIND_KNOWN;
@@ -582,29 +589,44 @@ class PFTPuff {
   ///  Northward wind while the puff rises, m/s.
   double get RISE_WIND_N_M_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 46, 0.0);
   double get riseWindNMPerS => RISE_WIND_N_M_PER_S;
-  ///  Eastward wind after the rise, m/s.
+  ///  Eastward wind after the rise, m/s: the mean over the heights that the
+  ///  puff then fills.
   double get WIND_E_M_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 48, 0.0);
   double get windEMPerS => WIND_E_M_PER_S;
-  ///  Northward wind after the rise, m/s.
+  ///  Northward wind after the rise, m/s: the mean over the same heights.
   double get WIND_N_M_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 50, 0.0);
   double get windNMPerS => WIND_N_M_PER_S;
-  ///  Change of the eastward wind with height, 1/s.
+  ///  Change of the eastward wind along the line per metre of height, 1/s. The
+  ///  ends of a line go with the winds of its neighbours, which keeps the trail
+  ///  whole.
   double get SHEAR_E_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 52, 0.0);
   double get shearEPerS => SHEAR_E_PER_S;
-  ///  Change of the northward wind with height, 1/s.
+  ///  Change of the northward wind along the line per metre of height, 1/s.
   double get SHEAR_N_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 54, 0.0);
   double get shearNPerS => SHEAR_N_PER_S;
   ///  Matter in the puff, one entry for each kind.
   List<PFTLoad>? get LOADS => const fb.ListReader<PFTLoad>(PFTLoad.reader).vTableGetNullable(_bc, _bcOffset, 56);
-  ///  Age after which the optical depth across the puff's middle stays under
-  ///  the record's VISIBLE_OPTICAL_DEPTH, s. Infinite: beyond what the
+  ///  Age after which the optical depth across the trail at the puff's middle,
+  ///  overlapping neighbours included, stays under the record's
+  ///  VISIBLE_OPTICAL_DEPTH, s. Infinite: beyond what the
   ///  producer looked at. NaN: not worked out.
   double get VISIBLE_UNTIL_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 58, double.nan);
   double get visibleUntilS => VISIBLE_UNTIL_S;
+  ///  Dispersion of the matter along a rising column: its coefficient over the
+  ///  column's radius and speed. 0: none, as for a ball.
+  double get RISE_DISPERSION => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 60, 0.0);
+  double get riseDispersion => RISE_DISPERSION;
+  ///  Time over which the puff's matter came out, s, with RELEASE_TIME_S in its
+  ///  middle: for a line, from the source's passing of its tail to its passing
+  ///  of its head; for a ball, the time it was fed. Before the release is
+  ///  complete, only the share already released exists; see the header. 0: not
+  ///  stated.
+  double get RELEASE_DURATION_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 62, 0.0);
+  double get releaseDurationS => RELEASE_DURATION_S;
 
   @override
   String toString() {
-    return 'PFTPuff{releaseTimeS: ${releaseTimeS}, latitudeDeg: ${latitudeDeg}, longitudeDeg: ${longitudeDeg}, altitudeM: ${altitudeM}, SHAPE: ${SHAPE}, stageNumber: ${stageNumber}, releasedMassKg: ${releasedMassKg}, axisEM: ${axisEM}, axisNM: ${axisNM}, axisUM: ${axisUM}, initialRadiusM: ${initialRadiusM}, growthExponent: ${growthExponent}, growthCoefficient: ${growthCoefficient}, stabilityPerS: ${stabilityPerS}, riseEndS: ${riseEndS}, ENTRAINMENT: ${ENTRAINMENT}, diffusivityHM2PerS: ${diffusivityHM2PerS}, diffusivityVM2PerS: ${diffusivityVM2PerS}, expansionHMPerS: ${expansionHMPerS}, windKnown: ${windKnown}, riseWindEMPerS: ${riseWindEMPerS}, riseWindNMPerS: ${riseWindNMPerS}, windEMPerS: ${windEMPerS}, windNMPerS: ${windNMPerS}, shearEPerS: ${shearEPerS}, shearNPerS: ${shearNPerS}, LOADS: ${LOADS}, visibleUntilS: ${visibleUntilS}}';
+    return 'PFTPuff{releaseTimeS: ${releaseTimeS}, latitudeDeg: ${latitudeDeg}, longitudeDeg: ${longitudeDeg}, altitudeM: ${altitudeM}, SHAPE: ${SHAPE}, stageNumber: ${stageNumber}, releasedMassKg: ${releasedMassKg}, axisEM: ${axisEM}, axisNM: ${axisNM}, axisUM: ${axisUM}, initialRadiusM: ${initialRadiusM}, growthExponent: ${growthExponent}, growthCoefficient: ${growthCoefficient}, stabilityPerS: ${stabilityPerS}, riseEndS: ${riseEndS}, ENTRAINMENT: ${ENTRAINMENT}, diffusivityHM2PerS: ${diffusivityHM2PerS}, diffusivityVM2PerS: ${diffusivityVM2PerS}, expansionHMPerS: ${expansionHMPerS}, windKnown: ${windKnown}, riseWindEMPerS: ${riseWindEMPerS}, riseWindNMPerS: ${riseWindNMPerS}, windEMPerS: ${windEMPerS}, windNMPerS: ${windNMPerS}, shearEPerS: ${shearEPerS}, shearNPerS: ${shearNPerS}, LOADS: ${LOADS}, visibleUntilS: ${visibleUntilS}, riseDispersion: ${riseDispersion}, releaseDurationS: ${releaseDurationS}}';
   }
 }
 
@@ -622,7 +644,7 @@ class PFTPuffBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(28);
+    fbBuilder.startTable(30);
   }
 
   int addReleaseTimeS(double? RELEASE_TIME_S) {
@@ -737,6 +759,14 @@ class PFTPuffBuilder {
     fbBuilder.addFloat64(27, VISIBLE_UNTIL_S);
     return fbBuilder.offset;
   }
+  int addRiseDispersion(double? RISE_DISPERSION) {
+    fbBuilder.addFloat64(28, RISE_DISPERSION);
+    return fbBuilder.offset;
+  }
+  int addReleaseDurationS(double? RELEASE_DURATION_S) {
+    fbBuilder.addFloat64(29, RELEASE_DURATION_S);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -772,6 +802,8 @@ class PFTPuffObjectBuilder extends fb.ObjectBuilder {
   final double? _SHEAR_N_PER_S;
   final List<PFTLoadObjectBuilder>? _LOADS;
   final double? _VISIBLE_UNTIL_S;
+  final double? _RISE_DISPERSION;
+  final double? _RELEASE_DURATION_S;
 
   PFTPuffObjectBuilder({
     double? RELEASE_TIME_S,
@@ -827,6 +859,10 @@ class PFTPuffObjectBuilder extends fb.ObjectBuilder {
     List<PFTLoadObjectBuilder>? LOADS,
     double? VISIBLE_UNTIL_S,
     double? visibleUntilS,
+    double? RISE_DISPERSION,
+    double? riseDispersion,
+    double? RELEASE_DURATION_S,
+    double? releaseDurationS,
   })
       : _RELEASE_TIME_S = releaseTimeS ?? RELEASE_TIME_S,
         _LATITUDE_DEG = latitudeDeg ?? LATITUDE_DEG,
@@ -855,14 +891,16 @@ class PFTPuffObjectBuilder extends fb.ObjectBuilder {
         _SHEAR_E_PER_S = shearEPerS ?? SHEAR_E_PER_S,
         _SHEAR_N_PER_S = shearNPerS ?? SHEAR_N_PER_S,
         _LOADS = LOADS,
-        _VISIBLE_UNTIL_S = visibleUntilS ?? VISIBLE_UNTIL_S;
+        _VISIBLE_UNTIL_S = visibleUntilS ?? VISIBLE_UNTIL_S,
+        _RISE_DISPERSION = riseDispersion ?? RISE_DISPERSION,
+        _RELEASE_DURATION_S = releaseDurationS ?? RELEASE_DURATION_S;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
     final int? LOADSOffset = _LOADS == null ? null
         : fbBuilder.writeList(_LOADS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(28);
+    fbBuilder.startTable(30);
     fbBuilder.addFloat64(0, _RELEASE_TIME_S);
     fbBuilder.addFloat64(1, _LATITUDE_DEG);
     fbBuilder.addFloat64(2, _LONGITUDE_DEG);
@@ -891,6 +929,8 @@ class PFTPuffObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(25, _SHEAR_N_PER_S);
     fbBuilder.addOffset(26, LOADSOffset);
     fbBuilder.addFloat64(27, _VISIBLE_UNTIL_S);
+    fbBuilder.addFloat64(28, _RISE_DISPERSION);
+    fbBuilder.addFloat64(29, _RELEASE_DURATION_S);
     return fbBuilder.endTable();
   }
 

@@ -135,10 +135,12 @@ inline const char *EnumNamepftMatter(pftMatter e) {
 enum pftReleaseShape : int8_t {
   /// Not stated.
   pftReleaseShape_UNSPECIFIED = 0,
-  /// A piece of a line, released along a path. GROWTH_EXPONENT is 3.
+  /// A piece of a line, released along a path. GROWTH_EXPONENT is 3 while it
+  /// rises by itself, and 4 when a ball takes it up.
   pftReleaseShape_LINE = 1,
   /// A ball: matter gathered in one place, such as the cloud at a launch pad.
-  /// GROWTH_EXPONENT is 4.
+  /// GROWTH_EXPONENT is 4. A ball that took time to gather may be held as
+  /// several puffs, by time of release.
   pftReleaseShape_BALL = 2,
   pftReleaseShape_MIN = pftReleaseShape_UNSPECIFIED,
   pftReleaseShape_MAX = pftReleaseShape_BALL
@@ -527,13 +529,18 @@ struct PFTPuff FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_SHEAR_E_PER_S = 52,
     VT_SHEAR_N_PER_S = 54,
     VT_LOADS = 56,
-    VT_VISIBLE_UNTIL_S = 58
+    VT_VISIBLE_UNTIL_S = 58,
+    VT_RISE_DISPERSION = 60,
+    VT_RELEASE_DURATION_S = 62
   };
   /// Release time, s after EPOCH: when the source passed the puff's middle.
   double RELEASE_TIME_S() const {
     return GetField<double>(VT_RELEASE_TIME_S, 0.0);
   }
-  /// Geodetic latitude of the release place, degrees, WGS 84.
+  /// Geodetic latitude of the release place, degrees, WGS 84. The release
+  /// place is where the matter came to rest against the air, or joined a
+  /// cloud that was there. A rocket's exhaust runs backward when it leaves the
+  /// nozzle, and comes to rest behind the place where it was let out.
   double LATITUDE_DEG() const {
     return GetField<double>(VT_LATITUDE_DEG, 0.0);
   }
@@ -558,7 +565,8 @@ struct PFTPuff FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double RELEASED_MASS_KG() const {
     return GetField<double>(VT_RELEASED_MASS_KG, std::numeric_limits<double>::quiet_NaN());
   }
-  /// Half of the puff's length along the path, to the east, m.
+  /// Half of the puff's length along the path, to the east, m. Lines of
+  /// neighbours may overlap; see the header.
   double AXIS_E_M() const {
     return GetField<double>(VT_AXIS_E_M, 0.0);
   }
@@ -574,7 +582,8 @@ struct PFTPuff FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double INITIAL_RADIUS_M() const {
     return GetField<double>(VT_INITIAL_RADIUS_M, 0.0);
   }
-  /// Exponent n of the growth law: 3 for LINE, 4 for BALL.
+  /// Exponent n of the growth law: 3 for a line that rises by itself, 4 for a
+  /// ball and for a line that a ball takes up.
   double GROWTH_EXPONENT() const {
     return GetField<double>(VT_GROWTH_EXPONENT, 3.0);
   }
@@ -608,7 +617,9 @@ struct PFTPuff FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double EXPANSION_H_M_PER_S() const {
     return GetField<double>(VT_EXPANSION_H_M_PER_S, 0.0);
   }
-  /// Whether the wind of this puff was given. false: the wind and shear below
+  /// Whether the wind of this puff was given. false: it was not. Where wind was
+  /// given at other heights, the nearest of it is held here, and ASSUMPTIONS
+  /// names the heights. Where none was given at all, the wind and shear below
   /// are 0 because nothing is known, not because the air is calm.
   bool WIND_KNOWN() const {
     return GetField<uint8_t>(VT_WIND_KNOWN, 0) != 0;
@@ -621,19 +632,22 @@ struct PFTPuff FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double RISE_WIND_N_M_PER_S() const {
     return GetField<double>(VT_RISE_WIND_N_M_PER_S, 0.0);
   }
-  /// Eastward wind after the rise, m/s.
+  /// Eastward wind after the rise, m/s: the mean over the heights that the
+  /// puff then fills.
   double WIND_E_M_PER_S() const {
     return GetField<double>(VT_WIND_E_M_PER_S, 0.0);
   }
-  /// Northward wind after the rise, m/s.
+  /// Northward wind after the rise, m/s: the mean over the same heights.
   double WIND_N_M_PER_S() const {
     return GetField<double>(VT_WIND_N_M_PER_S, 0.0);
   }
-  /// Change of the eastward wind with height, 1/s.
+  /// Change of the eastward wind along the line per metre of height, 1/s. The
+  /// ends of a line go with the winds of its neighbours, which keeps the trail
+  /// whole.
   double SHEAR_E_PER_S() const {
     return GetField<double>(VT_SHEAR_E_PER_S, 0.0);
   }
-  /// Change of the northward wind with height, 1/s.
+  /// Change of the northward wind along the line per metre of height, 1/s.
   double SHEAR_N_PER_S() const {
     return GetField<double>(VT_SHEAR_N_PER_S, 0.0);
   }
@@ -641,11 +655,25 @@ struct PFTPuff FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<PFTLoad>> *LOADS() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<PFTLoad>> *>(VT_LOADS);
   }
-  /// Age after which the optical depth across the puff's middle stays under
-  /// the record's VISIBLE_OPTICAL_DEPTH, s. Infinite: beyond what the
+  /// Age after which the optical depth across the trail at the puff's middle,
+  /// overlapping neighbours included, stays under the record's
+  /// VISIBLE_OPTICAL_DEPTH, s. Infinite: beyond what the
   /// producer looked at. NaN: not worked out.
   double VISIBLE_UNTIL_S() const {
     return GetField<double>(VT_VISIBLE_UNTIL_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Dispersion of the matter along a rising column: its coefficient over the
+  /// column's radius and speed. 0: none, as for a ball.
+  double RISE_DISPERSION() const {
+    return GetField<double>(VT_RISE_DISPERSION, 0.0);
+  }
+  /// Time over which the puff's matter came out, s, with RELEASE_TIME_S in its
+  /// middle: for a line, from the source's passing of its tail to its passing
+  /// of its head; for a ball, the time it was fed. Before the release is
+  /// complete, only the share already released exists; see the header. 0: not
+  /// stated.
+  double RELEASE_DURATION_S() const {
+    return GetField<double>(VT_RELEASE_DURATION_S, 0.0);
   }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
@@ -680,6 +708,8 @@ struct PFTPuff FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVector(LOADS()) &&
            verifier.VerifyVectorOfTables(LOADS()) &&
            VerifyField<double>(verifier, VT_VISIBLE_UNTIL_S, 8) &&
+           VerifyField<double>(verifier, VT_RISE_DISPERSION, 8) &&
+           VerifyField<double>(verifier, VT_RELEASE_DURATION_S, 8) &&
            verifier.EndTable();
   }
 };
@@ -772,6 +802,12 @@ struct PFTPuffBuilder {
   void add_VISIBLE_UNTIL_S(double VISIBLE_UNTIL_S) {
     fbb_.AddElement<double>(PFTPuff::VT_VISIBLE_UNTIL_S, VISIBLE_UNTIL_S, std::numeric_limits<double>::quiet_NaN());
   }
+  void add_RISE_DISPERSION(double RISE_DISPERSION) {
+    fbb_.AddElement<double>(PFTPuff::VT_RISE_DISPERSION, RISE_DISPERSION, 0.0);
+  }
+  void add_RELEASE_DURATION_S(double RELEASE_DURATION_S) {
+    fbb_.AddElement<double>(PFTPuff::VT_RELEASE_DURATION_S, RELEASE_DURATION_S, 0.0);
+  }
   explicit PFTPuffBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -812,8 +848,12 @@ inline ::flatbuffers::Offset<PFTPuff> CreatePFTPuff(
     double SHEAR_E_PER_S = 0.0,
     double SHEAR_N_PER_S = 0.0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PFTLoad>>> LOADS = 0,
-    double VISIBLE_UNTIL_S = std::numeric_limits<double>::quiet_NaN()) {
+    double VISIBLE_UNTIL_S = std::numeric_limits<double>::quiet_NaN(),
+    double RISE_DISPERSION = 0.0,
+    double RELEASE_DURATION_S = 0.0) {
   PFTPuffBuilder builder_(_fbb);
+  builder_.add_RELEASE_DURATION_S(RELEASE_DURATION_S);
+  builder_.add_RISE_DISPERSION(RISE_DISPERSION);
   builder_.add_VISIBLE_UNTIL_S(VISIBLE_UNTIL_S);
   builder_.add_SHEAR_N_PER_S(SHEAR_N_PER_S);
   builder_.add_SHEAR_E_PER_S(SHEAR_E_PER_S);
@@ -874,7 +914,9 @@ inline ::flatbuffers::Offset<PFTPuff> CreatePFTPuffDirect(
     double SHEAR_E_PER_S = 0.0,
     double SHEAR_N_PER_S = 0.0,
     const std::vector<::flatbuffers::Offset<PFTLoad>> *LOADS = nullptr,
-    double VISIBLE_UNTIL_S = std::numeric_limits<double>::quiet_NaN()) {
+    double VISIBLE_UNTIL_S = std::numeric_limits<double>::quiet_NaN(),
+    double RISE_DISPERSION = 0.0,
+    double RELEASE_DURATION_S = 0.0) {
   auto LOADS__ = LOADS ? _fbb.CreateVector<::flatbuffers::Offset<PFTLoad>>(*LOADS) : 0;
   return CreatePFTPuff(
       _fbb,
@@ -905,7 +947,9 @@ inline ::flatbuffers::Offset<PFTPuff> CreatePFTPuffDirect(
       SHEAR_E_PER_S,
       SHEAR_N_PER_S,
       LOADS__,
-      VISIBLE_UNTIL_S);
+      VISIBLE_UNTIL_S,
+      RISE_DISPERSION,
+      RELEASE_DURATION_S);
 }
 
 /// Something the producer took without data for this trail.

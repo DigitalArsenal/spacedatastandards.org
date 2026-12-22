@@ -57,11 +57,11 @@ const puff = {
   RELEASED_MASS_KG: 1500, AXIS_E_M: 30, AXIS_N_M: 40, AXIS_U_M: 90, INITIAL_RADIUS_M: 6, GROWTH_EXPONENT: 3, GROWTH_COEFFICIENT: 90,
   STABILITY_PER_S: 0.0115, RISE_END_S: Math.PI / 0.0115, ENTRAINMENT: 0.2, DIFFUSIVITY_H_M2_PER_S: 10, DIFFUSIVITY_V_M2_PER_S: 10,
   EXPANSION_H_M_PER_S: 0.5, WIND_KNOWN: true, RISE_WIND_E_M_PER_S: 8, RISE_WIND_N_M_PER_S: -3, WIND_E_M_PER_S: 11, WIND_N_M_PER_S: -4,
-  SHEAR_E_PER_S: 0.004, SHEAR_N_PER_S: -0.001, VISIBLE_UNTIL_S: 900,
+  SHEAR_E_PER_S: 0.004, SHEAR_N_PER_S: -0.001, VISIBLE_UNTIL_S: 900, RISE_DISPERSION: 0.7, RELEASE_DURATION_S: 4,
 };
 const soot = { MATTER: M.SOOT, MASS_KG: 0.4, EXTINCTION_AREA_M2: 4000 };
 const water = { MATTER: M.CONDENSED_WATER, MASS_KG: 60, EXTINCTION_AREA_M2: 49000, SETTLING_M_PER_S: 0.0005, ONSET_S: 2, PEAK_S: 6, END_S: 70, DECAY_EXPONENT: 1.4 };
-const still = { ...puff, RELEASE_TIME_S: 0, SHAPE: PFT.pftReleaseShape.BALL, GROWTH_EXPONENT: 4, AXIS_E_M: 0, AXIS_N_M: 0, AXIS_U_M: 0, STABILITY_PER_S: 0, RISE_END_S: 200,
+const still = { ...puff, RELEASE_TIME_S: 0, SHAPE: PFT.pftReleaseShape.BALL, GROWTH_EXPONENT: 4, AXIS_E_M: 0, AXIS_N_M: 0, AXIS_U_M: 0, RISE_DISPERSION: 0, RELEASE_DURATION_S: 0, STABILITY_PER_S: 0, RISE_END_S: 200,
   WIND_KNOWN: false, RISE_WIND_E_M_PER_S: 0, RISE_WIND_N_M_PER_S: 0, WIND_E_M_PER_S: 0, WIND_N_M_PER_S: 0, SHEAR_E_PER_S: 0, SHEAR_N_PER_S: 0 };
 const loaded = (fields) => make(PFT.PFTPuffT, { ...fields, LOADS: [soot, water].map((l) => make(PFT.PFTLoadT, l)) });
 const trail = make(PFT.PFTT, {
@@ -73,17 +73,20 @@ const pftBytes = pack(PFT, 'PFT', trail);
 
 // The rule in the header of schema/PFT/main.fbs, for a clock time t in s after EPOCH: the state and optical depth.
 const state = (p, t) => {
-  const a = t - p.RELEASE_TIME_S;
-  if (a < 0) return null;
+  const age = t - p.RELEASE_TIME_S, D = p.RELEASE_DURATION_S;
+  const q = D > 0 ? Math.min(1, Math.max(0, age / D + 0.5)) : age < 0 ? 0 : 1;
+  if (q === 0) return null;
+  const a = Math.max(0, age);
   const N = p.STABILITY_PER_S, n = p.GROWTH_EXPONENT, b = Math.min(a, p.RISE_END_S);
   const s = N === 0 ? b * b / 2 : 2 * Math.sin(N * b / 2) ** 2 / N ** 2;
   const R = (p.INITIAL_RADIUS_M ** n + p.GROWTH_COEFFICIENT * s) ** (1 / n);
   const h = Math.sqrt(R * R / 4 + 2 * p.DIFFUSIVITY_H_M2_PER_S * a + (p.EXPANSION_H_M_PER_S * a) ** 2);
   const v = Math.sqrt(R * R / 4 + 2 * p.DIFFUSIVITY_V_M2_PER_S * a);
+  const U = Math.sqrt(p.AXIS_U_M ** 2 + 3 * p.RISE_DISPERSION * (R * R - p.INITIAL_RADIUS_M ** 2) / p.ENTRAINMENT);
   const C = p.LOADS.reduce((sum, l) => sum + l.EXTINCTION_AREA_M2 * (a < l.ONSET_S ? 0 : a < l.PEAK_S ? (a - l.ONSET_S) / (l.PEAK_S - l.ONSET_S)
     : l.END_S === Infinity ? 1 : a >= l.END_S ? 0 : ((l.END_S - a) / (l.END_S - l.PEAK_S)) ** l.DECAY_EXPONENT), 0);
   return [p.RISE_WIND_E_M_PER_S * b + p.WIND_E_M_PER_S * (a - b), p.RISE_WIND_N_M_PER_S * b + p.WIND_N_M_PER_S * (a - b), (R - p.INITIAL_RADIUS_M) / p.ENTRAINMENT,
-    h, v, p.AXIS_E_M + p.SHEAR_E_PER_S * p.AXIS_U_M * a, p.AXIS_N_M + p.SHEAR_N_PER_S * p.AXIS_U_M * a, C];
+    h, v, p.AXIS_E_M + p.SHEAR_E_PER_S * U * a, p.AXIS_N_M + p.SHEAR_N_PER_S * U * a, U, q * C, q];
 };
 
 try {
@@ -132,7 +135,9 @@ try {
   assert.deepEqual(backward, forward);
   for (const i of jumps) assert.deepEqual(record.PUFFS.map((p) => state(p, clock[i])), forward[i]);
   assert.equal(forward[0][0], null);
-  assert.ok(forward.at(-1)[1][7] === soot.EXTINCTION_AREA_M2, 'the water is gone and the soot is not');
+  const middle = record.PUFFS[1], half = state(middle, middle.RELEASE_TIME_S - middle.RELEASE_DURATION_S / 4);
+  assert.ok(middle.RELEASE_DURATION_S > 0 && Math.abs(half[9] - 0.25) < 1e-9 && state(middle, middle.RELEASE_TIME_S - middle.RELEASE_DURATION_S) === null, 'a quarter is out a quarter of the time before the middle');
+  assert.ok(forward.at(-1)[1][8] === soot.EXTINCTION_AREA_M2, 'the water is gone and the soot is not');
   for (const p of record.PUFFS) {
     const t = p.RELEASE_TIME_S + p.RISE_END_S, [x, y] = [state(p, t - 1e-6), state(p, t + 1e-6)];
     x.forEach((v, i) => assert.ok(Math.abs(v - y[i]) < 1e-3, `value ${i} breaks where the rise ends`));
@@ -178,17 +183,20 @@ ${NUMBERS.filter((n) => !(n in engine)).map((n) => `  CHECK(std::isnan(e->${n}()
 int main() {
   auto b = load("a.pft"); flatbuffers::Verifier v(b.data(), b.size()); CHECK(VerifyPFTBuffer(v));
   for (double t : std::vector<double>{${clock.join(', ')}}) for (auto p : *GetPFT(b.data())->PUFFS()) {
-    double a = t - p->RELEASE_TIME_S(); if (a < 0) { std::puts("null"); continue; }
+    double a = t - p->RELEASE_TIME_S(), D = p->RELEASE_DURATION_S(), q = D > 0 ? std::fmin(1, std::fmax(0, a / D + 0.5)) : a < 0 ? 0 : 1;
+    if (q == 0) { std::puts("null"); continue; }
+    a = std::fmax(0, a);
     double N = p->STABILITY_PER_S(), n = p->GROWTH_EXPONENT(), b1 = std::fmin(a, p->RISE_END_S());
     double s = N == 0 ? b1 * b1 / 2 : 2 * std::pow(std::sin(N * b1 / 2), 2) / (N * N);
     double R = std::pow(std::pow(p->INITIAL_RADIUS_M(), n) + p->GROWTH_COEFFICIENT() * s, 1 / n);
     double h = std::sqrt(R * R / 4 + 2 * p->DIFFUSIVITY_H_M2_PER_S() * a + std::pow(p->EXPANSION_H_M_PER_S() * a, 2));
     double w = std::sqrt(R * R / 4 + 2 * p->DIFFUSIVITY_V_M2_PER_S() * a), C = 0;
+    double U = std::sqrt(p->AXIS_U_M() * p->AXIS_U_M() + 3 * p->RISE_DISPERSION() * (R * R - p->INITIAL_RADIUS_M() * p->INITIAL_RADIUS_M()) / p->ENTRAINMENT());
     for (auto l : *p->LOADS()) C += l->EXTINCTION_AREA_M2() * (a < l->ONSET_S() ? 0 : a < l->PEAK_S() ? (a - l->ONSET_S()) / (l->PEAK_S() - l->ONSET_S())
       : std::isinf(l->END_S()) ? 1 : a >= l->END_S() ? 0 : std::pow((l->END_S() - a) / (l->END_S() - l->PEAK_S()), l->DECAY_EXPONENT()));
-    std::printf("%.17g %.17g %.17g %.17g %.17g %.17g %.17g %.17g\\n", p->RISE_WIND_E_M_PER_S() * b1 + p->WIND_E_M_PER_S() * (a - b1),
+    std::printf("%.17g %.17g %.17g %.17g %.17g %.17g %.17g %.17g %.17g %.17g\\n", p->RISE_WIND_E_M_PER_S() * b1 + p->WIND_E_M_PER_S() * (a - b1),
       p->RISE_WIND_N_M_PER_S() * b1 + p->WIND_N_M_PER_S() * (a - b1), (R - p->INITIAL_RADIUS_M()) / p->ENTRAINMENT(), h, w,
-      p->AXIS_E_M() + p->SHEAR_E_PER_S() * p->AXIS_U_M() * a, p->AXIS_N_M() + p->SHEAR_N_PER_S() * p->AXIS_U_M() * a, C);
+      p->AXIS_E_M() + p->SHEAR_E_PER_S() * U * a, p->AXIS_N_M() + p->SHEAR_N_PER_S() * U * a, U, q * C, q);
   }
 }
 `).trim().split('\n');

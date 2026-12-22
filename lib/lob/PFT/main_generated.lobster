@@ -41,10 +41,12 @@ enum pftMatter:
 enum pftReleaseShape:
     /// Not stated.
     pftReleaseShape_UNSPECIFIED = 0
-    /// A piece of a line, released along a path. GROWTH_EXPONENT is 3.
+    /// A piece of a line, released along a path. GROWTH_EXPONENT is 3 while it
+    /// rises by itself, and 4 when a ball takes it up.
     pftReleaseShape_LINE = 1
     /// A ball: matter gathered in one place, such as the cloud at a launch pad.
-    /// GROWTH_EXPONENT is 4.
+    /// GROWTH_EXPONENT is 4. A ball that took time to gather may be held as
+    /// several puffs, by time of release.
     pftReleaseShape_BALL = 2
 
 /// An input that a trail can lack.
@@ -212,7 +214,10 @@ class PFTPuff : flatbuffers.handle
     /// Release time, s after EPOCH: when the source passed the puff's middle.
     def RELEASE_TIME_S() -> float:
         return flatbuffers.field_float64(buf_, pos_, 4, 0.0)
-    /// Geodetic latitude of the release place, degrees, WGS 84.
+    /// Geodetic latitude of the release place, degrees, WGS 84. The release
+    /// place is where the matter came to rest against the air, or joined a
+    /// cloud that was there. A rocket's exhaust runs backward when it leaves the
+    /// nozzle, and comes to rest behind the place where it was let out.
     def LATITUDE_DEG() -> float:
         return flatbuffers.field_float64(buf_, pos_, 6, 0.0)
     /// Longitude of the release place, degrees east.
@@ -231,7 +236,8 @@ class PFTPuff : flatbuffers.handle
     /// Everything released into the puff, gas included, kg.
     def RELEASED_MASS_KG() -> float:
         return flatbuffers.field_float64(buf_, pos_, 16, nan)
-    /// Half of the puff's length along the path, to the east, m.
+    /// Half of the puff's length along the path, to the east, m. Lines of
+    /// neighbours may overlap; see the header.
     def AXIS_E_M() -> float:
         return flatbuffers.field_float64(buf_, pos_, 18, 0.0)
     /// Half of the puff's length along the path, to the north, m.
@@ -243,7 +249,8 @@ class PFTPuff : flatbuffers.handle
     /// Radius once the matter has expanded to the pressure of the air, m.
     def INITIAL_RADIUS_M() -> float:
         return flatbuffers.field_float64(buf_, pos_, 24, 0.0)
-    /// Exponent n of the growth law: 3 for LINE, 4 for BALL.
+    /// Exponent n of the growth law: 3 for a line that rises by itself, 4 for a
+    /// ball and for a line that a ball takes up.
     def GROWTH_EXPONENT() -> float:
         return flatbuffers.field_float64(buf_, pos_, 26, 3.0)
     /// Coefficient of the growth law, m^n/s^2: the push of the puff's heat.
@@ -269,7 +276,9 @@ class PFTPuff : flatbuffers.handle
     /// as a standard deviation.
     def EXPANSION_H_M_PER_S() -> float:
         return flatbuffers.field_float64(buf_, pos_, 40, 0.0)
-    /// Whether the wind of this puff was given. false: the wind and shear below
+    /// Whether the wind of this puff was given. false: it was not. Where wind was
+    /// given at other heights, the nearest of it is held here, and ASSUMPTIONS
+    /// names the heights. Where none was given at all, the wind and shear below
     /// are 0 because nothing is known, not because the air is calm.
     def WIND_KNOWN() -> bool:
         return bool(flatbuffers.field_int8(buf_, pos_, 42, 0))
@@ -279,16 +288,19 @@ class PFTPuff : flatbuffers.handle
     /// Northward wind while the puff rises, m/s.
     def RISE_WIND_N_M_PER_S() -> float:
         return flatbuffers.field_float64(buf_, pos_, 46, 0.0)
-    /// Eastward wind after the rise, m/s.
+    /// Eastward wind after the rise, m/s: the mean over the heights that the
+    /// puff then fills.
     def WIND_E_M_PER_S() -> float:
         return flatbuffers.field_float64(buf_, pos_, 48, 0.0)
-    /// Northward wind after the rise, m/s.
+    /// Northward wind after the rise, m/s: the mean over the same heights.
     def WIND_N_M_PER_S() -> float:
         return flatbuffers.field_float64(buf_, pos_, 50, 0.0)
-    /// Change of the eastward wind with height, 1/s.
+    /// Change of the eastward wind along the line per metre of height, 1/s. The
+    /// ends of a line go with the winds of its neighbours, which keeps the trail
+    /// whole.
     def SHEAR_E_PER_S() -> float:
         return flatbuffers.field_float64(buf_, pos_, 52, 0.0)
-    /// Change of the northward wind with height, 1/s.
+    /// Change of the northward wind along the line per metre of height, 1/s.
     def SHEAR_N_PER_S() -> float:
         return flatbuffers.field_float64(buf_, pos_, 54, 0.0)
     /// Matter in the puff, one entry for each kind.
@@ -296,18 +308,30 @@ class PFTPuff : flatbuffers.handle
         return PFTLoad { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 56) + i * 4) }
     def LOADS_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 56)
-    /// Age after which the optical depth across the puff's middle stays under
-    /// the record's VISIBLE_OPTICAL_DEPTH, s. Infinite: beyond what the
+    /// Age after which the optical depth across the trail at the puff's middle,
+    /// overlapping neighbours included, stays under the record's
+    /// VISIBLE_OPTICAL_DEPTH, s. Infinite: beyond what the
     /// producer looked at. NaN: not worked out.
     def VISIBLE_UNTIL_S() -> float:
         return flatbuffers.field_float64(buf_, pos_, 58, nan)
+    /// Dispersion of the matter along a rising column: its coefficient over the
+    /// column's radius and speed. 0: none, as for a ball.
+    def RISE_DISPERSION() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 60, 0.0)
+    /// Time over which the puff's matter came out, s, with RELEASE_TIME_S in its
+    /// middle: for a line, from the source's passing of its tail to its passing
+    /// of its head; for a ball, the time it was fed. Before the release is
+    /// complete, only the share already released exists; see the header. 0: not
+    /// stated.
+    def RELEASE_DURATION_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 62, 0.0)
 
 def GetRootAsPFTPuff(buf:string): return PFTPuff { buf, flatbuffers.indirect(buf, 0) }
 
 struct PFTPuffBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(28)
+        b_.StartObject(30)
         return this
     def add_RELEASE_TIME_S(RELEASE_TIME_S:float):
         b_.PrependFloat64Slot(0, RELEASE_TIME_S, 0.0)
@@ -392,6 +416,12 @@ struct PFTPuffBuilder:
         return this
     def add_VISIBLE_UNTIL_S(VISIBLE_UNTIL_S:float):
         b_.PrependFloat64Slot(27, VISIBLE_UNTIL_S, nan)
+        return this
+    def add_RISE_DISPERSION(RISE_DISPERSION:float):
+        b_.PrependFloat64Slot(28, RISE_DISPERSION, 0.0)
+        return this
+    def add_RELEASE_DURATION_S(RELEASE_DURATION_S:float):
+        b_.PrependFloat64Slot(29, RELEASE_DURATION_S, 0.0)
         return this
     def end():
         return b_.EndObject()

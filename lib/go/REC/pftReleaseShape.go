@@ -11,10 +11,12 @@ type pftReleaseShape int8
 const (
 	/// Not stated.
 	pftReleaseShapeUNSPECIFIED pftReleaseShape = 0
-	/// A piece of a line, released along a path. GROWTH_EXPONENT is 3.
+	/// A piece of a line, released along a path. GROWTH_EXPONENT is 3 while it
+	/// rises by itself, and 4 when a ball takes it up.
 	pftReleaseShapeLINE        pftReleaseShape = 1
 	/// A ball: matter gathered in one place, such as the cloud at a launch pad.
-	/// GROWTH_EXPONENT is 4.
+	/// GROWTH_EXPONENT is 4. A ball that took time to gather may be held as
+	/// several puffs, by time of release.
 	pftReleaseShapeBALL        pftReleaseShape = 2
 )
 

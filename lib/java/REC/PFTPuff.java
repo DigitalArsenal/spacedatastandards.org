@@ -32,7 +32,10 @@ public final class PFTPuff extends com.google.flatbuffers.Table {
    */
   public double RELEASE_TIME_S() { int o = __offset(4); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
   /**
-   * Geodetic latitude of the release place, degrees, WGS 84.
+   * Geodetic latitude of the release place, degrees, WGS 84. The release
+   * place is where the matter came to rest against the air, or joined a
+   * cloud that was there. A rocket's exhaust runs backward when it leaves the
+   * nozzle, and comes to rest behind the place where it was let out.
    */
   public double LATITUDE_DEG() { int o = __offset(6); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
   /**
@@ -57,7 +60,8 @@ public final class PFTPuff extends com.google.flatbuffers.Table {
    */
   public double RELEASED_MASS_KG() { int o = __offset(16); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
-   * Half of the puff's length along the path, to the east, m.
+   * Half of the puff's length along the path, to the east, m. Lines of
+   * neighbours may overlap; see the header.
    */
   public double AXIS_E_M() { int o = __offset(18); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
   /**
@@ -73,7 +77,8 @@ public final class PFTPuff extends com.google.flatbuffers.Table {
    */
   public double INITIAL_RADIUS_M() { int o = __offset(24); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
   /**
-   * Exponent n of the growth law: 3 for LINE, 4 for BALL.
+   * Exponent n of the growth law: 3 for a line that rises by itself, 4 for a
+   * ball and for a line that a ball takes up.
    */
   public double GROWTH_EXPONENT() { int o = __offset(26); return o != 0 ? bb.getDouble(o + bb_pos) : 3.0; }
   /**
@@ -107,7 +112,9 @@ public final class PFTPuff extends com.google.flatbuffers.Table {
    */
   public double EXPANSION_H_M_PER_S() { int o = __offset(40); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
   /**
-   * Whether the wind of this puff was given. false: the wind and shear below
+   * Whether the wind of this puff was given. false: it was not. Where wind was
+   * given at other heights, the nearest of it is held here, and ASSUMPTIONS
+   * names the heights. Where none was given at all, the wind and shear below
    * are 0 because nothing is known, not because the air is calm.
    */
   public boolean WIND_KNOWN() { int o = __offset(42); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
@@ -120,19 +127,22 @@ public final class PFTPuff extends com.google.flatbuffers.Table {
    */
   public double RISE_WIND_N_M_PER_S() { int o = __offset(46); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
   /**
-   * Eastward wind after the rise, m/s.
+   * Eastward wind after the rise, m/s: the mean over the heights that the
+   * puff then fills.
    */
   public double WIND_E_M_PER_S() { int o = __offset(48); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
   /**
-   * Northward wind after the rise, m/s.
+   * Northward wind after the rise, m/s: the mean over the same heights.
    */
   public double WIND_N_M_PER_S() { int o = __offset(50); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
   /**
-   * Change of the eastward wind with height, 1/s.
+   * Change of the eastward wind along the line per metre of height, 1/s. The
+   * ends of a line go with the winds of its neighbours, which keeps the trail
+   * whole.
    */
   public double SHEAR_E_PER_S() { int o = __offset(52); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
   /**
-   * Change of the northward wind with height, 1/s.
+   * Change of the northward wind along the line per metre of height, 1/s.
    */
   public double SHEAR_N_PER_S() { int o = __offset(54); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
   /**
@@ -144,11 +154,25 @@ public final class PFTPuff extends com.google.flatbuffers.Table {
   public PFTLoad.Vector loadsVector() { return loadsVector(new PFTLoad.Vector()); }
   public PFTLoad.Vector loadsVector(PFTLoad.Vector obj) { int o = __offset(56); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   /**
-   * Age after which the optical depth across the puff's middle stays under
-   * the record's VISIBLE_OPTICAL_DEPTH, s. Infinite: beyond what the
+   * Age after which the optical depth across the trail at the puff's middle,
+   * overlapping neighbours included, stays under the record's
+   * VISIBLE_OPTICAL_DEPTH, s. Infinite: beyond what the
    * producer looked at. NaN: not worked out.
    */
   public double VISIBLE_UNTIL_S() { int o = __offset(58); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Dispersion of the matter along a rising column: its coefficient over the
+   * column's radius and speed. 0: none, as for a ball.
+   */
+  public double RISE_DISPERSION() { int o = __offset(60); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * Time over which the puff's matter came out, s, with RELEASE_TIME_S in its
+   * middle: for a line, from the source's passing of its tail to its passing
+   * of its head; for a ball, the time it was fed. Before the release is
+   * complete, only the share already released exists; see the header. 0: not
+   * stated.
+   */
+  public double RELEASE_DURATION_S() { int o = __offset(62); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
 
   public static int createPFTPuff(FlatBufferBuilder builder,
       double RELEASE_TIME_S,
@@ -178,8 +202,12 @@ public final class PFTPuff extends com.google.flatbuffers.Table {
       double SHEAR_E_PER_S,
       double SHEAR_N_PER_S,
       int LOADSOffset,
-      double VISIBLE_UNTIL_S) {
-    builder.startTable(28);
+      double VISIBLE_UNTIL_S,
+      double RISE_DISPERSION,
+      double RELEASE_DURATION_S) {
+    builder.startTable(30);
+    PFTPuff.addReleaseDurationS(builder, RELEASE_DURATION_S);
+    PFTPuff.addRiseDispersion(builder, RISE_DISPERSION);
     PFTPuff.addVisibleUntilS(builder, VISIBLE_UNTIL_S);
     PFTPuff.addShearNPerS(builder, SHEAR_N_PER_S);
     PFTPuff.addShearEPerS(builder, SHEAR_E_PER_S);
@@ -211,7 +239,7 @@ public final class PFTPuff extends com.google.flatbuffers.Table {
     return PFTPuff.endPFTPuff(builder);
   }
 
-  public static void startPFTPuff(FlatBufferBuilder builder) { builder.startTable(28); }
+  public static void startPFTPuff(FlatBufferBuilder builder) { builder.startTable(30); }
   public static void addReleaseTimeS(FlatBufferBuilder builder, double RELEASE_TIME_S) { builder.addDouble(0, RELEASE_TIME_S, 0.0); }
   public static void addLatitudeDeg(FlatBufferBuilder builder, double LATITUDE_DEG) { builder.addDouble(1, LATITUDE_DEG, 0.0); }
   public static void addLongitudeDeg(FlatBufferBuilder builder, double LONGITUDE_DEG) { builder.addDouble(2, LONGITUDE_DEG, 0.0); }
@@ -242,6 +270,8 @@ public final class PFTPuff extends com.google.flatbuffers.Table {
   public static int createLoadsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startLoadsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addVisibleUntilS(FlatBufferBuilder builder, double VISIBLE_UNTIL_S) { builder.addDouble(27, VISIBLE_UNTIL_S, Double.NaN); }
+  public static void addRiseDispersion(FlatBufferBuilder builder, double RISE_DISPERSION) { builder.addDouble(28, RISE_DISPERSION, 0.0); }
+  public static void addReleaseDurationS(FlatBufferBuilder builder, double RELEASE_DURATION_S) { builder.addDouble(29, RELEASE_DURATION_S, 0.0); }
   public static int endPFTPuff(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

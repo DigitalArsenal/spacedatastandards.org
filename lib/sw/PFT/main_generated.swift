@@ -66,10 +66,12 @@ public enum pftReleaseShape: Int8, FlatbuffersVectorInitializable, Enum, Verifia
   public var value: Int8 { return self.rawValue }
   ///  Not stated.
   case unspecified = 0
-  ///  A piece of a line, released along a path. GROWTH_EXPONENT is 3.
+  ///  A piece of a line, released along a path. GROWTH_EXPONENT is 3 while it
+  ///  rises by itself, and 4 when a ball takes it up.
   case line = 1
   ///  A ball: matter gathered in one place, such as the cloud at a launch pad.
-  ///  GROWTH_EXPONENT is 4.
+  ///  GROWTH_EXPONENT is 4. A ball that took time to gather may be held as
+  ///  several puffs, by time of release.
   case ball = 2
 
   public static var max: pftReleaseShape { return .ball }
@@ -325,11 +327,16 @@ public struct PFTPuff: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     static let SHEAR_N_PER_S: VOffset = 54
     static let LOADS: VOffset = 56
     static let VISIBLE_UNTIL_S: VOffset = 58
+    static let RISE_DISPERSION: VOffset = 60
+    static let RELEASE_DURATION_S: VOffset = 62
   }
 
   ///  Release time, s after EPOCH: when the source passed the puff's middle.
   public var RELEASE_TIME_S: Double { let o = _accessor.offset(VT.RELEASE_TIME_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  ///  Geodetic latitude of the release place, degrees, WGS 84.
+  ///  Geodetic latitude of the release place, degrees, WGS 84. The release
+  ///  place is where the matter came to rest against the air, or joined a
+  ///  cloud that was there. A rocket's exhaust runs backward when it leaves the
+  ///  nozzle, and comes to rest behind the place where it was let out.
   public var LATITUDE_DEG: Double { let o = _accessor.offset(VT.LATITUDE_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Longitude of the release place, degrees east.
   public var LONGITUDE_DEG: Double { let o = _accessor.offset(VT.LONGITUDE_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
@@ -342,7 +349,8 @@ public struct PFTPuff: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
   public var STAGE_NUMBER: Int32 { let o = _accessor.offset(VT.STAGE_NUMBER); return o == 0 ? 0 : _accessor.readBuffer(of: Int32.self, at: o) }
   ///  Everything released into the puff, gas included, kg.
   public var RELEASED_MASS_KG: Double { let o = _accessor.offset(VT.RELEASED_MASS_KG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
-  ///  Half of the puff's length along the path, to the east, m.
+  ///  Half of the puff's length along the path, to the east, m. Lines of
+  ///  neighbours may overlap; see the header.
   public var AXIS_E_M: Double { let o = _accessor.offset(VT.AXIS_E_M); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Half of the puff's length along the path, to the north, m.
   public var AXIS_N_M: Double { let o = _accessor.offset(VT.AXIS_N_M); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
@@ -350,7 +358,8 @@ public struct PFTPuff: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
   public var AXIS_U_M: Double { let o = _accessor.offset(VT.AXIS_U_M); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Radius once the matter has expanded to the pressure of the air, m.
   public var INITIAL_RADIUS_M: Double { let o = _accessor.offset(VT.INITIAL_RADIUS_M); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  ///  Exponent n of the growth law: 3 for LINE, 4 for BALL.
+  ///  Exponent n of the growth law: 3 for a line that rises by itself, 4 for a
+  ///  ball and for a line that a ball takes up.
   public var GROWTH_EXPONENT: Double { let o = _accessor.offset(VT.GROWTH_EXPONENT); return o == 0 ? 3.0 : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Coefficient of the growth law, m^n/s^2: the push of the puff's heat.
   public var GROWTH_COEFFICIENT: Double { let o = _accessor.offset(VT.GROWTH_COEFFICIENT); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
@@ -368,28 +377,43 @@ public struct PFTPuff: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
   ///  Speed at which larger eddies widen the puff along the horizontal, m/s,
   ///  as a standard deviation.
   public var EXPANSION_H_M_PER_S: Double { let o = _accessor.offset(VT.EXPANSION_H_M_PER_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  ///  Whether the wind of this puff was given. false: the wind and shear below
+  ///  Whether the wind of this puff was given. false: it was not. Where wind was
+  ///  given at other heights, the nearest of it is held here, and ASSUMPTIONS
+  ///  names the heights. Where none was given at all, the wind and shear below
   ///  are 0 because nothing is known, not because the air is calm.
   public var WIND_KNOWN: Bool { let o = _accessor.offset(VT.WIND_KNOWN); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
   ///  Eastward wind while the puff rises, m/s.
   public var RISE_WIND_E_M_PER_S: Double { let o = _accessor.offset(VT.RISE_WIND_E_M_PER_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Northward wind while the puff rises, m/s.
   public var RISE_WIND_N_M_PER_S: Double { let o = _accessor.offset(VT.RISE_WIND_N_M_PER_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  ///  Eastward wind after the rise, m/s.
+  ///  Eastward wind after the rise, m/s: the mean over the heights that the
+  ///  puff then fills.
   public var WIND_E_M_PER_S: Double { let o = _accessor.offset(VT.WIND_E_M_PER_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  ///  Northward wind after the rise, m/s.
+  ///  Northward wind after the rise, m/s: the mean over the same heights.
   public var WIND_N_M_PER_S: Double { let o = _accessor.offset(VT.WIND_N_M_PER_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  ///  Change of the eastward wind with height, 1/s.
+  ///  Change of the eastward wind along the line per metre of height, 1/s. The
+  ///  ends of a line go with the winds of its neighbours, which keeps the trail
+  ///  whole.
   public var SHEAR_E_PER_S: Double { let o = _accessor.offset(VT.SHEAR_E_PER_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  ///  Change of the northward wind with height, 1/s.
+  ///  Change of the northward wind along the line per metre of height, 1/s.
   public var SHEAR_N_PER_S: Double { let o = _accessor.offset(VT.SHEAR_N_PER_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Matter in the puff, one entry for each kind.
   public var LOADS: FlatbufferVector<PFTLoad> { return _accessor.vector(at: VT.LOADS, byteSize: 4) }
-  ///  Age after which the optical depth across the puff's middle stays under
-  ///  the record's VISIBLE_OPTICAL_DEPTH, s. Infinite: beyond what the
+  ///  Age after which the optical depth across the trail at the puff's middle,
+  ///  overlapping neighbours included, stays under the record's
+  ///  VISIBLE_OPTICAL_DEPTH, s. Infinite: beyond what the
   ///  producer looked at. NaN: not worked out.
   public var VISIBLE_UNTIL_S: Double { let o = _accessor.offset(VT.VISIBLE_UNTIL_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startPFTPuff(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 28) }
+  ///  Dispersion of the matter along a rising column: its coefficient over the
+  ///  column's radius and speed. 0: none, as for a ball.
+  public var RISE_DISPERSION: Double { let o = _accessor.offset(VT.RISE_DISPERSION); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Time over which the puff's matter came out, s, with RELEASE_TIME_S in its
+  ///  middle: for a line, from the source's passing of its tail to its passing
+  ///  of its head; for a ball, the time it was fed. Before the release is
+  ///  complete, only the share already released exists; see the header. 0: not
+  ///  stated.
+  public var RELEASE_DURATION_S: Double { let o = _accessor.offset(VT.RELEASE_DURATION_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startPFTPuff(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 30) }
   public static func add(RELEASE_TIME_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RELEASE_TIME_S, def: 0.0, at: VT.RELEASE_TIME_S) }
   public static func add(LATITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LATITUDE_DEG, def: 0.0, at: VT.LATITUDE_DEG) }
   public static func add(LONGITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LONGITUDE_DEG, def: 0.0, at: VT.LONGITUDE_DEG) }
@@ -419,6 +443,8 @@ public struct PFTPuff: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
   public static func add(SHEAR_N_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SHEAR_N_PER_S, def: 0.0, at: VT.SHEAR_N_PER_S) }
   public static func addVectorOf(LOADS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LOADS, at: VT.LOADS) }
   public static func add(VISIBLE_UNTIL_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: VISIBLE_UNTIL_S, def: .nan, at: VT.VISIBLE_UNTIL_S) }
+  public static func add(RISE_DISPERSION: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RISE_DISPERSION, def: 0.0, at: VT.RISE_DISPERSION) }
+  public static func add(RELEASE_DURATION_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RELEASE_DURATION_S, def: 0.0, at: VT.RELEASE_DURATION_S) }
   public static func endPFTPuff(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createPFTPuff(
     _ fbb: inout FlatBufferBuilder,
@@ -449,7 +475,9 @@ public struct PFTPuff: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     SHEAR_E_PER_S: Double = 0.0,
     SHEAR_N_PER_S: Double = 0.0,
     LOADSVectorOffset LOADS: Offset = Offset(),
-    VISIBLE_UNTIL_S: Double = .nan
+    VISIBLE_UNTIL_S: Double = .nan,
+    RISE_DISPERSION: Double = 0.0,
+    RELEASE_DURATION_S: Double = 0.0
   ) -> Offset {
     let __start = PFTPuff.startPFTPuff(&fbb)
     PFTPuff.add(RELEASE_TIME_S: RELEASE_TIME_S, &fbb)
@@ -480,6 +508,8 @@ public struct PFTPuff: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     PFTPuff.add(SHEAR_N_PER_S: SHEAR_N_PER_S, &fbb)
     PFTPuff.addVectorOf(LOADS: LOADS, &fbb)
     PFTPuff.add(VISIBLE_UNTIL_S: VISIBLE_UNTIL_S, &fbb)
+    PFTPuff.add(RISE_DISPERSION: RISE_DISPERSION, &fbb)
+    PFTPuff.add(RELEASE_DURATION_S: RELEASE_DURATION_S, &fbb)
     return PFTPuff.endPFTPuff(&fbb, start: __start)
   }
 
@@ -513,6 +543,8 @@ public struct PFTPuff: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     try _v.visit(field: VT.SHEAR_N_PER_S, fieldName: "SHEAR_N_PER_S", required: false, type: Double.self)
     try _v.visit(field: VT.LOADS, fieldName: "LOADS", required: false, type: ForwardOffset<Vector<ForwardOffset<PFTLoad>, PFTLoad>>.self)
     try _v.visit(field: VT.VISIBLE_UNTIL_S, fieldName: "VISIBLE_UNTIL_S", required: false, type: Double.self)
+    try _v.visit(field: VT.RISE_DISPERSION, fieldName: "RISE_DISPERSION", required: false, type: Double.self)
+    try _v.visit(field: VT.RELEASE_DURATION_S, fieldName: "RELEASE_DURATION_S", required: false, type: Double.self)
     _v.finish()
   }
 }

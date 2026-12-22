@@ -270,10 +270,12 @@ pub struct pftReleaseShape(pub i8);
 impl pftReleaseShape {
     /// Not stated.
     pub const UNSPECIFIED: Self = Self(0);
-    /// A piece of a line, released along a path. GROWTH_EXPONENT is 3.
+    /// A piece of a line, released along a path. GROWTH_EXPONENT is 3 while it
+    /// rises by itself, and 4 when a ball takes it up.
     pub const LINE: Self = Self(1);
     /// A ball: matter gathered in one place, such as the cloud at a launch pad.
-    /// GROWTH_EXPONENT is 4.
+    /// GROWTH_EXPONENT is 4. A ball that took time to gather may be held as
+    /// several puffs, by time of release.
     pub const BALL: Self = Self(2);
 
     pub const ENUM_MIN: i8 = 0;
@@ -1182,6 +1184,8 @@ impl<'a> PFTPuff<'a> {
     pub const VT_SHEAR_N_PER_S: ::flatbuffers::VOffsetT = 54;
     pub const VT_LOADS: ::flatbuffers::VOffsetT = 56;
     pub const VT_VISIBLE_UNTIL_S: ::flatbuffers::VOffsetT = 58;
+    pub const VT_RISE_DISPERSION: ::flatbuffers::VOffsetT = 60;
+    pub const VT_RELEASE_DURATION_S: ::flatbuffers::VOffsetT = 62;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1194,6 +1198,8 @@ impl<'a> PFTPuff<'a> {
         args: &'args PFTPuffArgs<'args>
     ) -> ::flatbuffers::WIPOffset<PFTPuff<'bldr>> {
         let mut builder = PFTPuffBuilder::new(_fbb);
+        builder.add_RELEASE_DURATION_S(args.RELEASE_DURATION_S);
+        builder.add_RISE_DISPERSION(args.RISE_DISPERSION);
         builder.add_VISIBLE_UNTIL_S(args.VISIBLE_UNTIL_S);
         builder.add_SHEAR_N_PER_S(args.SHEAR_N_PER_S);
         builder.add_SHEAR_E_PER_S(args.SHEAR_E_PER_S);
@@ -1256,6 +1262,8 @@ impl<'a> PFTPuff<'a> {
             x.iter().map(|t| t.unpack()).collect()
         });
         let VISIBLE_UNTIL_S = self.VISIBLE_UNTIL_S();
+        let RISE_DISPERSION = self.RISE_DISPERSION();
+        let RELEASE_DURATION_S = self.RELEASE_DURATION_S();
         PFTPuffT {
             RELEASE_TIME_S,
             LATITUDE_DEG,
@@ -1285,6 +1293,8 @@ impl<'a> PFTPuff<'a> {
             SHEAR_N_PER_S,
             LOADS,
             VISIBLE_UNTIL_S,
+            RISE_DISPERSION,
+            RELEASE_DURATION_S,
         }
     }
 
@@ -1297,7 +1307,10 @@ impl<'a> PFTPuff<'a> {
         unsafe { self._tab.get::<f64>(PFTPuff::VT_RELEASE_TIME_S, Some(0.0)).unwrap()}
     }
 
-    /// Geodetic latitude of the release place, degrees, WGS 84.
+    /// Geodetic latitude of the release place, degrees, WGS 84. The release
+    /// place is where the matter came to rest against the air, or joined a
+    /// cloud that was there. A rocket's exhaust runs backward when it leaves the
+    /// nozzle, and comes to rest behind the place where it was let out.
     #[inline]
     pub fn LATITUDE_DEG(&self) -> f64 {
         // Safety:
@@ -1352,7 +1365,8 @@ impl<'a> PFTPuff<'a> {
         unsafe { self._tab.get::<f64>(PFTPuff::VT_RELEASED_MASS_KG, Some(f64::NAN)).unwrap()}
     }
 
-    /// Half of the puff's length along the path, to the east, m.
+    /// Half of the puff's length along the path, to the east, m. Lines of
+    /// neighbours may overlap; see the header.
     #[inline]
     pub fn AXIS_E_M(&self) -> f64 {
         // Safety:
@@ -1388,7 +1402,8 @@ impl<'a> PFTPuff<'a> {
         unsafe { self._tab.get::<f64>(PFTPuff::VT_INITIAL_RADIUS_M, Some(0.0)).unwrap()}
     }
 
-    /// Exponent n of the growth law: 3 for LINE, 4 for BALL.
+    /// Exponent n of the growth law: 3 for a line that rises by itself, 4 for a
+    /// ball and for a line that a ball takes up.
     #[inline]
     pub fn GROWTH_EXPONENT(&self) -> f64 {
         // Safety:
@@ -1462,7 +1477,9 @@ impl<'a> PFTPuff<'a> {
         unsafe { self._tab.get::<f64>(PFTPuff::VT_EXPANSION_H_M_PER_S, Some(0.0)).unwrap()}
     }
 
-    /// Whether the wind of this puff was given. false: the wind and shear below
+    /// Whether the wind of this puff was given. false: it was not. Where wind was
+    /// given at other heights, the nearest of it is held here, and ASSUMPTIONS
+    /// names the heights. Where none was given at all, the wind and shear below
     /// are 0 because nothing is known, not because the air is calm.
     #[inline]
     pub fn WIND_KNOWN(&self) -> bool {
@@ -1490,7 +1507,8 @@ impl<'a> PFTPuff<'a> {
         unsafe { self._tab.get::<f64>(PFTPuff::VT_RISE_WIND_N_M_PER_S, Some(0.0)).unwrap()}
     }
 
-    /// Eastward wind after the rise, m/s.
+    /// Eastward wind after the rise, m/s: the mean over the heights that the
+    /// puff then fills.
     #[inline]
     pub fn WIND_E_M_PER_S(&self) -> f64 {
         // Safety:
@@ -1499,7 +1517,7 @@ impl<'a> PFTPuff<'a> {
         unsafe { self._tab.get::<f64>(PFTPuff::VT_WIND_E_M_PER_S, Some(0.0)).unwrap()}
     }
 
-    /// Northward wind after the rise, m/s.
+    /// Northward wind after the rise, m/s: the mean over the same heights.
     #[inline]
     pub fn WIND_N_M_PER_S(&self) -> f64 {
         // Safety:
@@ -1508,7 +1526,9 @@ impl<'a> PFTPuff<'a> {
         unsafe { self._tab.get::<f64>(PFTPuff::VT_WIND_N_M_PER_S, Some(0.0)).unwrap()}
     }
 
-    /// Change of the eastward wind with height, 1/s.
+    /// Change of the eastward wind along the line per metre of height, 1/s. The
+    /// ends of a line go with the winds of its neighbours, which keeps the trail
+    /// whole.
     #[inline]
     pub fn SHEAR_E_PER_S(&self) -> f64 {
         // Safety:
@@ -1517,7 +1537,7 @@ impl<'a> PFTPuff<'a> {
         unsafe { self._tab.get::<f64>(PFTPuff::VT_SHEAR_E_PER_S, Some(0.0)).unwrap()}
     }
 
-    /// Change of the northward wind with height, 1/s.
+    /// Change of the northward wind along the line per metre of height, 1/s.
     #[inline]
     pub fn SHEAR_N_PER_S(&self) -> f64 {
         // Safety:
@@ -1535,8 +1555,9 @@ impl<'a> PFTPuff<'a> {
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PFTLoad>>>>(PFTPuff::VT_LOADS, None)}
     }
 
-    /// Age after which the optical depth across the puff's middle stays under
-    /// the record's VISIBLE_OPTICAL_DEPTH, s. Infinite: beyond what the
+    /// Age after which the optical depth across the trail at the puff's middle,
+    /// overlapping neighbours included, stays under the record's
+    /// VISIBLE_OPTICAL_DEPTH, s. Infinite: beyond what the
     /// producer looked at. NaN: not worked out.
     #[inline]
     pub fn VISIBLE_UNTIL_S(&self) -> f64 {
@@ -1544,6 +1565,29 @@ impl<'a> PFTPuff<'a> {
         // Created from valid Table for this object
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(PFTPuff::VT_VISIBLE_UNTIL_S, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Dispersion of the matter along a rising column: its coefficient over the
+    /// column's radius and speed. 0: none, as for a ball.
+    #[inline]
+    pub fn RISE_DISPERSION(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PFTPuff::VT_RISE_DISPERSION, Some(0.0)).unwrap()}
+    }
+
+    /// Time over which the puff's matter came out, s, with RELEASE_TIME_S in its
+    /// middle: for a line, from the source's passing of its tail to its passing
+    /// of its head; for a ball, the time it was fed. Before the release is
+    /// complete, only the share already released exists; see the header. 0: not
+    /// stated.
+    #[inline]
+    pub fn RELEASE_DURATION_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PFTPuff::VT_RELEASE_DURATION_S, Some(0.0)).unwrap()}
     }
 }
 
@@ -1581,6 +1625,8 @@ impl ::flatbuffers::Verifiable for PFTPuff<'_> {
             .visit_field::<f64>("SHEAR_N_PER_S", Self::VT_SHEAR_N_PER_S, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<PFTLoad>>>>("LOADS", Self::VT_LOADS, false)?
             .visit_field::<f64>("VISIBLE_UNTIL_S", Self::VT_VISIBLE_UNTIL_S, false)?
+            .visit_field::<f64>("RISE_DISPERSION", Self::VT_RISE_DISPERSION, false)?
+            .visit_field::<f64>("RELEASE_DURATION_S", Self::VT_RELEASE_DURATION_S, false)?
             .finish();
         Ok(())
     }
@@ -1615,6 +1661,8 @@ pub struct PFTPuffArgs<'a> {
     pub SHEAR_N_PER_S: f64,
     pub LOADS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PFTLoad<'a>>>>>,
     pub VISIBLE_UNTIL_S: f64,
+    pub RISE_DISPERSION: f64,
+    pub RELEASE_DURATION_S: f64,
 }
 
 impl<'a> Default for PFTPuffArgs<'a> {
@@ -1649,6 +1697,8 @@ impl<'a> Default for PFTPuffArgs<'a> {
             SHEAR_N_PER_S: 0.0,
             LOADS: None,
             VISIBLE_UNTIL_S: f64::NAN,
+            RISE_DISPERSION: 0.0,
+            RELEASE_DURATION_S: 0.0,
         }
     }
 }
@@ -1800,6 +1850,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PFTPuffBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_RISE_DISPERSION(&mut self, RISE_DISPERSION: f64) {
+        self.fbb_.push_slot::<f64>(PFTPuff::VT_RISE_DISPERSION, RISE_DISPERSION, 0.0);
+    }
+
+    #[inline]
+    pub fn add_RELEASE_DURATION_S(&mut self, RELEASE_DURATION_S: f64) {
+        self.fbb_.push_slot::<f64>(PFTPuff::VT_RELEASE_DURATION_S, RELEASE_DURATION_S, 0.0);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PFTPuffBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PFTPuffBuilder {
@@ -1846,6 +1906,8 @@ impl ::core::fmt::Debug for PFTPuff<'_> {
         ds.field("SHEAR_N_PER_S", &self.SHEAR_N_PER_S());
         ds.field("LOADS", &self.LOADS());
         ds.field("VISIBLE_UNTIL_S", &self.VISIBLE_UNTIL_S());
+        ds.field("RISE_DISPERSION", &self.RISE_DISPERSION());
+        ds.field("RELEASE_DURATION_S", &self.RELEASE_DURATION_S());
         ds.finish()
     }
 }
@@ -1881,6 +1943,8 @@ pub struct PFTPuffT {
     pub SHEAR_N_PER_S: f64,
     pub LOADS: Option<alloc::vec::Vec<PFTLoadT>>,
     pub VISIBLE_UNTIL_S: f64,
+    pub RISE_DISPERSION: f64,
+    pub RELEASE_DURATION_S: f64,
 }
 
 impl Default for PFTPuffT {
@@ -1914,6 +1978,8 @@ impl Default for PFTPuffT {
             SHEAR_N_PER_S: 0.0,
             LOADS: None,
             VISIBLE_UNTIL_S: f64::NAN,
+            RISE_DISPERSION: 0.0,
+            RELEASE_DURATION_S: 0.0,
         }
     }
 }
@@ -1953,6 +2019,8 @@ impl PFTPuffT {
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
         let VISIBLE_UNTIL_S = self.VISIBLE_UNTIL_S;
+        let RISE_DISPERSION = self.RISE_DISPERSION;
+        let RELEASE_DURATION_S = self.RELEASE_DURATION_S;
         PFTPuff::create(_fbb, &PFTPuffArgs{
             RELEASE_TIME_S,
             LATITUDE_DEG,
@@ -1982,6 +2050,8 @@ impl PFTPuffT {
             SHEAR_N_PER_S,
             LOADS,
             VISIBLE_UNTIL_S,
+            RISE_DISPERSION,
+            RELEASE_DURATION_S,
         })
     }
 }

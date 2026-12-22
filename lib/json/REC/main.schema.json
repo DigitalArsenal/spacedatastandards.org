@@ -58663,7 +58663,7 @@
               },
         "LATITUDE_DEG" : {
                 "type" : "number",
-                "description" : "Geodetic latitude of the release place, degrees, WGS 84."
+                "description" : "Geodetic latitude of the release place, degrees, WGS 84. The release\nplace is where the matter came to rest against the air, or joined a\ncloud that was there. A rocket's exhaust runs backward when it leaves the\nnozzle, and comes to rest behind the place where it was let out."
               },
         "LONGITUDE_DEG" : {
                 "type" : "number",
@@ -58687,7 +58687,7 @@
               },
         "AXIS_E_M" : {
                 "type" : "number",
-                "description" : "Half of the puff's length along the path, to the east, m."
+                "description" : "Half of the puff's length along the path, to the east, m. Lines of\nneighbours may overlap; see the header."
               },
         "AXIS_N_M" : {
                 "type" : "number",
@@ -58703,7 +58703,7 @@
               },
         "GROWTH_EXPONENT" : {
                 "type" : "number",
-                "description" : "Exponent n of the growth law: 3 for LINE, 4 for BALL."
+                "description" : "Exponent n of the growth law: 3 for a line that rises by itself, 4 for a\nball and for a line that a ball takes up."
               },
         "GROWTH_COEFFICIENT" : {
                 "type" : "number",
@@ -58735,7 +58735,7 @@
               },
         "WIND_KNOWN" : {
                 "type" : "boolean",
-                "description" : "Whether the wind of this puff was given. false: the wind and shear below\nare 0 because nothing is known, not because the air is calm."
+                "description" : "Whether the wind of this puff was given. false: it was not. Where wind was\ngiven at other heights, the nearest of it is held here, and ASSUMPTIONS\nnames the heights. Where none was given at all, the wind and shear below\nare 0 because nothing is known, not because the air is calm."
               },
         "RISE_WIND_E_M_PER_S" : {
                 "type" : "number",
@@ -58747,19 +58747,19 @@
               },
         "WIND_E_M_PER_S" : {
                 "type" : "number",
-                "description" : "Eastward wind after the rise, m/s."
+                "description" : "Eastward wind after the rise, m/s: the mean over the heights that the\npuff then fills."
               },
         "WIND_N_M_PER_S" : {
                 "type" : "number",
-                "description" : "Northward wind after the rise, m/s."
+                "description" : "Northward wind after the rise, m/s: the mean over the same heights."
               },
         "SHEAR_E_PER_S" : {
                 "type" : "number",
-                "description" : "Change of the eastward wind with height, 1/s."
+                "description" : "Change of the eastward wind along the line per metre of height, 1/s. The\nends of a line go with the winds of its neighbours, which keeps the trail\nwhole."
               },
         "SHEAR_N_PER_S" : {
                 "type" : "number",
-                "description" : "Change of the northward wind with height, 1/s."
+                "description" : "Change of the northward wind along the line per metre of height, 1/s."
               },
         "LOADS" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/PFTLoad"},
@@ -58767,7 +58767,15 @@
               },
         "VISIBLE_UNTIL_S" : {
                 "type" : "number",
-                "description" : "Age after which the optical depth across the puff's middle stays under\nthe record's VISIBLE_OPTICAL_DEPTH, s. Infinite: beyond what the\nproducer looked at. NaN: not worked out."
+                "description" : "Age after which the optical depth across the trail at the puff's middle,\noverlapping neighbours included, stays under the record's\nVISIBLE_OPTICAL_DEPTH, s. Infinite: beyond what the\nproducer looked at. NaN: not worked out."
+              },
+        "RISE_DISPERSION" : {
+                "type" : "number",
+                "description" : "Dispersion of the matter along a rising column: its coefficient over the\ncolumn's radius and speed. 0: none, as for a ball."
+              },
+        "RELEASE_DURATION_S" : {
+                "type" : "number",
+                "description" : "Time over which the puff's matter came out, s, with RELEASE_TIME_S in its\nmiddle: for a line, from the source's passing of its tail to its passing\nof its head; for a ball, the time it was fed. Before the release is\ncomplete, only the share already released exists; see the header. 0: not\nstated."
               }
       },
       "additionalProperties" : false

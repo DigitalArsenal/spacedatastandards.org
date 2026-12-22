@@ -1,5 +1,5 @@
-// Hash: 37f6c865a4d9e66f654278c5a30948b91c4e394e2303bfd2aa20ead0a6aff030
-// Version: 1.376.0
+// Hash: 8d8a6a31a62b6dcd6da7018edfbf636773145da6bfd86f684ffc1a1ad94fc8a6
+// Version: 1.376.1
 // -----------------------------------END_HEADER
 // Puff Trail (PFT)
 // Description
@@ -18,7 +18,9 @@
 //
 // The rule. Times are seconds, lengths are metres, angles are degrees. For a puff p and a clock time t,
 //   a = t - (EPOCH + p.RELEASE_TIME_S).
-// For a < 0 the puff is not there yet. For a >= 0, with N = STABILITY_PER_S, n = GROWTH_EXPONENT:
+// Its share released by then is q = clamp(a / RELEASE_DURATION_S + 1/2, 0, 1), or, where RELEASE_DURATION_S
+// is 0, 0 for a < 0 and 1 from then on. For q = 0 the puff is not there yet. Otherwise a is taken as 0 where
+// it is negative, and with N = STABILITY_PER_S, n = GROWTH_EXPONENT:
 //   b  = min(a, RISE_END_S)
 //   s  = 2 sin^2(N b / 2) / N^2, or b^2 / 2 where N = 0
 //   R  = (INITIAL_RADIUS_M^n + GROWTH_COEFFICIENT s)^(1/n)
@@ -26,13 +28,18 @@
 //   sigma_h = sqrt(R^2 / 4 + 2 DIFFUSIVITY_H_M2_PER_S a + (EXPANSION_H_M_PER_S a)^2)
 //   sigma_v = sqrt(R^2 / 4 + 2 DIFFUSIVITY_V_M2_PER_S a)
 //   east    = RISE_WIND_E_M_PER_S  b + WIND_E_M_PER_S (a - b), and north likewise
-//   A = (AXIS_E_M + SHEAR_E_PER_S AXIS_U_M a, AXIS_N_M + SHEAR_N_PER_S AXIS_U_M a, AXIS_U_M)
+//   U = sqrt(AXIS_U_M^2 + 3 RISE_DISPERSION (R^2 - INITIAL_RADIUS_M^2) / ENTRAINMENT)
+//   A = (AXIS_E_M + SHEAR_E_PER_S U a, AXIS_N_M + SHEAR_N_PER_S U a, U)
 // The puff's centre is the release place, moved `east` and `north` along the ground at constant height
 // and `up`. Its matter is spread evenly along the straight line from centre - A to centre + A (a piece of
 // the path, tilted by the shear) and normally about that line, with standard deviation sigma_h along both
 // horizontal directions and sigma_v along the vertical. A puff with A = 0 is a ball. As one normal
 // distribution, for a reader that draws ellipsoids, its covariance is
 //   diag(sigma_h^2, sigma_h^2, sigma_v^2) + A A^T / 3.
+//
+// While q < 1 only the share already released exists: q times the mass and q times C below, on the part of
+// the line from its tail, centre - A, to centre - A + 2 q A, where the source then is. A ball is there
+// whole, with the share q of its matter.
 //
 // Each load l of the puff is one kind of matter. Its centre is lower by SETTLING_M_PER_S a. Its extinction
 // cross-section, m^2, at the wavelength of its constituent is
@@ -46,6 +53,13 @@
 // to A, it is C / (2 |A| sqrt(2 pi) sigma), where sigma is the standard deviation square to both. Through
 // the middle of a ball, seen from the side, it is C / (2 pi sigma_h sigma_v). The trail fades because the
 // same cross-section is spread over more air, and because condensed water evaporates.
+//
+// U grows with the rise because the middle of a rising column is faster than its edge, which draws the
+// column's matter out along it.
+//
+// Neighbours. The puffs of one release are one body, not beads. A producer gives them lines that reach to
+// the middles of their neighbours, so that the sum over the puffs is even along the trail. A trail breaks
+// only where the source stopped, and ASSUMPTIONS names each such break.
 //
 // Unknown is not zero. A number that can be absent is NaN until it is stated. What the producer took
 // without data is in ASSUMPTIONS, and every input it did not have is in MISSING_INPUTS with what that
@@ -94,10 +108,12 @@ enum pftMatter : byte {
 enum pftReleaseShape : byte {
   /// Not stated.
   UNSPECIFIED = 0,
-  /// A piece of a line, released along a path. GROWTH_EXPONENT is 3.
+  /// A piece of a line, released along a path. GROWTH_EXPONENT is 3 while it
+  /// rises by itself, and 4 when a ball takes it up.
   LINE = 1,
   /// A ball: matter gathered in one place, such as the cloud at a launch pad.
-  /// GROWTH_EXPONENT is 4.
+  /// GROWTH_EXPONENT is 4. A ball that took time to gather may be held as
+  /// several puffs, by time of release.
   BALL = 2
 }
 
@@ -172,7 +188,10 @@ table PFTLoad {
 table PFTPuff {
   /// Release time, s after EPOCH: when the source passed the puff's middle.
   RELEASE_TIME_S: double;
-  /// Geodetic latitude of the release place, degrees, WGS 84.
+  /// Geodetic latitude of the release place, degrees, WGS 84. The release
+  /// place is where the matter came to rest against the air, or joined a
+  /// cloud that was there. A rocket's exhaust runs backward when it leaves the
+  /// nozzle, and comes to rest behind the place where it was let out.
   LATITUDE_DEG: double;
   /// Longitude of the release place, degrees east.
   LONGITUDE_DEG: double;
@@ -185,7 +204,8 @@ table PFTPuff {
   STAGE_NUMBER: int = 0;
   /// Everything released into the puff, gas included, kg.
   RELEASED_MASS_KG: double = nan;
-  /// Half of the puff's length along the path, to the east, m.
+  /// Half of the puff's length along the path, to the east, m. Lines of
+  /// neighbours may overlap; see the header.
   AXIS_E_M: double = 0;
   /// Half of the puff's length along the path, to the north, m.
   AXIS_N_M: double = 0;
@@ -193,7 +213,8 @@ table PFTPuff {
   AXIS_U_M: double = 0;
   /// Radius once the matter has expanded to the pressure of the air, m.
   INITIAL_RADIUS_M: double;
-  /// Exponent n of the growth law: 3 for LINE, 4 for BALL.
+  /// Exponent n of the growth law: 3 for a line that rises by itself, 4 for a
+  /// ball and for a line that a ball takes up.
   GROWTH_EXPONENT: double = 3;
   /// Coefficient of the growth law, m^n/s^2: the push of the puff's heat.
   GROWTH_COEFFICIENT: double = 0;
@@ -211,27 +232,42 @@ table PFTPuff {
   /// Speed at which larger eddies widen the puff along the horizontal, m/s,
   /// as a standard deviation.
   EXPANSION_H_M_PER_S: double = 0;
-  /// Whether the wind of this puff was given. false: the wind and shear below
+  /// Whether the wind of this puff was given. false: it was not. Where wind was
+  /// given at other heights, the nearest of it is held here, and ASSUMPTIONS
+  /// names the heights. Where none was given at all, the wind and shear below
   /// are 0 because nothing is known, not because the air is calm.
   WIND_KNOWN: bool = false;
   /// Eastward wind while the puff rises, m/s.
   RISE_WIND_E_M_PER_S: double = 0;
   /// Northward wind while the puff rises, m/s.
   RISE_WIND_N_M_PER_S: double = 0;
-  /// Eastward wind after the rise, m/s.
+  /// Eastward wind after the rise, m/s: the mean over the heights that the
+  /// puff then fills.
   WIND_E_M_PER_S: double = 0;
-  /// Northward wind after the rise, m/s.
+  /// Northward wind after the rise, m/s: the mean over the same heights.
   WIND_N_M_PER_S: double = 0;
-  /// Change of the eastward wind with height, 1/s.
+  /// Change of the eastward wind along the line per metre of height, 1/s. The
+  /// ends of a line go with the winds of its neighbours, which keeps the trail
+  /// whole.
   SHEAR_E_PER_S: double = 0;
-  /// Change of the northward wind with height, 1/s.
+  /// Change of the northward wind along the line per metre of height, 1/s.
   SHEAR_N_PER_S: double = 0;
   /// Matter in the puff, one entry for each kind.
   LOADS: [PFTLoad];
-  /// Age after which the optical depth across the puff's middle stays under
-  /// the record's VISIBLE_OPTICAL_DEPTH, s. Infinite: beyond what the
+  /// Age after which the optical depth across the trail at the puff's middle,
+  /// overlapping neighbours included, stays under the record's
+  /// VISIBLE_OPTICAL_DEPTH, s. Infinite: beyond what the
   /// producer looked at. NaN: not worked out.
   VISIBLE_UNTIL_S: double = nan;
+  /// Dispersion of the matter along a rising column: its coefficient over the
+  /// column's radius and speed. 0: none, as for a ball.
+  RISE_DISPERSION: double = 0;
+  /// Time over which the puff's matter came out, s, with RELEASE_TIME_S in its
+  /// middle: for a line, from the source's passing of its tail to its passing
+  /// of its head; for a ball, the time it was fed. Before the release is
+  /// complete, only the share already released exists; see the header. 0: not
+  /// stated.
+  RELEASE_DURATION_S: double = 0;
 }
 
 /// Something the producer took without data for this trail.

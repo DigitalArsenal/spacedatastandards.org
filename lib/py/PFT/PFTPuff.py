@@ -37,7 +37,10 @@ class PFTPuff(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return 0.0
 
-    # Geodetic latitude of the release place, degrees, WGS 84.
+    # Geodetic latitude of the release place, degrees, WGS 84. The release
+    # place is where the matter came to rest against the air, or joined a
+    # cloud that was there. A rocket's exhaust runs backward when it leaves the
+    # nozzle, and comes to rest behind the place where it was let out.
     # PFTPuff
     def LATITUDE_DEG(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(6))
@@ -86,7 +89,8 @@ class PFTPuff(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return float('nan')
 
-    # Half of the puff's length along the path, to the east, m.
+    # Half of the puff's length along the path, to the east, m. Lines of
+    # neighbours may overlap; see the header.
     # PFTPuff
     def AXIS_E_M(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(18))
@@ -118,7 +122,8 @@ class PFTPuff(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return 0.0
 
-    # Exponent n of the growth law: 3 for LINE, 4 for BALL.
+    # Exponent n of the growth law: 3 for a line that rises by itself, 4 for a
+    # ball and for a line that a ball takes up.
     # PFTPuff
     def GROWTH_EXPONENT(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(26))
@@ -184,7 +189,9 @@ class PFTPuff(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return 0.0
 
-    # Whether the wind of this puff was given. false: the wind and shear below
+    # Whether the wind of this puff was given. false: it was not. Where wind was
+    # given at other heights, the nearest of it is held here, and ASSUMPTIONS
+    # names the heights. Where none was given at all, the wind and shear below
     # are 0 because nothing is known, not because the air is calm.
     # PFTPuff
     def WIND_KNOWN(self):
@@ -209,7 +216,8 @@ class PFTPuff(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return 0.0
 
-    # Eastward wind after the rise, m/s.
+    # Eastward wind after the rise, m/s: the mean over the heights that the
+    # puff then fills.
     # PFTPuff
     def WIND_E_M_PER_S(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
@@ -217,7 +225,7 @@ class PFTPuff(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return 0.0
 
-    # Northward wind after the rise, m/s.
+    # Northward wind after the rise, m/s: the mean over the same heights.
     # PFTPuff
     def WIND_N_M_PER_S(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(50))
@@ -225,7 +233,9 @@ class PFTPuff(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return 0.0
 
-    # Change of the eastward wind with height, 1/s.
+    # Change of the eastward wind along the line per metre of height, 1/s. The
+    # ends of a line go with the winds of its neighbours, which keeps the trail
+    # whole.
     # PFTPuff
     def SHEAR_E_PER_S(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
@@ -233,7 +243,7 @@ class PFTPuff(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return 0.0
 
-    # Change of the northward wind with height, 1/s.
+    # Change of the northward wind along the line per metre of height, 1/s.
     # PFTPuff
     def SHEAR_N_PER_S(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
@@ -267,8 +277,9 @@ class PFTPuff(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
         return o == 0
 
-    # Age after which the optical depth across the puff's middle stays under
-    # the record's VISIBLE_OPTICAL_DEPTH, s. Infinite: beyond what the
+    # Age after which the optical depth across the trail at the puff's middle,
+    # overlapping neighbours included, stays under the record's
+    # VISIBLE_OPTICAL_DEPTH, s. Infinite: beyond what the
     # producer looked at. NaN: not worked out.
     # PFTPuff
     def VISIBLE_UNTIL_S(self):
@@ -277,8 +288,29 @@ class PFTPuff(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return float('nan')
 
+    # Dispersion of the matter along a rising column: its coefficient over the
+    # column's radius and speed. 0: none, as for a ball.
+    # PFTPuff
+    def RISE_DISPERSION(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(60))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # Time over which the puff's matter came out, s, with RELEASE_TIME_S in its
+    # middle: for a line, from the source's passing of its tail to its passing
+    # of its head; for a ball, the time it was fed. Before the release is
+    # complete, only the share already released exists; see the header. 0: not
+    # stated.
+    # PFTPuff
+    def RELEASE_DURATION_S(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
 def PFTPuffStart(builder):
-    builder.StartObject(28)
+    builder.StartObject(30)
 
 def Start(builder):
     PFTPuffStart(builder)
@@ -463,6 +495,18 @@ def PFTPuffAddVISIBLE_UNTIL_S(builder, VISIBLE_UNTIL_S):
 def AddVISIBLE_UNTIL_S(builder, VISIBLE_UNTIL_S):
     PFTPuffAddVISIBLE_UNTIL_S(builder, VISIBLE_UNTIL_S)
 
+def PFTPuffAddRISE_DISPERSION(builder, RISE_DISPERSION):
+    builder.PrependFloat64Slot(28, RISE_DISPERSION, 0.0)
+
+def AddRISE_DISPERSION(builder, RISE_DISPERSION):
+    PFTPuffAddRISE_DISPERSION(builder, RISE_DISPERSION)
+
+def PFTPuffAddRELEASE_DURATION_S(builder, RELEASE_DURATION_S):
+    builder.PrependFloat64Slot(29, RELEASE_DURATION_S, 0.0)
+
+def AddRELEASE_DURATION_S(builder, RELEASE_DURATION_S):
+    PFTPuffAddRELEASE_DURATION_S(builder, RELEASE_DURATION_S)
+
 def PFTPuffEnd(builder):
     return builder.EndObject()
 
@@ -508,6 +552,8 @@ class PFTPuffT(object):
         SHEAR_N_PER_S = 0.0,
         LOADS = None,
         VISIBLE_UNTIL_S = float('nan'),
+        RISE_DISPERSION = 0.0,
+        RELEASE_DURATION_S = 0.0,
     ):
         self.RELEASE_TIME_S = RELEASE_TIME_S  # type: float
         self.LATITUDE_DEG = LATITUDE_DEG  # type: float
@@ -537,6 +583,8 @@ class PFTPuffT(object):
         self.SHEAR_N_PER_S = SHEAR_N_PER_S  # type: float
         self.LOADS = LOADS  # type: Optional[List[PFTLoad.PFTLoadT]]
         self.VISIBLE_UNTIL_S = VISIBLE_UNTIL_S  # type: float
+        self.RISE_DISPERSION = RISE_DISPERSION  # type: float
+        self.RELEASE_DURATION_S = RELEASE_DURATION_S  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -594,6 +642,8 @@ class PFTPuffT(object):
                     pFTLoad_ = PFTLoad.PFTLoadT.InitFromObj(PFTPuff.LOADS(i))
                     self.LOADS.append(pFTLoad_)
         self.VISIBLE_UNTIL_S = PFTPuff.VISIBLE_UNTIL_S()
+        self.RISE_DISPERSION = PFTPuff.RISE_DISPERSION()
+        self.RELEASE_DURATION_S = PFTPuff.RELEASE_DURATION_S()
 
     # PFTPuffT
     def Pack(self, builder):
@@ -635,5 +685,7 @@ class PFTPuffT(object):
         if self.LOADS is not None:
             PFTPuffAddLOADS(builder, LOADS)
         PFTPuffAddVISIBLE_UNTIL_S(builder, self.VISIBLE_UNTIL_S)
+        PFTPuffAddRISE_DISPERSION(builder, self.RISE_DISPERSION)
+        PFTPuffAddRELEASE_DURATION_S(builder, self.RELEASE_DURATION_S)
         PFTPuff = PFTPuffEnd(builder)
         return PFTPuff

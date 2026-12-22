@@ -15,7 +15,10 @@ export declare class PFTPuff implements flatbuffers.IUnpackableObject<PFTPuffT> 
      */
     RELEASE_TIME_S(): number;
     /**
-     * Geodetic latitude of the release place, degrees, WGS 84.
+     * Geodetic latitude of the release place, degrees, WGS 84. The release
+     * place is where the matter came to rest against the air, or joined a
+     * cloud that was there. A rocket's exhaust runs backward when it leaves the
+     * nozzle, and comes to rest behind the place where it was let out.
      */
     LATITUDE_DEG(): number;
     /**
@@ -40,7 +43,8 @@ export declare class PFTPuff implements flatbuffers.IUnpackableObject<PFTPuffT> 
      */
     RELEASED_MASS_KG(): number;
     /**
-     * Half of the puff's length along the path, to the east, m.
+     * Half of the puff's length along the path, to the east, m. Lines of
+     * neighbours may overlap; see the header.
      */
     AXIS_E_M(): number;
     /**
@@ -56,7 +60,8 @@ export declare class PFTPuff implements flatbuffers.IUnpackableObject<PFTPuffT> 
      */
     INITIAL_RADIUS_M(): number;
     /**
-     * Exponent n of the growth law: 3 for LINE, 4 for BALL.
+     * Exponent n of the growth law: 3 for a line that rises by itself, 4 for a
+     * ball and for a line that a ball takes up.
      */
     GROWTH_EXPONENT(): number;
     /**
@@ -90,7 +95,9 @@ export declare class PFTPuff implements flatbuffers.IUnpackableObject<PFTPuffT> 
      */
     EXPANSION_H_M_PER_S(): number;
     /**
-     * Whether the wind of this puff was given. false: the wind and shear below
+     * Whether the wind of this puff was given. false: it was not. Where wind was
+     * given at other heights, the nearest of it is held here, and ASSUMPTIONS
+     * names the heights. Where none was given at all, the wind and shear below
      * are 0 because nothing is known, not because the air is calm.
      */
     WIND_KNOWN(): boolean;
@@ -103,19 +110,22 @@ export declare class PFTPuff implements flatbuffers.IUnpackableObject<PFTPuffT> 
      */
     RISE_WIND_N_M_PER_S(): number;
     /**
-     * Eastward wind after the rise, m/s.
+     * Eastward wind after the rise, m/s: the mean over the heights that the
+     * puff then fills.
      */
     WIND_E_M_PER_S(): number;
     /**
-     * Northward wind after the rise, m/s.
+     * Northward wind after the rise, m/s: the mean over the same heights.
      */
     WIND_N_M_PER_S(): number;
     /**
-     * Change of the eastward wind with height, 1/s.
+     * Change of the eastward wind along the line per metre of height, 1/s. The
+     * ends of a line go with the winds of its neighbours, which keeps the trail
+     * whole.
      */
     SHEAR_E_PER_S(): number;
     /**
-     * Change of the northward wind with height, 1/s.
+     * Change of the northward wind along the line per metre of height, 1/s.
      */
     SHEAR_N_PER_S(): number;
     /**
@@ -124,11 +134,25 @@ export declare class PFTPuff implements flatbuffers.IUnpackableObject<PFTPuffT> 
     LOADS(index: number, obj?: PFTLoad): PFTLoad | null;
     loadsLength(): number;
     /**
-     * Age after which the optical depth across the puff's middle stays under
-     * the record's VISIBLE_OPTICAL_DEPTH, s. Infinite: beyond what the
+     * Age after which the optical depth across the trail at the puff's middle,
+     * overlapping neighbours included, stays under the record's
+     * VISIBLE_OPTICAL_DEPTH, s. Infinite: beyond what the
      * producer looked at. NaN: not worked out.
      */
     VISIBLE_UNTIL_S(): number;
+    /**
+     * Dispersion of the matter along a rising column: its coefficient over the
+     * column's radius and speed. 0: none, as for a ball.
+     */
+    RISE_DISPERSION(): number;
+    /**
+     * Time over which the puff's matter came out, s, with RELEASE_TIME_S in its
+     * middle: for a line, from the source's passing of its tail to its passing
+     * of its head; for a ball, the time it was fed. Before the release is
+     * complete, only the share already released exists; see the header. 0: not
+     * stated.
+     */
+    RELEASE_DURATION_S(): number;
     static startPFTPuff(builder: flatbuffers.Builder): void;
     static addReleaseTimeS(builder: flatbuffers.Builder, RELEASE_TIME_S: number): void;
     static addLatitudeDeg(builder: flatbuffers.Builder, LATITUDE_DEG: number): void;
@@ -160,8 +184,10 @@ export declare class PFTPuff implements flatbuffers.IUnpackableObject<PFTPuffT> 
     static createLoadsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startLoadsVector(builder: flatbuffers.Builder, numElems: number): void;
     static addVisibleUntilS(builder: flatbuffers.Builder, VISIBLE_UNTIL_S: number): void;
+    static addRiseDispersion(builder: flatbuffers.Builder, RISE_DISPERSION: number): void;
+    static addReleaseDurationS(builder: flatbuffers.Builder, RELEASE_DURATION_S: number): void;
     static endPFTPuff(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createPFTPuff(builder: flatbuffers.Builder, RELEASE_TIME_S: number, LATITUDE_DEG: number, LONGITUDE_DEG: number, ALTITUDE_M: number, SHAPE: pftReleaseShape, STAGE_NUMBER: number, RELEASED_MASS_KG: number, AXIS_E_M: number, AXIS_N_M: number, AXIS_U_M: number, INITIAL_RADIUS_M: number, GROWTH_EXPONENT: number, GROWTH_COEFFICIENT: number, STABILITY_PER_S: number, RISE_END_S: number, ENTRAINMENT: number, DIFFUSIVITY_H_M2_PER_S: number, DIFFUSIVITY_V_M2_PER_S: number, EXPANSION_H_M_PER_S: number, WIND_KNOWN: boolean, RISE_WIND_E_M_PER_S: number, RISE_WIND_N_M_PER_S: number, WIND_E_M_PER_S: number, WIND_N_M_PER_S: number, SHEAR_E_PER_S: number, SHEAR_N_PER_S: number, LOADSOffset: flatbuffers.Offset, VISIBLE_UNTIL_S: number): flatbuffers.Offset;
+    static createPFTPuff(builder: flatbuffers.Builder, RELEASE_TIME_S: number, LATITUDE_DEG: number, LONGITUDE_DEG: number, ALTITUDE_M: number, SHAPE: pftReleaseShape, STAGE_NUMBER: number, RELEASED_MASS_KG: number, AXIS_E_M: number, AXIS_N_M: number, AXIS_U_M: number, INITIAL_RADIUS_M: number, GROWTH_EXPONENT: number, GROWTH_COEFFICIENT: number, STABILITY_PER_S: number, RISE_END_S: number, ENTRAINMENT: number, DIFFUSIVITY_H_M2_PER_S: number, DIFFUSIVITY_V_M2_PER_S: number, EXPANSION_H_M_PER_S: number, WIND_KNOWN: boolean, RISE_WIND_E_M_PER_S: number, RISE_WIND_N_M_PER_S: number, WIND_E_M_PER_S: number, WIND_N_M_PER_S: number, SHEAR_E_PER_S: number, SHEAR_N_PER_S: number, LOADSOffset: flatbuffers.Offset, VISIBLE_UNTIL_S: number, RISE_DISPERSION: number, RELEASE_DURATION_S: number): flatbuffers.Offset;
     unpack(): PFTPuffT;
     unpackTo(_o: PFTPuffT): void;
 }
@@ -194,7 +220,9 @@ export declare class PFTPuffT implements flatbuffers.IGeneratedObject {
     SHEAR_N_PER_S: number;
     LOADS: (PFTLoadT)[];
     VISIBLE_UNTIL_S: number;
-    constructor(RELEASE_TIME_S?: number, LATITUDE_DEG?: number, LONGITUDE_DEG?: number, ALTITUDE_M?: number, SHAPE?: pftReleaseShape, STAGE_NUMBER?: number, RELEASED_MASS_KG?: number, AXIS_E_M?: number, AXIS_N_M?: number, AXIS_U_M?: number, INITIAL_RADIUS_M?: number, GROWTH_EXPONENT?: number, GROWTH_COEFFICIENT?: number, STABILITY_PER_S?: number, RISE_END_S?: number, ENTRAINMENT?: number, DIFFUSIVITY_H_M2_PER_S?: number, DIFFUSIVITY_V_M2_PER_S?: number, EXPANSION_H_M_PER_S?: number, WIND_KNOWN?: boolean, RISE_WIND_E_M_PER_S?: number, RISE_WIND_N_M_PER_S?: number, WIND_E_M_PER_S?: number, WIND_N_M_PER_S?: number, SHEAR_E_PER_S?: number, SHEAR_N_PER_S?: number, LOADS?: (PFTLoadT)[], VISIBLE_UNTIL_S?: number);
+    RISE_DISPERSION: number;
+    RELEASE_DURATION_S: number;
+    constructor(RELEASE_TIME_S?: number, LATITUDE_DEG?: number, LONGITUDE_DEG?: number, ALTITUDE_M?: number, SHAPE?: pftReleaseShape, STAGE_NUMBER?: number, RELEASED_MASS_KG?: number, AXIS_E_M?: number, AXIS_N_M?: number, AXIS_U_M?: number, INITIAL_RADIUS_M?: number, GROWTH_EXPONENT?: number, GROWTH_COEFFICIENT?: number, STABILITY_PER_S?: number, RISE_END_S?: number, ENTRAINMENT?: number, DIFFUSIVITY_H_M2_PER_S?: number, DIFFUSIVITY_V_M2_PER_S?: number, EXPANSION_H_M_PER_S?: number, WIND_KNOWN?: boolean, RISE_WIND_E_M_PER_S?: number, RISE_WIND_N_M_PER_S?: number, WIND_E_M_PER_S?: number, WIND_N_M_PER_S?: number, SHEAR_E_PER_S?: number, SHEAR_N_PER_S?: number, LOADS?: (PFTLoadT)[], VISIBLE_UNTIL_S?: number, RISE_DISPERSION?: number, RELEASE_DURATION_S?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=PFTPuff.d.ts.map
