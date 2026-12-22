@@ -82,6 +82,10 @@ enum oxcOutcome:
     /// A burn would be resolved, but SPACE_WEATHER does not show whether a
     /// geomagnetic storm disturbed the arc.
     oxcOutcome_BURN_SPACE_WEATHER_UNKNOWN = 6
+    /// A burn would be resolved, but over an earlier arc of the same object
+    /// (EARLIER_ARC) the unchanged orbit missed by more than the stated errors
+    /// allow, so they are too small to claim a burn for it.
+    oxcOutcome_BURN_ERRORS_TOO_SMALL = 7
 
 /// Whether a geomagnetic storm disturbed an arc. Append new values only.
 enum oxcStormState:
@@ -164,6 +168,8 @@ class OXCStartFit
 class OXCStorm
 
 class OXCSpaceWeather
+
+class OXCEarlierArc
 
 class OXCComparison
 
@@ -793,6 +799,60 @@ def OXCSpaceWeatherCreateUNKNOWNDAYSVector(b_:flatbuffers.builder, v_:[flatbuffe
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)
 
+/// How the unchanged orbit did over an earlier arc of the same object, under
+/// the same stated errors: a test of those errors on the object itself.
+class OXCEarlierArc : flatbuffers.handle
+    /// First and last observation of the earlier arc, UTC.
+    def START() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    def STOP() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// Upper tails of the earlier arc: its start set's own fit (NaN when unknown),
+    /// and the unchanged orbit's fit and holdout.
+    def START_FIT_TAIL() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    def FIT_TAIL() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    def HOLDOUT_TAIL() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+    /// None of the three is below MINIMUM_FIT_TAIL.
+    def PASSED() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 14, 0))
+    /// The finding in plain words, to show with the outcome.
+    def STATEMENT() -> string:
+        return flatbuffers.field_string(buf_, pos_, 16)
+
+def GetRootAsOXCEarlierArc(buf:string): return OXCEarlierArc { buf, flatbuffers.indirect(buf, 0) }
+
+struct OXCEarlierArcBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(7)
+        return this
+    def add_START(START:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, START)
+        return this
+    def add_STOP(STOP:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, STOP)
+        return this
+    def add_START_FIT_TAIL(START_FIT_TAIL:float):
+        b_.PrependFloat64Slot(2, START_FIT_TAIL, nan)
+        return this
+    def add_FIT_TAIL(FIT_TAIL:float):
+        b_.PrependFloat64Slot(3, FIT_TAIL, nan)
+        return this
+    def add_HOLDOUT_TAIL(HOLDOUT_TAIL:float):
+        b_.PrependFloat64Slot(4, HOLDOUT_TAIL, nan)
+        return this
+    def add_PASSED(PASSED:bool):
+        b_.PrependBoolSlot(5, PASSED, 0)
+        return this
+    def add_STATEMENT(STATEMENT:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, STATEMENT)
+        return this
+    def end():
+        return b_.EndObject()
+
 /// The comparison of a set of explanations.
 class OXCComparison : flatbuffers.handle
     def RUN_STATUS() -> oxcRunStatus:
@@ -902,13 +962,18 @@ class OXCComparison : flatbuffers.handle
     def SPACE_WEATHER() -> OXCSpaceWeather?:
         let o = flatbuffers.field_table(buf_, pos_, 62)
         return if o: OXCSpaceWeather { buf_, o } else: nil
+    /// Absent when no earlier arc was given: the stated errors are then untested
+    /// on this object.
+    def EARLIER_ARC() -> OXCEarlierArc?:
+        let o = flatbuffers.field_table(buf_, pos_, 64)
+        return if o: OXCEarlierArc { buf_, o } else: nil
 
 def GetRootAsOXCComparison(buf:string): return OXCComparison { buf, flatbuffers.indirect(buf, 0) }
 
 struct OXCComparisonBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(30)
+        b_.StartObject(31)
         return this
     def add_RUN_STATUS(RUN_STATUS:oxcRunStatus):
         b_.PrependUint8Slot(0, RUN_STATUS, 0)
@@ -999,6 +1064,9 @@ struct OXCComparisonBuilder:
         return this
     def add_SPACE_WEATHER(SPACE_WEATHER:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(29, SPACE_WEATHER)
+        return this
+    def add_EARLIER_ARC(EARLIER_ARC:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(30, EARLIER_ARC)
         return this
     def end():
         return b_.EndObject()

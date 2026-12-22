@@ -23,6 +23,10 @@ class oxcOutcome
     /// A burn would be resolved, but SPACE_WEATHER does not show whether a
     /// geomagnetic storm disturbed the arc.
     const BURN_SPACE_WEATHER_UNKNOWN = 6;
+    /// A burn would be resolved, but over an earlier arc of the same object
+    /// (EARLIER_ARC) the unchanged orbit missed by more than the stated errors
+    /// allow, so they are too small to claim a burn for it.
+    const BURN_ERRORS_TOO_SMALL = 7;
 
     private static $names = array(
         oxcOutcome::UNSPECIFIED=>"UNSPECIFIED",
@@ -32,6 +36,7 @@ class oxcOutcome
         oxcOutcome::POOR_START_SET=>"POOR_START_SET",
         oxcOutcome::BURN_OR_STORM_DRAG=>"BURN_OR_STORM_DRAG",
         oxcOutcome::BURN_SPACE_WEATHER_UNKNOWN=>"BURN_SPACE_WEATHER_UNKNOWN",
+        oxcOutcome::BURN_ERRORS_TOO_SMALL=>"BURN_ERRORS_TOO_SMALL",
     );
 
     public static function Name($e)

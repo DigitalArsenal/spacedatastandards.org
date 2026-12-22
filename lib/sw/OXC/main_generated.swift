@@ -106,8 +106,12 @@ public enum oxcOutcome: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable 
   ///  A burn would be resolved, but SPACE_WEATHER does not show whether a
   ///  geomagnetic storm disturbed the arc.
   case burnSpaceWeatherUnknown = 6
+  ///  A burn would be resolved, but over an earlier arc of the same object
+  ///  (EARLIER_ARC) the unchanged orbit missed by more than the stated errors
+  ///  allow, so they are too small to claim a burn for it.
+  case burnErrorsTooSmall = 7
 
-  public static var max: oxcOutcome { return .burnSpaceWeatherUnknown }
+  public static var max: oxcOutcome { return .burnErrorsTooSmall }
   public static var min: oxcOutcome { return .unspecified }
 }
 
@@ -1041,6 +1045,88 @@ public struct OXCSpaceWeather: FlatBufferVerifiableTable, FlatbuffersVectorIniti
   }
 }
 
+///  How the unchanged orbit did over an earlier arc of the same object, under
+///  the same stated errors: a test of those errors on the object itself.
+public struct OXCEarlierArc: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$OXC" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: OXCEarlierArc.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let START: VOffset = 4
+    static let STOP: VOffset = 6
+    static let START_FIT_TAIL: VOffset = 8
+    static let FIT_TAIL: VOffset = 10
+    static let HOLDOUT_TAIL: VOffset = 12
+    static let PASSED: VOffset = 14
+    static let STATEMENT: VOffset = 16
+  }
+
+  ///  First and last observation of the earlier arc, UTC.
+  public var START: String? { let o = _accessor.offset(VT.START); return o == 0 ? nil : _accessor.string(at: o) }
+  public var STARTSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.START) }
+  public var STOP: String? { let o = _accessor.offset(VT.STOP); return o == 0 ? nil : _accessor.string(at: o) }
+  public var STOPSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.STOP) }
+  ///  Upper tails of the earlier arc: its start set's own fit (NaN when unknown),
+  ///  and the unchanged orbit's fit and holdout.
+  public var START_FIT_TAIL: Double { let o = _accessor.offset(VT.START_FIT_TAIL); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var FIT_TAIL: Double { let o = _accessor.offset(VT.FIT_TAIL); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var HOLDOUT_TAIL: Double { let o = _accessor.offset(VT.HOLDOUT_TAIL); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  None of the three is below MINIMUM_FIT_TAIL.
+  public var PASSED: Bool { let o = _accessor.offset(VT.PASSED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  The finding in plain words, to show with the outcome.
+  public var STATEMENT: String? { let o = _accessor.offset(VT.STATEMENT); return o == 0 ? nil : _accessor.string(at: o) }
+  public var STATEMENTSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.STATEMENT) }
+  public static func startOXCEarlierArc(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
+  public static func add(START: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: START, at: VT.START) }
+  public static func add(STOP: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: STOP, at: VT.STOP) }
+  public static func add(START_FIT_TAIL: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: START_FIT_TAIL, def: .nan, at: VT.START_FIT_TAIL) }
+  public static func add(FIT_TAIL: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FIT_TAIL, def: .nan, at: VT.FIT_TAIL) }
+  public static func add(HOLDOUT_TAIL: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HOLDOUT_TAIL, def: .nan, at: VT.HOLDOUT_TAIL) }
+  public static func add(PASSED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PASSED, def: false,
+   at: VT.PASSED) }
+  public static func add(STATEMENT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: STATEMENT, at: VT.STATEMENT) }
+  public static func endOXCEarlierArc(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createOXCEarlierArc(
+    _ fbb: inout FlatBufferBuilder,
+    STARTOffset START: Offset = Offset(),
+    STOPOffset STOP: Offset = Offset(),
+    START_FIT_TAIL: Double = .nan,
+    FIT_TAIL: Double = .nan,
+    HOLDOUT_TAIL: Double = .nan,
+    PASSED: Bool = false,
+    STATEMENTOffset STATEMENT: Offset = Offset()
+  ) -> Offset {
+    let __start = OXCEarlierArc.startOXCEarlierArc(&fbb)
+    OXCEarlierArc.add(START: START, &fbb)
+    OXCEarlierArc.add(STOP: STOP, &fbb)
+    OXCEarlierArc.add(START_FIT_TAIL: START_FIT_TAIL, &fbb)
+    OXCEarlierArc.add(FIT_TAIL: FIT_TAIL, &fbb)
+    OXCEarlierArc.add(HOLDOUT_TAIL: HOLDOUT_TAIL, &fbb)
+    OXCEarlierArc.add(PASSED: PASSED, &fbb)
+    OXCEarlierArc.add(STATEMENT: STATEMENT, &fbb)
+    return OXCEarlierArc.endOXCEarlierArc(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.START, fieldName: "START", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.STOP, fieldName: "STOP", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.START_FIT_TAIL, fieldName: "START_FIT_TAIL", required: false, type: Double.self)
+    try _v.visit(field: VT.FIT_TAIL, fieldName: "FIT_TAIL", required: false, type: Double.self)
+    try _v.visit(field: VT.HOLDOUT_TAIL, fieldName: "HOLDOUT_TAIL", required: false, type: Double.self)
+    try _v.visit(field: VT.PASSED, fieldName: "PASSED", required: false, type: Bool.self)
+    try _v.visit(field: VT.STATEMENT, fieldName: "STATEMENT", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
 ///  The comparison of a set of explanations.
 public struct OXCComparison: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -1084,6 +1170,7 @@ public struct OXCComparison: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     static let NOT_COMPARED: VOffset = 58
     static let START_FIT: VOffset = 60
     static let SPACE_WEATHER: VOffset = 62
+    static let EARLIER_ARC: VOffset = 64
   }
 
   public var RUN_STATUS: oxcRunStatus { let o = _accessor.offset(VT.RUN_STATUS); return o == 0 ? .unspecified : oxcRunStatus(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .unspecified }
@@ -1151,7 +1238,10 @@ public struct OXCComparison: FlatBufferVerifiableTable, FlatbuffersVectorInitial
   public var START_FIT: OXCStartFit? { let o = _accessor.offset(VT.START_FIT); return o == 0 ? nil : OXCStartFit(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
   ///  Absent when the predictions were supplied.
   public var SPACE_WEATHER: OXCSpaceWeather? { let o = _accessor.offset(VT.SPACE_WEATHER); return o == 0 ? nil : OXCSpaceWeather(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startOXCComparison(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 30) }
+  ///  Absent when no earlier arc was given: the stated errors are then untested
+  ///  on this object.
+  public var EARLIER_ARC: OXCEarlierArc? { let o = _accessor.offset(VT.EARLIER_ARC); return o == 0 ? nil : OXCEarlierArc(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startOXCComparison(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 31) }
   public static func add(RUN_STATUS: oxcRunStatus, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RUN_STATUS.rawValue, def: 0, at: VT.RUN_STATUS) }
   public static func add(OUTCOME: oxcOutcome, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OUTCOME.rawValue, def: 0, at: VT.OUTCOME) }
   public static func add(SELECTED_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SELECTED_ID, at: VT.SELECTED_ID) }
@@ -1182,6 +1272,7 @@ public struct OXCComparison: FlatBufferVerifiableTable, FlatbuffersVectorInitial
   public static func addVectorOf(NOT_COMPARED: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NOT_COMPARED, at: VT.NOT_COMPARED) }
   public static func add(START_FIT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: START_FIT, at: VT.START_FIT) }
   public static func add(SPACE_WEATHER: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SPACE_WEATHER, at: VT.SPACE_WEATHER) }
+  public static func add(EARLIER_ARC: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EARLIER_ARC, at: VT.EARLIER_ARC) }
   public static func endOXCComparison(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createOXCComparison(
     _ fbb: inout FlatBufferBuilder,
@@ -1214,7 +1305,8 @@ public struct OXCComparison: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     FLY_NEXTVectorOffset FLY_NEXT: Offset = Offset(),
     NOT_COMPAREDVectorOffset NOT_COMPARED: Offset = Offset(),
     START_FITOffset START_FIT: Offset = Offset(),
-    SPACE_WEATHEROffset SPACE_WEATHER: Offset = Offset()
+    SPACE_WEATHEROffset SPACE_WEATHER: Offset = Offset(),
+    EARLIER_ARCOffset EARLIER_ARC: Offset = Offset()
   ) -> Offset {
     let __start = OXCComparison.startOXCComparison(&fbb)
     OXCComparison.add(RUN_STATUS: RUN_STATUS, &fbb)
@@ -1247,6 +1339,7 @@ public struct OXCComparison: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     OXCComparison.addVectorOf(NOT_COMPARED: NOT_COMPARED, &fbb)
     OXCComparison.add(START_FIT: START_FIT, &fbb)
     OXCComparison.add(SPACE_WEATHER: SPACE_WEATHER, &fbb)
+    OXCComparison.add(EARLIER_ARC: EARLIER_ARC, &fbb)
     return OXCComparison.endOXCComparison(&fbb, start: __start)
   }
 
@@ -1282,6 +1375,7 @@ public struct OXCComparison: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     try _v.visit(field: VT.NOT_COMPARED, fieldName: "NOT_COMPARED", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
     try _v.visit(field: VT.START_FIT, fieldName: "START_FIT", required: false, type: ForwardOffset<OXCStartFit>.self)
     try _v.visit(field: VT.SPACE_WEATHER, fieldName: "SPACE_WEATHER", required: false, type: ForwardOffset<OXCSpaceWeather>.self)
+    try _v.visit(field: VT.EARLIER_ARC, fieldName: "EARLIER_ARC", required: false, type: ForwardOffset<OXCEarlierArc>.self)
     _v.finish()
   }
 }

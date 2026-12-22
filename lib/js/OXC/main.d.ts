@@ -16,6 +16,7 @@ export * from './OXCDrawMargin.js';
 export * from './OXCDrawRequest.js';
 export * from './OXCDrawScore.js';
 export * from './OXCDrawTerm.js';
+export * from './OXCEarlierArc.js';
 export * from './OXCErrorModel.js';
 export * from './oxcErrorModelKind.js';
 export * from './OXCExplanationScore.js';

@@ -1,4 +1,4 @@
-// Hash: 9c9b9773e0966a59908e8a8e389809550eb1bd780d7c818731c071102af55d2c
+// Hash: ab1810c50d0eb940f2b9daf0238f45b4fb909d88f2c7bde9849b427e217bf09a
 // Version: 1.375.1
 // -----------------------------------END_HEADER
 include "../RFM/main.fbs";
@@ -85,7 +85,11 @@ enum oxcOutcome : ubyte {
   BURN_OR_STORM_DRAG,
   /// A burn would be resolved, but SPACE_WEATHER does not show whether a
   /// geomagnetic storm disturbed the arc.
-  BURN_SPACE_WEATHER_UNKNOWN
+  BURN_SPACE_WEATHER_UNKNOWN,
+  /// A burn would be resolved, but over an earlier arc of the same object
+  /// (EARLIER_ARC) the unchanged orbit missed by more than the stated errors
+  /// allow, so they are too small to claim a burn for it.
+  BURN_ERRORS_TOO_SMALL
 }
 
 /// Whether a geomagnetic storm disturbed an arc. Append new values only.
@@ -349,6 +353,23 @@ table OXCSpaceWeather {
   STATEMENT: string;
 }
 
+/// How the unchanged orbit did over an earlier arc of the same object, under
+/// the same stated errors: a test of those errors on the object itself.
+table OXCEarlierArc {
+  /// First and last observation of the earlier arc, UTC.
+  START: string;
+  STOP: string;
+  /// Upper tails of the earlier arc: its start set's own fit (NaN when unknown),
+  /// and the unchanged orbit's fit and holdout.
+  START_FIT_TAIL: double = nan;
+  FIT_TAIL: double = nan;
+  HOLDOUT_TAIL: double = nan;
+  /// None of the three is below MINIMUM_FIT_TAIL.
+  PASSED: bool = false;
+  /// The finding in plain words, to show with the outcome.
+  STATEMENT: string;
+}
+
 /// The comparison of a set of explanations.
 table OXCComparison {
   RUN_STATUS: oxcRunStatus = UNSPECIFIED;
@@ -407,6 +428,9 @@ table OXCComparison {
   START_FIT: OXCStartFit;
   /// Absent when the predictions were supplied.
   SPACE_WEATHER: OXCSpaceWeather;
+  /// Absent when no earlier arc was given: the stated errors are then untested
+  /// on this object.
+  EARLIER_ARC: OXCEarlierArc;
 }
 
 /// Covariance of whole arcs, for observations whose errors are correlated

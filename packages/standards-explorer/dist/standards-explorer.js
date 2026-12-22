@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.376.0+1797941817282",
+  version: "1.376.0+1797948245386",
   STANDARDS: {
     ABA: {
       IDL: `// Hash: 9d633afa99738792ffe6908aa6d8bce866f664c47c1e54e00cff64d65d4073aa
@@ -25950,7 +25950,7 @@ file_identifier "$ORD";`,
       ]
     },
     OXC: {
-      IDL: `// Hash: 9c9b9773e0966a59908e8a8e389809550eb1bd780d7c818731c071102af55d2c
+      IDL: `// Hash: ab1810c50d0eb940f2b9daf0238f45b4fb909d88f2c7bde9849b427e217bf09a
 // Version: 1.375.1
 // -----------------------------------END_HEADER
 include "../RFM/main.fbs";
@@ -26037,7 +26037,11 @@ enum oxcOutcome : ubyte {
   BURN_OR_STORM_DRAG,
   /// A burn would be resolved, but SPACE_WEATHER does not show whether a
   /// geomagnetic storm disturbed the arc.
-  BURN_SPACE_WEATHER_UNKNOWN
+  BURN_SPACE_WEATHER_UNKNOWN,
+  /// A burn would be resolved, but over an earlier arc of the same object
+  /// (EARLIER_ARC) the unchanged orbit missed by more than the stated errors
+  /// allow, so they are too small to claim a burn for it.
+  BURN_ERRORS_TOO_SMALL
 }
 
 /// Whether a geomagnetic storm disturbed an arc. Append new values only.
@@ -26301,6 +26305,23 @@ table OXCSpaceWeather {
   STATEMENT: string;
 }
 
+/// How the unchanged orbit did over an earlier arc of the same object, under
+/// the same stated errors: a test of those errors on the object itself.
+table OXCEarlierArc {
+  /// First and last observation of the earlier arc, UTC.
+  START: string;
+  STOP: string;
+  /// Upper tails of the earlier arc: its start set's own fit (NaN when unknown),
+  /// and the unchanged orbit's fit and holdout.
+  START_FIT_TAIL: double = nan;
+  FIT_TAIL: double = nan;
+  HOLDOUT_TAIL: double = nan;
+  /// None of the three is below MINIMUM_FIT_TAIL.
+  PASSED: bool = false;
+  /// The finding in plain words, to show with the outcome.
+  STATEMENT: string;
+}
+
 /// The comparison of a set of explanations.
 table OXCComparison {
   RUN_STATUS: oxcRunStatus = UNSPECIFIED;
@@ -26359,6 +26380,9 @@ table OXCComparison {
   START_FIT: OXCStartFit;
   /// Absent when the predictions were supplied.
   SPACE_WEATHER: OXCSpaceWeather;
+  /// Absent when no earlier arc was given: the stated errors are then untested
+  /// on this object.
+  EARLIER_ARC: OXCEarlierArc;
 }
 
 /// Covariance of whole arcs, for observations whose errors are correlated
@@ -225468,7 +225492,8 @@ turned into a number.`
             "NO_SUPPORTED_HYPOTHESIS",
             "POOR_START_SET",
             "BURN_OR_STORM_DRAG",
-            "BURN_SPACE_WEATHER_UNKNOWN"
+            "BURN_SPACE_WEATHER_UNKNOWN",
+            "BURN_ERRORS_TOO_SMALL"
           ]
         },
         oxcStormState: {
@@ -226399,6 +226424,38 @@ turned into a number.`
           },
           additionalProperties: false
         },
+        OXCEarlierArc: {
+          type: "object",
+          description: "How the unchanged orbit did over an earlier arc of the same object, under\nthe same stated errors: a test of those errors on the object itself.",
+          properties: {
+            START: {
+              type: "string",
+              description: "First and last observation of the earlier arc, UTC."
+            },
+            STOP: {
+              type: "string"
+            },
+            START_FIT_TAIL: {
+              type: "number",
+              description: "Upper tails of the earlier arc: its start set's own fit (NaN when unknown),\nand the unchanged orbit's fit and holdout."
+            },
+            FIT_TAIL: {
+              type: "number"
+            },
+            HOLDOUT_TAIL: {
+              type: "number"
+            },
+            PASSED: {
+              type: "boolean",
+              description: "None of the three is below MINIMUM_FIT_TAIL."
+            },
+            STATEMENT: {
+              type: "string",
+              description: "The finding in plain words, to show with the outcome."
+            }
+          },
+          additionalProperties: false
+        },
         OXCComparison: {
           type: "object",
           description: "The comparison of a set of explanations.",
@@ -226536,6 +226593,10 @@ turned into a number.`
             SPACE_WEATHER: {
               $ref: "#/definitions/OXCSpaceWeather",
               description: "Absent when the predictions were supplied."
+            },
+            EARLIER_ARC: {
+              $ref: "#/definitions/OXCEarlierArc",
+              description: "Absent when no earlier arc was given: the stated errors are then untested\non this object."
             }
           },
           additionalProperties: false
@@ -265482,7 +265543,8 @@ empty = the provider's native frame.`
             "NO_SUPPORTED_HYPOTHESIS",
             "POOR_START_SET",
             "BURN_OR_STORM_DRAG",
-            "BURN_SPACE_WEATHER_UNKNOWN"
+            "BURN_SPACE_WEATHER_UNKNOWN",
+            "BURN_ERRORS_TOO_SMALL"
           ]
         },
         oxcStormState: {
@@ -333520,6 +333582,38 @@ turned into a number.`
           },
           additionalProperties: false
         },
+        OXCEarlierArc: {
+          type: "object",
+          description: "How the unchanged orbit did over an earlier arc of the same object, under\nthe same stated errors: a test of those errors on the object itself.",
+          properties: {
+            START: {
+              type: "string",
+              description: "First and last observation of the earlier arc, UTC."
+            },
+            STOP: {
+              type: "string"
+            },
+            START_FIT_TAIL: {
+              type: "number",
+              description: "Upper tails of the earlier arc: its start set's own fit (NaN when unknown),\nand the unchanged orbit's fit and holdout."
+            },
+            FIT_TAIL: {
+              type: "number"
+            },
+            HOLDOUT_TAIL: {
+              type: "number"
+            },
+            PASSED: {
+              type: "boolean",
+              description: "None of the three is below MINIMUM_FIT_TAIL."
+            },
+            STATEMENT: {
+              type: "string",
+              description: "The finding in plain words, to show with the outcome."
+            }
+          },
+          additionalProperties: false
+        },
         OXCComparison: {
           type: "object",
           description: "The comparison of a set of explanations.",
@@ -333657,6 +333751,10 @@ turned into a number.`
             SPACE_WEATHER: {
               $ref: "#/definitions/OXCSpaceWeather",
               description: "Absent when the predictions were supplied."
+            },
+            EARLIER_ARC: {
+              $ref: "#/definitions/OXCEarlierArc",
+              description: "Absent when no earlier arc was given: the stated errors are then untested\non this object."
             }
           },
           additionalProperties: false
@@ -889740,7 +889838,8 @@ turned into a number.`,
             "NO_SUPPORTED_HYPOTHESIS",
             "POOR_START_SET",
             "BURN_OR_STORM_DRAG",
-            "BURN_SPACE_WEATHER_UNKNOWN"
+            "BURN_SPACE_WEATHER_UNKNOWN",
+            "BURN_ERRORS_TOO_SMALL"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "ubyte",
@@ -889772,6 +889871,10 @@ turned into a number.`,
             BURN_SPACE_WEATHER_UNKNOWN: {
               value: 6,
               description: "A burn would be resolved, but SPACE_WEATHER does not show whether a geomagnetic storm disturbed the arc."
+            },
+            BURN_ERRORS_TOO_SMALL: {
+              value: 7,
+              description: "A burn would be resolved, but over an earlier arc of the same object (EARLIER_ARC) the unchanged orbit missed by more than the stated errors allow, so they are too small to claim a burn for it."
             }
           }
         },
@@ -891859,6 +891962,49 @@ turned into a number.`,
           },
           additionalProperties: false
         },
+        OXCEarlierArc: {
+          type: "object",
+          description: "How the unchanged orbit did over an earlier arc of the same object, under\nthe same stated errors: a test of those errors on the object itself.",
+          properties: {
+            START: {
+              type: "string",
+              description: "First and last observation of the earlier arc, UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            STOP: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            START_FIT_TAIL: {
+              type: "number",
+              description: "Upper tails of the earlier arc: its start set's own fit (NaN when unknown),\nand the unchanged orbit's fit and holdout.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            FIT_TAIL: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            HOLDOUT_TAIL: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            PASSED: {
+              type: "boolean",
+              description: "None of the three is below MINIMUM_FIT_TAIL.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            STATEMENT: {
+              type: "string",
+              description: "The finding in plain words, to show with the outcome.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         OXCComparison: {
           type: "object",
           description: "The comparison of a set of explanations.",
@@ -891918,6 +892064,10 @@ turned into a number.`,
                 BURN_SPACE_WEATHER_UNKNOWN: {
                   value: 6,
                   description: "A burn would be resolved, but SPACE_WEATHER does not show whether a geomagnetic storm disturbed the arc."
+                },
+                BURN_ERRORS_TOO_SMALL: {
+                  value: 7,
+                  description: "A burn would be resolved, but over an earlier arc of the same object (EARLIER_ARC) the unchanged orbit missed by more than the stated errors allow, so they are too small to claim a burn for it."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -892082,6 +892232,11 @@ turned into a number.`,
               $ref: "#/definitions/OXCSpaceWeather",
               description: "Absent when the predictions were supplied.",
               "x-flatbuffer-type": "OXCSpaceWeather"
+            },
+            EARLIER_ARC: {
+              $ref: "#/definitions/OXCEarlierArc",
+              description: "Absent when no earlier arc was given: the stated errors are then untested\non this object.",
+              "x-flatbuffer-type": "OXCEarlierArc"
             }
           },
           additionalProperties: false
@@ -1004971,7 +1005126,8 @@ empty = the provider's native frame.`,
             "NO_SUPPORTED_HYPOTHESIS",
             "POOR_START_SET",
             "BURN_OR_STORM_DRAG",
-            "BURN_SPACE_WEATHER_UNKNOWN"
+            "BURN_SPACE_WEATHER_UNKNOWN",
+            "BURN_ERRORS_TOO_SMALL"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "ubyte",
@@ -1005003,6 +1005159,10 @@ empty = the provider's native frame.`,
             BURN_SPACE_WEATHER_UNKNOWN: {
               value: 6,
               description: "A burn would be resolved, but SPACE_WEATHER does not show whether a geomagnetic storm disturbed the arc."
+            },
+            BURN_ERRORS_TOO_SMALL: {
+              value: 7,
+              description: "A burn would be resolved, but over an earlier arc of the same object (EARLIER_ARC) the unchanged orbit missed by more than the stated errors allow, so they are too small to claim a burn for it."
             }
           }
         },
@@ -1124737,6 +1124897,49 @@ turned into a number.`,
           },
           additionalProperties: false
         },
+        OXCEarlierArc: {
+          type: "object",
+          description: "How the unchanged orbit did over an earlier arc of the same object, under\nthe same stated errors: a test of those errors on the object itself.",
+          properties: {
+            START: {
+              type: "string",
+              description: "First and last observation of the earlier arc, UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            STOP: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            START_FIT_TAIL: {
+              type: "number",
+              description: "Upper tails of the earlier arc: its start set's own fit (NaN when unknown),\nand the unchanged orbit's fit and holdout.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            FIT_TAIL: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            HOLDOUT_TAIL: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            PASSED: {
+              type: "boolean",
+              description: "None of the three is below MINIMUM_FIT_TAIL.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            STATEMENT: {
+              type: "string",
+              description: "The finding in plain words, to show with the outcome.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
         OXCComparison: {
           type: "object",
           description: "The comparison of a set of explanations.",
@@ -1124796,6 +1124999,10 @@ turned into a number.`,
                 BURN_SPACE_WEATHER_UNKNOWN: {
                   value: 6,
                   description: "A burn would be resolved, but SPACE_WEATHER does not show whether a geomagnetic storm disturbed the arc."
+                },
+                BURN_ERRORS_TOO_SMALL: {
+                  value: 7,
+                  description: "A burn would be resolved, but over an earlier arc of the same object (EARLIER_ARC) the unchanged orbit missed by more than the stated errors allow, so they are too small to claim a burn for it."
                 }
               },
               "x-flatbuffer-default": "UNSPECIFIED"
@@ -1124960,6 +1125167,11 @@ turned into a number.`,
               $ref: "#/definitions/OXCSpaceWeather",
               description: "Absent when the predictions were supplied.",
               "x-flatbuffer-type": "OXCSpaceWeather"
+            },
+            EARLIER_ARC: {
+              $ref: "#/definitions/OXCEarlierArc",
+              description: "Absent when no earlier arc was given: the stated errors are then untested\non this object.",
+              "x-flatbuffer-type": "OXCEarlierArc"
             }
           },
           additionalProperties: false

@@ -666,8 +666,29 @@ func (rcv *OXCComparison) SpaceWeather(obj *OXCSpaceWeather) *OXCSpaceWeather {
 }
 
 /// Absent when the predictions were supplied.
+/// Absent when no earlier arc was given: the stated errors are then untested
+/// on this object.
+func (rcv *OXCComparison) EARLIER_ARC(obj *OXCEarlierArc) *OXCEarlierArc {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(64))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(OXCEarlierArc)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *OXCComparison) EarlierArc(obj *OXCEarlierArc) *OXCEarlierArc {
+	return rcv.EARLIER_ARC(obj)
+}
+
+/// Absent when no earlier arc was given: the stated errors are then untested
+/// on this object.
 func OXCComparisonStart(builder *flatbuffers.Builder) {
-	builder.StartObject(30)
+	builder.StartObject(31)
 }
 func OXCComparisonAddRUN_STATUS(builder *flatbuffers.Builder, RUN_STATUS oxcRunStatus) {
 	builder.PrependByteSlot(0, byte(RUN_STATUS), 0)
@@ -896,6 +917,12 @@ func OXCComparisonAddSPACE_WEATHER(builder *flatbuffers.Builder, SPACE_WEATHER f
 }
 func OXCComparisonAddSpaceWeather(builder *flatbuffers.Builder, SPACE_WEATHER flatbuffers.UOffsetT) {
 	OXCComparisonAddSPACE_WEATHER(builder, SPACE_WEATHER)
+}
+func OXCComparisonAddEARLIER_ARC(builder *flatbuffers.Builder, EARLIER_ARC flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(30, flatbuffers.UOffsetT(EARLIER_ARC), 0)
+}
+func OXCComparisonAddEarlierArc(builder *flatbuffers.Builder, EARLIER_ARC flatbuffers.UOffsetT) {
+	OXCComparisonAddEARLIER_ARC(builder, EARLIER_ARC)
 }
 func OXCComparisonEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -43,6 +43,9 @@ struct OXCStormBuilder;
 struct OXCSpaceWeather;
 struct OXCSpaceWeatherBuilder;
 
+struct OXCEarlierArc;
+struct OXCEarlierArcBuilder;
+
 struct OXCComparison;
 struct OXCComparisonBuilder;
 
@@ -216,11 +219,15 @@ enum oxcOutcome : uint8_t {
   /// A burn would be resolved, but SPACE_WEATHER does not show whether a
   /// geomagnetic storm disturbed the arc.
   oxcOutcome_BURN_SPACE_WEATHER_UNKNOWN = 6,
+  /// A burn would be resolved, but over an earlier arc of the same object
+  /// (EARLIER_ARC) the unchanged orbit missed by more than the stated errors
+  /// allow, so they are too small to claim a burn for it.
+  oxcOutcome_BURN_ERRORS_TOO_SMALL = 7,
   oxcOutcome_MIN = oxcOutcome_UNSPECIFIED,
-  oxcOutcome_MAX = oxcOutcome_BURN_SPACE_WEATHER_UNKNOWN
+  oxcOutcome_MAX = oxcOutcome_BURN_ERRORS_TOO_SMALL
 };
 
-inline const oxcOutcome (&EnumValuesoxcOutcome())[7] {
+inline const oxcOutcome (&EnumValuesoxcOutcome())[8] {
   static const oxcOutcome values[] = {
     oxcOutcome_UNSPECIFIED,
     oxcOutcome_RESOLVED_WITHIN_MODEL_SET,
@@ -228,13 +235,14 @@ inline const oxcOutcome (&EnumValuesoxcOutcome())[7] {
     oxcOutcome_NO_SUPPORTED_HYPOTHESIS,
     oxcOutcome_POOR_START_SET,
     oxcOutcome_BURN_OR_STORM_DRAG,
-    oxcOutcome_BURN_SPACE_WEATHER_UNKNOWN
+    oxcOutcome_BURN_SPACE_WEATHER_UNKNOWN,
+    oxcOutcome_BURN_ERRORS_TOO_SMALL
   };
   return values;
 }
 
 inline const char * const *EnumNamesoxcOutcome() {
-  static const char * const names[8] = {
+  static const char * const names[9] = {
     "UNSPECIFIED",
     "RESOLVED_WITHIN_MODEL_SET",
     "AMBIGUOUS",
@@ -242,13 +250,14 @@ inline const char * const *EnumNamesoxcOutcome() {
     "POOR_START_SET",
     "BURN_OR_STORM_DRAG",
     "BURN_SPACE_WEATHER_UNKNOWN",
+    "BURN_ERRORS_TOO_SMALL",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameoxcOutcome(oxcOutcome e) {
-  if (::flatbuffers::IsOutRange(e, oxcOutcome_UNSPECIFIED, oxcOutcome_BURN_SPACE_WEATHER_UNKNOWN)) return "";
+  if (::flatbuffers::IsOutRange(e, oxcOutcome_UNSPECIFIED, oxcOutcome_BURN_ERRORS_TOO_SMALL)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesoxcOutcome()[index];
 }
@@ -1823,6 +1832,141 @@ inline ::flatbuffers::Offset<OXCSpaceWeather> CreateOXCSpaceWeatherDirect(
       STATEMENT__);
 }
 
+/// How the unchanged orbit did over an earlier arc of the same object, under
+/// the same stated errors: a test of those errors on the object itself.
+struct OXCEarlierArc FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef OXCEarlierArcBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_START = 4,
+    VT_STOP = 6,
+    VT_START_FIT_TAIL = 8,
+    VT_FIT_TAIL = 10,
+    VT_HOLDOUT_TAIL = 12,
+    VT_PASSED = 14,
+    VT_STATEMENT = 16
+  };
+  /// First and last observation of the earlier arc, UTC.
+  const ::flatbuffers::String *START() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_START);
+  }
+  const ::flatbuffers::String *STOP() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_STOP);
+  }
+  /// Upper tails of the earlier arc: its start set's own fit (NaN when unknown),
+  /// and the unchanged orbit's fit and holdout.
+  double START_FIT_TAIL() const {
+    return GetField<double>(VT_START_FIT_TAIL, std::numeric_limits<double>::quiet_NaN());
+  }
+  double FIT_TAIL() const {
+    return GetField<double>(VT_FIT_TAIL, std::numeric_limits<double>::quiet_NaN());
+  }
+  double HOLDOUT_TAIL() const {
+    return GetField<double>(VT_HOLDOUT_TAIL, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// None of the three is below MINIMUM_FIT_TAIL.
+  bool PASSED() const {
+    return GetField<uint8_t>(VT_PASSED, 0) != 0;
+  }
+  /// The finding in plain words, to show with the outcome.
+  const ::flatbuffers::String *STATEMENT() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_STATEMENT);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_START) &&
+           verifier.VerifyString(START()) &&
+           VerifyOffset(verifier, VT_STOP) &&
+           verifier.VerifyString(STOP()) &&
+           VerifyField<double>(verifier, VT_START_FIT_TAIL, 8) &&
+           VerifyField<double>(verifier, VT_FIT_TAIL, 8) &&
+           VerifyField<double>(verifier, VT_HOLDOUT_TAIL, 8) &&
+           VerifyField<uint8_t>(verifier, VT_PASSED, 1) &&
+           VerifyOffset(verifier, VT_STATEMENT) &&
+           verifier.VerifyString(STATEMENT()) &&
+           verifier.EndTable();
+  }
+};
+
+struct OXCEarlierArcBuilder {
+  typedef OXCEarlierArc Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_START(::flatbuffers::Offset<::flatbuffers::String> START) {
+    fbb_.AddOffset(OXCEarlierArc::VT_START, START);
+  }
+  void add_STOP(::flatbuffers::Offset<::flatbuffers::String> STOP) {
+    fbb_.AddOffset(OXCEarlierArc::VT_STOP, STOP);
+  }
+  void add_START_FIT_TAIL(double START_FIT_TAIL) {
+    fbb_.AddElement<double>(OXCEarlierArc::VT_START_FIT_TAIL, START_FIT_TAIL, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_FIT_TAIL(double FIT_TAIL) {
+    fbb_.AddElement<double>(OXCEarlierArc::VT_FIT_TAIL, FIT_TAIL, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_HOLDOUT_TAIL(double HOLDOUT_TAIL) {
+    fbb_.AddElement<double>(OXCEarlierArc::VT_HOLDOUT_TAIL, HOLDOUT_TAIL, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PASSED(bool PASSED) {
+    fbb_.AddElement<uint8_t>(OXCEarlierArc::VT_PASSED, static_cast<uint8_t>(PASSED), 0);
+  }
+  void add_STATEMENT(::flatbuffers::Offset<::flatbuffers::String> STATEMENT) {
+    fbb_.AddOffset(OXCEarlierArc::VT_STATEMENT, STATEMENT);
+  }
+  explicit OXCEarlierArcBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<OXCEarlierArc> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<OXCEarlierArc>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<OXCEarlierArc> CreateOXCEarlierArc(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> START = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> STOP = 0,
+    double START_FIT_TAIL = std::numeric_limits<double>::quiet_NaN(),
+    double FIT_TAIL = std::numeric_limits<double>::quiet_NaN(),
+    double HOLDOUT_TAIL = std::numeric_limits<double>::quiet_NaN(),
+    bool PASSED = false,
+    ::flatbuffers::Offset<::flatbuffers::String> STATEMENT = 0) {
+  OXCEarlierArcBuilder builder_(_fbb);
+  builder_.add_HOLDOUT_TAIL(HOLDOUT_TAIL);
+  builder_.add_FIT_TAIL(FIT_TAIL);
+  builder_.add_START_FIT_TAIL(START_FIT_TAIL);
+  builder_.add_STATEMENT(STATEMENT);
+  builder_.add_STOP(STOP);
+  builder_.add_START(START);
+  builder_.add_PASSED(PASSED);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<OXCEarlierArc> CreateOXCEarlierArcDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *START = nullptr,
+    const char *STOP = nullptr,
+    double START_FIT_TAIL = std::numeric_limits<double>::quiet_NaN(),
+    double FIT_TAIL = std::numeric_limits<double>::quiet_NaN(),
+    double HOLDOUT_TAIL = std::numeric_limits<double>::quiet_NaN(),
+    bool PASSED = false,
+    const char *STATEMENT = nullptr) {
+  auto START__ = START ? _fbb.CreateString(START) : 0;
+  auto STOP__ = STOP ? _fbb.CreateString(STOP) : 0;
+  auto STATEMENT__ = STATEMENT ? _fbb.CreateString(STATEMENT) : 0;
+  return CreateOXCEarlierArc(
+      _fbb,
+      START__,
+      STOP__,
+      START_FIT_TAIL,
+      FIT_TAIL,
+      HOLDOUT_TAIL,
+      PASSED,
+      STATEMENT__);
+}
+
 /// The comparison of a set of explanations.
 struct OXCComparison FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef OXCComparisonBuilder Builder;
@@ -1856,7 +2000,8 @@ struct OXCComparison FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_FLY_NEXT = 56,
     VT_NOT_COMPARED = 58,
     VT_START_FIT = 60,
-    VT_SPACE_WEATHER = 62
+    VT_SPACE_WEATHER = 62,
+    VT_EARLIER_ARC = 64
   };
   oxcRunStatus RUN_STATUS() const {
     return static_cast<oxcRunStatus>(GetField<uint8_t>(VT_RUN_STATUS, 0));
@@ -1974,6 +2119,11 @@ struct OXCComparison FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const OXCSpaceWeather *SPACE_WEATHER() const {
     return GetPointer<const OXCSpaceWeather *>(VT_SPACE_WEATHER);
   }
+  /// Absent when no earlier arc was given: the stated errors are then untested
+  /// on this object.
+  const OXCEarlierArc *EARLIER_ARC() const {
+    return GetPointer<const OXCEarlierArc *>(VT_EARLIER_ARC);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -2037,6 +2187,8 @@ struct OXCComparison FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyTable(START_FIT()) &&
            VerifyOffset(verifier, VT_SPACE_WEATHER) &&
            verifier.VerifyTable(SPACE_WEATHER()) &&
+           VerifyOffset(verifier, VT_EARLIER_ARC) &&
+           verifier.VerifyTable(EARLIER_ARC()) &&
            verifier.EndTable();
   }
 };
@@ -2135,6 +2287,9 @@ struct OXCComparisonBuilder {
   void add_SPACE_WEATHER(::flatbuffers::Offset<OXCSpaceWeather> SPACE_WEATHER) {
     fbb_.AddOffset(OXCComparison::VT_SPACE_WEATHER, SPACE_WEATHER);
   }
+  void add_EARLIER_ARC(::flatbuffers::Offset<OXCEarlierArc> EARLIER_ARC) {
+    fbb_.AddOffset(OXCComparison::VT_EARLIER_ARC, EARLIER_ARC);
+  }
   explicit OXCComparisonBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2177,13 +2332,15 @@ inline ::flatbuffers::Offset<OXCComparison> CreateOXCComparison(
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> FLY_NEXT = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> NOT_COMPARED = 0,
     ::flatbuffers::Offset<OXCStartFit> START_FIT = 0,
-    ::flatbuffers::Offset<OXCSpaceWeather> SPACE_WEATHER = 0) {
+    ::flatbuffers::Offset<OXCSpaceWeather> SPACE_WEATHER = 0,
+    ::flatbuffers::Offset<OXCEarlierArc> EARLIER_ARC = 0) {
   OXCComparisonBuilder builder_(_fbb);
   builder_.add_MODEL_SIGMA_VELOCITY_KM_S(MODEL_SIGMA_VELOCITY_KM_S);
   builder_.add_MODEL_SIGMA_POSITION_KM(MODEL_SIGMA_POSITION_KM);
   builder_.add_MINIMUM_FIT_TAIL(MINIMUM_FIT_TAIL);
   builder_.add_MIN_BIC_MARGIN(MIN_BIC_MARGIN);
   builder_.add_FIT_MARGIN_BIC(FIT_MARGIN_BIC);
+  builder_.add_EARLIER_ARC(EARLIER_ARC);
   builder_.add_SPACE_WEATHER(SPACE_WEATHER);
   builder_.add_START_FIT(START_FIT);
   builder_.add_NOT_COMPARED(NOT_COMPARED);
@@ -2243,7 +2400,8 @@ inline ::flatbuffers::Offset<OXCComparison> CreateOXCComparisonDirect(
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *FLY_NEXT = nullptr,
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *NOT_COMPARED = nullptr,
     ::flatbuffers::Offset<OXCStartFit> START_FIT = 0,
-    ::flatbuffers::Offset<OXCSpaceWeather> SPACE_WEATHER = 0) {
+    ::flatbuffers::Offset<OXCSpaceWeather> SPACE_WEATHER = 0,
+    ::flatbuffers::Offset<OXCEarlierArc> EARLIER_ARC = 0) {
   auto SELECTED_ID__ = SELECTED_ID ? _fbb.CreateString(SELECTED_ID) : 0;
   auto OBJECT_ID__ = OBJECT_ID ? _fbb.CreateString(OBJECT_ID) : 0;
   auto OBJECT_NAME__ = OBJECT_NAME ? _fbb.CreateString(OBJECT_NAME) : 0;
@@ -2292,7 +2450,8 @@ inline ::flatbuffers::Offset<OXCComparison> CreateOXCComparisonDirect(
       FLY_NEXT__,
       NOT_COMPARED__,
       START_FIT,
-      SPACE_WEATHER);
+      SPACE_WEATHER,
+      EARLIER_ARC);
 }
 
 /// Covariance of whole arcs, for observations whose errors are correlated

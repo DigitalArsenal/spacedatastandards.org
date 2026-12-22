@@ -2691,7 +2691,7 @@
     },
     "oxcOutcome" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "RESOLVED_WITHIN_MODEL_SET", "AMBIGUOUS", "NO_SUPPORTED_HYPOTHESIS", "POOR_START_SET", "BURN_OR_STORM_DRAG", "BURN_SPACE_WEATHER_UNKNOWN"]
+      "enum": ["UNSPECIFIED", "RESOLVED_WITHIN_MODEL_SET", "AMBIGUOUS", "NO_SUPPORTED_HYPOTHESIS", "POOR_START_SET", "BURN_OR_STORM_DRAG", "BURN_SPACE_WEATHER_UNKNOWN", "BURN_ERRORS_TOO_SMALL"]
     },
     "oxcStormState" : {
       "type" : "string",
@@ -58617,6 +58617,38 @@
       },
       "additionalProperties" : false
     },
+    "OXCEarlierArc" : {
+      "type" : "object",
+      "description" : "How the unchanged orbit did over an earlier arc of the same object, under\nthe same stated errors: a test of those errors on the object itself.",
+      "properties" : {
+        "START" : {
+                "type" : "string",
+                "description" : "First and last observation of the earlier arc, UTC."
+              },
+        "STOP" : {
+                "type" : "string"
+              },
+        "START_FIT_TAIL" : {
+                "type" : "number",
+                "description" : "Upper tails of the earlier arc: its start set's own fit (NaN when unknown),\nand the unchanged orbit's fit and holdout."
+              },
+        "FIT_TAIL" : {
+                "type" : "number"
+              },
+        "HOLDOUT_TAIL" : {
+                "type" : "number"
+              },
+        "PASSED" : {
+                "type" : "boolean",
+                "description" : "None of the three is below MINIMUM_FIT_TAIL."
+              },
+        "STATEMENT" : {
+                "type" : "string",
+                "description" : "The finding in plain words, to show with the outcome."
+              }
+      },
+      "additionalProperties" : false
+    },
     "OXCComparison" : {
       "type" : "object",
       "description" : "The comparison of a set of explanations.",
@@ -58728,6 +58760,10 @@
         "SPACE_WEATHER" : {
                 "$ref" : "#/definitions/OXCSpaceWeather",
                 "description" : "Absent when the predictions were supplied."
+              },
+        "EARLIER_ARC" : {
+                "$ref" : "#/definitions/OXCEarlierArc",
+                "description" : "Absent when no earlier arc was given: the stated errors are then untested\non this object."
               }
       },
       "additionalProperties" : false

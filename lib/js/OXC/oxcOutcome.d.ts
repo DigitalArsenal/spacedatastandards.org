@@ -34,6 +34,12 @@ export declare enum oxcOutcome {
      * A burn would be resolved, but SPACE_WEATHER does not show whether a
      * geomagnetic storm disturbed the arc.
      */
-    BURN_SPACE_WEATHER_UNKNOWN = 6
+    BURN_SPACE_WEATHER_UNKNOWN = 6,
+    /**
+     * A burn would be resolved, but over an earlier arc of the same object
+     * (EARLIER_ARC) the unchanged orbit missed by more than the stated errors
+     * allow, so they are too small to claim a burn for it.
+     */
+    BURN_ERRORS_TOO_SMALL = 7
 }
 //# sourceMappingURL=oxcOutcome.d.ts.map

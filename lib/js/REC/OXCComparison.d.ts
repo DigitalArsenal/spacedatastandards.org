@@ -1,5 +1,6 @@
 import * as flatbuffers from 'flatbuffers';
 import { OXCCandidate, OXCCandidateT } from './OXCCandidate.js';
+import { OXCEarlierArc, OXCEarlierArcT } from './OXCEarlierArc.js';
 import { OXCErrorModel, OXCErrorModelT } from './OXCErrorModel.js';
 import { OXCExplanationScore, OXCExplanationScoreT } from './OXCExplanationScore.js';
 import { OXCSearch, OXCSearchT } from './OXCSearch.js';
@@ -132,6 +133,11 @@ export declare class OXCComparison implements flatbuffers.IUnpackableObject<OXCC
      * Absent when the predictions were supplied.
      */
     SPACE_WEATHER(obj?: OXCSpaceWeather): OXCSpaceWeather | null;
+    /**
+     * Absent when no earlier arc was given: the stated errors are then untested
+     * on this object.
+     */
+    EARLIER_ARC(obj?: OXCEarlierArc): OXCEarlierArc | null;
     static startOXCComparison(builder: flatbuffers.Builder): void;
     static addRunStatus(builder: flatbuffers.Builder, RUN_STATUS: oxcRunStatus): void;
     static addOutcome(builder: flatbuffers.Builder, OUTCOME: oxcOutcome): void;
@@ -179,6 +185,7 @@ export declare class OXCComparison implements flatbuffers.IUnpackableObject<OXCC
     static startNotComparedVector(builder: flatbuffers.Builder, numElems: number): void;
     static addStartFit(builder: flatbuffers.Builder, START_FITOffset: flatbuffers.Offset): void;
     static addSpaceWeather(builder: flatbuffers.Builder, SPACE_WEATHEROffset: flatbuffers.Offset): void;
+    static addEarlierArc(builder: flatbuffers.Builder, EARLIER_ARCOffset: flatbuffers.Offset): void;
     static endOXCComparison(builder: flatbuffers.Builder): flatbuffers.Offset;
     unpack(): OXCComparisonT;
     unpackTo(_o: OXCComparisonT): void;
@@ -214,7 +221,8 @@ export declare class OXCComparisonT implements flatbuffers.IGeneratedObject {
     NOT_COMPARED: (string)[];
     START_FIT: OXCStartFitT | null;
     SPACE_WEATHER: OXCSpaceWeatherT | null;
-    constructor(RUN_STATUS?: oxcRunStatus, OUTCOME?: oxcOutcome, SELECTED_ID?: string | Uint8Array | null, FIT_MARGIN_BIC?: number, MIN_BIC_MARGIN?: number, MINIMUM_FIT_TAIL?: number, MODEL_SIGMA_POSITION_KM?: number, MODEL_SIGMA_VELOCITY_KM_S?: number, NORAD_CAT_ID?: number, OBJECT_ID?: string | Uint8Array | null, OBJECT_NAME?: string | Uint8Array | null, DECISION_TIME?: string | Uint8Array | null, FIT_START?: string | Uint8Array | null, FIT_STOP?: string | Uint8Array | null, HOLDOUT_START?: string | Uint8Array | null, HOLDOUT_STOP?: string | Uint8Array | null, REFERENCE_FRAME?: RFMT | null, BASE_EPOCH?: string | Uint8Array | null, FIT_RANKING?: (string)[], HOLDOUT_RANKING?: (string)[], SCORES?: (OXCExplanationScoreT)[], CANDIDATES?: (OXCCandidateT)[], INPUTS?: (XRCArtifactT)[], NON_CLAIMS?: (string)[], ERROR_MODEL?: OXCErrorModelT | null, SEARCH?: OXCSearchT | null, FLY_NEXT?: (string)[], NOT_COMPARED?: (string)[], START_FIT?: OXCStartFitT | null, SPACE_WEATHER?: OXCSpaceWeatherT | null);
+    EARLIER_ARC: OXCEarlierArcT | null;
+    constructor(RUN_STATUS?: oxcRunStatus, OUTCOME?: oxcOutcome, SELECTED_ID?: string | Uint8Array | null, FIT_MARGIN_BIC?: number, MIN_BIC_MARGIN?: number, MINIMUM_FIT_TAIL?: number, MODEL_SIGMA_POSITION_KM?: number, MODEL_SIGMA_VELOCITY_KM_S?: number, NORAD_CAT_ID?: number, OBJECT_ID?: string | Uint8Array | null, OBJECT_NAME?: string | Uint8Array | null, DECISION_TIME?: string | Uint8Array | null, FIT_START?: string | Uint8Array | null, FIT_STOP?: string | Uint8Array | null, HOLDOUT_START?: string | Uint8Array | null, HOLDOUT_STOP?: string | Uint8Array | null, REFERENCE_FRAME?: RFMT | null, BASE_EPOCH?: string | Uint8Array | null, FIT_RANKING?: (string)[], HOLDOUT_RANKING?: (string)[], SCORES?: (OXCExplanationScoreT)[], CANDIDATES?: (OXCCandidateT)[], INPUTS?: (XRCArtifactT)[], NON_CLAIMS?: (string)[], ERROR_MODEL?: OXCErrorModelT | null, SEARCH?: OXCSearchT | null, FLY_NEXT?: (string)[], NOT_COMPARED?: (string)[], START_FIT?: OXCStartFitT | null, SPACE_WEATHER?: OXCSpaceWeatherT | null, EARLIER_ARC?: OXCEarlierArcT | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=OXCComparison.d.ts.map

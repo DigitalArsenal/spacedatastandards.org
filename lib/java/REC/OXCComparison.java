@@ -169,6 +169,12 @@ public final class OXCComparison extends com.google.flatbuffers.Table {
    */
   public OXCSpaceWeather SPACE_WEATHER() { return SPACE_WEATHER(new OXCSpaceWeather()); }
   public OXCSpaceWeather SPACE_WEATHER(OXCSpaceWeather obj) { int o = __offset(62); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Absent when no earlier arc was given: the stated errors are then untested
+   * on this object.
+   */
+  public OXCEarlierArc EARLIER_ARC() { return EARLIER_ARC(new OXCEarlierArc()); }
+  public OXCEarlierArc EARLIER_ARC(OXCEarlierArc obj) { int o = __offset(64); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createOXCComparison(FlatBufferBuilder builder,
       int RUN_STATUS,
@@ -200,13 +206,15 @@ public final class OXCComparison extends com.google.flatbuffers.Table {
       int FLY_NEXTOffset,
       int NOT_COMPAREDOffset,
       int START_FITOffset,
-      int SPACE_WEATHEROffset) {
-    builder.startTable(30);
+      int SPACE_WEATHEROffset,
+      int EARLIER_ARCOffset) {
+    builder.startTable(31);
     OXCComparison.addModelSigmaVelocityKmS(builder, MODEL_SIGMA_VELOCITY_KM_S);
     OXCComparison.addModelSigmaPositionKm(builder, MODEL_SIGMA_POSITION_KM);
     OXCComparison.addMinimumFitTail(builder, MINIMUM_FIT_TAIL);
     OXCComparison.addMinBicMargin(builder, MIN_BIC_MARGIN);
     OXCComparison.addFitMarginBic(builder, FIT_MARGIN_BIC);
+    OXCComparison.addEarlierArc(builder, EARLIER_ARCOffset);
     OXCComparison.addSpaceWeather(builder, SPACE_WEATHEROffset);
     OXCComparison.addStartFit(builder, START_FITOffset);
     OXCComparison.addNotCompared(builder, NOT_COMPAREDOffset);
@@ -235,7 +243,7 @@ public final class OXCComparison extends com.google.flatbuffers.Table {
     return OXCComparison.endOXCComparison(builder);
   }
 
-  public static void startOXCComparison(FlatBufferBuilder builder) { builder.startTable(30); }
+  public static void startOXCComparison(FlatBufferBuilder builder) { builder.startTable(31); }
   public static void addRunStatus(FlatBufferBuilder builder, int RUN_STATUS) { builder.addByte(0, (byte) RUN_STATUS, (byte) 0); }
   public static void addOutcome(FlatBufferBuilder builder, int OUTCOME) { builder.addByte(1, (byte) OUTCOME, (byte) 0); }
   public static void addSelectedId(FlatBufferBuilder builder, int SELECTED_IDOffset) { builder.addOffset(2, SELECTED_IDOffset, 0); }
@@ -282,6 +290,7 @@ public final class OXCComparison extends com.google.flatbuffers.Table {
   public static void startNotComparedVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addStartFit(FlatBufferBuilder builder, int START_FITOffset) { builder.addOffset(28, START_FITOffset, 0); }
   public static void addSpaceWeather(FlatBufferBuilder builder, int SPACE_WEATHEROffset) { builder.addOffset(29, SPACE_WEATHEROffset, 0); }
+  public static void addEarlierArc(FlatBufferBuilder builder, int EARLIER_ARCOffset) { builder.addOffset(30, EARLIER_ARCOffset, 0); }
   public static int endOXCComparison(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

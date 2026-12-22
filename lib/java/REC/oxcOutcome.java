@@ -39,8 +39,14 @@ public final class oxcOutcome {
    * geomagnetic storm disturbed the arc.
    */
   public static final int BURN_SPACE_WEATHER_UNKNOWN = 6;
+  /**
+   * A burn would be resolved, but over an earlier arc of the same object
+   * (EARLIER_ARC) the unchanged orbit missed by more than the stated errors
+   * allow, so they are too small to claim a burn for it.
+   */
+  public static final int BURN_ERRORS_TOO_SMALL = 7;
 
-  public static final String[] names = { "UNSPECIFIED", "RESOLVED_WITHIN_MODEL_SET", "AMBIGUOUS", "NO_SUPPORTED_HYPOTHESIS", "POOR_START_SET", "BURN_OR_STORM_DRAG", "BURN_SPACE_WEATHER_UNKNOWN", };
+  public static final String[] names = { "UNSPECIFIED", "RESOLVED_WITHIN_MODEL_SET", "AMBIGUOUS", "NO_SUPPORTED_HYPOTHESIS", "POOR_START_SET", "BURN_OR_STORM_DRAG", "BURN_SPACE_WEATHER_UNKNOWN", "BURN_ERRORS_TOO_SMALL", };
 
   public static String name(int e) { return names[e]; }
 }

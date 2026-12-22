@@ -27,6 +27,10 @@ const (
 	/// A burn would be resolved, but SPACE_WEATHER does not show whether a
 	/// geomagnetic storm disturbed the arc.
 	oxcOutcomeBURN_SPACE_WEATHER_UNKNOWN oxcOutcome = 6
+	/// A burn would be resolved, but over an earlier arc of the same object
+	/// (EARLIER_ARC) the unchanged orbit missed by more than the stated errors
+	/// allow, so they are too small to claim a burn for it.
+	oxcOutcomeBURN_ERRORS_TOO_SMALL      oxcOutcome = 7
 )
 
 var EnumNamesoxcOutcome = map[oxcOutcome]string{
@@ -37,6 +41,7 @@ var EnumNamesoxcOutcome = map[oxcOutcome]string{
 	oxcOutcomePOOR_START_SET:             "POOR_START_SET",
 	oxcOutcomeBURN_OR_STORM_DRAG:         "BURN_OR_STORM_DRAG",
 	oxcOutcomeBURN_SPACE_WEATHER_UNKNOWN: "BURN_SPACE_WEATHER_UNKNOWN",
+	oxcOutcomeBURN_ERRORS_TOO_SMALL:      "BURN_ERRORS_TOO_SMALL",
 }
 
 var EnumValuesoxcOutcome = map[string]oxcOutcome{
@@ -47,6 +52,7 @@ var EnumValuesoxcOutcome = map[string]oxcOutcome{
 	"POOR_START_SET":             oxcOutcomePOOR_START_SET,
 	"BURN_OR_STORM_DRAG":         oxcOutcomeBURN_OR_STORM_DRAG,
 	"BURN_SPACE_WEATHER_UNKNOWN": oxcOutcomeBURN_SPACE_WEATHER_UNKNOWN,
+	"BURN_ERRORS_TOO_SMALL":      oxcOutcomeBURN_ERRORS_TOO_SMALL,
 }
 
 func (v oxcOutcome) String() string {

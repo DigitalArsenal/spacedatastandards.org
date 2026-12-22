@@ -404,8 +404,21 @@ class OXCComparison(object):
             return obj
         return None
 
+    # Absent when no earlier arc was given: the stated errors are then untested
+    # on this object.
+    # OXCComparison
+    def EARLIER_ARC(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(64))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from OXCEarlierArc import OXCEarlierArc
+            obj = OXCEarlierArc()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def OXCComparisonStart(builder):
-    builder.StartObject(30)
+    builder.StartObject(31)
 
 def Start(builder):
     OXCComparisonStart(builder)
@@ -686,6 +699,12 @@ def OXCComparisonAddSPACE_WEATHER(builder, SPACE_WEATHER):
 def AddSPACE_WEATHER(builder, SPACE_WEATHER):
     OXCComparisonAddSPACE_WEATHER(builder, SPACE_WEATHER)
 
+def OXCComparisonAddEARLIER_ARC(builder, EARLIER_ARC):
+    builder.PrependUOffsetTRelativeSlot(30, flatbuffers.number_types.UOffsetTFlags.py_type(EARLIER_ARC), 0)
+
+def AddEARLIER_ARC(builder, EARLIER_ARC):
+    OXCComparisonAddEARLIER_ARC(builder, EARLIER_ARC)
+
 def OXCComparisonEnd(builder):
     return builder.EndObject()
 
@@ -693,6 +712,7 @@ def End(builder):
     return OXCComparisonEnd(builder)
 
 import OXCCandidate
+import OXCEarlierArc
 import OXCErrorModel
 import OXCExplanationScore
 import OXCSearch
@@ -740,6 +760,7 @@ class OXCComparisonT(object):
         NOT_COMPARED = None,
         START_FIT = None,
         SPACE_WEATHER = None,
+        EARLIER_ARC = None,
     ):
         self.RUN_STATUS = RUN_STATUS  # type: int
         self.OUTCOME = OUTCOME  # type: int
@@ -771,6 +792,7 @@ class OXCComparisonT(object):
         self.NOT_COMPARED = NOT_COMPARED  # type: Optional[List[Optional[str]]]
         self.START_FIT = START_FIT  # type: Optional[OXCStartFit.OXCStartFitT]
         self.SPACE_WEATHER = SPACE_WEATHER  # type: Optional[OXCSpaceWeather.OXCSpaceWeatherT]
+        self.EARLIER_ARC = EARLIER_ARC  # type: Optional[OXCEarlierArc.OXCEarlierArcT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -864,6 +886,8 @@ class OXCComparisonT(object):
             self.START_FIT = OXCStartFit.OXCStartFitT.InitFromObj(OXCComparison.START_FIT())
         if OXCComparison.SPACE_WEATHER() is not None:
             self.SPACE_WEATHER = OXCSpaceWeather.OXCSpaceWeatherT.InitFromObj(OXCComparison.SPACE_WEATHER())
+        if OXCComparison.EARLIER_ARC() is not None:
+            self.EARLIER_ARC = OXCEarlierArc.OXCEarlierArcT.InitFromObj(OXCComparison.EARLIER_ARC())
 
     # OXCComparisonT
     def Pack(self, builder):
@@ -959,6 +983,8 @@ class OXCComparisonT(object):
             START_FIT = self.START_FIT.Pack(builder)
         if self.SPACE_WEATHER is not None:
             SPACE_WEATHER = self.SPACE_WEATHER.Pack(builder)
+        if self.EARLIER_ARC is not None:
+            EARLIER_ARC = self.EARLIER_ARC.Pack(builder)
         OXCComparisonStart(builder)
         OXCComparisonAddRUN_STATUS(builder, self.RUN_STATUS)
         OXCComparisonAddOUTCOME(builder, self.OUTCOME)
@@ -1012,5 +1038,7 @@ class OXCComparisonT(object):
             OXCComparisonAddSTART_FIT(builder, START_FIT)
         if self.SPACE_WEATHER is not None:
             OXCComparisonAddSPACE_WEATHER(builder, SPACE_WEATHER)
+        if self.EARLIER_ARC is not None:
+            OXCComparisonAddEARLIER_ARC(builder, EARLIER_ARC)
         OXCComparison = OXCComparisonEnd(builder)
         return OXCComparison

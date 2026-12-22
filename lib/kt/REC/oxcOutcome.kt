@@ -39,5 +39,11 @@ class oxcOutcome private constructor() {
          * geomagnetic storm disturbed the arc.
          */
         const val BURN_SPACE_WEATHER_UNKNOWN: UByte = 6u
+        /**
+         * A burn would be resolved, but over an earlier arc of the same object
+         * (EARLIER_ARC) the unchanged orbit missed by more than the stated errors
+         * allow, so they are too small to claim a burn for it.
+         */
+        const val BURN_ERRORS_TOO_SMALL: UByte = 7u
     }
 }

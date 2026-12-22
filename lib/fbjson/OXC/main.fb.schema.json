@@ -926,7 +926,8 @@
         "NO_SUPPORTED_HYPOTHESIS",
         "POOR_START_SET",
         "BURN_OR_STORM_DRAG",
-        "BURN_SPACE_WEATHER_UNKNOWN"
+        "BURN_SPACE_WEATHER_UNKNOWN",
+        "BURN_ERRORS_TOO_SMALL"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "ubyte",
@@ -958,6 +959,10 @@
         "BURN_SPACE_WEATHER_UNKNOWN": {
           "value": 6,
           "description": "A burn would be resolved, but SPACE_WEATHER does not show whether a geomagnetic storm disturbed the arc."
+        },
+        "BURN_ERRORS_TOO_SMALL": {
+          "value": 7,
+          "description": "A burn would be resolved, but over an earlier arc of the same object (EARLIER_ARC) the unchanged orbit missed by more than the stated errors allow, so they are too small to claim a burn for it."
         }
       }
     },
@@ -3045,6 +3050,49 @@
       },
       "additionalProperties": false
     },
+    "OXCEarlierArc": {
+      "type": "object",
+      "description": "How the unchanged orbit did over an earlier arc of the same object, under\nthe same stated errors: a test of those errors on the object itself.",
+      "properties": {
+        "START": {
+          "type": "string",
+          "description": "First and last observation of the earlier arc, UTC.",
+          "x-flatbuffer-type": "string"
+        },
+        "STOP": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "START_FIT_TAIL": {
+          "type": "number",
+          "description": "Upper tails of the earlier arc: its start set's own fit (NaN when unknown),\nand the unchanged orbit's fit and holdout.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "FIT_TAIL": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "HOLDOUT_TAIL": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PASSED": {
+          "type": "boolean",
+          "description": "None of the three is below MINIMUM_FIT_TAIL.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "STATEMENT": {
+          "type": "string",
+          "description": "The finding in plain words, to show with the outcome.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
     "OXCComparison": {
       "type": "object",
       "description": "The comparison of a set of explanations.",
@@ -3104,6 +3152,10 @@
             "BURN_SPACE_WEATHER_UNKNOWN": {
               "value": 6,
               "description": "A burn would be resolved, but SPACE_WEATHER does not show whether a geomagnetic storm disturbed the arc."
+            },
+            "BURN_ERRORS_TOO_SMALL": {
+              "value": 7,
+              "description": "A burn would be resolved, but over an earlier arc of the same object (EARLIER_ARC) the unchanged orbit missed by more than the stated errors allow, so they are too small to claim a burn for it."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -3268,6 +3320,11 @@
           "$ref": "#/definitions/OXCSpaceWeather",
           "description": "Absent when the predictions were supplied.",
           "x-flatbuffer-type": "OXCSpaceWeather"
+        },
+        "EARLIER_ARC": {
+          "$ref": "#/definitions/OXCEarlierArc",
+          "description": "Absent when no earlier arc was given: the stated errors are then untested\non this object.",
+          "x-flatbuffer-type": "OXCEarlierArc"
         }
       },
       "additionalProperties": false

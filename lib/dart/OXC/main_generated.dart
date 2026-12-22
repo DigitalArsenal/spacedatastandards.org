@@ -133,7 +133,8 @@ enum oxcOutcome {
   NO_SUPPORTED_HYPOTHESIS(3),
   POOR_START_SET(4),
   BURN_OR_STORM_DRAG(5),
-  BURN_SPACE_WEATHER_UNKNOWN(6);
+  BURN_SPACE_WEATHER_UNKNOWN(6),
+  BURN_ERRORS_TOO_SMALL(7);
 
   final int value;
   const oxcOutcome(this.value);
@@ -147,6 +148,7 @@ enum oxcOutcome {
       case 4: return oxcOutcome.POOR_START_SET;
       case 5: return oxcOutcome.BURN_OR_STORM_DRAG;
       case 6: return oxcOutcome.BURN_SPACE_WEATHER_UNKNOWN;
+      case 7: return oxcOutcome.BURN_ERRORS_TOO_SMALL;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -155,7 +157,7 @@ enum oxcOutcome {
       value == null ? null : oxcOutcome.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 6;
+  static const int maxValue = 7;
   static const fb.Reader<oxcOutcome> reader = _oxcOutcomeReader();
 }
 
@@ -1878,6 +1880,150 @@ class OXCSpaceWeatherObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  How the unchanged orbit did over an earlier arc of the same object, under
+///  the same stated errors: a test of those errors on the object itself.
+class OXCEarlierArc {
+  OXCEarlierArc._(this._bc, this._bcOffset);
+  factory OXCEarlierArc(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<OXCEarlierArc> reader = _OXCEarlierArcReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  First and last observation of the earlier arc, UTC.
+  String? get START => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get STOP => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  ///  Upper tails of the earlier arc: its start set's own fit (NaN when unknown),
+  ///  and the unchanged orbit's fit and holdout.
+  double get START_FIT_TAIL => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get startFitTail => START_FIT_TAIL;
+  double get FIT_TAIL => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get fitTail => FIT_TAIL;
+  double get HOLDOUT_TAIL => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get holdoutTail => HOLDOUT_TAIL;
+  ///  None of the three is below MINIMUM_FIT_TAIL.
+  bool get PASSED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 14, false);
+  ///  The finding in plain words, to show with the outcome.
+  String? get STATEMENT => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 16);
+
+  @override
+  String toString() {
+    return 'OXCEarlierArc{START: ${START}, STOP: ${STOP}, startFitTail: ${startFitTail}, fitTail: ${fitTail}, holdoutTail: ${holdoutTail}, PASSED: ${PASSED}, STATEMENT: ${STATEMENT}}';
+  }
+}
+
+class _OXCEarlierArcReader extends fb.TableReader<OXCEarlierArc> {
+  const _OXCEarlierArcReader();
+
+  @override
+  OXCEarlierArc createObject(fb.BufferContext bc, int offset) =>
+    OXCEarlierArc._(bc, offset);
+}
+
+class OXCEarlierArcBuilder {
+  OXCEarlierArcBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(7);
+  }
+
+  int addStartOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addStopOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addStartFitTail(double? START_FIT_TAIL) {
+    fbBuilder.addFloat64(2, START_FIT_TAIL);
+    return fbBuilder.offset;
+  }
+  int addFitTail(double? FIT_TAIL) {
+    fbBuilder.addFloat64(3, FIT_TAIL);
+    return fbBuilder.offset;
+  }
+  int addHoldoutTail(double? HOLDOUT_TAIL) {
+    fbBuilder.addFloat64(4, HOLDOUT_TAIL);
+    return fbBuilder.offset;
+  }
+  int addPassed(bool? PASSED) {
+    fbBuilder.addBool(5, PASSED);
+    return fbBuilder.offset;
+  }
+  int addStatementOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class OXCEarlierArcObjectBuilder extends fb.ObjectBuilder {
+  final String? _START;
+  final String? _STOP;
+  final double? _START_FIT_TAIL;
+  final double? _FIT_TAIL;
+  final double? _HOLDOUT_TAIL;
+  final bool? _PASSED;
+  final String? _STATEMENT;
+
+  OXCEarlierArcObjectBuilder({
+    String? START,
+    String? STOP,
+    double? START_FIT_TAIL,
+    double? startFitTail,
+    double? FIT_TAIL,
+    double? fitTail,
+    double? HOLDOUT_TAIL,
+    double? holdoutTail,
+    bool? PASSED,
+    String? STATEMENT,
+  })
+      : _START = START,
+        _STOP = STOP,
+        _START_FIT_TAIL = startFitTail ?? START_FIT_TAIL,
+        _FIT_TAIL = fitTail ?? FIT_TAIL,
+        _HOLDOUT_TAIL = holdoutTail ?? HOLDOUT_TAIL,
+        _PASSED = PASSED,
+        _STATEMENT = STATEMENT;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? STARTOffset = _START == null ? null
+        : fbBuilder.writeString(_START!);
+    final int? STOPOffset = _STOP == null ? null
+        : fbBuilder.writeString(_STOP!);
+    final int? STATEMENTOffset = _STATEMENT == null ? null
+        : fbBuilder.writeString(_STATEMENT!);
+    fbBuilder.startTable(7);
+    fbBuilder.addOffset(0, STARTOffset);
+    fbBuilder.addOffset(1, STOPOffset);
+    fbBuilder.addFloat64(2, _START_FIT_TAIL);
+    fbBuilder.addFloat64(3, _FIT_TAIL);
+    fbBuilder.addFloat64(4, _HOLDOUT_TAIL);
+    fbBuilder.addBool(5, _PASSED);
+    fbBuilder.addOffset(6, STATEMENTOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  The comparison of a set of explanations.
 class OXCComparison {
   OXCComparison._(this._bc, this._bcOffset);
@@ -1972,10 +2118,14 @@ class OXCComparison {
   ///  Absent when the predictions were supplied.
   OXCSpaceWeather? get SPACE_WEATHER => OXCSpaceWeather.reader.vTableGetNullable(_bc, _bcOffset, 62);
   OXCSpaceWeather? get spaceWeather => SPACE_WEATHER;
+  ///  Absent when no earlier arc was given: the stated errors are then untested
+  ///  on this object.
+  OXCEarlierArc? get EARLIER_ARC => OXCEarlierArc.reader.vTableGetNullable(_bc, _bcOffset, 64);
+  OXCEarlierArc? get earlierArc => EARLIER_ARC;
 
   @override
   String toString() {
-    return 'OXCComparison{runStatus: ${runStatus}, OUTCOME: ${OUTCOME}, selectedId: ${selectedId}, fitMarginBic: ${fitMarginBic}, minBicMargin: ${minBicMargin}, minimumFitTail: ${minimumFitTail}, modelSigmaPositionKm: ${modelSigmaPositionKm}, modelSigmaVelocityKmS: ${modelSigmaVelocityKmS}, noradCatId: ${noradCatId}, objectId: ${objectId}, objectName: ${objectName}, decisionTime: ${decisionTime}, fitStart: ${fitStart}, fitStop: ${fitStop}, holdoutStart: ${holdoutStart}, holdoutStop: ${holdoutStop}, referenceFrame: ${referenceFrame}, baseEpoch: ${baseEpoch}, fitRanking: ${fitRanking}, holdoutRanking: ${holdoutRanking}, SCORES: ${SCORES}, CANDIDATES: ${CANDIDATES}, INPUTS: ${INPUTS}, nonClaims: ${nonClaims}, errorModel: ${errorModel}, SEARCH: ${SEARCH}, flyNext: ${flyNext}, notCompared: ${notCompared}, startFit: ${startFit}, spaceWeather: ${spaceWeather}}';
+    return 'OXCComparison{runStatus: ${runStatus}, OUTCOME: ${OUTCOME}, selectedId: ${selectedId}, fitMarginBic: ${fitMarginBic}, minBicMargin: ${minBicMargin}, minimumFitTail: ${minimumFitTail}, modelSigmaPositionKm: ${modelSigmaPositionKm}, modelSigmaVelocityKmS: ${modelSigmaVelocityKmS}, noradCatId: ${noradCatId}, objectId: ${objectId}, objectName: ${objectName}, decisionTime: ${decisionTime}, fitStart: ${fitStart}, fitStop: ${fitStop}, holdoutStart: ${holdoutStart}, holdoutStop: ${holdoutStop}, referenceFrame: ${referenceFrame}, baseEpoch: ${baseEpoch}, fitRanking: ${fitRanking}, holdoutRanking: ${holdoutRanking}, SCORES: ${SCORES}, CANDIDATES: ${CANDIDATES}, INPUTS: ${INPUTS}, nonClaims: ${nonClaims}, errorModel: ${errorModel}, SEARCH: ${SEARCH}, flyNext: ${flyNext}, notCompared: ${notCompared}, startFit: ${startFit}, spaceWeather: ${spaceWeather}, earlierArc: ${earlierArc}}';
   }
 }
 
@@ -1993,7 +2143,7 @@ class OXCComparisonBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(30);
+    fbBuilder.startTable(31);
   }
 
   int addRunStatus(oxcRunStatus? RUN_STATUS) {
@@ -2116,6 +2266,10 @@ class OXCComparisonBuilder {
     fbBuilder.addOffset(29, offset);
     return fbBuilder.offset;
   }
+  int addEarlierArcOffset(int? offset) {
+    fbBuilder.addOffset(30, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -2153,6 +2307,7 @@ class OXCComparisonObjectBuilder extends fb.ObjectBuilder {
   final List<String>? _NOT_COMPARED;
   final OXCStartFitObjectBuilder? _START_FIT;
   final OXCSpaceWeatherObjectBuilder? _SPACE_WEATHER;
+  final OXCEarlierArcObjectBuilder? _EARLIER_ARC;
 
   OXCComparisonObjectBuilder({
     oxcRunStatus? RUN_STATUS,
@@ -2210,6 +2365,8 @@ class OXCComparisonObjectBuilder extends fb.ObjectBuilder {
     OXCStartFitObjectBuilder? startFit,
     OXCSpaceWeatherObjectBuilder? SPACE_WEATHER,
     OXCSpaceWeatherObjectBuilder? spaceWeather,
+    OXCEarlierArcObjectBuilder? EARLIER_ARC,
+    OXCEarlierArcObjectBuilder? earlierArc,
   })
       : _RUN_STATUS = runStatus ?? RUN_STATUS,
         _OUTCOME = OUTCOME,
@@ -2240,7 +2397,8 @@ class OXCComparisonObjectBuilder extends fb.ObjectBuilder {
         _FLY_NEXT = flyNext ?? FLY_NEXT,
         _NOT_COMPARED = notCompared ?? NOT_COMPARED,
         _START_FIT = startFit ?? START_FIT,
-        _SPACE_WEATHER = spaceWeather ?? SPACE_WEATHER;
+        _SPACE_WEATHER = spaceWeather ?? SPACE_WEATHER,
+        _EARLIER_ARC = earlierArc ?? EARLIER_ARC;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -2284,7 +2442,8 @@ class OXCComparisonObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_NOT_COMPARED!.map(fbBuilder.writeString).toList());
     final int? START_FITOffset = _START_FIT?.getOrCreateOffset(fbBuilder);
     final int? SPACE_WEATHEROffset = _SPACE_WEATHER?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(30);
+    final int? EARLIER_ARCOffset = _EARLIER_ARC?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(31);
     fbBuilder.addUint8(0, _RUN_STATUS?.value);
     fbBuilder.addUint8(1, _OUTCOME?.value);
     fbBuilder.addOffset(2, SELECTED_IDOffset);
@@ -2315,6 +2474,7 @@ class OXCComparisonObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(27, NOT_COMPAREDOffset);
     fbBuilder.addOffset(28, START_FITOffset);
     fbBuilder.addOffset(29, SPACE_WEATHEROffset);
+    fbBuilder.addOffset(30, EARLIER_ARCOffset);
     return fbBuilder.endTable();
   }
 

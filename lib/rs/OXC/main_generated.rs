@@ -275,11 +275,11 @@ impl ::flatbuffers::SimpleToVerifyInSlice for oxcCauseClass {}
 pub const ENUM_MIN_OXC_OUTCOME: u8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_OXC_OUTCOME: u8 = 6;
+pub const ENUM_MAX_OXC_OUTCOME: u8 = 7;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_OXC_OUTCOME: [oxcOutcome; 7] = [
+pub const ENUM_VALUES_OXC_OUTCOME: [oxcOutcome; 8] = [
     oxcOutcome::UNSPECIFIED,
     oxcOutcome::RESOLVED_WITHIN_MODEL_SET,
     oxcOutcome::AMBIGUOUS,
@@ -287,6 +287,7 @@ pub const ENUM_VALUES_OXC_OUTCOME: [oxcOutcome; 7] = [
     oxcOutcome::POOR_START_SET,
     oxcOutcome::BURN_OR_STORM_DRAG,
     oxcOutcome::BURN_SPACE_WEATHER_UNKNOWN,
+    oxcOutcome::BURN_ERRORS_TOO_SMALL,
 ];
 
 /// Result of a comparison. Append new values only.
@@ -315,9 +316,13 @@ impl oxcOutcome {
     /// A burn would be resolved, but SPACE_WEATHER does not show whether a
     /// geomagnetic storm disturbed the arc.
     pub const BURN_SPACE_WEATHER_UNKNOWN: Self = Self(6);
+    /// A burn would be resolved, but over an earlier arc of the same object
+    /// (EARLIER_ARC) the unchanged orbit missed by more than the stated errors
+    /// allow, so they are too small to claim a burn for it.
+    pub const BURN_ERRORS_TOO_SMALL: Self = Self(7);
 
     pub const ENUM_MIN: u8 = 0;
-    pub const ENUM_MAX: u8 = 6;
+    pub const ENUM_MAX: u8 = 7;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::RESOLVED_WITHIN_MODEL_SET,
@@ -326,6 +331,7 @@ impl oxcOutcome {
         Self::POOR_START_SET,
         Self::BURN_OR_STORM_DRAG,
         Self::BURN_SPACE_WEATHER_UNKNOWN,
+        Self::BURN_ERRORS_TOO_SMALL,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -338,6 +344,7 @@ impl oxcOutcome {
             Self::POOR_START_SET => Some("POOR_START_SET"),
             Self::BURN_OR_STORM_DRAG => Some("BURN_OR_STORM_DRAG"),
             Self::BURN_SPACE_WEATHER_UNKNOWN => Some("BURN_SPACE_WEATHER_UNKNOWN"),
+            Self::BURN_ERRORS_TOO_SMALL => Some("BURN_ERRORS_TOO_SMALL"),
             _ => None,
         }
     }
@@ -4094,6 +4101,311 @@ impl OXCSpaceWeatherT {
     }
 }
 
+pub enum OXCEarlierArcOffset {}
+
+/// How the unchanged orbit did over an earlier arc of the same object, under
+/// the same stated errors: a test of those errors on the object itself.
+#[derive(Copy, Clone, PartialEq)]
+pub struct OXCEarlierArc<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for OXCEarlierArc<'a> {
+    type Inner = OXCEarlierArc<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> OXCEarlierArc<'a> {
+    pub const VT_START: ::flatbuffers::VOffsetT = 4;
+    pub const VT_STOP: ::flatbuffers::VOffsetT = 6;
+    pub const VT_START_FIT_TAIL: ::flatbuffers::VOffsetT = 8;
+    pub const VT_FIT_TAIL: ::flatbuffers::VOffsetT = 10;
+    pub const VT_HOLDOUT_TAIL: ::flatbuffers::VOffsetT = 12;
+    pub const VT_PASSED: ::flatbuffers::VOffsetT = 14;
+    pub const VT_STATEMENT: ::flatbuffers::VOffsetT = 16;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        OXCEarlierArc { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args OXCEarlierArcArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<OXCEarlierArc<'bldr>> {
+        let mut builder = OXCEarlierArcBuilder::new(_fbb);
+        builder.add_HOLDOUT_TAIL(args.HOLDOUT_TAIL);
+        builder.add_FIT_TAIL(args.FIT_TAIL);
+        builder.add_START_FIT_TAIL(args.START_FIT_TAIL);
+        if let Some(x) = args.STATEMENT { builder.add_STATEMENT(x); }
+        if let Some(x) = args.STOP { builder.add_STOP(x); }
+        if let Some(x) = args.START { builder.add_START(x); }
+        builder.add_PASSED(args.PASSED);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> OXCEarlierArcT {
+        let START = self.START().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let STOP = self.STOP().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let START_FIT_TAIL = self.START_FIT_TAIL();
+        let FIT_TAIL = self.FIT_TAIL();
+        let HOLDOUT_TAIL = self.HOLDOUT_TAIL();
+        let PASSED = self.PASSED();
+        let STATEMENT = self.STATEMENT().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        OXCEarlierArcT {
+            START,
+            STOP,
+            START_FIT_TAIL,
+            FIT_TAIL,
+            HOLDOUT_TAIL,
+            PASSED,
+            STATEMENT,
+        }
+    }
+
+    /// First and last observation of the earlier arc, UTC.
+    #[inline]
+    pub fn START(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OXCEarlierArc::VT_START, None)}
+    }
+
+    #[inline]
+    pub fn STOP(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OXCEarlierArc::VT_STOP, None)}
+    }
+
+    /// Upper tails of the earlier arc: its start set's own fit (NaN when unknown),
+    /// and the unchanged orbit's fit and holdout.
+    #[inline]
+    pub fn START_FIT_TAIL(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OXCEarlierArc::VT_START_FIT_TAIL, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn FIT_TAIL(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OXCEarlierArc::VT_FIT_TAIL, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn HOLDOUT_TAIL(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OXCEarlierArc::VT_HOLDOUT_TAIL, Some(f64::NAN)).unwrap()}
+    }
+
+    /// None of the three is below MINIMUM_FIT_TAIL.
+    #[inline]
+    pub fn PASSED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(OXCEarlierArc::VT_PASSED, Some(false)).unwrap()}
+    }
+
+    /// The finding in plain words, to show with the outcome.
+    #[inline]
+    pub fn STATEMENT(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OXCEarlierArc::VT_STATEMENT, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for OXCEarlierArc<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("START", Self::VT_START, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("STOP", Self::VT_STOP, false)?
+            .visit_field::<f64>("START_FIT_TAIL", Self::VT_START_FIT_TAIL, false)?
+            .visit_field::<f64>("FIT_TAIL", Self::VT_FIT_TAIL, false)?
+            .visit_field::<f64>("HOLDOUT_TAIL", Self::VT_HOLDOUT_TAIL, false)?
+            .visit_field::<bool>("PASSED", Self::VT_PASSED, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("STATEMENT", Self::VT_STATEMENT, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct OXCEarlierArcArgs<'a> {
+    pub START: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub STOP: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub START_FIT_TAIL: f64,
+    pub FIT_TAIL: f64,
+    pub HOLDOUT_TAIL: f64,
+    pub PASSED: bool,
+    pub STATEMENT: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for OXCEarlierArcArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        OXCEarlierArcArgs {
+            START: None,
+            STOP: None,
+            START_FIT_TAIL: f64::NAN,
+            FIT_TAIL: f64::NAN,
+            HOLDOUT_TAIL: f64::NAN,
+            PASSED: false,
+            STATEMENT: None,
+        }
+    }
+}
+
+pub struct OXCEarlierArcBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> OXCEarlierArcBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_START(&mut self, START: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OXCEarlierArc::VT_START, START);
+    }
+
+    #[inline]
+    pub fn add_STOP(&mut self, STOP: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OXCEarlierArc::VT_STOP, STOP);
+    }
+
+    #[inline]
+    pub fn add_START_FIT_TAIL(&mut self, START_FIT_TAIL: f64) {
+        self.fbb_.push_slot::<f64>(OXCEarlierArc::VT_START_FIT_TAIL, START_FIT_TAIL, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_FIT_TAIL(&mut self, FIT_TAIL: f64) {
+        self.fbb_.push_slot::<f64>(OXCEarlierArc::VT_FIT_TAIL, FIT_TAIL, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_HOLDOUT_TAIL(&mut self, HOLDOUT_TAIL: f64) {
+        self.fbb_.push_slot::<f64>(OXCEarlierArc::VT_HOLDOUT_TAIL, HOLDOUT_TAIL, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PASSED(&mut self, PASSED: bool) {
+        self.fbb_.push_slot::<bool>(OXCEarlierArc::VT_PASSED, PASSED, false);
+    }
+
+    #[inline]
+    pub fn add_STATEMENT(&mut self, STATEMENT: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OXCEarlierArc::VT_STATEMENT, STATEMENT);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> OXCEarlierArcBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        OXCEarlierArcBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<OXCEarlierArc<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for OXCEarlierArc<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("OXCEarlierArc");
+        ds.field("START", &self.START());
+        ds.field("STOP", &self.STOP());
+        ds.field("START_FIT_TAIL", &self.START_FIT_TAIL());
+        ds.field("FIT_TAIL", &self.FIT_TAIL());
+        ds.field("HOLDOUT_TAIL", &self.HOLDOUT_TAIL());
+        ds.field("PASSED", &self.PASSED());
+        ds.field("STATEMENT", &self.STATEMENT());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct OXCEarlierArcT {
+    pub START: Option<alloc::string::String>,
+    pub STOP: Option<alloc::string::String>,
+    pub START_FIT_TAIL: f64,
+    pub FIT_TAIL: f64,
+    pub HOLDOUT_TAIL: f64,
+    pub PASSED: bool,
+    pub STATEMENT: Option<alloc::string::String>,
+}
+
+impl Default for OXCEarlierArcT {
+    fn default() -> Self {
+        Self {
+            START: None,
+            STOP: None,
+            START_FIT_TAIL: f64::NAN,
+            FIT_TAIL: f64::NAN,
+            HOLDOUT_TAIL: f64::NAN,
+            PASSED: false,
+            STATEMENT: None,
+        }
+    }
+}
+
+impl OXCEarlierArcT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<OXCEarlierArc<'b>> {
+        let START = self.START.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let STOP = self.STOP.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let START_FIT_TAIL = self.START_FIT_TAIL;
+        let FIT_TAIL = self.FIT_TAIL;
+        let HOLDOUT_TAIL = self.HOLDOUT_TAIL;
+        let PASSED = self.PASSED;
+        let STATEMENT = self.STATEMENT.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        OXCEarlierArc::create(_fbb, &OXCEarlierArcArgs{
+            START,
+            STOP,
+            START_FIT_TAIL,
+            FIT_TAIL,
+            HOLDOUT_TAIL,
+            PASSED,
+            STATEMENT,
+        })
+    }
+}
+
 pub enum OXCComparisonOffset {}
 
 /// The comparison of a set of explanations.
@@ -4142,6 +4454,7 @@ impl<'a> OXCComparison<'a> {
     pub const VT_NOT_COMPARED: ::flatbuffers::VOffsetT = 58;
     pub const VT_START_FIT: ::flatbuffers::VOffsetT = 60;
     pub const VT_SPACE_WEATHER: ::flatbuffers::VOffsetT = 62;
+    pub const VT_EARLIER_ARC: ::flatbuffers::VOffsetT = 64;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -4159,6 +4472,7 @@ impl<'a> OXCComparison<'a> {
         builder.add_MINIMUM_FIT_TAIL(args.MINIMUM_FIT_TAIL);
         builder.add_MIN_BIC_MARGIN(args.MIN_BIC_MARGIN);
         builder.add_FIT_MARGIN_BIC(args.FIT_MARGIN_BIC);
+        if let Some(x) = args.EARLIER_ARC { builder.add_EARLIER_ARC(x); }
         if let Some(x) = args.SPACE_WEATHER { builder.add_SPACE_WEATHER(x); }
         if let Some(x) = args.START_FIT { builder.add_START_FIT(x); }
         if let Some(x) = args.NOT_COMPARED { builder.add_NOT_COMPARED(x); }
@@ -4262,6 +4576,9 @@ impl<'a> OXCComparison<'a> {
         let SPACE_WEATHER = self.SPACE_WEATHER().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let EARLIER_ARC = self.EARLIER_ARC().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         OXCComparisonT {
             RUN_STATUS,
             OUTCOME,
@@ -4293,6 +4610,7 @@ impl<'a> OXCComparison<'a> {
             NOT_COMPARED,
             START_FIT,
             SPACE_WEATHER,
+            EARLIER_ARC,
         }
     }
 
@@ -4561,6 +4879,16 @@ impl<'a> OXCComparison<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<OXCSpaceWeather>>(OXCComparison::VT_SPACE_WEATHER, None)}
     }
+
+    /// Absent when no earlier arc was given: the stated errors are then untested
+    /// on this object.
+    #[inline]
+    pub fn EARLIER_ARC(&self) -> Option<OXCEarlierArc<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<OXCEarlierArc>>(OXCComparison::VT_EARLIER_ARC, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for OXCComparison<'_> {
@@ -4599,6 +4927,7 @@ impl ::flatbuffers::Verifiable for OXCComparison<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("NOT_COMPARED", Self::VT_NOT_COMPARED, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<OXCStartFit>>("START_FIT", Self::VT_START_FIT, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<OXCSpaceWeather>>("SPACE_WEATHER", Self::VT_SPACE_WEATHER, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<OXCEarlierArc>>("EARLIER_ARC", Self::VT_EARLIER_ARC, false)?
             .finish();
         Ok(())
     }
@@ -4635,6 +4964,7 @@ pub struct OXCComparisonArgs<'a> {
     pub NOT_COMPARED: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
     pub START_FIT: Option<::flatbuffers::WIPOffset<OXCStartFit<'a>>>,
     pub SPACE_WEATHER: Option<::flatbuffers::WIPOffset<OXCSpaceWeather<'a>>>,
+    pub EARLIER_ARC: Option<::flatbuffers::WIPOffset<OXCEarlierArc<'a>>>,
 }
 
 impl<'a> Default for OXCComparisonArgs<'a> {
@@ -4671,6 +5001,7 @@ impl<'a> Default for OXCComparisonArgs<'a> {
             NOT_COMPARED: None,
             START_FIT: None,
             SPACE_WEATHER: None,
+            EARLIER_ARC: None,
         }
     }
 }
@@ -4832,6 +5163,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> OXCComparisonBuilder<'a, 'b, 
     }
 
     #[inline]
+    pub fn add_EARLIER_ARC(&mut self, EARLIER_ARC: ::flatbuffers::WIPOffset<OXCEarlierArc<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<OXCEarlierArc>>(OXCComparison::VT_EARLIER_ARC, EARLIER_ARC);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> OXCComparisonBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         OXCComparisonBuilder {
@@ -4880,6 +5216,7 @@ impl ::core::fmt::Debug for OXCComparison<'_> {
         ds.field("NOT_COMPARED", &self.NOT_COMPARED());
         ds.field("START_FIT", &self.START_FIT());
         ds.field("SPACE_WEATHER", &self.SPACE_WEATHER());
+        ds.field("EARLIER_ARC", &self.EARLIER_ARC());
         ds.finish()
     }
 }
@@ -4917,6 +5254,7 @@ pub struct OXCComparisonT {
     pub NOT_COMPARED: Option<alloc::vec::Vec<alloc::string::String>>,
     pub START_FIT: Option<alloc::boxed::Box<OXCStartFitT>>,
     pub SPACE_WEATHER: Option<alloc::boxed::Box<OXCSpaceWeatherT>>,
+    pub EARLIER_ARC: Option<alloc::boxed::Box<OXCEarlierArcT>>,
 }
 
 impl Default for OXCComparisonT {
@@ -4952,6 +5290,7 @@ impl Default for OXCComparisonT {
             NOT_COMPARED: None,
             START_FIT: None,
             SPACE_WEATHER: None,
+            EARLIER_ARC: None,
         }
     }
 }
@@ -5035,6 +5374,9 @@ impl OXCComparisonT {
         let SPACE_WEATHER = self.SPACE_WEATHER.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let EARLIER_ARC = self.EARLIER_ARC.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         OXCComparison::create(_fbb, &OXCComparisonArgs{
             RUN_STATUS,
             OUTCOME,
@@ -5066,6 +5408,7 @@ impl OXCComparisonT {
             NOT_COMPARED,
             START_FIT,
             SPACE_WEATHER,
+            EARLIER_ARC,
         })
     }
 }
