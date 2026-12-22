@@ -30,42 +30,45 @@ class PFTPuff : Table() {
         return this
     }
     /**
-     * Release time, s after EPOCH: when the source passed the puff's middle.
+     * Release time, s after EPOCH: when the source passed the puff's middle. NaN:
+     * not stated.
      */
     val releaseTimeS : Double
         get() {
             val o = __offset(4)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     /**
      * Geodetic latitude of the release place, degrees, WGS 84. The release
      * place is where the matter came to rest against the air, or joined a
      * cloud that was there. A rocket's exhaust runs backward when it leaves the
      * nozzle, and comes to rest behind the place where it was let out.
+     * NaN: not stated.
      */
     val latitudeDeg : Double
         get() {
             val o = __offset(6)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     /**
-     * Longitude of the release place, degrees east.
+     * Longitude of the release place, degrees east. NaN: not stated.
      */
     val longitudeDeg : Double
         get() {
             val o = __offset(8)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     /**
-     * Height of the release place above the WGS 84 ellipsoid, m.
+     * Height of the release place above the WGS 84 ellipsoid, m. NaN: not stated.
      */
     val altitudeM : Double
         get() {
             val o = __offset(10)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     /**
-     * How it was released.
+     * How it was released. This alone decides how the puff appears during its
+     * release; see the header.
      */
     val shape : Byte
         get() {
@@ -90,115 +93,115 @@ class PFTPuff : Table() {
             return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     /**
-     * Half of the puff's length along the path, to the east, m. Lines of
-     * neighbours may overlap; see the header.
+     * Half of the puff's length along the path, from its middle toward its head,
+     * the way the source travelled: the part to the east, m. 0 in all three
+     * parts for a ball. Lines of neighbours may overlap; see the header.
      */
     val axisEM : Double
         get() {
             val o = __offset(18)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     /**
-     * Half of the puff's length along the path, to the north, m.
+     * The same, the part to the north, m.
      */
     val axisNM : Double
         get() {
             val o = __offset(20)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     /**
-     * Half of the puff's length along the path, upward, m.
+     * The same, the part upward, m. Negative: the source was descending.
      */
     val axisUM : Double
         get() {
             val o = __offset(22)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     /**
-     * Radius once the matter has expanded to the pressure of the air, m.
+     * Radius once the matter has expanded to the pressure of the air, m. Over 0.
      */
     val initialRadiusM : Double
         get() {
             val o = __offset(24)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     /**
-     * Exponent n of the growth law: 3 for a line that rises by itself, 4 for a
-     * ball and for a line that a ball takes up.
+     * Exponent n of the growth law, over 0: 3 for a line that rises by itself, 4
+     * for a ball and for a line that a ball takes up.
      */
     val growthExponent : Double
         get() {
             val o = __offset(26)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 3.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     /**
-     * Coefficient of the growth law, m^n/s^2: the push of the puff's heat.
+     * Coefficient of the growth law, m^n/s^2: the push of the puff's heat. 0 or
+     * more. 0: it does not rise.
      */
     val growthCoefficient : Double
         get() {
             val o = __offset(28)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     /**
-     * Frequency at which the air's layering stops the rise, 1/s. 0: air that
-     * does not resist.
+     * Frequency at which the air's layering stops the rise, 1/s. 0 or more, and
+     * STABILITY_PER_S RISE_END_S is at most pi. 0: air that does not resist.
      */
     val stabilityPerS : Double
         get() {
             val o = __offset(30)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     /**
-     * Age at which the rise ends, s.
+     * Age at which the rise ends, s. 0 or more. 0: it does not rise.
      */
     val riseEndS : Double
         get() {
             val o = __offset(32)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     /**
-     * Growth of the radius per metre of rise. Never 0.
+     * Growth of the radius per metre of rise. Over 0.
      */
     val entrainment : Double
         get() {
             val o = __offset(34)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 1.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     /**
-     * Turbulent diffusivity along the horizontal, m^2/s.
+     * Turbulent diffusivity along the horizontal, m^2/s. 0 or more. 0: none.
      */
     val diffusivityHM2PerS : Double
         get() {
             val o = __offset(36)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     /**
-     * Turbulent and molecular diffusivity along the vertical, m^2/s.
+     * Turbulent and molecular diffusivity along the vertical, m^2/s. 0 or more.
+     * 0: none.
      */
     val diffusivityVM2PerS : Double
         get() {
             val o = __offset(38)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     /**
      * Speed at which larger eddies widen the puff along the horizontal, m/s,
-     * as a standard deviation.
+     * as a standard deviation. 0 or more. 0: none.
      */
     val expansionHMPerS : Double
         get() {
             val o = __offset(40)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     /**
-     * Whether the wind of this puff was given. false: it was not. Where wind was
-     * given at other heights, the nearest of it is held here, and ASSUMPTIONS
-     * names the heights. Where none was given at all, the wind and shear below
-     * are 0 because nothing is known, not because the air is calm.
+     * Where the wind and shear below come from.
      */
-    val windKnown : Boolean
+    val windBasis : Byte
         get() {
             val o = __offset(42)
-            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+            return if(o != 0) bb.get(o + bb_pos) else 0
         }
     /**
      * Eastward wind while the puff rises, m/s.
@@ -206,7 +209,7 @@ class PFTPuff : Table() {
     val riseWindEMPerS : Double
         get() {
             val o = __offset(44)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     /**
      * Northward wind while the puff rises, m/s.
@@ -214,7 +217,7 @@ class PFTPuff : Table() {
     val riseWindNMPerS : Double
         get() {
             val o = __offset(46)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     /**
      * Eastward wind after the rise, m/s: the mean over the heights that the
@@ -223,7 +226,7 @@ class PFTPuff : Table() {
     val windEMPerS : Double
         get() {
             val o = __offset(48)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     /**
      * Northward wind after the rise, m/s: the mean over the same heights.
@@ -231,7 +234,7 @@ class PFTPuff : Table() {
     val windNMPerS : Double
         get() {
             val o = __offset(50)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     /**
      * Change of the eastward wind along the line per metre of height, 1/s. The
@@ -241,7 +244,7 @@ class PFTPuff : Table() {
     val shearEPerS : Double
         get() {
             val o = __offset(52)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     /**
      * Change of the northward wind along the line per metre of height, 1/s.
@@ -249,7 +252,7 @@ class PFTPuff : Table() {
     val shearNPerS : Double
         get() {
             val o = __offset(54)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     /**
      * Matter in the puff, one entry for each kind.
@@ -270,8 +273,9 @@ class PFTPuff : Table() {
     /**
      * Age after which the optical depth across the trail at the puff's middle,
      * overlapping neighbours included, stays under the record's
-     * VISIBLE_OPTICAL_DEPTH, s. Infinite: beyond what the
-     * producer looked at. NaN: not worked out.
+     * VISIBLE_OPTICAL_DEPTH, s. Equal to VALID_AGE_S: it still showed at the
+     * longest age that the producer looked at. Never infinite. NaN: not worked
+     * out.
      */
     val visibleUntilS : Double
         get() {
@@ -280,24 +284,25 @@ class PFTPuff : Table() {
         }
     /**
      * Dispersion of the matter along a rising column: its coefficient over the
-     * column's radius and speed. 0: none, as for a ball.
+     * column's radius and speed. 0 or more. 0: none. Over 0 it
+     * draws a ball out too, which stays a BALL.
      */
     val riseDispersion : Double
         get() {
             val o = __offset(60)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     /**
      * Time over which the puff's matter came out, s, with RELEASE_TIME_S in its
      * middle: for a line, from the source's passing of its tail to its passing
      * of its head; for a ball, the time it was fed. Before the release is
-     * complete, only the share already released exists; see the header. 0: not
-     * stated.
+     * complete, only the share already released exists; see the header. Over 0.
+     * NaN: not stated, and the puff is taken as released at RELEASE_TIME_S.
      */
     val releaseDurationS : Double
         get() {
             val o = __offset(62)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
@@ -306,7 +311,7 @@ class PFTPuff : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createPFTPuff(builder: FlatBufferBuilder, releaseTimeS: Double, latitudeDeg: Double, longitudeDeg: Double, altitudeM: Double, shape: Byte, stageNumber: Int, releasedMassKg: Double, axisEM: Double, axisNM: Double, axisUM: Double, initialRadiusM: Double, growthExponent: Double, growthCoefficient: Double, stabilityPerS: Double, riseEndS: Double, entrainment: Double, diffusivityHM2PerS: Double, diffusivityVM2PerS: Double, expansionHMPerS: Double, windKnown: Boolean, riseWindEMPerS: Double, riseWindNMPerS: Double, windEMPerS: Double, windNMPerS: Double, shearEPerS: Double, shearNPerS: Double, loadsOffset: Int, visibleUntilS: Double, riseDispersion: Double, releaseDurationS: Double) : Int {
+        fun createPFTPuff(builder: FlatBufferBuilder, releaseTimeS: Double, latitudeDeg: Double, longitudeDeg: Double, altitudeM: Double, shape: Byte, stageNumber: Int, releasedMassKg: Double, axisEM: Double, axisNM: Double, axisUM: Double, initialRadiusM: Double, growthExponent: Double, growthCoefficient: Double, stabilityPerS: Double, riseEndS: Double, entrainment: Double, diffusivityHM2PerS: Double, diffusivityVM2PerS: Double, expansionHMPerS: Double, windBasis: Byte, riseWindEMPerS: Double, riseWindNMPerS: Double, windEMPerS: Double, windNMPerS: Double, shearEPerS: Double, shearNPerS: Double, loadsOffset: Int, visibleUntilS: Double, riseDispersion: Double, releaseDurationS: Double) : Int {
             builder.startTable(30)
             addRELEASEDURATIONS(builder, releaseDurationS)
             addRISEDISPERSION(builder, riseDispersion)
@@ -336,37 +341,37 @@ class PFTPuff : Table() {
             addRELEASETIMES(builder, releaseTimeS)
             addLOADS(builder, loadsOffset)
             addSTAGENUMBER(builder, stageNumber)
-            addWINDKNOWN(builder, windKnown)
+            addWINDBASIS(builder, windBasis)
             addSHAPE(builder, shape)
             return endPFTPuff(builder)
         }
         fun startPFTPuff(builder: FlatBufferBuilder) = builder.startTable(30)
-        fun addRELEASETIMES(builder: FlatBufferBuilder, releaseTimeS: Double) = builder.addDouble(0, releaseTimeS, 0.0)
-        fun addLATITUDEDEG(builder: FlatBufferBuilder, latitudeDeg: Double) = builder.addDouble(1, latitudeDeg, 0.0)
-        fun addLONGITUDEDEG(builder: FlatBufferBuilder, longitudeDeg: Double) = builder.addDouble(2, longitudeDeg, 0.0)
-        fun addALTITUDEM(builder: FlatBufferBuilder, altitudeM: Double) = builder.addDouble(3, altitudeM, 0.0)
+        fun addRELEASETIMES(builder: FlatBufferBuilder, releaseTimeS: Double) = builder.addDouble(0, releaseTimeS, Double.NaN)
+        fun addLATITUDEDEG(builder: FlatBufferBuilder, latitudeDeg: Double) = builder.addDouble(1, latitudeDeg, Double.NaN)
+        fun addLONGITUDEDEG(builder: FlatBufferBuilder, longitudeDeg: Double) = builder.addDouble(2, longitudeDeg, Double.NaN)
+        fun addALTITUDEM(builder: FlatBufferBuilder, altitudeM: Double) = builder.addDouble(3, altitudeM, Double.NaN)
         fun addSHAPE(builder: FlatBufferBuilder, shape: Byte) = builder.addByte(4, shape, 0)
         fun addSTAGENUMBER(builder: FlatBufferBuilder, stageNumber: Int) = builder.addInt(5, stageNumber, 0)
         fun addRELEASEDMASSKG(builder: FlatBufferBuilder, releasedMassKg: Double) = builder.addDouble(6, releasedMassKg, Double.NaN)
-        fun addAXISEM(builder: FlatBufferBuilder, axisEM: Double) = builder.addDouble(7, axisEM, 0.0)
-        fun addAXISNM(builder: FlatBufferBuilder, axisNM: Double) = builder.addDouble(8, axisNM, 0.0)
-        fun addAXISUM(builder: FlatBufferBuilder, axisUM: Double) = builder.addDouble(9, axisUM, 0.0)
-        fun addINITIALRADIUSM(builder: FlatBufferBuilder, initialRadiusM: Double) = builder.addDouble(10, initialRadiusM, 0.0)
-        fun addGROWTHEXPONENT(builder: FlatBufferBuilder, growthExponent: Double) = builder.addDouble(11, growthExponent, 3.0)
-        fun addGROWTHCOEFFICIENT(builder: FlatBufferBuilder, growthCoefficient: Double) = builder.addDouble(12, growthCoefficient, 0.0)
-        fun addSTABILITYPERS(builder: FlatBufferBuilder, stabilityPerS: Double) = builder.addDouble(13, stabilityPerS, 0.0)
-        fun addRISEENDS(builder: FlatBufferBuilder, riseEndS: Double) = builder.addDouble(14, riseEndS, 0.0)
-        fun addENTRAINMENT(builder: FlatBufferBuilder, entrainment: Double) = builder.addDouble(15, entrainment, 1.0)
-        fun addDIFFUSIVITYHM2PERS(builder: FlatBufferBuilder, diffusivityHM2PerS: Double) = builder.addDouble(16, diffusivityHM2PerS, 0.0)
-        fun addDIFFUSIVITYVM2PERS(builder: FlatBufferBuilder, diffusivityVM2PerS: Double) = builder.addDouble(17, diffusivityVM2PerS, 0.0)
-        fun addEXPANSIONHMPERS(builder: FlatBufferBuilder, expansionHMPerS: Double) = builder.addDouble(18, expansionHMPerS, 0.0)
-        fun addWINDKNOWN(builder: FlatBufferBuilder, windKnown: Boolean) = builder.addBoolean(19, windKnown, false)
-        fun addRISEWINDEMPERS(builder: FlatBufferBuilder, riseWindEMPerS: Double) = builder.addDouble(20, riseWindEMPerS, 0.0)
-        fun addRISEWINDNMPERS(builder: FlatBufferBuilder, riseWindNMPerS: Double) = builder.addDouble(21, riseWindNMPerS, 0.0)
-        fun addWINDEMPERS(builder: FlatBufferBuilder, windEMPerS: Double) = builder.addDouble(22, windEMPerS, 0.0)
-        fun addWINDNMPERS(builder: FlatBufferBuilder, windNMPerS: Double) = builder.addDouble(23, windNMPerS, 0.0)
-        fun addSHEAREPERS(builder: FlatBufferBuilder, shearEPerS: Double) = builder.addDouble(24, shearEPerS, 0.0)
-        fun addSHEARNPERS(builder: FlatBufferBuilder, shearNPerS: Double) = builder.addDouble(25, shearNPerS, 0.0)
+        fun addAXISEM(builder: FlatBufferBuilder, axisEM: Double) = builder.addDouble(7, axisEM, Double.NaN)
+        fun addAXISNM(builder: FlatBufferBuilder, axisNM: Double) = builder.addDouble(8, axisNM, Double.NaN)
+        fun addAXISUM(builder: FlatBufferBuilder, axisUM: Double) = builder.addDouble(9, axisUM, Double.NaN)
+        fun addINITIALRADIUSM(builder: FlatBufferBuilder, initialRadiusM: Double) = builder.addDouble(10, initialRadiusM, Double.NaN)
+        fun addGROWTHEXPONENT(builder: FlatBufferBuilder, growthExponent: Double) = builder.addDouble(11, growthExponent, Double.NaN)
+        fun addGROWTHCOEFFICIENT(builder: FlatBufferBuilder, growthCoefficient: Double) = builder.addDouble(12, growthCoefficient, Double.NaN)
+        fun addSTABILITYPERS(builder: FlatBufferBuilder, stabilityPerS: Double) = builder.addDouble(13, stabilityPerS, Double.NaN)
+        fun addRISEENDS(builder: FlatBufferBuilder, riseEndS: Double) = builder.addDouble(14, riseEndS, Double.NaN)
+        fun addENTRAINMENT(builder: FlatBufferBuilder, entrainment: Double) = builder.addDouble(15, entrainment, Double.NaN)
+        fun addDIFFUSIVITYHM2PERS(builder: FlatBufferBuilder, diffusivityHM2PerS: Double) = builder.addDouble(16, diffusivityHM2PerS, Double.NaN)
+        fun addDIFFUSIVITYVM2PERS(builder: FlatBufferBuilder, diffusivityVM2PerS: Double) = builder.addDouble(17, diffusivityVM2PerS, Double.NaN)
+        fun addEXPANSIONHMPERS(builder: FlatBufferBuilder, expansionHMPerS: Double) = builder.addDouble(18, expansionHMPerS, Double.NaN)
+        fun addWINDBASIS(builder: FlatBufferBuilder, windBasis: Byte) = builder.addByte(19, windBasis, 0)
+        fun addRISEWINDEMPERS(builder: FlatBufferBuilder, riseWindEMPerS: Double) = builder.addDouble(20, riseWindEMPerS, Double.NaN)
+        fun addRISEWINDNMPERS(builder: FlatBufferBuilder, riseWindNMPerS: Double) = builder.addDouble(21, riseWindNMPerS, Double.NaN)
+        fun addWINDEMPERS(builder: FlatBufferBuilder, windEMPerS: Double) = builder.addDouble(22, windEMPerS, Double.NaN)
+        fun addWINDNMPERS(builder: FlatBufferBuilder, windNMPerS: Double) = builder.addDouble(23, windNMPerS, Double.NaN)
+        fun addSHEAREPERS(builder: FlatBufferBuilder, shearEPerS: Double) = builder.addDouble(24, shearEPerS, Double.NaN)
+        fun addSHEARNPERS(builder: FlatBufferBuilder, shearNPerS: Double) = builder.addDouble(25, shearNPerS, Double.NaN)
         fun addLOADS(builder: FlatBufferBuilder, loads: Int) = builder.addOffset(26, loads, 0)
         fun createLoadsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
             builder.startVector(4, data.size, 4)
@@ -377,8 +382,8 @@ class PFTPuff : Table() {
         }
         fun startLoadsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun addVISIBLEUNTILS(builder: FlatBufferBuilder, visibleUntilS: Double) = builder.addDouble(27, visibleUntilS, Double.NaN)
-        fun addRISEDISPERSION(builder: FlatBufferBuilder, riseDispersion: Double) = builder.addDouble(28, riseDispersion, 0.0)
-        fun addRELEASEDURATIONS(builder: FlatBufferBuilder, releaseDurationS: Double) = builder.addDouble(29, releaseDurationS, 0.0)
+        fun addRISEDISPERSION(builder: FlatBufferBuilder, riseDispersion: Double) = builder.addDouble(28, riseDispersion, Double.NaN)
+        fun addRELEASEDURATIONS(builder: FlatBufferBuilder, releaseDurationS: Double) = builder.addDouble(29, releaseDurationS, Double.NaN)
         fun endPFTPuff(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

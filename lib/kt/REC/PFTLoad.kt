@@ -38,7 +38,7 @@ class PFTLoad : Table() {
             return if(o != 0) bb.get(o + bb_pos) else 0
         }
     /**
-     * Released mass, kg. For CONDENSED_WATER, the largest mass that is
+     * Released mass, kg. For LIQUID_WATER and WATER_ICE, the largest mass that is
      * condensed at one time.
      */
     val massKg : Double
@@ -56,15 +56,17 @@ class PFTLoad : Table() {
             return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     /**
-     * Speed at which it falls through the air, m/s.
+     * Speed at which it falls through the air, m/s. 0: it does not. NaN: not
+     * stated.
      */
     val settlingMPerS : Double
         get() {
             val o = __offset(10)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     /**
-     * Age at which it first shows, s.
+     * Age at which it first shows, s. 0, also when left out: at its release.
+     * 0 <= ONSET_S <= PEAK_S <= END_S.
      */
     val onsetS : Double
         get() {
@@ -72,7 +74,7 @@ class PFTLoad : Table() {
             return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
         }
     /**
-     * Age at which it is all there, s.
+     * Age at which it is all there, s. 0, also when left out: at its release.
      */
     val peakS : Double
         get() {
@@ -80,7 +82,8 @@ class PFTLoad : Table() {
             return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
         }
     /**
-     * Age at which it is gone, s. Infinite: it stays, and only thins out.
+     * Age at which it is gone, s. Infinite, also when left out: it stays, and
+     * only thins out.
      */
     val endS : Double
         get() {
@@ -88,12 +91,13 @@ class PFTLoad : Table() {
             return if(o != 0) bb.getDouble(o + bb_pos) else Double.POSITIVE_INFINITY
         }
     /**
-     * Exponent of its loss between PEAK_S and END_S.
+     * Exponent of its loss between PEAK_S and END_S, over 0. Needed only where
+     * END_S is finite, and ignored where END_S is infinite. NaN: not stated.
      */
     val decayExponent : Double
         get() {
             val o = __offset(18)
-            return if(o != 0) bb.getDouble(o + bb_pos) else 1.0
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
@@ -118,11 +122,11 @@ class PFTLoad : Table() {
         fun addMATTER(builder: FlatBufferBuilder, matter: Byte) = builder.addByte(0, matter, 0)
         fun addMASSKG(builder: FlatBufferBuilder, massKg: Double) = builder.addDouble(1, massKg, Double.NaN)
         fun addEXTINCTIONAREAM2(builder: FlatBufferBuilder, extinctionAreaM2: Double) = builder.addDouble(2, extinctionAreaM2, Double.NaN)
-        fun addSETTLINGMPERS(builder: FlatBufferBuilder, settlingMPerS: Double) = builder.addDouble(3, settlingMPerS, 0.0)
+        fun addSETTLINGMPERS(builder: FlatBufferBuilder, settlingMPerS: Double) = builder.addDouble(3, settlingMPerS, Double.NaN)
         fun addONSETS(builder: FlatBufferBuilder, onsetS: Double) = builder.addDouble(4, onsetS, 0.0)
         fun addPEAKS(builder: FlatBufferBuilder, peakS: Double) = builder.addDouble(5, peakS, 0.0)
         fun addENDS(builder: FlatBufferBuilder, endS: Double) = builder.addDouble(6, endS, Double.POSITIVE_INFINITY)
-        fun addDECAYEXPONENT(builder: FlatBufferBuilder, decayExponent: Double) = builder.addDouble(7, decayExponent, 1.0)
+        fun addDECAYEXPONENT(builder: FlatBufferBuilder, decayExponent: Double) = builder.addDouble(7, decayExponent, Double.NaN)
         fun endPFTLoad(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

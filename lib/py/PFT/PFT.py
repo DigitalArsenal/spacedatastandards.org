@@ -61,7 +61,7 @@ class PFT(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
-    # When the record was written, ISO 8601 UTC. Absent where the producer has
+    # When the record was written, ISO 8601 in UTC with its trailing Z. Absent where the producer has
     # no clock.
     # PFT
     def CREATED_AT(self):
@@ -70,8 +70,9 @@ class PFT(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
-    # Time that RELEASE_TIME_S counts from, ISO 8601 UTC: the liftoff of a
-    # launch.
+    # Time that RELEASE_TIME_S counts from: the liftoff of a launch. ISO 8601
+    # in UTC with its trailing Z, such as 2026-01-01T00:00:00Z. A time without
+    # the Z, or with another offset, is not valid.
     # PFT
     def EPOCH(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(14))

@@ -65,7 +65,7 @@ func (rcv *PFTLoad) MutateMatter(n pftMatter) bool {
 	return rcv.MutateMATTER(n)
 }
 
-/// Released mass, kg. For CONDENSED_WATER, the largest mass that is
+/// Released mass, kg. For LIQUID_WATER and WATER_ICE, the largest mass that is
 /// condensed at one time.
 func (rcv *PFTLoad) MASS_KG() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(6))
@@ -79,7 +79,7 @@ func (rcv *PFTLoad) MassKg() float64 {
 	return rcv.MASS_KG()
 }
 
-/// Released mass, kg. For CONDENSED_WATER, the largest mass that is
+/// Released mass, kg. For LIQUID_WATER and WATER_ICE, the largest mass that is
 /// condensed at one time.
 func (rcv *PFTLoad) MutateMASS_KG(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(6, n)
@@ -113,20 +113,22 @@ func (rcv *PFTLoad) MutateExtinctionAreaM2(n float64) bool {
 	return rcv.MutateEXTINCTION_AREA_M2(n)
 }
 
-/// Speed at which it falls through the air, m/s.
+/// Speed at which it falls through the air, m/s. 0: it does not. NaN: not
+/// stated.
 func (rcv *PFTLoad) SETTLING_M_PER_S() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(10))
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 0.0
+	return float64(math.NaN())
 }
 
 func (rcv *PFTLoad) SettlingMPerS() float64 {
 	return rcv.SETTLING_M_PER_S()
 }
 
-/// Speed at which it falls through the air, m/s.
+/// Speed at which it falls through the air, m/s. 0: it does not. NaN: not
+/// stated.
 func (rcv *PFTLoad) MutateSETTLING_M_PER_S(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(10, n)
 }
@@ -135,7 +137,8 @@ func (rcv *PFTLoad) MutateSettlingMPerS(n float64) bool {
 	return rcv.MutateSETTLING_M_PER_S(n)
 }
 
-/// Age at which it first shows, s.
+/// Age at which it first shows, s. 0, also when left out: at its release.
+/// 0 <= ONSET_S <= PEAK_S <= END_S.
 func (rcv *PFTLoad) ONSET_S() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(12))
 	if o != 0 {
@@ -148,7 +151,8 @@ func (rcv *PFTLoad) OnsetS() float64 {
 	return rcv.ONSET_S()
 }
 
-/// Age at which it first shows, s.
+/// Age at which it first shows, s. 0, also when left out: at its release.
+/// 0 <= ONSET_S <= PEAK_S <= END_S.
 func (rcv *PFTLoad) MutateONSET_S(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(12, n)
 }
@@ -157,7 +161,7 @@ func (rcv *PFTLoad) MutateOnsetS(n float64) bool {
 	return rcv.MutateONSET_S(n)
 }
 
-/// Age at which it is all there, s.
+/// Age at which it is all there, s. 0, also when left out: at its release.
 func (rcv *PFTLoad) PEAK_S() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(14))
 	if o != 0 {
@@ -170,7 +174,7 @@ func (rcv *PFTLoad) PeakS() float64 {
 	return rcv.PEAK_S()
 }
 
-/// Age at which it is all there, s.
+/// Age at which it is all there, s. 0, also when left out: at its release.
 func (rcv *PFTLoad) MutatePEAK_S(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(14, n)
 }
@@ -179,7 +183,8 @@ func (rcv *PFTLoad) MutatePeakS(n float64) bool {
 	return rcv.MutatePEAK_S(n)
 }
 
-/// Age at which it is gone, s. Infinite: it stays, and only thins out.
+/// Age at which it is gone, s. Infinite, also when left out: it stays, and
+/// only thins out.
 func (rcv *PFTLoad) END_S() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(16))
 	if o != 0 {
@@ -192,7 +197,8 @@ func (rcv *PFTLoad) EndS() float64 {
 	return rcv.END_S()
 }
 
-/// Age at which it is gone, s. Infinite: it stays, and only thins out.
+/// Age at which it is gone, s. Infinite, also when left out: it stays, and
+/// only thins out.
 func (rcv *PFTLoad) MutateEND_S(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(16, n)
 }
@@ -201,20 +207,22 @@ func (rcv *PFTLoad) MutateEndS(n float64) bool {
 	return rcv.MutateEND_S(n)
 }
 
-/// Exponent of its loss between PEAK_S and END_S.
+/// Exponent of its loss between PEAK_S and END_S, over 0. Needed only where
+/// END_S is finite, and ignored where END_S is infinite. NaN: not stated.
 func (rcv *PFTLoad) DECAY_EXPONENT() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(18))
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 1.0
+	return float64(math.NaN())
 }
 
 func (rcv *PFTLoad) DecayExponent() float64 {
 	return rcv.DECAY_EXPONENT()
 }
 
-/// Exponent of its loss between PEAK_S and END_S.
+/// Exponent of its loss between PEAK_S and END_S, over 0. Needed only where
+/// END_S is finite, and ignored where END_S is infinite. NaN: not stated.
 func (rcv *PFTLoad) MutateDECAY_EXPONENT(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(18, n)
 }
@@ -245,7 +253,7 @@ func PFTLoadAddExtinctionAreaM2(builder *flatbuffers.Builder, EXTINCTION_AREA_M2
 	PFTLoadAddEXTINCTION_AREA_M2(builder, EXTINCTION_AREA_M2)
 }
 func PFTLoadAddSETTLING_M_PER_S(builder *flatbuffers.Builder, SETTLING_M_PER_S float64) {
-	builder.PrependFloat64Slot(3, SETTLING_M_PER_S, 0.0)
+	builder.PrependFloat64Slot(3, SETTLING_M_PER_S, float64(math.NaN()))
 }
 func PFTLoadAddSettlingMPerS(builder *flatbuffers.Builder, SETTLING_M_PER_S float64) {
 	PFTLoadAddSETTLING_M_PER_S(builder, SETTLING_M_PER_S)
@@ -269,7 +277,7 @@ func PFTLoadAddEndS(builder *flatbuffers.Builder, END_S float64) {
 	PFTLoadAddEND_S(builder, END_S)
 }
 func PFTLoadAddDECAY_EXPONENT(builder *flatbuffers.Builder, DECAY_EXPONENT float64) {
-	builder.PrependFloat64Slot(7, DECAY_EXPONENT, 1.0)
+	builder.PrependFloat64Slot(7, DECAY_EXPONENT, float64(math.NaN()))
 }
 func PFTLoadAddDecayExponent(builder *flatbuffers.Builder, DECAY_EXPONENT float64) {
 	PFTLoadAddDECAY_EXPONENT(builder, DECAY_EXPONENT)

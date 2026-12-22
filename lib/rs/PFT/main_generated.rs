@@ -131,17 +131,18 @@ impl ::flatbuffers::SimpleToVerifyInSlice for pftSourceKind {}
 pub const ENUM_MIN_PFT_MATTER: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_PFT_MATTER: i8 = 5;
+pub const ENUM_MAX_PFT_MATTER: i8 = 6;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_PFT_MATTER: [pftMatter; 6] = [
+pub const ENUM_VALUES_PFT_MATTER: [pftMatter; 7] = [
     pftMatter::UNSPECIFIED,
     pftMatter::SOOT,
     pftMatter::ALUMINA,
-    pftMatter::CONDENSED_WATER,
+    pftMatter::LIQUID_WATER,
     pftMatter::WATER_VAPOR,
     pftMatter::MINERAL_DUST,
+    pftMatter::WATER_ICE,
 ];
 
 /// Kind of matter in a trail.
@@ -158,22 +159,25 @@ impl pftMatter {
     pub const SOOT: Self = Self(1);
     /// Alumina, Al2O3.
     pub const ALUMINA: Self = Self(2);
-    /// Condensed water, liquid or ice.
-    pub const CONDENSED_WATER: Self = Self(3);
+    /// Drops of liquid water.
+    pub const LIQUID_WATER: Self = Self(3);
     /// Water vapour. It is not visible; its extinction area is 0.
     pub const WATER_VAPOR: Self = Self(4);
     /// Dust or ash of mineral origin.
     pub const MINERAL_DUST: Self = Self(5);
+    /// Crystals of water ice, as in the trail of an aircraft high up.
+    pub const WATER_ICE: Self = Self(6);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 5;
+    pub const ENUM_MAX: i8 = 6;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::SOOT,
         Self::ALUMINA,
-        Self::CONDENSED_WATER,
+        Self::LIQUID_WATER,
         Self::WATER_VAPOR,
         Self::MINERAL_DUST,
+        Self::WATER_ICE,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -182,9 +186,10 @@ impl pftMatter {
             Self::UNSPECIFIED => Some("UNSPECIFIED"),
             Self::SOOT => Some("SOOT"),
             Self::ALUMINA => Some("ALUMINA"),
-            Self::CONDENSED_WATER => Some("CONDENSED_WATER"),
+            Self::LIQUID_WATER => Some("LIQUID_WATER"),
             Self::WATER_VAPOR => Some("WATER_VAPOR"),
             Self::MINERAL_DUST => Some("MINERAL_DUST"),
+            Self::WATER_ICE => Some("WATER_ICE"),
             _ => None,
         }
     }
@@ -245,6 +250,117 @@ impl<'a> ::flatbuffers::Verifiable for pftMatter {
 }
 
 impl ::flatbuffers::SimpleToVerifyInSlice for pftMatter {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_PFT_WIND_BASIS: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_PFT_WIND_BASIS: i8 = 3;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_PFT_WIND_BASIS: [pftWindBasis; 4] = [
+    pftWindBasis::UNSPECIFIED,
+    pftWindBasis::GIVEN,
+    pftWindBasis::HELD,
+    pftWindBasis::NONE,
+];
+
+/// Where the wind of a puff comes from.
+/// ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct pftWindBasis(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl pftWindBasis {
+    /// Not stated.
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Wind was given at the puff's heights.
+    pub const GIVEN: Self = Self(1);
+    /// Wind was given at other heights only, and the nearest of it is held here.
+    /// ASSUMPTIONS names the heights.
+    pub const HELD: Self = Self(2);
+    /// No wind was given at all. The wind and shear of the puff are 0 because
+    /// nothing is known, not because the air is calm.
+    pub const NONE: Self = Self(3);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 3;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::GIVEN,
+        Self::HELD,
+        Self::NONE,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::GIVEN => Some("GIVEN"),
+            Self::HELD => Some("HELD"),
+            Self::NONE => Some("NONE"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for pftWindBasis {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for pftWindBasis {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for pftWindBasis {
+    type Output = pftWindBasis;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for pftWindBasis {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for pftWindBasis {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for pftWindBasis {}
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_PFT_RELEASE_SHAPE: i8 = 0;
@@ -895,7 +1011,7 @@ impl<'a> PFTLoad<'a> {
         unsafe { self._tab.get::<pftMatter>(PFTLoad::VT_MATTER, Some(pftMatter::UNSPECIFIED)).unwrap()}
     }
 
-    /// Released mass, kg. For CONDENSED_WATER, the largest mass that is
+    /// Released mass, kg. For LIQUID_WATER and WATER_ICE, the largest mass that is
     /// condensed at one time.
     #[inline]
     pub fn MASS_KG(&self) -> f64 {
@@ -915,16 +1031,18 @@ impl<'a> PFTLoad<'a> {
         unsafe { self._tab.get::<f64>(PFTLoad::VT_EXTINCTION_AREA_M2, Some(f64::NAN)).unwrap()}
     }
 
-    /// Speed at which it falls through the air, m/s.
+    /// Speed at which it falls through the air, m/s. 0: it does not. NaN: not
+    /// stated.
     #[inline]
     pub fn SETTLING_M_PER_S(&self) -> f64 {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PFTLoad::VT_SETTLING_M_PER_S, Some(0.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PFTLoad::VT_SETTLING_M_PER_S, Some(f64::NAN)).unwrap()}
     }
 
-    /// Age at which it first shows, s.
+    /// Age at which it first shows, s. 0, also when left out: at its release.
+    /// 0 <= ONSET_S <= PEAK_S <= END_S.
     #[inline]
     pub fn ONSET_S(&self) -> f64 {
         // Safety:
@@ -933,7 +1051,7 @@ impl<'a> PFTLoad<'a> {
         unsafe { self._tab.get::<f64>(PFTLoad::VT_ONSET_S, Some(0.0)).unwrap()}
     }
 
-    /// Age at which it is all there, s.
+    /// Age at which it is all there, s. 0, also when left out: at its release.
     #[inline]
     pub fn PEAK_S(&self) -> f64 {
         // Safety:
@@ -942,7 +1060,8 @@ impl<'a> PFTLoad<'a> {
         unsafe { self._tab.get::<f64>(PFTLoad::VT_PEAK_S, Some(0.0)).unwrap()}
     }
 
-    /// Age at which it is gone, s. Infinite: it stays, and only thins out.
+    /// Age at which it is gone, s. Infinite, also when left out: it stays, and
+    /// only thins out.
     #[inline]
     pub fn END_S(&self) -> f64 {
         // Safety:
@@ -951,13 +1070,14 @@ impl<'a> PFTLoad<'a> {
         unsafe { self._tab.get::<f64>(PFTLoad::VT_END_S, Some(f64::INFINITY)).unwrap()}
     }
 
-    /// Exponent of its loss between PEAK_S and END_S.
+    /// Exponent of its loss between PEAK_S and END_S, over 0. Needed only where
+    /// END_S is finite, and ignored where END_S is infinite. NaN: not stated.
     #[inline]
     pub fn DECAY_EXPONENT(&self) -> f64 {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PFTLoad::VT_DECAY_EXPONENT, Some(1.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PFTLoad::VT_DECAY_EXPONENT, Some(f64::NAN)).unwrap()}
     }
 }
 
@@ -998,11 +1118,11 @@ impl<'a> Default for PFTLoadArgs {
             MATTER: pftMatter::UNSPECIFIED,
             MASS_KG: f64::NAN,
             EXTINCTION_AREA_M2: f64::NAN,
-            SETTLING_M_PER_S: 0.0,
+            SETTLING_M_PER_S: f64::NAN,
             ONSET_S: 0.0,
             PEAK_S: 0.0,
             END_S: f64::INFINITY,
-            DECAY_EXPONENT: 1.0,
+            DECAY_EXPONENT: f64::NAN,
         }
     }
 }
@@ -1030,7 +1150,7 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PFTLoadBuilder<'a, 'b, A> {
 
     #[inline]
     pub fn add_SETTLING_M_PER_S(&mut self, SETTLING_M_PER_S: f64) {
-        self.fbb_.push_slot::<f64>(PFTLoad::VT_SETTLING_M_PER_S, SETTLING_M_PER_S, 0.0);
+        self.fbb_.push_slot::<f64>(PFTLoad::VT_SETTLING_M_PER_S, SETTLING_M_PER_S, f64::NAN);
     }
 
     #[inline]
@@ -1050,7 +1170,7 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PFTLoadBuilder<'a, 'b, A> {
 
     #[inline]
     pub fn add_DECAY_EXPONENT(&mut self, DECAY_EXPONENT: f64) {
-        self.fbb_.push_slot::<f64>(PFTLoad::VT_DECAY_EXPONENT, DECAY_EXPONENT, 1.0);
+        self.fbb_.push_slot::<f64>(PFTLoad::VT_DECAY_EXPONENT, DECAY_EXPONENT, f64::NAN);
     }
 
     #[inline]
@@ -1103,11 +1223,11 @@ impl Default for PFTLoadT {
             MATTER: pftMatter::UNSPECIFIED,
             MASS_KG: f64::NAN,
             EXTINCTION_AREA_M2: f64::NAN,
-            SETTLING_M_PER_S: 0.0,
+            SETTLING_M_PER_S: f64::NAN,
             ONSET_S: 0.0,
             PEAK_S: 0.0,
             END_S: f64::INFINITY,
-            DECAY_EXPONENT: 1.0,
+            DECAY_EXPONENT: f64::NAN,
         }
     }
 }
@@ -1175,7 +1295,7 @@ impl<'a> PFTPuff<'a> {
     pub const VT_DIFFUSIVITY_H_M2_PER_S: ::flatbuffers::VOffsetT = 36;
     pub const VT_DIFFUSIVITY_V_M2_PER_S: ::flatbuffers::VOffsetT = 38;
     pub const VT_EXPANSION_H_M_PER_S: ::flatbuffers::VOffsetT = 40;
-    pub const VT_WIND_KNOWN: ::flatbuffers::VOffsetT = 42;
+    pub const VT_WIND_BASIS: ::flatbuffers::VOffsetT = 42;
     pub const VT_RISE_WIND_E_M_PER_S: ::flatbuffers::VOffsetT = 44;
     pub const VT_RISE_WIND_N_M_PER_S: ::flatbuffers::VOffsetT = 46;
     pub const VT_WIND_E_M_PER_S: ::flatbuffers::VOffsetT = 48;
@@ -1226,7 +1346,7 @@ impl<'a> PFTPuff<'a> {
         builder.add_RELEASE_TIME_S(args.RELEASE_TIME_S);
         if let Some(x) = args.LOADS { builder.add_LOADS(x); }
         builder.add_STAGE_NUMBER(args.STAGE_NUMBER);
-        builder.add_WIND_KNOWN(args.WIND_KNOWN);
+        builder.add_WIND_BASIS(args.WIND_BASIS);
         builder.add_SHAPE(args.SHAPE);
         builder.finish()
     }
@@ -1251,7 +1371,7 @@ impl<'a> PFTPuff<'a> {
         let DIFFUSIVITY_H_M2_PER_S = self.DIFFUSIVITY_H_M2_PER_S();
         let DIFFUSIVITY_V_M2_PER_S = self.DIFFUSIVITY_V_M2_PER_S();
         let EXPANSION_H_M_PER_S = self.EXPANSION_H_M_PER_S();
-        let WIND_KNOWN = self.WIND_KNOWN();
+        let WIND_BASIS = self.WIND_BASIS();
         let RISE_WIND_E_M_PER_S = self.RISE_WIND_E_M_PER_S();
         let RISE_WIND_N_M_PER_S = self.RISE_WIND_N_M_PER_S();
         let WIND_E_M_PER_S = self.WIND_E_M_PER_S();
@@ -1284,7 +1404,7 @@ impl<'a> PFTPuff<'a> {
             DIFFUSIVITY_H_M2_PER_S,
             DIFFUSIVITY_V_M2_PER_S,
             EXPANSION_H_M_PER_S,
-            WIND_KNOWN,
+            WIND_BASIS,
             RISE_WIND_E_M_PER_S,
             RISE_WIND_N_M_PER_S,
             WIND_E_M_PER_S,
@@ -1298,46 +1418,49 @@ impl<'a> PFTPuff<'a> {
         }
     }
 
-    /// Release time, s after EPOCH: when the source passed the puff's middle.
+    /// Release time, s after EPOCH: when the source passed the puff's middle. NaN:
+    /// not stated.
     #[inline]
     pub fn RELEASE_TIME_S(&self) -> f64 {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PFTPuff::VT_RELEASE_TIME_S, Some(0.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PFTPuff::VT_RELEASE_TIME_S, Some(f64::NAN)).unwrap()}
     }
 
     /// Geodetic latitude of the release place, degrees, WGS 84. The release
     /// place is where the matter came to rest against the air, or joined a
     /// cloud that was there. A rocket's exhaust runs backward when it leaves the
     /// nozzle, and comes to rest behind the place where it was let out.
+    /// NaN: not stated.
     #[inline]
     pub fn LATITUDE_DEG(&self) -> f64 {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PFTPuff::VT_LATITUDE_DEG, Some(0.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PFTPuff::VT_LATITUDE_DEG, Some(f64::NAN)).unwrap()}
     }
 
-    /// Longitude of the release place, degrees east.
+    /// Longitude of the release place, degrees east. NaN: not stated.
     #[inline]
     pub fn LONGITUDE_DEG(&self) -> f64 {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PFTPuff::VT_LONGITUDE_DEG, Some(0.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PFTPuff::VT_LONGITUDE_DEG, Some(f64::NAN)).unwrap()}
     }
 
-    /// Height of the release place above the WGS 84 ellipsoid, m.
+    /// Height of the release place above the WGS 84 ellipsoid, m. NaN: not stated.
     #[inline]
     pub fn ALTITUDE_M(&self) -> f64 {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PFTPuff::VT_ALTITUDE_M, Some(0.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PFTPuff::VT_ALTITUDE_M, Some(f64::NAN)).unwrap()}
     }
 
-    /// How it was released.
+    /// How it was released. This alone decides how the puff appears during its
+    /// release; see the header.
     #[inline]
     pub fn SHAPE(&self) -> pftReleaseShape {
         // Safety:
@@ -1365,128 +1488,128 @@ impl<'a> PFTPuff<'a> {
         unsafe { self._tab.get::<f64>(PFTPuff::VT_RELEASED_MASS_KG, Some(f64::NAN)).unwrap()}
     }
 
-    /// Half of the puff's length along the path, to the east, m. Lines of
-    /// neighbours may overlap; see the header.
+    /// Half of the puff's length along the path, from its middle toward its head,
+    /// the way the source travelled: the part to the east, m. 0 in all three
+    /// parts for a ball. Lines of neighbours may overlap; see the header.
     #[inline]
     pub fn AXIS_E_M(&self) -> f64 {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PFTPuff::VT_AXIS_E_M, Some(0.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PFTPuff::VT_AXIS_E_M, Some(f64::NAN)).unwrap()}
     }
 
-    /// Half of the puff's length along the path, to the north, m.
+    /// The same, the part to the north, m.
     #[inline]
     pub fn AXIS_N_M(&self) -> f64 {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PFTPuff::VT_AXIS_N_M, Some(0.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PFTPuff::VT_AXIS_N_M, Some(f64::NAN)).unwrap()}
     }
 
-    /// Half of the puff's length along the path, upward, m.
+    /// The same, the part upward, m. Negative: the source was descending.
     #[inline]
     pub fn AXIS_U_M(&self) -> f64 {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PFTPuff::VT_AXIS_U_M, Some(0.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PFTPuff::VT_AXIS_U_M, Some(f64::NAN)).unwrap()}
     }
 
-    /// Radius once the matter has expanded to the pressure of the air, m.
+    /// Radius once the matter has expanded to the pressure of the air, m. Over 0.
     #[inline]
     pub fn INITIAL_RADIUS_M(&self) -> f64 {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PFTPuff::VT_INITIAL_RADIUS_M, Some(0.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PFTPuff::VT_INITIAL_RADIUS_M, Some(f64::NAN)).unwrap()}
     }
 
-    /// Exponent n of the growth law: 3 for a line that rises by itself, 4 for a
-    /// ball and for a line that a ball takes up.
+    /// Exponent n of the growth law, over 0: 3 for a line that rises by itself, 4
+    /// for a ball and for a line that a ball takes up.
     #[inline]
     pub fn GROWTH_EXPONENT(&self) -> f64 {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PFTPuff::VT_GROWTH_EXPONENT, Some(3.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PFTPuff::VT_GROWTH_EXPONENT, Some(f64::NAN)).unwrap()}
     }
 
-    /// Coefficient of the growth law, m^n/s^2: the push of the puff's heat.
+    /// Coefficient of the growth law, m^n/s^2: the push of the puff's heat. 0 or
+    /// more. 0: it does not rise.
     #[inline]
     pub fn GROWTH_COEFFICIENT(&self) -> f64 {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PFTPuff::VT_GROWTH_COEFFICIENT, Some(0.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PFTPuff::VT_GROWTH_COEFFICIENT, Some(f64::NAN)).unwrap()}
     }
 
-    /// Frequency at which the air's layering stops the rise, 1/s. 0: air that
-    /// does not resist.
+    /// Frequency at which the air's layering stops the rise, 1/s. 0 or more, and
+    /// STABILITY_PER_S RISE_END_S is at most pi. 0: air that does not resist.
     #[inline]
     pub fn STABILITY_PER_S(&self) -> f64 {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PFTPuff::VT_STABILITY_PER_S, Some(0.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PFTPuff::VT_STABILITY_PER_S, Some(f64::NAN)).unwrap()}
     }
 
-    /// Age at which the rise ends, s.
+    /// Age at which the rise ends, s. 0 or more. 0: it does not rise.
     #[inline]
     pub fn RISE_END_S(&self) -> f64 {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PFTPuff::VT_RISE_END_S, Some(0.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PFTPuff::VT_RISE_END_S, Some(f64::NAN)).unwrap()}
     }
 
-    /// Growth of the radius per metre of rise. Never 0.
+    /// Growth of the radius per metre of rise. Over 0.
     #[inline]
     pub fn ENTRAINMENT(&self) -> f64 {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PFTPuff::VT_ENTRAINMENT, Some(1.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PFTPuff::VT_ENTRAINMENT, Some(f64::NAN)).unwrap()}
     }
 
-    /// Turbulent diffusivity along the horizontal, m^2/s.
+    /// Turbulent diffusivity along the horizontal, m^2/s. 0 or more. 0: none.
     #[inline]
     pub fn DIFFUSIVITY_H_M2_PER_S(&self) -> f64 {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PFTPuff::VT_DIFFUSIVITY_H_M2_PER_S, Some(0.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PFTPuff::VT_DIFFUSIVITY_H_M2_PER_S, Some(f64::NAN)).unwrap()}
     }
 
-    /// Turbulent and molecular diffusivity along the vertical, m^2/s.
+    /// Turbulent and molecular diffusivity along the vertical, m^2/s. 0 or more.
+    /// 0: none.
     #[inline]
     pub fn DIFFUSIVITY_V_M2_PER_S(&self) -> f64 {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PFTPuff::VT_DIFFUSIVITY_V_M2_PER_S, Some(0.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PFTPuff::VT_DIFFUSIVITY_V_M2_PER_S, Some(f64::NAN)).unwrap()}
     }
 
     /// Speed at which larger eddies widen the puff along the horizontal, m/s,
-    /// as a standard deviation.
+    /// as a standard deviation. 0 or more. 0: none.
     #[inline]
     pub fn EXPANSION_H_M_PER_S(&self) -> f64 {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PFTPuff::VT_EXPANSION_H_M_PER_S, Some(0.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PFTPuff::VT_EXPANSION_H_M_PER_S, Some(f64::NAN)).unwrap()}
     }
 
-    /// Whether the wind of this puff was given. false: it was not. Where wind was
-    /// given at other heights, the nearest of it is held here, and ASSUMPTIONS
-    /// names the heights. Where none was given at all, the wind and shear below
-    /// are 0 because nothing is known, not because the air is calm.
+    /// Where the wind and shear below come from.
     #[inline]
-    pub fn WIND_KNOWN(&self) -> bool {
+    pub fn WIND_BASIS(&self) -> pftWindBasis {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<bool>(PFTPuff::VT_WIND_KNOWN, Some(false)).unwrap()}
+        unsafe { self._tab.get::<pftWindBasis>(PFTPuff::VT_WIND_BASIS, Some(pftWindBasis::UNSPECIFIED)).unwrap()}
     }
 
     /// Eastward wind while the puff rises, m/s.
@@ -1495,7 +1618,7 @@ impl<'a> PFTPuff<'a> {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PFTPuff::VT_RISE_WIND_E_M_PER_S, Some(0.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PFTPuff::VT_RISE_WIND_E_M_PER_S, Some(f64::NAN)).unwrap()}
     }
 
     /// Northward wind while the puff rises, m/s.
@@ -1504,7 +1627,7 @@ impl<'a> PFTPuff<'a> {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PFTPuff::VT_RISE_WIND_N_M_PER_S, Some(0.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PFTPuff::VT_RISE_WIND_N_M_PER_S, Some(f64::NAN)).unwrap()}
     }
 
     /// Eastward wind after the rise, m/s: the mean over the heights that the
@@ -1514,7 +1637,7 @@ impl<'a> PFTPuff<'a> {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PFTPuff::VT_WIND_E_M_PER_S, Some(0.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PFTPuff::VT_WIND_E_M_PER_S, Some(f64::NAN)).unwrap()}
     }
 
     /// Northward wind after the rise, m/s: the mean over the same heights.
@@ -1523,7 +1646,7 @@ impl<'a> PFTPuff<'a> {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PFTPuff::VT_WIND_N_M_PER_S, Some(0.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PFTPuff::VT_WIND_N_M_PER_S, Some(f64::NAN)).unwrap()}
     }
 
     /// Change of the eastward wind along the line per metre of height, 1/s. The
@@ -1534,7 +1657,7 @@ impl<'a> PFTPuff<'a> {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PFTPuff::VT_SHEAR_E_PER_S, Some(0.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PFTPuff::VT_SHEAR_E_PER_S, Some(f64::NAN)).unwrap()}
     }
 
     /// Change of the northward wind along the line per metre of height, 1/s.
@@ -1543,7 +1666,7 @@ impl<'a> PFTPuff<'a> {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PFTPuff::VT_SHEAR_N_PER_S, Some(0.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PFTPuff::VT_SHEAR_N_PER_S, Some(f64::NAN)).unwrap()}
     }
 
     /// Matter in the puff, one entry for each kind.
@@ -1557,8 +1680,9 @@ impl<'a> PFTPuff<'a> {
 
     /// Age after which the optical depth across the trail at the puff's middle,
     /// overlapping neighbours included, stays under the record's
-    /// VISIBLE_OPTICAL_DEPTH, s. Infinite: beyond what the
-    /// producer looked at. NaN: not worked out.
+    /// VISIBLE_OPTICAL_DEPTH, s. Equal to VALID_AGE_S: it still showed at the
+    /// longest age that the producer looked at. Never infinite. NaN: not worked
+    /// out.
     #[inline]
     pub fn VISIBLE_UNTIL_S(&self) -> f64 {
         // Safety:
@@ -1568,26 +1692,27 @@ impl<'a> PFTPuff<'a> {
     }
 
     /// Dispersion of the matter along a rising column: its coefficient over the
-    /// column's radius and speed. 0: none, as for a ball.
+    /// column's radius and speed. 0 or more. 0: none. Over 0 it
+    /// draws a ball out too, which stays a BALL.
     #[inline]
     pub fn RISE_DISPERSION(&self) -> f64 {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PFTPuff::VT_RISE_DISPERSION, Some(0.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PFTPuff::VT_RISE_DISPERSION, Some(f64::NAN)).unwrap()}
     }
 
     /// Time over which the puff's matter came out, s, with RELEASE_TIME_S in its
     /// middle: for a line, from the source's passing of its tail to its passing
     /// of its head; for a ball, the time it was fed. Before the release is
-    /// complete, only the share already released exists; see the header. 0: not
-    /// stated.
+    /// complete, only the share already released exists; see the header. Over 0.
+    /// NaN: not stated, and the puff is taken as released at RELEASE_TIME_S.
     #[inline]
     pub fn RELEASE_DURATION_S(&self) -> f64 {
         // Safety:
         // Created from valid Table for this object
         // which contains a valid value in this slot
-        unsafe { self._tab.get::<f64>(PFTPuff::VT_RELEASE_DURATION_S, Some(0.0)).unwrap()}
+        unsafe { self._tab.get::<f64>(PFTPuff::VT_RELEASE_DURATION_S, Some(f64::NAN)).unwrap()}
     }
 }
 
@@ -1616,7 +1741,7 @@ impl ::flatbuffers::Verifiable for PFTPuff<'_> {
             .visit_field::<f64>("DIFFUSIVITY_H_M2_PER_S", Self::VT_DIFFUSIVITY_H_M2_PER_S, false)?
             .visit_field::<f64>("DIFFUSIVITY_V_M2_PER_S", Self::VT_DIFFUSIVITY_V_M2_PER_S, false)?
             .visit_field::<f64>("EXPANSION_H_M_PER_S", Self::VT_EXPANSION_H_M_PER_S, false)?
-            .visit_field::<bool>("WIND_KNOWN", Self::VT_WIND_KNOWN, false)?
+            .visit_field::<pftWindBasis>("WIND_BASIS", Self::VT_WIND_BASIS, false)?
             .visit_field::<f64>("RISE_WIND_E_M_PER_S", Self::VT_RISE_WIND_E_M_PER_S, false)?
             .visit_field::<f64>("RISE_WIND_N_M_PER_S", Self::VT_RISE_WIND_N_M_PER_S, false)?
             .visit_field::<f64>("WIND_E_M_PER_S", Self::VT_WIND_E_M_PER_S, false)?
@@ -1652,7 +1777,7 @@ pub struct PFTPuffArgs<'a> {
     pub DIFFUSIVITY_H_M2_PER_S: f64,
     pub DIFFUSIVITY_V_M2_PER_S: f64,
     pub EXPANSION_H_M_PER_S: f64,
-    pub WIND_KNOWN: bool,
+    pub WIND_BASIS: pftWindBasis,
     pub RISE_WIND_E_M_PER_S: f64,
     pub RISE_WIND_N_M_PER_S: f64,
     pub WIND_E_M_PER_S: f64,
@@ -1669,36 +1794,36 @@ impl<'a> Default for PFTPuffArgs<'a> {
     #[inline]
     fn default() -> Self {
         PFTPuffArgs {
-            RELEASE_TIME_S: 0.0,
-            LATITUDE_DEG: 0.0,
-            LONGITUDE_DEG: 0.0,
-            ALTITUDE_M: 0.0,
+            RELEASE_TIME_S: f64::NAN,
+            LATITUDE_DEG: f64::NAN,
+            LONGITUDE_DEG: f64::NAN,
+            ALTITUDE_M: f64::NAN,
             SHAPE: pftReleaseShape::UNSPECIFIED,
             STAGE_NUMBER: 0,
             RELEASED_MASS_KG: f64::NAN,
-            AXIS_E_M: 0.0,
-            AXIS_N_M: 0.0,
-            AXIS_U_M: 0.0,
-            INITIAL_RADIUS_M: 0.0,
-            GROWTH_EXPONENT: 3.0,
-            GROWTH_COEFFICIENT: 0.0,
-            STABILITY_PER_S: 0.0,
-            RISE_END_S: 0.0,
-            ENTRAINMENT: 1.0,
-            DIFFUSIVITY_H_M2_PER_S: 0.0,
-            DIFFUSIVITY_V_M2_PER_S: 0.0,
-            EXPANSION_H_M_PER_S: 0.0,
-            WIND_KNOWN: false,
-            RISE_WIND_E_M_PER_S: 0.0,
-            RISE_WIND_N_M_PER_S: 0.0,
-            WIND_E_M_PER_S: 0.0,
-            WIND_N_M_PER_S: 0.0,
-            SHEAR_E_PER_S: 0.0,
-            SHEAR_N_PER_S: 0.0,
+            AXIS_E_M: f64::NAN,
+            AXIS_N_M: f64::NAN,
+            AXIS_U_M: f64::NAN,
+            INITIAL_RADIUS_M: f64::NAN,
+            GROWTH_EXPONENT: f64::NAN,
+            GROWTH_COEFFICIENT: f64::NAN,
+            STABILITY_PER_S: f64::NAN,
+            RISE_END_S: f64::NAN,
+            ENTRAINMENT: f64::NAN,
+            DIFFUSIVITY_H_M2_PER_S: f64::NAN,
+            DIFFUSIVITY_V_M2_PER_S: f64::NAN,
+            EXPANSION_H_M_PER_S: f64::NAN,
+            WIND_BASIS: pftWindBasis::UNSPECIFIED,
+            RISE_WIND_E_M_PER_S: f64::NAN,
+            RISE_WIND_N_M_PER_S: f64::NAN,
+            WIND_E_M_PER_S: f64::NAN,
+            WIND_N_M_PER_S: f64::NAN,
+            SHEAR_E_PER_S: f64::NAN,
+            SHEAR_N_PER_S: f64::NAN,
             LOADS: None,
             VISIBLE_UNTIL_S: f64::NAN,
-            RISE_DISPERSION: 0.0,
-            RELEASE_DURATION_S: 0.0,
+            RISE_DISPERSION: f64::NAN,
+            RELEASE_DURATION_S: f64::NAN,
         }
     }
 }
@@ -1711,22 +1836,22 @@ pub struct PFTPuffBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
 impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PFTPuffBuilder<'a, 'b, A> {
     #[inline]
     pub fn add_RELEASE_TIME_S(&mut self, RELEASE_TIME_S: f64) {
-        self.fbb_.push_slot::<f64>(PFTPuff::VT_RELEASE_TIME_S, RELEASE_TIME_S, 0.0);
+        self.fbb_.push_slot::<f64>(PFTPuff::VT_RELEASE_TIME_S, RELEASE_TIME_S, f64::NAN);
     }
 
     #[inline]
     pub fn add_LATITUDE_DEG(&mut self, LATITUDE_DEG: f64) {
-        self.fbb_.push_slot::<f64>(PFTPuff::VT_LATITUDE_DEG, LATITUDE_DEG, 0.0);
+        self.fbb_.push_slot::<f64>(PFTPuff::VT_LATITUDE_DEG, LATITUDE_DEG, f64::NAN);
     }
 
     #[inline]
     pub fn add_LONGITUDE_DEG(&mut self, LONGITUDE_DEG: f64) {
-        self.fbb_.push_slot::<f64>(PFTPuff::VT_LONGITUDE_DEG, LONGITUDE_DEG, 0.0);
+        self.fbb_.push_slot::<f64>(PFTPuff::VT_LONGITUDE_DEG, LONGITUDE_DEG, f64::NAN);
     }
 
     #[inline]
     pub fn add_ALTITUDE_M(&mut self, ALTITUDE_M: f64) {
-        self.fbb_.push_slot::<f64>(PFTPuff::VT_ALTITUDE_M, ALTITUDE_M, 0.0);
+        self.fbb_.push_slot::<f64>(PFTPuff::VT_ALTITUDE_M, ALTITUDE_M, f64::NAN);
     }
 
     #[inline]
@@ -1746,97 +1871,97 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PFTPuffBuilder<'a, 'b, A> {
 
     #[inline]
     pub fn add_AXIS_E_M(&mut self, AXIS_E_M: f64) {
-        self.fbb_.push_slot::<f64>(PFTPuff::VT_AXIS_E_M, AXIS_E_M, 0.0);
+        self.fbb_.push_slot::<f64>(PFTPuff::VT_AXIS_E_M, AXIS_E_M, f64::NAN);
     }
 
     #[inline]
     pub fn add_AXIS_N_M(&mut self, AXIS_N_M: f64) {
-        self.fbb_.push_slot::<f64>(PFTPuff::VT_AXIS_N_M, AXIS_N_M, 0.0);
+        self.fbb_.push_slot::<f64>(PFTPuff::VT_AXIS_N_M, AXIS_N_M, f64::NAN);
     }
 
     #[inline]
     pub fn add_AXIS_U_M(&mut self, AXIS_U_M: f64) {
-        self.fbb_.push_slot::<f64>(PFTPuff::VT_AXIS_U_M, AXIS_U_M, 0.0);
+        self.fbb_.push_slot::<f64>(PFTPuff::VT_AXIS_U_M, AXIS_U_M, f64::NAN);
     }
 
     #[inline]
     pub fn add_INITIAL_RADIUS_M(&mut self, INITIAL_RADIUS_M: f64) {
-        self.fbb_.push_slot::<f64>(PFTPuff::VT_INITIAL_RADIUS_M, INITIAL_RADIUS_M, 0.0);
+        self.fbb_.push_slot::<f64>(PFTPuff::VT_INITIAL_RADIUS_M, INITIAL_RADIUS_M, f64::NAN);
     }
 
     #[inline]
     pub fn add_GROWTH_EXPONENT(&mut self, GROWTH_EXPONENT: f64) {
-        self.fbb_.push_slot::<f64>(PFTPuff::VT_GROWTH_EXPONENT, GROWTH_EXPONENT, 3.0);
+        self.fbb_.push_slot::<f64>(PFTPuff::VT_GROWTH_EXPONENT, GROWTH_EXPONENT, f64::NAN);
     }
 
     #[inline]
     pub fn add_GROWTH_COEFFICIENT(&mut self, GROWTH_COEFFICIENT: f64) {
-        self.fbb_.push_slot::<f64>(PFTPuff::VT_GROWTH_COEFFICIENT, GROWTH_COEFFICIENT, 0.0);
+        self.fbb_.push_slot::<f64>(PFTPuff::VT_GROWTH_COEFFICIENT, GROWTH_COEFFICIENT, f64::NAN);
     }
 
     #[inline]
     pub fn add_STABILITY_PER_S(&mut self, STABILITY_PER_S: f64) {
-        self.fbb_.push_slot::<f64>(PFTPuff::VT_STABILITY_PER_S, STABILITY_PER_S, 0.0);
+        self.fbb_.push_slot::<f64>(PFTPuff::VT_STABILITY_PER_S, STABILITY_PER_S, f64::NAN);
     }
 
     #[inline]
     pub fn add_RISE_END_S(&mut self, RISE_END_S: f64) {
-        self.fbb_.push_slot::<f64>(PFTPuff::VT_RISE_END_S, RISE_END_S, 0.0);
+        self.fbb_.push_slot::<f64>(PFTPuff::VT_RISE_END_S, RISE_END_S, f64::NAN);
     }
 
     #[inline]
     pub fn add_ENTRAINMENT(&mut self, ENTRAINMENT: f64) {
-        self.fbb_.push_slot::<f64>(PFTPuff::VT_ENTRAINMENT, ENTRAINMENT, 1.0);
+        self.fbb_.push_slot::<f64>(PFTPuff::VT_ENTRAINMENT, ENTRAINMENT, f64::NAN);
     }
 
     #[inline]
     pub fn add_DIFFUSIVITY_H_M2_PER_S(&mut self, DIFFUSIVITY_H_M2_PER_S: f64) {
-        self.fbb_.push_slot::<f64>(PFTPuff::VT_DIFFUSIVITY_H_M2_PER_S, DIFFUSIVITY_H_M2_PER_S, 0.0);
+        self.fbb_.push_slot::<f64>(PFTPuff::VT_DIFFUSIVITY_H_M2_PER_S, DIFFUSIVITY_H_M2_PER_S, f64::NAN);
     }
 
     #[inline]
     pub fn add_DIFFUSIVITY_V_M2_PER_S(&mut self, DIFFUSIVITY_V_M2_PER_S: f64) {
-        self.fbb_.push_slot::<f64>(PFTPuff::VT_DIFFUSIVITY_V_M2_PER_S, DIFFUSIVITY_V_M2_PER_S, 0.0);
+        self.fbb_.push_slot::<f64>(PFTPuff::VT_DIFFUSIVITY_V_M2_PER_S, DIFFUSIVITY_V_M2_PER_S, f64::NAN);
     }
 
     #[inline]
     pub fn add_EXPANSION_H_M_PER_S(&mut self, EXPANSION_H_M_PER_S: f64) {
-        self.fbb_.push_slot::<f64>(PFTPuff::VT_EXPANSION_H_M_PER_S, EXPANSION_H_M_PER_S, 0.0);
+        self.fbb_.push_slot::<f64>(PFTPuff::VT_EXPANSION_H_M_PER_S, EXPANSION_H_M_PER_S, f64::NAN);
     }
 
     #[inline]
-    pub fn add_WIND_KNOWN(&mut self, WIND_KNOWN: bool) {
-        self.fbb_.push_slot::<bool>(PFTPuff::VT_WIND_KNOWN, WIND_KNOWN, false);
+    pub fn add_WIND_BASIS(&mut self, WIND_BASIS: pftWindBasis) {
+        self.fbb_.push_slot::<pftWindBasis>(PFTPuff::VT_WIND_BASIS, WIND_BASIS, pftWindBasis::UNSPECIFIED);
     }
 
     #[inline]
     pub fn add_RISE_WIND_E_M_PER_S(&mut self, RISE_WIND_E_M_PER_S: f64) {
-        self.fbb_.push_slot::<f64>(PFTPuff::VT_RISE_WIND_E_M_PER_S, RISE_WIND_E_M_PER_S, 0.0);
+        self.fbb_.push_slot::<f64>(PFTPuff::VT_RISE_WIND_E_M_PER_S, RISE_WIND_E_M_PER_S, f64::NAN);
     }
 
     #[inline]
     pub fn add_RISE_WIND_N_M_PER_S(&mut self, RISE_WIND_N_M_PER_S: f64) {
-        self.fbb_.push_slot::<f64>(PFTPuff::VT_RISE_WIND_N_M_PER_S, RISE_WIND_N_M_PER_S, 0.0);
+        self.fbb_.push_slot::<f64>(PFTPuff::VT_RISE_WIND_N_M_PER_S, RISE_WIND_N_M_PER_S, f64::NAN);
     }
 
     #[inline]
     pub fn add_WIND_E_M_PER_S(&mut self, WIND_E_M_PER_S: f64) {
-        self.fbb_.push_slot::<f64>(PFTPuff::VT_WIND_E_M_PER_S, WIND_E_M_PER_S, 0.0);
+        self.fbb_.push_slot::<f64>(PFTPuff::VT_WIND_E_M_PER_S, WIND_E_M_PER_S, f64::NAN);
     }
 
     #[inline]
     pub fn add_WIND_N_M_PER_S(&mut self, WIND_N_M_PER_S: f64) {
-        self.fbb_.push_slot::<f64>(PFTPuff::VT_WIND_N_M_PER_S, WIND_N_M_PER_S, 0.0);
+        self.fbb_.push_slot::<f64>(PFTPuff::VT_WIND_N_M_PER_S, WIND_N_M_PER_S, f64::NAN);
     }
 
     #[inline]
     pub fn add_SHEAR_E_PER_S(&mut self, SHEAR_E_PER_S: f64) {
-        self.fbb_.push_slot::<f64>(PFTPuff::VT_SHEAR_E_PER_S, SHEAR_E_PER_S, 0.0);
+        self.fbb_.push_slot::<f64>(PFTPuff::VT_SHEAR_E_PER_S, SHEAR_E_PER_S, f64::NAN);
     }
 
     #[inline]
     pub fn add_SHEAR_N_PER_S(&mut self, SHEAR_N_PER_S: f64) {
-        self.fbb_.push_slot::<f64>(PFTPuff::VT_SHEAR_N_PER_S, SHEAR_N_PER_S, 0.0);
+        self.fbb_.push_slot::<f64>(PFTPuff::VT_SHEAR_N_PER_S, SHEAR_N_PER_S, f64::NAN);
     }
 
     #[inline]
@@ -1851,12 +1976,12 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PFTPuffBuilder<'a, 'b, A> {
 
     #[inline]
     pub fn add_RISE_DISPERSION(&mut self, RISE_DISPERSION: f64) {
-        self.fbb_.push_slot::<f64>(PFTPuff::VT_RISE_DISPERSION, RISE_DISPERSION, 0.0);
+        self.fbb_.push_slot::<f64>(PFTPuff::VT_RISE_DISPERSION, RISE_DISPERSION, f64::NAN);
     }
 
     #[inline]
     pub fn add_RELEASE_DURATION_S(&mut self, RELEASE_DURATION_S: f64) {
-        self.fbb_.push_slot::<f64>(PFTPuff::VT_RELEASE_DURATION_S, RELEASE_DURATION_S, 0.0);
+        self.fbb_.push_slot::<f64>(PFTPuff::VT_RELEASE_DURATION_S, RELEASE_DURATION_S, f64::NAN);
     }
 
     #[inline]
@@ -1897,7 +2022,7 @@ impl ::core::fmt::Debug for PFTPuff<'_> {
         ds.field("DIFFUSIVITY_H_M2_PER_S", &self.DIFFUSIVITY_H_M2_PER_S());
         ds.field("DIFFUSIVITY_V_M2_PER_S", &self.DIFFUSIVITY_V_M2_PER_S());
         ds.field("EXPANSION_H_M_PER_S", &self.EXPANSION_H_M_PER_S());
-        ds.field("WIND_KNOWN", &self.WIND_KNOWN());
+        ds.field("WIND_BASIS", &self.WIND_BASIS());
         ds.field("RISE_WIND_E_M_PER_S", &self.RISE_WIND_E_M_PER_S());
         ds.field("RISE_WIND_N_M_PER_S", &self.RISE_WIND_N_M_PER_S());
         ds.field("WIND_E_M_PER_S", &self.WIND_E_M_PER_S());
@@ -1934,7 +2059,7 @@ pub struct PFTPuffT {
     pub DIFFUSIVITY_H_M2_PER_S: f64,
     pub DIFFUSIVITY_V_M2_PER_S: f64,
     pub EXPANSION_H_M_PER_S: f64,
-    pub WIND_KNOWN: bool,
+    pub WIND_BASIS: pftWindBasis,
     pub RISE_WIND_E_M_PER_S: f64,
     pub RISE_WIND_N_M_PER_S: f64,
     pub WIND_E_M_PER_S: f64,
@@ -1950,36 +2075,36 @@ pub struct PFTPuffT {
 impl Default for PFTPuffT {
     fn default() -> Self {
         Self {
-            RELEASE_TIME_S: 0.0,
-            LATITUDE_DEG: 0.0,
-            LONGITUDE_DEG: 0.0,
-            ALTITUDE_M: 0.0,
+            RELEASE_TIME_S: f64::NAN,
+            LATITUDE_DEG: f64::NAN,
+            LONGITUDE_DEG: f64::NAN,
+            ALTITUDE_M: f64::NAN,
             SHAPE: pftReleaseShape::UNSPECIFIED,
             STAGE_NUMBER: 0,
             RELEASED_MASS_KG: f64::NAN,
-            AXIS_E_M: 0.0,
-            AXIS_N_M: 0.0,
-            AXIS_U_M: 0.0,
-            INITIAL_RADIUS_M: 0.0,
-            GROWTH_EXPONENT: 3.0,
-            GROWTH_COEFFICIENT: 0.0,
-            STABILITY_PER_S: 0.0,
-            RISE_END_S: 0.0,
-            ENTRAINMENT: 1.0,
-            DIFFUSIVITY_H_M2_PER_S: 0.0,
-            DIFFUSIVITY_V_M2_PER_S: 0.0,
-            EXPANSION_H_M_PER_S: 0.0,
-            WIND_KNOWN: false,
-            RISE_WIND_E_M_PER_S: 0.0,
-            RISE_WIND_N_M_PER_S: 0.0,
-            WIND_E_M_PER_S: 0.0,
-            WIND_N_M_PER_S: 0.0,
-            SHEAR_E_PER_S: 0.0,
-            SHEAR_N_PER_S: 0.0,
+            AXIS_E_M: f64::NAN,
+            AXIS_N_M: f64::NAN,
+            AXIS_U_M: f64::NAN,
+            INITIAL_RADIUS_M: f64::NAN,
+            GROWTH_EXPONENT: f64::NAN,
+            GROWTH_COEFFICIENT: f64::NAN,
+            STABILITY_PER_S: f64::NAN,
+            RISE_END_S: f64::NAN,
+            ENTRAINMENT: f64::NAN,
+            DIFFUSIVITY_H_M2_PER_S: f64::NAN,
+            DIFFUSIVITY_V_M2_PER_S: f64::NAN,
+            EXPANSION_H_M_PER_S: f64::NAN,
+            WIND_BASIS: pftWindBasis::UNSPECIFIED,
+            RISE_WIND_E_M_PER_S: f64::NAN,
+            RISE_WIND_N_M_PER_S: f64::NAN,
+            WIND_E_M_PER_S: f64::NAN,
+            WIND_N_M_PER_S: f64::NAN,
+            SHEAR_E_PER_S: f64::NAN,
+            SHEAR_N_PER_S: f64::NAN,
             LOADS: None,
             VISIBLE_UNTIL_S: f64::NAN,
-            RISE_DISPERSION: 0.0,
-            RELEASE_DURATION_S: 0.0,
+            RISE_DISPERSION: f64::NAN,
+            RELEASE_DURATION_S: f64::NAN,
         }
     }
 }
@@ -2008,7 +2133,7 @@ impl PFTPuffT {
         let DIFFUSIVITY_H_M2_PER_S = self.DIFFUSIVITY_H_M2_PER_S;
         let DIFFUSIVITY_V_M2_PER_S = self.DIFFUSIVITY_V_M2_PER_S;
         let EXPANSION_H_M_PER_S = self.EXPANSION_H_M_PER_S;
-        let WIND_KNOWN = self.WIND_KNOWN;
+        let WIND_BASIS = self.WIND_BASIS;
         let RISE_WIND_E_M_PER_S = self.RISE_WIND_E_M_PER_S;
         let RISE_WIND_N_M_PER_S = self.RISE_WIND_N_M_PER_S;
         let WIND_E_M_PER_S = self.WIND_E_M_PER_S;
@@ -2041,7 +2166,7 @@ impl PFTPuffT {
             DIFFUSIVITY_H_M2_PER_S,
             DIFFUSIVITY_V_M2_PER_S,
             EXPANSION_H_M_PER_S,
-            WIND_KNOWN,
+            WIND_BASIS,
             RISE_WIND_E_M_PER_S,
             RISE_WIND_N_M_PER_S,
             WIND_E_M_PER_S,
@@ -2707,7 +2832,7 @@ impl<'a> PFT<'a> {
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PFT::VT_VEHICLE_NAME, None)}
     }
 
-    /// When the record was written, ISO 8601 UTC. Absent where the producer has
+    /// When the record was written, ISO 8601 in UTC with its trailing Z. Absent where the producer has
     /// no clock.
     #[inline]
     pub fn CREATED_AT(&self) -> Option<&'a str> {
@@ -2717,8 +2842,9 @@ impl<'a> PFT<'a> {
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PFT::VT_CREATED_AT, None)}
     }
 
-    /// Time that RELEASE_TIME_S counts from, ISO 8601 UTC: the liftoff of a
-    /// launch.
+    /// Time that RELEASE_TIME_S counts from: the liftoff of a launch. ISO 8601
+    /// in UTC with its trailing Z, such as 2026-01-01T00:00:00Z. A time without
+    /// the Z, or with another offset, is not valid.
     #[inline]
     pub fn EPOCH(&self) -> &'a str {
         // Safety:

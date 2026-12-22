@@ -19,32 +19,36 @@ public struct PFTLoad : IFlatbufferObject
 
   /// Kind of matter; the PFTConstituent with the same MATTER describes it.
   public pftMatter MATTER { get { int o = __p.__offset(4); return o != 0 ? (pftMatter)__p.bb.GetSbyte(o + __p.bb_pos) : pftMatter.UNSPECIFIED; } }
-  /// Released mass, kg. For CONDENSED_WATER, the largest mass that is
+  /// Released mass, kg. For LIQUID_WATER and WATER_ICE, the largest mass that is
   /// condensed at one time.
   public double MASS_KG { get { int o = __p.__offset(6); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
   /// Extinction cross-section of that mass, m^2. NaN: not stated, and a reader
   /// does not draw the load. 0: it does not show.
   public double EXTINCTION_AREA_M2 { get { int o = __p.__offset(8); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
-  /// Speed at which it falls through the air, m/s.
-  public double SETTLING_M_PER_S { get { int o = __p.__offset(10); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
-  /// Age at which it first shows, s.
+  /// Speed at which it falls through the air, m/s. 0: it does not. NaN: not
+  /// stated.
+  public double SETTLING_M_PER_S { get { int o = __p.__offset(10); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Age at which it first shows, s. 0, also when left out: at its release.
+  /// 0 <= ONSET_S <= PEAK_S <= END_S.
   public double ONSET_S { get { int o = __p.__offset(12); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
-  /// Age at which it is all there, s.
+  /// Age at which it is all there, s. 0, also when left out: at its release.
   public double PEAK_S { get { int o = __p.__offset(14); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
-  /// Age at which it is gone, s. Infinite: it stays, and only thins out.
+  /// Age at which it is gone, s. Infinite, also when left out: it stays, and
+  /// only thins out.
   public double END_S { get { int o = __p.__offset(16); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.PositiveInfinity; } }
-  /// Exponent of its loss between PEAK_S and END_S.
-  public double DECAY_EXPONENT { get { int o = __p.__offset(18); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)1.0; } }
+  /// Exponent of its loss between PEAK_S and END_S, over 0. Needed only where
+  /// END_S is finite, and ignored where END_S is infinite. NaN: not stated.
+  public double DECAY_EXPONENT { get { int o = __p.__offset(18); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<PFTLoad> CreatePFTLoad(FlatBufferBuilder builder,
       pftMatter MATTER = pftMatter.UNSPECIFIED,
       double MASS_KG = Double.NaN,
       double EXTINCTION_AREA_M2 = Double.NaN,
-      double SETTLING_M_PER_S = 0.0,
+      double SETTLING_M_PER_S = Double.NaN,
       double ONSET_S = 0.0,
       double PEAK_S = 0.0,
       double END_S = Double.PositiveInfinity,
-      double DECAY_EXPONENT = 1.0) {
+      double DECAY_EXPONENT = Double.NaN) {
     builder.StartTable(8);
     PFTLoad.AddDECAY_EXPONENT(builder, DECAY_EXPONENT);
     PFTLoad.AddEND_S(builder, END_S);
@@ -61,11 +65,11 @@ public struct PFTLoad : IFlatbufferObject
   public static void AddMATTER(FlatBufferBuilder builder, pftMatter MATTER) { builder.AddSbyte(0, (sbyte)MATTER, 0); }
   public static void AddMASS_KG(FlatBufferBuilder builder, double MASS_KG) { builder.AddDouble(1, MASS_KG, Double.NaN); }
   public static void AddEXTINCTION_AREA_M2(FlatBufferBuilder builder, double EXTINCTION_AREA_M2) { builder.AddDouble(2, EXTINCTION_AREA_M2, Double.NaN); }
-  public static void AddSETTLING_M_PER_S(FlatBufferBuilder builder, double SETTLING_M_PER_S) { builder.AddDouble(3, SETTLING_M_PER_S, 0.0); }
+  public static void AddSETTLING_M_PER_S(FlatBufferBuilder builder, double SETTLING_M_PER_S) { builder.AddDouble(3, SETTLING_M_PER_S, Double.NaN); }
   public static void AddONSET_S(FlatBufferBuilder builder, double ONSET_S) { builder.AddDouble(4, ONSET_S, 0.0); }
   public static void AddPEAK_S(FlatBufferBuilder builder, double PEAK_S) { builder.AddDouble(5, PEAK_S, 0.0); }
   public static void AddEND_S(FlatBufferBuilder builder, double END_S) { builder.AddDouble(6, END_S, Double.PositiveInfinity); }
-  public static void AddDECAY_EXPONENT(FlatBufferBuilder builder, double DECAY_EXPONENT) { builder.AddDouble(7, DECAY_EXPONENT, 1.0); }
+  public static void AddDECAY_EXPONENT(FlatBufferBuilder builder, double DECAY_EXPONENT) { builder.AddDouble(7, DECAY_EXPONENT, Double.NaN); }
   public static Offset<PFTLoad> EndPFTLoad(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<PFTLoad>(o);
@@ -115,11 +119,11 @@ public class PFTLoadT
     this.MATTER = pftMatter.UNSPECIFIED;
     this.MASS_KG = Double.NaN;
     this.EXTINCTION_AREA_M2 = Double.NaN;
-    this.SETTLING_M_PER_S = 0.0;
+    this.SETTLING_M_PER_S = Double.NaN;
     this.ONSET_S = 0.0;
     this.PEAK_S = 0.0;
     this.END_S = Double.PositiveInfinity;
-    this.DECAY_EXPONENT = 1.0;
+    this.DECAY_EXPONENT = Double.NaN;
   }
 }
 

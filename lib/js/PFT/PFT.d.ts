@@ -35,14 +35,15 @@ export declare class PFT implements flatbuffers.IUnpackableObject<PFTT> {
     VEHICLE_NAME(): string | null;
     VEHICLE_NAME(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     /**
-     * When the record was written, ISO 8601 UTC. Absent where the producer has
+     * When the record was written, ISO 8601 in UTC with its trailing Z. Absent where the producer has
      * no clock.
      */
     CREATED_AT(): string | null;
     CREATED_AT(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     /**
-     * Time that RELEASE_TIME_S counts from, ISO 8601 UTC: the liftoff of a
-     * launch.
+     * Time that RELEASE_TIME_S counts from: the liftoff of a launch. ISO 8601
+     * in UTC with its trailing Z, such as 2026-01-01T00:00:00Z. A time without
+     * the Z, or with another offset, is not valid.
      */
     EPOCH(): string;
     EPOCH(optionalEncoding: flatbuffers.Encoding): string | Uint8Array;

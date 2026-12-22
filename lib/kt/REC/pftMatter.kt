@@ -20,9 +20,9 @@ class pftMatter private constructor() {
          */
         const val ALUMINA: Byte = 2
         /**
-         * Condensed water, liquid or ice.
+         * Drops of liquid water.
          */
-        const val CONDENSED_WATER: Byte = 3
+        const val LIQUID_WATER: Byte = 3
         /**
          * Water vapour. It is not visible; its extinction area is 0.
          */
@@ -31,5 +31,9 @@ class pftMatter private constructor() {
          * Dust or ash of mineral origin.
          */
         const val MINERAL_DUST: Byte = 5
+        /**
+         * Crystals of water ice, as in the trail of an aircraft high up.
+         */
+        const val WATER_ICE: Byte = 6
     }
 }

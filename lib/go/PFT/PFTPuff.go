@@ -43,20 +43,22 @@ func (rcv *PFTPuff) Table() flatbuffers.Table {
 	return rcv._tab
 }
 
-/// Release time, s after EPOCH: when the source passed the puff's middle.
+/// Release time, s after EPOCH: when the source passed the puff's middle. NaN:
+/// not stated.
 func (rcv *PFTPuff) RELEASE_TIME_S() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(4))
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 0.0
+	return float64(math.NaN())
 }
 
 func (rcv *PFTPuff) ReleaseTimeS() float64 {
 	return rcv.RELEASE_TIME_S()
 }
 
-/// Release time, s after EPOCH: when the source passed the puff's middle.
+/// Release time, s after EPOCH: when the source passed the puff's middle. NaN:
+/// not stated.
 func (rcv *PFTPuff) MutateRELEASE_TIME_S(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(4, n)
 }
@@ -69,12 +71,13 @@ func (rcv *PFTPuff) MutateReleaseTimeS(n float64) bool {
 /// place is where the matter came to rest against the air, or joined a
 /// cloud that was there. A rocket's exhaust runs backward when it leaves the
 /// nozzle, and comes to rest behind the place where it was let out.
+/// NaN: not stated.
 func (rcv *PFTPuff) LATITUDE_DEG() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(6))
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 0.0
+	return float64(math.NaN())
 }
 
 func (rcv *PFTPuff) LatitudeDeg() float64 {
@@ -85,6 +88,7 @@ func (rcv *PFTPuff) LatitudeDeg() float64 {
 /// place is where the matter came to rest against the air, or joined a
 /// cloud that was there. A rocket's exhaust runs backward when it leaves the
 /// nozzle, and comes to rest behind the place where it was let out.
+/// NaN: not stated.
 func (rcv *PFTPuff) MutateLATITUDE_DEG(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(6, n)
 }
@@ -93,20 +97,20 @@ func (rcv *PFTPuff) MutateLatitudeDeg(n float64) bool {
 	return rcv.MutateLATITUDE_DEG(n)
 }
 
-/// Longitude of the release place, degrees east.
+/// Longitude of the release place, degrees east. NaN: not stated.
 func (rcv *PFTPuff) LONGITUDE_DEG() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(8))
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 0.0
+	return float64(math.NaN())
 }
 
 func (rcv *PFTPuff) LongitudeDeg() float64 {
 	return rcv.LONGITUDE_DEG()
 }
 
-/// Longitude of the release place, degrees east.
+/// Longitude of the release place, degrees east. NaN: not stated.
 func (rcv *PFTPuff) MutateLONGITUDE_DEG(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(8, n)
 }
@@ -115,20 +119,20 @@ func (rcv *PFTPuff) MutateLongitudeDeg(n float64) bool {
 	return rcv.MutateLONGITUDE_DEG(n)
 }
 
-/// Height of the release place above the WGS 84 ellipsoid, m.
+/// Height of the release place above the WGS 84 ellipsoid, m. NaN: not stated.
 func (rcv *PFTPuff) ALTITUDE_M() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(10))
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 0.0
+	return float64(math.NaN())
 }
 
 func (rcv *PFTPuff) AltitudeM() float64 {
 	return rcv.ALTITUDE_M()
 }
 
-/// Height of the release place above the WGS 84 ellipsoid, m.
+/// Height of the release place above the WGS 84 ellipsoid, m. NaN: not stated.
 func (rcv *PFTPuff) MutateALTITUDE_M(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(10, n)
 }
@@ -137,7 +141,8 @@ func (rcv *PFTPuff) MutateAltitudeM(n float64) bool {
 	return rcv.MutateALTITUDE_M(n)
 }
 
-/// How it was released.
+/// How it was released. This alone decides how the puff appears during its
+/// release; see the header.
 func (rcv *PFTPuff) SHAPE() pftReleaseShape {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(12))
 	if o != 0 {
@@ -150,7 +155,8 @@ func (rcv *PFTPuff) Shape() pftReleaseShape {
 	return rcv.SHAPE()
 }
 
-/// How it was released.
+/// How it was released. This alone decides how the puff appears during its
+/// release; see the header.
 func (rcv *PFTPuff) MutateSHAPE(n pftReleaseShape) bool {
 	return rcv._tab.MutateInt8Slot(12, int8(n))
 }
@@ -205,22 +211,24 @@ func (rcv *PFTPuff) MutateReleasedMassKg(n float64) bool {
 	return rcv.MutateRELEASED_MASS_KG(n)
 }
 
-/// Half of the puff's length along the path, to the east, m. Lines of
-/// neighbours may overlap; see the header.
+/// Half of the puff's length along the path, from its middle toward its head,
+/// the way the source travelled: the part to the east, m. 0 in all three
+/// parts for a ball. Lines of neighbours may overlap; see the header.
 func (rcv *PFTPuff) AXIS_E_M() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(18))
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 0.0
+	return float64(math.NaN())
 }
 
 func (rcv *PFTPuff) AxisEM() float64 {
 	return rcv.AXIS_E_M()
 }
 
-/// Half of the puff's length along the path, to the east, m. Lines of
-/// neighbours may overlap; see the header.
+/// Half of the puff's length along the path, from its middle toward its head,
+/// the way the source travelled: the part to the east, m. 0 in all three
+/// parts for a ball. Lines of neighbours may overlap; see the header.
 func (rcv *PFTPuff) MutateAXIS_E_M(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(18, n)
 }
@@ -229,20 +237,20 @@ func (rcv *PFTPuff) MutateAxisEM(n float64) bool {
 	return rcv.MutateAXIS_E_M(n)
 }
 
-/// Half of the puff's length along the path, to the north, m.
+/// The same, the part to the north, m.
 func (rcv *PFTPuff) AXIS_N_M() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(20))
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 0.0
+	return float64(math.NaN())
 }
 
 func (rcv *PFTPuff) AxisNM() float64 {
 	return rcv.AXIS_N_M()
 }
 
-/// Half of the puff's length along the path, to the north, m.
+/// The same, the part to the north, m.
 func (rcv *PFTPuff) MutateAXIS_N_M(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(20, n)
 }
@@ -251,20 +259,20 @@ func (rcv *PFTPuff) MutateAxisNM(n float64) bool {
 	return rcv.MutateAXIS_N_M(n)
 }
 
-/// Half of the puff's length along the path, upward, m.
+/// The same, the part upward, m. Negative: the source was descending.
 func (rcv *PFTPuff) AXIS_U_M() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 0.0
+	return float64(math.NaN())
 }
 
 func (rcv *PFTPuff) AxisUM() float64 {
 	return rcv.AXIS_U_M()
 }
 
-/// Half of the puff's length along the path, upward, m.
+/// The same, the part upward, m. Negative: the source was descending.
 func (rcv *PFTPuff) MutateAXIS_U_M(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(22, n)
 }
@@ -273,20 +281,20 @@ func (rcv *PFTPuff) MutateAxisUM(n float64) bool {
 	return rcv.MutateAXIS_U_M(n)
 }
 
-/// Radius once the matter has expanded to the pressure of the air, m.
+/// Radius once the matter has expanded to the pressure of the air, m. Over 0.
 func (rcv *PFTPuff) INITIAL_RADIUS_M() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(24))
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 0.0
+	return float64(math.NaN())
 }
 
 func (rcv *PFTPuff) InitialRadiusM() float64 {
 	return rcv.INITIAL_RADIUS_M()
 }
 
-/// Radius once the matter has expanded to the pressure of the air, m.
+/// Radius once the matter has expanded to the pressure of the air, m. Over 0.
 func (rcv *PFTPuff) MutateINITIAL_RADIUS_M(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(24, n)
 }
@@ -295,22 +303,22 @@ func (rcv *PFTPuff) MutateInitialRadiusM(n float64) bool {
 	return rcv.MutateINITIAL_RADIUS_M(n)
 }
 
-/// Exponent n of the growth law: 3 for a line that rises by itself, 4 for a
-/// ball and for a line that a ball takes up.
+/// Exponent n of the growth law, over 0: 3 for a line that rises by itself, 4
+/// for a ball and for a line that a ball takes up.
 func (rcv *PFTPuff) GROWTH_EXPONENT() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(26))
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 3.0
+	return float64(math.NaN())
 }
 
 func (rcv *PFTPuff) GrowthExponent() float64 {
 	return rcv.GROWTH_EXPONENT()
 }
 
-/// Exponent n of the growth law: 3 for a line that rises by itself, 4 for a
-/// ball and for a line that a ball takes up.
+/// Exponent n of the growth law, over 0: 3 for a line that rises by itself, 4
+/// for a ball and for a line that a ball takes up.
 func (rcv *PFTPuff) MutateGROWTH_EXPONENT(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(26, n)
 }
@@ -319,20 +327,22 @@ func (rcv *PFTPuff) MutateGrowthExponent(n float64) bool {
 	return rcv.MutateGROWTH_EXPONENT(n)
 }
 
-/// Coefficient of the growth law, m^n/s^2: the push of the puff's heat.
+/// Coefficient of the growth law, m^n/s^2: the push of the puff's heat. 0 or
+/// more. 0: it does not rise.
 func (rcv *PFTPuff) GROWTH_COEFFICIENT() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(28))
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 0.0
+	return float64(math.NaN())
 }
 
 func (rcv *PFTPuff) GrowthCoefficient() float64 {
 	return rcv.GROWTH_COEFFICIENT()
 }
 
-/// Coefficient of the growth law, m^n/s^2: the push of the puff's heat.
+/// Coefficient of the growth law, m^n/s^2: the push of the puff's heat. 0 or
+/// more. 0: it does not rise.
 func (rcv *PFTPuff) MutateGROWTH_COEFFICIENT(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(28, n)
 }
@@ -341,22 +351,22 @@ func (rcv *PFTPuff) MutateGrowthCoefficient(n float64) bool {
 	return rcv.MutateGROWTH_COEFFICIENT(n)
 }
 
-/// Frequency at which the air's layering stops the rise, 1/s. 0: air that
-/// does not resist.
+/// Frequency at which the air's layering stops the rise, 1/s. 0 or more, and
+/// STABILITY_PER_S RISE_END_S is at most pi. 0: air that does not resist.
 func (rcv *PFTPuff) STABILITY_PER_S() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(30))
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 0.0
+	return float64(math.NaN())
 }
 
 func (rcv *PFTPuff) StabilityPerS() float64 {
 	return rcv.STABILITY_PER_S()
 }
 
-/// Frequency at which the air's layering stops the rise, 1/s. 0: air that
-/// does not resist.
+/// Frequency at which the air's layering stops the rise, 1/s. 0 or more, and
+/// STABILITY_PER_S RISE_END_S is at most pi. 0: air that does not resist.
 func (rcv *PFTPuff) MutateSTABILITY_PER_S(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(30, n)
 }
@@ -365,20 +375,20 @@ func (rcv *PFTPuff) MutateStabilityPerS(n float64) bool {
 	return rcv.MutateSTABILITY_PER_S(n)
 }
 
-/// Age at which the rise ends, s.
+/// Age at which the rise ends, s. 0 or more. 0: it does not rise.
 func (rcv *PFTPuff) RISE_END_S() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(32))
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 0.0
+	return float64(math.NaN())
 }
 
 func (rcv *PFTPuff) RiseEndS() float64 {
 	return rcv.RISE_END_S()
 }
 
-/// Age at which the rise ends, s.
+/// Age at which the rise ends, s. 0 or more. 0: it does not rise.
 func (rcv *PFTPuff) MutateRISE_END_S(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(32, n)
 }
@@ -387,20 +397,20 @@ func (rcv *PFTPuff) MutateRiseEndS(n float64) bool {
 	return rcv.MutateRISE_END_S(n)
 }
 
-/// Growth of the radius per metre of rise. Never 0.
+/// Growth of the radius per metre of rise. Over 0.
 func (rcv *PFTPuff) ENTRAINMENT() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(34))
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 1.0
+	return float64(math.NaN())
 }
 
 func (rcv *PFTPuff) Entrainment() float64 {
 	return rcv.ENTRAINMENT()
 }
 
-/// Growth of the radius per metre of rise. Never 0.
+/// Growth of the radius per metre of rise. Over 0.
 func (rcv *PFTPuff) MutateENTRAINMENT(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(34, n)
 }
@@ -409,20 +419,20 @@ func (rcv *PFTPuff) MutateEntrainment(n float64) bool {
 	return rcv.MutateENTRAINMENT(n)
 }
 
-/// Turbulent diffusivity along the horizontal, m^2/s.
+/// Turbulent diffusivity along the horizontal, m^2/s. 0 or more. 0: none.
 func (rcv *PFTPuff) DIFFUSIVITY_H_M2_PER_S() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(36))
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 0.0
+	return float64(math.NaN())
 }
 
 func (rcv *PFTPuff) DiffusivityHM2PerS() float64 {
 	return rcv.DIFFUSIVITY_H_M2_PER_S()
 }
 
-/// Turbulent diffusivity along the horizontal, m^2/s.
+/// Turbulent diffusivity along the horizontal, m^2/s. 0 or more. 0: none.
 func (rcv *PFTPuff) MutateDIFFUSIVITY_H_M2_PER_S(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(36, n)
 }
@@ -431,20 +441,22 @@ func (rcv *PFTPuff) MutateDiffusivityHM2PerS(n float64) bool {
 	return rcv.MutateDIFFUSIVITY_H_M2_PER_S(n)
 }
 
-/// Turbulent and molecular diffusivity along the vertical, m^2/s.
+/// Turbulent and molecular diffusivity along the vertical, m^2/s. 0 or more.
+/// 0: none.
 func (rcv *PFTPuff) DIFFUSIVITY_V_M2_PER_S() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(38))
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 0.0
+	return float64(math.NaN())
 }
 
 func (rcv *PFTPuff) DiffusivityVM2PerS() float64 {
 	return rcv.DIFFUSIVITY_V_M2_PER_S()
 }
 
-/// Turbulent and molecular diffusivity along the vertical, m^2/s.
+/// Turbulent and molecular diffusivity along the vertical, m^2/s. 0 or more.
+/// 0: none.
 func (rcv *PFTPuff) MutateDIFFUSIVITY_V_M2_PER_S(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(38, n)
 }
@@ -454,13 +466,13 @@ func (rcv *PFTPuff) MutateDiffusivityVM2PerS(n float64) bool {
 }
 
 /// Speed at which larger eddies widen the puff along the horizontal, m/s,
-/// as a standard deviation.
+/// as a standard deviation. 0 or more. 0: none.
 func (rcv *PFTPuff) EXPANSION_H_M_PER_S() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(40))
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 0.0
+	return float64(math.NaN())
 }
 
 func (rcv *PFTPuff) ExpansionHMPerS() float64 {
@@ -468,7 +480,7 @@ func (rcv *PFTPuff) ExpansionHMPerS() float64 {
 }
 
 /// Speed at which larger eddies widen the puff along the horizontal, m/s,
-/// as a standard deviation.
+/// as a standard deviation. 0 or more. 0: none.
 func (rcv *PFTPuff) MutateEXPANSION_H_M_PER_S(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(40, n)
 }
@@ -477,32 +489,26 @@ func (rcv *PFTPuff) MutateExpansionHMPerS(n float64) bool {
 	return rcv.MutateEXPANSION_H_M_PER_S(n)
 }
 
-/// Whether the wind of this puff was given. false: it was not. Where wind was
-/// given at other heights, the nearest of it is held here, and ASSUMPTIONS
-/// names the heights. Where none was given at all, the wind and shear below
-/// are 0 because nothing is known, not because the air is calm.
-func (rcv *PFTPuff) WIND_KNOWN() bool {
+/// Where the wind and shear below come from.
+func (rcv *PFTPuff) WIND_BASIS() pftWindBasis {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(42))
 	if o != 0 {
-		return rcv._tab.GetBool(o + rcv._tab.Pos)
+		return pftWindBasis(rcv._tab.GetInt8(o + rcv._tab.Pos))
 	}
-	return false
+	return 0
 }
 
-func (rcv *PFTPuff) WindKnown() bool {
-	return rcv.WIND_KNOWN()
+func (rcv *PFTPuff) WindBasis() pftWindBasis {
+	return rcv.WIND_BASIS()
 }
 
-/// Whether the wind of this puff was given. false: it was not. Where wind was
-/// given at other heights, the nearest of it is held here, and ASSUMPTIONS
-/// names the heights. Where none was given at all, the wind and shear below
-/// are 0 because nothing is known, not because the air is calm.
-func (rcv *PFTPuff) MutateWIND_KNOWN(n bool) bool {
-	return rcv._tab.MutateBoolSlot(42, n)
+/// Where the wind and shear below come from.
+func (rcv *PFTPuff) MutateWIND_BASIS(n pftWindBasis) bool {
+	return rcv._tab.MutateInt8Slot(42, int8(n))
 }
 
-func (rcv *PFTPuff) MutateWindKnown(n bool) bool {
-	return rcv.MutateWIND_KNOWN(n)
+func (rcv *PFTPuff) MutateWindBasis(n pftWindBasis) bool {
+	return rcv.MutateWIND_BASIS(n)
 }
 
 /// Eastward wind while the puff rises, m/s.
@@ -511,7 +517,7 @@ func (rcv *PFTPuff) RISE_WIND_E_M_PER_S() float64 {
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 0.0
+	return float64(math.NaN())
 }
 
 func (rcv *PFTPuff) RiseWindEMPerS() float64 {
@@ -533,7 +539,7 @@ func (rcv *PFTPuff) RISE_WIND_N_M_PER_S() float64 {
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 0.0
+	return float64(math.NaN())
 }
 
 func (rcv *PFTPuff) RiseWindNMPerS() float64 {
@@ -556,7 +562,7 @@ func (rcv *PFTPuff) WIND_E_M_PER_S() float64 {
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 0.0
+	return float64(math.NaN())
 }
 
 func (rcv *PFTPuff) WindEMPerS() float64 {
@@ -579,7 +585,7 @@ func (rcv *PFTPuff) WIND_N_M_PER_S() float64 {
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 0.0
+	return float64(math.NaN())
 }
 
 func (rcv *PFTPuff) WindNMPerS() float64 {
@@ -603,7 +609,7 @@ func (rcv *PFTPuff) SHEAR_E_PER_S() float64 {
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 0.0
+	return float64(math.NaN())
 }
 
 func (rcv *PFTPuff) ShearEPerS() float64 {
@@ -627,7 +633,7 @@ func (rcv *PFTPuff) SHEAR_N_PER_S() float64 {
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 0.0
+	return float64(math.NaN())
 }
 
 func (rcv *PFTPuff) ShearNPerS() float64 {
@@ -678,8 +684,9 @@ func (rcv *PFTPuff) LoadsLength() int {
 /// Matter in the puff, one entry for each kind.
 /// Age after which the optical depth across the trail at the puff's middle,
 /// overlapping neighbours included, stays under the record's
-/// VISIBLE_OPTICAL_DEPTH, s. Infinite: beyond what the
-/// producer looked at. NaN: not worked out.
+/// VISIBLE_OPTICAL_DEPTH, s. Equal to VALID_AGE_S: it still showed at the
+/// longest age that the producer looked at. Never infinite. NaN: not worked
+/// out.
 func (rcv *PFTPuff) VISIBLE_UNTIL_S() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(58))
 	if o != 0 {
@@ -694,8 +701,9 @@ func (rcv *PFTPuff) VisibleUntilS() float64 {
 
 /// Age after which the optical depth across the trail at the puff's middle,
 /// overlapping neighbours included, stays under the record's
-/// VISIBLE_OPTICAL_DEPTH, s. Infinite: beyond what the
-/// producer looked at. NaN: not worked out.
+/// VISIBLE_OPTICAL_DEPTH, s. Equal to VALID_AGE_S: it still showed at the
+/// longest age that the producer looked at. Never infinite. NaN: not worked
+/// out.
 func (rcv *PFTPuff) MutateVISIBLE_UNTIL_S(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(58, n)
 }
@@ -705,13 +713,14 @@ func (rcv *PFTPuff) MutateVisibleUntilS(n float64) bool {
 }
 
 /// Dispersion of the matter along a rising column: its coefficient over the
-/// column's radius and speed. 0: none, as for a ball.
+/// column's radius and speed. 0 or more. 0: none. Over 0 it
+/// draws a ball out too, which stays a BALL.
 func (rcv *PFTPuff) RISE_DISPERSION() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(60))
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 0.0
+	return float64(math.NaN())
 }
 
 func (rcv *PFTPuff) RiseDispersion() float64 {
@@ -719,7 +728,8 @@ func (rcv *PFTPuff) RiseDispersion() float64 {
 }
 
 /// Dispersion of the matter along a rising column: its coefficient over the
-/// column's radius and speed. 0: none, as for a ball.
+/// column's radius and speed. 0 or more. 0: none. Over 0 it
+/// draws a ball out too, which stays a BALL.
 func (rcv *PFTPuff) MutateRISE_DISPERSION(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(60, n)
 }
@@ -731,14 +741,14 @@ func (rcv *PFTPuff) MutateRiseDispersion(n float64) bool {
 /// Time over which the puff's matter came out, s, with RELEASE_TIME_S in its
 /// middle: for a line, from the source's passing of its tail to its passing
 /// of its head; for a ball, the time it was fed. Before the release is
-/// complete, only the share already released exists; see the header. 0: not
-/// stated.
+/// complete, only the share already released exists; see the header. Over 0.
+/// NaN: not stated, and the puff is taken as released at RELEASE_TIME_S.
 func (rcv *PFTPuff) RELEASE_DURATION_S() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(62))
 	if o != 0 {
 		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
 	}
-	return 0.0
+	return float64(math.NaN())
 }
 
 func (rcv *PFTPuff) ReleaseDurationS() float64 {
@@ -748,8 +758,8 @@ func (rcv *PFTPuff) ReleaseDurationS() float64 {
 /// Time over which the puff's matter came out, s, with RELEASE_TIME_S in its
 /// middle: for a line, from the source's passing of its tail to its passing
 /// of its head; for a ball, the time it was fed. Before the release is
-/// complete, only the share already released exists; see the header. 0: not
-/// stated.
+/// complete, only the share already released exists; see the header. Over 0.
+/// NaN: not stated, and the puff is taken as released at RELEASE_TIME_S.
 func (rcv *PFTPuff) MutateRELEASE_DURATION_S(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(62, n)
 }
@@ -762,25 +772,25 @@ func PFTPuffStart(builder *flatbuffers.Builder) {
 	builder.StartObject(30)
 }
 func PFTPuffAddRELEASE_TIME_S(builder *flatbuffers.Builder, RELEASE_TIME_S float64) {
-	builder.PrependFloat64Slot(0, RELEASE_TIME_S, 0.0)
+	builder.PrependFloat64Slot(0, RELEASE_TIME_S, float64(math.NaN()))
 }
 func PFTPuffAddReleaseTimeS(builder *flatbuffers.Builder, RELEASE_TIME_S float64) {
 	PFTPuffAddRELEASE_TIME_S(builder, RELEASE_TIME_S)
 }
 func PFTPuffAddLATITUDE_DEG(builder *flatbuffers.Builder, LATITUDE_DEG float64) {
-	builder.PrependFloat64Slot(1, LATITUDE_DEG, 0.0)
+	builder.PrependFloat64Slot(1, LATITUDE_DEG, float64(math.NaN()))
 }
 func PFTPuffAddLatitudeDeg(builder *flatbuffers.Builder, LATITUDE_DEG float64) {
 	PFTPuffAddLATITUDE_DEG(builder, LATITUDE_DEG)
 }
 func PFTPuffAddLONGITUDE_DEG(builder *flatbuffers.Builder, LONGITUDE_DEG float64) {
-	builder.PrependFloat64Slot(2, LONGITUDE_DEG, 0.0)
+	builder.PrependFloat64Slot(2, LONGITUDE_DEG, float64(math.NaN()))
 }
 func PFTPuffAddLongitudeDeg(builder *flatbuffers.Builder, LONGITUDE_DEG float64) {
 	PFTPuffAddLONGITUDE_DEG(builder, LONGITUDE_DEG)
 }
 func PFTPuffAddALTITUDE_M(builder *flatbuffers.Builder, ALTITUDE_M float64) {
-	builder.PrependFloat64Slot(3, ALTITUDE_M, 0.0)
+	builder.PrependFloat64Slot(3, ALTITUDE_M, float64(math.NaN()))
 }
 func PFTPuffAddAltitudeM(builder *flatbuffers.Builder, ALTITUDE_M float64) {
 	PFTPuffAddALTITUDE_M(builder, ALTITUDE_M)
@@ -804,115 +814,115 @@ func PFTPuffAddReleasedMassKg(builder *flatbuffers.Builder, RELEASED_MASS_KG flo
 	PFTPuffAddRELEASED_MASS_KG(builder, RELEASED_MASS_KG)
 }
 func PFTPuffAddAXIS_E_M(builder *flatbuffers.Builder, AXIS_E_M float64) {
-	builder.PrependFloat64Slot(7, AXIS_E_M, 0.0)
+	builder.PrependFloat64Slot(7, AXIS_E_M, float64(math.NaN()))
 }
 func PFTPuffAddAxisEM(builder *flatbuffers.Builder, AXIS_E_M float64) {
 	PFTPuffAddAXIS_E_M(builder, AXIS_E_M)
 }
 func PFTPuffAddAXIS_N_M(builder *flatbuffers.Builder, AXIS_N_M float64) {
-	builder.PrependFloat64Slot(8, AXIS_N_M, 0.0)
+	builder.PrependFloat64Slot(8, AXIS_N_M, float64(math.NaN()))
 }
 func PFTPuffAddAxisNM(builder *flatbuffers.Builder, AXIS_N_M float64) {
 	PFTPuffAddAXIS_N_M(builder, AXIS_N_M)
 }
 func PFTPuffAddAXIS_U_M(builder *flatbuffers.Builder, AXIS_U_M float64) {
-	builder.PrependFloat64Slot(9, AXIS_U_M, 0.0)
+	builder.PrependFloat64Slot(9, AXIS_U_M, float64(math.NaN()))
 }
 func PFTPuffAddAxisUM(builder *flatbuffers.Builder, AXIS_U_M float64) {
 	PFTPuffAddAXIS_U_M(builder, AXIS_U_M)
 }
 func PFTPuffAddINITIAL_RADIUS_M(builder *flatbuffers.Builder, INITIAL_RADIUS_M float64) {
-	builder.PrependFloat64Slot(10, INITIAL_RADIUS_M, 0.0)
+	builder.PrependFloat64Slot(10, INITIAL_RADIUS_M, float64(math.NaN()))
 }
 func PFTPuffAddInitialRadiusM(builder *flatbuffers.Builder, INITIAL_RADIUS_M float64) {
 	PFTPuffAddINITIAL_RADIUS_M(builder, INITIAL_RADIUS_M)
 }
 func PFTPuffAddGROWTH_EXPONENT(builder *flatbuffers.Builder, GROWTH_EXPONENT float64) {
-	builder.PrependFloat64Slot(11, GROWTH_EXPONENT, 3.0)
+	builder.PrependFloat64Slot(11, GROWTH_EXPONENT, float64(math.NaN()))
 }
 func PFTPuffAddGrowthExponent(builder *flatbuffers.Builder, GROWTH_EXPONENT float64) {
 	PFTPuffAddGROWTH_EXPONENT(builder, GROWTH_EXPONENT)
 }
 func PFTPuffAddGROWTH_COEFFICIENT(builder *flatbuffers.Builder, GROWTH_COEFFICIENT float64) {
-	builder.PrependFloat64Slot(12, GROWTH_COEFFICIENT, 0.0)
+	builder.PrependFloat64Slot(12, GROWTH_COEFFICIENT, float64(math.NaN()))
 }
 func PFTPuffAddGrowthCoefficient(builder *flatbuffers.Builder, GROWTH_COEFFICIENT float64) {
 	PFTPuffAddGROWTH_COEFFICIENT(builder, GROWTH_COEFFICIENT)
 }
 func PFTPuffAddSTABILITY_PER_S(builder *flatbuffers.Builder, STABILITY_PER_S float64) {
-	builder.PrependFloat64Slot(13, STABILITY_PER_S, 0.0)
+	builder.PrependFloat64Slot(13, STABILITY_PER_S, float64(math.NaN()))
 }
 func PFTPuffAddStabilityPerS(builder *flatbuffers.Builder, STABILITY_PER_S float64) {
 	PFTPuffAddSTABILITY_PER_S(builder, STABILITY_PER_S)
 }
 func PFTPuffAddRISE_END_S(builder *flatbuffers.Builder, RISE_END_S float64) {
-	builder.PrependFloat64Slot(14, RISE_END_S, 0.0)
+	builder.PrependFloat64Slot(14, RISE_END_S, float64(math.NaN()))
 }
 func PFTPuffAddRiseEndS(builder *flatbuffers.Builder, RISE_END_S float64) {
 	PFTPuffAddRISE_END_S(builder, RISE_END_S)
 }
 func PFTPuffAddENTRAINMENT(builder *flatbuffers.Builder, ENTRAINMENT float64) {
-	builder.PrependFloat64Slot(15, ENTRAINMENT, 1.0)
+	builder.PrependFloat64Slot(15, ENTRAINMENT, float64(math.NaN()))
 }
 func PFTPuffAddEntrainment(builder *flatbuffers.Builder, ENTRAINMENT float64) {
 	PFTPuffAddENTRAINMENT(builder, ENTRAINMENT)
 }
 func PFTPuffAddDIFFUSIVITY_H_M2_PER_S(builder *flatbuffers.Builder, DIFFUSIVITY_H_M2_PER_S float64) {
-	builder.PrependFloat64Slot(16, DIFFUSIVITY_H_M2_PER_S, 0.0)
+	builder.PrependFloat64Slot(16, DIFFUSIVITY_H_M2_PER_S, float64(math.NaN()))
 }
 func PFTPuffAddDiffusivityHM2PerS(builder *flatbuffers.Builder, DIFFUSIVITY_H_M2_PER_S float64) {
 	PFTPuffAddDIFFUSIVITY_H_M2_PER_S(builder, DIFFUSIVITY_H_M2_PER_S)
 }
 func PFTPuffAddDIFFUSIVITY_V_M2_PER_S(builder *flatbuffers.Builder, DIFFUSIVITY_V_M2_PER_S float64) {
-	builder.PrependFloat64Slot(17, DIFFUSIVITY_V_M2_PER_S, 0.0)
+	builder.PrependFloat64Slot(17, DIFFUSIVITY_V_M2_PER_S, float64(math.NaN()))
 }
 func PFTPuffAddDiffusivityVM2PerS(builder *flatbuffers.Builder, DIFFUSIVITY_V_M2_PER_S float64) {
 	PFTPuffAddDIFFUSIVITY_V_M2_PER_S(builder, DIFFUSIVITY_V_M2_PER_S)
 }
 func PFTPuffAddEXPANSION_H_M_PER_S(builder *flatbuffers.Builder, EXPANSION_H_M_PER_S float64) {
-	builder.PrependFloat64Slot(18, EXPANSION_H_M_PER_S, 0.0)
+	builder.PrependFloat64Slot(18, EXPANSION_H_M_PER_S, float64(math.NaN()))
 }
 func PFTPuffAddExpansionHMPerS(builder *flatbuffers.Builder, EXPANSION_H_M_PER_S float64) {
 	PFTPuffAddEXPANSION_H_M_PER_S(builder, EXPANSION_H_M_PER_S)
 }
-func PFTPuffAddWIND_KNOWN(builder *flatbuffers.Builder, WIND_KNOWN bool) {
-	builder.PrependBoolSlot(19, WIND_KNOWN, false)
+func PFTPuffAddWIND_BASIS(builder *flatbuffers.Builder, WIND_BASIS pftWindBasis) {
+	builder.PrependInt8Slot(19, int8(WIND_BASIS), 0)
 }
-func PFTPuffAddWindKnown(builder *flatbuffers.Builder, WIND_KNOWN bool) {
-	PFTPuffAddWIND_KNOWN(builder, WIND_KNOWN)
+func PFTPuffAddWindBasis(builder *flatbuffers.Builder, WIND_BASIS pftWindBasis) {
+	PFTPuffAddWIND_BASIS(builder, WIND_BASIS)
 }
 func PFTPuffAddRISE_WIND_E_M_PER_S(builder *flatbuffers.Builder, RISE_WIND_E_M_PER_S float64) {
-	builder.PrependFloat64Slot(20, RISE_WIND_E_M_PER_S, 0.0)
+	builder.PrependFloat64Slot(20, RISE_WIND_E_M_PER_S, float64(math.NaN()))
 }
 func PFTPuffAddRiseWindEMPerS(builder *flatbuffers.Builder, RISE_WIND_E_M_PER_S float64) {
 	PFTPuffAddRISE_WIND_E_M_PER_S(builder, RISE_WIND_E_M_PER_S)
 }
 func PFTPuffAddRISE_WIND_N_M_PER_S(builder *flatbuffers.Builder, RISE_WIND_N_M_PER_S float64) {
-	builder.PrependFloat64Slot(21, RISE_WIND_N_M_PER_S, 0.0)
+	builder.PrependFloat64Slot(21, RISE_WIND_N_M_PER_S, float64(math.NaN()))
 }
 func PFTPuffAddRiseWindNMPerS(builder *flatbuffers.Builder, RISE_WIND_N_M_PER_S float64) {
 	PFTPuffAddRISE_WIND_N_M_PER_S(builder, RISE_WIND_N_M_PER_S)
 }
 func PFTPuffAddWIND_E_M_PER_S(builder *flatbuffers.Builder, WIND_E_M_PER_S float64) {
-	builder.PrependFloat64Slot(22, WIND_E_M_PER_S, 0.0)
+	builder.PrependFloat64Slot(22, WIND_E_M_PER_S, float64(math.NaN()))
 }
 func PFTPuffAddWindEMPerS(builder *flatbuffers.Builder, WIND_E_M_PER_S float64) {
 	PFTPuffAddWIND_E_M_PER_S(builder, WIND_E_M_PER_S)
 }
 func PFTPuffAddWIND_N_M_PER_S(builder *flatbuffers.Builder, WIND_N_M_PER_S float64) {
-	builder.PrependFloat64Slot(23, WIND_N_M_PER_S, 0.0)
+	builder.PrependFloat64Slot(23, WIND_N_M_PER_S, float64(math.NaN()))
 }
 func PFTPuffAddWindNMPerS(builder *flatbuffers.Builder, WIND_N_M_PER_S float64) {
 	PFTPuffAddWIND_N_M_PER_S(builder, WIND_N_M_PER_S)
 }
 func PFTPuffAddSHEAR_E_PER_S(builder *flatbuffers.Builder, SHEAR_E_PER_S float64) {
-	builder.PrependFloat64Slot(24, SHEAR_E_PER_S, 0.0)
+	builder.PrependFloat64Slot(24, SHEAR_E_PER_S, float64(math.NaN()))
 }
 func PFTPuffAddShearEPerS(builder *flatbuffers.Builder, SHEAR_E_PER_S float64) {
 	PFTPuffAddSHEAR_E_PER_S(builder, SHEAR_E_PER_S)
 }
 func PFTPuffAddSHEAR_N_PER_S(builder *flatbuffers.Builder, SHEAR_N_PER_S float64) {
-	builder.PrependFloat64Slot(25, SHEAR_N_PER_S, 0.0)
+	builder.PrependFloat64Slot(25, SHEAR_N_PER_S, float64(math.NaN()))
 }
 func PFTPuffAddShearNPerS(builder *flatbuffers.Builder, SHEAR_N_PER_S float64) {
 	PFTPuffAddSHEAR_N_PER_S(builder, SHEAR_N_PER_S)
@@ -936,13 +946,13 @@ func PFTPuffAddVisibleUntilS(builder *flatbuffers.Builder, VISIBLE_UNTIL_S float
 	PFTPuffAddVISIBLE_UNTIL_S(builder, VISIBLE_UNTIL_S)
 }
 func PFTPuffAddRISE_DISPERSION(builder *flatbuffers.Builder, RISE_DISPERSION float64) {
-	builder.PrependFloat64Slot(28, RISE_DISPERSION, 0.0)
+	builder.PrependFloat64Slot(28, RISE_DISPERSION, float64(math.NaN()))
 }
 func PFTPuffAddRiseDispersion(builder *flatbuffers.Builder, RISE_DISPERSION float64) {
 	PFTPuffAddRISE_DISPERSION(builder, RISE_DISPERSION)
 }
 func PFTPuffAddRELEASE_DURATION_S(builder *flatbuffers.Builder, RELEASE_DURATION_S float64) {
-	builder.PrependFloat64Slot(29, RELEASE_DURATION_S, 0.0)
+	builder.PrependFloat64Slot(29, RELEASE_DURATION_S, float64(math.NaN()))
 }
 func PFTPuffAddReleaseDurationS(builder *flatbuffers.Builder, RELEASE_DURATION_S float64) {
 	PFTPuffAddRELEASE_DURATION_S(builder, RELEASE_DURATION_S)

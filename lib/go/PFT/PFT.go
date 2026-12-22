@@ -119,7 +119,7 @@ func (rcv *PFT) VehicleName() []byte {
 }
 
 /// Vehicle or body that left it.
-/// When the record was written, ISO 8601 UTC. Absent where the producer has
+/// When the record was written, ISO 8601 in UTC with its trailing Z. Absent where the producer has
 /// no clock.
 func (rcv *PFT) CREATED_AT() []byte {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(12))
@@ -133,10 +133,11 @@ func (rcv *PFT) CreatedAt() []byte {
 	return rcv.CREATED_AT()
 }
 
-/// When the record was written, ISO 8601 UTC. Absent where the producer has
+/// When the record was written, ISO 8601 in UTC with its trailing Z. Absent where the producer has
 /// no clock.
-/// Time that RELEASE_TIME_S counts from, ISO 8601 UTC: the liftoff of a
-/// launch.
+/// Time that RELEASE_TIME_S counts from: the liftoff of a launch. ISO 8601
+/// in UTC with its trailing Z, such as 2026-01-01T00:00:00Z. A time without
+/// the Z, or with another offset, is not valid.
 func (rcv *PFT) EPOCH() []byte {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(14))
 	if o != 0 {
@@ -149,8 +150,9 @@ func (rcv *PFT) Epoch() []byte {
 	return rcv.EPOCH()
 }
 
-/// Time that RELEASE_TIME_S counts from, ISO 8601 UTC: the liftoff of a
-/// launch.
+/// Time that RELEASE_TIME_S counts from: the liftoff of a launch. ISO 8601
+/// in UTC with its trailing Z, such as 2026-01-01T00:00:00Z. A time without
+/// the Z, or with another offset, is not valid.
 /// Identifier of the producing module.
 func (rcv *PFT) PRODUCER() []byte {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(16))

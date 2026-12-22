@@ -10,35 +10,39 @@ type pftMatter int8
 
 const (
 	/// Not stated. A reader does not draw it.
-	pftMatterUNSPECIFIED     pftMatter = 0
+	pftMatterUNSPECIFIED  pftMatter = 0
 	/// Soot (black carbon).
-	pftMatterSOOT            pftMatter = 1
+	pftMatterSOOT         pftMatter = 1
 	/// Alumina, Al2O3.
-	pftMatterALUMINA         pftMatter = 2
-	/// Condensed water, liquid or ice.
-	pftMatterCONDENSED_WATER pftMatter = 3
+	pftMatterALUMINA      pftMatter = 2
+	/// Drops of liquid water.
+	pftMatterLIQUID_WATER pftMatter = 3
 	/// Water vapour. It is not visible; its extinction area is 0.
-	pftMatterWATER_VAPOR     pftMatter = 4
+	pftMatterWATER_VAPOR  pftMatter = 4
 	/// Dust or ash of mineral origin.
-	pftMatterMINERAL_DUST    pftMatter = 5
+	pftMatterMINERAL_DUST pftMatter = 5
+	/// Crystals of water ice, as in the trail of an aircraft high up.
+	pftMatterWATER_ICE    pftMatter = 6
 )
 
 var EnumNamespftMatter = map[pftMatter]string{
-	pftMatterUNSPECIFIED:     "UNSPECIFIED",
-	pftMatterSOOT:            "SOOT",
-	pftMatterALUMINA:         "ALUMINA",
-	pftMatterCONDENSED_WATER: "CONDENSED_WATER",
-	pftMatterWATER_VAPOR:     "WATER_VAPOR",
-	pftMatterMINERAL_DUST:    "MINERAL_DUST",
+	pftMatterUNSPECIFIED:  "UNSPECIFIED",
+	pftMatterSOOT:         "SOOT",
+	pftMatterALUMINA:      "ALUMINA",
+	pftMatterLIQUID_WATER: "LIQUID_WATER",
+	pftMatterWATER_VAPOR:  "WATER_VAPOR",
+	pftMatterMINERAL_DUST: "MINERAL_DUST",
+	pftMatterWATER_ICE:    "WATER_ICE",
 }
 
 var EnumValuespftMatter = map[string]pftMatter{
-	"UNSPECIFIED":     pftMatterUNSPECIFIED,
-	"SOOT":            pftMatterSOOT,
-	"ALUMINA":         pftMatterALUMINA,
-	"CONDENSED_WATER": pftMatterCONDENSED_WATER,
-	"WATER_VAPOR":     pftMatterWATER_VAPOR,
-	"MINERAL_DUST":    pftMatterMINERAL_DUST,
+	"UNSPECIFIED":  pftMatterUNSPECIFIED,
+	"SOOT":         pftMatterSOOT,
+	"ALUMINA":      pftMatterALUMINA,
+	"LIQUID_WATER": pftMatterLIQUID_WATER,
+	"WATER_VAPOR":  pftMatterWATER_VAPOR,
+	"MINERAL_DUST": pftMatterMINERAL_DUST,
+	"WATER_ICE":    pftMatterWATER_ICE,
 }
 
 func (v pftMatter) String() string {

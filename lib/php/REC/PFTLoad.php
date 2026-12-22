@@ -51,7 +51,7 @@ class PFTLoad extends Table
         return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \pftMatter::UNSPECIFIED;
     }
 
-    /// Released mass, kg. For CONDENSED_WATER, the largest mass that is
+    /// Released mass, kg. For LIQUID_WATER and WATER_ICE, the largest mass that is
     /// condensed at one time.
     /**
      * @return double
@@ -73,17 +73,19 @@ class PFTLoad extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
-    /// Speed at which it falls through the air, m/s.
+    /// Speed at which it falls through the air, m/s. 0: it does not. NaN: not
+    /// stated.
     /**
      * @return double
      */
     public function getSETTLING_M_PER_S()
     {
         $o = $this->__offset(10);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
-    /// Age at which it first shows, s.
+    /// Age at which it first shows, s. 0, also when left out: at its release.
+    /// 0 <= ONSET_S <= PEAK_S <= END_S.
     /**
      * @return double
      */
@@ -93,7 +95,7 @@ class PFTLoad extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
     }
 
-    /// Age at which it is all there, s.
+    /// Age at which it is all there, s. 0, also when left out: at its release.
     /**
      * @return double
      */
@@ -103,7 +105,8 @@ class PFTLoad extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
     }
 
-    /// Age at which it is gone, s. Infinite: it stays, and only thins out.
+    /// Age at which it is gone, s. Infinite, also when left out: it stays, and
+    /// only thins out.
     /**
      * @return double
      */
@@ -113,14 +116,15 @@ class PFTLoad extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : INF;
     }
 
-    /// Exponent of its loss between PEAK_S and END_S.
+    /// Exponent of its loss between PEAK_S and END_S, over 0. Needed only where
+    /// END_S is finite, and ignored where END_S is infinite. NaN: not stated.
     /**
      * @return double
      */
     public function getDECAY_EXPONENT()
     {
         $o = $this->__offset(18);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 1.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
     /**
@@ -188,7 +192,7 @@ class PFTLoad extends Table
      */
     public static function addSETTLING_M_PER_S(FlatBufferBuilder $builder, $SETTLING_M_PER_S)
     {
-        $builder->addDoubleX(3, $SETTLING_M_PER_S, 0.0);
+        $builder->addDoubleX(3, $SETTLING_M_PER_S, NAN);
     }
 
     /**
@@ -228,7 +232,7 @@ class PFTLoad extends Table
      */
     public static function addDECAY_EXPONENT(FlatBufferBuilder $builder, $DECAY_EXPONENT)
     {
-        $builder->addDoubleX(7, $DECAY_EXPONENT, 1.0);
+        $builder->addDoubleX(7, $DECAY_EXPONENT, NAN);
     }
 
     /**

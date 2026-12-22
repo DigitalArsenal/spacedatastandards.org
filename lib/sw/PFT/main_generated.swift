@@ -46,15 +46,39 @@ public enum pftMatter: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
   case soot = 1
   ///  Alumina, Al2O3.
   case alumina = 2
-  ///  Condensed water, liquid or ice.
-  case condensedWater = 3
+  ///  Drops of liquid water.
+  case liquidWater = 3
   ///  Water vapour. It is not visible; its extinction area is 0.
   case waterVapor = 4
   ///  Dust or ash of mineral origin.
   case mineralDust = 5
+  ///  Crystals of water ice, as in the trail of an aircraft high up.
+  case waterIce = 6
 
-  public static var max: pftMatter { return .mineralDust }
+  public static var max: pftMatter { return .waterIce }
   public static var min: pftMatter { return .unspecified }
+}
+
+
+///  Where the wind of a puff comes from.
+///  ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+public enum pftWindBasis: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated.
+  case unspecified = 0
+  ///  Wind was given at the puff's heights.
+  case given = 1
+  ///  Wind was given at other heights only, and the nearest of it is held here.
+  ///  ASSUMPTIONS names the heights.
+  case held = 2
+  ///  No wind was given at all. The wind and shear of the puff are 0 because
+  ///  nothing is known, not because the air is calm.
+  case none_ = 3
+
+  public static var max: pftWindBasis { return .none_ }
+  public static var min: pftWindBasis { return .unspecified }
 }
 
 
@@ -223,42 +247,46 @@ public struct PFTLoad: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
 
   ///  Kind of matter; the PFTConstituent with the same MATTER describes it.
   public var MATTER: pftMatter { let o = _accessor.offset(VT.MATTER); return o == 0 ? .unspecified : pftMatter(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
-  ///  Released mass, kg. For CONDENSED_WATER, the largest mass that is
+  ///  Released mass, kg. For LIQUID_WATER and WATER_ICE, the largest mass that is
   ///  condensed at one time.
   public var MASS_KG: Double { let o = _accessor.offset(VT.MASS_KG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Extinction cross-section of that mass, m^2. NaN: not stated, and a reader
   ///  does not draw the load. 0: it does not show.
   public var EXTINCTION_AREA_M2: Double { let o = _accessor.offset(VT.EXTINCTION_AREA_M2); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
-  ///  Speed at which it falls through the air, m/s.
-  public var SETTLING_M_PER_S: Double { let o = _accessor.offset(VT.SETTLING_M_PER_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  ///  Age at which it first shows, s.
+  ///  Speed at which it falls through the air, m/s. 0: it does not. NaN: not
+  ///  stated.
+  public var SETTLING_M_PER_S: Double { let o = _accessor.offset(VT.SETTLING_M_PER_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Age at which it first shows, s. 0, also when left out: at its release.
+  ///  0 <= ONSET_S <= PEAK_S <= END_S.
   public var ONSET_S: Double { let o = _accessor.offset(VT.ONSET_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  ///  Age at which it is all there, s.
+  ///  Age at which it is all there, s. 0, also when left out: at its release.
   public var PEAK_S: Double { let o = _accessor.offset(VT.PEAK_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  ///  Age at which it is gone, s. Infinite: it stays, and only thins out.
+  ///  Age at which it is gone, s. Infinite, also when left out: it stays, and
+  ///  only thins out.
   public var END_S: Double { let o = _accessor.offset(VT.END_S); return o == 0 ? .infinity : _accessor.readBuffer(of: Double.self, at: o) }
-  ///  Exponent of its loss between PEAK_S and END_S.
-  public var DECAY_EXPONENT: Double { let o = _accessor.offset(VT.DECAY_EXPONENT); return o == 0 ? 1.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Exponent of its loss between PEAK_S and END_S, over 0. Needed only where
+  ///  END_S is finite, and ignored where END_S is infinite. NaN: not stated.
+  public var DECAY_EXPONENT: Double { let o = _accessor.offset(VT.DECAY_EXPONENT); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   public static func startPFTLoad(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 8) }
   public static func add(MATTER: pftMatter, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MATTER.rawValue, def: 0, at: VT.MATTER) }
   public static func add(MASS_KG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MASS_KG, def: .nan, at: VT.MASS_KG) }
   public static func add(EXTINCTION_AREA_M2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EXTINCTION_AREA_M2, def: .nan, at: VT.EXTINCTION_AREA_M2) }
-  public static func add(SETTLING_M_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SETTLING_M_PER_S, def: 0.0, at: VT.SETTLING_M_PER_S) }
+  public static func add(SETTLING_M_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SETTLING_M_PER_S, def: .nan, at: VT.SETTLING_M_PER_S) }
   public static func add(ONSET_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ONSET_S, def: 0.0, at: VT.ONSET_S) }
   public static func add(PEAK_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PEAK_S, def: 0.0, at: VT.PEAK_S) }
   public static func add(END_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: END_S, def: .infinity, at: VT.END_S) }
-  public static func add(DECAY_EXPONENT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DECAY_EXPONENT, def: 1.0, at: VT.DECAY_EXPONENT) }
+  public static func add(DECAY_EXPONENT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DECAY_EXPONENT, def: .nan, at: VT.DECAY_EXPONENT) }
   public static func endPFTLoad(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createPFTLoad(
     _ fbb: inout FlatBufferBuilder,
     MATTER: pftMatter = .unspecified,
     MASS_KG: Double = .nan,
     EXTINCTION_AREA_M2: Double = .nan,
-    SETTLING_M_PER_S: Double = 0.0,
+    SETTLING_M_PER_S: Double = .nan,
     ONSET_S: Double = 0.0,
     PEAK_S: Double = 0.0,
     END_S: Double = .infinity,
-    DECAY_EXPONENT: Double = 1.0
+    DECAY_EXPONENT: Double = .nan
   ) -> Offset {
     let __start = PFTLoad.startPFTLoad(&fbb)
     PFTLoad.add(MATTER: MATTER, &fbb)
@@ -318,7 +346,7 @@ public struct PFTPuff: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     static let DIFFUSIVITY_H_M2_PER_S: VOffset = 36
     static let DIFFUSIVITY_V_M2_PER_S: VOffset = 38
     static let EXPANSION_H_M_PER_S: VOffset = 40
-    static let WIND_KNOWN: VOffset = 42
+    static let WIND_BASIS: VOffset = 42
     static let RISE_WIND_E_M_PER_S: VOffset = 44
     static let RISE_WIND_N_M_PER_S: VOffset = 46
     static let WIND_E_M_PER_S: VOffset = 48
@@ -331,153 +359,157 @@ public struct PFTPuff: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     static let RELEASE_DURATION_S: VOffset = 62
   }
 
-  ///  Release time, s after EPOCH: when the source passed the puff's middle.
-  public var RELEASE_TIME_S: Double { let o = _accessor.offset(VT.RELEASE_TIME_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Release time, s after EPOCH: when the source passed the puff's middle. NaN:
+  ///  not stated.
+  public var RELEASE_TIME_S: Double { let o = _accessor.offset(VT.RELEASE_TIME_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Geodetic latitude of the release place, degrees, WGS 84. The release
   ///  place is where the matter came to rest against the air, or joined a
   ///  cloud that was there. A rocket's exhaust runs backward when it leaves the
   ///  nozzle, and comes to rest behind the place where it was let out.
-  public var LATITUDE_DEG: Double { let o = _accessor.offset(VT.LATITUDE_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  ///  Longitude of the release place, degrees east.
-  public var LONGITUDE_DEG: Double { let o = _accessor.offset(VT.LONGITUDE_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  ///  Height of the release place above the WGS 84 ellipsoid, m.
-  public var ALTITUDE_M: Double { let o = _accessor.offset(VT.ALTITUDE_M); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  ///  How it was released.
+  ///  NaN: not stated.
+  public var LATITUDE_DEG: Double { let o = _accessor.offset(VT.LATITUDE_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Longitude of the release place, degrees east. NaN: not stated.
+  public var LONGITUDE_DEG: Double { let o = _accessor.offset(VT.LONGITUDE_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Height of the release place above the WGS 84 ellipsoid, m. NaN: not stated.
+  public var ALTITUDE_M: Double { let o = _accessor.offset(VT.ALTITUDE_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  How it was released. This alone decides how the puff appears during its
+  ///  release; see the header.
   public var SHAPE: pftReleaseShape { let o = _accessor.offset(VT.SHAPE); return o == 0 ? .unspecified : pftReleaseShape(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
   ///  Stage or part of the source that released it, counted from 1. 0: not
   ///  stated.
   public var STAGE_NUMBER: Int32 { let o = _accessor.offset(VT.STAGE_NUMBER); return o == 0 ? 0 : _accessor.readBuffer(of: Int32.self, at: o) }
   ///  Everything released into the puff, gas included, kg.
   public var RELEASED_MASS_KG: Double { let o = _accessor.offset(VT.RELEASED_MASS_KG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
-  ///  Half of the puff's length along the path, to the east, m. Lines of
-  ///  neighbours may overlap; see the header.
-  public var AXIS_E_M: Double { let o = _accessor.offset(VT.AXIS_E_M); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  ///  Half of the puff's length along the path, to the north, m.
-  public var AXIS_N_M: Double { let o = _accessor.offset(VT.AXIS_N_M); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  ///  Half of the puff's length along the path, upward, m.
-  public var AXIS_U_M: Double { let o = _accessor.offset(VT.AXIS_U_M); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  ///  Radius once the matter has expanded to the pressure of the air, m.
-  public var INITIAL_RADIUS_M: Double { let o = _accessor.offset(VT.INITIAL_RADIUS_M); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  ///  Exponent n of the growth law: 3 for a line that rises by itself, 4 for a
-  ///  ball and for a line that a ball takes up.
-  public var GROWTH_EXPONENT: Double { let o = _accessor.offset(VT.GROWTH_EXPONENT); return o == 0 ? 3.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  ///  Coefficient of the growth law, m^n/s^2: the push of the puff's heat.
-  public var GROWTH_COEFFICIENT: Double { let o = _accessor.offset(VT.GROWTH_COEFFICIENT); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  ///  Frequency at which the air's layering stops the rise, 1/s. 0: air that
-  ///  does not resist.
-  public var STABILITY_PER_S: Double { let o = _accessor.offset(VT.STABILITY_PER_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  ///  Age at which the rise ends, s.
-  public var RISE_END_S: Double { let o = _accessor.offset(VT.RISE_END_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  ///  Growth of the radius per metre of rise. Never 0.
-  public var ENTRAINMENT: Double { let o = _accessor.offset(VT.ENTRAINMENT); return o == 0 ? 1.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  ///  Turbulent diffusivity along the horizontal, m^2/s.
-  public var DIFFUSIVITY_H_M2_PER_S: Double { let o = _accessor.offset(VT.DIFFUSIVITY_H_M2_PER_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  ///  Turbulent and molecular diffusivity along the vertical, m^2/s.
-  public var DIFFUSIVITY_V_M2_PER_S: Double { let o = _accessor.offset(VT.DIFFUSIVITY_V_M2_PER_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Half of the puff's length along the path, from its middle toward its head,
+  ///  the way the source travelled: the part to the east, m. 0 in all three
+  ///  parts for a ball. Lines of neighbours may overlap; see the header.
+  public var AXIS_E_M: Double { let o = _accessor.offset(VT.AXIS_E_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  The same, the part to the north, m.
+  public var AXIS_N_M: Double { let o = _accessor.offset(VT.AXIS_N_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  The same, the part upward, m. Negative: the source was descending.
+  public var AXIS_U_M: Double { let o = _accessor.offset(VT.AXIS_U_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Radius once the matter has expanded to the pressure of the air, m. Over 0.
+  public var INITIAL_RADIUS_M: Double { let o = _accessor.offset(VT.INITIAL_RADIUS_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Exponent n of the growth law, over 0: 3 for a line that rises by itself, 4
+  ///  for a ball and for a line that a ball takes up.
+  public var GROWTH_EXPONENT: Double { let o = _accessor.offset(VT.GROWTH_EXPONENT); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Coefficient of the growth law, m^n/s^2: the push of the puff's heat. 0 or
+  ///  more. 0: it does not rise.
+  public var GROWTH_COEFFICIENT: Double { let o = _accessor.offset(VT.GROWTH_COEFFICIENT); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Frequency at which the air's layering stops the rise, 1/s. 0 or more, and
+  ///  STABILITY_PER_S RISE_END_S is at most pi. 0: air that does not resist.
+  public var STABILITY_PER_S: Double { let o = _accessor.offset(VT.STABILITY_PER_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Age at which the rise ends, s. 0 or more. 0: it does not rise.
+  public var RISE_END_S: Double { let o = _accessor.offset(VT.RISE_END_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Growth of the radius per metre of rise. Over 0.
+  public var ENTRAINMENT: Double { let o = _accessor.offset(VT.ENTRAINMENT); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Turbulent diffusivity along the horizontal, m^2/s. 0 or more. 0: none.
+  public var DIFFUSIVITY_H_M2_PER_S: Double { let o = _accessor.offset(VT.DIFFUSIVITY_H_M2_PER_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Turbulent and molecular diffusivity along the vertical, m^2/s. 0 or more.
+  ///  0: none.
+  public var DIFFUSIVITY_V_M2_PER_S: Double { let o = _accessor.offset(VT.DIFFUSIVITY_V_M2_PER_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Speed at which larger eddies widen the puff along the horizontal, m/s,
-  ///  as a standard deviation.
-  public var EXPANSION_H_M_PER_S: Double { let o = _accessor.offset(VT.EXPANSION_H_M_PER_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  ///  Whether the wind of this puff was given. false: it was not. Where wind was
-  ///  given at other heights, the nearest of it is held here, and ASSUMPTIONS
-  ///  names the heights. Where none was given at all, the wind and shear below
-  ///  are 0 because nothing is known, not because the air is calm.
-  public var WIND_KNOWN: Bool { let o = _accessor.offset(VT.WIND_KNOWN); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  as a standard deviation. 0 or more. 0: none.
+  public var EXPANSION_H_M_PER_S: Double { let o = _accessor.offset(VT.EXPANSION_H_M_PER_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Where the wind and shear below come from.
+  public var WIND_BASIS: pftWindBasis { let o = _accessor.offset(VT.WIND_BASIS); return o == 0 ? .unspecified : pftWindBasis(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
   ///  Eastward wind while the puff rises, m/s.
-  public var RISE_WIND_E_M_PER_S: Double { let o = _accessor.offset(VT.RISE_WIND_E_M_PER_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var RISE_WIND_E_M_PER_S: Double { let o = _accessor.offset(VT.RISE_WIND_E_M_PER_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Northward wind while the puff rises, m/s.
-  public var RISE_WIND_N_M_PER_S: Double { let o = _accessor.offset(VT.RISE_WIND_N_M_PER_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var RISE_WIND_N_M_PER_S: Double { let o = _accessor.offset(VT.RISE_WIND_N_M_PER_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Eastward wind after the rise, m/s: the mean over the heights that the
   ///  puff then fills.
-  public var WIND_E_M_PER_S: Double { let o = _accessor.offset(VT.WIND_E_M_PER_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var WIND_E_M_PER_S: Double { let o = _accessor.offset(VT.WIND_E_M_PER_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Northward wind after the rise, m/s: the mean over the same heights.
-  public var WIND_N_M_PER_S: Double { let o = _accessor.offset(VT.WIND_N_M_PER_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var WIND_N_M_PER_S: Double { let o = _accessor.offset(VT.WIND_N_M_PER_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Change of the eastward wind along the line per metre of height, 1/s. The
   ///  ends of a line go with the winds of its neighbours, which keeps the trail
   ///  whole.
-  public var SHEAR_E_PER_S: Double { let o = _accessor.offset(VT.SHEAR_E_PER_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var SHEAR_E_PER_S: Double { let o = _accessor.offset(VT.SHEAR_E_PER_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Change of the northward wind along the line per metre of height, 1/s.
-  public var SHEAR_N_PER_S: Double { let o = _accessor.offset(VT.SHEAR_N_PER_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public var SHEAR_N_PER_S: Double { let o = _accessor.offset(VT.SHEAR_N_PER_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Matter in the puff, one entry for each kind.
   public var LOADS: FlatbufferVector<PFTLoad> { return _accessor.vector(at: VT.LOADS, byteSize: 4) }
   ///  Age after which the optical depth across the trail at the puff's middle,
   ///  overlapping neighbours included, stays under the record's
-  ///  VISIBLE_OPTICAL_DEPTH, s. Infinite: beyond what the
-  ///  producer looked at. NaN: not worked out.
+  ///  VISIBLE_OPTICAL_DEPTH, s. Equal to VALID_AGE_S: it still showed at the
+  ///  longest age that the producer looked at. Never infinite. NaN: not worked
+  ///  out.
   public var VISIBLE_UNTIL_S: Double { let o = _accessor.offset(VT.VISIBLE_UNTIL_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Dispersion of the matter along a rising column: its coefficient over the
-  ///  column's radius and speed. 0: none, as for a ball.
-  public var RISE_DISPERSION: Double { let o = _accessor.offset(VT.RISE_DISPERSION); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  column's radius and speed. 0 or more. 0: none. Over 0 it
+  ///  draws a ball out too, which stays a BALL.
+  public var RISE_DISPERSION: Double { let o = _accessor.offset(VT.RISE_DISPERSION); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Time over which the puff's matter came out, s, with RELEASE_TIME_S in its
   ///  middle: for a line, from the source's passing of its tail to its passing
   ///  of its head; for a ball, the time it was fed. Before the release is
-  ///  complete, only the share already released exists; see the header. 0: not
-  ///  stated.
-  public var RELEASE_DURATION_S: Double { let o = _accessor.offset(VT.RELEASE_DURATION_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  complete, only the share already released exists; see the header. Over 0.
+  ///  NaN: not stated, and the puff is taken as released at RELEASE_TIME_S.
+  public var RELEASE_DURATION_S: Double { let o = _accessor.offset(VT.RELEASE_DURATION_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   public static func startPFTPuff(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 30) }
-  public static func add(RELEASE_TIME_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RELEASE_TIME_S, def: 0.0, at: VT.RELEASE_TIME_S) }
-  public static func add(LATITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LATITUDE_DEG, def: 0.0, at: VT.LATITUDE_DEG) }
-  public static func add(LONGITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LONGITUDE_DEG, def: 0.0, at: VT.LONGITUDE_DEG) }
-  public static func add(ALTITUDE_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ALTITUDE_M, def: 0.0, at: VT.ALTITUDE_M) }
+  public static func add(RELEASE_TIME_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RELEASE_TIME_S, def: .nan, at: VT.RELEASE_TIME_S) }
+  public static func add(LATITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LATITUDE_DEG, def: .nan, at: VT.LATITUDE_DEG) }
+  public static func add(LONGITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LONGITUDE_DEG, def: .nan, at: VT.LONGITUDE_DEG) }
+  public static func add(ALTITUDE_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ALTITUDE_M, def: .nan, at: VT.ALTITUDE_M) }
   public static func add(SHAPE: pftReleaseShape, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SHAPE.rawValue, def: 0, at: VT.SHAPE) }
   public static func add(STAGE_NUMBER: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STAGE_NUMBER, def: 0, at: VT.STAGE_NUMBER) }
   public static func add(RELEASED_MASS_KG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RELEASED_MASS_KG, def: .nan, at: VT.RELEASED_MASS_KG) }
-  public static func add(AXIS_E_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AXIS_E_M, def: 0.0, at: VT.AXIS_E_M) }
-  public static func add(AXIS_N_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AXIS_N_M, def: 0.0, at: VT.AXIS_N_M) }
-  public static func add(AXIS_U_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AXIS_U_M, def: 0.0, at: VT.AXIS_U_M) }
-  public static func add(INITIAL_RADIUS_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INITIAL_RADIUS_M, def: 0.0, at: VT.INITIAL_RADIUS_M) }
-  public static func add(GROWTH_EXPONENT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GROWTH_EXPONENT, def: 3.0, at: VT.GROWTH_EXPONENT) }
-  public static func add(GROWTH_COEFFICIENT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GROWTH_COEFFICIENT, def: 0.0, at: VT.GROWTH_COEFFICIENT) }
-  public static func add(STABILITY_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STABILITY_PER_S, def: 0.0, at: VT.STABILITY_PER_S) }
-  public static func add(RISE_END_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RISE_END_S, def: 0.0, at: VT.RISE_END_S) }
-  public static func add(ENTRAINMENT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ENTRAINMENT, def: 1.0, at: VT.ENTRAINMENT) }
-  public static func add(DIFFUSIVITY_H_M2_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DIFFUSIVITY_H_M2_PER_S, def: 0.0, at: VT.DIFFUSIVITY_H_M2_PER_S) }
-  public static func add(DIFFUSIVITY_V_M2_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DIFFUSIVITY_V_M2_PER_S, def: 0.0, at: VT.DIFFUSIVITY_V_M2_PER_S) }
-  public static func add(EXPANSION_H_M_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EXPANSION_H_M_PER_S, def: 0.0, at: VT.EXPANSION_H_M_PER_S) }
-  public static func add(WIND_KNOWN: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WIND_KNOWN, def: false,
-   at: VT.WIND_KNOWN) }
-  public static func add(RISE_WIND_E_M_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RISE_WIND_E_M_PER_S, def: 0.0, at: VT.RISE_WIND_E_M_PER_S) }
-  public static func add(RISE_WIND_N_M_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RISE_WIND_N_M_PER_S, def: 0.0, at: VT.RISE_WIND_N_M_PER_S) }
-  public static func add(WIND_E_M_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WIND_E_M_PER_S, def: 0.0, at: VT.WIND_E_M_PER_S) }
-  public static func add(WIND_N_M_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WIND_N_M_PER_S, def: 0.0, at: VT.WIND_N_M_PER_S) }
-  public static func add(SHEAR_E_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SHEAR_E_PER_S, def: 0.0, at: VT.SHEAR_E_PER_S) }
-  public static func add(SHEAR_N_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SHEAR_N_PER_S, def: 0.0, at: VT.SHEAR_N_PER_S) }
+  public static func add(AXIS_E_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AXIS_E_M, def: .nan, at: VT.AXIS_E_M) }
+  public static func add(AXIS_N_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AXIS_N_M, def: .nan, at: VT.AXIS_N_M) }
+  public static func add(AXIS_U_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AXIS_U_M, def: .nan, at: VT.AXIS_U_M) }
+  public static func add(INITIAL_RADIUS_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INITIAL_RADIUS_M, def: .nan, at: VT.INITIAL_RADIUS_M) }
+  public static func add(GROWTH_EXPONENT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GROWTH_EXPONENT, def: .nan, at: VT.GROWTH_EXPONENT) }
+  public static func add(GROWTH_COEFFICIENT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GROWTH_COEFFICIENT, def: .nan, at: VT.GROWTH_COEFFICIENT) }
+  public static func add(STABILITY_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STABILITY_PER_S, def: .nan, at: VT.STABILITY_PER_S) }
+  public static func add(RISE_END_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RISE_END_S, def: .nan, at: VT.RISE_END_S) }
+  public static func add(ENTRAINMENT: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ENTRAINMENT, def: .nan, at: VT.ENTRAINMENT) }
+  public static func add(DIFFUSIVITY_H_M2_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DIFFUSIVITY_H_M2_PER_S, def: .nan, at: VT.DIFFUSIVITY_H_M2_PER_S) }
+  public static func add(DIFFUSIVITY_V_M2_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DIFFUSIVITY_V_M2_PER_S, def: .nan, at: VT.DIFFUSIVITY_V_M2_PER_S) }
+  public static func add(EXPANSION_H_M_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EXPANSION_H_M_PER_S, def: .nan, at: VT.EXPANSION_H_M_PER_S) }
+  public static func add(WIND_BASIS: pftWindBasis, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WIND_BASIS.rawValue, def: 0, at: VT.WIND_BASIS) }
+  public static func add(RISE_WIND_E_M_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RISE_WIND_E_M_PER_S, def: .nan, at: VT.RISE_WIND_E_M_PER_S) }
+  public static func add(RISE_WIND_N_M_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RISE_WIND_N_M_PER_S, def: .nan, at: VT.RISE_WIND_N_M_PER_S) }
+  public static func add(WIND_E_M_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WIND_E_M_PER_S, def: .nan, at: VT.WIND_E_M_PER_S) }
+  public static func add(WIND_N_M_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WIND_N_M_PER_S, def: .nan, at: VT.WIND_N_M_PER_S) }
+  public static func add(SHEAR_E_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SHEAR_E_PER_S, def: .nan, at: VT.SHEAR_E_PER_S) }
+  public static func add(SHEAR_N_PER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SHEAR_N_PER_S, def: .nan, at: VT.SHEAR_N_PER_S) }
   public static func addVectorOf(LOADS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LOADS, at: VT.LOADS) }
   public static func add(VISIBLE_UNTIL_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: VISIBLE_UNTIL_S, def: .nan, at: VT.VISIBLE_UNTIL_S) }
-  public static func add(RISE_DISPERSION: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RISE_DISPERSION, def: 0.0, at: VT.RISE_DISPERSION) }
-  public static func add(RELEASE_DURATION_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RELEASE_DURATION_S, def: 0.0, at: VT.RELEASE_DURATION_S) }
+  public static func add(RISE_DISPERSION: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RISE_DISPERSION, def: .nan, at: VT.RISE_DISPERSION) }
+  public static func add(RELEASE_DURATION_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RELEASE_DURATION_S, def: .nan, at: VT.RELEASE_DURATION_S) }
   public static func endPFTPuff(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createPFTPuff(
     _ fbb: inout FlatBufferBuilder,
-    RELEASE_TIME_S: Double = 0.0,
-    LATITUDE_DEG: Double = 0.0,
-    LONGITUDE_DEG: Double = 0.0,
-    ALTITUDE_M: Double = 0.0,
+    RELEASE_TIME_S: Double = .nan,
+    LATITUDE_DEG: Double = .nan,
+    LONGITUDE_DEG: Double = .nan,
+    ALTITUDE_M: Double = .nan,
     SHAPE: pftReleaseShape = .unspecified,
     STAGE_NUMBER: Int32 = 0,
     RELEASED_MASS_KG: Double = .nan,
-    AXIS_E_M: Double = 0.0,
-    AXIS_N_M: Double = 0.0,
-    AXIS_U_M: Double = 0.0,
-    INITIAL_RADIUS_M: Double = 0.0,
-    GROWTH_EXPONENT: Double = 3.0,
-    GROWTH_COEFFICIENT: Double = 0.0,
-    STABILITY_PER_S: Double = 0.0,
-    RISE_END_S: Double = 0.0,
-    ENTRAINMENT: Double = 1.0,
-    DIFFUSIVITY_H_M2_PER_S: Double = 0.0,
-    DIFFUSIVITY_V_M2_PER_S: Double = 0.0,
-    EXPANSION_H_M_PER_S: Double = 0.0,
-    WIND_KNOWN: Bool = false,
-    RISE_WIND_E_M_PER_S: Double = 0.0,
-    RISE_WIND_N_M_PER_S: Double = 0.0,
-    WIND_E_M_PER_S: Double = 0.0,
-    WIND_N_M_PER_S: Double = 0.0,
-    SHEAR_E_PER_S: Double = 0.0,
-    SHEAR_N_PER_S: Double = 0.0,
+    AXIS_E_M: Double = .nan,
+    AXIS_N_M: Double = .nan,
+    AXIS_U_M: Double = .nan,
+    INITIAL_RADIUS_M: Double = .nan,
+    GROWTH_EXPONENT: Double = .nan,
+    GROWTH_COEFFICIENT: Double = .nan,
+    STABILITY_PER_S: Double = .nan,
+    RISE_END_S: Double = .nan,
+    ENTRAINMENT: Double = .nan,
+    DIFFUSIVITY_H_M2_PER_S: Double = .nan,
+    DIFFUSIVITY_V_M2_PER_S: Double = .nan,
+    EXPANSION_H_M_PER_S: Double = .nan,
+    WIND_BASIS: pftWindBasis = .unspecified,
+    RISE_WIND_E_M_PER_S: Double = .nan,
+    RISE_WIND_N_M_PER_S: Double = .nan,
+    WIND_E_M_PER_S: Double = .nan,
+    WIND_N_M_PER_S: Double = .nan,
+    SHEAR_E_PER_S: Double = .nan,
+    SHEAR_N_PER_S: Double = .nan,
     LOADSVectorOffset LOADS: Offset = Offset(),
     VISIBLE_UNTIL_S: Double = .nan,
-    RISE_DISPERSION: Double = 0.0,
-    RELEASE_DURATION_S: Double = 0.0
+    RISE_DISPERSION: Double = .nan,
+    RELEASE_DURATION_S: Double = .nan
   ) -> Offset {
     let __start = PFTPuff.startPFTPuff(&fbb)
     PFTPuff.add(RELEASE_TIME_S: RELEASE_TIME_S, &fbb)
@@ -499,7 +531,7 @@ public struct PFTPuff: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     PFTPuff.add(DIFFUSIVITY_H_M2_PER_S: DIFFUSIVITY_H_M2_PER_S, &fbb)
     PFTPuff.add(DIFFUSIVITY_V_M2_PER_S: DIFFUSIVITY_V_M2_PER_S, &fbb)
     PFTPuff.add(EXPANSION_H_M_PER_S: EXPANSION_H_M_PER_S, &fbb)
-    PFTPuff.add(WIND_KNOWN: WIND_KNOWN, &fbb)
+    PFTPuff.add(WIND_BASIS: WIND_BASIS, &fbb)
     PFTPuff.add(RISE_WIND_E_M_PER_S: RISE_WIND_E_M_PER_S, &fbb)
     PFTPuff.add(RISE_WIND_N_M_PER_S: RISE_WIND_N_M_PER_S, &fbb)
     PFTPuff.add(WIND_E_M_PER_S: WIND_E_M_PER_S, &fbb)
@@ -534,7 +566,7 @@ public struct PFTPuff: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
     try _v.visit(field: VT.DIFFUSIVITY_H_M2_PER_S, fieldName: "DIFFUSIVITY_H_M2_PER_S", required: false, type: Double.self)
     try _v.visit(field: VT.DIFFUSIVITY_V_M2_PER_S, fieldName: "DIFFUSIVITY_V_M2_PER_S", required: false, type: Double.self)
     try _v.visit(field: VT.EXPANSION_H_M_PER_S, fieldName: "EXPANSION_H_M_PER_S", required: false, type: Double.self)
-    try _v.visit(field: VT.WIND_KNOWN, fieldName: "WIND_KNOWN", required: false, type: Bool.self)
+    try _v.visit(field: VT.WIND_BASIS, fieldName: "WIND_BASIS", required: false, type: pftWindBasis.self)
     try _v.visit(field: VT.RISE_WIND_E_M_PER_S, fieldName: "RISE_WIND_E_M_PER_S", required: false, type: Double.self)
     try _v.visit(field: VT.RISE_WIND_N_M_PER_S, fieldName: "RISE_WIND_N_M_PER_S", required: false, type: Double.self)
     try _v.visit(field: VT.WIND_E_M_PER_S, fieldName: "WIND_E_M_PER_S", required: false, type: Double.self)
@@ -719,12 +751,13 @@ public struct PFT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Vehicle or body that left it.
   public var VEHICLE_NAME: String? { let o = _accessor.offset(VT.VEHICLE_NAME); return o == 0 ? nil : _accessor.string(at: o) }
   public var VEHICLE_NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.VEHICLE_NAME) }
-  ///  When the record was written, ISO 8601 UTC. Absent where the producer has
+  ///  When the record was written, ISO 8601 in UTC with its trailing Z. Absent where the producer has
   ///  no clock.
   public var CREATED_AT: String? { let o = _accessor.offset(VT.CREATED_AT); return o == 0 ? nil : _accessor.string(at: o) }
   public var CREATED_ATSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.CREATED_AT) }
-  ///  Time that RELEASE_TIME_S counts from, ISO 8601 UTC: the liftoff of a
-  ///  launch.
+  ///  Time that RELEASE_TIME_S counts from: the liftoff of a launch. ISO 8601
+  ///  in UTC with its trailing Z, such as 2026-01-01T00:00:00Z. A time without
+  ///  the Z, or with another offset, is not valid.
   public var EPOCH: String! { let o = _accessor.offset(VT.EPOCH); return _accessor.string(at: o) }
   public var EPOCHSegmentArray: [UInt8]! { return _accessor.getVector(at: VT.EPOCH) }
   ///  Identifier of the producing module.

@@ -51,15 +51,16 @@ public final class PFT extends com.google.flatbuffers.Table {
   public ByteBuffer VEHICLE_NAMEAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
   public ByteBuffer VEHICLE_NAMEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
   /**
-   * When the record was written, ISO 8601 UTC. Absent where the producer has
+   * When the record was written, ISO 8601 in UTC with its trailing Z. Absent where the producer has
    * no clock.
    */
   public String CREATED_AT() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer CREATED_ATAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
   public ByteBuffer CREATED_ATInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
   /**
-   * Time that RELEASE_TIME_S counts from, ISO 8601 UTC: the liftoff of a
-   * launch.
+   * Time that RELEASE_TIME_S counts from: the liftoff of a launch. ISO 8601
+   * in UTC with its trailing Z, such as 2026-01-01T00:00:00Z. A time without
+   * the Z, or with another offset, is not valid.
    */
   public String EPOCH() { int o = __offset(14); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer EPOCHAsByteBuffer() { return __vector_as_bytebuffer(14, 1); }

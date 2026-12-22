@@ -154,9 +154,10 @@
         "UNSPECIFIED",
         "SOOT",
         "ALUMINA",
-        "CONDENSED_WATER",
+        "LIQUID_WATER",
         "WATER_VAPOR",
-        "MINERAL_DUST"
+        "MINERAL_DUST",
+        "WATER_ICE"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -173,9 +174,9 @@
           "value": 2,
           "description": "Alumina, Al2O3."
         },
-        "CONDENSED_WATER": {
+        "LIQUID_WATER": {
           "value": 3,
-          "description": "Condensed water, liquid or ice."
+          "description": "Drops of liquid water."
         },
         "WATER_VAPOR": {
           "value": 4,
@@ -184,6 +185,39 @@
         "MINERAL_DUST": {
           "value": 5,
           "description": "Dust or ash of mineral origin."
+        },
+        "WATER_ICE": {
+          "value": 6,
+          "description": "Crystals of water ice, as in the trail of an aircraft high up."
+        }
+      }
+    },
+    "pftWindBasis": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "GIVEN",
+        "HELD",
+        "NONE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated."
+        },
+        "GIVEN": {
+          "value": 1,
+          "description": "Wind was given at the puff's heights."
+        },
+        "HELD": {
+          "value": 2,
+          "description": "Wind was given at other heights only, and the nearest of it is held here. ASSUMPTIONS names the heights."
+        },
+        "NONE": {
+          "value": 3,
+          "description": "No wind was given at all. The wind and shear of the puff are 0 because nothing is known, not because the air is calm."
         }
       }
     },
@@ -633,9 +667,9 @@
               "value": 2,
               "description": "Alumina, Al2O3."
             },
-            "CONDENSED_WATER": {
+            "LIQUID_WATER": {
               "value": 3,
-              "description": "Condensed water, liquid or ice."
+              "description": "Drops of liquid water."
             },
             "WATER_VAPOR": {
               "value": 4,
@@ -644,6 +678,10 @@
             "MINERAL_DUST": {
               "value": 5,
               "description": "Dust or ash of mineral origin."
+            },
+            "WATER_ICE": {
+              "value": 6,
+              "description": "Crystals of water ice, as in the trail of an aircraft high up."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -714,9 +752,9 @@
               "value": 2,
               "description": "Alumina, Al2O3."
             },
-            "CONDENSED_WATER": {
+            "LIQUID_WATER": {
               "value": 3,
-              "description": "Condensed water, liquid or ice."
+              "description": "Drops of liquid water."
             },
             "WATER_VAPOR": {
               "value": 4,
@@ -725,13 +763,17 @@
             "MINERAL_DUST": {
               "value": 5,
               "description": "Dust or ash of mineral origin."
+            },
+            "WATER_ICE": {
+              "value": 6,
+              "description": "Crystals of water ice, as in the trail of an aircraft high up."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
         },
         "MASS_KG": {
           "type": "number",
-          "description": "Released mass, kg. For CONDENSED_WATER, the largest mass that is\ncondensed at one time.",
+          "description": "Released mass, kg. For LIQUID_WATER and WATER_ICE, the largest mass that is\ncondensed at one time.",
           "x-flatbuffer-type": "double",
           "x-flatbuffer-default": "nan"
         },
@@ -743,33 +785,33 @@
         },
         "SETTLING_M_PER_S": {
           "type": "number",
-          "description": "Speed at which it falls through the air, m/s.",
+          "description": "Speed at which it falls through the air, m/s. 0: it does not. NaN: not\nstated.",
           "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "0"
+          "x-flatbuffer-default": "nan"
         },
         "ONSET_S": {
           "type": "number",
-          "description": "Age at which it first shows, s.",
+          "description": "Age at which it first shows, s. 0, also when left out: at its release.\n0 <= ONSET_S <= PEAK_S <= END_S.",
           "x-flatbuffer-type": "double",
           "x-flatbuffer-default": "0"
         },
         "PEAK_S": {
           "type": "number",
-          "description": "Age at which it is all there, s.",
+          "description": "Age at which it is all there, s. 0, also when left out: at its release.",
           "x-flatbuffer-type": "double",
           "x-flatbuffer-default": "0"
         },
         "END_S": {
           "type": "number",
-          "description": "Age at which it is gone, s. Infinite: it stays, and only thins out.",
+          "description": "Age at which it is gone, s. Infinite, also when left out: it stays, and\nonly thins out.",
           "x-flatbuffer-type": "double",
           "x-flatbuffer-default": "inf"
         },
         "DECAY_EXPONENT": {
           "type": "number",
-          "description": "Exponent of its loss between PEAK_S and END_S.",
+          "description": "Exponent of its loss between PEAK_S and END_S, over 0. Needed only where\nEND_S is finite, and ignored where END_S is infinite. NaN: not stated.",
           "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "1"
+          "x-flatbuffer-default": "nan"
         }
       },
       "additionalProperties": false
@@ -780,27 +822,31 @@
       "properties": {
         "RELEASE_TIME_S": {
           "type": "number",
-          "description": "Release time, s after EPOCH: when the source passed the puff's middle.",
-          "x-flatbuffer-type": "double"
+          "description": "Release time, s after EPOCH: when the source passed the puff's middle. NaN:\nnot stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
         },
         "LATITUDE_DEG": {
           "type": "number",
-          "description": "Geodetic latitude of the release place, degrees, WGS 84. The release\nplace is where the matter came to rest against the air, or joined a\ncloud that was there. A rocket's exhaust runs backward when it leaves the\nnozzle, and comes to rest behind the place where it was let out.",
-          "x-flatbuffer-type": "double"
+          "description": "Geodetic latitude of the release place, degrees, WGS 84. The release\nplace is where the matter came to rest against the air, or joined a\ncloud that was there. A rocket's exhaust runs backward when it leaves the\nnozzle, and comes to rest behind the place where it was let out.\nNaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
         },
         "LONGITUDE_DEG": {
           "type": "number",
-          "description": "Longitude of the release place, degrees east.",
-          "x-flatbuffer-type": "double"
+          "description": "Longitude of the release place, degrees east. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
         },
         "ALTITUDE_M": {
           "type": "number",
-          "description": "Height of the release place above the WGS 84 ellipsoid, m.",
-          "x-flatbuffer-type": "double"
+          "description": "Height of the release place above the WGS 84 ellipsoid, m. NaN: not stated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
         },
         "SHAPE": {
           "$ref": "#/definitions/pftReleaseShape",
-          "description": "How it was released.",
+          "description": "How it was released. This alone decides how the puff appears during its\nrelease; see the header.",
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "byte",
           "x-flatbuffer-enum-values": {
@@ -835,116 +881,136 @@
         },
         "AXIS_E_M": {
           "type": "number",
-          "description": "Half of the puff's length along the path, to the east, m. Lines of\nneighbours may overlap; see the header.",
+          "description": "Half of the puff's length along the path, from its middle toward its head,\nthe way the source travelled: the part to the east, m. 0 in all three\nparts for a ball. Lines of neighbours may overlap; see the header.",
           "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "0"
+          "x-flatbuffer-default": "nan"
         },
         "AXIS_N_M": {
           "type": "number",
-          "description": "Half of the puff's length along the path, to the north, m.",
+          "description": "The same, the part to the north, m.",
           "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "0"
+          "x-flatbuffer-default": "nan"
         },
         "AXIS_U_M": {
           "type": "number",
-          "description": "Half of the puff's length along the path, upward, m.",
+          "description": "The same, the part upward, m. Negative: the source was descending.",
           "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "0"
+          "x-flatbuffer-default": "nan"
         },
         "INITIAL_RADIUS_M": {
           "type": "number",
-          "description": "Radius once the matter has expanded to the pressure of the air, m.",
-          "x-flatbuffer-type": "double"
+          "description": "Radius once the matter has expanded to the pressure of the air, m. Over 0.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
         },
         "GROWTH_EXPONENT": {
           "type": "number",
-          "description": "Exponent n of the growth law: 3 for a line that rises by itself, 4 for a\nball and for a line that a ball takes up.",
+          "description": "Exponent n of the growth law, over 0: 3 for a line that rises by itself, 4\nfor a ball and for a line that a ball takes up.",
           "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "3"
+          "x-flatbuffer-default": "nan"
         },
         "GROWTH_COEFFICIENT": {
           "type": "number",
-          "description": "Coefficient of the growth law, m^n/s^2: the push of the puff's heat.",
+          "description": "Coefficient of the growth law, m^n/s^2: the push of the puff's heat. 0 or\nmore. 0: it does not rise.",
           "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "0"
+          "x-flatbuffer-default": "nan"
         },
         "STABILITY_PER_S": {
           "type": "number",
-          "description": "Frequency at which the air's layering stops the rise, 1/s. 0: air that\ndoes not resist.",
+          "description": "Frequency at which the air's layering stops the rise, 1/s. 0 or more, and\nSTABILITY_PER_S RISE_END_S is at most pi. 0: air that does not resist.",
           "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "0"
+          "x-flatbuffer-default": "nan"
         },
         "RISE_END_S": {
           "type": "number",
-          "description": "Age at which the rise ends, s.",
+          "description": "Age at which the rise ends, s. 0 or more. 0: it does not rise.",
           "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "0"
+          "x-flatbuffer-default": "nan"
         },
         "ENTRAINMENT": {
           "type": "number",
-          "description": "Growth of the radius per metre of rise. Never 0.",
+          "description": "Growth of the radius per metre of rise. Over 0.",
           "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "1"
+          "x-flatbuffer-default": "nan"
         },
         "DIFFUSIVITY_H_M2_PER_S": {
           "type": "number",
-          "description": "Turbulent diffusivity along the horizontal, m^2/s.",
+          "description": "Turbulent diffusivity along the horizontal, m^2/s. 0 or more. 0: none.",
           "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "0"
+          "x-flatbuffer-default": "nan"
         },
         "DIFFUSIVITY_V_M2_PER_S": {
           "type": "number",
-          "description": "Turbulent and molecular diffusivity along the vertical, m^2/s.",
+          "description": "Turbulent and molecular diffusivity along the vertical, m^2/s. 0 or more.\n0: none.",
           "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "0"
+          "x-flatbuffer-default": "nan"
         },
         "EXPANSION_H_M_PER_S": {
           "type": "number",
-          "description": "Speed at which larger eddies widen the puff along the horizontal, m/s,\nas a standard deviation.",
+          "description": "Speed at which larger eddies widen the puff along the horizontal, m/s,\nas a standard deviation. 0 or more. 0: none.",
           "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "0"
+          "x-flatbuffer-default": "nan"
         },
-        "WIND_KNOWN": {
-          "type": "boolean",
-          "description": "Whether the wind of this puff was given. false: it was not. Where wind was\ngiven at other heights, the nearest of it is held here, and ASSUMPTIONS\nnames the heights. Where none was given at all, the wind and shear below\nare 0 because nothing is known, not because the air is calm.",
-          "x-flatbuffer-type": "bool",
-          "x-flatbuffer-default": "false"
+        "WIND_BASIS": {
+          "$ref": "#/definitions/pftWindBasis",
+          "description": "Where the wind and shear below come from.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated."
+            },
+            "GIVEN": {
+              "value": 1,
+              "description": "Wind was given at the puff's heights."
+            },
+            "HELD": {
+              "value": 2,
+              "description": "Wind was given at other heights only, and the nearest of it is held here. ASSUMPTIONS names the heights."
+            },
+            "NONE": {
+              "value": 3,
+              "description": "No wind was given at all. The wind and shear of the puff are 0 because nothing is known, not because the air is calm."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
         },
         "RISE_WIND_E_M_PER_S": {
           "type": "number",
           "description": "Eastward wind while the puff rises, m/s.",
           "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "0"
+          "x-flatbuffer-default": "nan"
         },
         "RISE_WIND_N_M_PER_S": {
           "type": "number",
           "description": "Northward wind while the puff rises, m/s.",
           "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "0"
+          "x-flatbuffer-default": "nan"
         },
         "WIND_E_M_PER_S": {
           "type": "number",
           "description": "Eastward wind after the rise, m/s: the mean over the heights that the\npuff then fills.",
           "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "0"
+          "x-flatbuffer-default": "nan"
         },
         "WIND_N_M_PER_S": {
           "type": "number",
           "description": "Northward wind after the rise, m/s: the mean over the same heights.",
           "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "0"
+          "x-flatbuffer-default": "nan"
         },
         "SHEAR_E_PER_S": {
           "type": "number",
           "description": "Change of the eastward wind along the line per metre of height, 1/s. The\nends of a line go with the winds of its neighbours, which keeps the trail\nwhole.",
           "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "0"
+          "x-flatbuffer-default": "nan"
         },
         "SHEAR_N_PER_S": {
           "type": "number",
           "description": "Change of the northward wind along the line per metre of height, 1/s.",
           "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "0"
+          "x-flatbuffer-default": "nan"
         },
         "LOADS": {
           "type": "array",
@@ -956,21 +1022,21 @@
         },
         "VISIBLE_UNTIL_S": {
           "type": "number",
-          "description": "Age after which the optical depth across the trail at the puff's middle,\noverlapping neighbours included, stays under the record's\nVISIBLE_OPTICAL_DEPTH, s. Infinite: beyond what the\nproducer looked at. NaN: not worked out.",
+          "description": "Age after which the optical depth across the trail at the puff's middle,\noverlapping neighbours included, stays under the record's\nVISIBLE_OPTICAL_DEPTH, s. Equal to VALID_AGE_S: it still showed at the\nlongest age that the producer looked at. Never infinite. NaN: not worked\nout.",
           "x-flatbuffer-type": "double",
           "x-flatbuffer-default": "nan"
         },
         "RISE_DISPERSION": {
           "type": "number",
-          "description": "Dispersion of the matter along a rising column: its coefficient over the\ncolumn's radius and speed. 0: none, as for a ball.",
+          "description": "Dispersion of the matter along a rising column: its coefficient over the\ncolumn's radius and speed. 0 or more. 0: none. Over 0 it\ndraws a ball out too, which stays a BALL.",
           "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "0"
+          "x-flatbuffer-default": "nan"
         },
         "RELEASE_DURATION_S": {
           "type": "number",
-          "description": "Time over which the puff's matter came out, s, with RELEASE_TIME_S in its\nmiddle: for a line, from the source's passing of its tail to its passing\nof its head; for a ball, the time it was fed. Before the release is\ncomplete, only the share already released exists; see the header. 0: not\nstated.",
+          "description": "Time over which the puff's matter came out, s, with RELEASE_TIME_S in its\nmiddle: for a line, from the source's passing of its tail to its passing\nof its head; for a ball, the time it was fed. Before the release is\ncomplete, only the share already released exists; see the header. Over 0.\nNaN: not stated, and the puff is taken as released at RELEASE_TIME_S.",
           "x-flatbuffer-type": "double",
-          "x-flatbuffer-default": "0"
+          "x-flatbuffer-default": "nan"
         }
       },
       "additionalProperties": false
@@ -1150,12 +1216,12 @@
         },
         "CREATED_AT": {
           "type": "string",
-          "description": "When the record was written, ISO 8601 UTC. Absent where the producer has\nno clock.",
+          "description": "When the record was written, ISO 8601 in UTC with its trailing Z. Absent where the producer has\nno clock.",
           "x-flatbuffer-type": "string"
         },
         "EPOCH": {
           "type": "string",
-          "description": "Time that RELEASE_TIME_S counts from, ISO 8601 UTC: the liftoff of a\nlaunch.",
+          "description": "Time that RELEASE_TIME_S counts from: the liftoff of a launch. ISO 8601\nin UTC with its trailing Z, such as 2026-01-01T00:00:00Z. A time without\nthe Z, or with another offset, is not valid.",
           "x-flatbuffer-type": "string",
           "x-flatbuffer-required": true
         },

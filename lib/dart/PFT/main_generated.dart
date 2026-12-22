@@ -59,9 +59,10 @@ enum pftMatter {
   UNSPECIFIED(0),
   SOOT(1),
   ALUMINA(2),
-  CONDENSED_WATER(3),
+  LIQUID_WATER(3),
   WATER_VAPOR(4),
-  MINERAL_DUST(5);
+  MINERAL_DUST(5),
+  WATER_ICE(6);
 
   final int value;
   const pftMatter(this.value);
@@ -71,9 +72,10 @@ enum pftMatter {
       case 0: return pftMatter.UNSPECIFIED;
       case 1: return pftMatter.SOOT;
       case 2: return pftMatter.ALUMINA;
-      case 3: return pftMatter.CONDENSED_WATER;
+      case 3: return pftMatter.LIQUID_WATER;
       case 4: return pftMatter.WATER_VAPOR;
       case 5: return pftMatter.MINERAL_DUST;
+      case 6: return pftMatter.WATER_ICE;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -82,7 +84,7 @@ enum pftMatter {
       value == null ? null : pftMatter.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 5;
+  static const int maxValue = 6;
   static const fb.Reader<pftMatter> reader = _pftMatterReader();
 }
 
@@ -95,6 +97,46 @@ class _pftMatterReader extends fb.Reader<pftMatter> {
   @override
   pftMatter read(fb.BufferContext bc, int offset) =>
       pftMatter.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  Where the wind of a puff comes from.
+///  ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+enum pftWindBasis {
+  UNSPECIFIED(0),
+  GIVEN(1),
+  HELD(2),
+  NONE(3);
+
+  final int value;
+  const pftWindBasis(this.value);
+
+  factory pftWindBasis.fromValue(int value) {
+    switch (value) {
+      case 0: return pftWindBasis.UNSPECIFIED;
+      case 1: return pftWindBasis.GIVEN;
+      case 2: return pftWindBasis.HELD;
+      case 3: return pftWindBasis.NONE;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static pftWindBasis? _createOrNull(int? value) =>
+      value == null ? null : pftWindBasis.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 3;
+  static const fb.Reader<pftWindBasis> reader = _pftWindBasisReader();
+}
+
+class _pftWindBasisReader extends fb.Reader<pftWindBasis> {
+  const _pftWindBasisReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  pftWindBasis read(fb.BufferContext bc, int offset) =>
+      pftWindBasis.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
 ///  How a puff was released, which fixes how it grows while it rises.
@@ -357,7 +399,7 @@ class PFTLoad {
 
   ///  Kind of matter; the PFTConstituent with the same MATTER describes it.
   pftMatter get MATTER => pftMatter.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 4, 0));
-  ///  Released mass, kg. For CONDENSED_WATER, the largest mass that is
+  ///  Released mass, kg. For LIQUID_WATER and WATER_ICE, the largest mass that is
   ///  condensed at one time.
   double get MASS_KG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
   double get massKg => MASS_KG;
@@ -365,20 +407,24 @@ class PFTLoad {
   ///  does not draw the load. 0: it does not show.
   double get EXTINCTION_AREA_M2 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
   double get extinctionAreaM2 => EXTINCTION_AREA_M2;
-  ///  Speed at which it falls through the air, m/s.
-  double get SETTLING_M_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, 0.0);
+  ///  Speed at which it falls through the air, m/s. 0: it does not. NaN: not
+  ///  stated.
+  double get SETTLING_M_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
   double get settlingMPerS => SETTLING_M_PER_S;
-  ///  Age at which it first shows, s.
+  ///  Age at which it first shows, s. 0, also when left out: at its release.
+  ///  0 <= ONSET_S <= PEAK_S <= END_S.
   double get ONSET_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, 0.0);
   double get onsetS => ONSET_S;
-  ///  Age at which it is all there, s.
+  ///  Age at which it is all there, s. 0, also when left out: at its release.
   double get PEAK_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, 0.0);
   double get peakS => PEAK_S;
-  ///  Age at which it is gone, s. Infinite: it stays, and only thins out.
+  ///  Age at which it is gone, s. Infinite, also when left out: it stays, and
+  ///  only thins out.
   double get END_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, double.infinity);
   double get endS => END_S;
-  ///  Exponent of its loss between PEAK_S and END_S.
-  double get DECAY_EXPONENT => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, 1.0);
+  ///  Exponent of its loss between PEAK_S and END_S, over 0. Needed only where
+  ///  END_S is finite, and ignored where END_S is infinite. NaN: not stated.
+  double get DECAY_EXPONENT => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
   double get decayExponent => DECAY_EXPONENT;
 
   @override
@@ -514,22 +560,25 @@ class PFTPuff {
   final fb.BufferContext _bc;
   final int _bcOffset;
 
-  ///  Release time, s after EPOCH: when the source passed the puff's middle.
-  double get RELEASE_TIME_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 4, 0.0);
+  ///  Release time, s after EPOCH: when the source passed the puff's middle. NaN:
+  ///  not stated.
+  double get RELEASE_TIME_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 4, double.nan);
   double get releaseTimeS => RELEASE_TIME_S;
   ///  Geodetic latitude of the release place, degrees, WGS 84. The release
   ///  place is where the matter came to rest against the air, or joined a
   ///  cloud that was there. A rocket's exhaust runs backward when it leaves the
   ///  nozzle, and comes to rest behind the place where it was let out.
-  double get LATITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, 0.0);
+  ///  NaN: not stated.
+  double get LATITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
   double get latitudeDeg => LATITUDE_DEG;
-  ///  Longitude of the release place, degrees east.
-  double get LONGITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, 0.0);
+  ///  Longitude of the release place, degrees east. NaN: not stated.
+  double get LONGITUDE_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
   double get longitudeDeg => LONGITUDE_DEG;
-  ///  Height of the release place above the WGS 84 ellipsoid, m.
-  double get ALTITUDE_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, 0.0);
+  ///  Height of the release place above the WGS 84 ellipsoid, m. NaN: not stated.
+  double get ALTITUDE_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
   double get altitudeM => ALTITUDE_M;
-  ///  How it was released.
+  ///  How it was released. This alone decides how the puff appears during its
+  ///  release; see the header.
   pftReleaseShape get SHAPE => pftReleaseShape.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 12, 0));
   ///  Stage or part of the source that released it, counted from 1. 0: not
   ///  stated.
@@ -538,95 +587,97 @@ class PFTPuff {
   ///  Everything released into the puff, gas included, kg.
   double get RELEASED_MASS_KG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
   double get releasedMassKg => RELEASED_MASS_KG;
-  ///  Half of the puff's length along the path, to the east, m. Lines of
-  ///  neighbours may overlap; see the header.
-  double get AXIS_E_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, 0.0);
+  ///  Half of the puff's length along the path, from its middle toward its head,
+  ///  the way the source travelled: the part to the east, m. 0 in all three
+  ///  parts for a ball. Lines of neighbours may overlap; see the header.
+  double get AXIS_E_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
   double get axisEM => AXIS_E_M;
-  ///  Half of the puff's length along the path, to the north, m.
-  double get AXIS_N_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, 0.0);
+  ///  The same, the part to the north, m.
+  double get AXIS_N_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
   double get axisNM => AXIS_N_M;
-  ///  Half of the puff's length along the path, upward, m.
-  double get AXIS_U_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 22, 0.0);
+  ///  The same, the part upward, m. Negative: the source was descending.
+  double get AXIS_U_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 22, double.nan);
   double get axisUM => AXIS_U_M;
-  ///  Radius once the matter has expanded to the pressure of the air, m.
-  double get INITIAL_RADIUS_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 24, 0.0);
+  ///  Radius once the matter has expanded to the pressure of the air, m. Over 0.
+  double get INITIAL_RADIUS_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 24, double.nan);
   double get initialRadiusM => INITIAL_RADIUS_M;
-  ///  Exponent n of the growth law: 3 for a line that rises by itself, 4 for a
-  ///  ball and for a line that a ball takes up.
-  double get GROWTH_EXPONENT => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 26, 3.0);
+  ///  Exponent n of the growth law, over 0: 3 for a line that rises by itself, 4
+  ///  for a ball and for a line that a ball takes up.
+  double get GROWTH_EXPONENT => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 26, double.nan);
   double get growthExponent => GROWTH_EXPONENT;
-  ///  Coefficient of the growth law, m^n/s^2: the push of the puff's heat.
-  double get GROWTH_COEFFICIENT => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 28, 0.0);
+  ///  Coefficient of the growth law, m^n/s^2: the push of the puff's heat. 0 or
+  ///  more. 0: it does not rise.
+  double get GROWTH_COEFFICIENT => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 28, double.nan);
   double get growthCoefficient => GROWTH_COEFFICIENT;
-  ///  Frequency at which the air's layering stops the rise, 1/s. 0: air that
-  ///  does not resist.
-  double get STABILITY_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 30, 0.0);
+  ///  Frequency at which the air's layering stops the rise, 1/s. 0 or more, and
+  ///  STABILITY_PER_S RISE_END_S is at most pi. 0: air that does not resist.
+  double get STABILITY_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 30, double.nan);
   double get stabilityPerS => STABILITY_PER_S;
-  ///  Age at which the rise ends, s.
-  double get RISE_END_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 32, 0.0);
+  ///  Age at which the rise ends, s. 0 or more. 0: it does not rise.
+  double get RISE_END_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 32, double.nan);
   double get riseEndS => RISE_END_S;
-  ///  Growth of the radius per metre of rise. Never 0.
-  double get ENTRAINMENT => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 34, 1.0);
-  ///  Turbulent diffusivity along the horizontal, m^2/s.
-  double get DIFFUSIVITY_H_M2_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 36, 0.0);
+  ///  Growth of the radius per metre of rise. Over 0.
+  double get ENTRAINMENT => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 34, double.nan);
+  ///  Turbulent diffusivity along the horizontal, m^2/s. 0 or more. 0: none.
+  double get DIFFUSIVITY_H_M2_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 36, double.nan);
   double get diffusivityHM2PerS => DIFFUSIVITY_H_M2_PER_S;
-  ///  Turbulent and molecular diffusivity along the vertical, m^2/s.
-  double get DIFFUSIVITY_V_M2_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 38, 0.0);
+  ///  Turbulent and molecular diffusivity along the vertical, m^2/s. 0 or more.
+  ///  0: none.
+  double get DIFFUSIVITY_V_M2_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 38, double.nan);
   double get diffusivityVM2PerS => DIFFUSIVITY_V_M2_PER_S;
   ///  Speed at which larger eddies widen the puff along the horizontal, m/s,
-  ///  as a standard deviation.
-  double get EXPANSION_H_M_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 40, 0.0);
+  ///  as a standard deviation. 0 or more. 0: none.
+  double get EXPANSION_H_M_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 40, double.nan);
   double get expansionHMPerS => EXPANSION_H_M_PER_S;
-  ///  Whether the wind of this puff was given. false: it was not. Where wind was
-  ///  given at other heights, the nearest of it is held here, and ASSUMPTIONS
-  ///  names the heights. Where none was given at all, the wind and shear below
-  ///  are 0 because nothing is known, not because the air is calm.
-  bool get WIND_KNOWN => const fb.BoolReader().vTableGet(_bc, _bcOffset, 42, false);
-  bool get windKnown => WIND_KNOWN;
+  ///  Where the wind and shear below come from.
+  pftWindBasis get WIND_BASIS => pftWindBasis.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 42, 0));
+  pftWindBasis get windBasis => WIND_BASIS;
   ///  Eastward wind while the puff rises, m/s.
-  double get RISE_WIND_E_M_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 44, 0.0);
+  double get RISE_WIND_E_M_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 44, double.nan);
   double get riseWindEMPerS => RISE_WIND_E_M_PER_S;
   ///  Northward wind while the puff rises, m/s.
-  double get RISE_WIND_N_M_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 46, 0.0);
+  double get RISE_WIND_N_M_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 46, double.nan);
   double get riseWindNMPerS => RISE_WIND_N_M_PER_S;
   ///  Eastward wind after the rise, m/s: the mean over the heights that the
   ///  puff then fills.
-  double get WIND_E_M_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 48, 0.0);
+  double get WIND_E_M_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 48, double.nan);
   double get windEMPerS => WIND_E_M_PER_S;
   ///  Northward wind after the rise, m/s: the mean over the same heights.
-  double get WIND_N_M_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 50, 0.0);
+  double get WIND_N_M_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 50, double.nan);
   double get windNMPerS => WIND_N_M_PER_S;
   ///  Change of the eastward wind along the line per metre of height, 1/s. The
   ///  ends of a line go with the winds of its neighbours, which keeps the trail
   ///  whole.
-  double get SHEAR_E_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 52, 0.0);
+  double get SHEAR_E_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 52, double.nan);
   double get shearEPerS => SHEAR_E_PER_S;
   ///  Change of the northward wind along the line per metre of height, 1/s.
-  double get SHEAR_N_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 54, 0.0);
+  double get SHEAR_N_PER_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 54, double.nan);
   double get shearNPerS => SHEAR_N_PER_S;
   ///  Matter in the puff, one entry for each kind.
   List<PFTLoad>? get LOADS => const fb.ListReader<PFTLoad>(PFTLoad.reader).vTableGetNullable(_bc, _bcOffset, 56);
   ///  Age after which the optical depth across the trail at the puff's middle,
   ///  overlapping neighbours included, stays under the record's
-  ///  VISIBLE_OPTICAL_DEPTH, s. Infinite: beyond what the
-  ///  producer looked at. NaN: not worked out.
+  ///  VISIBLE_OPTICAL_DEPTH, s. Equal to VALID_AGE_S: it still showed at the
+  ///  longest age that the producer looked at. Never infinite. NaN: not worked
+  ///  out.
   double get VISIBLE_UNTIL_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 58, double.nan);
   double get visibleUntilS => VISIBLE_UNTIL_S;
   ///  Dispersion of the matter along a rising column: its coefficient over the
-  ///  column's radius and speed. 0: none, as for a ball.
-  double get RISE_DISPERSION => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 60, 0.0);
+  ///  column's radius and speed. 0 or more. 0: none. Over 0 it
+  ///  draws a ball out too, which stays a BALL.
+  double get RISE_DISPERSION => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 60, double.nan);
   double get riseDispersion => RISE_DISPERSION;
   ///  Time over which the puff's matter came out, s, with RELEASE_TIME_S in its
   ///  middle: for a line, from the source's passing of its tail to its passing
   ///  of its head; for a ball, the time it was fed. Before the release is
-  ///  complete, only the share already released exists; see the header. 0: not
-  ///  stated.
-  double get RELEASE_DURATION_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 62, 0.0);
+  ///  complete, only the share already released exists; see the header. Over 0.
+  ///  NaN: not stated, and the puff is taken as released at RELEASE_TIME_S.
+  double get RELEASE_DURATION_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 62, double.nan);
   double get releaseDurationS => RELEASE_DURATION_S;
 
   @override
   String toString() {
-    return 'PFTPuff{releaseTimeS: ${releaseTimeS}, latitudeDeg: ${latitudeDeg}, longitudeDeg: ${longitudeDeg}, altitudeM: ${altitudeM}, SHAPE: ${SHAPE}, stageNumber: ${stageNumber}, releasedMassKg: ${releasedMassKg}, axisEM: ${axisEM}, axisNM: ${axisNM}, axisUM: ${axisUM}, initialRadiusM: ${initialRadiusM}, growthExponent: ${growthExponent}, growthCoefficient: ${growthCoefficient}, stabilityPerS: ${stabilityPerS}, riseEndS: ${riseEndS}, ENTRAINMENT: ${ENTRAINMENT}, diffusivityHM2PerS: ${diffusivityHM2PerS}, diffusivityVM2PerS: ${diffusivityVM2PerS}, expansionHMPerS: ${expansionHMPerS}, windKnown: ${windKnown}, riseWindEMPerS: ${riseWindEMPerS}, riseWindNMPerS: ${riseWindNMPerS}, windEMPerS: ${windEMPerS}, windNMPerS: ${windNMPerS}, shearEPerS: ${shearEPerS}, shearNPerS: ${shearNPerS}, LOADS: ${LOADS}, visibleUntilS: ${visibleUntilS}, riseDispersion: ${riseDispersion}, releaseDurationS: ${releaseDurationS}}';
+    return 'PFTPuff{releaseTimeS: ${releaseTimeS}, latitudeDeg: ${latitudeDeg}, longitudeDeg: ${longitudeDeg}, altitudeM: ${altitudeM}, SHAPE: ${SHAPE}, stageNumber: ${stageNumber}, releasedMassKg: ${releasedMassKg}, axisEM: ${axisEM}, axisNM: ${axisNM}, axisUM: ${axisUM}, initialRadiusM: ${initialRadiusM}, growthExponent: ${growthExponent}, growthCoefficient: ${growthCoefficient}, stabilityPerS: ${stabilityPerS}, riseEndS: ${riseEndS}, ENTRAINMENT: ${ENTRAINMENT}, diffusivityHM2PerS: ${diffusivityHM2PerS}, diffusivityVM2PerS: ${diffusivityVM2PerS}, expansionHMPerS: ${expansionHMPerS}, windBasis: ${windBasis}, riseWindEMPerS: ${riseWindEMPerS}, riseWindNMPerS: ${riseWindNMPerS}, windEMPerS: ${windEMPerS}, windNMPerS: ${windNMPerS}, shearEPerS: ${shearEPerS}, shearNPerS: ${shearNPerS}, LOADS: ${LOADS}, visibleUntilS: ${visibleUntilS}, riseDispersion: ${riseDispersion}, releaseDurationS: ${releaseDurationS}}';
   }
 }
 
@@ -723,8 +774,8 @@ class PFTPuffBuilder {
     fbBuilder.addFloat64(18, EXPANSION_H_M_PER_S);
     return fbBuilder.offset;
   }
-  int addWindKnown(bool? WIND_KNOWN) {
-    fbBuilder.addBool(19, WIND_KNOWN);
+  int addWindBasis(pftWindBasis? WIND_BASIS) {
+    fbBuilder.addInt8(19, WIND_BASIS?.value);
     return fbBuilder.offset;
   }
   int addRiseWindEMPerS(double? RISE_WIND_E_M_PER_S) {
@@ -793,7 +844,7 @@ class PFTPuffObjectBuilder extends fb.ObjectBuilder {
   final double? _DIFFUSIVITY_H_M2_PER_S;
   final double? _DIFFUSIVITY_V_M2_PER_S;
   final double? _EXPANSION_H_M_PER_S;
-  final bool? _WIND_KNOWN;
+  final pftWindBasis? _WIND_BASIS;
   final double? _RISE_WIND_E_M_PER_S;
   final double? _RISE_WIND_N_M_PER_S;
   final double? _WIND_E_M_PER_S;
@@ -842,8 +893,8 @@ class PFTPuffObjectBuilder extends fb.ObjectBuilder {
     double? diffusivityVM2PerS,
     double? EXPANSION_H_M_PER_S,
     double? expansionHMPerS,
-    bool? WIND_KNOWN,
-    bool? windKnown,
+    pftWindBasis? WIND_BASIS,
+    pftWindBasis? windBasis,
     double? RISE_WIND_E_M_PER_S,
     double? riseWindEMPerS,
     double? RISE_WIND_N_M_PER_S,
@@ -883,7 +934,7 @@ class PFTPuffObjectBuilder extends fb.ObjectBuilder {
         _DIFFUSIVITY_H_M2_PER_S = diffusivityHM2PerS ?? DIFFUSIVITY_H_M2_PER_S,
         _DIFFUSIVITY_V_M2_PER_S = diffusivityVM2PerS ?? DIFFUSIVITY_V_M2_PER_S,
         _EXPANSION_H_M_PER_S = expansionHMPerS ?? EXPANSION_H_M_PER_S,
-        _WIND_KNOWN = windKnown ?? WIND_KNOWN,
+        _WIND_BASIS = windBasis ?? WIND_BASIS,
         _RISE_WIND_E_M_PER_S = riseWindEMPerS ?? RISE_WIND_E_M_PER_S,
         _RISE_WIND_N_M_PER_S = riseWindNMPerS ?? RISE_WIND_N_M_PER_S,
         _WIND_E_M_PER_S = windEMPerS ?? WIND_E_M_PER_S,
@@ -920,7 +971,7 @@ class PFTPuffObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(16, _DIFFUSIVITY_H_M2_PER_S);
     fbBuilder.addFloat64(17, _DIFFUSIVITY_V_M2_PER_S);
     fbBuilder.addFloat64(18, _EXPANSION_H_M_PER_S);
-    fbBuilder.addBool(19, _WIND_KNOWN);
+    fbBuilder.addInt8(19, _WIND_BASIS?.value);
     fbBuilder.addFloat64(20, _RISE_WIND_E_M_PER_S);
     fbBuilder.addFloat64(21, _RISE_WIND_N_M_PER_S);
     fbBuilder.addFloat64(22, _WIND_E_M_PER_S);
@@ -1196,12 +1247,13 @@ class PFT {
   ///  Vehicle or body that left it.
   String? get VEHICLE_NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
   String? get vehicleName => VEHICLE_NAME;
-  ///  When the record was written, ISO 8601 UTC. Absent where the producer has
+  ///  When the record was written, ISO 8601 in UTC with its trailing Z. Absent where the producer has
   ///  no clock.
   String? get CREATED_AT => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
   String? get createdAt => CREATED_AT;
-  ///  Time that RELEASE_TIME_S counts from, ISO 8601 UTC: the liftoff of a
-  ///  launch.
+  ///  Time that RELEASE_TIME_S counts from: the liftoff of a launch. ISO 8601
+  ///  in UTC with its trailing Z, such as 2026-01-01T00:00:00Z. A time without
+  ///  the Z, or with another offset, is not valid.
   String? get EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 14);
   ///  Identifier of the producing module.
   String? get PRODUCER => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 16);

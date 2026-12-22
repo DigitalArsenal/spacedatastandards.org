@@ -11,20 +11,23 @@ class pftMatter
     const SOOT = 1;
     /// Alumina, Al2O3.
     const ALUMINA = 2;
-    /// Condensed water, liquid or ice.
-    const CONDENSED_WATER = 3;
+    /// Drops of liquid water.
+    const LIQUID_WATER = 3;
     /// Water vapour. It is not visible; its extinction area is 0.
     const WATER_VAPOR = 4;
     /// Dust or ash of mineral origin.
     const MINERAL_DUST = 5;
+    /// Crystals of water ice, as in the trail of an aircraft high up.
+    const WATER_ICE = 6;
 
     private static $names = array(
         pftMatter::UNSPECIFIED=>"UNSPECIFIED",
         pftMatter::SOOT=>"SOOT",
         pftMatter::ALUMINA=>"ALUMINA",
-        pftMatter::CONDENSED_WATER=>"CONDENSED_WATER",
+        pftMatter::LIQUID_WATER=>"LIQUID_WATER",
         pftMatter::WATER_VAPOR=>"WATER_VAPOR",
         pftMatter::MINERAL_DUST=>"MINERAL_DUST",
+        pftMatter::WATER_ICE=>"WATER_ICE",
     );
 
     public static function Name($e)

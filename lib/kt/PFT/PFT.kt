@@ -80,7 +80,7 @@ class PFT : Table() {
     val vehicleNameAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(10, 1)
     fun vehicleNameInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 10, 1)
     /**
-     * When the record was written, ISO 8601 UTC. Absent where the producer has
+     * When the record was written, ISO 8601 in UTC with its trailing Z. Absent where the producer has
      * no clock.
      */
     val createdAt : String?
@@ -95,8 +95,9 @@ class PFT : Table() {
     val createdAtAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(12, 1)
     fun createdAtInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 12, 1)
     /**
-     * Time that RELEASE_TIME_S counts from, ISO 8601 UTC: the liftoff of a
-     * launch.
+     * Time that RELEASE_TIME_S counts from: the liftoff of a launch. ISO 8601
+     * in UTC with its trailing Z, such as 2026-01-01T00:00:00Z. A time without
+     * the Z, or with another offset, is not valid.
      */
     val epoch : String
         get() {

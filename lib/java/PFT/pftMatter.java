@@ -20,9 +20,9 @@ public final class pftMatter {
    */
   public static final byte ALUMINA = 2;
   /**
-   * Condensed water, liquid or ice.
+   * Drops of liquid water.
    */
-  public static final byte CONDENSED_WATER = 3;
+  public static final byte LIQUID_WATER = 3;
   /**
    * Water vapour. It is not visible; its extinction area is 0.
    */
@@ -31,8 +31,12 @@ public final class pftMatter {
    * Dust or ash of mineral origin.
    */
   public static final byte MINERAL_DUST = 5;
+  /**
+   * Crystals of water ice, as in the trail of an aircraft high up.
+   */
+  public static final byte WATER_ICE = 6;
 
-  public static final String[] names = { "UNSPECIFIED", "SOOT", "ALUMINA", "CONDENSED_WATER", "WATER_VAPOR", "MINERAL_DUST", };
+  public static final String[] names = { "UNSPECIFIED", "SOOT", "ALUMINA", "LIQUID_WATER", "WATER_VAPOR", "MINERAL_DUST", "WATER_ICE", };
 
   public static String name(int e) { return names[e]; }
 }

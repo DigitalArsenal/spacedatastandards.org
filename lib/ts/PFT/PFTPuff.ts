@@ -6,6 +6,7 @@ import * as flatbuffers from 'flatbuffers';
 
 import { PFTLoad, PFTLoadT } from './PFTLoad.js';
 import { pftReleaseShape } from './pftReleaseShape.js';
+import { pftWindBasis } from './pftWindBasis.js';
 
 
 /**
@@ -30,11 +31,12 @@ static getSizePrefixedRootAsPFTPuff(bb:flatbuffers.ByteBuffer, obj?:PFTPuff):PFT
 }
 
 /**
- * Release time, s after EPOCH: when the source passed the puff's middle.
+ * Release time, s after EPOCH: when the source passed the puff's middle. NaN:
+ * not stated.
  */
 RELEASE_TIME_S():number {
   const offset = this.bb!.__offset(this.bb_pos, 4);
-  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
 /**
@@ -42,30 +44,32 @@ RELEASE_TIME_S():number {
  * place is where the matter came to rest against the air, or joined a
  * cloud that was there. A rocket's exhaust runs backward when it leaves the
  * nozzle, and comes to rest behind the place where it was let out.
+ * NaN: not stated.
  */
 LATITUDE_DEG():number {
   const offset = this.bb!.__offset(this.bb_pos, 6);
-  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
 /**
- * Longitude of the release place, degrees east.
+ * Longitude of the release place, degrees east. NaN: not stated.
  */
 LONGITUDE_DEG():number {
   const offset = this.bb!.__offset(this.bb_pos, 8);
-  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
 /**
- * Height of the release place above the WGS 84 ellipsoid, m.
+ * Height of the release place above the WGS 84 ellipsoid, m. NaN: not stated.
  */
 ALTITUDE_M():number {
   const offset = this.bb!.__offset(this.bb_pos, 10);
-  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
 /**
- * How it was released.
+ * How it was released. This alone decides how the puff appears during its
+ * release; see the header.
  */
 SHAPE():pftReleaseShape {
   const offset = this.bb!.__offset(this.bb_pos, 12);
@@ -90,114 +94,114 @@ RELEASED_MASS_KG():number {
 }
 
 /**
- * Half of the puff's length along the path, to the east, m. Lines of
- * neighbours may overlap; see the header.
+ * Half of the puff's length along the path, from its middle toward its head,
+ * the way the source travelled: the part to the east, m. 0 in all three
+ * parts for a ball. Lines of neighbours may overlap; see the header.
  */
 AXIS_E_M():number {
   const offset = this.bb!.__offset(this.bb_pos, 18);
-  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
 /**
- * Half of the puff's length along the path, to the north, m.
+ * The same, the part to the north, m.
  */
 AXIS_N_M():number {
   const offset = this.bb!.__offset(this.bb_pos, 20);
-  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
 /**
- * Half of the puff's length along the path, upward, m.
+ * The same, the part upward, m. Negative: the source was descending.
  */
 AXIS_U_M():number {
   const offset = this.bb!.__offset(this.bb_pos, 22);
-  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
 /**
- * Radius once the matter has expanded to the pressure of the air, m.
+ * Radius once the matter has expanded to the pressure of the air, m. Over 0.
  */
 INITIAL_RADIUS_M():number {
   const offset = this.bb!.__offset(this.bb_pos, 24);
-  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
 /**
- * Exponent n of the growth law: 3 for a line that rises by itself, 4 for a
- * ball and for a line that a ball takes up.
+ * Exponent n of the growth law, over 0: 3 for a line that rises by itself, 4
+ * for a ball and for a line that a ball takes up.
  */
 GROWTH_EXPONENT():number {
   const offset = this.bb!.__offset(this.bb_pos, 26);
-  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 3.0;
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
 /**
- * Coefficient of the growth law, m^n/s^2: the push of the puff's heat.
+ * Coefficient of the growth law, m^n/s^2: the push of the puff's heat. 0 or
+ * more. 0: it does not rise.
  */
 GROWTH_COEFFICIENT():number {
   const offset = this.bb!.__offset(this.bb_pos, 28);
-  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
 /**
- * Frequency at which the air's layering stops the rise, 1/s. 0: air that
- * does not resist.
+ * Frequency at which the air's layering stops the rise, 1/s. 0 or more, and
+ * STABILITY_PER_S RISE_END_S is at most pi. 0: air that does not resist.
  */
 STABILITY_PER_S():number {
   const offset = this.bb!.__offset(this.bb_pos, 30);
-  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
 /**
- * Age at which the rise ends, s.
+ * Age at which the rise ends, s. 0 or more. 0: it does not rise.
  */
 RISE_END_S():number {
   const offset = this.bb!.__offset(this.bb_pos, 32);
-  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
 /**
- * Growth of the radius per metre of rise. Never 0.
+ * Growth of the radius per metre of rise. Over 0.
  */
 ENTRAINMENT():number {
   const offset = this.bb!.__offset(this.bb_pos, 34);
-  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 1.0;
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
 /**
- * Turbulent diffusivity along the horizontal, m^2/s.
+ * Turbulent diffusivity along the horizontal, m^2/s. 0 or more. 0: none.
  */
 DIFFUSIVITY_H_M2_PER_S():number {
   const offset = this.bb!.__offset(this.bb_pos, 36);
-  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
 /**
- * Turbulent and molecular diffusivity along the vertical, m^2/s.
+ * Turbulent and molecular diffusivity along the vertical, m^2/s. 0 or more.
+ * 0: none.
  */
 DIFFUSIVITY_V_M2_PER_S():number {
   const offset = this.bb!.__offset(this.bb_pos, 38);
-  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
 /**
  * Speed at which larger eddies widen the puff along the horizontal, m/s,
- * as a standard deviation.
+ * as a standard deviation. 0 or more. 0: none.
  */
 EXPANSION_H_M_PER_S():number {
   const offset = this.bb!.__offset(this.bb_pos, 40);
-  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
 /**
- * Whether the wind of this puff was given. false: it was not. Where wind was
- * given at other heights, the nearest of it is held here, and ASSUMPTIONS
- * names the heights. Where none was given at all, the wind and shear below
- * are 0 because nothing is known, not because the air is calm.
+ * Where the wind and shear below come from.
  */
-WIND_KNOWN():boolean {
+WIND_BASIS():pftWindBasis {
   const offset = this.bb!.__offset(this.bb_pos, 42);
-  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : pftWindBasis.UNSPECIFIED;
 }
 
 /**
@@ -205,7 +209,7 @@ WIND_KNOWN():boolean {
  */
 RISE_WIND_E_M_PER_S():number {
   const offset = this.bb!.__offset(this.bb_pos, 44);
-  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
 /**
@@ -213,7 +217,7 @@ RISE_WIND_E_M_PER_S():number {
  */
 RISE_WIND_N_M_PER_S():number {
   const offset = this.bb!.__offset(this.bb_pos, 46);
-  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
 /**
@@ -222,7 +226,7 @@ RISE_WIND_N_M_PER_S():number {
  */
 WIND_E_M_PER_S():number {
   const offset = this.bb!.__offset(this.bb_pos, 48);
-  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
 /**
@@ -230,7 +234,7 @@ WIND_E_M_PER_S():number {
  */
 WIND_N_M_PER_S():number {
   const offset = this.bb!.__offset(this.bb_pos, 50);
-  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
 /**
@@ -240,7 +244,7 @@ WIND_N_M_PER_S():number {
  */
 SHEAR_E_PER_S():number {
   const offset = this.bb!.__offset(this.bb_pos, 52);
-  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
 /**
@@ -248,7 +252,7 @@ SHEAR_E_PER_S():number {
  */
 SHEAR_N_PER_S():number {
   const offset = this.bb!.__offset(this.bb_pos, 54);
-  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
 /**
@@ -267,8 +271,9 @@ loadsLength():number {
 /**
  * Age after which the optical depth across the trail at the puff's middle,
  * overlapping neighbours included, stays under the record's
- * VISIBLE_OPTICAL_DEPTH, s. Infinite: beyond what the
- * producer looked at. NaN: not worked out.
+ * VISIBLE_OPTICAL_DEPTH, s. Equal to VALID_AGE_S: it still showed at the
+ * longest age that the producer looked at. Never infinite. NaN: not worked
+ * out.
  */
 VISIBLE_UNTIL_S():number {
   const offset = this.bb!.__offset(this.bb_pos, 58);
@@ -277,23 +282,24 @@ VISIBLE_UNTIL_S():number {
 
 /**
  * Dispersion of the matter along a rising column: its coefficient over the
- * column's radius and speed. 0: none, as for a ball.
+ * column's radius and speed. 0 or more. 0: none. Over 0 it
+ * draws a ball out too, which stays a BALL.
  */
 RISE_DISPERSION():number {
   const offset = this.bb!.__offset(this.bb_pos, 60);
-  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
 /**
  * Time over which the puff's matter came out, s, with RELEASE_TIME_S in its
  * middle: for a line, from the source's passing of its tail to its passing
  * of its head; for a ball, the time it was fed. Before the release is
- * complete, only the share already released exists; see the header. 0: not
- * stated.
+ * complete, only the share already released exists; see the header. Over 0.
+ * NaN: not stated, and the puff is taken as released at RELEASE_TIME_S.
  */
 RELEASE_DURATION_S():number {
   const offset = this.bb!.__offset(this.bb_pos, 62);
-  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
 static startPFTPuff(builder:flatbuffers.Builder) {
@@ -301,19 +307,19 @@ static startPFTPuff(builder:flatbuffers.Builder) {
 }
 
 static addReleaseTimeS(builder:flatbuffers.Builder, RELEASE_TIME_S:number) {
-  builder.addFieldFloat64(0, RELEASE_TIME_S, 0.0);
+  builder.addFieldFloat64(0, RELEASE_TIME_S, NaN);
 }
 
 static addLatitudeDeg(builder:flatbuffers.Builder, LATITUDE_DEG:number) {
-  builder.addFieldFloat64(1, LATITUDE_DEG, 0.0);
+  builder.addFieldFloat64(1, LATITUDE_DEG, NaN);
 }
 
 static addLongitudeDeg(builder:flatbuffers.Builder, LONGITUDE_DEG:number) {
-  builder.addFieldFloat64(2, LONGITUDE_DEG, 0.0);
+  builder.addFieldFloat64(2, LONGITUDE_DEG, NaN);
 }
 
 static addAltitudeM(builder:flatbuffers.Builder, ALTITUDE_M:number) {
-  builder.addFieldFloat64(3, ALTITUDE_M, 0.0);
+  builder.addFieldFloat64(3, ALTITUDE_M, NaN);
 }
 
 static addShape(builder:flatbuffers.Builder, SHAPE:pftReleaseShape) {
@@ -329,79 +335,79 @@ static addReleasedMassKg(builder:flatbuffers.Builder, RELEASED_MASS_KG:number) {
 }
 
 static addAxisEM(builder:flatbuffers.Builder, AXIS_E_M:number) {
-  builder.addFieldFloat64(7, AXIS_E_M, 0.0);
+  builder.addFieldFloat64(7, AXIS_E_M, NaN);
 }
 
 static addAxisNM(builder:flatbuffers.Builder, AXIS_N_M:number) {
-  builder.addFieldFloat64(8, AXIS_N_M, 0.0);
+  builder.addFieldFloat64(8, AXIS_N_M, NaN);
 }
 
 static addAxisUM(builder:flatbuffers.Builder, AXIS_U_M:number) {
-  builder.addFieldFloat64(9, AXIS_U_M, 0.0);
+  builder.addFieldFloat64(9, AXIS_U_M, NaN);
 }
 
 static addInitialRadiusM(builder:flatbuffers.Builder, INITIAL_RADIUS_M:number) {
-  builder.addFieldFloat64(10, INITIAL_RADIUS_M, 0.0);
+  builder.addFieldFloat64(10, INITIAL_RADIUS_M, NaN);
 }
 
 static addGrowthExponent(builder:flatbuffers.Builder, GROWTH_EXPONENT:number) {
-  builder.addFieldFloat64(11, GROWTH_EXPONENT, 3.0);
+  builder.addFieldFloat64(11, GROWTH_EXPONENT, NaN);
 }
 
 static addGrowthCoefficient(builder:flatbuffers.Builder, GROWTH_COEFFICIENT:number) {
-  builder.addFieldFloat64(12, GROWTH_COEFFICIENT, 0.0);
+  builder.addFieldFloat64(12, GROWTH_COEFFICIENT, NaN);
 }
 
 static addStabilityPerS(builder:flatbuffers.Builder, STABILITY_PER_S:number) {
-  builder.addFieldFloat64(13, STABILITY_PER_S, 0.0);
+  builder.addFieldFloat64(13, STABILITY_PER_S, NaN);
 }
 
 static addRiseEndS(builder:flatbuffers.Builder, RISE_END_S:number) {
-  builder.addFieldFloat64(14, RISE_END_S, 0.0);
+  builder.addFieldFloat64(14, RISE_END_S, NaN);
 }
 
 static addEntrainment(builder:flatbuffers.Builder, ENTRAINMENT:number) {
-  builder.addFieldFloat64(15, ENTRAINMENT, 1.0);
+  builder.addFieldFloat64(15, ENTRAINMENT, NaN);
 }
 
 static addDiffusivityHM2PerS(builder:flatbuffers.Builder, DIFFUSIVITY_H_M2_PER_S:number) {
-  builder.addFieldFloat64(16, DIFFUSIVITY_H_M2_PER_S, 0.0);
+  builder.addFieldFloat64(16, DIFFUSIVITY_H_M2_PER_S, NaN);
 }
 
 static addDiffusivityVM2PerS(builder:flatbuffers.Builder, DIFFUSIVITY_V_M2_PER_S:number) {
-  builder.addFieldFloat64(17, DIFFUSIVITY_V_M2_PER_S, 0.0);
+  builder.addFieldFloat64(17, DIFFUSIVITY_V_M2_PER_S, NaN);
 }
 
 static addExpansionHMPerS(builder:flatbuffers.Builder, EXPANSION_H_M_PER_S:number) {
-  builder.addFieldFloat64(18, EXPANSION_H_M_PER_S, 0.0);
+  builder.addFieldFloat64(18, EXPANSION_H_M_PER_S, NaN);
 }
 
-static addWindKnown(builder:flatbuffers.Builder, WIND_KNOWN:boolean) {
-  builder.addFieldInt8(19, +WIND_KNOWN, +false);
+static addWindBasis(builder:flatbuffers.Builder, WIND_BASIS:pftWindBasis) {
+  builder.addFieldInt8(19, WIND_BASIS, pftWindBasis.UNSPECIFIED);
 }
 
 static addRiseWindEMPerS(builder:flatbuffers.Builder, RISE_WIND_E_M_PER_S:number) {
-  builder.addFieldFloat64(20, RISE_WIND_E_M_PER_S, 0.0);
+  builder.addFieldFloat64(20, RISE_WIND_E_M_PER_S, NaN);
 }
 
 static addRiseWindNMPerS(builder:flatbuffers.Builder, RISE_WIND_N_M_PER_S:number) {
-  builder.addFieldFloat64(21, RISE_WIND_N_M_PER_S, 0.0);
+  builder.addFieldFloat64(21, RISE_WIND_N_M_PER_S, NaN);
 }
 
 static addWindEMPerS(builder:flatbuffers.Builder, WIND_E_M_PER_S:number) {
-  builder.addFieldFloat64(22, WIND_E_M_PER_S, 0.0);
+  builder.addFieldFloat64(22, WIND_E_M_PER_S, NaN);
 }
 
 static addWindNMPerS(builder:flatbuffers.Builder, WIND_N_M_PER_S:number) {
-  builder.addFieldFloat64(23, WIND_N_M_PER_S, 0.0);
+  builder.addFieldFloat64(23, WIND_N_M_PER_S, NaN);
 }
 
 static addShearEPerS(builder:flatbuffers.Builder, SHEAR_E_PER_S:number) {
-  builder.addFieldFloat64(24, SHEAR_E_PER_S, 0.0);
+  builder.addFieldFloat64(24, SHEAR_E_PER_S, NaN);
 }
 
 static addShearNPerS(builder:flatbuffers.Builder, SHEAR_N_PER_S:number) {
-  builder.addFieldFloat64(25, SHEAR_N_PER_S, 0.0);
+  builder.addFieldFloat64(25, SHEAR_N_PER_S, NaN);
 }
 
 static addLoads(builder:flatbuffers.Builder, LOADSOffset:flatbuffers.Offset) {
@@ -425,11 +431,11 @@ static addVisibleUntilS(builder:flatbuffers.Builder, VISIBLE_UNTIL_S:number) {
 }
 
 static addRiseDispersion(builder:flatbuffers.Builder, RISE_DISPERSION:number) {
-  builder.addFieldFloat64(28, RISE_DISPERSION, 0.0);
+  builder.addFieldFloat64(28, RISE_DISPERSION, NaN);
 }
 
 static addReleaseDurationS(builder:flatbuffers.Builder, RELEASE_DURATION_S:number) {
-  builder.addFieldFloat64(29, RELEASE_DURATION_S, 0.0);
+  builder.addFieldFloat64(29, RELEASE_DURATION_S, NaN);
 }
 
 static endPFTPuff(builder:flatbuffers.Builder):flatbuffers.Offset {
@@ -437,7 +443,7 @@ static endPFTPuff(builder:flatbuffers.Builder):flatbuffers.Offset {
   return offset;
 }
 
-static createPFTPuff(builder:flatbuffers.Builder, RELEASE_TIME_S:number, LATITUDE_DEG:number, LONGITUDE_DEG:number, ALTITUDE_M:number, SHAPE:pftReleaseShape, STAGE_NUMBER:number, RELEASED_MASS_KG:number, AXIS_E_M:number, AXIS_N_M:number, AXIS_U_M:number, INITIAL_RADIUS_M:number, GROWTH_EXPONENT:number, GROWTH_COEFFICIENT:number, STABILITY_PER_S:number, RISE_END_S:number, ENTRAINMENT:number, DIFFUSIVITY_H_M2_PER_S:number, DIFFUSIVITY_V_M2_PER_S:number, EXPANSION_H_M_PER_S:number, WIND_KNOWN:boolean, RISE_WIND_E_M_PER_S:number, RISE_WIND_N_M_PER_S:number, WIND_E_M_PER_S:number, WIND_N_M_PER_S:number, SHEAR_E_PER_S:number, SHEAR_N_PER_S:number, LOADSOffset:flatbuffers.Offset, VISIBLE_UNTIL_S:number, RISE_DISPERSION:number, RELEASE_DURATION_S:number):flatbuffers.Offset {
+static createPFTPuff(builder:flatbuffers.Builder, RELEASE_TIME_S:number, LATITUDE_DEG:number, LONGITUDE_DEG:number, ALTITUDE_M:number, SHAPE:pftReleaseShape, STAGE_NUMBER:number, RELEASED_MASS_KG:number, AXIS_E_M:number, AXIS_N_M:number, AXIS_U_M:number, INITIAL_RADIUS_M:number, GROWTH_EXPONENT:number, GROWTH_COEFFICIENT:number, STABILITY_PER_S:number, RISE_END_S:number, ENTRAINMENT:number, DIFFUSIVITY_H_M2_PER_S:number, DIFFUSIVITY_V_M2_PER_S:number, EXPANSION_H_M_PER_S:number, WIND_BASIS:pftWindBasis, RISE_WIND_E_M_PER_S:number, RISE_WIND_N_M_PER_S:number, WIND_E_M_PER_S:number, WIND_N_M_PER_S:number, SHEAR_E_PER_S:number, SHEAR_N_PER_S:number, LOADSOffset:flatbuffers.Offset, VISIBLE_UNTIL_S:number, RISE_DISPERSION:number, RELEASE_DURATION_S:number):flatbuffers.Offset {
   PFTPuff.startPFTPuff(builder);
   PFTPuff.addReleaseTimeS(builder, RELEASE_TIME_S);
   PFTPuff.addLatitudeDeg(builder, LATITUDE_DEG);
@@ -458,7 +464,7 @@ static createPFTPuff(builder:flatbuffers.Builder, RELEASE_TIME_S:number, LATITUD
   PFTPuff.addDiffusivityHM2PerS(builder, DIFFUSIVITY_H_M2_PER_S);
   PFTPuff.addDiffusivityVM2PerS(builder, DIFFUSIVITY_V_M2_PER_S);
   PFTPuff.addExpansionHMPerS(builder, EXPANSION_H_M_PER_S);
-  PFTPuff.addWindKnown(builder, WIND_KNOWN);
+  PFTPuff.addWindBasis(builder, WIND_BASIS);
   PFTPuff.addRiseWindEMPerS(builder, RISE_WIND_E_M_PER_S);
   PFTPuff.addRiseWindNMPerS(builder, RISE_WIND_N_M_PER_S);
   PFTPuff.addWindEMPerS(builder, WIND_E_M_PER_S);
@@ -493,7 +499,7 @@ unpack(): PFTPuffT {
     this.DIFFUSIVITY_H_M2_PER_S(),
     this.DIFFUSIVITY_V_M2_PER_S(),
     this.EXPANSION_H_M_PER_S(),
-    this.WIND_KNOWN(),
+    this.WIND_BASIS(),
     this.RISE_WIND_E_M_PER_S(),
     this.RISE_WIND_N_M_PER_S(),
     this.WIND_E_M_PER_S(),
@@ -528,7 +534,7 @@ unpackTo(_o: PFTPuffT): void {
   _o.DIFFUSIVITY_H_M2_PER_S = this.DIFFUSIVITY_H_M2_PER_S();
   _o.DIFFUSIVITY_V_M2_PER_S = this.DIFFUSIVITY_V_M2_PER_S();
   _o.EXPANSION_H_M_PER_S = this.EXPANSION_H_M_PER_S();
-  _o.WIND_KNOWN = this.WIND_KNOWN();
+  _o.WIND_BASIS = this.WIND_BASIS();
   _o.RISE_WIND_E_M_PER_S = this.RISE_WIND_E_M_PER_S();
   _o.RISE_WIND_N_M_PER_S = this.RISE_WIND_N_M_PER_S();
   _o.WIND_E_M_PER_S = this.WIND_E_M_PER_S();
@@ -544,36 +550,36 @@ unpackTo(_o: PFTPuffT): void {
 
 export class PFTPuffT implements flatbuffers.IGeneratedObject {
 constructor(
-  public RELEASE_TIME_S: number = 0.0,
-  public LATITUDE_DEG: number = 0.0,
-  public LONGITUDE_DEG: number = 0.0,
-  public ALTITUDE_M: number = 0.0,
+  public RELEASE_TIME_S: number = NaN,
+  public LATITUDE_DEG: number = NaN,
+  public LONGITUDE_DEG: number = NaN,
+  public ALTITUDE_M: number = NaN,
   public SHAPE: pftReleaseShape = pftReleaseShape.UNSPECIFIED,
   public STAGE_NUMBER: number = 0,
   public RELEASED_MASS_KG: number = NaN,
-  public AXIS_E_M: number = 0.0,
-  public AXIS_N_M: number = 0.0,
-  public AXIS_U_M: number = 0.0,
-  public INITIAL_RADIUS_M: number = 0.0,
-  public GROWTH_EXPONENT: number = 3.0,
-  public GROWTH_COEFFICIENT: number = 0.0,
-  public STABILITY_PER_S: number = 0.0,
-  public RISE_END_S: number = 0.0,
-  public ENTRAINMENT: number = 1.0,
-  public DIFFUSIVITY_H_M2_PER_S: number = 0.0,
-  public DIFFUSIVITY_V_M2_PER_S: number = 0.0,
-  public EXPANSION_H_M_PER_S: number = 0.0,
-  public WIND_KNOWN: boolean = false,
-  public RISE_WIND_E_M_PER_S: number = 0.0,
-  public RISE_WIND_N_M_PER_S: number = 0.0,
-  public WIND_E_M_PER_S: number = 0.0,
-  public WIND_N_M_PER_S: number = 0.0,
-  public SHEAR_E_PER_S: number = 0.0,
-  public SHEAR_N_PER_S: number = 0.0,
+  public AXIS_E_M: number = NaN,
+  public AXIS_N_M: number = NaN,
+  public AXIS_U_M: number = NaN,
+  public INITIAL_RADIUS_M: number = NaN,
+  public GROWTH_EXPONENT: number = NaN,
+  public GROWTH_COEFFICIENT: number = NaN,
+  public STABILITY_PER_S: number = NaN,
+  public RISE_END_S: number = NaN,
+  public ENTRAINMENT: number = NaN,
+  public DIFFUSIVITY_H_M2_PER_S: number = NaN,
+  public DIFFUSIVITY_V_M2_PER_S: number = NaN,
+  public EXPANSION_H_M_PER_S: number = NaN,
+  public WIND_BASIS: pftWindBasis = pftWindBasis.UNSPECIFIED,
+  public RISE_WIND_E_M_PER_S: number = NaN,
+  public RISE_WIND_N_M_PER_S: number = NaN,
+  public WIND_E_M_PER_S: number = NaN,
+  public WIND_N_M_PER_S: number = NaN,
+  public SHEAR_E_PER_S: number = NaN,
+  public SHEAR_N_PER_S: number = NaN,
   public LOADS: (PFTLoadT)[] = [],
   public VISIBLE_UNTIL_S: number = NaN,
-  public RISE_DISPERSION: number = 0.0,
-  public RELEASE_DURATION_S: number = 0.0
+  public RISE_DISPERSION: number = NaN,
+  public RELEASE_DURATION_S: number = NaN
 ){}
 
 
@@ -600,7 +606,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.DIFFUSIVITY_H_M2_PER_S,
     this.DIFFUSIVITY_V_M2_PER_S,
     this.EXPANSION_H_M_PER_S,
-    this.WIND_KNOWN,
+    this.WIND_BASIS,
     this.RISE_WIND_E_M_PER_S,
     this.RISE_WIND_N_M_PER_S,
     this.WIND_E_M_PER_S,

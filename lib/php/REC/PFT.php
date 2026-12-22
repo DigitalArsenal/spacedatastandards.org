@@ -72,7 +72,7 @@ class PFT extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
-    /// When the record was written, ISO 8601 UTC. Absent where the producer has
+    /// When the record was written, ISO 8601 in UTC with its trailing Z. Absent where the producer has
     /// no clock.
     public function getCREATED_AT()
     {
@@ -80,8 +80,9 @@ class PFT extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
-    /// Time that RELEASE_TIME_S counts from, ISO 8601 UTC: the liftoff of a
-    /// launch.
+    /// Time that RELEASE_TIME_S counts from: the liftoff of a launch. ISO 8601
+    /// in UTC with its trailing Z, such as 2026-01-01T00:00:00Z. A time without
+    /// the Z, or with another offset, is not valid.
     public function getEPOCH()
     {
         $o = $this->__offset(14);

@@ -14,7 +14,7 @@ export declare class PFTLoad implements flatbuffers.IUnpackableObject<PFTLoadT> 
      */
     MATTER(): pftMatter;
     /**
-     * Released mass, kg. For CONDENSED_WATER, the largest mass that is
+     * Released mass, kg. For LIQUID_WATER and WATER_ICE, the largest mass that is
      * condensed at one time.
      */
     MASS_KG(): number;
@@ -24,23 +24,27 @@ export declare class PFTLoad implements flatbuffers.IUnpackableObject<PFTLoadT> 
      */
     EXTINCTION_AREA_M2(): number;
     /**
-     * Speed at which it falls through the air, m/s.
+     * Speed at which it falls through the air, m/s. 0: it does not. NaN: not
+     * stated.
      */
     SETTLING_M_PER_S(): number;
     /**
-     * Age at which it first shows, s.
+     * Age at which it first shows, s. 0, also when left out: at its release.
+     * 0 <= ONSET_S <= PEAK_S <= END_S.
      */
     ONSET_S(): number;
     /**
-     * Age at which it is all there, s.
+     * Age at which it is all there, s. 0, also when left out: at its release.
      */
     PEAK_S(): number;
     /**
-     * Age at which it is gone, s. Infinite: it stays, and only thins out.
+     * Age at which it is gone, s. Infinite, also when left out: it stays, and
+     * only thins out.
      */
     END_S(): number;
     /**
-     * Exponent of its loss between PEAK_S and END_S.
+     * Exponent of its loss between PEAK_S and END_S, over 0. Needed only where
+     * END_S is finite, and ignored where END_S is infinite. NaN: not stated.
      */
     DECAY_EXPONENT(): number;
     static startPFTLoad(builder: flatbuffers.Builder): void;

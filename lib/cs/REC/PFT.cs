@@ -45,7 +45,7 @@ public struct PFT : IFlatbufferObject
   public ArraySegment<byte>? GetVEHICLE_NAMEBytes() { return __p.__vector_as_arraysegment(10); }
 #endif
   public byte[] GetVEHICLE_NAMEArray() { return __p.__vector_as_array<byte>(10); }
-  /// When the record was written, ISO 8601 UTC. Absent where the producer has
+  /// When the record was written, ISO 8601 in UTC with its trailing Z. Absent where the producer has
   /// no clock.
   public string CREATED_AT { get { int o = __p.__offset(12); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
 #if ENABLE_SPAN_T
@@ -54,8 +54,9 @@ public struct PFT : IFlatbufferObject
   public ArraySegment<byte>? GetCREATED_ATBytes() { return __p.__vector_as_arraysegment(12); }
 #endif
   public byte[] GetCREATED_ATArray() { return __p.__vector_as_array<byte>(12); }
-  /// Time that RELEASE_TIME_S counts from, ISO 8601 UTC: the liftoff of a
-  /// launch.
+  /// Time that RELEASE_TIME_S counts from: the liftoff of a launch. ISO 8601
+  /// in UTC with its trailing Z, such as 2026-01-01T00:00:00Z. A time without
+  /// the Z, or with another offset, is not valid.
   public string EPOCH { get { int o = __p.__offset(14); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
 #if ENABLE_SPAN_T
   public Span<byte> GetEPOCHBytes() { return __p.__vector_as_span<byte>(14, 1); }

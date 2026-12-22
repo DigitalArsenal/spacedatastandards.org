@@ -23,9 +23,9 @@ export enum pftMatter {
   ALUMINA = 2,
 
   /**
-   * Condensed water, liquid or ice.
+   * Drops of liquid water.
    */
-  CONDENSED_WATER = 3,
+  LIQUID_WATER = 3,
 
   /**
    * Water vapour. It is not visible; its extinction area is 0.
@@ -35,5 +35,10 @@ export enum pftMatter {
   /**
    * Dust or ash of mineral origin.
    */
-  MINERAL_DUST = 5
+  MINERAL_DUST = 5,
+
+  /**
+   * Crystals of water ice, as in the trail of an aircraft high up.
+   */
+  WATER_ICE = 6
 }

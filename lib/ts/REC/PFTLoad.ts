@@ -37,7 +37,7 @@ MATTER():pftMatter {
 }
 
 /**
- * Released mass, kg. For CONDENSED_WATER, the largest mass that is
+ * Released mass, kg. For LIQUID_WATER and WATER_ICE, the largest mass that is
  * condensed at one time.
  */
 MASS_KG():number {
@@ -55,15 +55,17 @@ EXTINCTION_AREA_M2():number {
 }
 
 /**
- * Speed at which it falls through the air, m/s.
+ * Speed at which it falls through the air, m/s. 0: it does not. NaN: not
+ * stated.
  */
 SETTLING_M_PER_S():number {
   const offset = this.bb!.__offset(this.bb_pos, 10);
-  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
 /**
- * Age at which it first shows, s.
+ * Age at which it first shows, s. 0, also when left out: at its release.
+ * 0 <= ONSET_S <= PEAK_S <= END_S.
  */
 ONSET_S():number {
   const offset = this.bb!.__offset(this.bb_pos, 12);
@@ -71,7 +73,7 @@ ONSET_S():number {
 }
 
 /**
- * Age at which it is all there, s.
+ * Age at which it is all there, s. 0, also when left out: at its release.
  */
 PEAK_S():number {
   const offset = this.bb!.__offset(this.bb_pos, 14);
@@ -79,7 +81,8 @@ PEAK_S():number {
 }
 
 /**
- * Age at which it is gone, s. Infinite: it stays, and only thins out.
+ * Age at which it is gone, s. Infinite, also when left out: it stays, and
+ * only thins out.
  */
 END_S():number {
   const offset = this.bb!.__offset(this.bb_pos, 16);
@@ -87,11 +90,12 @@ END_S():number {
 }
 
 /**
- * Exponent of its loss between PEAK_S and END_S.
+ * Exponent of its loss between PEAK_S and END_S, over 0. Needed only where
+ * END_S is finite, and ignored where END_S is infinite. NaN: not stated.
  */
 DECAY_EXPONENT():number {
   const offset = this.bb!.__offset(this.bb_pos, 18);
-  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 1.0;
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
 static startPFTLoad(builder:flatbuffers.Builder) {
@@ -111,7 +115,7 @@ static addExtinctionAreaM2(builder:flatbuffers.Builder, EXTINCTION_AREA_M2:numbe
 }
 
 static addSettlingMPerS(builder:flatbuffers.Builder, SETTLING_M_PER_S:number) {
-  builder.addFieldFloat64(3, SETTLING_M_PER_S, 0.0);
+  builder.addFieldFloat64(3, SETTLING_M_PER_S, NaN);
 }
 
 static addOnsetS(builder:flatbuffers.Builder, ONSET_S:number) {
@@ -127,7 +131,7 @@ static addEndS(builder:flatbuffers.Builder, END_S:number) {
 }
 
 static addDecayExponent(builder:flatbuffers.Builder, DECAY_EXPONENT:number) {
-  builder.addFieldFloat64(7, DECAY_EXPONENT, 1.0);
+  builder.addFieldFloat64(7, DECAY_EXPONENT, NaN);
 }
 
 static endPFTLoad(builder:flatbuffers.Builder):flatbuffers.Offset {
@@ -179,11 +183,11 @@ constructor(
   public MATTER: pftMatter = pftMatter.UNSPECIFIED,
   public MASS_KG: number = NaN,
   public EXTINCTION_AREA_M2: number = NaN,
-  public SETTLING_M_PER_S: number = 0.0,
+  public SETTLING_M_PER_S: number = NaN,
   public ONSET_S: number = 0.0,
   public PEAK_S: number = 0.0,
   public END_S: number = Infinity,
-  public DECAY_EXPONENT: number = 1.0
+  public DECAY_EXPONENT: number = NaN
 ){}
 
 

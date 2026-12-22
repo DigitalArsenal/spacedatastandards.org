@@ -28,26 +28,29 @@ public final class PFTPuff extends com.google.flatbuffers.Table {
   public PFTPuff __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
   /**
-   * Release time, s after EPOCH: when the source passed the puff's middle.
+   * Release time, s after EPOCH: when the source passed the puff's middle. NaN:
+   * not stated.
    */
-  public double RELEASE_TIME_S() { int o = __offset(4); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  public double RELEASE_TIME_S() { int o = __offset(4); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
    * Geodetic latitude of the release place, degrees, WGS 84. The release
    * place is where the matter came to rest against the air, or joined a
    * cloud that was there. A rocket's exhaust runs backward when it leaves the
    * nozzle, and comes to rest behind the place where it was let out.
+   * NaN: not stated.
    */
-  public double LATITUDE_DEG() { int o = __offset(6); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  public double LATITUDE_DEG() { int o = __offset(6); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
-   * Longitude of the release place, degrees east.
+   * Longitude of the release place, degrees east. NaN: not stated.
    */
-  public double LONGITUDE_DEG() { int o = __offset(8); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  public double LONGITUDE_DEG() { int o = __offset(8); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
-   * Height of the release place above the WGS 84 ellipsoid, m.
+   * Height of the release place above the WGS 84 ellipsoid, m. NaN: not stated.
    */
-  public double ALTITUDE_M() { int o = __offset(10); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  public double ALTITUDE_M() { int o = __offset(10); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
-   * How it was released.
+   * How it was released. This alone decides how the puff appears during its
+   * release; see the header.
    */
   public byte SHAPE() { int o = __offset(12); return o != 0 ? bb.get(o + bb_pos) : 0; }
   /**
@@ -60,91 +63,91 @@ public final class PFTPuff extends com.google.flatbuffers.Table {
    */
   public double RELEASED_MASS_KG() { int o = __offset(16); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
-   * Half of the puff's length along the path, to the east, m. Lines of
-   * neighbours may overlap; see the header.
+   * Half of the puff's length along the path, from its middle toward its head,
+   * the way the source travelled: the part to the east, m. 0 in all three
+   * parts for a ball. Lines of neighbours may overlap; see the header.
    */
-  public double AXIS_E_M() { int o = __offset(18); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  public double AXIS_E_M() { int o = __offset(18); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
-   * Half of the puff's length along the path, to the north, m.
+   * The same, the part to the north, m.
    */
-  public double AXIS_N_M() { int o = __offset(20); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  public double AXIS_N_M() { int o = __offset(20); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
-   * Half of the puff's length along the path, upward, m.
+   * The same, the part upward, m. Negative: the source was descending.
    */
-  public double AXIS_U_M() { int o = __offset(22); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  public double AXIS_U_M() { int o = __offset(22); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
-   * Radius once the matter has expanded to the pressure of the air, m.
+   * Radius once the matter has expanded to the pressure of the air, m. Over 0.
    */
-  public double INITIAL_RADIUS_M() { int o = __offset(24); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  public double INITIAL_RADIUS_M() { int o = __offset(24); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
-   * Exponent n of the growth law: 3 for a line that rises by itself, 4 for a
-   * ball and for a line that a ball takes up.
+   * Exponent n of the growth law, over 0: 3 for a line that rises by itself, 4
+   * for a ball and for a line that a ball takes up.
    */
-  public double GROWTH_EXPONENT() { int o = __offset(26); return o != 0 ? bb.getDouble(o + bb_pos) : 3.0; }
+  public double GROWTH_EXPONENT() { int o = __offset(26); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
-   * Coefficient of the growth law, m^n/s^2: the push of the puff's heat.
+   * Coefficient of the growth law, m^n/s^2: the push of the puff's heat. 0 or
+   * more. 0: it does not rise.
    */
-  public double GROWTH_COEFFICIENT() { int o = __offset(28); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  public double GROWTH_COEFFICIENT() { int o = __offset(28); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
-   * Frequency at which the air's layering stops the rise, 1/s. 0: air that
-   * does not resist.
+   * Frequency at which the air's layering stops the rise, 1/s. 0 or more, and
+   * STABILITY_PER_S RISE_END_S is at most pi. 0: air that does not resist.
    */
-  public double STABILITY_PER_S() { int o = __offset(30); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  public double STABILITY_PER_S() { int o = __offset(30); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
-   * Age at which the rise ends, s.
+   * Age at which the rise ends, s. 0 or more. 0: it does not rise.
    */
-  public double RISE_END_S() { int o = __offset(32); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  public double RISE_END_S() { int o = __offset(32); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
-   * Growth of the radius per metre of rise. Never 0.
+   * Growth of the radius per metre of rise. Over 0.
    */
-  public double ENTRAINMENT() { int o = __offset(34); return o != 0 ? bb.getDouble(o + bb_pos) : 1.0; }
+  public double ENTRAINMENT() { int o = __offset(34); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
-   * Turbulent diffusivity along the horizontal, m^2/s.
+   * Turbulent diffusivity along the horizontal, m^2/s. 0 or more. 0: none.
    */
-  public double DIFFUSIVITY_H_M2_PER_S() { int o = __offset(36); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  public double DIFFUSIVITY_H_M2_PER_S() { int o = __offset(36); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
-   * Turbulent and molecular diffusivity along the vertical, m^2/s.
+   * Turbulent and molecular diffusivity along the vertical, m^2/s. 0 or more.
+   * 0: none.
    */
-  public double DIFFUSIVITY_V_M2_PER_S() { int o = __offset(38); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  public double DIFFUSIVITY_V_M2_PER_S() { int o = __offset(38); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
    * Speed at which larger eddies widen the puff along the horizontal, m/s,
-   * as a standard deviation.
+   * as a standard deviation. 0 or more. 0: none.
    */
-  public double EXPANSION_H_M_PER_S() { int o = __offset(40); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  public double EXPANSION_H_M_PER_S() { int o = __offset(40); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
-   * Whether the wind of this puff was given. false: it was not. Where wind was
-   * given at other heights, the nearest of it is held here, and ASSUMPTIONS
-   * names the heights. Where none was given at all, the wind and shear below
-   * are 0 because nothing is known, not because the air is calm.
+   * Where the wind and shear below come from.
    */
-  public boolean WIND_KNOWN() { int o = __offset(42); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public byte WIND_BASIS() { int o = __offset(42); return o != 0 ? bb.get(o + bb_pos) : 0; }
   /**
    * Eastward wind while the puff rises, m/s.
    */
-  public double RISE_WIND_E_M_PER_S() { int o = __offset(44); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  public double RISE_WIND_E_M_PER_S() { int o = __offset(44); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
    * Northward wind while the puff rises, m/s.
    */
-  public double RISE_WIND_N_M_PER_S() { int o = __offset(46); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  public double RISE_WIND_N_M_PER_S() { int o = __offset(46); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
    * Eastward wind after the rise, m/s: the mean over the heights that the
    * puff then fills.
    */
-  public double WIND_E_M_PER_S() { int o = __offset(48); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  public double WIND_E_M_PER_S() { int o = __offset(48); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
    * Northward wind after the rise, m/s: the mean over the same heights.
    */
-  public double WIND_N_M_PER_S() { int o = __offset(50); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  public double WIND_N_M_PER_S() { int o = __offset(50); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
    * Change of the eastward wind along the line per metre of height, 1/s. The
    * ends of a line go with the winds of its neighbours, which keeps the trail
    * whole.
    */
-  public double SHEAR_E_PER_S() { int o = __offset(52); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  public double SHEAR_E_PER_S() { int o = __offset(52); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
    * Change of the northward wind along the line per metre of height, 1/s.
    */
-  public double SHEAR_N_PER_S() { int o = __offset(54); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  public double SHEAR_N_PER_S() { int o = __offset(54); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
    * Matter in the puff, one entry for each kind.
    */
@@ -156,23 +159,25 @@ public final class PFTPuff extends com.google.flatbuffers.Table {
   /**
    * Age after which the optical depth across the trail at the puff's middle,
    * overlapping neighbours included, stays under the record's
-   * VISIBLE_OPTICAL_DEPTH, s. Infinite: beyond what the
-   * producer looked at. NaN: not worked out.
+   * VISIBLE_OPTICAL_DEPTH, s. Equal to VALID_AGE_S: it still showed at the
+   * longest age that the producer looked at. Never infinite. NaN: not worked
+   * out.
    */
   public double VISIBLE_UNTIL_S() { int o = __offset(58); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
    * Dispersion of the matter along a rising column: its coefficient over the
-   * column's radius and speed. 0: none, as for a ball.
+   * column's radius and speed. 0 or more. 0: none. Over 0 it
+   * draws a ball out too, which stays a BALL.
    */
-  public double RISE_DISPERSION() { int o = __offset(60); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  public double RISE_DISPERSION() { int o = __offset(60); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
    * Time over which the puff's matter came out, s, with RELEASE_TIME_S in its
    * middle: for a line, from the source's passing of its tail to its passing
    * of its head; for a ball, the time it was fed. Before the release is
-   * complete, only the share already released exists; see the header. 0: not
-   * stated.
+   * complete, only the share already released exists; see the header. Over 0.
+   * NaN: not stated, and the puff is taken as released at RELEASE_TIME_S.
    */
-  public double RELEASE_DURATION_S() { int o = __offset(62); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  public double RELEASE_DURATION_S() { int o = __offset(62); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
   public static int createPFTPuff(FlatBufferBuilder builder,
       double RELEASE_TIME_S,
@@ -194,7 +199,7 @@ public final class PFTPuff extends com.google.flatbuffers.Table {
       double DIFFUSIVITY_H_M2_PER_S,
       double DIFFUSIVITY_V_M2_PER_S,
       double EXPANSION_H_M_PER_S,
-      boolean WIND_KNOWN,
+      byte WIND_BASIS,
       double RISE_WIND_E_M_PER_S,
       double RISE_WIND_N_M_PER_S,
       double WIND_E_M_PER_S,
@@ -234,44 +239,44 @@ public final class PFTPuff extends com.google.flatbuffers.Table {
     PFTPuff.addReleaseTimeS(builder, RELEASE_TIME_S);
     PFTPuff.addLoads(builder, LOADSOffset);
     PFTPuff.addStageNumber(builder, STAGE_NUMBER);
-    PFTPuff.addWindKnown(builder, WIND_KNOWN);
+    PFTPuff.addWindBasis(builder, WIND_BASIS);
     PFTPuff.addShape(builder, SHAPE);
     return PFTPuff.endPFTPuff(builder);
   }
 
   public static void startPFTPuff(FlatBufferBuilder builder) { builder.startTable(30); }
-  public static void addReleaseTimeS(FlatBufferBuilder builder, double RELEASE_TIME_S) { builder.addDouble(0, RELEASE_TIME_S, 0.0); }
-  public static void addLatitudeDeg(FlatBufferBuilder builder, double LATITUDE_DEG) { builder.addDouble(1, LATITUDE_DEG, 0.0); }
-  public static void addLongitudeDeg(FlatBufferBuilder builder, double LONGITUDE_DEG) { builder.addDouble(2, LONGITUDE_DEG, 0.0); }
-  public static void addAltitudeM(FlatBufferBuilder builder, double ALTITUDE_M) { builder.addDouble(3, ALTITUDE_M, 0.0); }
+  public static void addReleaseTimeS(FlatBufferBuilder builder, double RELEASE_TIME_S) { builder.addDouble(0, RELEASE_TIME_S, Double.NaN); }
+  public static void addLatitudeDeg(FlatBufferBuilder builder, double LATITUDE_DEG) { builder.addDouble(1, LATITUDE_DEG, Double.NaN); }
+  public static void addLongitudeDeg(FlatBufferBuilder builder, double LONGITUDE_DEG) { builder.addDouble(2, LONGITUDE_DEG, Double.NaN); }
+  public static void addAltitudeM(FlatBufferBuilder builder, double ALTITUDE_M) { builder.addDouble(3, ALTITUDE_M, Double.NaN); }
   public static void addShape(FlatBufferBuilder builder, byte SHAPE) { builder.addByte(4, SHAPE, 0); }
   public static void addStageNumber(FlatBufferBuilder builder, int STAGE_NUMBER) { builder.addInt(5, STAGE_NUMBER, 0); }
   public static void addReleasedMassKg(FlatBufferBuilder builder, double RELEASED_MASS_KG) { builder.addDouble(6, RELEASED_MASS_KG, Double.NaN); }
-  public static void addAxisEM(FlatBufferBuilder builder, double AXIS_E_M) { builder.addDouble(7, AXIS_E_M, 0.0); }
-  public static void addAxisNM(FlatBufferBuilder builder, double AXIS_N_M) { builder.addDouble(8, AXIS_N_M, 0.0); }
-  public static void addAxisUM(FlatBufferBuilder builder, double AXIS_U_M) { builder.addDouble(9, AXIS_U_M, 0.0); }
-  public static void addInitialRadiusM(FlatBufferBuilder builder, double INITIAL_RADIUS_M) { builder.addDouble(10, INITIAL_RADIUS_M, 0.0); }
-  public static void addGrowthExponent(FlatBufferBuilder builder, double GROWTH_EXPONENT) { builder.addDouble(11, GROWTH_EXPONENT, 3.0); }
-  public static void addGrowthCoefficient(FlatBufferBuilder builder, double GROWTH_COEFFICIENT) { builder.addDouble(12, GROWTH_COEFFICIENT, 0.0); }
-  public static void addStabilityPerS(FlatBufferBuilder builder, double STABILITY_PER_S) { builder.addDouble(13, STABILITY_PER_S, 0.0); }
-  public static void addRiseEndS(FlatBufferBuilder builder, double RISE_END_S) { builder.addDouble(14, RISE_END_S, 0.0); }
-  public static void addEntrainment(FlatBufferBuilder builder, double ENTRAINMENT) { builder.addDouble(15, ENTRAINMENT, 1.0); }
-  public static void addDiffusivityHM2PerS(FlatBufferBuilder builder, double DIFFUSIVITY_H_M2_PER_S) { builder.addDouble(16, DIFFUSIVITY_H_M2_PER_S, 0.0); }
-  public static void addDiffusivityVM2PerS(FlatBufferBuilder builder, double DIFFUSIVITY_V_M2_PER_S) { builder.addDouble(17, DIFFUSIVITY_V_M2_PER_S, 0.0); }
-  public static void addExpansionHMPerS(FlatBufferBuilder builder, double EXPANSION_H_M_PER_S) { builder.addDouble(18, EXPANSION_H_M_PER_S, 0.0); }
-  public static void addWindKnown(FlatBufferBuilder builder, boolean WIND_KNOWN) { builder.addBoolean(19, WIND_KNOWN, false); }
-  public static void addRiseWindEMPerS(FlatBufferBuilder builder, double RISE_WIND_E_M_PER_S) { builder.addDouble(20, RISE_WIND_E_M_PER_S, 0.0); }
-  public static void addRiseWindNMPerS(FlatBufferBuilder builder, double RISE_WIND_N_M_PER_S) { builder.addDouble(21, RISE_WIND_N_M_PER_S, 0.0); }
-  public static void addWindEMPerS(FlatBufferBuilder builder, double WIND_E_M_PER_S) { builder.addDouble(22, WIND_E_M_PER_S, 0.0); }
-  public static void addWindNMPerS(FlatBufferBuilder builder, double WIND_N_M_PER_S) { builder.addDouble(23, WIND_N_M_PER_S, 0.0); }
-  public static void addShearEPerS(FlatBufferBuilder builder, double SHEAR_E_PER_S) { builder.addDouble(24, SHEAR_E_PER_S, 0.0); }
-  public static void addShearNPerS(FlatBufferBuilder builder, double SHEAR_N_PER_S) { builder.addDouble(25, SHEAR_N_PER_S, 0.0); }
+  public static void addAxisEM(FlatBufferBuilder builder, double AXIS_E_M) { builder.addDouble(7, AXIS_E_M, Double.NaN); }
+  public static void addAxisNM(FlatBufferBuilder builder, double AXIS_N_M) { builder.addDouble(8, AXIS_N_M, Double.NaN); }
+  public static void addAxisUM(FlatBufferBuilder builder, double AXIS_U_M) { builder.addDouble(9, AXIS_U_M, Double.NaN); }
+  public static void addInitialRadiusM(FlatBufferBuilder builder, double INITIAL_RADIUS_M) { builder.addDouble(10, INITIAL_RADIUS_M, Double.NaN); }
+  public static void addGrowthExponent(FlatBufferBuilder builder, double GROWTH_EXPONENT) { builder.addDouble(11, GROWTH_EXPONENT, Double.NaN); }
+  public static void addGrowthCoefficient(FlatBufferBuilder builder, double GROWTH_COEFFICIENT) { builder.addDouble(12, GROWTH_COEFFICIENT, Double.NaN); }
+  public static void addStabilityPerS(FlatBufferBuilder builder, double STABILITY_PER_S) { builder.addDouble(13, STABILITY_PER_S, Double.NaN); }
+  public static void addRiseEndS(FlatBufferBuilder builder, double RISE_END_S) { builder.addDouble(14, RISE_END_S, Double.NaN); }
+  public static void addEntrainment(FlatBufferBuilder builder, double ENTRAINMENT) { builder.addDouble(15, ENTRAINMENT, Double.NaN); }
+  public static void addDiffusivityHM2PerS(FlatBufferBuilder builder, double DIFFUSIVITY_H_M2_PER_S) { builder.addDouble(16, DIFFUSIVITY_H_M2_PER_S, Double.NaN); }
+  public static void addDiffusivityVM2PerS(FlatBufferBuilder builder, double DIFFUSIVITY_V_M2_PER_S) { builder.addDouble(17, DIFFUSIVITY_V_M2_PER_S, Double.NaN); }
+  public static void addExpansionHMPerS(FlatBufferBuilder builder, double EXPANSION_H_M_PER_S) { builder.addDouble(18, EXPANSION_H_M_PER_S, Double.NaN); }
+  public static void addWindBasis(FlatBufferBuilder builder, byte WIND_BASIS) { builder.addByte(19, WIND_BASIS, 0); }
+  public static void addRiseWindEMPerS(FlatBufferBuilder builder, double RISE_WIND_E_M_PER_S) { builder.addDouble(20, RISE_WIND_E_M_PER_S, Double.NaN); }
+  public static void addRiseWindNMPerS(FlatBufferBuilder builder, double RISE_WIND_N_M_PER_S) { builder.addDouble(21, RISE_WIND_N_M_PER_S, Double.NaN); }
+  public static void addWindEMPerS(FlatBufferBuilder builder, double WIND_E_M_PER_S) { builder.addDouble(22, WIND_E_M_PER_S, Double.NaN); }
+  public static void addWindNMPerS(FlatBufferBuilder builder, double WIND_N_M_PER_S) { builder.addDouble(23, WIND_N_M_PER_S, Double.NaN); }
+  public static void addShearEPerS(FlatBufferBuilder builder, double SHEAR_E_PER_S) { builder.addDouble(24, SHEAR_E_PER_S, Double.NaN); }
+  public static void addShearNPerS(FlatBufferBuilder builder, double SHEAR_N_PER_S) { builder.addDouble(25, SHEAR_N_PER_S, Double.NaN); }
   public static void addLoads(FlatBufferBuilder builder, int LOADSOffset) { builder.addOffset(26, LOADSOffset, 0); }
   public static int createLoadsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startLoadsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addVisibleUntilS(FlatBufferBuilder builder, double VISIBLE_UNTIL_S) { builder.addDouble(27, VISIBLE_UNTIL_S, Double.NaN); }
-  public static void addRiseDispersion(FlatBufferBuilder builder, double RISE_DISPERSION) { builder.addDouble(28, RISE_DISPERSION, 0.0); }
-  public static void addReleaseDurationS(FlatBufferBuilder builder, double RELEASE_DURATION_S) { builder.addDouble(29, RELEASE_DURATION_S, 0.0); }
+  public static void addRiseDispersion(FlatBufferBuilder builder, double RISE_DISPERSION) { builder.addDouble(28, RISE_DISPERSION, Double.NaN); }
+  public static void addReleaseDurationS(FlatBufferBuilder builder, double RELEASE_DURATION_S) { builder.addDouble(29, RELEASE_DURATION_S, Double.NaN); }
   public static int endPFTPuff(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

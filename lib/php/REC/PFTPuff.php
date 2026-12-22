@@ -41,50 +41,53 @@ class PFTPuff extends Table
         return $this;
     }
 
-    /// Release time, s after EPOCH: when the source passed the puff's middle.
+    /// Release time, s after EPOCH: when the source passed the puff's middle. NaN:
+    /// not stated.
     /**
      * @return double
      */
     public function getRELEASE_TIME_S()
     {
         $o = $this->__offset(4);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
     /// Geodetic latitude of the release place, degrees, WGS 84. The release
     /// place is where the matter came to rest against the air, or joined a
     /// cloud that was there. A rocket's exhaust runs backward when it leaves the
     /// nozzle, and comes to rest behind the place where it was let out.
+    /// NaN: not stated.
     /**
      * @return double
      */
     public function getLATITUDE_DEG()
     {
         $o = $this->__offset(6);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
-    /// Longitude of the release place, degrees east.
+    /// Longitude of the release place, degrees east. NaN: not stated.
     /**
      * @return double
      */
     public function getLONGITUDE_DEG()
     {
         $o = $this->__offset(8);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
-    /// Height of the release place above the WGS 84 ellipsoid, m.
+    /// Height of the release place above the WGS 84 ellipsoid, m. NaN: not stated.
     /**
      * @return double
      */
     public function getALTITUDE_M()
     {
         $o = $this->__offset(10);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
-    /// How it was released.
+    /// How it was released. This alone decides how the puff appears during its
+    /// release; see the header.
     /**
      * @return sbyte
      */
@@ -115,141 +118,141 @@ class PFTPuff extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
-    /// Half of the puff's length along the path, to the east, m. Lines of
-    /// neighbours may overlap; see the header.
+    /// Half of the puff's length along the path, from its middle toward its head,
+    /// the way the source travelled: the part to the east, m. 0 in all three
+    /// parts for a ball. Lines of neighbours may overlap; see the header.
     /**
      * @return double
      */
     public function getAXIS_E_M()
     {
         $o = $this->__offset(18);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
-    /// Half of the puff's length along the path, to the north, m.
+    /// The same, the part to the north, m.
     /**
      * @return double
      */
     public function getAXIS_N_M()
     {
         $o = $this->__offset(20);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
-    /// Half of the puff's length along the path, upward, m.
+    /// The same, the part upward, m. Negative: the source was descending.
     /**
      * @return double
      */
     public function getAXIS_U_M()
     {
         $o = $this->__offset(22);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
-    /// Radius once the matter has expanded to the pressure of the air, m.
+    /// Radius once the matter has expanded to the pressure of the air, m. Over 0.
     /**
      * @return double
      */
     public function getINITIAL_RADIUS_M()
     {
         $o = $this->__offset(24);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
-    /// Exponent n of the growth law: 3 for a line that rises by itself, 4 for a
-    /// ball and for a line that a ball takes up.
+    /// Exponent n of the growth law, over 0: 3 for a line that rises by itself, 4
+    /// for a ball and for a line that a ball takes up.
     /**
      * @return double
      */
     public function getGROWTH_EXPONENT()
     {
         $o = $this->__offset(26);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 3.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
-    /// Coefficient of the growth law, m^n/s^2: the push of the puff's heat.
+    /// Coefficient of the growth law, m^n/s^2: the push of the puff's heat. 0 or
+    /// more. 0: it does not rise.
     /**
      * @return double
      */
     public function getGROWTH_COEFFICIENT()
     {
         $o = $this->__offset(28);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
-    /// Frequency at which the air's layering stops the rise, 1/s. 0: air that
-    /// does not resist.
+    /// Frequency at which the air's layering stops the rise, 1/s. 0 or more, and
+    /// STABILITY_PER_S RISE_END_S is at most pi. 0: air that does not resist.
     /**
      * @return double
      */
     public function getSTABILITY_PER_S()
     {
         $o = $this->__offset(30);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
-    /// Age at which the rise ends, s.
+    /// Age at which the rise ends, s. 0 or more. 0: it does not rise.
     /**
      * @return double
      */
     public function getRISE_END_S()
     {
         $o = $this->__offset(32);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
-    /// Growth of the radius per metre of rise. Never 0.
+    /// Growth of the radius per metre of rise. Over 0.
     /**
      * @return double
      */
     public function getENTRAINMENT()
     {
         $o = $this->__offset(34);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 1.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
-    /// Turbulent diffusivity along the horizontal, m^2/s.
+    /// Turbulent diffusivity along the horizontal, m^2/s. 0 or more. 0: none.
     /**
      * @return double
      */
     public function getDIFFUSIVITY_H_M2_PER_S()
     {
         $o = $this->__offset(36);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
-    /// Turbulent and molecular diffusivity along the vertical, m^2/s.
+    /// Turbulent and molecular diffusivity along the vertical, m^2/s. 0 or more.
+    /// 0: none.
     /**
      * @return double
      */
     public function getDIFFUSIVITY_V_M2_PER_S()
     {
         $o = $this->__offset(38);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
     /// Speed at which larger eddies widen the puff along the horizontal, m/s,
-    /// as a standard deviation.
+    /// as a standard deviation. 0 or more. 0: none.
     /**
      * @return double
      */
     public function getEXPANSION_H_M_PER_S()
     {
         $o = $this->__offset(40);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
-    /// Whether the wind of this puff was given. false: it was not. Where wind was
-    /// given at other heights, the nearest of it is held here, and ASSUMPTIONS
-    /// names the heights. Where none was given at all, the wind and shear below
-    /// are 0 because nothing is known, not because the air is calm.
+    /// Where the wind and shear below come from.
     /**
-     * @return bool
+     * @return sbyte
      */
-    public function getWIND_KNOWN()
+    public function getWIND_BASIS()
     {
         $o = $this->__offset(42);
-        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \pftWindBasis::UNSPECIFIED;
     }
 
     /// Eastward wind while the puff rises, m/s.
@@ -259,7 +262,7 @@ class PFTPuff extends Table
     public function getRISE_WIND_E_M_PER_S()
     {
         $o = $this->__offset(44);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
     /// Northward wind while the puff rises, m/s.
@@ -269,7 +272,7 @@ class PFTPuff extends Table
     public function getRISE_WIND_N_M_PER_S()
     {
         $o = $this->__offset(46);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
     /// Eastward wind after the rise, m/s: the mean over the heights that the
@@ -280,7 +283,7 @@ class PFTPuff extends Table
     public function getWIND_E_M_PER_S()
     {
         $o = $this->__offset(48);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
     /// Northward wind after the rise, m/s: the mean over the same heights.
@@ -290,7 +293,7 @@ class PFTPuff extends Table
     public function getWIND_N_M_PER_S()
     {
         $o = $this->__offset(50);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
     /// Change of the eastward wind along the line per metre of height, 1/s. The
@@ -302,7 +305,7 @@ class PFTPuff extends Table
     public function getSHEAR_E_PER_S()
     {
         $o = $this->__offset(52);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
     /// Change of the northward wind along the line per metre of height, 1/s.
@@ -312,7 +315,7 @@ class PFTPuff extends Table
     public function getSHEAR_N_PER_S()
     {
         $o = $this->__offset(54);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
     /// Matter in the puff, one entry for each kind.
@@ -337,8 +340,9 @@ class PFTPuff extends Table
 
     /// Age after which the optical depth across the trail at the puff's middle,
     /// overlapping neighbours included, stays under the record's
-    /// VISIBLE_OPTICAL_DEPTH, s. Infinite: beyond what the
-    /// producer looked at. NaN: not worked out.
+    /// VISIBLE_OPTICAL_DEPTH, s. Equal to VALID_AGE_S: it still showed at the
+    /// longest age that the producer looked at. Never infinite. NaN: not worked
+    /// out.
     /**
      * @return double
      */
@@ -349,28 +353,29 @@ class PFTPuff extends Table
     }
 
     /// Dispersion of the matter along a rising column: its coefficient over the
-    /// column's radius and speed. 0: none, as for a ball.
+    /// column's radius and speed. 0 or more. 0: none. Over 0 it
+    /// draws a ball out too, which stays a BALL.
     /**
      * @return double
      */
     public function getRISE_DISPERSION()
     {
         $o = $this->__offset(60);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
     /// Time over which the puff's matter came out, s, with RELEASE_TIME_S in its
     /// middle: for a line, from the source's passing of its tail to its passing
     /// of its head; for a ball, the time it was fed. Before the release is
-    /// complete, only the share already released exists; see the header. 0: not
-    /// stated.
+    /// complete, only the share already released exists; see the header. Over 0.
+    /// NaN: not stated, and the puff is taken as released at RELEASE_TIME_S.
     /**
      * @return double
      */
     public function getRELEASE_DURATION_S()
     {
         $o = $this->__offset(62);
-        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
     /**
@@ -386,7 +391,7 @@ class PFTPuff extends Table
      * @param FlatBufferBuilder $builder
      * @return PFTPuff
      */
-    public static function createPFTPuff(FlatBufferBuilder $builder, $RELEASE_TIME_S, $LATITUDE_DEG, $LONGITUDE_DEG, $ALTITUDE_M, $SHAPE, $STAGE_NUMBER, $RELEASED_MASS_KG, $AXIS_E_M, $AXIS_N_M, $AXIS_U_M, $INITIAL_RADIUS_M, $GROWTH_EXPONENT, $GROWTH_COEFFICIENT, $STABILITY_PER_S, $RISE_END_S, $ENTRAINMENT, $DIFFUSIVITY_H_M2_PER_S, $DIFFUSIVITY_V_M2_PER_S, $EXPANSION_H_M_PER_S, $WIND_KNOWN, $RISE_WIND_E_M_PER_S, $RISE_WIND_N_M_PER_S, $WIND_E_M_PER_S, $WIND_N_M_PER_S, $SHEAR_E_PER_S, $SHEAR_N_PER_S, $LOADS, $VISIBLE_UNTIL_S, $RISE_DISPERSION, $RELEASE_DURATION_S)
+    public static function createPFTPuff(FlatBufferBuilder $builder, $RELEASE_TIME_S, $LATITUDE_DEG, $LONGITUDE_DEG, $ALTITUDE_M, $SHAPE, $STAGE_NUMBER, $RELEASED_MASS_KG, $AXIS_E_M, $AXIS_N_M, $AXIS_U_M, $INITIAL_RADIUS_M, $GROWTH_EXPONENT, $GROWTH_COEFFICIENT, $STABILITY_PER_S, $RISE_END_S, $ENTRAINMENT, $DIFFUSIVITY_H_M2_PER_S, $DIFFUSIVITY_V_M2_PER_S, $EXPANSION_H_M_PER_S, $WIND_BASIS, $RISE_WIND_E_M_PER_S, $RISE_WIND_N_M_PER_S, $WIND_E_M_PER_S, $WIND_N_M_PER_S, $SHEAR_E_PER_S, $SHEAR_N_PER_S, $LOADS, $VISIBLE_UNTIL_S, $RISE_DISPERSION, $RELEASE_DURATION_S)
     {
         $builder->startObject(30);
         self::addRELEASE_TIME_S($builder, $RELEASE_TIME_S);
@@ -408,7 +413,7 @@ class PFTPuff extends Table
         self::addDIFFUSIVITY_H_M2_PER_S($builder, $DIFFUSIVITY_H_M2_PER_S);
         self::addDIFFUSIVITY_V_M2_PER_S($builder, $DIFFUSIVITY_V_M2_PER_S);
         self::addEXPANSION_H_M_PER_S($builder, $EXPANSION_H_M_PER_S);
-        self::addWIND_KNOWN($builder, $WIND_KNOWN);
+        self::addWIND_BASIS($builder, $WIND_BASIS);
         self::addRISE_WIND_E_M_PER_S($builder, $RISE_WIND_E_M_PER_S);
         self::addRISE_WIND_N_M_PER_S($builder, $RISE_WIND_N_M_PER_S);
         self::addWIND_E_M_PER_S($builder, $WIND_E_M_PER_S);
@@ -430,7 +435,7 @@ class PFTPuff extends Table
      */
     public static function addRELEASE_TIME_S(FlatBufferBuilder $builder, $RELEASE_TIME_S)
     {
-        $builder->addDoubleX(0, $RELEASE_TIME_S, 0.0);
+        $builder->addDoubleX(0, $RELEASE_TIME_S, NAN);
     }
 
     /**
@@ -440,7 +445,7 @@ class PFTPuff extends Table
      */
     public static function addLATITUDE_DEG(FlatBufferBuilder $builder, $LATITUDE_DEG)
     {
-        $builder->addDoubleX(1, $LATITUDE_DEG, 0.0);
+        $builder->addDoubleX(1, $LATITUDE_DEG, NAN);
     }
 
     /**
@@ -450,7 +455,7 @@ class PFTPuff extends Table
      */
     public static function addLONGITUDE_DEG(FlatBufferBuilder $builder, $LONGITUDE_DEG)
     {
-        $builder->addDoubleX(2, $LONGITUDE_DEG, 0.0);
+        $builder->addDoubleX(2, $LONGITUDE_DEG, NAN);
     }
 
     /**
@@ -460,7 +465,7 @@ class PFTPuff extends Table
      */
     public static function addALTITUDE_M(FlatBufferBuilder $builder, $ALTITUDE_M)
     {
-        $builder->addDoubleX(3, $ALTITUDE_M, 0.0);
+        $builder->addDoubleX(3, $ALTITUDE_M, NAN);
     }
 
     /**
@@ -500,7 +505,7 @@ class PFTPuff extends Table
      */
     public static function addAXIS_E_M(FlatBufferBuilder $builder, $AXIS_E_M)
     {
-        $builder->addDoubleX(7, $AXIS_E_M, 0.0);
+        $builder->addDoubleX(7, $AXIS_E_M, NAN);
     }
 
     /**
@@ -510,7 +515,7 @@ class PFTPuff extends Table
      */
     public static function addAXIS_N_M(FlatBufferBuilder $builder, $AXIS_N_M)
     {
-        $builder->addDoubleX(8, $AXIS_N_M, 0.0);
+        $builder->addDoubleX(8, $AXIS_N_M, NAN);
     }
 
     /**
@@ -520,7 +525,7 @@ class PFTPuff extends Table
      */
     public static function addAXIS_U_M(FlatBufferBuilder $builder, $AXIS_U_M)
     {
-        $builder->addDoubleX(9, $AXIS_U_M, 0.0);
+        $builder->addDoubleX(9, $AXIS_U_M, NAN);
     }
 
     /**
@@ -530,7 +535,7 @@ class PFTPuff extends Table
      */
     public static function addINITIAL_RADIUS_M(FlatBufferBuilder $builder, $INITIAL_RADIUS_M)
     {
-        $builder->addDoubleX(10, $INITIAL_RADIUS_M, 0.0);
+        $builder->addDoubleX(10, $INITIAL_RADIUS_M, NAN);
     }
 
     /**
@@ -540,7 +545,7 @@ class PFTPuff extends Table
      */
     public static function addGROWTH_EXPONENT(FlatBufferBuilder $builder, $GROWTH_EXPONENT)
     {
-        $builder->addDoubleX(11, $GROWTH_EXPONENT, 3.0);
+        $builder->addDoubleX(11, $GROWTH_EXPONENT, NAN);
     }
 
     /**
@@ -550,7 +555,7 @@ class PFTPuff extends Table
      */
     public static function addGROWTH_COEFFICIENT(FlatBufferBuilder $builder, $GROWTH_COEFFICIENT)
     {
-        $builder->addDoubleX(12, $GROWTH_COEFFICIENT, 0.0);
+        $builder->addDoubleX(12, $GROWTH_COEFFICIENT, NAN);
     }
 
     /**
@@ -560,7 +565,7 @@ class PFTPuff extends Table
      */
     public static function addSTABILITY_PER_S(FlatBufferBuilder $builder, $STABILITY_PER_S)
     {
-        $builder->addDoubleX(13, $STABILITY_PER_S, 0.0);
+        $builder->addDoubleX(13, $STABILITY_PER_S, NAN);
     }
 
     /**
@@ -570,7 +575,7 @@ class PFTPuff extends Table
      */
     public static function addRISE_END_S(FlatBufferBuilder $builder, $RISE_END_S)
     {
-        $builder->addDoubleX(14, $RISE_END_S, 0.0);
+        $builder->addDoubleX(14, $RISE_END_S, NAN);
     }
 
     /**
@@ -580,7 +585,7 @@ class PFTPuff extends Table
      */
     public static function addENTRAINMENT(FlatBufferBuilder $builder, $ENTRAINMENT)
     {
-        $builder->addDoubleX(15, $ENTRAINMENT, 1.0);
+        $builder->addDoubleX(15, $ENTRAINMENT, NAN);
     }
 
     /**
@@ -590,7 +595,7 @@ class PFTPuff extends Table
      */
     public static function addDIFFUSIVITY_H_M2_PER_S(FlatBufferBuilder $builder, $DIFFUSIVITY_H_M2_PER_S)
     {
-        $builder->addDoubleX(16, $DIFFUSIVITY_H_M2_PER_S, 0.0);
+        $builder->addDoubleX(16, $DIFFUSIVITY_H_M2_PER_S, NAN);
     }
 
     /**
@@ -600,7 +605,7 @@ class PFTPuff extends Table
      */
     public static function addDIFFUSIVITY_V_M2_PER_S(FlatBufferBuilder $builder, $DIFFUSIVITY_V_M2_PER_S)
     {
-        $builder->addDoubleX(17, $DIFFUSIVITY_V_M2_PER_S, 0.0);
+        $builder->addDoubleX(17, $DIFFUSIVITY_V_M2_PER_S, NAN);
     }
 
     /**
@@ -610,17 +615,17 @@ class PFTPuff extends Table
      */
     public static function addEXPANSION_H_M_PER_S(FlatBufferBuilder $builder, $EXPANSION_H_M_PER_S)
     {
-        $builder->addDoubleX(18, $EXPANSION_H_M_PER_S, 0.0);
+        $builder->addDoubleX(18, $EXPANSION_H_M_PER_S, NAN);
     }
 
     /**
      * @param FlatBufferBuilder $builder
-     * @param bool
+     * @param sbyte
      * @return void
      */
-    public static function addWIND_KNOWN(FlatBufferBuilder $builder, $WIND_KNOWN)
+    public static function addWIND_BASIS(FlatBufferBuilder $builder, $WIND_BASIS)
     {
-        $builder->addBoolX(19, $WIND_KNOWN, false);
+        $builder->addSbyteX(19, $WIND_BASIS, 0);
     }
 
     /**
@@ -630,7 +635,7 @@ class PFTPuff extends Table
      */
     public static function addRISE_WIND_E_M_PER_S(FlatBufferBuilder $builder, $RISE_WIND_E_M_PER_S)
     {
-        $builder->addDoubleX(20, $RISE_WIND_E_M_PER_S, 0.0);
+        $builder->addDoubleX(20, $RISE_WIND_E_M_PER_S, NAN);
     }
 
     /**
@@ -640,7 +645,7 @@ class PFTPuff extends Table
      */
     public static function addRISE_WIND_N_M_PER_S(FlatBufferBuilder $builder, $RISE_WIND_N_M_PER_S)
     {
-        $builder->addDoubleX(21, $RISE_WIND_N_M_PER_S, 0.0);
+        $builder->addDoubleX(21, $RISE_WIND_N_M_PER_S, NAN);
     }
 
     /**
@@ -650,7 +655,7 @@ class PFTPuff extends Table
      */
     public static function addWIND_E_M_PER_S(FlatBufferBuilder $builder, $WIND_E_M_PER_S)
     {
-        $builder->addDoubleX(22, $WIND_E_M_PER_S, 0.0);
+        $builder->addDoubleX(22, $WIND_E_M_PER_S, NAN);
     }
 
     /**
@@ -660,7 +665,7 @@ class PFTPuff extends Table
      */
     public static function addWIND_N_M_PER_S(FlatBufferBuilder $builder, $WIND_N_M_PER_S)
     {
-        $builder->addDoubleX(23, $WIND_N_M_PER_S, 0.0);
+        $builder->addDoubleX(23, $WIND_N_M_PER_S, NAN);
     }
 
     /**
@@ -670,7 +675,7 @@ class PFTPuff extends Table
      */
     public static function addSHEAR_E_PER_S(FlatBufferBuilder $builder, $SHEAR_E_PER_S)
     {
-        $builder->addDoubleX(24, $SHEAR_E_PER_S, 0.0);
+        $builder->addDoubleX(24, $SHEAR_E_PER_S, NAN);
     }
 
     /**
@@ -680,7 +685,7 @@ class PFTPuff extends Table
      */
     public static function addSHEAR_N_PER_S(FlatBufferBuilder $builder, $SHEAR_N_PER_S)
     {
-        $builder->addDoubleX(25, $SHEAR_N_PER_S, 0.0);
+        $builder->addDoubleX(25, $SHEAR_N_PER_S, NAN);
     }
 
     /**
@@ -734,7 +739,7 @@ class PFTPuff extends Table
      */
     public static function addRISE_DISPERSION(FlatBufferBuilder $builder, $RISE_DISPERSION)
     {
-        $builder->addDoubleX(28, $RISE_DISPERSION, 0.0);
+        $builder->addDoubleX(28, $RISE_DISPERSION, NAN);
     }
 
     /**
@@ -744,7 +749,7 @@ class PFTPuff extends Table
      */
     public static function addRELEASE_DURATION_S(FlatBufferBuilder $builder, $RELEASE_DURATION_S)
     {
-        $builder->addDoubleX(29, $RELEASE_DURATION_S, 0.0);
+        $builder->addDoubleX(29, $RELEASE_DURATION_S, NAN);
     }
 
     /**

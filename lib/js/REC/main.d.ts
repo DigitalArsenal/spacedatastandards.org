@@ -1645,6 +1645,7 @@ export * from './PFTMissingInput.js';
 export * from './PFTPuff.js';
 export * from './pftReleaseShape.js';
 export * from './pftSourceKind.js';
+export * from './pftWindBasis.js';
 export * from './PGM.js';
 export * from './PGMMetadataEntry.js';
 export * from './PHB.js';

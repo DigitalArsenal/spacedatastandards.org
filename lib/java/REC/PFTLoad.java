@@ -32,7 +32,7 @@ public final class PFTLoad extends com.google.flatbuffers.Table {
    */
   public byte MATTER() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) : 0; }
   /**
-   * Released mass, kg. For CONDENSED_WATER, the largest mass that is
+   * Released mass, kg. For LIQUID_WATER and WATER_ICE, the largest mass that is
    * condensed at one time.
    */
   public double MASS_KG() { int o = __offset(6); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
@@ -42,25 +42,29 @@ public final class PFTLoad extends com.google.flatbuffers.Table {
    */
   public double EXTINCTION_AREA_M2() { int o = __offset(8); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
-   * Speed at which it falls through the air, m/s.
+   * Speed at which it falls through the air, m/s. 0: it does not. NaN: not
+   * stated.
    */
-  public double SETTLING_M_PER_S() { int o = __offset(10); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  public double SETTLING_M_PER_S() { int o = __offset(10); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
-   * Age at which it first shows, s.
+   * Age at which it first shows, s. 0, also when left out: at its release.
+   * 0 <= ONSET_S <= PEAK_S <= END_S.
    */
   public double ONSET_S() { int o = __offset(12); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
   /**
-   * Age at which it is all there, s.
+   * Age at which it is all there, s. 0, also when left out: at its release.
    */
   public double PEAK_S() { int o = __offset(14); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
   /**
-   * Age at which it is gone, s. Infinite: it stays, and only thins out.
+   * Age at which it is gone, s. Infinite, also when left out: it stays, and
+   * only thins out.
    */
   public double END_S() { int o = __offset(16); return o != 0 ? bb.getDouble(o + bb_pos) : Double.POSITIVE_INFINITY; }
   /**
-   * Exponent of its loss between PEAK_S and END_S.
+   * Exponent of its loss between PEAK_S and END_S, over 0. Needed only where
+   * END_S is finite, and ignored where END_S is infinite. NaN: not stated.
    */
-  public double DECAY_EXPONENT() { int o = __offset(18); return o != 0 ? bb.getDouble(o + bb_pos) : 1.0; }
+  public double DECAY_EXPONENT() { int o = __offset(18); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
   public static int createPFTLoad(FlatBufferBuilder builder,
       byte MATTER,
@@ -87,11 +91,11 @@ public final class PFTLoad extends com.google.flatbuffers.Table {
   public static void addMatter(FlatBufferBuilder builder, byte MATTER) { builder.addByte(0, MATTER, 0); }
   public static void addMassKg(FlatBufferBuilder builder, double MASS_KG) { builder.addDouble(1, MASS_KG, Double.NaN); }
   public static void addExtinctionAreaM2(FlatBufferBuilder builder, double EXTINCTION_AREA_M2) { builder.addDouble(2, EXTINCTION_AREA_M2, Double.NaN); }
-  public static void addSettlingMPerS(FlatBufferBuilder builder, double SETTLING_M_PER_S) { builder.addDouble(3, SETTLING_M_PER_S, 0.0); }
+  public static void addSettlingMPerS(FlatBufferBuilder builder, double SETTLING_M_PER_S) { builder.addDouble(3, SETTLING_M_PER_S, Double.NaN); }
   public static void addOnsetS(FlatBufferBuilder builder, double ONSET_S) { builder.addDouble(4, ONSET_S, 0.0); }
   public static void addPeakS(FlatBufferBuilder builder, double PEAK_S) { builder.addDouble(5, PEAK_S, 0.0); }
   public static void addEndS(FlatBufferBuilder builder, double END_S) { builder.addDouble(6, END_S, Double.POSITIVE_INFINITY); }
-  public static void addDecayExponent(FlatBufferBuilder builder, double DECAY_EXPONENT) { builder.addDouble(7, DECAY_EXPONENT, 1.0); }
+  public static void addDecayExponent(FlatBufferBuilder builder, double DECAY_EXPONENT) { builder.addDouble(7, DECAY_EXPONENT, Double.NaN); }
   public static int endPFTLoad(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

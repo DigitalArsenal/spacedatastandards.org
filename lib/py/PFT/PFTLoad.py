@@ -37,7 +37,7 @@ class PFTLoad(object):
             return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
         return 0
 
-    # Released mass, kg. For CONDENSED_WATER, the largest mass that is
+    # Released mass, kg. For LIQUID_WATER and WATER_ICE, the largest mass that is
     # condensed at one time.
     # PFTLoad
     def MASS_KG(self):
@@ -55,15 +55,17 @@ class PFTLoad(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return float('nan')
 
-    # Speed at which it falls through the air, m/s.
+    # Speed at which it falls through the air, m/s. 0: it does not. NaN: not
+    # stated.
     # PFTLoad
     def SETTLING_M_PER_S(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(10))
         if o != 0:
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
-        return 0.0
+        return float('nan')
 
-    # Age at which it first shows, s.
+    # Age at which it first shows, s. 0, also when left out: at its release.
+    # 0 <= ONSET_S <= PEAK_S <= END_S.
     # PFTLoad
     def ONSET_S(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(12))
@@ -71,7 +73,7 @@ class PFTLoad(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return 0.0
 
-    # Age at which it is all there, s.
+    # Age at which it is all there, s. 0, also when left out: at its release.
     # PFTLoad
     def PEAK_S(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(14))
@@ -79,7 +81,8 @@ class PFTLoad(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return 0.0
 
-    # Age at which it is gone, s. Infinite: it stays, and only thins out.
+    # Age at which it is gone, s. Infinite, also when left out: it stays, and
+    # only thins out.
     # PFTLoad
     def END_S(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(16))
@@ -87,13 +90,14 @@ class PFTLoad(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return float('inf')
 
-    # Exponent of its loss between PEAK_S and END_S.
+    # Exponent of its loss between PEAK_S and END_S, over 0. Needed only where
+    # END_S is finite, and ignored where END_S is infinite. NaN: not stated.
     # PFTLoad
     def DECAY_EXPONENT(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(18))
         if o != 0:
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
-        return 1.0
+        return float('nan')
 
 def PFTLoadStart(builder):
     builder.StartObject(8)
@@ -120,7 +124,7 @@ def AddEXTINCTION_AREA_M2(builder, EXTINCTION_AREA_M2):
     PFTLoadAddEXTINCTION_AREA_M2(builder, EXTINCTION_AREA_M2)
 
 def PFTLoadAddSETTLING_M_PER_S(builder, SETTLING_M_PER_S):
-    builder.PrependFloat64Slot(3, SETTLING_M_PER_S, 0.0)
+    builder.PrependFloat64Slot(3, SETTLING_M_PER_S, float('nan'))
 
 def AddSETTLING_M_PER_S(builder, SETTLING_M_PER_S):
     PFTLoadAddSETTLING_M_PER_S(builder, SETTLING_M_PER_S)
@@ -144,7 +148,7 @@ def AddEND_S(builder, END_S):
     PFTLoadAddEND_S(builder, END_S)
 
 def PFTLoadAddDECAY_EXPONENT(builder, DECAY_EXPONENT):
-    builder.PrependFloat64Slot(7, DECAY_EXPONENT, 1.0)
+    builder.PrependFloat64Slot(7, DECAY_EXPONENT, float('nan'))
 
 def AddDECAY_EXPONENT(builder, DECAY_EXPONENT):
     PFTLoadAddDECAY_EXPONENT(builder, DECAY_EXPONENT)
@@ -164,11 +168,11 @@ class PFTLoadT(object):
         MATTER = 0,
         MASS_KG = float('nan'),
         EXTINCTION_AREA_M2 = float('nan'),
-        SETTLING_M_PER_S = 0.0,
+        SETTLING_M_PER_S = float('nan'),
         ONSET_S = 0.0,
         PEAK_S = 0.0,
         END_S = float('inf'),
-        DECAY_EXPONENT = 1.0,
+        DECAY_EXPONENT = float('nan'),
     ):
         self.MATTER = MATTER  # type: int
         self.MASS_KG = MASS_KG  # type: float

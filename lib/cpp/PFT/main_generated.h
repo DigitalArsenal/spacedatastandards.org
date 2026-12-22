@@ -89,45 +89,93 @@ enum pftMatter : int8_t {
   pftMatter_SOOT = 1,
   /// Alumina, Al2O3.
   pftMatter_ALUMINA = 2,
-  /// Condensed water, liquid or ice.
-  pftMatter_CONDENSED_WATER = 3,
+  /// Drops of liquid water.
+  pftMatter_LIQUID_WATER = 3,
   /// Water vapour. It is not visible; its extinction area is 0.
   pftMatter_WATER_VAPOR = 4,
   /// Dust or ash of mineral origin.
   pftMatter_MINERAL_DUST = 5,
+  /// Crystals of water ice, as in the trail of an aircraft high up.
+  pftMatter_WATER_ICE = 6,
   pftMatter_MIN = pftMatter_UNSPECIFIED,
-  pftMatter_MAX = pftMatter_MINERAL_DUST
+  pftMatter_MAX = pftMatter_WATER_ICE
 };
 
-inline const pftMatter (&EnumValuespftMatter())[6] {
+inline const pftMatter (&EnumValuespftMatter())[7] {
   static const pftMatter values[] = {
     pftMatter_UNSPECIFIED,
     pftMatter_SOOT,
     pftMatter_ALUMINA,
-    pftMatter_CONDENSED_WATER,
+    pftMatter_LIQUID_WATER,
     pftMatter_WATER_VAPOR,
-    pftMatter_MINERAL_DUST
+    pftMatter_MINERAL_DUST,
+    pftMatter_WATER_ICE
   };
   return values;
 }
 
 inline const char * const *EnumNamespftMatter() {
-  static const char * const names[7] = {
+  static const char * const names[8] = {
     "UNSPECIFIED",
     "SOOT",
     "ALUMINA",
-    "CONDENSED_WATER",
+    "LIQUID_WATER",
     "WATER_VAPOR",
     "MINERAL_DUST",
+    "WATER_ICE",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamepftMatter(pftMatter e) {
-  if (::flatbuffers::IsOutRange(e, pftMatter_UNSPECIFIED, pftMatter_MINERAL_DUST)) return "";
+  if (::flatbuffers::IsOutRange(e, pftMatter_UNSPECIFIED, pftMatter_WATER_ICE)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamespftMatter()[index];
+}
+
+/// Where the wind of a puff comes from.
+/// ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+enum pftWindBasis : int8_t {
+  /// Not stated.
+  pftWindBasis_UNSPECIFIED = 0,
+  /// Wind was given at the puff's heights.
+  pftWindBasis_GIVEN = 1,
+  /// Wind was given at other heights only, and the nearest of it is held here.
+  /// ASSUMPTIONS names the heights.
+  pftWindBasis_HELD = 2,
+  /// No wind was given at all. The wind and shear of the puff are 0 because
+  /// nothing is known, not because the air is calm.
+  pftWindBasis_NONE = 3,
+  pftWindBasis_MIN = pftWindBasis_UNSPECIFIED,
+  pftWindBasis_MAX = pftWindBasis_NONE
+};
+
+inline const pftWindBasis (&EnumValuespftWindBasis())[4] {
+  static const pftWindBasis values[] = {
+    pftWindBasis_UNSPECIFIED,
+    pftWindBasis_GIVEN,
+    pftWindBasis_HELD,
+    pftWindBasis_NONE
+  };
+  return values;
+}
+
+inline const char * const *EnumNamespftWindBasis() {
+  static const char * const names[5] = {
+    "UNSPECIFIED",
+    "GIVEN",
+    "HELD",
+    "NONE",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamepftWindBasis(pftWindBasis e) {
+  if (::flatbuffers::IsOutRange(e, pftWindBasis_UNSPECIFIED, pftWindBasis_NONE)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamespftWindBasis()[index];
 }
 
 /// How a puff was released, which fixes how it grows while it rises.
@@ -392,7 +440,7 @@ struct PFTLoad FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   pftMatter MATTER() const {
     return static_cast<pftMatter>(GetField<int8_t>(VT_MATTER, 0));
   }
-  /// Released mass, kg. For CONDENSED_WATER, the largest mass that is
+  /// Released mass, kg. For LIQUID_WATER and WATER_ICE, the largest mass that is
   /// condensed at one time.
   double MASS_KG() const {
     return GetField<double>(VT_MASS_KG, std::numeric_limits<double>::quiet_NaN());
@@ -402,25 +450,29 @@ struct PFTLoad FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double EXTINCTION_AREA_M2() const {
     return GetField<double>(VT_EXTINCTION_AREA_M2, std::numeric_limits<double>::quiet_NaN());
   }
-  /// Speed at which it falls through the air, m/s.
+  /// Speed at which it falls through the air, m/s. 0: it does not. NaN: not
+  /// stated.
   double SETTLING_M_PER_S() const {
-    return GetField<double>(VT_SETTLING_M_PER_S, 0.0);
+    return GetField<double>(VT_SETTLING_M_PER_S, std::numeric_limits<double>::quiet_NaN());
   }
-  /// Age at which it first shows, s.
+  /// Age at which it first shows, s. 0, also when left out: at its release.
+  /// 0 <= ONSET_S <= PEAK_S <= END_S.
   double ONSET_S() const {
     return GetField<double>(VT_ONSET_S, 0.0);
   }
-  /// Age at which it is all there, s.
+  /// Age at which it is all there, s. 0, also when left out: at its release.
   double PEAK_S() const {
     return GetField<double>(VT_PEAK_S, 0.0);
   }
-  /// Age at which it is gone, s. Infinite: it stays, and only thins out.
+  /// Age at which it is gone, s. Infinite, also when left out: it stays, and
+  /// only thins out.
   double END_S() const {
     return GetField<double>(VT_END_S, std::numeric_limits<double>::infinity());
   }
-  /// Exponent of its loss between PEAK_S and END_S.
+  /// Exponent of its loss between PEAK_S and END_S, over 0. Needed only where
+  /// END_S is finite, and ignored where END_S is infinite. NaN: not stated.
   double DECAY_EXPONENT() const {
-    return GetField<double>(VT_DECAY_EXPONENT, 1.0);
+    return GetField<double>(VT_DECAY_EXPONENT, std::numeric_limits<double>::quiet_NaN());
   }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
@@ -451,7 +503,7 @@ struct PFTLoadBuilder {
     fbb_.AddElement<double>(PFTLoad::VT_EXTINCTION_AREA_M2, EXTINCTION_AREA_M2, std::numeric_limits<double>::quiet_NaN());
   }
   void add_SETTLING_M_PER_S(double SETTLING_M_PER_S) {
-    fbb_.AddElement<double>(PFTLoad::VT_SETTLING_M_PER_S, SETTLING_M_PER_S, 0.0);
+    fbb_.AddElement<double>(PFTLoad::VT_SETTLING_M_PER_S, SETTLING_M_PER_S, std::numeric_limits<double>::quiet_NaN());
   }
   void add_ONSET_S(double ONSET_S) {
     fbb_.AddElement<double>(PFTLoad::VT_ONSET_S, ONSET_S, 0.0);
@@ -463,7 +515,7 @@ struct PFTLoadBuilder {
     fbb_.AddElement<double>(PFTLoad::VT_END_S, END_S, std::numeric_limits<double>::infinity());
   }
   void add_DECAY_EXPONENT(double DECAY_EXPONENT) {
-    fbb_.AddElement<double>(PFTLoad::VT_DECAY_EXPONENT, DECAY_EXPONENT, 1.0);
+    fbb_.AddElement<double>(PFTLoad::VT_DECAY_EXPONENT, DECAY_EXPONENT, std::numeric_limits<double>::quiet_NaN());
   }
   explicit PFTLoadBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
@@ -481,11 +533,11 @@ inline ::flatbuffers::Offset<PFTLoad> CreatePFTLoad(
     pftMatter MATTER = pftMatter_UNSPECIFIED,
     double MASS_KG = std::numeric_limits<double>::quiet_NaN(),
     double EXTINCTION_AREA_M2 = std::numeric_limits<double>::quiet_NaN(),
-    double SETTLING_M_PER_S = 0.0,
+    double SETTLING_M_PER_S = std::numeric_limits<double>::quiet_NaN(),
     double ONSET_S = 0.0,
     double PEAK_S = 0.0,
     double END_S = std::numeric_limits<double>::infinity(),
-    double DECAY_EXPONENT = 1.0) {
+    double DECAY_EXPONENT = std::numeric_limits<double>::quiet_NaN()) {
   PFTLoadBuilder builder_(_fbb);
   builder_.add_DECAY_EXPONENT(DECAY_EXPONENT);
   builder_.add_END_S(END_S);
@@ -521,7 +573,7 @@ struct PFTPuff FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_DIFFUSIVITY_H_M2_PER_S = 36,
     VT_DIFFUSIVITY_V_M2_PER_S = 38,
     VT_EXPANSION_H_M_PER_S = 40,
-    VT_WIND_KNOWN = 42,
+    VT_WIND_BASIS = 42,
     VT_RISE_WIND_E_M_PER_S = 44,
     VT_RISE_WIND_N_M_PER_S = 46,
     VT_WIND_E_M_PER_S = 48,
@@ -533,26 +585,29 @@ struct PFTPuff FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_RISE_DISPERSION = 60,
     VT_RELEASE_DURATION_S = 62
   };
-  /// Release time, s after EPOCH: when the source passed the puff's middle.
+  /// Release time, s after EPOCH: when the source passed the puff's middle. NaN:
+  /// not stated.
   double RELEASE_TIME_S() const {
-    return GetField<double>(VT_RELEASE_TIME_S, 0.0);
+    return GetField<double>(VT_RELEASE_TIME_S, std::numeric_limits<double>::quiet_NaN());
   }
   /// Geodetic latitude of the release place, degrees, WGS 84. The release
   /// place is where the matter came to rest against the air, or joined a
   /// cloud that was there. A rocket's exhaust runs backward when it leaves the
   /// nozzle, and comes to rest behind the place where it was let out.
+  /// NaN: not stated.
   double LATITUDE_DEG() const {
-    return GetField<double>(VT_LATITUDE_DEG, 0.0);
+    return GetField<double>(VT_LATITUDE_DEG, std::numeric_limits<double>::quiet_NaN());
   }
-  /// Longitude of the release place, degrees east.
+  /// Longitude of the release place, degrees east. NaN: not stated.
   double LONGITUDE_DEG() const {
-    return GetField<double>(VT_LONGITUDE_DEG, 0.0);
+    return GetField<double>(VT_LONGITUDE_DEG, std::numeric_limits<double>::quiet_NaN());
   }
-  /// Height of the release place above the WGS 84 ellipsoid, m.
+  /// Height of the release place above the WGS 84 ellipsoid, m. NaN: not stated.
   double ALTITUDE_M() const {
-    return GetField<double>(VT_ALTITUDE_M, 0.0);
+    return GetField<double>(VT_ALTITUDE_M, std::numeric_limits<double>::quiet_NaN());
   }
-  /// How it was released.
+  /// How it was released. This alone decides how the puff appears during its
+  /// release; see the header.
   pftReleaseShape SHAPE() const {
     return static_cast<pftReleaseShape>(GetField<int8_t>(VT_SHAPE, 0));
   }
@@ -565,91 +620,91 @@ struct PFTPuff FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double RELEASED_MASS_KG() const {
     return GetField<double>(VT_RELEASED_MASS_KG, std::numeric_limits<double>::quiet_NaN());
   }
-  /// Half of the puff's length along the path, to the east, m. Lines of
-  /// neighbours may overlap; see the header.
+  /// Half of the puff's length along the path, from its middle toward its head,
+  /// the way the source travelled: the part to the east, m. 0 in all three
+  /// parts for a ball. Lines of neighbours may overlap; see the header.
   double AXIS_E_M() const {
-    return GetField<double>(VT_AXIS_E_M, 0.0);
+    return GetField<double>(VT_AXIS_E_M, std::numeric_limits<double>::quiet_NaN());
   }
-  /// Half of the puff's length along the path, to the north, m.
+  /// The same, the part to the north, m.
   double AXIS_N_M() const {
-    return GetField<double>(VT_AXIS_N_M, 0.0);
+    return GetField<double>(VT_AXIS_N_M, std::numeric_limits<double>::quiet_NaN());
   }
-  /// Half of the puff's length along the path, upward, m.
+  /// The same, the part upward, m. Negative: the source was descending.
   double AXIS_U_M() const {
-    return GetField<double>(VT_AXIS_U_M, 0.0);
+    return GetField<double>(VT_AXIS_U_M, std::numeric_limits<double>::quiet_NaN());
   }
-  /// Radius once the matter has expanded to the pressure of the air, m.
+  /// Radius once the matter has expanded to the pressure of the air, m. Over 0.
   double INITIAL_RADIUS_M() const {
-    return GetField<double>(VT_INITIAL_RADIUS_M, 0.0);
+    return GetField<double>(VT_INITIAL_RADIUS_M, std::numeric_limits<double>::quiet_NaN());
   }
-  /// Exponent n of the growth law: 3 for a line that rises by itself, 4 for a
-  /// ball and for a line that a ball takes up.
+  /// Exponent n of the growth law, over 0: 3 for a line that rises by itself, 4
+  /// for a ball and for a line that a ball takes up.
   double GROWTH_EXPONENT() const {
-    return GetField<double>(VT_GROWTH_EXPONENT, 3.0);
+    return GetField<double>(VT_GROWTH_EXPONENT, std::numeric_limits<double>::quiet_NaN());
   }
-  /// Coefficient of the growth law, m^n/s^2: the push of the puff's heat.
+  /// Coefficient of the growth law, m^n/s^2: the push of the puff's heat. 0 or
+  /// more. 0: it does not rise.
   double GROWTH_COEFFICIENT() const {
-    return GetField<double>(VT_GROWTH_COEFFICIENT, 0.0);
+    return GetField<double>(VT_GROWTH_COEFFICIENT, std::numeric_limits<double>::quiet_NaN());
   }
-  /// Frequency at which the air's layering stops the rise, 1/s. 0: air that
-  /// does not resist.
+  /// Frequency at which the air's layering stops the rise, 1/s. 0 or more, and
+  /// STABILITY_PER_S RISE_END_S is at most pi. 0: air that does not resist.
   double STABILITY_PER_S() const {
-    return GetField<double>(VT_STABILITY_PER_S, 0.0);
+    return GetField<double>(VT_STABILITY_PER_S, std::numeric_limits<double>::quiet_NaN());
   }
-  /// Age at which the rise ends, s.
+  /// Age at which the rise ends, s. 0 or more. 0: it does not rise.
   double RISE_END_S() const {
-    return GetField<double>(VT_RISE_END_S, 0.0);
+    return GetField<double>(VT_RISE_END_S, std::numeric_limits<double>::quiet_NaN());
   }
-  /// Growth of the radius per metre of rise. Never 0.
+  /// Growth of the radius per metre of rise. Over 0.
   double ENTRAINMENT() const {
-    return GetField<double>(VT_ENTRAINMENT, 1.0);
+    return GetField<double>(VT_ENTRAINMENT, std::numeric_limits<double>::quiet_NaN());
   }
-  /// Turbulent diffusivity along the horizontal, m^2/s.
+  /// Turbulent diffusivity along the horizontal, m^2/s. 0 or more. 0: none.
   double DIFFUSIVITY_H_M2_PER_S() const {
-    return GetField<double>(VT_DIFFUSIVITY_H_M2_PER_S, 0.0);
+    return GetField<double>(VT_DIFFUSIVITY_H_M2_PER_S, std::numeric_limits<double>::quiet_NaN());
   }
-  /// Turbulent and molecular diffusivity along the vertical, m^2/s.
+  /// Turbulent and molecular diffusivity along the vertical, m^2/s. 0 or more.
+  /// 0: none.
   double DIFFUSIVITY_V_M2_PER_S() const {
-    return GetField<double>(VT_DIFFUSIVITY_V_M2_PER_S, 0.0);
+    return GetField<double>(VT_DIFFUSIVITY_V_M2_PER_S, std::numeric_limits<double>::quiet_NaN());
   }
   /// Speed at which larger eddies widen the puff along the horizontal, m/s,
-  /// as a standard deviation.
+  /// as a standard deviation. 0 or more. 0: none.
   double EXPANSION_H_M_PER_S() const {
-    return GetField<double>(VT_EXPANSION_H_M_PER_S, 0.0);
+    return GetField<double>(VT_EXPANSION_H_M_PER_S, std::numeric_limits<double>::quiet_NaN());
   }
-  /// Whether the wind of this puff was given. false: it was not. Where wind was
-  /// given at other heights, the nearest of it is held here, and ASSUMPTIONS
-  /// names the heights. Where none was given at all, the wind and shear below
-  /// are 0 because nothing is known, not because the air is calm.
-  bool WIND_KNOWN() const {
-    return GetField<uint8_t>(VT_WIND_KNOWN, 0) != 0;
+  /// Where the wind and shear below come from.
+  pftWindBasis WIND_BASIS() const {
+    return static_cast<pftWindBasis>(GetField<int8_t>(VT_WIND_BASIS, 0));
   }
   /// Eastward wind while the puff rises, m/s.
   double RISE_WIND_E_M_PER_S() const {
-    return GetField<double>(VT_RISE_WIND_E_M_PER_S, 0.0);
+    return GetField<double>(VT_RISE_WIND_E_M_PER_S, std::numeric_limits<double>::quiet_NaN());
   }
   /// Northward wind while the puff rises, m/s.
   double RISE_WIND_N_M_PER_S() const {
-    return GetField<double>(VT_RISE_WIND_N_M_PER_S, 0.0);
+    return GetField<double>(VT_RISE_WIND_N_M_PER_S, std::numeric_limits<double>::quiet_NaN());
   }
   /// Eastward wind after the rise, m/s: the mean over the heights that the
   /// puff then fills.
   double WIND_E_M_PER_S() const {
-    return GetField<double>(VT_WIND_E_M_PER_S, 0.0);
+    return GetField<double>(VT_WIND_E_M_PER_S, std::numeric_limits<double>::quiet_NaN());
   }
   /// Northward wind after the rise, m/s: the mean over the same heights.
   double WIND_N_M_PER_S() const {
-    return GetField<double>(VT_WIND_N_M_PER_S, 0.0);
+    return GetField<double>(VT_WIND_N_M_PER_S, std::numeric_limits<double>::quiet_NaN());
   }
   /// Change of the eastward wind along the line per metre of height, 1/s. The
   /// ends of a line go with the winds of its neighbours, which keeps the trail
   /// whole.
   double SHEAR_E_PER_S() const {
-    return GetField<double>(VT_SHEAR_E_PER_S, 0.0);
+    return GetField<double>(VT_SHEAR_E_PER_S, std::numeric_limits<double>::quiet_NaN());
   }
   /// Change of the northward wind along the line per metre of height, 1/s.
   double SHEAR_N_PER_S() const {
-    return GetField<double>(VT_SHEAR_N_PER_S, 0.0);
+    return GetField<double>(VT_SHEAR_N_PER_S, std::numeric_limits<double>::quiet_NaN());
   }
   /// Matter in the puff, one entry for each kind.
   const ::flatbuffers::Vector<::flatbuffers::Offset<PFTLoad>> *LOADS() const {
@@ -657,23 +712,25 @@ struct PFTPuff FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   }
   /// Age after which the optical depth across the trail at the puff's middle,
   /// overlapping neighbours included, stays under the record's
-  /// VISIBLE_OPTICAL_DEPTH, s. Infinite: beyond what the
-  /// producer looked at. NaN: not worked out.
+  /// VISIBLE_OPTICAL_DEPTH, s. Equal to VALID_AGE_S: it still showed at the
+  /// longest age that the producer looked at. Never infinite. NaN: not worked
+  /// out.
   double VISIBLE_UNTIL_S() const {
     return GetField<double>(VT_VISIBLE_UNTIL_S, std::numeric_limits<double>::quiet_NaN());
   }
   /// Dispersion of the matter along a rising column: its coefficient over the
-  /// column's radius and speed. 0: none, as for a ball.
+  /// column's radius and speed. 0 or more. 0: none. Over 0 it
+  /// draws a ball out too, which stays a BALL.
   double RISE_DISPERSION() const {
-    return GetField<double>(VT_RISE_DISPERSION, 0.0);
+    return GetField<double>(VT_RISE_DISPERSION, std::numeric_limits<double>::quiet_NaN());
   }
   /// Time over which the puff's matter came out, s, with RELEASE_TIME_S in its
   /// middle: for a line, from the source's passing of its tail to its passing
   /// of its head; for a ball, the time it was fed. Before the release is
-  /// complete, only the share already released exists; see the header. 0: not
-  /// stated.
+  /// complete, only the share already released exists; see the header. Over 0.
+  /// NaN: not stated, and the puff is taken as released at RELEASE_TIME_S.
   double RELEASE_DURATION_S() const {
-    return GetField<double>(VT_RELEASE_DURATION_S, 0.0);
+    return GetField<double>(VT_RELEASE_DURATION_S, std::numeric_limits<double>::quiet_NaN());
   }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
@@ -697,7 +754,7 @@ struct PFTPuff FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_DIFFUSIVITY_H_M2_PER_S, 8) &&
            VerifyField<double>(verifier, VT_DIFFUSIVITY_V_M2_PER_S, 8) &&
            VerifyField<double>(verifier, VT_EXPANSION_H_M_PER_S, 8) &&
-           VerifyField<uint8_t>(verifier, VT_WIND_KNOWN, 1) &&
+           VerifyField<int8_t>(verifier, VT_WIND_BASIS, 1) &&
            VerifyField<double>(verifier, VT_RISE_WIND_E_M_PER_S, 8) &&
            VerifyField<double>(verifier, VT_RISE_WIND_N_M_PER_S, 8) &&
            VerifyField<double>(verifier, VT_WIND_E_M_PER_S, 8) &&
@@ -719,16 +776,16 @@ struct PFTPuffBuilder {
   ::flatbuffers::FlatBufferBuilder &fbb_;
   ::flatbuffers::uoffset_t start_;
   void add_RELEASE_TIME_S(double RELEASE_TIME_S) {
-    fbb_.AddElement<double>(PFTPuff::VT_RELEASE_TIME_S, RELEASE_TIME_S, 0.0);
+    fbb_.AddElement<double>(PFTPuff::VT_RELEASE_TIME_S, RELEASE_TIME_S, std::numeric_limits<double>::quiet_NaN());
   }
   void add_LATITUDE_DEG(double LATITUDE_DEG) {
-    fbb_.AddElement<double>(PFTPuff::VT_LATITUDE_DEG, LATITUDE_DEG, 0.0);
+    fbb_.AddElement<double>(PFTPuff::VT_LATITUDE_DEG, LATITUDE_DEG, std::numeric_limits<double>::quiet_NaN());
   }
   void add_LONGITUDE_DEG(double LONGITUDE_DEG) {
-    fbb_.AddElement<double>(PFTPuff::VT_LONGITUDE_DEG, LONGITUDE_DEG, 0.0);
+    fbb_.AddElement<double>(PFTPuff::VT_LONGITUDE_DEG, LONGITUDE_DEG, std::numeric_limits<double>::quiet_NaN());
   }
   void add_ALTITUDE_M(double ALTITUDE_M) {
-    fbb_.AddElement<double>(PFTPuff::VT_ALTITUDE_M, ALTITUDE_M, 0.0);
+    fbb_.AddElement<double>(PFTPuff::VT_ALTITUDE_M, ALTITUDE_M, std::numeric_limits<double>::quiet_NaN());
   }
   void add_SHAPE(pftReleaseShape SHAPE) {
     fbb_.AddElement<int8_t>(PFTPuff::VT_SHAPE, static_cast<int8_t>(SHAPE), 0);
@@ -740,61 +797,61 @@ struct PFTPuffBuilder {
     fbb_.AddElement<double>(PFTPuff::VT_RELEASED_MASS_KG, RELEASED_MASS_KG, std::numeric_limits<double>::quiet_NaN());
   }
   void add_AXIS_E_M(double AXIS_E_M) {
-    fbb_.AddElement<double>(PFTPuff::VT_AXIS_E_M, AXIS_E_M, 0.0);
+    fbb_.AddElement<double>(PFTPuff::VT_AXIS_E_M, AXIS_E_M, std::numeric_limits<double>::quiet_NaN());
   }
   void add_AXIS_N_M(double AXIS_N_M) {
-    fbb_.AddElement<double>(PFTPuff::VT_AXIS_N_M, AXIS_N_M, 0.0);
+    fbb_.AddElement<double>(PFTPuff::VT_AXIS_N_M, AXIS_N_M, std::numeric_limits<double>::quiet_NaN());
   }
   void add_AXIS_U_M(double AXIS_U_M) {
-    fbb_.AddElement<double>(PFTPuff::VT_AXIS_U_M, AXIS_U_M, 0.0);
+    fbb_.AddElement<double>(PFTPuff::VT_AXIS_U_M, AXIS_U_M, std::numeric_limits<double>::quiet_NaN());
   }
   void add_INITIAL_RADIUS_M(double INITIAL_RADIUS_M) {
-    fbb_.AddElement<double>(PFTPuff::VT_INITIAL_RADIUS_M, INITIAL_RADIUS_M, 0.0);
+    fbb_.AddElement<double>(PFTPuff::VT_INITIAL_RADIUS_M, INITIAL_RADIUS_M, std::numeric_limits<double>::quiet_NaN());
   }
   void add_GROWTH_EXPONENT(double GROWTH_EXPONENT) {
-    fbb_.AddElement<double>(PFTPuff::VT_GROWTH_EXPONENT, GROWTH_EXPONENT, 3.0);
+    fbb_.AddElement<double>(PFTPuff::VT_GROWTH_EXPONENT, GROWTH_EXPONENT, std::numeric_limits<double>::quiet_NaN());
   }
   void add_GROWTH_COEFFICIENT(double GROWTH_COEFFICIENT) {
-    fbb_.AddElement<double>(PFTPuff::VT_GROWTH_COEFFICIENT, GROWTH_COEFFICIENT, 0.0);
+    fbb_.AddElement<double>(PFTPuff::VT_GROWTH_COEFFICIENT, GROWTH_COEFFICIENT, std::numeric_limits<double>::quiet_NaN());
   }
   void add_STABILITY_PER_S(double STABILITY_PER_S) {
-    fbb_.AddElement<double>(PFTPuff::VT_STABILITY_PER_S, STABILITY_PER_S, 0.0);
+    fbb_.AddElement<double>(PFTPuff::VT_STABILITY_PER_S, STABILITY_PER_S, std::numeric_limits<double>::quiet_NaN());
   }
   void add_RISE_END_S(double RISE_END_S) {
-    fbb_.AddElement<double>(PFTPuff::VT_RISE_END_S, RISE_END_S, 0.0);
+    fbb_.AddElement<double>(PFTPuff::VT_RISE_END_S, RISE_END_S, std::numeric_limits<double>::quiet_NaN());
   }
   void add_ENTRAINMENT(double ENTRAINMENT) {
-    fbb_.AddElement<double>(PFTPuff::VT_ENTRAINMENT, ENTRAINMENT, 1.0);
+    fbb_.AddElement<double>(PFTPuff::VT_ENTRAINMENT, ENTRAINMENT, std::numeric_limits<double>::quiet_NaN());
   }
   void add_DIFFUSIVITY_H_M2_PER_S(double DIFFUSIVITY_H_M2_PER_S) {
-    fbb_.AddElement<double>(PFTPuff::VT_DIFFUSIVITY_H_M2_PER_S, DIFFUSIVITY_H_M2_PER_S, 0.0);
+    fbb_.AddElement<double>(PFTPuff::VT_DIFFUSIVITY_H_M2_PER_S, DIFFUSIVITY_H_M2_PER_S, std::numeric_limits<double>::quiet_NaN());
   }
   void add_DIFFUSIVITY_V_M2_PER_S(double DIFFUSIVITY_V_M2_PER_S) {
-    fbb_.AddElement<double>(PFTPuff::VT_DIFFUSIVITY_V_M2_PER_S, DIFFUSIVITY_V_M2_PER_S, 0.0);
+    fbb_.AddElement<double>(PFTPuff::VT_DIFFUSIVITY_V_M2_PER_S, DIFFUSIVITY_V_M2_PER_S, std::numeric_limits<double>::quiet_NaN());
   }
   void add_EXPANSION_H_M_PER_S(double EXPANSION_H_M_PER_S) {
-    fbb_.AddElement<double>(PFTPuff::VT_EXPANSION_H_M_PER_S, EXPANSION_H_M_PER_S, 0.0);
+    fbb_.AddElement<double>(PFTPuff::VT_EXPANSION_H_M_PER_S, EXPANSION_H_M_PER_S, std::numeric_limits<double>::quiet_NaN());
   }
-  void add_WIND_KNOWN(bool WIND_KNOWN) {
-    fbb_.AddElement<uint8_t>(PFTPuff::VT_WIND_KNOWN, static_cast<uint8_t>(WIND_KNOWN), 0);
+  void add_WIND_BASIS(pftWindBasis WIND_BASIS) {
+    fbb_.AddElement<int8_t>(PFTPuff::VT_WIND_BASIS, static_cast<int8_t>(WIND_BASIS), 0);
   }
   void add_RISE_WIND_E_M_PER_S(double RISE_WIND_E_M_PER_S) {
-    fbb_.AddElement<double>(PFTPuff::VT_RISE_WIND_E_M_PER_S, RISE_WIND_E_M_PER_S, 0.0);
+    fbb_.AddElement<double>(PFTPuff::VT_RISE_WIND_E_M_PER_S, RISE_WIND_E_M_PER_S, std::numeric_limits<double>::quiet_NaN());
   }
   void add_RISE_WIND_N_M_PER_S(double RISE_WIND_N_M_PER_S) {
-    fbb_.AddElement<double>(PFTPuff::VT_RISE_WIND_N_M_PER_S, RISE_WIND_N_M_PER_S, 0.0);
+    fbb_.AddElement<double>(PFTPuff::VT_RISE_WIND_N_M_PER_S, RISE_WIND_N_M_PER_S, std::numeric_limits<double>::quiet_NaN());
   }
   void add_WIND_E_M_PER_S(double WIND_E_M_PER_S) {
-    fbb_.AddElement<double>(PFTPuff::VT_WIND_E_M_PER_S, WIND_E_M_PER_S, 0.0);
+    fbb_.AddElement<double>(PFTPuff::VT_WIND_E_M_PER_S, WIND_E_M_PER_S, std::numeric_limits<double>::quiet_NaN());
   }
   void add_WIND_N_M_PER_S(double WIND_N_M_PER_S) {
-    fbb_.AddElement<double>(PFTPuff::VT_WIND_N_M_PER_S, WIND_N_M_PER_S, 0.0);
+    fbb_.AddElement<double>(PFTPuff::VT_WIND_N_M_PER_S, WIND_N_M_PER_S, std::numeric_limits<double>::quiet_NaN());
   }
   void add_SHEAR_E_PER_S(double SHEAR_E_PER_S) {
-    fbb_.AddElement<double>(PFTPuff::VT_SHEAR_E_PER_S, SHEAR_E_PER_S, 0.0);
+    fbb_.AddElement<double>(PFTPuff::VT_SHEAR_E_PER_S, SHEAR_E_PER_S, std::numeric_limits<double>::quiet_NaN());
   }
   void add_SHEAR_N_PER_S(double SHEAR_N_PER_S) {
-    fbb_.AddElement<double>(PFTPuff::VT_SHEAR_N_PER_S, SHEAR_N_PER_S, 0.0);
+    fbb_.AddElement<double>(PFTPuff::VT_SHEAR_N_PER_S, SHEAR_N_PER_S, std::numeric_limits<double>::quiet_NaN());
   }
   void add_LOADS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PFTLoad>>> LOADS) {
     fbb_.AddOffset(PFTPuff::VT_LOADS, LOADS);
@@ -803,10 +860,10 @@ struct PFTPuffBuilder {
     fbb_.AddElement<double>(PFTPuff::VT_VISIBLE_UNTIL_S, VISIBLE_UNTIL_S, std::numeric_limits<double>::quiet_NaN());
   }
   void add_RISE_DISPERSION(double RISE_DISPERSION) {
-    fbb_.AddElement<double>(PFTPuff::VT_RISE_DISPERSION, RISE_DISPERSION, 0.0);
+    fbb_.AddElement<double>(PFTPuff::VT_RISE_DISPERSION, RISE_DISPERSION, std::numeric_limits<double>::quiet_NaN());
   }
   void add_RELEASE_DURATION_S(double RELEASE_DURATION_S) {
-    fbb_.AddElement<double>(PFTPuff::VT_RELEASE_DURATION_S, RELEASE_DURATION_S, 0.0);
+    fbb_.AddElement<double>(PFTPuff::VT_RELEASE_DURATION_S, RELEASE_DURATION_S, std::numeric_limits<double>::quiet_NaN());
   }
   explicit PFTPuffBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
@@ -821,36 +878,36 @@ struct PFTPuffBuilder {
 
 inline ::flatbuffers::Offset<PFTPuff> CreatePFTPuff(
     ::flatbuffers::FlatBufferBuilder &_fbb,
-    double RELEASE_TIME_S = 0.0,
-    double LATITUDE_DEG = 0.0,
-    double LONGITUDE_DEG = 0.0,
-    double ALTITUDE_M = 0.0,
+    double RELEASE_TIME_S = std::numeric_limits<double>::quiet_NaN(),
+    double LATITUDE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double LONGITUDE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double ALTITUDE_M = std::numeric_limits<double>::quiet_NaN(),
     pftReleaseShape SHAPE = pftReleaseShape_UNSPECIFIED,
     int32_t STAGE_NUMBER = 0,
     double RELEASED_MASS_KG = std::numeric_limits<double>::quiet_NaN(),
-    double AXIS_E_M = 0.0,
-    double AXIS_N_M = 0.0,
-    double AXIS_U_M = 0.0,
-    double INITIAL_RADIUS_M = 0.0,
-    double GROWTH_EXPONENT = 3.0,
-    double GROWTH_COEFFICIENT = 0.0,
-    double STABILITY_PER_S = 0.0,
-    double RISE_END_S = 0.0,
-    double ENTRAINMENT = 1.0,
-    double DIFFUSIVITY_H_M2_PER_S = 0.0,
-    double DIFFUSIVITY_V_M2_PER_S = 0.0,
-    double EXPANSION_H_M_PER_S = 0.0,
-    bool WIND_KNOWN = false,
-    double RISE_WIND_E_M_PER_S = 0.0,
-    double RISE_WIND_N_M_PER_S = 0.0,
-    double WIND_E_M_PER_S = 0.0,
-    double WIND_N_M_PER_S = 0.0,
-    double SHEAR_E_PER_S = 0.0,
-    double SHEAR_N_PER_S = 0.0,
+    double AXIS_E_M = std::numeric_limits<double>::quiet_NaN(),
+    double AXIS_N_M = std::numeric_limits<double>::quiet_NaN(),
+    double AXIS_U_M = std::numeric_limits<double>::quiet_NaN(),
+    double INITIAL_RADIUS_M = std::numeric_limits<double>::quiet_NaN(),
+    double GROWTH_EXPONENT = std::numeric_limits<double>::quiet_NaN(),
+    double GROWTH_COEFFICIENT = std::numeric_limits<double>::quiet_NaN(),
+    double STABILITY_PER_S = std::numeric_limits<double>::quiet_NaN(),
+    double RISE_END_S = std::numeric_limits<double>::quiet_NaN(),
+    double ENTRAINMENT = std::numeric_limits<double>::quiet_NaN(),
+    double DIFFUSIVITY_H_M2_PER_S = std::numeric_limits<double>::quiet_NaN(),
+    double DIFFUSIVITY_V_M2_PER_S = std::numeric_limits<double>::quiet_NaN(),
+    double EXPANSION_H_M_PER_S = std::numeric_limits<double>::quiet_NaN(),
+    pftWindBasis WIND_BASIS = pftWindBasis_UNSPECIFIED,
+    double RISE_WIND_E_M_PER_S = std::numeric_limits<double>::quiet_NaN(),
+    double RISE_WIND_N_M_PER_S = std::numeric_limits<double>::quiet_NaN(),
+    double WIND_E_M_PER_S = std::numeric_limits<double>::quiet_NaN(),
+    double WIND_N_M_PER_S = std::numeric_limits<double>::quiet_NaN(),
+    double SHEAR_E_PER_S = std::numeric_limits<double>::quiet_NaN(),
+    double SHEAR_N_PER_S = std::numeric_limits<double>::quiet_NaN(),
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PFTLoad>>> LOADS = 0,
     double VISIBLE_UNTIL_S = std::numeric_limits<double>::quiet_NaN(),
-    double RISE_DISPERSION = 0.0,
-    double RELEASE_DURATION_S = 0.0) {
+    double RISE_DISPERSION = std::numeric_limits<double>::quiet_NaN(),
+    double RELEASE_DURATION_S = std::numeric_limits<double>::quiet_NaN()) {
   PFTPuffBuilder builder_(_fbb);
   builder_.add_RELEASE_DURATION_S(RELEASE_DURATION_S);
   builder_.add_RISE_DISPERSION(RISE_DISPERSION);
@@ -880,43 +937,43 @@ inline ::flatbuffers::Offset<PFTPuff> CreatePFTPuff(
   builder_.add_RELEASE_TIME_S(RELEASE_TIME_S);
   builder_.add_LOADS(LOADS);
   builder_.add_STAGE_NUMBER(STAGE_NUMBER);
-  builder_.add_WIND_KNOWN(WIND_KNOWN);
+  builder_.add_WIND_BASIS(WIND_BASIS);
   builder_.add_SHAPE(SHAPE);
   return builder_.Finish();
 }
 
 inline ::flatbuffers::Offset<PFTPuff> CreatePFTPuffDirect(
     ::flatbuffers::FlatBufferBuilder &_fbb,
-    double RELEASE_TIME_S = 0.0,
-    double LATITUDE_DEG = 0.0,
-    double LONGITUDE_DEG = 0.0,
-    double ALTITUDE_M = 0.0,
+    double RELEASE_TIME_S = std::numeric_limits<double>::quiet_NaN(),
+    double LATITUDE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double LONGITUDE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double ALTITUDE_M = std::numeric_limits<double>::quiet_NaN(),
     pftReleaseShape SHAPE = pftReleaseShape_UNSPECIFIED,
     int32_t STAGE_NUMBER = 0,
     double RELEASED_MASS_KG = std::numeric_limits<double>::quiet_NaN(),
-    double AXIS_E_M = 0.0,
-    double AXIS_N_M = 0.0,
-    double AXIS_U_M = 0.0,
-    double INITIAL_RADIUS_M = 0.0,
-    double GROWTH_EXPONENT = 3.0,
-    double GROWTH_COEFFICIENT = 0.0,
-    double STABILITY_PER_S = 0.0,
-    double RISE_END_S = 0.0,
-    double ENTRAINMENT = 1.0,
-    double DIFFUSIVITY_H_M2_PER_S = 0.0,
-    double DIFFUSIVITY_V_M2_PER_S = 0.0,
-    double EXPANSION_H_M_PER_S = 0.0,
-    bool WIND_KNOWN = false,
-    double RISE_WIND_E_M_PER_S = 0.0,
-    double RISE_WIND_N_M_PER_S = 0.0,
-    double WIND_E_M_PER_S = 0.0,
-    double WIND_N_M_PER_S = 0.0,
-    double SHEAR_E_PER_S = 0.0,
-    double SHEAR_N_PER_S = 0.0,
+    double AXIS_E_M = std::numeric_limits<double>::quiet_NaN(),
+    double AXIS_N_M = std::numeric_limits<double>::quiet_NaN(),
+    double AXIS_U_M = std::numeric_limits<double>::quiet_NaN(),
+    double INITIAL_RADIUS_M = std::numeric_limits<double>::quiet_NaN(),
+    double GROWTH_EXPONENT = std::numeric_limits<double>::quiet_NaN(),
+    double GROWTH_COEFFICIENT = std::numeric_limits<double>::quiet_NaN(),
+    double STABILITY_PER_S = std::numeric_limits<double>::quiet_NaN(),
+    double RISE_END_S = std::numeric_limits<double>::quiet_NaN(),
+    double ENTRAINMENT = std::numeric_limits<double>::quiet_NaN(),
+    double DIFFUSIVITY_H_M2_PER_S = std::numeric_limits<double>::quiet_NaN(),
+    double DIFFUSIVITY_V_M2_PER_S = std::numeric_limits<double>::quiet_NaN(),
+    double EXPANSION_H_M_PER_S = std::numeric_limits<double>::quiet_NaN(),
+    pftWindBasis WIND_BASIS = pftWindBasis_UNSPECIFIED,
+    double RISE_WIND_E_M_PER_S = std::numeric_limits<double>::quiet_NaN(),
+    double RISE_WIND_N_M_PER_S = std::numeric_limits<double>::quiet_NaN(),
+    double WIND_E_M_PER_S = std::numeric_limits<double>::quiet_NaN(),
+    double WIND_N_M_PER_S = std::numeric_limits<double>::quiet_NaN(),
+    double SHEAR_E_PER_S = std::numeric_limits<double>::quiet_NaN(),
+    double SHEAR_N_PER_S = std::numeric_limits<double>::quiet_NaN(),
     const std::vector<::flatbuffers::Offset<PFTLoad>> *LOADS = nullptr,
     double VISIBLE_UNTIL_S = std::numeric_limits<double>::quiet_NaN(),
-    double RISE_DISPERSION = 0.0,
-    double RELEASE_DURATION_S = 0.0) {
+    double RISE_DISPERSION = std::numeric_limits<double>::quiet_NaN(),
+    double RELEASE_DURATION_S = std::numeric_limits<double>::quiet_NaN()) {
   auto LOADS__ = LOADS ? _fbb.CreateVector<::flatbuffers::Offset<PFTLoad>>(*LOADS) : 0;
   return CreatePFTPuff(
       _fbb,
@@ -939,7 +996,7 @@ inline ::flatbuffers::Offset<PFTPuff> CreatePFTPuffDirect(
       DIFFUSIVITY_H_M2_PER_S,
       DIFFUSIVITY_V_M2_PER_S,
       EXPANSION_H_M_PER_S,
-      WIND_KNOWN,
+      WIND_BASIS,
       RISE_WIND_E_M_PER_S,
       RISE_WIND_N_M_PER_S,
       WIND_E_M_PER_S,
@@ -1197,13 +1254,14 @@ struct PFT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *VEHICLE_NAME() const {
     return GetPointer<const ::flatbuffers::String *>(VT_VEHICLE_NAME);
   }
-  /// When the record was written, ISO 8601 UTC. Absent where the producer has
+  /// When the record was written, ISO 8601 in UTC with its trailing Z. Absent where the producer has
   /// no clock.
   const ::flatbuffers::String *CREATED_AT() const {
     return GetPointer<const ::flatbuffers::String *>(VT_CREATED_AT);
   }
-  /// Time that RELEASE_TIME_S counts from, ISO 8601 UTC: the liftoff of a
-  /// launch.
+  /// Time that RELEASE_TIME_S counts from: the liftoff of a launch. ISO 8601
+  /// in UTC with its trailing Z, such as 2026-01-01T00:00:00Z. A time without
+  /// the Z, or with another offset, is not valid.
   const ::flatbuffers::String *EPOCH() const {
     return GetPointer<const ::flatbuffers::String *>(VT_EPOCH);
   }
