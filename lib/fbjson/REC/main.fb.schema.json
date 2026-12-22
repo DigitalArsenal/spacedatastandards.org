@@ -27116,6 +27116,291 @@
         }
       }
     },
+    "oxcMechanism": {
+      "type": "string",
+      "enum": [
+        "OTHER",
+        "PASSIVE",
+        "DENSITY_ERROR",
+        "DENSITY_RAMP",
+        "DRAG_AREA_RAMP",
+        "IMPULSIVE",
+        "SUSTAINED_THRUST",
+        "DENSITY_PULSE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "OTHER": {
+          "value": 0,
+          "description": "Not one of the kinds below; EXPLANATION_ID names it."
+        },
+        "PASSIVE": {
+          "value": 1,
+          "description": "The force model holds and nothing changed."
+        },
+        "DENSITY_ERROR": {
+          "value": 2,
+          "description": "The atmospheric density is wrong by a constant factor."
+        },
+        "DENSITY_RAMP": {
+          "value": 3,
+          "description": "The density ramps linearly to a new level by CHANGE_TIME."
+        },
+        "DRAG_AREA_RAMP": {
+          "value": 4,
+          "description": "The effective drag area ramps linearly to a new level by CHANGE_TIME."
+        },
+        "IMPULSIVE": {
+          "value": 5,
+          "description": "One instantaneous velocity change."
+        },
+        "SUSTAINED_THRUST": {
+          "value": 6,
+          "description": "A constant acceleration over a finite window."
+        },
+        "DENSITY_PULSE": {
+          "value": 7,
+          "description": "The atmospheric density rises to a factor and falls back, as in a geomagnetic storm. Not part of ORBINT."
+        }
+      }
+    },
+    "oxcCauseClass": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "CONTROL",
+        "ENVIRONMENT",
+        "VEHICLE_PROPERTY",
+        "MANEUVER_EFFECT"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "CONTROL": {
+          "value": 1,
+          "description": "The control: no change."
+        },
+        "ENVIRONMENT": {
+          "value": 2
+        },
+        "VEHICLE_PROPERTY": {
+          "value": 3
+        },
+        "MANEUVER_EFFECT": {
+          "value": 4
+        }
+      }
+    },
+    "oxcOutcome": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "RESOLVED_WITHIN_MODEL_SET",
+        "AMBIGUOUS",
+        "NO_SUPPORTED_HYPOTHESIS",
+        "POOR_START_SET",
+        "BURN_OR_STORM_DRAG",
+        "BURN_SPACE_WEATHER_UNKNOWN",
+        "BURN_ERRORS_TOO_SMALL"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "No comparison was made yet."
+        },
+        "RESOLVED_WITHIN_MODEL_SET": {
+          "value": 1,
+          "description": "The best explanation fits, and beats every other one compared by at least MIN_BIC_MARGIN. It says nothing about explanations not compared."
+        },
+        "AMBIGUOUS": {
+          "value": 2,
+          "description": "The best explanation fits, but another is within MIN_BIC_MARGIN."
+        },
+        "NO_SUPPORTED_HYPOTHESIS": {
+          "value": 3,
+          "description": "The best explanation does not fit the fit arc: its upper tail is under MINIMUM_FIT_TAIL."
+        },
+        "POOR_START_SET": {
+          "value": 4,
+          "description": "The orbit record every candidate starts from fits its own data badly (START_FIT), so the scores are given but explain nothing."
+        },
+        "BURN_OR_STORM_DRAG": {
+          "value": 5,
+          "description": "A burn would be resolved, but a geomagnetic storm disturbed the arc (SPACE_WEATHER), and a burn and storm drag cannot be told apart there."
+        },
+        "BURN_SPACE_WEATHER_UNKNOWN": {
+          "value": 6,
+          "description": "A burn would be resolved, but SPACE_WEATHER does not show whether a geomagnetic storm disturbed the arc."
+        },
+        "BURN_ERRORS_TOO_SMALL": {
+          "value": 7,
+          "description": "A burn would be resolved, but over an earlier arc of the same object (EARLIER_ARC) the unchanged orbit missed by more than the stated errors allow, so they are too small to claim a burn for it."
+        }
+      }
+    },
+    "oxcStormState": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "NO_STORM",
+        "STORM",
+        "UNKNOWN"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "NO_STORM": {
+          "value": 1,
+          "description": "Every 3-hour interval of the window is observed and below the threshold."
+        },
+        "STORM": {
+          "value": 2
+        },
+        "UNKNOWN": {
+          "value": 3,
+          "description": "No storm is seen, but part of the window is not observed, or only a daily Ap that leaves it open."
+        }
+      }
+    },
+    "oxcRunStatus": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "NEEDS_START_SET",
+        "NEEDS_PROPAGATION",
+        "COMPARED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "NEEDS_START_SET": {
+          "value": 1,
+          "description": "The orbit record must first be flown to the first observation: its set there is needed before the candidates can be written."
+        },
+        "NEEDS_PROPAGATION": {
+          "value": 2,
+          "description": "The candidates were written and wait for a propagator's trajectories."
+        },
+        "COMPARED": {
+          "value": 3,
+          "description": "The comparison ran."
+        }
+      }
+    },
+    "oxcAxis": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "RADIAL",
+        "IN_TRACK",
+        "CROSS_TRACK"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "RADIAL": {
+          "value": 1,
+          "description": "U: along the radius."
+        },
+        "IN_TRACK": {
+          "value": 2,
+          "description": "V: across the radius in the orbit plane, along the motion."
+        },
+        "CROSS_TRACK": {
+          "value": 3,
+          "description": "W: along the orbit normal."
+        }
+      }
+    },
+    "oxcSearchKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "GRID",
+        "COARSE_TO_FINE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "GRID": {
+          "value": 1,
+          "description": "The values given, and no others."
+        },
+        "COARSE_TO_FINE": {
+          "value": 2,
+          "description": "The values given, then rounds of finer values around each explanation's best candidate."
+        }
+      }
+    },
+    "oxcSearchStop": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "NOT_REFINED",
+        "CONVERGED",
+        "ROUND_LIMIT"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "NOT_REFINED": {
+          "value": 1,
+          "description": "Only the values given were tried, or it has no quantity to vary."
+        },
+        "CONVERGED": {
+          "value": 2,
+          "description": "The last round met STOP_CHI2."
+        },
+        "ROUND_LIMIT": {
+          "value": 3,
+          "description": "ROUND_LIMIT was reached first: a better candidate may remain."
+        }
+      }
+    },
+    "oxcErrorModelKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "INDEPENDENT",
+        "CONSIDER_PARAMETERS"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "INDEPENDENT": {
+          "value": 1,
+          "description": "Independent from epoch to epoch: MODEL_SIGMA_POSITION_KM and MODEL_SIGMA_VELOCITY_KM_S alone."
+        },
+        "CONSIDER_PARAMETERS": {
+          "value": 2,
+          "description": "Those two, the error of the orbit record as consider parameters, and a covariance of the rest. Consider parameters are not fitted; their uncertainty is carried into the covariance of the whole arc, so it is correlated between epochs."
+        }
+      }
+    },
     "papArrayGeometry": {
       "type": "string",
       "enum": [
@@ -39854,6 +40139,7 @@
         "ORD",
         "WRS",
         "OGR",
+        "OXC",
         "PFT"
       ],
       "x-flatbuffer-type": "enum",
@@ -40150,8 +40436,11 @@
         "OGR": {
           "value": 351
         },
-        "PFT": {
+        "OXC": {
           "value": 352
+        },
+        "PFT": {
+          "value": 353
         }
       }
     },
@@ -146296,6 +146585,1159 @@
       },
       "additionalProperties": false
     },
+    "OXCParameters": {
+      "type": "object",
+      "description": "The parameters of one candidate. Only those of its mechanism are set.",
+      "properties": {
+        "DENSITY_MULTIPLIER": {
+          "type": "number",
+          "description": "Factor on the atmospheric density, dimensionless; of a pulse, at its\npeak.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "AREA_MULTIPLIER": {
+          "type": "number",
+          "description": "Factor on the effective drag area, dimensionless.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CHANGE_TIME": {
+          "type": "string",
+          "description": "End of the ramp from factor 1 at the first observation; the factor holds\nafter it.",
+          "x-flatbuffer-type": "string"
+        },
+        "THRUST_AXIS": {
+          "$ref": "#/definitions/oxcAxis",
+          "description": "Direction of DELTA_V_M_S or ACCELERATION_M_S2.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "RADIAL": {
+              "value": 1,
+              "description": "U: along the radius."
+            },
+            "IN_TRACK": {
+              "value": 2,
+              "description": "V: across the radius in the orbit plane, along the motion."
+            },
+            "CROSS_TRACK": {
+              "value": 3,
+              "description": "W: along the orbit normal."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "DELTA_V_M_S": {
+          "type": "number",
+          "description": "Signed velocity change, m/s.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "EVENT_TIME": {
+          "type": "string",
+          "description": "Time of the velocity change.",
+          "x-flatbuffer-type": "string"
+        },
+        "ACCELERATION_M_S2": {
+          "type": "number",
+          "description": "Signed acceleration, m/s**2.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "THRUST_START": {
+          "type": "string",
+          "description": "Start and end of the thrust window.",
+          "x-flatbuffer-type": "string"
+        },
+        "THRUST_STOP": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "PEAK_TIME": {
+          "type": "string",
+          "description": "Time of a density pulse's peak.",
+          "x-flatbuffer-type": "string"
+        },
+        "PULSE_LENGTH_S": {
+          "type": "number",
+          "description": "Length of a density pulse, s: from its onset until a quarter of the\npeak's change is left. NaN for a pulse without end, a constant factor.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "OXCArcScore": {
+      "type": "object",
+      "description": "One prediction scored against one arc.",
+      "properties": {
+        "EPOCH_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "x-flatbuffer-type": "uint"
+        },
+        "VALUE_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Scalar values scored, six per epoch.",
+          "x-flatbuffer-type": "uint"
+        },
+        "CHI2": {
+          "type": "number",
+          "description": "Chi-square of the residuals under the arc's covariance.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "UPPER_TAIL": {
+          "type": "number",
+          "description": "Probability of a chi-square at least this large when the prediction is\nright, with VALUE_COUNT degrees of freedom.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "RMS_POSITION_KM": {
+          "type": "number",
+          "description": "Root mean square over the arc's x, y, z residuals, km.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "RMS_VELOCITY_KM_S": {
+          "type": "number",
+          "description": "Root mean square over the arc's x, y, z rate residuals, km/s.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PREDICTION_SHA256": {
+          "type": "string",
+          "description": "Lowercase hex SHA-256 of the predicted states as little-endian doubles,\nsix per epoch in time order.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "OXCExplanationScore": {
+      "type": "object",
+      "description": "One explanation, at its best candidate on the fit arc.",
+      "properties": {
+        "EXPLANATION_ID": {
+          "type": "string",
+          "description": "Name used in the rankings, unique in the record, e.g. \"impulsive\".",
+          "x-flatbuffer-type": "string"
+        },
+        "MECHANISM": {
+          "$ref": "#/definitions/oxcMechanism",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "OTHER": {
+              "value": 0,
+              "description": "Not one of the kinds below; EXPLANATION_ID names it."
+            },
+            "PASSIVE": {
+              "value": 1,
+              "description": "The force model holds and nothing changed."
+            },
+            "DENSITY_ERROR": {
+              "value": 2,
+              "description": "The atmospheric density is wrong by a constant factor."
+            },
+            "DENSITY_RAMP": {
+              "value": 3,
+              "description": "The density ramps linearly to a new level by CHANGE_TIME."
+            },
+            "DRAG_AREA_RAMP": {
+              "value": 4,
+              "description": "The effective drag area ramps linearly to a new level by CHANGE_TIME."
+            },
+            "IMPULSIVE": {
+              "value": 5,
+              "description": "One instantaneous velocity change."
+            },
+            "SUSTAINED_THRUST": {
+              "value": 6,
+              "description": "A constant acceleration over a finite window."
+            },
+            "DENSITY_PULSE": {
+              "value": 7,
+              "description": "The atmospheric density rises to a factor and falls back, as in a geomagnetic storm. Not part of ORBINT."
+            }
+          },
+          "x-flatbuffer-default": "OTHER"
+        },
+        "CAUSE_CLASS": {
+          "$ref": "#/definitions/oxcCauseClass",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "CONTROL": {
+              "value": 1,
+              "description": "The control: no change."
+            },
+            "ENVIRONMENT": {
+              "value": 2
+            },
+            "VEHICLE_PROPERTY": {
+              "value": 3
+            },
+            "MANEUVER_EFFECT": {
+              "value": 4
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "PARAMETER_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Quantities varied to fit it.",
+          "x-flatbuffer-type": "uint"
+        },
+        "BIC": {
+          "type": "number",
+          "description": "Chi-square of the fit arc plus PARAMETER_COUNT times ln(VALUE_COUNT).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CANDIDATE_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Candidates tried, and those the propagator refused.",
+          "x-flatbuffer-type": "uint"
+        },
+        "REFUSED_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "x-flatbuffer-type": "uint"
+        },
+        "CANDIDATE_INDEX": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "The chosen candidate's place in the explanation's own list, from 0.",
+          "x-flatbuffer-type": "uint"
+        },
+        "PARAMETERS": {
+          "$ref": "#/definitions/OXCParameters",
+          "x-flatbuffer-type": "OXCParameters"
+        },
+        "FIT": {
+          "$ref": "#/definitions/OXCArcScore",
+          "x-flatbuffer-type": "OXCArcScore"
+        },
+        "HOLDOUT": {
+          "$ref": "#/definitions/OXCArcScore",
+          "description": "Scored after the ranking was fixed; it never changes it.",
+          "x-flatbuffer-type": "OXCArcScore"
+        },
+        "NON_CLAIMS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "What this explanation does not show, in plain words.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "ROUND_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Rounds flown for this explanation, and why no more were.",
+          "x-flatbuffer-type": "uint"
+        },
+        "SEARCH_STOP": {
+          "$ref": "#/definitions/oxcSearchStop",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "NOT_REFINED": {
+              "value": 1,
+              "description": "Only the values given were tried, or it has no quantity to vary."
+            },
+            "CONVERGED": {
+              "value": 2,
+              "description": "The last round met STOP_CHI2."
+            },
+            "ROUND_LIMIT": {
+              "value": 3,
+              "description": "ROUND_LIMIT was reached first: a better candidate may remain."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        }
+      },
+      "additionalProperties": false
+    },
+    "OXCCandidate": {
+      "type": "object",
+      "description": "One candidate of one explanation, in the order it was sent to be flown.",
+      "properties": {
+        "CANDIDATE_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "EXPLANATION_ID": {
+          "type": "string",
+          "description": "Empty for a flight of the error model, which explains nothing.",
+          "x-flatbuffer-type": "string"
+        },
+        "PARAMETERS": {
+          "$ref": "#/definitions/OXCParameters",
+          "x-flatbuffer-type": "OXCParameters"
+        },
+        "FIT_CHI2": {
+          "type": "number",
+          "description": "Chi-square on the fit arc; NaN until flown.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "REFUSAL": {
+          "type": "string",
+          "description": "Why the propagator refused it; empty otherwise.",
+          "x-flatbuffer-type": "string"
+        },
+        "ROUND": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "The round it was tried in, from 1.",
+          "x-flatbuffer-type": "uint"
+        }
+      },
+      "additionalProperties": false
+    },
+    "OXCSearch": {
+      "type": "object",
+      "description": "The settings of a search over the explanations' quantities.",
+      "properties": {
+        "KIND": {
+          "$ref": "#/definitions/oxcSearchKind",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "GRID": {
+              "value": 1,
+              "description": "The values given, and no others."
+            },
+            "COARSE_TO_FINE": {
+              "value": 2,
+              "description": "The values given, then rounds of finer values around each explanation's best candidate."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "ROUND_LIMIT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Most rounds per explanation, the first included.",
+          "x-flatbuffer-type": "uint"
+        },
+        "VALUES_PER_QUANTITY": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Values of each quantity in a round after the first, the best one so far\nin their middle.",
+          "x-flatbuffer-type": "uint"
+        },
+        "SHRINK": {
+          "type": "number",
+          "description": "Width of a round over that of the round before it.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "STOP_CHI2": {
+          "type": "number",
+          "description": "An explanation's search has converged when a round lowers its chi-square\nby less than this and no candidate one step from the round's middle is\nworse than the best by this or more.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DENSITY_PULSE_MULTIPLIER_LIMIT": {
+          "type": "number",
+          "description": "Largest density factor a pulse may have at its peak; NaN when no pulse\nwas compared. Without a limit a short enough pulse flies nearly the orbit\nof any velocity change against the motion.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "OXCErrorModel": {
+      "type": "object",
+      "description": "The stated error of the predictions. The sigmas below are those of consider\nparameters: 1-sigma errors of the orbit record at the first observation,\nindependent of each other.",
+      "properties": {
+        "KIND": {
+          "$ref": "#/definitions/oxcErrorModelKind",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "INDEPENDENT": {
+              "value": 1,
+              "description": "Independent from epoch to epoch: MODEL_SIGMA_POSITION_KM and MODEL_SIGMA_VELOCITY_KM_S alone."
+            },
+            "CONSIDER_PARAMETERS": {
+              "value": 2,
+              "description": "Those two, the error of the orbit record as consider parameters, and a covariance of the rest. Consider parameters are not fitted; their uncertainty is carried into the covariance of the whole arc, so it is correlated between epochs."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "SIGMA_MEAN_MOTION": {
+          "type": "number",
+          "description": "rev/day.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SIGMA_ARGUMENT_OF_LATITUDE": {
+          "type": "number",
+          "description": "Mean argument of latitude (argument of perigee plus mean anomaly), deg.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SIGMA_ECCENTRICITY_VECTOR": {
+          "type": "number",
+          "description": "Each of the two components of the eccentricity vector, dimensionless.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SIGMA_ORBIT_PLANE": {
+          "type": "number",
+          "description": "Tilt of the orbit plane about each of two axes in it, deg.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SIGMA_DRAG": {
+          "type": "number",
+          "description": "Drag term, as a fraction of it.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "REST_COVARIANCE_LTM": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Covariance of what these leave of the predictions' error, independent\nfrom epoch to epoch: the lower triangle, row by row, over radial,\nin-track and cross-track position (km) and velocity (km/s) along the same\naxes. 21 values.",
+          "x-flatbuffer-type": "[double]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "OXCStartFit": {
+      "type": "object",
+      "description": "How well the orbit record fits the states it was made from, by the\nstatistics it carries (OCMFitStatistics of $OCM), against the errors stated\nfor this comparison: the observations' covariances, the two model sigmas and\nthe error model's rest covariance.",
+      "properties": {
+        "STATE_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "States fitted, and parameters solved for.",
+          "x-flatbuffer-type": "uint"
+        },
+        "PARAMETER_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "x-flatbuffer-type": "uint"
+        },
+        "CONVERGED": {
+          "type": "boolean",
+          "description": "The record says its fit converged.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "RMS_RADIAL_KM": {
+          "type": "number",
+          "description": "RMS of the fit's radial, in-track and cross-track position residuals, km.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "RMS_IN_TRACK_KM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "RMS_CROSS_TRACK_KM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "STATED_RADIAL_KM": {
+          "type": "number",
+          "description": "The stated 1-sigma errors along the same axes, km.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "STATED_IN_TRACK_KM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "STATED_CROSS_TRACK_KM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CHI2": {
+          "type": "number",
+          "description": "STATE_COUNT times the sum of (RMS / stated error) squared.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "UPPER_TAIL": {
+          "type": "number",
+          "description": "Probability of a chi-square at least this large when the stated errors are\nright, with 3 STATE_COUNT less PARAMETER_COUNT degrees of freedom. Under\nMINIMUM_FIT_TAIL the outcome is POOR_START_SET.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "OXCStorm": {
+      "type": "object",
+      "description": "A day with a geomagnetic storm.",
+      "properties": {
+        "DATE": {
+          "type": "string",
+          "description": "UTC day, ISO 8601.",
+          "x-flatbuffer-type": "string"
+        },
+        "KP": {
+          "type": "number",
+          "description": "Highest 3-hour Kp of the day inside the window, in thirds: 5- is 4.67.\nNaN when only the daily Ap is given.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "INTERVAL_START": {
+          "type": "string",
+          "description": "Start of the first 3-hour interval that reached it, UTC.",
+          "x-flatbuffer-type": "string"
+        },
+        "DAILY_AP": {
+          "type": "number",
+          "description": "The row's daily Ap.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "G_SCALE": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "Step of the NOAA geomagnetic storm scale, 1 (G1) to 5 (G5); 0 when only\nthe daily Ap is given.",
+          "x-flatbuffer-type": "ubyte",
+          "x-flatbuffer-default": "0"
+        }
+      },
+      "additionalProperties": false
+    },
+    "OXCSpaceWeather": {
+      "type": "object",
+      "description": "The arc's published space weather, which decides whether a burn can be\nresolved.",
+      "properties": {
+        "STATE": {
+          "$ref": "#/definitions/oxcStormState",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "NO_STORM": {
+              "value": 1,
+              "description": "Every 3-hour interval of the window is observed and below the threshold."
+            },
+            "STORM": {
+              "value": 2
+            },
+            "UNKNOWN": {
+              "value": 3,
+              "description": "No storm is seen, but part of the window is not observed, or only a daily Ap that leaves it open."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "WINDOW_START": {
+          "type": "string",
+          "description": "The window looked at, UTC: from LEAD_H before the first observation to the\nlast one, held-out ones included.",
+          "x-flatbuffer-type": "string"
+        },
+        "WINDOW_STOP": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "LEAD_H": {
+          "type": "number",
+          "description": "How long the density stays raised after a storm sets in, hours.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "STORM_KP": {
+          "type": "number",
+          "description": "The 3-hour Kp from which an interval is a storm.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "STORMS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/OXCStorm"
+          },
+          "description": "One entry per day, in time order.",
+          "x-flatbuffer-type": "[OXCStorm]"
+        },
+        "UNKNOWN_DAYS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "UTC days of the window that leave the state open.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "STATEMENT": {
+          "type": "string",
+          "description": "The finding in plain words, to show with the outcome.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "OXCEarlierArc": {
+      "type": "object",
+      "description": "How the unchanged orbit did over an earlier arc of the same object, under\nthe same stated errors: a test of those errors on the object itself.",
+      "properties": {
+        "START": {
+          "type": "string",
+          "description": "First and last observation of the earlier arc, UTC.",
+          "x-flatbuffer-type": "string"
+        },
+        "STOP": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "START_FIT_TAIL": {
+          "type": "number",
+          "description": "Upper tails of the earlier arc: its start set's own fit (NaN when unknown),\nand the unchanged orbit's fit and holdout.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "FIT_TAIL": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "HOLDOUT_TAIL": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PASSED": {
+          "type": "boolean",
+          "description": "None of the three is below MINIMUM_FIT_TAIL.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "STATEMENT": {
+          "type": "string",
+          "description": "The finding in plain words, to show with the outcome.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "OXCComparison": {
+      "type": "object",
+      "description": "The comparison of a set of explanations.",
+      "properties": {
+        "RUN_STATUS": {
+          "$ref": "#/definitions/oxcRunStatus",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "NEEDS_START_SET": {
+              "value": 1,
+              "description": "The orbit record must first be flown to the first observation: its set there is needed before the candidates can be written."
+            },
+            "NEEDS_PROPAGATION": {
+              "value": 2,
+              "description": "The candidates were written and wait for a propagator's trajectories."
+            },
+            "COMPARED": {
+              "value": 3,
+              "description": "The comparison ran."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "OUTCOME": {
+          "$ref": "#/definitions/oxcOutcome",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "No comparison was made yet."
+            },
+            "RESOLVED_WITHIN_MODEL_SET": {
+              "value": 1,
+              "description": "The best explanation fits, and beats every other one compared by at least MIN_BIC_MARGIN. It says nothing about explanations not compared."
+            },
+            "AMBIGUOUS": {
+              "value": 2,
+              "description": "The best explanation fits, but another is within MIN_BIC_MARGIN."
+            },
+            "NO_SUPPORTED_HYPOTHESIS": {
+              "value": 3,
+              "description": "The best explanation does not fit the fit arc: its upper tail is under MINIMUM_FIT_TAIL."
+            },
+            "POOR_START_SET": {
+              "value": 4,
+              "description": "The orbit record every candidate starts from fits its own data badly (START_FIT), so the scores are given but explain nothing."
+            },
+            "BURN_OR_STORM_DRAG": {
+              "value": 5,
+              "description": "A burn would be resolved, but a geomagnetic storm disturbed the arc (SPACE_WEATHER), and a burn and storm drag cannot be told apart there."
+            },
+            "BURN_SPACE_WEATHER_UNKNOWN": {
+              "value": 6,
+              "description": "A burn would be resolved, but SPACE_WEATHER does not show whether a geomagnetic storm disturbed the arc."
+            },
+            "BURN_ERRORS_TOO_SMALL": {
+              "value": 7,
+              "description": "A burn would be resolved, but over an earlier arc of the same object (EARLIER_ARC) the unchanged orbit missed by more than the stated errors allow, so they are too small to claim a burn for it."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "SELECTED_ID": {
+          "type": "string",
+          "description": "EXPLANATION_ID of the resolved explanation; empty for any other outcome.",
+          "x-flatbuffer-type": "string"
+        },
+        "FIT_MARGIN_BIC": {
+          "type": "number",
+          "description": "BIC of the second best explanation less that of the best.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MIN_BIC_MARGIN": {
+          "type": "number",
+          "description": "Smallest margin that resolves an explanation.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MINIMUM_FIT_TAIL": {
+          "type": "number",
+          "description": "Smallest upper tail of the fit arc that counts as a fit.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MODEL_SIGMA_POSITION_KM": {
+          "type": "number",
+          "description": "1-sigma error of the predictions themselves, added in quadrature to\nevery observation's covariance: each position axis (km) and each\nvelocity axis (km/s).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MODEL_SIGMA_VELOCITY_KM_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "NORAD_CAT_ID": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "x-flatbuffer-type": "uint32"
+        },
+        "OBJECT_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "OBJECT_NAME": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "DECISION_TIME": {
+          "type": "string",
+          "description": "The cutoff: observations up to it are fitted, later ones are held out.",
+          "x-flatbuffer-type": "string"
+        },
+        "FIT_START": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "FIT_STOP": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "HOLDOUT_START": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "HOLDOUT_STOP": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "REFERENCE_FRAME": {
+          "$ref": "#/definitions/RFM",
+          "description": "Frame of the states scored.",
+          "x-flatbuffer-type": "RFM"
+        },
+        "BASE_EPOCH": {
+          "type": "string",
+          "description": "Epoch of the orbit record every candidate starts from; empty when the\npredictions were supplied.",
+          "x-flatbuffer-type": "string"
+        },
+        "FIT_RANKING": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "EXPLANATION_IDs, best first, by BIC on the fit arc.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "HOLDOUT_RANKING": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "EXPLANATION_IDs, best first, by chi-square on the holdout.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "SCORES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/OXCExplanationScore"
+          },
+          "description": "In the order the explanations were given.",
+          "x-flatbuffer-type": "[OXCExplanationScore]"
+        },
+        "CANDIDATES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/OXCCandidate"
+          },
+          "x-flatbuffer-type": "[OXCCandidate]"
+        },
+        "INPUTS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/XRCArtifact"
+          },
+          "description": "The records read, each by the SHA-256 and CID of its bytes.",
+          "x-flatbuffer-type": "[XRCArtifact]"
+        },
+        "NON_CLAIMS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "What the comparison as a whole does not show, in plain words.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "ERROR_MODEL": {
+          "$ref": "#/definitions/OXCErrorModel",
+          "description": "The error model whose sigmas per axis are the two above.",
+          "x-flatbuffer-type": "OXCErrorModel"
+        },
+        "SEARCH": {
+          "$ref": "#/definitions/OXCSearch",
+          "x-flatbuffer-type": "OXCSearch"
+        },
+        "FLY_NEXT": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "CANDIDATE_IDs to fly next, in order. Empty unless RUN_STATUS is\nNEEDS_PROPAGATION. Their trajectories are returned after all earlier\nones, in the order of CANDIDATES.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "NOT_COMPARED": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "EXPLANATION_IDs the producer can compare and did not. OUTCOME says\nnothing about them. Empty when all were compared, and when the predictions\nwere supplied.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "START_FIT": {
+          "$ref": "#/definitions/OXCStartFit",
+          "description": "Absent when the orbit record carries no fit statistics: its quality is\nthen unknown.",
+          "x-flatbuffer-type": "OXCStartFit"
+        },
+        "SPACE_WEATHER": {
+          "$ref": "#/definitions/OXCSpaceWeather",
+          "description": "Absent when the predictions were supplied.",
+          "x-flatbuffer-type": "OXCSpaceWeather"
+        },
+        "EARLIER_ARC": {
+          "$ref": "#/definitions/OXCEarlierArc",
+          "description": "Absent when no earlier arc was given: the stated errors are then untested\non this object.",
+          "x-flatbuffer-type": "OXCEarlierArc"
+        }
+      },
+      "additionalProperties": false
+    },
+    "OXCArcCovariance": {
+      "type": "object",
+      "description": "Covariance of whole arcs, for observations whose errors are correlated\nbetween epochs. Each is the lower triangle, row by row, of a square matrix\nwith six rows per epoch (x, y, z, km; x, y, z rates, km/s) in time order.\nThe two arcs are independent of each other.",
+      "properties": {
+        "FIT_LTM": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "x-flatbuffer-type": "[double]"
+        },
+        "HOLDOUT_LTM": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "x-flatbuffer-type": "[double]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "OXCDraw": {
+      "type": "object",
+      "description": "One predictive draw: a prediction of the observed vector and its covariance.",
+      "properties": {
+        "WEIGHT": {
+          "type": "number",
+          "description": "Relative weight, above zero; the weights need not sum to 1.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PREDICTION": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "One value per sample.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "COVARIANCE_LTM": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Lower triangle, row by row, of the draw's covariance.",
+          "x-flatbuffer-type": "[double]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "OXCDrawRequest": {
+      "type": "object",
+      "description": "A weighted set of draws to score against one observed vector.",
+      "properties": {
+        "ARC_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "SAMPLE_IDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Unique name of each observed value.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "OBSERVED": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "x-flatbuffer-type": "[double]"
+        },
+        "PERIODS": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Period of each value that wraps, such as 360 for degrees; 0 for a value\nthat does not. Empty when none does.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "DRAWS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/OXCDraw"
+          },
+          "x-flatbuffer-type": "[OXCDraw]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "OXCDrawTerm": {
+      "type": "object",
+      "description": "The score of one draw.",
+      "properties": {
+        "WEIGHT": {
+          "type": "number",
+          "description": "Weight before the observation; the weights sum to 1.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "POSTERIOR_CONTRIBUTION": {
+          "type": "number",
+          "description": "Share of the mixture's likelihood after the observation; they sum to 1.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "MAHALANOBIS_SQ": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LOG_DETERMINANT": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LOG_LIKELIHOOD": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "RESIDUALS": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Observed less predicted, wrapped to half a period either way.",
+          "x-flatbuffer-type": "[double]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "OXCDrawScore": {
+      "type": "object",
+      "description": "A scored set of draws.",
+      "properties": {
+        "ARC_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "LOG_SCORE": {
+          "type": "number",
+          "description": "Natural log of the normalized weighted Gaussian mixture density.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PRIOR_EFFECTIVE_SAMPLE_SIZE": {
+          "type": "number",
+          "description": "Effective number of draws, before and after the observation.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "POSTERIOR_EFFECTIVE_SAMPLE_SIZE": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SAMPLE_IDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "x-flatbuffer-type": "[string]"
+        },
+        "PERIODS": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "x-flatbuffer-type": "[double]"
+        },
+        "TERMS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/OXCDrawTerm"
+          },
+          "x-flatbuffer-type": "[OXCDrawTerm]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "OXCDrawMargin": {
+      "type": "object",
+      "description": "The difference between two scores of the same observations on the same\ndraws, and its Monte Carlo standard error. It says nothing about a\nthreshold.",
+      "properties": {
+        "ARC_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "LOG_SCORE_MARGIN": {
+          "type": "number",
+          "description": "LOG_SCORE of the first less that of the second.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "STANDARD_ERROR": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DRAW_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "x-flatbuffer-type": "uint"
+        }
+      },
+      "additionalProperties": false
+    },
+    "OXC": {
+      "type": "object",
+      "description": "Orbit Explanation Comparison",
+      "properties": {
+        "COMPARISON_ID": {
+          "type": "string",
+          "description": "Identifier the producer gives the record; empty when it gives none.",
+          "x-flatbuffer-type": "string"
+        },
+        "ARC_COVARIANCE": {
+          "$ref": "#/definitions/OXCArcCovariance",
+          "x-flatbuffer-type": "OXCArcCovariance"
+        },
+        "COMPARISON": {
+          "$ref": "#/definitions/OXCComparison",
+          "x-flatbuffer-type": "OXCComparison"
+        },
+        "DRAW_REQUEST": {
+          "$ref": "#/definitions/OXCDrawRequest",
+          "x-flatbuffer-type": "OXCDrawRequest"
+        },
+        "DRAW_SCORE": {
+          "$ref": "#/definitions/OXCDrawScore",
+          "x-flatbuffer-type": "OXCDrawScore"
+        },
+        "DRAW_MARGIN": {
+          "$ref": "#/definitions/OXCDrawMargin",
+          "x-flatbuffer-type": "OXCDrawMargin"
+        }
+      },
+      "additionalProperties": false
+    },
     "PAPElement": {
       "type": "object",
       "description": "One array element and its applied complex weight.",
@@ -197598,8 +199040,11 @@
             "OGR": {
               "value": 351
             },
-            "PFT": {
+            "OXC": {
               "value": 352
+            },
+            "PFT": {
+              "value": 353
             }
           },
           "x-flatbuffer-default": "NONE"

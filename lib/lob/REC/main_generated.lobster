@@ -204,6 +204,7 @@ import OPP.main_generated
 import OPS.main_generated
 import ORD.main_generated
 import OSM.main_generated
+import OXC.main_generated
 import PAP.main_generated
 import PCE.main_generated
 import PCF.main_generated
@@ -1111,7 +1112,8 @@ enum RecordTypeExtended:
     RecordTypeExtended_ORD = 349
     RecordTypeExtended_WRS = 350
     RecordTypeExtended_OGR = 351
-    RecordTypeExtended_PFT = 352
+    RecordTypeExtended_OXC = 352
+    RecordTypeExtended_PFT = 353
 
 class Record
 

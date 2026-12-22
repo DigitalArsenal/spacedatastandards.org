@@ -113,7 +113,8 @@ const (
 	RecordTypeExtendedORD  RecordTypeExtended = 349
 	RecordTypeExtendedWRS  RecordTypeExtended = 350
 	RecordTypeExtendedOGR  RecordTypeExtended = 351
-	RecordTypeExtendedPFT  RecordTypeExtended = 352
+	RecordTypeExtendedOXC  RecordTypeExtended = 352
+	RecordTypeExtendedPFT  RecordTypeExtended = 353
 )
 
 var EnumNamesRecordTypeExtended = map[RecordTypeExtended]string{
@@ -214,6 +215,7 @@ var EnumNamesRecordTypeExtended = map[RecordTypeExtended]string{
 	RecordTypeExtendedORD:  "ORD",
 	RecordTypeExtendedWRS:  "WRS",
 	RecordTypeExtendedOGR:  "OGR",
+	RecordTypeExtendedOXC:  "OXC",
 	RecordTypeExtendedPFT:  "PFT",
 }
 
@@ -315,6 +317,7 @@ var EnumValuesRecordTypeExtended = map[string]RecordTypeExtended{
 	"ORD":  RecordTypeExtendedORD,
 	"WRS":  RecordTypeExtendedWRS,
 	"OGR":  RecordTypeExtendedOGR,
+	"OXC":  RecordTypeExtendedOXC,
 	"PFT":  RecordTypeExtendedPFT,
 }
 

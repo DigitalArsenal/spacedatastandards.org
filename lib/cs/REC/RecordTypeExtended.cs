@@ -110,5 +110,6 @@ public enum RecordTypeExtended : ushort
   ORD = 349,
   WRS = 350,
   OGR = 351,
-  PFT = 352,
+  OXC = 352,
+  PFT = 353,
 };

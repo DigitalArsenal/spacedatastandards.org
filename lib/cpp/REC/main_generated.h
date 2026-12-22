@@ -217,6 +217,7 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 #include "../OPS/main_generated.h"
 #include "../ORD/main_generated.h"
 #include "../OSM/main_generated.h"
+#include "../OXC/main_generated.h"
 #include "../PAP/main_generated.h"
 #include "../PCE/main_generated.h"
 #include "../PCF/main_generated.h"
@@ -2314,12 +2315,13 @@ enum RecordTypeExtended : uint16_t {
   RecordTypeExtended_ORD = 349,
   RecordTypeExtended_WRS = 350,
   RecordTypeExtended_OGR = 351,
-  RecordTypeExtended_PFT = 352,
+  RecordTypeExtended_OXC = 352,
+  RecordTypeExtended_PFT = 353,
   RecordTypeExtended_MIN = RecordTypeExtended_NONE,
   RecordTypeExtended_MAX = RecordTypeExtended_PFT
 };
 
-inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[98] {
+inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[99] {
   static const RecordTypeExtended values[] = {
     RecordTypeExtended_NONE,
     RecordTypeExtended_ABA,
@@ -2418,13 +2420,14 @@ inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[98] {
     RecordTypeExtended_ORD,
     RecordTypeExtended_WRS,
     RecordTypeExtended_OGR,
+    RecordTypeExtended_OXC,
     RecordTypeExtended_PFT
   };
   return values;
 }
 
 inline const char * const *EnumNamesRecordTypeExtended() {
-  static const char * const names[354] = {
+  static const char * const names[355] = {
     "NONE",
     "",
     "",
@@ -2777,6 +2780,7 @@ inline const char * const *EnumNamesRecordTypeExtended() {
     "ORD",
     "WRS",
     "OGR",
+    "OXC",
     "PFT",
     nullptr
   };

@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.377.0+1797966670392",
+  version: "1.377.0+1797972990024",
   STANDARDS: {
     ABA: {
       IDL: `// Hash: 9d633afa99738792ffe6908aa6d8bce866f664c47c1e54e00cff64d65d4073aa
@@ -25949,6 +25949,541 @@ file_identifier "$ORD";`,
         "./dist/OSM/OSM.ts.tar.gz"
       ]
     },
+    OXC: {
+      IDL: `// Hash: ab1810c50d0eb940f2b9daf0238f45b4fb909d88f2c7bde9849b427e217bf09a
+// Version: 1.375.1
+// -----------------------------------END_HEADER
+include "../RFM/main.fbs";
+include "../XRC/main.fbs";
+
+/// Orbit Explanation Comparison (OXC)
+/// Description
+/// Which physical explanation of an orbit change predicts the object's later
+/// orbit? Each explanation (nothing changed, a density error, a density ramp,
+/// a density pulse, a drag-area change, one impulse, sustained thrust, or a
+/// trajectory supplied from elsewhere) is fitted on the epochs up to a decision time only. Its
+/// forecast is then fixed and scored on the later epochs, the holdout, which
+/// never changes the ranking.
+///
+/// The ranking is by BIC on the fit arc: chi-square plus the parameter count
+/// times the natural log of the number of fitted values. The outcome is one of
+/// four: one explanation is resolved within the set compared, the best two are
+/// too close to separate, the best one does not fit, or the orbit record they
+/// all start from is itself a bad fit. No outcome states an operator's intent.
+///
+/// The same record carries the other likelihood scores of the comparison: a
+/// weighted set of predictive draws scored against one observed vector (a
+/// normalized Gaussian mixture), and the Monte Carlo error of the difference
+/// between two such scores.
+///
+/// Exactly one of ARC_COVARIANCE, COMPARISON, DRAW_REQUEST, DRAW_SCORE and
+/// DRAW_MARGIN is set. Times are UTC, ISO 8601. States are x, y, z (km) and
+/// x, y, z rates (km/s). A number that was not computed is NaN.
+///
+/// $IHE evaluates intent and $MDE carries maneuver detection evidence; an OXC
+/// carries neither. The method follows ORBINT, part of Orbital Engineering
+/// Lab by Adam Cohen (Apache-2.0),
+/// https://github.com/adamcohen8/orbital-engineering-lab.
+
+/// A physical explanation. Append new values only; never reorder or reuse
+/// existing values.
+enum oxcMechanism : ubyte {
+  /// Not one of the kinds below; EXPLANATION_ID names it.
+  OTHER,
+  /// The force model holds and nothing changed.
+  PASSIVE,
+  /// The atmospheric density is wrong by a constant factor.
+  DENSITY_ERROR,
+  /// The density ramps linearly to a new level by CHANGE_TIME.
+  DENSITY_RAMP,
+  /// The effective drag area ramps linearly to a new level by CHANGE_TIME.
+  DRAG_AREA_RAMP,
+  /// One instantaneous velocity change.
+  IMPULSIVE,
+  /// A constant acceleration over a finite window.
+  SUSTAINED_THRUST,
+  /// The atmospheric density rises to a factor and falls back, as in a
+  /// geomagnetic storm. Not part of ORBINT.
+  DENSITY_PULSE
+}
+
+/// What kind of cause a mechanism is. Append new values only.
+enum oxcCauseClass : ubyte {
+  UNSPECIFIED,
+  /// The control: no change.
+  CONTROL,
+  ENVIRONMENT,
+  VEHICLE_PROPERTY,
+  MANEUVER_EFFECT
+}
+
+/// Result of a comparison. Append new values only.
+enum oxcOutcome : ubyte {
+  /// No comparison was made yet.
+  UNSPECIFIED,
+  /// The best explanation fits, and beats every other one compared by at
+  /// least MIN_BIC_MARGIN. It says nothing about explanations not compared.
+  RESOLVED_WITHIN_MODEL_SET,
+  /// The best explanation fits, but another is within MIN_BIC_MARGIN.
+  AMBIGUOUS,
+  /// The best explanation does not fit the fit arc: its upper tail is under
+  /// MINIMUM_FIT_TAIL.
+  NO_SUPPORTED_HYPOTHESIS,
+  /// The orbit record every candidate starts from fits its own data badly
+  /// (START_FIT), so the scores are given but explain nothing.
+  POOR_START_SET,
+  /// A burn would be resolved, but a geomagnetic storm disturbed the arc
+  /// (SPACE_WEATHER), and a burn and storm drag cannot be told apart there.
+  BURN_OR_STORM_DRAG,
+  /// A burn would be resolved, but SPACE_WEATHER does not show whether a
+  /// geomagnetic storm disturbed the arc.
+  BURN_SPACE_WEATHER_UNKNOWN,
+  /// A burn would be resolved, but over an earlier arc of the same object
+  /// (EARLIER_ARC) the unchanged orbit missed by more than the stated errors
+  /// allow, so they are too small to claim a burn for it.
+  BURN_ERRORS_TOO_SMALL
+}
+
+/// Whether a geomagnetic storm disturbed an arc. Append new values only.
+enum oxcStormState : ubyte {
+  UNSPECIFIED,
+  /// Every 3-hour interval of the window is observed and below the threshold.
+  NO_STORM,
+  STORM,
+  /// No storm is seen, but part of the window is not observed, or only a daily
+  /// Ap that leaves it open.
+  UNKNOWN
+}
+
+/// Progress of a comparison. Append new values only.
+enum oxcRunStatus : ubyte {
+  UNSPECIFIED,
+  /// The orbit record must first be flown to the first observation: its set
+  /// there is needed before the candidates can be written.
+  NEEDS_START_SET,
+  /// The candidates were written and wait for a propagator's trajectories.
+  NEEDS_PROPAGATION,
+  /// The comparison ran.
+  COMPARED
+}
+
+/// Direction of a velocity change or an acceleration, in the orbit's own axes
+/// at that time (U, V, W of $MNV). Append new values only.
+enum oxcAxis : ubyte {
+  UNSPECIFIED,
+  /// U: along the radius.
+  RADIAL,
+  /// V: across the radius in the orbit plane, along the motion.
+  IN_TRACK,
+  /// W: along the orbit normal.
+  CROSS_TRACK
+}
+
+/// How the values of each explanation's quantities are chosen. Append new
+/// values only.
+enum oxcSearchKind : ubyte {
+  UNSPECIFIED,
+  /// The values given, and no others.
+  GRID,
+  /// The values given, then rounds of finer values around each explanation's
+  /// best candidate.
+  COARSE_TO_FINE
+}
+
+/// Why the search of one explanation ended. Append new values only.
+enum oxcSearchStop : ubyte {
+  UNSPECIFIED,
+  /// Only the values given were tried, or it has no quantity to vary.
+  NOT_REFINED,
+  /// The last round met STOP_CHI2.
+  CONVERGED,
+  /// ROUND_LIMIT was reached first: a better candidate may remain.
+  ROUND_LIMIT
+}
+
+/// How the predictions' own error is modeled. Append new values only.
+enum oxcErrorModelKind : ubyte {
+  UNSPECIFIED,
+  /// Independent from epoch to epoch: MODEL_SIGMA_POSITION_KM and
+  /// MODEL_SIGMA_VELOCITY_KM_S alone.
+  INDEPENDENT,
+  /// Those two, the error of the orbit record as consider parameters, and a
+  /// covariance of the rest. Consider parameters are not fitted; their
+  /// uncertainty is carried into the covariance of the whole arc, so it is
+  /// correlated between epochs.
+  CONSIDER_PARAMETERS
+}
+
+/// The parameters of one candidate. Only those of its mechanism are set.
+table OXCParameters {
+  /// Factor on the atmospheric density, dimensionless; of a pulse, at its
+  /// peak.
+  DENSITY_MULTIPLIER: double = nan;
+  /// Factor on the effective drag area, dimensionless.
+  AREA_MULTIPLIER: double = nan;
+  /// End of the ramp from factor 1 at the first observation; the factor holds
+  /// after it.
+  CHANGE_TIME: string;
+  /// Direction of DELTA_V_M_S or ACCELERATION_M_S2.
+  THRUST_AXIS: oxcAxis = UNSPECIFIED;
+  /// Signed velocity change, m/s.
+  DELTA_V_M_S: double = nan;
+  /// Time of the velocity change.
+  EVENT_TIME: string;
+  /// Signed acceleration, m/s**2.
+  ACCELERATION_M_S2: double = nan;
+  /// Start and end of the thrust window.
+  THRUST_START: string;
+  THRUST_STOP: string;
+  /// Time of a density pulse's peak.
+  PEAK_TIME: string;
+  /// Length of a density pulse, s: from its onset until a quarter of the
+  /// peak's change is left. NaN for a pulse without end, a constant factor.
+  PULSE_LENGTH_S: double = nan;
+}
+
+/// One prediction scored against one arc.
+table OXCArcScore {
+  EPOCH_COUNT: uint;
+  /// Scalar values scored, six per epoch.
+  VALUE_COUNT: uint;
+  /// Chi-square of the residuals under the arc's covariance.
+  CHI2: double = nan;
+  /// Probability of a chi-square at least this large when the prediction is
+  /// right, with VALUE_COUNT degrees of freedom.
+  UPPER_TAIL: double = nan;
+  /// Root mean square over the arc's x, y, z residuals, km.
+  RMS_POSITION_KM: double = nan;
+  /// Root mean square over the arc's x, y, z rate residuals, km/s.
+  RMS_VELOCITY_KM_S: double = nan;
+  /// Lowercase hex SHA-256 of the predicted states as little-endian doubles,
+  /// six per epoch in time order.
+  PREDICTION_SHA256: string;
+}
+
+/// One explanation, at its best candidate on the fit arc.
+table OXCExplanationScore {
+  /// Name used in the rankings, unique in the record, e.g. "impulsive".
+  EXPLANATION_ID: string;
+  MECHANISM: oxcMechanism = OTHER;
+  CAUSE_CLASS: oxcCauseClass = UNSPECIFIED;
+  /// Quantities varied to fit it.
+  PARAMETER_COUNT: uint;
+  /// Chi-square of the fit arc plus PARAMETER_COUNT times ln(VALUE_COUNT).
+  BIC: double = nan;
+  /// Candidates tried, and those the propagator refused.
+  CANDIDATE_COUNT: uint;
+  REFUSED_COUNT: uint;
+  /// The chosen candidate's place in the explanation's own list, from 0.
+  CANDIDATE_INDEX: uint;
+  PARAMETERS: OXCParameters;
+  FIT: OXCArcScore;
+  /// Scored after the ranking was fixed; it never changes it.
+  HOLDOUT: OXCArcScore;
+  /// What this explanation does not show, in plain words.
+  NON_CLAIMS: [string];
+  /// Rounds flown for this explanation, and why no more were.
+  ROUND_COUNT: uint;
+  SEARCH_STOP: oxcSearchStop = UNSPECIFIED;
+}
+
+/// One candidate of one explanation, in the order it was sent to be flown.
+table OXCCandidate {
+  CANDIDATE_ID: string;
+  /// Empty for a flight of the error model, which explains nothing.
+  EXPLANATION_ID: string;
+  PARAMETERS: OXCParameters;
+  /// Chi-square on the fit arc; NaN until flown.
+  FIT_CHI2: double = nan;
+  /// Why the propagator refused it; empty otherwise.
+  REFUSAL: string;
+  /// The round it was tried in, from 1.
+  ROUND: uint;
+}
+
+/// The settings of a search over the explanations' quantities.
+table OXCSearch {
+  KIND: oxcSearchKind = UNSPECIFIED;
+  /// Most rounds per explanation, the first included.
+  ROUND_LIMIT: uint;
+  /// Values of each quantity in a round after the first, the best one so far
+  /// in their middle.
+  VALUES_PER_QUANTITY: uint;
+  /// Width of a round over that of the round before it.
+  SHRINK: double = nan;
+  /// An explanation's search has converged when a round lowers its chi-square
+  /// by less than this and no candidate one step from the round's middle is
+  /// worse than the best by this or more.
+  STOP_CHI2: double = nan;
+  /// Largest density factor a pulse may have at its peak; NaN when no pulse
+  /// was compared. Without a limit a short enough pulse flies nearly the orbit
+  /// of any velocity change against the motion.
+  DENSITY_PULSE_MULTIPLIER_LIMIT: double = nan;
+}
+
+/// The stated error of the predictions. The sigmas below are those of consider
+/// parameters: 1-sigma errors of the orbit record at the first observation,
+/// independent of each other.
+table OXCErrorModel {
+  KIND: oxcErrorModelKind = UNSPECIFIED;
+  /// rev/day.
+  SIGMA_MEAN_MOTION: double = nan;
+  /// Mean argument of latitude (argument of perigee plus mean anomaly), deg.
+  SIGMA_ARGUMENT_OF_LATITUDE: double = nan;
+  /// Each of the two components of the eccentricity vector, dimensionless.
+  SIGMA_ECCENTRICITY_VECTOR: double = nan;
+  /// Tilt of the orbit plane about each of two axes in it, deg.
+  SIGMA_ORBIT_PLANE: double = nan;
+  /// Drag term, as a fraction of it.
+  SIGMA_DRAG: double = nan;
+  /// Covariance of what these leave of the predictions' error, independent
+  /// from epoch to epoch: the lower triangle, row by row, over radial,
+  /// in-track and cross-track position (km) and velocity (km/s) along the same
+  /// axes. 21 values.
+  REST_COVARIANCE_LTM: [double];
+}
+
+/// How well the orbit record fits the states it was made from, by the
+/// statistics it carries (OCMFitStatistics of $OCM), against the errors stated
+/// for this comparison: the observations' covariances, the two model sigmas and
+/// the error model's rest covariance.
+table OXCStartFit {
+  /// States fitted, and parameters solved for.
+  STATE_COUNT: uint;
+  PARAMETER_COUNT: uint;
+  /// The record says its fit converged.
+  CONVERGED: bool = false;
+  /// RMS of the fit's radial, in-track and cross-track position residuals, km.
+  RMS_RADIAL_KM: double = nan;
+  RMS_IN_TRACK_KM: double = nan;
+  RMS_CROSS_TRACK_KM: double = nan;
+  /// The stated 1-sigma errors along the same axes, km.
+  STATED_RADIAL_KM: double = nan;
+  STATED_IN_TRACK_KM: double = nan;
+  STATED_CROSS_TRACK_KM: double = nan;
+  /// STATE_COUNT times the sum of (RMS / stated error) squared.
+  CHI2: double = nan;
+  /// Probability of a chi-square at least this large when the stated errors are
+  /// right, with 3 STATE_COUNT less PARAMETER_COUNT degrees of freedom. Under
+  /// MINIMUM_FIT_TAIL the outcome is POOR_START_SET.
+  UPPER_TAIL: double = nan;
+}
+
+/// A day with a geomagnetic storm.
+table OXCStorm {
+  /// UTC day, ISO 8601.
+  DATE: string;
+  /// Highest 3-hour Kp of the day inside the window, in thirds: 5- is 4.67.
+  /// NaN when only the daily Ap is given.
+  KP: double = nan;
+  /// Start of the first 3-hour interval that reached it, UTC.
+  INTERVAL_START: string;
+  /// The row's daily Ap.
+  DAILY_AP: double = nan;
+  /// Step of the NOAA geomagnetic storm scale, 1 (G1) to 5 (G5); 0 when only
+  /// the daily Ap is given.
+  G_SCALE: ubyte = 0;
+}
+
+/// The arc's published space weather, which decides whether a burn can be
+/// resolved.
+table OXCSpaceWeather {
+  STATE: oxcStormState = UNSPECIFIED;
+  /// The window looked at, UTC: from LEAD_H before the first observation to the
+  /// last one, held-out ones included.
+  WINDOW_START: string;
+  WINDOW_STOP: string;
+  /// How long the density stays raised after a storm sets in, hours.
+  LEAD_H: double = nan;
+  /// The 3-hour Kp from which an interval is a storm.
+  STORM_KP: double = nan;
+  /// One entry per day, in time order.
+  STORMS: [OXCStorm];
+  /// UTC days of the window that leave the state open.
+  UNKNOWN_DAYS: [string];
+  /// The finding in plain words, to show with the outcome.
+  STATEMENT: string;
+}
+
+/// How the unchanged orbit did over an earlier arc of the same object, under
+/// the same stated errors: a test of those errors on the object itself.
+table OXCEarlierArc {
+  /// First and last observation of the earlier arc, UTC.
+  START: string;
+  STOP: string;
+  /// Upper tails of the earlier arc: its start set's own fit (NaN when unknown),
+  /// and the unchanged orbit's fit and holdout.
+  START_FIT_TAIL: double = nan;
+  FIT_TAIL: double = nan;
+  HOLDOUT_TAIL: double = nan;
+  /// None of the three is below MINIMUM_FIT_TAIL.
+  PASSED: bool = false;
+  /// The finding in plain words, to show with the outcome.
+  STATEMENT: string;
+}
+
+/// The comparison of a set of explanations.
+table OXCComparison {
+  RUN_STATUS: oxcRunStatus = UNSPECIFIED;
+  OUTCOME: oxcOutcome = UNSPECIFIED;
+  /// EXPLANATION_ID of the resolved explanation; empty for any other outcome.
+  SELECTED_ID: string;
+  /// BIC of the second best explanation less that of the best.
+  FIT_MARGIN_BIC: double = nan;
+  /// Smallest margin that resolves an explanation.
+  MIN_BIC_MARGIN: double = nan;
+  /// Smallest upper tail of the fit arc that counts as a fit.
+  MINIMUM_FIT_TAIL: double = nan;
+  /// 1-sigma error of the predictions themselves, added in quadrature to
+  /// every observation's covariance: each position axis (km) and each
+  /// velocity axis (km/s).
+  MODEL_SIGMA_POSITION_KM: double = nan;
+  MODEL_SIGMA_VELOCITY_KM_S: double = nan;
+  NORAD_CAT_ID: uint32;
+  OBJECT_ID: string;
+  OBJECT_NAME: string;
+  /// The cutoff: observations up to it are fitted, later ones are held out.
+  DECISION_TIME: string;
+  FIT_START: string;
+  FIT_STOP: string;
+  HOLDOUT_START: string;
+  HOLDOUT_STOP: string;
+  /// Frame of the states scored.
+  REFERENCE_FRAME: RFM;
+  /// Epoch of the orbit record every candidate starts from; empty when the
+  /// predictions were supplied.
+  BASE_EPOCH: string;
+  /// EXPLANATION_IDs, best first, by BIC on the fit arc.
+  FIT_RANKING: [string];
+  /// EXPLANATION_IDs, best first, by chi-square on the holdout.
+  HOLDOUT_RANKING: [string];
+  /// In the order the explanations were given.
+  SCORES: [OXCExplanationScore];
+  CANDIDATES: [OXCCandidate];
+  /// The records read, each by the SHA-256 and CID of its bytes.
+  INPUTS: [XRCArtifact];
+  /// What the comparison as a whole does not show, in plain words.
+  NON_CLAIMS: [string];
+  /// The error model whose sigmas per axis are the two above.
+  ERROR_MODEL: OXCErrorModel;
+  SEARCH: OXCSearch;
+  /// CANDIDATE_IDs to fly next, in order. Empty unless RUN_STATUS is
+  /// NEEDS_PROPAGATION. Their trajectories are returned after all earlier
+  /// ones, in the order of CANDIDATES.
+  FLY_NEXT: [string];
+  /// EXPLANATION_IDs the producer can compare and did not. OUTCOME says
+  /// nothing about them. Empty when all were compared, and when the predictions
+  /// were supplied.
+  NOT_COMPARED: [string];
+  /// Absent when the orbit record carries no fit statistics: its quality is
+  /// then unknown.
+  START_FIT: OXCStartFit;
+  /// Absent when the predictions were supplied.
+  SPACE_WEATHER: OXCSpaceWeather;
+  /// Absent when no earlier arc was given: the stated errors are then untested
+  /// on this object.
+  EARLIER_ARC: OXCEarlierArc;
+}
+
+/// Covariance of whole arcs, for observations whose errors are correlated
+/// between epochs. Each is the lower triangle, row by row, of a square matrix
+/// with six rows per epoch (x, y, z, km; x, y, z rates, km/s) in time order.
+/// The two arcs are independent of each other.
+table OXCArcCovariance {
+  FIT_LTM: [double];
+  HOLDOUT_LTM: [double];
+}
+
+/// One predictive draw: a prediction of the observed vector and its covariance.
+table OXCDraw {
+  /// Relative weight, above zero; the weights need not sum to 1.
+  WEIGHT: double = nan;
+  /// One value per sample.
+  PREDICTION: [double];
+  /// Lower triangle, row by row, of the draw's covariance.
+  COVARIANCE_LTM: [double];
+}
+
+/// A weighted set of draws to score against one observed vector.
+table OXCDrawRequest {
+  ARC_ID: string;
+  /// Unique name of each observed value.
+  SAMPLE_IDS: [string];
+  OBSERVED: [double];
+  /// Period of each value that wraps, such as 360 for degrees; 0 for a value
+  /// that does not. Empty when none does.
+  PERIODS: [double];
+  DRAWS: [OXCDraw];
+}
+
+/// The score of one draw.
+table OXCDrawTerm {
+  /// Weight before the observation; the weights sum to 1.
+  WEIGHT: double = nan;
+  /// Share of the mixture's likelihood after the observation; they sum to 1.
+  POSTERIOR_CONTRIBUTION: double = nan;
+  MAHALANOBIS_SQ: double = nan;
+  LOG_DETERMINANT: double = nan;
+  LOG_LIKELIHOOD: double = nan;
+  /// Observed less predicted, wrapped to half a period either way.
+  RESIDUALS: [double];
+}
+
+/// A scored set of draws.
+table OXCDrawScore {
+  ARC_ID: string;
+  /// Natural log of the normalized weighted Gaussian mixture density.
+  LOG_SCORE: double = nan;
+  /// Effective number of draws, before and after the observation.
+  PRIOR_EFFECTIVE_SAMPLE_SIZE: double = nan;
+  POSTERIOR_EFFECTIVE_SAMPLE_SIZE: double = nan;
+  SAMPLE_IDS: [string];
+  PERIODS: [double];
+  TERMS: [OXCDrawTerm];
+}
+
+/// The difference between two scores of the same observations on the same
+/// draws, and its Monte Carlo standard error. It says nothing about a
+/// threshold.
+table OXCDrawMargin {
+  ARC_ID: string;
+  /// LOG_SCORE of the first less that of the second.
+  LOG_SCORE_MARGIN: double = nan;
+  STANDARD_ERROR: double = nan;
+  DRAW_COUNT: uint;
+}
+
+/// Orbit Explanation Comparison
+table OXC {
+  /// Identifier the producer gives the record; empty when it gives none.
+  COMPARISON_ID: string;
+  ARC_COVARIANCE: OXCArcCovariance;
+  COMPARISON: OXCComparison;
+  DRAW_REQUEST: OXCDrawRequest;
+  DRAW_SCORE: OXCDrawScore;
+  DRAW_MARGIN: OXCDrawMargin;
+}
+
+root_type OXC;
+file_identifier "$OXC";`,
+      files: [
+        "./dist/OXC/OXC.cpp.tar.gz",
+        "./dist/OXC/OXC.cs.tar.gz",
+        "./dist/OXC/OXC.dart.tar.gz",
+        "./dist/OXC/OXC.fbjson.tar.gz",
+        "./dist/OXC/OXC.go.tar.gz",
+        "./dist/OXC/OXC.java.tar.gz",
+        "./dist/OXC/OXC.js.tar.gz",
+        "./dist/OXC/OXC.json.tar.gz",
+        "./dist/OXC/OXC.kt.tar.gz",
+        "./dist/OXC/OXC.lob.tar.gz",
+        "./dist/OXC/OXC.php.tar.gz",
+        "./dist/OXC/OXC.py.tar.gz",
+        "./dist/OXC/OXC.rs.tar.gz",
+        "./dist/OXC/OXC.sw.tar.gz",
+        "./dist/OXC/OXC.ts.tar.gz"
+      ]
+    },
     PAP: {
       IDL: `// Hash: 310b4ec8936d803ae5c68cb5a7eb1f362cfb23f5077dce9e5ccb775fbb816543
 // Version: 1.193.2
@@ -30149,8 +30684,8 @@ file_identifier "$RDO";`,
       ]
     },
     REC: {
-      IDL: `// Hash: f326b2c268e84b31457f9484a2ca21de2a85993998d295d6aab14eee342dbd5a
-// Version: 1.44.118
+      IDL: `// Hash: c072047bbdde18e618b64bee0be4939ba65401a5acf7112ded5028e4bebfb6b7
+// Version: 1.44.119
 // -----------------------------------END_HEADER
 include "../ABA/main.fbs";
 include "../ACH/main.fbs";
@@ -30356,6 +30891,7 @@ include "../OPP/main.fbs";
 include "../OPS/main.fbs";
 include "../ORD/main.fbs";
 include "../OSM/main.fbs";
+include "../OXC/main.fbs";
 include "../PAP/main.fbs";
 include "../PCE/main.fbs";
 include "../PCF/main.fbs";
@@ -30693,7 +31229,8 @@ enum RecordTypeExtended : ushort {
   ORD = 349,
   WRS = 350,
   OGR = 351,
-  PFT = 352
+  OXC = 352,
+  PFT = 353
 }  // Wide record types
 
 /// Individual record wrapper for any standard type.
@@ -225174,6 +225711,1567 @@ turned into a number.`
       },
       $ref: "#/definitions/OSM"
     },
+    OXC: {
+      $schema: "https://json-schema.org/draft/2019-09/schema",
+      definitions: {
+        CelestialFrame: {
+          type: "string",
+          enum: [
+            "GCRF",
+            "ICRF",
+            "J2000",
+            "J2000A",
+            "EME2000",
+            "TEMEOFDATE",
+            "GTOD",
+            "CIRS",
+            "MOD_EARTH",
+            "MOD_CB",
+            "MOD_MOON",
+            "TOD_EARTH",
+            "TOD_CB",
+            "TOD_MOON",
+            "TOE_EARTH",
+            "TOE_CB",
+            "TOE_MOON",
+            "ITRF2000",
+            "ITRF93",
+            "ITRF97",
+            "EFG",
+            "FIXED_CB",
+            "FIXED_EARTH",
+            "WGS84",
+            "DTRFYYYY",
+            "ALIGN_EARTH",
+            "ALIGN_CB",
+            "B1950"
+          ]
+        },
+        SpacecraftFrame: {
+          type: "string",
+          enum: [
+            "ACC_i",
+            "ACTUATOR_i",
+            "AST_i",
+            "CSS_i",
+            "DSS_i",
+            "ESA_i",
+            "GYRO_FRAME_i",
+            "IMU_FRAME_i",
+            "INSTRUMENT_i",
+            "MTA_i",
+            "RW_i",
+            "SA_i",
+            "SC_BODY_i",
+            "SENSOR_i",
+            "STARTRACKER_i",
+            "TAM_i"
+          ]
+        },
+        OrbitFrame: {
+          type: "string",
+          enum: [
+            "EQW_INERTIAL",
+            "LVLH_INERTIAL",
+            "LVLH_ROTATING",
+            "NSW_INERTIAL",
+            "NSW_ROTATING",
+            "NTW_INERTIAL",
+            "NTW_ROTATING",
+            "PQW_INERTIAL",
+            "RSW_INERTIAL",
+            "RSW_ROTATING",
+            "SEZ_INERTIAL",
+            "SEZ_ROTATING",
+            "TNW_INERTIAL",
+            "TNW_ROTATING",
+            "VNC_INERTIAL",
+            "VNC_ROTATING"
+          ]
+        },
+        CustomFrame: {
+          type: "string",
+          enum: [
+            "ECEF",
+            "TEME",
+            "TEMEOFEPOCH",
+            "ENU",
+            "NED",
+            "NEU",
+            "RIC",
+            "RTN",
+            "TVN",
+            "VVLH",
+            "QSW",
+            "LTP",
+            "LVLH",
+            "PNE",
+            "BRF",
+            "RSW",
+            "TNW",
+            "UVW"
+          ]
+        },
+        rfmAxisType: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "MEAN_EQUATOR_EQUINOX_J2000",
+            "MEAN_ECLIPTIC_EQUINOX_J2000",
+            "ICRF",
+            "TRUE_EQUATOR_MEAN_EQUINOX_OF_DATE",
+            "MEAN_OF_DATE_EQUATOR",
+            "MEAN_OF_DATE_ECLIPTIC",
+            "TRUE_OF_DATE_EQUATOR",
+            "TRUE_OF_DATE_ECLIPTIC",
+            "MEAN_OF_EPOCH_EQUATOR",
+            "MEAN_OF_EPOCH_ECLIPTIC",
+            "TRUE_OF_EPOCH_EQUATOR",
+            "TRUE_OF_EPOCH_ECLIPTIC",
+            "BODY_FIXED",
+            "BODY_INERTIAL",
+            "OBJECT_REFERENCED",
+            "LOCAL_ALIGNED_CONSTRAINED",
+            "BODY_EQUATOR",
+            "SOLAR_ECLIPTIC_MAGNETOSPHERIC",
+            "SOLAR_MAGNETOSPHERIC",
+            "TOPOCENTRIC",
+            "BODY_SPIN_SUN",
+            "EPHEMERIS_KERNEL_DEFINED",
+            "MEAN_OF_DATE_EQUATOR_FK5",
+            "TRUE_OF_DATE_EQUATOR_FK5",
+            "TRUE_OF_DATE_EQUATOR_IERS1996",
+            "TRUE_OF_DATE_EQUATOR_IERS2003",
+            "TOPOCENTRIC_EAST_NORTH_UP",
+            "TOPOCENTRIC_NORTH_EAST_DOWN",
+            "TOPOCENTRIC_SOUTH_EAST_ZENITH",
+            "ORBITAL_VELOCITY_NORMAL_CONORMAL",
+            "ORBITAL_RADIAL_TRANSVERSE_NORMAL",
+            "ORBITAL_LOCAL_VERTICAL_LOCAL_HORIZONTAL",
+            "GALACTIC"
+          ]
+        },
+        rfmOriginKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CELESTIAL_BODY",
+            "BARYCENTRE",
+            "LIBRATION_POINT",
+            "SPACE_OBJECT",
+            "GROUND_SITE",
+            "GALACTIC_CENTER"
+          ]
+        },
+        rfmLibrationPoint: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "L1",
+            "L2",
+            "L3",
+            "L4",
+            "L5"
+          ]
+        },
+        rfmVectorSpecification: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RADIAL",
+            "ANTI_RADIAL",
+            "VELOCITY",
+            "ANTI_VELOCITY",
+            "ORBIT_NORMAL",
+            "ANTI_ORBIT_NORMAL"
+          ]
+        },
+        RFMUnion: {
+          type: "string",
+          enum: [
+            "NONE",
+            "CelestialFrameWrapper",
+            "SpacecraftFrameWrapper",
+            "OrbitFrameWrapper",
+            "CustomFrameWrapper",
+            "RFMCoordinateSystemWrapper"
+          ]
+        },
+        xrcStepKind: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "API",
+            "TOOL",
+            "MODULE",
+            "MODEL",
+            "SOLVER",
+            "DECISION"
+          ]
+        },
+        xrcBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OBSERVED",
+            "PLANNED",
+            "DERIVED",
+            "HYPOTHETICAL"
+          ]
+        },
+        xrcStatus: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "SUCCEEDED",
+            "FAILED",
+            "REFUSED",
+            "CANCELED",
+            "SUPERSEDED"
+          ]
+        },
+        oxcMechanism: {
+          type: "string",
+          enum: [
+            "OTHER",
+            "PASSIVE",
+            "DENSITY_ERROR",
+            "DENSITY_RAMP",
+            "DRAG_AREA_RAMP",
+            "IMPULSIVE",
+            "SUSTAINED_THRUST",
+            "DENSITY_PULSE"
+          ]
+        },
+        oxcCauseClass: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CONTROL",
+            "ENVIRONMENT",
+            "VEHICLE_PROPERTY",
+            "MANEUVER_EFFECT"
+          ]
+        },
+        oxcOutcome: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RESOLVED_WITHIN_MODEL_SET",
+            "AMBIGUOUS",
+            "NO_SUPPORTED_HYPOTHESIS",
+            "POOR_START_SET",
+            "BURN_OR_STORM_DRAG",
+            "BURN_SPACE_WEATHER_UNKNOWN",
+            "BURN_ERRORS_TOO_SMALL"
+          ]
+        },
+        oxcStormState: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NO_STORM",
+            "STORM",
+            "UNKNOWN"
+          ]
+        },
+        oxcRunStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NEEDS_START_SET",
+            "NEEDS_PROPAGATION",
+            "COMPARED"
+          ]
+        },
+        oxcAxis: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RADIAL",
+            "IN_TRACK",
+            "CROSS_TRACK"
+          ]
+        },
+        oxcSearchKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "GRID",
+            "COARSE_TO_FINE"
+          ]
+        },
+        oxcSearchStop: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NOT_REFINED",
+            "CONVERGED",
+            "ROUND_LIMIT"
+          ]
+        },
+        oxcErrorModelKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "INDEPENDENT",
+            "CONSIDER_PARAMETERS"
+          ]
+        },
+        RFMOrigin: {
+          type: "object",
+          description: "The point a coordinate system is centred on. Body and barycentre\nidentifiers are integer ephemeris body codes; text NAME is descriptive\nonly and is never the machine key.",
+          properties: {
+            KIND: {
+              $ref: "#/definitions/rfmOriginKind"
+            },
+            CELESTIAL_BODY_ID: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Ephemeris body code when KIND is CELESTIAL_BODY."
+            },
+            BARYCENTRE_ID: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Ephemeris body code of the barycentre when KIND is BARYCENTRE."
+            },
+            LIBRATION_POINT: {
+              $ref: "#/definitions/rfmLibrationPoint",
+              description: "Which libration point, when KIND is LIBRATION_POINT."
+            },
+            LIBRATION_PRIMARY_ID: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Ephemeris body code of the libration system primary."
+            },
+            LIBRATION_SECONDARY_ID: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Ephemeris body code of the libration system secondary."
+            },
+            OBJECT_ID: {
+              type: "string",
+              description: "Identifier of the space object when KIND is SPACE_OBJECT."
+            },
+            SITE_ID: {
+              type: "string",
+              description: "Identifier of the surface site when KIND is GROUND_SITE."
+            },
+            SITE_BODY_ID: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Ephemeris body code of the body the site sits on."
+            },
+            SITE_LATITUDE: {
+              type: "number",
+              description: "Geodetic latitude of the site, degrees, positive north."
+            },
+            SITE_LONGITUDE: {
+              type: "number",
+              description: "Geodetic longitude of the site, degrees, positive east."
+            },
+            SITE_ALTITUDE: {
+              type: "number",
+              description: "Height of the site above the reference ellipsoid, metres."
+            },
+            NAME: {
+              type: "string",
+              description: "Human-readable label. Descriptive only."
+            }
+          },
+          additionalProperties: false
+        },
+        RFMObjectReferencedAxes: {
+          type: "object",
+          description: "Axes built from the relative geometry of two objects. Exactly two of the\nthree axis assignments are independent; the third completes the triad.",
+          properties: {
+            PRIMARY_OBJECT_ID: {
+              type: "string"
+            },
+            SECONDARY_OBJECT_ID: {
+              type: "string"
+            },
+            X_AXIS: {
+              $ref: "#/definitions/rfmVectorSpecification"
+            },
+            Y_AXIS: {
+              $ref: "#/definitions/rfmVectorSpecification"
+            },
+            Z_AXIS: {
+              $ref: "#/definitions/rfmVectorSpecification"
+            }
+          },
+          additionalProperties: false
+        },
+        RFMLocalAlignedConstrainedAxes: {
+          type: "object",
+          description: "Axes built by aligning one vector with a reference direction and using a\nsecond vector as a constraint. Vectors are 3-element, expressed in the\ncoordinate system named by REFERENCE_COORDINATE_SYSTEM_NAME.",
+          properties: {
+            REFERENCE_OBJECT_ID: {
+              type: "string"
+            },
+            REFERENCE_COORDINATE_SYSTEM_NAME: {
+              type: "string"
+            },
+            ALIGNMENT_VECTOR: {
+              type: "array",
+              items: {
+                type: "number"
+              }
+            },
+            ALIGNMENT_REFERENCE_VECTOR: {
+              type: "array",
+              items: {
+                type: "number"
+              }
+            },
+            CONSTRAINT_VECTOR: {
+              type: "array",
+              items: {
+                type: "number"
+              }
+            },
+            CONSTRAINT_REFERENCE_VECTOR: {
+              type: "array",
+              items: {
+                type: "number"
+              }
+            }
+          },
+          additionalProperties: false
+        },
+        RFMCoordinateSystem: {
+          type: "object",
+          description: "A fully specified coordinate system: an axis set, an origin, and the epoch\nand time system the axis set is evaluated at. This is the unit a frames\nconsumer needs; the pre-existing RFMUnion members name an axis convention\nalone and cannot express an origin.",
+          properties: {
+            NAME: {
+              type: "string",
+              description: "Stable name for this coordinate system within the producing data set."
+            },
+            AXIS_TYPE: {
+              $ref: "#/definitions/rfmAxisType",
+              description: "Orientation rule."
+            },
+            ORIGIN: {
+              $ref: "#/definitions/RFMOrigin",
+              description: "Centre of the system."
+            },
+            AXIS_REFERENCE_BODY_ID: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Ephemeris body code whose equator/rotation defines the axes, for the\nbody-referenced axis types. Independent of ORIGIN."
+            },
+            EPOCH: {
+              type: "string",
+              description: "Reference epoch the axis set is evaluated at, ISO 8601. Required for the\nof-date and of-epoch axis types; ignored by the inertial ones."
+            },
+            EPOCH_TIME_SYSTEM: {
+              type: "string",
+              description: 'Time system the EPOCH is expressed in, named by the $TIM timingStandard\nmember name (for example "UTC", "TAI", "TT", "TDB", "A1").'
+            },
+            OBJECT_REFERENCED_AXES: {
+              $ref: "#/definitions/RFMObjectReferencedAxes",
+              description: "Extra parameters for OBJECT_REFERENCED axes."
+            },
+            LOCAL_ALIGNED_CONSTRAINED_AXES: {
+              $ref: "#/definitions/RFMLocalAlignedConstrainedAxes",
+              description: "Extra parameters for LOCAL_ALIGNED_CONSTRAINED axes."
+            },
+            KERNEL_FRAME_NAME: {
+              type: "string",
+              description: "Kernel-declared frame name for EPHEMERIS_KERNEL_DEFINED axes."
+            },
+            KERNEL_FRAME_ID: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Kernel-declared numeric frame id for EPHEMERIS_KERNEL_DEFINED axes."
+            },
+            EOP_DATA_SET_CID: {
+              type: "string",
+              description: "Content identifier of the Earth-orientation data set used to realise\nthis system, when the axis chain requires one. Recorded so that two\nconsumers can prove they used the same table rather than assume it."
+            },
+            GALCEN_RA_DEG: {
+              type: "number",
+              description: "ICRS right ascension of the Galactic center, degrees. NaN means absent.\nSgr A*: 17h45m40.0409s (Reid & Brunthaler 2004, ApJ 616, 872)."
+            },
+            GALCEN_DEC_DEG: {
+              type: "number",
+              description: "ICRS declination of the Galactic center, degrees. NaN means absent.\nSgr A*: -29d00m28.118s (Reid & Brunthaler 2004, ApJ 616, 872)."
+            },
+            GALCEN_DISTANCE_PC: {
+              type: "number",
+              description: "Sun-to-Galactic-center distance R0, parsecs. NaN means absent.\nExample: 8178 pc (GRAVITY Collaboration 2019, A&A 625, L10)."
+            },
+            Z_SUN_PC: {
+              type: "number",
+              description: "Solar height above the Galactic midplane, parsecs, positive north.\nNaN means absent; example: 20.8 pc (Bennett & Bovy 2019, MNRAS 482, 1417)."
+            },
+            ROLL_DEG: {
+              type: "number",
+              description: "Roll angle in degrees in the Astropy Galactocentric convention.\nNaN means absent, not zero. With GALACTIC axes, the five explicit scalar\nparameters define a derived Galactocentric orientation: X points from\nthe Sun toward the center's projection in the midplane, Y follows\nGalactic rotation, and Z completes a right-handed triad toward Galactic\nnorth. This parameterized orientation is independent of ORIGIN; with\nGALACTIC_CENTER the Sun lies at X=-sqrt(R0^2-Z_SUN_PC^2), Y=0, Z=Z_SUN_PC.\nAll five scalars must be finite for a spatial Galactocentric transform,\nwith R0 > 0 and abs(Z_SUN_PC) <= R0; none has an assumed default."
+            },
+            V_SUN_KMS: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Total solar velocity [v_X,v_Y,v_Z] in km/s in the resulting Galactocentric\naxes, including circular motion (not just peculiar U,V,W). Exactly three\ncomponents when present; omit the vector when unknown, or use NaN for\nan unknown component. A velocity transform requires all three finite.\nSchonrich, Binney & Dehnen (2010), MNRAS 403, 1829, constrain peculiar\nmotion; Reid & Brunthaler (2020), ApJ 892, 39, constrain Sgr A* motion.\nPublishers must state their adopted total velocity; no default is implied."
+            }
+          },
+          additionalProperties: false
+        },
+        CelestialFrameWrapper: {
+          type: "object",
+          properties: {
+            frame: {
+              $ref: "#/definitions/CelestialFrame"
+            }
+          },
+          additionalProperties: false
+        },
+        SpacecraftFrameWrapper: {
+          type: "object",
+          properties: {
+            frame: {
+              $ref: "#/definitions/SpacecraftFrame"
+            }
+          },
+          additionalProperties: false
+        },
+        OrbitFrameWrapper: {
+          type: "object",
+          properties: {
+            frame: {
+              $ref: "#/definitions/OrbitFrame"
+            }
+          },
+          additionalProperties: false
+        },
+        CustomFrameWrapper: {
+          type: "object",
+          properties: {
+            frame: {
+              $ref: "#/definitions/CustomFrame"
+            }
+          },
+          additionalProperties: false
+        },
+        RFMCoordinateSystemWrapper: {
+          type: "object",
+          properties: {
+            COORDINATE_SYSTEM: {
+              $ref: "#/definitions/RFMCoordinateSystem"
+            }
+          },
+          additionalProperties: false
+        },
+        RFM: {
+          type: "object",
+          description: "Reference Frame Message",
+          properties: {
+            REFERENCE_FRAME_type: {
+              $ref: "#/definitions/RFMUnion"
+            },
+            REFERENCE_FRAME: {
+              anyOf: [
+                {
+                  $ref: "#/definitions/CelestialFrameWrapper"
+                },
+                {
+                  $ref: "#/definitions/SpacecraftFrameWrapper"
+                },
+                {
+                  $ref: "#/definitions/OrbitFrameWrapper"
+                },
+                {
+                  $ref: "#/definitions/CustomFrameWrapper"
+                },
+                {
+                  $ref: "#/definitions/RFMCoordinateSystemWrapper"
+                }
+              ]
+            },
+            INDEX: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647
+            },
+            NAME: {
+              type: "string"
+            }
+          },
+          additionalProperties: false
+        },
+        XRCArtifact: {
+          type: "object",
+          description: "One input, output, configuration or piece of decision evidence. For\nSDS records name the standard and use the exact root FlatBuffer with\nfile identifier, excluding the stream length. A stream contributes one\nreference per record in wire order. For other artifacts use the exact\npayload bytes and their media type. Leave unavailable fields empty.",
+          properties: {
+            PORT_ID: {
+              type: "string",
+              description: "Port or role on this step, such as the $PIV frame's port identifier."
+            },
+            STANDARD: {
+              type: "string",
+              description: "Three-letter SDS code without the dollar sign."
+            },
+            CID: {
+              type: "string",
+              description: "CIDv1 raw SHA-256 of the referenced bytes."
+            },
+            MEDIA_TYPE: {
+              type: "string",
+              description: "Media type of the referenced bytes, when known."
+            },
+            SHA256: {
+              type: "string",
+              description: "Lowercase hexadecimal SHA-256 of the same bytes as CID."
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Public source location actually used. Omit private or signed URLs."
+            },
+            AVAILABLE_AT: {
+              type: "string",
+              description: "First time the bytes were available to this run, RFC 3339 UTC.\nThe epoch modeled by the data belongs to the referenced record."
+            },
+            BASIS: {
+              $ref: "#/definitions/xrcBasis",
+              description: "How the referenced information was obtained."
+            },
+            PUBLICATION_CID: {
+              type: "string",
+              description: "CID of the signed $DPM covering the publication, when known."
+            },
+            PROVENANCE_CID: {
+              type: "string",
+              description: "CID of the $PVN describing the source lineage, when known."
+            },
+            SOURCE_STEP_ID: {
+              type: "string",
+              description: "For a reused result, STEP_ID of the step that produced these bytes\nin this run. Match against the producer's outputs by content identity."
+            }
+          },
+          additionalProperties: false
+        },
+        XRCStep: {
+          type: "object",
+          description: "One action in a run. The recorder retains the actual method, invocation\nand results separately from any plans. Parentage denotes a calling\nrelationship. Data dependencies are explicit on the artifact references.",
+          properties: {
+            STEP_ID: {
+              type: "string",
+              description: "Unique within the enclosing RUN_ID."
+            },
+            PARENT_STEP_ID: {
+              type: "string",
+              description: "Calling step in this run. Empty for a top-level action."
+            },
+            SUPERSEDES_STEP_ID: {
+              type: "string",
+              description: "Earlier step in this run which this attempt replaces."
+            },
+            ACTOR_ID: {
+              type: "string",
+              description: "Public identifier of the actor making the call, when known."
+            },
+            KIND: {
+              $ref: "#/definitions/xrcStepKind",
+              description: "Which kind of operation was attempted."
+            },
+            METHOD_ID: {
+              type: "string",
+              description: "Actual operation identifier, such as $PIVRequest.METHOD_ID."
+            },
+            IMPLEMENTATION_ID: {
+              type: "string",
+              description: "Module, model, solver or service identifier as resolved at execution."
+            },
+            IMPLEMENTATION_VERSION: {
+              type: "string",
+              description: "Version or revision of the implementation that handled the call."
+            },
+            IMPLEMENTATION_CID: {
+              type: "string",
+              description: "Published artifact CID using the publisher's codec, when available."
+            },
+            IMPLEMENTATION_SHA256: {
+              type: "string",
+              description: "Lowercase hexadecimal SHA-256 of the exact published artifact."
+            },
+            CODE_SHA256: {
+              type: "string",
+              description: "Lowercase hexadecimal SHA-256 of the executable bytes actually run.\nThey can differ from the artifact that carries a publication trailer."
+            },
+            TRACE_ID: {
+              type: "string",
+              description: "Invocation correlation ID. Use decimal digits for $PIV.TRACE_ID."
+            },
+            BASIS: {
+              $ref: "#/definitions/xrcBasis",
+              description: "Evidence for the occurrence of the step."
+            },
+            STATUS: {
+              $ref: "#/definitions/xrcStatus",
+              description: "Reported disposition of this attempt."
+            },
+            HAS_STATUS_CODE: {
+              type: "boolean",
+              description: "True when an integer status code was reported, including zero."
+            },
+            STATUS_CODE: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Method-specific code such as HTTP status or $PIVResponse.STATUS_CODE."
+            },
+            FAILURE_CODE: {
+              type: "string",
+              description: "Stable public failure or refusal code. Omit private diagnostics."
+            },
+            STARTED_AT: {
+              type: "string",
+              description: "Start of this attempt, RFC 3339 UTC."
+            },
+            ENDED_AT: {
+              type: "string",
+              description: "End of this attempt, RFC 3339 UTC."
+            },
+            DURATION_MS: {
+              type: "number",
+              description: "Measured elapsed milliseconds. -1 means unavailable."
+            },
+            INPUTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "Inputs actually supplied, or intended inputs on a planned step."
+            },
+            OUTPUTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "Results of this attempt, including any partial outputs."
+            },
+            CONFIGURATION: {
+              $ref: "#/definitions/XRCArtifact",
+              description: "Configuration in effect for this step, such as a $PCF record."
+            },
+            SELECTION_BASIS: {
+              type: "string",
+              description: "Concise public selection criterion or stated reason for the decision."
+            },
+            EVIDENCE: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "Evidence available when that selection was made."
+            }
+          },
+          required: [
+            "STEP_ID"
+          ],
+          additionalProperties: false
+        },
+        XRC: {
+          type: "object",
+          description: "One run of one task. The scenario is identified by stable ID so the\nenclosing $SCN can link to these bytes without a circular content hash.",
+          properties: {
+            SCENARIO_ID: {
+              type: "string",
+              description: "SCENARIO_ID of the referring $SCN, if there is one."
+            },
+            TASK_ID: {
+              type: "string",
+              description: "Stable across separate attempts to perform the same task."
+            },
+            RUN_ID: {
+              type: "string",
+              description: "Unique identifier for this run of TASK_ID."
+            },
+            STEPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCStep"
+              },
+              description: "Steps in recording order. Concurrent calls may overlap."
+            }
+          },
+          required: [
+            "TASK_ID",
+            "RUN_ID",
+            "STEPS"
+          ],
+          additionalProperties: false
+        },
+        OXCParameters: {
+          type: "object",
+          description: "The parameters of one candidate. Only those of its mechanism are set.",
+          properties: {
+            DENSITY_MULTIPLIER: {
+              type: "number",
+              description: "Factor on the atmospheric density, dimensionless; of a pulse, at its\npeak."
+            },
+            AREA_MULTIPLIER: {
+              type: "number",
+              description: "Factor on the effective drag area, dimensionless."
+            },
+            CHANGE_TIME: {
+              type: "string",
+              description: "End of the ramp from factor 1 at the first observation; the factor holds\nafter it."
+            },
+            THRUST_AXIS: {
+              $ref: "#/definitions/oxcAxis",
+              description: "Direction of DELTA_V_M_S or ACCELERATION_M_S2."
+            },
+            DELTA_V_M_S: {
+              type: "number",
+              description: "Signed velocity change, m/s."
+            },
+            EVENT_TIME: {
+              type: "string",
+              description: "Time of the velocity change."
+            },
+            ACCELERATION_M_S2: {
+              type: "number",
+              description: "Signed acceleration, m/s**2."
+            },
+            THRUST_START: {
+              type: "string",
+              description: "Start and end of the thrust window."
+            },
+            THRUST_STOP: {
+              type: "string"
+            },
+            PEAK_TIME: {
+              type: "string",
+              description: "Time of a density pulse's peak."
+            },
+            PULSE_LENGTH_S: {
+              type: "number",
+              description: "Length of a density pulse, s: from its onset until a quarter of the\npeak's change is left. NaN for a pulse without end, a constant factor."
+            }
+          },
+          additionalProperties: false
+        },
+        OXCArcScore: {
+          type: "object",
+          description: "One prediction scored against one arc.",
+          properties: {
+            EPOCH_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295
+            },
+            VALUE_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Scalar values scored, six per epoch."
+            },
+            CHI2: {
+              type: "number",
+              description: "Chi-square of the residuals under the arc's covariance."
+            },
+            UPPER_TAIL: {
+              type: "number",
+              description: "Probability of a chi-square at least this large when the prediction is\nright, with VALUE_COUNT degrees of freedom."
+            },
+            RMS_POSITION_KM: {
+              type: "number",
+              description: "Root mean square over the arc's x, y, z residuals, km."
+            },
+            RMS_VELOCITY_KM_S: {
+              type: "number",
+              description: "Root mean square over the arc's x, y, z rate residuals, km/s."
+            },
+            PREDICTION_SHA256: {
+              type: "string",
+              description: "Lowercase hex SHA-256 of the predicted states as little-endian doubles,\nsix per epoch in time order."
+            }
+          },
+          additionalProperties: false
+        },
+        OXCExplanationScore: {
+          type: "object",
+          description: "One explanation, at its best candidate on the fit arc.",
+          properties: {
+            EXPLANATION_ID: {
+              type: "string",
+              description: 'Name used in the rankings, unique in the record, e.g. "impulsive".'
+            },
+            MECHANISM: {
+              $ref: "#/definitions/oxcMechanism"
+            },
+            CAUSE_CLASS: {
+              $ref: "#/definitions/oxcCauseClass"
+            },
+            PARAMETER_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Quantities varied to fit it."
+            },
+            BIC: {
+              type: "number",
+              description: "Chi-square of the fit arc plus PARAMETER_COUNT times ln(VALUE_COUNT)."
+            },
+            CANDIDATE_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Candidates tried, and those the propagator refused."
+            },
+            REFUSED_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295
+            },
+            CANDIDATE_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "The chosen candidate's place in the explanation's own list, from 0."
+            },
+            PARAMETERS: {
+              $ref: "#/definitions/OXCParameters"
+            },
+            FIT: {
+              $ref: "#/definitions/OXCArcScore"
+            },
+            HOLDOUT: {
+              $ref: "#/definitions/OXCArcScore",
+              description: "Scored after the ranking was fixed; it never changes it."
+            },
+            NON_CLAIMS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "What this explanation does not show, in plain words."
+            },
+            ROUND_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Rounds flown for this explanation, and why no more were."
+            },
+            SEARCH_STOP: {
+              $ref: "#/definitions/oxcSearchStop"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCCandidate: {
+          type: "object",
+          description: "One candidate of one explanation, in the order it was sent to be flown.",
+          properties: {
+            CANDIDATE_ID: {
+              type: "string"
+            },
+            EXPLANATION_ID: {
+              type: "string",
+              description: "Empty for a flight of the error model, which explains nothing."
+            },
+            PARAMETERS: {
+              $ref: "#/definitions/OXCParameters"
+            },
+            FIT_CHI2: {
+              type: "number",
+              description: "Chi-square on the fit arc; NaN until flown."
+            },
+            REFUSAL: {
+              type: "string",
+              description: "Why the propagator refused it; empty otherwise."
+            },
+            ROUND: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "The round it was tried in, from 1."
+            }
+          },
+          additionalProperties: false
+        },
+        OXCSearch: {
+          type: "object",
+          description: "The settings of a search over the explanations' quantities.",
+          properties: {
+            KIND: {
+              $ref: "#/definitions/oxcSearchKind"
+            },
+            ROUND_LIMIT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Most rounds per explanation, the first included."
+            },
+            VALUES_PER_QUANTITY: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Values of each quantity in a round after the first, the best one so far\nin their middle."
+            },
+            SHRINK: {
+              type: "number",
+              description: "Width of a round over that of the round before it."
+            },
+            STOP_CHI2: {
+              type: "number",
+              description: "An explanation's search has converged when a round lowers its chi-square\nby less than this and no candidate one step from the round's middle is\nworse than the best by this or more."
+            },
+            DENSITY_PULSE_MULTIPLIER_LIMIT: {
+              type: "number",
+              description: "Largest density factor a pulse may have at its peak; NaN when no pulse\nwas compared. Without a limit a short enough pulse flies nearly the orbit\nof any velocity change against the motion."
+            }
+          },
+          additionalProperties: false
+        },
+        OXCErrorModel: {
+          type: "object",
+          description: "The stated error of the predictions. The sigmas below are those of consider\nparameters: 1-sigma errors of the orbit record at the first observation,\nindependent of each other.",
+          properties: {
+            KIND: {
+              $ref: "#/definitions/oxcErrorModelKind"
+            },
+            SIGMA_MEAN_MOTION: {
+              type: "number",
+              description: "rev/day."
+            },
+            SIGMA_ARGUMENT_OF_LATITUDE: {
+              type: "number",
+              description: "Mean argument of latitude (argument of perigee plus mean anomaly), deg."
+            },
+            SIGMA_ECCENTRICITY_VECTOR: {
+              type: "number",
+              description: "Each of the two components of the eccentricity vector, dimensionless."
+            },
+            SIGMA_ORBIT_PLANE: {
+              type: "number",
+              description: "Tilt of the orbit plane about each of two axes in it, deg."
+            },
+            SIGMA_DRAG: {
+              type: "number",
+              description: "Drag term, as a fraction of it."
+            },
+            REST_COVARIANCE_LTM: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Covariance of what these leave of the predictions' error, independent\nfrom epoch to epoch: the lower triangle, row by row, over radial,\nin-track and cross-track position (km) and velocity (km/s) along the same\naxes. 21 values."
+            }
+          },
+          additionalProperties: false
+        },
+        OXCStartFit: {
+          type: "object",
+          description: "How well the orbit record fits the states it was made from, by the\nstatistics it carries (OCMFitStatistics of $OCM), against the errors stated\nfor this comparison: the observations' covariances, the two model sigmas and\nthe error model's rest covariance.",
+          properties: {
+            STATE_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "States fitted, and parameters solved for."
+            },
+            PARAMETER_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295
+            },
+            CONVERGED: {
+              type: "boolean",
+              description: "The record says its fit converged."
+            },
+            RMS_RADIAL_KM: {
+              type: "number",
+              description: "RMS of the fit's radial, in-track and cross-track position residuals, km."
+            },
+            RMS_IN_TRACK_KM: {
+              type: "number"
+            },
+            RMS_CROSS_TRACK_KM: {
+              type: "number"
+            },
+            STATED_RADIAL_KM: {
+              type: "number",
+              description: "The stated 1-sigma errors along the same axes, km."
+            },
+            STATED_IN_TRACK_KM: {
+              type: "number"
+            },
+            STATED_CROSS_TRACK_KM: {
+              type: "number"
+            },
+            CHI2: {
+              type: "number",
+              description: "STATE_COUNT times the sum of (RMS / stated error) squared."
+            },
+            UPPER_TAIL: {
+              type: "number",
+              description: "Probability of a chi-square at least this large when the stated errors are\nright, with 3 STATE_COUNT less PARAMETER_COUNT degrees of freedom. Under\nMINIMUM_FIT_TAIL the outcome is POOR_START_SET."
+            }
+          },
+          additionalProperties: false
+        },
+        OXCStorm: {
+          type: "object",
+          description: "A day with a geomagnetic storm.",
+          properties: {
+            DATE: {
+              type: "string",
+              description: "UTC day, ISO 8601."
+            },
+            KP: {
+              type: "number",
+              description: "Highest 3-hour Kp of the day inside the window, in thirds: 5- is 4.67.\nNaN when only the daily Ap is given."
+            },
+            INTERVAL_START: {
+              type: "string",
+              description: "Start of the first 3-hour interval that reached it, UTC."
+            },
+            DAILY_AP: {
+              type: "number",
+              description: "The row's daily Ap."
+            },
+            G_SCALE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Step of the NOAA geomagnetic storm scale, 1 (G1) to 5 (G5); 0 when only\nthe daily Ap is given."
+            }
+          },
+          additionalProperties: false
+        },
+        OXCSpaceWeather: {
+          type: "object",
+          description: "The arc's published space weather, which decides whether a burn can be\nresolved.",
+          properties: {
+            STATE: {
+              $ref: "#/definitions/oxcStormState"
+            },
+            WINDOW_START: {
+              type: "string",
+              description: "The window looked at, UTC: from LEAD_H before the first observation to the\nlast one, held-out ones included."
+            },
+            WINDOW_STOP: {
+              type: "string"
+            },
+            LEAD_H: {
+              type: "number",
+              description: "How long the density stays raised after a storm sets in, hours."
+            },
+            STORM_KP: {
+              type: "number",
+              description: "The 3-hour Kp from which an interval is a storm."
+            },
+            STORMS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/OXCStorm"
+              },
+              description: "One entry per day, in time order."
+            },
+            UNKNOWN_DAYS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "UTC days of the window that leave the state open."
+            },
+            STATEMENT: {
+              type: "string",
+              description: "The finding in plain words, to show with the outcome."
+            }
+          },
+          additionalProperties: false
+        },
+        OXCEarlierArc: {
+          type: "object",
+          description: "How the unchanged orbit did over an earlier arc of the same object, under\nthe same stated errors: a test of those errors on the object itself.",
+          properties: {
+            START: {
+              type: "string",
+              description: "First and last observation of the earlier arc, UTC."
+            },
+            STOP: {
+              type: "string"
+            },
+            START_FIT_TAIL: {
+              type: "number",
+              description: "Upper tails of the earlier arc: its start set's own fit (NaN when unknown),\nand the unchanged orbit's fit and holdout."
+            },
+            FIT_TAIL: {
+              type: "number"
+            },
+            HOLDOUT_TAIL: {
+              type: "number"
+            },
+            PASSED: {
+              type: "boolean",
+              description: "None of the three is below MINIMUM_FIT_TAIL."
+            },
+            STATEMENT: {
+              type: "string",
+              description: "The finding in plain words, to show with the outcome."
+            }
+          },
+          additionalProperties: false
+        },
+        OXCComparison: {
+          type: "object",
+          description: "The comparison of a set of explanations.",
+          properties: {
+            RUN_STATUS: {
+              $ref: "#/definitions/oxcRunStatus"
+            },
+            OUTCOME: {
+              $ref: "#/definitions/oxcOutcome"
+            },
+            SELECTED_ID: {
+              type: "string",
+              description: "EXPLANATION_ID of the resolved explanation; empty for any other outcome."
+            },
+            FIT_MARGIN_BIC: {
+              type: "number",
+              description: "BIC of the second best explanation less that of the best."
+            },
+            MIN_BIC_MARGIN: {
+              type: "number",
+              description: "Smallest margin that resolves an explanation."
+            },
+            MINIMUM_FIT_TAIL: {
+              type: "number",
+              description: "Smallest upper tail of the fit arc that counts as a fit."
+            },
+            MODEL_SIGMA_POSITION_KM: {
+              type: "number",
+              description: "1-sigma error of the predictions themselves, added in quadrature to\nevery observation's covariance: each position axis (km) and each\nvelocity axis (km/s)."
+            },
+            MODEL_SIGMA_VELOCITY_KM_S: {
+              type: "number"
+            },
+            NORAD_CAT_ID: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295
+            },
+            OBJECT_ID: {
+              type: "string"
+            },
+            OBJECT_NAME: {
+              type: "string"
+            },
+            DECISION_TIME: {
+              type: "string",
+              description: "The cutoff: observations up to it are fitted, later ones are held out."
+            },
+            FIT_START: {
+              type: "string"
+            },
+            FIT_STOP: {
+              type: "string"
+            },
+            HOLDOUT_START: {
+              type: "string"
+            },
+            HOLDOUT_STOP: {
+              type: "string"
+            },
+            REFERENCE_FRAME: {
+              $ref: "#/definitions/RFM",
+              description: "Frame of the states scored."
+            },
+            BASE_EPOCH: {
+              type: "string",
+              description: "Epoch of the orbit record every candidate starts from; empty when the\npredictions were supplied."
+            },
+            FIT_RANKING: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "EXPLANATION_IDs, best first, by BIC on the fit arc."
+            },
+            HOLDOUT_RANKING: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "EXPLANATION_IDs, best first, by chi-square on the holdout."
+            },
+            SCORES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/OXCExplanationScore"
+              },
+              description: "In the order the explanations were given."
+            },
+            CANDIDATES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/OXCCandidate"
+              }
+            },
+            INPUTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "The records read, each by the SHA-256 and CID of its bytes."
+            },
+            NON_CLAIMS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "What the comparison as a whole does not show, in plain words."
+            },
+            ERROR_MODEL: {
+              $ref: "#/definitions/OXCErrorModel",
+              description: "The error model whose sigmas per axis are the two above."
+            },
+            SEARCH: {
+              $ref: "#/definitions/OXCSearch"
+            },
+            FLY_NEXT: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "CANDIDATE_IDs to fly next, in order. Empty unless RUN_STATUS is\nNEEDS_PROPAGATION. Their trajectories are returned after all earlier\nones, in the order of CANDIDATES."
+            },
+            NOT_COMPARED: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "EXPLANATION_IDs the producer can compare and did not. OUTCOME says\nnothing about them. Empty when all were compared, and when the predictions\nwere supplied."
+            },
+            START_FIT: {
+              $ref: "#/definitions/OXCStartFit",
+              description: "Absent when the orbit record carries no fit statistics: its quality is\nthen unknown."
+            },
+            SPACE_WEATHER: {
+              $ref: "#/definitions/OXCSpaceWeather",
+              description: "Absent when the predictions were supplied."
+            },
+            EARLIER_ARC: {
+              $ref: "#/definitions/OXCEarlierArc",
+              description: "Absent when no earlier arc was given: the stated errors are then untested\non this object."
+            }
+          },
+          additionalProperties: false
+        },
+        OXCArcCovariance: {
+          type: "object",
+          description: "Covariance of whole arcs, for observations whose errors are correlated\nbetween epochs. Each is the lower triangle, row by row, of a square matrix\nwith six rows per epoch (x, y, z, km; x, y, z rates, km/s) in time order.\nThe two arcs are independent of each other.",
+          properties: {
+            FIT_LTM: {
+              type: "array",
+              items: {
+                type: "number"
+              }
+            },
+            HOLDOUT_LTM: {
+              type: "array",
+              items: {
+                type: "number"
+              }
+            }
+          },
+          additionalProperties: false
+        },
+        OXCDraw: {
+          type: "object",
+          description: "One predictive draw: a prediction of the observed vector and its covariance.",
+          properties: {
+            WEIGHT: {
+              type: "number",
+              description: "Relative weight, above zero; the weights need not sum to 1."
+            },
+            PREDICTION: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "One value per sample."
+            },
+            COVARIANCE_LTM: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Lower triangle, row by row, of the draw's covariance."
+            }
+          },
+          additionalProperties: false
+        },
+        OXCDrawRequest: {
+          type: "object",
+          description: "A weighted set of draws to score against one observed vector.",
+          properties: {
+            ARC_ID: {
+              type: "string"
+            },
+            SAMPLE_IDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "Unique name of each observed value."
+            },
+            OBSERVED: {
+              type: "array",
+              items: {
+                type: "number"
+              }
+            },
+            PERIODS: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Period of each value that wraps, such as 360 for degrees; 0 for a value\nthat does not. Empty when none does."
+            },
+            DRAWS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/OXCDraw"
+              }
+            }
+          },
+          additionalProperties: false
+        },
+        OXCDrawTerm: {
+          type: "object",
+          description: "The score of one draw.",
+          properties: {
+            WEIGHT: {
+              type: "number",
+              description: "Weight before the observation; the weights sum to 1."
+            },
+            POSTERIOR_CONTRIBUTION: {
+              type: "number",
+              description: "Share of the mixture's likelihood after the observation; they sum to 1."
+            },
+            MAHALANOBIS_SQ: {
+              type: "number"
+            },
+            LOG_DETERMINANT: {
+              type: "number"
+            },
+            LOG_LIKELIHOOD: {
+              type: "number"
+            },
+            RESIDUALS: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Observed less predicted, wrapped to half a period either way."
+            }
+          },
+          additionalProperties: false
+        },
+        OXCDrawScore: {
+          type: "object",
+          description: "A scored set of draws.",
+          properties: {
+            ARC_ID: {
+              type: "string"
+            },
+            LOG_SCORE: {
+              type: "number",
+              description: "Natural log of the normalized weighted Gaussian mixture density."
+            },
+            PRIOR_EFFECTIVE_SAMPLE_SIZE: {
+              type: "number",
+              description: "Effective number of draws, before and after the observation."
+            },
+            POSTERIOR_EFFECTIVE_SAMPLE_SIZE: {
+              type: "number"
+            },
+            SAMPLE_IDS: {
+              type: "array",
+              items: {
+                type: "string"
+              }
+            },
+            PERIODS: {
+              type: "array",
+              items: {
+                type: "number"
+              }
+            },
+            TERMS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/OXCDrawTerm"
+              }
+            }
+          },
+          additionalProperties: false
+        },
+        OXCDrawMargin: {
+          type: "object",
+          description: "The difference between two scores of the same observations on the same\ndraws, and its Monte Carlo standard error. It says nothing about a\nthreshold.",
+          properties: {
+            ARC_ID: {
+              type: "string"
+            },
+            LOG_SCORE_MARGIN: {
+              type: "number",
+              description: "LOG_SCORE of the first less that of the second."
+            },
+            STANDARD_ERROR: {
+              type: "number"
+            },
+            DRAW_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295
+            }
+          },
+          additionalProperties: false
+        },
+        OXC: {
+          type: "object",
+          description: "Orbit Explanation Comparison",
+          properties: {
+            COMPARISON_ID: {
+              type: "string",
+              description: "Identifier the producer gives the record; empty when it gives none."
+            },
+            ARC_COVARIANCE: {
+              $ref: "#/definitions/OXCArcCovariance"
+            },
+            COMPARISON: {
+              $ref: "#/definitions/OXCComparison"
+            },
+            DRAW_REQUEST: {
+              $ref: "#/definitions/OXCDrawRequest"
+            },
+            DRAW_SCORE: {
+              $ref: "#/definitions/OXCDrawScore"
+            },
+            DRAW_MARGIN: {
+              $ref: "#/definitions/OXCDrawMargin"
+            }
+          },
+          additionalProperties: false
+        }
+      },
+      $ref: "#/definitions/OXC"
+    },
     PAP: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
       definitions: {
@@ -264539,6 +266637,94 @@ empty = the provider's native frame.`
             "DISPLAY_STYLE"
           ]
         },
+        oxcMechanism: {
+          type: "string",
+          enum: [
+            "OTHER",
+            "PASSIVE",
+            "DENSITY_ERROR",
+            "DENSITY_RAMP",
+            "DRAG_AREA_RAMP",
+            "IMPULSIVE",
+            "SUSTAINED_THRUST",
+            "DENSITY_PULSE"
+          ]
+        },
+        oxcCauseClass: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CONTROL",
+            "ENVIRONMENT",
+            "VEHICLE_PROPERTY",
+            "MANEUVER_EFFECT"
+          ]
+        },
+        oxcOutcome: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RESOLVED_WITHIN_MODEL_SET",
+            "AMBIGUOUS",
+            "NO_SUPPORTED_HYPOTHESIS",
+            "POOR_START_SET",
+            "BURN_OR_STORM_DRAG",
+            "BURN_SPACE_WEATHER_UNKNOWN",
+            "BURN_ERRORS_TOO_SMALL"
+          ]
+        },
+        oxcStormState: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NO_STORM",
+            "STORM",
+            "UNKNOWN"
+          ]
+        },
+        oxcRunStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NEEDS_START_SET",
+            "NEEDS_PROPAGATION",
+            "COMPARED"
+          ]
+        },
+        oxcAxis: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RADIAL",
+            "IN_TRACK",
+            "CROSS_TRACK"
+          ]
+        },
+        oxcSearchKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "GRID",
+            "COARSE_TO_FINE"
+          ]
+        },
+        oxcSearchStop: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NOT_REFINED",
+            "CONVERGED",
+            "ROUND_LIMIT"
+          ]
+        },
+        oxcErrorModelKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "INDEPENDENT",
+            "CONSIDER_PARAMETERS"
+          ]
+        },
         papArrayGeometry: {
           type: "string",
           enum: [
@@ -268699,6 +270885,7 @@ empty = the provider's native frame.`
             "ORD",
             "WRS",
             "OGR",
+            "OXC",
             "PFT"
           ]
         },
@@ -332304,6 +334491,763 @@ turned into a number.`
               minimum: -2147483648,
               maximum: 2147483647,
               description: "Duration of the observation pass in seconds"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCParameters: {
+          type: "object",
+          description: "The parameters of one candidate. Only those of its mechanism are set.",
+          properties: {
+            DENSITY_MULTIPLIER: {
+              type: "number",
+              description: "Factor on the atmospheric density, dimensionless; of a pulse, at its\npeak."
+            },
+            AREA_MULTIPLIER: {
+              type: "number",
+              description: "Factor on the effective drag area, dimensionless."
+            },
+            CHANGE_TIME: {
+              type: "string",
+              description: "End of the ramp from factor 1 at the first observation; the factor holds\nafter it."
+            },
+            THRUST_AXIS: {
+              $ref: "#/definitions/oxcAxis",
+              description: "Direction of DELTA_V_M_S or ACCELERATION_M_S2."
+            },
+            DELTA_V_M_S: {
+              type: "number",
+              description: "Signed velocity change, m/s."
+            },
+            EVENT_TIME: {
+              type: "string",
+              description: "Time of the velocity change."
+            },
+            ACCELERATION_M_S2: {
+              type: "number",
+              description: "Signed acceleration, m/s**2."
+            },
+            THRUST_START: {
+              type: "string",
+              description: "Start and end of the thrust window."
+            },
+            THRUST_STOP: {
+              type: "string"
+            },
+            PEAK_TIME: {
+              type: "string",
+              description: "Time of a density pulse's peak."
+            },
+            PULSE_LENGTH_S: {
+              type: "number",
+              description: "Length of a density pulse, s: from its onset until a quarter of the\npeak's change is left. NaN for a pulse without end, a constant factor."
+            }
+          },
+          additionalProperties: false
+        },
+        OXCArcScore: {
+          type: "object",
+          description: "One prediction scored against one arc.",
+          properties: {
+            EPOCH_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295
+            },
+            VALUE_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Scalar values scored, six per epoch."
+            },
+            CHI2: {
+              type: "number",
+              description: "Chi-square of the residuals under the arc's covariance."
+            },
+            UPPER_TAIL: {
+              type: "number",
+              description: "Probability of a chi-square at least this large when the prediction is\nright, with VALUE_COUNT degrees of freedom."
+            },
+            RMS_POSITION_KM: {
+              type: "number",
+              description: "Root mean square over the arc's x, y, z residuals, km."
+            },
+            RMS_VELOCITY_KM_S: {
+              type: "number",
+              description: "Root mean square over the arc's x, y, z rate residuals, km/s."
+            },
+            PREDICTION_SHA256: {
+              type: "string",
+              description: "Lowercase hex SHA-256 of the predicted states as little-endian doubles,\nsix per epoch in time order."
+            }
+          },
+          additionalProperties: false
+        },
+        OXCExplanationScore: {
+          type: "object",
+          description: "One explanation, at its best candidate on the fit arc.",
+          properties: {
+            EXPLANATION_ID: {
+              type: "string",
+              description: 'Name used in the rankings, unique in the record, e.g. "impulsive".'
+            },
+            MECHANISM: {
+              $ref: "#/definitions/oxcMechanism"
+            },
+            CAUSE_CLASS: {
+              $ref: "#/definitions/oxcCauseClass"
+            },
+            PARAMETER_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Quantities varied to fit it."
+            },
+            BIC: {
+              type: "number",
+              description: "Chi-square of the fit arc plus PARAMETER_COUNT times ln(VALUE_COUNT)."
+            },
+            CANDIDATE_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Candidates tried, and those the propagator refused."
+            },
+            REFUSED_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295
+            },
+            CANDIDATE_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "The chosen candidate's place in the explanation's own list, from 0."
+            },
+            PARAMETERS: {
+              $ref: "#/definitions/OXCParameters"
+            },
+            FIT: {
+              $ref: "#/definitions/OXCArcScore"
+            },
+            HOLDOUT: {
+              $ref: "#/definitions/OXCArcScore",
+              description: "Scored after the ranking was fixed; it never changes it."
+            },
+            NON_CLAIMS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "What this explanation does not show, in plain words."
+            },
+            ROUND_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Rounds flown for this explanation, and why no more were."
+            },
+            SEARCH_STOP: {
+              $ref: "#/definitions/oxcSearchStop"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCCandidate: {
+          type: "object",
+          description: "One candidate of one explanation, in the order it was sent to be flown.",
+          properties: {
+            CANDIDATE_ID: {
+              type: "string"
+            },
+            EXPLANATION_ID: {
+              type: "string",
+              description: "Empty for a flight of the error model, which explains nothing."
+            },
+            PARAMETERS: {
+              $ref: "#/definitions/OXCParameters"
+            },
+            FIT_CHI2: {
+              type: "number",
+              description: "Chi-square on the fit arc; NaN until flown."
+            },
+            REFUSAL: {
+              type: "string",
+              description: "Why the propagator refused it; empty otherwise."
+            },
+            ROUND: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "The round it was tried in, from 1."
+            }
+          },
+          additionalProperties: false
+        },
+        OXCSearch: {
+          type: "object",
+          description: "The settings of a search over the explanations' quantities.",
+          properties: {
+            KIND: {
+              $ref: "#/definitions/oxcSearchKind"
+            },
+            ROUND_LIMIT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Most rounds per explanation, the first included."
+            },
+            VALUES_PER_QUANTITY: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Values of each quantity in a round after the first, the best one so far\nin their middle."
+            },
+            SHRINK: {
+              type: "number",
+              description: "Width of a round over that of the round before it."
+            },
+            STOP_CHI2: {
+              type: "number",
+              description: "An explanation's search has converged when a round lowers its chi-square\nby less than this and no candidate one step from the round's middle is\nworse than the best by this or more."
+            },
+            DENSITY_PULSE_MULTIPLIER_LIMIT: {
+              type: "number",
+              description: "Largest density factor a pulse may have at its peak; NaN when no pulse\nwas compared. Without a limit a short enough pulse flies nearly the orbit\nof any velocity change against the motion."
+            }
+          },
+          additionalProperties: false
+        },
+        OXCErrorModel: {
+          type: "object",
+          description: "The stated error of the predictions. The sigmas below are those of consider\nparameters: 1-sigma errors of the orbit record at the first observation,\nindependent of each other.",
+          properties: {
+            KIND: {
+              $ref: "#/definitions/oxcErrorModelKind"
+            },
+            SIGMA_MEAN_MOTION: {
+              type: "number",
+              description: "rev/day."
+            },
+            SIGMA_ARGUMENT_OF_LATITUDE: {
+              type: "number",
+              description: "Mean argument of latitude (argument of perigee plus mean anomaly), deg."
+            },
+            SIGMA_ECCENTRICITY_VECTOR: {
+              type: "number",
+              description: "Each of the two components of the eccentricity vector, dimensionless."
+            },
+            SIGMA_ORBIT_PLANE: {
+              type: "number",
+              description: "Tilt of the orbit plane about each of two axes in it, deg."
+            },
+            SIGMA_DRAG: {
+              type: "number",
+              description: "Drag term, as a fraction of it."
+            },
+            REST_COVARIANCE_LTM: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Covariance of what these leave of the predictions' error, independent\nfrom epoch to epoch: the lower triangle, row by row, over radial,\nin-track and cross-track position (km) and velocity (km/s) along the same\naxes. 21 values."
+            }
+          },
+          additionalProperties: false
+        },
+        OXCStartFit: {
+          type: "object",
+          description: "How well the orbit record fits the states it was made from, by the\nstatistics it carries (OCMFitStatistics of $OCM), against the errors stated\nfor this comparison: the observations' covariances, the two model sigmas and\nthe error model's rest covariance.",
+          properties: {
+            STATE_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "States fitted, and parameters solved for."
+            },
+            PARAMETER_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295
+            },
+            CONVERGED: {
+              type: "boolean",
+              description: "The record says its fit converged."
+            },
+            RMS_RADIAL_KM: {
+              type: "number",
+              description: "RMS of the fit's radial, in-track and cross-track position residuals, km."
+            },
+            RMS_IN_TRACK_KM: {
+              type: "number"
+            },
+            RMS_CROSS_TRACK_KM: {
+              type: "number"
+            },
+            STATED_RADIAL_KM: {
+              type: "number",
+              description: "The stated 1-sigma errors along the same axes, km."
+            },
+            STATED_IN_TRACK_KM: {
+              type: "number"
+            },
+            STATED_CROSS_TRACK_KM: {
+              type: "number"
+            },
+            CHI2: {
+              type: "number",
+              description: "STATE_COUNT times the sum of (RMS / stated error) squared."
+            },
+            UPPER_TAIL: {
+              type: "number",
+              description: "Probability of a chi-square at least this large when the stated errors are\nright, with 3 STATE_COUNT less PARAMETER_COUNT degrees of freedom. Under\nMINIMUM_FIT_TAIL the outcome is POOR_START_SET."
+            }
+          },
+          additionalProperties: false
+        },
+        OXCStorm: {
+          type: "object",
+          description: "A day with a geomagnetic storm.",
+          properties: {
+            DATE: {
+              type: "string",
+              description: "UTC day, ISO 8601."
+            },
+            KP: {
+              type: "number",
+              description: "Highest 3-hour Kp of the day inside the window, in thirds: 5- is 4.67.\nNaN when only the daily Ap is given."
+            },
+            INTERVAL_START: {
+              type: "string",
+              description: "Start of the first 3-hour interval that reached it, UTC."
+            },
+            DAILY_AP: {
+              type: "number",
+              description: "The row's daily Ap."
+            },
+            G_SCALE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Step of the NOAA geomagnetic storm scale, 1 (G1) to 5 (G5); 0 when only\nthe daily Ap is given."
+            }
+          },
+          additionalProperties: false
+        },
+        OXCSpaceWeather: {
+          type: "object",
+          description: "The arc's published space weather, which decides whether a burn can be\nresolved.",
+          properties: {
+            STATE: {
+              $ref: "#/definitions/oxcStormState"
+            },
+            WINDOW_START: {
+              type: "string",
+              description: "The window looked at, UTC: from LEAD_H before the first observation to the\nlast one, held-out ones included."
+            },
+            WINDOW_STOP: {
+              type: "string"
+            },
+            LEAD_H: {
+              type: "number",
+              description: "How long the density stays raised after a storm sets in, hours."
+            },
+            STORM_KP: {
+              type: "number",
+              description: "The 3-hour Kp from which an interval is a storm."
+            },
+            STORMS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/OXCStorm"
+              },
+              description: "One entry per day, in time order."
+            },
+            UNKNOWN_DAYS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "UTC days of the window that leave the state open."
+            },
+            STATEMENT: {
+              type: "string",
+              description: "The finding in plain words, to show with the outcome."
+            }
+          },
+          additionalProperties: false
+        },
+        OXCEarlierArc: {
+          type: "object",
+          description: "How the unchanged orbit did over an earlier arc of the same object, under\nthe same stated errors: a test of those errors on the object itself.",
+          properties: {
+            START: {
+              type: "string",
+              description: "First and last observation of the earlier arc, UTC."
+            },
+            STOP: {
+              type: "string"
+            },
+            START_FIT_TAIL: {
+              type: "number",
+              description: "Upper tails of the earlier arc: its start set's own fit (NaN when unknown),\nand the unchanged orbit's fit and holdout."
+            },
+            FIT_TAIL: {
+              type: "number"
+            },
+            HOLDOUT_TAIL: {
+              type: "number"
+            },
+            PASSED: {
+              type: "boolean",
+              description: "None of the three is below MINIMUM_FIT_TAIL."
+            },
+            STATEMENT: {
+              type: "string",
+              description: "The finding in plain words, to show with the outcome."
+            }
+          },
+          additionalProperties: false
+        },
+        OXCComparison: {
+          type: "object",
+          description: "The comparison of a set of explanations.",
+          properties: {
+            RUN_STATUS: {
+              $ref: "#/definitions/oxcRunStatus"
+            },
+            OUTCOME: {
+              $ref: "#/definitions/oxcOutcome"
+            },
+            SELECTED_ID: {
+              type: "string",
+              description: "EXPLANATION_ID of the resolved explanation; empty for any other outcome."
+            },
+            FIT_MARGIN_BIC: {
+              type: "number",
+              description: "BIC of the second best explanation less that of the best."
+            },
+            MIN_BIC_MARGIN: {
+              type: "number",
+              description: "Smallest margin that resolves an explanation."
+            },
+            MINIMUM_FIT_TAIL: {
+              type: "number",
+              description: "Smallest upper tail of the fit arc that counts as a fit."
+            },
+            MODEL_SIGMA_POSITION_KM: {
+              type: "number",
+              description: "1-sigma error of the predictions themselves, added in quadrature to\nevery observation's covariance: each position axis (km) and each\nvelocity axis (km/s)."
+            },
+            MODEL_SIGMA_VELOCITY_KM_S: {
+              type: "number"
+            },
+            NORAD_CAT_ID: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295
+            },
+            OBJECT_ID: {
+              type: "string"
+            },
+            OBJECT_NAME: {
+              type: "string"
+            },
+            DECISION_TIME: {
+              type: "string",
+              description: "The cutoff: observations up to it are fitted, later ones are held out."
+            },
+            FIT_START: {
+              type: "string"
+            },
+            FIT_STOP: {
+              type: "string"
+            },
+            HOLDOUT_START: {
+              type: "string"
+            },
+            HOLDOUT_STOP: {
+              type: "string"
+            },
+            REFERENCE_FRAME: {
+              $ref: "#/definitions/RFM",
+              description: "Frame of the states scored."
+            },
+            BASE_EPOCH: {
+              type: "string",
+              description: "Epoch of the orbit record every candidate starts from; empty when the\npredictions were supplied."
+            },
+            FIT_RANKING: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "EXPLANATION_IDs, best first, by BIC on the fit arc."
+            },
+            HOLDOUT_RANKING: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "EXPLANATION_IDs, best first, by chi-square on the holdout."
+            },
+            SCORES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/OXCExplanationScore"
+              },
+              description: "In the order the explanations were given."
+            },
+            CANDIDATES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/OXCCandidate"
+              }
+            },
+            INPUTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "The records read, each by the SHA-256 and CID of its bytes."
+            },
+            NON_CLAIMS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "What the comparison as a whole does not show, in plain words."
+            },
+            ERROR_MODEL: {
+              $ref: "#/definitions/OXCErrorModel",
+              description: "The error model whose sigmas per axis are the two above."
+            },
+            SEARCH: {
+              $ref: "#/definitions/OXCSearch"
+            },
+            FLY_NEXT: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "CANDIDATE_IDs to fly next, in order. Empty unless RUN_STATUS is\nNEEDS_PROPAGATION. Their trajectories are returned after all earlier\nones, in the order of CANDIDATES."
+            },
+            NOT_COMPARED: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "EXPLANATION_IDs the producer can compare and did not. OUTCOME says\nnothing about them. Empty when all were compared, and when the predictions\nwere supplied."
+            },
+            START_FIT: {
+              $ref: "#/definitions/OXCStartFit",
+              description: "Absent when the orbit record carries no fit statistics: its quality is\nthen unknown."
+            },
+            SPACE_WEATHER: {
+              $ref: "#/definitions/OXCSpaceWeather",
+              description: "Absent when the predictions were supplied."
+            },
+            EARLIER_ARC: {
+              $ref: "#/definitions/OXCEarlierArc",
+              description: "Absent when no earlier arc was given: the stated errors are then untested\non this object."
+            }
+          },
+          additionalProperties: false
+        },
+        OXCArcCovariance: {
+          type: "object",
+          description: "Covariance of whole arcs, for observations whose errors are correlated\nbetween epochs. Each is the lower triangle, row by row, of a square matrix\nwith six rows per epoch (x, y, z, km; x, y, z rates, km/s) in time order.\nThe two arcs are independent of each other.",
+          properties: {
+            FIT_LTM: {
+              type: "array",
+              items: {
+                type: "number"
+              }
+            },
+            HOLDOUT_LTM: {
+              type: "array",
+              items: {
+                type: "number"
+              }
+            }
+          },
+          additionalProperties: false
+        },
+        OXCDraw: {
+          type: "object",
+          description: "One predictive draw: a prediction of the observed vector and its covariance.",
+          properties: {
+            WEIGHT: {
+              type: "number",
+              description: "Relative weight, above zero; the weights need not sum to 1."
+            },
+            PREDICTION: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "One value per sample."
+            },
+            COVARIANCE_LTM: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Lower triangle, row by row, of the draw's covariance."
+            }
+          },
+          additionalProperties: false
+        },
+        OXCDrawRequest: {
+          type: "object",
+          description: "A weighted set of draws to score against one observed vector.",
+          properties: {
+            ARC_ID: {
+              type: "string"
+            },
+            SAMPLE_IDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "Unique name of each observed value."
+            },
+            OBSERVED: {
+              type: "array",
+              items: {
+                type: "number"
+              }
+            },
+            PERIODS: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Period of each value that wraps, such as 360 for degrees; 0 for a value\nthat does not. Empty when none does."
+            },
+            DRAWS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/OXCDraw"
+              }
+            }
+          },
+          additionalProperties: false
+        },
+        OXCDrawTerm: {
+          type: "object",
+          description: "The score of one draw.",
+          properties: {
+            WEIGHT: {
+              type: "number",
+              description: "Weight before the observation; the weights sum to 1."
+            },
+            POSTERIOR_CONTRIBUTION: {
+              type: "number",
+              description: "Share of the mixture's likelihood after the observation; they sum to 1."
+            },
+            MAHALANOBIS_SQ: {
+              type: "number"
+            },
+            LOG_DETERMINANT: {
+              type: "number"
+            },
+            LOG_LIKELIHOOD: {
+              type: "number"
+            },
+            RESIDUALS: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Observed less predicted, wrapped to half a period either way."
+            }
+          },
+          additionalProperties: false
+        },
+        OXCDrawScore: {
+          type: "object",
+          description: "A scored set of draws.",
+          properties: {
+            ARC_ID: {
+              type: "string"
+            },
+            LOG_SCORE: {
+              type: "number",
+              description: "Natural log of the normalized weighted Gaussian mixture density."
+            },
+            PRIOR_EFFECTIVE_SAMPLE_SIZE: {
+              type: "number",
+              description: "Effective number of draws, before and after the observation."
+            },
+            POSTERIOR_EFFECTIVE_SAMPLE_SIZE: {
+              type: "number"
+            },
+            SAMPLE_IDS: {
+              type: "array",
+              items: {
+                type: "string"
+              }
+            },
+            PERIODS: {
+              type: "array",
+              items: {
+                type: "number"
+              }
+            },
+            TERMS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/OXCDrawTerm"
+              }
+            }
+          },
+          additionalProperties: false
+        },
+        OXCDrawMargin: {
+          type: "object",
+          description: "The difference between two scores of the same observations on the same\ndraws, and its Monte Carlo standard error. It says nothing about a\nthreshold.",
+          properties: {
+            ARC_ID: {
+              type: "string"
+            },
+            LOG_SCORE_MARGIN: {
+              type: "number",
+              description: "LOG_SCORE of the first less that of the second."
+            },
+            STANDARD_ERROR: {
+              type: "number"
+            },
+            DRAW_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295
+            }
+          },
+          additionalProperties: false
+        },
+        OXC: {
+          type: "object",
+          description: "Orbit Explanation Comparison",
+          properties: {
+            COMPARISON_ID: {
+              type: "string",
+              description: "Identifier the producer gives the record; empty when it gives none."
+            },
+            ARC_COVARIANCE: {
+              $ref: "#/definitions/OXCArcCovariance"
+            },
+            COMPARISON: {
+              $ref: "#/definitions/OXCComparison"
+            },
+            DRAW_REQUEST: {
+              $ref: "#/definitions/OXCDrawRequest"
+            },
+            DRAW_SCORE: {
+              $ref: "#/definitions/OXCDrawScore"
+            },
+            DRAW_MARGIN: {
+              $ref: "#/definitions/OXCDrawMargin"
             }
           },
           additionalProperties: false
@@ -888215,6 +891159,3584 @@ turned into a number.`,
       "x-flatbuffer-root-type": "OSM",
       "x-flatbuffer-file-identifier": "$OSM"
     },
+    OXC: {
+      $schema: "https://json-schema.org/draft/2019-09/schema",
+      definitions: {
+        CelestialFrame: {
+          type: "string",
+          enum: [
+            "GCRF",
+            "ICRF",
+            "J2000",
+            "J2000A",
+            "EME2000",
+            "TEMEOFDATE",
+            "GTOD",
+            "CIRS",
+            "MOD_EARTH",
+            "MOD_CB",
+            "MOD_MOON",
+            "TOD_EARTH",
+            "TOD_CB",
+            "TOD_MOON",
+            "TOE_EARTH",
+            "TOE_CB",
+            "TOE_MOON",
+            "ITRF2000",
+            "ITRF93",
+            "ITRF97",
+            "EFG",
+            "FIXED_CB",
+            "FIXED_EARTH",
+            "WGS84",
+            "DTRFYYYY",
+            "ALIGN_EARTH",
+            "ALIGN_CB",
+            "B1950"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            GCRF: {
+              value: 0,
+              description: "OID: 1.3.112.4.57.2.9 Inertial Earth-centered frame aligned with Earth's center of mass."
+            },
+            ICRF: {
+              value: 1,
+              description: "OID: 1.3.112.4.57.2.11 International Celestial Reference Frame based on distant quasars."
+            },
+            J2000: {
+              value: 2,
+              description: "OID: 1.3.112.4.57.2.14 Classical J2000 inertial frame defined at epoch J2000.0."
+            },
+            J2000A: {
+              value: 3,
+              description: "OID: 1.3.112.4.57.2.15 Updated J2000 frame using IAU2000A precession-nutation models."
+            },
+            EME2000: {
+              value: 4,
+              description: "OID: 1.3.112.4.57.2.7 Earth Mean Equator frame at epoch J2000 used in orbit determination."
+            },
+            TEMEOFDATE: {
+              value: 5,
+              description: "OID: 1.3.112.4.57.2.25 True Equator Mean Equinox of Date frame for satellite tracking."
+            },
+            GTOD: {
+              value: 6,
+              description: "OID: 1.3.112.4.57.2.10 Greenwich True of Date: Earth rotation relative to celestial reference."
+            },
+            CIRS: {
+              value: 7,
+              description: "OID: 1.3.112.4.57.2.4 Celestial Intermediate Reference System based on CIP and CIO."
+            },
+            MOD_EARTH: {
+              value: 8,
+              description: "OID: 1.3.112.4.57.2.18 Mean of Date (MOD) Earth frame using IAU1976 precession."
+            },
+            MOD_CB: {
+              value: 9,
+              description: "OID: 1.3.112.4.57.2.17 Mean of Date (MOD) celestial body frame evaluated at each epoch."
+            },
+            MOD_MOON: {
+              value: 10,
+              description: "OID: 1.3.112.4.57.2.19 Mean of Date (MOD) Moon frame evaluated at each epoch."
+            },
+            TOD_EARTH: {
+              value: 11,
+              description: "OID: 1.3.112.4.57.2.29 True of Date (TOD) Earth frame with polar motion included."
+            },
+            TOD_CB: {
+              value: 12,
+              description: "OID: 1.3.112.4.57.2.28 True of Date (TOD) celestial body frame."
+            },
+            TOD_MOON: {
+              value: 13,
+              description: "OID: 1.3.112.4.57.2.30 True of Date (TOD) Moon frame."
+            },
+            TOE_EARTH: {
+              value: 14,
+              description: "OID: 1.3.112.4.57.2.32 True of Epoch (TOE) Earth frame at specific epoch."
+            },
+            TOE_CB: {
+              value: 15,
+              description: "OID: 1.3.112.4.57.2.31 True of Epoch (TOE) celestial body frame at specific epoch."
+            },
+            TOE_MOON: {
+              value: 16,
+              description: "OID: 1.3.112.4.57.2.33 True of Epoch (TOE) Moon frame at specific epoch."
+            },
+            ITRF2000: {
+              value: 17,
+              description: "OID: 1.3.112.4.57.2.13 International Terrestrial Reference Frame 2000 (Earth-fixed)."
+            },
+            ITRF93: {
+              value: 18,
+              description: "OID: 1.3.112.4.57.2.13 International Terrestrial Reference Frame 1993 (Earth-fixed)."
+            },
+            ITRF97: {
+              value: 19,
+              description: "OID: 1.3.112.4.57.2.13 International Terrestrial Reference Frame 1997 (Earth-fixed)."
+            },
+            EFG: {
+              value: 20,
+              description: "OID: 1.3.112.4.57.2.6 Earth-Fixed Geocentric frame using geodetic coordinates."
+            },
+            FIXED_CB: {
+              value: 21,
+              description: "OID: 1.3.112.4.57.2.8 Fixed frame of a celestial body."
+            },
+            FIXED_EARTH: {
+              value: 22,
+              description: "OID: 1.3.112.4.57.2.39 Fixed Earth frame aligned with WGS84 ellipsoid."
+            },
+            WGS84: {
+              value: 23,
+              description: "WGS84 Earth-fixed terrestrial system."
+            },
+            DTRFYYYY: {
+              value: 24,
+              description: "OID: 1.3.112.4.57.2.5 Dynamic Terrestrial Reference Frame for a given year (DTRFYYYY)."
+            },
+            ALIGN_EARTH: {
+              value: 25,
+              description: "OID: 1.3.112.4.57.2.2 Mean Earth Equator and Equinox (ALIGN_EARTH) frame."
+            },
+            ALIGN_CB: {
+              value: 26,
+              description: "OID: 1.3.112.4.57.2.1 Mean Central Body Equator and Equinox (ALIGN_CB) frame."
+            },
+            B1950: {
+              value: 27,
+              description: "OID: 1.3.112.4.57.2.3 Classical Besselian 1950 equator and equinox frame."
+            }
+          }
+        },
+        SpacecraftFrame: {
+          type: "string",
+          enum: [
+            "ACC_i",
+            "ACTUATOR_i",
+            "AST_i",
+            "CSS_i",
+            "DSS_i",
+            "ESA_i",
+            "GYRO_FRAME_i",
+            "IMU_FRAME_i",
+            "INSTRUMENT_i",
+            "MTA_i",
+            "RW_i",
+            "SA_i",
+            "SC_BODY_i",
+            "SENSOR_i",
+            "STARTRACKER_i",
+            "TAM_i"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            ACC_i: {
+              value: 0,
+              description: "OID: 1.3.112.4.57.8.1 Accelerometer instrument frame."
+            },
+            ACTUATOR_i: {
+              value: 1,
+              description: "OID: 1.3.112.4.57.8.2 Actuator system frame."
+            },
+            AST_i: {
+              value: 2,
+              description: "OID: 1.3.112.4.57.8.3 Attitude Sensor Target frame."
+            },
+            CSS_i: {
+              value: 3,
+              description: "OID: 1.3.112.4.57.8.4 Coarse Sun Sensor frame."
+            },
+            DSS_i: {
+              value: 4,
+              description: "OID: 1.3.112.4.57.8.5 Digital Sun Sensor frame."
+            },
+            ESA_i: {
+              value: 5,
+              description: "OID: 1.3.112.4.57.8.6 Earth Sensor Assembly frame."
+            },
+            GYRO_FRAME_i: {
+              value: 6,
+              description: "OID: 1.3.112.4.57.8.7 Gyroscope instrument frame."
+            },
+            IMU_FRAME_i: {
+              value: 7,
+              description: "OID: 1.3.112.4.57.8.8 Inertial Measurement Unit frame."
+            },
+            INSTRUMENT_i: {
+              value: 8,
+              description: "OID: 1.3.112.4.57.8.9 Generic instrument mounting frame."
+            },
+            MTA_i: {
+              value: 9,
+              description: "OID: 1.3.112.4.57.8.10 Magnetic Torquer Assembly frame."
+            },
+            RW_i: {
+              value: 10,
+              description: "OID: 1.3.112.4.57.8.11 Reaction Wheel assembly frame."
+            },
+            SA_i: {
+              value: 11,
+              description: "OID: 1.3.112.4.57.8.12 Solar Array frame."
+            },
+            SC_BODY_i: {
+              value: 12,
+              description: "OID: 1.3.112.4.57.8.13 Spacecraft body fixed frame."
+            },
+            SENSOR_i: {
+              value: 13,
+              description: "OID: 1.3.112.4.57.8.14 Generic sensor assembly frame."
+            },
+            STARTRACKER_i: {
+              value: 14,
+              description: "OID: 1.3.112.4.57.8.15 Star Tracker instrument frame."
+            },
+            TAM_i: {
+              value: 15,
+              description: "OID: 1.3.112.4.57.8.16 Thermal Assembly Module frame."
+            }
+          }
+        },
+        OrbitFrame: {
+          type: "string",
+          enum: [
+            "EQW_INERTIAL",
+            "LVLH_INERTIAL",
+            "LVLH_ROTATING",
+            "NSW_INERTIAL",
+            "NSW_ROTATING",
+            "NTW_INERTIAL",
+            "NTW_ROTATING",
+            "PQW_INERTIAL",
+            "RSW_INERTIAL",
+            "RSW_ROTATING",
+            "SEZ_INERTIAL",
+            "SEZ_ROTATING",
+            "TNW_INERTIAL",
+            "TNW_ROTATING",
+            "VNC_INERTIAL",
+            "VNC_ROTATING"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            EQW_INERTIAL: {
+              value: 0,
+              description: "OID: 1.3.112.4.57.3.1 Earth Equatorial Inertial frame aligned with J2000 epoch."
+            },
+            LVLH_INERTIAL: {
+              value: 1,
+              description: "OID: 1.3.112.4.57.3.3 Local Vertical Local Horizontal inertial frame."
+            },
+            LVLH_ROTATING: {
+              value: 2,
+              description: "OID: 1.3.112.4.57.3.2 Local Vertical Local Horizontal rotating frame."
+            },
+            NSW_INERTIAL: {
+              value: 3,
+              description: "OID: 1.3.112.4.57.3.5 Normal along-track cross-track inertial frame."
+            },
+            NSW_ROTATING: {
+              value: 4,
+              description: "OID: 1.3.112.4.57.3.4 Normal along-track cross-track rotating frame."
+            },
+            NTW_INERTIAL: {
+              value: 5,
+              description: "OID: 1.3.112.4.57.3.7 Orbit normal Tangential cross-track inertial frame."
+            },
+            NTW_ROTATING: {
+              value: 6,
+              description: "OID: 1.3.112.4.57.3.6 Orbit normal Tangential cross-track rotating frame."
+            },
+            PQW_INERTIAL: {
+              value: 7,
+              description: "OID: 1.3.112.4.57.3.8 Perifocal frame aligned with orbit's perigee."
+            },
+            RSW_INERTIAL: {
+              value: 8,
+              description: "OID: 1.3.112.4.57.3.10 Radial along-track cross-track inertial frame."
+            },
+            RSW_ROTATING: {
+              value: 9,
+              description: "OID: 1.3.112.4.57.3.9 Radial along-track cross-track rotating frame."
+            },
+            SEZ_INERTIAL: {
+              value: 10,
+              description: "OID: 1.3.112.4.57.3.14 South-East-Zenith inertial (topocentric) frame."
+            },
+            SEZ_ROTATING: {
+              value: 11,
+              description: "OID: 1.3.112.4.57.3.13 South-East-Zenith rotating (topocentric) frame."
+            },
+            TNW_INERTIAL: {
+              value: 12,
+              description: "OID: 1.3.112.4.57.3.12 Transverse normal cross-track inertial frame."
+            },
+            TNW_ROTATING: {
+              value: 13,
+              description: "OID: 1.3.112.4.57.3.11 Transverse normal cross-track rotating frame."
+            },
+            VNC_INERTIAL: {
+              value: 14,
+              description: "OID: 1.3.112.4.57.3.16 Velocity-normal co-normal inertial frame."
+            },
+            VNC_ROTATING: {
+              value: 15,
+              description: "OID: 1.3.112.4.57.3.15 Velocity-normal co-normal rotating frame."
+            }
+          }
+        },
+        CustomFrame: {
+          type: "string",
+          enum: [
+            "ECEF",
+            "TEME",
+            "TEMEOFEPOCH",
+            "ENU",
+            "NED",
+            "NEU",
+            "RIC",
+            "RTN",
+            "TVN",
+            "VVLH",
+            "QSW",
+            "LTP",
+            "LVLH",
+            "PNE",
+            "BRF",
+            "RSW",
+            "TNW",
+            "UVW"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            ECEF: {
+              value: 0,
+              description: "Earth-Centered-Earth-Fixed: Rotates with Earth. X-axis at prime meridian, Y eastward, Z towards North Pole."
+            },
+            TEME: {
+              value: 1,
+              description: "True Equator Mean Equinox of Date, same as TEMEOFDATE: Dynamic frame for SGP4 satellite tracking."
+            },
+            TEMEOFEPOCH: {
+              value: 2,
+              description: "True Equator Mean Equinox of Epoch: Static version of TEMEOFDATE at a given epoch."
+            },
+            ENU: {
+              value: 3,
+              description: "East-North-Up: Local tangent plane for surface points."
+            },
+            NED: {
+              value: 4,
+              description: "North-East-Down: Aviation/navigation frame aligned with gravity."
+            },
+            NEU: {
+              value: 5,
+              description: "North-East-Up: Local tangent plane variant with Up positive."
+            },
+            RIC: {
+              value: 6,
+              description: "Radial-Intrack-Cross-track: Spacecraft orientation aligned with orbit."
+            },
+            RTN: {
+              value: 7,
+              description: "Radial-Transverse-Normal: Orbit frame for spacecraft dynamics."
+            },
+            TVN: {
+              value: 8,
+              description: "Transverse-Velocity-Normal: Alternative orbit frame."
+            },
+            VVLH: {
+              value: 9,
+              description: "Vehicle-Velocity-Local-Horizontal: Orbit frame aligned with velocity vector."
+            },
+            QSW: {
+              value: 10,
+              description: "Radial-Tangential-Cross-track: Equivalent to LVLH/QSW."
+            },
+            LTP: {
+              value: 11,
+              description: "Local Tangent Plane: Surface-fixed frame centered on a point."
+            },
+            LVLH: {
+              value: 12,
+              description: "Local Vertical-Local Horizontal: Z axis towards Earth center, X along velocity."
+            },
+            PNE: {
+              value: 13,
+              description: "Polar-North-East: Surface coordinate frame."
+            },
+            BRF: {
+              value: 14,
+              description: "Body-Fixed Reference Frame: Fixed to a spacecraft or celestial object."
+            },
+            RSW: {
+              value: 15,
+              description: "Radial-Along-track-Cross-track: Same as RSW."
+            },
+            TNW: {
+              value: 16,
+              description: "Tangential-Normal-Cross-track: Same as TNW."
+            },
+            UVW: {
+              value: 17,
+              description: "Radial-UTF: Radial, Along-track, Cross-track variant."
+            }
+          }
+        },
+        rfmAxisType: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "MEAN_EQUATOR_EQUINOX_J2000",
+            "MEAN_ECLIPTIC_EQUINOX_J2000",
+            "ICRF",
+            "TRUE_EQUATOR_MEAN_EQUINOX_OF_DATE",
+            "MEAN_OF_DATE_EQUATOR",
+            "MEAN_OF_DATE_ECLIPTIC",
+            "TRUE_OF_DATE_EQUATOR",
+            "TRUE_OF_DATE_ECLIPTIC",
+            "MEAN_OF_EPOCH_EQUATOR",
+            "MEAN_OF_EPOCH_ECLIPTIC",
+            "TRUE_OF_EPOCH_EQUATOR",
+            "TRUE_OF_EPOCH_ECLIPTIC",
+            "BODY_FIXED",
+            "BODY_INERTIAL",
+            "OBJECT_REFERENCED",
+            "LOCAL_ALIGNED_CONSTRAINED",
+            "BODY_EQUATOR",
+            "SOLAR_ECLIPTIC_MAGNETOSPHERIC",
+            "SOLAR_MAGNETOSPHERIC",
+            "TOPOCENTRIC",
+            "BODY_SPIN_SUN",
+            "EPHEMERIS_KERNEL_DEFINED",
+            "MEAN_OF_DATE_EQUATOR_FK5",
+            "TRUE_OF_DATE_EQUATOR_FK5",
+            "TRUE_OF_DATE_EQUATOR_IERS1996",
+            "TRUE_OF_DATE_EQUATOR_IERS2003",
+            "TOPOCENTRIC_EAST_NORTH_UP",
+            "TOPOCENTRIC_NORTH_EAST_DOWN",
+            "TOPOCENTRIC_SOUTH_EAST_ZENITH",
+            "ORBITAL_VELOCITY_NORMAL_CONORMAL",
+            "ORBITAL_RADIAL_TRANSVERSE_NORMAL",
+            "ORBITAL_LOCAL_VERTICAL_LOCAL_HORIZONTAL",
+            "GALACTIC"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            MEAN_EQUATOR_EQUINOX_J2000: {
+              value: 1,
+              description: "Mean equator and mean equinox of the J2000.0 epoch."
+            },
+            MEAN_ECLIPTIC_EQUINOX_J2000: {
+              value: 2,
+              description: "Mean ecliptic and mean equinox of the J2000.0 epoch."
+            },
+            ICRF: {
+              value: 3,
+              description: "International Celestial Reference Frame axes."
+            },
+            TRUE_EQUATOR_MEAN_EQUINOX_OF_DATE: {
+              value: 4,
+              description: "True equator, mean equinox of date."
+            },
+            MEAN_OF_DATE_EQUATOR: {
+              value: 5,
+              description: "Mean equator of date (precession applied to the epoch of the state)."
+            },
+            MEAN_OF_DATE_ECLIPTIC: {
+              value: 6,
+              description: "Mean ecliptic of date."
+            },
+            TRUE_OF_DATE_EQUATOR: {
+              value: 7,
+              description: "True equator of date (precession and nutation applied)."
+            },
+            TRUE_OF_DATE_ECLIPTIC: {
+              value: 8,
+              description: "True ecliptic of date."
+            },
+            MEAN_OF_EPOCH_EQUATOR: {
+              value: 9,
+              description: "Mean equator of a fixed reference epoch."
+            },
+            MEAN_OF_EPOCH_ECLIPTIC: {
+              value: 10,
+              description: "Mean ecliptic of a fixed reference epoch."
+            },
+            TRUE_OF_EPOCH_EQUATOR: {
+              value: 11,
+              description: "True equator of a fixed reference epoch."
+            },
+            TRUE_OF_EPOCH_ECLIPTIC: {
+              value: 12,
+              description: "True ecliptic of a fixed reference epoch."
+            },
+            BODY_FIXED: {
+              value: 13,
+              description: "Axes rotating with the body named by AXIS_REFERENCE_BODY_NAIF_ID, per its published rotation elements."
+            },
+            BODY_INERTIAL: {
+              value: 14,
+              description: "Non-rotating axes aligned with the reference body's equator and prime meridian at the reference epoch."
+            },
+            OBJECT_REFERENCED: {
+              value: 15,
+              description: "Axes built from the relative geometry of two named objects; see RFMObjectReferencedAxes."
+            },
+            LOCAL_ALIGNED_CONSTRAINED: {
+              value: 16,
+              description: "Axes built by aligning one vector and constraining a second; see RFMLocalAlignedConstrainedAxes."
+            },
+            BODY_EQUATOR: {
+              value: 17,
+              description: "Axes in the reference body's equatorial plane at the requested epoch."
+            },
+            SOLAR_ECLIPTIC_MAGNETOSPHERIC: {
+              value: 18,
+              description: "Solar-ecliptic magnetospheric axes: X toward the Sun, Z along the ecliptic north, commonly abbreviated GSE."
+            },
+            SOLAR_MAGNETOSPHERIC: {
+              value: 19,
+              description: "Solar-magnetospheric axes: X toward the Sun, Z in the plane containing the body magnetic dipole, commonly abbreviated GSM."
+            },
+            TOPOCENTRIC: {
+              value: 20,
+              description: "Local horizon axes at a surface site; the site is carried on RFMOrigin."
+            },
+            BODY_SPIN_SUN: {
+              value: 21,
+              description: "Axes fixed by the body spin axis and the body-to-Sun direction."
+            },
+            EPHEMERIS_KERNEL_DEFINED: {
+              value: 22,
+              description: "Axes defined by a loaded ephemeris/orientation kernel; identified by KERNEL_FRAME_NAME / KERNEL_FRAME_ID on RFMCoordinateSystem."
+            },
+            MEAN_OF_DATE_EQUATOR_FK5: {
+              value: 23,
+              description: "LEGACY, retained and NAMED rather than left implicit: mean equator of date computed with the IAU-76/FK5 precession theory instead of the IAU-2006/2000A chain. Results differ from MEAN_OF_DATE_EQUATOR at the milliarcsecond level and the two are not interchangeable."
+            },
+            TRUE_OF_DATE_EQUATOR_FK5: {
+              value: 24,
+              description: "LEGACY, retained and NAMED: true equator of date computed with the IAU-76/FK5 precession-nutation theory. See MEAN_OF_DATE_EQUATOR_FK5."
+            },
+            TRUE_OF_DATE_EQUATOR_IERS1996: {
+              value: 25,
+              description: "True equator of date computed with the IERS Conventions (1996) reduction (IERS Technical Note 21): IAU 1976 precession, IAU 1980 nutation with the observed celestial pole offsets applied. Distinct from TRUE_OF_DATE_EQUATOR_FK5 (no offsets) and TRUE_OF_DATE_EQUATOR (IAU-2006/2000A)."
+            },
+            TRUE_OF_DATE_EQUATOR_IERS2003: {
+              value: 26,
+              description: "True equator of date computed with the IERS Conventions (2003) reduction (IERS Technical Note 32): IAU 2000A nutation on the IAU 1976 precession with the IAU 2000 precession-rate corrections. The mean-of-date equator under this reduction is MEAN_OF_DATE_EQUATOR_FK5."
+            },
+            TOPOCENTRIC_EAST_NORTH_UP: {
+              value: 27,
+              description: "Topocentric East-North-Up axes at a surface site; the site is carried on RFMOrigin. TOPOCENTRIC (20) does not fix the axis order; this does."
+            },
+            TOPOCENTRIC_NORTH_EAST_DOWN: {
+              value: 28,
+              description: "Topocentric North-East-Down axes at a surface site."
+            },
+            TOPOCENTRIC_SOUTH_EAST_ZENITH: {
+              value: 29,
+              description: "Topocentric South-East-Zenith axes at a surface site."
+            },
+            ORBITAL_VELOCITY_NORMAL_CONORMAL: {
+              value: 30,
+              description: "Orbital axes from the object's state: X along the velocity, Z along the orbit normal, Y completing the right-handed set (VNC). The object is the origin body of the coordinate system."
+            },
+            ORBITAL_RADIAL_TRANSVERSE_NORMAL: {
+              value: 31,
+              description: "Orbital axes from the object's state: X radial (outward), Z along the orbit normal, Y transverse completing the set (RTN, also RSW)."
+            },
+            ORBITAL_LOCAL_VERTICAL_LOCAL_HORIZONTAL: {
+              value: 32,
+              description: "Orbital axes from the object's state: Z toward the central body (nadir), Y opposite the orbit normal, X completing the set (LVLH)."
+            },
+            GALACTIC: {
+              value: 33,
+              description: "IAU 1958 Galactic longitude/latitude axes, Hipparcos realization: NGP RA = 192.85948 deg, Dec = +27.12825 deg; l_Omega = 32.93192 deg. ESA SP-1200 (1997), Vol. 1, Section 1.5.3. Cartesian X points to l=0,b=0, Y to l=90,b=0, Z to the north Galactic pole (right-handed). This fixes orientation only, not the origin or the direction of Sgr A*. Explicit Galactocentric parameters select the derived orientation documented on ROLL_DEG; choosing an origin alone never rotates the axes. See Liu, Zhu & Zhang (2011), A&A 526, A16, on the definition and its realization in ICRS; do not substitute a newly fitted Galactic plane."
+            }
+          }
+        },
+        rfmOriginKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CELESTIAL_BODY",
+            "BARYCENTRE",
+            "LIBRATION_POINT",
+            "SPACE_OBJECT",
+            "GROUND_SITE",
+            "GALACTIC_CENTER"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            CELESTIAL_BODY: {
+              value: 1,
+              description: "The centre of mass of a single celestial body."
+            },
+            BARYCENTRE: {
+              value: 2,
+              description: "The barycentre of a named system of bodies."
+            },
+            LIBRATION_POINT: {
+              value: 3,
+              description: "A libration (Lagrange) point of a two-body system."
+            },
+            SPACE_OBJECT: {
+              value: 4,
+              description: "Another tracked space object, identified by OBJECT_ID."
+            },
+            GROUND_SITE: {
+              value: 5,
+              description: "A fixed site on a body surface, identified by SITE_ID and the geodetic fields on RFMOrigin."
+            },
+            GALACTIC_CENTER: {
+              value: 6,
+              description: "Galactic center at Sgr A*. Its ICRS direction, solar distance, height, roll and velocity are explicit parameters on RFMCoordinateSystem. No ephemeris body code is implied by this origin."
+            }
+          }
+        },
+        rfmLibrationPoint: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "L1",
+            "L2",
+            "L3",
+            "L4",
+            "L5"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            L1: {
+              value: 1
+            },
+            L2: {
+              value: 2
+            },
+            L3: {
+              value: 3
+            },
+            L4: {
+              value: 4
+            },
+            L5: {
+              value: 5
+            }
+          }
+        },
+        rfmVectorSpecification: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RADIAL",
+            "ANTI_RADIAL",
+            "VELOCITY",
+            "ANTI_VELOCITY",
+            "ORBIT_NORMAL",
+            "ANTI_ORBIT_NORMAL"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            RADIAL: {
+              value: 1,
+              description: "Primary-to-secondary position direction."
+            },
+            ANTI_RADIAL: {
+              value: 2,
+              description: "Negated RADIAL."
+            },
+            VELOCITY: {
+              value: 3,
+              description: "Relative velocity direction."
+            },
+            ANTI_VELOCITY: {
+              value: 4,
+              description: "Negated VELOCITY."
+            },
+            ORBIT_NORMAL: {
+              value: 5,
+              description: "Orbit normal, RADIAL crossed into VELOCITY."
+            },
+            ANTI_ORBIT_NORMAL: {
+              value: 6,
+              description: "Negated ORBIT_NORMAL."
+            }
+          }
+        },
+        RFMUnion: {
+          type: "string",
+          enum: [
+            "NONE",
+            "CelestialFrameWrapper",
+            "SpacecraftFrameWrapper",
+            "OrbitFrameWrapper",
+            "CustomFrameWrapper",
+            "RFMCoordinateSystemWrapper"
+          ]
+        },
+        xrcStepKind: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "API",
+            "TOOL",
+            "MODULE",
+            "MODEL",
+            "SOLVER",
+            "DECISION"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0
+            },
+            API: {
+              value: 1
+            },
+            TOOL: {
+              value: 2
+            },
+            MODULE: {
+              value: 3
+            },
+            MODEL: {
+              value: 4
+            },
+            SOLVER: {
+              value: 5
+            },
+            DECISION: {
+              value: 6
+            }
+          }
+        },
+        xrcBasis: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "OBSERVED",
+            "PLANNED",
+            "DERIVED",
+            "HYPOTHETICAL"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0
+            },
+            OBSERVED: {
+              value: 1,
+              description: "Directly recorded from the call or the source."
+            },
+            PLANNED: {
+              value: 2,
+              description: "Scheduled or proposed, with no assertion of execution."
+            },
+            DERIVED: {
+              value: 3,
+              description: "Computed or inferred from other evidence."
+            },
+            HYPOTHETICAL: {
+              value: 4,
+              description: "Describes a counterfactual case."
+            }
+          }
+        },
+        xrcStatus: {
+          type: "string",
+          enum: [
+            "UNKNOWN",
+            "SUCCEEDED",
+            "FAILED",
+            "REFUSED",
+            "CANCELED",
+            "SUPERSEDED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            UNKNOWN: {
+              value: 0
+            },
+            SUCCEEDED: {
+              value: 1
+            },
+            FAILED: {
+              value: 2
+            },
+            REFUSED: {
+              value: 3
+            },
+            CANCELED: {
+              value: 4
+            },
+            SUPERSEDED: {
+              value: 5
+            }
+          }
+        },
+        oxcMechanism: {
+          type: "string",
+          enum: [
+            "OTHER",
+            "PASSIVE",
+            "DENSITY_ERROR",
+            "DENSITY_RAMP",
+            "DRAG_AREA_RAMP",
+            "IMPULSIVE",
+            "SUSTAINED_THRUST",
+            "DENSITY_PULSE"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            OTHER: {
+              value: 0,
+              description: "Not one of the kinds below; EXPLANATION_ID names it."
+            },
+            PASSIVE: {
+              value: 1,
+              description: "The force model holds and nothing changed."
+            },
+            DENSITY_ERROR: {
+              value: 2,
+              description: "The atmospheric density is wrong by a constant factor."
+            },
+            DENSITY_RAMP: {
+              value: 3,
+              description: "The density ramps linearly to a new level by CHANGE_TIME."
+            },
+            DRAG_AREA_RAMP: {
+              value: 4,
+              description: "The effective drag area ramps linearly to a new level by CHANGE_TIME."
+            },
+            IMPULSIVE: {
+              value: 5,
+              description: "One instantaneous velocity change."
+            },
+            SUSTAINED_THRUST: {
+              value: 6,
+              description: "A constant acceleration over a finite window."
+            },
+            DENSITY_PULSE: {
+              value: 7,
+              description: "The atmospheric density rises to a factor and falls back, as in a geomagnetic storm. Not part of ORBINT."
+            }
+          }
+        },
+        oxcCauseClass: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CONTROL",
+            "ENVIRONMENT",
+            "VEHICLE_PROPERTY",
+            "MANEUVER_EFFECT"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            CONTROL: {
+              value: 1,
+              description: "The control: no change."
+            },
+            ENVIRONMENT: {
+              value: 2
+            },
+            VEHICLE_PROPERTY: {
+              value: 3
+            },
+            MANEUVER_EFFECT: {
+              value: 4
+            }
+          }
+        },
+        oxcOutcome: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RESOLVED_WITHIN_MODEL_SET",
+            "AMBIGUOUS",
+            "NO_SUPPORTED_HYPOTHESIS",
+            "POOR_START_SET",
+            "BURN_OR_STORM_DRAG",
+            "BURN_SPACE_WEATHER_UNKNOWN",
+            "BURN_ERRORS_TOO_SMALL"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "No comparison was made yet."
+            },
+            RESOLVED_WITHIN_MODEL_SET: {
+              value: 1,
+              description: "The best explanation fits, and beats every other one compared by at least MIN_BIC_MARGIN. It says nothing about explanations not compared."
+            },
+            AMBIGUOUS: {
+              value: 2,
+              description: "The best explanation fits, but another is within MIN_BIC_MARGIN."
+            },
+            NO_SUPPORTED_HYPOTHESIS: {
+              value: 3,
+              description: "The best explanation does not fit the fit arc: its upper tail is under MINIMUM_FIT_TAIL."
+            },
+            POOR_START_SET: {
+              value: 4,
+              description: "The orbit record every candidate starts from fits its own data badly (START_FIT), so the scores are given but explain nothing."
+            },
+            BURN_OR_STORM_DRAG: {
+              value: 5,
+              description: "A burn would be resolved, but a geomagnetic storm disturbed the arc (SPACE_WEATHER), and a burn and storm drag cannot be told apart there."
+            },
+            BURN_SPACE_WEATHER_UNKNOWN: {
+              value: 6,
+              description: "A burn would be resolved, but SPACE_WEATHER does not show whether a geomagnetic storm disturbed the arc."
+            },
+            BURN_ERRORS_TOO_SMALL: {
+              value: 7,
+              description: "A burn would be resolved, but over an earlier arc of the same object (EARLIER_ARC) the unchanged orbit missed by more than the stated errors allow, so they are too small to claim a burn for it."
+            }
+          }
+        },
+        oxcStormState: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NO_STORM",
+            "STORM",
+            "UNKNOWN"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            NO_STORM: {
+              value: 1,
+              description: "Every 3-hour interval of the window is observed and below the threshold."
+            },
+            STORM: {
+              value: 2
+            },
+            UNKNOWN: {
+              value: 3,
+              description: "No storm is seen, but part of the window is not observed, or only a daily Ap that leaves it open."
+            }
+          }
+        },
+        oxcRunStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NEEDS_START_SET",
+            "NEEDS_PROPAGATION",
+            "COMPARED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            NEEDS_START_SET: {
+              value: 1,
+              description: "The orbit record must first be flown to the first observation: its set there is needed before the candidates can be written."
+            },
+            NEEDS_PROPAGATION: {
+              value: 2,
+              description: "The candidates were written and wait for a propagator's trajectories."
+            },
+            COMPARED: {
+              value: 3,
+              description: "The comparison ran."
+            }
+          }
+        },
+        oxcAxis: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RADIAL",
+            "IN_TRACK",
+            "CROSS_TRACK"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            RADIAL: {
+              value: 1,
+              description: "U: along the radius."
+            },
+            IN_TRACK: {
+              value: 2,
+              description: "V: across the radius in the orbit plane, along the motion."
+            },
+            CROSS_TRACK: {
+              value: 3,
+              description: "W: along the orbit normal."
+            }
+          }
+        },
+        oxcSearchKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "GRID",
+            "COARSE_TO_FINE"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            GRID: {
+              value: 1,
+              description: "The values given, and no others."
+            },
+            COARSE_TO_FINE: {
+              value: 2,
+              description: "The values given, then rounds of finer values around each explanation's best candidate."
+            }
+          }
+        },
+        oxcSearchStop: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NOT_REFINED",
+            "CONVERGED",
+            "ROUND_LIMIT"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            NOT_REFINED: {
+              value: 1,
+              description: "Only the values given were tried, or it has no quantity to vary."
+            },
+            CONVERGED: {
+              value: 2,
+              description: "The last round met STOP_CHI2."
+            },
+            ROUND_LIMIT: {
+              value: 3,
+              description: "ROUND_LIMIT was reached first: a better candidate may remain."
+            }
+          }
+        },
+        oxcErrorModelKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "INDEPENDENT",
+            "CONSIDER_PARAMETERS"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            INDEPENDENT: {
+              value: 1,
+              description: "Independent from epoch to epoch: MODEL_SIGMA_POSITION_KM and MODEL_SIGMA_VELOCITY_KM_S alone."
+            },
+            CONSIDER_PARAMETERS: {
+              value: 2,
+              description: "Those two, the error of the orbit record as consider parameters, and a covariance of the rest. Consider parameters are not fitted; their uncertainty is carried into the covariance of the whole arc, so it is correlated between epochs."
+            }
+          }
+        },
+        RFMOrigin: {
+          type: "object",
+          description: "The point a coordinate system is centred on. Body and barycentre\nidentifiers are integer ephemeris body codes; text NAME is descriptive\nonly and is never the machine key.",
+          properties: {
+            KIND: {
+              $ref: "#/definitions/rfmOriginKind",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                CELESTIAL_BODY: {
+                  value: 1,
+                  description: "The centre of mass of a single celestial body."
+                },
+                BARYCENTRE: {
+                  value: 2,
+                  description: "The barycentre of a named system of bodies."
+                },
+                LIBRATION_POINT: {
+                  value: 3,
+                  description: "A libration (Lagrange) point of a two-body system."
+                },
+                SPACE_OBJECT: {
+                  value: 4,
+                  description: "Another tracked space object, identified by OBJECT_ID."
+                },
+                GROUND_SITE: {
+                  value: 5,
+                  description: "A fixed site on a body surface, identified by SITE_ID and the geodetic fields on RFMOrigin."
+                },
+                GALACTIC_CENTER: {
+                  value: 6,
+                  description: "Galactic center at Sgr A*. Its ICRS direction, solar distance, height, roll and velocity are explicit parameters on RFMCoordinateSystem. No ephemeris body code is implied by this origin."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            CELESTIAL_BODY_ID: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Ephemeris body code when KIND is CELESTIAL_BODY.",
+              "x-flatbuffer-type": "int"
+            },
+            BARYCENTRE_ID: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Ephemeris body code of the barycentre when KIND is BARYCENTRE.",
+              "x-flatbuffer-type": "int"
+            },
+            LIBRATION_POINT: {
+              $ref: "#/definitions/rfmLibrationPoint",
+              description: "Which libration point, when KIND is LIBRATION_POINT.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                L1: {
+                  value: 1
+                },
+                L2: {
+                  value: 2
+                },
+                L3: {
+                  value: 3
+                },
+                L4: {
+                  value: 4
+                },
+                L5: {
+                  value: 5
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            LIBRATION_PRIMARY_ID: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Ephemeris body code of the libration system primary.",
+              "x-flatbuffer-type": "int"
+            },
+            LIBRATION_SECONDARY_ID: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Ephemeris body code of the libration system secondary.",
+              "x-flatbuffer-type": "int"
+            },
+            OBJECT_ID: {
+              type: "string",
+              description: "Identifier of the space object when KIND is SPACE_OBJECT.",
+              "x-flatbuffer-type": "string"
+            },
+            SITE_ID: {
+              type: "string",
+              description: "Identifier of the surface site when KIND is GROUND_SITE.",
+              "x-flatbuffer-type": "string"
+            },
+            SITE_BODY_ID: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Ephemeris body code of the body the site sits on.",
+              "x-flatbuffer-type": "int"
+            },
+            SITE_LATITUDE: {
+              type: "number",
+              description: "Geodetic latitude of the site, degrees, positive north.",
+              "x-flatbuffer-type": "double"
+            },
+            SITE_LONGITUDE: {
+              type: "number",
+              description: "Geodetic longitude of the site, degrees, positive east.",
+              "x-flatbuffer-type": "double"
+            },
+            SITE_ALTITUDE: {
+              type: "number",
+              description: "Height of the site above the reference ellipsoid, metres.",
+              "x-flatbuffer-type": "double"
+            },
+            NAME: {
+              type: "string",
+              description: "Human-readable label. Descriptive only.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        RFMObjectReferencedAxes: {
+          type: "object",
+          description: "Axes built from the relative geometry of two objects. Exactly two of the\nthree axis assignments are independent; the third completes the triad.",
+          properties: {
+            PRIMARY_OBJECT_ID: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            SECONDARY_OBJECT_ID: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            X_AXIS: {
+              $ref: "#/definitions/rfmVectorSpecification",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                RADIAL: {
+                  value: 1,
+                  description: "Primary-to-secondary position direction."
+                },
+                ANTI_RADIAL: {
+                  value: 2,
+                  description: "Negated RADIAL."
+                },
+                VELOCITY: {
+                  value: 3,
+                  description: "Relative velocity direction."
+                },
+                ANTI_VELOCITY: {
+                  value: 4,
+                  description: "Negated VELOCITY."
+                },
+                ORBIT_NORMAL: {
+                  value: 5,
+                  description: "Orbit normal, RADIAL crossed into VELOCITY."
+                },
+                ANTI_ORBIT_NORMAL: {
+                  value: 6,
+                  description: "Negated ORBIT_NORMAL."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            Y_AXIS: {
+              $ref: "#/definitions/rfmVectorSpecification",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                RADIAL: {
+                  value: 1,
+                  description: "Primary-to-secondary position direction."
+                },
+                ANTI_RADIAL: {
+                  value: 2,
+                  description: "Negated RADIAL."
+                },
+                VELOCITY: {
+                  value: 3,
+                  description: "Relative velocity direction."
+                },
+                ANTI_VELOCITY: {
+                  value: 4,
+                  description: "Negated VELOCITY."
+                },
+                ORBIT_NORMAL: {
+                  value: 5,
+                  description: "Orbit normal, RADIAL crossed into VELOCITY."
+                },
+                ANTI_ORBIT_NORMAL: {
+                  value: 6,
+                  description: "Negated ORBIT_NORMAL."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            Z_AXIS: {
+              $ref: "#/definitions/rfmVectorSpecification",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                RADIAL: {
+                  value: 1,
+                  description: "Primary-to-secondary position direction."
+                },
+                ANTI_RADIAL: {
+                  value: 2,
+                  description: "Negated RADIAL."
+                },
+                VELOCITY: {
+                  value: 3,
+                  description: "Relative velocity direction."
+                },
+                ANTI_VELOCITY: {
+                  value: 4,
+                  description: "Negated VELOCITY."
+                },
+                ORBIT_NORMAL: {
+                  value: 5,
+                  description: "Orbit normal, RADIAL crossed into VELOCITY."
+                },
+                ANTI_ORBIT_NORMAL: {
+                  value: 6,
+                  description: "Negated ORBIT_NORMAL."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            }
+          },
+          additionalProperties: false
+        },
+        RFMLocalAlignedConstrainedAxes: {
+          type: "object",
+          description: "Axes built by aligning one vector with a reference direction and using a\nsecond vector as a constraint. Vectors are 3-element, expressed in the\ncoordinate system named by REFERENCE_COORDINATE_SYSTEM_NAME.",
+          properties: {
+            REFERENCE_OBJECT_ID: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            REFERENCE_COORDINATE_SYSTEM_NAME: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            ALIGNMENT_VECTOR: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              "x-flatbuffer-type": "[double]"
+            },
+            ALIGNMENT_REFERENCE_VECTOR: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              "x-flatbuffer-type": "[double]"
+            },
+            CONSTRAINT_VECTOR: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              "x-flatbuffer-type": "[double]"
+            },
+            CONSTRAINT_REFERENCE_VECTOR: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              "x-flatbuffer-type": "[double]"
+            }
+          },
+          additionalProperties: false
+        },
+        RFMCoordinateSystem: {
+          type: "object",
+          description: "A fully specified coordinate system: an axis set, an origin, and the epoch\nand time system the axis set is evaluated at. This is the unit a frames\nconsumer needs; the pre-existing RFMUnion members name an axis convention\nalone and cannot express an origin.",
+          properties: {
+            NAME: {
+              type: "string",
+              description: "Stable name for this coordinate system within the producing data set.",
+              "x-flatbuffer-type": "string"
+            },
+            AXIS_TYPE: {
+              $ref: "#/definitions/rfmAxisType",
+              description: "Orientation rule.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                MEAN_EQUATOR_EQUINOX_J2000: {
+                  value: 1,
+                  description: "Mean equator and mean equinox of the J2000.0 epoch."
+                },
+                MEAN_ECLIPTIC_EQUINOX_J2000: {
+                  value: 2,
+                  description: "Mean ecliptic and mean equinox of the J2000.0 epoch."
+                },
+                ICRF: {
+                  value: 3,
+                  description: "International Celestial Reference Frame axes."
+                },
+                TRUE_EQUATOR_MEAN_EQUINOX_OF_DATE: {
+                  value: 4,
+                  description: "True equator, mean equinox of date."
+                },
+                MEAN_OF_DATE_EQUATOR: {
+                  value: 5,
+                  description: "Mean equator of date (precession applied to the epoch of the state)."
+                },
+                MEAN_OF_DATE_ECLIPTIC: {
+                  value: 6,
+                  description: "Mean ecliptic of date."
+                },
+                TRUE_OF_DATE_EQUATOR: {
+                  value: 7,
+                  description: "True equator of date (precession and nutation applied)."
+                },
+                TRUE_OF_DATE_ECLIPTIC: {
+                  value: 8,
+                  description: "True ecliptic of date."
+                },
+                MEAN_OF_EPOCH_EQUATOR: {
+                  value: 9,
+                  description: "Mean equator of a fixed reference epoch."
+                },
+                MEAN_OF_EPOCH_ECLIPTIC: {
+                  value: 10,
+                  description: "Mean ecliptic of a fixed reference epoch."
+                },
+                TRUE_OF_EPOCH_EQUATOR: {
+                  value: 11,
+                  description: "True equator of a fixed reference epoch."
+                },
+                TRUE_OF_EPOCH_ECLIPTIC: {
+                  value: 12,
+                  description: "True ecliptic of a fixed reference epoch."
+                },
+                BODY_FIXED: {
+                  value: 13,
+                  description: "Axes rotating with the body named by AXIS_REFERENCE_BODY_NAIF_ID, per its published rotation elements."
+                },
+                BODY_INERTIAL: {
+                  value: 14,
+                  description: "Non-rotating axes aligned with the reference body's equator and prime meridian at the reference epoch."
+                },
+                OBJECT_REFERENCED: {
+                  value: 15,
+                  description: "Axes built from the relative geometry of two named objects; see RFMObjectReferencedAxes."
+                },
+                LOCAL_ALIGNED_CONSTRAINED: {
+                  value: 16,
+                  description: "Axes built by aligning one vector and constraining a second; see RFMLocalAlignedConstrainedAxes."
+                },
+                BODY_EQUATOR: {
+                  value: 17,
+                  description: "Axes in the reference body's equatorial plane at the requested epoch."
+                },
+                SOLAR_ECLIPTIC_MAGNETOSPHERIC: {
+                  value: 18,
+                  description: "Solar-ecliptic magnetospheric axes: X toward the Sun, Z along the ecliptic north, commonly abbreviated GSE."
+                },
+                SOLAR_MAGNETOSPHERIC: {
+                  value: 19,
+                  description: "Solar-magnetospheric axes: X toward the Sun, Z in the plane containing the body magnetic dipole, commonly abbreviated GSM."
+                },
+                TOPOCENTRIC: {
+                  value: 20,
+                  description: "Local horizon axes at a surface site; the site is carried on RFMOrigin."
+                },
+                BODY_SPIN_SUN: {
+                  value: 21,
+                  description: "Axes fixed by the body spin axis and the body-to-Sun direction."
+                },
+                EPHEMERIS_KERNEL_DEFINED: {
+                  value: 22,
+                  description: "Axes defined by a loaded ephemeris/orientation kernel; identified by KERNEL_FRAME_NAME / KERNEL_FRAME_ID on RFMCoordinateSystem."
+                },
+                MEAN_OF_DATE_EQUATOR_FK5: {
+                  value: 23,
+                  description: "LEGACY, retained and NAMED rather than left implicit: mean equator of date computed with the IAU-76/FK5 precession theory instead of the IAU-2006/2000A chain. Results differ from MEAN_OF_DATE_EQUATOR at the milliarcsecond level and the two are not interchangeable."
+                },
+                TRUE_OF_DATE_EQUATOR_FK5: {
+                  value: 24,
+                  description: "LEGACY, retained and NAMED: true equator of date computed with the IAU-76/FK5 precession-nutation theory. See MEAN_OF_DATE_EQUATOR_FK5."
+                },
+                TRUE_OF_DATE_EQUATOR_IERS1996: {
+                  value: 25,
+                  description: "True equator of date computed with the IERS Conventions (1996) reduction (IERS Technical Note 21): IAU 1976 precession, IAU 1980 nutation with the observed celestial pole offsets applied. Distinct from TRUE_OF_DATE_EQUATOR_FK5 (no offsets) and TRUE_OF_DATE_EQUATOR (IAU-2006/2000A)."
+                },
+                TRUE_OF_DATE_EQUATOR_IERS2003: {
+                  value: 26,
+                  description: "True equator of date computed with the IERS Conventions (2003) reduction (IERS Technical Note 32): IAU 2000A nutation on the IAU 1976 precession with the IAU 2000 precession-rate corrections. The mean-of-date equator under this reduction is MEAN_OF_DATE_EQUATOR_FK5."
+                },
+                TOPOCENTRIC_EAST_NORTH_UP: {
+                  value: 27,
+                  description: "Topocentric East-North-Up axes at a surface site; the site is carried on RFMOrigin. TOPOCENTRIC (20) does not fix the axis order; this does."
+                },
+                TOPOCENTRIC_NORTH_EAST_DOWN: {
+                  value: 28,
+                  description: "Topocentric North-East-Down axes at a surface site."
+                },
+                TOPOCENTRIC_SOUTH_EAST_ZENITH: {
+                  value: 29,
+                  description: "Topocentric South-East-Zenith axes at a surface site."
+                },
+                ORBITAL_VELOCITY_NORMAL_CONORMAL: {
+                  value: 30,
+                  description: "Orbital axes from the object's state: X along the velocity, Z along the orbit normal, Y completing the right-handed set (VNC). The object is the origin body of the coordinate system."
+                },
+                ORBITAL_RADIAL_TRANSVERSE_NORMAL: {
+                  value: 31,
+                  description: "Orbital axes from the object's state: X radial (outward), Z along the orbit normal, Y transverse completing the set (RTN, also RSW)."
+                },
+                ORBITAL_LOCAL_VERTICAL_LOCAL_HORIZONTAL: {
+                  value: 32,
+                  description: "Orbital axes from the object's state: Z toward the central body (nadir), Y opposite the orbit normal, X completing the set (LVLH)."
+                },
+                GALACTIC: {
+                  value: 33,
+                  description: "IAU 1958 Galactic longitude/latitude axes, Hipparcos realization: NGP RA = 192.85948 deg, Dec = +27.12825 deg; l_Omega = 32.93192 deg. ESA SP-1200 (1997), Vol. 1, Section 1.5.3. Cartesian X points to l=0,b=0, Y to l=90,b=0, Z to the north Galactic pole (right-handed). This fixes orientation only, not the origin or the direction of Sgr A*. Explicit Galactocentric parameters select the derived orientation documented on ROLL_DEG; choosing an origin alone never rotates the axes. See Liu, Zhu & Zhang (2011), A&A 526, A16, on the definition and its realization in ICRS; do not substitute a newly fitted Galactic plane."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            ORIGIN: {
+              $ref: "#/definitions/RFMOrigin",
+              description: "Centre of the system.",
+              "x-flatbuffer-type": "RFMOrigin"
+            },
+            AXIS_REFERENCE_BODY_ID: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Ephemeris body code whose equator/rotation defines the axes, for the\nbody-referenced axis types. Independent of ORIGIN.",
+              "x-flatbuffer-type": "int"
+            },
+            EPOCH: {
+              type: "string",
+              description: "Reference epoch the axis set is evaluated at, ISO 8601. Required for the\nof-date and of-epoch axis types; ignored by the inertial ones.",
+              "x-flatbuffer-type": "string"
+            },
+            EPOCH_TIME_SYSTEM: {
+              type: "string",
+              description: 'Time system the EPOCH is expressed in, named by the $TIM timingStandard\nmember name (for example "UTC", "TAI", "TT", "TDB", "A1").',
+              "x-flatbuffer-type": "string"
+            },
+            OBJECT_REFERENCED_AXES: {
+              $ref: "#/definitions/RFMObjectReferencedAxes",
+              description: "Extra parameters for OBJECT_REFERENCED axes.",
+              "x-flatbuffer-type": "RFMObjectReferencedAxes"
+            },
+            LOCAL_ALIGNED_CONSTRAINED_AXES: {
+              $ref: "#/definitions/RFMLocalAlignedConstrainedAxes",
+              description: "Extra parameters for LOCAL_ALIGNED_CONSTRAINED axes.",
+              "x-flatbuffer-type": "RFMLocalAlignedConstrainedAxes"
+            },
+            KERNEL_FRAME_NAME: {
+              type: "string",
+              description: "Kernel-declared frame name for EPHEMERIS_KERNEL_DEFINED axes.",
+              "x-flatbuffer-type": "string"
+            },
+            KERNEL_FRAME_ID: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Kernel-declared numeric frame id for EPHEMERIS_KERNEL_DEFINED axes.",
+              "x-flatbuffer-type": "int"
+            },
+            EOP_DATA_SET_CID: {
+              type: "string",
+              description: "Content identifier of the Earth-orientation data set used to realise\nthis system, when the axis chain requires one. Recorded so that two\nconsumers can prove they used the same table rather than assume it.",
+              "x-flatbuffer-type": "string"
+            },
+            GALCEN_RA_DEG: {
+              type: "number",
+              description: "ICRS right ascension of the Galactic center, degrees. NaN means absent.\nSgr A*: 17h45m40.0409s (Reid & Brunthaler 2004, ApJ 616, 872).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            GALCEN_DEC_DEG: {
+              type: "number",
+              description: "ICRS declination of the Galactic center, degrees. NaN means absent.\nSgr A*: -29d00m28.118s (Reid & Brunthaler 2004, ApJ 616, 872).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            GALCEN_DISTANCE_PC: {
+              type: "number",
+              description: "Sun-to-Galactic-center distance R0, parsecs. NaN means absent.\nExample: 8178 pc (GRAVITY Collaboration 2019, A&A 625, L10).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            Z_SUN_PC: {
+              type: "number",
+              description: "Solar height above the Galactic midplane, parsecs, positive north.\nNaN means absent; example: 20.8 pc (Bennett & Bovy 2019, MNRAS 482, 1417).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            ROLL_DEG: {
+              type: "number",
+              description: "Roll angle in degrees in the Astropy Galactocentric convention.\nNaN means absent, not zero. With GALACTIC axes, the five explicit scalar\nparameters define a derived Galactocentric orientation: X points from\nthe Sun toward the center's projection in the midplane, Y follows\nGalactic rotation, and Z completes a right-handed triad toward Galactic\nnorth. This parameterized orientation is independent of ORIGIN; with\nGALACTIC_CENTER the Sun lies at X=-sqrt(R0^2-Z_SUN_PC^2), Y=0, Z=Z_SUN_PC.\nAll five scalars must be finite for a spatial Galactocentric transform,\nwith R0 > 0 and abs(Z_SUN_PC) <= R0; none has an assumed default.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            V_SUN_KMS: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Total solar velocity [v_X,v_Y,v_Z] in km/s in the resulting Galactocentric\naxes, including circular motion (not just peculiar U,V,W). Exactly three\ncomponents when present; omit the vector when unknown, or use NaN for\nan unknown component. A velocity transform requires all three finite.\nSchonrich, Binney & Dehnen (2010), MNRAS 403, 1829, constrain peculiar\nmotion; Reid & Brunthaler (2020), ApJ 892, 39, constrain Sgr A* motion.\nPublishers must state their adopted total velocity; no default is implied.",
+              "x-flatbuffer-type": "[double]"
+            }
+          },
+          additionalProperties: false
+        },
+        CelestialFrameWrapper: {
+          type: "object",
+          properties: {
+            frame: {
+              $ref: "#/definitions/CelestialFrame",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                GCRF: {
+                  value: 0,
+                  description: "OID: 1.3.112.4.57.2.9 Inertial Earth-centered frame aligned with Earth's center of mass."
+                },
+                ICRF: {
+                  value: 1,
+                  description: "OID: 1.3.112.4.57.2.11 International Celestial Reference Frame based on distant quasars."
+                },
+                J2000: {
+                  value: 2,
+                  description: "OID: 1.3.112.4.57.2.14 Classical J2000 inertial frame defined at epoch J2000.0."
+                },
+                J2000A: {
+                  value: 3,
+                  description: "OID: 1.3.112.4.57.2.15 Updated J2000 frame using IAU2000A precession-nutation models."
+                },
+                EME2000: {
+                  value: 4,
+                  description: "OID: 1.3.112.4.57.2.7 Earth Mean Equator frame at epoch J2000 used in orbit determination."
+                },
+                TEMEOFDATE: {
+                  value: 5,
+                  description: "OID: 1.3.112.4.57.2.25 True Equator Mean Equinox of Date frame for satellite tracking."
+                },
+                GTOD: {
+                  value: 6,
+                  description: "OID: 1.3.112.4.57.2.10 Greenwich True of Date: Earth rotation relative to celestial reference."
+                },
+                CIRS: {
+                  value: 7,
+                  description: "OID: 1.3.112.4.57.2.4 Celestial Intermediate Reference System based on CIP and CIO."
+                },
+                MOD_EARTH: {
+                  value: 8,
+                  description: "OID: 1.3.112.4.57.2.18 Mean of Date (MOD) Earth frame using IAU1976 precession."
+                },
+                MOD_CB: {
+                  value: 9,
+                  description: "OID: 1.3.112.4.57.2.17 Mean of Date (MOD) celestial body frame evaluated at each epoch."
+                },
+                MOD_MOON: {
+                  value: 10,
+                  description: "OID: 1.3.112.4.57.2.19 Mean of Date (MOD) Moon frame evaluated at each epoch."
+                },
+                TOD_EARTH: {
+                  value: 11,
+                  description: "OID: 1.3.112.4.57.2.29 True of Date (TOD) Earth frame with polar motion included."
+                },
+                TOD_CB: {
+                  value: 12,
+                  description: "OID: 1.3.112.4.57.2.28 True of Date (TOD) celestial body frame."
+                },
+                TOD_MOON: {
+                  value: 13,
+                  description: "OID: 1.3.112.4.57.2.30 True of Date (TOD) Moon frame."
+                },
+                TOE_EARTH: {
+                  value: 14,
+                  description: "OID: 1.3.112.4.57.2.32 True of Epoch (TOE) Earth frame at specific epoch."
+                },
+                TOE_CB: {
+                  value: 15,
+                  description: "OID: 1.3.112.4.57.2.31 True of Epoch (TOE) celestial body frame at specific epoch."
+                },
+                TOE_MOON: {
+                  value: 16,
+                  description: "OID: 1.3.112.4.57.2.33 True of Epoch (TOE) Moon frame at specific epoch."
+                },
+                ITRF2000: {
+                  value: 17,
+                  description: "OID: 1.3.112.4.57.2.13 International Terrestrial Reference Frame 2000 (Earth-fixed)."
+                },
+                ITRF93: {
+                  value: 18,
+                  description: "OID: 1.3.112.4.57.2.13 International Terrestrial Reference Frame 1993 (Earth-fixed)."
+                },
+                ITRF97: {
+                  value: 19,
+                  description: "OID: 1.3.112.4.57.2.13 International Terrestrial Reference Frame 1997 (Earth-fixed)."
+                },
+                EFG: {
+                  value: 20,
+                  description: "OID: 1.3.112.4.57.2.6 Earth-Fixed Geocentric frame using geodetic coordinates."
+                },
+                FIXED_CB: {
+                  value: 21,
+                  description: "OID: 1.3.112.4.57.2.8 Fixed frame of a celestial body."
+                },
+                FIXED_EARTH: {
+                  value: 22,
+                  description: "OID: 1.3.112.4.57.2.39 Fixed Earth frame aligned with WGS84 ellipsoid."
+                },
+                WGS84: {
+                  value: 23,
+                  description: "WGS84 Earth-fixed terrestrial system."
+                },
+                DTRFYYYY: {
+                  value: 24,
+                  description: "OID: 1.3.112.4.57.2.5 Dynamic Terrestrial Reference Frame for a given year (DTRFYYYY)."
+                },
+                ALIGN_EARTH: {
+                  value: 25,
+                  description: "OID: 1.3.112.4.57.2.2 Mean Earth Equator and Equinox (ALIGN_EARTH) frame."
+                },
+                ALIGN_CB: {
+                  value: 26,
+                  description: "OID: 1.3.112.4.57.2.1 Mean Central Body Equator and Equinox (ALIGN_CB) frame."
+                },
+                B1950: {
+                  value: 27,
+                  description: "OID: 1.3.112.4.57.2.3 Classical Besselian 1950 equator and equinox frame."
+                }
+              }
+            }
+          },
+          additionalProperties: false
+        },
+        SpacecraftFrameWrapper: {
+          type: "object",
+          properties: {
+            frame: {
+              $ref: "#/definitions/SpacecraftFrame",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                ACC_i: {
+                  value: 0,
+                  description: "OID: 1.3.112.4.57.8.1 Accelerometer instrument frame."
+                },
+                ACTUATOR_i: {
+                  value: 1,
+                  description: "OID: 1.3.112.4.57.8.2 Actuator system frame."
+                },
+                AST_i: {
+                  value: 2,
+                  description: "OID: 1.3.112.4.57.8.3 Attitude Sensor Target frame."
+                },
+                CSS_i: {
+                  value: 3,
+                  description: "OID: 1.3.112.4.57.8.4 Coarse Sun Sensor frame."
+                },
+                DSS_i: {
+                  value: 4,
+                  description: "OID: 1.3.112.4.57.8.5 Digital Sun Sensor frame."
+                },
+                ESA_i: {
+                  value: 5,
+                  description: "OID: 1.3.112.4.57.8.6 Earth Sensor Assembly frame."
+                },
+                GYRO_FRAME_i: {
+                  value: 6,
+                  description: "OID: 1.3.112.4.57.8.7 Gyroscope instrument frame."
+                },
+                IMU_FRAME_i: {
+                  value: 7,
+                  description: "OID: 1.3.112.4.57.8.8 Inertial Measurement Unit frame."
+                },
+                INSTRUMENT_i: {
+                  value: 8,
+                  description: "OID: 1.3.112.4.57.8.9 Generic instrument mounting frame."
+                },
+                MTA_i: {
+                  value: 9,
+                  description: "OID: 1.3.112.4.57.8.10 Magnetic Torquer Assembly frame."
+                },
+                RW_i: {
+                  value: 10,
+                  description: "OID: 1.3.112.4.57.8.11 Reaction Wheel assembly frame."
+                },
+                SA_i: {
+                  value: 11,
+                  description: "OID: 1.3.112.4.57.8.12 Solar Array frame."
+                },
+                SC_BODY_i: {
+                  value: 12,
+                  description: "OID: 1.3.112.4.57.8.13 Spacecraft body fixed frame."
+                },
+                SENSOR_i: {
+                  value: 13,
+                  description: "OID: 1.3.112.4.57.8.14 Generic sensor assembly frame."
+                },
+                STARTRACKER_i: {
+                  value: 14,
+                  description: "OID: 1.3.112.4.57.8.15 Star Tracker instrument frame."
+                },
+                TAM_i: {
+                  value: 15,
+                  description: "OID: 1.3.112.4.57.8.16 Thermal Assembly Module frame."
+                }
+              }
+            }
+          },
+          additionalProperties: false
+        },
+        OrbitFrameWrapper: {
+          type: "object",
+          properties: {
+            frame: {
+              $ref: "#/definitions/OrbitFrame",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                EQW_INERTIAL: {
+                  value: 0,
+                  description: "OID: 1.3.112.4.57.3.1 Earth Equatorial Inertial frame aligned with J2000 epoch."
+                },
+                LVLH_INERTIAL: {
+                  value: 1,
+                  description: "OID: 1.3.112.4.57.3.3 Local Vertical Local Horizontal inertial frame."
+                },
+                LVLH_ROTATING: {
+                  value: 2,
+                  description: "OID: 1.3.112.4.57.3.2 Local Vertical Local Horizontal rotating frame."
+                },
+                NSW_INERTIAL: {
+                  value: 3,
+                  description: "OID: 1.3.112.4.57.3.5 Normal along-track cross-track inertial frame."
+                },
+                NSW_ROTATING: {
+                  value: 4,
+                  description: "OID: 1.3.112.4.57.3.4 Normal along-track cross-track rotating frame."
+                },
+                NTW_INERTIAL: {
+                  value: 5,
+                  description: "OID: 1.3.112.4.57.3.7 Orbit normal Tangential cross-track inertial frame."
+                },
+                NTW_ROTATING: {
+                  value: 6,
+                  description: "OID: 1.3.112.4.57.3.6 Orbit normal Tangential cross-track rotating frame."
+                },
+                PQW_INERTIAL: {
+                  value: 7,
+                  description: "OID: 1.3.112.4.57.3.8 Perifocal frame aligned with orbit's perigee."
+                },
+                RSW_INERTIAL: {
+                  value: 8,
+                  description: "OID: 1.3.112.4.57.3.10 Radial along-track cross-track inertial frame."
+                },
+                RSW_ROTATING: {
+                  value: 9,
+                  description: "OID: 1.3.112.4.57.3.9 Radial along-track cross-track rotating frame."
+                },
+                SEZ_INERTIAL: {
+                  value: 10,
+                  description: "OID: 1.3.112.4.57.3.14 South-East-Zenith inertial (topocentric) frame."
+                },
+                SEZ_ROTATING: {
+                  value: 11,
+                  description: "OID: 1.3.112.4.57.3.13 South-East-Zenith rotating (topocentric) frame."
+                },
+                TNW_INERTIAL: {
+                  value: 12,
+                  description: "OID: 1.3.112.4.57.3.12 Transverse normal cross-track inertial frame."
+                },
+                TNW_ROTATING: {
+                  value: 13,
+                  description: "OID: 1.3.112.4.57.3.11 Transverse normal cross-track rotating frame."
+                },
+                VNC_INERTIAL: {
+                  value: 14,
+                  description: "OID: 1.3.112.4.57.3.16 Velocity-normal co-normal inertial frame."
+                },
+                VNC_ROTATING: {
+                  value: 15,
+                  description: "OID: 1.3.112.4.57.3.15 Velocity-normal co-normal rotating frame."
+                }
+              }
+            }
+          },
+          additionalProperties: false
+        },
+        CustomFrameWrapper: {
+          type: "object",
+          properties: {
+            frame: {
+              $ref: "#/definitions/CustomFrame",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                ECEF: {
+                  value: 0,
+                  description: "Earth-Centered-Earth-Fixed: Rotates with Earth. X-axis at prime meridian, Y eastward, Z towards North Pole."
+                },
+                TEME: {
+                  value: 1,
+                  description: "True Equator Mean Equinox of Date, same as TEMEOFDATE: Dynamic frame for SGP4 satellite tracking."
+                },
+                TEMEOFEPOCH: {
+                  value: 2,
+                  description: "True Equator Mean Equinox of Epoch: Static version of TEMEOFDATE at a given epoch."
+                },
+                ENU: {
+                  value: 3,
+                  description: "East-North-Up: Local tangent plane for surface points."
+                },
+                NED: {
+                  value: 4,
+                  description: "North-East-Down: Aviation/navigation frame aligned with gravity."
+                },
+                NEU: {
+                  value: 5,
+                  description: "North-East-Up: Local tangent plane variant with Up positive."
+                },
+                RIC: {
+                  value: 6,
+                  description: "Radial-Intrack-Cross-track: Spacecraft orientation aligned with orbit."
+                },
+                RTN: {
+                  value: 7,
+                  description: "Radial-Transverse-Normal: Orbit frame for spacecraft dynamics."
+                },
+                TVN: {
+                  value: 8,
+                  description: "Transverse-Velocity-Normal: Alternative orbit frame."
+                },
+                VVLH: {
+                  value: 9,
+                  description: "Vehicle-Velocity-Local-Horizontal: Orbit frame aligned with velocity vector."
+                },
+                QSW: {
+                  value: 10,
+                  description: "Radial-Tangential-Cross-track: Equivalent to LVLH/QSW."
+                },
+                LTP: {
+                  value: 11,
+                  description: "Local Tangent Plane: Surface-fixed frame centered on a point."
+                },
+                LVLH: {
+                  value: 12,
+                  description: "Local Vertical-Local Horizontal: Z axis towards Earth center, X along velocity."
+                },
+                PNE: {
+                  value: 13,
+                  description: "Polar-North-East: Surface coordinate frame."
+                },
+                BRF: {
+                  value: 14,
+                  description: "Body-Fixed Reference Frame: Fixed to a spacecraft or celestial object."
+                },
+                RSW: {
+                  value: 15,
+                  description: "Radial-Along-track-Cross-track: Same as RSW."
+                },
+                TNW: {
+                  value: 16,
+                  description: "Tangential-Normal-Cross-track: Same as TNW."
+                },
+                UVW: {
+                  value: 17,
+                  description: "Radial-UTF: Radial, Along-track, Cross-track variant."
+                }
+              }
+            }
+          },
+          additionalProperties: false
+        },
+        RFMCoordinateSystemWrapper: {
+          type: "object",
+          properties: {
+            COORDINATE_SYSTEM: {
+              $ref: "#/definitions/RFMCoordinateSystem",
+              "x-flatbuffer-type": "RFMCoordinateSystem"
+            }
+          },
+          additionalProperties: false
+        },
+        RFM: {
+          type: "object",
+          description: "Reference Frame Message",
+          properties: {
+            REFERENCE_FRAME_type: {
+              $ref: "#/definitions/RFMUnion"
+            },
+            REFERENCE_FRAME: {
+              anyOf: [
+                {
+                  $ref: "#/definitions/CelestialFrameWrapper"
+                },
+                {
+                  $ref: "#/definitions/SpacecraftFrameWrapper"
+                },
+                {
+                  $ref: "#/definitions/OrbitFrameWrapper"
+                },
+                {
+                  $ref: "#/definitions/CustomFrameWrapper"
+                },
+                {
+                  $ref: "#/definitions/RFMCoordinateSystemWrapper"
+                }
+              ],
+              "x-flatbuffer-type": "RFMUnion"
+            },
+            INDEX: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              "x-flatbuffer-type": "int"
+            },
+            NAME: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        XRCArtifact: {
+          type: "object",
+          description: "One input, output, configuration or piece of decision evidence. For\nSDS records name the standard and use the exact root FlatBuffer with\nfile identifier, excluding the stream length. A stream contributes one\nreference per record in wire order. For other artifacts use the exact\npayload bytes and their media type. Leave unavailable fields empty.",
+          properties: {
+            PORT_ID: {
+              type: "string",
+              description: "Port or role on this step, such as the $PIV frame's port identifier.",
+              "x-flatbuffer-type": "string"
+            },
+            STANDARD: {
+              type: "string",
+              description: "Three-letter SDS code without the dollar sign.",
+              "x-flatbuffer-type": "string"
+            },
+            CID: {
+              type: "string",
+              description: "CIDv1 raw SHA-256 of the referenced bytes.",
+              "x-flatbuffer-type": "string"
+            },
+            MEDIA_TYPE: {
+              type: "string",
+              description: "Media type of the referenced bytes, when known.",
+              "x-flatbuffer-type": "string"
+            },
+            SHA256: {
+              type: "string",
+              description: "Lowercase hexadecimal SHA-256 of the same bytes as CID.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_URL: {
+              type: "string",
+              description: "Public source location actually used. Omit private or signed URLs.",
+              "x-flatbuffer-type": "string"
+            },
+            AVAILABLE_AT: {
+              type: "string",
+              description: "First time the bytes were available to this run, RFC 3339 UTC.\nThe epoch modeled by the data belongs to the referenced record.",
+              "x-flatbuffer-type": "string"
+            },
+            BASIS: {
+              $ref: "#/definitions/xrcBasis",
+              description: "How the referenced information was obtained.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0
+                },
+                OBSERVED: {
+                  value: 1,
+                  description: "Directly recorded from the call or the source."
+                },
+                PLANNED: {
+                  value: 2,
+                  description: "Scheduled or proposed, with no assertion of execution."
+                },
+                DERIVED: {
+                  value: 3,
+                  description: "Computed or inferred from other evidence."
+                },
+                HYPOTHETICAL: {
+                  value: 4,
+                  description: "Describes a counterfactual case."
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            PUBLICATION_CID: {
+              type: "string",
+              description: "CID of the signed $DPM covering the publication, when known.",
+              "x-flatbuffer-type": "string"
+            },
+            PROVENANCE_CID: {
+              type: "string",
+              description: "CID of the $PVN describing the source lineage, when known.",
+              "x-flatbuffer-type": "string"
+            },
+            SOURCE_STEP_ID: {
+              type: "string",
+              description: "For a reused result, STEP_ID of the step that produced these bytes\nin this run. Match against the producer's outputs by content identity.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        XRCStep: {
+          type: "object",
+          description: "One action in a run. The recorder retains the actual method, invocation\nand results separately from any plans. Parentage denotes a calling\nrelationship. Data dependencies are explicit on the artifact references.",
+          properties: {
+            STEP_ID: {
+              type: "string",
+              description: "Unique within the enclosing RUN_ID.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            PARENT_STEP_ID: {
+              type: "string",
+              description: "Calling step in this run. Empty for a top-level action.",
+              "x-flatbuffer-type": "string"
+            },
+            SUPERSEDES_STEP_ID: {
+              type: "string",
+              description: "Earlier step in this run which this attempt replaces.",
+              "x-flatbuffer-type": "string"
+            },
+            ACTOR_ID: {
+              type: "string",
+              description: "Public identifier of the actor making the call, when known.",
+              "x-flatbuffer-type": "string"
+            },
+            KIND: {
+              $ref: "#/definitions/xrcStepKind",
+              description: "Which kind of operation was attempted.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0
+                },
+                API: {
+                  value: 1
+                },
+                TOOL: {
+                  value: 2
+                },
+                MODULE: {
+                  value: 3
+                },
+                MODEL: {
+                  value: 4
+                },
+                SOLVER: {
+                  value: 5
+                },
+                DECISION: {
+                  value: 6
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            METHOD_ID: {
+              type: "string",
+              description: "Actual operation identifier, such as $PIVRequest.METHOD_ID.",
+              "x-flatbuffer-type": "string"
+            },
+            IMPLEMENTATION_ID: {
+              type: "string",
+              description: "Module, model, solver or service identifier as resolved at execution.",
+              "x-flatbuffer-type": "string"
+            },
+            IMPLEMENTATION_VERSION: {
+              type: "string",
+              description: "Version or revision of the implementation that handled the call.",
+              "x-flatbuffer-type": "string"
+            },
+            IMPLEMENTATION_CID: {
+              type: "string",
+              description: "Published artifact CID using the publisher's codec, when available.",
+              "x-flatbuffer-type": "string"
+            },
+            IMPLEMENTATION_SHA256: {
+              type: "string",
+              description: "Lowercase hexadecimal SHA-256 of the exact published artifact.",
+              "x-flatbuffer-type": "string"
+            },
+            CODE_SHA256: {
+              type: "string",
+              description: "Lowercase hexadecimal SHA-256 of the executable bytes actually run.\nThey can differ from the artifact that carries a publication trailer.",
+              "x-flatbuffer-type": "string"
+            },
+            TRACE_ID: {
+              type: "string",
+              description: "Invocation correlation ID. Use decimal digits for $PIV.TRACE_ID.",
+              "x-flatbuffer-type": "string"
+            },
+            BASIS: {
+              $ref: "#/definitions/xrcBasis",
+              description: "Evidence for the occurrence of the step.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0
+                },
+                OBSERVED: {
+                  value: 1,
+                  description: "Directly recorded from the call or the source."
+                },
+                PLANNED: {
+                  value: 2,
+                  description: "Scheduled or proposed, with no assertion of execution."
+                },
+                DERIVED: {
+                  value: 3,
+                  description: "Computed or inferred from other evidence."
+                },
+                HYPOTHETICAL: {
+                  value: 4,
+                  description: "Describes a counterfactual case."
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            STATUS: {
+              $ref: "#/definitions/xrcStatus",
+              description: "Reported disposition of this attempt.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                UNKNOWN: {
+                  value: 0
+                },
+                SUCCEEDED: {
+                  value: 1
+                },
+                FAILED: {
+                  value: 2
+                },
+                REFUSED: {
+                  value: 3
+                },
+                CANCELED: {
+                  value: 4
+                },
+                SUPERSEDED: {
+                  value: 5
+                }
+              },
+              "x-flatbuffer-default": "UNKNOWN"
+            },
+            HAS_STATUS_CODE: {
+              type: "boolean",
+              description: "True when an integer status code was reported, including zero.",
+              "x-flatbuffer-type": "bool"
+            },
+            STATUS_CODE: {
+              type: "integer",
+              minimum: -2147483648,
+              maximum: 2147483647,
+              description: "Method-specific code such as HTTP status or $PIVResponse.STATUS_CODE.",
+              "x-flatbuffer-type": "int"
+            },
+            FAILURE_CODE: {
+              type: "string",
+              description: "Stable public failure or refusal code. Omit private diagnostics.",
+              "x-flatbuffer-type": "string"
+            },
+            STARTED_AT: {
+              type: "string",
+              description: "Start of this attempt, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            ENDED_AT: {
+              type: "string",
+              description: "End of this attempt, RFC 3339 UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            DURATION_MS: {
+              type: "number",
+              description: "Measured elapsed milliseconds. -1 means unavailable.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "-1"
+            },
+            INPUTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "Inputs actually supplied, or intended inputs on a planned step.",
+              "x-flatbuffer-type": "[XRCArtifact]"
+            },
+            OUTPUTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "Results of this attempt, including any partial outputs.",
+              "x-flatbuffer-type": "[XRCArtifact]"
+            },
+            CONFIGURATION: {
+              $ref: "#/definitions/XRCArtifact",
+              description: "Configuration in effect for this step, such as a $PCF record.",
+              "x-flatbuffer-type": "XRCArtifact"
+            },
+            SELECTION_BASIS: {
+              type: "string",
+              description: "Concise public selection criterion or stated reason for the decision.",
+              "x-flatbuffer-type": "string"
+            },
+            EVIDENCE: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "Evidence available when that selection was made.",
+              "x-flatbuffer-type": "[XRCArtifact]"
+            }
+          },
+          required: [
+            "STEP_ID"
+          ],
+          additionalProperties: false
+        },
+        XRC: {
+          type: "object",
+          description: "One run of one task. The scenario is identified by stable ID so the\nenclosing $SCN can link to these bytes without a circular content hash.",
+          properties: {
+            SCENARIO_ID: {
+              type: "string",
+              description: "SCENARIO_ID of the referring $SCN, if there is one.",
+              "x-flatbuffer-type": "string"
+            },
+            TASK_ID: {
+              type: "string",
+              description: "Stable across separate attempts to perform the same task.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            RUN_ID: {
+              type: "string",
+              description: "Unique identifier for this run of TASK_ID.",
+              "x-flatbuffer-type": "string",
+              "x-flatbuffer-required": true
+            },
+            STEPS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCStep"
+              },
+              description: "Steps in recording order. Concurrent calls may overlap.",
+              "x-flatbuffer-type": "[XRCStep]",
+              "x-flatbuffer-required": true
+            }
+          },
+          required: [
+            "TASK_ID",
+            "RUN_ID",
+            "STEPS"
+          ],
+          additionalProperties: false
+        },
+        OXCParameters: {
+          type: "object",
+          description: "The parameters of one candidate. Only those of its mechanism are set.",
+          properties: {
+            DENSITY_MULTIPLIER: {
+              type: "number",
+              description: "Factor on the atmospheric density, dimensionless; of a pulse, at its\npeak.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            AREA_MULTIPLIER: {
+              type: "number",
+              description: "Factor on the effective drag area, dimensionless.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CHANGE_TIME: {
+              type: "string",
+              description: "End of the ramp from factor 1 at the first observation; the factor holds\nafter it.",
+              "x-flatbuffer-type": "string"
+            },
+            THRUST_AXIS: {
+              $ref: "#/definitions/oxcAxis",
+              description: "Direction of DELTA_V_M_S or ACCELERATION_M_S2.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                RADIAL: {
+                  value: 1,
+                  description: "U: along the radius."
+                },
+                IN_TRACK: {
+                  value: 2,
+                  description: "V: across the radius in the orbit plane, along the motion."
+                },
+                CROSS_TRACK: {
+                  value: 3,
+                  description: "W: along the orbit normal."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            DELTA_V_M_S: {
+              type: "number",
+              description: "Signed velocity change, m/s.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            EVENT_TIME: {
+              type: "string",
+              description: "Time of the velocity change.",
+              "x-flatbuffer-type": "string"
+            },
+            ACCELERATION_M_S2: {
+              type: "number",
+              description: "Signed acceleration, m/s**2.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THRUST_START: {
+              type: "string",
+              description: "Start and end of the thrust window.",
+              "x-flatbuffer-type": "string"
+            },
+            THRUST_STOP: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            PEAK_TIME: {
+              type: "string",
+              description: "Time of a density pulse's peak.",
+              "x-flatbuffer-type": "string"
+            },
+            PULSE_LENGTH_S: {
+              type: "number",
+              description: "Length of a density pulse, s: from its onset until a quarter of the\npeak's change is left. NaN for a pulse without end, a constant factor.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCArcScore: {
+          type: "object",
+          description: "One prediction scored against one arc.",
+          properties: {
+            EPOCH_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              "x-flatbuffer-type": "uint"
+            },
+            VALUE_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Scalar values scored, six per epoch.",
+              "x-flatbuffer-type": "uint"
+            },
+            CHI2: {
+              type: "number",
+              description: "Chi-square of the residuals under the arc's covariance.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            UPPER_TAIL: {
+              type: "number",
+              description: "Probability of a chi-square at least this large when the prediction is\nright, with VALUE_COUNT degrees of freedom.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            RMS_POSITION_KM: {
+              type: "number",
+              description: "Root mean square over the arc's x, y, z residuals, km.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            RMS_VELOCITY_KM_S: {
+              type: "number",
+              description: "Root mean square over the arc's x, y, z rate residuals, km/s.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            PREDICTION_SHA256: {
+              type: "string",
+              description: "Lowercase hex SHA-256 of the predicted states as little-endian doubles,\nsix per epoch in time order.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCExplanationScore: {
+          type: "object",
+          description: "One explanation, at its best candidate on the fit arc.",
+          properties: {
+            EXPLANATION_ID: {
+              type: "string",
+              description: 'Name used in the rankings, unique in the record, e.g. "impulsive".',
+              "x-flatbuffer-type": "string"
+            },
+            MECHANISM: {
+              $ref: "#/definitions/oxcMechanism",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                OTHER: {
+                  value: 0,
+                  description: "Not one of the kinds below; EXPLANATION_ID names it."
+                },
+                PASSIVE: {
+                  value: 1,
+                  description: "The force model holds and nothing changed."
+                },
+                DENSITY_ERROR: {
+                  value: 2,
+                  description: "The atmospheric density is wrong by a constant factor."
+                },
+                DENSITY_RAMP: {
+                  value: 3,
+                  description: "The density ramps linearly to a new level by CHANGE_TIME."
+                },
+                DRAG_AREA_RAMP: {
+                  value: 4,
+                  description: "The effective drag area ramps linearly to a new level by CHANGE_TIME."
+                },
+                IMPULSIVE: {
+                  value: 5,
+                  description: "One instantaneous velocity change."
+                },
+                SUSTAINED_THRUST: {
+                  value: 6,
+                  description: "A constant acceleration over a finite window."
+                },
+                DENSITY_PULSE: {
+                  value: 7,
+                  description: "The atmospheric density rises to a factor and falls back, as in a geomagnetic storm. Not part of ORBINT."
+                }
+              },
+              "x-flatbuffer-default": "OTHER"
+            },
+            CAUSE_CLASS: {
+              $ref: "#/definitions/oxcCauseClass",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                CONTROL: {
+                  value: 1,
+                  description: "The control: no change."
+                },
+                ENVIRONMENT: {
+                  value: 2
+                },
+                VEHICLE_PROPERTY: {
+                  value: 3
+                },
+                MANEUVER_EFFECT: {
+                  value: 4
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            PARAMETER_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Quantities varied to fit it.",
+              "x-flatbuffer-type": "uint"
+            },
+            BIC: {
+              type: "number",
+              description: "Chi-square of the fit arc plus PARAMETER_COUNT times ln(VALUE_COUNT).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CANDIDATE_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Candidates tried, and those the propagator refused.",
+              "x-flatbuffer-type": "uint"
+            },
+            REFUSED_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              "x-flatbuffer-type": "uint"
+            },
+            CANDIDATE_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "The chosen candidate's place in the explanation's own list, from 0.",
+              "x-flatbuffer-type": "uint"
+            },
+            PARAMETERS: {
+              $ref: "#/definitions/OXCParameters",
+              "x-flatbuffer-type": "OXCParameters"
+            },
+            FIT: {
+              $ref: "#/definitions/OXCArcScore",
+              "x-flatbuffer-type": "OXCArcScore"
+            },
+            HOLDOUT: {
+              $ref: "#/definitions/OXCArcScore",
+              description: "Scored after the ranking was fixed; it never changes it.",
+              "x-flatbuffer-type": "OXCArcScore"
+            },
+            NON_CLAIMS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "What this explanation does not show, in plain words.",
+              "x-flatbuffer-type": "[string]"
+            },
+            ROUND_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Rounds flown for this explanation, and why no more were.",
+              "x-flatbuffer-type": "uint"
+            },
+            SEARCH_STOP: {
+              $ref: "#/definitions/oxcSearchStop",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                NOT_REFINED: {
+                  value: 1,
+                  description: "Only the values given were tried, or it has no quantity to vary."
+                },
+                CONVERGED: {
+                  value: 2,
+                  description: "The last round met STOP_CHI2."
+                },
+                ROUND_LIMIT: {
+                  value: 3,
+                  description: "ROUND_LIMIT was reached first: a better candidate may remain."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCCandidate: {
+          type: "object",
+          description: "One candidate of one explanation, in the order it was sent to be flown.",
+          properties: {
+            CANDIDATE_ID: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            EXPLANATION_ID: {
+              type: "string",
+              description: "Empty for a flight of the error model, which explains nothing.",
+              "x-flatbuffer-type": "string"
+            },
+            PARAMETERS: {
+              $ref: "#/definitions/OXCParameters",
+              "x-flatbuffer-type": "OXCParameters"
+            },
+            FIT_CHI2: {
+              type: "number",
+              description: "Chi-square on the fit arc; NaN until flown.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            REFUSAL: {
+              type: "string",
+              description: "Why the propagator refused it; empty otherwise.",
+              "x-flatbuffer-type": "string"
+            },
+            ROUND: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "The round it was tried in, from 1.",
+              "x-flatbuffer-type": "uint"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCSearch: {
+          type: "object",
+          description: "The settings of a search over the explanations' quantities.",
+          properties: {
+            KIND: {
+              $ref: "#/definitions/oxcSearchKind",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                GRID: {
+                  value: 1,
+                  description: "The values given, and no others."
+                },
+                COARSE_TO_FINE: {
+                  value: 2,
+                  description: "The values given, then rounds of finer values around each explanation's best candidate."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            ROUND_LIMIT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Most rounds per explanation, the first included.",
+              "x-flatbuffer-type": "uint"
+            },
+            VALUES_PER_QUANTITY: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Values of each quantity in a round after the first, the best one so far\nin their middle.",
+              "x-flatbuffer-type": "uint"
+            },
+            SHRINK: {
+              type: "number",
+              description: "Width of a round over that of the round before it.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            STOP_CHI2: {
+              type: "number",
+              description: "An explanation's search has converged when a round lowers its chi-square\nby less than this and no candidate one step from the round's middle is\nworse than the best by this or more.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DENSITY_PULSE_MULTIPLIER_LIMIT: {
+              type: "number",
+              description: "Largest density factor a pulse may have at its peak; NaN when no pulse\nwas compared. Without a limit a short enough pulse flies nearly the orbit\nof any velocity change against the motion.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCErrorModel: {
+          type: "object",
+          description: "The stated error of the predictions. The sigmas below are those of consider\nparameters: 1-sigma errors of the orbit record at the first observation,\nindependent of each other.",
+          properties: {
+            KIND: {
+              $ref: "#/definitions/oxcErrorModelKind",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                INDEPENDENT: {
+                  value: 1,
+                  description: "Independent from epoch to epoch: MODEL_SIGMA_POSITION_KM and MODEL_SIGMA_VELOCITY_KM_S alone."
+                },
+                CONSIDER_PARAMETERS: {
+                  value: 2,
+                  description: "Those two, the error of the orbit record as consider parameters, and a covariance of the rest. Consider parameters are not fitted; their uncertainty is carried into the covariance of the whole arc, so it is correlated between epochs."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            SIGMA_MEAN_MOTION: {
+              type: "number",
+              description: "rev/day.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SIGMA_ARGUMENT_OF_LATITUDE: {
+              type: "number",
+              description: "Mean argument of latitude (argument of perigee plus mean anomaly), deg.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SIGMA_ECCENTRICITY_VECTOR: {
+              type: "number",
+              description: "Each of the two components of the eccentricity vector, dimensionless.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SIGMA_ORBIT_PLANE: {
+              type: "number",
+              description: "Tilt of the orbit plane about each of two axes in it, deg.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SIGMA_DRAG: {
+              type: "number",
+              description: "Drag term, as a fraction of it.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            REST_COVARIANCE_LTM: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Covariance of what these leave of the predictions' error, independent\nfrom epoch to epoch: the lower triangle, row by row, over radial,\nin-track and cross-track position (km) and velocity (km/s) along the same\naxes. 21 values.",
+              "x-flatbuffer-type": "[double]"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCStartFit: {
+          type: "object",
+          description: "How well the orbit record fits the states it was made from, by the\nstatistics it carries (OCMFitStatistics of $OCM), against the errors stated\nfor this comparison: the observations' covariances, the two model sigmas and\nthe error model's rest covariance.",
+          properties: {
+            STATE_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "States fitted, and parameters solved for.",
+              "x-flatbuffer-type": "uint"
+            },
+            PARAMETER_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              "x-flatbuffer-type": "uint"
+            },
+            CONVERGED: {
+              type: "boolean",
+              description: "The record says its fit converged.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            RMS_RADIAL_KM: {
+              type: "number",
+              description: "RMS of the fit's radial, in-track and cross-track position residuals, km.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            RMS_IN_TRACK_KM: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            RMS_CROSS_TRACK_KM: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            STATED_RADIAL_KM: {
+              type: "number",
+              description: "The stated 1-sigma errors along the same axes, km.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            STATED_IN_TRACK_KM: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            STATED_CROSS_TRACK_KM: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CHI2: {
+              type: "number",
+              description: "STATE_COUNT times the sum of (RMS / stated error) squared.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            UPPER_TAIL: {
+              type: "number",
+              description: "Probability of a chi-square at least this large when the stated errors are\nright, with 3 STATE_COUNT less PARAMETER_COUNT degrees of freedom. Under\nMINIMUM_FIT_TAIL the outcome is POOR_START_SET.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCStorm: {
+          type: "object",
+          description: "A day with a geomagnetic storm.",
+          properties: {
+            DATE: {
+              type: "string",
+              description: "UTC day, ISO 8601.",
+              "x-flatbuffer-type": "string"
+            },
+            KP: {
+              type: "number",
+              description: "Highest 3-hour Kp of the day inside the window, in thirds: 5- is 4.67.\nNaN when only the daily Ap is given.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            INTERVAL_START: {
+              type: "string",
+              description: "Start of the first 3-hour interval that reached it, UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            DAILY_AP: {
+              type: "number",
+              description: "The row's daily Ap.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            G_SCALE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Step of the NOAA geomagnetic storm scale, 1 (G1) to 5 (G5); 0 when only\nthe daily Ap is given.",
+              "x-flatbuffer-type": "ubyte",
+              "x-flatbuffer-default": "0"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCSpaceWeather: {
+          type: "object",
+          description: "The arc's published space weather, which decides whether a burn can be\nresolved.",
+          properties: {
+            STATE: {
+              $ref: "#/definitions/oxcStormState",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                NO_STORM: {
+                  value: 1,
+                  description: "Every 3-hour interval of the window is observed and below the threshold."
+                },
+                STORM: {
+                  value: 2
+                },
+                UNKNOWN: {
+                  value: 3,
+                  description: "No storm is seen, but part of the window is not observed, or only a daily Ap that leaves it open."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            WINDOW_START: {
+              type: "string",
+              description: "The window looked at, UTC: from LEAD_H before the first observation to the\nlast one, held-out ones included.",
+              "x-flatbuffer-type": "string"
+            },
+            WINDOW_STOP: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            LEAD_H: {
+              type: "number",
+              description: "How long the density stays raised after a storm sets in, hours.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            STORM_KP: {
+              type: "number",
+              description: "The 3-hour Kp from which an interval is a storm.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            STORMS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/OXCStorm"
+              },
+              description: "One entry per day, in time order.",
+              "x-flatbuffer-type": "[OXCStorm]"
+            },
+            UNKNOWN_DAYS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "UTC days of the window that leave the state open.",
+              "x-flatbuffer-type": "[string]"
+            },
+            STATEMENT: {
+              type: "string",
+              description: "The finding in plain words, to show with the outcome.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCEarlierArc: {
+          type: "object",
+          description: "How the unchanged orbit did over an earlier arc of the same object, under\nthe same stated errors: a test of those errors on the object itself.",
+          properties: {
+            START: {
+              type: "string",
+              description: "First and last observation of the earlier arc, UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            STOP: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            START_FIT_TAIL: {
+              type: "number",
+              description: "Upper tails of the earlier arc: its start set's own fit (NaN when unknown),\nand the unchanged orbit's fit and holdout.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            FIT_TAIL: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            HOLDOUT_TAIL: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            PASSED: {
+              type: "boolean",
+              description: "None of the three is below MINIMUM_FIT_TAIL.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            STATEMENT: {
+              type: "string",
+              description: "The finding in plain words, to show with the outcome.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCComparison: {
+          type: "object",
+          description: "The comparison of a set of explanations.",
+          properties: {
+            RUN_STATUS: {
+              $ref: "#/definitions/oxcRunStatus",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                NEEDS_START_SET: {
+                  value: 1,
+                  description: "The orbit record must first be flown to the first observation: its set there is needed before the candidates can be written."
+                },
+                NEEDS_PROPAGATION: {
+                  value: 2,
+                  description: "The candidates were written and wait for a propagator's trajectories."
+                },
+                COMPARED: {
+                  value: 3,
+                  description: "The comparison ran."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            OUTCOME: {
+              $ref: "#/definitions/oxcOutcome",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "No comparison was made yet."
+                },
+                RESOLVED_WITHIN_MODEL_SET: {
+                  value: 1,
+                  description: "The best explanation fits, and beats every other one compared by at least MIN_BIC_MARGIN. It says nothing about explanations not compared."
+                },
+                AMBIGUOUS: {
+                  value: 2,
+                  description: "The best explanation fits, but another is within MIN_BIC_MARGIN."
+                },
+                NO_SUPPORTED_HYPOTHESIS: {
+                  value: 3,
+                  description: "The best explanation does not fit the fit arc: its upper tail is under MINIMUM_FIT_TAIL."
+                },
+                POOR_START_SET: {
+                  value: 4,
+                  description: "The orbit record every candidate starts from fits its own data badly (START_FIT), so the scores are given but explain nothing."
+                },
+                BURN_OR_STORM_DRAG: {
+                  value: 5,
+                  description: "A burn would be resolved, but a geomagnetic storm disturbed the arc (SPACE_WEATHER), and a burn and storm drag cannot be told apart there."
+                },
+                BURN_SPACE_WEATHER_UNKNOWN: {
+                  value: 6,
+                  description: "A burn would be resolved, but SPACE_WEATHER does not show whether a geomagnetic storm disturbed the arc."
+                },
+                BURN_ERRORS_TOO_SMALL: {
+                  value: 7,
+                  description: "A burn would be resolved, but over an earlier arc of the same object (EARLIER_ARC) the unchanged orbit missed by more than the stated errors allow, so they are too small to claim a burn for it."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            SELECTED_ID: {
+              type: "string",
+              description: "EXPLANATION_ID of the resolved explanation; empty for any other outcome.",
+              "x-flatbuffer-type": "string"
+            },
+            FIT_MARGIN_BIC: {
+              type: "number",
+              description: "BIC of the second best explanation less that of the best.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIN_BIC_MARGIN: {
+              type: "number",
+              description: "Smallest margin that resolves an explanation.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MINIMUM_FIT_TAIL: {
+              type: "number",
+              description: "Smallest upper tail of the fit arc that counts as a fit.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MODEL_SIGMA_POSITION_KM: {
+              type: "number",
+              description: "1-sigma error of the predictions themselves, added in quadrature to\nevery observation's covariance: each position axis (km) and each\nvelocity axis (km/s).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MODEL_SIGMA_VELOCITY_KM_S: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            NORAD_CAT_ID: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              "x-flatbuffer-type": "uint32"
+            },
+            OBJECT_ID: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            OBJECT_NAME: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            DECISION_TIME: {
+              type: "string",
+              description: "The cutoff: observations up to it are fitted, later ones are held out.",
+              "x-flatbuffer-type": "string"
+            },
+            FIT_START: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            FIT_STOP: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            HOLDOUT_START: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            HOLDOUT_STOP: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            REFERENCE_FRAME: {
+              $ref: "#/definitions/RFM",
+              description: "Frame of the states scored.",
+              "x-flatbuffer-type": "RFM"
+            },
+            BASE_EPOCH: {
+              type: "string",
+              description: "Epoch of the orbit record every candidate starts from; empty when the\npredictions were supplied.",
+              "x-flatbuffer-type": "string"
+            },
+            FIT_RANKING: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "EXPLANATION_IDs, best first, by BIC on the fit arc.",
+              "x-flatbuffer-type": "[string]"
+            },
+            HOLDOUT_RANKING: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "EXPLANATION_IDs, best first, by chi-square on the holdout.",
+              "x-flatbuffer-type": "[string]"
+            },
+            SCORES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/OXCExplanationScore"
+              },
+              description: "In the order the explanations were given.",
+              "x-flatbuffer-type": "[OXCExplanationScore]"
+            },
+            CANDIDATES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/OXCCandidate"
+              },
+              "x-flatbuffer-type": "[OXCCandidate]"
+            },
+            INPUTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "The records read, each by the SHA-256 and CID of its bytes.",
+              "x-flatbuffer-type": "[XRCArtifact]"
+            },
+            NON_CLAIMS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "What the comparison as a whole does not show, in plain words.",
+              "x-flatbuffer-type": "[string]"
+            },
+            ERROR_MODEL: {
+              $ref: "#/definitions/OXCErrorModel",
+              description: "The error model whose sigmas per axis are the two above.",
+              "x-flatbuffer-type": "OXCErrorModel"
+            },
+            SEARCH: {
+              $ref: "#/definitions/OXCSearch",
+              "x-flatbuffer-type": "OXCSearch"
+            },
+            FLY_NEXT: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "CANDIDATE_IDs to fly next, in order. Empty unless RUN_STATUS is\nNEEDS_PROPAGATION. Their trajectories are returned after all earlier\nones, in the order of CANDIDATES.",
+              "x-flatbuffer-type": "[string]"
+            },
+            NOT_COMPARED: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "EXPLANATION_IDs the producer can compare and did not. OUTCOME says\nnothing about them. Empty when all were compared, and when the predictions\nwere supplied.",
+              "x-flatbuffer-type": "[string]"
+            },
+            START_FIT: {
+              $ref: "#/definitions/OXCStartFit",
+              description: "Absent when the orbit record carries no fit statistics: its quality is\nthen unknown.",
+              "x-flatbuffer-type": "OXCStartFit"
+            },
+            SPACE_WEATHER: {
+              $ref: "#/definitions/OXCSpaceWeather",
+              description: "Absent when the predictions were supplied.",
+              "x-flatbuffer-type": "OXCSpaceWeather"
+            },
+            EARLIER_ARC: {
+              $ref: "#/definitions/OXCEarlierArc",
+              description: "Absent when no earlier arc was given: the stated errors are then untested\non this object.",
+              "x-flatbuffer-type": "OXCEarlierArc"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCArcCovariance: {
+          type: "object",
+          description: "Covariance of whole arcs, for observations whose errors are correlated\nbetween epochs. Each is the lower triangle, row by row, of a square matrix\nwith six rows per epoch (x, y, z, km; x, y, z rates, km/s) in time order.\nThe two arcs are independent of each other.",
+          properties: {
+            FIT_LTM: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              "x-flatbuffer-type": "[double]"
+            },
+            HOLDOUT_LTM: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              "x-flatbuffer-type": "[double]"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCDraw: {
+          type: "object",
+          description: "One predictive draw: a prediction of the observed vector and its covariance.",
+          properties: {
+            WEIGHT: {
+              type: "number",
+              description: "Relative weight, above zero; the weights need not sum to 1.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            PREDICTION: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "One value per sample.",
+              "x-flatbuffer-type": "[double]"
+            },
+            COVARIANCE_LTM: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Lower triangle, row by row, of the draw's covariance.",
+              "x-flatbuffer-type": "[double]"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCDrawRequest: {
+          type: "object",
+          description: "A weighted set of draws to score against one observed vector.",
+          properties: {
+            ARC_ID: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            SAMPLE_IDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "Unique name of each observed value.",
+              "x-flatbuffer-type": "[string]"
+            },
+            OBSERVED: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              "x-flatbuffer-type": "[double]"
+            },
+            PERIODS: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Period of each value that wraps, such as 360 for degrees; 0 for a value\nthat does not. Empty when none does.",
+              "x-flatbuffer-type": "[double]"
+            },
+            DRAWS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/OXCDraw"
+              },
+              "x-flatbuffer-type": "[OXCDraw]"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCDrawTerm: {
+          type: "object",
+          description: "The score of one draw.",
+          properties: {
+            WEIGHT: {
+              type: "number",
+              description: "Weight before the observation; the weights sum to 1.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            POSTERIOR_CONTRIBUTION: {
+              type: "number",
+              description: "Share of the mixture's likelihood after the observation; they sum to 1.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MAHALANOBIS_SQ: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LOG_DETERMINANT: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LOG_LIKELIHOOD: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            RESIDUALS: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Observed less predicted, wrapped to half a period either way.",
+              "x-flatbuffer-type": "[double]"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCDrawScore: {
+          type: "object",
+          description: "A scored set of draws.",
+          properties: {
+            ARC_ID: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            LOG_SCORE: {
+              type: "number",
+              description: "Natural log of the normalized weighted Gaussian mixture density.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            PRIOR_EFFECTIVE_SAMPLE_SIZE: {
+              type: "number",
+              description: "Effective number of draws, before and after the observation.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            POSTERIOR_EFFECTIVE_SAMPLE_SIZE: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SAMPLE_IDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              "x-flatbuffer-type": "[string]"
+            },
+            PERIODS: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              "x-flatbuffer-type": "[double]"
+            },
+            TERMS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/OXCDrawTerm"
+              },
+              "x-flatbuffer-type": "[OXCDrawTerm]"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCDrawMargin: {
+          type: "object",
+          description: "The difference between two scores of the same observations on the same\ndraws, and its Monte Carlo standard error. It says nothing about a\nthreshold.",
+          properties: {
+            ARC_ID: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            LOG_SCORE_MARGIN: {
+              type: "number",
+              description: "LOG_SCORE of the first less that of the second.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            STANDARD_ERROR: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DRAW_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              "x-flatbuffer-type": "uint"
+            }
+          },
+          additionalProperties: false
+        },
+        OXC: {
+          type: "object",
+          description: "Orbit Explanation Comparison",
+          properties: {
+            COMPARISON_ID: {
+              type: "string",
+              description: "Identifier the producer gives the record; empty when it gives none.",
+              "x-flatbuffer-type": "string"
+            },
+            ARC_COVARIANCE: {
+              $ref: "#/definitions/OXCArcCovariance",
+              "x-flatbuffer-type": "OXCArcCovariance"
+            },
+            COMPARISON: {
+              $ref: "#/definitions/OXCComparison",
+              "x-flatbuffer-type": "OXCComparison"
+            },
+            DRAW_REQUEST: {
+              $ref: "#/definitions/OXCDrawRequest",
+              "x-flatbuffer-type": "OXCDrawRequest"
+            },
+            DRAW_SCORE: {
+              $ref: "#/definitions/OXCDrawScore",
+              "x-flatbuffer-type": "OXCDrawScore"
+            },
+            DRAW_MARGIN: {
+              $ref: "#/definitions/OXCDrawMargin",
+              "x-flatbuffer-type": "OXCDrawMargin"
+            }
+          },
+          additionalProperties: false
+        }
+      },
+      $ref: "#/definitions/OXC",
+      "x-flatbuffer-root-type": "OXC",
+      "x-flatbuffer-file-identifier": "$OXC"
+    },
     PAP: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
       definitions: {
@@ -1002045,6 +1008567,291 @@ empty = the provider's native frame.`,
             }
           }
         },
+        oxcMechanism: {
+          type: "string",
+          enum: [
+            "OTHER",
+            "PASSIVE",
+            "DENSITY_ERROR",
+            "DENSITY_RAMP",
+            "DRAG_AREA_RAMP",
+            "IMPULSIVE",
+            "SUSTAINED_THRUST",
+            "DENSITY_PULSE"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            OTHER: {
+              value: 0,
+              description: "Not one of the kinds below; EXPLANATION_ID names it."
+            },
+            PASSIVE: {
+              value: 1,
+              description: "The force model holds and nothing changed."
+            },
+            DENSITY_ERROR: {
+              value: 2,
+              description: "The atmospheric density is wrong by a constant factor."
+            },
+            DENSITY_RAMP: {
+              value: 3,
+              description: "The density ramps linearly to a new level by CHANGE_TIME."
+            },
+            DRAG_AREA_RAMP: {
+              value: 4,
+              description: "The effective drag area ramps linearly to a new level by CHANGE_TIME."
+            },
+            IMPULSIVE: {
+              value: 5,
+              description: "One instantaneous velocity change."
+            },
+            SUSTAINED_THRUST: {
+              value: 6,
+              description: "A constant acceleration over a finite window."
+            },
+            DENSITY_PULSE: {
+              value: 7,
+              description: "The atmospheric density rises to a factor and falls back, as in a geomagnetic storm. Not part of ORBINT."
+            }
+          }
+        },
+        oxcCauseClass: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "CONTROL",
+            "ENVIRONMENT",
+            "VEHICLE_PROPERTY",
+            "MANEUVER_EFFECT"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            CONTROL: {
+              value: 1,
+              description: "The control: no change."
+            },
+            ENVIRONMENT: {
+              value: 2
+            },
+            VEHICLE_PROPERTY: {
+              value: 3
+            },
+            MANEUVER_EFFECT: {
+              value: 4
+            }
+          }
+        },
+        oxcOutcome: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RESOLVED_WITHIN_MODEL_SET",
+            "AMBIGUOUS",
+            "NO_SUPPORTED_HYPOTHESIS",
+            "POOR_START_SET",
+            "BURN_OR_STORM_DRAG",
+            "BURN_SPACE_WEATHER_UNKNOWN",
+            "BURN_ERRORS_TOO_SMALL"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0,
+              description: "No comparison was made yet."
+            },
+            RESOLVED_WITHIN_MODEL_SET: {
+              value: 1,
+              description: "The best explanation fits, and beats every other one compared by at least MIN_BIC_MARGIN. It says nothing about explanations not compared."
+            },
+            AMBIGUOUS: {
+              value: 2,
+              description: "The best explanation fits, but another is within MIN_BIC_MARGIN."
+            },
+            NO_SUPPORTED_HYPOTHESIS: {
+              value: 3,
+              description: "The best explanation does not fit the fit arc: its upper tail is under MINIMUM_FIT_TAIL."
+            },
+            POOR_START_SET: {
+              value: 4,
+              description: "The orbit record every candidate starts from fits its own data badly (START_FIT), so the scores are given but explain nothing."
+            },
+            BURN_OR_STORM_DRAG: {
+              value: 5,
+              description: "A burn would be resolved, but a geomagnetic storm disturbed the arc (SPACE_WEATHER), and a burn and storm drag cannot be told apart there."
+            },
+            BURN_SPACE_WEATHER_UNKNOWN: {
+              value: 6,
+              description: "A burn would be resolved, but SPACE_WEATHER does not show whether a geomagnetic storm disturbed the arc."
+            },
+            BURN_ERRORS_TOO_SMALL: {
+              value: 7,
+              description: "A burn would be resolved, but over an earlier arc of the same object (EARLIER_ARC) the unchanged orbit missed by more than the stated errors allow, so they are too small to claim a burn for it."
+            }
+          }
+        },
+        oxcStormState: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NO_STORM",
+            "STORM",
+            "UNKNOWN"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            NO_STORM: {
+              value: 1,
+              description: "Every 3-hour interval of the window is observed and below the threshold."
+            },
+            STORM: {
+              value: 2
+            },
+            UNKNOWN: {
+              value: 3,
+              description: "No storm is seen, but part of the window is not observed, or only a daily Ap that leaves it open."
+            }
+          }
+        },
+        oxcRunStatus: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NEEDS_START_SET",
+            "NEEDS_PROPAGATION",
+            "COMPARED"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            NEEDS_START_SET: {
+              value: 1,
+              description: "The orbit record must first be flown to the first observation: its set there is needed before the candidates can be written."
+            },
+            NEEDS_PROPAGATION: {
+              value: 2,
+              description: "The candidates were written and wait for a propagator's trajectories."
+            },
+            COMPARED: {
+              value: 3,
+              description: "The comparison ran."
+            }
+          }
+        },
+        oxcAxis: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "RADIAL",
+            "IN_TRACK",
+            "CROSS_TRACK"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            RADIAL: {
+              value: 1,
+              description: "U: along the radius."
+            },
+            IN_TRACK: {
+              value: 2,
+              description: "V: across the radius in the orbit plane, along the motion."
+            },
+            CROSS_TRACK: {
+              value: 3,
+              description: "W: along the orbit normal."
+            }
+          }
+        },
+        oxcSearchKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "GRID",
+            "COARSE_TO_FINE"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            GRID: {
+              value: 1,
+              description: "The values given, and no others."
+            },
+            COARSE_TO_FINE: {
+              value: 2,
+              description: "The values given, then rounds of finer values around each explanation's best candidate."
+            }
+          }
+        },
+        oxcSearchStop: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "NOT_REFINED",
+            "CONVERGED",
+            "ROUND_LIMIT"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            NOT_REFINED: {
+              value: 1,
+              description: "Only the values given were tried, or it has no quantity to vary."
+            },
+            CONVERGED: {
+              value: 2,
+              description: "The last round met STOP_CHI2."
+            },
+            ROUND_LIMIT: {
+              value: 3,
+              description: "ROUND_LIMIT was reached first: a better candidate may remain."
+            }
+          }
+        },
+        oxcErrorModelKind: {
+          type: "string",
+          enum: [
+            "UNSPECIFIED",
+            "INDEPENDENT",
+            "CONSIDER_PARAMETERS"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            UNSPECIFIED: {
+              value: 0
+            },
+            INDEPENDENT: {
+              value: 1,
+              description: "Independent from epoch to epoch: MODEL_SIGMA_POSITION_KM and MODEL_SIGMA_VELOCITY_KM_S alone."
+            },
+            CONSIDER_PARAMETERS: {
+              value: 2,
+              description: "Those two, the error of the orbit record as consider parameters, and a covariance of the rest. Consider parameters are not fitted; their uncertainty is carried into the covariance of the whole arc, so it is correlated between epochs."
+            }
+          }
+        },
         papArrayGeometry: {
           type: "string",
           enum: [
@@ -1014783,6 +1021590,7 @@ empty = the provider's native frame.`,
             "ORD",
             "WRS",
             "OGR",
+            "OXC",
             "PFT"
           ],
           "x-flatbuffer-type": "enum",
@@ -1015079,8 +1021887,11 @@ empty = the provider's native frame.`,
             OGR: {
               value: 351
             },
-            PFT: {
+            OXC: {
               value: 352
+            },
+            PFT: {
+              value: 353
             }
           }
         },
@@ -1121346,6 +1128157,1159 @@ turned into a number.`,
           },
           additionalProperties: false
         },
+        OXCParameters: {
+          type: "object",
+          description: "The parameters of one candidate. Only those of its mechanism are set.",
+          properties: {
+            DENSITY_MULTIPLIER: {
+              type: "number",
+              description: "Factor on the atmospheric density, dimensionless; of a pulse, at its\npeak.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            AREA_MULTIPLIER: {
+              type: "number",
+              description: "Factor on the effective drag area, dimensionless.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CHANGE_TIME: {
+              type: "string",
+              description: "End of the ramp from factor 1 at the first observation; the factor holds\nafter it.",
+              "x-flatbuffer-type": "string"
+            },
+            THRUST_AXIS: {
+              $ref: "#/definitions/oxcAxis",
+              description: "Direction of DELTA_V_M_S or ACCELERATION_M_S2.",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                RADIAL: {
+                  value: 1,
+                  description: "U: along the radius."
+                },
+                IN_TRACK: {
+                  value: 2,
+                  description: "V: across the radius in the orbit plane, along the motion."
+                },
+                CROSS_TRACK: {
+                  value: 3,
+                  description: "W: along the orbit normal."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            DELTA_V_M_S: {
+              type: "number",
+              description: "Signed velocity change, m/s.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            EVENT_TIME: {
+              type: "string",
+              description: "Time of the velocity change.",
+              "x-flatbuffer-type": "string"
+            },
+            ACCELERATION_M_S2: {
+              type: "number",
+              description: "Signed acceleration, m/s**2.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            THRUST_START: {
+              type: "string",
+              description: "Start and end of the thrust window.",
+              "x-flatbuffer-type": "string"
+            },
+            THRUST_STOP: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            PEAK_TIME: {
+              type: "string",
+              description: "Time of a density pulse's peak.",
+              "x-flatbuffer-type": "string"
+            },
+            PULSE_LENGTH_S: {
+              type: "number",
+              description: "Length of a density pulse, s: from its onset until a quarter of the\npeak's change is left. NaN for a pulse without end, a constant factor.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCArcScore: {
+          type: "object",
+          description: "One prediction scored against one arc.",
+          properties: {
+            EPOCH_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              "x-flatbuffer-type": "uint"
+            },
+            VALUE_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Scalar values scored, six per epoch.",
+              "x-flatbuffer-type": "uint"
+            },
+            CHI2: {
+              type: "number",
+              description: "Chi-square of the residuals under the arc's covariance.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            UPPER_TAIL: {
+              type: "number",
+              description: "Probability of a chi-square at least this large when the prediction is\nright, with VALUE_COUNT degrees of freedom.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            RMS_POSITION_KM: {
+              type: "number",
+              description: "Root mean square over the arc's x, y, z residuals, km.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            RMS_VELOCITY_KM_S: {
+              type: "number",
+              description: "Root mean square over the arc's x, y, z rate residuals, km/s.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            PREDICTION_SHA256: {
+              type: "string",
+              description: "Lowercase hex SHA-256 of the predicted states as little-endian doubles,\nsix per epoch in time order.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCExplanationScore: {
+          type: "object",
+          description: "One explanation, at its best candidate on the fit arc.",
+          properties: {
+            EXPLANATION_ID: {
+              type: "string",
+              description: 'Name used in the rankings, unique in the record, e.g. "impulsive".',
+              "x-flatbuffer-type": "string"
+            },
+            MECHANISM: {
+              $ref: "#/definitions/oxcMechanism",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                OTHER: {
+                  value: 0,
+                  description: "Not one of the kinds below; EXPLANATION_ID names it."
+                },
+                PASSIVE: {
+                  value: 1,
+                  description: "The force model holds and nothing changed."
+                },
+                DENSITY_ERROR: {
+                  value: 2,
+                  description: "The atmospheric density is wrong by a constant factor."
+                },
+                DENSITY_RAMP: {
+                  value: 3,
+                  description: "The density ramps linearly to a new level by CHANGE_TIME."
+                },
+                DRAG_AREA_RAMP: {
+                  value: 4,
+                  description: "The effective drag area ramps linearly to a new level by CHANGE_TIME."
+                },
+                IMPULSIVE: {
+                  value: 5,
+                  description: "One instantaneous velocity change."
+                },
+                SUSTAINED_THRUST: {
+                  value: 6,
+                  description: "A constant acceleration over a finite window."
+                },
+                DENSITY_PULSE: {
+                  value: 7,
+                  description: "The atmospheric density rises to a factor and falls back, as in a geomagnetic storm. Not part of ORBINT."
+                }
+              },
+              "x-flatbuffer-default": "OTHER"
+            },
+            CAUSE_CLASS: {
+              $ref: "#/definitions/oxcCauseClass",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                CONTROL: {
+                  value: 1,
+                  description: "The control: no change."
+                },
+                ENVIRONMENT: {
+                  value: 2
+                },
+                VEHICLE_PROPERTY: {
+                  value: 3
+                },
+                MANEUVER_EFFECT: {
+                  value: 4
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            PARAMETER_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Quantities varied to fit it.",
+              "x-flatbuffer-type": "uint"
+            },
+            BIC: {
+              type: "number",
+              description: "Chi-square of the fit arc plus PARAMETER_COUNT times ln(VALUE_COUNT).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CANDIDATE_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Candidates tried, and those the propagator refused.",
+              "x-flatbuffer-type": "uint"
+            },
+            REFUSED_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              "x-flatbuffer-type": "uint"
+            },
+            CANDIDATE_INDEX: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "The chosen candidate's place in the explanation's own list, from 0.",
+              "x-flatbuffer-type": "uint"
+            },
+            PARAMETERS: {
+              $ref: "#/definitions/OXCParameters",
+              "x-flatbuffer-type": "OXCParameters"
+            },
+            FIT: {
+              $ref: "#/definitions/OXCArcScore",
+              "x-flatbuffer-type": "OXCArcScore"
+            },
+            HOLDOUT: {
+              $ref: "#/definitions/OXCArcScore",
+              description: "Scored after the ranking was fixed; it never changes it.",
+              "x-flatbuffer-type": "OXCArcScore"
+            },
+            NON_CLAIMS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "What this explanation does not show, in plain words.",
+              "x-flatbuffer-type": "[string]"
+            },
+            ROUND_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Rounds flown for this explanation, and why no more were.",
+              "x-flatbuffer-type": "uint"
+            },
+            SEARCH_STOP: {
+              $ref: "#/definitions/oxcSearchStop",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                NOT_REFINED: {
+                  value: 1,
+                  description: "Only the values given were tried, or it has no quantity to vary."
+                },
+                CONVERGED: {
+                  value: 2,
+                  description: "The last round met STOP_CHI2."
+                },
+                ROUND_LIMIT: {
+                  value: 3,
+                  description: "ROUND_LIMIT was reached first: a better candidate may remain."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCCandidate: {
+          type: "object",
+          description: "One candidate of one explanation, in the order it was sent to be flown.",
+          properties: {
+            CANDIDATE_ID: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            EXPLANATION_ID: {
+              type: "string",
+              description: "Empty for a flight of the error model, which explains nothing.",
+              "x-flatbuffer-type": "string"
+            },
+            PARAMETERS: {
+              $ref: "#/definitions/OXCParameters",
+              "x-flatbuffer-type": "OXCParameters"
+            },
+            FIT_CHI2: {
+              type: "number",
+              description: "Chi-square on the fit arc; NaN until flown.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            REFUSAL: {
+              type: "string",
+              description: "Why the propagator refused it; empty otherwise.",
+              "x-flatbuffer-type": "string"
+            },
+            ROUND: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "The round it was tried in, from 1.",
+              "x-flatbuffer-type": "uint"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCSearch: {
+          type: "object",
+          description: "The settings of a search over the explanations' quantities.",
+          properties: {
+            KIND: {
+              $ref: "#/definitions/oxcSearchKind",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                GRID: {
+                  value: 1,
+                  description: "The values given, and no others."
+                },
+                COARSE_TO_FINE: {
+                  value: 2,
+                  description: "The values given, then rounds of finer values around each explanation's best candidate."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            ROUND_LIMIT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Most rounds per explanation, the first included.",
+              "x-flatbuffer-type": "uint"
+            },
+            VALUES_PER_QUANTITY: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Values of each quantity in a round after the first, the best one so far\nin their middle.",
+              "x-flatbuffer-type": "uint"
+            },
+            SHRINK: {
+              type: "number",
+              description: "Width of a round over that of the round before it.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            STOP_CHI2: {
+              type: "number",
+              description: "An explanation's search has converged when a round lowers its chi-square\nby less than this and no candidate one step from the round's middle is\nworse than the best by this or more.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DENSITY_PULSE_MULTIPLIER_LIMIT: {
+              type: "number",
+              description: "Largest density factor a pulse may have at its peak; NaN when no pulse\nwas compared. Without a limit a short enough pulse flies nearly the orbit\nof any velocity change against the motion.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCErrorModel: {
+          type: "object",
+          description: "The stated error of the predictions. The sigmas below are those of consider\nparameters: 1-sigma errors of the orbit record at the first observation,\nindependent of each other.",
+          properties: {
+            KIND: {
+              $ref: "#/definitions/oxcErrorModelKind",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                INDEPENDENT: {
+                  value: 1,
+                  description: "Independent from epoch to epoch: MODEL_SIGMA_POSITION_KM and MODEL_SIGMA_VELOCITY_KM_S alone."
+                },
+                CONSIDER_PARAMETERS: {
+                  value: 2,
+                  description: "Those two, the error of the orbit record as consider parameters, and a covariance of the rest. Consider parameters are not fitted; their uncertainty is carried into the covariance of the whole arc, so it is correlated between epochs."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            SIGMA_MEAN_MOTION: {
+              type: "number",
+              description: "rev/day.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SIGMA_ARGUMENT_OF_LATITUDE: {
+              type: "number",
+              description: "Mean argument of latitude (argument of perigee plus mean anomaly), deg.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SIGMA_ECCENTRICITY_VECTOR: {
+              type: "number",
+              description: "Each of the two components of the eccentricity vector, dimensionless.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SIGMA_ORBIT_PLANE: {
+              type: "number",
+              description: "Tilt of the orbit plane about each of two axes in it, deg.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SIGMA_DRAG: {
+              type: "number",
+              description: "Drag term, as a fraction of it.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            REST_COVARIANCE_LTM: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Covariance of what these leave of the predictions' error, independent\nfrom epoch to epoch: the lower triangle, row by row, over radial,\nin-track and cross-track position (km) and velocity (km/s) along the same\naxes. 21 values.",
+              "x-flatbuffer-type": "[double]"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCStartFit: {
+          type: "object",
+          description: "How well the orbit record fits the states it was made from, by the\nstatistics it carries (OCMFitStatistics of $OCM), against the errors stated\nfor this comparison: the observations' covariances, the two model sigmas and\nthe error model's rest covariance.",
+          properties: {
+            STATE_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "States fitted, and parameters solved for.",
+              "x-flatbuffer-type": "uint"
+            },
+            PARAMETER_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              "x-flatbuffer-type": "uint"
+            },
+            CONVERGED: {
+              type: "boolean",
+              description: "The record says its fit converged.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            RMS_RADIAL_KM: {
+              type: "number",
+              description: "RMS of the fit's radial, in-track and cross-track position residuals, km.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            RMS_IN_TRACK_KM: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            RMS_CROSS_TRACK_KM: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            STATED_RADIAL_KM: {
+              type: "number",
+              description: "The stated 1-sigma errors along the same axes, km.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            STATED_IN_TRACK_KM: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            STATED_CROSS_TRACK_KM: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            CHI2: {
+              type: "number",
+              description: "STATE_COUNT times the sum of (RMS / stated error) squared.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            UPPER_TAIL: {
+              type: "number",
+              description: "Probability of a chi-square at least this large when the stated errors are\nright, with 3 STATE_COUNT less PARAMETER_COUNT degrees of freedom. Under\nMINIMUM_FIT_TAIL the outcome is POOR_START_SET.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCStorm: {
+          type: "object",
+          description: "A day with a geomagnetic storm.",
+          properties: {
+            DATE: {
+              type: "string",
+              description: "UTC day, ISO 8601.",
+              "x-flatbuffer-type": "string"
+            },
+            KP: {
+              type: "number",
+              description: "Highest 3-hour Kp of the day inside the window, in thirds: 5- is 4.67.\nNaN when only the daily Ap is given.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            INTERVAL_START: {
+              type: "string",
+              description: "Start of the first 3-hour interval that reached it, UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            DAILY_AP: {
+              type: "number",
+              description: "The row's daily Ap.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            G_SCALE: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Step of the NOAA geomagnetic storm scale, 1 (G1) to 5 (G5); 0 when only\nthe daily Ap is given.",
+              "x-flatbuffer-type": "ubyte",
+              "x-flatbuffer-default": "0"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCSpaceWeather: {
+          type: "object",
+          description: "The arc's published space weather, which decides whether a burn can be\nresolved.",
+          properties: {
+            STATE: {
+              $ref: "#/definitions/oxcStormState",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                NO_STORM: {
+                  value: 1,
+                  description: "Every 3-hour interval of the window is observed and below the threshold."
+                },
+                STORM: {
+                  value: 2
+                },
+                UNKNOWN: {
+                  value: 3,
+                  description: "No storm is seen, but part of the window is not observed, or only a daily Ap that leaves it open."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            WINDOW_START: {
+              type: "string",
+              description: "The window looked at, UTC: from LEAD_H before the first observation to the\nlast one, held-out ones included.",
+              "x-flatbuffer-type": "string"
+            },
+            WINDOW_STOP: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            LEAD_H: {
+              type: "number",
+              description: "How long the density stays raised after a storm sets in, hours.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            STORM_KP: {
+              type: "number",
+              description: "The 3-hour Kp from which an interval is a storm.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            STORMS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/OXCStorm"
+              },
+              description: "One entry per day, in time order.",
+              "x-flatbuffer-type": "[OXCStorm]"
+            },
+            UNKNOWN_DAYS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "UTC days of the window that leave the state open.",
+              "x-flatbuffer-type": "[string]"
+            },
+            STATEMENT: {
+              type: "string",
+              description: "The finding in plain words, to show with the outcome.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCEarlierArc: {
+          type: "object",
+          description: "How the unchanged orbit did over an earlier arc of the same object, under\nthe same stated errors: a test of those errors on the object itself.",
+          properties: {
+            START: {
+              type: "string",
+              description: "First and last observation of the earlier arc, UTC.",
+              "x-flatbuffer-type": "string"
+            },
+            STOP: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            START_FIT_TAIL: {
+              type: "number",
+              description: "Upper tails of the earlier arc: its start set's own fit (NaN when unknown),\nand the unchanged orbit's fit and holdout.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            FIT_TAIL: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            HOLDOUT_TAIL: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            PASSED: {
+              type: "boolean",
+              description: "None of the three is below MINIMUM_FIT_TAIL.",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
+            },
+            STATEMENT: {
+              type: "string",
+              description: "The finding in plain words, to show with the outcome.",
+              "x-flatbuffer-type": "string"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCComparison: {
+          type: "object",
+          description: "The comparison of a set of explanations.",
+          properties: {
+            RUN_STATUS: {
+              $ref: "#/definitions/oxcRunStatus",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0
+                },
+                NEEDS_START_SET: {
+                  value: 1,
+                  description: "The orbit record must first be flown to the first observation: its set there is needed before the candidates can be written."
+                },
+                NEEDS_PROPAGATION: {
+                  value: 2,
+                  description: "The candidates were written and wait for a propagator's trajectories."
+                },
+                COMPARED: {
+                  value: 3,
+                  description: "The comparison ran."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            OUTCOME: {
+              $ref: "#/definitions/oxcOutcome",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "ubyte",
+              "x-flatbuffer-enum-values": {
+                UNSPECIFIED: {
+                  value: 0,
+                  description: "No comparison was made yet."
+                },
+                RESOLVED_WITHIN_MODEL_SET: {
+                  value: 1,
+                  description: "The best explanation fits, and beats every other one compared by at least MIN_BIC_MARGIN. It says nothing about explanations not compared."
+                },
+                AMBIGUOUS: {
+                  value: 2,
+                  description: "The best explanation fits, but another is within MIN_BIC_MARGIN."
+                },
+                NO_SUPPORTED_HYPOTHESIS: {
+                  value: 3,
+                  description: "The best explanation does not fit the fit arc: its upper tail is under MINIMUM_FIT_TAIL."
+                },
+                POOR_START_SET: {
+                  value: 4,
+                  description: "The orbit record every candidate starts from fits its own data badly (START_FIT), so the scores are given but explain nothing."
+                },
+                BURN_OR_STORM_DRAG: {
+                  value: 5,
+                  description: "A burn would be resolved, but a geomagnetic storm disturbed the arc (SPACE_WEATHER), and a burn and storm drag cannot be told apart there."
+                },
+                BURN_SPACE_WEATHER_UNKNOWN: {
+                  value: 6,
+                  description: "A burn would be resolved, but SPACE_WEATHER does not show whether a geomagnetic storm disturbed the arc."
+                },
+                BURN_ERRORS_TOO_SMALL: {
+                  value: 7,
+                  description: "A burn would be resolved, but over an earlier arc of the same object (EARLIER_ARC) the unchanged orbit missed by more than the stated errors allow, so they are too small to claim a burn for it."
+                }
+              },
+              "x-flatbuffer-default": "UNSPECIFIED"
+            },
+            SELECTED_ID: {
+              type: "string",
+              description: "EXPLANATION_ID of the resolved explanation; empty for any other outcome.",
+              "x-flatbuffer-type": "string"
+            },
+            FIT_MARGIN_BIC: {
+              type: "number",
+              description: "BIC of the second best explanation less that of the best.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MIN_BIC_MARGIN: {
+              type: "number",
+              description: "Smallest margin that resolves an explanation.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MINIMUM_FIT_TAIL: {
+              type: "number",
+              description: "Smallest upper tail of the fit arc that counts as a fit.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MODEL_SIGMA_POSITION_KM: {
+              type: "number",
+              description: "1-sigma error of the predictions themselves, added in quadrature to\nevery observation's covariance: each position axis (km) and each\nvelocity axis (km/s).",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MODEL_SIGMA_VELOCITY_KM_S: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            NORAD_CAT_ID: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              "x-flatbuffer-type": "uint32"
+            },
+            OBJECT_ID: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            OBJECT_NAME: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            DECISION_TIME: {
+              type: "string",
+              description: "The cutoff: observations up to it are fitted, later ones are held out.",
+              "x-flatbuffer-type": "string"
+            },
+            FIT_START: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            FIT_STOP: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            HOLDOUT_START: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            HOLDOUT_STOP: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            REFERENCE_FRAME: {
+              $ref: "#/definitions/RFM",
+              description: "Frame of the states scored.",
+              "x-flatbuffer-type": "RFM"
+            },
+            BASE_EPOCH: {
+              type: "string",
+              description: "Epoch of the orbit record every candidate starts from; empty when the\npredictions were supplied.",
+              "x-flatbuffer-type": "string"
+            },
+            FIT_RANKING: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "EXPLANATION_IDs, best first, by BIC on the fit arc.",
+              "x-flatbuffer-type": "[string]"
+            },
+            HOLDOUT_RANKING: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "EXPLANATION_IDs, best first, by chi-square on the holdout.",
+              "x-flatbuffer-type": "[string]"
+            },
+            SCORES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/OXCExplanationScore"
+              },
+              description: "In the order the explanations were given.",
+              "x-flatbuffer-type": "[OXCExplanationScore]"
+            },
+            CANDIDATES: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/OXCCandidate"
+              },
+              "x-flatbuffer-type": "[OXCCandidate]"
+            },
+            INPUTS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/XRCArtifact"
+              },
+              description: "The records read, each by the SHA-256 and CID of its bytes.",
+              "x-flatbuffer-type": "[XRCArtifact]"
+            },
+            NON_CLAIMS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "What the comparison as a whole does not show, in plain words.",
+              "x-flatbuffer-type": "[string]"
+            },
+            ERROR_MODEL: {
+              $ref: "#/definitions/OXCErrorModel",
+              description: "The error model whose sigmas per axis are the two above.",
+              "x-flatbuffer-type": "OXCErrorModel"
+            },
+            SEARCH: {
+              $ref: "#/definitions/OXCSearch",
+              "x-flatbuffer-type": "OXCSearch"
+            },
+            FLY_NEXT: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "CANDIDATE_IDs to fly next, in order. Empty unless RUN_STATUS is\nNEEDS_PROPAGATION. Their trajectories are returned after all earlier\nones, in the order of CANDIDATES.",
+              "x-flatbuffer-type": "[string]"
+            },
+            NOT_COMPARED: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "EXPLANATION_IDs the producer can compare and did not. OUTCOME says\nnothing about them. Empty when all were compared, and when the predictions\nwere supplied.",
+              "x-flatbuffer-type": "[string]"
+            },
+            START_FIT: {
+              $ref: "#/definitions/OXCStartFit",
+              description: "Absent when the orbit record carries no fit statistics: its quality is\nthen unknown.",
+              "x-flatbuffer-type": "OXCStartFit"
+            },
+            SPACE_WEATHER: {
+              $ref: "#/definitions/OXCSpaceWeather",
+              description: "Absent when the predictions were supplied.",
+              "x-flatbuffer-type": "OXCSpaceWeather"
+            },
+            EARLIER_ARC: {
+              $ref: "#/definitions/OXCEarlierArc",
+              description: "Absent when no earlier arc was given: the stated errors are then untested\non this object.",
+              "x-flatbuffer-type": "OXCEarlierArc"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCArcCovariance: {
+          type: "object",
+          description: "Covariance of whole arcs, for observations whose errors are correlated\nbetween epochs. Each is the lower triangle, row by row, of a square matrix\nwith six rows per epoch (x, y, z, km; x, y, z rates, km/s) in time order.\nThe two arcs are independent of each other.",
+          properties: {
+            FIT_LTM: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              "x-flatbuffer-type": "[double]"
+            },
+            HOLDOUT_LTM: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              "x-flatbuffer-type": "[double]"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCDraw: {
+          type: "object",
+          description: "One predictive draw: a prediction of the observed vector and its covariance.",
+          properties: {
+            WEIGHT: {
+              type: "number",
+              description: "Relative weight, above zero; the weights need not sum to 1.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            PREDICTION: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "One value per sample.",
+              "x-flatbuffer-type": "[double]"
+            },
+            COVARIANCE_LTM: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Lower triangle, row by row, of the draw's covariance.",
+              "x-flatbuffer-type": "[double]"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCDrawRequest: {
+          type: "object",
+          description: "A weighted set of draws to score against one observed vector.",
+          properties: {
+            ARC_ID: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            SAMPLE_IDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              description: "Unique name of each observed value.",
+              "x-flatbuffer-type": "[string]"
+            },
+            OBSERVED: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              "x-flatbuffer-type": "[double]"
+            },
+            PERIODS: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Period of each value that wraps, such as 360 for degrees; 0 for a value\nthat does not. Empty when none does.",
+              "x-flatbuffer-type": "[double]"
+            },
+            DRAWS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/OXCDraw"
+              },
+              "x-flatbuffer-type": "[OXCDraw]"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCDrawTerm: {
+          type: "object",
+          description: "The score of one draw.",
+          properties: {
+            WEIGHT: {
+              type: "number",
+              description: "Weight before the observation; the weights sum to 1.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            POSTERIOR_CONTRIBUTION: {
+              type: "number",
+              description: "Share of the mixture's likelihood after the observation; they sum to 1.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            MAHALANOBIS_SQ: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LOG_DETERMINANT: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            LOG_LIKELIHOOD: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            RESIDUALS: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              description: "Observed less predicted, wrapped to half a period either way.",
+              "x-flatbuffer-type": "[double]"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCDrawScore: {
+          type: "object",
+          description: "A scored set of draws.",
+          properties: {
+            ARC_ID: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            LOG_SCORE: {
+              type: "number",
+              description: "Natural log of the normalized weighted Gaussian mixture density.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            PRIOR_EFFECTIVE_SAMPLE_SIZE: {
+              type: "number",
+              description: "Effective number of draws, before and after the observation.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            POSTERIOR_EFFECTIVE_SAMPLE_SIZE: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            SAMPLE_IDS: {
+              type: "array",
+              items: {
+                type: "string"
+              },
+              "x-flatbuffer-type": "[string]"
+            },
+            PERIODS: {
+              type: "array",
+              items: {
+                type: "number"
+              },
+              "x-flatbuffer-type": "[double]"
+            },
+            TERMS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/OXCDrawTerm"
+              },
+              "x-flatbuffer-type": "[OXCDrawTerm]"
+            }
+          },
+          additionalProperties: false
+        },
+        OXCDrawMargin: {
+          type: "object",
+          description: "The difference between two scores of the same observations on the same\ndraws, and its Monte Carlo standard error. It says nothing about a\nthreshold.",
+          properties: {
+            ARC_ID: {
+              type: "string",
+              "x-flatbuffer-type": "string"
+            },
+            LOG_SCORE_MARGIN: {
+              type: "number",
+              description: "LOG_SCORE of the first less that of the second.",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            STANDARD_ERROR: {
+              type: "number",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "nan"
+            },
+            DRAW_COUNT: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              "x-flatbuffer-type": "uint"
+            }
+          },
+          additionalProperties: false
+        },
+        OXC: {
+          type: "object",
+          description: "Orbit Explanation Comparison",
+          properties: {
+            COMPARISON_ID: {
+              type: "string",
+              description: "Identifier the producer gives the record; empty when it gives none.",
+              "x-flatbuffer-type": "string"
+            },
+            ARC_COVARIANCE: {
+              $ref: "#/definitions/OXCArcCovariance",
+              "x-flatbuffer-type": "OXCArcCovariance"
+            },
+            COMPARISON: {
+              $ref: "#/definitions/OXCComparison",
+              "x-flatbuffer-type": "OXCComparison"
+            },
+            DRAW_REQUEST: {
+              $ref: "#/definitions/OXCDrawRequest",
+              "x-flatbuffer-type": "OXCDrawRequest"
+            },
+            DRAW_SCORE: {
+              $ref: "#/definitions/OXCDrawScore",
+              "x-flatbuffer-type": "OXCDrawScore"
+            },
+            DRAW_MARGIN: {
+              $ref: "#/definitions/OXCDrawMargin",
+              "x-flatbuffer-type": "OXCDrawMargin"
+            }
+          },
+          additionalProperties: false
+        },
         PAPElement: {
           type: "object",
           description: "One array element and its applied complex weight.",
@@ -1172712,8 +1180676,11 @@ match a CID. A cited CID with no matching record is unchecked.`,
                 OGR: {
                   value: 351
                 },
-                PFT: {
+                OXC: {
                   value: 352
+                },
+                PFT: {
+                  value: 353
                 }
               },
               "x-flatbuffer-default": "NONE"
