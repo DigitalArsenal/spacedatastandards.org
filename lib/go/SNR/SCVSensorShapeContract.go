@@ -196,6 +196,10 @@ func (rcv *SCVSensorShapeContract) MutateMaxClockAngleDeg(n float64) bool {
 	return rcv.MutateMAX_CLOCK_ANGLE_DEG(n)
 }
 
+/// Half-angle of a RECTANGULAR shape across the track (cross-track), degrees in (0, 90). For a boresight at nadir,
+/// measured perpendicular to the direction of travel along the ground track (toward clock 90 right and 270 left);
+/// for a ground or fixed-boresight sensor, measured horizontally (side-to-side, perpendicular to local vertical).
+/// The axis names of AXIS_CONVENTION do not change that.
 func (rcv *SCVSensorShapeContract) X_HALF_ANGLE_DEG() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(18))
 	if o != 0 {
@@ -208,6 +212,10 @@ func (rcv *SCVSensorShapeContract) XHalfAngleDeg() float64 {
 	return rcv.X_HALF_ANGLE_DEG()
 }
 
+/// Half-angle of a RECTANGULAR shape across the track (cross-track), degrees in (0, 90). For a boresight at nadir,
+/// measured perpendicular to the direction of travel along the ground track (toward clock 90 right and 270 left);
+/// for a ground or fixed-boresight sensor, measured horizontally (side-to-side, perpendicular to local vertical).
+/// The axis names of AXIS_CONVENTION do not change that.
 func (rcv *SCVSensorShapeContract) MutateX_HALF_ANGLE_DEG(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(18, n)
 }
@@ -216,6 +224,9 @@ func (rcv *SCVSensorShapeContract) MutateXHalfAngleDeg(n float64) bool {
 	return rcv.MutateX_HALF_ANGLE_DEG(n)
 }
 
+/// Half-angle of a RECTANGULAR shape along the track (along-track), degrees in (0, 90). For a boresight at nadir,
+/// measured along the direction of travel (toward clock 0 forward and 180 aft); for a ground or fixed-boresight
+/// sensor, measured vertically (up-and-down in the boresight-vertical plane).
 func (rcv *SCVSensorShapeContract) Y_HALF_ANGLE_DEG() float64 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(20))
 	if o != 0 {
@@ -228,6 +239,9 @@ func (rcv *SCVSensorShapeContract) YHalfAngleDeg() float64 {
 	return rcv.Y_HALF_ANGLE_DEG()
 }
 
+/// Half-angle of a RECTANGULAR shape along the track (along-track), degrees in (0, 90). For a boresight at nadir,
+/// measured along the direction of travel (toward clock 0 forward and 180 aft); for a ground or fixed-boresight
+/// sensor, measured vertically (up-and-down in the boresight-vertical plane).
 func (rcv *SCVSensorShapeContract) MutateY_HALF_ANGLE_DEG(n float64) bool {
 	return rcv._tab.MutateFloat64Slot(20, n)
 }

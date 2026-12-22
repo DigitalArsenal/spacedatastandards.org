@@ -146,6 +146,8 @@ assert.deepEqual(members(scv, 'scvSarLookSide'), ['UNSPECIFIED=0', 'LEFT=1', 'RI
 const RULE = {
   MIN_CLOCK_ANGLE_DEG: ['0 forward, 90 right, 180 aft, 270 left', 'MIN greater than MAX passes through 0', 'state no clock limit'],
   MAX_CLOCK_ANGLE_DEG: ['End of the clock sector'],
+  X_HALF_ANGLE_DEG: ['across the track (cross-track)', 'toward clock 90 right and 270 left', 'axis names of AXIS_CONVENTION do not change that'],
+  Y_HALF_ANGLE_DEG: ['along the track (along-track)', 'toward clock 0 forward and 180 aft'],
   SAR_LOOK_SIDE: ['BILATERAL: the sector and its mirror image across the ground track (clock c to 360 - c)', 'RIGHT: the part of the sector in 0 to 180. LEFT: the part in 180 to 360.', 'UNSPECIFIED: the writer states no side. The sector as written.', 'A writer must not publish it. A reader refuses the shape and names both fields', 'A reader never adds a side, a sector width or a sector center'],
 };
 const idl = fs.readFileSync(path.join(schemaRoot, 'SCV/main.fbs'), 'utf8').split('\n');

@@ -76,11 +76,22 @@ class SCVSensorShapeContract : Table() {
             val o = __offset(16)
             return if(o != 0) bb.getDouble(o + bb_pos) else 360.0
         }
+    /**
+     * Half-angle of a RECTANGULAR shape across the track (cross-track), degrees in (0, 90). For a boresight at nadir,
+     * measured perpendicular to the direction of travel along the ground track (toward clock 90 right and 270 left);
+     * for a ground or fixed-boresight sensor, measured horizontally (side-to-side, perpendicular to local vertical).
+     * The axis names of AXIS_CONVENTION do not change that.
+     */
     val xHalfAngleDeg : Double
         get() {
             val o = __offset(18)
             return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
         }
+    /**
+     * Half-angle of a RECTANGULAR shape along the track (along-track), degrees in (0, 90). For a boresight at nadir,
+     * measured along the direction of travel (toward clock 0 forward and 180 aft); for a ground or fixed-boresight
+     * sensor, measured vertically (up-and-down in the boresight-vertical plane).
+     */
     val yHalfAngleDeg : Double
         get() {
             val o = __offset(20)

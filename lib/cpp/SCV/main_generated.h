@@ -1116,9 +1116,16 @@ struct SCVSensorShapeContract FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::T
   double MAX_CLOCK_ANGLE_DEG() const {
     return GetField<double>(VT_MAX_CLOCK_ANGLE_DEG, 360.0);
   }
+  /// Half-angle of a RECTANGULAR shape across the track (cross-track), degrees in (0, 90). For a boresight at nadir,
+  /// measured perpendicular to the direction of travel along the ground track (toward clock 90 right and 270 left);
+  /// for a ground or fixed-boresight sensor, measured horizontally (side-to-side, perpendicular to local vertical).
+  /// The axis names of AXIS_CONVENTION do not change that.
   double X_HALF_ANGLE_DEG() const {
     return GetField<double>(VT_X_HALF_ANGLE_DEG, 0.0);
   }
+  /// Half-angle of a RECTANGULAR shape along the track (along-track), degrees in (0, 90). For a boresight at nadir,
+  /// measured along the direction of travel (toward clock 0 forward and 180 aft); for a ground or fixed-boresight
+  /// sensor, measured vertically (up-and-down in the boresight-vertical plane).
   double Y_HALF_ANGLE_DEG() const {
     return GetField<double>(VT_Y_HALF_ANGLE_DEG, 0.0);
   }

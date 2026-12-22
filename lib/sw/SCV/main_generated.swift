@@ -532,7 +532,14 @@ public struct SCVSensorShapeContract: FlatBufferVerifiableTable, FlatbuffersVect
   public var MIN_CLOCK_ANGLE_DEG: Double { let o = _accessor.offset(VT.MIN_CLOCK_ANGLE_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
   ///  End of the clock sector, degrees, measured as MIN_CLOCK_ANGLE_DEG is.
   public var MAX_CLOCK_ANGLE_DEG: Double { let o = _accessor.offset(VT.MAX_CLOCK_ANGLE_DEG); return o == 0 ? 360.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Half-angle of a RECTANGULAR shape across the track (cross-track), degrees in (0, 90). For a boresight at nadir,
+  ///  measured perpendicular to the direction of travel along the ground track (toward clock 90 right and 270 left);
+  ///  for a ground or fixed-boresight sensor, measured horizontally (side-to-side, perpendicular to local vertical).
+  ///  The axis names of AXIS_CONVENTION do not change that.
   public var X_HALF_ANGLE_DEG: Double { let o = _accessor.offset(VT.X_HALF_ANGLE_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Half-angle of a RECTANGULAR shape along the track (along-track), degrees in (0, 90). For a boresight at nadir,
+  ///  measured along the direction of travel (toward clock 0 forward and 180 aft); for a ground or fixed-boresight
+  ///  sensor, measured vertically (up-and-down in the boresight-vertical plane).
   public var Y_HALF_ANGLE_DEG: Double { let o = _accessor.offset(VT.Y_HALF_ANGLE_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
   public var INNER_LOOK_ANGLE_DEG: Double { let o = _accessor.offset(VT.INNER_LOOK_ANGLE_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
   public var OUTER_LOOK_ANGLE_DEG: Double { let o = _accessor.offset(VT.OUTER_LOOK_ANGLE_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
