@@ -114,6 +114,126 @@ impl<'a> ::flatbuffers::Verifiable for ENGINE_TYPE {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for ENGINE_TYPE {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_ROC_FIGURE_BASIS: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_ROC_FIGURE_BASIS: i8 = 5;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_ROC_FIGURE_BASIS: [rocFigureBasis; 6] = [
+    rocFigureBasis::UNSPECIFIED,
+    rocFigureBasis::PUBLISHED,
+    rocFigureBasis::MEASURED,
+    rocFigureBasis::MODELED,
+    rocFigureBasis::DERIVED,
+    rocFigureBasis::ASSUMED,
+];
+
+/// Where a stated figure comes from.
+/// ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct rocFigureBasis(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl rocFigureBasis {
+    /// Not stated. A reader refuses a figure with this basis.
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Published by the maker or an operator.
+    pub const PUBLISHED: Self = Self(1);
+    /// Measured, in flight or on a test stand.
+    pub const MEASURED: Self = Self(2);
+    /// Computed by a published engine or plume analysis.
+    pub const MODELED: Self = Self(3);
+    /// Worked out from other sourced figures; NOTES says how.
+    pub const DERIVED: Self = Self(4);
+    /// Taken without a primary source; NOTES says why. A product made from it
+    /// repeats it among its assumptions.
+    pub const ASSUMED: Self = Self(5);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 5;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::PUBLISHED,
+        Self::MEASURED,
+        Self::MODELED,
+        Self::DERIVED,
+        Self::ASSUMED,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::PUBLISHED => Some("PUBLISHED"),
+            Self::MEASURED => Some("MEASURED"),
+            Self::MODELED => Some("MODELED"),
+            Self::DERIVED => Some("DERIVED"),
+            Self::ASSUMED => Some("ASSUMED"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for rocFigureBasis {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for rocFigureBasis {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for rocFigureBasis {
+    type Output = rocFigureBasis;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for rocFigureBasis {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for rocFigureBasis {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for rocFigureBasis {}
+
 pub enum ROCOffset {}
 
 /// Rocket Configuration
@@ -376,6 +496,273 @@ impl ROCT {
     }
 }
 
+pub enum ROCFigureSourceOffset {}
+
+/// The source of one or more figures of the table that carries this entry.
+/// A figure without an entry has no source, and a reader that needs a
+/// sourced figure refuses it.
+#[derive(Copy, Clone, PartialEq)]
+pub struct ROCFigureSource<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ROCFigureSource<'a> {
+    type Inner = ROCFigureSource<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> ROCFigureSource<'a> {
+    pub const VT_FIELDS: ::flatbuffers::VOffsetT = 4;
+    pub const VT_BASIS: ::flatbuffers::VOffsetT = 6;
+    pub const VT_CITATION: ::flatbuffers::VOffsetT = 8;
+    pub const VT_URL: ::flatbuffers::VOffsetT = 10;
+    pub const VT_NOTES: ::flatbuffers::VOffsetT = 12;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        ROCFigureSource { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args ROCFigureSourceArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<ROCFigureSource<'bldr>> {
+        let mut builder = ROCFigureSourceBuilder::new(_fbb);
+        if let Some(x) = args.NOTES { builder.add_NOTES(x); }
+        if let Some(x) = args.URL { builder.add_URL(x); }
+        if let Some(x) = args.CITATION { builder.add_CITATION(x); }
+        if let Some(x) = args.FIELDS { builder.add_FIELDS(x); }
+        builder.add_BASIS(args.BASIS);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> ROCFigureSourceT {
+        let FIELDS = {
+            let x = self.FIELDS();
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        };
+        let BASIS = self.BASIS();
+        let CITATION = {
+            let x = self.CITATION();
+            alloc::string::ToString::to_string(x)
+        };
+        let URL = self.URL().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let NOTES = self.NOTES().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        ROCFigureSourceT {
+            FIELDS,
+            BASIS,
+            CITATION,
+            URL,
+            NOTES,
+        }
+    }
+
+    /// IDL names of the fields this source supports, such as
+    /// SPECIFIC_IMPULSE_VACUUM_S.
+    #[inline]
+    pub fn FIELDS(&self) -> ::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(ROCFigureSource::VT_FIELDS, None).unwrap()}
+    }
+
+    /// How the figures were obtained.
+    #[inline]
+    pub fn BASIS(&self) -> rocFigureBasis {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<rocFigureBasis>(ROCFigureSource::VT_BASIS, Some(rocFigureBasis::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Title, publisher and date of the document, with its page or table.
+    #[inline]
+    pub fn CITATION(&self) -> &'a str {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ROCFigureSource::VT_CITATION, None).unwrap()}
+    }
+
+    /// Where the document is served.
+    #[inline]
+    pub fn URL(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ROCFigureSource::VT_URL, None)}
+    }
+
+    /// Conversion, derivation or caveat.
+    #[inline]
+    pub fn NOTES(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ROCFigureSource::VT_NOTES, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for ROCFigureSource<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("FIELDS", Self::VT_FIELDS, true)?
+            .visit_field::<rocFigureBasis>("BASIS", Self::VT_BASIS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CITATION", Self::VT_CITATION, true)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("URL", Self::VT_URL, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NOTES", Self::VT_NOTES, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct ROCFigureSourceArgs<'a> {
+    pub FIELDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub BASIS: rocFigureBasis,
+    pub CITATION: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub URL: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub NOTES: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for ROCFigureSourceArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        ROCFigureSourceArgs {
+            FIELDS: None, // required field
+            BASIS: rocFigureBasis::UNSPECIFIED,
+            CITATION: None, // required field
+            URL: None,
+            NOTES: None,
+        }
+    }
+}
+
+pub struct ROCFigureSourceBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ROCFigureSourceBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_FIELDS(&mut self, FIELDS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ROCFigureSource::VT_FIELDS, FIELDS);
+    }
+
+    #[inline]
+    pub fn add_BASIS(&mut self, BASIS: rocFigureBasis) {
+        self.fbb_.push_slot::<rocFigureBasis>(ROCFigureSource::VT_BASIS, BASIS, rocFigureBasis::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_CITATION(&mut self, CITATION: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ROCFigureSource::VT_CITATION, CITATION);
+    }
+
+    #[inline]
+    pub fn add_URL(&mut self, URL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ROCFigureSource::VT_URL, URL);
+    }
+
+    #[inline]
+    pub fn add_NOTES(&mut self, NOTES: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ROCFigureSource::VT_NOTES, NOTES);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ROCFigureSourceBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        ROCFigureSourceBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<ROCFigureSource<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        self.fbb_.required(o, ROCFigureSource::VT_FIELDS,"FIELDS");
+        self.fbb_.required(o, ROCFigureSource::VT_CITATION,"CITATION");
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for ROCFigureSource<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("ROCFigureSource");
+        ds.field("FIELDS", &self.FIELDS());
+        ds.field("BASIS", &self.BASIS());
+        ds.field("CITATION", &self.CITATION());
+        ds.field("URL", &self.URL());
+        ds.field("NOTES", &self.NOTES());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct ROCFigureSourceT {
+    pub FIELDS: alloc::vec::Vec<alloc::string::String>,
+    pub BASIS: rocFigureBasis,
+    pub CITATION: alloc::string::String,
+    pub URL: Option<alloc::string::String>,
+    pub NOTES: Option<alloc::string::String>,
+}
+
+impl Default for ROCFigureSourceT {
+    fn default() -> Self {
+        Self {
+            FIELDS: Default::default(),
+            BASIS: rocFigureBasis::UNSPECIFIED,
+            CITATION: alloc::string::ToString::to_string(""),
+            URL: None,
+            NOTES: None,
+        }
+    }
+}
+
+impl ROCFigureSourceT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<ROCFigureSource<'b>> {
+        let FIELDS = Some({
+            let x = &self.FIELDS;
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
+        let BASIS = self.BASIS;
+        let CITATION = Some({
+            let x = &self.CITATION;
+            _fbb.create_string(x)
+        });
+        let URL = self.URL.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let NOTES = self.NOTES.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        ROCFigureSource::create(_fbb, &ROCFigureSourceArgs{
+            FIELDS,
+            BASIS,
+            CITATION,
+            URL,
+            NOTES,
+        })
+    }
+}
+
 pub enum STAGEOffset {}
 
 /// Stage Details
@@ -399,6 +786,9 @@ impl<'a> STAGE<'a> {
     pub const VT_FUEL_TYPE: ::flatbuffers::VOffsetT = 8;
     pub const VT_THRUST: ::flatbuffers::VOffsetT = 10;
     pub const VT_BURN_DURATION: ::flatbuffers::VOffsetT = 12;
+    pub const VT_PROPELLANT_MASS_KG: ::flatbuffers::VOffsetT = 14;
+    pub const VT_DRY_MASS_KG: ::flatbuffers::VOffsetT = 16;
+    pub const VT_FIGURE_SOURCES: ::flatbuffers::VOffsetT = 18;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -411,8 +801,11 @@ impl<'a> STAGE<'a> {
         args: &'args STAGEArgs<'args>
     ) -> ::flatbuffers::WIPOffset<STAGE<'bldr>> {
         let mut builder = STAGEBuilder::new(_fbb);
+        builder.add_DRY_MASS_KG(args.DRY_MASS_KG);
+        builder.add_PROPELLANT_MASS_KG(args.PROPELLANT_MASS_KG);
         builder.add_BURN_DURATION(args.BURN_DURATION);
         builder.add_THRUST(args.THRUST);
+        if let Some(x) = args.FIGURE_SOURCES { builder.add_FIGURE_SOURCES(x); }
         if let Some(x) = args.FUEL_TYPE { builder.add_FUEL_TYPE(x); }
         if let Some(x) = args.ENGINES { builder.add_ENGINES(x); }
         builder.add_STAGE_NUMBER(args.STAGE_NUMBER);
@@ -429,12 +822,20 @@ impl<'a> STAGE<'a> {
         });
         let THRUST = self.THRUST();
         let BURN_DURATION = self.BURN_DURATION();
+        let PROPELLANT_MASS_KG = self.PROPELLANT_MASS_KG();
+        let DRY_MASS_KG = self.DRY_MASS_KG();
+        let FIGURE_SOURCES = self.FIGURE_SOURCES().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         STAGET {
             STAGE_NUMBER,
             ENGINES,
             FUEL_TYPE,
             THRUST,
             BURN_DURATION,
+            PROPELLANT_MASS_KG,
+            DRY_MASS_KG,
+            FIGURE_SOURCES,
         }
     }
 
@@ -482,6 +883,33 @@ impl<'a> STAGE<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(STAGE::VT_BURN_DURATION, Some(0.0)).unwrap()}
     }
+
+    /// Usable propellant at ignition, kg. NaN: not stated.
+    #[inline]
+    pub fn PROPELLANT_MASS_KG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(STAGE::VT_PROPELLANT_MASS_KG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Mass without usable propellant, kg. NaN: not stated.
+    #[inline]
+    pub fn DRY_MASS_KG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(STAGE::VT_DRY_MASS_KG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Sources of PROPELLANT_MASS_KG and DRY_MASS_KG.
+    #[inline]
+    pub fn FIGURE_SOURCES(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ROCFigureSource<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ROCFigureSource>>>>(STAGE::VT_FIGURE_SOURCES, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for STAGE<'_> {
@@ -495,6 +923,9 @@ impl ::flatbuffers::Verifiable for STAGE<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("FUEL_TYPE", Self::VT_FUEL_TYPE, false)?
             .visit_field::<f64>("THRUST", Self::VT_THRUST, false)?
             .visit_field::<f64>("BURN_DURATION", Self::VT_BURN_DURATION, false)?
+            .visit_field::<f64>("PROPELLANT_MASS_KG", Self::VT_PROPELLANT_MASS_KG, false)?
+            .visit_field::<f64>("DRY_MASS_KG", Self::VT_DRY_MASS_KG, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ROCFigureSource>>>>("FIGURE_SOURCES", Self::VT_FIGURE_SOURCES, false)?
             .finish();
         Ok(())
     }
@@ -506,6 +937,9 @@ pub struct STAGEArgs<'a> {
     pub FUEL_TYPE: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub THRUST: f64,
     pub BURN_DURATION: f64,
+    pub PROPELLANT_MASS_KG: f64,
+    pub DRY_MASS_KG: f64,
+    pub FIGURE_SOURCES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ROCFigureSource<'a>>>>>,
 }
 
 impl<'a> Default for STAGEArgs<'a> {
@@ -517,6 +951,9 @@ impl<'a> Default for STAGEArgs<'a> {
             FUEL_TYPE: None,
             THRUST: 0.0,
             BURN_DURATION: 0.0,
+            PROPELLANT_MASS_KG: f64::NAN,
+            DRY_MASS_KG: f64::NAN,
+            FIGURE_SOURCES: None,
         }
     }
 }
@@ -553,6 +990,21 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> STAGEBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_PROPELLANT_MASS_KG(&mut self, PROPELLANT_MASS_KG: f64) {
+        self.fbb_.push_slot::<f64>(STAGE::VT_PROPELLANT_MASS_KG, PROPELLANT_MASS_KG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_DRY_MASS_KG(&mut self, DRY_MASS_KG: f64) {
+        self.fbb_.push_slot::<f64>(STAGE::VT_DRY_MASS_KG, DRY_MASS_KG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_FIGURE_SOURCES(&mut self, FIGURE_SOURCES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<ROCFigureSource<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(STAGE::VT_FIGURE_SOURCES, FIGURE_SOURCES);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> STAGEBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         STAGEBuilder {
@@ -576,6 +1028,9 @@ impl ::core::fmt::Debug for STAGE<'_> {
         ds.field("FUEL_TYPE", &self.FUEL_TYPE());
         ds.field("THRUST", &self.THRUST());
         ds.field("BURN_DURATION", &self.BURN_DURATION());
+        ds.field("PROPELLANT_MASS_KG", &self.PROPELLANT_MASS_KG());
+        ds.field("DRY_MASS_KG", &self.DRY_MASS_KG());
+        ds.field("FIGURE_SOURCES", &self.FIGURE_SOURCES());
         ds.finish()
     }
 }
@@ -588,6 +1043,9 @@ pub struct STAGET {
     pub FUEL_TYPE: Option<alloc::string::String>,
     pub THRUST: f64,
     pub BURN_DURATION: f64,
+    pub PROPELLANT_MASS_KG: f64,
+    pub DRY_MASS_KG: f64,
+    pub FIGURE_SOURCES: Option<alloc::vec::Vec<ROCFigureSourceT>>,
 }
 
 impl Default for STAGET {
@@ -598,6 +1056,9 @@ impl Default for STAGET {
             FUEL_TYPE: None,
             THRUST: 0.0,
             BURN_DURATION: 0.0,
+            PROPELLANT_MASS_KG: f64::NAN,
+            DRY_MASS_KG: f64::NAN,
+            FIGURE_SOURCES: None,
         }
     }
 }
@@ -616,12 +1077,20 @@ impl STAGET {
         });
         let THRUST = self.THRUST;
         let BURN_DURATION = self.BURN_DURATION;
+        let PROPELLANT_MASS_KG = self.PROPELLANT_MASS_KG;
+        let DRY_MASS_KG = self.DRY_MASS_KG;
+        let FIGURE_SOURCES = self.FIGURE_SOURCES.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         STAGE::create(_fbb, &STAGEArgs{
             STAGE_NUMBER,
             ENGINES,
             FUEL_TYPE,
             THRUST,
             BURN_DURATION,
+            PROPELLANT_MASS_KG,
+            DRY_MASS_KG,
+            FIGURE_SOURCES,
         })
     }
 }
@@ -841,6 +1310,23 @@ impl<'a> ENGINE<'a> {
     pub const VT_ENGINE_NAME: ::flatbuffers::VOffsetT = 4;
     pub const VT_TYPE: ::flatbuffers::VOffsetT = 6;
     pub const VT_THRUST: ::flatbuffers::VOffsetT = 8;
+    pub const VT_COUNT: ::flatbuffers::VOffsetT = 10;
+    pub const VT_THRUST_SEA_LEVEL_N: ::flatbuffers::VOffsetT = 12;
+    pub const VT_THRUST_VACUUM_N: ::flatbuffers::VOffsetT = 14;
+    pub const VT_SPECIFIC_IMPULSE_SEA_LEVEL_S: ::flatbuffers::VOffsetT = 16;
+    pub const VT_SPECIFIC_IMPULSE_VACUUM_S: ::flatbuffers::VOffsetT = 18;
+    pub const VT_NOZZLE_EXIT_DIAMETER_M: ::flatbuffers::VOffsetT = 20;
+    pub const VT_NOZZLE_EXIT_PRESSURE_PA: ::flatbuffers::VOffsetT = 22;
+    pub const VT_EXHAUST_EXIT_TEMPERATURE_K: ::flatbuffers::VOffsetT = 24;
+    pub const VT_EXHAUST_SPECIFIC_HEAT_RATIO: ::flatbuffers::VOffsetT = 26;
+    pub const VT_EXHAUST_HEAT_RELEASE_J_PER_KG: ::flatbuffers::VOffsetT = 28;
+    pub const VT_OXIDIZER: ::flatbuffers::VOffsetT = 30;
+    pub const VT_FUEL: ::flatbuffers::VOffsetT = 32;
+    pub const VT_SOOT_MASS_FRACTION: ::flatbuffers::VOffsetT = 34;
+    pub const VT_ALUMINA_MASS_FRACTION: ::flatbuffers::VOffsetT = 36;
+    pub const VT_WATER_MASS_FRACTION: ::flatbuffers::VOffsetT = 38;
+    pub const VT_WATER_AFTERBURNED_MASS_FRACTION: ::flatbuffers::VOffsetT = 40;
+    pub const VT_FIGURE_SOURCES: ::flatbuffers::VOffsetT = 42;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -853,7 +1339,24 @@ impl<'a> ENGINE<'a> {
         args: &'args ENGINEArgs<'args>
     ) -> ::flatbuffers::WIPOffset<ENGINE<'bldr>> {
         let mut builder = ENGINEBuilder::new(_fbb);
+        builder.add_WATER_AFTERBURNED_MASS_FRACTION(args.WATER_AFTERBURNED_MASS_FRACTION);
+        builder.add_WATER_MASS_FRACTION(args.WATER_MASS_FRACTION);
+        builder.add_ALUMINA_MASS_FRACTION(args.ALUMINA_MASS_FRACTION);
+        builder.add_SOOT_MASS_FRACTION(args.SOOT_MASS_FRACTION);
+        builder.add_EXHAUST_HEAT_RELEASE_J_PER_KG(args.EXHAUST_HEAT_RELEASE_J_PER_KG);
+        builder.add_EXHAUST_SPECIFIC_HEAT_RATIO(args.EXHAUST_SPECIFIC_HEAT_RATIO);
+        builder.add_EXHAUST_EXIT_TEMPERATURE_K(args.EXHAUST_EXIT_TEMPERATURE_K);
+        builder.add_NOZZLE_EXIT_PRESSURE_PA(args.NOZZLE_EXIT_PRESSURE_PA);
+        builder.add_NOZZLE_EXIT_DIAMETER_M(args.NOZZLE_EXIT_DIAMETER_M);
+        builder.add_SPECIFIC_IMPULSE_VACUUM_S(args.SPECIFIC_IMPULSE_VACUUM_S);
+        builder.add_SPECIFIC_IMPULSE_SEA_LEVEL_S(args.SPECIFIC_IMPULSE_SEA_LEVEL_S);
+        builder.add_THRUST_VACUUM_N(args.THRUST_VACUUM_N);
+        builder.add_THRUST_SEA_LEVEL_N(args.THRUST_SEA_LEVEL_N);
         builder.add_THRUST(args.THRUST);
+        if let Some(x) = args.FIGURE_SOURCES { builder.add_FIGURE_SOURCES(x); }
+        if let Some(x) = args.FUEL { builder.add_FUEL(x); }
+        if let Some(x) = args.OXIDIZER { builder.add_OXIDIZER(x); }
+        builder.add_COUNT(args.COUNT);
         if let Some(x) = args.ENGINE_NAME { builder.add_ENGINE_NAME(x); }
         builder.add_TYPE(args.TYPE);
         builder.finish()
@@ -865,10 +1368,50 @@ impl<'a> ENGINE<'a> {
         });
         let TYPE = self.TYPE();
         let THRUST = self.THRUST();
+        let COUNT = self.COUNT();
+        let THRUST_SEA_LEVEL_N = self.THRUST_SEA_LEVEL_N();
+        let THRUST_VACUUM_N = self.THRUST_VACUUM_N();
+        let SPECIFIC_IMPULSE_SEA_LEVEL_S = self.SPECIFIC_IMPULSE_SEA_LEVEL_S();
+        let SPECIFIC_IMPULSE_VACUUM_S = self.SPECIFIC_IMPULSE_VACUUM_S();
+        let NOZZLE_EXIT_DIAMETER_M = self.NOZZLE_EXIT_DIAMETER_M();
+        let NOZZLE_EXIT_PRESSURE_PA = self.NOZZLE_EXIT_PRESSURE_PA();
+        let EXHAUST_EXIT_TEMPERATURE_K = self.EXHAUST_EXIT_TEMPERATURE_K();
+        let EXHAUST_SPECIFIC_HEAT_RATIO = self.EXHAUST_SPECIFIC_HEAT_RATIO();
+        let EXHAUST_HEAT_RELEASE_J_PER_KG = self.EXHAUST_HEAT_RELEASE_J_PER_KG();
+        let OXIDIZER = self.OXIDIZER().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let FUEL = self.FUEL().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SOOT_MASS_FRACTION = self.SOOT_MASS_FRACTION();
+        let ALUMINA_MASS_FRACTION = self.ALUMINA_MASS_FRACTION();
+        let WATER_MASS_FRACTION = self.WATER_MASS_FRACTION();
+        let WATER_AFTERBURNED_MASS_FRACTION = self.WATER_AFTERBURNED_MASS_FRACTION();
+        let FIGURE_SOURCES = self.FIGURE_SOURCES().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         ENGINET {
             ENGINE_NAME,
             TYPE,
             THRUST,
+            COUNT,
+            THRUST_SEA_LEVEL_N,
+            THRUST_VACUUM_N,
+            SPECIFIC_IMPULSE_SEA_LEVEL_S,
+            SPECIFIC_IMPULSE_VACUUM_S,
+            NOZZLE_EXIT_DIAMETER_M,
+            NOZZLE_EXIT_PRESSURE_PA,
+            EXHAUST_EXIT_TEMPERATURE_K,
+            EXHAUST_SPECIFIC_HEAT_RATIO,
+            EXHAUST_HEAT_RELEASE_J_PER_KG,
+            OXIDIZER,
+            FUEL,
+            SOOT_MASS_FRACTION,
+            ALUMINA_MASS_FRACTION,
+            WATER_MASS_FRACTION,
+            WATER_AFTERBURNED_MASS_FRACTION,
+            FIGURE_SOURCES,
         }
     }
 
@@ -898,6 +1441,165 @@ impl<'a> ENGINE<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(ENGINE::VT_THRUST, Some(0.0)).unwrap()}
     }
+
+    /// Number of engines like this one that burn together in the stage. -1: not
+    /// stated.
+    #[inline]
+    pub fn COUNT(&self) -> i32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i32>(ENGINE::VT_COUNT, Some(-1)).unwrap()}
+    }
+
+    /// Thrust at sea level, N.
+    #[inline]
+    pub fn THRUST_SEA_LEVEL_N(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ENGINE::VT_THRUST_SEA_LEVEL_N, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Thrust in vacuum, N.
+    #[inline]
+    pub fn THRUST_VACUUM_N(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ENGINE::VT_THRUST_VACUUM_N, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Specific impulse at sea level (101325 Pa), s.
+    #[inline]
+    pub fn SPECIFIC_IMPULSE_SEA_LEVEL_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ENGINE::VT_SPECIFIC_IMPULSE_SEA_LEVEL_S, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Specific impulse in vacuum, s.
+    #[inline]
+    pub fn SPECIFIC_IMPULSE_VACUUM_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ENGINE::VT_SPECIFIC_IMPULSE_VACUUM_S, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Inner diameter of the nozzle at its exit plane, m.
+    #[inline]
+    pub fn NOZZLE_EXIT_DIAMETER_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ENGINE::VT_NOZZLE_EXIT_DIAMETER_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Static pressure of the exhaust at the exit plane, Pa.
+    #[inline]
+    pub fn NOZZLE_EXIT_PRESSURE_PA(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ENGINE::VT_NOZZLE_EXIT_PRESSURE_PA, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Static temperature of the exhaust at the exit plane, K.
+    #[inline]
+    pub fn EXHAUST_EXIT_TEMPERATURE_K(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ENGINE::VT_EXHAUST_EXIT_TEMPERATURE_K, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Ratio of specific heats of the exhaust during its expansion.
+    #[inline]
+    pub fn EXHAUST_SPECIFIC_HEAT_RATIO(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ENGINE::VT_EXHAUST_SPECIFIC_HEAT_RATIO, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Heat released per kg of propellant once the exhaust has burned completely
+    /// in air, water as vapour, J/kg.
+    #[inline]
+    pub fn EXHAUST_HEAT_RELEASE_J_PER_KG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ENGINE::VT_EXHAUST_HEAT_RELEASE_J_PER_KG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Oxidizer, such as "LOX", "N2O4" or "AP". For a solid motor, the oxidizer
+    /// of the grain.
+    #[inline]
+    pub fn OXIDIZER(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ENGINE::VT_OXIDIZER, None)}
+    }
+
+    /// Fuel, such as "RP-1", "LH2", "CH4" or "Al/PBAN".
+    #[inline]
+    pub fn FUEL(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ENGINE::VT_FUEL, None)}
+    }
+
+    /// Soot (black carbon) in the exhaust at the exit plane, kg per kg of
+    /// propellant, any turbine exhaust included.
+    #[inline]
+    pub fn SOOT_MASS_FRACTION(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ENGINE::VT_SOOT_MASS_FRACTION, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Alumina (Al2O3) in the exhaust, kg per kg of propellant.
+    #[inline]
+    pub fn ALUMINA_MASS_FRACTION(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ENGINE::VT_ALUMINA_MASS_FRACTION, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Water vapour in the exhaust at the exit plane, kg per kg of propellant.
+    #[inline]
+    pub fn WATER_MASS_FRACTION(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ENGINE::VT_WATER_MASS_FRACTION, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Water vapour once the exhaust's hydrogen has burned completely in air, kg
+    /// per kg of propellant. It exceeds WATER_MASS_FRACTION by the oxygen taken
+    /// from the air.
+    #[inline]
+    pub fn WATER_AFTERBURNED_MASS_FRACTION(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ENGINE::VT_WATER_AFTERBURNED_MASS_FRACTION, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Sources of the figures from COUNT on.
+    #[inline]
+    pub fn FIGURE_SOURCES(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ROCFigureSource<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ROCFigureSource>>>>(ENGINE::VT_FIGURE_SOURCES, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for ENGINE<'_> {
@@ -909,6 +1611,23 @@ impl ::flatbuffers::Verifiable for ENGINE<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ENGINE_NAME", Self::VT_ENGINE_NAME, false)?
             .visit_field::<ENGINE_TYPE>("TYPE", Self::VT_TYPE, false)?
             .visit_field::<f64>("THRUST", Self::VT_THRUST, false)?
+            .visit_field::<i32>("COUNT", Self::VT_COUNT, false)?
+            .visit_field::<f64>("THRUST_SEA_LEVEL_N", Self::VT_THRUST_SEA_LEVEL_N, false)?
+            .visit_field::<f64>("THRUST_VACUUM_N", Self::VT_THRUST_VACUUM_N, false)?
+            .visit_field::<f64>("SPECIFIC_IMPULSE_SEA_LEVEL_S", Self::VT_SPECIFIC_IMPULSE_SEA_LEVEL_S, false)?
+            .visit_field::<f64>("SPECIFIC_IMPULSE_VACUUM_S", Self::VT_SPECIFIC_IMPULSE_VACUUM_S, false)?
+            .visit_field::<f64>("NOZZLE_EXIT_DIAMETER_M", Self::VT_NOZZLE_EXIT_DIAMETER_M, false)?
+            .visit_field::<f64>("NOZZLE_EXIT_PRESSURE_PA", Self::VT_NOZZLE_EXIT_PRESSURE_PA, false)?
+            .visit_field::<f64>("EXHAUST_EXIT_TEMPERATURE_K", Self::VT_EXHAUST_EXIT_TEMPERATURE_K, false)?
+            .visit_field::<f64>("EXHAUST_SPECIFIC_HEAT_RATIO", Self::VT_EXHAUST_SPECIFIC_HEAT_RATIO, false)?
+            .visit_field::<f64>("EXHAUST_HEAT_RELEASE_J_PER_KG", Self::VT_EXHAUST_HEAT_RELEASE_J_PER_KG, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("OXIDIZER", Self::VT_OXIDIZER, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("FUEL", Self::VT_FUEL, false)?
+            .visit_field::<f64>("SOOT_MASS_FRACTION", Self::VT_SOOT_MASS_FRACTION, false)?
+            .visit_field::<f64>("ALUMINA_MASS_FRACTION", Self::VT_ALUMINA_MASS_FRACTION, false)?
+            .visit_field::<f64>("WATER_MASS_FRACTION", Self::VT_WATER_MASS_FRACTION, false)?
+            .visit_field::<f64>("WATER_AFTERBURNED_MASS_FRACTION", Self::VT_WATER_AFTERBURNED_MASS_FRACTION, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ROCFigureSource>>>>("FIGURE_SOURCES", Self::VT_FIGURE_SOURCES, false)?
             .finish();
         Ok(())
     }
@@ -918,6 +1637,23 @@ pub struct ENGINEArgs<'a> {
     pub ENGINE_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub TYPE: ENGINE_TYPE,
     pub THRUST: f64,
+    pub COUNT: i32,
+    pub THRUST_SEA_LEVEL_N: f64,
+    pub THRUST_VACUUM_N: f64,
+    pub SPECIFIC_IMPULSE_SEA_LEVEL_S: f64,
+    pub SPECIFIC_IMPULSE_VACUUM_S: f64,
+    pub NOZZLE_EXIT_DIAMETER_M: f64,
+    pub NOZZLE_EXIT_PRESSURE_PA: f64,
+    pub EXHAUST_EXIT_TEMPERATURE_K: f64,
+    pub EXHAUST_SPECIFIC_HEAT_RATIO: f64,
+    pub EXHAUST_HEAT_RELEASE_J_PER_KG: f64,
+    pub OXIDIZER: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub FUEL: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SOOT_MASS_FRACTION: f64,
+    pub ALUMINA_MASS_FRACTION: f64,
+    pub WATER_MASS_FRACTION: f64,
+    pub WATER_AFTERBURNED_MASS_FRACTION: f64,
+    pub FIGURE_SOURCES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ROCFigureSource<'a>>>>>,
 }
 
 impl<'a> Default for ENGINEArgs<'a> {
@@ -927,6 +1663,23 @@ impl<'a> Default for ENGINEArgs<'a> {
             ENGINE_NAME: None,
             TYPE: ENGINE_TYPE::LIQUID,
             THRUST: 0.0,
+            COUNT: -1,
+            THRUST_SEA_LEVEL_N: f64::NAN,
+            THRUST_VACUUM_N: f64::NAN,
+            SPECIFIC_IMPULSE_SEA_LEVEL_S: f64::NAN,
+            SPECIFIC_IMPULSE_VACUUM_S: f64::NAN,
+            NOZZLE_EXIT_DIAMETER_M: f64::NAN,
+            NOZZLE_EXIT_PRESSURE_PA: f64::NAN,
+            EXHAUST_EXIT_TEMPERATURE_K: f64::NAN,
+            EXHAUST_SPECIFIC_HEAT_RATIO: f64::NAN,
+            EXHAUST_HEAT_RELEASE_J_PER_KG: f64::NAN,
+            OXIDIZER: None,
+            FUEL: None,
+            SOOT_MASS_FRACTION: f64::NAN,
+            ALUMINA_MASS_FRACTION: f64::NAN,
+            WATER_MASS_FRACTION: f64::NAN,
+            WATER_AFTERBURNED_MASS_FRACTION: f64::NAN,
+            FIGURE_SOURCES: None,
         }
     }
 }
@@ -953,6 +1706,91 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ENGINEBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_COUNT(&mut self, COUNT: i32) {
+        self.fbb_.push_slot::<i32>(ENGINE::VT_COUNT, COUNT, -1);
+    }
+
+    #[inline]
+    pub fn add_THRUST_SEA_LEVEL_N(&mut self, THRUST_SEA_LEVEL_N: f64) {
+        self.fbb_.push_slot::<f64>(ENGINE::VT_THRUST_SEA_LEVEL_N, THRUST_SEA_LEVEL_N, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_THRUST_VACUUM_N(&mut self, THRUST_VACUUM_N: f64) {
+        self.fbb_.push_slot::<f64>(ENGINE::VT_THRUST_VACUUM_N, THRUST_VACUUM_N, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SPECIFIC_IMPULSE_SEA_LEVEL_S(&mut self, SPECIFIC_IMPULSE_SEA_LEVEL_S: f64) {
+        self.fbb_.push_slot::<f64>(ENGINE::VT_SPECIFIC_IMPULSE_SEA_LEVEL_S, SPECIFIC_IMPULSE_SEA_LEVEL_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SPECIFIC_IMPULSE_VACUUM_S(&mut self, SPECIFIC_IMPULSE_VACUUM_S: f64) {
+        self.fbb_.push_slot::<f64>(ENGINE::VT_SPECIFIC_IMPULSE_VACUUM_S, SPECIFIC_IMPULSE_VACUUM_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_NOZZLE_EXIT_DIAMETER_M(&mut self, NOZZLE_EXIT_DIAMETER_M: f64) {
+        self.fbb_.push_slot::<f64>(ENGINE::VT_NOZZLE_EXIT_DIAMETER_M, NOZZLE_EXIT_DIAMETER_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_NOZZLE_EXIT_PRESSURE_PA(&mut self, NOZZLE_EXIT_PRESSURE_PA: f64) {
+        self.fbb_.push_slot::<f64>(ENGINE::VT_NOZZLE_EXIT_PRESSURE_PA, NOZZLE_EXIT_PRESSURE_PA, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_EXHAUST_EXIT_TEMPERATURE_K(&mut self, EXHAUST_EXIT_TEMPERATURE_K: f64) {
+        self.fbb_.push_slot::<f64>(ENGINE::VT_EXHAUST_EXIT_TEMPERATURE_K, EXHAUST_EXIT_TEMPERATURE_K, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_EXHAUST_SPECIFIC_HEAT_RATIO(&mut self, EXHAUST_SPECIFIC_HEAT_RATIO: f64) {
+        self.fbb_.push_slot::<f64>(ENGINE::VT_EXHAUST_SPECIFIC_HEAT_RATIO, EXHAUST_SPECIFIC_HEAT_RATIO, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_EXHAUST_HEAT_RELEASE_J_PER_KG(&mut self, EXHAUST_HEAT_RELEASE_J_PER_KG: f64) {
+        self.fbb_.push_slot::<f64>(ENGINE::VT_EXHAUST_HEAT_RELEASE_J_PER_KG, EXHAUST_HEAT_RELEASE_J_PER_KG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_OXIDIZER(&mut self, OXIDIZER: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ENGINE::VT_OXIDIZER, OXIDIZER);
+    }
+
+    #[inline]
+    pub fn add_FUEL(&mut self, FUEL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ENGINE::VT_FUEL, FUEL);
+    }
+
+    #[inline]
+    pub fn add_SOOT_MASS_FRACTION(&mut self, SOOT_MASS_FRACTION: f64) {
+        self.fbb_.push_slot::<f64>(ENGINE::VT_SOOT_MASS_FRACTION, SOOT_MASS_FRACTION, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ALUMINA_MASS_FRACTION(&mut self, ALUMINA_MASS_FRACTION: f64) {
+        self.fbb_.push_slot::<f64>(ENGINE::VT_ALUMINA_MASS_FRACTION, ALUMINA_MASS_FRACTION, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_WATER_MASS_FRACTION(&mut self, WATER_MASS_FRACTION: f64) {
+        self.fbb_.push_slot::<f64>(ENGINE::VT_WATER_MASS_FRACTION, WATER_MASS_FRACTION, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_WATER_AFTERBURNED_MASS_FRACTION(&mut self, WATER_AFTERBURNED_MASS_FRACTION: f64) {
+        self.fbb_.push_slot::<f64>(ENGINE::VT_WATER_AFTERBURNED_MASS_FRACTION, WATER_AFTERBURNED_MASS_FRACTION, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_FIGURE_SOURCES(&mut self, FIGURE_SOURCES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<ROCFigureSource<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ENGINE::VT_FIGURE_SOURCES, FIGURE_SOURCES);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ENGINEBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         ENGINEBuilder {
@@ -974,6 +1812,23 @@ impl ::core::fmt::Debug for ENGINE<'_> {
         ds.field("ENGINE_NAME", &self.ENGINE_NAME());
         ds.field("TYPE", &self.TYPE());
         ds.field("THRUST", &self.THRUST());
+        ds.field("COUNT", &self.COUNT());
+        ds.field("THRUST_SEA_LEVEL_N", &self.THRUST_SEA_LEVEL_N());
+        ds.field("THRUST_VACUUM_N", &self.THRUST_VACUUM_N());
+        ds.field("SPECIFIC_IMPULSE_SEA_LEVEL_S", &self.SPECIFIC_IMPULSE_SEA_LEVEL_S());
+        ds.field("SPECIFIC_IMPULSE_VACUUM_S", &self.SPECIFIC_IMPULSE_VACUUM_S());
+        ds.field("NOZZLE_EXIT_DIAMETER_M", &self.NOZZLE_EXIT_DIAMETER_M());
+        ds.field("NOZZLE_EXIT_PRESSURE_PA", &self.NOZZLE_EXIT_PRESSURE_PA());
+        ds.field("EXHAUST_EXIT_TEMPERATURE_K", &self.EXHAUST_EXIT_TEMPERATURE_K());
+        ds.field("EXHAUST_SPECIFIC_HEAT_RATIO", &self.EXHAUST_SPECIFIC_HEAT_RATIO());
+        ds.field("EXHAUST_HEAT_RELEASE_J_PER_KG", &self.EXHAUST_HEAT_RELEASE_J_PER_KG());
+        ds.field("OXIDIZER", &self.OXIDIZER());
+        ds.field("FUEL", &self.FUEL());
+        ds.field("SOOT_MASS_FRACTION", &self.SOOT_MASS_FRACTION());
+        ds.field("ALUMINA_MASS_FRACTION", &self.ALUMINA_MASS_FRACTION());
+        ds.field("WATER_MASS_FRACTION", &self.WATER_MASS_FRACTION());
+        ds.field("WATER_AFTERBURNED_MASS_FRACTION", &self.WATER_AFTERBURNED_MASS_FRACTION());
+        ds.field("FIGURE_SOURCES", &self.FIGURE_SOURCES());
         ds.finish()
     }
 }
@@ -984,6 +1839,23 @@ pub struct ENGINET {
     pub ENGINE_NAME: Option<alloc::string::String>,
     pub TYPE: ENGINE_TYPE,
     pub THRUST: f64,
+    pub COUNT: i32,
+    pub THRUST_SEA_LEVEL_N: f64,
+    pub THRUST_VACUUM_N: f64,
+    pub SPECIFIC_IMPULSE_SEA_LEVEL_S: f64,
+    pub SPECIFIC_IMPULSE_VACUUM_S: f64,
+    pub NOZZLE_EXIT_DIAMETER_M: f64,
+    pub NOZZLE_EXIT_PRESSURE_PA: f64,
+    pub EXHAUST_EXIT_TEMPERATURE_K: f64,
+    pub EXHAUST_SPECIFIC_HEAT_RATIO: f64,
+    pub EXHAUST_HEAT_RELEASE_J_PER_KG: f64,
+    pub OXIDIZER: Option<alloc::string::String>,
+    pub FUEL: Option<alloc::string::String>,
+    pub SOOT_MASS_FRACTION: f64,
+    pub ALUMINA_MASS_FRACTION: f64,
+    pub WATER_MASS_FRACTION: f64,
+    pub WATER_AFTERBURNED_MASS_FRACTION: f64,
+    pub FIGURE_SOURCES: Option<alloc::vec::Vec<ROCFigureSourceT>>,
 }
 
 impl Default for ENGINET {
@@ -992,6 +1864,23 @@ impl Default for ENGINET {
             ENGINE_NAME: None,
             TYPE: ENGINE_TYPE::LIQUID,
             THRUST: 0.0,
+            COUNT: -1,
+            THRUST_SEA_LEVEL_N: f64::NAN,
+            THRUST_VACUUM_N: f64::NAN,
+            SPECIFIC_IMPULSE_SEA_LEVEL_S: f64::NAN,
+            SPECIFIC_IMPULSE_VACUUM_S: f64::NAN,
+            NOZZLE_EXIT_DIAMETER_M: f64::NAN,
+            NOZZLE_EXIT_PRESSURE_PA: f64::NAN,
+            EXHAUST_EXIT_TEMPERATURE_K: f64::NAN,
+            EXHAUST_SPECIFIC_HEAT_RATIO: f64::NAN,
+            EXHAUST_HEAT_RELEASE_J_PER_KG: f64::NAN,
+            OXIDIZER: None,
+            FUEL: None,
+            SOOT_MASS_FRACTION: f64::NAN,
+            ALUMINA_MASS_FRACTION: f64::NAN,
+            WATER_MASS_FRACTION: f64::NAN,
+            WATER_AFTERBURNED_MASS_FRACTION: f64::NAN,
+            FIGURE_SOURCES: None,
         }
     }
 }
@@ -1006,10 +1895,50 @@ impl ENGINET {
         });
         let TYPE = self.TYPE;
         let THRUST = self.THRUST;
+        let COUNT = self.COUNT;
+        let THRUST_SEA_LEVEL_N = self.THRUST_SEA_LEVEL_N;
+        let THRUST_VACUUM_N = self.THRUST_VACUUM_N;
+        let SPECIFIC_IMPULSE_SEA_LEVEL_S = self.SPECIFIC_IMPULSE_SEA_LEVEL_S;
+        let SPECIFIC_IMPULSE_VACUUM_S = self.SPECIFIC_IMPULSE_VACUUM_S;
+        let NOZZLE_EXIT_DIAMETER_M = self.NOZZLE_EXIT_DIAMETER_M;
+        let NOZZLE_EXIT_PRESSURE_PA = self.NOZZLE_EXIT_PRESSURE_PA;
+        let EXHAUST_EXIT_TEMPERATURE_K = self.EXHAUST_EXIT_TEMPERATURE_K;
+        let EXHAUST_SPECIFIC_HEAT_RATIO = self.EXHAUST_SPECIFIC_HEAT_RATIO;
+        let EXHAUST_HEAT_RELEASE_J_PER_KG = self.EXHAUST_HEAT_RELEASE_J_PER_KG;
+        let OXIDIZER = self.OXIDIZER.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let FUEL = self.FUEL.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SOOT_MASS_FRACTION = self.SOOT_MASS_FRACTION;
+        let ALUMINA_MASS_FRACTION = self.ALUMINA_MASS_FRACTION;
+        let WATER_MASS_FRACTION = self.WATER_MASS_FRACTION;
+        let WATER_AFTERBURNED_MASS_FRACTION = self.WATER_AFTERBURNED_MASS_FRACTION;
+        let FIGURE_SOURCES = self.FIGURE_SOURCES.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         ENGINE::create(_fbb, &ENGINEArgs{
             ENGINE_NAME,
             TYPE,
             THRUST,
+            COUNT,
+            THRUST_SEA_LEVEL_N,
+            THRUST_VACUUM_N,
+            SPECIFIC_IMPULSE_SEA_LEVEL_S,
+            SPECIFIC_IMPULSE_VACUUM_S,
+            NOZZLE_EXIT_DIAMETER_M,
+            NOZZLE_EXIT_PRESSURE_PA,
+            EXHAUST_EXIT_TEMPERATURE_K,
+            EXHAUST_SPECIFIC_HEAT_RATIO,
+            EXHAUST_HEAT_RELEASE_J_PER_KG,
+            OXIDIZER,
+            FUEL,
+            SOOT_MASS_FRACTION,
+            ALUMINA_MASS_FRACTION,
+            WATER_MASS_FRACTION,
+            WATER_AFTERBURNED_MASS_FRACTION,
+            FIGURE_SOURCES,
         })
     }
 }

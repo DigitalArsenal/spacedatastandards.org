@@ -756,3 +756,9 @@ New wide standard **`$OXC`** (wide ordinal 352): which physical explanation of a
 - **`ARC_COVARIANCE`, `DRAW_REQUEST`, `DRAW_SCORE`, `DRAW_MARGIN`:** whole-arc covariances, and weighted predictive draws scored as a Gaussian mixture.
 - It never carries intent (`$IHE`) or detection evidence (`$MDE`). Every number is NaN until given.
 E2E: `scripts/e2e/oxc-orbit-explanations.mjs`.
+
+### Exhaust Source on `$ROC` & the Puff Trail `$PFT` (package 1.377.0, `#153`, stack `#3633`)
+
+- **`$ROC` (append-only):** `STAGE` gains `PROPELLANT_MASS_KG` and `DRY_MASS_KG`; `ENGINE` gains `COUNT`, thrust and specific impulse at sea level and in vacuum, the nozzle exit, the heat release, oxidizer and fuel, and the mass fractions of soot, alumina and water. Each is NaN until stated (`COUNT` is -1), so 0 is data. `FIGURE_SOURCES: [ROCFigureSource]` names the source and `rocFigureBasis` of each figure by field name; a reader that needs a sourced figure refuses one without. The older `THRUST` fields keep their meaning and slots.
+- **`$PFT` (new, wide ordinal 353):** a drifting, fading trail as one row per released puff. The rule in the schema's header gives a puff's Earth-fixed center, axis, radii and optical depth at any clock time as a closed function of its age. A reader never steps, remembers state, or takes anything from a neighbouring puff. Every number of a puff is NaN until stated; 0 is a statement. `SHAPE` alone decides how a puff appears during `RELEASE_DURATION_S`; where that is NaN the puff is released at once. `WIND_BASIS` (`GIVEN`, `HELD`, `NONE`) says where its wind comes from. `LIQUID_WATER` and `WATER_ICE` are two matters with their own constituents. `EPOCH` ends in `Z`. In JSON form a number that is not stated, and an `END_S` that never comes, is left out. `ASSUMPTIONS` and `MISSING_INPUTS` are part of the product: a reader shows that a trail has no wind in it.
+E2E: `scripts/e2e/pft-puff-trail.mjs`.

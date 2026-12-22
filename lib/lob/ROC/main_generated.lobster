@@ -10,7 +10,26 @@ enum ENGINE_TYPE:
     ENGINE_TYPE_NUCLEAR_THERMAL = 4
     ENGINE_TYPE_OTHER = 5
 
+/// Where a stated figure comes from.
+/// ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+enum rocFigureBasis:
+    /// Not stated. A reader refuses a figure with this basis.
+    rocFigureBasis_UNSPECIFIED = 0
+    /// Published by the maker or an operator.
+    rocFigureBasis_PUBLISHED = 1
+    /// Measured, in flight or on a test stand.
+    rocFigureBasis_MEASURED = 2
+    /// Computed by a published engine or plume analysis.
+    rocFigureBasis_MODELED = 3
+    /// Worked out from other sourced figures; NOTES says how.
+    rocFigureBasis_DERIVED = 4
+    /// Taken without a primary source; NOTES says why. A product made from it
+    /// repeats it among its assumptions.
+    rocFigureBasis_ASSUMED = 5
+
 class ROC
+
+class ROCFigureSource
 
 class STAGE
 
@@ -79,6 +98,61 @@ def ROCCreateSUSTAINERSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)
 
+/// The source of one or more figures of the table that carries this entry.
+/// A figure without an entry has no source, and a reader that needs a
+/// sourced figure refuses it.
+class ROCFigureSource : flatbuffers.handle
+    /// IDL names of the fields this source supports, such as
+    /// SPECIFIC_IMPULSE_VACUUM_S.
+    def FIELDS(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 4) + i * 4)
+    def FIELDS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 4)
+    /// How the figures were obtained.
+    def BASIS() -> rocFigureBasis:
+        return rocFigureBasis(flatbuffers.field_int8(buf_, pos_, 6, 0))
+    /// Title, publisher and date of the document, with its page or table.
+    def CITATION() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    /// Where the document is served.
+    def URL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 10)
+    /// Conversion, derivation or caveat.
+    def NOTES() -> string:
+        return flatbuffers.field_string(buf_, pos_, 12)
+
+def GetRootAsROCFigureSource(buf:string): return ROCFigureSource { buf, flatbuffers.indirect(buf, 0) }
+
+struct ROCFigureSourceBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(5)
+        return this
+    def add_FIELDS(FIELDS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, FIELDS)
+        return this
+    def add_BASIS(BASIS:rocFigureBasis):
+        b_.PrependInt8Slot(1, BASIS, 0)
+        return this
+    def add_CITATION(CITATION:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, CITATION)
+        return this
+    def add_URL(URL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, URL)
+        return this
+    def add_NOTES(NOTES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, NOTES)
+        return this
+    def end():
+        return b_.EndObject()
+
+def ROCFigureSourceStartFIELDSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def ROCFigureSourceCreateFIELDSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
 /// Stage Details
 class STAGE : flatbuffers.handle
     /// Stage Number
@@ -98,13 +172,24 @@ class STAGE : flatbuffers.handle
     /// Duration of the Burn (in Seconds)
     def BURN_DURATION() -> float:
         return flatbuffers.field_float64(buf_, pos_, 12, 0.0)
+    /// Usable propellant at ignition, kg. NaN: not stated.
+    def PROPELLANT_MASS_KG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, nan)
+    /// Mass without usable propellant, kg. NaN: not stated.
+    def DRY_MASS_KG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, nan)
+    /// Sources of PROPELLANT_MASS_KG and DRY_MASS_KG.
+    def FIGURE_SOURCES(i:int) -> ROCFigureSource:
+        return ROCFigureSource { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 18) + i * 4) }
+    def FIGURE_SOURCES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 18)
 
 def GetRootAsSTAGE(buf:string): return STAGE { buf, flatbuffers.indirect(buf, 0) }
 
 struct STAGEBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(5)
+        b_.StartObject(8)
         return this
     def add_STAGE_NUMBER(STAGE_NUMBER:int):
         b_.PrependInt32Slot(0, STAGE_NUMBER, 0)
@@ -121,12 +206,28 @@ struct STAGEBuilder:
     def add_BURN_DURATION(BURN_DURATION:float):
         b_.PrependFloat64Slot(4, BURN_DURATION, 0.0)
         return this
+    def add_PROPELLANT_MASS_KG(PROPELLANT_MASS_KG:float):
+        b_.PrependFloat64Slot(5, PROPELLANT_MASS_KG, nan)
+        return this
+    def add_DRY_MASS_KG(DRY_MASS_KG:float):
+        b_.PrependFloat64Slot(6, DRY_MASS_KG, nan)
+        return this
+    def add_FIGURE_SOURCES(FIGURE_SOURCES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(7, FIGURE_SOURCES)
+        return this
     def end():
         return b_.EndObject()
 
 def STAGEStartENGINESVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def STAGECreateENGINESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def STAGEStartFIGURESOURCESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def STAGECreateFIGURESOURCESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)
@@ -173,13 +274,72 @@ class ENGINE : flatbuffers.handle
     /// Thrust Produced by the Engine (in Newtons)
     def THRUST() -> float:
         return flatbuffers.field_float64(buf_, pos_, 8, 0.0)
+    /// Number of engines like this one that burn together in the stage. -1: not
+    /// stated.
+    def COUNT() -> int:
+        return flatbuffers.field_int32(buf_, pos_, 10, -1)
+    /// Thrust at sea level, N.
+    def THRUST_SEA_LEVEL_N() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+    /// Thrust in vacuum, N.
+    def THRUST_VACUUM_N() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, nan)
+    /// Specific impulse at sea level (101325 Pa), s.
+    def SPECIFIC_IMPULSE_SEA_LEVEL_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, nan)
+    /// Specific impulse in vacuum, s.
+    def SPECIFIC_IMPULSE_VACUUM_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, nan)
+    /// Inner diameter of the nozzle at its exit plane, m.
+    def NOZZLE_EXIT_DIAMETER_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 20, nan)
+    /// Static pressure of the exhaust at the exit plane, Pa.
+    def NOZZLE_EXIT_PRESSURE_PA() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 22, nan)
+    /// Static temperature of the exhaust at the exit plane, K.
+    def EXHAUST_EXIT_TEMPERATURE_K() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 24, nan)
+    /// Ratio of specific heats of the exhaust during its expansion.
+    def EXHAUST_SPECIFIC_HEAT_RATIO() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 26, nan)
+    /// Heat released per kg of propellant once the exhaust has burned completely
+    /// in air, water as vapour, J/kg.
+    def EXHAUST_HEAT_RELEASE_J_PER_KG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 28, nan)
+    /// Oxidizer, such as "LOX", "N2O4" or "AP". For a solid motor, the oxidizer
+    /// of the grain.
+    def OXIDIZER() -> string:
+        return flatbuffers.field_string(buf_, pos_, 30)
+    /// Fuel, such as "RP-1", "LH2", "CH4" or "Al/PBAN".
+    def FUEL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 32)
+    /// Soot (black carbon) in the exhaust at the exit plane, kg per kg of
+    /// propellant, any turbine exhaust included.
+    def SOOT_MASS_FRACTION() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 34, nan)
+    /// Alumina (Al2O3) in the exhaust, kg per kg of propellant.
+    def ALUMINA_MASS_FRACTION() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 36, nan)
+    /// Water vapour in the exhaust at the exit plane, kg per kg of propellant.
+    def WATER_MASS_FRACTION() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 38, nan)
+    /// Water vapour once the exhaust's hydrogen has burned completely in air, kg
+    /// per kg of propellant. It exceeds WATER_MASS_FRACTION by the oxygen taken
+    /// from the air.
+    def WATER_AFTERBURNED_MASS_FRACTION() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 40, nan)
+    /// Sources of the figures from COUNT on.
+    def FIGURE_SOURCES(i:int) -> ROCFigureSource:
+        return ROCFigureSource { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 42) + i * 4) }
+    def FIGURE_SOURCES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 42)
 
 def GetRootAsENGINE(buf:string): return ENGINE { buf, flatbuffers.indirect(buf, 0) }
 
 struct ENGINEBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(3)
+        b_.StartObject(20)
         return this
     def add_ENGINE_NAME(ENGINE_NAME:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ENGINE_NAME)
@@ -190,5 +350,63 @@ struct ENGINEBuilder:
     def add_THRUST(THRUST:float):
         b_.PrependFloat64Slot(2, THRUST, 0.0)
         return this
+    def add_COUNT(COUNT:int):
+        b_.PrependInt32Slot(3, COUNT, -1)
+        return this
+    def add_THRUST_SEA_LEVEL_N(THRUST_SEA_LEVEL_N:float):
+        b_.PrependFloat64Slot(4, THRUST_SEA_LEVEL_N, nan)
+        return this
+    def add_THRUST_VACUUM_N(THRUST_VACUUM_N:float):
+        b_.PrependFloat64Slot(5, THRUST_VACUUM_N, nan)
+        return this
+    def add_SPECIFIC_IMPULSE_SEA_LEVEL_S(SPECIFIC_IMPULSE_SEA_LEVEL_S:float):
+        b_.PrependFloat64Slot(6, SPECIFIC_IMPULSE_SEA_LEVEL_S, nan)
+        return this
+    def add_SPECIFIC_IMPULSE_VACUUM_S(SPECIFIC_IMPULSE_VACUUM_S:float):
+        b_.PrependFloat64Slot(7, SPECIFIC_IMPULSE_VACUUM_S, nan)
+        return this
+    def add_NOZZLE_EXIT_DIAMETER_M(NOZZLE_EXIT_DIAMETER_M:float):
+        b_.PrependFloat64Slot(8, NOZZLE_EXIT_DIAMETER_M, nan)
+        return this
+    def add_NOZZLE_EXIT_PRESSURE_PA(NOZZLE_EXIT_PRESSURE_PA:float):
+        b_.PrependFloat64Slot(9, NOZZLE_EXIT_PRESSURE_PA, nan)
+        return this
+    def add_EXHAUST_EXIT_TEMPERATURE_K(EXHAUST_EXIT_TEMPERATURE_K:float):
+        b_.PrependFloat64Slot(10, EXHAUST_EXIT_TEMPERATURE_K, nan)
+        return this
+    def add_EXHAUST_SPECIFIC_HEAT_RATIO(EXHAUST_SPECIFIC_HEAT_RATIO:float):
+        b_.PrependFloat64Slot(11, EXHAUST_SPECIFIC_HEAT_RATIO, nan)
+        return this
+    def add_EXHAUST_HEAT_RELEASE_J_PER_KG(EXHAUST_HEAT_RELEASE_J_PER_KG:float):
+        b_.PrependFloat64Slot(12, EXHAUST_HEAT_RELEASE_J_PER_KG, nan)
+        return this
+    def add_OXIDIZER(OXIDIZER:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(13, OXIDIZER)
+        return this
+    def add_FUEL(FUEL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(14, FUEL)
+        return this
+    def add_SOOT_MASS_FRACTION(SOOT_MASS_FRACTION:float):
+        b_.PrependFloat64Slot(15, SOOT_MASS_FRACTION, nan)
+        return this
+    def add_ALUMINA_MASS_FRACTION(ALUMINA_MASS_FRACTION:float):
+        b_.PrependFloat64Slot(16, ALUMINA_MASS_FRACTION, nan)
+        return this
+    def add_WATER_MASS_FRACTION(WATER_MASS_FRACTION:float):
+        b_.PrependFloat64Slot(17, WATER_MASS_FRACTION, nan)
+        return this
+    def add_WATER_AFTERBURNED_MASS_FRACTION(WATER_AFTERBURNED_MASS_FRACTION:float):
+        b_.PrependFloat64Slot(18, WATER_AFTERBURNED_MASS_FRACTION, nan)
+        return this
+    def add_FIGURE_SOURCES(FIGURE_SOURCES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(19, FIGURE_SOURCES)
+        return this
     def end():
         return b_.EndObject()
+
+def ENGINEStartFIGURESOURCESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def ENGINECreateFIGURESOURCESVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)

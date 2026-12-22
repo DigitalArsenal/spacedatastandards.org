@@ -34,23 +34,36 @@ public struct STAGE : IFlatbufferObject
   public double THRUST { get { int o = __p.__offset(10); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
   /// Duration of the Burn (in Seconds)
   public double BURN_DURATION { get { int o = __p.__offset(12); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  /// Usable propellant at ignition, kg. NaN: not stated.
+  public double PROPELLANT_MASS_KG { get { int o = __p.__offset(14); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Mass without usable propellant, kg. NaN: not stated.
+  public double DRY_MASS_KG { get { int o = __p.__offset(16); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Sources of PROPELLANT_MASS_KG and DRY_MASS_KG.
+  public ROCFigureSource? FIGURE_SOURCES(int j) { int o = __p.__offset(18); return o != 0 ? (ROCFigureSource?)(new ROCFigureSource()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int FIGURE_SOURCESLength { get { int o = __p.__offset(18); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<STAGE> CreateSTAGE(FlatBufferBuilder builder,
       int STAGE_NUMBER = 0,
       VectorOffset ENGINESOffset = default(VectorOffset),
       StringOffset FUEL_TYPEOffset = default(StringOffset),
       double THRUST = 0.0,
-      double BURN_DURATION = 0.0) {
-    builder.StartTable(5);
+      double BURN_DURATION = 0.0,
+      double PROPELLANT_MASS_KG = Double.NaN,
+      double DRY_MASS_KG = Double.NaN,
+      VectorOffset FIGURE_SOURCESOffset = default(VectorOffset)) {
+    builder.StartTable(8);
+    STAGE.AddDRY_MASS_KG(builder, DRY_MASS_KG);
+    STAGE.AddPROPELLANT_MASS_KG(builder, PROPELLANT_MASS_KG);
     STAGE.AddBURN_DURATION(builder, BURN_DURATION);
     STAGE.AddTHRUST(builder, THRUST);
+    STAGE.AddFIGURE_SOURCES(builder, FIGURE_SOURCESOffset);
     STAGE.AddFUEL_TYPE(builder, FUEL_TYPEOffset);
     STAGE.AddENGINES(builder, ENGINESOffset);
     STAGE.AddSTAGE_NUMBER(builder, STAGE_NUMBER);
     return STAGE.EndSTAGE(builder);
   }
 
-  public static void StartSTAGE(FlatBufferBuilder builder) { builder.StartTable(5); }
+  public static void StartSTAGE(FlatBufferBuilder builder) { builder.StartTable(8); }
   public static void AddSTAGE_NUMBER(FlatBufferBuilder builder, int STAGE_NUMBER) { builder.AddInt(0, STAGE_NUMBER, 0); }
   public static void AddENGINES(FlatBufferBuilder builder, VectorOffset ENGINESOffset) { builder.AddOffset(1, ENGINESOffset.Value, 0); }
   public static VectorOffset CreateENGINESVector(FlatBufferBuilder builder, Offset<ENGINE>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
@@ -61,6 +74,14 @@ public struct STAGE : IFlatbufferObject
   public static void AddFUEL_TYPE(FlatBufferBuilder builder, StringOffset FUEL_TYPEOffset) { builder.AddOffset(2, FUEL_TYPEOffset.Value, 0); }
   public static void AddTHRUST(FlatBufferBuilder builder, double THRUST) { builder.AddDouble(3, THRUST, 0.0); }
   public static void AddBURN_DURATION(FlatBufferBuilder builder, double BURN_DURATION) { builder.AddDouble(4, BURN_DURATION, 0.0); }
+  public static void AddPROPELLANT_MASS_KG(FlatBufferBuilder builder, double PROPELLANT_MASS_KG) { builder.AddDouble(5, PROPELLANT_MASS_KG, Double.NaN); }
+  public static void AddDRY_MASS_KG(FlatBufferBuilder builder, double DRY_MASS_KG) { builder.AddDouble(6, DRY_MASS_KG, Double.NaN); }
+  public static void AddFIGURE_SOURCES(FlatBufferBuilder builder, VectorOffset FIGURE_SOURCESOffset) { builder.AddOffset(7, FIGURE_SOURCESOffset.Value, 0); }
+  public static VectorOffset CreateFIGURE_SOURCESVector(FlatBufferBuilder builder, Offset<ROCFigureSource>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateFIGURE_SOURCESVectorBlock(FlatBufferBuilder builder, Offset<ROCFigureSource>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateFIGURE_SOURCESVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<ROCFigureSource>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateFIGURE_SOURCESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<ROCFigureSource>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartFIGURE_SOURCESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<STAGE> EndSTAGE(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<STAGE>(o);
@@ -77,6 +98,10 @@ public struct STAGE : IFlatbufferObject
     _o.FUEL_TYPE = this.FUEL_TYPE;
     _o.THRUST = this.THRUST;
     _o.BURN_DURATION = this.BURN_DURATION;
+    _o.PROPELLANT_MASS_KG = this.PROPELLANT_MASS_KG;
+    _o.DRY_MASS_KG = this.DRY_MASS_KG;
+    _o.FIGURE_SOURCES = new List<ROCFigureSourceT>();
+    for (var _j = 0; _j < this.FIGURE_SOURCESLength; ++_j) {_o.FIGURE_SOURCES.Add(this.FIGURE_SOURCES(_j).HasValue ? this.FIGURE_SOURCES(_j).Value.UnPack() : null);}
   }
   public static Offset<STAGE> Pack(FlatBufferBuilder builder, STAGET _o) {
     if (_o == null) return default(Offset<STAGE>);
@@ -87,13 +112,22 @@ public struct STAGE : IFlatbufferObject
       _ENGINES = CreateENGINESVector(builder, __ENGINES);
     }
     var _FUEL_TYPE = _o.FUEL_TYPE == null ? default(StringOffset) : builder.CreateString(_o.FUEL_TYPE);
+    var _FIGURE_SOURCES = default(VectorOffset);
+    if (_o.FIGURE_SOURCES != null) {
+      var __FIGURE_SOURCES = new Offset<ROCFigureSource>[_o.FIGURE_SOURCES.Count];
+      for (var _j = 0; _j < __FIGURE_SOURCES.Length; ++_j) { __FIGURE_SOURCES[_j] = ROCFigureSource.Pack(builder, _o.FIGURE_SOURCES[_j]); }
+      _FIGURE_SOURCES = CreateFIGURE_SOURCESVector(builder, __FIGURE_SOURCES);
+    }
     return CreateSTAGE(
       builder,
       _o.STAGE_NUMBER,
       _ENGINES,
       _FUEL_TYPE,
       _o.THRUST,
-      _o.BURN_DURATION);
+      _o.BURN_DURATION,
+      _o.PROPELLANT_MASS_KG,
+      _o.DRY_MASS_KG,
+      _FIGURE_SOURCES);
   }
 }
 
@@ -104,6 +138,9 @@ public class STAGET
   public string FUEL_TYPE { get; set; }
   public double THRUST { get; set; }
   public double BURN_DURATION { get; set; }
+  public double PROPELLANT_MASS_KG { get; set; }
+  public double DRY_MASS_KG { get; set; }
+  public List<ROCFigureSourceT> FIGURE_SOURCES { get; set; }
 
   public STAGET() {
     this.STAGE_NUMBER = 0;
@@ -111,6 +148,9 @@ public class STAGET
     this.FUEL_TYPE = null;
     this.THRUST = 0.0;
     this.BURN_DURATION = 0.0;
+    this.PROPELLANT_MASS_KG = Double.NaN;
+    this.DRY_MASS_KG = Double.NaN;
+    this.FIGURE_SOURCES = null;
   }
 }
 
@@ -125,6 +165,9 @@ static public class STAGEVerify
       && verifier.VerifyString(tablePos, 8 /*FUEL_TYPE*/, false)
       && verifier.VerifyField(tablePos, 10 /*THRUST*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 12 /*BURN_DURATION*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 14 /*PROPELLANT_MASS_KG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 16 /*DRY_MASS_KG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyVectorOfTables(tablePos, 18 /*FIGURE_SOURCES*/, ROCFigureSourceVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

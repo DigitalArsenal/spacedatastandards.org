@@ -5,6 +5,10 @@
       "type" : "string",
       "enum": ["LIQUID", "SOLID", "HYBRID", "ION", "NUCLEAR_THERMAL", "OTHER"]
     },
+    "rocFigureBasis" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "PUBLISHED", "MEASURED", "MODELED", "DERIVED", "ASSUMED"]
+    },
     "ROC" : {
       "type" : "object",
       "description" : "Rocket Configuration",
@@ -32,6 +36,34 @@
       },
       "additionalProperties" : false
     },
+    "ROCFigureSource" : {
+      "type" : "object",
+      "description" : "The source of one or more figures of the table that carries this entry.\nA figure without an entry has no source, and a reader that needs a\nsourced figure refuses it.",
+      "properties" : {
+        "FIELDS" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "IDL names of the fields this source supports, such as\nSPECIFIC_IMPULSE_VACUUM_S."
+              },
+        "BASIS" : {
+                "$ref" : "#/definitions/rocFigureBasis",
+                "description" : "How the figures were obtained."
+              },
+        "CITATION" : {
+                "type" : "string",
+                "description" : "Title, publisher and date of the document, with its page or table."
+              },
+        "URL" : {
+                "type" : "string",
+                "description" : "Where the document is served."
+              },
+        "NOTES" : {
+                "type" : "string",
+                "description" : "Conversion, derivation or caveat."
+              }
+      },
+      "required" : ["FIELDS", "CITATION"],
+      "additionalProperties" : false
+    },
     "STAGE" : {
       "type" : "object",
       "description" : "Stage Details",
@@ -55,6 +87,18 @@
         "BURN_DURATION" : {
                 "type" : "number",
                 "description" : "Duration of the Burn (in Seconds)"
+              },
+        "PROPELLANT_MASS_KG" : {
+                "type" : "number",
+                "description" : "Usable propellant at ignition, kg. NaN: not stated."
+              },
+        "DRY_MASS_KG" : {
+                "type" : "number",
+                "description" : "Mass without usable propellant, kg. NaN: not stated."
+              },
+        "FIGURE_SOURCES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ROCFigureSource"},
+                "description" : "Sources of PROPELLANT_MASS_KG and DRY_MASS_KG."
               }
       },
       "additionalProperties" : false
@@ -93,6 +137,74 @@
         "THRUST" : {
                 "type" : "number",
                 "description" : "Thrust Produced by the Engine (in Newtons)"
+              },
+        "COUNT" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "Number of engines like this one that burn together in the stage. -1: not\nstated."
+              },
+        "THRUST_SEA_LEVEL_N" : {
+                "type" : "number",
+                "description" : "Thrust at sea level, N."
+              },
+        "THRUST_VACUUM_N" : {
+                "type" : "number",
+                "description" : "Thrust in vacuum, N."
+              },
+        "SPECIFIC_IMPULSE_SEA_LEVEL_S" : {
+                "type" : "number",
+                "description" : "Specific impulse at sea level (101325 Pa), s."
+              },
+        "SPECIFIC_IMPULSE_VACUUM_S" : {
+                "type" : "number",
+                "description" : "Specific impulse in vacuum, s."
+              },
+        "NOZZLE_EXIT_DIAMETER_M" : {
+                "type" : "number",
+                "description" : "Inner diameter of the nozzle at its exit plane, m."
+              },
+        "NOZZLE_EXIT_PRESSURE_PA" : {
+                "type" : "number",
+                "description" : "Static pressure of the exhaust at the exit plane, Pa."
+              },
+        "EXHAUST_EXIT_TEMPERATURE_K" : {
+                "type" : "number",
+                "description" : "Static temperature of the exhaust at the exit plane, K."
+              },
+        "EXHAUST_SPECIFIC_HEAT_RATIO" : {
+                "type" : "number",
+                "description" : "Ratio of specific heats of the exhaust during its expansion."
+              },
+        "EXHAUST_HEAT_RELEASE_J_PER_KG" : {
+                "type" : "number",
+                "description" : "Heat released per kg of propellant once the exhaust has burned completely\nin air, water as vapour, J/kg."
+              },
+        "OXIDIZER" : {
+                "type" : "string",
+                "description" : "Oxidizer, such as \"LOX\", \"N2O4\" or \"AP\". For a solid motor, the oxidizer\nof the grain."
+              },
+        "FUEL" : {
+                "type" : "string",
+                "description" : "Fuel, such as \"RP-1\", \"LH2\", \"CH4\" or \"Al/PBAN\"."
+              },
+        "SOOT_MASS_FRACTION" : {
+                "type" : "number",
+                "description" : "Soot (black carbon) in the exhaust at the exit plane, kg per kg of\npropellant, any turbine exhaust included."
+              },
+        "ALUMINA_MASS_FRACTION" : {
+                "type" : "number",
+                "description" : "Alumina (Al2O3) in the exhaust, kg per kg of propellant."
+              },
+        "WATER_MASS_FRACTION" : {
+                "type" : "number",
+                "description" : "Water vapour in the exhaust at the exit plane, kg per kg of propellant."
+              },
+        "WATER_AFTERBURNED_MASS_FRACTION" : {
+                "type" : "number",
+                "description" : "Water vapour once the exhaust's hydrogen has burned completely in air, kg\nper kg of propellant. It exceeds WATER_MASS_FRACTION by the oxygen taken\nfrom the air."
+              },
+        "FIGURE_SOURCES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ROCFigureSource"},
+                "description" : "Sources of the figures from COUNT on."
               }
       },
       "additionalProperties" : false

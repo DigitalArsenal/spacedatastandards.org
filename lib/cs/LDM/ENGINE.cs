@@ -29,22 +29,131 @@ public struct ENGINE : IFlatbufferObject
   public ENGINE_TYPE TYPE { get { int o = __p.__offset(6); return o != 0 ? (ENGINE_TYPE)__p.bb.GetSbyte(o + __p.bb_pos) : ENGINE_TYPE.LIQUID; } }
   /// Thrust Produced by the Engine (in Newtons)
   public double THRUST { get { int o = __p.__offset(8); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)0.0; } }
+  /// Number of engines like this one that burn together in the stage. -1: not
+  /// stated.
+  public int COUNT { get { int o = __p.__offset(10); return o != 0 ? __p.bb.GetInt(o + __p.bb_pos) : (int)-1; } }
+  /// Thrust at sea level, N.
+  public double THRUST_SEA_LEVEL_N { get { int o = __p.__offset(12); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Thrust in vacuum, N.
+  public double THRUST_VACUUM_N { get { int o = __p.__offset(14); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Specific impulse at sea level (101325 Pa), s.
+  public double SPECIFIC_IMPULSE_SEA_LEVEL_S { get { int o = __p.__offset(16); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Specific impulse in vacuum, s.
+  public double SPECIFIC_IMPULSE_VACUUM_S { get { int o = __p.__offset(18); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Inner diameter of the nozzle at its exit plane, m.
+  public double NOZZLE_EXIT_DIAMETER_M { get { int o = __p.__offset(20); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Static pressure of the exhaust at the exit plane, Pa.
+  public double NOZZLE_EXIT_PRESSURE_PA { get { int o = __p.__offset(22); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Static temperature of the exhaust at the exit plane, K.
+  public double EXHAUST_EXIT_TEMPERATURE_K { get { int o = __p.__offset(24); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Ratio of specific heats of the exhaust during its expansion.
+  public double EXHAUST_SPECIFIC_HEAT_RATIO { get { int o = __p.__offset(26); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Heat released per kg of propellant once the exhaust has burned completely
+  /// in air, water as vapour, J/kg.
+  public double EXHAUST_HEAT_RELEASE_J_PER_KG { get { int o = __p.__offset(28); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Oxidizer, such as "LOX", "N2O4" or "AP". For a solid motor, the oxidizer
+  /// of the grain.
+  public string OXIDIZER { get { int o = __p.__offset(30); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetOXIDIZERBytes() { return __p.__vector_as_span<byte>(30, 1); }
+#else
+  public ArraySegment<byte>? GetOXIDIZERBytes() { return __p.__vector_as_arraysegment(30); }
+#endif
+  public byte[] GetOXIDIZERArray() { return __p.__vector_as_array<byte>(30); }
+  /// Fuel, such as "RP-1", "LH2", "CH4" or "Al/PBAN".
+  public string FUEL { get { int o = __p.__offset(32); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetFUELBytes() { return __p.__vector_as_span<byte>(32, 1); }
+#else
+  public ArraySegment<byte>? GetFUELBytes() { return __p.__vector_as_arraysegment(32); }
+#endif
+  public byte[] GetFUELArray() { return __p.__vector_as_array<byte>(32); }
+  /// Soot (black carbon) in the exhaust at the exit plane, kg per kg of
+  /// propellant, any turbine exhaust included.
+  public double SOOT_MASS_FRACTION { get { int o = __p.__offset(34); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Alumina (Al2O3) in the exhaust, kg per kg of propellant.
+  public double ALUMINA_MASS_FRACTION { get { int o = __p.__offset(36); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Water vapour in the exhaust at the exit plane, kg per kg of propellant.
+  public double WATER_MASS_FRACTION { get { int o = __p.__offset(38); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Water vapour once the exhaust's hydrogen has burned completely in air, kg
+  /// per kg of propellant. It exceeds WATER_MASS_FRACTION by the oxygen taken
+  /// from the air.
+  public double WATER_AFTERBURNED_MASS_FRACTION { get { int o = __p.__offset(40); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Sources of the figures from COUNT on.
+  public ROCFigureSource? FIGURE_SOURCES(int j) { int o = __p.__offset(42); return o != 0 ? (ROCFigureSource?)(new ROCFigureSource()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int FIGURE_SOURCESLength { get { int o = __p.__offset(42); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<ENGINE> CreateENGINE(FlatBufferBuilder builder,
       StringOffset ENGINE_NAMEOffset = default(StringOffset),
       ENGINE_TYPE TYPE = ENGINE_TYPE.LIQUID,
-      double THRUST = 0.0) {
-    builder.StartTable(3);
+      double THRUST = 0.0,
+      int COUNT = -1,
+      double THRUST_SEA_LEVEL_N = Double.NaN,
+      double THRUST_VACUUM_N = Double.NaN,
+      double SPECIFIC_IMPULSE_SEA_LEVEL_S = Double.NaN,
+      double SPECIFIC_IMPULSE_VACUUM_S = Double.NaN,
+      double NOZZLE_EXIT_DIAMETER_M = Double.NaN,
+      double NOZZLE_EXIT_PRESSURE_PA = Double.NaN,
+      double EXHAUST_EXIT_TEMPERATURE_K = Double.NaN,
+      double EXHAUST_SPECIFIC_HEAT_RATIO = Double.NaN,
+      double EXHAUST_HEAT_RELEASE_J_PER_KG = Double.NaN,
+      StringOffset OXIDIZEROffset = default(StringOffset),
+      StringOffset FUELOffset = default(StringOffset),
+      double SOOT_MASS_FRACTION = Double.NaN,
+      double ALUMINA_MASS_FRACTION = Double.NaN,
+      double WATER_MASS_FRACTION = Double.NaN,
+      double WATER_AFTERBURNED_MASS_FRACTION = Double.NaN,
+      VectorOffset FIGURE_SOURCESOffset = default(VectorOffset)) {
+    builder.StartTable(20);
+    ENGINE.AddWATER_AFTERBURNED_MASS_FRACTION(builder, WATER_AFTERBURNED_MASS_FRACTION);
+    ENGINE.AddWATER_MASS_FRACTION(builder, WATER_MASS_FRACTION);
+    ENGINE.AddALUMINA_MASS_FRACTION(builder, ALUMINA_MASS_FRACTION);
+    ENGINE.AddSOOT_MASS_FRACTION(builder, SOOT_MASS_FRACTION);
+    ENGINE.AddEXHAUST_HEAT_RELEASE_J_PER_KG(builder, EXHAUST_HEAT_RELEASE_J_PER_KG);
+    ENGINE.AddEXHAUST_SPECIFIC_HEAT_RATIO(builder, EXHAUST_SPECIFIC_HEAT_RATIO);
+    ENGINE.AddEXHAUST_EXIT_TEMPERATURE_K(builder, EXHAUST_EXIT_TEMPERATURE_K);
+    ENGINE.AddNOZZLE_EXIT_PRESSURE_PA(builder, NOZZLE_EXIT_PRESSURE_PA);
+    ENGINE.AddNOZZLE_EXIT_DIAMETER_M(builder, NOZZLE_EXIT_DIAMETER_M);
+    ENGINE.AddSPECIFIC_IMPULSE_VACUUM_S(builder, SPECIFIC_IMPULSE_VACUUM_S);
+    ENGINE.AddSPECIFIC_IMPULSE_SEA_LEVEL_S(builder, SPECIFIC_IMPULSE_SEA_LEVEL_S);
+    ENGINE.AddTHRUST_VACUUM_N(builder, THRUST_VACUUM_N);
+    ENGINE.AddTHRUST_SEA_LEVEL_N(builder, THRUST_SEA_LEVEL_N);
     ENGINE.AddTHRUST(builder, THRUST);
+    ENGINE.AddFIGURE_SOURCES(builder, FIGURE_SOURCESOffset);
+    ENGINE.AddFUEL(builder, FUELOffset);
+    ENGINE.AddOXIDIZER(builder, OXIDIZEROffset);
+    ENGINE.AddCOUNT(builder, COUNT);
     ENGINE.AddENGINE_NAME(builder, ENGINE_NAMEOffset);
     ENGINE.AddTYPE(builder, TYPE);
     return ENGINE.EndENGINE(builder);
   }
 
-  public static void StartENGINE(FlatBufferBuilder builder) { builder.StartTable(3); }
+  public static void StartENGINE(FlatBufferBuilder builder) { builder.StartTable(20); }
   public static void AddENGINE_NAME(FlatBufferBuilder builder, StringOffset ENGINE_NAMEOffset) { builder.AddOffset(0, ENGINE_NAMEOffset.Value, 0); }
   public static void AddTYPE(FlatBufferBuilder builder, ENGINE_TYPE TYPE) { builder.AddSbyte(1, (sbyte)TYPE, 0); }
   public static void AddTHRUST(FlatBufferBuilder builder, double THRUST) { builder.AddDouble(2, THRUST, 0.0); }
+  public static void AddCOUNT(FlatBufferBuilder builder, int COUNT) { builder.AddInt(3, COUNT, -1); }
+  public static void AddTHRUST_SEA_LEVEL_N(FlatBufferBuilder builder, double THRUST_SEA_LEVEL_N) { builder.AddDouble(4, THRUST_SEA_LEVEL_N, Double.NaN); }
+  public static void AddTHRUST_VACUUM_N(FlatBufferBuilder builder, double THRUST_VACUUM_N) { builder.AddDouble(5, THRUST_VACUUM_N, Double.NaN); }
+  public static void AddSPECIFIC_IMPULSE_SEA_LEVEL_S(FlatBufferBuilder builder, double SPECIFIC_IMPULSE_SEA_LEVEL_S) { builder.AddDouble(6, SPECIFIC_IMPULSE_SEA_LEVEL_S, Double.NaN); }
+  public static void AddSPECIFIC_IMPULSE_VACUUM_S(FlatBufferBuilder builder, double SPECIFIC_IMPULSE_VACUUM_S) { builder.AddDouble(7, SPECIFIC_IMPULSE_VACUUM_S, Double.NaN); }
+  public static void AddNOZZLE_EXIT_DIAMETER_M(FlatBufferBuilder builder, double NOZZLE_EXIT_DIAMETER_M) { builder.AddDouble(8, NOZZLE_EXIT_DIAMETER_M, Double.NaN); }
+  public static void AddNOZZLE_EXIT_PRESSURE_PA(FlatBufferBuilder builder, double NOZZLE_EXIT_PRESSURE_PA) { builder.AddDouble(9, NOZZLE_EXIT_PRESSURE_PA, Double.NaN); }
+  public static void AddEXHAUST_EXIT_TEMPERATURE_K(FlatBufferBuilder builder, double EXHAUST_EXIT_TEMPERATURE_K) { builder.AddDouble(10, EXHAUST_EXIT_TEMPERATURE_K, Double.NaN); }
+  public static void AddEXHAUST_SPECIFIC_HEAT_RATIO(FlatBufferBuilder builder, double EXHAUST_SPECIFIC_HEAT_RATIO) { builder.AddDouble(11, EXHAUST_SPECIFIC_HEAT_RATIO, Double.NaN); }
+  public static void AddEXHAUST_HEAT_RELEASE_J_PER_KG(FlatBufferBuilder builder, double EXHAUST_HEAT_RELEASE_J_PER_KG) { builder.AddDouble(12, EXHAUST_HEAT_RELEASE_J_PER_KG, Double.NaN); }
+  public static void AddOXIDIZER(FlatBufferBuilder builder, StringOffset OXIDIZEROffset) { builder.AddOffset(13, OXIDIZEROffset.Value, 0); }
+  public static void AddFUEL(FlatBufferBuilder builder, StringOffset FUELOffset) { builder.AddOffset(14, FUELOffset.Value, 0); }
+  public static void AddSOOT_MASS_FRACTION(FlatBufferBuilder builder, double SOOT_MASS_FRACTION) { builder.AddDouble(15, SOOT_MASS_FRACTION, Double.NaN); }
+  public static void AddALUMINA_MASS_FRACTION(FlatBufferBuilder builder, double ALUMINA_MASS_FRACTION) { builder.AddDouble(16, ALUMINA_MASS_FRACTION, Double.NaN); }
+  public static void AddWATER_MASS_FRACTION(FlatBufferBuilder builder, double WATER_MASS_FRACTION) { builder.AddDouble(17, WATER_MASS_FRACTION, Double.NaN); }
+  public static void AddWATER_AFTERBURNED_MASS_FRACTION(FlatBufferBuilder builder, double WATER_AFTERBURNED_MASS_FRACTION) { builder.AddDouble(18, WATER_AFTERBURNED_MASS_FRACTION, Double.NaN); }
+  public static void AddFIGURE_SOURCES(FlatBufferBuilder builder, VectorOffset FIGURE_SOURCESOffset) { builder.AddOffset(19, FIGURE_SOURCESOffset.Value, 0); }
+  public static VectorOffset CreateFIGURE_SOURCESVector(FlatBufferBuilder builder, Offset<ROCFigureSource>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateFIGURE_SOURCESVectorBlock(FlatBufferBuilder builder, Offset<ROCFigureSource>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateFIGURE_SOURCESVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<ROCFigureSource>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateFIGURE_SOURCESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<ROCFigureSource>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartFIGURE_SOURCESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<ENGINE> EndENGINE(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<ENGINE>(o);
@@ -58,15 +167,58 @@ public struct ENGINE : IFlatbufferObject
     _o.ENGINE_NAME = this.ENGINE_NAME;
     _o.TYPE = this.TYPE;
     _o.THRUST = this.THRUST;
+    _o.COUNT = this.COUNT;
+    _o.THRUST_SEA_LEVEL_N = this.THRUST_SEA_LEVEL_N;
+    _o.THRUST_VACUUM_N = this.THRUST_VACUUM_N;
+    _o.SPECIFIC_IMPULSE_SEA_LEVEL_S = this.SPECIFIC_IMPULSE_SEA_LEVEL_S;
+    _o.SPECIFIC_IMPULSE_VACUUM_S = this.SPECIFIC_IMPULSE_VACUUM_S;
+    _o.NOZZLE_EXIT_DIAMETER_M = this.NOZZLE_EXIT_DIAMETER_M;
+    _o.NOZZLE_EXIT_PRESSURE_PA = this.NOZZLE_EXIT_PRESSURE_PA;
+    _o.EXHAUST_EXIT_TEMPERATURE_K = this.EXHAUST_EXIT_TEMPERATURE_K;
+    _o.EXHAUST_SPECIFIC_HEAT_RATIO = this.EXHAUST_SPECIFIC_HEAT_RATIO;
+    _o.EXHAUST_HEAT_RELEASE_J_PER_KG = this.EXHAUST_HEAT_RELEASE_J_PER_KG;
+    _o.OXIDIZER = this.OXIDIZER;
+    _o.FUEL = this.FUEL;
+    _o.SOOT_MASS_FRACTION = this.SOOT_MASS_FRACTION;
+    _o.ALUMINA_MASS_FRACTION = this.ALUMINA_MASS_FRACTION;
+    _o.WATER_MASS_FRACTION = this.WATER_MASS_FRACTION;
+    _o.WATER_AFTERBURNED_MASS_FRACTION = this.WATER_AFTERBURNED_MASS_FRACTION;
+    _o.FIGURE_SOURCES = new List<ROCFigureSourceT>();
+    for (var _j = 0; _j < this.FIGURE_SOURCESLength; ++_j) {_o.FIGURE_SOURCES.Add(this.FIGURE_SOURCES(_j).HasValue ? this.FIGURE_SOURCES(_j).Value.UnPack() : null);}
   }
   public static Offset<ENGINE> Pack(FlatBufferBuilder builder, ENGINET _o) {
     if (_o == null) return default(Offset<ENGINE>);
     var _ENGINE_NAME = _o.ENGINE_NAME == null ? default(StringOffset) : builder.CreateString(_o.ENGINE_NAME);
+    var _OXIDIZER = _o.OXIDIZER == null ? default(StringOffset) : builder.CreateString(_o.OXIDIZER);
+    var _FUEL = _o.FUEL == null ? default(StringOffset) : builder.CreateString(_o.FUEL);
+    var _FIGURE_SOURCES = default(VectorOffset);
+    if (_o.FIGURE_SOURCES != null) {
+      var __FIGURE_SOURCES = new Offset<ROCFigureSource>[_o.FIGURE_SOURCES.Count];
+      for (var _j = 0; _j < __FIGURE_SOURCES.Length; ++_j) { __FIGURE_SOURCES[_j] = ROCFigureSource.Pack(builder, _o.FIGURE_SOURCES[_j]); }
+      _FIGURE_SOURCES = CreateFIGURE_SOURCESVector(builder, __FIGURE_SOURCES);
+    }
     return CreateENGINE(
       builder,
       _ENGINE_NAME,
       _o.TYPE,
-      _o.THRUST);
+      _o.THRUST,
+      _o.COUNT,
+      _o.THRUST_SEA_LEVEL_N,
+      _o.THRUST_VACUUM_N,
+      _o.SPECIFIC_IMPULSE_SEA_LEVEL_S,
+      _o.SPECIFIC_IMPULSE_VACUUM_S,
+      _o.NOZZLE_EXIT_DIAMETER_M,
+      _o.NOZZLE_EXIT_PRESSURE_PA,
+      _o.EXHAUST_EXIT_TEMPERATURE_K,
+      _o.EXHAUST_SPECIFIC_HEAT_RATIO,
+      _o.EXHAUST_HEAT_RELEASE_J_PER_KG,
+      _OXIDIZER,
+      _FUEL,
+      _o.SOOT_MASS_FRACTION,
+      _o.ALUMINA_MASS_FRACTION,
+      _o.WATER_MASS_FRACTION,
+      _o.WATER_AFTERBURNED_MASS_FRACTION,
+      _FIGURE_SOURCES);
   }
 }
 
@@ -75,11 +227,45 @@ public class ENGINET
   public string ENGINE_NAME { get; set; }
   public ENGINE_TYPE TYPE { get; set; }
   public double THRUST { get; set; }
+  public int COUNT { get; set; }
+  public double THRUST_SEA_LEVEL_N { get; set; }
+  public double THRUST_VACUUM_N { get; set; }
+  public double SPECIFIC_IMPULSE_SEA_LEVEL_S { get; set; }
+  public double SPECIFIC_IMPULSE_VACUUM_S { get; set; }
+  public double NOZZLE_EXIT_DIAMETER_M { get; set; }
+  public double NOZZLE_EXIT_PRESSURE_PA { get; set; }
+  public double EXHAUST_EXIT_TEMPERATURE_K { get; set; }
+  public double EXHAUST_SPECIFIC_HEAT_RATIO { get; set; }
+  public double EXHAUST_HEAT_RELEASE_J_PER_KG { get; set; }
+  public string OXIDIZER { get; set; }
+  public string FUEL { get; set; }
+  public double SOOT_MASS_FRACTION { get; set; }
+  public double ALUMINA_MASS_FRACTION { get; set; }
+  public double WATER_MASS_FRACTION { get; set; }
+  public double WATER_AFTERBURNED_MASS_FRACTION { get; set; }
+  public List<ROCFigureSourceT> FIGURE_SOURCES { get; set; }
 
   public ENGINET() {
     this.ENGINE_NAME = null;
     this.TYPE = ENGINE_TYPE.LIQUID;
     this.THRUST = 0.0;
+    this.COUNT = -1;
+    this.THRUST_SEA_LEVEL_N = Double.NaN;
+    this.THRUST_VACUUM_N = Double.NaN;
+    this.SPECIFIC_IMPULSE_SEA_LEVEL_S = Double.NaN;
+    this.SPECIFIC_IMPULSE_VACUUM_S = Double.NaN;
+    this.NOZZLE_EXIT_DIAMETER_M = Double.NaN;
+    this.NOZZLE_EXIT_PRESSURE_PA = Double.NaN;
+    this.EXHAUST_EXIT_TEMPERATURE_K = Double.NaN;
+    this.EXHAUST_SPECIFIC_HEAT_RATIO = Double.NaN;
+    this.EXHAUST_HEAT_RELEASE_J_PER_KG = Double.NaN;
+    this.OXIDIZER = null;
+    this.FUEL = null;
+    this.SOOT_MASS_FRACTION = Double.NaN;
+    this.ALUMINA_MASS_FRACTION = Double.NaN;
+    this.WATER_MASS_FRACTION = Double.NaN;
+    this.WATER_AFTERBURNED_MASS_FRACTION = Double.NaN;
+    this.FIGURE_SOURCES = null;
   }
 }
 
@@ -92,6 +278,23 @@ static public class ENGINEVerify
       && verifier.VerifyString(tablePos, 4 /*ENGINE_NAME*/, false)
       && verifier.VerifyField(tablePos, 6 /*TYPE*/, 1 /*ENGINE_TYPE*/, 1, false)
       && verifier.VerifyField(tablePos, 8 /*THRUST*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 10 /*COUNT*/, 4 /*int*/, 4, false)
+      && verifier.VerifyField(tablePos, 12 /*THRUST_SEA_LEVEL_N*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 14 /*THRUST_VACUUM_N*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 16 /*SPECIFIC_IMPULSE_SEA_LEVEL_S*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 18 /*SPECIFIC_IMPULSE_VACUUM_S*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 20 /*NOZZLE_EXIT_DIAMETER_M*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 22 /*NOZZLE_EXIT_PRESSURE_PA*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 24 /*EXHAUST_EXIT_TEMPERATURE_K*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 26 /*EXHAUST_SPECIFIC_HEAT_RATIO*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 28 /*EXHAUST_HEAT_RELEASE_J_PER_KG*/, 8 /*double*/, 8, false)
+      && verifier.VerifyString(tablePos, 30 /*OXIDIZER*/, false)
+      && verifier.VerifyString(tablePos, 32 /*FUEL*/, false)
+      && verifier.VerifyField(tablePos, 34 /*SOOT_MASS_FRACTION*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 36 /*ALUMINA_MASS_FRACTION*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 38 /*WATER_MASS_FRACTION*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 40 /*WATER_AFTERBURNED_MASS_FRACTION*/, 8 /*double*/, 8, false)
+      && verifier.VerifyVectorOfTables(tablePos, 42 /*FIGURE_SOURCES*/, ROCFigureSourceVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

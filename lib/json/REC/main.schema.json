@@ -2229,6 +2229,10 @@
       "type" : "string",
       "enum": ["LIQUID", "SOLID", "HYBRID", "ION", "NUCLEAR_THERMAL", "OTHER"]
     },
+    "rocFigureBasis" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "PUBLISHED", "MEASURED", "MODELED", "DERIVED", "ASSUMED"]
+    },
     "launchDetectionType" : {
       "type" : "string",
       "enum": ["IR_DETECT", "RADAR_DETECT", "OPTICAL_DETECT", "ELINT_DETECT", "COMBINED", "UNKNOWN"]
@@ -2728,6 +2732,26 @@
     "papGainCutAxis" : {
       "type" : "string",
       "enum": ["UNSPECIFIED", "AZIMUTH", "ELEVATION", "CONE", "CLOCK"]
+    },
+    "pftSourceKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "LAUNCH_EXHAUST", "REENTRY_WAKE", "FIRE_SMOKE", "VOLCANIC_ASH", "AIRCRAFT_CONTRAIL", "OTHER"]
+    },
+    "pftMatter" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "SOOT", "ALUMINA", "LIQUID_WATER", "WATER_VAPOR", "MINERAL_DUST", "WATER_ICE"]
+    },
+    "pftWindBasis" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "GIVEN", "HELD", "NONE"]
+    },
+    "pftReleaseShape" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "LINE", "BALL"]
+    },
+    "pftInput" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "WIND", "HUMIDITY", "TEMPERATURE", "LEVEL_HEIGHTS", "VEHICLE_MASS", "THRUST", "EXHAUST_FIGURE", "PAD_WATER_AND_DUST", "OTHER"]
     },
     "peerGroupTrustCategory" : {
       "type" : "string",
@@ -4023,7 +4047,7 @@
     },
     "RecordTypeExtended" : {
       "type" : "string",
-      "enum": ["NONE", "ABA", "CVR", "PVN", "SBD", "APR", "ASG", "DAV", "DCL", "ERM", "FIL", "LFV", "MDE", "MPL", "NEV", "NHS", "OIL", "PNV", "PPS", "RND", "SBC", "SCR", "SRG", "TBP", "WHA", "XMT", "EXO", "GLX", "FCK", "FMB", "FSG", "PIN", "SDI", "SFE", "SRO", "SRT", "GNM", "CME", "SWA", "SWS", "SSY", "MOR", "DRB", "COA", "SLO", "UST", "THP", "TMX", "DCO", "RBF", "RDE", "AIS", "AGP", "CDS", "CHT", "FLW", "PRS", "SRM", "BFT", "SSF", "ADF", "ACH", "ACU", "DCK", "GNC", "GSD", "IHE", "MSC", "MVW", "THM", "FBL", "SCA", "CMP", "STD", "WXA", "MLS", "XRC", "DSR", "SSG", "WSH", "CAR", "SPC", "SUE", "MSR", "PLN", "MLC", "CTE", "SPE", "SSR", "TLN", "CSA", "ADJ", "DVA", "OPS", "ORD", "WRS", "OGR", "OXC"]
+      "enum": ["NONE", "ABA", "CVR", "PVN", "SBD", "APR", "ASG", "DAV", "DCL", "ERM", "FIL", "LFV", "MDE", "MPL", "NEV", "NHS", "OIL", "PNV", "PPS", "RND", "SBC", "SCR", "SRG", "TBP", "WHA", "XMT", "EXO", "GLX", "FCK", "FMB", "FSG", "PIN", "SDI", "SFE", "SRO", "SRT", "GNM", "CME", "SWA", "SWS", "SSY", "MOR", "DRB", "COA", "SLO", "UST", "THP", "TMX", "DCO", "RBF", "RDE", "AIS", "AGP", "CDS", "CHT", "FLW", "PRS", "SRM", "BFT", "SSF", "ADF", "ACH", "ACU", "DCK", "GNC", "GSD", "IHE", "MSC", "MVW", "THM", "FBL", "SCA", "CMP", "STD", "WXA", "MLS", "XRC", "DSR", "SSG", "WSH", "CAR", "SPC", "SUE", "MSR", "PLN", "MLC", "CTE", "SPE", "SSR", "TLN", "CSA", "ADJ", "DVA", "OPS", "ORD", "WRS", "OGR", "OXC", "PFT"]
     },
     "ABA" : {
       "type" : "object",
@@ -47260,6 +47284,34 @@
       },
       "additionalProperties" : false
     },
+    "ROCFigureSource" : {
+      "type" : "object",
+      "description" : "The source of one or more figures of the table that carries this entry.\nA figure without an entry has no source, and a reader that needs a\nsourced figure refuses it.",
+      "properties" : {
+        "FIELDS" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "IDL names of the fields this source supports, such as\nSPECIFIC_IMPULSE_VACUUM_S."
+              },
+        "BASIS" : {
+                "$ref" : "#/definitions/rocFigureBasis",
+                "description" : "How the figures were obtained."
+              },
+        "CITATION" : {
+                "type" : "string",
+                "description" : "Title, publisher and date of the document, with its page or table."
+              },
+        "URL" : {
+                "type" : "string",
+                "description" : "Where the document is served."
+              },
+        "NOTES" : {
+                "type" : "string",
+                "description" : "Conversion, derivation or caveat."
+              }
+      },
+      "required" : ["FIELDS", "CITATION"],
+      "additionalProperties" : false
+    },
     "STAGE" : {
       "type" : "object",
       "description" : "Stage Details",
@@ -47283,6 +47335,18 @@
         "BURN_DURATION" : {
                 "type" : "number",
                 "description" : "Duration of the Burn (in Seconds)"
+              },
+        "PROPELLANT_MASS_KG" : {
+                "type" : "number",
+                "description" : "Usable propellant at ignition, kg. NaN: not stated."
+              },
+        "DRY_MASS_KG" : {
+                "type" : "number",
+                "description" : "Mass without usable propellant, kg. NaN: not stated."
+              },
+        "FIGURE_SOURCES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ROCFigureSource"},
+                "description" : "Sources of PROPELLANT_MASS_KG and DRY_MASS_KG."
               }
       },
       "additionalProperties" : false
@@ -47321,6 +47385,74 @@
         "THRUST" : {
                 "type" : "number",
                 "description" : "Thrust Produced by the Engine (in Newtons)"
+              },
+        "COUNT" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "Number of engines like this one that burn together in the stage. -1: not\nstated."
+              },
+        "THRUST_SEA_LEVEL_N" : {
+                "type" : "number",
+                "description" : "Thrust at sea level, N."
+              },
+        "THRUST_VACUUM_N" : {
+                "type" : "number",
+                "description" : "Thrust in vacuum, N."
+              },
+        "SPECIFIC_IMPULSE_SEA_LEVEL_S" : {
+                "type" : "number",
+                "description" : "Specific impulse at sea level (101325 Pa), s."
+              },
+        "SPECIFIC_IMPULSE_VACUUM_S" : {
+                "type" : "number",
+                "description" : "Specific impulse in vacuum, s."
+              },
+        "NOZZLE_EXIT_DIAMETER_M" : {
+                "type" : "number",
+                "description" : "Inner diameter of the nozzle at its exit plane, m."
+              },
+        "NOZZLE_EXIT_PRESSURE_PA" : {
+                "type" : "number",
+                "description" : "Static pressure of the exhaust at the exit plane, Pa."
+              },
+        "EXHAUST_EXIT_TEMPERATURE_K" : {
+                "type" : "number",
+                "description" : "Static temperature of the exhaust at the exit plane, K."
+              },
+        "EXHAUST_SPECIFIC_HEAT_RATIO" : {
+                "type" : "number",
+                "description" : "Ratio of specific heats of the exhaust during its expansion."
+              },
+        "EXHAUST_HEAT_RELEASE_J_PER_KG" : {
+                "type" : "number",
+                "description" : "Heat released per kg of propellant once the exhaust has burned completely\nin air, water as vapour, J/kg."
+              },
+        "OXIDIZER" : {
+                "type" : "string",
+                "description" : "Oxidizer, such as \"LOX\", \"N2O4\" or \"AP\". For a solid motor, the oxidizer\nof the grain."
+              },
+        "FUEL" : {
+                "type" : "string",
+                "description" : "Fuel, such as \"RP-1\", \"LH2\", \"CH4\" or \"Al/PBAN\"."
+              },
+        "SOOT_MASS_FRACTION" : {
+                "type" : "number",
+                "description" : "Soot (black carbon) in the exhaust at the exit plane, kg per kg of\npropellant, any turbine exhaust included."
+              },
+        "ALUMINA_MASS_FRACTION" : {
+                "type" : "number",
+                "description" : "Alumina (Al2O3) in the exhaust, kg per kg of propellant."
+              },
+        "WATER_MASS_FRACTION" : {
+                "type" : "number",
+                "description" : "Water vapour in the exhaust at the exit plane, kg per kg of propellant."
+              },
+        "WATER_AFTERBURNED_MASS_FRACTION" : {
+                "type" : "number",
+                "description" : "Water vapour once the exhaust's hydrogen has burned completely in air, kg\nper kg of propellant. It exceeds WATER_MASS_FRACTION by the oxygen taken\nfrom the air."
+              },
+        "FIGURE_SOURCES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/ROCFigureSource"},
+                "description" : "Sources of the figures from COUNT on."
               }
       },
       "additionalProperties" : false
@@ -59136,6 +59268,335 @@
               }
       },
       "required" : ["PAP_ID", "ELEMENTS", "GAIN_CUTS", "PROVENANCE", "PRODUCER_ID", "SIGNATURE", "CANONICAL_JSON_SIGNATURE"],
+      "additionalProperties" : false
+    },
+    "PFTConstituent" : {
+      "type" : "object",
+      "description" : "One kind of matter of the trail and how it meets light.",
+      "properties" : {
+        "MATTER" : {
+                "$ref" : "#/definitions/pftMatter",
+                "description" : "Kind of matter. One entry for each kind in the record."
+              },
+        "EFFECTIVE_RADIUS_M" : {
+                "type" : "number",
+                "description" : "Effective radius of the particles, m. NaN: not stated."
+              },
+        "PARTICLE_DENSITY_KG_PER_M3" : {
+                "type" : "number",
+                "description" : "Density of a particle, kg/m^3. NaN: not stated."
+              },
+        "WAVELENGTH_UM" : {
+                "type" : "number",
+                "description" : "Wavelength of the figures below, um. NaN: not stated."
+              },
+        "MASS_EXTINCTION_M2_PER_KG" : {
+                "type" : "number",
+                "description" : "Extinction cross-section per mass, m^2/kg. NaN: not stated."
+              },
+        "SINGLE_SCATTERING_ALBEDO" : {
+                "type" : "number",
+                "description" : "Share of the extinction that is scattering, 0 to 1. NaN: not stated."
+              },
+        "ASYMMETRY" : {
+                "type" : "number",
+                "description" : "Mean cosine of the scattering angle, -1 to 1. NaN: not stated."
+              },
+        "SOURCE" : {
+                "type" : "string",
+                "description" : "Source of the figures."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "PFTLoad" : {
+      "type" : "object",
+      "description" : "One kind of matter in one puff.",
+      "properties" : {
+        "MATTER" : {
+                "$ref" : "#/definitions/pftMatter",
+                "description" : "Kind of matter; the PFTConstituent with the same MATTER describes it."
+              },
+        "MASS_KG" : {
+                "type" : "number",
+                "description" : "Released mass, kg. For LIQUID_WATER and WATER_ICE, the largest mass that is\ncondensed at one time."
+              },
+        "EXTINCTION_AREA_M2" : {
+                "type" : "number",
+                "description" : "Extinction cross-section of that mass, m^2. NaN: not stated, and a reader\ndoes not draw the load. 0: it does not show."
+              },
+        "SETTLING_M_PER_S" : {
+                "type" : "number",
+                "description" : "Speed at which it falls through the air, m/s. 0: it does not. NaN: not\nstated."
+              },
+        "ONSET_S" : {
+                "type" : "number",
+                "description" : "Age at which it first shows, s. 0, also when left out: at its release.\n0 <= ONSET_S <= PEAK_S <= END_S."
+              },
+        "PEAK_S" : {
+                "type" : "number",
+                "description" : "Age at which it is all there, s. 0, also when left out: at its release."
+              },
+        "END_S" : {
+                "type" : "number",
+                "description" : "Age at which it is gone, s. Infinite, also when left out: it stays, and\nonly thins out."
+              },
+        "DECAY_EXPONENT" : {
+                "type" : "number",
+                "description" : "Exponent of its loss between PEAK_S and END_S, over 0. Needed only where\nEND_S is finite, and ignored where END_S is infinite. NaN: not stated."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "PFTPuff" : {
+      "type" : "object",
+      "description" : "One piece of the trail.",
+      "properties" : {
+        "RELEASE_TIME_S" : {
+                "type" : "number",
+                "description" : "Release time, s after EPOCH: when the source passed the puff's middle. NaN:\nnot stated."
+              },
+        "LATITUDE_DEG" : {
+                "type" : "number",
+                "description" : "Geodetic latitude of the release place, degrees, WGS 84. The release\nplace is where the matter came to rest against the air, or joined a\ncloud that was there. A rocket's exhaust runs backward when it leaves the\nnozzle, and comes to rest behind the place where it was let out.\nNaN: not stated."
+              },
+        "LONGITUDE_DEG" : {
+                "type" : "number",
+                "description" : "Longitude of the release place, degrees east. NaN: not stated."
+              },
+        "ALTITUDE_M" : {
+                "type" : "number",
+                "description" : "Height of the release place above the WGS 84 ellipsoid, m. NaN: not stated."
+              },
+        "SHAPE" : {
+                "$ref" : "#/definitions/pftReleaseShape",
+                "description" : "How it was released. This alone decides how the puff appears during its\nrelease; see the header."
+              },
+        "STAGE_NUMBER" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "Stage or part of the source that released it, counted from 1. 0: not\nstated."
+              },
+        "RELEASED_MASS_KG" : {
+                "type" : "number",
+                "description" : "Everything released into the puff, gas included, kg."
+              },
+        "AXIS_E_M" : {
+                "type" : "number",
+                "description" : "Half of the puff's length along the path, from its middle toward its head,\nthe way the source travelled: the part to the east, m. 0 in all three\nparts for a ball. Lines of neighbours may overlap; see the header."
+              },
+        "AXIS_N_M" : {
+                "type" : "number",
+                "description" : "The same, the part to the north, m."
+              },
+        "AXIS_U_M" : {
+                "type" : "number",
+                "description" : "The same, the part upward, m. Negative: the source was descending."
+              },
+        "INITIAL_RADIUS_M" : {
+                "type" : "number",
+                "description" : "Radius once the matter has expanded to the pressure of the air, m. Over 0."
+              },
+        "GROWTH_EXPONENT" : {
+                "type" : "number",
+                "description" : "Exponent n of the growth law, over 0: 3 for a line that rises by itself, 4\nfor a ball and for a line that a ball takes up."
+              },
+        "GROWTH_COEFFICIENT" : {
+                "type" : "number",
+                "description" : "Coefficient of the growth law, m^n/s^2: the push of the puff's heat. 0 or\nmore. 0: it does not rise."
+              },
+        "STABILITY_PER_S" : {
+                "type" : "number",
+                "description" : "Frequency at which the air's layering stops the rise, 1/s. 0 or more, and\nSTABILITY_PER_S RISE_END_S is at most pi. 0: air that does not resist."
+              },
+        "RISE_END_S" : {
+                "type" : "number",
+                "description" : "Age at which the rise ends, s. 0 or more. 0: it does not rise."
+              },
+        "ENTRAINMENT" : {
+                "type" : "number",
+                "description" : "Growth of the radius per metre of rise. Over 0."
+              },
+        "DIFFUSIVITY_H_M2_PER_S" : {
+                "type" : "number",
+                "description" : "Turbulent diffusivity along the horizontal, m^2/s. 0 or more. 0: none."
+              },
+        "DIFFUSIVITY_V_M2_PER_S" : {
+                "type" : "number",
+                "description" : "Turbulent and molecular diffusivity along the vertical, m^2/s. 0 or more.\n0: none."
+              },
+        "EXPANSION_H_M_PER_S" : {
+                "type" : "number",
+                "description" : "Speed at which larger eddies widen the puff along the horizontal, m/s,\nas a standard deviation. 0 or more. 0: none."
+              },
+        "WIND_BASIS" : {
+                "$ref" : "#/definitions/pftWindBasis",
+                "description" : "Where the wind and shear below come from."
+              },
+        "RISE_WIND_E_M_PER_S" : {
+                "type" : "number",
+                "description" : "Eastward wind while the puff rises, m/s."
+              },
+        "RISE_WIND_N_M_PER_S" : {
+                "type" : "number",
+                "description" : "Northward wind while the puff rises, m/s."
+              },
+        "WIND_E_M_PER_S" : {
+                "type" : "number",
+                "description" : "Eastward wind after the rise, m/s: the mean over the heights that the\npuff then fills."
+              },
+        "WIND_N_M_PER_S" : {
+                "type" : "number",
+                "description" : "Northward wind after the rise, m/s: the mean over the same heights."
+              },
+        "SHEAR_E_PER_S" : {
+                "type" : "number",
+                "description" : "Change of the eastward wind along the line per metre of height, 1/s. The\nends of a line go with the winds of its neighbours, which keeps the trail\nwhole."
+              },
+        "SHEAR_N_PER_S" : {
+                "type" : "number",
+                "description" : "Change of the northward wind along the line per metre of height, 1/s."
+              },
+        "LOADS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/PFTLoad"},
+                "description" : "Matter in the puff, one entry for each kind."
+              },
+        "VISIBLE_UNTIL_S" : {
+                "type" : "number",
+                "description" : "Age after which the optical depth across the trail at the puff's middle,\noverlapping neighbours included, stays under the record's\nVISIBLE_OPTICAL_DEPTH, s. Equal to VALID_AGE_S: it still showed at the\nlongest age that the producer looked at. Never infinite. NaN: not worked\nout."
+              },
+        "RISE_DISPERSION" : {
+                "type" : "number",
+                "description" : "Dispersion of the matter along a rising column: its coefficient over the\ncolumn's radius and speed. 0 or more. 0: none. Over 0 it\ndraws a ball out too, which stays a BALL."
+              },
+        "RELEASE_DURATION_S" : {
+                "type" : "number",
+                "description" : "Time over which the puff's matter came out, s, with RELEASE_TIME_S in its\nmiddle: for a line, from the source's passing of its tail to its passing\nof its head; for a ball, the time it was fed. Before the release is\ncomplete, only the share already released exists; see the header. Over 0.\nNaN: not stated, and the puff is taken as released at RELEASE_TIME_S."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "PFTAssumption" : {
+      "type" : "object",
+      "description" : "Something the producer took without data for this trail.",
+      "properties" : {
+        "SUBJECT" : {
+                "type" : "string",
+                "description" : "What it is about."
+              },
+        "STATEMENT" : {
+                "type" : "string",
+                "description" : "What was taken."
+              },
+        "VALUE" : {
+                "type" : "number",
+                "description" : "Its value, where it is one number. NaN: it is not."
+              },
+        "UNITS" : {
+                "type" : "string",
+                "description" : "Unit of VALUE."
+              },
+        "SOURCE" : {
+                "type" : "string",
+                "description" : "Publication it rests on. Absent: none."
+              }
+      },
+      "required" : ["SUBJECT", "STATEMENT"],
+      "additionalProperties" : false
+    },
+    "PFTMissingInput" : {
+      "type" : "object",
+      "description" : "An input the producer did not have.",
+      "properties" : {
+        "INPUT" : {
+                "$ref" : "#/definitions/pftInput",
+                "description" : "Which input."
+              },
+        "FROM_ALTITUDE_M" : {
+                "type" : "number",
+                "description" : "Lowest height without it, m. NaN: not tied to a height."
+              },
+        "TO_ALTITUDE_M" : {
+                "type" : "number",
+                "description" : "Highest height without it, m. NaN: not tied to a height."
+              },
+        "NOTE" : {
+                "type" : "string",
+                "description" : "What the trail lacks for it, as a sentence to show."
+              }
+      },
+      "required" : ["NOTE"],
+      "additionalProperties" : false
+    },
+    "PFT" : {
+      "type" : "object",
+      "description" : "Puff trail.",
+      "properties" : {
+        "TRAIL_ID" : {
+                "type" : "string",
+                "description" : "Identifier of the trail, stable across revisions by its producer."
+              },
+        "SOURCE_KIND" : {
+                "$ref" : "#/definitions/pftSourceKind",
+                "description" : "What left the trail."
+              },
+        "NAME" : {
+                "type" : "string",
+                "description" : "Name of the trail, such as the mission."
+              },
+        "VEHICLE_NAME" : {
+                "type" : "string",
+                "description" : "Vehicle or body that left it."
+              },
+        "CREATED_AT" : {
+                "type" : "string",
+                "description" : "When the record was written, ISO 8601 in UTC with its trailing Z. Absent where the producer has\nno clock."
+              },
+        "EPOCH" : {
+                "type" : "string",
+                "description" : "Time that RELEASE_TIME_S counts from: the liftoff of a launch. ISO 8601\nin UTC with its trailing Z, such as 2026-01-01T00:00:00Z. A time without\nthe Z, or with another offset, is not valid."
+              },
+        "PRODUCER" : {
+                "type" : "string",
+                "description" : "Identifier of the producing module."
+              },
+        "PRODUCER_VERSION" : {
+                "type" : "string",
+                "description" : "Its version."
+              },
+        "INPUTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/XRCArtifact"},
+                "description" : "Records the trail was made from."
+              },
+        "CONSTITUENTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/PFTConstituent"},
+                "description" : "Kinds of matter in the trail and how they meet light."
+              },
+        "PUFFS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/PFTPuff"},
+                "description" : "The puffs, in order of release."
+              },
+        "VISIBLE_OPTICAL_DEPTH" : {
+                "type" : "number",
+                "description" : "Optical depth under which a puff counts as gone from sight."
+              },
+        "VALID_AGE_S" : {
+                "type" : "number",
+                "description" : "Longest age the producer vouches for, s. NaN: not stated."
+              },
+        "TOP_ALTITUDE_M" : {
+                "type" : "number",
+                "description" : "Highest release height the producer worked out, m. The source may have\nreleased more above it. NaN: not stated."
+              },
+        "ASSUMPTIONS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/PFTAssumption"},
+                "description" : "What was taken without data."
+              },
+        "MISSING_INPUTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/PFTMissingInput"},
+                "description" : "Inputs that were not there."
+              }
+      },
+      "required" : ["TRAIL_ID", "EPOCH"],
       "additionalProperties" : false
     },
     "PGMMetadataEntry" : {

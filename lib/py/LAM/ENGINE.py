@@ -53,8 +53,168 @@ class ENGINE(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return 0.0
 
+    # Number of engines like this one that burn together in the stage. -1: not
+    # stated.
+    # ENGINE
+    def COUNT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(10))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int32Flags, o + self._tab.Pos)
+        return -1
+
+    # Thrust at sea level, N.
+    # ENGINE
+    def THRUST_SEA_LEVEL_N(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(12))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Thrust in vacuum, N.
+    # ENGINE
+    def THRUST_VACUUM_N(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(14))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Specific impulse at sea level (101325 Pa), s.
+    # ENGINE
+    def SPECIFIC_IMPULSE_SEA_LEVEL_S(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(16))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Specific impulse in vacuum, s.
+    # ENGINE
+    def SPECIFIC_IMPULSE_VACUUM_S(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(18))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Inner diameter of the nozzle at its exit plane, m.
+    # ENGINE
+    def NOZZLE_EXIT_DIAMETER_M(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(20))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Static pressure of the exhaust at the exit plane, Pa.
+    # ENGINE
+    def NOZZLE_EXIT_PRESSURE_PA(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(22))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Static temperature of the exhaust at the exit plane, K.
+    # ENGINE
+    def EXHAUST_EXIT_TEMPERATURE_K(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(24))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Ratio of specific heats of the exhaust during its expansion.
+    # ENGINE
+    def EXHAUST_SPECIFIC_HEAT_RATIO(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(26))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Heat released per kg of propellant once the exhaust has burned completely
+    # in air, water as vapour, J/kg.
+    # ENGINE
+    def EXHAUST_HEAT_RELEASE_J_PER_KG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Oxidizer, such as "LOX", "N2O4" or "AP". For a solid motor, the oxidizer
+    # of the grain.
+    # ENGINE
+    def OXIDIZER(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Fuel, such as "RP-1", "LH2", "CH4" or "Al/PBAN".
+    # ENGINE
+    def FUEL(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(32))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Soot (black carbon) in the exhaust at the exit plane, kg per kg of
+    # propellant, any turbine exhaust included.
+    # ENGINE
+    def SOOT_MASS_FRACTION(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(34))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Alumina (Al2O3) in the exhaust, kg per kg of propellant.
+    # ENGINE
+    def ALUMINA_MASS_FRACTION(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(36))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Water vapour in the exhaust at the exit plane, kg per kg of propellant.
+    # ENGINE
+    def WATER_MASS_FRACTION(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(38))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Water vapour once the exhaust's hydrogen has burned completely in air, kg
+    # per kg of propellant. It exceeds WATER_MASS_FRACTION by the oxygen taken
+    # from the air.
+    # ENGINE
+    def WATER_AFTERBURNED_MASS_FRACTION(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(40))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Sources of the figures from COUNT on.
+    # ENGINE
+    def FIGURE_SOURCES(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(42))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from ROCFigureSource import ROCFigureSource
+            obj = ROCFigureSource()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # ENGINE
+    def FIGURE_SOURCESLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(42))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # ENGINE
+    def FIGURE_SOURCESIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(42))
+        return o == 0
+
 def ENGINEStart(builder):
-    builder.StartObject(3)
+    builder.StartObject(20)
 
 def Start(builder):
     ENGINEStart(builder)
@@ -77,12 +237,131 @@ def ENGINEAddTHRUST(builder, THRUST):
 def AddTHRUST(builder, THRUST):
     ENGINEAddTHRUST(builder, THRUST)
 
+def ENGINEAddCOUNT(builder, COUNT):
+    builder.PrependInt32Slot(3, COUNT, -1)
+
+def AddCOUNT(builder, COUNT):
+    ENGINEAddCOUNT(builder, COUNT)
+
+def ENGINEAddTHRUST_SEA_LEVEL_N(builder, THRUST_SEA_LEVEL_N):
+    builder.PrependFloat64Slot(4, THRUST_SEA_LEVEL_N, float('nan'))
+
+def AddTHRUST_SEA_LEVEL_N(builder, THRUST_SEA_LEVEL_N):
+    ENGINEAddTHRUST_SEA_LEVEL_N(builder, THRUST_SEA_LEVEL_N)
+
+def ENGINEAddTHRUST_VACUUM_N(builder, THRUST_VACUUM_N):
+    builder.PrependFloat64Slot(5, THRUST_VACUUM_N, float('nan'))
+
+def AddTHRUST_VACUUM_N(builder, THRUST_VACUUM_N):
+    ENGINEAddTHRUST_VACUUM_N(builder, THRUST_VACUUM_N)
+
+def ENGINEAddSPECIFIC_IMPULSE_SEA_LEVEL_S(builder, SPECIFIC_IMPULSE_SEA_LEVEL_S):
+    builder.PrependFloat64Slot(6, SPECIFIC_IMPULSE_SEA_LEVEL_S, float('nan'))
+
+def AddSPECIFIC_IMPULSE_SEA_LEVEL_S(builder, SPECIFIC_IMPULSE_SEA_LEVEL_S):
+    ENGINEAddSPECIFIC_IMPULSE_SEA_LEVEL_S(builder, SPECIFIC_IMPULSE_SEA_LEVEL_S)
+
+def ENGINEAddSPECIFIC_IMPULSE_VACUUM_S(builder, SPECIFIC_IMPULSE_VACUUM_S):
+    builder.PrependFloat64Slot(7, SPECIFIC_IMPULSE_VACUUM_S, float('nan'))
+
+def AddSPECIFIC_IMPULSE_VACUUM_S(builder, SPECIFIC_IMPULSE_VACUUM_S):
+    ENGINEAddSPECIFIC_IMPULSE_VACUUM_S(builder, SPECIFIC_IMPULSE_VACUUM_S)
+
+def ENGINEAddNOZZLE_EXIT_DIAMETER_M(builder, NOZZLE_EXIT_DIAMETER_M):
+    builder.PrependFloat64Slot(8, NOZZLE_EXIT_DIAMETER_M, float('nan'))
+
+def AddNOZZLE_EXIT_DIAMETER_M(builder, NOZZLE_EXIT_DIAMETER_M):
+    ENGINEAddNOZZLE_EXIT_DIAMETER_M(builder, NOZZLE_EXIT_DIAMETER_M)
+
+def ENGINEAddNOZZLE_EXIT_PRESSURE_PA(builder, NOZZLE_EXIT_PRESSURE_PA):
+    builder.PrependFloat64Slot(9, NOZZLE_EXIT_PRESSURE_PA, float('nan'))
+
+def AddNOZZLE_EXIT_PRESSURE_PA(builder, NOZZLE_EXIT_PRESSURE_PA):
+    ENGINEAddNOZZLE_EXIT_PRESSURE_PA(builder, NOZZLE_EXIT_PRESSURE_PA)
+
+def ENGINEAddEXHAUST_EXIT_TEMPERATURE_K(builder, EXHAUST_EXIT_TEMPERATURE_K):
+    builder.PrependFloat64Slot(10, EXHAUST_EXIT_TEMPERATURE_K, float('nan'))
+
+def AddEXHAUST_EXIT_TEMPERATURE_K(builder, EXHAUST_EXIT_TEMPERATURE_K):
+    ENGINEAddEXHAUST_EXIT_TEMPERATURE_K(builder, EXHAUST_EXIT_TEMPERATURE_K)
+
+def ENGINEAddEXHAUST_SPECIFIC_HEAT_RATIO(builder, EXHAUST_SPECIFIC_HEAT_RATIO):
+    builder.PrependFloat64Slot(11, EXHAUST_SPECIFIC_HEAT_RATIO, float('nan'))
+
+def AddEXHAUST_SPECIFIC_HEAT_RATIO(builder, EXHAUST_SPECIFIC_HEAT_RATIO):
+    ENGINEAddEXHAUST_SPECIFIC_HEAT_RATIO(builder, EXHAUST_SPECIFIC_HEAT_RATIO)
+
+def ENGINEAddEXHAUST_HEAT_RELEASE_J_PER_KG(builder, EXHAUST_HEAT_RELEASE_J_PER_KG):
+    builder.PrependFloat64Slot(12, EXHAUST_HEAT_RELEASE_J_PER_KG, float('nan'))
+
+def AddEXHAUST_HEAT_RELEASE_J_PER_KG(builder, EXHAUST_HEAT_RELEASE_J_PER_KG):
+    ENGINEAddEXHAUST_HEAT_RELEASE_J_PER_KG(builder, EXHAUST_HEAT_RELEASE_J_PER_KG)
+
+def ENGINEAddOXIDIZER(builder, OXIDIZER):
+    builder.PrependUOffsetTRelativeSlot(13, flatbuffers.number_types.UOffsetTFlags.py_type(OXIDIZER), 0)
+
+def AddOXIDIZER(builder, OXIDIZER):
+    ENGINEAddOXIDIZER(builder, OXIDIZER)
+
+def ENGINEAddFUEL(builder, FUEL):
+    builder.PrependUOffsetTRelativeSlot(14, flatbuffers.number_types.UOffsetTFlags.py_type(FUEL), 0)
+
+def AddFUEL(builder, FUEL):
+    ENGINEAddFUEL(builder, FUEL)
+
+def ENGINEAddSOOT_MASS_FRACTION(builder, SOOT_MASS_FRACTION):
+    builder.PrependFloat64Slot(15, SOOT_MASS_FRACTION, float('nan'))
+
+def AddSOOT_MASS_FRACTION(builder, SOOT_MASS_FRACTION):
+    ENGINEAddSOOT_MASS_FRACTION(builder, SOOT_MASS_FRACTION)
+
+def ENGINEAddALUMINA_MASS_FRACTION(builder, ALUMINA_MASS_FRACTION):
+    builder.PrependFloat64Slot(16, ALUMINA_MASS_FRACTION, float('nan'))
+
+def AddALUMINA_MASS_FRACTION(builder, ALUMINA_MASS_FRACTION):
+    ENGINEAddALUMINA_MASS_FRACTION(builder, ALUMINA_MASS_FRACTION)
+
+def ENGINEAddWATER_MASS_FRACTION(builder, WATER_MASS_FRACTION):
+    builder.PrependFloat64Slot(17, WATER_MASS_FRACTION, float('nan'))
+
+def AddWATER_MASS_FRACTION(builder, WATER_MASS_FRACTION):
+    ENGINEAddWATER_MASS_FRACTION(builder, WATER_MASS_FRACTION)
+
+def ENGINEAddWATER_AFTERBURNED_MASS_FRACTION(builder, WATER_AFTERBURNED_MASS_FRACTION):
+    builder.PrependFloat64Slot(18, WATER_AFTERBURNED_MASS_FRACTION, float('nan'))
+
+def AddWATER_AFTERBURNED_MASS_FRACTION(builder, WATER_AFTERBURNED_MASS_FRACTION):
+    ENGINEAddWATER_AFTERBURNED_MASS_FRACTION(builder, WATER_AFTERBURNED_MASS_FRACTION)
+
+def ENGINEAddFIGURE_SOURCES(builder, FIGURE_SOURCES):
+    builder.PrependUOffsetTRelativeSlot(19, flatbuffers.number_types.UOffsetTFlags.py_type(FIGURE_SOURCES), 0)
+
+def AddFIGURE_SOURCES(builder, FIGURE_SOURCES):
+    ENGINEAddFIGURE_SOURCES(builder, FIGURE_SOURCES)
+
+def ENGINEStartFIGURE_SOURCESVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartFIGURE_SOURCESVector(builder, numElems):
+    return ENGINEStartFIGURE_SOURCESVector(builder, numElems)
+
+def ENGINECreateFIGURE_SOURCESVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateFIGURE_SOURCESVector(builder, data):
+    return ENGINECreateFIGURE_SOURCESVector(builder, data)
+
 def ENGINEEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return ENGINEEnd(builder)
 
+import ROCFigureSource
+try:
+    from typing import List
+except:
+    pass
 
 class ENGINET(object):
 
@@ -92,10 +371,44 @@ class ENGINET(object):
         ENGINE_NAME = None,
         TYPE = 0,
         THRUST = 0.0,
+        COUNT = -1,
+        THRUST_SEA_LEVEL_N = float('nan'),
+        THRUST_VACUUM_N = float('nan'),
+        SPECIFIC_IMPULSE_SEA_LEVEL_S = float('nan'),
+        SPECIFIC_IMPULSE_VACUUM_S = float('nan'),
+        NOZZLE_EXIT_DIAMETER_M = float('nan'),
+        NOZZLE_EXIT_PRESSURE_PA = float('nan'),
+        EXHAUST_EXIT_TEMPERATURE_K = float('nan'),
+        EXHAUST_SPECIFIC_HEAT_RATIO = float('nan'),
+        EXHAUST_HEAT_RELEASE_J_PER_KG = float('nan'),
+        OXIDIZER = None,
+        FUEL = None,
+        SOOT_MASS_FRACTION = float('nan'),
+        ALUMINA_MASS_FRACTION = float('nan'),
+        WATER_MASS_FRACTION = float('nan'),
+        WATER_AFTERBURNED_MASS_FRACTION = float('nan'),
+        FIGURE_SOURCES = None,
     ):
         self.ENGINE_NAME = ENGINE_NAME  # type: Optional[str]
         self.TYPE = TYPE  # type: int
         self.THRUST = THRUST  # type: float
+        self.COUNT = COUNT  # type: int
+        self.THRUST_SEA_LEVEL_N = THRUST_SEA_LEVEL_N  # type: float
+        self.THRUST_VACUUM_N = THRUST_VACUUM_N  # type: float
+        self.SPECIFIC_IMPULSE_SEA_LEVEL_S = SPECIFIC_IMPULSE_SEA_LEVEL_S  # type: float
+        self.SPECIFIC_IMPULSE_VACUUM_S = SPECIFIC_IMPULSE_VACUUM_S  # type: float
+        self.NOZZLE_EXIT_DIAMETER_M = NOZZLE_EXIT_DIAMETER_M  # type: float
+        self.NOZZLE_EXIT_PRESSURE_PA = NOZZLE_EXIT_PRESSURE_PA  # type: float
+        self.EXHAUST_EXIT_TEMPERATURE_K = EXHAUST_EXIT_TEMPERATURE_K  # type: float
+        self.EXHAUST_SPECIFIC_HEAT_RATIO = EXHAUST_SPECIFIC_HEAT_RATIO  # type: float
+        self.EXHAUST_HEAT_RELEASE_J_PER_KG = EXHAUST_HEAT_RELEASE_J_PER_KG  # type: float
+        self.OXIDIZER = OXIDIZER  # type: Optional[str]
+        self.FUEL = FUEL  # type: Optional[str]
+        self.SOOT_MASS_FRACTION = SOOT_MASS_FRACTION  # type: float
+        self.ALUMINA_MASS_FRACTION = ALUMINA_MASS_FRACTION  # type: float
+        self.WATER_MASS_FRACTION = WATER_MASS_FRACTION  # type: float
+        self.WATER_AFTERBURNED_MASS_FRACTION = WATER_AFTERBURNED_MASS_FRACTION  # type: float
+        self.FIGURE_SOURCES = FIGURE_SOURCES  # type: Optional[List[ROCFigureSource.ROCFigureSourceT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -121,15 +434,71 @@ class ENGINET(object):
         self.ENGINE_NAME = ENGINE.ENGINE_NAME()
         self.TYPE = ENGINE.TYPE()
         self.THRUST = ENGINE.THRUST()
+        self.COUNT = ENGINE.COUNT()
+        self.THRUST_SEA_LEVEL_N = ENGINE.THRUST_SEA_LEVEL_N()
+        self.THRUST_VACUUM_N = ENGINE.THRUST_VACUUM_N()
+        self.SPECIFIC_IMPULSE_SEA_LEVEL_S = ENGINE.SPECIFIC_IMPULSE_SEA_LEVEL_S()
+        self.SPECIFIC_IMPULSE_VACUUM_S = ENGINE.SPECIFIC_IMPULSE_VACUUM_S()
+        self.NOZZLE_EXIT_DIAMETER_M = ENGINE.NOZZLE_EXIT_DIAMETER_M()
+        self.NOZZLE_EXIT_PRESSURE_PA = ENGINE.NOZZLE_EXIT_PRESSURE_PA()
+        self.EXHAUST_EXIT_TEMPERATURE_K = ENGINE.EXHAUST_EXIT_TEMPERATURE_K()
+        self.EXHAUST_SPECIFIC_HEAT_RATIO = ENGINE.EXHAUST_SPECIFIC_HEAT_RATIO()
+        self.EXHAUST_HEAT_RELEASE_J_PER_KG = ENGINE.EXHAUST_HEAT_RELEASE_J_PER_KG()
+        self.OXIDIZER = ENGINE.OXIDIZER()
+        self.FUEL = ENGINE.FUEL()
+        self.SOOT_MASS_FRACTION = ENGINE.SOOT_MASS_FRACTION()
+        self.ALUMINA_MASS_FRACTION = ENGINE.ALUMINA_MASS_FRACTION()
+        self.WATER_MASS_FRACTION = ENGINE.WATER_MASS_FRACTION()
+        self.WATER_AFTERBURNED_MASS_FRACTION = ENGINE.WATER_AFTERBURNED_MASS_FRACTION()
+        if not ENGINE.FIGURE_SOURCESIsNone():
+            self.FIGURE_SOURCES = []
+            for i in range(ENGINE.FIGURE_SOURCESLength()):
+                if ENGINE.FIGURE_SOURCES(i) is None:
+                    self.FIGURE_SOURCES.append(None)
+                else:
+                    rOCFigureSource_ = ROCFigureSource.ROCFigureSourceT.InitFromObj(ENGINE.FIGURE_SOURCES(i))
+                    self.FIGURE_SOURCES.append(rOCFigureSource_)
 
     # ENGINET
     def Pack(self, builder):
         if self.ENGINE_NAME is not None:
             ENGINE_NAME = builder.CreateString(self.ENGINE_NAME)
+        if self.OXIDIZER is not None:
+            OXIDIZER = builder.CreateString(self.OXIDIZER)
+        if self.FUEL is not None:
+            FUEL = builder.CreateString(self.FUEL)
+        if self.FIGURE_SOURCES is not None:
+            FIGURE_SOURCESlist = []
+            for i in range(len(self.FIGURE_SOURCES)):
+                FIGURE_SOURCESlist.append(self.FIGURE_SOURCES[i].Pack(builder))
+            ENGINEStartFIGURE_SOURCESVector(builder, len(self.FIGURE_SOURCES))
+            for i in reversed(range(len(self.FIGURE_SOURCES))):
+                builder.PrependUOffsetTRelative(FIGURE_SOURCESlist[i])
+            FIGURE_SOURCES = builder.EndVector()
         ENGINEStart(builder)
         if self.ENGINE_NAME is not None:
             ENGINEAddENGINE_NAME(builder, ENGINE_NAME)
         ENGINEAddTYPE(builder, self.TYPE)
         ENGINEAddTHRUST(builder, self.THRUST)
+        ENGINEAddCOUNT(builder, self.COUNT)
+        ENGINEAddTHRUST_SEA_LEVEL_N(builder, self.THRUST_SEA_LEVEL_N)
+        ENGINEAddTHRUST_VACUUM_N(builder, self.THRUST_VACUUM_N)
+        ENGINEAddSPECIFIC_IMPULSE_SEA_LEVEL_S(builder, self.SPECIFIC_IMPULSE_SEA_LEVEL_S)
+        ENGINEAddSPECIFIC_IMPULSE_VACUUM_S(builder, self.SPECIFIC_IMPULSE_VACUUM_S)
+        ENGINEAddNOZZLE_EXIT_DIAMETER_M(builder, self.NOZZLE_EXIT_DIAMETER_M)
+        ENGINEAddNOZZLE_EXIT_PRESSURE_PA(builder, self.NOZZLE_EXIT_PRESSURE_PA)
+        ENGINEAddEXHAUST_EXIT_TEMPERATURE_K(builder, self.EXHAUST_EXIT_TEMPERATURE_K)
+        ENGINEAddEXHAUST_SPECIFIC_HEAT_RATIO(builder, self.EXHAUST_SPECIFIC_HEAT_RATIO)
+        ENGINEAddEXHAUST_HEAT_RELEASE_J_PER_KG(builder, self.EXHAUST_HEAT_RELEASE_J_PER_KG)
+        if self.OXIDIZER is not None:
+            ENGINEAddOXIDIZER(builder, OXIDIZER)
+        if self.FUEL is not None:
+            ENGINEAddFUEL(builder, FUEL)
+        ENGINEAddSOOT_MASS_FRACTION(builder, self.SOOT_MASS_FRACTION)
+        ENGINEAddALUMINA_MASS_FRACTION(builder, self.ALUMINA_MASS_FRACTION)
+        ENGINEAddWATER_MASS_FRACTION(builder, self.WATER_MASS_FRACTION)
+        ENGINEAddWATER_AFTERBURNED_MASS_FRACTION(builder, self.WATER_AFTERBURNED_MASS_FRACTION)
+        if self.FIGURE_SOURCES is not None:
+            ENGINEAddFIGURE_SOURCES(builder, FIGURE_SOURCES)
         ENGINE = ENGINEEnd(builder)
         return ENGINE

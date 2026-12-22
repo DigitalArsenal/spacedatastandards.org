@@ -68,25 +68,222 @@ class ENGINE extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
     }
 
+    /// Number of engines like this one that burn together in the stage. -1: not
+    /// stated.
+    /**
+     * @return int
+     */
+    public function getCOUNT()
+    {
+        $o = $this->__offset(10);
+        return $o != 0 ? $this->bb->getInt($o + $this->bb_pos) : -1;
+    }
+
+    /// Thrust at sea level, N.
+    /**
+     * @return double
+     */
+    public function getTHRUST_SEA_LEVEL_N()
+    {
+        $o = $this->__offset(12);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Thrust in vacuum, N.
+    /**
+     * @return double
+     */
+    public function getTHRUST_VACUUM_N()
+    {
+        $o = $this->__offset(14);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Specific impulse at sea level (101325 Pa), s.
+    /**
+     * @return double
+     */
+    public function getSPECIFIC_IMPULSE_SEA_LEVEL_S()
+    {
+        $o = $this->__offset(16);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Specific impulse in vacuum, s.
+    /**
+     * @return double
+     */
+    public function getSPECIFIC_IMPULSE_VACUUM_S()
+    {
+        $o = $this->__offset(18);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Inner diameter of the nozzle at its exit plane, m.
+    /**
+     * @return double
+     */
+    public function getNOZZLE_EXIT_DIAMETER_M()
+    {
+        $o = $this->__offset(20);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Static pressure of the exhaust at the exit plane, Pa.
+    /**
+     * @return double
+     */
+    public function getNOZZLE_EXIT_PRESSURE_PA()
+    {
+        $o = $this->__offset(22);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Static temperature of the exhaust at the exit plane, K.
+    /**
+     * @return double
+     */
+    public function getEXHAUST_EXIT_TEMPERATURE_K()
+    {
+        $o = $this->__offset(24);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Ratio of specific heats of the exhaust during its expansion.
+    /**
+     * @return double
+     */
+    public function getEXHAUST_SPECIFIC_HEAT_RATIO()
+    {
+        $o = $this->__offset(26);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Heat released per kg of propellant once the exhaust has burned completely
+    /// in air, water as vapour, J/kg.
+    /**
+     * @return double
+     */
+    public function getEXHAUST_HEAT_RELEASE_J_PER_KG()
+    {
+        $o = $this->__offset(28);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Oxidizer, such as "LOX", "N2O4" or "AP". For a solid motor, the oxidizer
+    /// of the grain.
+    public function getOXIDIZER()
+    {
+        $o = $this->__offset(30);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Fuel, such as "RP-1", "LH2", "CH4" or "Al/PBAN".
+    public function getFUEL()
+    {
+        $o = $this->__offset(32);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Soot (black carbon) in the exhaust at the exit plane, kg per kg of
+    /// propellant, any turbine exhaust included.
+    /**
+     * @return double
+     */
+    public function getSOOT_MASS_FRACTION()
+    {
+        $o = $this->__offset(34);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Alumina (Al2O3) in the exhaust, kg per kg of propellant.
+    /**
+     * @return double
+     */
+    public function getALUMINA_MASS_FRACTION()
+    {
+        $o = $this->__offset(36);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Water vapour in the exhaust at the exit plane, kg per kg of propellant.
+    /**
+     * @return double
+     */
+    public function getWATER_MASS_FRACTION()
+    {
+        $o = $this->__offset(38);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Water vapour once the exhaust's hydrogen has burned completely in air, kg
+    /// per kg of propellant. It exceeds WATER_MASS_FRACTION by the oxygen taken
+    /// from the air.
+    /**
+     * @return double
+     */
+    public function getWATER_AFTERBURNED_MASS_FRACTION()
+    {
+        $o = $this->__offset(40);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Sources of the figures from COUNT on.
+    /**
+     * @returnVectorOffset
+     */
+    public function getFIGURE_SOURCES($j)
+    {
+        $o = $this->__offset(42);
+        $obj = new ROCFigureSource();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getFIGURE_SOURCESLength()
+    {
+        $o = $this->__offset(42);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startENGINE(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(3);
+        $builder->StartObject(20);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return ENGINE
      */
-    public static function createENGINE(FlatBufferBuilder $builder, $ENGINE_NAME, $TYPE, $THRUST)
+    public static function createENGINE(FlatBufferBuilder $builder, $ENGINE_NAME, $TYPE, $THRUST, $COUNT, $THRUST_SEA_LEVEL_N, $THRUST_VACUUM_N, $SPECIFIC_IMPULSE_SEA_LEVEL_S, $SPECIFIC_IMPULSE_VACUUM_S, $NOZZLE_EXIT_DIAMETER_M, $NOZZLE_EXIT_PRESSURE_PA, $EXHAUST_EXIT_TEMPERATURE_K, $EXHAUST_SPECIFIC_HEAT_RATIO, $EXHAUST_HEAT_RELEASE_J_PER_KG, $OXIDIZER, $FUEL, $SOOT_MASS_FRACTION, $ALUMINA_MASS_FRACTION, $WATER_MASS_FRACTION, $WATER_AFTERBURNED_MASS_FRACTION, $FIGURE_SOURCES)
     {
-        $builder->startObject(3);
+        $builder->startObject(20);
         self::addENGINE_NAME($builder, $ENGINE_NAME);
         self::addTYPE($builder, $TYPE);
         self::addTHRUST($builder, $THRUST);
+        self::addCOUNT($builder, $COUNT);
+        self::addTHRUST_SEA_LEVEL_N($builder, $THRUST_SEA_LEVEL_N);
+        self::addTHRUST_VACUUM_N($builder, $THRUST_VACUUM_N);
+        self::addSPECIFIC_IMPULSE_SEA_LEVEL_S($builder, $SPECIFIC_IMPULSE_SEA_LEVEL_S);
+        self::addSPECIFIC_IMPULSE_VACUUM_S($builder, $SPECIFIC_IMPULSE_VACUUM_S);
+        self::addNOZZLE_EXIT_DIAMETER_M($builder, $NOZZLE_EXIT_DIAMETER_M);
+        self::addNOZZLE_EXIT_PRESSURE_PA($builder, $NOZZLE_EXIT_PRESSURE_PA);
+        self::addEXHAUST_EXIT_TEMPERATURE_K($builder, $EXHAUST_EXIT_TEMPERATURE_K);
+        self::addEXHAUST_SPECIFIC_HEAT_RATIO($builder, $EXHAUST_SPECIFIC_HEAT_RATIO);
+        self::addEXHAUST_HEAT_RELEASE_J_PER_KG($builder, $EXHAUST_HEAT_RELEASE_J_PER_KG);
+        self::addOXIDIZER($builder, $OXIDIZER);
+        self::addFUEL($builder, $FUEL);
+        self::addSOOT_MASS_FRACTION($builder, $SOOT_MASS_FRACTION);
+        self::addALUMINA_MASS_FRACTION($builder, $ALUMINA_MASS_FRACTION);
+        self::addWATER_MASS_FRACTION($builder, $WATER_MASS_FRACTION);
+        self::addWATER_AFTERBURNED_MASS_FRACTION($builder, $WATER_AFTERBURNED_MASS_FRACTION);
+        self::addFIGURE_SOURCES($builder, $FIGURE_SOURCES);
         $o = $builder->endObject();
         return $o;
     }
@@ -119,6 +316,200 @@ class ENGINE extends Table
     public static function addTHRUST(FlatBufferBuilder $builder, $THRUST)
     {
         $builder->addDoubleX(2, $THRUST, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int
+     * @return void
+     */
+    public static function addCOUNT(FlatBufferBuilder $builder, $COUNT)
+    {
+        $builder->addIntX(3, $COUNT, -1);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addTHRUST_SEA_LEVEL_N(FlatBufferBuilder $builder, $THRUST_SEA_LEVEL_N)
+    {
+        $builder->addDoubleX(4, $THRUST_SEA_LEVEL_N, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addTHRUST_VACUUM_N(FlatBufferBuilder $builder, $THRUST_VACUUM_N)
+    {
+        $builder->addDoubleX(5, $THRUST_VACUUM_N, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addSPECIFIC_IMPULSE_SEA_LEVEL_S(FlatBufferBuilder $builder, $SPECIFIC_IMPULSE_SEA_LEVEL_S)
+    {
+        $builder->addDoubleX(6, $SPECIFIC_IMPULSE_SEA_LEVEL_S, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addSPECIFIC_IMPULSE_VACUUM_S(FlatBufferBuilder $builder, $SPECIFIC_IMPULSE_VACUUM_S)
+    {
+        $builder->addDoubleX(7, $SPECIFIC_IMPULSE_VACUUM_S, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addNOZZLE_EXIT_DIAMETER_M(FlatBufferBuilder $builder, $NOZZLE_EXIT_DIAMETER_M)
+    {
+        $builder->addDoubleX(8, $NOZZLE_EXIT_DIAMETER_M, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addNOZZLE_EXIT_PRESSURE_PA(FlatBufferBuilder $builder, $NOZZLE_EXIT_PRESSURE_PA)
+    {
+        $builder->addDoubleX(9, $NOZZLE_EXIT_PRESSURE_PA, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addEXHAUST_EXIT_TEMPERATURE_K(FlatBufferBuilder $builder, $EXHAUST_EXIT_TEMPERATURE_K)
+    {
+        $builder->addDoubleX(10, $EXHAUST_EXIT_TEMPERATURE_K, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addEXHAUST_SPECIFIC_HEAT_RATIO(FlatBufferBuilder $builder, $EXHAUST_SPECIFIC_HEAT_RATIO)
+    {
+        $builder->addDoubleX(11, $EXHAUST_SPECIFIC_HEAT_RATIO, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addEXHAUST_HEAT_RELEASE_J_PER_KG(FlatBufferBuilder $builder, $EXHAUST_HEAT_RELEASE_J_PER_KG)
+    {
+        $builder->addDoubleX(12, $EXHAUST_HEAT_RELEASE_J_PER_KG, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addOXIDIZER(FlatBufferBuilder $builder, $OXIDIZER)
+    {
+        $builder->addOffsetX(13, $OXIDIZER, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addFUEL(FlatBufferBuilder $builder, $FUEL)
+    {
+        $builder->addOffsetX(14, $FUEL, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addSOOT_MASS_FRACTION(FlatBufferBuilder $builder, $SOOT_MASS_FRACTION)
+    {
+        $builder->addDoubleX(15, $SOOT_MASS_FRACTION, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addALUMINA_MASS_FRACTION(FlatBufferBuilder $builder, $ALUMINA_MASS_FRACTION)
+    {
+        $builder->addDoubleX(16, $ALUMINA_MASS_FRACTION, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addWATER_MASS_FRACTION(FlatBufferBuilder $builder, $WATER_MASS_FRACTION)
+    {
+        $builder->addDoubleX(17, $WATER_MASS_FRACTION, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addWATER_AFTERBURNED_MASS_FRACTION(FlatBufferBuilder $builder, $WATER_AFTERBURNED_MASS_FRACTION)
+    {
+        $builder->addDoubleX(18, $WATER_AFTERBURNED_MASS_FRACTION, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addFIGURE_SOURCES(FlatBufferBuilder $builder, $FIGURE_SOURCES)
+    {
+        $builder->addOffsetX(19, $FIGURE_SOURCES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createFIGURE_SOURCESVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startFIGURE_SOURCESVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

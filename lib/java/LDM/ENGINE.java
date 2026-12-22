@@ -41,22 +41,157 @@ public final class ENGINE extends com.google.flatbuffers.Table {
    * Thrust Produced by the Engine (in Newtons)
    */
   public double THRUST() { int o = __offset(8); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * Number of engines like this one that burn together in the stage. -1: not
+   * stated.
+   */
+  public int COUNT() { int o = __offset(10); return o != 0 ? bb.getInt(o + bb_pos) : -1; }
+  /**
+   * Thrust at sea level, N.
+   */
+  public double THRUST_SEA_LEVEL_N() { int o = __offset(12); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Thrust in vacuum, N.
+   */
+  public double THRUST_VACUUM_N() { int o = __offset(14); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Specific impulse at sea level (101325 Pa), s.
+   */
+  public double SPECIFIC_IMPULSE_SEA_LEVEL_S() { int o = __offset(16); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Specific impulse in vacuum, s.
+   */
+  public double SPECIFIC_IMPULSE_VACUUM_S() { int o = __offset(18); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Inner diameter of the nozzle at its exit plane, m.
+   */
+  public double NOZZLE_EXIT_DIAMETER_M() { int o = __offset(20); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Static pressure of the exhaust at the exit plane, Pa.
+   */
+  public double NOZZLE_EXIT_PRESSURE_PA() { int o = __offset(22); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Static temperature of the exhaust at the exit plane, K.
+   */
+  public double EXHAUST_EXIT_TEMPERATURE_K() { int o = __offset(24); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Ratio of specific heats of the exhaust during its expansion.
+   */
+  public double EXHAUST_SPECIFIC_HEAT_RATIO() { int o = __offset(26); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Heat released per kg of propellant once the exhaust has burned completely
+   * in air, water as vapour, J/kg.
+   */
+  public double EXHAUST_HEAT_RELEASE_J_PER_KG() { int o = __offset(28); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Oxidizer, such as "LOX", "N2O4" or "AP". For a solid motor, the oxidizer
+   * of the grain.
+   */
+  public String OXIDIZER() { int o = __offset(30); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer OXIDIZERAsByteBuffer() { return __vector_as_bytebuffer(30, 1); }
+  public ByteBuffer OXIDIZERInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 30, 1); }
+  /**
+   * Fuel, such as "RP-1", "LH2", "CH4" or "Al/PBAN".
+   */
+  public String FUEL() { int o = __offset(32); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer FUELAsByteBuffer() { return __vector_as_bytebuffer(32, 1); }
+  public ByteBuffer FUELInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 32, 1); }
+  /**
+   * Soot (black carbon) in the exhaust at the exit plane, kg per kg of
+   * propellant, any turbine exhaust included.
+   */
+  public double SOOT_MASS_FRACTION() { int o = __offset(34); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Alumina (Al2O3) in the exhaust, kg per kg of propellant.
+   */
+  public double ALUMINA_MASS_FRACTION() { int o = __offset(36); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Water vapour in the exhaust at the exit plane, kg per kg of propellant.
+   */
+  public double WATER_MASS_FRACTION() { int o = __offset(38); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Water vapour once the exhaust's hydrogen has burned completely in air, kg
+   * per kg of propellant. It exceeds WATER_MASS_FRACTION by the oxygen taken
+   * from the air.
+   */
+  public double WATER_AFTERBURNED_MASS_FRACTION() { int o = __offset(40); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Sources of the figures from COUNT on.
+   */
+  public ROCFigureSource FIGURE_SOURCES(int j) { return FIGURE_SOURCES(new ROCFigureSource(), j); }
+  public ROCFigureSource FIGURE_SOURCES(ROCFigureSource obj, int j) { int o = __offset(42); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int FIGURE_SOURCESLength() { int o = __offset(42); return o != 0 ? __vector_len(o) : 0; }
+  public ROCFigureSource.Vector figureSourcesVector() { return figureSourcesVector(new ROCFigureSource.Vector()); }
+  public ROCFigureSource.Vector figureSourcesVector(ROCFigureSource.Vector obj) { int o = __offset(42); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createENGINE(FlatBufferBuilder builder,
       int ENGINE_NAMEOffset,
       byte TYPE,
-      double THRUST) {
-    builder.startTable(3);
+      double THRUST,
+      int COUNT,
+      double THRUST_SEA_LEVEL_N,
+      double THRUST_VACUUM_N,
+      double SPECIFIC_IMPULSE_SEA_LEVEL_S,
+      double SPECIFIC_IMPULSE_VACUUM_S,
+      double NOZZLE_EXIT_DIAMETER_M,
+      double NOZZLE_EXIT_PRESSURE_PA,
+      double EXHAUST_EXIT_TEMPERATURE_K,
+      double EXHAUST_SPECIFIC_HEAT_RATIO,
+      double EXHAUST_HEAT_RELEASE_J_PER_KG,
+      int OXIDIZEROffset,
+      int FUELOffset,
+      double SOOT_MASS_FRACTION,
+      double ALUMINA_MASS_FRACTION,
+      double WATER_MASS_FRACTION,
+      double WATER_AFTERBURNED_MASS_FRACTION,
+      int FIGURE_SOURCESOffset) {
+    builder.startTable(20);
+    ENGINE.addWaterAfterburnedMassFraction(builder, WATER_AFTERBURNED_MASS_FRACTION);
+    ENGINE.addWaterMassFraction(builder, WATER_MASS_FRACTION);
+    ENGINE.addAluminaMassFraction(builder, ALUMINA_MASS_FRACTION);
+    ENGINE.addSootMassFraction(builder, SOOT_MASS_FRACTION);
+    ENGINE.addExhaustHeatReleaseJPerKg(builder, EXHAUST_HEAT_RELEASE_J_PER_KG);
+    ENGINE.addExhaustSpecificHeatRatio(builder, EXHAUST_SPECIFIC_HEAT_RATIO);
+    ENGINE.addExhaustExitTemperatureK(builder, EXHAUST_EXIT_TEMPERATURE_K);
+    ENGINE.addNozzleExitPressurePa(builder, NOZZLE_EXIT_PRESSURE_PA);
+    ENGINE.addNozzleExitDiameterM(builder, NOZZLE_EXIT_DIAMETER_M);
+    ENGINE.addSpecificImpulseVacuumS(builder, SPECIFIC_IMPULSE_VACUUM_S);
+    ENGINE.addSpecificImpulseSeaLevelS(builder, SPECIFIC_IMPULSE_SEA_LEVEL_S);
+    ENGINE.addThrustVacuumN(builder, THRUST_VACUUM_N);
+    ENGINE.addThrustSeaLevelN(builder, THRUST_SEA_LEVEL_N);
     ENGINE.addThrust(builder, THRUST);
+    ENGINE.addFigureSources(builder, FIGURE_SOURCESOffset);
+    ENGINE.addFuel(builder, FUELOffset);
+    ENGINE.addOxidizer(builder, OXIDIZEROffset);
+    ENGINE.addCount(builder, COUNT);
     ENGINE.addEngineName(builder, ENGINE_NAMEOffset);
     ENGINE.addType(builder, TYPE);
     return ENGINE.endENGINE(builder);
   }
 
-  public static void startENGINE(FlatBufferBuilder builder) { builder.startTable(3); }
+  public static void startENGINE(FlatBufferBuilder builder) { builder.startTable(20); }
   public static void addEngineName(FlatBufferBuilder builder, int ENGINE_NAMEOffset) { builder.addOffset(0, ENGINE_NAMEOffset, 0); }
   public static void addType(FlatBufferBuilder builder, byte TYPE) { builder.addByte(1, TYPE, 0); }
   public static void addThrust(FlatBufferBuilder builder, double THRUST) { builder.addDouble(2, THRUST, 0.0); }
+  public static void addCount(FlatBufferBuilder builder, int COUNT) { builder.addInt(3, COUNT, -1); }
+  public static void addThrustSeaLevelN(FlatBufferBuilder builder, double THRUST_SEA_LEVEL_N) { builder.addDouble(4, THRUST_SEA_LEVEL_N, Double.NaN); }
+  public static void addThrustVacuumN(FlatBufferBuilder builder, double THRUST_VACUUM_N) { builder.addDouble(5, THRUST_VACUUM_N, Double.NaN); }
+  public static void addSpecificImpulseSeaLevelS(FlatBufferBuilder builder, double SPECIFIC_IMPULSE_SEA_LEVEL_S) { builder.addDouble(6, SPECIFIC_IMPULSE_SEA_LEVEL_S, Double.NaN); }
+  public static void addSpecificImpulseVacuumS(FlatBufferBuilder builder, double SPECIFIC_IMPULSE_VACUUM_S) { builder.addDouble(7, SPECIFIC_IMPULSE_VACUUM_S, Double.NaN); }
+  public static void addNozzleExitDiameterM(FlatBufferBuilder builder, double NOZZLE_EXIT_DIAMETER_M) { builder.addDouble(8, NOZZLE_EXIT_DIAMETER_M, Double.NaN); }
+  public static void addNozzleExitPressurePa(FlatBufferBuilder builder, double NOZZLE_EXIT_PRESSURE_PA) { builder.addDouble(9, NOZZLE_EXIT_PRESSURE_PA, Double.NaN); }
+  public static void addExhaustExitTemperatureK(FlatBufferBuilder builder, double EXHAUST_EXIT_TEMPERATURE_K) { builder.addDouble(10, EXHAUST_EXIT_TEMPERATURE_K, Double.NaN); }
+  public static void addExhaustSpecificHeatRatio(FlatBufferBuilder builder, double EXHAUST_SPECIFIC_HEAT_RATIO) { builder.addDouble(11, EXHAUST_SPECIFIC_HEAT_RATIO, Double.NaN); }
+  public static void addExhaustHeatReleaseJPerKg(FlatBufferBuilder builder, double EXHAUST_HEAT_RELEASE_J_PER_KG) { builder.addDouble(12, EXHAUST_HEAT_RELEASE_J_PER_KG, Double.NaN); }
+  public static void addOxidizer(FlatBufferBuilder builder, int OXIDIZEROffset) { builder.addOffset(13, OXIDIZEROffset, 0); }
+  public static void addFuel(FlatBufferBuilder builder, int FUELOffset) { builder.addOffset(14, FUELOffset, 0); }
+  public static void addSootMassFraction(FlatBufferBuilder builder, double SOOT_MASS_FRACTION) { builder.addDouble(15, SOOT_MASS_FRACTION, Double.NaN); }
+  public static void addAluminaMassFraction(FlatBufferBuilder builder, double ALUMINA_MASS_FRACTION) { builder.addDouble(16, ALUMINA_MASS_FRACTION, Double.NaN); }
+  public static void addWaterMassFraction(FlatBufferBuilder builder, double WATER_MASS_FRACTION) { builder.addDouble(17, WATER_MASS_FRACTION, Double.NaN); }
+  public static void addWaterAfterburnedMassFraction(FlatBufferBuilder builder, double WATER_AFTERBURNED_MASS_FRACTION) { builder.addDouble(18, WATER_AFTERBURNED_MASS_FRACTION, Double.NaN); }
+  public static void addFigureSources(FlatBufferBuilder builder, int FIGURE_SOURCESOffset) { builder.addOffset(19, FIGURE_SOURCESOffset, 0); }
+  public static int createFigureSourcesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startFigureSourcesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endENGINE(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

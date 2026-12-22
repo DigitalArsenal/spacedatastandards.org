@@ -352,6 +352,7 @@ use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
+use crate::main_generated::*;
 extern crate alloc;
 pub mod flatbuffers_encryption {
 //! Field-encryption format 3: encrypts or decrypts, in place, every
@@ -8856,11 +8857,11 @@ impl RecordTypeT {
 pub const ENUM_MIN_RECORD_TYPE_EXTENDED: u16 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_RECORD_TYPE_EXTENDED: u16 = 352;
+pub const ENUM_MAX_RECORD_TYPE_EXTENDED: u16 = 353;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 98] = [
+pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 99] = [
     RecordTypeExtended::NONE,
     RecordTypeExtended::ABA,
     RecordTypeExtended::CVR,
@@ -8959,6 +8960,7 @@ pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 98] = [
     RecordTypeExtended::WRS,
     RecordTypeExtended::OGR,
     RecordTypeExtended::OXC,
+    RecordTypeExtended::PFT,
 ];
 
 /// WIDE RECORD TYPES -- APPEND ONLY, FOREVER.
@@ -9074,9 +9076,10 @@ impl RecordTypeExtended {
     pub const WRS: Self = Self(350);
     pub const OGR: Self = Self(351);
     pub const OXC: Self = Self(352);
+    pub const PFT: Self = Self(353);
 
     pub const ENUM_MIN: u16 = 0;
-    pub const ENUM_MAX: u16 = 352;
+    pub const ENUM_MAX: u16 = 353;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::NONE,
         Self::ABA,
@@ -9176,6 +9179,7 @@ impl RecordTypeExtended {
         Self::WRS,
         Self::OGR,
         Self::OXC,
+        Self::PFT,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -9279,6 +9283,7 @@ impl RecordTypeExtended {
             Self::WRS => Some("WRS"),
             Self::OGR => Some("OGR"),
             Self::OXC => Some("OXC"),
+            Self::PFT => Some("PFT"),
             _ => None,
         }
     }

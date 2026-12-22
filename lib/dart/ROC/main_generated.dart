@@ -49,6 +49,50 @@ class _ENGINE_TYPEReader extends fb.Reader<ENGINE_TYPE> {
       ENGINE_TYPE.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  Where a stated figure comes from.
+///  ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+enum rocFigureBasis {
+  UNSPECIFIED(0),
+  PUBLISHED(1),
+  MEASURED(2),
+  MODELED(3),
+  DERIVED(4),
+  ASSUMED(5);
+
+  final int value;
+  const rocFigureBasis(this.value);
+
+  factory rocFigureBasis.fromValue(int value) {
+    switch (value) {
+      case 0: return rocFigureBasis.UNSPECIFIED;
+      case 1: return rocFigureBasis.PUBLISHED;
+      case 2: return rocFigureBasis.MEASURED;
+      case 3: return rocFigureBasis.MODELED;
+      case 4: return rocFigureBasis.DERIVED;
+      case 5: return rocFigureBasis.ASSUMED;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static rocFigureBasis? _createOrNull(int? value) =>
+      value == null ? null : rocFigureBasis.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 5;
+  static const fb.Reader<rocFigureBasis> reader = _rocFigureBasisReader();
+}
+
+class _rocFigureBasisReader extends fb.Reader<rocFigureBasis> {
+  const _rocFigureBasisReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  rocFigureBasis read(fb.BufferContext bc, int offset) =>
+      rocFigureBasis.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  Rocket Configuration
 class ROC {
   ROC._(this._bc, this._bcOffset);
@@ -172,6 +216,130 @@ class ROCObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  The source of one or more figures of the table that carries this entry.
+///  A figure without an entry has no source, and a reader that needs a
+///  sourced figure refuses it.
+class ROCFigureSource {
+  ROCFigureSource._(this._bc, this._bcOffset);
+  factory ROCFigureSource(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<ROCFigureSource> reader = _ROCFigureSourceReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  IDL names of the fields this source supports, such as
+  ///  SPECIFIC_IMPULSE_VACUUM_S.
+  List<String>? get FIELDS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 4);
+  ///  How the figures were obtained.
+  rocFigureBasis get BASIS => rocFigureBasis.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 6, 0));
+  ///  Title, publisher and date of the document, with its page or table.
+  String? get CITATION => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  ///  Where the document is served.
+  String? get URL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
+  ///  Conversion, derivation or caveat.
+  String? get NOTES => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+
+  @override
+  String toString() {
+    return 'ROCFigureSource{FIELDS: ${FIELDS}, BASIS: ${BASIS}, CITATION: ${CITATION}, URL: ${URL}, NOTES: ${NOTES}}';
+  }
+}
+
+class _ROCFigureSourceReader extends fb.TableReader<ROCFigureSource> {
+  const _ROCFigureSourceReader();
+
+  @override
+  ROCFigureSource createObject(fb.BufferContext bc, int offset) =>
+    ROCFigureSource._(bc, offset);
+}
+
+class ROCFigureSourceBuilder {
+  ROCFigureSourceBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(5);
+  }
+
+  int addFieldsOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addBasis(rocFigureBasis? BASIS) {
+    fbBuilder.addInt8(1, BASIS?.value);
+    return fbBuilder.offset;
+  }
+  int addCitationOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addUrlOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addNotesOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class ROCFigureSourceObjectBuilder extends fb.ObjectBuilder {
+  final List<String>? _FIELDS;
+  final rocFigureBasis? _BASIS;
+  final String? _CITATION;
+  final String? _URL;
+  final String? _NOTES;
+
+  ROCFigureSourceObjectBuilder({
+    List<String>? FIELDS,
+    rocFigureBasis? BASIS,
+    String? CITATION,
+    String? URL,
+    String? NOTES,
+  })
+      : _FIELDS = FIELDS,
+        _BASIS = BASIS,
+        _CITATION = CITATION,
+        _URL = URL,
+        _NOTES = NOTES;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? FIELDSOffset = _FIELDS == null ? null
+        : fbBuilder.writeList(_FIELDS!.map(fbBuilder.writeString).toList());
+    final int? CITATIONOffset = _CITATION == null ? null
+        : fbBuilder.writeString(_CITATION!);
+    final int? URLOffset = _URL == null ? null
+        : fbBuilder.writeString(_URL!);
+    final int? NOTESOffset = _NOTES == null ? null
+        : fbBuilder.writeString(_NOTES!);
+    fbBuilder.startTable(5);
+    fbBuilder.addOffset(0, FIELDSOffset);
+    fbBuilder.addInt8(1, _BASIS?.value);
+    fbBuilder.addOffset(2, CITATIONOffset);
+    fbBuilder.addOffset(3, URLOffset);
+    fbBuilder.addOffset(4, NOTESOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Stage Details
 class STAGE {
   STAGE._(this._bc, this._bcOffset);
@@ -198,10 +366,19 @@ class STAGE {
   ///  Duration of the Burn (in Seconds)
   double get BURN_DURATION => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, 0.0);
   double get burnDuration => BURN_DURATION;
+  ///  Usable propellant at ignition, kg. NaN: not stated.
+  double get PROPELLANT_MASS_KG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get propellantMassKg => PROPELLANT_MASS_KG;
+  ///  Mass without usable propellant, kg. NaN: not stated.
+  double get DRY_MASS_KG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+  double get dryMassKg => DRY_MASS_KG;
+  ///  Sources of PROPELLANT_MASS_KG and DRY_MASS_KG.
+  List<ROCFigureSource>? get FIGURE_SOURCES => const fb.ListReader<ROCFigureSource>(ROCFigureSource.reader).vTableGetNullable(_bc, _bcOffset, 18);
+  List<ROCFigureSource>? get figureSources => FIGURE_SOURCES;
 
   @override
   String toString() {
-    return 'STAGE{stageNumber: ${stageNumber}, ENGINES: ${ENGINES}, fuelType: ${fuelType}, THRUST: ${THRUST}, burnDuration: ${burnDuration}}';
+    return 'STAGE{stageNumber: ${stageNumber}, ENGINES: ${ENGINES}, fuelType: ${fuelType}, THRUST: ${THRUST}, burnDuration: ${burnDuration}, propellantMassKg: ${propellantMassKg}, dryMassKg: ${dryMassKg}, figureSources: ${figureSources}}';
   }
 }
 
@@ -219,7 +396,7 @@ class STAGEBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(5);
+    fbBuilder.startTable(8);
   }
 
   int addStageNumber(int? STAGE_NUMBER) {
@@ -242,6 +419,18 @@ class STAGEBuilder {
     fbBuilder.addFloat64(4, BURN_DURATION);
     return fbBuilder.offset;
   }
+  int addPropellantMassKg(double? PROPELLANT_MASS_KG) {
+    fbBuilder.addFloat64(5, PROPELLANT_MASS_KG);
+    return fbBuilder.offset;
+  }
+  int addDryMassKg(double? DRY_MASS_KG) {
+    fbBuilder.addFloat64(6, DRY_MASS_KG);
+    return fbBuilder.offset;
+  }
+  int addFigureSourcesOffset(int? offset) {
+    fbBuilder.addOffset(7, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -254,6 +443,9 @@ class STAGEObjectBuilder extends fb.ObjectBuilder {
   final String? _FUEL_TYPE;
   final double? _THRUST;
   final double? _BURN_DURATION;
+  final double? _PROPELLANT_MASS_KG;
+  final double? _DRY_MASS_KG;
+  final List<ROCFigureSourceObjectBuilder>? _FIGURE_SOURCES;
 
   STAGEObjectBuilder({
     int? STAGE_NUMBER,
@@ -264,12 +456,21 @@ class STAGEObjectBuilder extends fb.ObjectBuilder {
     double? THRUST,
     double? BURN_DURATION,
     double? burnDuration,
+    double? PROPELLANT_MASS_KG,
+    double? propellantMassKg,
+    double? DRY_MASS_KG,
+    double? dryMassKg,
+    List<ROCFigureSourceObjectBuilder>? FIGURE_SOURCES,
+    List<ROCFigureSourceObjectBuilder>? figureSources,
   })
       : _STAGE_NUMBER = stageNumber ?? STAGE_NUMBER,
         _ENGINES = ENGINES,
         _FUEL_TYPE = fuelType ?? FUEL_TYPE,
         _THRUST = THRUST,
-        _BURN_DURATION = burnDuration ?? BURN_DURATION;
+        _BURN_DURATION = burnDuration ?? BURN_DURATION,
+        _PROPELLANT_MASS_KG = propellantMassKg ?? PROPELLANT_MASS_KG,
+        _DRY_MASS_KG = dryMassKg ?? DRY_MASS_KG,
+        _FIGURE_SOURCES = figureSources ?? FIGURE_SOURCES;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -278,12 +479,17 @@ class STAGEObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_ENGINES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? FUEL_TYPEOffset = _FUEL_TYPE == null ? null
         : fbBuilder.writeString(_FUEL_TYPE!);
-    fbBuilder.startTable(5);
+    final int? FIGURE_SOURCESOffset = _FIGURE_SOURCES == null ? null
+        : fbBuilder.writeList(_FIGURE_SOURCES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(8);
     fbBuilder.addInt32(0, _STAGE_NUMBER);
     fbBuilder.addOffset(1, ENGINESOffset);
     fbBuilder.addOffset(2, FUEL_TYPEOffset);
     fbBuilder.addFloat64(3, _THRUST);
     fbBuilder.addFloat64(4, _BURN_DURATION);
+    fbBuilder.addFloat64(5, _PROPELLANT_MASS_KG);
+    fbBuilder.addFloat64(6, _DRY_MASS_KG);
+    fbBuilder.addOffset(7, FIGURE_SOURCESOffset);
     return fbBuilder.endTable();
   }
 
@@ -414,10 +620,64 @@ class ENGINE {
   ENGINE_TYPE get TYPE => ENGINE_TYPE.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 6, 0));
   ///  Thrust Produced by the Engine (in Newtons)
   double get THRUST => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, 0.0);
+  ///  Number of engines like this one that burn together in the stage. -1: not
+  ///  stated.
+  int get COUNT => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 10, -1);
+  ///  Thrust at sea level, N.
+  double get THRUST_SEA_LEVEL_N => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get thrustSeaLevelN => THRUST_SEA_LEVEL_N;
+  ///  Thrust in vacuum, N.
+  double get THRUST_VACUUM_N => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get thrustVacuumN => THRUST_VACUUM_N;
+  ///  Specific impulse at sea level (101325 Pa), s.
+  double get SPECIFIC_IMPULSE_SEA_LEVEL_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+  double get specificImpulseSeaLevelS => SPECIFIC_IMPULSE_SEA_LEVEL_S;
+  ///  Specific impulse in vacuum, s.
+  double get SPECIFIC_IMPULSE_VACUUM_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get specificImpulseVacuumS => SPECIFIC_IMPULSE_VACUUM_S;
+  ///  Inner diameter of the nozzle at its exit plane, m.
+  double get NOZZLE_EXIT_DIAMETER_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
+  double get nozzleExitDiameterM => NOZZLE_EXIT_DIAMETER_M;
+  ///  Static pressure of the exhaust at the exit plane, Pa.
+  double get NOZZLE_EXIT_PRESSURE_PA => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 22, double.nan);
+  double get nozzleExitPressurePa => NOZZLE_EXIT_PRESSURE_PA;
+  ///  Static temperature of the exhaust at the exit plane, K.
+  double get EXHAUST_EXIT_TEMPERATURE_K => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 24, double.nan);
+  double get exhaustExitTemperatureK => EXHAUST_EXIT_TEMPERATURE_K;
+  ///  Ratio of specific heats of the exhaust during its expansion.
+  double get EXHAUST_SPECIFIC_HEAT_RATIO => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 26, double.nan);
+  double get exhaustSpecificHeatRatio => EXHAUST_SPECIFIC_HEAT_RATIO;
+  ///  Heat released per kg of propellant once the exhaust has burned completely
+  ///  in air, water as vapour, J/kg.
+  double get EXHAUST_HEAT_RELEASE_J_PER_KG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 28, double.nan);
+  double get exhaustHeatReleaseJPerKg => EXHAUST_HEAT_RELEASE_J_PER_KG;
+  ///  Oxidizer, such as "LOX", "N2O4" or "AP". For a solid motor, the oxidizer
+  ///  of the grain.
+  String? get OXIDIZER => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 30);
+  ///  Fuel, such as "RP-1", "LH2", "CH4" or "Al/PBAN".
+  String? get FUEL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 32);
+  ///  Soot (black carbon) in the exhaust at the exit plane, kg per kg of
+  ///  propellant, any turbine exhaust included.
+  double get SOOT_MASS_FRACTION => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 34, double.nan);
+  double get sootMassFraction => SOOT_MASS_FRACTION;
+  ///  Alumina (Al2O3) in the exhaust, kg per kg of propellant.
+  double get ALUMINA_MASS_FRACTION => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 36, double.nan);
+  double get aluminaMassFraction => ALUMINA_MASS_FRACTION;
+  ///  Water vapour in the exhaust at the exit plane, kg per kg of propellant.
+  double get WATER_MASS_FRACTION => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 38, double.nan);
+  double get waterMassFraction => WATER_MASS_FRACTION;
+  ///  Water vapour once the exhaust's hydrogen has burned completely in air, kg
+  ///  per kg of propellant. It exceeds WATER_MASS_FRACTION by the oxygen taken
+  ///  from the air.
+  double get WATER_AFTERBURNED_MASS_FRACTION => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 40, double.nan);
+  double get waterAfterburnedMassFraction => WATER_AFTERBURNED_MASS_FRACTION;
+  ///  Sources of the figures from COUNT on.
+  List<ROCFigureSource>? get FIGURE_SOURCES => const fb.ListReader<ROCFigureSource>(ROCFigureSource.reader).vTableGetNullable(_bc, _bcOffset, 42);
+  List<ROCFigureSource>? get figureSources => FIGURE_SOURCES;
 
   @override
   String toString() {
-    return 'ENGINE{engineName: ${engineName}, TYPE: ${TYPE}, THRUST: ${THRUST}}';
+    return 'ENGINE{engineName: ${engineName}, TYPE: ${TYPE}, THRUST: ${THRUST}, COUNT: ${COUNT}, thrustSeaLevelN: ${thrustSeaLevelN}, thrustVacuumN: ${thrustVacuumN}, specificImpulseSeaLevelS: ${specificImpulseSeaLevelS}, specificImpulseVacuumS: ${specificImpulseVacuumS}, nozzleExitDiameterM: ${nozzleExitDiameterM}, nozzleExitPressurePa: ${nozzleExitPressurePa}, exhaustExitTemperatureK: ${exhaustExitTemperatureK}, exhaustSpecificHeatRatio: ${exhaustSpecificHeatRatio}, exhaustHeatReleaseJPerKg: ${exhaustHeatReleaseJPerKg}, OXIDIZER: ${OXIDIZER}, FUEL: ${FUEL}, sootMassFraction: ${sootMassFraction}, aluminaMassFraction: ${aluminaMassFraction}, waterMassFraction: ${waterMassFraction}, waterAfterburnedMassFraction: ${waterAfterburnedMassFraction}, figureSources: ${figureSources}}';
   }
 }
 
@@ -435,7 +695,7 @@ class ENGINEBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(3);
+    fbBuilder.startTable(20);
   }
 
   int addEngineNameOffset(int? offset) {
@@ -450,6 +710,74 @@ class ENGINEBuilder {
     fbBuilder.addFloat64(2, THRUST);
     return fbBuilder.offset;
   }
+  int addCount(int? COUNT) {
+    fbBuilder.addInt32(3, COUNT);
+    return fbBuilder.offset;
+  }
+  int addThrustSeaLevelN(double? THRUST_SEA_LEVEL_N) {
+    fbBuilder.addFloat64(4, THRUST_SEA_LEVEL_N);
+    return fbBuilder.offset;
+  }
+  int addThrustVacuumN(double? THRUST_VACUUM_N) {
+    fbBuilder.addFloat64(5, THRUST_VACUUM_N);
+    return fbBuilder.offset;
+  }
+  int addSpecificImpulseSeaLevelS(double? SPECIFIC_IMPULSE_SEA_LEVEL_S) {
+    fbBuilder.addFloat64(6, SPECIFIC_IMPULSE_SEA_LEVEL_S);
+    return fbBuilder.offset;
+  }
+  int addSpecificImpulseVacuumS(double? SPECIFIC_IMPULSE_VACUUM_S) {
+    fbBuilder.addFloat64(7, SPECIFIC_IMPULSE_VACUUM_S);
+    return fbBuilder.offset;
+  }
+  int addNozzleExitDiameterM(double? NOZZLE_EXIT_DIAMETER_M) {
+    fbBuilder.addFloat64(8, NOZZLE_EXIT_DIAMETER_M);
+    return fbBuilder.offset;
+  }
+  int addNozzleExitPressurePa(double? NOZZLE_EXIT_PRESSURE_PA) {
+    fbBuilder.addFloat64(9, NOZZLE_EXIT_PRESSURE_PA);
+    return fbBuilder.offset;
+  }
+  int addExhaustExitTemperatureK(double? EXHAUST_EXIT_TEMPERATURE_K) {
+    fbBuilder.addFloat64(10, EXHAUST_EXIT_TEMPERATURE_K);
+    return fbBuilder.offset;
+  }
+  int addExhaustSpecificHeatRatio(double? EXHAUST_SPECIFIC_HEAT_RATIO) {
+    fbBuilder.addFloat64(11, EXHAUST_SPECIFIC_HEAT_RATIO);
+    return fbBuilder.offset;
+  }
+  int addExhaustHeatReleaseJPerKg(double? EXHAUST_HEAT_RELEASE_J_PER_KG) {
+    fbBuilder.addFloat64(12, EXHAUST_HEAT_RELEASE_J_PER_KG);
+    return fbBuilder.offset;
+  }
+  int addOxidizerOffset(int? offset) {
+    fbBuilder.addOffset(13, offset);
+    return fbBuilder.offset;
+  }
+  int addFuelOffset(int? offset) {
+    fbBuilder.addOffset(14, offset);
+    return fbBuilder.offset;
+  }
+  int addSootMassFraction(double? SOOT_MASS_FRACTION) {
+    fbBuilder.addFloat64(15, SOOT_MASS_FRACTION);
+    return fbBuilder.offset;
+  }
+  int addAluminaMassFraction(double? ALUMINA_MASS_FRACTION) {
+    fbBuilder.addFloat64(16, ALUMINA_MASS_FRACTION);
+    return fbBuilder.offset;
+  }
+  int addWaterMassFraction(double? WATER_MASS_FRACTION) {
+    fbBuilder.addFloat64(17, WATER_MASS_FRACTION);
+    return fbBuilder.offset;
+  }
+  int addWaterAfterburnedMassFraction(double? WATER_AFTERBURNED_MASS_FRACTION) {
+    fbBuilder.addFloat64(18, WATER_AFTERBURNED_MASS_FRACTION);
+    return fbBuilder.offset;
+  }
+  int addFigureSourcesOffset(int? offset) {
+    fbBuilder.addOffset(19, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -460,26 +788,114 @@ class ENGINEObjectBuilder extends fb.ObjectBuilder {
   final String? _ENGINE_NAME;
   final ENGINE_TYPE? _TYPE;
   final double? _THRUST;
+  final int? _COUNT;
+  final double? _THRUST_SEA_LEVEL_N;
+  final double? _THRUST_VACUUM_N;
+  final double? _SPECIFIC_IMPULSE_SEA_LEVEL_S;
+  final double? _SPECIFIC_IMPULSE_VACUUM_S;
+  final double? _NOZZLE_EXIT_DIAMETER_M;
+  final double? _NOZZLE_EXIT_PRESSURE_PA;
+  final double? _EXHAUST_EXIT_TEMPERATURE_K;
+  final double? _EXHAUST_SPECIFIC_HEAT_RATIO;
+  final double? _EXHAUST_HEAT_RELEASE_J_PER_KG;
+  final String? _OXIDIZER;
+  final String? _FUEL;
+  final double? _SOOT_MASS_FRACTION;
+  final double? _ALUMINA_MASS_FRACTION;
+  final double? _WATER_MASS_FRACTION;
+  final double? _WATER_AFTERBURNED_MASS_FRACTION;
+  final List<ROCFigureSourceObjectBuilder>? _FIGURE_SOURCES;
 
   ENGINEObjectBuilder({
     String? ENGINE_NAME,
     String? engineName,
     ENGINE_TYPE? TYPE,
     double? THRUST,
+    int? COUNT,
+    double? THRUST_SEA_LEVEL_N,
+    double? thrustSeaLevelN,
+    double? THRUST_VACUUM_N,
+    double? thrustVacuumN,
+    double? SPECIFIC_IMPULSE_SEA_LEVEL_S,
+    double? specificImpulseSeaLevelS,
+    double? SPECIFIC_IMPULSE_VACUUM_S,
+    double? specificImpulseVacuumS,
+    double? NOZZLE_EXIT_DIAMETER_M,
+    double? nozzleExitDiameterM,
+    double? NOZZLE_EXIT_PRESSURE_PA,
+    double? nozzleExitPressurePa,
+    double? EXHAUST_EXIT_TEMPERATURE_K,
+    double? exhaustExitTemperatureK,
+    double? EXHAUST_SPECIFIC_HEAT_RATIO,
+    double? exhaustSpecificHeatRatio,
+    double? EXHAUST_HEAT_RELEASE_J_PER_KG,
+    double? exhaustHeatReleaseJPerKg,
+    String? OXIDIZER,
+    String? FUEL,
+    double? SOOT_MASS_FRACTION,
+    double? sootMassFraction,
+    double? ALUMINA_MASS_FRACTION,
+    double? aluminaMassFraction,
+    double? WATER_MASS_FRACTION,
+    double? waterMassFraction,
+    double? WATER_AFTERBURNED_MASS_FRACTION,
+    double? waterAfterburnedMassFraction,
+    List<ROCFigureSourceObjectBuilder>? FIGURE_SOURCES,
+    List<ROCFigureSourceObjectBuilder>? figureSources,
   })
       : _ENGINE_NAME = engineName ?? ENGINE_NAME,
         _TYPE = TYPE,
-        _THRUST = THRUST;
+        _THRUST = THRUST,
+        _COUNT = COUNT,
+        _THRUST_SEA_LEVEL_N = thrustSeaLevelN ?? THRUST_SEA_LEVEL_N,
+        _THRUST_VACUUM_N = thrustVacuumN ?? THRUST_VACUUM_N,
+        _SPECIFIC_IMPULSE_SEA_LEVEL_S = specificImpulseSeaLevelS ?? SPECIFIC_IMPULSE_SEA_LEVEL_S,
+        _SPECIFIC_IMPULSE_VACUUM_S = specificImpulseVacuumS ?? SPECIFIC_IMPULSE_VACUUM_S,
+        _NOZZLE_EXIT_DIAMETER_M = nozzleExitDiameterM ?? NOZZLE_EXIT_DIAMETER_M,
+        _NOZZLE_EXIT_PRESSURE_PA = nozzleExitPressurePa ?? NOZZLE_EXIT_PRESSURE_PA,
+        _EXHAUST_EXIT_TEMPERATURE_K = exhaustExitTemperatureK ?? EXHAUST_EXIT_TEMPERATURE_K,
+        _EXHAUST_SPECIFIC_HEAT_RATIO = exhaustSpecificHeatRatio ?? EXHAUST_SPECIFIC_HEAT_RATIO,
+        _EXHAUST_HEAT_RELEASE_J_PER_KG = exhaustHeatReleaseJPerKg ?? EXHAUST_HEAT_RELEASE_J_PER_KG,
+        _OXIDIZER = OXIDIZER,
+        _FUEL = FUEL,
+        _SOOT_MASS_FRACTION = sootMassFraction ?? SOOT_MASS_FRACTION,
+        _ALUMINA_MASS_FRACTION = aluminaMassFraction ?? ALUMINA_MASS_FRACTION,
+        _WATER_MASS_FRACTION = waterMassFraction ?? WATER_MASS_FRACTION,
+        _WATER_AFTERBURNED_MASS_FRACTION = waterAfterburnedMassFraction ?? WATER_AFTERBURNED_MASS_FRACTION,
+        _FIGURE_SOURCES = figureSources ?? FIGURE_SOURCES;
 
   /// Finish building, and store into the [fbBuilder].
   @override
   int finish(fb.Builder fbBuilder) {
     final int? ENGINE_NAMEOffset = _ENGINE_NAME == null ? null
         : fbBuilder.writeString(_ENGINE_NAME!);
-    fbBuilder.startTable(3);
+    final int? OXIDIZEROffset = _OXIDIZER == null ? null
+        : fbBuilder.writeString(_OXIDIZER!);
+    final int? FUELOffset = _FUEL == null ? null
+        : fbBuilder.writeString(_FUEL!);
+    final int? FIGURE_SOURCESOffset = _FIGURE_SOURCES == null ? null
+        : fbBuilder.writeList(_FIGURE_SOURCES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(20);
     fbBuilder.addOffset(0, ENGINE_NAMEOffset);
     fbBuilder.addInt8(1, _TYPE?.value);
     fbBuilder.addFloat64(2, _THRUST);
+    fbBuilder.addInt32(3, _COUNT);
+    fbBuilder.addFloat64(4, _THRUST_SEA_LEVEL_N);
+    fbBuilder.addFloat64(5, _THRUST_VACUUM_N);
+    fbBuilder.addFloat64(6, _SPECIFIC_IMPULSE_SEA_LEVEL_S);
+    fbBuilder.addFloat64(7, _SPECIFIC_IMPULSE_VACUUM_S);
+    fbBuilder.addFloat64(8, _NOZZLE_EXIT_DIAMETER_M);
+    fbBuilder.addFloat64(9, _NOZZLE_EXIT_PRESSURE_PA);
+    fbBuilder.addFloat64(10, _EXHAUST_EXIT_TEMPERATURE_K);
+    fbBuilder.addFloat64(11, _EXHAUST_SPECIFIC_HEAT_RATIO);
+    fbBuilder.addFloat64(12, _EXHAUST_HEAT_RELEASE_J_PER_KG);
+    fbBuilder.addOffset(13, OXIDIZEROffset);
+    fbBuilder.addOffset(14, FUELOffset);
+    fbBuilder.addFloat64(15, _SOOT_MASS_FRACTION);
+    fbBuilder.addFloat64(16, _ALUMINA_MASS_FRACTION);
+    fbBuilder.addFloat64(17, _WATER_MASS_FRACTION);
+    fbBuilder.addFloat64(18, _WATER_AFTERBURNED_MASS_FRACTION);
+    fbBuilder.addOffset(19, FIGURE_SOURCESOffset);
     return fbBuilder.endTable();
   }
 

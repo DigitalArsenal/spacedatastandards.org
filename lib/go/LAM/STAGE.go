@@ -4,6 +4,7 @@ package LAM
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Stage Details
@@ -155,8 +156,85 @@ func (rcv *STAGE) MutateBurnDuration(n float64) bool {
 	return rcv.MutateBURN_DURATION(n)
 }
 
+/// Usable propellant at ignition, kg. NaN: not stated.
+func (rcv *STAGE) PROPELLANT_MASS_KG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(14))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *STAGE) PropellantMassKg() float64 {
+	return rcv.PROPELLANT_MASS_KG()
+}
+
+/// Usable propellant at ignition, kg. NaN: not stated.
+func (rcv *STAGE) MutatePROPELLANT_MASS_KG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(14, n)
+}
+
+func (rcv *STAGE) MutatePropellantMassKg(n float64) bool {
+	return rcv.MutatePROPELLANT_MASS_KG(n)
+}
+
+/// Mass without usable propellant, kg. NaN: not stated.
+func (rcv *STAGE) DRY_MASS_KG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(16))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *STAGE) DryMassKg() float64 {
+	return rcv.DRY_MASS_KG()
+}
+
+/// Mass without usable propellant, kg. NaN: not stated.
+func (rcv *STAGE) MutateDRY_MASS_KG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(16, n)
+}
+
+func (rcv *STAGE) MutateDryMassKg(n float64) bool {
+	return rcv.MutateDRY_MASS_KG(n)
+}
+
+/// Sources of PROPELLANT_MASS_KG and DRY_MASS_KG.
+func (rcv *STAGE) FIGURE_SOURCES(obj *ROCFigureSource, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(18))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(ROCFigureSource)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *STAGE) FigureSources(obj *ROCFigureSource, j int) bool {
+	return rcv.FIGURE_SOURCES(obj, j)
+}
+
+func (rcv *STAGE) FIGURE_SOURCESLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(18))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *STAGE) FigureSourcesLength() int {
+	return rcv.FIGURE_SOURCESLength()
+}
+
+/// Sources of PROPELLANT_MASS_KG and DRY_MASS_KG.
 func STAGEStart(builder *flatbuffers.Builder) {
-	builder.StartObject(5)
+	builder.StartObject(8)
 }
 func STAGEAddSTAGE_NUMBER(builder *flatbuffers.Builder, STAGE_NUMBER int32) {
 	builder.PrependInt32Slot(0, STAGE_NUMBER, 0)
@@ -193,6 +271,30 @@ func STAGEAddBURN_DURATION(builder *flatbuffers.Builder, BURN_DURATION float64) 
 }
 func STAGEAddBurnDuration(builder *flatbuffers.Builder, BURN_DURATION float64) {
 	STAGEAddBURN_DURATION(builder, BURN_DURATION)
+}
+func STAGEAddPROPELLANT_MASS_KG(builder *flatbuffers.Builder, PROPELLANT_MASS_KG float64) {
+	builder.PrependFloat64Slot(5, PROPELLANT_MASS_KG, float64(math.NaN()))
+}
+func STAGEAddPropellantMassKg(builder *flatbuffers.Builder, PROPELLANT_MASS_KG float64) {
+	STAGEAddPROPELLANT_MASS_KG(builder, PROPELLANT_MASS_KG)
+}
+func STAGEAddDRY_MASS_KG(builder *flatbuffers.Builder, DRY_MASS_KG float64) {
+	builder.PrependFloat64Slot(6, DRY_MASS_KG, float64(math.NaN()))
+}
+func STAGEAddDryMassKg(builder *flatbuffers.Builder, DRY_MASS_KG float64) {
+	STAGEAddDRY_MASS_KG(builder, DRY_MASS_KG)
+}
+func STAGEAddFIGURE_SOURCES(builder *flatbuffers.Builder, FIGURE_SOURCES flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(7, flatbuffers.UOffsetT(FIGURE_SOURCES), 0)
+}
+func STAGEAddFigureSources(builder *flatbuffers.Builder, FIGURE_SOURCES flatbuffers.UOffsetT) {
+	STAGEAddFIGURE_SOURCES(builder, FIGURE_SOURCES)
+}
+func STAGEStartFIGURE_SOURCESVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func STAGEStartFigureSourcesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return STAGEStartFIGURE_SOURCESVector(builder, numElems)
 }
 func STAGEEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

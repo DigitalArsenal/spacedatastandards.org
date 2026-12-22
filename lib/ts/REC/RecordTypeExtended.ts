@@ -111,5 +111,6 @@ export enum RecordTypeExtended {
   ORD = 349,
   WRS = 350,
   OGR = 351,
-  OXC = 352
+  OXC = 352,
+  PFT = 353
 }

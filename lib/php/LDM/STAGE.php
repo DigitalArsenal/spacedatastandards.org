@@ -98,27 +98,70 @@ class STAGE extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : 0.0;
     }
 
+    /// Usable propellant at ignition, kg. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getPROPELLANT_MASS_KG()
+    {
+        $o = $this->__offset(14);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Mass without usable propellant, kg. NaN: not stated.
+    /**
+     * @return double
+     */
+    public function getDRY_MASS_KG()
+    {
+        $o = $this->__offset(16);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Sources of PROPELLANT_MASS_KG and DRY_MASS_KG.
+    /**
+     * @returnVectorOffset
+     */
+    public function getFIGURE_SOURCES($j)
+    {
+        $o = $this->__offset(18);
+        $obj = new ROCFigureSource();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getFIGURE_SOURCESLength()
+    {
+        $o = $this->__offset(18);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSTAGE(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(5);
+        $builder->StartObject(8);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return STAGE
      */
-    public static function createSTAGE(FlatBufferBuilder $builder, $STAGE_NUMBER, $ENGINES, $FUEL_TYPE, $THRUST, $BURN_DURATION)
+    public static function createSTAGE(FlatBufferBuilder $builder, $STAGE_NUMBER, $ENGINES, $FUEL_TYPE, $THRUST, $BURN_DURATION, $PROPELLANT_MASS_KG, $DRY_MASS_KG, $FIGURE_SOURCES)
     {
-        $builder->startObject(5);
+        $builder->startObject(8);
         self::addSTAGE_NUMBER($builder, $STAGE_NUMBER);
         self::addENGINES($builder, $ENGINES);
         self::addFUEL_TYPE($builder, $FUEL_TYPE);
         self::addTHRUST($builder, $THRUST);
         self::addBURN_DURATION($builder, $BURN_DURATION);
+        self::addPROPELLANT_MASS_KG($builder, $PROPELLANT_MASS_KG);
+        self::addDRY_MASS_KG($builder, $DRY_MASS_KG);
+        self::addFIGURE_SOURCES($builder, $FIGURE_SOURCES);
         $o = $builder->endObject();
         return $o;
     }
@@ -195,6 +238,60 @@ class STAGE extends Table
     public static function addBURN_DURATION(FlatBufferBuilder $builder, $BURN_DURATION)
     {
         $builder->addDoubleX(4, $BURN_DURATION, 0.0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addPROPELLANT_MASS_KG(FlatBufferBuilder $builder, $PROPELLANT_MASS_KG)
+    {
+        $builder->addDoubleX(5, $PROPELLANT_MASS_KG, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addDRY_MASS_KG(FlatBufferBuilder $builder, $DRY_MASS_KG)
+    {
+        $builder->addDoubleX(6, $DRY_MASS_KG, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addFIGURE_SOURCES(FlatBufferBuilder $builder, $FIGURE_SOURCES)
+    {
+        $builder->addOffsetX(7, $FIGURE_SOURCES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createFIGURE_SOURCESVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startFIGURE_SOURCESVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

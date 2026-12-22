@@ -16,6 +16,9 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 struct ROC;
 struct ROCBuilder;
 
+struct ROCFigureSource;
+struct ROCFigureSourceBuilder;
+
 struct STAGE;
 struct STAGEBuilder;
 
@@ -66,6 +69,57 @@ inline const char *EnumNameENGINE_TYPE(ENGINE_TYPE e) {
   if (::flatbuffers::IsOutRange(e, ENGINE_TYPE_LIQUID, ENGINE_TYPE_OTHER)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesENGINE_TYPE()[index];
+}
+
+/// Where a stated figure comes from.
+/// ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+enum rocFigureBasis : int8_t {
+  /// Not stated. A reader refuses a figure with this basis.
+  rocFigureBasis_UNSPECIFIED = 0,
+  /// Published by the maker or an operator.
+  rocFigureBasis_PUBLISHED = 1,
+  /// Measured, in flight or on a test stand.
+  rocFigureBasis_MEASURED = 2,
+  /// Computed by a published engine or plume analysis.
+  rocFigureBasis_MODELED = 3,
+  /// Worked out from other sourced figures; NOTES says how.
+  rocFigureBasis_DERIVED = 4,
+  /// Taken without a primary source; NOTES says why. A product made from it
+  /// repeats it among its assumptions.
+  rocFigureBasis_ASSUMED = 5,
+  rocFigureBasis_MIN = rocFigureBasis_UNSPECIFIED,
+  rocFigureBasis_MAX = rocFigureBasis_ASSUMED
+};
+
+inline const rocFigureBasis (&EnumValuesrocFigureBasis())[6] {
+  static const rocFigureBasis values[] = {
+    rocFigureBasis_UNSPECIFIED,
+    rocFigureBasis_PUBLISHED,
+    rocFigureBasis_MEASURED,
+    rocFigureBasis_MODELED,
+    rocFigureBasis_DERIVED,
+    rocFigureBasis_ASSUMED
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesrocFigureBasis() {
+  static const char * const names[7] = {
+    "UNSPECIFIED",
+    "PUBLISHED",
+    "MEASURED",
+    "MODELED",
+    "DERIVED",
+    "ASSUMED",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamerocFigureBasis(rocFigureBasis e) {
+  if (::flatbuffers::IsOutRange(e, rocFigureBasis_UNSPECIFIED, rocFigureBasis_ASSUMED)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesrocFigureBasis()[index];
 }
 
 /// Rocket Configuration
@@ -184,6 +238,124 @@ inline ::flatbuffers::Offset<ROC> CreateROCDirect(
       SUSTAINERS__);
 }
 
+/// The source of one or more figures of the table that carries this entry.
+/// A figure without an entry has no source, and a reader that needs a
+/// sourced figure refuses it.
+struct ROCFigureSource FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef ROCFigureSourceBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_FIELDS = 4,
+    VT_BASIS = 6,
+    VT_CITATION = 8,
+    VT_URL = 10,
+    VT_NOTES = 12
+  };
+  /// IDL names of the fields this source supports, such as
+  /// SPECIFIC_IMPULSE_VACUUM_S.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *FIELDS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_FIELDS);
+  }
+  /// How the figures were obtained.
+  rocFigureBasis BASIS() const {
+    return static_cast<rocFigureBasis>(GetField<int8_t>(VT_BASIS, 0));
+  }
+  /// Title, publisher and date of the document, with its page or table.
+  const ::flatbuffers::String *CITATION() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_CITATION);
+  }
+  /// Where the document is served.
+  const ::flatbuffers::String *URL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_URL);
+  }
+  /// Conversion, derivation or caveat.
+  const ::flatbuffers::String *NOTES() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_NOTES);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffsetRequired(verifier, VT_FIELDS) &&
+           verifier.VerifyVector(FIELDS()) &&
+           verifier.VerifyVectorOfStrings(FIELDS()) &&
+           VerifyField<int8_t>(verifier, VT_BASIS, 1) &&
+           VerifyOffsetRequired(verifier, VT_CITATION) &&
+           verifier.VerifyString(CITATION()) &&
+           VerifyOffset(verifier, VT_URL) &&
+           verifier.VerifyString(URL()) &&
+           VerifyOffset(verifier, VT_NOTES) &&
+           verifier.VerifyString(NOTES()) &&
+           verifier.EndTable();
+  }
+};
+
+struct ROCFigureSourceBuilder {
+  typedef ROCFigureSource Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_FIELDS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> FIELDS) {
+    fbb_.AddOffset(ROCFigureSource::VT_FIELDS, FIELDS);
+  }
+  void add_BASIS(rocFigureBasis BASIS) {
+    fbb_.AddElement<int8_t>(ROCFigureSource::VT_BASIS, static_cast<int8_t>(BASIS), 0);
+  }
+  void add_CITATION(::flatbuffers::Offset<::flatbuffers::String> CITATION) {
+    fbb_.AddOffset(ROCFigureSource::VT_CITATION, CITATION);
+  }
+  void add_URL(::flatbuffers::Offset<::flatbuffers::String> URL) {
+    fbb_.AddOffset(ROCFigureSource::VT_URL, URL);
+  }
+  void add_NOTES(::flatbuffers::Offset<::flatbuffers::String> NOTES) {
+    fbb_.AddOffset(ROCFigureSource::VT_NOTES, NOTES);
+  }
+  explicit ROCFigureSourceBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<ROCFigureSource> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<ROCFigureSource>(end);
+    fbb_.Required(o, ROCFigureSource::VT_FIELDS);
+    fbb_.Required(o, ROCFigureSource::VT_CITATION);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<ROCFigureSource> CreateROCFigureSource(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> FIELDS = 0,
+    rocFigureBasis BASIS = rocFigureBasis_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::String> CITATION = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> URL = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> NOTES = 0) {
+  ROCFigureSourceBuilder builder_(_fbb);
+  builder_.add_NOTES(NOTES);
+  builder_.add_URL(URL);
+  builder_.add_CITATION(CITATION);
+  builder_.add_FIELDS(FIELDS);
+  builder_.add_BASIS(BASIS);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<ROCFigureSource> CreateROCFigureSourceDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *FIELDS = nullptr,
+    rocFigureBasis BASIS = rocFigureBasis_UNSPECIFIED,
+    const char *CITATION = nullptr,
+    const char *URL = nullptr,
+    const char *NOTES = nullptr) {
+  auto FIELDS__ = FIELDS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*FIELDS) : 0;
+  auto CITATION__ = CITATION ? _fbb.CreateString(CITATION) : 0;
+  auto URL__ = URL ? _fbb.CreateString(URL) : 0;
+  auto NOTES__ = NOTES ? _fbb.CreateString(NOTES) : 0;
+  return CreateROCFigureSource(
+      _fbb,
+      FIELDS__,
+      BASIS,
+      CITATION__,
+      URL__,
+      NOTES__);
+}
+
 /// Stage Details
 struct STAGE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef STAGEBuilder Builder;
@@ -192,7 +364,10 @@ struct STAGE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_ENGINES = 6,
     VT_FUEL_TYPE = 8,
     VT_THRUST = 10,
-    VT_BURN_DURATION = 12
+    VT_BURN_DURATION = 12,
+    VT_PROPELLANT_MASS_KG = 14,
+    VT_DRY_MASS_KG = 16,
+    VT_FIGURE_SOURCES = 18
   };
   /// Stage Number
   int32_t STAGE_NUMBER() const {
@@ -214,6 +389,18 @@ struct STAGE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double BURN_DURATION() const {
     return GetField<double>(VT_BURN_DURATION, 0.0);
   }
+  /// Usable propellant at ignition, kg. NaN: not stated.
+  double PROPELLANT_MASS_KG() const {
+    return GetField<double>(VT_PROPELLANT_MASS_KG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Mass without usable propellant, kg. NaN: not stated.
+  double DRY_MASS_KG() const {
+    return GetField<double>(VT_DRY_MASS_KG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Sources of PROPELLANT_MASS_KG and DRY_MASS_KG.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<ROCFigureSource>> *FIGURE_SOURCES() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<ROCFigureSource>> *>(VT_FIGURE_SOURCES);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -225,6 +412,11 @@ struct STAGE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(FUEL_TYPE()) &&
            VerifyField<double>(verifier, VT_THRUST, 8) &&
            VerifyField<double>(verifier, VT_BURN_DURATION, 8) &&
+           VerifyField<double>(verifier, VT_PROPELLANT_MASS_KG, 8) &&
+           VerifyField<double>(verifier, VT_DRY_MASS_KG, 8) &&
+           VerifyOffset(verifier, VT_FIGURE_SOURCES) &&
+           verifier.VerifyVector(FIGURE_SOURCES()) &&
+           verifier.VerifyVectorOfTables(FIGURE_SOURCES()) &&
            verifier.EndTable();
   }
 };
@@ -248,6 +440,15 @@ struct STAGEBuilder {
   void add_BURN_DURATION(double BURN_DURATION) {
     fbb_.AddElement<double>(STAGE::VT_BURN_DURATION, BURN_DURATION, 0.0);
   }
+  void add_PROPELLANT_MASS_KG(double PROPELLANT_MASS_KG) {
+    fbb_.AddElement<double>(STAGE::VT_PROPELLANT_MASS_KG, PROPELLANT_MASS_KG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_DRY_MASS_KG(double DRY_MASS_KG) {
+    fbb_.AddElement<double>(STAGE::VT_DRY_MASS_KG, DRY_MASS_KG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_FIGURE_SOURCES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ROCFigureSource>>> FIGURE_SOURCES) {
+    fbb_.AddOffset(STAGE::VT_FIGURE_SOURCES, FIGURE_SOURCES);
+  }
   explicit STAGEBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -265,10 +466,16 @@ inline ::flatbuffers::Offset<STAGE> CreateSTAGE(
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ENGINE>>> ENGINES = 0,
     ::flatbuffers::Offset<::flatbuffers::String> FUEL_TYPE = 0,
     double THRUST = 0.0,
-    double BURN_DURATION = 0.0) {
+    double BURN_DURATION = 0.0,
+    double PROPELLANT_MASS_KG = std::numeric_limits<double>::quiet_NaN(),
+    double DRY_MASS_KG = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ROCFigureSource>>> FIGURE_SOURCES = 0) {
   STAGEBuilder builder_(_fbb);
+  builder_.add_DRY_MASS_KG(DRY_MASS_KG);
+  builder_.add_PROPELLANT_MASS_KG(PROPELLANT_MASS_KG);
   builder_.add_BURN_DURATION(BURN_DURATION);
   builder_.add_THRUST(THRUST);
+  builder_.add_FIGURE_SOURCES(FIGURE_SOURCES);
   builder_.add_FUEL_TYPE(FUEL_TYPE);
   builder_.add_ENGINES(ENGINES);
   builder_.add_STAGE_NUMBER(STAGE_NUMBER);
@@ -281,16 +488,23 @@ inline ::flatbuffers::Offset<STAGE> CreateSTAGEDirect(
     const std::vector<::flatbuffers::Offset<ENGINE>> *ENGINES = nullptr,
     const char *FUEL_TYPE = nullptr,
     double THRUST = 0.0,
-    double BURN_DURATION = 0.0) {
+    double BURN_DURATION = 0.0,
+    double PROPELLANT_MASS_KG = std::numeric_limits<double>::quiet_NaN(),
+    double DRY_MASS_KG = std::numeric_limits<double>::quiet_NaN(),
+    const std::vector<::flatbuffers::Offset<ROCFigureSource>> *FIGURE_SOURCES = nullptr) {
   auto ENGINES__ = ENGINES ? _fbb.CreateVector<::flatbuffers::Offset<ENGINE>>(*ENGINES) : 0;
   auto FUEL_TYPE__ = FUEL_TYPE ? _fbb.CreateString(FUEL_TYPE) : 0;
+  auto FIGURE_SOURCES__ = FIGURE_SOURCES ? _fbb.CreateVector<::flatbuffers::Offset<ROCFigureSource>>(*FIGURE_SOURCES) : 0;
   return CreateSTAGE(
       _fbb,
       STAGE_NUMBER,
       ENGINES__,
       FUEL_TYPE__,
       THRUST,
-      BURN_DURATION);
+      BURN_DURATION,
+      PROPELLANT_MASS_KG,
+      DRY_MASS_KG,
+      FIGURE_SOURCES__);
 }
 
 /// Sustainer Details
@@ -379,7 +593,24 @@ struct ENGINE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
     VT_ENGINE_NAME = 4,
     VT_TYPE = 6,
-    VT_THRUST = 8
+    VT_THRUST = 8,
+    VT_COUNT = 10,
+    VT_THRUST_SEA_LEVEL_N = 12,
+    VT_THRUST_VACUUM_N = 14,
+    VT_SPECIFIC_IMPULSE_SEA_LEVEL_S = 16,
+    VT_SPECIFIC_IMPULSE_VACUUM_S = 18,
+    VT_NOZZLE_EXIT_DIAMETER_M = 20,
+    VT_NOZZLE_EXIT_PRESSURE_PA = 22,
+    VT_EXHAUST_EXIT_TEMPERATURE_K = 24,
+    VT_EXHAUST_SPECIFIC_HEAT_RATIO = 26,
+    VT_EXHAUST_HEAT_RELEASE_J_PER_KG = 28,
+    VT_OXIDIZER = 30,
+    VT_FUEL = 32,
+    VT_SOOT_MASS_FRACTION = 34,
+    VT_ALUMINA_MASS_FRACTION = 36,
+    VT_WATER_MASS_FRACTION = 38,
+    VT_WATER_AFTERBURNED_MASS_FRACTION = 40,
+    VT_FIGURE_SOURCES = 42
   };
   /// Engine Name
   const ::flatbuffers::String *ENGINE_NAME() const {
@@ -393,6 +624,80 @@ struct ENGINE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double THRUST() const {
     return GetField<double>(VT_THRUST, 0.0);
   }
+  /// Number of engines like this one that burn together in the stage. -1: not
+  /// stated.
+  int32_t COUNT() const {
+    return GetField<int32_t>(VT_COUNT, -1);
+  }
+  /// Thrust at sea level, N.
+  double THRUST_SEA_LEVEL_N() const {
+    return GetField<double>(VT_THRUST_SEA_LEVEL_N, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Thrust in vacuum, N.
+  double THRUST_VACUUM_N() const {
+    return GetField<double>(VT_THRUST_VACUUM_N, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Specific impulse at sea level (101325 Pa), s.
+  double SPECIFIC_IMPULSE_SEA_LEVEL_S() const {
+    return GetField<double>(VT_SPECIFIC_IMPULSE_SEA_LEVEL_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Specific impulse in vacuum, s.
+  double SPECIFIC_IMPULSE_VACUUM_S() const {
+    return GetField<double>(VT_SPECIFIC_IMPULSE_VACUUM_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Inner diameter of the nozzle at its exit plane, m.
+  double NOZZLE_EXIT_DIAMETER_M() const {
+    return GetField<double>(VT_NOZZLE_EXIT_DIAMETER_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Static pressure of the exhaust at the exit plane, Pa.
+  double NOZZLE_EXIT_PRESSURE_PA() const {
+    return GetField<double>(VT_NOZZLE_EXIT_PRESSURE_PA, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Static temperature of the exhaust at the exit plane, K.
+  double EXHAUST_EXIT_TEMPERATURE_K() const {
+    return GetField<double>(VT_EXHAUST_EXIT_TEMPERATURE_K, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Ratio of specific heats of the exhaust during its expansion.
+  double EXHAUST_SPECIFIC_HEAT_RATIO() const {
+    return GetField<double>(VT_EXHAUST_SPECIFIC_HEAT_RATIO, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Heat released per kg of propellant once the exhaust has burned completely
+  /// in air, water as vapour, J/kg.
+  double EXHAUST_HEAT_RELEASE_J_PER_KG() const {
+    return GetField<double>(VT_EXHAUST_HEAT_RELEASE_J_PER_KG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Oxidizer, such as "LOX", "N2O4" or "AP". For a solid motor, the oxidizer
+  /// of the grain.
+  const ::flatbuffers::String *OXIDIZER() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_OXIDIZER);
+  }
+  /// Fuel, such as "RP-1", "LH2", "CH4" or "Al/PBAN".
+  const ::flatbuffers::String *FUEL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_FUEL);
+  }
+  /// Soot (black carbon) in the exhaust at the exit plane, kg per kg of
+  /// propellant, any turbine exhaust included.
+  double SOOT_MASS_FRACTION() const {
+    return GetField<double>(VT_SOOT_MASS_FRACTION, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Alumina (Al2O3) in the exhaust, kg per kg of propellant.
+  double ALUMINA_MASS_FRACTION() const {
+    return GetField<double>(VT_ALUMINA_MASS_FRACTION, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Water vapour in the exhaust at the exit plane, kg per kg of propellant.
+  double WATER_MASS_FRACTION() const {
+    return GetField<double>(VT_WATER_MASS_FRACTION, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Water vapour once the exhaust's hydrogen has burned completely in air, kg
+  /// per kg of propellant. It exceeds WATER_MASS_FRACTION by the oxygen taken
+  /// from the air.
+  double WATER_AFTERBURNED_MASS_FRACTION() const {
+    return GetField<double>(VT_WATER_AFTERBURNED_MASS_FRACTION, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Sources of the figures from COUNT on.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<ROCFigureSource>> *FIGURE_SOURCES() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<ROCFigureSource>> *>(VT_FIGURE_SOURCES);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -400,6 +705,27 @@ struct ENGINE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(ENGINE_NAME()) &&
            VerifyField<int8_t>(verifier, VT_TYPE, 1) &&
            VerifyField<double>(verifier, VT_THRUST, 8) &&
+           VerifyField<int32_t>(verifier, VT_COUNT, 4) &&
+           VerifyField<double>(verifier, VT_THRUST_SEA_LEVEL_N, 8) &&
+           VerifyField<double>(verifier, VT_THRUST_VACUUM_N, 8) &&
+           VerifyField<double>(verifier, VT_SPECIFIC_IMPULSE_SEA_LEVEL_S, 8) &&
+           VerifyField<double>(verifier, VT_SPECIFIC_IMPULSE_VACUUM_S, 8) &&
+           VerifyField<double>(verifier, VT_NOZZLE_EXIT_DIAMETER_M, 8) &&
+           VerifyField<double>(verifier, VT_NOZZLE_EXIT_PRESSURE_PA, 8) &&
+           VerifyField<double>(verifier, VT_EXHAUST_EXIT_TEMPERATURE_K, 8) &&
+           VerifyField<double>(verifier, VT_EXHAUST_SPECIFIC_HEAT_RATIO, 8) &&
+           VerifyField<double>(verifier, VT_EXHAUST_HEAT_RELEASE_J_PER_KG, 8) &&
+           VerifyOffset(verifier, VT_OXIDIZER) &&
+           verifier.VerifyString(OXIDIZER()) &&
+           VerifyOffset(verifier, VT_FUEL) &&
+           verifier.VerifyString(FUEL()) &&
+           VerifyField<double>(verifier, VT_SOOT_MASS_FRACTION, 8) &&
+           VerifyField<double>(verifier, VT_ALUMINA_MASS_FRACTION, 8) &&
+           VerifyField<double>(verifier, VT_WATER_MASS_FRACTION, 8) &&
+           VerifyField<double>(verifier, VT_WATER_AFTERBURNED_MASS_FRACTION, 8) &&
+           VerifyOffset(verifier, VT_FIGURE_SOURCES) &&
+           verifier.VerifyVector(FIGURE_SOURCES()) &&
+           verifier.VerifyVectorOfTables(FIGURE_SOURCES()) &&
            verifier.EndTable();
   }
 };
@@ -417,6 +743,57 @@ struct ENGINEBuilder {
   void add_THRUST(double THRUST) {
     fbb_.AddElement<double>(ENGINE::VT_THRUST, THRUST, 0.0);
   }
+  void add_COUNT(int32_t COUNT) {
+    fbb_.AddElement<int32_t>(ENGINE::VT_COUNT, COUNT, -1);
+  }
+  void add_THRUST_SEA_LEVEL_N(double THRUST_SEA_LEVEL_N) {
+    fbb_.AddElement<double>(ENGINE::VT_THRUST_SEA_LEVEL_N, THRUST_SEA_LEVEL_N, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_THRUST_VACUUM_N(double THRUST_VACUUM_N) {
+    fbb_.AddElement<double>(ENGINE::VT_THRUST_VACUUM_N, THRUST_VACUUM_N, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_SPECIFIC_IMPULSE_SEA_LEVEL_S(double SPECIFIC_IMPULSE_SEA_LEVEL_S) {
+    fbb_.AddElement<double>(ENGINE::VT_SPECIFIC_IMPULSE_SEA_LEVEL_S, SPECIFIC_IMPULSE_SEA_LEVEL_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_SPECIFIC_IMPULSE_VACUUM_S(double SPECIFIC_IMPULSE_VACUUM_S) {
+    fbb_.AddElement<double>(ENGINE::VT_SPECIFIC_IMPULSE_VACUUM_S, SPECIFIC_IMPULSE_VACUUM_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_NOZZLE_EXIT_DIAMETER_M(double NOZZLE_EXIT_DIAMETER_M) {
+    fbb_.AddElement<double>(ENGINE::VT_NOZZLE_EXIT_DIAMETER_M, NOZZLE_EXIT_DIAMETER_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_NOZZLE_EXIT_PRESSURE_PA(double NOZZLE_EXIT_PRESSURE_PA) {
+    fbb_.AddElement<double>(ENGINE::VT_NOZZLE_EXIT_PRESSURE_PA, NOZZLE_EXIT_PRESSURE_PA, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_EXHAUST_EXIT_TEMPERATURE_K(double EXHAUST_EXIT_TEMPERATURE_K) {
+    fbb_.AddElement<double>(ENGINE::VT_EXHAUST_EXIT_TEMPERATURE_K, EXHAUST_EXIT_TEMPERATURE_K, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_EXHAUST_SPECIFIC_HEAT_RATIO(double EXHAUST_SPECIFIC_HEAT_RATIO) {
+    fbb_.AddElement<double>(ENGINE::VT_EXHAUST_SPECIFIC_HEAT_RATIO, EXHAUST_SPECIFIC_HEAT_RATIO, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_EXHAUST_HEAT_RELEASE_J_PER_KG(double EXHAUST_HEAT_RELEASE_J_PER_KG) {
+    fbb_.AddElement<double>(ENGINE::VT_EXHAUST_HEAT_RELEASE_J_PER_KG, EXHAUST_HEAT_RELEASE_J_PER_KG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_OXIDIZER(::flatbuffers::Offset<::flatbuffers::String> OXIDIZER) {
+    fbb_.AddOffset(ENGINE::VT_OXIDIZER, OXIDIZER);
+  }
+  void add_FUEL(::flatbuffers::Offset<::flatbuffers::String> FUEL) {
+    fbb_.AddOffset(ENGINE::VT_FUEL, FUEL);
+  }
+  void add_SOOT_MASS_FRACTION(double SOOT_MASS_FRACTION) {
+    fbb_.AddElement<double>(ENGINE::VT_SOOT_MASS_FRACTION, SOOT_MASS_FRACTION, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_ALUMINA_MASS_FRACTION(double ALUMINA_MASS_FRACTION) {
+    fbb_.AddElement<double>(ENGINE::VT_ALUMINA_MASS_FRACTION, ALUMINA_MASS_FRACTION, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_WATER_MASS_FRACTION(double WATER_MASS_FRACTION) {
+    fbb_.AddElement<double>(ENGINE::VT_WATER_MASS_FRACTION, WATER_MASS_FRACTION, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_WATER_AFTERBURNED_MASS_FRACTION(double WATER_AFTERBURNED_MASS_FRACTION) {
+    fbb_.AddElement<double>(ENGINE::VT_WATER_AFTERBURNED_MASS_FRACTION, WATER_AFTERBURNED_MASS_FRACTION, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_FIGURE_SOURCES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ROCFigureSource>>> FIGURE_SOURCES) {
+    fbb_.AddOffset(ENGINE::VT_FIGURE_SOURCES, FIGURE_SOURCES);
+  }
   explicit ENGINEBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -432,9 +809,43 @@ inline ::flatbuffers::Offset<ENGINE> CreateENGINE(
     ::flatbuffers::FlatBufferBuilder &_fbb,
     ::flatbuffers::Offset<::flatbuffers::String> ENGINE_NAME = 0,
     ENGINE_TYPE TYPE = ENGINE_TYPE_LIQUID,
-    double THRUST = 0.0) {
+    double THRUST = 0.0,
+    int32_t COUNT = -1,
+    double THRUST_SEA_LEVEL_N = std::numeric_limits<double>::quiet_NaN(),
+    double THRUST_VACUUM_N = std::numeric_limits<double>::quiet_NaN(),
+    double SPECIFIC_IMPULSE_SEA_LEVEL_S = std::numeric_limits<double>::quiet_NaN(),
+    double SPECIFIC_IMPULSE_VACUUM_S = std::numeric_limits<double>::quiet_NaN(),
+    double NOZZLE_EXIT_DIAMETER_M = std::numeric_limits<double>::quiet_NaN(),
+    double NOZZLE_EXIT_PRESSURE_PA = std::numeric_limits<double>::quiet_NaN(),
+    double EXHAUST_EXIT_TEMPERATURE_K = std::numeric_limits<double>::quiet_NaN(),
+    double EXHAUST_SPECIFIC_HEAT_RATIO = std::numeric_limits<double>::quiet_NaN(),
+    double EXHAUST_HEAT_RELEASE_J_PER_KG = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> OXIDIZER = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> FUEL = 0,
+    double SOOT_MASS_FRACTION = std::numeric_limits<double>::quiet_NaN(),
+    double ALUMINA_MASS_FRACTION = std::numeric_limits<double>::quiet_NaN(),
+    double WATER_MASS_FRACTION = std::numeric_limits<double>::quiet_NaN(),
+    double WATER_AFTERBURNED_MASS_FRACTION = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ROCFigureSource>>> FIGURE_SOURCES = 0) {
   ENGINEBuilder builder_(_fbb);
+  builder_.add_WATER_AFTERBURNED_MASS_FRACTION(WATER_AFTERBURNED_MASS_FRACTION);
+  builder_.add_WATER_MASS_FRACTION(WATER_MASS_FRACTION);
+  builder_.add_ALUMINA_MASS_FRACTION(ALUMINA_MASS_FRACTION);
+  builder_.add_SOOT_MASS_FRACTION(SOOT_MASS_FRACTION);
+  builder_.add_EXHAUST_HEAT_RELEASE_J_PER_KG(EXHAUST_HEAT_RELEASE_J_PER_KG);
+  builder_.add_EXHAUST_SPECIFIC_HEAT_RATIO(EXHAUST_SPECIFIC_HEAT_RATIO);
+  builder_.add_EXHAUST_EXIT_TEMPERATURE_K(EXHAUST_EXIT_TEMPERATURE_K);
+  builder_.add_NOZZLE_EXIT_PRESSURE_PA(NOZZLE_EXIT_PRESSURE_PA);
+  builder_.add_NOZZLE_EXIT_DIAMETER_M(NOZZLE_EXIT_DIAMETER_M);
+  builder_.add_SPECIFIC_IMPULSE_VACUUM_S(SPECIFIC_IMPULSE_VACUUM_S);
+  builder_.add_SPECIFIC_IMPULSE_SEA_LEVEL_S(SPECIFIC_IMPULSE_SEA_LEVEL_S);
+  builder_.add_THRUST_VACUUM_N(THRUST_VACUUM_N);
+  builder_.add_THRUST_SEA_LEVEL_N(THRUST_SEA_LEVEL_N);
   builder_.add_THRUST(THRUST);
+  builder_.add_FIGURE_SOURCES(FIGURE_SOURCES);
+  builder_.add_FUEL(FUEL);
+  builder_.add_OXIDIZER(OXIDIZER);
+  builder_.add_COUNT(COUNT);
   builder_.add_ENGINE_NAME(ENGINE_NAME);
   builder_.add_TYPE(TYPE);
   return builder_.Finish();
@@ -444,13 +855,50 @@ inline ::flatbuffers::Offset<ENGINE> CreateENGINEDirect(
     ::flatbuffers::FlatBufferBuilder &_fbb,
     const char *ENGINE_NAME = nullptr,
     ENGINE_TYPE TYPE = ENGINE_TYPE_LIQUID,
-    double THRUST = 0.0) {
+    double THRUST = 0.0,
+    int32_t COUNT = -1,
+    double THRUST_SEA_LEVEL_N = std::numeric_limits<double>::quiet_NaN(),
+    double THRUST_VACUUM_N = std::numeric_limits<double>::quiet_NaN(),
+    double SPECIFIC_IMPULSE_SEA_LEVEL_S = std::numeric_limits<double>::quiet_NaN(),
+    double SPECIFIC_IMPULSE_VACUUM_S = std::numeric_limits<double>::quiet_NaN(),
+    double NOZZLE_EXIT_DIAMETER_M = std::numeric_limits<double>::quiet_NaN(),
+    double NOZZLE_EXIT_PRESSURE_PA = std::numeric_limits<double>::quiet_NaN(),
+    double EXHAUST_EXIT_TEMPERATURE_K = std::numeric_limits<double>::quiet_NaN(),
+    double EXHAUST_SPECIFIC_HEAT_RATIO = std::numeric_limits<double>::quiet_NaN(),
+    double EXHAUST_HEAT_RELEASE_J_PER_KG = std::numeric_limits<double>::quiet_NaN(),
+    const char *OXIDIZER = nullptr,
+    const char *FUEL = nullptr,
+    double SOOT_MASS_FRACTION = std::numeric_limits<double>::quiet_NaN(),
+    double ALUMINA_MASS_FRACTION = std::numeric_limits<double>::quiet_NaN(),
+    double WATER_MASS_FRACTION = std::numeric_limits<double>::quiet_NaN(),
+    double WATER_AFTERBURNED_MASS_FRACTION = std::numeric_limits<double>::quiet_NaN(),
+    const std::vector<::flatbuffers::Offset<ROCFigureSource>> *FIGURE_SOURCES = nullptr) {
   auto ENGINE_NAME__ = ENGINE_NAME ? _fbb.CreateString(ENGINE_NAME) : 0;
+  auto OXIDIZER__ = OXIDIZER ? _fbb.CreateString(OXIDIZER) : 0;
+  auto FUEL__ = FUEL ? _fbb.CreateString(FUEL) : 0;
+  auto FIGURE_SOURCES__ = FIGURE_SOURCES ? _fbb.CreateVector<::flatbuffers::Offset<ROCFigureSource>>(*FIGURE_SOURCES) : 0;
   return CreateENGINE(
       _fbb,
       ENGINE_NAME__,
       TYPE,
-      THRUST);
+      THRUST,
+      COUNT,
+      THRUST_SEA_LEVEL_N,
+      THRUST_VACUUM_N,
+      SPECIFIC_IMPULSE_SEA_LEVEL_S,
+      SPECIFIC_IMPULSE_VACUUM_S,
+      NOZZLE_EXIT_DIAMETER_M,
+      NOZZLE_EXIT_PRESSURE_PA,
+      EXHAUST_EXIT_TEMPERATURE_K,
+      EXHAUST_SPECIFIC_HEAT_RATIO,
+      EXHAUST_HEAT_RELEASE_J_PER_KG,
+      OXIDIZER__,
+      FUEL__,
+      SOOT_MASS_FRACTION,
+      ALUMINA_MASS_FRACTION,
+      WATER_MASS_FRACTION,
+      WATER_AFTERBURNED_MASS_FRACTION,
+      FIGURE_SOURCES__);
 }
 
 inline const ROC *GetROC(const void *buf) {
