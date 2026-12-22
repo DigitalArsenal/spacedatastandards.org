@@ -37,6 +37,12 @@ struct OXCErrorModelBuilder;
 struct OXCStartFit;
 struct OXCStartFitBuilder;
 
+struct OXCStorm;
+struct OXCStormBuilder;
+
+struct OXCSpaceWeather;
+struct OXCSpaceWeatherBuilder;
+
 struct OXCComparison;
 struct OXCComparisonBuilder;
 
@@ -204,37 +210,87 @@ enum oxcOutcome : uint8_t {
   /// The orbit record every candidate starts from fits its own data badly
   /// (START_FIT), so the scores are given but explain nothing.
   oxcOutcome_POOR_START_SET = 4,
+  /// A burn would be resolved, but a geomagnetic storm disturbed the arc
+  /// (SPACE_WEATHER), and a burn and storm drag cannot be told apart there.
+  oxcOutcome_BURN_OR_STORM_DRAG = 5,
+  /// A burn would be resolved, but SPACE_WEATHER does not show whether a
+  /// geomagnetic storm disturbed the arc.
+  oxcOutcome_BURN_SPACE_WEATHER_UNKNOWN = 6,
   oxcOutcome_MIN = oxcOutcome_UNSPECIFIED,
-  oxcOutcome_MAX = oxcOutcome_POOR_START_SET
+  oxcOutcome_MAX = oxcOutcome_BURN_SPACE_WEATHER_UNKNOWN
 };
 
-inline const oxcOutcome (&EnumValuesoxcOutcome())[5] {
+inline const oxcOutcome (&EnumValuesoxcOutcome())[7] {
   static const oxcOutcome values[] = {
     oxcOutcome_UNSPECIFIED,
     oxcOutcome_RESOLVED_WITHIN_MODEL_SET,
     oxcOutcome_AMBIGUOUS,
     oxcOutcome_NO_SUPPORTED_HYPOTHESIS,
-    oxcOutcome_POOR_START_SET
+    oxcOutcome_POOR_START_SET,
+    oxcOutcome_BURN_OR_STORM_DRAG,
+    oxcOutcome_BURN_SPACE_WEATHER_UNKNOWN
   };
   return values;
 }
 
 inline const char * const *EnumNamesoxcOutcome() {
-  static const char * const names[6] = {
+  static const char * const names[8] = {
     "UNSPECIFIED",
     "RESOLVED_WITHIN_MODEL_SET",
     "AMBIGUOUS",
     "NO_SUPPORTED_HYPOTHESIS",
     "POOR_START_SET",
+    "BURN_OR_STORM_DRAG",
+    "BURN_SPACE_WEATHER_UNKNOWN",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameoxcOutcome(oxcOutcome e) {
-  if (::flatbuffers::IsOutRange(e, oxcOutcome_UNSPECIFIED, oxcOutcome_POOR_START_SET)) return "";
+  if (::flatbuffers::IsOutRange(e, oxcOutcome_UNSPECIFIED, oxcOutcome_BURN_SPACE_WEATHER_UNKNOWN)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesoxcOutcome()[index];
+}
+
+/// Whether a geomagnetic storm disturbed an arc. Append new values only.
+enum oxcStormState : uint8_t {
+  oxcStormState_UNSPECIFIED = 0,
+  /// Every 3-hour interval of the window is observed and below the threshold.
+  oxcStormState_NO_STORM = 1,
+  oxcStormState_STORM = 2,
+  /// No storm is seen, but part of the window is not observed, or only a daily
+  /// Ap that leaves it open.
+  oxcStormState_UNKNOWN = 3,
+  oxcStormState_MIN = oxcStormState_UNSPECIFIED,
+  oxcStormState_MAX = oxcStormState_UNKNOWN
+};
+
+inline const oxcStormState (&EnumValuesoxcStormState())[4] {
+  static const oxcStormState values[] = {
+    oxcStormState_UNSPECIFIED,
+    oxcStormState_NO_STORM,
+    oxcStormState_STORM,
+    oxcStormState_UNKNOWN
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesoxcStormState() {
+  static const char * const names[5] = {
+    "UNSPECIFIED",
+    "NO_STORM",
+    "STORM",
+    "UNKNOWN",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameoxcStormState(oxcStormState e) {
+  if (::flatbuffers::IsOutRange(e, oxcStormState_UNSPECIFIED, oxcStormState_UNKNOWN)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesoxcStormState()[index];
 }
 
 /// Progress of a comparison. Append new values only.
@@ -1502,6 +1558,271 @@ inline ::flatbuffers::Offset<OXCStartFit> CreateOXCStartFit(
   return builder_.Finish();
 }
 
+/// A day with a geomagnetic storm.
+struct OXCStorm FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef OXCStormBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_DATE = 4,
+    VT_KP = 6,
+    VT_INTERVAL_START = 8,
+    VT_DAILY_AP = 10,
+    VT_G_SCALE = 12
+  };
+  /// UTC day, ISO 8601.
+  const ::flatbuffers::String *DATE() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_DATE);
+  }
+  /// Highest 3-hour Kp of the day inside the window, in thirds: 5- is 4.67.
+  /// NaN when only the daily Ap is given.
+  double KP() const {
+    return GetField<double>(VT_KP, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Start of the first 3-hour interval that reached it, UTC.
+  const ::flatbuffers::String *INTERVAL_START() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_INTERVAL_START);
+  }
+  /// The row's daily Ap.
+  double DAILY_AP() const {
+    return GetField<double>(VT_DAILY_AP, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Step of the NOAA geomagnetic storm scale, 1 (G1) to 5 (G5); 0 when only
+  /// the daily Ap is given.
+  uint8_t G_SCALE() const {
+    return GetField<uint8_t>(VT_G_SCALE, 0);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_DATE) &&
+           verifier.VerifyString(DATE()) &&
+           VerifyField<double>(verifier, VT_KP, 8) &&
+           VerifyOffset(verifier, VT_INTERVAL_START) &&
+           verifier.VerifyString(INTERVAL_START()) &&
+           VerifyField<double>(verifier, VT_DAILY_AP, 8) &&
+           VerifyField<uint8_t>(verifier, VT_G_SCALE, 1) &&
+           verifier.EndTable();
+  }
+};
+
+struct OXCStormBuilder {
+  typedef OXCStorm Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_DATE(::flatbuffers::Offset<::flatbuffers::String> DATE) {
+    fbb_.AddOffset(OXCStorm::VT_DATE, DATE);
+  }
+  void add_KP(double KP) {
+    fbb_.AddElement<double>(OXCStorm::VT_KP, KP, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_INTERVAL_START(::flatbuffers::Offset<::flatbuffers::String> INTERVAL_START) {
+    fbb_.AddOffset(OXCStorm::VT_INTERVAL_START, INTERVAL_START);
+  }
+  void add_DAILY_AP(double DAILY_AP) {
+    fbb_.AddElement<double>(OXCStorm::VT_DAILY_AP, DAILY_AP, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_G_SCALE(uint8_t G_SCALE) {
+    fbb_.AddElement<uint8_t>(OXCStorm::VT_G_SCALE, G_SCALE, 0);
+  }
+  explicit OXCStormBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<OXCStorm> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<OXCStorm>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<OXCStorm> CreateOXCStorm(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> DATE = 0,
+    double KP = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> INTERVAL_START = 0,
+    double DAILY_AP = std::numeric_limits<double>::quiet_NaN(),
+    uint8_t G_SCALE = 0) {
+  OXCStormBuilder builder_(_fbb);
+  builder_.add_DAILY_AP(DAILY_AP);
+  builder_.add_KP(KP);
+  builder_.add_INTERVAL_START(INTERVAL_START);
+  builder_.add_DATE(DATE);
+  builder_.add_G_SCALE(G_SCALE);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<OXCStorm> CreateOXCStormDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *DATE = nullptr,
+    double KP = std::numeric_limits<double>::quiet_NaN(),
+    const char *INTERVAL_START = nullptr,
+    double DAILY_AP = std::numeric_limits<double>::quiet_NaN(),
+    uint8_t G_SCALE = 0) {
+  auto DATE__ = DATE ? _fbb.CreateString(DATE) : 0;
+  auto INTERVAL_START__ = INTERVAL_START ? _fbb.CreateString(INTERVAL_START) : 0;
+  return CreateOXCStorm(
+      _fbb,
+      DATE__,
+      KP,
+      INTERVAL_START__,
+      DAILY_AP,
+      G_SCALE);
+}
+
+/// The arc's published space weather, which decides whether a burn can be
+/// resolved.
+struct OXCSpaceWeather FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef OXCSpaceWeatherBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_STATE = 4,
+    VT_WINDOW_START = 6,
+    VT_WINDOW_STOP = 8,
+    VT_LEAD_H = 10,
+    VT_STORM_KP = 12,
+    VT_STORMS = 14,
+    VT_UNKNOWN_DAYS = 16,
+    VT_STATEMENT = 18
+  };
+  oxcStormState STATE() const {
+    return static_cast<oxcStormState>(GetField<uint8_t>(VT_STATE, 0));
+  }
+  /// The window looked at, UTC: from LEAD_H before the first observation to the
+  /// last one, held-out ones included.
+  const ::flatbuffers::String *WINDOW_START() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_WINDOW_START);
+  }
+  const ::flatbuffers::String *WINDOW_STOP() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_WINDOW_STOP);
+  }
+  /// How long the density stays raised after a storm sets in, hours.
+  double LEAD_H() const {
+    return GetField<double>(VT_LEAD_H, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// The 3-hour Kp from which an interval is a storm.
+  double STORM_KP() const {
+    return GetField<double>(VT_STORM_KP, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// One entry per day, in time order.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<OXCStorm>> *STORMS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<OXCStorm>> *>(VT_STORMS);
+  }
+  /// UTC days of the window that leave the state open.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *UNKNOWN_DAYS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_UNKNOWN_DAYS);
+  }
+  /// The finding in plain words, to show with the outcome.
+  const ::flatbuffers::String *STATEMENT() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_STATEMENT);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<uint8_t>(verifier, VT_STATE, 1) &&
+           VerifyOffset(verifier, VT_WINDOW_START) &&
+           verifier.VerifyString(WINDOW_START()) &&
+           VerifyOffset(verifier, VT_WINDOW_STOP) &&
+           verifier.VerifyString(WINDOW_STOP()) &&
+           VerifyField<double>(verifier, VT_LEAD_H, 8) &&
+           VerifyField<double>(verifier, VT_STORM_KP, 8) &&
+           VerifyOffset(verifier, VT_STORMS) &&
+           verifier.VerifyVector(STORMS()) &&
+           verifier.VerifyVectorOfTables(STORMS()) &&
+           VerifyOffset(verifier, VT_UNKNOWN_DAYS) &&
+           verifier.VerifyVector(UNKNOWN_DAYS()) &&
+           verifier.VerifyVectorOfStrings(UNKNOWN_DAYS()) &&
+           VerifyOffset(verifier, VT_STATEMENT) &&
+           verifier.VerifyString(STATEMENT()) &&
+           verifier.EndTable();
+  }
+};
+
+struct OXCSpaceWeatherBuilder {
+  typedef OXCSpaceWeather Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_STATE(oxcStormState STATE) {
+    fbb_.AddElement<uint8_t>(OXCSpaceWeather::VT_STATE, static_cast<uint8_t>(STATE), 0);
+  }
+  void add_WINDOW_START(::flatbuffers::Offset<::flatbuffers::String> WINDOW_START) {
+    fbb_.AddOffset(OXCSpaceWeather::VT_WINDOW_START, WINDOW_START);
+  }
+  void add_WINDOW_STOP(::flatbuffers::Offset<::flatbuffers::String> WINDOW_STOP) {
+    fbb_.AddOffset(OXCSpaceWeather::VT_WINDOW_STOP, WINDOW_STOP);
+  }
+  void add_LEAD_H(double LEAD_H) {
+    fbb_.AddElement<double>(OXCSpaceWeather::VT_LEAD_H, LEAD_H, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_STORM_KP(double STORM_KP) {
+    fbb_.AddElement<double>(OXCSpaceWeather::VT_STORM_KP, STORM_KP, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_STORMS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<OXCStorm>>> STORMS) {
+    fbb_.AddOffset(OXCSpaceWeather::VT_STORMS, STORMS);
+  }
+  void add_UNKNOWN_DAYS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> UNKNOWN_DAYS) {
+    fbb_.AddOffset(OXCSpaceWeather::VT_UNKNOWN_DAYS, UNKNOWN_DAYS);
+  }
+  void add_STATEMENT(::flatbuffers::Offset<::flatbuffers::String> STATEMENT) {
+    fbb_.AddOffset(OXCSpaceWeather::VT_STATEMENT, STATEMENT);
+  }
+  explicit OXCSpaceWeatherBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<OXCSpaceWeather> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<OXCSpaceWeather>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<OXCSpaceWeather> CreateOXCSpaceWeather(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    oxcStormState STATE = oxcStormState_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::String> WINDOW_START = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> WINDOW_STOP = 0,
+    double LEAD_H = std::numeric_limits<double>::quiet_NaN(),
+    double STORM_KP = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<OXCStorm>>> STORMS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> UNKNOWN_DAYS = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> STATEMENT = 0) {
+  OXCSpaceWeatherBuilder builder_(_fbb);
+  builder_.add_STORM_KP(STORM_KP);
+  builder_.add_LEAD_H(LEAD_H);
+  builder_.add_STATEMENT(STATEMENT);
+  builder_.add_UNKNOWN_DAYS(UNKNOWN_DAYS);
+  builder_.add_STORMS(STORMS);
+  builder_.add_WINDOW_STOP(WINDOW_STOP);
+  builder_.add_WINDOW_START(WINDOW_START);
+  builder_.add_STATE(STATE);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<OXCSpaceWeather> CreateOXCSpaceWeatherDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    oxcStormState STATE = oxcStormState_UNSPECIFIED,
+    const char *WINDOW_START = nullptr,
+    const char *WINDOW_STOP = nullptr,
+    double LEAD_H = std::numeric_limits<double>::quiet_NaN(),
+    double STORM_KP = std::numeric_limits<double>::quiet_NaN(),
+    const std::vector<::flatbuffers::Offset<OXCStorm>> *STORMS = nullptr,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *UNKNOWN_DAYS = nullptr,
+    const char *STATEMENT = nullptr) {
+  auto WINDOW_START__ = WINDOW_START ? _fbb.CreateString(WINDOW_START) : 0;
+  auto WINDOW_STOP__ = WINDOW_STOP ? _fbb.CreateString(WINDOW_STOP) : 0;
+  auto STORMS__ = STORMS ? _fbb.CreateVector<::flatbuffers::Offset<OXCStorm>>(*STORMS) : 0;
+  auto UNKNOWN_DAYS__ = UNKNOWN_DAYS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*UNKNOWN_DAYS) : 0;
+  auto STATEMENT__ = STATEMENT ? _fbb.CreateString(STATEMENT) : 0;
+  return CreateOXCSpaceWeather(
+      _fbb,
+      STATE,
+      WINDOW_START__,
+      WINDOW_STOP__,
+      LEAD_H,
+      STORM_KP,
+      STORMS__,
+      UNKNOWN_DAYS__,
+      STATEMENT__);
+}
+
 /// The comparison of a set of explanations.
 struct OXCComparison FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef OXCComparisonBuilder Builder;
@@ -1534,7 +1855,8 @@ struct OXCComparison FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_SEARCH = 54,
     VT_FLY_NEXT = 56,
     VT_NOT_COMPARED = 58,
-    VT_START_FIT = 60
+    VT_START_FIT = 60,
+    VT_SPACE_WEATHER = 62
   };
   oxcRunStatus RUN_STATUS() const {
     return static_cast<oxcRunStatus>(GetField<uint8_t>(VT_RUN_STATUS, 0));
@@ -1648,6 +1970,10 @@ struct OXCComparison FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const OXCStartFit *START_FIT() const {
     return GetPointer<const OXCStartFit *>(VT_START_FIT);
   }
+  /// Absent when the predictions were supplied.
+  const OXCSpaceWeather *SPACE_WEATHER() const {
+    return GetPointer<const OXCSpaceWeather *>(VT_SPACE_WEATHER);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1709,6 +2035,8 @@ struct OXCComparison FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVectorOfStrings(NOT_COMPARED()) &&
            VerifyOffset(verifier, VT_START_FIT) &&
            verifier.VerifyTable(START_FIT()) &&
+           VerifyOffset(verifier, VT_SPACE_WEATHER) &&
+           verifier.VerifyTable(SPACE_WEATHER()) &&
            verifier.EndTable();
   }
 };
@@ -1804,6 +2132,9 @@ struct OXCComparisonBuilder {
   void add_START_FIT(::flatbuffers::Offset<OXCStartFit> START_FIT) {
     fbb_.AddOffset(OXCComparison::VT_START_FIT, START_FIT);
   }
+  void add_SPACE_WEATHER(::flatbuffers::Offset<OXCSpaceWeather> SPACE_WEATHER) {
+    fbb_.AddOffset(OXCComparison::VT_SPACE_WEATHER, SPACE_WEATHER);
+  }
   explicit OXCComparisonBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1845,13 +2176,15 @@ inline ::flatbuffers::Offset<OXCComparison> CreateOXCComparison(
     ::flatbuffers::Offset<OXCSearch> SEARCH = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> FLY_NEXT = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> NOT_COMPARED = 0,
-    ::flatbuffers::Offset<OXCStartFit> START_FIT = 0) {
+    ::flatbuffers::Offset<OXCStartFit> START_FIT = 0,
+    ::flatbuffers::Offset<OXCSpaceWeather> SPACE_WEATHER = 0) {
   OXCComparisonBuilder builder_(_fbb);
   builder_.add_MODEL_SIGMA_VELOCITY_KM_S(MODEL_SIGMA_VELOCITY_KM_S);
   builder_.add_MODEL_SIGMA_POSITION_KM(MODEL_SIGMA_POSITION_KM);
   builder_.add_MINIMUM_FIT_TAIL(MINIMUM_FIT_TAIL);
   builder_.add_MIN_BIC_MARGIN(MIN_BIC_MARGIN);
   builder_.add_FIT_MARGIN_BIC(FIT_MARGIN_BIC);
+  builder_.add_SPACE_WEATHER(SPACE_WEATHER);
   builder_.add_START_FIT(START_FIT);
   builder_.add_NOT_COMPARED(NOT_COMPARED);
   builder_.add_FLY_NEXT(FLY_NEXT);
@@ -1909,7 +2242,8 @@ inline ::flatbuffers::Offset<OXCComparison> CreateOXCComparisonDirect(
     ::flatbuffers::Offset<OXCSearch> SEARCH = 0,
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *FLY_NEXT = nullptr,
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *NOT_COMPARED = nullptr,
-    ::flatbuffers::Offset<OXCStartFit> START_FIT = 0) {
+    ::flatbuffers::Offset<OXCStartFit> START_FIT = 0,
+    ::flatbuffers::Offset<OXCSpaceWeather> SPACE_WEATHER = 0) {
   auto SELECTED_ID__ = SELECTED_ID ? _fbb.CreateString(SELECTED_ID) : 0;
   auto OBJECT_ID__ = OBJECT_ID ? _fbb.CreateString(OBJECT_ID) : 0;
   auto OBJECT_NAME__ = OBJECT_NAME ? _fbb.CreateString(OBJECT_NAME) : 0;
@@ -1957,7 +2291,8 @@ inline ::flatbuffers::Offset<OXCComparison> CreateOXCComparisonDirect(
       SEARCH,
       FLY_NEXT__,
       NOT_COMPARED__,
-      START_FIT);
+      START_FIT,
+      SPACE_WEATHER);
 }
 
 /// Covariance of whole arcs, for observations whose errors are correlated

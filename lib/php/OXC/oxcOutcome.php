@@ -17,6 +17,12 @@ class oxcOutcome
     /// The orbit record every candidate starts from fits its own data badly
     /// (START_FIT), so the scores are given but explain nothing.
     const POOR_START_SET = 4;
+    /// A burn would be resolved, but a geomagnetic storm disturbed the arc
+    /// (SPACE_WEATHER), and a burn and storm drag cannot be told apart there.
+    const BURN_OR_STORM_DRAG = 5;
+    /// A burn would be resolved, but SPACE_WEATHER does not show whether a
+    /// geomagnetic storm disturbed the arc.
+    const BURN_SPACE_WEATHER_UNKNOWN = 6;
 
     private static $names = array(
         oxcOutcome::UNSPECIFIED=>"UNSPECIFIED",
@@ -24,6 +30,8 @@ class oxcOutcome
         oxcOutcome::AMBIGUOUS=>"AMBIGUOUS",
         oxcOutcome::NO_SUPPORTED_HYPOTHESIS=>"NO_SUPPORTED_HYPOTHESIS",
         oxcOutcome::POOR_START_SET=>"POOR_START_SET",
+        oxcOutcome::BURN_OR_STORM_DRAG=>"BURN_OR_STORM_DRAG",
+        oxcOutcome::BURN_SPACE_WEATHER_UNKNOWN=>"BURN_SPACE_WEATHER_UNKNOWN",
     );
 
     public static function Name($e)

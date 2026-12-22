@@ -392,8 +392,20 @@ class OXCComparison(object):
             return obj
         return None
 
+    # Absent when the predictions were supplied.
+    # OXCComparison
+    def SPACE_WEATHER(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from OXCSpaceWeather import OXCSpaceWeather
+            obj = OXCSpaceWeather()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def OXCComparisonStart(builder):
-    builder.StartObject(29)
+    builder.StartObject(30)
 
 def Start(builder):
     OXCComparisonStart(builder)
@@ -668,6 +680,12 @@ def OXCComparisonAddSTART_FIT(builder, START_FIT):
 def AddSTART_FIT(builder, START_FIT):
     OXCComparisonAddSTART_FIT(builder, START_FIT)
 
+def OXCComparisonAddSPACE_WEATHER(builder, SPACE_WEATHER):
+    builder.PrependUOffsetTRelativeSlot(29, flatbuffers.number_types.UOffsetTFlags.py_type(SPACE_WEATHER), 0)
+
+def AddSPACE_WEATHER(builder, SPACE_WEATHER):
+    OXCComparisonAddSPACE_WEATHER(builder, SPACE_WEATHER)
+
 def OXCComparisonEnd(builder):
     return builder.EndObject()
 
@@ -678,6 +696,7 @@ import OXCCandidate
 import OXCErrorModel
 import OXCExplanationScore
 import OXCSearch
+import OXCSpaceWeather
 import OXCStartFit
 import RFM
 import XRCArtifact
@@ -720,6 +739,7 @@ class OXCComparisonT(object):
         FLY_NEXT = None,
         NOT_COMPARED = None,
         START_FIT = None,
+        SPACE_WEATHER = None,
     ):
         self.RUN_STATUS = RUN_STATUS  # type: int
         self.OUTCOME = OUTCOME  # type: int
@@ -750,6 +770,7 @@ class OXCComparisonT(object):
         self.FLY_NEXT = FLY_NEXT  # type: Optional[List[Optional[str]]]
         self.NOT_COMPARED = NOT_COMPARED  # type: Optional[List[Optional[str]]]
         self.START_FIT = START_FIT  # type: Optional[OXCStartFit.OXCStartFitT]
+        self.SPACE_WEATHER = SPACE_WEATHER  # type: Optional[OXCSpaceWeather.OXCSpaceWeatherT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -841,6 +862,8 @@ class OXCComparisonT(object):
                 self.NOT_COMPARED.append(OXCComparison.NOT_COMPARED(i))
         if OXCComparison.START_FIT() is not None:
             self.START_FIT = OXCStartFit.OXCStartFitT.InitFromObj(OXCComparison.START_FIT())
+        if OXCComparison.SPACE_WEATHER() is not None:
+            self.SPACE_WEATHER = OXCSpaceWeather.OXCSpaceWeatherT.InitFromObj(OXCComparison.SPACE_WEATHER())
 
     # OXCComparisonT
     def Pack(self, builder):
@@ -934,6 +957,8 @@ class OXCComparisonT(object):
             NOT_COMPARED = builder.EndVector()
         if self.START_FIT is not None:
             START_FIT = self.START_FIT.Pack(builder)
+        if self.SPACE_WEATHER is not None:
+            SPACE_WEATHER = self.SPACE_WEATHER.Pack(builder)
         OXCComparisonStart(builder)
         OXCComparisonAddRUN_STATUS(builder, self.RUN_STATUS)
         OXCComparisonAddOUTCOME(builder, self.OUTCOME)
@@ -985,5 +1010,7 @@ class OXCComparisonT(object):
             OXCComparisonAddNOT_COMPARED(builder, NOT_COMPARED)
         if self.START_FIT is not None:
             OXCComparisonAddSTART_FIT(builder, START_FIT)
+        if self.SPACE_WEATHER is not None:
+            OXCComparisonAddSPACE_WEATHER(builder, SPACE_WEATHER)
         OXCComparison = OXCComparisonEnd(builder)
         return OXCComparison

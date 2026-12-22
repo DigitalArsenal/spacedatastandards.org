@@ -131,7 +131,9 @@ enum oxcOutcome {
   RESOLVED_WITHIN_MODEL_SET(1),
   AMBIGUOUS(2),
   NO_SUPPORTED_HYPOTHESIS(3),
-  POOR_START_SET(4);
+  POOR_START_SET(4),
+  BURN_OR_STORM_DRAG(5),
+  BURN_SPACE_WEATHER_UNKNOWN(6);
 
   final int value;
   const oxcOutcome(this.value);
@@ -143,6 +145,8 @@ enum oxcOutcome {
       case 2: return oxcOutcome.AMBIGUOUS;
       case 3: return oxcOutcome.NO_SUPPORTED_HYPOTHESIS;
       case 4: return oxcOutcome.POOR_START_SET;
+      case 5: return oxcOutcome.BURN_OR_STORM_DRAG;
+      case 6: return oxcOutcome.BURN_SPACE_WEATHER_UNKNOWN;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -151,7 +155,7 @@ enum oxcOutcome {
       value == null ? null : oxcOutcome.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 4;
+  static const int maxValue = 6;
   static const fb.Reader<oxcOutcome> reader = _oxcOutcomeReader();
 }
 
@@ -164,6 +168,45 @@ class _oxcOutcomeReader extends fb.Reader<oxcOutcome> {
   @override
   oxcOutcome read(fb.BufferContext bc, int offset) =>
       oxcOutcome.fromValue(const fb.Uint8Reader().read(bc, offset));
+}
+
+///  Whether a geomagnetic storm disturbed an arc. Append new values only.
+enum oxcStormState {
+  UNSPECIFIED(0),
+  NO_STORM(1),
+  STORM(2),
+  UNKNOWN(3);
+
+  final int value;
+  const oxcStormState(this.value);
+
+  factory oxcStormState.fromValue(int value) {
+    switch (value) {
+      case 0: return oxcStormState.UNSPECIFIED;
+      case 1: return oxcStormState.NO_STORM;
+      case 2: return oxcStormState.STORM;
+      case 3: return oxcStormState.UNKNOWN;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static oxcStormState? _createOrNull(int? value) =>
+      value == null ? null : oxcStormState.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 3;
+  static const fb.Reader<oxcStormState> reader = _oxcStormStateReader();
+}
+
+class _oxcStormStateReader extends fb.Reader<oxcStormState> {
+  const _oxcStormStateReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  oxcStormState read(fb.BufferContext bc, int offset) =>
+      oxcStormState.fromValue(const fb.Uint8Reader().read(bc, offset));
 }
 
 ///  Progress of a comparison. Append new values only.
@@ -1547,6 +1590,294 @@ class OXCStartFitObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  A day with a geomagnetic storm.
+class OXCStorm {
+  OXCStorm._(this._bc, this._bcOffset);
+  factory OXCStorm(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<OXCStorm> reader = _OXCStormReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  UTC day, ISO 8601.
+  String? get DATE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  ///  Highest 3-hour Kp of the day inside the window, in thirds: 5- is 4.67.
+  ///  NaN when only the daily Ap is given.
+  double get KP => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  ///  Start of the first 3-hour interval that reached it, UTC.
+  String? get INTERVAL_START => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  String? get intervalStart => INTERVAL_START;
+  ///  The row's daily Ap.
+  double get DAILY_AP => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get dailyAp => DAILY_AP;
+  ///  Step of the NOAA geomagnetic storm scale, 1 (G1) to 5 (G5); 0 when only
+  ///  the daily Ap is given.
+  int get G_SCALE => const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 12, 0);
+  int get gScale => G_SCALE;
+
+  @override
+  String toString() {
+    return 'OXCStorm{DATE: ${DATE}, KP: ${KP}, intervalStart: ${intervalStart}, dailyAp: ${dailyAp}, gScale: ${gScale}}';
+  }
+}
+
+class _OXCStormReader extends fb.TableReader<OXCStorm> {
+  const _OXCStormReader();
+
+  @override
+  OXCStorm createObject(fb.BufferContext bc, int offset) =>
+    OXCStorm._(bc, offset);
+}
+
+class OXCStormBuilder {
+  OXCStormBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(5);
+  }
+
+  int addDateOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addKp(double? KP) {
+    fbBuilder.addFloat64(1, KP);
+    return fbBuilder.offset;
+  }
+  int addIntervalStartOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addDailyAp(double? DAILY_AP) {
+    fbBuilder.addFloat64(3, DAILY_AP);
+    return fbBuilder.offset;
+  }
+  int addGScale(int? G_SCALE) {
+    fbBuilder.addUint8(4, G_SCALE);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class OXCStormObjectBuilder extends fb.ObjectBuilder {
+  final String? _DATE;
+  final double? _KP;
+  final String? _INTERVAL_START;
+  final double? _DAILY_AP;
+  final int? _G_SCALE;
+
+  OXCStormObjectBuilder({
+    String? DATE,
+    double? KP,
+    String? INTERVAL_START,
+    String? intervalStart,
+    double? DAILY_AP,
+    double? dailyAp,
+    int? G_SCALE,
+    int? gScale,
+  })
+      : _DATE = DATE,
+        _KP = KP,
+        _INTERVAL_START = intervalStart ?? INTERVAL_START,
+        _DAILY_AP = dailyAp ?? DAILY_AP,
+        _G_SCALE = gScale ?? G_SCALE;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? DATEOffset = _DATE == null ? null
+        : fbBuilder.writeString(_DATE!);
+    final int? INTERVAL_STARTOffset = _INTERVAL_START == null ? null
+        : fbBuilder.writeString(_INTERVAL_START!);
+    fbBuilder.startTable(5);
+    fbBuilder.addOffset(0, DATEOffset);
+    fbBuilder.addFloat64(1, _KP);
+    fbBuilder.addOffset(2, INTERVAL_STARTOffset);
+    fbBuilder.addFloat64(3, _DAILY_AP);
+    fbBuilder.addUint8(4, _G_SCALE);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  The arc's published space weather, which decides whether a burn can be
+///  resolved.
+class OXCSpaceWeather {
+  OXCSpaceWeather._(this._bc, this._bcOffset);
+  factory OXCSpaceWeather(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<OXCSpaceWeather> reader = _OXCSpaceWeatherReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  oxcStormState get STATE => oxcStormState.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 4, 0));
+  ///  The window looked at, UTC: from LEAD_H before the first observation to the
+  ///  last one, held-out ones included.
+  String? get WINDOW_START => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get windowStart => WINDOW_START;
+  String? get WINDOW_STOP => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  String? get windowStop => WINDOW_STOP;
+  ///  How long the density stays raised after a storm sets in, hours.
+  double get LEAD_H => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get leadH => LEAD_H;
+  ///  The 3-hour Kp from which an interval is a storm.
+  double get STORM_KP => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get stormKp => STORM_KP;
+  ///  One entry per day, in time order.
+  List<OXCStorm>? get STORMS => const fb.ListReader<OXCStorm>(OXCStorm.reader).vTableGetNullable(_bc, _bcOffset, 14);
+  ///  UTC days of the window that leave the state open.
+  List<String>? get UNKNOWN_DAYS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 16);
+  List<String>? get unknownDays => UNKNOWN_DAYS;
+  ///  The finding in plain words, to show with the outcome.
+  String? get STATEMENT => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 18);
+
+  @override
+  String toString() {
+    return 'OXCSpaceWeather{STATE: ${STATE}, windowStart: ${windowStart}, windowStop: ${windowStop}, leadH: ${leadH}, stormKp: ${stormKp}, STORMS: ${STORMS}, unknownDays: ${unknownDays}, STATEMENT: ${STATEMENT}}';
+  }
+}
+
+class _OXCSpaceWeatherReader extends fb.TableReader<OXCSpaceWeather> {
+  const _OXCSpaceWeatherReader();
+
+  @override
+  OXCSpaceWeather createObject(fb.BufferContext bc, int offset) =>
+    OXCSpaceWeather._(bc, offset);
+}
+
+class OXCSpaceWeatherBuilder {
+  OXCSpaceWeatherBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(8);
+  }
+
+  int addState(oxcStormState? STATE) {
+    fbBuilder.addUint8(0, STATE?.value);
+    return fbBuilder.offset;
+  }
+  int addWindowStartOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addWindowStopOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addLeadH(double? LEAD_H) {
+    fbBuilder.addFloat64(3, LEAD_H);
+    return fbBuilder.offset;
+  }
+  int addStormKp(double? STORM_KP) {
+    fbBuilder.addFloat64(4, STORM_KP);
+    return fbBuilder.offset;
+  }
+  int addStormsOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+  int addUnknownDaysOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+  int addStatementOffset(int? offset) {
+    fbBuilder.addOffset(7, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class OXCSpaceWeatherObjectBuilder extends fb.ObjectBuilder {
+  final oxcStormState? _STATE;
+  final String? _WINDOW_START;
+  final String? _WINDOW_STOP;
+  final double? _LEAD_H;
+  final double? _STORM_KP;
+  final List<OXCStormObjectBuilder>? _STORMS;
+  final List<String>? _UNKNOWN_DAYS;
+  final String? _STATEMENT;
+
+  OXCSpaceWeatherObjectBuilder({
+    oxcStormState? STATE,
+    String? WINDOW_START,
+    String? windowStart,
+    String? WINDOW_STOP,
+    String? windowStop,
+    double? LEAD_H,
+    double? leadH,
+    double? STORM_KP,
+    double? stormKp,
+    List<OXCStormObjectBuilder>? STORMS,
+    List<String>? UNKNOWN_DAYS,
+    List<String>? unknownDays,
+    String? STATEMENT,
+  })
+      : _STATE = STATE,
+        _WINDOW_START = windowStart ?? WINDOW_START,
+        _WINDOW_STOP = windowStop ?? WINDOW_STOP,
+        _LEAD_H = leadH ?? LEAD_H,
+        _STORM_KP = stormKp ?? STORM_KP,
+        _STORMS = STORMS,
+        _UNKNOWN_DAYS = unknownDays ?? UNKNOWN_DAYS,
+        _STATEMENT = STATEMENT;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? WINDOW_STARTOffset = _WINDOW_START == null ? null
+        : fbBuilder.writeString(_WINDOW_START!);
+    final int? WINDOW_STOPOffset = _WINDOW_STOP == null ? null
+        : fbBuilder.writeString(_WINDOW_STOP!);
+    final int? STORMSOffset = _STORMS == null ? null
+        : fbBuilder.writeList(_STORMS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? UNKNOWN_DAYSOffset = _UNKNOWN_DAYS == null ? null
+        : fbBuilder.writeList(_UNKNOWN_DAYS!.map(fbBuilder.writeString).toList());
+    final int? STATEMENTOffset = _STATEMENT == null ? null
+        : fbBuilder.writeString(_STATEMENT!);
+    fbBuilder.startTable(8);
+    fbBuilder.addUint8(0, _STATE?.value);
+    fbBuilder.addOffset(1, WINDOW_STARTOffset);
+    fbBuilder.addOffset(2, WINDOW_STOPOffset);
+    fbBuilder.addFloat64(3, _LEAD_H);
+    fbBuilder.addFloat64(4, _STORM_KP);
+    fbBuilder.addOffset(5, STORMSOffset);
+    fbBuilder.addOffset(6, UNKNOWN_DAYSOffset);
+    fbBuilder.addOffset(7, STATEMENTOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  The comparison of a set of explanations.
 class OXCComparison {
   OXCComparison._(this._bc, this._bcOffset);
@@ -1638,10 +1969,13 @@ class OXCComparison {
   ///  then unknown.
   OXCStartFit? get START_FIT => OXCStartFit.reader.vTableGetNullable(_bc, _bcOffset, 60);
   OXCStartFit? get startFit => START_FIT;
+  ///  Absent when the predictions were supplied.
+  OXCSpaceWeather? get SPACE_WEATHER => OXCSpaceWeather.reader.vTableGetNullable(_bc, _bcOffset, 62);
+  OXCSpaceWeather? get spaceWeather => SPACE_WEATHER;
 
   @override
   String toString() {
-    return 'OXCComparison{runStatus: ${runStatus}, OUTCOME: ${OUTCOME}, selectedId: ${selectedId}, fitMarginBic: ${fitMarginBic}, minBicMargin: ${minBicMargin}, minimumFitTail: ${minimumFitTail}, modelSigmaPositionKm: ${modelSigmaPositionKm}, modelSigmaVelocityKmS: ${modelSigmaVelocityKmS}, noradCatId: ${noradCatId}, objectId: ${objectId}, objectName: ${objectName}, decisionTime: ${decisionTime}, fitStart: ${fitStart}, fitStop: ${fitStop}, holdoutStart: ${holdoutStart}, holdoutStop: ${holdoutStop}, referenceFrame: ${referenceFrame}, baseEpoch: ${baseEpoch}, fitRanking: ${fitRanking}, holdoutRanking: ${holdoutRanking}, SCORES: ${SCORES}, CANDIDATES: ${CANDIDATES}, INPUTS: ${INPUTS}, nonClaims: ${nonClaims}, errorModel: ${errorModel}, SEARCH: ${SEARCH}, flyNext: ${flyNext}, notCompared: ${notCompared}, startFit: ${startFit}}';
+    return 'OXCComparison{runStatus: ${runStatus}, OUTCOME: ${OUTCOME}, selectedId: ${selectedId}, fitMarginBic: ${fitMarginBic}, minBicMargin: ${minBicMargin}, minimumFitTail: ${minimumFitTail}, modelSigmaPositionKm: ${modelSigmaPositionKm}, modelSigmaVelocityKmS: ${modelSigmaVelocityKmS}, noradCatId: ${noradCatId}, objectId: ${objectId}, objectName: ${objectName}, decisionTime: ${decisionTime}, fitStart: ${fitStart}, fitStop: ${fitStop}, holdoutStart: ${holdoutStart}, holdoutStop: ${holdoutStop}, referenceFrame: ${referenceFrame}, baseEpoch: ${baseEpoch}, fitRanking: ${fitRanking}, holdoutRanking: ${holdoutRanking}, SCORES: ${SCORES}, CANDIDATES: ${CANDIDATES}, INPUTS: ${INPUTS}, nonClaims: ${nonClaims}, errorModel: ${errorModel}, SEARCH: ${SEARCH}, flyNext: ${flyNext}, notCompared: ${notCompared}, startFit: ${startFit}, spaceWeather: ${spaceWeather}}';
   }
 }
 
@@ -1659,7 +1993,7 @@ class OXCComparisonBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(29);
+    fbBuilder.startTable(30);
   }
 
   int addRunStatus(oxcRunStatus? RUN_STATUS) {
@@ -1778,6 +2112,10 @@ class OXCComparisonBuilder {
     fbBuilder.addOffset(28, offset);
     return fbBuilder.offset;
   }
+  int addSpaceWeatherOffset(int? offset) {
+    fbBuilder.addOffset(29, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1814,6 +2152,7 @@ class OXCComparisonObjectBuilder extends fb.ObjectBuilder {
   final List<String>? _FLY_NEXT;
   final List<String>? _NOT_COMPARED;
   final OXCStartFitObjectBuilder? _START_FIT;
+  final OXCSpaceWeatherObjectBuilder? _SPACE_WEATHER;
 
   OXCComparisonObjectBuilder({
     oxcRunStatus? RUN_STATUS,
@@ -1869,6 +2208,8 @@ class OXCComparisonObjectBuilder extends fb.ObjectBuilder {
     List<String>? notCompared,
     OXCStartFitObjectBuilder? START_FIT,
     OXCStartFitObjectBuilder? startFit,
+    OXCSpaceWeatherObjectBuilder? SPACE_WEATHER,
+    OXCSpaceWeatherObjectBuilder? spaceWeather,
   })
       : _RUN_STATUS = runStatus ?? RUN_STATUS,
         _OUTCOME = OUTCOME,
@@ -1898,7 +2239,8 @@ class OXCComparisonObjectBuilder extends fb.ObjectBuilder {
         _SEARCH = SEARCH,
         _FLY_NEXT = flyNext ?? FLY_NEXT,
         _NOT_COMPARED = notCompared ?? NOT_COMPARED,
-        _START_FIT = startFit ?? START_FIT;
+        _START_FIT = startFit ?? START_FIT,
+        _SPACE_WEATHER = spaceWeather ?? SPACE_WEATHER;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1941,7 +2283,8 @@ class OXCComparisonObjectBuilder extends fb.ObjectBuilder {
     final int? NOT_COMPAREDOffset = _NOT_COMPARED == null ? null
         : fbBuilder.writeList(_NOT_COMPARED!.map(fbBuilder.writeString).toList());
     final int? START_FITOffset = _START_FIT?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(29);
+    final int? SPACE_WEATHEROffset = _SPACE_WEATHER?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(30);
     fbBuilder.addUint8(0, _RUN_STATUS?.value);
     fbBuilder.addUint8(1, _OUTCOME?.value);
     fbBuilder.addOffset(2, SELECTED_IDOffset);
@@ -1971,6 +2314,7 @@ class OXCComparisonObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(26, FLY_NEXTOffset);
     fbBuilder.addOffset(27, NOT_COMPAREDOffset);
     fbBuilder.addOffset(28, START_FITOffset);
+    fbBuilder.addOffset(29, SPACE_WEATHEROffset);
     return fbBuilder.endTable();
   }
 

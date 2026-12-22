@@ -100,9 +100,33 @@ public enum oxcOutcome: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable 
   ///  The orbit record every candidate starts from fits its own data badly
   ///  (START_FIT), so the scores are given but explain nothing.
   case poorStartSet = 4
+  ///  A burn would be resolved, but a geomagnetic storm disturbed the arc
+  ///  (SPACE_WEATHER), and a burn and storm drag cannot be told apart there.
+  case burnOrStormDrag = 5
+  ///  A burn would be resolved, but SPACE_WEATHER does not show whether a
+  ///  geomagnetic storm disturbed the arc.
+  case burnSpaceWeatherUnknown = 6
 
-  public static var max: oxcOutcome { return .poorStartSet }
+  public static var max: oxcOutcome { return .burnSpaceWeatherUnknown }
   public static var min: oxcOutcome { return .unspecified }
+}
+
+
+///  Whether a geomagnetic storm disturbed an arc. Append new values only.
+public enum oxcStormState: UInt8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = UInt8
+  public static var byteSize: Int { return MemoryLayout<UInt8>.size }
+  public var value: UInt8 { return self.rawValue }
+  case unspecified = 0
+  ///  Every 3-hour interval of the window is observed and below the threshold.
+  case noStorm = 1
+  case storm = 2
+  ///  No storm is seen, but part of the window is not observed, or only a daily
+  ///  Ap that leaves it open.
+  case unknown = 3
+
+  public static var max: oxcStormState { return .unknown }
+  public static var min: oxcStormState { return .unspecified }
 }
 
 
@@ -859,6 +883,164 @@ public struct OXCStartFit: FlatBufferVerifiableTable, FlatbuffersVectorInitializ
   }
 }
 
+///  A day with a geomagnetic storm.
+public struct OXCStorm: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$OXC" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: OXCStorm.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let DATE: VOffset = 4
+    static let KP: VOffset = 6
+    static let INTERVAL_START: VOffset = 8
+    static let DAILY_AP: VOffset = 10
+    static let G_SCALE: VOffset = 12
+  }
+
+  ///  UTC day, ISO 8601.
+  public var DATE: String? { let o = _accessor.offset(VT.DATE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var DATESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.DATE) }
+  ///  Highest 3-hour Kp of the day inside the window, in thirds: 5- is 4.67.
+  ///  NaN when only the daily Ap is given.
+  public var KP: Double { let o = _accessor.offset(VT.KP); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Start of the first 3-hour interval that reached it, UTC.
+  public var INTERVAL_START: String? { let o = _accessor.offset(VT.INTERVAL_START); return o == 0 ? nil : _accessor.string(at: o) }
+  public var INTERVAL_STARTSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.INTERVAL_START) }
+  ///  The row's daily Ap.
+  public var DAILY_AP: Double { let o = _accessor.offset(VT.DAILY_AP); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Step of the NOAA geomagnetic storm scale, 1 (G1) to 5 (G5); 0 when only
+  ///  the daily Ap is given.
+  public var G_SCALE: UInt8 { let o = _accessor.offset(VT.G_SCALE); return o == 0 ? 0 : _accessor.readBuffer(of: UInt8.self, at: o) }
+  public static func startOXCStorm(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 5) }
+  public static func add(DATE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DATE, at: VT.DATE) }
+  public static func add(KP: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: KP, def: .nan, at: VT.KP) }
+  public static func add(INTERVAL_START: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INTERVAL_START, at: VT.INTERVAL_START) }
+  public static func add(DAILY_AP: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DAILY_AP, def: .nan, at: VT.DAILY_AP) }
+  public static func add(G_SCALE: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: G_SCALE, def: 0, at: VT.G_SCALE) }
+  public static func endOXCStorm(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createOXCStorm(
+    _ fbb: inout FlatBufferBuilder,
+    DATEOffset DATE: Offset = Offset(),
+    KP: Double = .nan,
+    INTERVAL_STARTOffset INTERVAL_START: Offset = Offset(),
+    DAILY_AP: Double = .nan,
+    G_SCALE: UInt8 = 0
+  ) -> Offset {
+    let __start = OXCStorm.startOXCStorm(&fbb)
+    OXCStorm.add(DATE: DATE, &fbb)
+    OXCStorm.add(KP: KP, &fbb)
+    OXCStorm.add(INTERVAL_START: INTERVAL_START, &fbb)
+    OXCStorm.add(DAILY_AP: DAILY_AP, &fbb)
+    OXCStorm.add(G_SCALE: G_SCALE, &fbb)
+    return OXCStorm.endOXCStorm(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.DATE, fieldName: "DATE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.KP, fieldName: "KP", required: false, type: Double.self)
+    try _v.visit(field: VT.INTERVAL_START, fieldName: "INTERVAL_START", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.DAILY_AP, fieldName: "DAILY_AP", required: false, type: Double.self)
+    try _v.visit(field: VT.G_SCALE, fieldName: "G_SCALE", required: false, type: UInt8.self)
+    _v.finish()
+  }
+}
+
+///  The arc's published space weather, which decides whether a burn can be
+///  resolved.
+public struct OXCSpaceWeather: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$OXC" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: OXCSpaceWeather.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let STATE: VOffset = 4
+    static let WINDOW_START: VOffset = 6
+    static let WINDOW_STOP: VOffset = 8
+    static let LEAD_H: VOffset = 10
+    static let STORM_KP: VOffset = 12
+    static let STORMS: VOffset = 14
+    static let UNKNOWN_DAYS: VOffset = 16
+    static let STATEMENT: VOffset = 18
+  }
+
+  public var STATE: oxcStormState { let o = _accessor.offset(VT.STATE); return o == 0 ? .unspecified : oxcStormState(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .unspecified }
+  ///  The window looked at, UTC: from LEAD_H before the first observation to the
+  ///  last one, held-out ones included.
+  public var WINDOW_START: String? { let o = _accessor.offset(VT.WINDOW_START); return o == 0 ? nil : _accessor.string(at: o) }
+  public var WINDOW_STARTSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.WINDOW_START) }
+  public var WINDOW_STOP: String? { let o = _accessor.offset(VT.WINDOW_STOP); return o == 0 ? nil : _accessor.string(at: o) }
+  public var WINDOW_STOPSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.WINDOW_STOP) }
+  ///  How long the density stays raised after a storm sets in, hours.
+  public var LEAD_H: Double { let o = _accessor.offset(VT.LEAD_H); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  The 3-hour Kp from which an interval is a storm.
+  public var STORM_KP: Double { let o = _accessor.offset(VT.STORM_KP); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  One entry per day, in time order.
+  public var STORMS: FlatbufferVector<OXCStorm> { return _accessor.vector(at: VT.STORMS, byteSize: 4) }
+  ///  UTC days of the window that leave the state open.
+  public var UNKNOWN_DAYS: FlatbufferVector<String?> { return _accessor.vector(at: VT.UNKNOWN_DAYS, byteSize: 4) }
+  ///  The finding in plain words, to show with the outcome.
+  public var STATEMENT: String? { let o = _accessor.offset(VT.STATEMENT); return o == 0 ? nil : _accessor.string(at: o) }
+  public var STATEMENTSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.STATEMENT) }
+  public static func startOXCSpaceWeather(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 8) }
+  public static func add(STATE: oxcStormState, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STATE.rawValue, def: 0, at: VT.STATE) }
+  public static func add(WINDOW_START: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WINDOW_START, at: VT.WINDOW_START) }
+  public static func add(WINDOW_STOP: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WINDOW_STOP, at: VT.WINDOW_STOP) }
+  public static func add(LEAD_H: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LEAD_H, def: .nan, at: VT.LEAD_H) }
+  public static func add(STORM_KP: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STORM_KP, def: .nan, at: VT.STORM_KP) }
+  public static func addVectorOf(STORMS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: STORMS, at: VT.STORMS) }
+  public static func addVectorOf(UNKNOWN_DAYS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: UNKNOWN_DAYS, at: VT.UNKNOWN_DAYS) }
+  public static func add(STATEMENT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: STATEMENT, at: VT.STATEMENT) }
+  public static func endOXCSpaceWeather(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createOXCSpaceWeather(
+    _ fbb: inout FlatBufferBuilder,
+    STATE: oxcStormState = .unspecified,
+    WINDOW_STARTOffset WINDOW_START: Offset = Offset(),
+    WINDOW_STOPOffset WINDOW_STOP: Offset = Offset(),
+    LEAD_H: Double = .nan,
+    STORM_KP: Double = .nan,
+    STORMSVectorOffset STORMS: Offset = Offset(),
+    UNKNOWN_DAYSVectorOffset UNKNOWN_DAYS: Offset = Offset(),
+    STATEMENTOffset STATEMENT: Offset = Offset()
+  ) -> Offset {
+    let __start = OXCSpaceWeather.startOXCSpaceWeather(&fbb)
+    OXCSpaceWeather.add(STATE: STATE, &fbb)
+    OXCSpaceWeather.add(WINDOW_START: WINDOW_START, &fbb)
+    OXCSpaceWeather.add(WINDOW_STOP: WINDOW_STOP, &fbb)
+    OXCSpaceWeather.add(LEAD_H: LEAD_H, &fbb)
+    OXCSpaceWeather.add(STORM_KP: STORM_KP, &fbb)
+    OXCSpaceWeather.addVectorOf(STORMS: STORMS, &fbb)
+    OXCSpaceWeather.addVectorOf(UNKNOWN_DAYS: UNKNOWN_DAYS, &fbb)
+    OXCSpaceWeather.add(STATEMENT: STATEMENT, &fbb)
+    return OXCSpaceWeather.endOXCSpaceWeather(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.STATE, fieldName: "STATE", required: false, type: oxcStormState.self)
+    try _v.visit(field: VT.WINDOW_START, fieldName: "WINDOW_START", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.WINDOW_STOP, fieldName: "WINDOW_STOP", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.LEAD_H, fieldName: "LEAD_H", required: false, type: Double.self)
+    try _v.visit(field: VT.STORM_KP, fieldName: "STORM_KP", required: false, type: Double.self)
+    try _v.visit(field: VT.STORMS, fieldName: "STORMS", required: false, type: ForwardOffset<Vector<ForwardOffset<OXCStorm>, OXCStorm>>.self)
+    try _v.visit(field: VT.UNKNOWN_DAYS, fieldName: "UNKNOWN_DAYS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.STATEMENT, fieldName: "STATEMENT", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
 ///  The comparison of a set of explanations.
 public struct OXCComparison: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -901,6 +1083,7 @@ public struct OXCComparison: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     static let FLY_NEXT: VOffset = 56
     static let NOT_COMPARED: VOffset = 58
     static let START_FIT: VOffset = 60
+    static let SPACE_WEATHER: VOffset = 62
   }
 
   public var RUN_STATUS: oxcRunStatus { let o = _accessor.offset(VT.RUN_STATUS); return o == 0 ? .unspecified : oxcRunStatus(rawValue: _accessor.readBuffer(of: UInt8.self, at: o)) ?? .unspecified }
@@ -966,7 +1149,9 @@ public struct OXCComparison: FlatBufferVerifiableTable, FlatbuffersVectorInitial
   ///  Absent when the orbit record carries no fit statistics: its quality is
   ///  then unknown.
   public var START_FIT: OXCStartFit? { let o = _accessor.offset(VT.START_FIT); return o == 0 ? nil : OXCStartFit(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startOXCComparison(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 29) }
+  ///  Absent when the predictions were supplied.
+  public var SPACE_WEATHER: OXCSpaceWeather? { let o = _accessor.offset(VT.SPACE_WEATHER); return o == 0 ? nil : OXCSpaceWeather(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startOXCComparison(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 30) }
   public static func add(RUN_STATUS: oxcRunStatus, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RUN_STATUS.rawValue, def: 0, at: VT.RUN_STATUS) }
   public static func add(OUTCOME: oxcOutcome, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OUTCOME.rawValue, def: 0, at: VT.OUTCOME) }
   public static func add(SELECTED_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SELECTED_ID, at: VT.SELECTED_ID) }
@@ -996,6 +1181,7 @@ public struct OXCComparison: FlatBufferVerifiableTable, FlatbuffersVectorInitial
   public static func addVectorOf(FLY_NEXT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FLY_NEXT, at: VT.FLY_NEXT) }
   public static func addVectorOf(NOT_COMPARED: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NOT_COMPARED, at: VT.NOT_COMPARED) }
   public static func add(START_FIT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: START_FIT, at: VT.START_FIT) }
+  public static func add(SPACE_WEATHER: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SPACE_WEATHER, at: VT.SPACE_WEATHER) }
   public static func endOXCComparison(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createOXCComparison(
     _ fbb: inout FlatBufferBuilder,
@@ -1027,7 +1213,8 @@ public struct OXCComparison: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     SEARCHOffset SEARCH: Offset = Offset(),
     FLY_NEXTVectorOffset FLY_NEXT: Offset = Offset(),
     NOT_COMPAREDVectorOffset NOT_COMPARED: Offset = Offset(),
-    START_FITOffset START_FIT: Offset = Offset()
+    START_FITOffset START_FIT: Offset = Offset(),
+    SPACE_WEATHEROffset SPACE_WEATHER: Offset = Offset()
   ) -> Offset {
     let __start = OXCComparison.startOXCComparison(&fbb)
     OXCComparison.add(RUN_STATUS: RUN_STATUS, &fbb)
@@ -1059,6 +1246,7 @@ public struct OXCComparison: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     OXCComparison.addVectorOf(FLY_NEXT: FLY_NEXT, &fbb)
     OXCComparison.addVectorOf(NOT_COMPARED: NOT_COMPARED, &fbb)
     OXCComparison.add(START_FIT: START_FIT, &fbb)
+    OXCComparison.add(SPACE_WEATHER: SPACE_WEATHER, &fbb)
     return OXCComparison.endOXCComparison(&fbb, start: __start)
   }
 
@@ -1093,6 +1281,7 @@ public struct OXCComparison: FlatBufferVerifiableTable, FlatbuffersVectorInitial
     try _v.visit(field: VT.FLY_NEXT, fieldName: "FLY_NEXT", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
     try _v.visit(field: VT.NOT_COMPARED, fieldName: "NOT_COMPARED", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
     try _v.visit(field: VT.START_FIT, fieldName: "START_FIT", required: false, type: ForwardOffset<OXCStartFit>.self)
+    try _v.visit(field: VT.SPACE_WEATHER, fieldName: "SPACE_WEATHER", required: false, type: ForwardOffset<OXCSpaceWeather>.self)
     _v.finish()
   }
 }

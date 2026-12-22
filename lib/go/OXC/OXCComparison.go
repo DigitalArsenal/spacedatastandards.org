@@ -647,8 +647,27 @@ func (rcv *OXCComparison) StartFit(obj *OXCStartFit) *OXCStartFit {
 
 /// Absent when the orbit record carries no fit statistics: its quality is
 /// then unknown.
+/// Absent when the predictions were supplied.
+func (rcv *OXCComparison) SPACE_WEATHER(obj *OXCSpaceWeather) *OXCSpaceWeather {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(62))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(OXCSpaceWeather)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *OXCComparison) SpaceWeather(obj *OXCSpaceWeather) *OXCSpaceWeather {
+	return rcv.SPACE_WEATHER(obj)
+}
+
+/// Absent when the predictions were supplied.
 func OXCComparisonStart(builder *flatbuffers.Builder) {
-	builder.StartObject(29)
+	builder.StartObject(30)
 }
 func OXCComparisonAddRUN_STATUS(builder *flatbuffers.Builder, RUN_STATUS oxcRunStatus) {
 	builder.PrependByteSlot(0, byte(RUN_STATUS), 0)
@@ -871,6 +890,12 @@ func OXCComparisonAddSTART_FIT(builder *flatbuffers.Builder, START_FIT flatbuffe
 }
 func OXCComparisonAddStartFit(builder *flatbuffers.Builder, START_FIT flatbuffers.UOffsetT) {
 	OXCComparisonAddSTART_FIT(builder, START_FIT)
+}
+func OXCComparisonAddSPACE_WEATHER(builder *flatbuffers.Builder, SPACE_WEATHER flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(29, flatbuffers.UOffsetT(SPACE_WEATHER), 0)
+}
+func OXCComparisonAddSpaceWeather(builder *flatbuffers.Builder, SPACE_WEATHER flatbuffers.UOffsetT) {
+	OXCComparisonAddSPACE_WEATHER(builder, SPACE_WEATHER)
 }
 func OXCComparisonEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

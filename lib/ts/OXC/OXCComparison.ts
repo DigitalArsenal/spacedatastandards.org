@@ -8,6 +8,7 @@ import { OXCCandidate, OXCCandidateT } from './OXCCandidate.js';
 import { OXCErrorModel, OXCErrorModelT } from './OXCErrorModel.js';
 import { OXCExplanationScore, OXCExplanationScoreT } from './OXCExplanationScore.js';
 import { OXCSearch, OXCSearchT } from './OXCSearch.js';
+import { OXCSpaceWeather, OXCSpaceWeatherT } from './OXCSpaceWeather.js';
 import { OXCStartFit, OXCStartFitT } from './OXCStartFit.js';
 import { RFM, RFMT } from './RFM.js';
 import { XRCArtifact, XRCArtifactT } from './XRCArtifact.js';
@@ -308,8 +309,16 @@ START_FIT(obj?:OXCStartFit):OXCStartFit|null {
   return offset ? (obj || new OXCStartFit()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+/**
+ * Absent when the predictions were supplied.
+ */
+SPACE_WEATHER(obj?:OXCSpaceWeather):OXCSpaceWeather|null {
+  const offset = this.bb!.__offset(this.bb_pos, 62);
+  return offset ? (obj || new OXCSpaceWeather()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startOXCComparison(builder:flatbuffers.Builder) {
-  builder.startObject(29);
+  builder.startObject(30);
 }
 
 static addRunStatus(builder:flatbuffers.Builder, RUN_STATUS:oxcRunStatus) {
@@ -524,6 +533,10 @@ static addStartFit(builder:flatbuffers.Builder, START_FITOffset:flatbuffers.Offs
   builder.addFieldOffset(28, START_FITOffset, 0);
 }
 
+static addSpaceWeather(builder:flatbuffers.Builder, SPACE_WEATHEROffset:flatbuffers.Offset) {
+  builder.addFieldOffset(29, SPACE_WEATHEROffset, 0);
+}
+
 static endOXCComparison(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -560,7 +573,8 @@ unpack(): OXCComparisonT {
     (this.SEARCH() !== null ? this.SEARCH()!.unpack() : null),
     this.bb!.createScalarList<string>(this.FLY_NEXT.bind(this), this.flyNextLength()),
     this.bb!.createScalarList<string>(this.NOT_COMPARED.bind(this), this.notComparedLength()),
-    (this.START_FIT() !== null ? this.START_FIT()!.unpack() : null)
+    (this.START_FIT() !== null ? this.START_FIT()!.unpack() : null),
+    (this.SPACE_WEATHER() !== null ? this.SPACE_WEATHER()!.unpack() : null)
   );
 }
 
@@ -595,6 +609,7 @@ unpackTo(_o: OXCComparisonT): void {
   _o.FLY_NEXT = this.bb!.createScalarList<string>(this.FLY_NEXT.bind(this), this.flyNextLength());
   _o.NOT_COMPARED = this.bb!.createScalarList<string>(this.NOT_COMPARED.bind(this), this.notComparedLength());
   _o.START_FIT = (this.START_FIT() !== null ? this.START_FIT()!.unpack() : null);
+  _o.SPACE_WEATHER = (this.SPACE_WEATHER() !== null ? this.SPACE_WEATHER()!.unpack() : null);
 }
 }
 
@@ -628,7 +643,8 @@ constructor(
   public SEARCH: OXCSearchT|null = null,
   public FLY_NEXT: (string)[] = [],
   public NOT_COMPARED: (string)[] = [],
-  public START_FIT: OXCStartFitT|null = null
+  public START_FIT: OXCStartFitT|null = null,
+  public SPACE_WEATHER: OXCSpaceWeatherT|null = null
 ){}
 
 
@@ -654,6 +670,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const FLY_NEXT = OXCComparison.createFlyNextVector(builder, builder.createObjectOffsetList(this.FLY_NEXT));
   const NOT_COMPARED = OXCComparison.createNotComparedVector(builder, builder.createObjectOffsetList(this.NOT_COMPARED));
   const START_FIT = (this.START_FIT !== null ? this.START_FIT!.pack(builder) : 0);
+  const SPACE_WEATHER = (this.SPACE_WEATHER !== null ? this.SPACE_WEATHER!.pack(builder) : 0);
 
   OXCComparison.startOXCComparison(builder);
   OXCComparison.addRunStatus(builder, this.RUN_STATUS);
@@ -685,6 +702,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   OXCComparison.addFlyNext(builder, FLY_NEXT);
   OXCComparison.addNotCompared(builder, NOT_COMPARED);
   OXCComparison.addStartFit(builder, START_FIT);
+  OXCComparison.addSpaceWeather(builder, SPACE_WEATHER);
 
   return OXCComparison.endOXCComparison(builder);
 }

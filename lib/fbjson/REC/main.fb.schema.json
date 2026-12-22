@@ -27163,7 +27163,9 @@
         "RESOLVED_WITHIN_MODEL_SET",
         "AMBIGUOUS",
         "NO_SUPPORTED_HYPOTHESIS",
-        "POOR_START_SET"
+        "POOR_START_SET",
+        "BURN_OR_STORM_DRAG",
+        "BURN_SPACE_WEATHER_UNKNOWN"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "ubyte",
@@ -27187,6 +27189,41 @@
         "POOR_START_SET": {
           "value": 4,
           "description": "The orbit record every candidate starts from fits its own data badly (START_FIT), so the scores are given but explain nothing."
+        },
+        "BURN_OR_STORM_DRAG": {
+          "value": 5,
+          "description": "A burn would be resolved, but a geomagnetic storm disturbed the arc (SPACE_WEATHER), and a burn and storm drag cannot be told apart there."
+        },
+        "BURN_SPACE_WEATHER_UNKNOWN": {
+          "value": 6,
+          "description": "A burn would be resolved, but SPACE_WEATHER does not show whether a geomagnetic storm disturbed the arc."
+        }
+      }
+    },
+    "oxcStormState": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "NO_STORM",
+        "STORM",
+        "UNKNOWN"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "NO_STORM": {
+          "value": 1,
+          "description": "Every 3-hour interval of the window is observed and below the threshold."
+        },
+        "STORM": {
+          "value": 2
+        },
+        "UNKNOWN": {
+          "value": 3,
+          "description": "No storm is seen, but part of the window is not observed, or only a daily Ap that leaves it open."
         }
       }
     },
@@ -146665,6 +146702,114 @@
       },
       "additionalProperties": false
     },
+    "OXCStorm": {
+      "type": "object",
+      "description": "A day with a geomagnetic storm.",
+      "properties": {
+        "DATE": {
+          "type": "string",
+          "description": "UTC day, ISO 8601.",
+          "x-flatbuffer-type": "string"
+        },
+        "KP": {
+          "type": "number",
+          "description": "Highest 3-hour Kp of the day inside the window, in thirds: 5- is 4.67.\nNaN when only the daily Ap is given.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "INTERVAL_START": {
+          "type": "string",
+          "description": "Start of the first 3-hour interval that reached it, UTC.",
+          "x-flatbuffer-type": "string"
+        },
+        "DAILY_AP": {
+          "type": "number",
+          "description": "The row's daily Ap.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "G_SCALE": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "Step of the NOAA geomagnetic storm scale, 1 (G1) to 5 (G5); 0 when only\nthe daily Ap is given.",
+          "x-flatbuffer-type": "ubyte",
+          "x-flatbuffer-default": "0"
+        }
+      },
+      "additionalProperties": false
+    },
+    "OXCSpaceWeather": {
+      "type": "object",
+      "description": "The arc's published space weather, which decides whether a burn can be\nresolved.",
+      "properties": {
+        "STATE": {
+          "$ref": "#/definitions/oxcStormState",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "NO_STORM": {
+              "value": 1,
+              "description": "Every 3-hour interval of the window is observed and below the threshold."
+            },
+            "STORM": {
+              "value": 2
+            },
+            "UNKNOWN": {
+              "value": 3,
+              "description": "No storm is seen, but part of the window is not observed, or only a daily Ap that leaves it open."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "WINDOW_START": {
+          "type": "string",
+          "description": "The window looked at, UTC: from LEAD_H before the first observation to the\nlast one, held-out ones included.",
+          "x-flatbuffer-type": "string"
+        },
+        "WINDOW_STOP": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "LEAD_H": {
+          "type": "number",
+          "description": "How long the density stays raised after a storm sets in, hours.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "STORM_KP": {
+          "type": "number",
+          "description": "The 3-hour Kp from which an interval is a storm.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "STORMS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/OXCStorm"
+          },
+          "description": "One entry per day, in time order.",
+          "x-flatbuffer-type": "[OXCStorm]"
+        },
+        "UNKNOWN_DAYS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "UTC days of the window that leave the state open.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "STATEMENT": {
+          "type": "string",
+          "description": "The finding in plain words, to show with the outcome.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
     "OXCComparison": {
       "type": "object",
       "description": "The comparison of a set of explanations.",
@@ -146716,6 +146861,14 @@
             "POOR_START_SET": {
               "value": 4,
               "description": "The orbit record every candidate starts from fits its own data badly (START_FIT), so the scores are given but explain nothing."
+            },
+            "BURN_OR_STORM_DRAG": {
+              "value": 5,
+              "description": "A burn would be resolved, but a geomagnetic storm disturbed the arc (SPACE_WEATHER), and a burn and storm drag cannot be told apart there."
+            },
+            "BURN_SPACE_WEATHER_UNKNOWN": {
+              "value": 6,
+              "description": "A burn would be resolved, but SPACE_WEATHER does not show whether a geomagnetic storm disturbed the arc."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -146875,6 +147028,11 @@
           "$ref": "#/definitions/OXCStartFit",
           "description": "Absent when the orbit record carries no fit statistics: its quality is\nthen unknown.",
           "x-flatbuffer-type": "OXCStartFit"
+        },
+        "SPACE_WEATHER": {
+          "$ref": "#/definitions/OXCSpaceWeather",
+          "description": "Absent when the predictions were supplied.",
+          "x-flatbuffer-type": "OXCSpaceWeather"
         }
       },
       "additionalProperties": false

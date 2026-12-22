@@ -362,6 +362,18 @@ class OXCComparison : Table() {
             null
         }
     }
+    /**
+     * Absent when the predictions were supplied.
+     */
+    val spaceWeather : OXCSpaceWeather? get() = spaceWeather(OXCSpaceWeather())
+    fun spaceWeather(obj: OXCSpaceWeather) : OXCSpaceWeather? {
+        val o = __offset(62)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsOXCComparison(_bb: ByteBuffer): OXCComparison = getRootAsOXCComparison(_bb, OXCComparison())
@@ -369,13 +381,14 @@ class OXCComparison : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createOXCComparison(builder: FlatBufferBuilder, runStatus: UByte, outcome: UByte, selectedIdOffset: Int, fitMarginBic: Double, minBicMargin: Double, minimumFitTail: Double, modelSigmaPositionKm: Double, modelSigmaVelocityKmS: Double, noradCatId: UInt, objectIdOffset: Int, objectNameOffset: Int, decisionTimeOffset: Int, fitStartOffset: Int, fitStopOffset: Int, holdoutStartOffset: Int, holdoutStopOffset: Int, referenceFrameOffset: Int, baseEpochOffset: Int, fitRankingOffset: Int, holdoutRankingOffset: Int, scoresOffset: Int, candidatesOffset: Int, inputsOffset: Int, nonClaimsOffset: Int, errorModelOffset: Int, searchOffset: Int, flyNextOffset: Int, notComparedOffset: Int, startFitOffset: Int) : Int {
-            builder.startTable(29)
+        fun createOXCComparison(builder: FlatBufferBuilder, runStatus: UByte, outcome: UByte, selectedIdOffset: Int, fitMarginBic: Double, minBicMargin: Double, minimumFitTail: Double, modelSigmaPositionKm: Double, modelSigmaVelocityKmS: Double, noradCatId: UInt, objectIdOffset: Int, objectNameOffset: Int, decisionTimeOffset: Int, fitStartOffset: Int, fitStopOffset: Int, holdoutStartOffset: Int, holdoutStopOffset: Int, referenceFrameOffset: Int, baseEpochOffset: Int, fitRankingOffset: Int, holdoutRankingOffset: Int, scoresOffset: Int, candidatesOffset: Int, inputsOffset: Int, nonClaimsOffset: Int, errorModelOffset: Int, searchOffset: Int, flyNextOffset: Int, notComparedOffset: Int, startFitOffset: Int, spaceWeatherOffset: Int) : Int {
+            builder.startTable(30)
             addMODELSIGMAVELOCITYKMS(builder, modelSigmaVelocityKmS)
             addMODELSIGMAPOSITIONKM(builder, modelSigmaPositionKm)
             addMINIMUMFITTAIL(builder, minimumFitTail)
             addMINBICMARGIN(builder, minBicMargin)
             addFITMARGINBIC(builder, fitMarginBic)
+            addSPACEWEATHER(builder, spaceWeatherOffset)
             addSTARTFIT(builder, startFitOffset)
             addNOTCOMPARED(builder, notComparedOffset)
             addFLYNEXT(builder, flyNextOffset)
@@ -402,7 +415,7 @@ class OXCComparison : Table() {
             addRUNSTATUS(builder, runStatus)
             return endOXCComparison(builder)
         }
-        fun startOXCComparison(builder: FlatBufferBuilder) = builder.startTable(29)
+        fun startOXCComparison(builder: FlatBufferBuilder) = builder.startTable(30)
         fun addRUNSTATUS(builder: FlatBufferBuilder, runStatus: UByte) = builder.addByte(0, runStatus.toByte(), 0)
         fun addOUTCOME(builder: FlatBufferBuilder, outcome: UByte) = builder.addByte(1, outcome.toByte(), 0)
         fun addSELECTEDID(builder: FlatBufferBuilder, selectedId: Int) = builder.addOffset(2, selectedId, 0)
@@ -496,6 +509,7 @@ class OXCComparison : Table() {
         }
         fun startNotComparedVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun addSTARTFIT(builder: FlatBufferBuilder, startFit: Int) = builder.addOffset(28, startFit, 0)
+        fun addSPACEWEATHER(builder: FlatBufferBuilder, spaceWeather: Int) = builder.addOffset(29, spaceWeather, 0)
         fun endOXCComparison(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

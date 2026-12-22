@@ -26,7 +26,7 @@ const read = (bytes) => OXC.OXC.getRootAsOXC(new flatbuffers.ByteBuffer(bytes)).
 
 try {
   // b. nothing given
-  for (const T of ['OXCParametersT', 'OXCArcScoreT', 'OXCExplanationScoreT', 'OXCCandidateT', 'OXCSearchT', 'OXCErrorModelT', 'OXCStartFitT', 'OXCComparisonT', 'OXCDrawT', 'OXCDrawTermT', 'OXCDrawScoreT', 'OXCDrawMarginT']) {
+  for (const T of ['OXCParametersT', 'OXCArcScoreT', 'OXCExplanationScoreT', 'OXCCandidateT', 'OXCSearchT', 'OXCErrorModelT', 'OXCStartFitT', 'OXCStormT', 'OXCSpaceWeatherT', 'OXCComparisonT', 'OXCDrawT', 'OXCDrawTermT', 'OXCDrawScoreT', 'OXCDrawMarginT']) {
     const schema = fs.readFileSync(path.join(root, 'schema/OXC/main.fbs'), 'utf8').match(new RegExp(`table ${T.slice(0, -1)} \\{[\\s\\S]*?\\n\\}`))[0];
     const numbers = [...schema.matchAll(/^ {2}(\w+): double = nan;/gm)].map((m) => m[1]);
     assert.ok(numbers.length > 0, T);
@@ -39,7 +39,8 @@ try {
   assert.deepEqual(['UNSPECIFIED', 'GRID', 'COARSE_TO_FINE'].map((n) => OXC.oxcSearchKind[n]), [0, 1, 2]);
   assert.deepEqual(['UNSPECIFIED', 'NOT_REFINED', 'CONVERGED', 'ROUND_LIMIT'].map((n) => OXC.oxcSearchStop[n]), [0, 1, 2, 3]);
   assert.deepEqual(['UNSPECIFIED', 'INDEPENDENT', 'CONSIDER_PARAMETERS'].map((n) => OXC.oxcErrorModelKind[n]), [0, 1, 2]);
-  assert.deepEqual(['UNSPECIFIED', 'RESOLVED_WITHIN_MODEL_SET', 'AMBIGUOUS', 'NO_SUPPORTED_HYPOTHESIS', 'POOR_START_SET'].map((n) => OXC.oxcOutcome[n]), [0, 1, 2, 3, 4]);
+  assert.deepEqual(['UNSPECIFIED', 'RESOLVED_WITHIN_MODEL_SET', 'AMBIGUOUS', 'NO_SUPPORTED_HYPOTHESIS', 'POOR_START_SET', 'BURN_OR_STORM_DRAG', 'BURN_SPACE_WEATHER_UNKNOWN'].map((n) => OXC.oxcOutcome[n]), [0, 1, 2, 3, 4, 5, 6]);
+  assert.deepEqual(['UNSPECIFIED', 'NO_STORM', 'STORM', 'UNKNOWN'].map((n) => OXC.oxcStormState[n]), [0, 1, 2, 3]);
   assert.deepEqual(['UNSPECIFIED', 'NEEDS_START_SET', 'NEEDS_PROPAGATION', 'COMPARED'].map((n) => OXC.oxcRunStatus[n]), [0, 1, 2, 3]);
 
   // a. the arms
@@ -55,6 +56,8 @@ try {
     ERROR_MODEL: make(OXC.OXCErrorModelT, { KIND: OXC.oxcErrorModelKind.CONSIDER_PARAMETERS, SIGMA_MEAN_MOTION: 1.5e-6, SIGMA_ARGUMENT_OF_LATITUDE: 1e-3, SIGMA_ECCENTRICITY_VECTOR: 2e-6, SIGMA_ORBIT_PLANE: 1e-4, SIGMA_DRAG: 0.004, REST_COVARIANCE_LTM: [4e-6, 0, 9e-6] }),
     FLY_NEXT: ['impulsive/12'], NOT_COMPARED: ['density_pulse'],
     START_FIT: make(OXC.OXCStartFitT, { STATE_COUNT: 14, PARAMETER_COUNT: 8, CONVERGED: true, RMS_IN_TRACK_KM: 0.5, STATED_IN_TRACK_KM: 0.6, CHI2: 30, UPPER_TAIL: 0.6 }),
+    SPACE_WEATHER: make(OXC.OXCSpaceWeatherT, { STATE: OXC.oxcStormState.STORM, WINDOW_START: '2026-10-17T00:00:00Z', WINDOW_STOP: '2026-10-26T00:00:00Z', LEAD_H: 72, STORM_KP: 4.67, UNKNOWN_DAYS: ['2026-10-25'],
+      STORMS: [make(OXC.OXCStormT, { DATE: '2026-10-20', KP: 5.33, INTERVAL_START: '2026-10-20T03:00:00Z', DAILY_AP: 21, G_SCALE: 1 })], STATEMENT: 'The storm of 2026-10-20 reached Kp 5+ (G1).' }),
     CANDIDATES: [make(OXC.OXCCandidateT, { CANDIDATE_ID: 'impulsive/5', EXPLANATION_ID: 'impulsive', FIT_CHI2: 40, ROUND: 2 }), make(OXC.OXCCandidateT, { CANDIDATE_ID: 'passive/0', EXPLANATION_ID: 'passive', REFUSAL: 'decayed' })],
     INPUTS: [make(OXC.XRCArtifactT, { PORT_ID: 'observations', STANDARD: 'OEM', SHA256: 'cd'.repeat(32) })] }) });
   const arms = {

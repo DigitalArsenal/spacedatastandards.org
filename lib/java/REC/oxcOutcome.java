@@ -29,8 +29,18 @@ public final class oxcOutcome {
    * (START_FIT), so the scores are given but explain nothing.
    */
   public static final int POOR_START_SET = 4;
+  /**
+   * A burn would be resolved, but a geomagnetic storm disturbed the arc
+   * (SPACE_WEATHER), and a burn and storm drag cannot be told apart there.
+   */
+  public static final int BURN_OR_STORM_DRAG = 5;
+  /**
+   * A burn would be resolved, but SPACE_WEATHER does not show whether a
+   * geomagnetic storm disturbed the arc.
+   */
+  public static final int BURN_SPACE_WEATHER_UNKNOWN = 6;
 
-  public static final String[] names = { "UNSPECIFIED", "RESOLVED_WITHIN_MODEL_SET", "AMBIGUOUS", "NO_SUPPORTED_HYPOTHESIS", "POOR_START_SET", };
+  public static final String[] names = { "UNSPECIFIED", "RESOLVED_WITHIN_MODEL_SET", "AMBIGUOUS", "NO_SUPPORTED_HYPOTHESIS", "POOR_START_SET", "BURN_OR_STORM_DRAG", "BURN_SPACE_WEATHER_UNKNOWN", };
 
   public static String name(int e) { return names[e]; }
 }

@@ -372,22 +372,30 @@ class OXCComparison extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    /// Absent when the predictions were supplied.
+    public function getSPACE_WEATHER()
+    {
+        $obj = new OXCSpaceWeather();
+        $o = $this->__offset(62);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startOXCComparison(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(29);
+        $builder->StartObject(30);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return OXCComparison
      */
-    public static function createOXCComparison(FlatBufferBuilder $builder, $RUN_STATUS, $OUTCOME, $SELECTED_ID, $FIT_MARGIN_BIC, $MIN_BIC_MARGIN, $MINIMUM_FIT_TAIL, $MODEL_SIGMA_POSITION_KM, $MODEL_SIGMA_VELOCITY_KM_S, $NORAD_CAT_ID, $OBJECT_ID, $OBJECT_NAME, $DECISION_TIME, $FIT_START, $FIT_STOP, $HOLDOUT_START, $HOLDOUT_STOP, $REFERENCE_FRAME, $BASE_EPOCH, $FIT_RANKING, $HOLDOUT_RANKING, $SCORES, $CANDIDATES, $INPUTS, $NON_CLAIMS, $ERROR_MODEL, $SEARCH, $FLY_NEXT, $NOT_COMPARED, $START_FIT)
+    public static function createOXCComparison(FlatBufferBuilder $builder, $RUN_STATUS, $OUTCOME, $SELECTED_ID, $FIT_MARGIN_BIC, $MIN_BIC_MARGIN, $MINIMUM_FIT_TAIL, $MODEL_SIGMA_POSITION_KM, $MODEL_SIGMA_VELOCITY_KM_S, $NORAD_CAT_ID, $OBJECT_ID, $OBJECT_NAME, $DECISION_TIME, $FIT_START, $FIT_STOP, $HOLDOUT_START, $HOLDOUT_STOP, $REFERENCE_FRAME, $BASE_EPOCH, $FIT_RANKING, $HOLDOUT_RANKING, $SCORES, $CANDIDATES, $INPUTS, $NON_CLAIMS, $ERROR_MODEL, $SEARCH, $FLY_NEXT, $NOT_COMPARED, $START_FIT, $SPACE_WEATHER)
     {
-        $builder->startObject(29);
+        $builder->startObject(30);
         self::addRUN_STATUS($builder, $RUN_STATUS);
         self::addOUTCOME($builder, $OUTCOME);
         self::addSELECTED_ID($builder, $SELECTED_ID);
@@ -417,6 +425,7 @@ class OXCComparison extends Table
         self::addFLY_NEXT($builder, $FLY_NEXT);
         self::addNOT_COMPARED($builder, $NOT_COMPARED);
         self::addSTART_FIT($builder, $START_FIT);
+        self::addSPACE_WEATHER($builder, $SPACE_WEATHER);
         $o = $builder->endObject();
         return $o;
     }
@@ -901,6 +910,16 @@ class OXCComparison extends Table
     public static function addSTART_FIT(FlatBufferBuilder $builder, $START_FIT)
     {
         $builder->addOffsetX(28, $START_FIT, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addSPACE_WEATHER(FlatBufferBuilder $builder, $SPACE_WEATHER)
+    {
+        $builder->addOffsetX(29, $SPACE_WEATHER, 0);
     }
 
     /**

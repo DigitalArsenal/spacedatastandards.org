@@ -9,34 +9,44 @@ type oxcOutcome byte
 
 const (
 	/// No comparison was made yet.
-	oxcOutcomeUNSPECIFIED               oxcOutcome = 0
+	oxcOutcomeUNSPECIFIED                oxcOutcome = 0
 	/// The best explanation fits, and beats every other one compared by at
 	/// least MIN_BIC_MARGIN. It says nothing about explanations not compared.
-	oxcOutcomeRESOLVED_WITHIN_MODEL_SET oxcOutcome = 1
+	oxcOutcomeRESOLVED_WITHIN_MODEL_SET  oxcOutcome = 1
 	/// The best explanation fits, but another is within MIN_BIC_MARGIN.
-	oxcOutcomeAMBIGUOUS                 oxcOutcome = 2
+	oxcOutcomeAMBIGUOUS                  oxcOutcome = 2
 	/// The best explanation does not fit the fit arc: its upper tail is under
 	/// MINIMUM_FIT_TAIL.
-	oxcOutcomeNO_SUPPORTED_HYPOTHESIS   oxcOutcome = 3
+	oxcOutcomeNO_SUPPORTED_HYPOTHESIS    oxcOutcome = 3
 	/// The orbit record every candidate starts from fits its own data badly
 	/// (START_FIT), so the scores are given but explain nothing.
-	oxcOutcomePOOR_START_SET            oxcOutcome = 4
+	oxcOutcomePOOR_START_SET             oxcOutcome = 4
+	/// A burn would be resolved, but a geomagnetic storm disturbed the arc
+	/// (SPACE_WEATHER), and a burn and storm drag cannot be told apart there.
+	oxcOutcomeBURN_OR_STORM_DRAG         oxcOutcome = 5
+	/// A burn would be resolved, but SPACE_WEATHER does not show whether a
+	/// geomagnetic storm disturbed the arc.
+	oxcOutcomeBURN_SPACE_WEATHER_UNKNOWN oxcOutcome = 6
 )
 
 var EnumNamesoxcOutcome = map[oxcOutcome]string{
-	oxcOutcomeUNSPECIFIED:               "UNSPECIFIED",
-	oxcOutcomeRESOLVED_WITHIN_MODEL_SET: "RESOLVED_WITHIN_MODEL_SET",
-	oxcOutcomeAMBIGUOUS:                 "AMBIGUOUS",
-	oxcOutcomeNO_SUPPORTED_HYPOTHESIS:   "NO_SUPPORTED_HYPOTHESIS",
-	oxcOutcomePOOR_START_SET:            "POOR_START_SET",
+	oxcOutcomeUNSPECIFIED:                "UNSPECIFIED",
+	oxcOutcomeRESOLVED_WITHIN_MODEL_SET:  "RESOLVED_WITHIN_MODEL_SET",
+	oxcOutcomeAMBIGUOUS:                  "AMBIGUOUS",
+	oxcOutcomeNO_SUPPORTED_HYPOTHESIS:    "NO_SUPPORTED_HYPOTHESIS",
+	oxcOutcomePOOR_START_SET:             "POOR_START_SET",
+	oxcOutcomeBURN_OR_STORM_DRAG:         "BURN_OR_STORM_DRAG",
+	oxcOutcomeBURN_SPACE_WEATHER_UNKNOWN: "BURN_SPACE_WEATHER_UNKNOWN",
 }
 
 var EnumValuesoxcOutcome = map[string]oxcOutcome{
-	"UNSPECIFIED":               oxcOutcomeUNSPECIFIED,
-	"RESOLVED_WITHIN_MODEL_SET": oxcOutcomeRESOLVED_WITHIN_MODEL_SET,
-	"AMBIGUOUS":                 oxcOutcomeAMBIGUOUS,
-	"NO_SUPPORTED_HYPOTHESIS":   oxcOutcomeNO_SUPPORTED_HYPOTHESIS,
-	"POOR_START_SET":            oxcOutcomePOOR_START_SET,
+	"UNSPECIFIED":                oxcOutcomeUNSPECIFIED,
+	"RESOLVED_WITHIN_MODEL_SET":  oxcOutcomeRESOLVED_WITHIN_MODEL_SET,
+	"AMBIGUOUS":                  oxcOutcomeAMBIGUOUS,
+	"NO_SUPPORTED_HYPOTHESIS":    oxcOutcomeNO_SUPPORTED_HYPOTHESIS,
+	"POOR_START_SET":             oxcOutcomePOOR_START_SET,
+	"BURN_OR_STORM_DRAG":         oxcOutcomeBURN_OR_STORM_DRAG,
+	"BURN_SPACE_WEATHER_UNKNOWN": oxcOutcomeBURN_SPACE_WEATHER_UNKNOWN,
 }
 
 func (v oxcOutcome) String() string {

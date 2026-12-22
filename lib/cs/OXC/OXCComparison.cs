@@ -133,6 +133,8 @@ public struct OXCComparison : IFlatbufferObject
   /// Absent when the orbit record carries no fit statistics: its quality is
   /// then unknown.
   public OXCStartFit? START_FIT { get { int o = __p.__offset(60); return o != 0 ? (OXCStartFit?)(new OXCStartFit()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Absent when the predictions were supplied.
+  public OXCSpaceWeather? SPACE_WEATHER { get { int o = __p.__offset(62); return o != 0 ? (OXCSpaceWeather?)(new OXCSpaceWeather()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<OXCComparison> CreateOXCComparison(FlatBufferBuilder builder,
       oxcRunStatus RUN_STATUS = oxcRunStatus.UNSPECIFIED,
@@ -163,13 +165,15 @@ public struct OXCComparison : IFlatbufferObject
       Offset<OXCSearch> SEARCHOffset = default(Offset<OXCSearch>),
       VectorOffset FLY_NEXTOffset = default(VectorOffset),
       VectorOffset NOT_COMPAREDOffset = default(VectorOffset),
-      Offset<OXCStartFit> START_FITOffset = default(Offset<OXCStartFit>)) {
-    builder.StartTable(29);
+      Offset<OXCStartFit> START_FITOffset = default(Offset<OXCStartFit>),
+      Offset<OXCSpaceWeather> SPACE_WEATHEROffset = default(Offset<OXCSpaceWeather>)) {
+    builder.StartTable(30);
     OXCComparison.AddMODEL_SIGMA_VELOCITY_KM_S(builder, MODEL_SIGMA_VELOCITY_KM_S);
     OXCComparison.AddMODEL_SIGMA_POSITION_KM(builder, MODEL_SIGMA_POSITION_KM);
     OXCComparison.AddMINIMUM_FIT_TAIL(builder, MINIMUM_FIT_TAIL);
     OXCComparison.AddMIN_BIC_MARGIN(builder, MIN_BIC_MARGIN);
     OXCComparison.AddFIT_MARGIN_BIC(builder, FIT_MARGIN_BIC);
+    OXCComparison.AddSPACE_WEATHER(builder, SPACE_WEATHEROffset);
     OXCComparison.AddSTART_FIT(builder, START_FITOffset);
     OXCComparison.AddNOT_COMPARED(builder, NOT_COMPAREDOffset);
     OXCComparison.AddFLY_NEXT(builder, FLY_NEXTOffset);
@@ -197,7 +201,7 @@ public struct OXCComparison : IFlatbufferObject
     return OXCComparison.EndOXCComparison(builder);
   }
 
-  public static void StartOXCComparison(FlatBufferBuilder builder) { builder.StartTable(29); }
+  public static void StartOXCComparison(FlatBufferBuilder builder) { builder.StartTable(30); }
   public static void AddRUN_STATUS(FlatBufferBuilder builder, oxcRunStatus RUN_STATUS) { builder.AddByte(0, (byte)RUN_STATUS, 0); }
   public static void AddOUTCOME(FlatBufferBuilder builder, oxcOutcome OUTCOME) { builder.AddByte(1, (byte)OUTCOME, 0); }
   public static void AddSELECTED_ID(FlatBufferBuilder builder, StringOffset SELECTED_IDOffset) { builder.AddOffset(2, SELECTED_IDOffset.Value, 0); }
@@ -267,6 +271,7 @@ public struct OXCComparison : IFlatbufferObject
   public static VectorOffset CreateNOT_COMPAREDVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<StringOffset>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartNOT_COMPAREDVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddSTART_FIT(FlatBufferBuilder builder, Offset<OXCStartFit> START_FITOffset) { builder.AddOffset(28, START_FITOffset.Value, 0); }
+  public static void AddSPACE_WEATHER(FlatBufferBuilder builder, Offset<OXCSpaceWeather> SPACE_WEATHEROffset) { builder.AddOffset(29, SPACE_WEATHEROffset.Value, 0); }
   public static Offset<OXCComparison> EndOXCComparison(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<OXCComparison>(o);
@@ -314,6 +319,7 @@ public struct OXCComparison : IFlatbufferObject
     _o.NOT_COMPARED = new List<string>();
     for (var _j = 0; _j < this.NOT_COMPAREDLength; ++_j) {_o.NOT_COMPARED.Add(this.NOT_COMPARED(_j));}
     _o.START_FIT = this.START_FIT.HasValue ? this.START_FIT.Value.UnPack() : null;
+    _o.SPACE_WEATHER = this.SPACE_WEATHER.HasValue ? this.SPACE_WEATHER.Value.UnPack() : null;
   }
   public static Offset<OXCComparison> Pack(FlatBufferBuilder builder, OXCComparisonT _o) {
     if (_o == null) return default(Offset<OXCComparison>);
@@ -378,6 +384,7 @@ public struct OXCComparison : IFlatbufferObject
       _NOT_COMPARED = CreateNOT_COMPAREDVector(builder, __NOT_COMPARED);
     }
     var _START_FIT = _o.START_FIT == null ? default(Offset<OXCStartFit>) : OXCStartFit.Pack(builder, _o.START_FIT);
+    var _SPACE_WEATHER = _o.SPACE_WEATHER == null ? default(Offset<OXCSpaceWeather>) : OXCSpaceWeather.Pack(builder, _o.SPACE_WEATHER);
     return CreateOXCComparison(
       builder,
       _o.RUN_STATUS,
@@ -408,7 +415,8 @@ public struct OXCComparison : IFlatbufferObject
       _SEARCH,
       _FLY_NEXT,
       _NOT_COMPARED,
-      _START_FIT);
+      _START_FIT,
+      _SPACE_WEATHER);
   }
 }
 
@@ -443,6 +451,7 @@ public class OXCComparisonT
   public List<string> FLY_NEXT { get; set; }
   public List<string> NOT_COMPARED { get; set; }
   public OXCStartFitT START_FIT { get; set; }
+  public OXCSpaceWeatherT SPACE_WEATHER { get; set; }
 
   public OXCComparisonT() {
     this.RUN_STATUS = oxcRunStatus.UNSPECIFIED;
@@ -474,6 +483,7 @@ public class OXCComparisonT
     this.FLY_NEXT = null;
     this.NOT_COMPARED = null;
     this.START_FIT = null;
+    this.SPACE_WEATHER = null;
   }
 }
 
@@ -512,6 +522,7 @@ static public class OXCComparisonVerify
       && verifier.VerifyVectorOfStrings(tablePos, 56 /*FLY_NEXT*/, false)
       && verifier.VerifyVectorOfStrings(tablePos, 58 /*NOT_COMPARED*/, false)
       && verifier.VerifyTable(tablePos, 60 /*START_FIT*/, OXCStartFitVerify.Verify, false)
+      && verifier.VerifyTable(tablePos, 62 /*SPACE_WEATHER*/, OXCSpaceWeatherVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

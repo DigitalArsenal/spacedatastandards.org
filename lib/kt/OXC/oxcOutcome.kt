@@ -29,5 +29,15 @@ class oxcOutcome private constructor() {
          * (START_FIT), so the scores are given but explain nothing.
          */
         const val POOR_START_SET: UByte = 4u
+        /**
+         * A burn would be resolved, but a geomagnetic storm disturbed the arc
+         * (SPACE_WEATHER), and a burn and storm drag cannot be told apart there.
+         */
+        const val BURN_OR_STORM_DRAG: UByte = 5u
+        /**
+         * A burn would be resolved, but SPACE_WEATHER does not show whether a
+         * geomagnetic storm disturbed the arc.
+         */
+        const val BURN_SPACE_WEATHER_UNKNOWN: UByte = 6u
     }
 }

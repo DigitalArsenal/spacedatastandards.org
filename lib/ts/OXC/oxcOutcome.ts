@@ -32,5 +32,17 @@ export enum oxcOutcome {
    * The orbit record every candidate starts from fits its own data badly
    * (START_FIT), so the scores are given but explain nothing.
    */
-  POOR_START_SET = 4
+  POOR_START_SET = 4,
+
+  /**
+   * A burn would be resolved, but a geomagnetic storm disturbed the arc
+   * (SPACE_WEATHER), and a burn and storm drag cannot be told apart there.
+   */
+  BURN_OR_STORM_DRAG = 5,
+
+  /**
+   * A burn would be resolved, but SPACE_WEATHER does not show whether a
+   * geomagnetic storm disturbed the arc.
+   */
+  BURN_SPACE_WEATHER_UNKNOWN = 6
 }

@@ -275,16 +275,18 @@ impl ::flatbuffers::SimpleToVerifyInSlice for oxcCauseClass {}
 pub const ENUM_MIN_OXC_OUTCOME: u8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_OXC_OUTCOME: u8 = 4;
+pub const ENUM_MAX_OXC_OUTCOME: u8 = 6;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_OXC_OUTCOME: [oxcOutcome; 5] = [
+pub const ENUM_VALUES_OXC_OUTCOME: [oxcOutcome; 7] = [
     oxcOutcome::UNSPECIFIED,
     oxcOutcome::RESOLVED_WITHIN_MODEL_SET,
     oxcOutcome::AMBIGUOUS,
     oxcOutcome::NO_SUPPORTED_HYPOTHESIS,
     oxcOutcome::POOR_START_SET,
+    oxcOutcome::BURN_OR_STORM_DRAG,
+    oxcOutcome::BURN_SPACE_WEATHER_UNKNOWN,
 ];
 
 /// Result of a comparison. Append new values only.
@@ -307,15 +309,23 @@ impl oxcOutcome {
     /// The orbit record every candidate starts from fits its own data badly
     /// (START_FIT), so the scores are given but explain nothing.
     pub const POOR_START_SET: Self = Self(4);
+    /// A burn would be resolved, but a geomagnetic storm disturbed the arc
+    /// (SPACE_WEATHER), and a burn and storm drag cannot be told apart there.
+    pub const BURN_OR_STORM_DRAG: Self = Self(5);
+    /// A burn would be resolved, but SPACE_WEATHER does not show whether a
+    /// geomagnetic storm disturbed the arc.
+    pub const BURN_SPACE_WEATHER_UNKNOWN: Self = Self(6);
 
     pub const ENUM_MIN: u8 = 0;
-    pub const ENUM_MAX: u8 = 4;
+    pub const ENUM_MAX: u8 = 6;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::RESOLVED_WITHIN_MODEL_SET,
         Self::AMBIGUOUS,
         Self::NO_SUPPORTED_HYPOTHESIS,
         Self::POOR_START_SET,
+        Self::BURN_OR_STORM_DRAG,
+        Self::BURN_SPACE_WEATHER_UNKNOWN,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -326,6 +336,8 @@ impl oxcOutcome {
             Self::AMBIGUOUS => Some("AMBIGUOUS"),
             Self::NO_SUPPORTED_HYPOTHESIS => Some("NO_SUPPORTED_HYPOTHESIS"),
             Self::POOR_START_SET => Some("POOR_START_SET"),
+            Self::BURN_OR_STORM_DRAG => Some("BURN_OR_STORM_DRAG"),
+            Self::BURN_SPACE_WEATHER_UNKNOWN => Some("BURN_SPACE_WEATHER_UNKNOWN"),
             _ => None,
         }
     }
@@ -386,6 +398,113 @@ impl<'a> ::flatbuffers::Verifiable for oxcOutcome {
 }
 
 impl ::flatbuffers::SimpleToVerifyInSlice for oxcOutcome {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_OXC_STORM_STATE: u8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_OXC_STORM_STATE: u8 = 3;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_OXC_STORM_STATE: [oxcStormState; 4] = [
+    oxcStormState::UNSPECIFIED,
+    oxcStormState::NO_STORM,
+    oxcStormState::STORM,
+    oxcStormState::UNKNOWN,
+];
+
+/// Whether a geomagnetic storm disturbed an arc. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct oxcStormState(pub u8);
+
+#[allow(non_upper_case_globals)]
+impl oxcStormState {
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Every 3-hour interval of the window is observed and below the threshold.
+    pub const NO_STORM: Self = Self(1);
+    pub const STORM: Self = Self(2);
+    /// No storm is seen, but part of the window is not observed, or only a daily
+    /// Ap that leaves it open.
+    pub const UNKNOWN: Self = Self(3);
+
+    pub const ENUM_MIN: u8 = 0;
+    pub const ENUM_MAX: u8 = 3;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::NO_STORM,
+        Self::STORM,
+        Self::UNKNOWN,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::NO_STORM => Some("NO_STORM"),
+            Self::STORM => Some("STORM"),
+            Self::UNKNOWN => Some("UNKNOWN"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for oxcStormState {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for oxcStormState {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<u8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for oxcStormState {
+    type Output = oxcStormState;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<u8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for oxcStormState {
+    type Scalar = u8;
+
+    #[inline]
+    fn to_little_endian(self) -> u8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: u8) -> Self {
+        let b = u8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for oxcStormState {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        u8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for oxcStormState {}
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 pub const ENUM_MIN_OXC_RUN_STATUS: u8 = 0;
@@ -3383,6 +3502,598 @@ impl OXCStartFitT {
     }
 }
 
+pub enum OXCStormOffset {}
+
+/// A day with a geomagnetic storm.
+#[derive(Copy, Clone, PartialEq)]
+pub struct OXCStorm<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for OXCStorm<'a> {
+    type Inner = OXCStorm<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> OXCStorm<'a> {
+    pub const VT_DATE: ::flatbuffers::VOffsetT = 4;
+    pub const VT_KP: ::flatbuffers::VOffsetT = 6;
+    pub const VT_INTERVAL_START: ::flatbuffers::VOffsetT = 8;
+    pub const VT_DAILY_AP: ::flatbuffers::VOffsetT = 10;
+    pub const VT_G_SCALE: ::flatbuffers::VOffsetT = 12;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        OXCStorm { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args OXCStormArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<OXCStorm<'bldr>> {
+        let mut builder = OXCStormBuilder::new(_fbb);
+        builder.add_DAILY_AP(args.DAILY_AP);
+        builder.add_KP(args.KP);
+        if let Some(x) = args.INTERVAL_START { builder.add_INTERVAL_START(x); }
+        if let Some(x) = args.DATE { builder.add_DATE(x); }
+        builder.add_G_SCALE(args.G_SCALE);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> OXCStormT {
+        let DATE = self.DATE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let KP = self.KP();
+        let INTERVAL_START = self.INTERVAL_START().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let DAILY_AP = self.DAILY_AP();
+        let G_SCALE = self.G_SCALE();
+        OXCStormT {
+            DATE,
+            KP,
+            INTERVAL_START,
+            DAILY_AP,
+            G_SCALE,
+        }
+    }
+
+    /// UTC day, ISO 8601.
+    #[inline]
+    pub fn DATE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OXCStorm::VT_DATE, None)}
+    }
+
+    /// Highest 3-hour Kp of the day inside the window, in thirds: 5- is 4.67.
+    /// NaN when only the daily Ap is given.
+    #[inline]
+    pub fn KP(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OXCStorm::VT_KP, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Start of the first 3-hour interval that reached it, UTC.
+    #[inline]
+    pub fn INTERVAL_START(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OXCStorm::VT_INTERVAL_START, None)}
+    }
+
+    /// The row's daily Ap.
+    #[inline]
+    pub fn DAILY_AP(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OXCStorm::VT_DAILY_AP, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Step of the NOAA geomagnetic storm scale, 1 (G1) to 5 (G5); 0 when only
+    /// the daily Ap is given.
+    #[inline]
+    pub fn G_SCALE(&self) -> u8 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u8>(OXCStorm::VT_G_SCALE, Some(0)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for OXCStorm<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DATE", Self::VT_DATE, false)?
+            .visit_field::<f64>("KP", Self::VT_KP, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("INTERVAL_START", Self::VT_INTERVAL_START, false)?
+            .visit_field::<f64>("DAILY_AP", Self::VT_DAILY_AP, false)?
+            .visit_field::<u8>("G_SCALE", Self::VT_G_SCALE, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct OXCStormArgs<'a> {
+    pub DATE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub KP: f64,
+    pub INTERVAL_START: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub DAILY_AP: f64,
+    pub G_SCALE: u8,
+}
+
+impl<'a> Default for OXCStormArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        OXCStormArgs {
+            DATE: None,
+            KP: f64::NAN,
+            INTERVAL_START: None,
+            DAILY_AP: f64::NAN,
+            G_SCALE: 0,
+        }
+    }
+}
+
+pub struct OXCStormBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> OXCStormBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_DATE(&mut self, DATE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OXCStorm::VT_DATE, DATE);
+    }
+
+    #[inline]
+    pub fn add_KP(&mut self, KP: f64) {
+        self.fbb_.push_slot::<f64>(OXCStorm::VT_KP, KP, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_INTERVAL_START(&mut self, INTERVAL_START: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OXCStorm::VT_INTERVAL_START, INTERVAL_START);
+    }
+
+    #[inline]
+    pub fn add_DAILY_AP(&mut self, DAILY_AP: f64) {
+        self.fbb_.push_slot::<f64>(OXCStorm::VT_DAILY_AP, DAILY_AP, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_G_SCALE(&mut self, G_SCALE: u8) {
+        self.fbb_.push_slot::<u8>(OXCStorm::VT_G_SCALE, G_SCALE, 0);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> OXCStormBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        OXCStormBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<OXCStorm<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for OXCStorm<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("OXCStorm");
+        ds.field("DATE", &self.DATE());
+        ds.field("KP", &self.KP());
+        ds.field("INTERVAL_START", &self.INTERVAL_START());
+        ds.field("DAILY_AP", &self.DAILY_AP());
+        ds.field("G_SCALE", &self.G_SCALE());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct OXCStormT {
+    pub DATE: Option<alloc::string::String>,
+    pub KP: f64,
+    pub INTERVAL_START: Option<alloc::string::String>,
+    pub DAILY_AP: f64,
+    pub G_SCALE: u8,
+}
+
+impl Default for OXCStormT {
+    fn default() -> Self {
+        Self {
+            DATE: None,
+            KP: f64::NAN,
+            INTERVAL_START: None,
+            DAILY_AP: f64::NAN,
+            G_SCALE: 0,
+        }
+    }
+}
+
+impl OXCStormT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<OXCStorm<'b>> {
+        let DATE = self.DATE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let KP = self.KP;
+        let INTERVAL_START = self.INTERVAL_START.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let DAILY_AP = self.DAILY_AP;
+        let G_SCALE = self.G_SCALE;
+        OXCStorm::create(_fbb, &OXCStormArgs{
+            DATE,
+            KP,
+            INTERVAL_START,
+            DAILY_AP,
+            G_SCALE,
+        })
+    }
+}
+
+pub enum OXCSpaceWeatherOffset {}
+
+/// The arc's published space weather, which decides whether a burn can be
+/// resolved.
+#[derive(Copy, Clone, PartialEq)]
+pub struct OXCSpaceWeather<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for OXCSpaceWeather<'a> {
+    type Inner = OXCSpaceWeather<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> OXCSpaceWeather<'a> {
+    pub const VT_STATE: ::flatbuffers::VOffsetT = 4;
+    pub const VT_WINDOW_START: ::flatbuffers::VOffsetT = 6;
+    pub const VT_WINDOW_STOP: ::flatbuffers::VOffsetT = 8;
+    pub const VT_LEAD_H: ::flatbuffers::VOffsetT = 10;
+    pub const VT_STORM_KP: ::flatbuffers::VOffsetT = 12;
+    pub const VT_STORMS: ::flatbuffers::VOffsetT = 14;
+    pub const VT_UNKNOWN_DAYS: ::flatbuffers::VOffsetT = 16;
+    pub const VT_STATEMENT: ::flatbuffers::VOffsetT = 18;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        OXCSpaceWeather { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args OXCSpaceWeatherArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<OXCSpaceWeather<'bldr>> {
+        let mut builder = OXCSpaceWeatherBuilder::new(_fbb);
+        builder.add_STORM_KP(args.STORM_KP);
+        builder.add_LEAD_H(args.LEAD_H);
+        if let Some(x) = args.STATEMENT { builder.add_STATEMENT(x); }
+        if let Some(x) = args.UNKNOWN_DAYS { builder.add_UNKNOWN_DAYS(x); }
+        if let Some(x) = args.STORMS { builder.add_STORMS(x); }
+        if let Some(x) = args.WINDOW_STOP { builder.add_WINDOW_STOP(x); }
+        if let Some(x) = args.WINDOW_START { builder.add_WINDOW_START(x); }
+        builder.add_STATE(args.STATE);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> OXCSpaceWeatherT {
+        let STATE = self.STATE();
+        let WINDOW_START = self.WINDOW_START().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let WINDOW_STOP = self.WINDOW_STOP().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let LEAD_H = self.LEAD_H();
+        let STORM_KP = self.STORM_KP();
+        let STORMS = self.STORMS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let UNKNOWN_DAYS = self.UNKNOWN_DAYS().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
+        let STATEMENT = self.STATEMENT().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        OXCSpaceWeatherT {
+            STATE,
+            WINDOW_START,
+            WINDOW_STOP,
+            LEAD_H,
+            STORM_KP,
+            STORMS,
+            UNKNOWN_DAYS,
+            STATEMENT,
+        }
+    }
+
+    #[inline]
+    pub fn STATE(&self) -> oxcStormState {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<oxcStormState>(OXCSpaceWeather::VT_STATE, Some(oxcStormState::UNSPECIFIED)).unwrap()}
+    }
+
+    /// The window looked at, UTC: from LEAD_H before the first observation to the
+    /// last one, held-out ones included.
+    #[inline]
+    pub fn WINDOW_START(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OXCSpaceWeather::VT_WINDOW_START, None)}
+    }
+
+    #[inline]
+    pub fn WINDOW_STOP(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OXCSpaceWeather::VT_WINDOW_STOP, None)}
+    }
+
+    /// How long the density stays raised after a storm sets in, hours.
+    #[inline]
+    pub fn LEAD_H(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OXCSpaceWeather::VT_LEAD_H, Some(f64::NAN)).unwrap()}
+    }
+
+    /// The 3-hour Kp from which an interval is a storm.
+    #[inline]
+    pub fn STORM_KP(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OXCSpaceWeather::VT_STORM_KP, Some(f64::NAN)).unwrap()}
+    }
+
+    /// One entry per day, in time order.
+    #[inline]
+    pub fn STORMS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<OXCStorm<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<OXCStorm>>>>(OXCSpaceWeather::VT_STORMS, None)}
+    }
+
+    /// UTC days of the window that leave the state open.
+    #[inline]
+    pub fn UNKNOWN_DAYS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(OXCSpaceWeather::VT_UNKNOWN_DAYS, None)}
+    }
+
+    /// The finding in plain words, to show with the outcome.
+    #[inline]
+    pub fn STATEMENT(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OXCSpaceWeather::VT_STATEMENT, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for OXCSpaceWeather<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<oxcStormState>("STATE", Self::VT_STATE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("WINDOW_START", Self::VT_WINDOW_START, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("WINDOW_STOP", Self::VT_WINDOW_STOP, false)?
+            .visit_field::<f64>("LEAD_H", Self::VT_LEAD_H, false)?
+            .visit_field::<f64>("STORM_KP", Self::VT_STORM_KP, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<OXCStorm>>>>("STORMS", Self::VT_STORMS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("UNKNOWN_DAYS", Self::VT_UNKNOWN_DAYS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("STATEMENT", Self::VT_STATEMENT, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct OXCSpaceWeatherArgs<'a> {
+    pub STATE: oxcStormState,
+    pub WINDOW_START: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub WINDOW_STOP: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub LEAD_H: f64,
+    pub STORM_KP: f64,
+    pub STORMS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<OXCStorm<'a>>>>>,
+    pub UNKNOWN_DAYS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub STATEMENT: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for OXCSpaceWeatherArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        OXCSpaceWeatherArgs {
+            STATE: oxcStormState::UNSPECIFIED,
+            WINDOW_START: None,
+            WINDOW_STOP: None,
+            LEAD_H: f64::NAN,
+            STORM_KP: f64::NAN,
+            STORMS: None,
+            UNKNOWN_DAYS: None,
+            STATEMENT: None,
+        }
+    }
+}
+
+pub struct OXCSpaceWeatherBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> OXCSpaceWeatherBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_STATE(&mut self, STATE: oxcStormState) {
+        self.fbb_.push_slot::<oxcStormState>(OXCSpaceWeather::VT_STATE, STATE, oxcStormState::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_WINDOW_START(&mut self, WINDOW_START: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OXCSpaceWeather::VT_WINDOW_START, WINDOW_START);
+    }
+
+    #[inline]
+    pub fn add_WINDOW_STOP(&mut self, WINDOW_STOP: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OXCSpaceWeather::VT_WINDOW_STOP, WINDOW_STOP);
+    }
+
+    #[inline]
+    pub fn add_LEAD_H(&mut self, LEAD_H: f64) {
+        self.fbb_.push_slot::<f64>(OXCSpaceWeather::VT_LEAD_H, LEAD_H, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_STORM_KP(&mut self, STORM_KP: f64) {
+        self.fbb_.push_slot::<f64>(OXCSpaceWeather::VT_STORM_KP, STORM_KP, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_STORMS(&mut self, STORMS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<OXCStorm<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OXCSpaceWeather::VT_STORMS, STORMS);
+    }
+
+    #[inline]
+    pub fn add_UNKNOWN_DAYS(&mut self, UNKNOWN_DAYS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OXCSpaceWeather::VT_UNKNOWN_DAYS, UNKNOWN_DAYS);
+    }
+
+    #[inline]
+    pub fn add_STATEMENT(&mut self, STATEMENT: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OXCSpaceWeather::VT_STATEMENT, STATEMENT);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> OXCSpaceWeatherBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        OXCSpaceWeatherBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<OXCSpaceWeather<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for OXCSpaceWeather<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("OXCSpaceWeather");
+        ds.field("STATE", &self.STATE());
+        ds.field("WINDOW_START", &self.WINDOW_START());
+        ds.field("WINDOW_STOP", &self.WINDOW_STOP());
+        ds.field("LEAD_H", &self.LEAD_H());
+        ds.field("STORM_KP", &self.STORM_KP());
+        ds.field("STORMS", &self.STORMS());
+        ds.field("UNKNOWN_DAYS", &self.UNKNOWN_DAYS());
+        ds.field("STATEMENT", &self.STATEMENT());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct OXCSpaceWeatherT {
+    pub STATE: oxcStormState,
+    pub WINDOW_START: Option<alloc::string::String>,
+    pub WINDOW_STOP: Option<alloc::string::String>,
+    pub LEAD_H: f64,
+    pub STORM_KP: f64,
+    pub STORMS: Option<alloc::vec::Vec<OXCStormT>>,
+    pub UNKNOWN_DAYS: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub STATEMENT: Option<alloc::string::String>,
+}
+
+impl Default for OXCSpaceWeatherT {
+    fn default() -> Self {
+        Self {
+            STATE: oxcStormState::UNSPECIFIED,
+            WINDOW_START: None,
+            WINDOW_STOP: None,
+            LEAD_H: f64::NAN,
+            STORM_KP: f64::NAN,
+            STORMS: None,
+            UNKNOWN_DAYS: None,
+            STATEMENT: None,
+        }
+    }
+}
+
+impl OXCSpaceWeatherT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<OXCSpaceWeather<'b>> {
+        let STATE = self.STATE;
+        let WINDOW_START = self.WINDOW_START.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let WINDOW_STOP = self.WINDOW_STOP.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let LEAD_H = self.LEAD_H;
+        let STORM_KP = self.STORM_KP;
+        let STORMS = self.STORMS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let UNKNOWN_DAYS = self.UNKNOWN_DAYS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
+        let STATEMENT = self.STATEMENT.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        OXCSpaceWeather::create(_fbb, &OXCSpaceWeatherArgs{
+            STATE,
+            WINDOW_START,
+            WINDOW_STOP,
+            LEAD_H,
+            STORM_KP,
+            STORMS,
+            UNKNOWN_DAYS,
+            STATEMENT,
+        })
+    }
+}
+
 pub enum OXCComparisonOffset {}
 
 /// The comparison of a set of explanations.
@@ -3430,6 +4141,7 @@ impl<'a> OXCComparison<'a> {
     pub const VT_FLY_NEXT: ::flatbuffers::VOffsetT = 56;
     pub const VT_NOT_COMPARED: ::flatbuffers::VOffsetT = 58;
     pub const VT_START_FIT: ::flatbuffers::VOffsetT = 60;
+    pub const VT_SPACE_WEATHER: ::flatbuffers::VOffsetT = 62;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -3447,6 +4159,7 @@ impl<'a> OXCComparison<'a> {
         builder.add_MINIMUM_FIT_TAIL(args.MINIMUM_FIT_TAIL);
         builder.add_MIN_BIC_MARGIN(args.MIN_BIC_MARGIN);
         builder.add_FIT_MARGIN_BIC(args.FIT_MARGIN_BIC);
+        if let Some(x) = args.SPACE_WEATHER { builder.add_SPACE_WEATHER(x); }
         if let Some(x) = args.START_FIT { builder.add_START_FIT(x); }
         if let Some(x) = args.NOT_COMPARED { builder.add_NOT_COMPARED(x); }
         if let Some(x) = args.FLY_NEXT { builder.add_FLY_NEXT(x); }
@@ -3546,6 +4259,9 @@ impl<'a> OXCComparison<'a> {
         let START_FIT = self.START_FIT().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let SPACE_WEATHER = self.SPACE_WEATHER().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         OXCComparisonT {
             RUN_STATUS,
             OUTCOME,
@@ -3576,6 +4292,7 @@ impl<'a> OXCComparison<'a> {
             FLY_NEXT,
             NOT_COMPARED,
             START_FIT,
+            SPACE_WEATHER,
         }
     }
 
@@ -3835,6 +4552,15 @@ impl<'a> OXCComparison<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<OXCStartFit>>(OXCComparison::VT_START_FIT, None)}
     }
+
+    /// Absent when the predictions were supplied.
+    #[inline]
+    pub fn SPACE_WEATHER(&self) -> Option<OXCSpaceWeather<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<OXCSpaceWeather>>(OXCComparison::VT_SPACE_WEATHER, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for OXCComparison<'_> {
@@ -3872,6 +4598,7 @@ impl ::flatbuffers::Verifiable for OXCComparison<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("FLY_NEXT", Self::VT_FLY_NEXT, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("NOT_COMPARED", Self::VT_NOT_COMPARED, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<OXCStartFit>>("START_FIT", Self::VT_START_FIT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<OXCSpaceWeather>>("SPACE_WEATHER", Self::VT_SPACE_WEATHER, false)?
             .finish();
         Ok(())
     }
@@ -3907,6 +4634,7 @@ pub struct OXCComparisonArgs<'a> {
     pub FLY_NEXT: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
     pub NOT_COMPARED: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
     pub START_FIT: Option<::flatbuffers::WIPOffset<OXCStartFit<'a>>>,
+    pub SPACE_WEATHER: Option<::flatbuffers::WIPOffset<OXCSpaceWeather<'a>>>,
 }
 
 impl<'a> Default for OXCComparisonArgs<'a> {
@@ -3942,6 +4670,7 @@ impl<'a> Default for OXCComparisonArgs<'a> {
             FLY_NEXT: None,
             NOT_COMPARED: None,
             START_FIT: None,
+            SPACE_WEATHER: None,
         }
     }
 }
@@ -4098,6 +4827,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> OXCComparisonBuilder<'a, 'b, 
     }
 
     #[inline]
+    pub fn add_SPACE_WEATHER(&mut self, SPACE_WEATHER: ::flatbuffers::WIPOffset<OXCSpaceWeather<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<OXCSpaceWeather>>(OXCComparison::VT_SPACE_WEATHER, SPACE_WEATHER);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> OXCComparisonBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         OXCComparisonBuilder {
@@ -4145,6 +4879,7 @@ impl ::core::fmt::Debug for OXCComparison<'_> {
         ds.field("FLY_NEXT", &self.FLY_NEXT());
         ds.field("NOT_COMPARED", &self.NOT_COMPARED());
         ds.field("START_FIT", &self.START_FIT());
+        ds.field("SPACE_WEATHER", &self.SPACE_WEATHER());
         ds.finish()
     }
 }
@@ -4181,6 +4916,7 @@ pub struct OXCComparisonT {
     pub FLY_NEXT: Option<alloc::vec::Vec<alloc::string::String>>,
     pub NOT_COMPARED: Option<alloc::vec::Vec<alloc::string::String>>,
     pub START_FIT: Option<alloc::boxed::Box<OXCStartFitT>>,
+    pub SPACE_WEATHER: Option<alloc::boxed::Box<OXCSpaceWeatherT>>,
 }
 
 impl Default for OXCComparisonT {
@@ -4215,6 +4951,7 @@ impl Default for OXCComparisonT {
             FLY_NEXT: None,
             NOT_COMPARED: None,
             START_FIT: None,
+            SPACE_WEATHER: None,
         }
     }
 }
@@ -4295,6 +5032,9 @@ impl OXCComparisonT {
         let START_FIT = self.START_FIT.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let SPACE_WEATHER = self.SPACE_WEATHER.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         OXCComparison::create(_fbb, &OXCComparisonArgs{
             RUN_STATUS,
             OUTCOME,
@@ -4325,6 +5065,7 @@ impl OXCComparisonT {
             FLY_NEXT,
             NOT_COMPARED,
             START_FIT,
+            SPACE_WEATHER,
         })
     }
 }

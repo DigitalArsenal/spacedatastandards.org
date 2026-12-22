@@ -76,6 +76,22 @@ enum oxcOutcome:
     /// The orbit record every candidate starts from fits its own data badly
     /// (START_FIT), so the scores are given but explain nothing.
     oxcOutcome_POOR_START_SET = 4
+    /// A burn would be resolved, but a geomagnetic storm disturbed the arc
+    /// (SPACE_WEATHER), and a burn and storm drag cannot be told apart there.
+    oxcOutcome_BURN_OR_STORM_DRAG = 5
+    /// A burn would be resolved, but SPACE_WEATHER does not show whether a
+    /// geomagnetic storm disturbed the arc.
+    oxcOutcome_BURN_SPACE_WEATHER_UNKNOWN = 6
+
+/// Whether a geomagnetic storm disturbed an arc. Append new values only.
+enum oxcStormState:
+    oxcStormState_UNSPECIFIED = 0
+    /// Every 3-hour interval of the window is observed and below the threshold.
+    oxcStormState_NO_STORM = 1
+    oxcStormState_STORM = 2
+    /// No storm is seen, but part of the window is not observed, or only a daily
+    /// Ap that leaves it open.
+    oxcStormState_UNKNOWN = 3
 
 /// Progress of a comparison. Append new values only.
 enum oxcRunStatus:
@@ -144,6 +160,10 @@ class OXCSearch
 class OXCErrorModel
 
 class OXCStartFit
+
+class OXCStorm
+
+class OXCSpaceWeather
 
 class OXCComparison
 
@@ -649,6 +669,130 @@ struct OXCStartFitBuilder:
     def end():
         return b_.EndObject()
 
+/// A day with a geomagnetic storm.
+class OXCStorm : flatbuffers.handle
+    /// UTC day, ISO 8601.
+    def DATE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Highest 3-hour Kp of the day inside the window, in thirds: 5- is 4.67.
+    /// NaN when only the daily Ap is given.
+    def KP() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, nan)
+    /// Start of the first 3-hour interval that reached it, UTC.
+    def INTERVAL_START() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    /// The row's daily Ap.
+    def DAILY_AP() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    /// Step of the NOAA geomagnetic storm scale, 1 (G1) to 5 (G5); 0 when only
+    /// the daily Ap is given.
+    def G_SCALE() -> int:
+        return flatbuffers.field_uint8(buf_, pos_, 12, 0)
+
+def GetRootAsOXCStorm(buf:string): return OXCStorm { buf, flatbuffers.indirect(buf, 0) }
+
+struct OXCStormBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(5)
+        return this
+    def add_DATE(DATE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, DATE)
+        return this
+    def add_KP(KP:float):
+        b_.PrependFloat64Slot(1, KP, nan)
+        return this
+    def add_INTERVAL_START(INTERVAL_START:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, INTERVAL_START)
+        return this
+    def add_DAILY_AP(DAILY_AP:float):
+        b_.PrependFloat64Slot(3, DAILY_AP, nan)
+        return this
+    def add_G_SCALE(G_SCALE:int):
+        b_.PrependUint8Slot(4, G_SCALE, 0)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// The arc's published space weather, which decides whether a burn can be
+/// resolved.
+class OXCSpaceWeather : flatbuffers.handle
+    def STATE() -> oxcStormState:
+        return oxcStormState(flatbuffers.field_uint8(buf_, pos_, 4, 0))
+    /// The window looked at, UTC: from LEAD_H before the first observation to the
+    /// last one, held-out ones included.
+    def WINDOW_START() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    def WINDOW_STOP() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    /// How long the density stays raised after a storm sets in, hours.
+    def LEAD_H() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    /// The 3-hour Kp from which an interval is a storm.
+    def STORM_KP() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+    /// One entry per day, in time order.
+    def STORMS(i:int) -> OXCStorm:
+        return OXCStorm { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 14) + i * 4) }
+    def STORMS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 14)
+    /// UTC days of the window that leave the state open.
+    def UNKNOWN_DAYS(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 16) + i * 4)
+    def UNKNOWN_DAYS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 16)
+    /// The finding in plain words, to show with the outcome.
+    def STATEMENT() -> string:
+        return flatbuffers.field_string(buf_, pos_, 18)
+
+def GetRootAsOXCSpaceWeather(buf:string): return OXCSpaceWeather { buf, flatbuffers.indirect(buf, 0) }
+
+struct OXCSpaceWeatherBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(8)
+        return this
+    def add_STATE(STATE:oxcStormState):
+        b_.PrependUint8Slot(0, STATE, 0)
+        return this
+    def add_WINDOW_START(WINDOW_START:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, WINDOW_START)
+        return this
+    def add_WINDOW_STOP(WINDOW_STOP:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, WINDOW_STOP)
+        return this
+    def add_LEAD_H(LEAD_H:float):
+        b_.PrependFloat64Slot(3, LEAD_H, nan)
+        return this
+    def add_STORM_KP(STORM_KP:float):
+        b_.PrependFloat64Slot(4, STORM_KP, nan)
+        return this
+    def add_STORMS(STORMS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, STORMS)
+        return this
+    def add_UNKNOWN_DAYS(UNKNOWN_DAYS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, UNKNOWN_DAYS)
+        return this
+    def add_STATEMENT(STATEMENT:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(7, STATEMENT)
+        return this
+    def end():
+        return b_.EndObject()
+
+def OXCSpaceWeatherStartSTORMSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def OXCSpaceWeatherCreateSTORMSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def OXCSpaceWeatherStartUNKNOWNDAYSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def OXCSpaceWeatherCreateUNKNOWNDAYSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
 /// The comparison of a set of explanations.
 class OXCComparison : flatbuffers.handle
     def RUN_STATUS() -> oxcRunStatus:
@@ -754,13 +898,17 @@ class OXCComparison : flatbuffers.handle
     def START_FIT() -> OXCStartFit?:
         let o = flatbuffers.field_table(buf_, pos_, 60)
         return if o: OXCStartFit { buf_, o } else: nil
+    /// Absent when the predictions were supplied.
+    def SPACE_WEATHER() -> OXCSpaceWeather?:
+        let o = flatbuffers.field_table(buf_, pos_, 62)
+        return if o: OXCSpaceWeather { buf_, o } else: nil
 
 def GetRootAsOXCComparison(buf:string): return OXCComparison { buf, flatbuffers.indirect(buf, 0) }
 
 struct OXCComparisonBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(29)
+        b_.StartObject(30)
         return this
     def add_RUN_STATUS(RUN_STATUS:oxcRunStatus):
         b_.PrependUint8Slot(0, RUN_STATUS, 0)
@@ -848,6 +996,9 @@ struct OXCComparisonBuilder:
         return this
     def add_START_FIT(START_FIT:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(28, START_FIT)
+        return this
+    def add_SPACE_WEATHER(SPACE_WEATHER:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(29, SPACE_WEATHER)
         return this
     def end():
         return b_.EndObject()
