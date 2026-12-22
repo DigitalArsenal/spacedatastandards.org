@@ -261,6 +261,82 @@ class ACH : Table() {
         get() {
             val o = __offset(54); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * Optional typed configuration for multi-body optical/RF relay evaluation.
+     * Absent (`null`) on single-body or legacy `$ACH` records.
+     */
+    val relayConfig : ACHRelayConfig? get() = relayConfig(ACHRelayConfig())
+    fun relayConfig(obj: ACHRelayConfig) : ACHRelayConfig? {
+        val o = __offset(56)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
+    /**
+     * Typed immutable references to participating `$SIT`, `$EGP`, `$OMM`, `$OEM`,
+     * `$PPE`, `$CDS`, `$ACW`, `$SNR`, and `$PCE` records.
+     */
+    fun inputReferences(j: Int) : ACHRecordRef? = inputReferences(ACHRecordRef(), j)
+    fun inputReferences(obj: ACHRecordRef, j: Int) : ACHRecordRef? {
+        val o = __offset(58)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val inputReferencesLength : Int
+        get() {
+            val o = __offset(58); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * Typed orbital plane, phasing, and attraction-center definitions for every
+     * relay satellite node evaluated in the multi-body design.
+     */
+    fun relayPhases(j: Int) : ACHRelayNodePhase? = relayPhases(ACHRelayNodePhase(), j)
+    fun relayPhases(obj: ACHRelayNodePhase, j: Int) : ACHRelayNodePhase? {
+        val o = __offset(60)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val relayPhasesLength : Int
+        get() {
+            val o = __offset(60); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * Optional geometric pairwise separation verification evidence for the relay design.
+     */
+    val separationEvidence : ACHSeparationEvidence? get() = separationEvidence(ACHSeparationEvidence())
+    fun separationEvidence(obj: ACHSeparationEvidence) : ACHSeparationEvidence? {
+        val o = __offset(62)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
+    /**
+     * Chronologically ordered active routed handover intervals (exact routed times,
+     * hop sequences, bottleneck margins, latencies, and make-before-break flags).
+     */
+    fun routedIntervals(j: Int) : ACHRoutedInterval? = routedIntervals(ACHRoutedInterval(), j)
+    fun routedIntervals(obj: ACHRoutedInterval, j: Int) : ACHRoutedInterval? {
+        val o = __offset(64)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val routedIntervalsLength : Int
+        get() {
+            val o = __offset(64); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsACH(_bb: ByteBuffer): ACH = getRootAsACH(_bb, ACH())
@@ -269,14 +345,19 @@ class ACH : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun ACHBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$ACH")
-        fun createACH(builder: FlatBufferBuilder, analysisIdOffset: Int, envelopeKind: Byte, resultState: Byte, searchMode: Byte, sourceObjectIdOffset: Int, serviceRateBps: Double, maxHops: UShort, maxCandidatePaths: UShort, studyStartS: Double, studyEndS: Double, totalServiceDurationS: Double, serviceAvailabilityFraction: Double, lostDurationS: Double, sourceDigestSha256Offset: Int, errorCodeOffset: Int, errorMessageOffset: Int, simultaneousRelaysOffset: Int, destinationSiteIdsOffset: Int, linkAnalysisFilterOffset: Int, excludedGroundStationsOffset: Int, sensorGateOffset: Int, explicitPathsOffset: Int, pathResultsOffset: Int, unionWindowsOffset: Int, lostWindowsOffset: Int, rankedSamplesOffset: Int) : Int {
-            builder.startTable(26)
+        fun createACH(builder: FlatBufferBuilder, analysisIdOffset: Int, envelopeKind: Byte, resultState: Byte, searchMode: Byte, sourceObjectIdOffset: Int, serviceRateBps: Double, maxHops: UShort, maxCandidatePaths: UShort, studyStartS: Double, studyEndS: Double, totalServiceDurationS: Double, serviceAvailabilityFraction: Double, lostDurationS: Double, sourceDigestSha256Offset: Int, errorCodeOffset: Int, errorMessageOffset: Int, simultaneousRelaysOffset: Int, destinationSiteIdsOffset: Int, linkAnalysisFilterOffset: Int, excludedGroundStationsOffset: Int, sensorGateOffset: Int, explicitPathsOffset: Int, pathResultsOffset: Int, unionWindowsOffset: Int, lostWindowsOffset: Int, rankedSamplesOffset: Int, relayConfigOffset: Int, inputReferencesOffset: Int, relayPhasesOffset: Int, separationEvidenceOffset: Int, routedIntervalsOffset: Int) : Int {
+            builder.startTable(31)
             addLOSTDURATIONS(builder, lostDurationS)
             addSERVICEAVAILABILITYFRACTION(builder, serviceAvailabilityFraction)
             addTOTALSERVICEDURATIONS(builder, totalServiceDurationS)
             addSTUDYENDS(builder, studyEndS)
             addSTUDYSTARTS(builder, studyStartS)
             addSERVICERATEBPS(builder, serviceRateBps)
+            addROUTEDINTERVALS(builder, routedIntervalsOffset)
+            addSEPARATIONEVIDENCE(builder, separationEvidenceOffset)
+            addRELAYPHASES(builder, relayPhasesOffset)
+            addINPUTREFERENCES(builder, inputReferencesOffset)
+            addRELAYCONFIG(builder, relayConfigOffset)
             addRANKEDSAMPLES(builder, rankedSamplesOffset)
             addLOSTWINDOWS(builder, lostWindowsOffset)
             addUNIONWINDOWS(builder, unionWindowsOffset)
@@ -299,7 +380,7 @@ class ACH : Table() {
             addENVELOPEKIND(builder, envelopeKind)
             return endACH(builder)
         }
-        fun startACH(builder: FlatBufferBuilder) = builder.startTable(26)
+        fun startACH(builder: FlatBufferBuilder) = builder.startTable(31)
         fun addANALYSISID(builder: FlatBufferBuilder, analysisId: Int) = builder.addOffset(0, analysisId, 0)
         fun addENVELOPEKIND(builder: FlatBufferBuilder, envelopeKind: Byte) = builder.addByte(1, envelopeKind, 1)
         fun addRESULTSTATE(builder: FlatBufferBuilder, resultState: Byte) = builder.addByte(2, resultState, 0)
@@ -398,6 +479,35 @@ class ACH : Table() {
             return builder.endVector()
         }
         fun startRankedSamplesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addRELAYCONFIG(builder: FlatBufferBuilder, relayConfig: Int) = builder.addOffset(26, relayConfig, 0)
+        fun addINPUTREFERENCES(builder: FlatBufferBuilder, inputReferences: Int) = builder.addOffset(27, inputReferences, 0)
+        fun createInputReferencesVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startInputReferencesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addRELAYPHASES(builder: FlatBufferBuilder, relayPhases: Int) = builder.addOffset(28, relayPhases, 0)
+        fun createRelayPhasesVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startRelayPhasesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addSEPARATIONEVIDENCE(builder: FlatBufferBuilder, separationEvidence: Int) = builder.addOffset(29, separationEvidence, 0)
+        fun addROUTEDINTERVALS(builder: FlatBufferBuilder, routedIntervals: Int) = builder.addOffset(30, routedIntervals, 0)
+        fun createRoutedIntervalsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startRoutedIntervalsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endACH(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

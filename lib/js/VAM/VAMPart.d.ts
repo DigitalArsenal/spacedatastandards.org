@@ -51,6 +51,14 @@ export declare class VAMPart implements flatbuffers.IUnpackableObject<VAMPartT> 
      */
     SEPARATION_MILESTONE_ID(): string | null;
     SEPARATION_MILESTONE_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * ID of the $MLS milestone at which a deployable assembly part activates or
+     * deploys (for example, drogue or main recovery parachutes deploying prior
+     * to release at SEPARATION_MILESTONE_ID). Empty for ordinary parts present
+     * from launch or when no activation milestone is stated.
+     */
+    ACTIVATION_MILESTONE_ID(): string | null;
+    ACTIVATION_MILESTONE_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     static startVAMPart(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addName(builder: flatbuffers.Builder, NAMEOffset: flatbuffers.Offset): void;
@@ -61,8 +69,9 @@ export declare class VAMPart implements flatbuffers.IUnpackableObject<VAMPartT> 
     static addCatObjectId(builder: flatbuffers.Builder, CAT_OBJECT_IDOffset: flatbuffers.Offset): void;
     static addEntityId(builder: flatbuffers.Builder, ENTITY_IDOffset: flatbuffers.Offset): void;
     static addSeparationMilestoneId(builder: flatbuffers.Builder, SEPARATION_MILESTONE_IDOffset: flatbuffers.Offset): void;
+    static addActivationMilestoneId(builder: flatbuffers.Builder, ACTIVATION_MILESTONE_IDOffset: flatbuffers.Offset): void;
     static endVAMPart(builder: flatbuffers.Builder): flatbuffers.Offset;
-    static createVAMPart(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, NAMEOffset: flatbuffers.Offset, KIND: visualAssetPartKind, PARENT_PART_IDOffset: flatbuffers.Offset, GLTF_NODE_NAMEOffset: flatbuffers.Offset, STAGE_NUMBER: number, CAT_OBJECT_IDOffset: flatbuffers.Offset, ENTITY_IDOffset: flatbuffers.Offset, SEPARATION_MILESTONE_IDOffset: flatbuffers.Offset): flatbuffers.Offset;
+    static createVAMPart(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, NAMEOffset: flatbuffers.Offset, KIND: visualAssetPartKind, PARENT_PART_IDOffset: flatbuffers.Offset, GLTF_NODE_NAMEOffset: flatbuffers.Offset, STAGE_NUMBER: number, CAT_OBJECT_IDOffset: flatbuffers.Offset, ENTITY_IDOffset: flatbuffers.Offset, SEPARATION_MILESTONE_IDOffset: flatbuffers.Offset, ACTIVATION_MILESTONE_IDOffset: flatbuffers.Offset): flatbuffers.Offset;
     unpack(): VAMPartT;
     unpackTo(_o: VAMPartT): void;
 }
@@ -76,7 +85,8 @@ export declare class VAMPartT implements flatbuffers.IGeneratedObject {
     CAT_OBJECT_ID: string | Uint8Array | null;
     ENTITY_ID: string | Uint8Array | null;
     SEPARATION_MILESTONE_ID: string | Uint8Array | null;
-    constructor(ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, KIND?: visualAssetPartKind, PARENT_PART_ID?: string | Uint8Array | null, GLTF_NODE_NAME?: string | Uint8Array | null, STAGE_NUMBER?: number, CAT_OBJECT_ID?: string | Uint8Array | null, ENTITY_ID?: string | Uint8Array | null, SEPARATION_MILESTONE_ID?: string | Uint8Array | null);
+    ACTIVATION_MILESTONE_ID: string | Uint8Array | null;
+    constructor(ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, KIND?: visualAssetPartKind, PARENT_PART_ID?: string | Uint8Array | null, GLTF_NODE_NAME?: string | Uint8Array | null, STAGE_NUMBER?: number, CAT_OBJECT_ID?: string | Uint8Array | null, ENTITY_ID?: string | Uint8Array | null, SEPARATION_MILESTONE_ID?: string | Uint8Array | null, ACTIVATION_MILESTONE_ID?: string | Uint8Array | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=VAMPart.d.ts.map

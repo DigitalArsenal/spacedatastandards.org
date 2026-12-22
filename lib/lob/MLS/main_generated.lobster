@@ -154,13 +154,45 @@ class MLS : flatbuffers.handle
         return MLSMilestone { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 18) + i * 4) }
     def MILESTONES_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 18)
+    /// Name of the space object whose trajectory PPE_CID carries (for cold
+    /// mission/archive discovery without fetching raw $PPE bytes).
+    def OBJECT_NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 20)
+    /// Catalog or international designator object ID of the trajectory target
+    /// (e.g. "2026-069A"), matching $CAT.OBJECT_ID / $SCNReference.OBJECT_ID.
+    def OBJECT_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 22)
+    /// NAIF integer body code of the trajectory target (e.g. -1024), matching
+    /// $PPE.OBJECT_NAIF_ID; 0 when unset.
+    def OBJECT_NAIF_ID() -> int:
+        return flatbuffers.field_int32(buf_, pos_, 24, 0)
+    /// NAIF integer body code of the trajectory center body (e.g. 399 Earth,
+    /// 301 Moon), matching $PPE.CENTER_NAIF_ID; 0 when unset.
+    def CENTER_NAIF_ID() -> int:
+        return flatbuffers.field_int32(buf_, pos_, 26, 0)
+    /// Inclusive UTC ISO-8601 start bound of the trajectory named by PPE_CID,
+    /// for cold mission discovery and time-span indexing.
+    def TRAJECTORY_START_EPOCH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 28)
+    /// Inclusive UTC ISO-8601 stop bound of the trajectory named by PPE_CID,
+    /// for cold mission discovery and time-span indexing.
+    def TRAJECTORY_STOP_EPOCH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 30)
+    /// Publisher-assigned revision identifier distinguishing coexisting archived
+    /// revisions of the same MISSION_ID; empty when unversioned.
+    def REVISION_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 32)
+    /// Optional CIDv1 of the prior $MLS revision superseded by this record,
+    /// forming an immutable revision chain across archived publications.
+    def SUPERSEDES_MLS_CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 34)
 
 def GetRootAsMLS(buf:string): return MLS { buf, flatbuffers.indirect(buf, 0) }
 
 struct MLSBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(8)
+        b_.StartObject(16)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -185,6 +217,30 @@ struct MLSBuilder:
         return this
     def add_MILESTONES(MILESTONES:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(7, MILESTONES)
+        return this
+    def add_OBJECT_NAME(OBJECT_NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(8, OBJECT_NAME)
+        return this
+    def add_OBJECT_ID(OBJECT_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(9, OBJECT_ID)
+        return this
+    def add_OBJECT_NAIF_ID(OBJECT_NAIF_ID:int):
+        b_.PrependInt32Slot(10, OBJECT_NAIF_ID, 0)
+        return this
+    def add_CENTER_NAIF_ID(CENTER_NAIF_ID:int):
+        b_.PrependInt32Slot(11, CENTER_NAIF_ID, 0)
+        return this
+    def add_TRAJECTORY_START_EPOCH(TRAJECTORY_START_EPOCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(12, TRAJECTORY_START_EPOCH)
+        return this
+    def add_TRAJECTORY_STOP_EPOCH(TRAJECTORY_STOP_EPOCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(13, TRAJECTORY_STOP_EPOCH)
+        return this
+    def add_REVISION_ID(REVISION_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(14, REVISION_ID)
+        return this
+    def add_SUPERSEDES_MLS_CID(SUPERSEDES_MLS_CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(15, SUPERSEDES_MLS_CID)
         return this
     def end():
         return b_.EndObject()

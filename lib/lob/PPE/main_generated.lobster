@@ -51,7 +51,27 @@ enum ppeWindowStatus:
     /// No window of the builder's shortest span holds its tolerance there.
     ppeWindowStatus_TOLERANCE_NOT_HELD = 2
 
+/// How the states in one trajectory provenance interval were produced.
+/// Append new values only; never reorder or reuse existing values.
+enum ppeIntervalSourceKind:
+    /// Not stated.
+    ppeIntervalSourceKind_UNSPECIFIED = 0
+    /// Official or post-flight reconstructed trajectory (e.g., SPK/Horizons reconstruction).
+    ppeIntervalSourceKind_RECONSTRUCTION = 1
+    /// Gap-fill segment bridging disjoint source intervals.
+    ppeIntervalSourceKind_GAP_FILL = 2
+    /// Direct observation-derived interval (radiometric, radar, optical tracking).
+    ppeIntervalSourceKind_OBSERVATION = 3
+    /// Interpolated interval between authoritative state anchors.
+    ppeIntervalSourceKind_INTERPOLATION = 4
+    /// Numerically propagated or modeled trajectory interval (e.g., CR3BP or force model).
+    ppeIntervalSourceKind_MODELED = 5
+
 class PPEPositionRecord
+
+class PPEInputLink
+
+class PPEIntervalProvenance
 
 class PPEBuild
 
@@ -249,6 +269,122 @@ def PPEPositionRecordStartVELCOEFFZVector(b_:flatbuffers.builder, n_:int):
 def PPEPositionRecordCreateVELCOEFFZVector(b_:flatbuffers.builder, v_:[float]):
     b_.StartVector(8, v_.length, 8)
     reverse(v_) e_: b_.PrependFloat64(e_)
+    return b_.EndVector(v_.length)
+
+/// Immutable content-addressed link to one input record used to build or
+/// replay a `$PPE` trajectory or one of its provenance intervals.
+class PPEInputLink : flatbuffers.handle
+    /// Four-character SDS standard code (e.g., `$OEM`, `$OMM`, `$OCM`, `$MLS`,
+    /// `$PCF`, `$EOP`, `$SPW`, `$TDM`, `$PPE`) or upstream artifact type when
+    /// referencing raw source bytes.
+    def STANDARD() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Immutable CIDv1 (raw codec, sha2-256) of the exact input bytes.
+    def CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// Lowercase 64-hex SHA-256 of the exact input bytes (empty when redundant with CID).
+    def SHA256() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    /// Role of this input (e.g., `ephemeris`, `anchor`, `observations`, `force_model`, `eop`, `space_weather`).
+    def ROLE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 10)
+    /// Optional stable record identifier within the referenced standard.
+    def RECORD_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 12)
+
+def GetRootAsPPEInputLink(buf:string): return PPEInputLink { buf, flatbuffers.indirect(buf, 0) }
+
+struct PPEInputLinkBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(5)
+        return this
+    def add_STANDARD(STANDARD:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, STANDARD)
+        return this
+    def add_CID(CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, CID)
+        return this
+    def add_SHA256(SHA256:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, SHA256)
+        return this
+    def add_ROLE(ROLE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, ROLE)
+        return this
+    def add_RECORD_ID(RECORD_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, RECORD_ID)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Typed trajectory source provenance for one UTC interval of a `$PPE` message.
+/// Intervals should be ordered chronologically by START_TIME and document every
+/// reconstruction, gap-fill, observation, interpolation, and modeled span.
+class PPEIntervalProvenance : flatbuffers.handle
+    /// Stable identifier for this interval within the `$PPE`.
+    def INTERVAL_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Classification of how states in this interval were produced.
+    def SOURCE_KIND() -> ppeIntervalSourceKind:
+        return ppeIntervalSourceKind(flatbuffers.field_uint8(buf_, pos_, 6, 0))
+    /// Inclusive start epoch of this provenance interval (ISO-8601 UTC).
+    def START_TIME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    /// Inclusive stop epoch of this provenance interval (ISO-8601 UTC).
+    def STOP_TIME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 10)
+    /// Product provenance (`$PVN`) governing this interval's source, originator,
+    /// provider, license class, and retrieval receipts.
+    def PROVENANCE() -> PVN?:
+        let o = flatbuffers.field_table(buf_, pos_, 12)
+        return if o: PVN { buf_, o } else: nil
+    /// Immutable content-addressed links to the exact input records used for
+    /// record-level replay of this interval.
+    def INPUT_LINKS(i:int) -> PPEInputLink:
+        return PPEInputLink { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 14) + i * 4) }
+    def INPUT_LINKS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 14)
+    /// Human-readable description of the reconstruction, fill, interpolation, or
+    /// propagation method applied over this interval.
+    def DESCRIPTION() -> string:
+        return flatbuffers.field_string(buf_, pos_, 16)
+
+def GetRootAsPPEIntervalProvenance(buf:string): return PPEIntervalProvenance { buf, flatbuffers.indirect(buf, 0) }
+
+struct PPEIntervalProvenanceBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(7)
+        return this
+    def add_INTERVAL_ID(INTERVAL_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, INTERVAL_ID)
+        return this
+    def add_SOURCE_KIND(SOURCE_KIND:ppeIntervalSourceKind):
+        b_.PrependUint8Slot(1, SOURCE_KIND, 0)
+        return this
+    def add_START_TIME(START_TIME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, START_TIME)
+        return this
+    def add_STOP_TIME(STOP_TIME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, STOP_TIME)
+        return this
+    def add_PROVENANCE(PROVENANCE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, PROVENANCE)
+        return this
+    def add_INPUT_LINKS(INPUT_LINKS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, INPUT_LINKS)
+        return this
+    def add_DESCRIPTION(DESCRIPTION:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, DESCRIPTION)
+        return this
+    def end():
+        return b_.EndObject()
+
+def PPEIntervalProvenanceStartINPUTLINKSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def PPEIntervalProvenanceCreateINPUTLINKSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)
 
 /// The builder of a derived ephemeris and the inputs its records are bound to.
@@ -607,13 +743,36 @@ class PPE : flatbuffers.handle
     /// segment center), as $OEM CENTER_NAIF_ID.
     def CENTER_NAIF_ID() -> int:
         return flatbuffers.field_int32(buf_, pos_, 44, 0)
+    /// Stable mission identifier matching `$MLS.MISSION_ID` so archived `$PPE`
+    /// trajectories can be indexed and discovered by mission.
+    def MISSION_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 46)
+    /// Publisher-assigned revision identifier distinguishing multiple coexisting
+    /// archived revisions for the same mission and object; empty when unversioned.
+    def REVISION_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 48)
+    /// Optional CIDv1 of the prior `$PPE` revision superseded by this record,
+    /// retaining immutable revision lineage across coexisting archive snapshots.
+    def SUPERSEDES_PPE_CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 50)
+    /// Chronologically ordered typed provenance intervals classifying each
+    /// reconstruction, gap-fill, observation, interpolation, and modeled span.
+    def INTERVAL_PROVENANCE(i:int) -> PPEIntervalProvenance:
+        return PPEIntervalProvenance { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 52) + i * 4) }
+    def INTERVAL_PROVENANCE_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 52)
+    /// Message-level immutable input links for record-level replay.
+    def INPUT_LINKS(i:int) -> PPEInputLink:
+        return PPEInputLink { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 54) + i * 4) }
+    def INPUT_LINKS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 54)
 
 def GetRootAsPPE(buf:string): return PPE { buf, flatbuffers.indirect(buf, 0) }
 
 struct PPEBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(21)
+        b_.StartObject(26)
         return this
     def add_COMMENT(COMMENT:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, COMMENT)
@@ -678,6 +837,21 @@ struct PPEBuilder:
     def add_CENTER_NAIF_ID(CENTER_NAIF_ID:int):
         b_.PrependInt32Slot(20, CENTER_NAIF_ID, 0)
         return this
+    def add_MISSION_ID(MISSION_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(21, MISSION_ID)
+        return this
+    def add_REVISION_ID(REVISION_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(22, REVISION_ID)
+        return this
+    def add_SUPERSEDES_PPE_CID(SUPERSEDES_PPE_CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(23, SUPERSEDES_PPE_CID)
+        return this
+    def add_INTERVAL_PROVENANCE(INTERVAL_PROVENANCE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(24, INTERVAL_PROVENANCE)
+        return this
+    def add_INPUT_LINKS(INPUT_LINKS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(25, INPUT_LINKS)
+        return this
     def end():
         return b_.EndObject()
 
@@ -721,4 +895,18 @@ def PPEStartUNSERVEDSTATUSVector(b_:flatbuffers.builder, n_:int):
 def PPECreateUNSERVEDSTATUSVector(b_:flatbuffers.builder, v_:[ppeWindowStatus]):
     b_.StartVector(1, v_.length, 1)
     reverse(v_) e_: b_.PrependUint8(e_)
+    return b_.EndVector(v_.length)
+
+def PPEStartINTERVALPROVENANCEVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def PPECreateINTERVALPROVENANCEVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def PPEStartINPUTLINKSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def PPECreateINPUTLINKSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

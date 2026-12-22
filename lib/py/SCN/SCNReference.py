@@ -483,8 +483,27 @@ class SCNReference(object):
             return self._tab.Get(flatbuffers.number_types.Int32Flags, o + self._tab.Pos)
         return 0
 
+    # CIDv1 of the exact `$CDS` constellation design record governing this
+    # reference or constellation group (keeps `$SCN` strictly reference-based).
+    # SCNReference
+    def CONSTELLATION_DESIGN_CID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(82))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # CIDv1 of the exact `$ACH` multi-body access chain / optical relay result
+    # record governing this reference or relay network (keeps `$SCN` replayable
+    # without duplicating relay evidence).
+    # SCNReference
+    def ACCESS_CHAIN_CID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(84))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def SCNReferenceStart(builder):
-    builder.StartObject(39)
+    builder.StartObject(41)
 
 def Start(builder):
     SCNReferenceStart(builder)
@@ -795,6 +814,18 @@ def SCNReferenceAddTARGET_NAIF_ID(builder, TARGET_NAIF_ID):
 def AddTARGET_NAIF_ID(builder, TARGET_NAIF_ID):
     SCNReferenceAddTARGET_NAIF_ID(builder, TARGET_NAIF_ID)
 
+def SCNReferenceAddCONSTELLATION_DESIGN_CID(builder, CONSTELLATION_DESIGN_CID):
+    builder.PrependUOffsetTRelativeSlot(39, flatbuffers.number_types.UOffsetTFlags.py_type(CONSTELLATION_DESIGN_CID), 0)
+
+def AddCONSTELLATION_DESIGN_CID(builder, CONSTELLATION_DESIGN_CID):
+    SCNReferenceAddCONSTELLATION_DESIGN_CID(builder, CONSTELLATION_DESIGN_CID)
+
+def SCNReferenceAddACCESS_CHAIN_CID(builder, ACCESS_CHAIN_CID):
+    builder.PrependUOffsetTRelativeSlot(40, flatbuffers.number_types.UOffsetTFlags.py_type(ACCESS_CHAIN_CID), 0)
+
+def AddACCESS_CHAIN_CID(builder, ACCESS_CHAIN_CID):
+    SCNReferenceAddACCESS_CHAIN_CID(builder, ACCESS_CHAIN_CID)
+
 def SCNReferenceEnd(builder):
     return builder.EndObject()
 
@@ -863,6 +894,8 @@ class SCNReferenceT(object):
         TRAJECTORY_START_EPOCH = None,
         TRAJECTORY_STOP_EPOCH = None,
         TARGET_NAIF_ID = 0,
+        CONSTELLATION_DESIGN_CID = None,
+        ACCESS_CHAIN_CID = None,
     ):
         self.REFERENCE_ID = REFERENCE_ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
@@ -903,6 +936,8 @@ class SCNReferenceT(object):
         self.TRAJECTORY_START_EPOCH = TRAJECTORY_START_EPOCH  # type: Optional[str]
         self.TRAJECTORY_STOP_EPOCH = TRAJECTORY_STOP_EPOCH  # type: Optional[str]
         self.TARGET_NAIF_ID = TARGET_NAIF_ID  # type: int
+        self.CONSTELLATION_DESIGN_CID = CONSTELLATION_DESIGN_CID  # type: Optional[str]
+        self.ACCESS_CHAIN_CID = ACCESS_CHAIN_CID  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -1007,6 +1042,8 @@ class SCNReferenceT(object):
         self.TRAJECTORY_START_EPOCH = SCNReference.TRAJECTORY_START_EPOCH()
         self.TRAJECTORY_STOP_EPOCH = SCNReference.TRAJECTORY_STOP_EPOCH()
         self.TARGET_NAIF_ID = SCNReference.TARGET_NAIF_ID()
+        self.CONSTELLATION_DESIGN_CID = SCNReference.CONSTELLATION_DESIGN_CID()
+        self.ACCESS_CHAIN_CID = SCNReference.ACCESS_CHAIN_CID()
 
     # SCNReferenceT
     def Pack(self, builder):
@@ -1114,6 +1151,10 @@ class SCNReferenceT(object):
             TRAJECTORY_START_EPOCH = builder.CreateString(self.TRAJECTORY_START_EPOCH)
         if self.TRAJECTORY_STOP_EPOCH is not None:
             TRAJECTORY_STOP_EPOCH = builder.CreateString(self.TRAJECTORY_STOP_EPOCH)
+        if self.CONSTELLATION_DESIGN_CID is not None:
+            CONSTELLATION_DESIGN_CID = builder.CreateString(self.CONSTELLATION_DESIGN_CID)
+        if self.ACCESS_CHAIN_CID is not None:
+            ACCESS_CHAIN_CID = builder.CreateString(self.ACCESS_CHAIN_CID)
         SCNReferenceStart(builder)
         if self.REFERENCE_ID is not None:
             SCNReferenceAddREFERENCE_ID(builder, REFERENCE_ID)
@@ -1188,5 +1229,9 @@ class SCNReferenceT(object):
         if self.TRAJECTORY_STOP_EPOCH is not None:
             SCNReferenceAddTRAJECTORY_STOP_EPOCH(builder, TRAJECTORY_STOP_EPOCH)
         SCNReferenceAddTARGET_NAIF_ID(builder, self.TARGET_NAIF_ID)
+        if self.CONSTELLATION_DESIGN_CID is not None:
+            SCNReferenceAddCONSTELLATION_DESIGN_CID(builder, CONSTELLATION_DESIGN_CID)
+        if self.ACCESS_CHAIN_CID is not None:
+            SCNReferenceAddACCESS_CHAIN_CID(builder, ACCESS_CHAIN_CID)
         SCNReference = SCNReferenceEnd(builder)
         return SCNReference

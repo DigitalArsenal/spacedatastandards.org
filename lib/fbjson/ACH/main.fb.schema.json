@@ -267,6 +267,379 @@
       },
       "additionalProperties": false
     },
+    "ACHRelayConfig": {
+      "type": "object",
+      "description": "Typed configuration governing a multi-body optical or RF relay access chain\nevaluation so the result is self-describing and replayable without JSON.",
+      "properties": {
+        "EPOCH_UTC": {
+          "type": "string",
+          "description": "ISO-8601 UTC epoch anchor for STUDY_START_S, STUDY_END_S, and interval times.",
+          "x-flatbuffer-type": "string"
+        },
+        "STEP_SECONDS": {
+          "type": "number",
+          "description": "Sampling step size used for coarse search before root refinement, seconds.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "WAVELENGTH_NM": {
+          "type": "number",
+          "description": "Optical carrier wavelength in nanometers (e.g., 1550.0); 0 when non-optical or unset.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MIN_ELEVATION_DEG": {
+          "type": "number",
+          "description": "Minimum surface horizon elevation mask in degrees.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MAX_SLANT_RANGE_KM": {
+          "type": "number",
+          "description": "Maximum permitted single-hop slant range in km; 0 when unconstrained.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MIN_MARGIN_DB": {
+          "type": "number",
+          "description": "Minimum required link margin in dB for an interval to qualify as usable.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MIN_SEPARATION_KM": {
+          "type": "number",
+          "description": "Minimum required 3D pairwise inter-satellite separation in km; 0 when unchecked.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MIN_SEPARATION_DEG": {
+          "type": "number",
+          "description": "Minimum required angular pairwise separation in degrees; 0 when unchecked.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "OCCULTING_BODY_NAIF_IDS": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -2147483648,
+            "maximum": 2147483647
+          },
+          "description": "NAIF integer body codes checked for line-of-sight occultation (e.g., [301, 399]).",
+          "x-flatbuffer-type": "[int]"
+        },
+        "OPTICAL_ONLY": {
+          "type": "boolean",
+          "description": "True when every hop in the chain is evaluated as an optical laser link.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "MAKE_BEFORE_BREAK": {
+          "type": "boolean",
+          "description": "True when handover scheduling requires make-before-break overlap.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ACHRecordRef": {
+      "type": "object",
+      "description": "Typed reference to an SDS domain record participating in a multi-body relay\ndesign or access chain without duplicating its payload.",
+      "properties": {
+        "ROLE": {
+          "type": "string",
+          "description": "Role in the relay chain (e.g., `source_site`, `destination_site`,\n`lunar_constellation`, `geo_constellation`, `ephemeris`, `design`, `hop_access`, `link_budget`).",
+          "x-flatbuffer-type": "string"
+        },
+        "STANDARD": {
+          "type": "string",
+          "description": "Four-character SDS standard code (`$SIT`, `$EGP`, `$OMM`, `$OEM`, `$PPE`, `$CDS`, `$ACW`, `$SNR`, `$PCE`).",
+          "x-flatbuffer-type": "string"
+        },
+        "REFERENCE_ID": {
+          "type": "string",
+          "description": "Scenario-local reference ID (`SCNReference.REFERENCE_ID`) when bound to a scenario.",
+          "x-flatbuffer-type": "string"
+        },
+        "RECORD_ID": {
+          "type": "string",
+          "description": "Stable domain record identifier within STANDARD.",
+          "x-flatbuffer-type": "string"
+        },
+        "CID": {
+          "type": "string",
+          "description": "Immutable CIDv1 of the exact referenced SDS record bytes.",
+          "x-flatbuffer-type": "string"
+        },
+        "BODY_NAIF_ID": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "NAIF integer code of the body associated with this reference (0 when unset).",
+          "x-flatbuffer-type": "int"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ACHRelayNodePhase": {
+      "type": "object",
+      "description": "Typed orbital plane, phasing, and attraction center of one relay satellite\nnode participating in a multi-body relay constellation design.",
+      "properties": {
+        "NODE_ID": {
+          "type": "string",
+          "description": "Stable satellite/node identifier (matching `$OEM`/`$OMM`/`$EGP` member ID).",
+          "x-flatbuffer-type": "string"
+        },
+        "GROUP_ID": {
+          "type": "string",
+          "description": "Owning constellation group ID (`$EGP.GROUP_ID`), when part of a constellation.",
+          "x-flatbuffer-type": "string"
+        },
+        "CENTER_NAIF_ID": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "NAIF integer code of the satellite's attraction center (e.g., 301 Moon, 399 Earth).",
+          "x-flatbuffer-type": "int"
+        },
+        "PLANE_INDEX": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Zero-based orbital plane index within the constellation shell.",
+          "x-flatbuffer-type": "uint32",
+          "x-flatbuffer-default": "0"
+        },
+        "SLOT_INDEX": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Zero-based satellite slot index within its plane.",
+          "x-flatbuffer-type": "uint32",
+          "x-flatbuffer-default": "0"
+        },
+        "RAAN_DEG": {
+          "type": "number",
+          "description": "Right ascension of the ascending node at EPOCH_UTC, degrees.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "PHASE_DEG": {
+          "type": "number",
+          "description": "Orbital phase (argument of latitude or mean anomaly) at EPOCH_UTC, degrees.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "INCLINATION_DEG": {
+          "type": "number",
+          "description": "Orbit inclination about CENTER_NAIF_ID, degrees.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "SEMI_MAJOR_AXIS_KM": {
+          "type": "number",
+          "description": "Orbit semi-major axis, km.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "ECCENTRICITY": {
+          "type": "number",
+          "description": "Orbit eccentricity (dimensionless).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "ARG_OF_PERICENTER_DEG": {
+          "type": "number",
+          "description": "Argument of pericenter, degrees.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "HAS_GEO_LONGITUDE": {
+          "type": "boolean",
+          "description": "True when GEO_LONGITUDE_DEG carries an explicit geosynchronous slot longitude.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "GEO_LONGITUDE_DEG": {
+          "type": "number",
+          "description": "Sub-satellite east longitude in degrees for GEO relays; meaningful only when HAS_GEO_LONGITUDE is true.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ACHSeparationEvidence": {
+      "type": "object",
+      "description": "Typed geometric inter-satellite separation verification evidence for a\nmulti-body relay design (e.g., rejecting coincident or colliding relays).",
+      "properties": {
+        "CHECKED": {
+          "type": "boolean",
+          "description": "True when pairwise inter-satellite separation was evaluated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "ACCEPTED": {
+          "type": "boolean",
+          "description": "True when the evaluated design satisfied both separation thresholds.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "COLLIDING": {
+          "type": "boolean",
+          "description": "True when any satellite pair violated the minimum separation or coincided.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "MIN_SEPARATION_KM": {
+          "type": "number",
+          "description": "Minimum 3D Euclidean pairwise separation attained over the study window, km.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MIN_SEPARATION_DEG": {
+          "type": "number",
+          "description": "Minimum central-body angular pairwise separation attained over the study window, degrees.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "WORST_TIME_S": {
+          "type": "number",
+          "description": "Elapsed study time in seconds at which the minimum separation occurred.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "WORST_EPOCH_UTC": {
+          "type": "string",
+          "description": "ISO-8601 UTC epoch at which the minimum separation occurred.",
+          "x-flatbuffer-type": "string"
+        },
+        "WORST_PAIR_A_ID": {
+          "type": "string",
+          "description": "Identifier of the first satellite in the worst-separation pair.",
+          "x-flatbuffer-type": "string"
+        },
+        "WORST_PAIR_B_ID": {
+          "type": "string",
+          "description": "Identifier of the second satellite in the worst-separation pair.",
+          "x-flatbuffer-type": "string"
+        },
+        "THRESHOLD_KM": {
+          "type": "number",
+          "description": "Applied 3D separation threshold in km.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "THRESHOLD_DEG": {
+          "type": "number",
+          "description": "Applied angular separation threshold in degrees.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "REJECTION_REASON": {
+          "type": "string",
+          "description": "Human-readable refusal reason when ACCEPTED is false; empty when accepted.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ACHRoutedInterval": {
+      "type": "object",
+      "description": "One chronologically ordered, Brent-refined active routed interval with\nexplicit hop sequence and handover transition metadata.",
+      "properties": {
+        "SEGMENT_INDEX": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Zero-based sequential segment index in the routed handover schedule.",
+          "x-flatbuffer-type": "uint32",
+          "x-flatbuffer-default": "0"
+        },
+        "START_S": {
+          "type": "number",
+          "description": "Interval start in elapsed seconds from RELAY_CONFIG.EPOCH_UTC.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "END_S": {
+          "type": "number",
+          "description": "Interval end in elapsed seconds from RELAY_CONFIG.EPOCH_UTC.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "DURATION_S": {
+          "type": "number",
+          "description": "Interval duration in seconds (END_S - START_S).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "START_EPOCH_UTC": {
+          "type": "string",
+          "description": "Interval start as an ISO-8601 UTC timestamp.",
+          "x-flatbuffer-type": "string"
+        },
+        "END_EPOCH_UTC": {
+          "type": "string",
+          "description": "Interval end as an ISO-8601 UTC timestamp.",
+          "x-flatbuffer-type": "string"
+        },
+        "PATH_ID": {
+          "type": "string",
+          "description": "Active end-to-end route identifier (matching ACHPathResult.PATH_ID).",
+          "x-flatbuffer-type": "string"
+        },
+        "HOP_NODE_IDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Ordered endpoint and relay node IDs along this active route.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "HOP_LINK_IDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Ordered directed-link analysis IDs along this active route.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "MIN_MARGIN_DB": {
+          "type": "number",
+          "description": "Bottleneck link margin across all hops during this routed interval, dB.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "MAX_LATENCY_S": {
+          "type": "number",
+          "description": "Maximum end-to-end propagation/routing latency during this interval, seconds.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "0.0"
+        },
+        "AVAILABLE_PATH_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "Number of simultaneously valid end-to-end paths during this interval.",
+          "x-flatbuffer-type": "uint16",
+          "x-flatbuffer-default": "0"
+        },
+        "HANDOVER_FROM_PATH_ID": {
+          "type": "string",
+          "description": "PATH_ID of the immediately preceding routed segment; empty on segment 0.",
+          "x-flatbuffer-type": "string"
+        },
+        "MAKE_BEFORE_BREAK": {
+          "type": "boolean",
+          "description": "True when the transition from HANDOVER_FROM_PATH_ID was make-before-break.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        }
+      },
+      "additionalProperties": false
+    },
     "ACH": {
       "type": "object",
       "description": "Access Chain Analysis request or result.",
@@ -449,6 +822,40 @@
             "$ref": "#/definitions/ACHRankedSample"
           },
           "x-flatbuffer-type": "[ACHRankedSample]"
+        },
+        "RELAY_CONFIG": {
+          "$ref": "#/definitions/ACHRelayConfig",
+          "description": "Optional typed configuration for multi-body optical/RF relay evaluation.\nAbsent (`null`) on single-body or legacy `$ACH` records.",
+          "x-flatbuffer-type": "ACHRelayConfig"
+        },
+        "INPUT_REFERENCES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ACHRecordRef"
+          },
+          "description": "Typed immutable references to participating `$SIT`, `$EGP`, `$OMM`, `$OEM`,\n`$PPE`, `$CDS`, `$ACW`, `$SNR`, and `$PCE` records.",
+          "x-flatbuffer-type": "[ACHRecordRef]"
+        },
+        "RELAY_PHASES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ACHRelayNodePhase"
+          },
+          "description": "Typed orbital plane, phasing, and attraction-center definitions for every\nrelay satellite node evaluated in the multi-body design.",
+          "x-flatbuffer-type": "[ACHRelayNodePhase]"
+        },
+        "SEPARATION_EVIDENCE": {
+          "$ref": "#/definitions/ACHSeparationEvidence",
+          "description": "Optional geometric pairwise separation verification evidence for the relay design.",
+          "x-flatbuffer-type": "ACHSeparationEvidence"
+        },
+        "ROUTED_INTERVALS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ACHRoutedInterval"
+          },
+          "description": "Chronologically ordered active routed handover intervals (exact routed times,\nhop sequences, bottleneck margins, latencies, and make-before-break flags).",
+          "x-flatbuffer-type": "[ACHRoutedInterval]"
         }
       },
       "additionalProperties": false

@@ -60,6 +60,22 @@
         "FIRST_NORAD_CAT_ID" : {
                 "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
                 "description" : "Catalog number of the first satellite; the others follow it in order."
+              },
+        "CENTER_NAME" : {
+                "type" : "string",
+                "description" : "Attraction center / central body name (e.g., \"EARTH\", \"MOON\", \"MARS\").\nEmpty defaults to Earth (WGS 84) for compatibility with existing records."
+              },
+        "CENTER_NAIF_ID" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "NAIF integer code of the attraction center (e.g., 399 Earth, 301 Moon,\n499 Mars). 0 means unspecified (default Earth 399)."
+              },
+        "BODY_RADIUS_KM" : {
+                "type" : "number",
+                "description" : "Equatorial radius of the attraction center in km used when ALTITUDE_KM is\nmeasured above a non-WGS-84 central body (e.g., 1737.4 km for Moon).\n0 means derive from CENTER_NAIF_ID (or WGS 84 when unset)."
+              },
+        "GM_KM3_S2" : {
+                "type" : "number",
+                "description" : "Gravitational parameter GM of the attraction center in km^3/s^2.\n0 means derive from CENTER_NAIF_ID (or Earth GM when unset)."
               }
       },
       "additionalProperties" : false

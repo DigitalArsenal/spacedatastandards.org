@@ -1,5 +1,5 @@
-// Hash: 867fe980055de19d54f84213d67b6630a855120e9ef7ae0848504fca471ae155
-// Version: 1.333.0
+// Hash: c3feaf3e702fa07474c626765b509fae52f059f4e0337c208882b33c0f19519d
+// Version: 1.333.1
 // -----------------------------------END_HEADER
 include "../PVN/main.fbs";
 // Milestones (MLS)
@@ -12,9 +12,9 @@ include "../PVN/main.fbs";
 // named by PPE_CID; a milestone's site is a $SIT (SITE_TYPE LANDING_SITE for
 // a landing or splashdown); the record that details a milestone ($LNE for a
 // liftoff, $LAM for an ascent, $MNV for a burn) is named by RECORD_CID; a $VAM
-// part leaves its parent at the milestone named by
-// VAMPart.SEPARATION_MILESTONE_ID; a $SCN reference names this record by
-// SCNReference.MILESTONES_CID.
+// deployable part activates at VAMPart.ACTIVATION_MILESTONE_ID and leaves its
+// parent at VAMPart.SEPARATION_MILESTONE_ID; a $SCN reference names this record
+// by SCNReference.MILESTONES_CID.
 
 /// What a milestone is. Append new values only; never reorder or reuse
 /// existing values.
@@ -101,6 +101,30 @@ table MLS {
   PROVENANCE:PVN;
   /// The milestones, in EPOCH order.
   MILESTONES:[MLSMilestone];
+  /// Name of the space object whose trajectory PPE_CID carries (for cold
+  /// mission/archive discovery without fetching raw $PPE bytes).
+  OBJECT_NAME:string;
+  /// Catalog or international designator object ID of the trajectory target
+  /// (e.g. "2026-069A"), matching $CAT.OBJECT_ID / $SCNReference.OBJECT_ID.
+  OBJECT_ID:string;
+  /// NAIF integer body code of the trajectory target (e.g. -1024), matching
+  /// $PPE.OBJECT_NAIF_ID; 0 when unset.
+  OBJECT_NAIF_ID:int;
+  /// NAIF integer body code of the trajectory center body (e.g. 399 Earth,
+  /// 301 Moon), matching $PPE.CENTER_NAIF_ID; 0 when unset.
+  CENTER_NAIF_ID:int;
+  /// Inclusive UTC ISO-8601 start bound of the trajectory named by PPE_CID,
+  /// for cold mission discovery and time-span indexing.
+  TRAJECTORY_START_EPOCH:string;
+  /// Inclusive UTC ISO-8601 stop bound of the trajectory named by PPE_CID,
+  /// for cold mission discovery and time-span indexing.
+  TRAJECTORY_STOP_EPOCH:string;
+  /// Publisher-assigned revision identifier distinguishing coexisting archived
+  /// revisions of the same MISSION_ID; empty when unversioned.
+  REVISION_ID:string;
+  /// Optional CIDv1 of the prior $MLS revision superseded by this record,
+  /// forming an immutable revision chain across archived publications.
+  SUPERSEDES_MLS_CID:string;
 }
 
 root_type MLS;

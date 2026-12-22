@@ -606,8 +606,153 @@ func (rcv *ACH) RankedSamplesLength() int {
 	return rcv.RANKED_SAMPLESLength()
 }
 
+/// Optional typed configuration for multi-body optical/RF relay evaluation.
+/// Absent (`null`) on single-body or legacy `$ACH` records.
+func (rcv *ACH) RELAY_CONFIG(obj *ACHRelayConfig) *ACHRelayConfig {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(56))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(ACHRelayConfig)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *ACH) RelayConfig(obj *ACHRelayConfig) *ACHRelayConfig {
+	return rcv.RELAY_CONFIG(obj)
+}
+
+/// Optional typed configuration for multi-body optical/RF relay evaluation.
+/// Absent (`null`) on single-body or legacy `$ACH` records.
+/// Typed immutable references to participating `$SIT`, `$EGP`, `$OMM`, `$OEM`,
+/// `$PPE`, `$CDS`, `$ACW`, `$SNR`, and `$PCE` records.
+func (rcv *ACH) INPUT_REFERENCES(obj *ACHRecordRef, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(58))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(ACHRecordRef)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *ACH) InputReferences(obj *ACHRecordRef, j int) bool {
+	return rcv.INPUT_REFERENCES(obj, j)
+}
+
+func (rcv *ACH) INPUT_REFERENCESLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(58))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *ACH) InputReferencesLength() int {
+	return rcv.INPUT_REFERENCESLength()
+}
+
+/// Typed immutable references to participating `$SIT`, `$EGP`, `$OMM`, `$OEM`,
+/// `$PPE`, `$CDS`, `$ACW`, `$SNR`, and `$PCE` records.
+/// Typed orbital plane, phasing, and attraction-center definitions for every
+/// relay satellite node evaluated in the multi-body design.
+func (rcv *ACH) RELAY_PHASES(obj *ACHRelayNodePhase, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(60))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(ACHRelayNodePhase)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *ACH) RelayPhases(obj *ACHRelayNodePhase, j int) bool {
+	return rcv.RELAY_PHASES(obj, j)
+}
+
+func (rcv *ACH) RELAY_PHASESLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(60))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *ACH) RelayPhasesLength() int {
+	return rcv.RELAY_PHASESLength()
+}
+
+/// Typed orbital plane, phasing, and attraction-center definitions for every
+/// relay satellite node evaluated in the multi-body design.
+/// Optional geometric pairwise separation verification evidence for the relay design.
+func (rcv *ACH) SEPARATION_EVIDENCE(obj *ACHSeparationEvidence) *ACHSeparationEvidence {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(62))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(ACHSeparationEvidence)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *ACH) SeparationEvidence(obj *ACHSeparationEvidence) *ACHSeparationEvidence {
+	return rcv.SEPARATION_EVIDENCE(obj)
+}
+
+/// Optional geometric pairwise separation verification evidence for the relay design.
+/// Chronologically ordered active routed handover intervals (exact routed times,
+/// hop sequences, bottleneck margins, latencies, and make-before-break flags).
+func (rcv *ACH) ROUTED_INTERVALS(obj *ACHRoutedInterval, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(64))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(ACHRoutedInterval)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *ACH) RoutedIntervals(obj *ACHRoutedInterval, j int) bool {
+	return rcv.ROUTED_INTERVALS(obj, j)
+}
+
+func (rcv *ACH) ROUTED_INTERVALSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(64))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *ACH) RoutedIntervalsLength() int {
+	return rcv.ROUTED_INTERVALSLength()
+}
+
+/// Chronologically ordered active routed handover intervals (exact routed times,
+/// hop sequences, bottleneck margins, latencies, and make-before-break flags).
 func ACHStart(builder *flatbuffers.Builder) {
-	builder.StartObject(26)
+	builder.StartObject(31)
 }
 func ACHAddANALYSIS_ID(builder *flatbuffers.Builder, ANALYSIS_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ANALYSIS_ID), 0)
@@ -818,6 +963,54 @@ func ACHStartRANKED_SAMPLESVector(builder *flatbuffers.Builder, numElems int) fl
 }
 func ACHStartRankedSamplesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return ACHStartRANKED_SAMPLESVector(builder, numElems)
+}
+func ACHAddRELAY_CONFIG(builder *flatbuffers.Builder, RELAY_CONFIG flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(26, flatbuffers.UOffsetT(RELAY_CONFIG), 0)
+}
+func ACHAddRelayConfig(builder *flatbuffers.Builder, RELAY_CONFIG flatbuffers.UOffsetT) {
+	ACHAddRELAY_CONFIG(builder, RELAY_CONFIG)
+}
+func ACHAddINPUT_REFERENCES(builder *flatbuffers.Builder, INPUT_REFERENCES flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(27, flatbuffers.UOffsetT(INPUT_REFERENCES), 0)
+}
+func ACHAddInputReferences(builder *flatbuffers.Builder, INPUT_REFERENCES flatbuffers.UOffsetT) {
+	ACHAddINPUT_REFERENCES(builder, INPUT_REFERENCES)
+}
+func ACHStartINPUT_REFERENCESVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func ACHStartInputReferencesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return ACHStartINPUT_REFERENCESVector(builder, numElems)
+}
+func ACHAddRELAY_PHASES(builder *flatbuffers.Builder, RELAY_PHASES flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(28, flatbuffers.UOffsetT(RELAY_PHASES), 0)
+}
+func ACHAddRelayPhases(builder *flatbuffers.Builder, RELAY_PHASES flatbuffers.UOffsetT) {
+	ACHAddRELAY_PHASES(builder, RELAY_PHASES)
+}
+func ACHStartRELAY_PHASESVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func ACHStartRelayPhasesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return ACHStartRELAY_PHASESVector(builder, numElems)
+}
+func ACHAddSEPARATION_EVIDENCE(builder *flatbuffers.Builder, SEPARATION_EVIDENCE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(29, flatbuffers.UOffsetT(SEPARATION_EVIDENCE), 0)
+}
+func ACHAddSeparationEvidence(builder *flatbuffers.Builder, SEPARATION_EVIDENCE flatbuffers.UOffsetT) {
+	ACHAddSEPARATION_EVIDENCE(builder, SEPARATION_EVIDENCE)
+}
+func ACHAddROUTED_INTERVALS(builder *flatbuffers.Builder, ROUTED_INTERVALS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(30, flatbuffers.UOffsetT(ROUTED_INTERVALS), 0)
+}
+func ACHAddRoutedIntervals(builder *flatbuffers.Builder, ROUTED_INTERVALS flatbuffers.UOffsetT) {
+	ACHAddROUTED_INTERVALS(builder, ROUTED_INTERVALS)
+}
+func ACHStartROUTED_INTERVALSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func ACHStartRoutedIntervalsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return ACHStartROUTED_INTERVALSVector(builder, numElems)
 }
 func ACHEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

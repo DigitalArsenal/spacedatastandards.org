@@ -132,7 +132,11 @@ struct EGPWalker FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_ECCENTRICITY = 22,
     VT_ARG_OF_PERICENTER = 24,
     VT_EPOCH = 26,
-    VT_FIRST_NORAD_CAT_ID = 28
+    VT_FIRST_NORAD_CAT_ID = 28,
+    VT_CENTER_NAME = 30,
+    VT_CENTER_NAIF_ID = 32,
+    VT_BODY_RADIUS_KM = 34,
+    VT_GM_KM3_S2 = 36
   };
   egpWalkerPattern PATTERN() const {
     return static_cast<egpWalkerPattern>(GetField<int8_t>(VT_PATTERN, 0));
@@ -182,6 +186,27 @@ struct EGPWalker FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   uint32_t FIRST_NORAD_CAT_ID() const {
     return GetField<uint32_t>(VT_FIRST_NORAD_CAT_ID, 0);
   }
+  /// Attraction center / central body name (e.g., "EARTH", "MOON", "MARS").
+  /// Empty defaults to Earth (WGS 84) for compatibility with existing records.
+  const ::flatbuffers::String *CENTER_NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_CENTER_NAME);
+  }
+  /// NAIF integer code of the attraction center (e.g., 399 Earth, 301 Moon,
+  /// 499 Mars). 0 means unspecified (default Earth 399).
+  int32_t CENTER_NAIF_ID() const {
+    return GetField<int32_t>(VT_CENTER_NAIF_ID, 0);
+  }
+  /// Equatorial radius of the attraction center in km used when ALTITUDE_KM is
+  /// measured above a non-WGS-84 central body (e.g., 1737.4 km for Moon).
+  /// 0 means derive from CENTER_NAIF_ID (or WGS 84 when unset).
+  double BODY_RADIUS_KM() const {
+    return GetField<double>(VT_BODY_RADIUS_KM, 0.0);
+  }
+  /// Gravitational parameter GM of the attraction center in km^3/s^2.
+  /// 0 means derive from CENTER_NAIF_ID (or Earth GM when unset).
+  double GM_KM3_S2() const {
+    return GetField<double>(VT_GM_KM3_S2, 0.0);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -199,6 +224,11 @@ struct EGPWalker FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_EPOCH) &&
            verifier.VerifyString(EPOCH()) &&
            VerifyField<uint32_t>(verifier, VT_FIRST_NORAD_CAT_ID, 4) &&
+           VerifyOffset(verifier, VT_CENTER_NAME) &&
+           verifier.VerifyString(CENTER_NAME()) &&
+           VerifyField<int32_t>(verifier, VT_CENTER_NAIF_ID, 4) &&
+           VerifyField<double>(verifier, VT_BODY_RADIUS_KM, 8) &&
+           VerifyField<double>(verifier, VT_GM_KM3_S2, 8) &&
            verifier.EndTable();
   }
 };
@@ -246,6 +276,18 @@ struct EGPWalkerBuilder {
   void add_FIRST_NORAD_CAT_ID(uint32_t FIRST_NORAD_CAT_ID) {
     fbb_.AddElement<uint32_t>(EGPWalker::VT_FIRST_NORAD_CAT_ID, FIRST_NORAD_CAT_ID, 0);
   }
+  void add_CENTER_NAME(::flatbuffers::Offset<::flatbuffers::String> CENTER_NAME) {
+    fbb_.AddOffset(EGPWalker::VT_CENTER_NAME, CENTER_NAME);
+  }
+  void add_CENTER_NAIF_ID(int32_t CENTER_NAIF_ID) {
+    fbb_.AddElement<int32_t>(EGPWalker::VT_CENTER_NAIF_ID, CENTER_NAIF_ID, 0);
+  }
+  void add_BODY_RADIUS_KM(double BODY_RADIUS_KM) {
+    fbb_.AddElement<double>(EGPWalker::VT_BODY_RADIUS_KM, BODY_RADIUS_KM, 0.0);
+  }
+  void add_GM_KM3_S2(double GM_KM3_S2) {
+    fbb_.AddElement<double>(EGPWalker::VT_GM_KM3_S2, GM_KM3_S2, 0.0);
+  }
   explicit EGPWalkerBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -271,8 +313,14 @@ inline ::flatbuffers::Offset<EGPWalker> CreateEGPWalker(
     double ECCENTRICITY = 0.0,
     double ARG_OF_PERICENTER = 0.0,
     ::flatbuffers::Offset<::flatbuffers::String> EPOCH = 0,
-    uint32_t FIRST_NORAD_CAT_ID = 0) {
+    uint32_t FIRST_NORAD_CAT_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> CENTER_NAME = 0,
+    int32_t CENTER_NAIF_ID = 0,
+    double BODY_RADIUS_KM = 0.0,
+    double GM_KM3_S2 = 0.0) {
   EGPWalkerBuilder builder_(_fbb);
+  builder_.add_GM_KM3_S2(GM_KM3_S2);
+  builder_.add_BODY_RADIUS_KM(BODY_RADIUS_KM);
   builder_.add_ARG_OF_PERICENTER(ARG_OF_PERICENTER);
   builder_.add_ECCENTRICITY(ECCENTRICITY);
   builder_.add_FIRST_MEAN_ANOMALY(FIRST_MEAN_ANOMALY);
@@ -280,6 +328,8 @@ inline ::flatbuffers::Offset<EGPWalker> CreateEGPWalker(
   builder_.add_RA_OF_ASC_NODE_SPREAD(RA_OF_ASC_NODE_SPREAD);
   builder_.add_ALTITUDE_KM(ALTITUDE_KM);
   builder_.add_INCLINATION(INCLINATION);
+  builder_.add_CENTER_NAIF_ID(CENTER_NAIF_ID);
+  builder_.add_CENTER_NAME(CENTER_NAME);
   builder_.add_FIRST_NORAD_CAT_ID(FIRST_NORAD_CAT_ID);
   builder_.add_EPOCH(EPOCH);
   builder_.add_PHASING(PHASING);
@@ -303,8 +353,13 @@ inline ::flatbuffers::Offset<EGPWalker> CreateEGPWalkerDirect(
     double ECCENTRICITY = 0.0,
     double ARG_OF_PERICENTER = 0.0,
     const char *EPOCH = nullptr,
-    uint32_t FIRST_NORAD_CAT_ID = 0) {
+    uint32_t FIRST_NORAD_CAT_ID = 0,
+    const char *CENTER_NAME = nullptr,
+    int32_t CENTER_NAIF_ID = 0,
+    double BODY_RADIUS_KM = 0.0,
+    double GM_KM3_S2 = 0.0) {
   auto EPOCH__ = EPOCH ? _fbb.CreateString(EPOCH) : 0;
+  auto CENTER_NAME__ = CENTER_NAME ? _fbb.CreateString(CENTER_NAME) : 0;
   return CreateEGPWalker(
       _fbb,
       PATTERN,
@@ -319,7 +374,11 @@ inline ::flatbuffers::Offset<EGPWalker> CreateEGPWalkerDirect(
       ECCENTRICITY,
       ARG_OF_PERICENTER,
       EPOCH__,
-      FIRST_NORAD_CAT_ID);
+      FIRST_NORAD_CAT_ID,
+      CENTER_NAME__,
+      CENTER_NAIF_ID,
+      BODY_RADIUS_KM,
+      GM_KM3_S2);
 }
 
 /// Provenance of the assertions behind a group. Field-for-field the

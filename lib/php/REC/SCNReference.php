@@ -424,22 +424,39 @@ class SCNReference extends Table
         return $o != 0 ? $this->bb->getInt($o + $this->bb_pos) : 0;
     }
 
+    /// CIDv1 of the exact `$CDS` constellation design record governing this
+    /// reference or constellation group (keeps `$SCN` strictly reference-based).
+    public function getCONSTELLATION_DESIGN_CID()
+    {
+        $o = $this->__offset(82);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// CIDv1 of the exact `$ACH` multi-body access chain / optical relay result
+    /// record governing this reference or relay network (keeps `$SCN` replayable
+    /// without duplicating relay evidence).
+    public function getACCESS_CHAIN_CID()
+    {
+        $o = $this->__offset(84);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSCNReference(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(39);
+        $builder->StartObject(41);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SCNReference
      */
-    public static function createSCNReference(FlatBufferBuilder $builder, $REFERENCE_ID, $NAME, $REFERENCE_KIND, $REMOVE, $NORAD_CAT_ID, $OBJECT_ID, $COUNTRY, $OWNER, $SOURCES, $DATA_MODES, $MEAN_ELEMENTS, $STATE_VECTORS, $MANEUVERS, $SITE, $SENSOR, $SENSOR_SYSTEM_ID, $SENSOR_ID, $SITE_POSITION, $VARIABLE_SATELLITE_ID, $VARIABLE_SITE_ID, $POINTS, $VIEW_CONE, $SUN_ADVANTAGE_TARGET, $EXCLUSION_ZONE, $OBSERVATION_EO, $OBSERVATION_RADAR, $COLOR, $SHOW_COVARIANCE, $DISPLAY_STYLE, $TRAJECTORY_CID, $MODEL_CID, $MILESTONES_CID, $MANEUVER_PLAN_CID, $PROPAGATOR_CONFIG_CID, $PARENT_REFERENCE_ID, $BRANCH_EPOCH, $TRAJECTORY_START_EPOCH, $TRAJECTORY_STOP_EPOCH, $TARGET_NAIF_ID)
+    public static function createSCNReference(FlatBufferBuilder $builder, $REFERENCE_ID, $NAME, $REFERENCE_KIND, $REMOVE, $NORAD_CAT_ID, $OBJECT_ID, $COUNTRY, $OWNER, $SOURCES, $DATA_MODES, $MEAN_ELEMENTS, $STATE_VECTORS, $MANEUVERS, $SITE, $SENSOR, $SENSOR_SYSTEM_ID, $SENSOR_ID, $SITE_POSITION, $VARIABLE_SATELLITE_ID, $VARIABLE_SITE_ID, $POINTS, $VIEW_CONE, $SUN_ADVANTAGE_TARGET, $EXCLUSION_ZONE, $OBSERVATION_EO, $OBSERVATION_RADAR, $COLOR, $SHOW_COVARIANCE, $DISPLAY_STYLE, $TRAJECTORY_CID, $MODEL_CID, $MILESTONES_CID, $MANEUVER_PLAN_CID, $PROPAGATOR_CONFIG_CID, $PARENT_REFERENCE_ID, $BRANCH_EPOCH, $TRAJECTORY_START_EPOCH, $TRAJECTORY_STOP_EPOCH, $TARGET_NAIF_ID, $CONSTELLATION_DESIGN_CID, $ACCESS_CHAIN_CID)
     {
-        $builder->startObject(39);
+        $builder->startObject(41);
         self::addREFERENCE_ID($builder, $REFERENCE_ID);
         self::addNAME($builder, $NAME);
         self::addREFERENCE_KIND($builder, $REFERENCE_KIND);
@@ -479,6 +496,8 @@ class SCNReference extends Table
         self::addTRAJECTORY_START_EPOCH($builder, $TRAJECTORY_START_EPOCH);
         self::addTRAJECTORY_STOP_EPOCH($builder, $TRAJECTORY_STOP_EPOCH);
         self::addTARGET_NAIF_ID($builder, $TARGET_NAIF_ID);
+        self::addCONSTELLATION_DESIGN_CID($builder, $CONSTELLATION_DESIGN_CID);
+        self::addACCESS_CHAIN_CID($builder, $ACCESS_CHAIN_CID);
         $o = $builder->endObject();
         return $o;
     }
@@ -1015,6 +1034,26 @@ class SCNReference extends Table
     public static function addTARGET_NAIF_ID(FlatBufferBuilder $builder, $TARGET_NAIF_ID)
     {
         $builder->addIntX(38, $TARGET_NAIF_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addCONSTELLATION_DESIGN_CID(FlatBufferBuilder $builder, $CONSTELLATION_DESIGN_CID)
+    {
+        $builder->addOffsetX(39, $CONSTELLATION_DESIGN_CID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addACCESS_CHAIN_CID(FlatBufferBuilder $builder, $ACCESS_CHAIN_CID)
+    {
+        $builder->addOffsetX(40, $ACCESS_CHAIN_CID, 0);
     }
 
     /**

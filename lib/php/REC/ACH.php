@@ -348,22 +348,102 @@ class ACH extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// Optional typed configuration for multi-body optical/RF relay evaluation.
+    /// Absent (`null`) on single-body or legacy `$ACH` records.
+    public function getRELAY_CONFIG()
+    {
+        $obj = new ACHRelayConfig();
+        $o = $this->__offset(56);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
+    /// Typed immutable references to participating `$SIT`, `$EGP`, `$OMM`, `$OEM`,
+    /// `$PPE`, `$CDS`, `$ACW`, `$SNR`, and `$PCE` records.
+    /**
+     * @returnVectorOffset
+     */
+    public function getINPUT_REFERENCES($j)
+    {
+        $o = $this->__offset(58);
+        $obj = new ACHRecordRef();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getINPUT_REFERENCESLength()
+    {
+        $o = $this->__offset(58);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Typed orbital plane, phasing, and attraction-center definitions for every
+    /// relay satellite node evaluated in the multi-body design.
+    /**
+     * @returnVectorOffset
+     */
+    public function getRELAY_PHASES($j)
+    {
+        $o = $this->__offset(60);
+        $obj = new ACHRelayNodePhase();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getRELAY_PHASESLength()
+    {
+        $o = $this->__offset(60);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Optional geometric pairwise separation verification evidence for the relay design.
+    public function getSEPARATION_EVIDENCE()
+    {
+        $obj = new ACHSeparationEvidence();
+        $o = $this->__offset(62);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
+    /// Chronologically ordered active routed handover intervals (exact routed times,
+    /// hop sequences, bottleneck margins, latencies, and make-before-break flags).
+    /**
+     * @returnVectorOffset
+     */
+    public function getROUTED_INTERVALS($j)
+    {
+        $o = $this->__offset(64);
+        $obj = new ACHRoutedInterval();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getROUTED_INTERVALSLength()
+    {
+        $o = $this->__offset(64);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startACH(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(26);
+        $builder->StartObject(31);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return ACH
      */
-    public static function createACH(FlatBufferBuilder $builder, $ANALYSIS_ID, $ENVELOPE_KIND, $RESULT_STATE, $SEARCH_MODE, $SOURCE_OBJECT_ID, $SERVICE_RATE_BPS, $MAX_HOPS, $MAX_CANDIDATE_PATHS, $STUDY_START_S, $STUDY_END_S, $TOTAL_SERVICE_DURATION_S, $SERVICE_AVAILABILITY_FRACTION, $LOST_DURATION_S, $SOURCE_DIGEST_SHA256, $ERROR_CODE, $ERROR_MESSAGE, $SIMULTANEOUS_RELAYS, $DESTINATION_SITE_IDS, $LINK_ANALYSIS_FILTER, $EXCLUDED_GROUND_STATIONS, $SENSOR_GATE, $EXPLICIT_PATHS, $PATH_RESULTS, $UNION_WINDOWS, $LOST_WINDOWS, $RANKED_SAMPLES)
+    public static function createACH(FlatBufferBuilder $builder, $ANALYSIS_ID, $ENVELOPE_KIND, $RESULT_STATE, $SEARCH_MODE, $SOURCE_OBJECT_ID, $SERVICE_RATE_BPS, $MAX_HOPS, $MAX_CANDIDATE_PATHS, $STUDY_START_S, $STUDY_END_S, $TOTAL_SERVICE_DURATION_S, $SERVICE_AVAILABILITY_FRACTION, $LOST_DURATION_S, $SOURCE_DIGEST_SHA256, $ERROR_CODE, $ERROR_MESSAGE, $SIMULTANEOUS_RELAYS, $DESTINATION_SITE_IDS, $LINK_ANALYSIS_FILTER, $EXCLUDED_GROUND_STATIONS, $SENSOR_GATE, $EXPLICIT_PATHS, $PATH_RESULTS, $UNION_WINDOWS, $LOST_WINDOWS, $RANKED_SAMPLES, $RELAY_CONFIG, $INPUT_REFERENCES, $RELAY_PHASES, $SEPARATION_EVIDENCE, $ROUTED_INTERVALS)
     {
-        $builder->startObject(26);
+        $builder->startObject(31);
         self::addANALYSIS_ID($builder, $ANALYSIS_ID);
         self::addENVELOPE_KIND($builder, $ENVELOPE_KIND);
         self::addRESULT_STATE($builder, $RESULT_STATE);
@@ -390,6 +470,11 @@ class ACH extends Table
         self::addUNION_WINDOWS($builder, $UNION_WINDOWS);
         self::addLOST_WINDOWS($builder, $LOST_WINDOWS);
         self::addRANKED_SAMPLES($builder, $RANKED_SAMPLES);
+        self::addRELAY_CONFIG($builder, $RELAY_CONFIG);
+        self::addINPUT_REFERENCES($builder, $INPUT_REFERENCES);
+        self::addRELAY_PHASES($builder, $RELAY_PHASES);
+        self::addSEPARATION_EVIDENCE($builder, $SEPARATION_EVIDENCE);
+        self::addROUTED_INTERVALS($builder, $ROUTED_INTERVALS);
         $o = $builder->endObject();
         return $o;
     }
@@ -866,6 +951,128 @@ class ACH extends Table
      * @return void
      */
     public static function startRANKED_SAMPLESVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addRELAY_CONFIG(FlatBufferBuilder $builder, $RELAY_CONFIG)
+    {
+        $builder->addOffsetX(26, $RELAY_CONFIG, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addINPUT_REFERENCES(FlatBufferBuilder $builder, $INPUT_REFERENCES)
+    {
+        $builder->addOffsetX(27, $INPUT_REFERENCES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createINPUT_REFERENCESVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startINPUT_REFERENCESVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addRELAY_PHASES(FlatBufferBuilder $builder, $RELAY_PHASES)
+    {
+        $builder->addOffsetX(28, $RELAY_PHASES, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createRELAY_PHASESVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startRELAY_PHASESVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addSEPARATION_EVIDENCE(FlatBufferBuilder $builder, $SEPARATION_EVIDENCE)
+    {
+        $builder->addOffsetX(29, $SEPARATION_EVIDENCE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addROUTED_INTERVALS(FlatBufferBuilder $builder, $ROUTED_INTERVALS)
+    {
+        $builder->addOffsetX(30, $ROUTED_INTERVALS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createROUTED_INTERVALSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startROUTED_INTERVALSVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
     }

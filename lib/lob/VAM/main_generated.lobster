@@ -1073,13 +1073,19 @@ class VAMPart : flatbuffers.handle
     /// ID of the $MLS milestone at which the part leaves its parent. Empty when it never does or no milestone is stated.
     def SEPARATION_MILESTONE_ID() -> string:
         return flatbuffers.field_string(buf_, pos_, 20)
+    /// ID of the $MLS milestone at which a deployable assembly part activates or
+    /// deploys (for example, drogue or main recovery parachutes deploying prior
+    /// to release at SEPARATION_MILESTONE_ID). Empty for ordinary parts present
+    /// from launch or when no activation milestone is stated.
+    def ACTIVATION_MILESTONE_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 22)
 
 def GetRootAsVAMPart(buf:string): return VAMPart { buf, flatbuffers.indirect(buf, 0) }
 
 struct VAMPartBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(9)
+        b_.StartObject(10)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -1107,6 +1113,9 @@ struct VAMPartBuilder:
         return this
     def add_SEPARATION_MILESTONE_ID(SEPARATION_MILESTONE_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(8, SEPARATION_MILESTONE_ID)
+        return this
+    def add_ACTIVATION_MILESTONE_ID(ACTIVATION_MILESTONE_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(9, ACTIVATION_MILESTONE_ID)
         return this
     def end():
         return b_.EndObject()

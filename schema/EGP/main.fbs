@@ -1,5 +1,5 @@
-// Hash: 2c95c5988d0dc4422e80f3a4eb064a3de6e6e33c44221942cb6eca46a711a148
-// Version: 0.0.2
+// Hash: 05657ffbaf54207cd27eba592b3ae89286838515dae6151b9d57b66860cddd91
+// Version: 0.0.3
 // -----------------------------------END_HEADER
 // Entity Group (EGP)
 // Description
@@ -111,6 +111,19 @@ table EGPWalker {
   EPOCH:string;
   /// Catalog number of the first satellite; the others follow it in order.
   FIRST_NORAD_CAT_ID:uint;
+  /// Attraction center / central body name (e.g., "EARTH", "MOON", "MARS").
+  /// Empty defaults to Earth (WGS 84) for compatibility with existing records.
+  CENTER_NAME:string;
+  /// NAIF integer code of the attraction center (e.g., 399 Earth, 301 Moon,
+  /// 499 Mars). 0 means unspecified (default Earth 399).
+  CENTER_NAIF_ID:int;
+  /// Equatorial radius of the attraction center in km used when ALTITUDE_KM is
+  /// measured above a non-WGS-84 central body (e.g., 1737.4 km for Moon).
+  /// 0 means derive from CENTER_NAIF_ID (or WGS 84 when unset).
+  BODY_RADIUS_KM:double;
+  /// Gravitational parameter GM of the attraction center in km^3/s^2.
+  /// 0 means derive from CENTER_NAIF_ID (or Earth GM when unset).
+  GM_KM3_S2:double;
 }
 
 /// Provenance of the assertions behind a group. Field-for-field the

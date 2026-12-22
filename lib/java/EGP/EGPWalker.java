@@ -70,6 +70,29 @@ public final class EGPWalker extends com.google.flatbuffers.Table {
    * Catalog number of the first satellite; the others follow it in order.
    */
   public long FIRST_NORAD_CAT_ID() { int o = __offset(28); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  /**
+   * Attraction center / central body name (e.g., "EARTH", "MOON", "MARS").
+   * Empty defaults to Earth (WGS 84) for compatibility with existing records.
+   */
+  public String CENTER_NAME() { int o = __offset(30); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer CENTER_NAMEAsByteBuffer() { return __vector_as_bytebuffer(30, 1); }
+  public ByteBuffer CENTER_NAMEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 30, 1); }
+  /**
+   * NAIF integer code of the attraction center (e.g., 399 Earth, 301 Moon,
+   * 499 Mars). 0 means unspecified (default Earth 399).
+   */
+  public int CENTER_NAIF_ID() { int o = __offset(32); return o != 0 ? bb.getInt(o + bb_pos) : 0; }
+  /**
+   * Equatorial radius of the attraction center in km used when ALTITUDE_KM is
+   * measured above a non-WGS-84 central body (e.g., 1737.4 km for Moon).
+   * 0 means derive from CENTER_NAIF_ID (or WGS 84 when unset).
+   */
+  public double BODY_RADIUS_KM() { int o = __offset(34); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * Gravitational parameter GM of the attraction center in km^3/s^2.
+   * 0 means derive from CENTER_NAIF_ID (or Earth GM when unset).
+   */
+  public double GM_KM3_S2() { int o = __offset(36); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
 
   public static int createEGPWalker(FlatBufferBuilder builder,
       byte PATTERN,
@@ -84,8 +107,14 @@ public final class EGPWalker extends com.google.flatbuffers.Table {
       double ECCENTRICITY,
       double ARG_OF_PERICENTER,
       int EPOCHOffset,
-      long FIRST_NORAD_CAT_ID) {
-    builder.startTable(13);
+      long FIRST_NORAD_CAT_ID,
+      int CENTER_NAMEOffset,
+      int CENTER_NAIF_ID,
+      double BODY_RADIUS_KM,
+      double GM_KM3_S2) {
+    builder.startTable(17);
+    EGPWalker.addGmKm3S2(builder, GM_KM3_S2);
+    EGPWalker.addBodyRadiusKm(builder, BODY_RADIUS_KM);
     EGPWalker.addArgOfPericenter(builder, ARG_OF_PERICENTER);
     EGPWalker.addEccentricity(builder, ECCENTRICITY);
     EGPWalker.addFirstMeanAnomaly(builder, FIRST_MEAN_ANOMALY);
@@ -93,6 +122,8 @@ public final class EGPWalker extends com.google.flatbuffers.Table {
     EGPWalker.addRaOfAscNodeSpread(builder, RA_OF_ASC_NODE_SPREAD);
     EGPWalker.addAltitudeKm(builder, ALTITUDE_KM);
     EGPWalker.addInclination(builder, INCLINATION);
+    EGPWalker.addCenterNaifId(builder, CENTER_NAIF_ID);
+    EGPWalker.addCenterName(builder, CENTER_NAMEOffset);
     EGPWalker.addFirstNoradCatId(builder, FIRST_NORAD_CAT_ID);
     EGPWalker.addEpoch(builder, EPOCHOffset);
     EGPWalker.addPhasing(builder, PHASING);
@@ -102,7 +133,7 @@ public final class EGPWalker extends com.google.flatbuffers.Table {
     return EGPWalker.endEGPWalker(builder);
   }
 
-  public static void startEGPWalker(FlatBufferBuilder builder) { builder.startTable(13); }
+  public static void startEGPWalker(FlatBufferBuilder builder) { builder.startTable(17); }
   public static void addPattern(FlatBufferBuilder builder, byte PATTERN) { builder.addByte(0, PATTERN, 0); }
   public static void addTotalSatellites(FlatBufferBuilder builder, long TOTAL_SATELLITES) { builder.addInt(1, (int) TOTAL_SATELLITES, (int) 0L); }
   public static void addPlanes(FlatBufferBuilder builder, long PLANES) { builder.addInt(2, (int) PLANES, (int) 0L); }
@@ -116,6 +147,10 @@ public final class EGPWalker extends com.google.flatbuffers.Table {
   public static void addArgOfPericenter(FlatBufferBuilder builder, double ARG_OF_PERICENTER) { builder.addDouble(10, ARG_OF_PERICENTER, 0.0); }
   public static void addEpoch(FlatBufferBuilder builder, int EPOCHOffset) { builder.addOffset(11, EPOCHOffset, 0); }
   public static void addFirstNoradCatId(FlatBufferBuilder builder, long FIRST_NORAD_CAT_ID) { builder.addInt(12, (int) FIRST_NORAD_CAT_ID, (int) 0L); }
+  public static void addCenterName(FlatBufferBuilder builder, int CENTER_NAMEOffset) { builder.addOffset(13, CENTER_NAMEOffset, 0); }
+  public static void addCenterNaifId(FlatBufferBuilder builder, int CENTER_NAIF_ID) { builder.addInt(14, CENTER_NAIF_ID, 0); }
+  public static void addBodyRadiusKm(FlatBufferBuilder builder, double BODY_RADIUS_KM) { builder.addDouble(15, BODY_RADIUS_KM, 0.0); }
+  public static void addGmKm3S2(FlatBufferBuilder builder, double GM_KM3_S2) { builder.addDouble(16, GM_KM3_S2, 0.0); }
   public static int endEGPWalker(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

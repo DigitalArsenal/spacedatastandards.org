@@ -82,6 +82,58 @@ public final class MLS extends com.google.flatbuffers.Table {
   public int MILESTONESLength() { int o = __offset(18); return o != 0 ? __vector_len(o) : 0; }
   public MLSMilestone.Vector milestonesVector() { return milestonesVector(new MLSMilestone.Vector()); }
   public MLSMilestone.Vector milestonesVector(MLSMilestone.Vector obj) { int o = __offset(18); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Name of the space object whose trajectory PPE_CID carries (for cold
+   * mission/archive discovery without fetching raw $PPE bytes).
+   */
+  public String OBJECT_NAME() { int o = __offset(20); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer OBJECT_NAMEAsByteBuffer() { return __vector_as_bytebuffer(20, 1); }
+  public ByteBuffer OBJECT_NAMEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 20, 1); }
+  /**
+   * Catalog or international designator object ID of the trajectory target
+   * (e.g. "2026-069A"), matching $CAT.OBJECT_ID / $SCNReference.OBJECT_ID.
+   */
+  public String OBJECT_ID() { int o = __offset(22); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer OBJECT_IDAsByteBuffer() { return __vector_as_bytebuffer(22, 1); }
+  public ByteBuffer OBJECT_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 22, 1); }
+  /**
+   * NAIF integer body code of the trajectory target (e.g. -1024), matching
+   * $PPE.OBJECT_NAIF_ID; 0 when unset.
+   */
+  public int OBJECT_NAIF_ID() { int o = __offset(24); return o != 0 ? bb.getInt(o + bb_pos) : 0; }
+  /**
+   * NAIF integer body code of the trajectory center body (e.g. 399 Earth,
+   * 301 Moon), matching $PPE.CENTER_NAIF_ID; 0 when unset.
+   */
+  public int CENTER_NAIF_ID() { int o = __offset(26); return o != 0 ? bb.getInt(o + bb_pos) : 0; }
+  /**
+   * Inclusive UTC ISO-8601 start bound of the trajectory named by PPE_CID,
+   * for cold mission discovery and time-span indexing.
+   */
+  public String TRAJECTORY_START_EPOCH() { int o = __offset(28); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer TRAJECTORY_START_EPOCHAsByteBuffer() { return __vector_as_bytebuffer(28, 1); }
+  public ByteBuffer TRAJECTORY_START_EPOCHInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 28, 1); }
+  /**
+   * Inclusive UTC ISO-8601 stop bound of the trajectory named by PPE_CID,
+   * for cold mission discovery and time-span indexing.
+   */
+  public String TRAJECTORY_STOP_EPOCH() { int o = __offset(30); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer TRAJECTORY_STOP_EPOCHAsByteBuffer() { return __vector_as_bytebuffer(30, 1); }
+  public ByteBuffer TRAJECTORY_STOP_EPOCHInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 30, 1); }
+  /**
+   * Publisher-assigned revision identifier distinguishing coexisting archived
+   * revisions of the same MISSION_ID; empty when unversioned.
+   */
+  public String REVISION_ID() { int o = __offset(32); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer REVISION_IDAsByteBuffer() { return __vector_as_bytebuffer(32, 1); }
+  public ByteBuffer REVISION_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 32, 1); }
+  /**
+   * Optional CIDv1 of the prior $MLS revision superseded by this record,
+   * forming an immutable revision chain across archived publications.
+   */
+  public String SUPERSEDES_MLS_CID() { int o = __offset(34); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer SUPERSEDES_MLS_CIDAsByteBuffer() { return __vector_as_bytebuffer(34, 1); }
+  public ByteBuffer SUPERSEDES_MLS_CIDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 34, 1); }
 
   public static int createMLS(FlatBufferBuilder builder,
       int IDOffset,
@@ -91,8 +143,24 @@ public final class MLS extends com.google.flatbuffers.Table {
       int REFERENCE_IDOffset,
       int PPE_CIDOffset,
       int PROVENANCEOffset,
-      int MILESTONESOffset) {
-    builder.startTable(8);
+      int MILESTONESOffset,
+      int OBJECT_NAMEOffset,
+      int OBJECT_IDOffset,
+      int OBJECT_NAIF_ID,
+      int CENTER_NAIF_ID,
+      int TRAJECTORY_START_EPOCHOffset,
+      int TRAJECTORY_STOP_EPOCHOffset,
+      int REVISION_IDOffset,
+      int SUPERSEDES_MLS_CIDOffset) {
+    builder.startTable(16);
+    MLS.addSupersedesMlsCid(builder, SUPERSEDES_MLS_CIDOffset);
+    MLS.addRevisionId(builder, REVISION_IDOffset);
+    MLS.addTrajectoryStopEpoch(builder, TRAJECTORY_STOP_EPOCHOffset);
+    MLS.addTrajectoryStartEpoch(builder, TRAJECTORY_START_EPOCHOffset);
+    MLS.addCenterNaifId(builder, CENTER_NAIF_ID);
+    MLS.addObjectNaifId(builder, OBJECT_NAIF_ID);
+    MLS.addObjectId(builder, OBJECT_IDOffset);
+    MLS.addObjectName(builder, OBJECT_NAMEOffset);
     MLS.addMilestones(builder, MILESTONESOffset);
     MLS.addProvenance(builder, PROVENANCEOffset);
     MLS.addPpeCid(builder, PPE_CIDOffset);
@@ -104,7 +172,7 @@ public final class MLS extends com.google.flatbuffers.Table {
     return MLS.endMLS(builder);
   }
 
-  public static void startMLS(FlatBufferBuilder builder) { builder.startTable(8); }
+  public static void startMLS(FlatBufferBuilder builder) { builder.startTable(16); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(1, NAMEOffset, 0); }
   public static void addMissionId(FlatBufferBuilder builder, int MISSION_IDOffset) { builder.addOffset(2, MISSION_IDOffset, 0); }
@@ -115,6 +183,14 @@ public final class MLS extends com.google.flatbuffers.Table {
   public static void addMilestones(FlatBufferBuilder builder, int MILESTONESOffset) { builder.addOffset(7, MILESTONESOffset, 0); }
   public static int createMilestonesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startMilestonesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addObjectName(FlatBufferBuilder builder, int OBJECT_NAMEOffset) { builder.addOffset(8, OBJECT_NAMEOffset, 0); }
+  public static void addObjectId(FlatBufferBuilder builder, int OBJECT_IDOffset) { builder.addOffset(9, OBJECT_IDOffset, 0); }
+  public static void addObjectNaifId(FlatBufferBuilder builder, int OBJECT_NAIF_ID) { builder.addInt(10, OBJECT_NAIF_ID, 0); }
+  public static void addCenterNaifId(FlatBufferBuilder builder, int CENTER_NAIF_ID) { builder.addInt(11, CENTER_NAIF_ID, 0); }
+  public static void addTrajectoryStartEpoch(FlatBufferBuilder builder, int TRAJECTORY_START_EPOCHOffset) { builder.addOffset(12, TRAJECTORY_START_EPOCHOffset, 0); }
+  public static void addTrajectoryStopEpoch(FlatBufferBuilder builder, int TRAJECTORY_STOP_EPOCHOffset) { builder.addOffset(13, TRAJECTORY_STOP_EPOCHOffset, 0); }
+  public static void addRevisionId(FlatBufferBuilder builder, int REVISION_IDOffset) { builder.addOffset(14, REVISION_IDOffset, 0); }
+  public static void addSupersedesMlsCid(FlatBufferBuilder builder, int SUPERSEDES_MLS_CIDOffset) { builder.addOffset(15, SUPERSEDES_MLS_CIDOffset, 0); }
   public static int endMLS(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // ID

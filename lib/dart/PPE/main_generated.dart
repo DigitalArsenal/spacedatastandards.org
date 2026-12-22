@@ -164,6 +164,50 @@ class _ppeWindowStatusReader extends fb.Reader<ppeWindowStatus> {
       ppeWindowStatus.fromValue(const fb.Uint8Reader().read(bc, offset));
 }
 
+///  How the states in one trajectory provenance interval were produced.
+///  Append new values only; never reorder or reuse existing values.
+enum ppeIntervalSourceKind {
+  UNSPECIFIED(0),
+  RECONSTRUCTION(1),
+  GAP_FILL(2),
+  OBSERVATION(3),
+  INTERPOLATION(4),
+  MODELED(5);
+
+  final int value;
+  const ppeIntervalSourceKind(this.value);
+
+  factory ppeIntervalSourceKind.fromValue(int value) {
+    switch (value) {
+      case 0: return ppeIntervalSourceKind.UNSPECIFIED;
+      case 1: return ppeIntervalSourceKind.RECONSTRUCTION;
+      case 2: return ppeIntervalSourceKind.GAP_FILL;
+      case 3: return ppeIntervalSourceKind.OBSERVATION;
+      case 4: return ppeIntervalSourceKind.INTERPOLATION;
+      case 5: return ppeIntervalSourceKind.MODELED;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static ppeIntervalSourceKind? _createOrNull(int? value) =>
+      value == null ? null : ppeIntervalSourceKind.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 5;
+  static const fb.Reader<ppeIntervalSourceKind> reader = _ppeIntervalSourceKindReader();
+}
+
+class _ppeIntervalSourceKindReader extends fb.Reader<ppeIntervalSourceKind> {
+  const _ppeIntervalSourceKindReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  ppeIntervalSourceKind read(fb.BufferContext bc, int offset) =>
+      ppeIntervalSourceKind.fromValue(const fb.Uint8Reader().read(bc, offset));
+}
+
 ///  A single time-segment record of polynomial coefficients for Cartesian position
 ///  (and optionally velocity). Coefficients are stored per axis.
 ///
@@ -451,6 +495,293 @@ class PPEPositionRecordObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(13, _EPOCH_MID_SECONDS);
     fbBuilder.addUint16(14, _POS_COEFF_HEAD_COUNT);
     fbBuilder.addUint16(15, _VEL_COEFF_HEAD_COUNT);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Immutable content-addressed link to one input record used to build or
+///  replay a `$PPE` trajectory or one of its provenance intervals.
+class PPEInputLink {
+  PPEInputLink._(this._bc, this._bcOffset);
+  factory PPEInputLink(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<PPEInputLink> reader = _PPEInputLinkReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Four-character SDS standard code (e.g., `$OEM`, `$OMM`, `$OCM`, `$MLS`,
+  ///  `$PCF`, `$EOP`, `$SPW`, `$TDM`, `$PPE`) or upstream artifact type when
+  ///  referencing raw source bytes.
+  String? get STANDARD => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  ///  Immutable CIDv1 (raw codec, sha2-256) of the exact input bytes.
+  String? get CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  ///  Lowercase 64-hex SHA-256 of the exact input bytes (empty when redundant with CID).
+  String? get SHA256 => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  ///  Role of this input (e.g., `ephemeris`, `anchor`, `observations`, `force_model`, `eop`, `space_weather`).
+  String? get ROLE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
+  ///  Optional stable record identifier within the referenced standard.
+  String? get RECORD_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+  String? get recordId => RECORD_ID;
+
+  @override
+  String toString() {
+    return 'PPEInputLink{STANDARD: ${STANDARD}, CID: ${CID}, SHA256: ${SHA256}, ROLE: ${ROLE}, recordId: ${recordId}}';
+  }
+}
+
+class _PPEInputLinkReader extends fb.TableReader<PPEInputLink> {
+  const _PPEInputLinkReader();
+
+  @override
+  PPEInputLink createObject(fb.BufferContext bc, int offset) =>
+    PPEInputLink._(bc, offset);
+}
+
+class PPEInputLinkBuilder {
+  PPEInputLinkBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(5);
+  }
+
+  int addStandardOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addCidOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addSha256Offset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addRoleOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addRecordIdOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class PPEInputLinkObjectBuilder extends fb.ObjectBuilder {
+  final String? _STANDARD;
+  final String? _CID;
+  final String? _SHA256;
+  final String? _ROLE;
+  final String? _RECORD_ID;
+
+  PPEInputLinkObjectBuilder({
+    String? STANDARD,
+    String? CID,
+    String? SHA256,
+    String? ROLE,
+    String? RECORD_ID,
+    String? recordId,
+  })
+      : _STANDARD = STANDARD,
+        _CID = CID,
+        _SHA256 = SHA256,
+        _ROLE = ROLE,
+        _RECORD_ID = recordId ?? RECORD_ID;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? STANDARDOffset = _STANDARD == null ? null
+        : fbBuilder.writeString(_STANDARD!);
+    final int? CIDOffset = _CID == null ? null
+        : fbBuilder.writeString(_CID!);
+    final int? SHA256Offset = _SHA256 == null ? null
+        : fbBuilder.writeString(_SHA256!);
+    final int? ROLEOffset = _ROLE == null ? null
+        : fbBuilder.writeString(_ROLE!);
+    final int? RECORD_IDOffset = _RECORD_ID == null ? null
+        : fbBuilder.writeString(_RECORD_ID!);
+    fbBuilder.startTable(5);
+    fbBuilder.addOffset(0, STANDARDOffset);
+    fbBuilder.addOffset(1, CIDOffset);
+    fbBuilder.addOffset(2, SHA256Offset);
+    fbBuilder.addOffset(3, ROLEOffset);
+    fbBuilder.addOffset(4, RECORD_IDOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Typed trajectory source provenance for one UTC interval of a `$PPE` message.
+///  Intervals should be ordered chronologically by START_TIME and document every
+///  reconstruction, gap-fill, observation, interpolation, and modeled span.
+class PPEIntervalProvenance {
+  PPEIntervalProvenance._(this._bc, this._bcOffset);
+  factory PPEIntervalProvenance(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<PPEIntervalProvenance> reader = _PPEIntervalProvenanceReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Stable identifier for this interval within the `$PPE`.
+  String? get INTERVAL_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get intervalId => INTERVAL_ID;
+  ///  Classification of how states in this interval were produced.
+  ppeIntervalSourceKind get SOURCE_KIND => ppeIntervalSourceKind.fromValue(const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 6, 0));
+  ppeIntervalSourceKind get sourceKind => SOURCE_KIND;
+  ///  Inclusive start epoch of this provenance interval (ISO-8601 UTC).
+  String? get START_TIME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  String? get startTime => START_TIME;
+  ///  Inclusive stop epoch of this provenance interval (ISO-8601 UTC).
+  String? get STOP_TIME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
+  String? get stopTime => STOP_TIME;
+  ///  Product provenance (`$PVN`) governing this interval's source, originator,
+  ///  provider, license class, and retrieval receipts.
+  PVN? get PROVENANCE => PVN.reader.vTableGetNullable(_bc, _bcOffset, 12);
+  ///  Immutable content-addressed links to the exact input records used for
+  ///  record-level replay of this interval.
+  List<PPEInputLink>? get INPUT_LINKS => const fb.ListReader<PPEInputLink>(PPEInputLink.reader).vTableGetNullable(_bc, _bcOffset, 14);
+  List<PPEInputLink>? get inputLinks => INPUT_LINKS;
+  ///  Human-readable description of the reconstruction, fill, interpolation, or
+  ///  propagation method applied over this interval.
+  String? get DESCRIPTION => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 16);
+
+  @override
+  String toString() {
+    return 'PPEIntervalProvenance{intervalId: ${intervalId}, sourceKind: ${sourceKind}, startTime: ${startTime}, stopTime: ${stopTime}, PROVENANCE: ${PROVENANCE}, inputLinks: ${inputLinks}, DESCRIPTION: ${DESCRIPTION}}';
+  }
+}
+
+class _PPEIntervalProvenanceReader extends fb.TableReader<PPEIntervalProvenance> {
+  const _PPEIntervalProvenanceReader();
+
+  @override
+  PPEIntervalProvenance createObject(fb.BufferContext bc, int offset) =>
+    PPEIntervalProvenance._(bc, offset);
+}
+
+class PPEIntervalProvenanceBuilder {
+  PPEIntervalProvenanceBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(7);
+  }
+
+  int addIntervalIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addSourceKind(ppeIntervalSourceKind? SOURCE_KIND) {
+    fbBuilder.addUint8(1, SOURCE_KIND?.value);
+    return fbBuilder.offset;
+  }
+  int addStartTimeOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addStopTimeOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addProvenanceOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addInputLinksOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+  int addDescriptionOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class PPEIntervalProvenanceObjectBuilder extends fb.ObjectBuilder {
+  final String? _INTERVAL_ID;
+  final ppeIntervalSourceKind? _SOURCE_KIND;
+  final String? _START_TIME;
+  final String? _STOP_TIME;
+  final PVNObjectBuilder? _PROVENANCE;
+  final List<PPEInputLinkObjectBuilder>? _INPUT_LINKS;
+  final String? _DESCRIPTION;
+
+  PPEIntervalProvenanceObjectBuilder({
+    String? INTERVAL_ID,
+    String? intervalId,
+    ppeIntervalSourceKind? SOURCE_KIND,
+    ppeIntervalSourceKind? sourceKind,
+    String? START_TIME,
+    String? startTime,
+    String? STOP_TIME,
+    String? stopTime,
+    PVNObjectBuilder? PROVENANCE,
+    List<PPEInputLinkObjectBuilder>? INPUT_LINKS,
+    List<PPEInputLinkObjectBuilder>? inputLinks,
+    String? DESCRIPTION,
+  })
+      : _INTERVAL_ID = intervalId ?? INTERVAL_ID,
+        _SOURCE_KIND = sourceKind ?? SOURCE_KIND,
+        _START_TIME = startTime ?? START_TIME,
+        _STOP_TIME = stopTime ?? STOP_TIME,
+        _PROVENANCE = PROVENANCE,
+        _INPUT_LINKS = inputLinks ?? INPUT_LINKS,
+        _DESCRIPTION = DESCRIPTION;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? INTERVAL_IDOffset = _INTERVAL_ID == null ? null
+        : fbBuilder.writeString(_INTERVAL_ID!);
+    final int? START_TIMEOffset = _START_TIME == null ? null
+        : fbBuilder.writeString(_START_TIME!);
+    final int? STOP_TIMEOffset = _STOP_TIME == null ? null
+        : fbBuilder.writeString(_STOP_TIME!);
+    final int? PROVENANCEOffset = _PROVENANCE?.getOrCreateOffset(fbBuilder);
+    final int? INPUT_LINKSOffset = _INPUT_LINKS == null ? null
+        : fbBuilder.writeList(_INPUT_LINKS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? DESCRIPTIONOffset = _DESCRIPTION == null ? null
+        : fbBuilder.writeString(_DESCRIPTION!);
+    fbBuilder.startTable(7);
+    fbBuilder.addOffset(0, INTERVAL_IDOffset);
+    fbBuilder.addUint8(1, _SOURCE_KIND?.value);
+    fbBuilder.addOffset(2, START_TIMEOffset);
+    fbBuilder.addOffset(3, STOP_TIMEOffset);
+    fbBuilder.addOffset(4, PROVENANCEOffset);
+    fbBuilder.addOffset(5, INPUT_LINKSOffset);
+    fbBuilder.addOffset(6, DESCRIPTIONOffset);
     return fbBuilder.endTable();
   }
 
@@ -978,10 +1309,29 @@ class PPE {
   ///  segment center), as $OEM CENTER_NAIF_ID.
   int get CENTER_NAIF_ID => const fb.Int32Reader().vTableGet(_bc, _bcOffset, 44, 0);
   int get centerNaifId => CENTER_NAIF_ID;
+  ///  Stable mission identifier matching `$MLS.MISSION_ID` so archived `$PPE`
+  ///  trajectories can be indexed and discovered by mission.
+  String? get MISSION_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 46);
+  String? get missionId => MISSION_ID;
+  ///  Publisher-assigned revision identifier distinguishing multiple coexisting
+  ///  archived revisions for the same mission and object; empty when unversioned.
+  String? get REVISION_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 48);
+  String? get revisionId => REVISION_ID;
+  ///  Optional CIDv1 of the prior `$PPE` revision superseded by this record,
+  ///  retaining immutable revision lineage across coexisting archive snapshots.
+  String? get SUPERSEDES_PPE_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 50);
+  String? get supersedesPpeCid => SUPERSEDES_PPE_CID;
+  ///  Chronologically ordered typed provenance intervals classifying each
+  ///  reconstruction, gap-fill, observation, interpolation, and modeled span.
+  List<PPEIntervalProvenance>? get INTERVAL_PROVENANCE => const fb.ListReader<PPEIntervalProvenance>(PPEIntervalProvenance.reader).vTableGetNullable(_bc, _bcOffset, 52);
+  List<PPEIntervalProvenance>? get intervalProvenance => INTERVAL_PROVENANCE;
+  ///  Message-level immutable input links for record-level replay.
+  List<PPEInputLink>? get INPUT_LINKS => const fb.ListReader<PPEInputLink>(PPEInputLink.reader).vTableGetNullable(_bc, _bcOffset, 54);
+  List<PPEInputLink>? get inputLinks => INPUT_LINKS;
 
   @override
   String toString() {
-    return 'PPE{COMMENT: ${COMMENT}, OBJECT: ${OBJECT}, centerName: ${centerName}, referenceFrame: ${referenceFrame}, timeSystem: ${timeSystem}, startTime: ${startTime}, stopTime: ${stopTime}, defaultBasisType: ${defaultBasisType}, positionRecords: ${positionRecords}, orbitalElementRecords: ${orbitalElementRecords}, ephemerisSource: ${ephemerisSource}, nominalSegmentSpan: ${nominalSegmentSpan}, nominalNumCoefficients: ${nominalNumCoefficients}, PROVENANCE: ${PROVENANCE}, referenceEpoch: ${referenceEpoch}, BUILD: ${BUILD}, unservedMidSeconds: ${unservedMidSeconds}, unservedHalfSpan: ${unservedHalfSpan}, unservedStatus: ${unservedStatus}, objectNaifId: ${objectNaifId}, centerNaifId: ${centerNaifId}}';
+    return 'PPE{COMMENT: ${COMMENT}, OBJECT: ${OBJECT}, centerName: ${centerName}, referenceFrame: ${referenceFrame}, timeSystem: ${timeSystem}, startTime: ${startTime}, stopTime: ${stopTime}, defaultBasisType: ${defaultBasisType}, positionRecords: ${positionRecords}, orbitalElementRecords: ${orbitalElementRecords}, ephemerisSource: ${ephemerisSource}, nominalSegmentSpan: ${nominalSegmentSpan}, nominalNumCoefficients: ${nominalNumCoefficients}, PROVENANCE: ${PROVENANCE}, referenceEpoch: ${referenceEpoch}, BUILD: ${BUILD}, unservedMidSeconds: ${unservedMidSeconds}, unservedHalfSpan: ${unservedHalfSpan}, unservedStatus: ${unservedStatus}, objectNaifId: ${objectNaifId}, centerNaifId: ${centerNaifId}, missionId: ${missionId}, revisionId: ${revisionId}, supersedesPpeCid: ${supersedesPpeCid}, intervalProvenance: ${intervalProvenance}, inputLinks: ${inputLinks}}';
   }
 }
 
@@ -999,7 +1349,7 @@ class PPEBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(21);
+    fbBuilder.startTable(26);
   }
 
   int addCommentOffset(int? offset) {
@@ -1086,6 +1436,26 @@ class PPEBuilder {
     fbBuilder.addInt32(20, CENTER_NAIF_ID);
     return fbBuilder.offset;
   }
+  int addMissionIdOffset(int? offset) {
+    fbBuilder.addOffset(21, offset);
+    return fbBuilder.offset;
+  }
+  int addRevisionIdOffset(int? offset) {
+    fbBuilder.addOffset(22, offset);
+    return fbBuilder.offset;
+  }
+  int addSupersedesPpeCidOffset(int? offset) {
+    fbBuilder.addOffset(23, offset);
+    return fbBuilder.offset;
+  }
+  int addIntervalProvenanceOffset(int? offset) {
+    fbBuilder.addOffset(24, offset);
+    return fbBuilder.offset;
+  }
+  int addInputLinksOffset(int? offset) {
+    fbBuilder.addOffset(25, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1114,6 +1484,11 @@ class PPEObjectBuilder extends fb.ObjectBuilder {
   final List<ppeWindowStatus>? _UNSERVED_STATUS;
   final int? _OBJECT_NAIF_ID;
   final int? _CENTER_NAIF_ID;
+  final String? _MISSION_ID;
+  final String? _REVISION_ID;
+  final String? _SUPERSEDES_PPE_CID;
+  final List<PPEIntervalProvenanceObjectBuilder>? _INTERVAL_PROVENANCE;
+  final List<PPEInputLinkObjectBuilder>? _INPUT_LINKS;
 
   PPEObjectBuilder({
     List<String>? COMMENT,
@@ -1154,6 +1529,16 @@ class PPEObjectBuilder extends fb.ObjectBuilder {
     int? objectNaifId,
     int? CENTER_NAIF_ID,
     int? centerNaifId,
+    String? MISSION_ID,
+    String? missionId,
+    String? REVISION_ID,
+    String? revisionId,
+    String? SUPERSEDES_PPE_CID,
+    String? supersedesPpeCid,
+    List<PPEIntervalProvenanceObjectBuilder>? INTERVAL_PROVENANCE,
+    List<PPEIntervalProvenanceObjectBuilder>? intervalProvenance,
+    List<PPEInputLinkObjectBuilder>? INPUT_LINKS,
+    List<PPEInputLinkObjectBuilder>? inputLinks,
   })
       : _COMMENT = COMMENT,
         _OBJECT = OBJECT,
@@ -1175,7 +1560,12 @@ class PPEObjectBuilder extends fb.ObjectBuilder {
         _UNSERVED_HALF_SPAN = unservedHalfSpan ?? UNSERVED_HALF_SPAN,
         _UNSERVED_STATUS = unservedStatus ?? UNSERVED_STATUS,
         _OBJECT_NAIF_ID = objectNaifId ?? OBJECT_NAIF_ID,
-        _CENTER_NAIF_ID = centerNaifId ?? CENTER_NAIF_ID;
+        _CENTER_NAIF_ID = centerNaifId ?? CENTER_NAIF_ID,
+        _MISSION_ID = missionId ?? MISSION_ID,
+        _REVISION_ID = revisionId ?? REVISION_ID,
+        _SUPERSEDES_PPE_CID = supersedesPpeCid ?? SUPERSEDES_PPE_CID,
+        _INTERVAL_PROVENANCE = intervalProvenance ?? INTERVAL_PROVENANCE,
+        _INPUT_LINKS = inputLinks ?? INPUT_LINKS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1206,7 +1596,17 @@ class PPEObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeListFloat64(_UNSERVED_HALF_SPAN!);
     final int? UNSERVED_STATUSOffset = _UNSERVED_STATUS == null ? null
         : fbBuilder.writeListUint8(_UNSERVED_STATUS!.map((f) => f.value).toList());
-    fbBuilder.startTable(21);
+    final int? MISSION_IDOffset = _MISSION_ID == null ? null
+        : fbBuilder.writeString(_MISSION_ID!);
+    final int? REVISION_IDOffset = _REVISION_ID == null ? null
+        : fbBuilder.writeString(_REVISION_ID!);
+    final int? SUPERSEDES_PPE_CIDOffset = _SUPERSEDES_PPE_CID == null ? null
+        : fbBuilder.writeString(_SUPERSEDES_PPE_CID!);
+    final int? INTERVAL_PROVENANCEOffset = _INTERVAL_PROVENANCE == null ? null
+        : fbBuilder.writeList(_INTERVAL_PROVENANCE!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? INPUT_LINKSOffset = _INPUT_LINKS == null ? null
+        : fbBuilder.writeList(_INPUT_LINKS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(26);
     fbBuilder.addOffset(0, COMMENTOffset);
     fbBuilder.addOffset(1, OBJECTOffset);
     fbBuilder.addOffset(2, CENTER_NAMEOffset);
@@ -1228,6 +1628,11 @@ class PPEObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(18, UNSERVED_STATUSOffset);
     fbBuilder.addInt32(19, _OBJECT_NAIF_ID);
     fbBuilder.addInt32(20, _CENTER_NAIF_ID);
+    fbBuilder.addOffset(21, MISSION_IDOffset);
+    fbBuilder.addOffset(22, REVISION_IDOffset);
+    fbBuilder.addOffset(23, SUPERSEDES_PPE_CIDOffset);
+    fbBuilder.addOffset(24, INTERVAL_PROVENANCEOffset);
+    fbBuilder.addOffset(25, INPUT_LINKSOffset);
     return fbBuilder.endTable();
   }
 

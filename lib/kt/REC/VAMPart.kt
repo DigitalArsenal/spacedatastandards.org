@@ -142,6 +142,23 @@ class VAMPart : Table() {
         }
     val separationMilestoneIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(20, 1)
     fun separationMilestoneIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 20, 1)
+    /**
+     * ID of the $MLS milestone at which a deployable assembly part activates or
+     * deploys (for example, drogue or main recovery parachutes deploying prior
+     * to release at SEPARATION_MILESTONE_ID). Empty for ordinary parts present
+     * from launch or when no activation milestone is stated.
+     */
+    val activationMilestoneId : String?
+        get() {
+            val o = __offset(22)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val activationMilestoneIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(22, 1)
+    fun activationMilestoneIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 22, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsVAMPart(_bb: ByteBuffer): VAMPart = getRootAsVAMPart(_bb, VAMPart())
@@ -149,8 +166,9 @@ class VAMPart : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createVAMPart(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, kind: Byte, parentPartIdOffset: Int, gltfNodeNameOffset: Int, stageNumber: Int, catObjectIdOffset: Int, entityIdOffset: Int, separationMilestoneIdOffset: Int) : Int {
-            builder.startTable(9)
+        fun createVAMPart(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, kind: Byte, parentPartIdOffset: Int, gltfNodeNameOffset: Int, stageNumber: Int, catObjectIdOffset: Int, entityIdOffset: Int, separationMilestoneIdOffset: Int, activationMilestoneIdOffset: Int) : Int {
+            builder.startTable(10)
+            addACTIVATIONMILESTONEID(builder, activationMilestoneIdOffset)
             addSEPARATIONMILESTONEID(builder, separationMilestoneIdOffset)
             addENTITYID(builder, entityIdOffset)
             addCATOBJECTID(builder, catObjectIdOffset)
@@ -162,7 +180,7 @@ class VAMPart : Table() {
             addKIND(builder, kind)
             return endVAMPart(builder)
         }
-        fun startVAMPart(builder: FlatBufferBuilder) = builder.startTable(9)
+        fun startVAMPart(builder: FlatBufferBuilder) = builder.startTable(10)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(1, name, 0)
         fun addKIND(builder: FlatBufferBuilder, kind: Byte) = builder.addByte(2, kind, 0)
@@ -172,6 +190,7 @@ class VAMPart : Table() {
         fun addCATOBJECTID(builder: FlatBufferBuilder, catObjectId: Int) = builder.addOffset(6, catObjectId, 0)
         fun addENTITYID(builder: FlatBufferBuilder, entityId: Int) = builder.addOffset(7, entityId, 0)
         fun addSEPARATIONMILESTONEID(builder: FlatBufferBuilder, separationMilestoneId: Int) = builder.addOffset(8, separationMilestoneId, 0)
+        fun addACTIVATIONMILESTONEID(builder: FlatBufferBuilder, activationMilestoneId: Int) = builder.addOffset(9, activationMilestoneId, 0)
         fun endVAMPart(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

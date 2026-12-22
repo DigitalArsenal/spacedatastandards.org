@@ -340,8 +340,88 @@ class PPE(object):
             return self._tab.Get(flatbuffers.number_types.Int32Flags, o + self._tab.Pos)
         return 0
 
+    # Stable mission identifier matching `$MLS.MISSION_ID` so archived `$PPE`
+    # trajectories can be indexed and discovered by mission.
+    # PPE
+    def MISSION_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(46))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Publisher-assigned revision identifier distinguishing multiple coexisting
+    # archived revisions for the same mission and object; empty when unversioned.
+    # PPE
+    def REVISION_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(48))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Optional CIDv1 of the prior `$PPE` revision superseded by this record,
+    # retaining immutable revision lineage across coexisting archive snapshots.
+    # PPE
+    def SUPERSEDES_PPE_CID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(50))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Chronologically ordered typed provenance intervals classifying each
+    # reconstruction, gap-fill, observation, interpolation, and modeled span.
+    # PPE
+    def INTERVAL_PROVENANCE(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from PPEIntervalProvenance import PPEIntervalProvenance
+            obj = PPEIntervalProvenance()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # PPE
+    def INTERVAL_PROVENANCELength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # PPE
+    def INTERVAL_PROVENANCEIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(52))
+        return o == 0
+
+    # Message-level immutable input links for record-level replay.
+    # PPE
+    def INPUT_LINKS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from PPEInputLink import PPEInputLink
+            obj = PPEInputLink()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # PPE
+    def INPUT_LINKSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # PPE
+    def INPUT_LINKSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
+        return o == 0
+
 def PPEStart(builder):
-    builder.StartObject(21)
+    builder.StartObject(26)
 
 def Start(builder):
     PPEStart(builder)
@@ -556,6 +636,60 @@ def PPEAddCENTER_NAIF_ID(builder, CENTER_NAIF_ID):
 def AddCENTER_NAIF_ID(builder, CENTER_NAIF_ID):
     PPEAddCENTER_NAIF_ID(builder, CENTER_NAIF_ID)
 
+def PPEAddMISSION_ID(builder, MISSION_ID):
+    builder.PrependUOffsetTRelativeSlot(21, flatbuffers.number_types.UOffsetTFlags.py_type(MISSION_ID), 0)
+
+def AddMISSION_ID(builder, MISSION_ID):
+    PPEAddMISSION_ID(builder, MISSION_ID)
+
+def PPEAddREVISION_ID(builder, REVISION_ID):
+    builder.PrependUOffsetTRelativeSlot(22, flatbuffers.number_types.UOffsetTFlags.py_type(REVISION_ID), 0)
+
+def AddREVISION_ID(builder, REVISION_ID):
+    PPEAddREVISION_ID(builder, REVISION_ID)
+
+def PPEAddSUPERSEDES_PPE_CID(builder, SUPERSEDES_PPE_CID):
+    builder.PrependUOffsetTRelativeSlot(23, flatbuffers.number_types.UOffsetTFlags.py_type(SUPERSEDES_PPE_CID), 0)
+
+def AddSUPERSEDES_PPE_CID(builder, SUPERSEDES_PPE_CID):
+    PPEAddSUPERSEDES_PPE_CID(builder, SUPERSEDES_PPE_CID)
+
+def PPEAddINTERVAL_PROVENANCE(builder, INTERVAL_PROVENANCE):
+    builder.PrependUOffsetTRelativeSlot(24, flatbuffers.number_types.UOffsetTFlags.py_type(INTERVAL_PROVENANCE), 0)
+
+def AddINTERVAL_PROVENANCE(builder, INTERVAL_PROVENANCE):
+    PPEAddINTERVAL_PROVENANCE(builder, INTERVAL_PROVENANCE)
+
+def PPEStartINTERVAL_PROVENANCEVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartINTERVAL_PROVENANCEVector(builder, numElems):
+    return PPEStartINTERVAL_PROVENANCEVector(builder, numElems)
+
+def PPECreateINTERVAL_PROVENANCEVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateINTERVAL_PROVENANCEVector(builder, data):
+    return PPECreateINTERVAL_PROVENANCEVector(builder, data)
+
+def PPEAddINPUT_LINKS(builder, INPUT_LINKS):
+    builder.PrependUOffsetTRelativeSlot(25, flatbuffers.number_types.UOffsetTFlags.py_type(INPUT_LINKS), 0)
+
+def AddINPUT_LINKS(builder, INPUT_LINKS):
+    PPEAddINPUT_LINKS(builder, INPUT_LINKS)
+
+def PPEStartINPUT_LINKSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartINPUT_LINKSVector(builder, numElems):
+    return PPEStartINPUT_LINKSVector(builder, numElems)
+
+def PPECreateINPUT_LINKSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateINPUT_LINKSVector(builder, data):
+    return PPECreateINPUT_LINKSVector(builder, data)
+
 def PPEEnd(builder):
     return builder.EndObject()
 
@@ -564,6 +698,8 @@ def End(builder):
 
 import CAT
 import PPEBuild
+import PPEInputLink
+import PPEIntervalProvenance
 import PPEOrbitalElementRecord
 import PPEPositionRecord
 import PVN
@@ -599,6 +735,11 @@ class PPET(object):
         UNSERVED_STATUS = None,
         OBJECT_NAIF_ID = 0,
         CENTER_NAIF_ID = 0,
+        MISSION_ID = None,
+        REVISION_ID = None,
+        SUPERSEDES_PPE_CID = None,
+        INTERVAL_PROVENANCE = None,
+        INPUT_LINKS = None,
     ):
         self.COMMENT = COMMENT  # type: Optional[List[Optional[str]]]
         self.OBJECT = OBJECT  # type: Optional[CAT.CATT]
@@ -621,6 +762,11 @@ class PPET(object):
         self.UNSERVED_STATUS = UNSERVED_STATUS  # type: Optional[List[int]]
         self.OBJECT_NAIF_ID = OBJECT_NAIF_ID  # type: int
         self.CENTER_NAIF_ID = CENTER_NAIF_ID  # type: int
+        self.MISSION_ID = MISSION_ID  # type: Optional[str]
+        self.REVISION_ID = REVISION_ID  # type: Optional[str]
+        self.SUPERSEDES_PPE_CID = SUPERSEDES_PPE_CID  # type: Optional[str]
+        self.INTERVAL_PROVENANCE = INTERVAL_PROVENANCE  # type: Optional[List[PPEIntervalProvenance.PPEIntervalProvenanceT]]
+        self.INPUT_LINKS = INPUT_LINKS  # type: Optional[List[PPEInputLink.PPEInputLinkT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -703,6 +849,25 @@ class PPET(object):
                 self.UNSERVED_STATUS = PPE.UNSERVED_STATUSAsNumpy()
         self.OBJECT_NAIF_ID = PPE.OBJECT_NAIF_ID()
         self.CENTER_NAIF_ID = PPE.CENTER_NAIF_ID()
+        self.MISSION_ID = PPE.MISSION_ID()
+        self.REVISION_ID = PPE.REVISION_ID()
+        self.SUPERSEDES_PPE_CID = PPE.SUPERSEDES_PPE_CID()
+        if not PPE.INTERVAL_PROVENANCEIsNone():
+            self.INTERVAL_PROVENANCE = []
+            for i in range(PPE.INTERVAL_PROVENANCELength()):
+                if PPE.INTERVAL_PROVENANCE(i) is None:
+                    self.INTERVAL_PROVENANCE.append(None)
+                else:
+                    pPEIntervalProvenance_ = PPEIntervalProvenance.PPEIntervalProvenanceT.InitFromObj(PPE.INTERVAL_PROVENANCE(i))
+                    self.INTERVAL_PROVENANCE.append(pPEIntervalProvenance_)
+        if not PPE.INPUT_LINKSIsNone():
+            self.INPUT_LINKS = []
+            for i in range(PPE.INPUT_LINKSLength()):
+                if PPE.INPUT_LINKS(i) is None:
+                    self.INPUT_LINKS.append(None)
+                else:
+                    pPEInputLink_ = PPEInputLink.PPEInputLinkT.InitFromObj(PPE.INPUT_LINKS(i))
+                    self.INPUT_LINKS.append(pPEInputLink_)
 
     # PPET
     def Pack(self, builder):
@@ -772,6 +937,28 @@ class PPET(object):
                 for i in reversed(range(len(self.UNSERVED_STATUS))):
                     builder.PrependUint8(self.UNSERVED_STATUS[i])
                 UNSERVED_STATUS = builder.EndVector()
+        if self.MISSION_ID is not None:
+            MISSION_ID = builder.CreateString(self.MISSION_ID)
+        if self.REVISION_ID is not None:
+            REVISION_ID = builder.CreateString(self.REVISION_ID)
+        if self.SUPERSEDES_PPE_CID is not None:
+            SUPERSEDES_PPE_CID = builder.CreateString(self.SUPERSEDES_PPE_CID)
+        if self.INTERVAL_PROVENANCE is not None:
+            INTERVAL_PROVENANCElist = []
+            for i in range(len(self.INTERVAL_PROVENANCE)):
+                INTERVAL_PROVENANCElist.append(self.INTERVAL_PROVENANCE[i].Pack(builder))
+            PPEStartINTERVAL_PROVENANCEVector(builder, len(self.INTERVAL_PROVENANCE))
+            for i in reversed(range(len(self.INTERVAL_PROVENANCE))):
+                builder.PrependUOffsetTRelative(INTERVAL_PROVENANCElist[i])
+            INTERVAL_PROVENANCE = builder.EndVector()
+        if self.INPUT_LINKS is not None:
+            INPUT_LINKSlist = []
+            for i in range(len(self.INPUT_LINKS)):
+                INPUT_LINKSlist.append(self.INPUT_LINKS[i].Pack(builder))
+            PPEStartINPUT_LINKSVector(builder, len(self.INPUT_LINKS))
+            for i in reversed(range(len(self.INPUT_LINKS))):
+                builder.PrependUOffsetTRelative(INPUT_LINKSlist[i])
+            INPUT_LINKS = builder.EndVector()
         PPEStart(builder)
         if self.COMMENT is not None:
             PPEAddCOMMENT(builder, COMMENT)
@@ -809,5 +996,15 @@ class PPET(object):
             PPEAddUNSERVED_STATUS(builder, UNSERVED_STATUS)
         PPEAddOBJECT_NAIF_ID(builder, self.OBJECT_NAIF_ID)
         PPEAddCENTER_NAIF_ID(builder, self.CENTER_NAIF_ID)
+        if self.MISSION_ID is not None:
+            PPEAddMISSION_ID(builder, MISSION_ID)
+        if self.REVISION_ID is not None:
+            PPEAddREVISION_ID(builder, REVISION_ID)
+        if self.SUPERSEDES_PPE_CID is not None:
+            PPEAddSUPERSEDES_PPE_CID(builder, SUPERSEDES_PPE_CID)
+        if self.INTERVAL_PROVENANCE is not None:
+            PPEAddINTERVAL_PROVENANCE(builder, INTERVAL_PROVENANCE)
+        if self.INPUT_LINKS is not None:
+            PPEAddINPUT_LINKS(builder, INPUT_LINKS)
         PPE = PPEEnd(builder)
         return PPE

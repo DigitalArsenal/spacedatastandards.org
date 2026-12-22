@@ -357,8 +357,114 @@ class ACH(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(54))
         return o == 0
 
+    # Optional typed configuration for multi-body optical/RF relay evaluation.
+    # Absent (`null`) on single-body or legacy `$ACH` records.
+    # ACH
+    def RELAY_CONFIG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(56))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from ACHRelayConfig import ACHRelayConfig
+            obj = ACHRelayConfig()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # Typed immutable references to participating `$SIT`, `$EGP`, `$OMM`, `$OEM`,
+    # `$PPE`, `$CDS`, `$ACW`, `$SNR`, and `$PCE` records.
+    # ACH
+    def INPUT_REFERENCES(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(58))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from ACHRecordRef import ACHRecordRef
+            obj = ACHRecordRef()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # ACH
+    def INPUT_REFERENCESLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(58))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # ACH
+    def INPUT_REFERENCESIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(58))
+        return o == 0
+
+    # Typed orbital plane, phasing, and attraction-center definitions for every
+    # relay satellite node evaluated in the multi-body design.
+    # ACH
+    def RELAY_PHASES(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(60))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from ACHRelayNodePhase import ACHRelayNodePhase
+            obj = ACHRelayNodePhase()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # ACH
+    def RELAY_PHASESLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(60))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # ACH
+    def RELAY_PHASESIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(60))
+        return o == 0
+
+    # Optional geometric pairwise separation verification evidence for the relay design.
+    # ACH
+    def SEPARATION_EVIDENCE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from ACHSeparationEvidence import ACHSeparationEvidence
+            obj = ACHSeparationEvidence()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # Chronologically ordered active routed handover intervals (exact routed times,
+    # hop sequences, bottleneck margins, latencies, and make-before-break flags).
+    # ACH
+    def ROUTED_INTERVALS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(64))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from ACHRoutedInterval import ACHRoutedInterval
+            obj = ACHRoutedInterval()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # ACH
+    def ROUTED_INTERVALSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(64))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # ACH
+    def ROUTED_INTERVALSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(64))
+        return o == 0
+
 def ACHStart(builder):
-    builder.StartObject(26)
+    builder.StartObject(31)
 
 def Start(builder):
     ACHStart(builder)
@@ -627,6 +733,72 @@ def ACHCreateRANKED_SAMPLESVector(builder, data):
 def CreateRANKED_SAMPLESVector(builder, data):
     return ACHCreateRANKED_SAMPLESVector(builder, data)
 
+def ACHAddRELAY_CONFIG(builder, RELAY_CONFIG):
+    builder.PrependUOffsetTRelativeSlot(26, flatbuffers.number_types.UOffsetTFlags.py_type(RELAY_CONFIG), 0)
+
+def AddRELAY_CONFIG(builder, RELAY_CONFIG):
+    ACHAddRELAY_CONFIG(builder, RELAY_CONFIG)
+
+def ACHAddINPUT_REFERENCES(builder, INPUT_REFERENCES):
+    builder.PrependUOffsetTRelativeSlot(27, flatbuffers.number_types.UOffsetTFlags.py_type(INPUT_REFERENCES), 0)
+
+def AddINPUT_REFERENCES(builder, INPUT_REFERENCES):
+    ACHAddINPUT_REFERENCES(builder, INPUT_REFERENCES)
+
+def ACHStartINPUT_REFERENCESVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartINPUT_REFERENCESVector(builder, numElems):
+    return ACHStartINPUT_REFERENCESVector(builder, numElems)
+
+def ACHCreateINPUT_REFERENCESVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateINPUT_REFERENCESVector(builder, data):
+    return ACHCreateINPUT_REFERENCESVector(builder, data)
+
+def ACHAddRELAY_PHASES(builder, RELAY_PHASES):
+    builder.PrependUOffsetTRelativeSlot(28, flatbuffers.number_types.UOffsetTFlags.py_type(RELAY_PHASES), 0)
+
+def AddRELAY_PHASES(builder, RELAY_PHASES):
+    ACHAddRELAY_PHASES(builder, RELAY_PHASES)
+
+def ACHStartRELAY_PHASESVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartRELAY_PHASESVector(builder, numElems):
+    return ACHStartRELAY_PHASESVector(builder, numElems)
+
+def ACHCreateRELAY_PHASESVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateRELAY_PHASESVector(builder, data):
+    return ACHCreateRELAY_PHASESVector(builder, data)
+
+def ACHAddSEPARATION_EVIDENCE(builder, SEPARATION_EVIDENCE):
+    builder.PrependUOffsetTRelativeSlot(29, flatbuffers.number_types.UOffsetTFlags.py_type(SEPARATION_EVIDENCE), 0)
+
+def AddSEPARATION_EVIDENCE(builder, SEPARATION_EVIDENCE):
+    ACHAddSEPARATION_EVIDENCE(builder, SEPARATION_EVIDENCE)
+
+def ACHAddROUTED_INTERVALS(builder, ROUTED_INTERVALS):
+    builder.PrependUOffsetTRelativeSlot(30, flatbuffers.number_types.UOffsetTFlags.py_type(ROUTED_INTERVALS), 0)
+
+def AddROUTED_INTERVALS(builder, ROUTED_INTERVALS):
+    ACHAddROUTED_INTERVALS(builder, ROUTED_INTERVALS)
+
+def ACHStartROUTED_INTERVALSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartROUTED_INTERVALSVector(builder, numElems):
+    return ACHStartROUTED_INTERVALSVector(builder, numElems)
+
+def ACHCreateROUTED_INTERVALSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateROUTED_INTERVALSVector(builder, data):
+    return ACHCreateROUTED_INTERVALSVector(builder, data)
+
 def ACHEnd(builder):
     return builder.EndObject()
 
@@ -636,7 +808,12 @@ def End(builder):
 import ACHPathResult
 import ACHPathSpec
 import ACHRankedSample
+import ACHRecordRef
+import ACHRelayConfig
+import ACHRelayNodePhase
+import ACHRoutedInterval
 import ACHSensorGate
+import ACHSeparationEvidence
 import ACHWindow
 try:
     from typing import List, Optional
@@ -674,6 +851,11 @@ class ACHT(object):
         UNION_WINDOWS = None,
         LOST_WINDOWS = None,
         RANKED_SAMPLES = None,
+        RELAY_CONFIG = None,
+        INPUT_REFERENCES = None,
+        RELAY_PHASES = None,
+        SEPARATION_EVIDENCE = None,
+        ROUTED_INTERVALS = None,
     ):
         self.ANALYSIS_ID = ANALYSIS_ID  # type: Optional[str]
         self.ENVELOPE_KIND = ENVELOPE_KIND  # type: int
@@ -701,6 +883,11 @@ class ACHT(object):
         self.UNION_WINDOWS = UNION_WINDOWS  # type: Optional[List[ACHWindow.ACHWindowT]]
         self.LOST_WINDOWS = LOST_WINDOWS  # type: Optional[List[ACHWindow.ACHWindowT]]
         self.RANKED_SAMPLES = RANKED_SAMPLES  # type: Optional[List[ACHRankedSample.ACHRankedSampleT]]
+        self.RELAY_CONFIG = RELAY_CONFIG  # type: Optional[ACHRelayConfig.ACHRelayConfigT]
+        self.INPUT_REFERENCES = INPUT_REFERENCES  # type: Optional[List[ACHRecordRef.ACHRecordRefT]]
+        self.RELAY_PHASES = RELAY_PHASES  # type: Optional[List[ACHRelayNodePhase.ACHRelayNodePhaseT]]
+        self.SEPARATION_EVIDENCE = SEPARATION_EVIDENCE  # type: Optional[ACHSeparationEvidence.ACHSeparationEvidenceT]
+        self.ROUTED_INTERVALS = ROUTED_INTERVALS  # type: Optional[List[ACHRoutedInterval.ACHRoutedIntervalT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -797,6 +984,34 @@ class ACHT(object):
                 else:
                     aCHRankedSample_ = ACHRankedSample.ACHRankedSampleT.InitFromObj(ACH.RANKED_SAMPLES(i))
                     self.RANKED_SAMPLES.append(aCHRankedSample_)
+        if ACH.RELAY_CONFIG() is not None:
+            self.RELAY_CONFIG = ACHRelayConfig.ACHRelayConfigT.InitFromObj(ACH.RELAY_CONFIG())
+        if not ACH.INPUT_REFERENCESIsNone():
+            self.INPUT_REFERENCES = []
+            for i in range(ACH.INPUT_REFERENCESLength()):
+                if ACH.INPUT_REFERENCES(i) is None:
+                    self.INPUT_REFERENCES.append(None)
+                else:
+                    aCHRecordRef_ = ACHRecordRef.ACHRecordRefT.InitFromObj(ACH.INPUT_REFERENCES(i))
+                    self.INPUT_REFERENCES.append(aCHRecordRef_)
+        if not ACH.RELAY_PHASESIsNone():
+            self.RELAY_PHASES = []
+            for i in range(ACH.RELAY_PHASESLength()):
+                if ACH.RELAY_PHASES(i) is None:
+                    self.RELAY_PHASES.append(None)
+                else:
+                    aCHRelayNodePhase_ = ACHRelayNodePhase.ACHRelayNodePhaseT.InitFromObj(ACH.RELAY_PHASES(i))
+                    self.RELAY_PHASES.append(aCHRelayNodePhase_)
+        if ACH.SEPARATION_EVIDENCE() is not None:
+            self.SEPARATION_EVIDENCE = ACHSeparationEvidence.ACHSeparationEvidenceT.InitFromObj(ACH.SEPARATION_EVIDENCE())
+        if not ACH.ROUTED_INTERVALSIsNone():
+            self.ROUTED_INTERVALS = []
+            for i in range(ACH.ROUTED_INTERVALSLength()):
+                if ACH.ROUTED_INTERVALS(i) is None:
+                    self.ROUTED_INTERVALS.append(None)
+                else:
+                    aCHRoutedInterval_ = ACHRoutedInterval.ACHRoutedIntervalT.InitFromObj(ACH.ROUTED_INTERVALS(i))
+                    self.ROUTED_INTERVALS.append(aCHRoutedInterval_)
 
     # ACHT
     def Pack(self, builder):
@@ -884,6 +1099,34 @@ class ACHT(object):
             for i in reversed(range(len(self.RANKED_SAMPLES))):
                 builder.PrependUOffsetTRelative(RANKED_SAMPLESlist[i])
             RANKED_SAMPLES = builder.EndVector()
+        if self.RELAY_CONFIG is not None:
+            RELAY_CONFIG = self.RELAY_CONFIG.Pack(builder)
+        if self.INPUT_REFERENCES is not None:
+            INPUT_REFERENCESlist = []
+            for i in range(len(self.INPUT_REFERENCES)):
+                INPUT_REFERENCESlist.append(self.INPUT_REFERENCES[i].Pack(builder))
+            ACHStartINPUT_REFERENCESVector(builder, len(self.INPUT_REFERENCES))
+            for i in reversed(range(len(self.INPUT_REFERENCES))):
+                builder.PrependUOffsetTRelative(INPUT_REFERENCESlist[i])
+            INPUT_REFERENCES = builder.EndVector()
+        if self.RELAY_PHASES is not None:
+            RELAY_PHASESlist = []
+            for i in range(len(self.RELAY_PHASES)):
+                RELAY_PHASESlist.append(self.RELAY_PHASES[i].Pack(builder))
+            ACHStartRELAY_PHASESVector(builder, len(self.RELAY_PHASES))
+            for i in reversed(range(len(self.RELAY_PHASES))):
+                builder.PrependUOffsetTRelative(RELAY_PHASESlist[i])
+            RELAY_PHASES = builder.EndVector()
+        if self.SEPARATION_EVIDENCE is not None:
+            SEPARATION_EVIDENCE = self.SEPARATION_EVIDENCE.Pack(builder)
+        if self.ROUTED_INTERVALS is not None:
+            ROUTED_INTERVALSlist = []
+            for i in range(len(self.ROUTED_INTERVALS)):
+                ROUTED_INTERVALSlist.append(self.ROUTED_INTERVALS[i].Pack(builder))
+            ACHStartROUTED_INTERVALSVector(builder, len(self.ROUTED_INTERVALS))
+            for i in reversed(range(len(self.ROUTED_INTERVALS))):
+                builder.PrependUOffsetTRelative(ROUTED_INTERVALSlist[i])
+            ROUTED_INTERVALS = builder.EndVector()
         ACHStart(builder)
         if self.ANALYSIS_ID is not None:
             ACHAddANALYSIS_ID(builder, ANALYSIS_ID)
@@ -926,5 +1169,15 @@ class ACHT(object):
             ACHAddLOST_WINDOWS(builder, LOST_WINDOWS)
         if self.RANKED_SAMPLES is not None:
             ACHAddRANKED_SAMPLES(builder, RANKED_SAMPLES)
+        if self.RELAY_CONFIG is not None:
+            ACHAddRELAY_CONFIG(builder, RELAY_CONFIG)
+        if self.INPUT_REFERENCES is not None:
+            ACHAddINPUT_REFERENCES(builder, INPUT_REFERENCES)
+        if self.RELAY_PHASES is not None:
+            ACHAddRELAY_PHASES(builder, RELAY_PHASES)
+        if self.SEPARATION_EVIDENCE is not None:
+            ACHAddSEPARATION_EVIDENCE(builder, SEPARATION_EVIDENCE)
+        if self.ROUTED_INTERVALS is not None:
+            ACHAddROUTED_INTERVALS(builder, ROUTED_INTERVALS)
         ACH = ACHEnd(builder)
         return ACH

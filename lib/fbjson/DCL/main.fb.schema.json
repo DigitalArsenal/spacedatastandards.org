@@ -3995,6 +3995,45 @@
         }
       }
     },
+    "ppeIntervalSourceKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "RECONSTRUCTION",
+        "GAP_FILL",
+        "OBSERVATION",
+        "INTERPOLATION",
+        "MODELED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated."
+        },
+        "RECONSTRUCTION": {
+          "value": 1,
+          "description": "Official or post-flight reconstructed trajectory (e.g., SPK/Horizons reconstruction)."
+        },
+        "GAP_FILL": {
+          "value": 2,
+          "description": "Gap-fill segment bridging disjoint source intervals."
+        },
+        "OBSERVATION": {
+          "value": 3,
+          "description": "Direct observation-derived interval (radiometric, radar, optical tracking)."
+        },
+        "INTERPOLATION": {
+          "value": 4,
+          "description": "Interpolated interval between authoritative state anchors."
+        },
+        "MODELED": {
+          "value": 5,
+          "description": "Numerically propagated or modeled trajectory interval (e.g., CR3BP or force model)."
+        }
+      }
+    },
     "ncdContainerFormat": {
       "type": "string",
       "enum": [
@@ -14735,6 +14774,121 @@
       ],
       "additionalProperties": false
     },
+    "PPEInputLink": {
+      "type": "object",
+      "description": "Immutable content-addressed link to one input record used to build or\nreplay a `$PPE` trajectory or one of its provenance intervals.",
+      "properties": {
+        "STANDARD": {
+          "type": "string",
+          "description": "Four-character SDS standard code (e.g., `$OEM`, `$OMM`, `$OCM`, `$MLS`,\n`$PCF`, `$EOP`, `$SPW`, `$TDM`, `$PPE`) or upstream artifact type when\nreferencing raw source bytes.",
+          "x-flatbuffer-type": "string"
+        },
+        "CID": {
+          "type": "string",
+          "description": "Immutable CIDv1 (raw codec, sha2-256) of the exact input bytes.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "SHA256": {
+          "type": "string",
+          "description": "Lowercase 64-hex SHA-256 of the exact input bytes (empty when redundant with CID).",
+          "x-flatbuffer-type": "string"
+        },
+        "ROLE": {
+          "type": "string",
+          "description": "Role of this input (e.g., `ephemeris`, `anchor`, `observations`, `force_model`, `eop`, `space_weather`).",
+          "x-flatbuffer-type": "string"
+        },
+        "RECORD_ID": {
+          "type": "string",
+          "description": "Optional stable record identifier within the referenced standard.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "required": [
+        "CID"
+      ],
+      "additionalProperties": false
+    },
+    "PPEIntervalProvenance": {
+      "type": "object",
+      "description": "Typed trajectory source provenance for one UTC interval of a `$PPE` message.\nIntervals should be ordered chronologically by START_TIME and document every\nreconstruction, gap-fill, observation, interpolation, and modeled span.",
+      "properties": {
+        "INTERVAL_ID": {
+          "type": "string",
+          "description": "Stable identifier for this interval within the `$PPE`.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_KIND": {
+          "$ref": "#/definitions/ppeIntervalSourceKind",
+          "description": "Classification of how states in this interval were produced.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated."
+            },
+            "RECONSTRUCTION": {
+              "value": 1,
+              "description": "Official or post-flight reconstructed trajectory (e.g., SPK/Horizons reconstruction)."
+            },
+            "GAP_FILL": {
+              "value": 2,
+              "description": "Gap-fill segment bridging disjoint source intervals."
+            },
+            "OBSERVATION": {
+              "value": 3,
+              "description": "Direct observation-derived interval (radiometric, radar, optical tracking)."
+            },
+            "INTERPOLATION": {
+              "value": 4,
+              "description": "Interpolated interval between authoritative state anchors."
+            },
+            "MODELED": {
+              "value": 5,
+              "description": "Numerically propagated or modeled trajectory interval (e.g., CR3BP or force model)."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "START_TIME": {
+          "type": "string",
+          "description": "Inclusive start epoch of this provenance interval (ISO-8601 UTC).",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "STOP_TIME": {
+          "type": "string",
+          "description": "Inclusive stop epoch of this provenance interval (ISO-8601 UTC).",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "PROVENANCE": {
+          "$ref": "#/definitions/PVN",
+          "description": "Product provenance (`$PVN`) governing this interval's source, originator,\nprovider, license class, and retrieval receipts.",
+          "x-flatbuffer-type": "PVN"
+        },
+        "INPUT_LINKS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PPEInputLink"
+          },
+          "description": "Immutable content-addressed links to the exact input records used for\nrecord-level replay of this interval.",
+          "x-flatbuffer-type": "[PPEInputLink]"
+        },
+        "DESCRIPTION": {
+          "type": "string",
+          "description": "Human-readable description of the reconstruction, fill, interpolation, or\npropagation method applied over this interval.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "required": [
+        "START_TIME",
+        "STOP_TIME"
+      ],
+      "additionalProperties": false
+    },
     "PPEBuild": {
       "type": "object",
       "description": "The builder of a derived ephemeris and the inputs its records are bound to.\nThe records are a derived convenience: the source they were built from remains\nthe authoritative content, and a reader may ignore them. BUILDER_NAME and\nBUILDER_VERSION identify the published rule that defines RECORD_DIGEST and\nENVIRONMENT_DIGEST; a consumer that cannot reproduce both must not use the records.",
@@ -15194,6 +15348,37 @@
           "maximum": 2147483647,
           "description": "NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK\nsegment center), as $OEM CENTER_NAIF_ID.",
           "x-flatbuffer-type": "int"
+        },
+        "MISSION_ID": {
+          "type": "string",
+          "description": "Stable mission identifier matching `$MLS.MISSION_ID` so archived `$PPE`\ntrajectories can be indexed and discovered by mission.",
+          "x-flatbuffer-type": "string"
+        },
+        "REVISION_ID": {
+          "type": "string",
+          "description": "Publisher-assigned revision identifier distinguishing multiple coexisting\narchived revisions for the same mission and object; empty when unversioned.",
+          "x-flatbuffer-type": "string"
+        },
+        "SUPERSEDES_PPE_CID": {
+          "type": "string",
+          "description": "Optional CIDv1 of the prior `$PPE` revision superseded by this record,\nretaining immutable revision lineage across coexisting archive snapshots.",
+          "x-flatbuffer-type": "string"
+        },
+        "INTERVAL_PROVENANCE": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PPEIntervalProvenance"
+          },
+          "description": "Chronologically ordered typed provenance intervals classifying each\nreconstruction, gap-fill, observation, interpolation, and modeled span.",
+          "x-flatbuffer-type": "[PPEIntervalProvenance]"
+        },
+        "INPUT_LINKS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PPEInputLink"
+          },
+          "description": "Message-level immutable input links for record-level replay.",
+          "x-flatbuffer-type": "[PPEInputLink]"
         }
       },
       "additionalProperties": false

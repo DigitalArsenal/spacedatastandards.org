@@ -7,7 +7,12 @@ import * as flatbuffers from 'flatbuffers';
 import { ACHPathResult, ACHPathResultT } from './ACHPathResult.js';
 import { ACHPathSpec, ACHPathSpecT } from './ACHPathSpec.js';
 import { ACHRankedSample, ACHRankedSampleT } from './ACHRankedSample.js';
+import { ACHRecordRef, ACHRecordRefT } from './ACHRecordRef.js';
+import { ACHRelayConfig, ACHRelayConfigT } from './ACHRelayConfig.js';
+import { ACHRelayNodePhase, ACHRelayNodePhaseT } from './ACHRelayNodePhase.js';
+import { ACHRoutedInterval, ACHRoutedIntervalT } from './ACHRoutedInterval.js';
 import { ACHSensorGate, ACHSensorGateT } from './ACHSensorGate.js';
+import { ACHSeparationEvidence, ACHSeparationEvidenceT } from './ACHSeparationEvidence.js';
 import { ACHWindow, ACHWindowT } from './ACHWindow.js';
 import { achEnvelopeKind } from './achEnvelopeKind.js';
 import { achResultState } from './achResultState.js';
@@ -232,8 +237,67 @@ rankedSamplesLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Optional typed configuration for multi-body optical/RF relay evaluation.
+ * Absent (`null`) on single-body or legacy `$ACH` records.
+ */
+RELAY_CONFIG(obj?:ACHRelayConfig):ACHRelayConfig|null {
+  const offset = this.bb!.__offset(this.bb_pos, 56);
+  return offset ? (obj || new ACHRelayConfig()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+/**
+ * Typed immutable references to participating `$SIT`, `$EGP`, `$OMM`, `$OEM`,
+ * `$PPE`, `$CDS`, `$ACW`, `$SNR`, and `$PCE` records.
+ */
+INPUT_REFERENCES(index: number, obj?:ACHRecordRef):ACHRecordRef|null {
+  const offset = this.bb!.__offset(this.bb_pos, 58);
+  return offset ? (obj || new ACHRecordRef()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+inputReferencesLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 58);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Typed orbital plane, phasing, and attraction-center definitions for every
+ * relay satellite node evaluated in the multi-body design.
+ */
+RELAY_PHASES(index: number, obj?:ACHRelayNodePhase):ACHRelayNodePhase|null {
+  const offset = this.bb!.__offset(this.bb_pos, 60);
+  return offset ? (obj || new ACHRelayNodePhase()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+relayPhasesLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 60);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Optional geometric pairwise separation verification evidence for the relay design.
+ */
+SEPARATION_EVIDENCE(obj?:ACHSeparationEvidence):ACHSeparationEvidence|null {
+  const offset = this.bb!.__offset(this.bb_pos, 62);
+  return offset ? (obj || new ACHSeparationEvidence()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+/**
+ * Chronologically ordered active routed handover intervals (exact routed times,
+ * hop sequences, bottleneck margins, latencies, and make-before-break flags).
+ */
+ROUTED_INTERVALS(index: number, obj?:ACHRoutedInterval):ACHRoutedInterval|null {
+  const offset = this.bb!.__offset(this.bb_pos, 64);
+  return offset ? (obj || new ACHRoutedInterval()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+routedIntervalsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 64);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startACH(builder:flatbuffers.Builder) {
-  builder.startObject(26);
+  builder.startObject(31);
 }
 
 static addAnalysisId(builder:flatbuffers.Builder, ANALYSIS_IDOffset:flatbuffers.Offset) {
@@ -448,6 +512,62 @@ static startRankedSamplesVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addRelayConfig(builder:flatbuffers.Builder, RELAY_CONFIGOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(26, RELAY_CONFIGOffset, 0);
+}
+
+static addInputReferences(builder:flatbuffers.Builder, INPUT_REFERENCESOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(27, INPUT_REFERENCESOffset, 0);
+}
+
+static createInputReferencesVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startInputReferencesVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addRelayPhases(builder:flatbuffers.Builder, RELAY_PHASESOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(28, RELAY_PHASESOffset, 0);
+}
+
+static createRelayPhasesVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startRelayPhasesVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addSeparationEvidence(builder:flatbuffers.Builder, SEPARATION_EVIDENCEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(29, SEPARATION_EVIDENCEOffset, 0);
+}
+
+static addRoutedIntervals(builder:flatbuffers.Builder, ROUTED_INTERVALSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(30, ROUTED_INTERVALSOffset, 0);
+}
+
+static createRoutedIntervalsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startRoutedIntervalsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endACH(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -489,7 +609,12 @@ unpack(): ACHT {
     this.bb!.createObjList<ACHPathResult, ACHPathResultT>(this.PATH_RESULTS.bind(this), this.pathResultsLength()),
     this.bb!.createObjList<ACHWindow, ACHWindowT>(this.UNION_WINDOWS.bind(this), this.unionWindowsLength()),
     this.bb!.createObjList<ACHWindow, ACHWindowT>(this.LOST_WINDOWS.bind(this), this.lostWindowsLength()),
-    this.bb!.createObjList<ACHRankedSample, ACHRankedSampleT>(this.RANKED_SAMPLES.bind(this), this.rankedSamplesLength())
+    this.bb!.createObjList<ACHRankedSample, ACHRankedSampleT>(this.RANKED_SAMPLES.bind(this), this.rankedSamplesLength()),
+    (this.RELAY_CONFIG() !== null ? this.RELAY_CONFIG()!.unpack() : null),
+    this.bb!.createObjList<ACHRecordRef, ACHRecordRefT>(this.INPUT_REFERENCES.bind(this), this.inputReferencesLength()),
+    this.bb!.createObjList<ACHRelayNodePhase, ACHRelayNodePhaseT>(this.RELAY_PHASES.bind(this), this.relayPhasesLength()),
+    (this.SEPARATION_EVIDENCE() !== null ? this.SEPARATION_EVIDENCE()!.unpack() : null),
+    this.bb!.createObjList<ACHRoutedInterval, ACHRoutedIntervalT>(this.ROUTED_INTERVALS.bind(this), this.routedIntervalsLength())
   );
 }
 
@@ -521,6 +646,11 @@ unpackTo(_o: ACHT): void {
   _o.UNION_WINDOWS = this.bb!.createObjList<ACHWindow, ACHWindowT>(this.UNION_WINDOWS.bind(this), this.unionWindowsLength());
   _o.LOST_WINDOWS = this.bb!.createObjList<ACHWindow, ACHWindowT>(this.LOST_WINDOWS.bind(this), this.lostWindowsLength());
   _o.RANKED_SAMPLES = this.bb!.createObjList<ACHRankedSample, ACHRankedSampleT>(this.RANKED_SAMPLES.bind(this), this.rankedSamplesLength());
+  _o.RELAY_CONFIG = (this.RELAY_CONFIG() !== null ? this.RELAY_CONFIG()!.unpack() : null);
+  _o.INPUT_REFERENCES = this.bb!.createObjList<ACHRecordRef, ACHRecordRefT>(this.INPUT_REFERENCES.bind(this), this.inputReferencesLength());
+  _o.RELAY_PHASES = this.bb!.createObjList<ACHRelayNodePhase, ACHRelayNodePhaseT>(this.RELAY_PHASES.bind(this), this.relayPhasesLength());
+  _o.SEPARATION_EVIDENCE = (this.SEPARATION_EVIDENCE() !== null ? this.SEPARATION_EVIDENCE()!.unpack() : null);
+  _o.ROUTED_INTERVALS = this.bb!.createObjList<ACHRoutedInterval, ACHRoutedIntervalT>(this.ROUTED_INTERVALS.bind(this), this.routedIntervalsLength());
 }
 }
 
@@ -551,7 +681,12 @@ constructor(
   public PATH_RESULTS: (ACHPathResultT)[] = [],
   public UNION_WINDOWS: (ACHWindowT)[] = [],
   public LOST_WINDOWS: (ACHWindowT)[] = [],
-  public RANKED_SAMPLES: (ACHRankedSampleT)[] = []
+  public RANKED_SAMPLES: (ACHRankedSampleT)[] = [],
+  public RELAY_CONFIG: ACHRelayConfigT|null = null,
+  public INPUT_REFERENCES: (ACHRecordRefT)[] = [],
+  public RELAY_PHASES: (ACHRelayNodePhaseT)[] = [],
+  public SEPARATION_EVIDENCE: ACHSeparationEvidenceT|null = null,
+  public ROUTED_INTERVALS: (ACHRoutedIntervalT)[] = []
 ){}
 
 
@@ -571,6 +706,11 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const UNION_WINDOWS = ACH.createUnionWindowsVector(builder, builder.createObjectOffsetList(this.UNION_WINDOWS));
   const LOST_WINDOWS = ACH.createLostWindowsVector(builder, builder.createObjectOffsetList(this.LOST_WINDOWS));
   const RANKED_SAMPLES = ACH.createRankedSamplesVector(builder, builder.createObjectOffsetList(this.RANKED_SAMPLES));
+  const RELAY_CONFIG = (this.RELAY_CONFIG !== null ? this.RELAY_CONFIG!.pack(builder) : 0);
+  const INPUT_REFERENCES = ACH.createInputReferencesVector(builder, builder.createObjectOffsetList(this.INPUT_REFERENCES));
+  const RELAY_PHASES = ACH.createRelayPhasesVector(builder, builder.createObjectOffsetList(this.RELAY_PHASES));
+  const SEPARATION_EVIDENCE = (this.SEPARATION_EVIDENCE !== null ? this.SEPARATION_EVIDENCE!.pack(builder) : 0);
+  const ROUTED_INTERVALS = ACH.createRoutedIntervalsVector(builder, builder.createObjectOffsetList(this.ROUTED_INTERVALS));
 
   ACH.startACH(builder);
   ACH.addAnalysisId(builder, ANALYSIS_ID);
@@ -599,6 +739,11 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   ACH.addUnionWindows(builder, UNION_WINDOWS);
   ACH.addLostWindows(builder, LOST_WINDOWS);
   ACH.addRankedSamples(builder, RANKED_SAMPLES);
+  ACH.addRelayConfig(builder, RELAY_CONFIG);
+  ACH.addInputReferences(builder, INPUT_REFERENCES);
+  ACH.addRelayPhases(builder, RELAY_PHASES);
+  ACH.addSeparationEvidence(builder, SEPARATION_EVIDENCE);
+  ACH.addRoutedIntervals(builder, ROUTED_INTERVALS);
 
   return ACH.endACH(builder);
 }

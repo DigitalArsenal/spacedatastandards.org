@@ -314,22 +314,87 @@ class PPE extends Table
         return $o != 0 ? $this->bb->getInt($o + $this->bb_pos) : 0;
     }
 
+    /// Stable mission identifier matching `$MLS.MISSION_ID` so archived `$PPE`
+    /// trajectories can be indexed and discovered by mission.
+    public function getMISSION_ID()
+    {
+        $o = $this->__offset(46);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Publisher-assigned revision identifier distinguishing multiple coexisting
+    /// archived revisions for the same mission and object; empty when unversioned.
+    public function getREVISION_ID()
+    {
+        $o = $this->__offset(48);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Optional CIDv1 of the prior `$PPE` revision superseded by this record,
+    /// retaining immutable revision lineage across coexisting archive snapshots.
+    public function getSUPERSEDES_PPE_CID()
+    {
+        $o = $this->__offset(50);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Chronologically ordered typed provenance intervals classifying each
+    /// reconstruction, gap-fill, observation, interpolation, and modeled span.
+    /**
+     * @returnVectorOffset
+     */
+    public function getINTERVAL_PROVENANCE($j)
+    {
+        $o = $this->__offset(52);
+        $obj = new PPEIntervalProvenance();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getINTERVAL_PROVENANCELength()
+    {
+        $o = $this->__offset(52);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// Message-level immutable input links for record-level replay.
+    /**
+     * @returnVectorOffset
+     */
+    public function getINPUT_LINKS($j)
+    {
+        $o = $this->__offset(54);
+        $obj = new PPEInputLink();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getINPUT_LINKSLength()
+    {
+        $o = $this->__offset(54);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPPE(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(21);
+        $builder->StartObject(26);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return PPE
      */
-    public static function createPPE(FlatBufferBuilder $builder, $COMMENT, $OBJECT, $CENTER_NAME, $REFERENCE_FRAME, $TIME_SYSTEM, $START_TIME, $STOP_TIME, $DEFAULT_BASIS_TYPE, $POSITION_RECORDS, $ORBITAL_ELEMENT_RECORDS, $EPHEMERIS_SOURCE, $NOMINAL_SEGMENT_SPAN, $NOMINAL_NUM_COEFFICIENTS, $PROVENANCE, $REFERENCE_EPOCH, $BUILD, $UNSERVED_MID_SECONDS, $UNSERVED_HALF_SPAN, $UNSERVED_STATUS, $OBJECT_NAIF_ID, $CENTER_NAIF_ID)
+    public static function createPPE(FlatBufferBuilder $builder, $COMMENT, $OBJECT, $CENTER_NAME, $REFERENCE_FRAME, $TIME_SYSTEM, $START_TIME, $STOP_TIME, $DEFAULT_BASIS_TYPE, $POSITION_RECORDS, $ORBITAL_ELEMENT_RECORDS, $EPHEMERIS_SOURCE, $NOMINAL_SEGMENT_SPAN, $NOMINAL_NUM_COEFFICIENTS, $PROVENANCE, $REFERENCE_EPOCH, $BUILD, $UNSERVED_MID_SECONDS, $UNSERVED_HALF_SPAN, $UNSERVED_STATUS, $OBJECT_NAIF_ID, $CENTER_NAIF_ID, $MISSION_ID, $REVISION_ID, $SUPERSEDES_PPE_CID, $INTERVAL_PROVENANCE, $INPUT_LINKS)
     {
-        $builder->startObject(21);
+        $builder->startObject(26);
         self::addCOMMENT($builder, $COMMENT);
         self::addOBJECT($builder, $OBJECT);
         self::addCENTER_NAME($builder, $CENTER_NAME);
@@ -351,6 +416,11 @@ class PPE extends Table
         self::addUNSERVED_STATUS($builder, $UNSERVED_STATUS);
         self::addOBJECT_NAIF_ID($builder, $OBJECT_NAIF_ID);
         self::addCENTER_NAIF_ID($builder, $CENTER_NAIF_ID);
+        self::addMISSION_ID($builder, $MISSION_ID);
+        self::addREVISION_ID($builder, $REVISION_ID);
+        self::addSUPERSEDES_PPE_CID($builder, $SUPERSEDES_PPE_CID);
+        self::addINTERVAL_PROVENANCE($builder, $INTERVAL_PROVENANCE);
+        self::addINPUT_LINKS($builder, $INPUT_LINKS);
         $o = $builder->endObject();
         return $o;
     }
@@ -707,6 +777,104 @@ class PPE extends Table
     public static function addCENTER_NAIF_ID(FlatBufferBuilder $builder, $CENTER_NAIF_ID)
     {
         $builder->addIntX(20, $CENTER_NAIF_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addMISSION_ID(FlatBufferBuilder $builder, $MISSION_ID)
+    {
+        $builder->addOffsetX(21, $MISSION_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addREVISION_ID(FlatBufferBuilder $builder, $REVISION_ID)
+    {
+        $builder->addOffsetX(22, $REVISION_ID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSUPERSEDES_PPE_CID(FlatBufferBuilder $builder, $SUPERSEDES_PPE_CID)
+    {
+        $builder->addOffsetX(23, $SUPERSEDES_PPE_CID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addINTERVAL_PROVENANCE(FlatBufferBuilder $builder, $INTERVAL_PROVENANCE)
+    {
+        $builder->addOffsetX(24, $INTERVAL_PROVENANCE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createINTERVAL_PROVENANCEVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startINTERVAL_PROVENANCEVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addINPUT_LINKS(FlatBufferBuilder $builder, $INPUT_LINKS)
+    {
+        $builder->addOffsetX(25, $INPUT_LINKS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createINPUT_LINKSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startINPUT_LINKSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

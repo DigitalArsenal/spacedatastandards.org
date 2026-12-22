@@ -123,8 +123,47 @@ FIRST_NORAD_CAT_ID():number {
   return offset ? this.bb!.readUint32(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Attraction center / central body name (e.g., "EARTH", "MOON", "MARS").
+ * Empty defaults to Earth (WGS 84) for compatibility with existing records.
+ */
+CENTER_NAME():string|null
+CENTER_NAME(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+CENTER_NAME(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 30);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * NAIF integer code of the attraction center (e.g., 399 Earth, 301 Moon,
+ * 499 Mars). 0 means unspecified (default Earth 399).
+ */
+CENTER_NAIF_ID():number {
+  const offset = this.bb!.__offset(this.bb_pos, 32);
+  return offset ? this.bb!.readInt32(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Equatorial radius of the attraction center in km used when ALTITUDE_KM is
+ * measured above a non-WGS-84 central body (e.g., 1737.4 km for Moon).
+ * 0 means derive from CENTER_NAIF_ID (or WGS 84 when unset).
+ */
+BODY_RADIUS_KM():number {
+  const offset = this.bb!.__offset(this.bb_pos, 34);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
+/**
+ * Gravitational parameter GM of the attraction center in km^3/s^2.
+ * 0 means derive from CENTER_NAIF_ID (or Earth GM when unset).
+ */
+GM_KM3_S2():number {
+  const offset = this.bb!.__offset(this.bb_pos, 36);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+}
+
 static startEGPWalker(builder:flatbuffers.Builder) {
-  builder.startObject(13);
+  builder.startObject(17);
 }
 
 static addPattern(builder:flatbuffers.Builder, PATTERN:egpWalkerPattern) {
@@ -179,12 +218,28 @@ static addFirstNoradCatId(builder:flatbuffers.Builder, FIRST_NORAD_CAT_ID:number
   builder.addFieldInt32(12, FIRST_NORAD_CAT_ID, 0);
 }
 
+static addCenterName(builder:flatbuffers.Builder, CENTER_NAMEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(13, CENTER_NAMEOffset, 0);
+}
+
+static addCenterNaifId(builder:flatbuffers.Builder, CENTER_NAIF_ID:number) {
+  builder.addFieldInt32(14, CENTER_NAIF_ID, 0);
+}
+
+static addBodyRadiusKm(builder:flatbuffers.Builder, BODY_RADIUS_KM:number) {
+  builder.addFieldFloat64(15, BODY_RADIUS_KM, 0.0);
+}
+
+static addGmKm3S2(builder:flatbuffers.Builder, GM_KM3_S2:number) {
+  builder.addFieldFloat64(16, GM_KM3_S2, 0.0);
+}
+
 static endEGPWalker(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createEGPWalker(builder:flatbuffers.Builder, PATTERN:egpWalkerPattern, TOTAL_SATELLITES:number, PLANES:number, PHASING:number, INCLINATION:number, ALTITUDE_KM:number, RA_OF_ASC_NODE_SPREAD:number, FIRST_RA_OF_ASC_NODE:number, FIRST_MEAN_ANOMALY:number, ECCENTRICITY:number, ARG_OF_PERICENTER:number, EPOCHOffset:flatbuffers.Offset, FIRST_NORAD_CAT_ID:number):flatbuffers.Offset {
+static createEGPWalker(builder:flatbuffers.Builder, PATTERN:egpWalkerPattern, TOTAL_SATELLITES:number, PLANES:number, PHASING:number, INCLINATION:number, ALTITUDE_KM:number, RA_OF_ASC_NODE_SPREAD:number, FIRST_RA_OF_ASC_NODE:number, FIRST_MEAN_ANOMALY:number, ECCENTRICITY:number, ARG_OF_PERICENTER:number, EPOCHOffset:flatbuffers.Offset, FIRST_NORAD_CAT_ID:number, CENTER_NAMEOffset:flatbuffers.Offset, CENTER_NAIF_ID:number, BODY_RADIUS_KM:number, GM_KM3_S2:number):flatbuffers.Offset {
   EGPWalker.startEGPWalker(builder);
   EGPWalker.addPattern(builder, PATTERN);
   EGPWalker.addTotalSatellites(builder, TOTAL_SATELLITES);
@@ -199,6 +254,10 @@ static createEGPWalker(builder:flatbuffers.Builder, PATTERN:egpWalkerPattern, TO
   EGPWalker.addArgOfPericenter(builder, ARG_OF_PERICENTER);
   EGPWalker.addEpoch(builder, EPOCHOffset);
   EGPWalker.addFirstNoradCatId(builder, FIRST_NORAD_CAT_ID);
+  EGPWalker.addCenterName(builder, CENTER_NAMEOffset);
+  EGPWalker.addCenterNaifId(builder, CENTER_NAIF_ID);
+  EGPWalker.addBodyRadiusKm(builder, BODY_RADIUS_KM);
+  EGPWalker.addGmKm3S2(builder, GM_KM3_S2);
   return EGPWalker.endEGPWalker(builder);
 }
 
@@ -216,7 +275,11 @@ unpack(): EGPWalkerT {
     this.ECCENTRICITY(),
     this.ARG_OF_PERICENTER(),
     this.EPOCH(),
-    this.FIRST_NORAD_CAT_ID()
+    this.FIRST_NORAD_CAT_ID(),
+    this.CENTER_NAME(),
+    this.CENTER_NAIF_ID(),
+    this.BODY_RADIUS_KM(),
+    this.GM_KM3_S2()
   );
 }
 
@@ -235,6 +298,10 @@ unpackTo(_o: EGPWalkerT): void {
   _o.ARG_OF_PERICENTER = this.ARG_OF_PERICENTER();
   _o.EPOCH = this.EPOCH();
   _o.FIRST_NORAD_CAT_ID = this.FIRST_NORAD_CAT_ID();
+  _o.CENTER_NAME = this.CENTER_NAME();
+  _o.CENTER_NAIF_ID = this.CENTER_NAIF_ID();
+  _o.BODY_RADIUS_KM = this.BODY_RADIUS_KM();
+  _o.GM_KM3_S2 = this.GM_KM3_S2();
 }
 }
 
@@ -252,12 +319,17 @@ constructor(
   public ECCENTRICITY: number = 0.0,
   public ARG_OF_PERICENTER: number = 0.0,
   public EPOCH: string|Uint8Array|null = null,
-  public FIRST_NORAD_CAT_ID: number = 0
+  public FIRST_NORAD_CAT_ID: number = 0,
+  public CENTER_NAME: string|Uint8Array|null = null,
+  public CENTER_NAIF_ID: number = 0,
+  public BODY_RADIUS_KM: number = 0.0,
+  public GM_KM3_S2: number = 0.0
 ){}
 
 
 pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const EPOCH = (this.EPOCH !== null ? builder.createString(this.EPOCH!) : 0);
+  const CENTER_NAME = (this.CENTER_NAME !== null ? builder.createString(this.CENTER_NAME!) : 0);
 
   return EGPWalker.createEGPWalker(builder,
     this.PATTERN,
@@ -272,7 +344,11 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.ECCENTRICITY,
     this.ARG_OF_PERICENTER,
     EPOCH,
-    this.FIRST_NORAD_CAT_ID
+    this.FIRST_NORAD_CAT_ID,
+    CENTER_NAME,
+    this.CENTER_NAIF_ID,
+    this.BODY_RADIUS_KM,
+    this.GM_KM3_S2
   );
 }
 }

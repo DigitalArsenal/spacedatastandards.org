@@ -1,6 +1,8 @@
 import * as flatbuffers from 'flatbuffers';
 import { CAT, CATT } from './CAT.js';
 import { PPEBuild, PPEBuildT } from './PPEBuild.js';
+import { PPEInputLink, PPEInputLinkT } from './PPEInputLink.js';
+import { PPEIntervalProvenance, PPEIntervalProvenanceT } from './PPEIntervalProvenance.js';
 import { PPEOrbitalElementRecord, PPEOrbitalElementRecordT } from './PPEOrbitalElementRecord.js';
 import { PPEPositionRecord, PPEPositionRecordT } from './PPEPositionRecord.js';
 import { PVN, PVNT } from './PVN.js';
@@ -135,6 +137,35 @@ export declare class PPE implements flatbuffers.IUnpackableObject<PPET> {
      * segment center), as $OEM CENTER_NAIF_ID.
      */
     CENTER_NAIF_ID(): number;
+    /**
+     * Stable mission identifier matching `$MLS.MISSION_ID` so archived `$PPE`
+     * trajectories can be indexed and discovered by mission.
+     */
+    MISSION_ID(): string | null;
+    MISSION_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Publisher-assigned revision identifier distinguishing multiple coexisting
+     * archived revisions for the same mission and object; empty when unversioned.
+     */
+    REVISION_ID(): string | null;
+    REVISION_ID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Optional CIDv1 of the prior `$PPE` revision superseded by this record,
+     * retaining immutable revision lineage across coexisting archive snapshots.
+     */
+    SUPERSEDES_PPE_CID(): string | null;
+    SUPERSEDES_PPE_CID(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Chronologically ordered typed provenance intervals classifying each
+     * reconstruction, gap-fill, observation, interpolation, and modeled span.
+     */
+    INTERVAL_PROVENANCE(index: number, obj?: PPEIntervalProvenance): PPEIntervalProvenance | null;
+    intervalProvenanceLength(): number;
+    /**
+     * Message-level immutable input links for record-level replay.
+     */
+    INPUT_LINKS(index: number, obj?: PPEInputLink): PPEInputLink | null;
+    inputLinksLength(): number;
     static startPPE(builder: flatbuffers.Builder): void;
     static addComment(builder: flatbuffers.Builder, COMMENTOffset: flatbuffers.Offset): void;
     static createCommentVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
@@ -177,6 +208,15 @@ export declare class PPE implements flatbuffers.IUnpackableObject<PPET> {
     static startUnservedStatusVector(builder: flatbuffers.Builder, numElems: number): void;
     static addObjectNaifId(builder: flatbuffers.Builder, OBJECT_NAIF_ID: number): void;
     static addCenterNaifId(builder: flatbuffers.Builder, CENTER_NAIF_ID: number): void;
+    static addMissionId(builder: flatbuffers.Builder, MISSION_IDOffset: flatbuffers.Offset): void;
+    static addRevisionId(builder: flatbuffers.Builder, REVISION_IDOffset: flatbuffers.Offset): void;
+    static addSupersedesPpeCid(builder: flatbuffers.Builder, SUPERSEDES_PPE_CIDOffset: flatbuffers.Offset): void;
+    static addIntervalProvenance(builder: flatbuffers.Builder, INTERVAL_PROVENANCEOffset: flatbuffers.Offset): void;
+    static createIntervalProvenanceVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startIntervalProvenanceVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addInputLinks(builder: flatbuffers.Builder, INPUT_LINKSOffset: flatbuffers.Offset): void;
+    static createInputLinksVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startInputLinksVector(builder: flatbuffers.Builder, numElems: number): void;
     static endPPE(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishPPEBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedPPEBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -205,7 +245,12 @@ export declare class PPET implements flatbuffers.IGeneratedObject {
     UNSERVED_STATUS: (ppeWindowStatus)[];
     OBJECT_NAIF_ID: number;
     CENTER_NAIF_ID: number;
-    constructor(COMMENT?: (string)[], OBJECT?: CATT | null, CENTER_NAME?: string | Uint8Array | null, REFERENCE_FRAME?: RFMT | null, TIME_SYSTEM?: timingStandard, START_TIME?: string | Uint8Array | null, STOP_TIME?: string | Uint8Array | null, DEFAULT_BASIS_TYPE?: polynomialBasisType, POSITION_RECORDS?: (PPEPositionRecordT)[], ORBITAL_ELEMENT_RECORDS?: (PPEOrbitalElementRecordT)[], EPHEMERIS_SOURCE?: string | Uint8Array | null, NOMINAL_SEGMENT_SPAN?: number, NOMINAL_NUM_COEFFICIENTS?: number, PROVENANCE?: PVNT | null, REFERENCE_EPOCH?: string | Uint8Array | null, BUILD?: PPEBuildT | null, UNSERVED_MID_SECONDS?: (number)[], UNSERVED_HALF_SPAN?: (number)[], UNSERVED_STATUS?: (ppeWindowStatus)[], OBJECT_NAIF_ID?: number, CENTER_NAIF_ID?: number);
+    MISSION_ID: string | Uint8Array | null;
+    REVISION_ID: string | Uint8Array | null;
+    SUPERSEDES_PPE_CID: string | Uint8Array | null;
+    INTERVAL_PROVENANCE: (PPEIntervalProvenanceT)[];
+    INPUT_LINKS: (PPEInputLinkT)[];
+    constructor(COMMENT?: (string)[], OBJECT?: CATT | null, CENTER_NAME?: string | Uint8Array | null, REFERENCE_FRAME?: RFMT | null, TIME_SYSTEM?: timingStandard, START_TIME?: string | Uint8Array | null, STOP_TIME?: string | Uint8Array | null, DEFAULT_BASIS_TYPE?: polynomialBasisType, POSITION_RECORDS?: (PPEPositionRecordT)[], ORBITAL_ELEMENT_RECORDS?: (PPEOrbitalElementRecordT)[], EPHEMERIS_SOURCE?: string | Uint8Array | null, NOMINAL_SEGMENT_SPAN?: number, NOMINAL_NUM_COEFFICIENTS?: number, PROVENANCE?: PVNT | null, REFERENCE_EPOCH?: string | Uint8Array | null, BUILD?: PPEBuildT | null, UNSERVED_MID_SECONDS?: (number)[], UNSERVED_HALF_SPAN?: (number)[], UNSERVED_STATUS?: (ppeWindowStatus)[], OBJECT_NAIF_ID?: number, CENTER_NAIF_ID?: number, MISSION_ID?: string | Uint8Array | null, REVISION_ID?: string | Uint8Array | null, SUPERSEDES_PPE_CID?: string | Uint8Array | null, INTERVAL_PROVENANCE?: (PPEIntervalProvenanceT)[], INPUT_LINKS?: (PPEInputLinkT)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=PPE.d.ts.map

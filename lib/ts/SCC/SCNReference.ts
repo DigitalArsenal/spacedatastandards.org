@@ -433,8 +433,31 @@ TARGET_NAIF_ID():number {
   return offset ? this.bb!.readInt32(this.bb_pos + offset) : 0;
 }
 
+/**
+ * CIDv1 of the exact `$CDS` constellation design record governing this
+ * reference or constellation group (keeps `$SCN` strictly reference-based).
+ */
+CONSTELLATION_DESIGN_CID():string|null
+CONSTELLATION_DESIGN_CID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+CONSTELLATION_DESIGN_CID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 82);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * CIDv1 of the exact `$ACH` multi-body access chain / optical relay result
+ * record governing this reference or relay network (keeps `$SCN` replayable
+ * without duplicating relay evidence).
+ */
+ACCESS_CHAIN_CID():string|null
+ACCESS_CHAIN_CID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+ACCESS_CHAIN_CID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 84);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startSCNReference(builder:flatbuffers.Builder) {
-  builder.startObject(39);
+  builder.startObject(41);
 }
 
 static addReferenceId(builder:flatbuffers.Builder, REFERENCE_IDOffset:flatbuffers.Offset) {
@@ -665,6 +688,14 @@ static addTargetNaifId(builder:flatbuffers.Builder, TARGET_NAIF_ID:number) {
   builder.addFieldInt32(38, TARGET_NAIF_ID, 0);
 }
 
+static addConstellationDesignCid(builder:flatbuffers.Builder, CONSTELLATION_DESIGN_CIDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(39, CONSTELLATION_DESIGN_CIDOffset, 0);
+}
+
+static addAccessChainCid(builder:flatbuffers.Builder, ACCESS_CHAIN_CIDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(40, ACCESS_CHAIN_CIDOffset, 0);
+}
+
 static endSCNReference(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -711,7 +742,9 @@ unpack(): SCNReferenceT {
     this.BRANCH_EPOCH(),
     this.TRAJECTORY_START_EPOCH(),
     this.TRAJECTORY_STOP_EPOCH(),
-    this.TARGET_NAIF_ID()
+    this.TARGET_NAIF_ID(),
+    this.CONSTELLATION_DESIGN_CID(),
+    this.ACCESS_CHAIN_CID()
   );
 }
 
@@ -756,6 +789,8 @@ unpackTo(_o: SCNReferenceT): void {
   _o.TRAJECTORY_START_EPOCH = this.TRAJECTORY_START_EPOCH();
   _o.TRAJECTORY_STOP_EPOCH = this.TRAJECTORY_STOP_EPOCH();
   _o.TARGET_NAIF_ID = this.TARGET_NAIF_ID();
+  _o.CONSTELLATION_DESIGN_CID = this.CONSTELLATION_DESIGN_CID();
+  _o.ACCESS_CHAIN_CID = this.ACCESS_CHAIN_CID();
 }
 }
 
@@ -799,7 +834,9 @@ constructor(
   public BRANCH_EPOCH: string|Uint8Array|null = null,
   public TRAJECTORY_START_EPOCH: string|Uint8Array|null = null,
   public TRAJECTORY_STOP_EPOCH: string|Uint8Array|null = null,
-  public TARGET_NAIF_ID: number = 0
+  public TARGET_NAIF_ID: number = 0,
+  public CONSTELLATION_DESIGN_CID: string|Uint8Array|null = null,
+  public ACCESS_CHAIN_CID: string|Uint8Array|null = null
 ){}
 
 
@@ -838,6 +875,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const BRANCH_EPOCH = (this.BRANCH_EPOCH !== null ? builder.createString(this.BRANCH_EPOCH!) : 0);
   const TRAJECTORY_START_EPOCH = (this.TRAJECTORY_START_EPOCH !== null ? builder.createString(this.TRAJECTORY_START_EPOCH!) : 0);
   const TRAJECTORY_STOP_EPOCH = (this.TRAJECTORY_STOP_EPOCH !== null ? builder.createString(this.TRAJECTORY_STOP_EPOCH!) : 0);
+  const CONSTELLATION_DESIGN_CID = (this.CONSTELLATION_DESIGN_CID !== null ? builder.createString(this.CONSTELLATION_DESIGN_CID!) : 0);
+  const ACCESS_CHAIN_CID = (this.ACCESS_CHAIN_CID !== null ? builder.createString(this.ACCESS_CHAIN_CID!) : 0);
 
   SCNReference.startSCNReference(builder);
   SCNReference.addReferenceId(builder, REFERENCE_ID);
@@ -879,6 +918,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   SCNReference.addTrajectoryStartEpoch(builder, TRAJECTORY_START_EPOCH);
   SCNReference.addTrajectoryStopEpoch(builder, TRAJECTORY_STOP_EPOCH);
   SCNReference.addTargetNaifId(builder, this.TARGET_NAIF_ID);
+  SCNReference.addConstellationDesignCid(builder, CONSTELLATION_DESIGN_CID);
+  SCNReference.addAccessChainCid(builder, ACCESS_CHAIN_CID);
 
   return SCNReference.endSCNReference(builder);
 }

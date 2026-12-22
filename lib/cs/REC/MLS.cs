@@ -77,6 +77,66 @@ public struct MLS : IFlatbufferObject
   /// The milestones, in EPOCH order.
   public MLSMilestone? MILESTONES(int j) { int o = __p.__offset(18); return o != 0 ? (MLSMilestone?)(new MLSMilestone()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int MILESTONESLength { get { int o = __p.__offset(18); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Name of the space object whose trajectory PPE_CID carries (for cold
+  /// mission/archive discovery without fetching raw $PPE bytes).
+  public string OBJECT_NAME { get { int o = __p.__offset(20); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetOBJECT_NAMEBytes() { return __p.__vector_as_span<byte>(20, 1); }
+#else
+  public ArraySegment<byte>? GetOBJECT_NAMEBytes() { return __p.__vector_as_arraysegment(20); }
+#endif
+  public byte[] GetOBJECT_NAMEArray() { return __p.__vector_as_array<byte>(20); }
+  /// Catalog or international designator object ID of the trajectory target
+  /// (e.g. "2026-069A"), matching $CAT.OBJECT_ID / $SCNReference.OBJECT_ID.
+  public string OBJECT_ID { get { int o = __p.__offset(22); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetOBJECT_IDBytes() { return __p.__vector_as_span<byte>(22, 1); }
+#else
+  public ArraySegment<byte>? GetOBJECT_IDBytes() { return __p.__vector_as_arraysegment(22); }
+#endif
+  public byte[] GetOBJECT_IDArray() { return __p.__vector_as_array<byte>(22); }
+  /// NAIF integer body code of the trajectory target (e.g. -1024), matching
+  /// $PPE.OBJECT_NAIF_ID; 0 when unset.
+  public int OBJECT_NAIF_ID { get { int o = __p.__offset(24); return o != 0 ? __p.bb.GetInt(o + __p.bb_pos) : (int)0; } }
+  /// NAIF integer body code of the trajectory center body (e.g. 399 Earth,
+  /// 301 Moon), matching $PPE.CENTER_NAIF_ID; 0 when unset.
+  public int CENTER_NAIF_ID { get { int o = __p.__offset(26); return o != 0 ? __p.bb.GetInt(o + __p.bb_pos) : (int)0; } }
+  /// Inclusive UTC ISO-8601 start bound of the trajectory named by PPE_CID,
+  /// for cold mission discovery and time-span indexing.
+  public string TRAJECTORY_START_EPOCH { get { int o = __p.__offset(28); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetTRAJECTORY_START_EPOCHBytes() { return __p.__vector_as_span<byte>(28, 1); }
+#else
+  public ArraySegment<byte>? GetTRAJECTORY_START_EPOCHBytes() { return __p.__vector_as_arraysegment(28); }
+#endif
+  public byte[] GetTRAJECTORY_START_EPOCHArray() { return __p.__vector_as_array<byte>(28); }
+  /// Inclusive UTC ISO-8601 stop bound of the trajectory named by PPE_CID,
+  /// for cold mission discovery and time-span indexing.
+  public string TRAJECTORY_STOP_EPOCH { get { int o = __p.__offset(30); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetTRAJECTORY_STOP_EPOCHBytes() { return __p.__vector_as_span<byte>(30, 1); }
+#else
+  public ArraySegment<byte>? GetTRAJECTORY_STOP_EPOCHBytes() { return __p.__vector_as_arraysegment(30); }
+#endif
+  public byte[] GetTRAJECTORY_STOP_EPOCHArray() { return __p.__vector_as_array<byte>(30); }
+  /// Publisher-assigned revision identifier distinguishing coexisting archived
+  /// revisions of the same MISSION_ID; empty when unversioned.
+  public string REVISION_ID { get { int o = __p.__offset(32); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetREVISION_IDBytes() { return __p.__vector_as_span<byte>(32, 1); }
+#else
+  public ArraySegment<byte>? GetREVISION_IDBytes() { return __p.__vector_as_arraysegment(32); }
+#endif
+  public byte[] GetREVISION_IDArray() { return __p.__vector_as_array<byte>(32); }
+  /// Optional CIDv1 of the prior $MLS revision superseded by this record,
+  /// forming an immutable revision chain across archived publications.
+  public string SUPERSEDES_MLS_CID { get { int o = __p.__offset(34); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSUPERSEDES_MLS_CIDBytes() { return __p.__vector_as_span<byte>(34, 1); }
+#else
+  public ArraySegment<byte>? GetSUPERSEDES_MLS_CIDBytes() { return __p.__vector_as_arraysegment(34); }
+#endif
+  public byte[] GetSUPERSEDES_MLS_CIDArray() { return __p.__vector_as_array<byte>(34); }
 
   public static Offset<MLS> CreateMLS(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -86,8 +146,24 @@ public struct MLS : IFlatbufferObject
       StringOffset REFERENCE_IDOffset = default(StringOffset),
       StringOffset PPE_CIDOffset = default(StringOffset),
       Offset<PVN> PROVENANCEOffset = default(Offset<PVN>),
-      VectorOffset MILESTONESOffset = default(VectorOffset)) {
-    builder.StartTable(8);
+      VectorOffset MILESTONESOffset = default(VectorOffset),
+      StringOffset OBJECT_NAMEOffset = default(StringOffset),
+      StringOffset OBJECT_IDOffset = default(StringOffset),
+      int OBJECT_NAIF_ID = 0,
+      int CENTER_NAIF_ID = 0,
+      StringOffset TRAJECTORY_START_EPOCHOffset = default(StringOffset),
+      StringOffset TRAJECTORY_STOP_EPOCHOffset = default(StringOffset),
+      StringOffset REVISION_IDOffset = default(StringOffset),
+      StringOffset SUPERSEDES_MLS_CIDOffset = default(StringOffset)) {
+    builder.StartTable(16);
+    MLS.AddSUPERSEDES_MLS_CID(builder, SUPERSEDES_MLS_CIDOffset);
+    MLS.AddREVISION_ID(builder, REVISION_IDOffset);
+    MLS.AddTRAJECTORY_STOP_EPOCH(builder, TRAJECTORY_STOP_EPOCHOffset);
+    MLS.AddTRAJECTORY_START_EPOCH(builder, TRAJECTORY_START_EPOCHOffset);
+    MLS.AddCENTER_NAIF_ID(builder, CENTER_NAIF_ID);
+    MLS.AddOBJECT_NAIF_ID(builder, OBJECT_NAIF_ID);
+    MLS.AddOBJECT_ID(builder, OBJECT_IDOffset);
+    MLS.AddOBJECT_NAME(builder, OBJECT_NAMEOffset);
     MLS.AddMILESTONES(builder, MILESTONESOffset);
     MLS.AddPROVENANCE(builder, PROVENANCEOffset);
     MLS.AddPPE_CID(builder, PPE_CIDOffset);
@@ -99,7 +175,7 @@ public struct MLS : IFlatbufferObject
     return MLS.EndMLS(builder);
   }
 
-  public static void StartMLS(FlatBufferBuilder builder) { builder.StartTable(8); }
+  public static void StartMLS(FlatBufferBuilder builder) { builder.StartTable(16); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(1, NAMEOffset.Value, 0); }
   public static void AddMISSION_ID(FlatBufferBuilder builder, StringOffset MISSION_IDOffset) { builder.AddOffset(2, MISSION_IDOffset.Value, 0); }
@@ -113,6 +189,14 @@ public struct MLS : IFlatbufferObject
   public static VectorOffset CreateMILESTONESVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<MLSMilestone>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateMILESTONESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<MLSMilestone>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartMILESTONESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddOBJECT_NAME(FlatBufferBuilder builder, StringOffset OBJECT_NAMEOffset) { builder.AddOffset(8, OBJECT_NAMEOffset.Value, 0); }
+  public static void AddOBJECT_ID(FlatBufferBuilder builder, StringOffset OBJECT_IDOffset) { builder.AddOffset(9, OBJECT_IDOffset.Value, 0); }
+  public static void AddOBJECT_NAIF_ID(FlatBufferBuilder builder, int OBJECT_NAIF_ID) { builder.AddInt(10, OBJECT_NAIF_ID, 0); }
+  public static void AddCENTER_NAIF_ID(FlatBufferBuilder builder, int CENTER_NAIF_ID) { builder.AddInt(11, CENTER_NAIF_ID, 0); }
+  public static void AddTRAJECTORY_START_EPOCH(FlatBufferBuilder builder, StringOffset TRAJECTORY_START_EPOCHOffset) { builder.AddOffset(12, TRAJECTORY_START_EPOCHOffset.Value, 0); }
+  public static void AddTRAJECTORY_STOP_EPOCH(FlatBufferBuilder builder, StringOffset TRAJECTORY_STOP_EPOCHOffset) { builder.AddOffset(13, TRAJECTORY_STOP_EPOCHOffset.Value, 0); }
+  public static void AddREVISION_ID(FlatBufferBuilder builder, StringOffset REVISION_IDOffset) { builder.AddOffset(14, REVISION_IDOffset.Value, 0); }
+  public static void AddSUPERSEDES_MLS_CID(FlatBufferBuilder builder, StringOffset SUPERSEDES_MLS_CIDOffset) { builder.AddOffset(15, SUPERSEDES_MLS_CIDOffset.Value, 0); }
   public static Offset<MLS> EndMLS(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // ID
@@ -135,6 +219,14 @@ public struct MLS : IFlatbufferObject
     _o.PROVENANCE = this.PROVENANCE.HasValue ? this.PROVENANCE.Value.UnPack() : null;
     _o.MILESTONES = new List<MLSMilestoneT>();
     for (var _j = 0; _j < this.MILESTONESLength; ++_j) {_o.MILESTONES.Add(this.MILESTONES(_j).HasValue ? this.MILESTONES(_j).Value.UnPack() : null);}
+    _o.OBJECT_NAME = this.OBJECT_NAME;
+    _o.OBJECT_ID = this.OBJECT_ID;
+    _o.OBJECT_NAIF_ID = this.OBJECT_NAIF_ID;
+    _o.CENTER_NAIF_ID = this.CENTER_NAIF_ID;
+    _o.TRAJECTORY_START_EPOCH = this.TRAJECTORY_START_EPOCH;
+    _o.TRAJECTORY_STOP_EPOCH = this.TRAJECTORY_STOP_EPOCH;
+    _o.REVISION_ID = this.REVISION_ID;
+    _o.SUPERSEDES_MLS_CID = this.SUPERSEDES_MLS_CID;
   }
   public static Offset<MLS> Pack(FlatBufferBuilder builder, MLST _o) {
     if (_o == null) return default(Offset<MLS>);
@@ -151,6 +243,12 @@ public struct MLS : IFlatbufferObject
       for (var _j = 0; _j < __MILESTONES.Length; ++_j) { __MILESTONES[_j] = MLSMilestone.Pack(builder, _o.MILESTONES[_j]); }
       _MILESTONES = CreateMILESTONESVector(builder, __MILESTONES);
     }
+    var _OBJECT_NAME = _o.OBJECT_NAME == null ? default(StringOffset) : builder.CreateString(_o.OBJECT_NAME);
+    var _OBJECT_ID = _o.OBJECT_ID == null ? default(StringOffset) : builder.CreateString(_o.OBJECT_ID);
+    var _TRAJECTORY_START_EPOCH = _o.TRAJECTORY_START_EPOCH == null ? default(StringOffset) : builder.CreateString(_o.TRAJECTORY_START_EPOCH);
+    var _TRAJECTORY_STOP_EPOCH = _o.TRAJECTORY_STOP_EPOCH == null ? default(StringOffset) : builder.CreateString(_o.TRAJECTORY_STOP_EPOCH);
+    var _REVISION_ID = _o.REVISION_ID == null ? default(StringOffset) : builder.CreateString(_o.REVISION_ID);
+    var _SUPERSEDES_MLS_CID = _o.SUPERSEDES_MLS_CID == null ? default(StringOffset) : builder.CreateString(_o.SUPERSEDES_MLS_CID);
     return CreateMLS(
       builder,
       _ID,
@@ -160,7 +258,15 @@ public struct MLS : IFlatbufferObject
       _REFERENCE_ID,
       _PPE_CID,
       _PROVENANCE,
-      _MILESTONES);
+      _MILESTONES,
+      _OBJECT_NAME,
+      _OBJECT_ID,
+      _o.OBJECT_NAIF_ID,
+      _o.CENTER_NAIF_ID,
+      _TRAJECTORY_START_EPOCH,
+      _TRAJECTORY_STOP_EPOCH,
+      _REVISION_ID,
+      _SUPERSEDES_MLS_CID);
   }
 }
 
@@ -174,6 +280,14 @@ public class MLST
   public string PPE_CID { get; set; }
   public PVNT PROVENANCE { get; set; }
   public List<MLSMilestoneT> MILESTONES { get; set; }
+  public string OBJECT_NAME { get; set; }
+  public string OBJECT_ID { get; set; }
+  public int OBJECT_NAIF_ID { get; set; }
+  public int CENTER_NAIF_ID { get; set; }
+  public string TRAJECTORY_START_EPOCH { get; set; }
+  public string TRAJECTORY_STOP_EPOCH { get; set; }
+  public string REVISION_ID { get; set; }
+  public string SUPERSEDES_MLS_CID { get; set; }
 
   public MLST() {
     this.ID = null;
@@ -184,6 +298,14 @@ public class MLST
     this.PPE_CID = null;
     this.PROVENANCE = null;
     this.MILESTONES = null;
+    this.OBJECT_NAME = null;
+    this.OBJECT_ID = null;
+    this.OBJECT_NAIF_ID = 0;
+    this.CENTER_NAIF_ID = 0;
+    this.TRAJECTORY_START_EPOCH = null;
+    this.TRAJECTORY_STOP_EPOCH = null;
+    this.REVISION_ID = null;
+    this.SUPERSEDES_MLS_CID = null;
   }
   public static MLST DeserializeFromBinary(byte[] fbBuffer) {
     return MLS.GetRootAsMLS(new ByteBuffer(fbBuffer)).UnPack();
@@ -209,6 +331,14 @@ static public class MLSVerify
       && verifier.VerifyString(tablePos, 14 /*PPE_CID*/, false)
       && verifier.VerifyTable(tablePos, 16 /*PROVENANCE*/, PVNVerify.Verify, false)
       && verifier.VerifyVectorOfTables(tablePos, 18 /*MILESTONES*/, MLSMilestoneVerify.Verify, false)
+      && verifier.VerifyString(tablePos, 20 /*OBJECT_NAME*/, false)
+      && verifier.VerifyString(tablePos, 22 /*OBJECT_ID*/, false)
+      && verifier.VerifyField(tablePos, 24 /*OBJECT_NAIF_ID*/, 4 /*int*/, 4, false)
+      && verifier.VerifyField(tablePos, 26 /*CENTER_NAIF_ID*/, 4 /*int*/, 4, false)
+      && verifier.VerifyString(tablePos, 28 /*TRAJECTORY_START_EPOCH*/, false)
+      && verifier.VerifyString(tablePos, 30 /*TRAJECTORY_STOP_EPOCH*/, false)
+      && verifier.VerifyString(tablePos, 32 /*REVISION_ID*/, false)
+      && verifier.VerifyString(tablePos, 34 /*SUPERSEDES_MLS_CID*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

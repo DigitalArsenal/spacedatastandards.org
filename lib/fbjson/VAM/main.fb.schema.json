@@ -1251,6 +1251,11 @@
           "type": "string",
           "description": "ID of the $MLS milestone at which the part leaves its parent. Empty when it never does or no milestone is stated.",
           "x-flatbuffer-type": "string"
+        },
+        "ACTIVATION_MILESTONE_ID": {
+          "type": "string",
+          "description": "ID of the $MLS milestone at which a deployable assembly part activates or\ndeploys (for example, drogue or main recovery parachutes deploying prior\nto release at SEPARATION_MILESTONE_ID). Empty for ordinary parts present\nfrom launch or when no activation milestone is stated.",
+          "x-flatbuffer-type": "string"
         }
       },
       "required": [

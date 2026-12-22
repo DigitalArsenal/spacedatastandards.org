@@ -1,5 +1,5 @@
-// Hash: 6bb65bf2a7dc27d0692235c63ee65c2aa15b3e3de07b44fe4276591aa82be96b
-// Version: 1.0.7
+// Hash: c54d89a6bbd87acaf23b4295574106fcdb534cdd22550a1a7a1124add84ed856
+// Version: 1.0.8
 // -----------------------------------END_HEADER
 include "../PVN/main.fbs";
 include "../RFM/main.fbs";
@@ -179,6 +179,63 @@ enum ppeWindowStatus : ubyte {
   THEORY_REFUSED = 1,
   /// No window of the builder's shortest span holds its tolerance there.
   TOLERANCE_NOT_HELD = 2
+}
+
+/// How the states in one trajectory provenance interval were produced.
+/// Append new values only; never reorder or reuse existing values.
+enum ppeIntervalSourceKind : ubyte {
+  /// Not stated.
+  UNSPECIFIED = 0,
+  /// Official or post-flight reconstructed trajectory (e.g., SPK/Horizons reconstruction).
+  RECONSTRUCTION = 1,
+  /// Gap-fill segment bridging disjoint source intervals.
+  GAP_FILL = 2,
+  /// Direct observation-derived interval (radiometric, radar, optical tracking).
+  OBSERVATION = 3,
+  /// Interpolated interval between authoritative state anchors.
+  INTERPOLATION = 4,
+  /// Numerically propagated or modeled trajectory interval (e.g., CR3BP or force model).
+  MODELED = 5
+}
+
+/// Immutable content-addressed link to one input record used to build or
+/// replay a `$PPE` trajectory or one of its provenance intervals.
+table PPEInputLink {
+  /// Four-character SDS standard code (e.g., `$OEM`, `$OMM`, `$OCM`, `$MLS`,
+  /// `$PCF`, `$EOP`, `$SPW`, `$TDM`, `$PPE`) or upstream artifact type when
+  /// referencing raw source bytes.
+  STANDARD: string;
+  /// Immutable CIDv1 (raw codec, sha2-256) of the exact input bytes.
+  CID: string (required);
+  /// Lowercase 64-hex SHA-256 of the exact input bytes (empty when redundant with CID).
+  SHA256: string;
+  /// Role of this input (e.g., `ephemeris`, `anchor`, `observations`, `force_model`, `eop`, `space_weather`).
+  ROLE: string;
+  /// Optional stable record identifier within the referenced standard.
+  RECORD_ID: string;
+}
+
+/// Typed trajectory source provenance for one UTC interval of a `$PPE` message.
+/// Intervals should be ordered chronologically by START_TIME and document every
+/// reconstruction, gap-fill, observation, interpolation, and modeled span.
+table PPEIntervalProvenance {
+  /// Stable identifier for this interval within the `$PPE`.
+  INTERVAL_ID: string;
+  /// Classification of how states in this interval were produced.
+  SOURCE_KIND: ppeIntervalSourceKind = UNSPECIFIED;
+  /// Inclusive start epoch of this provenance interval (ISO-8601 UTC).
+  START_TIME: string (required);
+  /// Inclusive stop epoch of this provenance interval (ISO-8601 UTC).
+  STOP_TIME: string (required);
+  /// Product provenance (`$PVN`) governing this interval's source, originator,
+  /// provider, license class, and retrieval receipts.
+  PROVENANCE: PVN;
+  /// Immutable content-addressed links to the exact input records used for
+  /// record-level replay of this interval.
+  INPUT_LINKS: [PPEInputLink];
+  /// Human-readable description of the reconstruction, fill, interpolation, or
+  /// propagation method applied over this interval.
+  DESCRIPTION: string;
 }
 
 /// The builder of a derived ephemeris and the inputs its records are bound to.
@@ -363,6 +420,25 @@ table PPE {
   /// NAIF integer code of the ephemeris center, matching CENTER_NAME (SPK
   /// segment center), as $OEM CENTER_NAIF_ID.
   CENTER_NAIF_ID: int;
+
+  /// Stable mission identifier matching `$MLS.MISSION_ID` so archived `$PPE`
+  /// trajectories can be indexed and discovered by mission.
+  MISSION_ID: string;
+
+  /// Publisher-assigned revision identifier distinguishing multiple coexisting
+  /// archived revisions for the same mission and object; empty when unversioned.
+  REVISION_ID: string;
+
+  /// Optional CIDv1 of the prior `$PPE` revision superseded by this record,
+  /// retaining immutable revision lineage across coexisting archive snapshots.
+  SUPERSEDES_PPE_CID: string;
+
+  /// Chronologically ordered typed provenance intervals classifying each
+  /// reconstruction, gap-fill, observation, interpolation, and modeled span.
+  INTERVAL_PROVENANCE: [PPEIntervalProvenance];
+
+  /// Message-level immutable input links for record-level replay.
+  INPUT_LINKS: [PPEInputLink];
 }
 
 root_type PPE;

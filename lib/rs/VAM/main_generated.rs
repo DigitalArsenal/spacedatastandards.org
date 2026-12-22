@@ -5950,6 +5950,7 @@ impl<'a> VAMPart<'a> {
     pub const VT_CAT_OBJECT_ID: ::flatbuffers::VOffsetT = 16;
     pub const VT_ENTITY_ID: ::flatbuffers::VOffsetT = 18;
     pub const VT_SEPARATION_MILESTONE_ID: ::flatbuffers::VOffsetT = 20;
+    pub const VT_ACTIVATION_MILESTONE_ID: ::flatbuffers::VOffsetT = 22;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -5962,6 +5963,7 @@ impl<'a> VAMPart<'a> {
         args: &'args VAMPartArgs<'args>
     ) -> ::flatbuffers::WIPOffset<VAMPart<'bldr>> {
         let mut builder = VAMPartBuilder::new(_fbb);
+        if let Some(x) = args.ACTIVATION_MILESTONE_ID { builder.add_ACTIVATION_MILESTONE_ID(x); }
         if let Some(x) = args.SEPARATION_MILESTONE_ID { builder.add_SEPARATION_MILESTONE_ID(x); }
         if let Some(x) = args.ENTITY_ID { builder.add_ENTITY_ID(x); }
         if let Some(x) = args.CAT_OBJECT_ID { builder.add_CAT_OBJECT_ID(x); }
@@ -5999,6 +6001,9 @@ impl<'a> VAMPart<'a> {
         let SEPARATION_MILESTONE_ID = self.SEPARATION_MILESTONE_ID().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let ACTIVATION_MILESTONE_ID = self.ACTIVATION_MILESTONE_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         VAMPartT {
             ID,
             NAME,
@@ -6009,6 +6014,7 @@ impl<'a> VAMPart<'a> {
             CAT_OBJECT_ID,
             ENTITY_ID,
             SEPARATION_MILESTONE_ID,
+            ACTIVATION_MILESTONE_ID,
         }
     }
 
@@ -6092,6 +6098,18 @@ impl<'a> VAMPart<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(VAMPart::VT_SEPARATION_MILESTONE_ID, None)}
     }
+
+    /// ID of the $MLS milestone at which a deployable assembly part activates or
+    /// deploys (for example, drogue or main recovery parachutes deploying prior
+    /// to release at SEPARATION_MILESTONE_ID). Empty for ordinary parts present
+    /// from launch or when no activation milestone is stated.
+    #[inline]
+    pub fn ACTIVATION_MILESTONE_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(VAMPart::VT_ACTIVATION_MILESTONE_ID, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for VAMPart<'_> {
@@ -6109,6 +6127,7 @@ impl ::flatbuffers::Verifiable for VAMPart<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CAT_OBJECT_ID", Self::VT_CAT_OBJECT_ID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ENTITY_ID", Self::VT_ENTITY_ID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SEPARATION_MILESTONE_ID", Self::VT_SEPARATION_MILESTONE_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ACTIVATION_MILESTONE_ID", Self::VT_ACTIVATION_MILESTONE_ID, false)?
             .finish();
         Ok(())
     }
@@ -6124,6 +6143,7 @@ pub struct VAMPartArgs<'a> {
     pub CAT_OBJECT_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub ENTITY_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub SEPARATION_MILESTONE_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ACTIVATION_MILESTONE_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for VAMPartArgs<'a> {
@@ -6139,6 +6159,7 @@ impl<'a> Default for VAMPartArgs<'a> {
             CAT_OBJECT_ID: None,
             ENTITY_ID: None,
             SEPARATION_MILESTONE_ID: None,
+            ACTIVATION_MILESTONE_ID: None,
         }
     }
 }
@@ -6195,6 +6216,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> VAMPartBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_ACTIVATION_MILESTONE_ID(&mut self, ACTIVATION_MILESTONE_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(VAMPart::VT_ACTIVATION_MILESTONE_ID, ACTIVATION_MILESTONE_ID);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> VAMPartBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         VAMPartBuilder {
@@ -6223,6 +6249,7 @@ impl ::core::fmt::Debug for VAMPart<'_> {
         ds.field("CAT_OBJECT_ID", &self.CAT_OBJECT_ID());
         ds.field("ENTITY_ID", &self.ENTITY_ID());
         ds.field("SEPARATION_MILESTONE_ID", &self.SEPARATION_MILESTONE_ID());
+        ds.field("ACTIVATION_MILESTONE_ID", &self.ACTIVATION_MILESTONE_ID());
         ds.finish()
     }
 }
@@ -6239,6 +6266,7 @@ pub struct VAMPartT {
     pub CAT_OBJECT_ID: Option<alloc::string::String>,
     pub ENTITY_ID: Option<alloc::string::String>,
     pub SEPARATION_MILESTONE_ID: Option<alloc::string::String>,
+    pub ACTIVATION_MILESTONE_ID: Option<alloc::string::String>,
 }
 
 impl Default for VAMPartT {
@@ -6253,6 +6281,7 @@ impl Default for VAMPartT {
             CAT_OBJECT_ID: None,
             ENTITY_ID: None,
             SEPARATION_MILESTONE_ID: None,
+            ACTIVATION_MILESTONE_ID: None,
         }
     }
 }
@@ -6286,6 +6315,9 @@ impl VAMPartT {
         let SEPARATION_MILESTONE_ID = self.SEPARATION_MILESTONE_ID.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let ACTIVATION_MILESTONE_ID = self.ACTIVATION_MILESTONE_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         VAMPart::create(_fbb, &VAMPartArgs{
             ID,
             NAME,
@@ -6296,6 +6328,7 @@ impl VAMPartT {
             CAT_OBJECT_ID,
             ENTITY_ID,
             SEPARATION_MILESTONE_ID,
+            ACTIVATION_MILESTONE_ID,
         })
     }
 }

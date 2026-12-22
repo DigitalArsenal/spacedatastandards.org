@@ -587,8 +587,124 @@ func (rcv *PPE) MutateCenterNaifId(n int32) bool {
 	return rcv.MutateCENTER_NAIF_ID(n)
 }
 
+/// Stable mission identifier matching `$MLS.MISSION_ID` so archived `$PPE`
+/// trajectories can be indexed and discovered by mission.
+func (rcv *PPE) MISSION_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *PPE) MissionId() []byte {
+	return rcv.MISSION_ID()
+}
+
+/// Stable mission identifier matching `$MLS.MISSION_ID` so archived `$PPE`
+/// trajectories can be indexed and discovered by mission.
+/// Publisher-assigned revision identifier distinguishing multiple coexisting
+/// archived revisions for the same mission and object; empty when unversioned.
+func (rcv *PPE) REVISION_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *PPE) RevisionId() []byte {
+	return rcv.REVISION_ID()
+}
+
+/// Publisher-assigned revision identifier distinguishing multiple coexisting
+/// archived revisions for the same mission and object; empty when unversioned.
+/// Optional CIDv1 of the prior `$PPE` revision superseded by this record,
+/// retaining immutable revision lineage across coexisting archive snapshots.
+func (rcv *PPE) SUPERSEDES_PPE_CID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(50))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *PPE) SupersedesPpeCid() []byte {
+	return rcv.SUPERSEDES_PPE_CID()
+}
+
+/// Optional CIDv1 of the prior `$PPE` revision superseded by this record,
+/// retaining immutable revision lineage across coexisting archive snapshots.
+/// Chronologically ordered typed provenance intervals classifying each
+/// reconstruction, gap-fill, observation, interpolation, and modeled span.
+func (rcv *PPE) INTERVAL_PROVENANCE(obj *PPEIntervalProvenance, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(PPEIntervalProvenance)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *PPE) IntervalProvenance(obj *PPEIntervalProvenance, j int) bool {
+	return rcv.INTERVAL_PROVENANCE(obj, j)
+}
+
+func (rcv *PPE) INTERVAL_PROVENANCELength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(52))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *PPE) IntervalProvenanceLength() int {
+	return rcv.INTERVAL_PROVENANCELength()
+}
+
+/// Chronologically ordered typed provenance intervals classifying each
+/// reconstruction, gap-fill, observation, interpolation, and modeled span.
+/// Message-level immutable input links for record-level replay.
+func (rcv *PPE) INPUT_LINKS(obj *PPEInputLink, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(54))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(PPEInputLink)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *PPE) InputLinks(obj *PPEInputLink, j int) bool {
+	return rcv.INPUT_LINKS(obj, j)
+}
+
+func (rcv *PPE) INPUT_LINKSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(54))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *PPE) InputLinksLength() int {
+	return rcv.INPUT_LINKSLength()
+}
+
+/// Message-level immutable input links for record-level replay.
 func PPEStart(builder *flatbuffers.Builder) {
-	builder.StartObject(21)
+	builder.StartObject(26)
 }
 func PPEAddCOMMENT(builder *flatbuffers.Builder, COMMENT flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(COMMENT), 0)
@@ -751,6 +867,48 @@ func PPEAddCENTER_NAIF_ID(builder *flatbuffers.Builder, CENTER_NAIF_ID int32) {
 }
 func PPEAddCenterNaifId(builder *flatbuffers.Builder, CENTER_NAIF_ID int32) {
 	PPEAddCENTER_NAIF_ID(builder, CENTER_NAIF_ID)
+}
+func PPEAddMISSION_ID(builder *flatbuffers.Builder, MISSION_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(21, flatbuffers.UOffsetT(MISSION_ID), 0)
+}
+func PPEAddMissionId(builder *flatbuffers.Builder, MISSION_ID flatbuffers.UOffsetT) {
+	PPEAddMISSION_ID(builder, MISSION_ID)
+}
+func PPEAddREVISION_ID(builder *flatbuffers.Builder, REVISION_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(22, flatbuffers.UOffsetT(REVISION_ID), 0)
+}
+func PPEAddRevisionId(builder *flatbuffers.Builder, REVISION_ID flatbuffers.UOffsetT) {
+	PPEAddREVISION_ID(builder, REVISION_ID)
+}
+func PPEAddSUPERSEDES_PPE_CID(builder *flatbuffers.Builder, SUPERSEDES_PPE_CID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(23, flatbuffers.UOffsetT(SUPERSEDES_PPE_CID), 0)
+}
+func PPEAddSupersedesPpeCid(builder *flatbuffers.Builder, SUPERSEDES_PPE_CID flatbuffers.UOffsetT) {
+	PPEAddSUPERSEDES_PPE_CID(builder, SUPERSEDES_PPE_CID)
+}
+func PPEAddINTERVAL_PROVENANCE(builder *flatbuffers.Builder, INTERVAL_PROVENANCE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(24, flatbuffers.UOffsetT(INTERVAL_PROVENANCE), 0)
+}
+func PPEAddIntervalProvenance(builder *flatbuffers.Builder, INTERVAL_PROVENANCE flatbuffers.UOffsetT) {
+	PPEAddINTERVAL_PROVENANCE(builder, INTERVAL_PROVENANCE)
+}
+func PPEStartINTERVAL_PROVENANCEVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func PPEStartIntervalProvenanceVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return PPEStartINTERVAL_PROVENANCEVector(builder, numElems)
+}
+func PPEAddINPUT_LINKS(builder *flatbuffers.Builder, INPUT_LINKS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(25, flatbuffers.UOffsetT(INPUT_LINKS), 0)
+}
+func PPEAddInputLinks(builder *flatbuffers.Builder, INPUT_LINKS flatbuffers.UOffsetT) {
+	PPEAddINPUT_LINKS(builder, INPUT_LINKS)
+}
+func PPEStartINPUT_LINKSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func PPEStartInputLinksVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return PPEStartINPUT_LINKSVector(builder, numElems)
 }
 func PPEEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

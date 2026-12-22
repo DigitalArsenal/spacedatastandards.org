@@ -130,8 +130,45 @@ class EGPWalker(object):
             return self._tab.Get(flatbuffers.number_types.Uint32Flags, o + self._tab.Pos)
         return 0
 
+    # Attraction center / central body name (e.g., "EARTH", "MOON", "MARS").
+    # Empty defaults to Earth (WGS 84) for compatibility with existing records.
+    # EGPWalker
+    def CENTER_NAME(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # NAIF integer code of the attraction center (e.g., 399 Earth, 301 Moon,
+    # 499 Mars). 0 means unspecified (default Earth 399).
+    # EGPWalker
+    def CENTER_NAIF_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(32))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int32Flags, o + self._tab.Pos)
+        return 0
+
+    # Equatorial radius of the attraction center in km used when ALTITUDE_KM is
+    # measured above a non-WGS-84 central body (e.g., 1737.4 km for Moon).
+    # 0 means derive from CENTER_NAIF_ID (or WGS 84 when unset).
+    # EGPWalker
+    def BODY_RADIUS_KM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(34))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
+    # Gravitational parameter GM of the attraction center in km^3/s^2.
+    # 0 means derive from CENTER_NAIF_ID (or Earth GM when unset).
+    # EGPWalker
+    def GM_KM3_S2(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(36))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return 0.0
+
 def EGPWalkerStart(builder):
-    builder.StartObject(13)
+    builder.StartObject(17)
 
 def Start(builder):
     EGPWalkerStart(builder)
@@ -214,6 +251,30 @@ def EGPWalkerAddFIRST_NORAD_CAT_ID(builder, FIRST_NORAD_CAT_ID):
 def AddFIRST_NORAD_CAT_ID(builder, FIRST_NORAD_CAT_ID):
     EGPWalkerAddFIRST_NORAD_CAT_ID(builder, FIRST_NORAD_CAT_ID)
 
+def EGPWalkerAddCENTER_NAME(builder, CENTER_NAME):
+    builder.PrependUOffsetTRelativeSlot(13, flatbuffers.number_types.UOffsetTFlags.py_type(CENTER_NAME), 0)
+
+def AddCENTER_NAME(builder, CENTER_NAME):
+    EGPWalkerAddCENTER_NAME(builder, CENTER_NAME)
+
+def EGPWalkerAddCENTER_NAIF_ID(builder, CENTER_NAIF_ID):
+    builder.PrependInt32Slot(14, CENTER_NAIF_ID, 0)
+
+def AddCENTER_NAIF_ID(builder, CENTER_NAIF_ID):
+    EGPWalkerAddCENTER_NAIF_ID(builder, CENTER_NAIF_ID)
+
+def EGPWalkerAddBODY_RADIUS_KM(builder, BODY_RADIUS_KM):
+    builder.PrependFloat64Slot(15, BODY_RADIUS_KM, 0.0)
+
+def AddBODY_RADIUS_KM(builder, BODY_RADIUS_KM):
+    EGPWalkerAddBODY_RADIUS_KM(builder, BODY_RADIUS_KM)
+
+def EGPWalkerAddGM_KM3_S2(builder, GM_KM3_S2):
+    builder.PrependFloat64Slot(16, GM_KM3_S2, 0.0)
+
+def AddGM_KM3_S2(builder, GM_KM3_S2):
+    EGPWalkerAddGM_KM3_S2(builder, GM_KM3_S2)
+
 def EGPWalkerEnd(builder):
     return builder.EndObject()
 
@@ -239,6 +300,10 @@ class EGPWalkerT(object):
         ARG_OF_PERICENTER = 0.0,
         EPOCH = None,
         FIRST_NORAD_CAT_ID = 0,
+        CENTER_NAME = None,
+        CENTER_NAIF_ID = 0,
+        BODY_RADIUS_KM = 0.0,
+        GM_KM3_S2 = 0.0,
     ):
         self.PATTERN = PATTERN  # type: int
         self.TOTAL_SATELLITES = TOTAL_SATELLITES  # type: int
@@ -253,6 +318,10 @@ class EGPWalkerT(object):
         self.ARG_OF_PERICENTER = ARG_OF_PERICENTER  # type: float
         self.EPOCH = EPOCH  # type: Optional[str]
         self.FIRST_NORAD_CAT_ID = FIRST_NORAD_CAT_ID  # type: int
+        self.CENTER_NAME = CENTER_NAME  # type: Optional[str]
+        self.CENTER_NAIF_ID = CENTER_NAIF_ID  # type: int
+        self.BODY_RADIUS_KM = BODY_RADIUS_KM  # type: float
+        self.GM_KM3_S2 = GM_KM3_S2  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -288,11 +357,17 @@ class EGPWalkerT(object):
         self.ARG_OF_PERICENTER = EGPWalker.ARG_OF_PERICENTER()
         self.EPOCH = EGPWalker.EPOCH()
         self.FIRST_NORAD_CAT_ID = EGPWalker.FIRST_NORAD_CAT_ID()
+        self.CENTER_NAME = EGPWalker.CENTER_NAME()
+        self.CENTER_NAIF_ID = EGPWalker.CENTER_NAIF_ID()
+        self.BODY_RADIUS_KM = EGPWalker.BODY_RADIUS_KM()
+        self.GM_KM3_S2 = EGPWalker.GM_KM3_S2()
 
     # EGPWalkerT
     def Pack(self, builder):
         if self.EPOCH is not None:
             EPOCH = builder.CreateString(self.EPOCH)
+        if self.CENTER_NAME is not None:
+            CENTER_NAME = builder.CreateString(self.CENTER_NAME)
         EGPWalkerStart(builder)
         EGPWalkerAddPATTERN(builder, self.PATTERN)
         EGPWalkerAddTOTAL_SATELLITES(builder, self.TOTAL_SATELLITES)
@@ -308,5 +383,10 @@ class EGPWalkerT(object):
         if self.EPOCH is not None:
             EGPWalkerAddEPOCH(builder, EPOCH)
         EGPWalkerAddFIRST_NORAD_CAT_ID(builder, self.FIRST_NORAD_CAT_ID)
+        if self.CENTER_NAME is not None:
+            EGPWalkerAddCENTER_NAME(builder, CENTER_NAME)
+        EGPWalkerAddCENTER_NAIF_ID(builder, self.CENTER_NAIF_ID)
+        EGPWalkerAddBODY_RADIUS_KM(builder, self.BODY_RADIUS_KM)
+        EGPWalkerAddGM_KM3_S2(builder, self.GM_KM3_S2)
         EGPWalker = EGPWalkerEnd(builder)
         return EGPWalker

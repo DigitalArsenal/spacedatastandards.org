@@ -431,6 +431,125 @@ impl<'a> ::flatbuffers::Verifiable for ppeWindowStatus {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for ppeWindowStatus {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_PPE_INTERVAL_SOURCE_KIND: u8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_PPE_INTERVAL_SOURCE_KIND: u8 = 5;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_PPE_INTERVAL_SOURCE_KIND: [ppeIntervalSourceKind; 6] = [
+    ppeIntervalSourceKind::UNSPECIFIED,
+    ppeIntervalSourceKind::RECONSTRUCTION,
+    ppeIntervalSourceKind::GAP_FILL,
+    ppeIntervalSourceKind::OBSERVATION,
+    ppeIntervalSourceKind::INTERPOLATION,
+    ppeIntervalSourceKind::MODELED,
+];
+
+/// How the states in one trajectory provenance interval were produced.
+/// Append new values only; never reorder or reuse existing values.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct ppeIntervalSourceKind(pub u8);
+
+#[allow(non_upper_case_globals)]
+impl ppeIntervalSourceKind {
+    /// Not stated.
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Official or post-flight reconstructed trajectory (e.g., SPK/Horizons reconstruction).
+    pub const RECONSTRUCTION: Self = Self(1);
+    /// Gap-fill segment bridging disjoint source intervals.
+    pub const GAP_FILL: Self = Self(2);
+    /// Direct observation-derived interval (radiometric, radar, optical tracking).
+    pub const OBSERVATION: Self = Self(3);
+    /// Interpolated interval between authoritative state anchors.
+    pub const INTERPOLATION: Self = Self(4);
+    /// Numerically propagated or modeled trajectory interval (e.g., CR3BP or force model).
+    pub const MODELED: Self = Self(5);
+
+    pub const ENUM_MIN: u8 = 0;
+    pub const ENUM_MAX: u8 = 5;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::RECONSTRUCTION,
+        Self::GAP_FILL,
+        Self::OBSERVATION,
+        Self::INTERPOLATION,
+        Self::MODELED,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::RECONSTRUCTION => Some("RECONSTRUCTION"),
+            Self::GAP_FILL => Some("GAP_FILL"),
+            Self::OBSERVATION => Some("OBSERVATION"),
+            Self::INTERPOLATION => Some("INTERPOLATION"),
+            Self::MODELED => Some("MODELED"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for ppeIntervalSourceKind {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ppeIntervalSourceKind {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<u8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for ppeIntervalSourceKind {
+    type Output = ppeIntervalSourceKind;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<u8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for ppeIntervalSourceKind {
+    type Scalar = u8;
+
+    #[inline]
+    fn to_little_endian(self) -> u8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: u8) -> Self {
+        let b = u8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for ppeIntervalSourceKind {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        u8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for ppeIntervalSourceKind {}
+
 pub enum PPEPositionRecordOffset {}
 
 /// A single time-segment record of polynomial coefficients for Cartesian position
@@ -1024,6 +1143,603 @@ impl PPEPositionRecordT {
             EPOCH_MID_SECONDS,
             POS_COEFF_HEAD_COUNT,
             VEL_COEFF_HEAD_COUNT,
+        })
+    }
+}
+
+pub enum PPEInputLinkOffset {}
+
+/// Immutable content-addressed link to one input record used to build or
+/// replay a `$PPE` trajectory or one of its provenance intervals.
+#[derive(Copy, Clone, PartialEq)]
+pub struct PPEInputLink<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for PPEInputLink<'a> {
+    type Inner = PPEInputLink<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> PPEInputLink<'a> {
+    pub const VT_STANDARD: ::flatbuffers::VOffsetT = 4;
+    pub const VT_CID: ::flatbuffers::VOffsetT = 6;
+    pub const VT_SHA256: ::flatbuffers::VOffsetT = 8;
+    pub const VT_ROLE: ::flatbuffers::VOffsetT = 10;
+    pub const VT_RECORD_ID: ::flatbuffers::VOffsetT = 12;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        PPEInputLink { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args PPEInputLinkArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<PPEInputLink<'bldr>> {
+        let mut builder = PPEInputLinkBuilder::new(_fbb);
+        if let Some(x) = args.RECORD_ID { builder.add_RECORD_ID(x); }
+        if let Some(x) = args.ROLE { builder.add_ROLE(x); }
+        if let Some(x) = args.SHA256 { builder.add_SHA256(x); }
+        if let Some(x) = args.CID { builder.add_CID(x); }
+        if let Some(x) = args.STANDARD { builder.add_STANDARD(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> PPEInputLinkT {
+        let STANDARD = self.STANDARD().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let CID = {
+            let x = self.CID();
+            alloc::string::ToString::to_string(x)
+        };
+        let SHA256 = self.SHA256().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ROLE = self.ROLE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let RECORD_ID = self.RECORD_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        PPEInputLinkT {
+            STANDARD,
+            CID,
+            SHA256,
+            ROLE,
+            RECORD_ID,
+        }
+    }
+
+    /// Four-character SDS standard code (e.g., `$OEM`, `$OMM`, `$OCM`, `$MLS`,
+    /// `$PCF`, `$EOP`, `$SPW`, `$TDM`, `$PPE`) or upstream artifact type when
+    /// referencing raw source bytes.
+    #[inline]
+    pub fn STANDARD(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PPEInputLink::VT_STANDARD, None)}
+    }
+
+    /// Immutable CIDv1 (raw codec, sha2-256) of the exact input bytes.
+    #[inline]
+    pub fn CID(&self) -> &'a str {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PPEInputLink::VT_CID, None).unwrap()}
+    }
+
+    /// Lowercase 64-hex SHA-256 of the exact input bytes (empty when redundant with CID).
+    #[inline]
+    pub fn SHA256(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PPEInputLink::VT_SHA256, None)}
+    }
+
+    /// Role of this input (e.g., `ephemeris`, `anchor`, `observations`, `force_model`, `eop`, `space_weather`).
+    #[inline]
+    pub fn ROLE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PPEInputLink::VT_ROLE, None)}
+    }
+
+    /// Optional stable record identifier within the referenced standard.
+    #[inline]
+    pub fn RECORD_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PPEInputLink::VT_RECORD_ID, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for PPEInputLink<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("STANDARD", Self::VT_STANDARD, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CID", Self::VT_CID, true)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SHA256", Self::VT_SHA256, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ROLE", Self::VT_ROLE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("RECORD_ID", Self::VT_RECORD_ID, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct PPEInputLinkArgs<'a> {
+    pub STANDARD: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SHA256: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ROLE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub RECORD_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for PPEInputLinkArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        PPEInputLinkArgs {
+            STANDARD: None,
+            CID: None, // required field
+            SHA256: None,
+            ROLE: None,
+            RECORD_ID: None,
+        }
+    }
+}
+
+pub struct PPEInputLinkBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PPEInputLinkBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_STANDARD(&mut self, STANDARD: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PPEInputLink::VT_STANDARD, STANDARD);
+    }
+
+    #[inline]
+    pub fn add_CID(&mut self, CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PPEInputLink::VT_CID, CID);
+    }
+
+    #[inline]
+    pub fn add_SHA256(&mut self, SHA256: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PPEInputLink::VT_SHA256, SHA256);
+    }
+
+    #[inline]
+    pub fn add_ROLE(&mut self, ROLE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PPEInputLink::VT_ROLE, ROLE);
+    }
+
+    #[inline]
+    pub fn add_RECORD_ID(&mut self, RECORD_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PPEInputLink::VT_RECORD_ID, RECORD_ID);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PPEInputLinkBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        PPEInputLinkBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<PPEInputLink<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        self.fbb_.required(o, PPEInputLink::VT_CID,"CID");
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for PPEInputLink<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("PPEInputLink");
+        ds.field("STANDARD", &self.STANDARD());
+        ds.field("CID", &self.CID());
+        ds.field("SHA256", &self.SHA256());
+        ds.field("ROLE", &self.ROLE());
+        ds.field("RECORD_ID", &self.RECORD_ID());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct PPEInputLinkT {
+    pub STANDARD: Option<alloc::string::String>,
+    pub CID: alloc::string::String,
+    pub SHA256: Option<alloc::string::String>,
+    pub ROLE: Option<alloc::string::String>,
+    pub RECORD_ID: Option<alloc::string::String>,
+}
+
+impl Default for PPEInputLinkT {
+    fn default() -> Self {
+        Self {
+            STANDARD: None,
+            CID: alloc::string::ToString::to_string(""),
+            SHA256: None,
+            ROLE: None,
+            RECORD_ID: None,
+        }
+    }
+}
+
+impl PPEInputLinkT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<PPEInputLink<'b>> {
+        let STANDARD = self.STANDARD.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let CID = Some({
+            let x = &self.CID;
+            _fbb.create_string(x)
+        });
+        let SHA256 = self.SHA256.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ROLE = self.ROLE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let RECORD_ID = self.RECORD_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        PPEInputLink::create(_fbb, &PPEInputLinkArgs{
+            STANDARD,
+            CID,
+            SHA256,
+            ROLE,
+            RECORD_ID,
+        })
+    }
+}
+
+pub enum PPEIntervalProvenanceOffset {}
+
+/// Typed trajectory source provenance for one UTC interval of a `$PPE` message.
+/// Intervals should be ordered chronologically by START_TIME and document every
+/// reconstruction, gap-fill, observation, interpolation, and modeled span.
+#[derive(Copy, Clone, PartialEq)]
+pub struct PPEIntervalProvenance<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for PPEIntervalProvenance<'a> {
+    type Inner = PPEIntervalProvenance<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> PPEIntervalProvenance<'a> {
+    pub const VT_INTERVAL_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_SOURCE_KIND: ::flatbuffers::VOffsetT = 6;
+    pub const VT_START_TIME: ::flatbuffers::VOffsetT = 8;
+    pub const VT_STOP_TIME: ::flatbuffers::VOffsetT = 10;
+    pub const VT_PROVENANCE: ::flatbuffers::VOffsetT = 12;
+    pub const VT_INPUT_LINKS: ::flatbuffers::VOffsetT = 14;
+    pub const VT_DESCRIPTION: ::flatbuffers::VOffsetT = 16;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        PPEIntervalProvenance { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args PPEIntervalProvenanceArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<PPEIntervalProvenance<'bldr>> {
+        let mut builder = PPEIntervalProvenanceBuilder::new(_fbb);
+        if let Some(x) = args.DESCRIPTION { builder.add_DESCRIPTION(x); }
+        if let Some(x) = args.INPUT_LINKS { builder.add_INPUT_LINKS(x); }
+        if let Some(x) = args.PROVENANCE { builder.add_PROVENANCE(x); }
+        if let Some(x) = args.STOP_TIME { builder.add_STOP_TIME(x); }
+        if let Some(x) = args.START_TIME { builder.add_START_TIME(x); }
+        if let Some(x) = args.INTERVAL_ID { builder.add_INTERVAL_ID(x); }
+        builder.add_SOURCE_KIND(args.SOURCE_KIND);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> PPEIntervalProvenanceT {
+        let INTERVAL_ID = self.INTERVAL_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SOURCE_KIND = self.SOURCE_KIND();
+        let START_TIME = {
+            let x = self.START_TIME();
+            alloc::string::ToString::to_string(x)
+        };
+        let STOP_TIME = {
+            let x = self.STOP_TIME();
+            alloc::string::ToString::to_string(x)
+        };
+        let PROVENANCE = self.PROVENANCE().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let INPUT_LINKS = self.INPUT_LINKS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let DESCRIPTION = self.DESCRIPTION().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        PPEIntervalProvenanceT {
+            INTERVAL_ID,
+            SOURCE_KIND,
+            START_TIME,
+            STOP_TIME,
+            PROVENANCE,
+            INPUT_LINKS,
+            DESCRIPTION,
+        }
+    }
+
+    /// Stable identifier for this interval within the `$PPE`.
+    #[inline]
+    pub fn INTERVAL_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PPEIntervalProvenance::VT_INTERVAL_ID, None)}
+    }
+
+    /// Classification of how states in this interval were produced.
+    #[inline]
+    pub fn SOURCE_KIND(&self) -> ppeIntervalSourceKind {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<ppeIntervalSourceKind>(PPEIntervalProvenance::VT_SOURCE_KIND, Some(ppeIntervalSourceKind::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Inclusive start epoch of this provenance interval (ISO-8601 UTC).
+    #[inline]
+    pub fn START_TIME(&self) -> &'a str {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PPEIntervalProvenance::VT_START_TIME, None).unwrap()}
+    }
+
+    /// Inclusive stop epoch of this provenance interval (ISO-8601 UTC).
+    #[inline]
+    pub fn STOP_TIME(&self) -> &'a str {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PPEIntervalProvenance::VT_STOP_TIME, None).unwrap()}
+    }
+
+    /// Product provenance (`$PVN`) governing this interval's source, originator,
+    /// provider, license class, and retrieval receipts.
+    #[inline]
+    pub fn PROVENANCE(&self) -> Option<PVN<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<PVN>>(PPEIntervalProvenance::VT_PROVENANCE, None)}
+    }
+
+    /// Immutable content-addressed links to the exact input records used for
+    /// record-level replay of this interval.
+    #[inline]
+    pub fn INPUT_LINKS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PPEInputLink<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PPEInputLink>>>>(PPEIntervalProvenance::VT_INPUT_LINKS, None)}
+    }
+
+    /// Human-readable description of the reconstruction, fill, interpolation, or
+    /// propagation method applied over this interval.
+    #[inline]
+    pub fn DESCRIPTION(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PPEIntervalProvenance::VT_DESCRIPTION, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for PPEIntervalProvenance<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("INTERVAL_ID", Self::VT_INTERVAL_ID, false)?
+            .visit_field::<ppeIntervalSourceKind>("SOURCE_KIND", Self::VT_SOURCE_KIND, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("START_TIME", Self::VT_START_TIME, true)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("STOP_TIME", Self::VT_STOP_TIME, true)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<PVN>>("PROVENANCE", Self::VT_PROVENANCE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<PPEInputLink>>>>("INPUT_LINKS", Self::VT_INPUT_LINKS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DESCRIPTION", Self::VT_DESCRIPTION, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct PPEIntervalProvenanceArgs<'a> {
+    pub INTERVAL_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SOURCE_KIND: ppeIntervalSourceKind,
+    pub START_TIME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub STOP_TIME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PROVENANCE: Option<::flatbuffers::WIPOffset<PVN<'a>>>,
+    pub INPUT_LINKS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PPEInputLink<'a>>>>>,
+    pub DESCRIPTION: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for PPEIntervalProvenanceArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        PPEIntervalProvenanceArgs {
+            INTERVAL_ID: None,
+            SOURCE_KIND: ppeIntervalSourceKind::UNSPECIFIED,
+            START_TIME: None, // required field
+            STOP_TIME: None, // required field
+            PROVENANCE: None,
+            INPUT_LINKS: None,
+            DESCRIPTION: None,
+        }
+    }
+}
+
+pub struct PPEIntervalProvenanceBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PPEIntervalProvenanceBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_INTERVAL_ID(&mut self, INTERVAL_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PPEIntervalProvenance::VT_INTERVAL_ID, INTERVAL_ID);
+    }
+
+    #[inline]
+    pub fn add_SOURCE_KIND(&mut self, SOURCE_KIND: ppeIntervalSourceKind) {
+        self.fbb_.push_slot::<ppeIntervalSourceKind>(PPEIntervalProvenance::VT_SOURCE_KIND, SOURCE_KIND, ppeIntervalSourceKind::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_START_TIME(&mut self, START_TIME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PPEIntervalProvenance::VT_START_TIME, START_TIME);
+    }
+
+    #[inline]
+    pub fn add_STOP_TIME(&mut self, STOP_TIME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PPEIntervalProvenance::VT_STOP_TIME, STOP_TIME);
+    }
+
+    #[inline]
+    pub fn add_PROVENANCE(&mut self, PROVENANCE: ::flatbuffers::WIPOffset<PVN<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<PVN>>(PPEIntervalProvenance::VT_PROVENANCE, PROVENANCE);
+    }
+
+    #[inline]
+    pub fn add_INPUT_LINKS(&mut self, INPUT_LINKS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<PPEInputLink<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PPEIntervalProvenance::VT_INPUT_LINKS, INPUT_LINKS);
+    }
+
+    #[inline]
+    pub fn add_DESCRIPTION(&mut self, DESCRIPTION: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PPEIntervalProvenance::VT_DESCRIPTION, DESCRIPTION);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PPEIntervalProvenanceBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        PPEIntervalProvenanceBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<PPEIntervalProvenance<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        self.fbb_.required(o, PPEIntervalProvenance::VT_START_TIME,"START_TIME");
+        self.fbb_.required(o, PPEIntervalProvenance::VT_STOP_TIME,"STOP_TIME");
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for PPEIntervalProvenance<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("PPEIntervalProvenance");
+        ds.field("INTERVAL_ID", &self.INTERVAL_ID());
+        ds.field("SOURCE_KIND", &self.SOURCE_KIND());
+        ds.field("START_TIME", &self.START_TIME());
+        ds.field("STOP_TIME", &self.STOP_TIME());
+        ds.field("PROVENANCE", &self.PROVENANCE());
+        ds.field("INPUT_LINKS", &self.INPUT_LINKS());
+        ds.field("DESCRIPTION", &self.DESCRIPTION());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct PPEIntervalProvenanceT {
+    pub INTERVAL_ID: Option<alloc::string::String>,
+    pub SOURCE_KIND: ppeIntervalSourceKind,
+    pub START_TIME: alloc::string::String,
+    pub STOP_TIME: alloc::string::String,
+    pub PROVENANCE: Option<alloc::boxed::Box<PVNT>>,
+    pub INPUT_LINKS: Option<alloc::vec::Vec<PPEInputLinkT>>,
+    pub DESCRIPTION: Option<alloc::string::String>,
+}
+
+impl Default for PPEIntervalProvenanceT {
+    fn default() -> Self {
+        Self {
+            INTERVAL_ID: None,
+            SOURCE_KIND: ppeIntervalSourceKind::UNSPECIFIED,
+            START_TIME: alloc::string::ToString::to_string(""),
+            STOP_TIME: alloc::string::ToString::to_string(""),
+            PROVENANCE: None,
+            INPUT_LINKS: None,
+            DESCRIPTION: None,
+        }
+    }
+}
+
+impl PPEIntervalProvenanceT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<PPEIntervalProvenance<'b>> {
+        let INTERVAL_ID = self.INTERVAL_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SOURCE_KIND = self.SOURCE_KIND;
+        let START_TIME = Some({
+            let x = &self.START_TIME;
+            _fbb.create_string(x)
+        });
+        let STOP_TIME = Some({
+            let x = &self.STOP_TIME;
+            _fbb.create_string(x)
+        });
+        let PROVENANCE = self.PROVENANCE.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let INPUT_LINKS = self.INPUT_LINKS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let DESCRIPTION = self.DESCRIPTION.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        PPEIntervalProvenance::create(_fbb, &PPEIntervalProvenanceArgs{
+            INTERVAL_ID,
+            SOURCE_KIND,
+            START_TIME,
+            STOP_TIME,
+            PROVENANCE,
+            INPUT_LINKS,
+            DESCRIPTION,
         })
     }
 }
@@ -1936,6 +2652,11 @@ impl<'a> PPE<'a> {
     pub const VT_UNSERVED_STATUS: ::flatbuffers::VOffsetT = 40;
     pub const VT_OBJECT_NAIF_ID: ::flatbuffers::VOffsetT = 42;
     pub const VT_CENTER_NAIF_ID: ::flatbuffers::VOffsetT = 44;
+    pub const VT_MISSION_ID: ::flatbuffers::VOffsetT = 46;
+    pub const VT_REVISION_ID: ::flatbuffers::VOffsetT = 48;
+    pub const VT_SUPERSEDES_PPE_CID: ::flatbuffers::VOffsetT = 50;
+    pub const VT_INTERVAL_PROVENANCE: ::flatbuffers::VOffsetT = 52;
+    pub const VT_INPUT_LINKS: ::flatbuffers::VOffsetT = 54;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1949,6 +2670,11 @@ impl<'a> PPE<'a> {
     ) -> ::flatbuffers::WIPOffset<PPE<'bldr>> {
         let mut builder = PPEBuilder::new(_fbb);
         builder.add_NOMINAL_SEGMENT_SPAN(args.NOMINAL_SEGMENT_SPAN);
+        if let Some(x) = args.INPUT_LINKS { builder.add_INPUT_LINKS(x); }
+        if let Some(x) = args.INTERVAL_PROVENANCE { builder.add_INTERVAL_PROVENANCE(x); }
+        if let Some(x) = args.SUPERSEDES_PPE_CID { builder.add_SUPERSEDES_PPE_CID(x); }
+        if let Some(x) = args.REVISION_ID { builder.add_REVISION_ID(x); }
+        if let Some(x) = args.MISSION_ID { builder.add_MISSION_ID(x); }
         builder.add_CENTER_NAIF_ID(args.CENTER_NAIF_ID);
         builder.add_OBJECT_NAIF_ID(args.OBJECT_NAIF_ID);
         if let Some(x) = args.UNSERVED_STATUS { builder.add_UNSERVED_STATUS(x); }
@@ -2024,6 +2750,21 @@ impl<'a> PPE<'a> {
         });
         let OBJECT_NAIF_ID = self.OBJECT_NAIF_ID();
         let CENTER_NAIF_ID = self.CENTER_NAIF_ID();
+        let MISSION_ID = self.MISSION_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let REVISION_ID = self.REVISION_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SUPERSEDES_PPE_CID = self.SUPERSEDES_PPE_CID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let INTERVAL_PROVENANCE = self.INTERVAL_PROVENANCE().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let INPUT_LINKS = self.INPUT_LINKS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         PPET {
             COMMENT,
             OBJECT,
@@ -2046,6 +2787,11 @@ impl<'a> PPE<'a> {
             UNSERVED_STATUS,
             OBJECT_NAIF_ID,
             CENTER_NAIF_ID,
+            MISSION_ID,
+            REVISION_ID,
+            SUPERSEDES_PPE_CID,
+            INTERVAL_PROVENANCE,
+            INPUT_LINKS,
         }
     }
 
@@ -2249,6 +2995,55 @@ impl<'a> PPE<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<i32>(PPE::VT_CENTER_NAIF_ID, Some(0)).unwrap()}
     }
+
+    /// Stable mission identifier matching `$MLS.MISSION_ID` so archived `$PPE`
+    /// trajectories can be indexed and discovered by mission.
+    #[inline]
+    pub fn MISSION_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PPE::VT_MISSION_ID, None)}
+    }
+
+    /// Publisher-assigned revision identifier distinguishing multiple coexisting
+    /// archived revisions for the same mission and object; empty when unversioned.
+    #[inline]
+    pub fn REVISION_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PPE::VT_REVISION_ID, None)}
+    }
+
+    /// Optional CIDv1 of the prior `$PPE` revision superseded by this record,
+    /// retaining immutable revision lineage across coexisting archive snapshots.
+    #[inline]
+    pub fn SUPERSEDES_PPE_CID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PPE::VT_SUPERSEDES_PPE_CID, None)}
+    }
+
+    /// Chronologically ordered typed provenance intervals classifying each
+    /// reconstruction, gap-fill, observation, interpolation, and modeled span.
+    #[inline]
+    pub fn INTERVAL_PROVENANCE(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PPEIntervalProvenance<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PPEIntervalProvenance>>>>(PPE::VT_INTERVAL_PROVENANCE, None)}
+    }
+
+    /// Message-level immutable input links for record-level replay.
+    #[inline]
+    pub fn INPUT_LINKS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PPEInputLink<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PPEInputLink>>>>(PPE::VT_INPUT_LINKS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PPE<'_> {
@@ -2278,6 +3073,11 @@ impl ::flatbuffers::Verifiable for PPE<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ppeWindowStatus>>>("UNSERVED_STATUS", Self::VT_UNSERVED_STATUS, false)?
             .visit_field::<i32>("OBJECT_NAIF_ID", Self::VT_OBJECT_NAIF_ID, false)?
             .visit_field::<i32>("CENTER_NAIF_ID", Self::VT_CENTER_NAIF_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MISSION_ID", Self::VT_MISSION_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("REVISION_ID", Self::VT_REVISION_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SUPERSEDES_PPE_CID", Self::VT_SUPERSEDES_PPE_CID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<PPEIntervalProvenance>>>>("INTERVAL_PROVENANCE", Self::VT_INTERVAL_PROVENANCE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<PPEInputLink>>>>("INPUT_LINKS", Self::VT_INPUT_LINKS, false)?
             .finish();
         Ok(())
     }
@@ -2305,6 +3105,11 @@ pub struct PPEArgs<'a> {
     pub UNSERVED_STATUS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ppeWindowStatus>>>,
     pub OBJECT_NAIF_ID: i32,
     pub CENTER_NAIF_ID: i32,
+    pub MISSION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub REVISION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SUPERSEDES_PPE_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub INTERVAL_PROVENANCE: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PPEIntervalProvenance<'a>>>>>,
+    pub INPUT_LINKS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PPEInputLink<'a>>>>>,
 }
 
 impl<'a> Default for PPEArgs<'a> {
@@ -2332,6 +3137,11 @@ impl<'a> Default for PPEArgs<'a> {
             UNSERVED_STATUS: None,
             OBJECT_NAIF_ID: 0,
             CENTER_NAIF_ID: 0,
+            MISSION_ID: None,
+            REVISION_ID: None,
+            SUPERSEDES_PPE_CID: None,
+            INTERVAL_PROVENANCE: None,
+            INPUT_LINKS: None,
         }
     }
 }
@@ -2448,6 +3258,31 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PPEBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_MISSION_ID(&mut self, MISSION_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PPE::VT_MISSION_ID, MISSION_ID);
+    }
+
+    #[inline]
+    pub fn add_REVISION_ID(&mut self, REVISION_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PPE::VT_REVISION_ID, REVISION_ID);
+    }
+
+    #[inline]
+    pub fn add_SUPERSEDES_PPE_CID(&mut self, SUPERSEDES_PPE_CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PPE::VT_SUPERSEDES_PPE_CID, SUPERSEDES_PPE_CID);
+    }
+
+    #[inline]
+    pub fn add_INTERVAL_PROVENANCE(&mut self, INTERVAL_PROVENANCE: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<PPEIntervalProvenance<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PPE::VT_INTERVAL_PROVENANCE, INTERVAL_PROVENANCE);
+    }
+
+    #[inline]
+    pub fn add_INPUT_LINKS(&mut self, INPUT_LINKS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<PPEInputLink<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PPE::VT_INPUT_LINKS, INPUT_LINKS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PPEBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PPEBuilder {
@@ -2487,6 +3322,11 @@ impl ::core::fmt::Debug for PPE<'_> {
         ds.field("UNSERVED_STATUS", &self.UNSERVED_STATUS());
         ds.field("OBJECT_NAIF_ID", &self.OBJECT_NAIF_ID());
         ds.field("CENTER_NAIF_ID", &self.CENTER_NAIF_ID());
+        ds.field("MISSION_ID", &self.MISSION_ID());
+        ds.field("REVISION_ID", &self.REVISION_ID());
+        ds.field("SUPERSEDES_PPE_CID", &self.SUPERSEDES_PPE_CID());
+        ds.field("INTERVAL_PROVENANCE", &self.INTERVAL_PROVENANCE());
+        ds.field("INPUT_LINKS", &self.INPUT_LINKS());
         ds.finish()
     }
 }
@@ -2515,6 +3355,11 @@ pub struct PPET {
     pub UNSERVED_STATUS: Option<alloc::vec::Vec<ppeWindowStatus>>,
     pub OBJECT_NAIF_ID: i32,
     pub CENTER_NAIF_ID: i32,
+    pub MISSION_ID: Option<alloc::string::String>,
+    pub REVISION_ID: Option<alloc::string::String>,
+    pub SUPERSEDES_PPE_CID: Option<alloc::string::String>,
+    pub INTERVAL_PROVENANCE: Option<alloc::vec::Vec<PPEIntervalProvenanceT>>,
+    pub INPUT_LINKS: Option<alloc::vec::Vec<PPEInputLinkT>>,
 }
 
 impl Default for PPET {
@@ -2541,6 +3386,11 @@ impl Default for PPET {
             UNSERVED_STATUS: None,
             OBJECT_NAIF_ID: 0,
             CENTER_NAIF_ID: 0,
+            MISSION_ID: None,
+            REVISION_ID: None,
+            SUPERSEDES_PPE_CID: None,
+            INTERVAL_PROVENANCE: None,
+            INPUT_LINKS: None,
         }
     }
 }
@@ -2601,6 +3451,21 @@ impl PPET {
         });
         let OBJECT_NAIF_ID = self.OBJECT_NAIF_ID;
         let CENTER_NAIF_ID = self.CENTER_NAIF_ID;
+        let MISSION_ID = self.MISSION_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let REVISION_ID = self.REVISION_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SUPERSEDES_PPE_CID = self.SUPERSEDES_PPE_CID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let INTERVAL_PROVENANCE = self.INTERVAL_PROVENANCE.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let INPUT_LINKS = self.INPUT_LINKS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         PPE::create(_fbb, &PPEArgs{
             COMMENT,
             OBJECT,
@@ -2623,6 +3488,11 @@ impl PPET {
             UNSERVED_STATUS,
             OBJECT_NAIF_ID,
             CENTER_NAIF_ID,
+            MISSION_ID,
+            REVISION_ID,
+            SUPERSEDES_PPE_CID,
+            INTERVAL_PROVENANCE,
+            INPUT_LINKS,
         })
     }
 }

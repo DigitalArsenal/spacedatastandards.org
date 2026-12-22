@@ -102,8 +102,19 @@ class VAMPart(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # ID of the $MLS milestone at which a deployable assembly part activates or
+    # deploys (for example, drogue or main recovery parachutes deploying prior
+    # to release at SEPARATION_MILESTONE_ID). Empty for ordinary parts present
+    # from launch or when no activation milestone is stated.
+    # VAMPart
+    def ACTIVATION_MILESTONE_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(22))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def VAMPartStart(builder):
-    builder.StartObject(9)
+    builder.StartObject(10)
 
 def Start(builder):
     VAMPartStart(builder)
@@ -162,6 +173,12 @@ def VAMPartAddSEPARATION_MILESTONE_ID(builder, SEPARATION_MILESTONE_ID):
 def AddSEPARATION_MILESTONE_ID(builder, SEPARATION_MILESTONE_ID):
     VAMPartAddSEPARATION_MILESTONE_ID(builder, SEPARATION_MILESTONE_ID)
 
+def VAMPartAddACTIVATION_MILESTONE_ID(builder, ACTIVATION_MILESTONE_ID):
+    builder.PrependUOffsetTRelativeSlot(9, flatbuffers.number_types.UOffsetTFlags.py_type(ACTIVATION_MILESTONE_ID), 0)
+
+def AddACTIVATION_MILESTONE_ID(builder, ACTIVATION_MILESTONE_ID):
+    VAMPartAddACTIVATION_MILESTONE_ID(builder, ACTIVATION_MILESTONE_ID)
+
 def VAMPartEnd(builder):
     return builder.EndObject()
 
@@ -183,6 +200,7 @@ class VAMPartT(object):
         CAT_OBJECT_ID = None,
         ENTITY_ID = None,
         SEPARATION_MILESTONE_ID = None,
+        ACTIVATION_MILESTONE_ID = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
@@ -193,6 +211,7 @@ class VAMPartT(object):
         self.CAT_OBJECT_ID = CAT_OBJECT_ID  # type: Optional[str]
         self.ENTITY_ID = ENTITY_ID  # type: Optional[str]
         self.SEPARATION_MILESTONE_ID = SEPARATION_MILESTONE_ID  # type: Optional[str]
+        self.ACTIVATION_MILESTONE_ID = ACTIVATION_MILESTONE_ID  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -224,6 +243,7 @@ class VAMPartT(object):
         self.CAT_OBJECT_ID = VAMPart.CAT_OBJECT_ID()
         self.ENTITY_ID = VAMPart.ENTITY_ID()
         self.SEPARATION_MILESTONE_ID = VAMPart.SEPARATION_MILESTONE_ID()
+        self.ACTIVATION_MILESTONE_ID = VAMPart.ACTIVATION_MILESTONE_ID()
 
     # VAMPartT
     def Pack(self, builder):
@@ -241,6 +261,8 @@ class VAMPartT(object):
             ENTITY_ID = builder.CreateString(self.ENTITY_ID)
         if self.SEPARATION_MILESTONE_ID is not None:
             SEPARATION_MILESTONE_ID = builder.CreateString(self.SEPARATION_MILESTONE_ID)
+        if self.ACTIVATION_MILESTONE_ID is not None:
+            ACTIVATION_MILESTONE_ID = builder.CreateString(self.ACTIVATION_MILESTONE_ID)
         VAMPartStart(builder)
         if self.ID is not None:
             VAMPartAddID(builder, ID)
@@ -258,5 +280,7 @@ class VAMPartT(object):
             VAMPartAddENTITY_ID(builder, ENTITY_ID)
         if self.SEPARATION_MILESTONE_ID is not None:
             VAMPartAddSEPARATION_MILESTONE_ID(builder, SEPARATION_MILESTONE_ID)
+        if self.ACTIVATION_MILESTONE_ID is not None:
+            VAMPartAddACTIVATION_MILESTONE_ID(builder, ACTIVATION_MILESTONE_ID)
         VAMPart = VAMPartEnd(builder)
         return VAMPart

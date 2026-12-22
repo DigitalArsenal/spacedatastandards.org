@@ -376,6 +376,578 @@ public struct ACHRankedSample: FlatBufferVerifiableTable, FlatbuffersVectorIniti
   }
 }
 
+///  Typed configuration governing a multi-body optical or RF relay access chain
+///  evaluation so the result is self-describing and replayable without JSON.
+public struct ACHRelayConfig: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$ACH" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: ACHRelayConfig.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let EPOCH_UTC: VOffset = 4
+    static let STEP_SECONDS: VOffset = 6
+    static let WAVELENGTH_NM: VOffset = 8
+    static let MIN_ELEVATION_DEG: VOffset = 10
+    static let MAX_SLANT_RANGE_KM: VOffset = 12
+    static let MIN_MARGIN_DB: VOffset = 14
+    static let MIN_SEPARATION_KM: VOffset = 16
+    static let MIN_SEPARATION_DEG: VOffset = 18
+    static let OCCULTING_BODY_NAIF_IDS: VOffset = 20
+    static let OPTICAL_ONLY: VOffset = 22
+    static let MAKE_BEFORE_BREAK: VOffset = 24
+  }
+
+  ///  ISO-8601 UTC epoch anchor for STUDY_START_S, STUDY_END_S, and interval times.
+  public var EPOCH_UTC: String? { let o = _accessor.offset(VT.EPOCH_UTC); return o == 0 ? nil : _accessor.string(at: o) }
+  public var EPOCH_UTCSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.EPOCH_UTC) }
+  ///  Sampling step size used for coarse search before root refinement, seconds.
+  public var STEP_SECONDS: Double { let o = _accessor.offset(VT.STEP_SECONDS); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Optical carrier wavelength in nanometers (e.g., 1550.0); 0 when non-optical or unset.
+  public var WAVELENGTH_NM: Double { let o = _accessor.offset(VT.WAVELENGTH_NM); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Minimum surface horizon elevation mask in degrees.
+  public var MIN_ELEVATION_DEG: Double { let o = _accessor.offset(VT.MIN_ELEVATION_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Maximum permitted single-hop slant range in km; 0 when unconstrained.
+  public var MAX_SLANT_RANGE_KM: Double { let o = _accessor.offset(VT.MAX_SLANT_RANGE_KM); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Minimum required link margin in dB for an interval to qualify as usable.
+  public var MIN_MARGIN_DB: Double { let o = _accessor.offset(VT.MIN_MARGIN_DB); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Minimum required 3D pairwise inter-satellite separation in km; 0 when unchecked.
+  public var MIN_SEPARATION_KM: Double { let o = _accessor.offset(VT.MIN_SEPARATION_KM); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Minimum required angular pairwise separation in degrees; 0 when unchecked.
+  public var MIN_SEPARATION_DEG: Double { let o = _accessor.offset(VT.MIN_SEPARATION_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  NAIF integer body codes checked for line-of-sight occultation (e.g., [301, 399]).
+  public var OCCULTING_BODY_NAIF_IDS: FlatbufferVector<Int32> { return _accessor.vector(at: VT.OCCULTING_BODY_NAIF_IDS, byteSize: 4) }
+  public func withUnsafePointerToOccultingBodyNaifIds<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.OCCULTING_BODY_NAIF_IDS, body: body) }
+  ///  True when every hop in the chain is evaluated as an optical laser link.
+  public var OPTICAL_ONLY: Bool { let o = _accessor.offset(VT.OPTICAL_ONLY); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  True when handover scheduling requires make-before-break overlap.
+  public var MAKE_BEFORE_BREAK: Bool { let o = _accessor.offset(VT.MAKE_BEFORE_BREAK); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startACHRelayConfig(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 11) }
+  public static func add(EPOCH_UTC: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EPOCH_UTC, at: VT.EPOCH_UTC) }
+  public static func add(STEP_SECONDS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STEP_SECONDS, def: 0.0, at: VT.STEP_SECONDS) }
+  public static func add(WAVELENGTH_NM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WAVELENGTH_NM, def: 0.0, at: VT.WAVELENGTH_NM) }
+  public static func add(MIN_ELEVATION_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MIN_ELEVATION_DEG, def: 0.0, at: VT.MIN_ELEVATION_DEG) }
+  public static func add(MAX_SLANT_RANGE_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_SLANT_RANGE_KM, def: 0.0, at: VT.MAX_SLANT_RANGE_KM) }
+  public static func add(MIN_MARGIN_DB: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MIN_MARGIN_DB, def: 0.0, at: VT.MIN_MARGIN_DB) }
+  public static func add(MIN_SEPARATION_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MIN_SEPARATION_KM, def: 0.0, at: VT.MIN_SEPARATION_KM) }
+  public static func add(MIN_SEPARATION_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MIN_SEPARATION_DEG, def: 0.0, at: VT.MIN_SEPARATION_DEG) }
+  public static func addVectorOf(OCCULTING_BODY_NAIF_IDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OCCULTING_BODY_NAIF_IDS, at: VT.OCCULTING_BODY_NAIF_IDS) }
+  public static func add(OPTICAL_ONLY: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OPTICAL_ONLY, def: false,
+   at: VT.OPTICAL_ONLY) }
+  public static func add(MAKE_BEFORE_BREAK: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAKE_BEFORE_BREAK, def: false,
+   at: VT.MAKE_BEFORE_BREAK) }
+  public static func endACHRelayConfig(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createACHRelayConfig(
+    _ fbb: inout FlatBufferBuilder,
+    EPOCH_UTCOffset EPOCH_UTC: Offset = Offset(),
+    STEP_SECONDS: Double = 0.0,
+    WAVELENGTH_NM: Double = 0.0,
+    MIN_ELEVATION_DEG: Double = 0.0,
+    MAX_SLANT_RANGE_KM: Double = 0.0,
+    MIN_MARGIN_DB: Double = 0.0,
+    MIN_SEPARATION_KM: Double = 0.0,
+    MIN_SEPARATION_DEG: Double = 0.0,
+    OCCULTING_BODY_NAIF_IDSVectorOffset OCCULTING_BODY_NAIF_IDS: Offset = Offset(),
+    OPTICAL_ONLY: Bool = false,
+    MAKE_BEFORE_BREAK: Bool = false
+  ) -> Offset {
+    let __start = ACHRelayConfig.startACHRelayConfig(&fbb)
+    ACHRelayConfig.add(EPOCH_UTC: EPOCH_UTC, &fbb)
+    ACHRelayConfig.add(STEP_SECONDS: STEP_SECONDS, &fbb)
+    ACHRelayConfig.add(WAVELENGTH_NM: WAVELENGTH_NM, &fbb)
+    ACHRelayConfig.add(MIN_ELEVATION_DEG: MIN_ELEVATION_DEG, &fbb)
+    ACHRelayConfig.add(MAX_SLANT_RANGE_KM: MAX_SLANT_RANGE_KM, &fbb)
+    ACHRelayConfig.add(MIN_MARGIN_DB: MIN_MARGIN_DB, &fbb)
+    ACHRelayConfig.add(MIN_SEPARATION_KM: MIN_SEPARATION_KM, &fbb)
+    ACHRelayConfig.add(MIN_SEPARATION_DEG: MIN_SEPARATION_DEG, &fbb)
+    ACHRelayConfig.addVectorOf(OCCULTING_BODY_NAIF_IDS: OCCULTING_BODY_NAIF_IDS, &fbb)
+    ACHRelayConfig.add(OPTICAL_ONLY: OPTICAL_ONLY, &fbb)
+    ACHRelayConfig.add(MAKE_BEFORE_BREAK: MAKE_BEFORE_BREAK, &fbb)
+    return ACHRelayConfig.endACHRelayConfig(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.EPOCH_UTC, fieldName: "EPOCH_UTC", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.STEP_SECONDS, fieldName: "STEP_SECONDS", required: false, type: Double.self)
+    try _v.visit(field: VT.WAVELENGTH_NM, fieldName: "WAVELENGTH_NM", required: false, type: Double.self)
+    try _v.visit(field: VT.MIN_ELEVATION_DEG, fieldName: "MIN_ELEVATION_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.MAX_SLANT_RANGE_KM, fieldName: "MAX_SLANT_RANGE_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.MIN_MARGIN_DB, fieldName: "MIN_MARGIN_DB", required: false, type: Double.self)
+    try _v.visit(field: VT.MIN_SEPARATION_KM, fieldName: "MIN_SEPARATION_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.MIN_SEPARATION_DEG, fieldName: "MIN_SEPARATION_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.OCCULTING_BODY_NAIF_IDS, fieldName: "OCCULTING_BODY_NAIF_IDS", required: false, type: ForwardOffset<Vector<Int32, Int32>>.self)
+    try _v.visit(field: VT.OPTICAL_ONLY, fieldName: "OPTICAL_ONLY", required: false, type: Bool.self)
+    try _v.visit(field: VT.MAKE_BEFORE_BREAK, fieldName: "MAKE_BEFORE_BREAK", required: false, type: Bool.self)
+    _v.finish()
+  }
+}
+
+///  Typed reference to an SDS domain record participating in a multi-body relay
+///  design or access chain without duplicating its payload.
+public struct ACHRecordRef: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$ACH" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: ACHRecordRef.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let ROLE: VOffset = 4
+    static let STANDARD: VOffset = 6
+    static let REFERENCE_ID: VOffset = 8
+    static let RECORD_ID: VOffset = 10
+    static let CID: VOffset = 12
+    static let BODY_NAIF_ID: VOffset = 14
+  }
+
+  ///  Role in the relay chain (e.g., `source_site`, `destination_site`,
+  ///  `lunar_constellation`, `geo_constellation`, `ephemeris`, `design`, `hop_access`, `link_budget`).
+  public var ROLE: String? { let o = _accessor.offset(VT.ROLE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ROLESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ROLE) }
+  ///  Four-character SDS standard code (`$SIT`, `$EGP`, `$OMM`, `$OEM`, `$PPE`, `$CDS`, `$ACW`, `$SNR`, `$PCE`).
+  public var STANDARD: String? { let o = _accessor.offset(VT.STANDARD); return o == 0 ? nil : _accessor.string(at: o) }
+  public var STANDARDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.STANDARD) }
+  ///  Scenario-local reference ID (`SCNReference.REFERENCE_ID`) when bound to a scenario.
+  public var REFERENCE_ID: String? { let o = _accessor.offset(VT.REFERENCE_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var REFERENCE_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.REFERENCE_ID) }
+  ///  Stable domain record identifier within STANDARD.
+  public var RECORD_ID: String? { let o = _accessor.offset(VT.RECORD_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var RECORD_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.RECORD_ID) }
+  ///  Immutable CIDv1 of the exact referenced SDS record bytes.
+  public var CID: String? { let o = _accessor.offset(VT.CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.CID) }
+  ///  NAIF integer code of the body associated with this reference (0 when unset).
+  public var BODY_NAIF_ID: Int32 { let o = _accessor.offset(VT.BODY_NAIF_ID); return o == 0 ? 0 : _accessor.readBuffer(of: Int32.self, at: o) }
+  public static func startACHRecordRef(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 6) }
+  public static func add(ROLE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ROLE, at: VT.ROLE) }
+  public static func add(STANDARD: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: STANDARD, at: VT.STANDARD) }
+  public static func add(REFERENCE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REFERENCE_ID, at: VT.REFERENCE_ID) }
+  public static func add(RECORD_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RECORD_ID, at: VT.RECORD_ID) }
+  public static func add(CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CID, at: VT.CID) }
+  public static func add(BODY_NAIF_ID: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BODY_NAIF_ID, def: 0, at: VT.BODY_NAIF_ID) }
+  public static func endACHRecordRef(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createACHRecordRef(
+    _ fbb: inout FlatBufferBuilder,
+    ROLEOffset ROLE: Offset = Offset(),
+    STANDARDOffset STANDARD: Offset = Offset(),
+    REFERENCE_IDOffset REFERENCE_ID: Offset = Offset(),
+    RECORD_IDOffset RECORD_ID: Offset = Offset(),
+    CIDOffset CID: Offset = Offset(),
+    BODY_NAIF_ID: Int32 = 0
+  ) -> Offset {
+    let __start = ACHRecordRef.startACHRecordRef(&fbb)
+    ACHRecordRef.add(ROLE: ROLE, &fbb)
+    ACHRecordRef.add(STANDARD: STANDARD, &fbb)
+    ACHRecordRef.add(REFERENCE_ID: REFERENCE_ID, &fbb)
+    ACHRecordRef.add(RECORD_ID: RECORD_ID, &fbb)
+    ACHRecordRef.add(CID: CID, &fbb)
+    ACHRecordRef.add(BODY_NAIF_ID: BODY_NAIF_ID, &fbb)
+    return ACHRecordRef.endACHRecordRef(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.ROLE, fieldName: "ROLE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.STANDARD, fieldName: "STANDARD", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.REFERENCE_ID, fieldName: "REFERENCE_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.RECORD_ID, fieldName: "RECORD_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.CID, fieldName: "CID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.BODY_NAIF_ID, fieldName: "BODY_NAIF_ID", required: false, type: Int32.self)
+    _v.finish()
+  }
+}
+
+///  Typed orbital plane, phasing, and attraction center of one relay satellite
+///  node participating in a multi-body relay constellation design.
+public struct ACHRelayNodePhase: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$ACH" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: ACHRelayNodePhase.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let NODE_ID: VOffset = 4
+    static let GROUP_ID: VOffset = 6
+    static let CENTER_NAIF_ID: VOffset = 8
+    static let PLANE_INDEX: VOffset = 10
+    static let SLOT_INDEX: VOffset = 12
+    static let RAAN_DEG: VOffset = 14
+    static let PHASE_DEG: VOffset = 16
+    static let INCLINATION_DEG: VOffset = 18
+    static let SEMI_MAJOR_AXIS_KM: VOffset = 20
+    static let ECCENTRICITY: VOffset = 22
+    static let ARG_OF_PERICENTER_DEG: VOffset = 24
+    static let HAS_GEO_LONGITUDE: VOffset = 26
+    static let GEO_LONGITUDE_DEG: VOffset = 28
+  }
+
+  ///  Stable satellite/node identifier (matching `$OEM`/`$OMM`/`$EGP` member ID).
+  public var NODE_ID: String? { let o = _accessor.offset(VT.NODE_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var NODE_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.NODE_ID) }
+  ///  Owning constellation group ID (`$EGP.GROUP_ID`), when part of a constellation.
+  public var GROUP_ID: String? { let o = _accessor.offset(VT.GROUP_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var GROUP_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.GROUP_ID) }
+  ///  NAIF integer code of the satellite's attraction center (e.g., 301 Moon, 399 Earth).
+  public var CENTER_NAIF_ID: Int32 { let o = _accessor.offset(VT.CENTER_NAIF_ID); return o == 0 ? 0 : _accessor.readBuffer(of: Int32.self, at: o) }
+  ///  Zero-based orbital plane index within the constellation shell.
+  public var PLANE_INDEX: UInt32 { let o = _accessor.offset(VT.PLANE_INDEX); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  Zero-based satellite slot index within its plane.
+  public var SLOT_INDEX: UInt32 { let o = _accessor.offset(VT.SLOT_INDEX); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  Right ascension of the ascending node at EPOCH_UTC, degrees.
+  public var RAAN_DEG: Double { let o = _accessor.offset(VT.RAAN_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Orbital phase (argument of latitude or mean anomaly) at EPOCH_UTC, degrees.
+  public var PHASE_DEG: Double { let o = _accessor.offset(VT.PHASE_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Orbit inclination about CENTER_NAIF_ID, degrees.
+  public var INCLINATION_DEG: Double { let o = _accessor.offset(VT.INCLINATION_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Orbit semi-major axis, km.
+  public var SEMI_MAJOR_AXIS_KM: Double { let o = _accessor.offset(VT.SEMI_MAJOR_AXIS_KM); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Orbit eccentricity (dimensionless).
+  public var ECCENTRICITY: Double { let o = _accessor.offset(VT.ECCENTRICITY); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Argument of pericenter, degrees.
+  public var ARG_OF_PERICENTER_DEG: Double { let o = _accessor.offset(VT.ARG_OF_PERICENTER_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  True when GEO_LONGITUDE_DEG carries an explicit geosynchronous slot longitude.
+  public var HAS_GEO_LONGITUDE: Bool { let o = _accessor.offset(VT.HAS_GEO_LONGITUDE); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Sub-satellite east longitude in degrees for GEO relays; meaningful only when HAS_GEO_LONGITUDE is true.
+  public var GEO_LONGITUDE_DEG: Double { let o = _accessor.offset(VT.GEO_LONGITUDE_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startACHRelayNodePhase(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 13) }
+  public static func add(NODE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NODE_ID, at: VT.NODE_ID) }
+  public static func add(GROUP_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: GROUP_ID, at: VT.GROUP_ID) }
+  public static func add(CENTER_NAIF_ID: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CENTER_NAIF_ID, def: 0, at: VT.CENTER_NAIF_ID) }
+  public static func add(PLANE_INDEX: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PLANE_INDEX, def: 0, at: VT.PLANE_INDEX) }
+  public static func add(SLOT_INDEX: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SLOT_INDEX, def: 0, at: VT.SLOT_INDEX) }
+  public static func add(RAAN_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RAAN_DEG, def: 0.0, at: VT.RAAN_DEG) }
+  public static func add(PHASE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PHASE_DEG, def: 0.0, at: VT.PHASE_DEG) }
+  public static func add(INCLINATION_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INCLINATION_DEG, def: 0.0, at: VT.INCLINATION_DEG) }
+  public static func add(SEMI_MAJOR_AXIS_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SEMI_MAJOR_AXIS_KM, def: 0.0, at: VT.SEMI_MAJOR_AXIS_KM) }
+  public static func add(ECCENTRICITY: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ECCENTRICITY, def: 0.0, at: VT.ECCENTRICITY) }
+  public static func add(ARG_OF_PERICENTER_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ARG_OF_PERICENTER_DEG, def: 0.0, at: VT.ARG_OF_PERICENTER_DEG) }
+  public static func add(HAS_GEO_LONGITUDE: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HAS_GEO_LONGITUDE, def: false,
+   at: VT.HAS_GEO_LONGITUDE) }
+  public static func add(GEO_LONGITUDE_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GEO_LONGITUDE_DEG, def: 0.0, at: VT.GEO_LONGITUDE_DEG) }
+  public static func endACHRelayNodePhase(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createACHRelayNodePhase(
+    _ fbb: inout FlatBufferBuilder,
+    NODE_IDOffset NODE_ID: Offset = Offset(),
+    GROUP_IDOffset GROUP_ID: Offset = Offset(),
+    CENTER_NAIF_ID: Int32 = 0,
+    PLANE_INDEX: UInt32 = 0,
+    SLOT_INDEX: UInt32 = 0,
+    RAAN_DEG: Double = 0.0,
+    PHASE_DEG: Double = 0.0,
+    INCLINATION_DEG: Double = 0.0,
+    SEMI_MAJOR_AXIS_KM: Double = 0.0,
+    ECCENTRICITY: Double = 0.0,
+    ARG_OF_PERICENTER_DEG: Double = 0.0,
+    HAS_GEO_LONGITUDE: Bool = false,
+    GEO_LONGITUDE_DEG: Double = 0.0
+  ) -> Offset {
+    let __start = ACHRelayNodePhase.startACHRelayNodePhase(&fbb)
+    ACHRelayNodePhase.add(NODE_ID: NODE_ID, &fbb)
+    ACHRelayNodePhase.add(GROUP_ID: GROUP_ID, &fbb)
+    ACHRelayNodePhase.add(CENTER_NAIF_ID: CENTER_NAIF_ID, &fbb)
+    ACHRelayNodePhase.add(PLANE_INDEX: PLANE_INDEX, &fbb)
+    ACHRelayNodePhase.add(SLOT_INDEX: SLOT_INDEX, &fbb)
+    ACHRelayNodePhase.add(RAAN_DEG: RAAN_DEG, &fbb)
+    ACHRelayNodePhase.add(PHASE_DEG: PHASE_DEG, &fbb)
+    ACHRelayNodePhase.add(INCLINATION_DEG: INCLINATION_DEG, &fbb)
+    ACHRelayNodePhase.add(SEMI_MAJOR_AXIS_KM: SEMI_MAJOR_AXIS_KM, &fbb)
+    ACHRelayNodePhase.add(ECCENTRICITY: ECCENTRICITY, &fbb)
+    ACHRelayNodePhase.add(ARG_OF_PERICENTER_DEG: ARG_OF_PERICENTER_DEG, &fbb)
+    ACHRelayNodePhase.add(HAS_GEO_LONGITUDE: HAS_GEO_LONGITUDE, &fbb)
+    ACHRelayNodePhase.add(GEO_LONGITUDE_DEG: GEO_LONGITUDE_DEG, &fbb)
+    return ACHRelayNodePhase.endACHRelayNodePhase(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.NODE_ID, fieldName: "NODE_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.GROUP_ID, fieldName: "GROUP_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.CENTER_NAIF_ID, fieldName: "CENTER_NAIF_ID", required: false, type: Int32.self)
+    try _v.visit(field: VT.PLANE_INDEX, fieldName: "PLANE_INDEX", required: false, type: UInt32.self)
+    try _v.visit(field: VT.SLOT_INDEX, fieldName: "SLOT_INDEX", required: false, type: UInt32.self)
+    try _v.visit(field: VT.RAAN_DEG, fieldName: "RAAN_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.PHASE_DEG, fieldName: "PHASE_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.INCLINATION_DEG, fieldName: "INCLINATION_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.SEMI_MAJOR_AXIS_KM, fieldName: "SEMI_MAJOR_AXIS_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.ECCENTRICITY, fieldName: "ECCENTRICITY", required: false, type: Double.self)
+    try _v.visit(field: VT.ARG_OF_PERICENTER_DEG, fieldName: "ARG_OF_PERICENTER_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.HAS_GEO_LONGITUDE, fieldName: "HAS_GEO_LONGITUDE", required: false, type: Bool.self)
+    try _v.visit(field: VT.GEO_LONGITUDE_DEG, fieldName: "GEO_LONGITUDE_DEG", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
+///  Typed geometric inter-satellite separation verification evidence for a
+///  multi-body relay design (e.g., rejecting coincident or colliding relays).
+public struct ACHSeparationEvidence: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$ACH" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: ACHSeparationEvidence.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let CHECKED: VOffset = 4
+    static let ACCEPTED: VOffset = 6
+    static let COLLIDING: VOffset = 8
+    static let MIN_SEPARATION_KM: VOffset = 10
+    static let MIN_SEPARATION_DEG: VOffset = 12
+    static let WORST_TIME_S: VOffset = 14
+    static let WORST_EPOCH_UTC: VOffset = 16
+    static let WORST_PAIR_A_ID: VOffset = 18
+    static let WORST_PAIR_B_ID: VOffset = 20
+    static let THRESHOLD_KM: VOffset = 22
+    static let THRESHOLD_DEG: VOffset = 24
+    static let REJECTION_REASON: VOffset = 26
+  }
+
+  ///  True when pairwise inter-satellite separation was evaluated.
+  public var CHECKED: Bool { let o = _accessor.offset(VT.CHECKED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  True when the evaluated design satisfied both separation thresholds.
+  public var ACCEPTED: Bool { let o = _accessor.offset(VT.ACCEPTED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  True when any satellite pair violated the minimum separation or coincided.
+  public var COLLIDING: Bool { let o = _accessor.offset(VT.COLLIDING); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Minimum 3D Euclidean pairwise separation attained over the study window, km.
+  public var MIN_SEPARATION_KM: Double { let o = _accessor.offset(VT.MIN_SEPARATION_KM); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Minimum central-body angular pairwise separation attained over the study window, degrees.
+  public var MIN_SEPARATION_DEG: Double { let o = _accessor.offset(VT.MIN_SEPARATION_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Elapsed study time in seconds at which the minimum separation occurred.
+  public var WORST_TIME_S: Double { let o = _accessor.offset(VT.WORST_TIME_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  ISO-8601 UTC epoch at which the minimum separation occurred.
+  public var WORST_EPOCH_UTC: String? { let o = _accessor.offset(VT.WORST_EPOCH_UTC); return o == 0 ? nil : _accessor.string(at: o) }
+  public var WORST_EPOCH_UTCSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.WORST_EPOCH_UTC) }
+  ///  Identifier of the first satellite in the worst-separation pair.
+  public var WORST_PAIR_A_ID: String? { let o = _accessor.offset(VT.WORST_PAIR_A_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var WORST_PAIR_A_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.WORST_PAIR_A_ID) }
+  ///  Identifier of the second satellite in the worst-separation pair.
+  public var WORST_PAIR_B_ID: String? { let o = _accessor.offset(VT.WORST_PAIR_B_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var WORST_PAIR_B_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.WORST_PAIR_B_ID) }
+  ///  Applied 3D separation threshold in km.
+  public var THRESHOLD_KM: Double { let o = _accessor.offset(VT.THRESHOLD_KM); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Applied angular separation threshold in degrees.
+  public var THRESHOLD_DEG: Double { let o = _accessor.offset(VT.THRESHOLD_DEG); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Human-readable refusal reason when ACCEPTED is false; empty when accepted.
+  public var REJECTION_REASON: String? { let o = _accessor.offset(VT.REJECTION_REASON); return o == 0 ? nil : _accessor.string(at: o) }
+  public var REJECTION_REASONSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.REJECTION_REASON) }
+  public static func startACHSeparationEvidence(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 12) }
+  public static func add(CHECKED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CHECKED, def: false,
+   at: VT.CHECKED) }
+  public static func add(ACCEPTED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ACCEPTED, def: false,
+   at: VT.ACCEPTED) }
+  public static func add(COLLIDING: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: COLLIDING, def: false,
+   at: VT.COLLIDING) }
+  public static func add(MIN_SEPARATION_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MIN_SEPARATION_KM, def: 0.0, at: VT.MIN_SEPARATION_KM) }
+  public static func add(MIN_SEPARATION_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MIN_SEPARATION_DEG, def: 0.0, at: VT.MIN_SEPARATION_DEG) }
+  public static func add(WORST_TIME_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WORST_TIME_S, def: 0.0, at: VT.WORST_TIME_S) }
+  public static func add(WORST_EPOCH_UTC: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WORST_EPOCH_UTC, at: VT.WORST_EPOCH_UTC) }
+  public static func add(WORST_PAIR_A_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WORST_PAIR_A_ID, at: VT.WORST_PAIR_A_ID) }
+  public static func add(WORST_PAIR_B_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WORST_PAIR_B_ID, at: VT.WORST_PAIR_B_ID) }
+  public static func add(THRESHOLD_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: THRESHOLD_KM, def: 0.0, at: VT.THRESHOLD_KM) }
+  public static func add(THRESHOLD_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: THRESHOLD_DEG, def: 0.0, at: VT.THRESHOLD_DEG) }
+  public static func add(REJECTION_REASON: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REJECTION_REASON, at: VT.REJECTION_REASON) }
+  public static func endACHSeparationEvidence(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createACHSeparationEvidence(
+    _ fbb: inout FlatBufferBuilder,
+    CHECKED: Bool = false,
+    ACCEPTED: Bool = false,
+    COLLIDING: Bool = false,
+    MIN_SEPARATION_KM: Double = 0.0,
+    MIN_SEPARATION_DEG: Double = 0.0,
+    WORST_TIME_S: Double = 0.0,
+    WORST_EPOCH_UTCOffset WORST_EPOCH_UTC: Offset = Offset(),
+    WORST_PAIR_A_IDOffset WORST_PAIR_A_ID: Offset = Offset(),
+    WORST_PAIR_B_IDOffset WORST_PAIR_B_ID: Offset = Offset(),
+    THRESHOLD_KM: Double = 0.0,
+    THRESHOLD_DEG: Double = 0.0,
+    REJECTION_REASONOffset REJECTION_REASON: Offset = Offset()
+  ) -> Offset {
+    let __start = ACHSeparationEvidence.startACHSeparationEvidence(&fbb)
+    ACHSeparationEvidence.add(CHECKED: CHECKED, &fbb)
+    ACHSeparationEvidence.add(ACCEPTED: ACCEPTED, &fbb)
+    ACHSeparationEvidence.add(COLLIDING: COLLIDING, &fbb)
+    ACHSeparationEvidence.add(MIN_SEPARATION_KM: MIN_SEPARATION_KM, &fbb)
+    ACHSeparationEvidence.add(MIN_SEPARATION_DEG: MIN_SEPARATION_DEG, &fbb)
+    ACHSeparationEvidence.add(WORST_TIME_S: WORST_TIME_S, &fbb)
+    ACHSeparationEvidence.add(WORST_EPOCH_UTC: WORST_EPOCH_UTC, &fbb)
+    ACHSeparationEvidence.add(WORST_PAIR_A_ID: WORST_PAIR_A_ID, &fbb)
+    ACHSeparationEvidence.add(WORST_PAIR_B_ID: WORST_PAIR_B_ID, &fbb)
+    ACHSeparationEvidence.add(THRESHOLD_KM: THRESHOLD_KM, &fbb)
+    ACHSeparationEvidence.add(THRESHOLD_DEG: THRESHOLD_DEG, &fbb)
+    ACHSeparationEvidence.add(REJECTION_REASON: REJECTION_REASON, &fbb)
+    return ACHSeparationEvidence.endACHSeparationEvidence(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.CHECKED, fieldName: "CHECKED", required: false, type: Bool.self)
+    try _v.visit(field: VT.ACCEPTED, fieldName: "ACCEPTED", required: false, type: Bool.self)
+    try _v.visit(field: VT.COLLIDING, fieldName: "COLLIDING", required: false, type: Bool.self)
+    try _v.visit(field: VT.MIN_SEPARATION_KM, fieldName: "MIN_SEPARATION_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.MIN_SEPARATION_DEG, fieldName: "MIN_SEPARATION_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.WORST_TIME_S, fieldName: "WORST_TIME_S", required: false, type: Double.self)
+    try _v.visit(field: VT.WORST_EPOCH_UTC, fieldName: "WORST_EPOCH_UTC", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.WORST_PAIR_A_ID, fieldName: "WORST_PAIR_A_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.WORST_PAIR_B_ID, fieldName: "WORST_PAIR_B_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.THRESHOLD_KM, fieldName: "THRESHOLD_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.THRESHOLD_DEG, fieldName: "THRESHOLD_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.REJECTION_REASON, fieldName: "REJECTION_REASON", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
+///  One chronologically ordered, Brent-refined active routed interval with
+///  explicit hop sequence and handover transition metadata.
+public struct ACHRoutedInterval: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$ACH" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: ACHRoutedInterval.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let SEGMENT_INDEX: VOffset = 4
+    static let START_S: VOffset = 6
+    static let END_S: VOffset = 8
+    static let DURATION_S: VOffset = 10
+    static let START_EPOCH_UTC: VOffset = 12
+    static let END_EPOCH_UTC: VOffset = 14
+    static let PATH_ID: VOffset = 16
+    static let HOP_NODE_IDS: VOffset = 18
+    static let HOP_LINK_IDS: VOffset = 20
+    static let MIN_MARGIN_DB: VOffset = 22
+    static let MAX_LATENCY_S: VOffset = 24
+    static let AVAILABLE_PATH_COUNT: VOffset = 26
+    static let HANDOVER_FROM_PATH_ID: VOffset = 28
+    static let MAKE_BEFORE_BREAK: VOffset = 30
+  }
+
+  ///  Zero-based sequential segment index in the routed handover schedule.
+  public var SEGMENT_INDEX: UInt32 { let o = _accessor.offset(VT.SEGMENT_INDEX); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  Interval start in elapsed seconds from RELAY_CONFIG.EPOCH_UTC.
+  public var START_S: Double { let o = _accessor.offset(VT.START_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Interval end in elapsed seconds from RELAY_CONFIG.EPOCH_UTC.
+  public var END_S: Double { let o = _accessor.offset(VT.END_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Interval duration in seconds (END_S - START_S).
+  public var DURATION_S: Double { let o = _accessor.offset(VT.DURATION_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Interval start as an ISO-8601 UTC timestamp.
+  public var START_EPOCH_UTC: String? { let o = _accessor.offset(VT.START_EPOCH_UTC); return o == 0 ? nil : _accessor.string(at: o) }
+  public var START_EPOCH_UTCSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.START_EPOCH_UTC) }
+  ///  Interval end as an ISO-8601 UTC timestamp.
+  public var END_EPOCH_UTC: String? { let o = _accessor.offset(VT.END_EPOCH_UTC); return o == 0 ? nil : _accessor.string(at: o) }
+  public var END_EPOCH_UTCSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.END_EPOCH_UTC) }
+  ///  Active end-to-end route identifier (matching ACHPathResult.PATH_ID).
+  public var PATH_ID: String? { let o = _accessor.offset(VT.PATH_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PATH_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PATH_ID) }
+  ///  Ordered endpoint and relay node IDs along this active route.
+  public var HOP_NODE_IDS: FlatbufferVector<String?> { return _accessor.vector(at: VT.HOP_NODE_IDS, byteSize: 4) }
+  ///  Ordered directed-link analysis IDs along this active route.
+  public var HOP_LINK_IDS: FlatbufferVector<String?> { return _accessor.vector(at: VT.HOP_LINK_IDS, byteSize: 4) }
+  ///  Bottleneck link margin across all hops during this routed interval, dB.
+  public var MIN_MARGIN_DB: Double { let o = _accessor.offset(VT.MIN_MARGIN_DB); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Maximum end-to-end propagation/routing latency during this interval, seconds.
+  public var MAX_LATENCY_S: Double { let o = _accessor.offset(VT.MAX_LATENCY_S); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Number of simultaneously valid end-to-end paths during this interval.
+  public var AVAILABLE_PATH_COUNT: UInt16 { let o = _accessor.offset(VT.AVAILABLE_PATH_COUNT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt16.self, at: o) }
+  ///  PATH_ID of the immediately preceding routed segment; empty on segment 0.
+  public var HANDOVER_FROM_PATH_ID: String? { let o = _accessor.offset(VT.HANDOVER_FROM_PATH_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var HANDOVER_FROM_PATH_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.HANDOVER_FROM_PATH_ID) }
+  ///  True when the transition from HANDOVER_FROM_PATH_ID was make-before-break.
+  public var MAKE_BEFORE_BREAK: Bool { let o = _accessor.offset(VT.MAKE_BEFORE_BREAK); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startACHRoutedInterval(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 14) }
+  public static func add(SEGMENT_INDEX: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SEGMENT_INDEX, def: 0, at: VT.SEGMENT_INDEX) }
+  public static func add(START_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: START_S, def: 0.0, at: VT.START_S) }
+  public static func add(END_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: END_S, def: 0.0, at: VT.END_S) }
+  public static func add(DURATION_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DURATION_S, def: 0.0, at: VT.DURATION_S) }
+  public static func add(START_EPOCH_UTC: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: START_EPOCH_UTC, at: VT.START_EPOCH_UTC) }
+  public static func add(END_EPOCH_UTC: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: END_EPOCH_UTC, at: VT.END_EPOCH_UTC) }
+  public static func add(PATH_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PATH_ID, at: VT.PATH_ID) }
+  public static func addVectorOf(HOP_NODE_IDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: HOP_NODE_IDS, at: VT.HOP_NODE_IDS) }
+  public static func addVectorOf(HOP_LINK_IDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: HOP_LINK_IDS, at: VT.HOP_LINK_IDS) }
+  public static func add(MIN_MARGIN_DB: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MIN_MARGIN_DB, def: 0.0, at: VT.MIN_MARGIN_DB) }
+  public static func add(MAX_LATENCY_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_LATENCY_S, def: 0.0, at: VT.MAX_LATENCY_S) }
+  public static func add(AVAILABLE_PATH_COUNT: UInt16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AVAILABLE_PATH_COUNT, def: 0, at: VT.AVAILABLE_PATH_COUNT) }
+  public static func add(HANDOVER_FROM_PATH_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: HANDOVER_FROM_PATH_ID, at: VT.HANDOVER_FROM_PATH_ID) }
+  public static func add(MAKE_BEFORE_BREAK: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAKE_BEFORE_BREAK, def: false,
+   at: VT.MAKE_BEFORE_BREAK) }
+  public static func endACHRoutedInterval(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createACHRoutedInterval(
+    _ fbb: inout FlatBufferBuilder,
+    SEGMENT_INDEX: UInt32 = 0,
+    START_S: Double = 0.0,
+    END_S: Double = 0.0,
+    DURATION_S: Double = 0.0,
+    START_EPOCH_UTCOffset START_EPOCH_UTC: Offset = Offset(),
+    END_EPOCH_UTCOffset END_EPOCH_UTC: Offset = Offset(),
+    PATH_IDOffset PATH_ID: Offset = Offset(),
+    HOP_NODE_IDSVectorOffset HOP_NODE_IDS: Offset = Offset(),
+    HOP_LINK_IDSVectorOffset HOP_LINK_IDS: Offset = Offset(),
+    MIN_MARGIN_DB: Double = 0.0,
+    MAX_LATENCY_S: Double = 0.0,
+    AVAILABLE_PATH_COUNT: UInt16 = 0,
+    HANDOVER_FROM_PATH_IDOffset HANDOVER_FROM_PATH_ID: Offset = Offset(),
+    MAKE_BEFORE_BREAK: Bool = false
+  ) -> Offset {
+    let __start = ACHRoutedInterval.startACHRoutedInterval(&fbb)
+    ACHRoutedInterval.add(SEGMENT_INDEX: SEGMENT_INDEX, &fbb)
+    ACHRoutedInterval.add(START_S: START_S, &fbb)
+    ACHRoutedInterval.add(END_S: END_S, &fbb)
+    ACHRoutedInterval.add(DURATION_S: DURATION_S, &fbb)
+    ACHRoutedInterval.add(START_EPOCH_UTC: START_EPOCH_UTC, &fbb)
+    ACHRoutedInterval.add(END_EPOCH_UTC: END_EPOCH_UTC, &fbb)
+    ACHRoutedInterval.add(PATH_ID: PATH_ID, &fbb)
+    ACHRoutedInterval.addVectorOf(HOP_NODE_IDS: HOP_NODE_IDS, &fbb)
+    ACHRoutedInterval.addVectorOf(HOP_LINK_IDS: HOP_LINK_IDS, &fbb)
+    ACHRoutedInterval.add(MIN_MARGIN_DB: MIN_MARGIN_DB, &fbb)
+    ACHRoutedInterval.add(MAX_LATENCY_S: MAX_LATENCY_S, &fbb)
+    ACHRoutedInterval.add(AVAILABLE_PATH_COUNT: AVAILABLE_PATH_COUNT, &fbb)
+    ACHRoutedInterval.add(HANDOVER_FROM_PATH_ID: HANDOVER_FROM_PATH_ID, &fbb)
+    ACHRoutedInterval.add(MAKE_BEFORE_BREAK: MAKE_BEFORE_BREAK, &fbb)
+    return ACHRoutedInterval.endACHRoutedInterval(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.SEGMENT_INDEX, fieldName: "SEGMENT_INDEX", required: false, type: UInt32.self)
+    try _v.visit(field: VT.START_S, fieldName: "START_S", required: false, type: Double.self)
+    try _v.visit(field: VT.END_S, fieldName: "END_S", required: false, type: Double.self)
+    try _v.visit(field: VT.DURATION_S, fieldName: "DURATION_S", required: false, type: Double.self)
+    try _v.visit(field: VT.START_EPOCH_UTC, fieldName: "START_EPOCH_UTC", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.END_EPOCH_UTC, fieldName: "END_EPOCH_UTC", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PATH_ID, fieldName: "PATH_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.HOP_NODE_IDS, fieldName: "HOP_NODE_IDS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.HOP_LINK_IDS, fieldName: "HOP_LINK_IDS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.MIN_MARGIN_DB, fieldName: "MIN_MARGIN_DB", required: false, type: Double.self)
+    try _v.visit(field: VT.MAX_LATENCY_S, fieldName: "MAX_LATENCY_S", required: false, type: Double.self)
+    try _v.visit(field: VT.AVAILABLE_PATH_COUNT, fieldName: "AVAILABLE_PATH_COUNT", required: false, type: UInt16.self)
+    try _v.visit(field: VT.HANDOVER_FROM_PATH_ID, fieldName: "HANDOVER_FROM_PATH_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.MAKE_BEFORE_BREAK, fieldName: "MAKE_BEFORE_BREAK", required: false, type: Bool.self)
+    _v.finish()
+  }
+}
+
 ///  Access Chain Analysis request or result.
 public struct ACH: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -415,6 +987,11 @@ public struct ACH: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let UNION_WINDOWS: VOffset = 50
     static let LOST_WINDOWS: VOffset = 52
     static let RANKED_SAMPLES: VOffset = 54
+    static let RELAY_CONFIG: VOffset = 56
+    static let INPUT_REFERENCES: VOffset = 58
+    static let RELAY_PHASES: VOffset = 60
+    static let SEPARATION_EVIDENCE: VOffset = 62
+    static let ROUTED_INTERVALS: VOffset = 64
   }
 
   public var ANALYSIS_ID: String? { let o = _accessor.offset(VT.ANALYSIS_ID); return o == 0 ? nil : _accessor.string(at: o) }
@@ -448,7 +1025,21 @@ public struct ACH: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var UNION_WINDOWS: FlatbufferVector<ACHWindow> { return _accessor.vector(at: VT.UNION_WINDOWS, byteSize: 4) }
   public var LOST_WINDOWS: FlatbufferVector<ACHWindow> { return _accessor.vector(at: VT.LOST_WINDOWS, byteSize: 4) }
   public var RANKED_SAMPLES: FlatbufferVector<ACHRankedSample> { return _accessor.vector(at: VT.RANKED_SAMPLES, byteSize: 4) }
-  public static func startACH(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 26) }
+  ///  Optional typed configuration for multi-body optical/RF relay evaluation.
+  ///  Absent (`null`) on single-body or legacy `$ACH` records.
+  public var RELAY_CONFIG: ACHRelayConfig? { let o = _accessor.offset(VT.RELAY_CONFIG); return o == 0 ? nil : ACHRelayConfig(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  Typed immutable references to participating `$SIT`, `$EGP`, `$OMM`, `$OEM`,
+  ///  `$PPE`, `$CDS`, `$ACW`, `$SNR`, and `$PCE` records.
+  public var INPUT_REFERENCES: FlatbufferVector<ACHRecordRef> { return _accessor.vector(at: VT.INPUT_REFERENCES, byteSize: 4) }
+  ///  Typed orbital plane, phasing, and attraction-center definitions for every
+  ///  relay satellite node evaluated in the multi-body design.
+  public var RELAY_PHASES: FlatbufferVector<ACHRelayNodePhase> { return _accessor.vector(at: VT.RELAY_PHASES, byteSize: 4) }
+  ///  Optional geometric pairwise separation verification evidence for the relay design.
+  public var SEPARATION_EVIDENCE: ACHSeparationEvidence? { let o = _accessor.offset(VT.SEPARATION_EVIDENCE); return o == 0 ? nil : ACHSeparationEvidence(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  Chronologically ordered active routed handover intervals (exact routed times,
+  ///  hop sequences, bottleneck margins, latencies, and make-before-break flags).
+  public var ROUTED_INTERVALS: FlatbufferVector<ACHRoutedInterval> { return _accessor.vector(at: VT.ROUTED_INTERVALS, byteSize: 4) }
+  public static func startACH(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 31) }
   public static func add(ANALYSIS_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ANALYSIS_ID, at: VT.ANALYSIS_ID) }
   public static func add(ENVELOPE_KIND: achEnvelopeKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ENVELOPE_KIND.rawValue, def: 1, at: VT.ENVELOPE_KIND) }
   public static func add(RESULT_STATE: achResultState, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RESULT_STATE.rawValue, def: 0, at: VT.RESULT_STATE) }
@@ -475,6 +1066,11 @@ public struct ACH: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(UNION_WINDOWS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: UNION_WINDOWS, at: VT.UNION_WINDOWS) }
   public static func addVectorOf(LOST_WINDOWS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LOST_WINDOWS, at: VT.LOST_WINDOWS) }
   public static func addVectorOf(RANKED_SAMPLES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RANKED_SAMPLES, at: VT.RANKED_SAMPLES) }
+  public static func add(RELAY_CONFIG: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RELAY_CONFIG, at: VT.RELAY_CONFIG) }
+  public static func addVectorOf(INPUT_REFERENCES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INPUT_REFERENCES, at: VT.INPUT_REFERENCES) }
+  public static func addVectorOf(RELAY_PHASES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RELAY_PHASES, at: VT.RELAY_PHASES) }
+  public static func add(SEPARATION_EVIDENCE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SEPARATION_EVIDENCE, at: VT.SEPARATION_EVIDENCE) }
+  public static func addVectorOf(ROUTED_INTERVALS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ROUTED_INTERVALS, at: VT.ROUTED_INTERVALS) }
   public static func endACH(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createACH(
     _ fbb: inout FlatBufferBuilder,
@@ -503,7 +1099,12 @@ public struct ACH: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     PATH_RESULTSVectorOffset PATH_RESULTS: Offset = Offset(),
     UNION_WINDOWSVectorOffset UNION_WINDOWS: Offset = Offset(),
     LOST_WINDOWSVectorOffset LOST_WINDOWS: Offset = Offset(),
-    RANKED_SAMPLESVectorOffset RANKED_SAMPLES: Offset = Offset()
+    RANKED_SAMPLESVectorOffset RANKED_SAMPLES: Offset = Offset(),
+    RELAY_CONFIGOffset RELAY_CONFIG: Offset = Offset(),
+    INPUT_REFERENCESVectorOffset INPUT_REFERENCES: Offset = Offset(),
+    RELAY_PHASESVectorOffset RELAY_PHASES: Offset = Offset(),
+    SEPARATION_EVIDENCEOffset SEPARATION_EVIDENCE: Offset = Offset(),
+    ROUTED_INTERVALSVectorOffset ROUTED_INTERVALS: Offset = Offset()
   ) -> Offset {
     let __start = ACH.startACH(&fbb)
     ACH.add(ANALYSIS_ID: ANALYSIS_ID, &fbb)
@@ -532,6 +1133,11 @@ public struct ACH: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     ACH.addVectorOf(UNION_WINDOWS: UNION_WINDOWS, &fbb)
     ACH.addVectorOf(LOST_WINDOWS: LOST_WINDOWS, &fbb)
     ACH.addVectorOf(RANKED_SAMPLES: RANKED_SAMPLES, &fbb)
+    ACH.add(RELAY_CONFIG: RELAY_CONFIG, &fbb)
+    ACH.addVectorOf(INPUT_REFERENCES: INPUT_REFERENCES, &fbb)
+    ACH.addVectorOf(RELAY_PHASES: RELAY_PHASES, &fbb)
+    ACH.add(SEPARATION_EVIDENCE: SEPARATION_EVIDENCE, &fbb)
+    ACH.addVectorOf(ROUTED_INTERVALS: ROUTED_INTERVALS, &fbb)
     return ACH.endACH(&fbb, start: __start)
   }
 
@@ -563,6 +1169,11 @@ public struct ACH: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.UNION_WINDOWS, fieldName: "UNION_WINDOWS", required: false, type: ForwardOffset<Vector<ForwardOffset<ACHWindow>, ACHWindow>>.self)
     try _v.visit(field: VT.LOST_WINDOWS, fieldName: "LOST_WINDOWS", required: false, type: ForwardOffset<Vector<ForwardOffset<ACHWindow>, ACHWindow>>.self)
     try _v.visit(field: VT.RANKED_SAMPLES, fieldName: "RANKED_SAMPLES", required: false, type: ForwardOffset<Vector<ForwardOffset<ACHRankedSample>, ACHRankedSample>>.self)
+    try _v.visit(field: VT.RELAY_CONFIG, fieldName: "RELAY_CONFIG", required: false, type: ForwardOffset<ACHRelayConfig>.self)
+    try _v.visit(field: VT.INPUT_REFERENCES, fieldName: "INPUT_REFERENCES", required: false, type: ForwardOffset<Vector<ForwardOffset<ACHRecordRef>, ACHRecordRef>>.self)
+    try _v.visit(field: VT.RELAY_PHASES, fieldName: "RELAY_PHASES", required: false, type: ForwardOffset<Vector<ForwardOffset<ACHRelayNodePhase>, ACHRelayNodePhase>>.self)
+    try _v.visit(field: VT.SEPARATION_EVIDENCE, fieldName: "SEPARATION_EVIDENCE", required: false, type: ForwardOffset<ACHSeparationEvidence>.self)
+    try _v.visit(field: VT.ROUTED_INTERVALS, fieldName: "ROUTED_INTERVALS", required: false, type: ForwardOffset<Vector<ForwardOffset<ACHRoutedInterval>, ACHRoutedInterval>>.self)
     _v.finish()
   }
 }
