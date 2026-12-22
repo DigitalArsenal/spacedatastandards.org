@@ -2681,6 +2681,26 @@
       "type" : "string",
       "enum": ["UNSPECIFIED", "SITE_STATE", "SENSOR_CONFIG", "MANEUVER_PLAN", "RIC_BOX", "ENTITY_GROUP", "CARD_INPUT", "DISPLAY_STYLE"]
     },
+    "oxcMechanism" : {
+      "type" : "string",
+      "enum": ["OTHER", "PASSIVE", "DENSITY_ERROR", "DENSITY_RAMP", "DRAG_AREA_RAMP", "IMPULSIVE", "SUSTAINED_THRUST"]
+    },
+    "oxcCauseClass" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "CONTROL", "ENVIRONMENT", "VEHICLE_PROPERTY", "MANEUVER_EFFECT"]
+    },
+    "oxcOutcome" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "RESOLVED_WITHIN_MODEL_SET", "AMBIGUOUS", "NO_SUPPORTED_HYPOTHESIS"]
+    },
+    "oxcRunStatus" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "NEEDS_START_SET", "NEEDS_PROPAGATION", "COMPARED"]
+    },
+    "oxcAxis" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "RADIAL", "IN_TRACK", "CROSS_TRACK"]
+    },
     "papArrayGeometry" : {
       "type" : "string",
       "enum": ["UNSPECIFIED", "LINEAR", "RECTANGULAR", "TRIANGULAR", "CIRCULAR", "CONFORMAL", "ARBITRARY"]
@@ -3987,7 +4007,7 @@
     },
     "RecordTypeExtended" : {
       "type" : "string",
-      "enum": ["NONE", "ABA", "CVR", "PVN", "SBD", "APR", "ASG", "DAV", "DCL", "ERM", "FIL", "LFV", "MDE", "MPL", "NEV", "NHS", "OIL", "PNV", "PPS", "RND", "SBC", "SCR", "SRG", "TBP", "WHA", "XMT", "EXO", "GLX", "FCK", "FMB", "FSG", "PIN", "SDI", "SFE", "SRO", "SRT", "GNM", "CME", "SWA", "SWS", "SSY", "MOR", "DRB", "COA", "SLO", "UST", "THP", "TMX", "DCO", "RBF", "RDE", "AIS", "AGP", "CDS", "CHT", "FLW", "PRS", "SRM", "BFT", "SSF", "ADF", "ACH", "ACU", "DCK", "GNC", "GSD", "IHE", "MSC", "MVW", "THM", "FBL", "SCA", "CMP", "STD", "WXA", "MLS", "XRC", "DSR", "SSG", "WSH", "CAR", "SPC", "SUE", "MSR", "PLN", "MLC", "CTE", "SPE", "SSR", "TLN", "CSA", "ADJ", "DVA", "OPS", "ORD", "WRS", "OGR"]
+      "enum": ["NONE", "ABA", "CVR", "PVN", "SBD", "APR", "ASG", "DAV", "DCL", "ERM", "FIL", "LFV", "MDE", "MPL", "NEV", "NHS", "OIL", "PNV", "PPS", "RND", "SBC", "SCR", "SRG", "TBP", "WHA", "XMT", "EXO", "GLX", "FCK", "FMB", "FSG", "PIN", "SDI", "SFE", "SRO", "SRT", "GNM", "CME", "SWA", "SWS", "SSY", "MOR", "DRB", "COA", "SLO", "UST", "THP", "TMX", "DCO", "RBF", "RDE", "AIS", "AGP", "CDS", "CHT", "FLW", "PRS", "SRM", "BFT", "SSF", "ADF", "ACH", "ACU", "DCK", "GNC", "GSD", "IHE", "MSC", "MVW", "THM", "FBL", "SCA", "CMP", "STD", "WXA", "MLS", "XRC", "DSR", "SSG", "WSH", "CAR", "SPC", "SUE", "MSR", "PLN", "MLC", "CTE", "SPE", "SSR", "TLN", "CSA", "ADJ", "DVA", "OPS", "ORD", "WRS", "OGR", "OXC"]
     },
     "ABA" : {
       "type" : "object",
@@ -58233,6 +58253,408 @@
         "PASS_DURATION" : {
                 "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
                 "description" : "Duration of the observation pass in seconds"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "OXCParameters" : {
+      "type" : "object",
+      "description" : "The parameters of one candidate. Only those of its mechanism are set.",
+      "properties" : {
+        "DENSITY_MULTIPLIER" : {
+                "type" : "number",
+                "description" : "Factor on the atmospheric density, dimensionless."
+              },
+        "AREA_MULTIPLIER" : {
+                "type" : "number",
+                "description" : "Factor on the effective drag area, dimensionless."
+              },
+        "CHANGE_TIME" : {
+                "type" : "string",
+                "description" : "End of the ramp from factor 1 at the first observation; the factor holds\nafter it."
+              },
+        "THRUST_AXIS" : {
+                "$ref" : "#/definitions/oxcAxis",
+                "description" : "Direction of DELTA_V_M_S or ACCELERATION_M_S2."
+              },
+        "DELTA_V_M_S" : {
+                "type" : "number",
+                "description" : "Signed velocity change, m/s."
+              },
+        "EVENT_TIME" : {
+                "type" : "string",
+                "description" : "Time of the velocity change."
+              },
+        "ACCELERATION_M_S2" : {
+                "type" : "number",
+                "description" : "Signed acceleration, m/s**2."
+              },
+        "THRUST_START" : {
+                "type" : "string",
+                "description" : "Start and end of the thrust window."
+              },
+        "THRUST_STOP" : {
+                "type" : "string"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "OXCArcScore" : {
+      "type" : "object",
+      "description" : "One prediction scored against one arc.",
+      "properties" : {
+        "EPOCH_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "VALUE_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Scalar values scored, six per epoch."
+              },
+        "CHI2" : {
+                "type" : "number",
+                "description" : "Chi-square of the residuals under the arc's covariance."
+              },
+        "UPPER_TAIL" : {
+                "type" : "number",
+                "description" : "Probability of a chi-square at least this large when the prediction is\nright, with VALUE_COUNT degrees of freedom."
+              },
+        "RMS_POSITION_KM" : {
+                "type" : "number",
+                "description" : "Root mean square over the arc's x, y, z residuals, km."
+              },
+        "RMS_VELOCITY_KM_S" : {
+                "type" : "number",
+                "description" : "Root mean square over the arc's x, y, z rate residuals, km/s."
+              },
+        "PREDICTION_SHA256" : {
+                "type" : "string",
+                "description" : "Lowercase hex SHA-256 of the predicted states as little-endian doubles,\nsix per epoch in time order."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "OXCExplanationScore" : {
+      "type" : "object",
+      "description" : "One explanation, at its best candidate on the fit arc.",
+      "properties" : {
+        "EXPLANATION_ID" : {
+                "type" : "string",
+                "description" : "Name used in the rankings, unique in the record, e.g. \"impulsive\"."
+              },
+        "MECHANISM" : {
+                "$ref" : "#/definitions/oxcMechanism"
+              },
+        "CAUSE_CLASS" : {
+                "$ref" : "#/definitions/oxcCauseClass"
+              },
+        "PARAMETER_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Quantities varied to fit it."
+              },
+        "BIC" : {
+                "type" : "number",
+                "description" : "Chi-square of the fit arc plus PARAMETER_COUNT times ln(VALUE_COUNT)."
+              },
+        "CANDIDATE_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Candidates tried, and those the propagator refused."
+              },
+        "REFUSED_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "CANDIDATE_INDEX" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "The chosen candidate's place in the explanation's own list, from 0."
+              },
+        "PARAMETERS" : {
+                "$ref" : "#/definitions/OXCParameters"
+              },
+        "FIT" : {
+                "$ref" : "#/definitions/OXCArcScore"
+              },
+        "HOLDOUT" : {
+                "$ref" : "#/definitions/OXCArcScore",
+                "description" : "Scored after the ranking was fixed; it never changes it."
+              },
+        "NON_CLAIMS" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "What this explanation does not show, in plain words."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "OXCCandidate" : {
+      "type" : "object",
+      "description" : "One candidate of one explanation, in the order it was sent to be flown.",
+      "properties" : {
+        "CANDIDATE_ID" : {
+                "type" : "string"
+              },
+        "EXPLANATION_ID" : {
+                "type" : "string"
+              },
+        "PARAMETERS" : {
+                "$ref" : "#/definitions/OXCParameters"
+              },
+        "FIT_CHI2" : {
+                "type" : "number",
+                "description" : "Chi-square on the fit arc; NaN until flown."
+              },
+        "REFUSAL" : {
+                "type" : "string",
+                "description" : "Why the propagator refused it; empty otherwise."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "OXCComparison" : {
+      "type" : "object",
+      "description" : "The comparison of a set of explanations.",
+      "properties" : {
+        "RUN_STATUS" : {
+                "$ref" : "#/definitions/oxcRunStatus"
+              },
+        "OUTCOME" : {
+                "$ref" : "#/definitions/oxcOutcome"
+              },
+        "SELECTED_ID" : {
+                "type" : "string",
+                "description" : "EXPLANATION_ID of the resolved explanation; empty for any other outcome."
+              },
+        "FIT_MARGIN_BIC" : {
+                "type" : "number",
+                "description" : "BIC of the second best explanation less that of the best."
+              },
+        "MIN_BIC_MARGIN" : {
+                "type" : "number",
+                "description" : "Smallest margin that resolves an explanation."
+              },
+        "MINIMUM_FIT_TAIL" : {
+                "type" : "number",
+                "description" : "Smallest upper tail of the fit arc that counts as a fit."
+              },
+        "MODEL_SIGMA_POSITION_KM" : {
+                "type" : "number",
+                "description" : "1-sigma error of the predictions themselves, added in quadrature to\nevery observation's covariance: each position axis (km) and each\nvelocity axis (km/s)."
+              },
+        "MODEL_SIGMA_VELOCITY_KM_S" : {
+                "type" : "number"
+              },
+        "NORAD_CAT_ID" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "OBJECT_ID" : {
+                "type" : "string"
+              },
+        "OBJECT_NAME" : {
+                "type" : "string"
+              },
+        "DECISION_TIME" : {
+                "type" : "string",
+                "description" : "The cutoff: observations up to it are fitted, later ones are held out."
+              },
+        "FIT_START" : {
+                "type" : "string"
+              },
+        "FIT_STOP" : {
+                "type" : "string"
+              },
+        "HOLDOUT_START" : {
+                "type" : "string"
+              },
+        "HOLDOUT_STOP" : {
+                "type" : "string"
+              },
+        "REFERENCE_FRAME" : {
+                "$ref" : "#/definitions/RFM",
+                "description" : "Frame of the states scored."
+              },
+        "BASE_EPOCH" : {
+                "type" : "string",
+                "description" : "Epoch of the orbit record every candidate starts from; empty when the\npredictions were supplied."
+              },
+        "FIT_RANKING" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "EXPLANATION_IDs, best first, by BIC on the fit arc."
+              },
+        "HOLDOUT_RANKING" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "EXPLANATION_IDs, best first, by chi-square on the holdout."
+              },
+        "SCORES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/OXCExplanationScore"},
+                "description" : "In the order the explanations were given."
+              },
+        "CANDIDATES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/OXCCandidate"}
+              },
+        "INPUTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/XRCArtifact"},
+                "description" : "The records read, each by the SHA-256 and CID of its bytes."
+              },
+        "NON_CLAIMS" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "What the comparison as a whole does not show, in plain words."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "OXCArcCovariance" : {
+      "type" : "object",
+      "description" : "Covariance of whole arcs, for observations whose errors are correlated\nbetween epochs. Each is the lower triangle, row by row, of a square matrix\nwith six rows per epoch (x, y, z, km; x, y, z rates, km/s) in time order.\nThe two arcs are independent of each other.",
+      "properties" : {
+        "FIT_LTM" : {
+                "type" : "array", "items" : {"type" : "number"}
+              },
+        "HOLDOUT_LTM" : {
+                "type" : "array", "items" : {"type" : "number"}
+              }
+      },
+      "additionalProperties" : false
+    },
+    "OXCDraw" : {
+      "type" : "object",
+      "description" : "One predictive draw: a prediction of the observed vector and its covariance.",
+      "properties" : {
+        "WEIGHT" : {
+                "type" : "number",
+                "description" : "Relative weight, above zero; the weights need not sum to 1."
+              },
+        "PREDICTION" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "One value per sample."
+              },
+        "COVARIANCE_LTM" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Lower triangle, row by row, of the draw's covariance."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "OXCDrawRequest" : {
+      "type" : "object",
+      "description" : "A weighted set of draws to score against one observed vector.",
+      "properties" : {
+        "ARC_ID" : {
+                "type" : "string"
+              },
+        "SAMPLE_IDS" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "Unique name of each observed value."
+              },
+        "OBSERVED" : {
+                "type" : "array", "items" : {"type" : "number"}
+              },
+        "PERIODS" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Period of each value that wraps, such as 360 for degrees; 0 for a value\nthat does not. Empty when none does."
+              },
+        "DRAWS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/OXCDraw"}
+              }
+      },
+      "additionalProperties" : false
+    },
+    "OXCDrawTerm" : {
+      "type" : "object",
+      "description" : "The score of one draw.",
+      "properties" : {
+        "WEIGHT" : {
+                "type" : "number",
+                "description" : "Weight before the observation; the weights sum to 1."
+              },
+        "POSTERIOR_CONTRIBUTION" : {
+                "type" : "number",
+                "description" : "Share of the mixture's likelihood after the observation; they sum to 1."
+              },
+        "MAHALANOBIS_SQ" : {
+                "type" : "number"
+              },
+        "LOG_DETERMINANT" : {
+                "type" : "number"
+              },
+        "LOG_LIKELIHOOD" : {
+                "type" : "number"
+              },
+        "RESIDUALS" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Observed less predicted, wrapped to half a period either way."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "OXCDrawScore" : {
+      "type" : "object",
+      "description" : "A scored set of draws.",
+      "properties" : {
+        "ARC_ID" : {
+                "type" : "string"
+              },
+        "LOG_SCORE" : {
+                "type" : "number",
+                "description" : "Natural log of the normalized weighted Gaussian mixture density."
+              },
+        "PRIOR_EFFECTIVE_SAMPLE_SIZE" : {
+                "type" : "number",
+                "description" : "Effective number of draws, before and after the observation."
+              },
+        "POSTERIOR_EFFECTIVE_SAMPLE_SIZE" : {
+                "type" : "number"
+              },
+        "SAMPLE_IDS" : {
+                "type" : "array", "items" : {"type" : "string"}
+              },
+        "PERIODS" : {
+                "type" : "array", "items" : {"type" : "number"}
+              },
+        "TERMS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/OXCDrawTerm"}
+              }
+      },
+      "additionalProperties" : false
+    },
+    "OXCDrawMargin" : {
+      "type" : "object",
+      "description" : "The difference between two scores of the same observations on the same\ndraws, and its Monte Carlo standard error. It says nothing about a\nthreshold.",
+      "properties" : {
+        "ARC_ID" : {
+                "type" : "string"
+              },
+        "LOG_SCORE_MARGIN" : {
+                "type" : "number",
+                "description" : "LOG_SCORE of the first less that of the second."
+              },
+        "STANDARD_ERROR" : {
+                "type" : "number"
+              },
+        "DRAW_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              }
+      },
+      "additionalProperties" : false
+    },
+    "OXC" : {
+      "type" : "object",
+      "description" : "Orbit Explanation Comparison",
+      "properties" : {
+        "COMPARISON_ID" : {
+                "type" : "string",
+                "description" : "Identifier the producer gives the record; empty when it gives none."
+              },
+        "ARC_COVARIANCE" : {
+                "$ref" : "#/definitions/OXCArcCovariance"
+              },
+        "COMPARISON" : {
+                "$ref" : "#/definitions/OXCComparison"
+              },
+        "DRAW_REQUEST" : {
+                "$ref" : "#/definitions/OXCDrawRequest"
+              },
+        "DRAW_SCORE" : {
+                "$ref" : "#/definitions/OXCDrawScore"
+              },
+        "DRAW_MARGIN" : {
+                "$ref" : "#/definitions/OXCDrawMargin"
               }
       },
       "additionalProperties" : false

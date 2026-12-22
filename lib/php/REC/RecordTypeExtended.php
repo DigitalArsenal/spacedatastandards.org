@@ -109,6 +109,7 @@ class RecordTypeExtended
     const ORD = 349;
     const WRS = 350;
     const OGR = 351;
+    const OXC = 352;
 
     private static $names = array(
         RecordTypeExtended::NONE=>"NONE",
@@ -208,6 +209,7 @@ class RecordTypeExtended
         RecordTypeExtended::ORD=>"ORD",
         RecordTypeExtended::WRS=>"WRS",
         RecordTypeExtended::OGR=>"OGR",
+        RecordTypeExtended::OXC=>"OXC",
     );
 
     public static function Name($e)

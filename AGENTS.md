@@ -747,3 +747,11 @@ Strictly append-only additive extensions on `$OCM` (`2.1.13 -> 2.1.14`) and `$MN
 - **`$MNV` (`0.0.4 -> 0.0.5`, `#1339`):**
   - **`MNV`:** Appends Gates' four 1-sigma burn execution error terms (JPL Technical Report 32-504, 1963): `EXECUTION_SIGMA_MAGNITUDE_FIXED: double = nan` (`s_mf`, km/s), `EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: double = nan` (`k_m`, dimensionless fraction of `|delta-V|`), `EXECUTION_SIGMA_POINTING_FIXED: double = nan` (`s_pf`, km/s per axis orthogonal to `delta-V`), and `EXECUTION_SIGMA_POINTING_PROPORTIONAL: double = nan` (`k_p`, dimensionless / rad).
 E2E: `scripts/e2e/ocm-sar-mnv-gates.mjs`.
+
+### Orbit Explanation Comparison `$OXC` (package 1.376.0, `#151`, stack `#3600`)
+
+New wide standard **`$OXC`** (wide ordinal 352): which physical explanation of an orbit change predicts the object's later orbit. Zero changes to existing ordinals or field slots.
+- **`COMPARISON`:** each explanation (`oxcMechanism`: `PASSIVE`, `DENSITY_ERROR`, `DENSITY_RAMP`, `DRAG_AREA_RAMP`, `IMPULSIVE`, `SUSTAINED_THRUST`, or `OTHER` for a supplied trajectory) with its parameters, parameter count, chi-square and upper tail on the fit arc and on the untouched holdout, BIC and RMS errors; rankings, margin, thresholds and `oxcOutcome` (`RESOLVED_WITHIN_MODEL_SET`, `AMBIGUOUS`, `NO_SUPPORTED_HYPOTHESIS`). `oxcRunStatus` says what a caller that flies the candidates must do next.
+- **`ARC_COVARIANCE`, `DRAW_REQUEST`, `DRAW_SCORE`, `DRAW_MARGIN`:** whole-arc covariances, and weighted predictive draws scored as a Gaussian mixture.
+- It never carries intent (`$IHE`) or detection evidence (`$MDE`). Every number is NaN until given.
+E2E: `scripts/e2e/oxc-orbit-explanations.mjs`.
