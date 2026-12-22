@@ -83,6 +83,38 @@ class STAGE : Table() {
             val o = __offset(12)
             return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
         }
+    /**
+     * Usable propellant at ignition, kg. NaN: not stated.
+     */
+    val propellantMassKg : Double
+        get() {
+            val o = __offset(14)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Mass without usable propellant, kg. NaN: not stated.
+     */
+    val dryMassKg : Double
+        get() {
+            val o = __offset(16)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Sources of PROPELLANT_MASS_KG and DRY_MASS_KG.
+     */
+    fun figureSources(j: Int) : ROCFigureSource? = figureSources(ROCFigureSource(), j)
+    fun figureSources(obj: ROCFigureSource, j: Int) : ROCFigureSource? {
+        val o = __offset(18)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val figureSourcesLength : Int
+        get() {
+            val o = __offset(18); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSTAGE(_bb: ByteBuffer): STAGE = getRootAsSTAGE(_bb, STAGE())
@@ -90,16 +122,19 @@ class STAGE : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createSTAGE(builder: FlatBufferBuilder, stageNumber: Int, enginesOffset: Int, fuelTypeOffset: Int, thrust: Double, burnDuration: Double) : Int {
-            builder.startTable(5)
+        fun createSTAGE(builder: FlatBufferBuilder, stageNumber: Int, enginesOffset: Int, fuelTypeOffset: Int, thrust: Double, burnDuration: Double, propellantMassKg: Double, dryMassKg: Double, figureSourcesOffset: Int) : Int {
+            builder.startTable(8)
+            addDRYMASSKG(builder, dryMassKg)
+            addPROPELLANTMASSKG(builder, propellantMassKg)
             addBURNDURATION(builder, burnDuration)
             addTHRUST(builder, thrust)
+            addFIGURESOURCES(builder, figureSourcesOffset)
             addFUELTYPE(builder, fuelTypeOffset)
             addENGINES(builder, enginesOffset)
             addSTAGENUMBER(builder, stageNumber)
             return endSTAGE(builder)
         }
-        fun startSTAGE(builder: FlatBufferBuilder) = builder.startTable(5)
+        fun startSTAGE(builder: FlatBufferBuilder) = builder.startTable(8)
         fun addSTAGENUMBER(builder: FlatBufferBuilder, stageNumber: Int) = builder.addInt(0, stageNumber, 0)
         fun addENGINES(builder: FlatBufferBuilder, engines: Int) = builder.addOffset(1, engines, 0)
         fun createEnginesVector(builder: FlatBufferBuilder, data: IntArray) : Int {
@@ -113,6 +148,17 @@ class STAGE : Table() {
         fun addFUELTYPE(builder: FlatBufferBuilder, fuelType: Int) = builder.addOffset(2, fuelType, 0)
         fun addTHRUST(builder: FlatBufferBuilder, thrust: Double) = builder.addDouble(3, thrust, 0.0)
         fun addBURNDURATION(builder: FlatBufferBuilder, burnDuration: Double) = builder.addDouble(4, burnDuration, 0.0)
+        fun addPROPELLANTMASSKG(builder: FlatBufferBuilder, propellantMassKg: Double) = builder.addDouble(5, propellantMassKg, Double.NaN)
+        fun addDRYMASSKG(builder: FlatBufferBuilder, dryMassKg: Double) = builder.addDouble(6, dryMassKg, Double.NaN)
+        fun addFIGURESOURCES(builder: FlatBufferBuilder, figureSources: Int) = builder.addOffset(7, figureSources, 0)
+        fun createFigureSourcesVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startFigureSourcesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endSTAGE(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

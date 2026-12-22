@@ -5,6 +5,7 @@
 import * as flatbuffers from 'flatbuffers';
 
 import { ENGINE_TYPE } from './ENGINE_TYPE.js';
+import { ROCFigureSource, ROCFigureSourceT } from './ROCFigureSource.js';
 
 
 /**
@@ -54,8 +55,159 @@ THRUST():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
 }
 
+/**
+ * Number of engines like this one that burn together in the stage. -1: not
+ * stated.
+ */
+COUNT():number {
+  const offset = this.bb!.__offset(this.bb_pos, 10);
+  return offset ? this.bb!.readInt32(this.bb_pos + offset) : -1;
+}
+
+/**
+ * Thrust at sea level, N.
+ */
+THRUST_SEA_LEVEL_N():number {
+  const offset = this.bb!.__offset(this.bb_pos, 12);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Thrust in vacuum, N.
+ */
+THRUST_VACUUM_N():number {
+  const offset = this.bb!.__offset(this.bb_pos, 14);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Specific impulse at sea level (101325 Pa), s.
+ */
+SPECIFIC_IMPULSE_SEA_LEVEL_S():number {
+  const offset = this.bb!.__offset(this.bb_pos, 16);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Specific impulse in vacuum, s.
+ */
+SPECIFIC_IMPULSE_VACUUM_S():number {
+  const offset = this.bb!.__offset(this.bb_pos, 18);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Inner diameter of the nozzle at its exit plane, m.
+ */
+NOZZLE_EXIT_DIAMETER_M():number {
+  const offset = this.bb!.__offset(this.bb_pos, 20);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Static pressure of the exhaust at the exit plane, Pa.
+ */
+NOZZLE_EXIT_PRESSURE_PA():number {
+  const offset = this.bb!.__offset(this.bb_pos, 22);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Static temperature of the exhaust at the exit plane, K.
+ */
+EXHAUST_EXIT_TEMPERATURE_K():number {
+  const offset = this.bb!.__offset(this.bb_pos, 24);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Ratio of specific heats of the exhaust during its expansion.
+ */
+EXHAUST_SPECIFIC_HEAT_RATIO():number {
+  const offset = this.bb!.__offset(this.bb_pos, 26);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Heat released per kg of propellant once the exhaust has burned completely
+ * in air, water as vapour, J/kg.
+ */
+EXHAUST_HEAT_RELEASE_J_PER_KG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 28);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Oxidizer, such as "LOX", "N2O4" or "AP". For a solid motor, the oxidizer
+ * of the grain.
+ */
+OXIDIZER():string|null
+OXIDIZER(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+OXIDIZER(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 30);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Fuel, such as "RP-1", "LH2", "CH4" or "Al/PBAN".
+ */
+FUEL():string|null
+FUEL(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+FUEL(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 32);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Soot (black carbon) in the exhaust at the exit plane, kg per kg of
+ * propellant, any turbine exhaust included.
+ */
+SOOT_MASS_FRACTION():number {
+  const offset = this.bb!.__offset(this.bb_pos, 34);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Alumina (Al2O3) in the exhaust, kg per kg of propellant.
+ */
+ALUMINA_MASS_FRACTION():number {
+  const offset = this.bb!.__offset(this.bb_pos, 36);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Water vapour in the exhaust at the exit plane, kg per kg of propellant.
+ */
+WATER_MASS_FRACTION():number {
+  const offset = this.bb!.__offset(this.bb_pos, 38);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Water vapour once the exhaust's hydrogen has burned completely in air, kg
+ * per kg of propellant. It exceeds WATER_MASS_FRACTION by the oxygen taken
+ * from the air.
+ */
+WATER_AFTERBURNED_MASS_FRACTION():number {
+  const offset = this.bb!.__offset(this.bb_pos, 40);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Sources of the figures from COUNT on.
+ */
+FIGURE_SOURCES(index: number, obj?:ROCFigureSource):ROCFigureSource|null {
+  const offset = this.bb!.__offset(this.bb_pos, 42);
+  return offset ? (obj || new ROCFigureSource()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+figureSourcesLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 42);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startENGINE(builder:flatbuffers.Builder) {
-  builder.startObject(3);
+  builder.startObject(20);
 }
 
 static addEngineName(builder:flatbuffers.Builder, ENGINE_NAMEOffset:flatbuffers.Offset) {
@@ -70,16 +222,113 @@ static addThrust(builder:flatbuffers.Builder, THRUST:number) {
   builder.addFieldFloat64(2, THRUST, 0.0);
 }
 
+static addCount(builder:flatbuffers.Builder, COUNT:number) {
+  builder.addFieldInt32(3, COUNT, -1);
+}
+
+static addThrustSeaLevelN(builder:flatbuffers.Builder, THRUST_SEA_LEVEL_N:number) {
+  builder.addFieldFloat64(4, THRUST_SEA_LEVEL_N, NaN);
+}
+
+static addThrustVacuumN(builder:flatbuffers.Builder, THRUST_VACUUM_N:number) {
+  builder.addFieldFloat64(5, THRUST_VACUUM_N, NaN);
+}
+
+static addSpecificImpulseSeaLevelS(builder:flatbuffers.Builder, SPECIFIC_IMPULSE_SEA_LEVEL_S:number) {
+  builder.addFieldFloat64(6, SPECIFIC_IMPULSE_SEA_LEVEL_S, NaN);
+}
+
+static addSpecificImpulseVacuumS(builder:flatbuffers.Builder, SPECIFIC_IMPULSE_VACUUM_S:number) {
+  builder.addFieldFloat64(7, SPECIFIC_IMPULSE_VACUUM_S, NaN);
+}
+
+static addNozzleExitDiameterM(builder:flatbuffers.Builder, NOZZLE_EXIT_DIAMETER_M:number) {
+  builder.addFieldFloat64(8, NOZZLE_EXIT_DIAMETER_M, NaN);
+}
+
+static addNozzleExitPressurePa(builder:flatbuffers.Builder, NOZZLE_EXIT_PRESSURE_PA:number) {
+  builder.addFieldFloat64(9, NOZZLE_EXIT_PRESSURE_PA, NaN);
+}
+
+static addExhaustExitTemperatureK(builder:flatbuffers.Builder, EXHAUST_EXIT_TEMPERATURE_K:number) {
+  builder.addFieldFloat64(10, EXHAUST_EXIT_TEMPERATURE_K, NaN);
+}
+
+static addExhaustSpecificHeatRatio(builder:flatbuffers.Builder, EXHAUST_SPECIFIC_HEAT_RATIO:number) {
+  builder.addFieldFloat64(11, EXHAUST_SPECIFIC_HEAT_RATIO, NaN);
+}
+
+static addExhaustHeatReleaseJPerKg(builder:flatbuffers.Builder, EXHAUST_HEAT_RELEASE_J_PER_KG:number) {
+  builder.addFieldFloat64(12, EXHAUST_HEAT_RELEASE_J_PER_KG, NaN);
+}
+
+static addOxidizer(builder:flatbuffers.Builder, OXIDIZEROffset:flatbuffers.Offset) {
+  builder.addFieldOffset(13, OXIDIZEROffset, 0);
+}
+
+static addFuel(builder:flatbuffers.Builder, FUELOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(14, FUELOffset, 0);
+}
+
+static addSootMassFraction(builder:flatbuffers.Builder, SOOT_MASS_FRACTION:number) {
+  builder.addFieldFloat64(15, SOOT_MASS_FRACTION, NaN);
+}
+
+static addAluminaMassFraction(builder:flatbuffers.Builder, ALUMINA_MASS_FRACTION:number) {
+  builder.addFieldFloat64(16, ALUMINA_MASS_FRACTION, NaN);
+}
+
+static addWaterMassFraction(builder:flatbuffers.Builder, WATER_MASS_FRACTION:number) {
+  builder.addFieldFloat64(17, WATER_MASS_FRACTION, NaN);
+}
+
+static addWaterAfterburnedMassFraction(builder:flatbuffers.Builder, WATER_AFTERBURNED_MASS_FRACTION:number) {
+  builder.addFieldFloat64(18, WATER_AFTERBURNED_MASS_FRACTION, NaN);
+}
+
+static addFigureSources(builder:flatbuffers.Builder, FIGURE_SOURCESOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(19, FIGURE_SOURCESOffset, 0);
+}
+
+static createFigureSourcesVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startFigureSourcesVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endENGINE(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createENGINE(builder:flatbuffers.Builder, ENGINE_NAMEOffset:flatbuffers.Offset, TYPE:ENGINE_TYPE, THRUST:number):flatbuffers.Offset {
+static createENGINE(builder:flatbuffers.Builder, ENGINE_NAMEOffset:flatbuffers.Offset, TYPE:ENGINE_TYPE, THRUST:number, COUNT:number, THRUST_SEA_LEVEL_N:number, THRUST_VACUUM_N:number, SPECIFIC_IMPULSE_SEA_LEVEL_S:number, SPECIFIC_IMPULSE_VACUUM_S:number, NOZZLE_EXIT_DIAMETER_M:number, NOZZLE_EXIT_PRESSURE_PA:number, EXHAUST_EXIT_TEMPERATURE_K:number, EXHAUST_SPECIFIC_HEAT_RATIO:number, EXHAUST_HEAT_RELEASE_J_PER_KG:number, OXIDIZEROffset:flatbuffers.Offset, FUELOffset:flatbuffers.Offset, SOOT_MASS_FRACTION:number, ALUMINA_MASS_FRACTION:number, WATER_MASS_FRACTION:number, WATER_AFTERBURNED_MASS_FRACTION:number, FIGURE_SOURCESOffset:flatbuffers.Offset):flatbuffers.Offset {
   ENGINE.startENGINE(builder);
   ENGINE.addEngineName(builder, ENGINE_NAMEOffset);
   ENGINE.addType(builder, TYPE);
   ENGINE.addThrust(builder, THRUST);
+  ENGINE.addCount(builder, COUNT);
+  ENGINE.addThrustSeaLevelN(builder, THRUST_SEA_LEVEL_N);
+  ENGINE.addThrustVacuumN(builder, THRUST_VACUUM_N);
+  ENGINE.addSpecificImpulseSeaLevelS(builder, SPECIFIC_IMPULSE_SEA_LEVEL_S);
+  ENGINE.addSpecificImpulseVacuumS(builder, SPECIFIC_IMPULSE_VACUUM_S);
+  ENGINE.addNozzleExitDiameterM(builder, NOZZLE_EXIT_DIAMETER_M);
+  ENGINE.addNozzleExitPressurePa(builder, NOZZLE_EXIT_PRESSURE_PA);
+  ENGINE.addExhaustExitTemperatureK(builder, EXHAUST_EXIT_TEMPERATURE_K);
+  ENGINE.addExhaustSpecificHeatRatio(builder, EXHAUST_SPECIFIC_HEAT_RATIO);
+  ENGINE.addExhaustHeatReleaseJPerKg(builder, EXHAUST_HEAT_RELEASE_J_PER_KG);
+  ENGINE.addOxidizer(builder, OXIDIZEROffset);
+  ENGINE.addFuel(builder, FUELOffset);
+  ENGINE.addSootMassFraction(builder, SOOT_MASS_FRACTION);
+  ENGINE.addAluminaMassFraction(builder, ALUMINA_MASS_FRACTION);
+  ENGINE.addWaterMassFraction(builder, WATER_MASS_FRACTION);
+  ENGINE.addWaterAfterburnedMassFraction(builder, WATER_AFTERBURNED_MASS_FRACTION);
+  ENGINE.addFigureSources(builder, FIGURE_SOURCESOffset);
   return ENGINE.endENGINE(builder);
 }
 
@@ -87,7 +336,24 @@ unpack(): ENGINET {
   return new ENGINET(
     this.ENGINE_NAME(),
     this.TYPE(),
-    this.THRUST()
+    this.THRUST(),
+    this.COUNT(),
+    this.THRUST_SEA_LEVEL_N(),
+    this.THRUST_VACUUM_N(),
+    this.SPECIFIC_IMPULSE_SEA_LEVEL_S(),
+    this.SPECIFIC_IMPULSE_VACUUM_S(),
+    this.NOZZLE_EXIT_DIAMETER_M(),
+    this.NOZZLE_EXIT_PRESSURE_PA(),
+    this.EXHAUST_EXIT_TEMPERATURE_K(),
+    this.EXHAUST_SPECIFIC_HEAT_RATIO(),
+    this.EXHAUST_HEAT_RELEASE_J_PER_KG(),
+    this.OXIDIZER(),
+    this.FUEL(),
+    this.SOOT_MASS_FRACTION(),
+    this.ALUMINA_MASS_FRACTION(),
+    this.WATER_MASS_FRACTION(),
+    this.WATER_AFTERBURNED_MASS_FRACTION(),
+    this.bb!.createObjList<ROCFigureSource, ROCFigureSourceT>(this.FIGURE_SOURCES.bind(this), this.figureSourcesLength())
   );
 }
 
@@ -96,6 +362,23 @@ unpackTo(_o: ENGINET): void {
   _o.ENGINE_NAME = this.ENGINE_NAME();
   _o.TYPE = this.TYPE();
   _o.THRUST = this.THRUST();
+  _o.COUNT = this.COUNT();
+  _o.THRUST_SEA_LEVEL_N = this.THRUST_SEA_LEVEL_N();
+  _o.THRUST_VACUUM_N = this.THRUST_VACUUM_N();
+  _o.SPECIFIC_IMPULSE_SEA_LEVEL_S = this.SPECIFIC_IMPULSE_SEA_LEVEL_S();
+  _o.SPECIFIC_IMPULSE_VACUUM_S = this.SPECIFIC_IMPULSE_VACUUM_S();
+  _o.NOZZLE_EXIT_DIAMETER_M = this.NOZZLE_EXIT_DIAMETER_M();
+  _o.NOZZLE_EXIT_PRESSURE_PA = this.NOZZLE_EXIT_PRESSURE_PA();
+  _o.EXHAUST_EXIT_TEMPERATURE_K = this.EXHAUST_EXIT_TEMPERATURE_K();
+  _o.EXHAUST_SPECIFIC_HEAT_RATIO = this.EXHAUST_SPECIFIC_HEAT_RATIO();
+  _o.EXHAUST_HEAT_RELEASE_J_PER_KG = this.EXHAUST_HEAT_RELEASE_J_PER_KG();
+  _o.OXIDIZER = this.OXIDIZER();
+  _o.FUEL = this.FUEL();
+  _o.SOOT_MASS_FRACTION = this.SOOT_MASS_FRACTION();
+  _o.ALUMINA_MASS_FRACTION = this.ALUMINA_MASS_FRACTION();
+  _o.WATER_MASS_FRACTION = this.WATER_MASS_FRACTION();
+  _o.WATER_AFTERBURNED_MASS_FRACTION = this.WATER_AFTERBURNED_MASS_FRACTION();
+  _o.FIGURE_SOURCES = this.bb!.createObjList<ROCFigureSource, ROCFigureSourceT>(this.FIGURE_SOURCES.bind(this), this.figureSourcesLength());
 }
 }
 
@@ -103,17 +386,54 @@ export class ENGINET implements flatbuffers.IGeneratedObject {
 constructor(
   public ENGINE_NAME: string|Uint8Array|null = null,
   public TYPE: ENGINE_TYPE = ENGINE_TYPE.LIQUID,
-  public THRUST: number = 0.0
+  public THRUST: number = 0.0,
+  public COUNT: number = -1,
+  public THRUST_SEA_LEVEL_N: number = NaN,
+  public THRUST_VACUUM_N: number = NaN,
+  public SPECIFIC_IMPULSE_SEA_LEVEL_S: number = NaN,
+  public SPECIFIC_IMPULSE_VACUUM_S: number = NaN,
+  public NOZZLE_EXIT_DIAMETER_M: number = NaN,
+  public NOZZLE_EXIT_PRESSURE_PA: number = NaN,
+  public EXHAUST_EXIT_TEMPERATURE_K: number = NaN,
+  public EXHAUST_SPECIFIC_HEAT_RATIO: number = NaN,
+  public EXHAUST_HEAT_RELEASE_J_PER_KG: number = NaN,
+  public OXIDIZER: string|Uint8Array|null = null,
+  public FUEL: string|Uint8Array|null = null,
+  public SOOT_MASS_FRACTION: number = NaN,
+  public ALUMINA_MASS_FRACTION: number = NaN,
+  public WATER_MASS_FRACTION: number = NaN,
+  public WATER_AFTERBURNED_MASS_FRACTION: number = NaN,
+  public FIGURE_SOURCES: (ROCFigureSourceT)[] = []
 ){}
 
 
 pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const ENGINE_NAME = (this.ENGINE_NAME !== null ? builder.createString(this.ENGINE_NAME!) : 0);
+  const OXIDIZER = (this.OXIDIZER !== null ? builder.createString(this.OXIDIZER!) : 0);
+  const FUEL = (this.FUEL !== null ? builder.createString(this.FUEL!) : 0);
+  const FIGURE_SOURCES = ENGINE.createFigureSourcesVector(builder, builder.createObjectOffsetList(this.FIGURE_SOURCES));
 
   return ENGINE.createENGINE(builder,
     ENGINE_NAME,
     this.TYPE,
-    this.THRUST
+    this.THRUST,
+    this.COUNT,
+    this.THRUST_SEA_LEVEL_N,
+    this.THRUST_VACUUM_N,
+    this.SPECIFIC_IMPULSE_SEA_LEVEL_S,
+    this.SPECIFIC_IMPULSE_VACUUM_S,
+    this.NOZZLE_EXIT_DIAMETER_M,
+    this.NOZZLE_EXIT_PRESSURE_PA,
+    this.EXHAUST_EXIT_TEMPERATURE_K,
+    this.EXHAUST_SPECIFIC_HEAT_RATIO,
+    this.EXHAUST_HEAT_RELEASE_J_PER_KG,
+    OXIDIZER,
+    FUEL,
+    this.SOOT_MASS_FRACTION,
+    this.ALUMINA_MASS_FRACTION,
+    this.WATER_MASS_FRACTION,
+    this.WATER_AFTERBURNED_MASS_FRACTION,
+    FIGURE_SOURCES
   );
 }
 }

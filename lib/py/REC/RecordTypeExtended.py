@@ -109,3 +109,4 @@ class RecordTypeExtended(object):
     ORD = 349
     WRS = 350
     OGR = 351
+    PFT = 352

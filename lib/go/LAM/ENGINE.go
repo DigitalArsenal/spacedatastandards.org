@@ -4,6 +4,7 @@ package LAM
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Engine Details
@@ -100,8 +101,389 @@ func (rcv *ENGINE) MutateThrust(n float64) bool {
 	return rcv.MutateTHRUST(n)
 }
 
+/// Number of engines like this one that burn together in the stage. -1: not
+/// stated.
+func (rcv *ENGINE) COUNT() int32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(10))
+	if o != 0 {
+		return rcv._tab.GetInt32(o + rcv._tab.Pos)
+	}
+	return -1
+}
+
+func (rcv *ENGINE) Count() int32 {
+	return rcv.COUNT()
+}
+
+/// Number of engines like this one that burn together in the stage. -1: not
+/// stated.
+func (rcv *ENGINE) MutateCOUNT(n int32) bool {
+	return rcv._tab.MutateInt32Slot(10, n)
+}
+
+func (rcv *ENGINE) MutateCount(n int32) bool {
+	return rcv.MutateCOUNT(n)
+}
+
+/// Thrust at sea level, N.
+func (rcv *ENGINE) THRUST_SEA_LEVEL_N() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(12))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *ENGINE) ThrustSeaLevelN() float64 {
+	return rcv.THRUST_SEA_LEVEL_N()
+}
+
+/// Thrust at sea level, N.
+func (rcv *ENGINE) MutateTHRUST_SEA_LEVEL_N(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(12, n)
+}
+
+func (rcv *ENGINE) MutateThrustSeaLevelN(n float64) bool {
+	return rcv.MutateTHRUST_SEA_LEVEL_N(n)
+}
+
+/// Thrust in vacuum, N.
+func (rcv *ENGINE) THRUST_VACUUM_N() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(14))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *ENGINE) ThrustVacuumN() float64 {
+	return rcv.THRUST_VACUUM_N()
+}
+
+/// Thrust in vacuum, N.
+func (rcv *ENGINE) MutateTHRUST_VACUUM_N(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(14, n)
+}
+
+func (rcv *ENGINE) MutateThrustVacuumN(n float64) bool {
+	return rcv.MutateTHRUST_VACUUM_N(n)
+}
+
+/// Specific impulse at sea level (101325 Pa), s.
+func (rcv *ENGINE) SPECIFIC_IMPULSE_SEA_LEVEL_S() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(16))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *ENGINE) SpecificImpulseSeaLevelS() float64 {
+	return rcv.SPECIFIC_IMPULSE_SEA_LEVEL_S()
+}
+
+/// Specific impulse at sea level (101325 Pa), s.
+func (rcv *ENGINE) MutateSPECIFIC_IMPULSE_SEA_LEVEL_S(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(16, n)
+}
+
+func (rcv *ENGINE) MutateSpecificImpulseSeaLevelS(n float64) bool {
+	return rcv.MutateSPECIFIC_IMPULSE_SEA_LEVEL_S(n)
+}
+
+/// Specific impulse in vacuum, s.
+func (rcv *ENGINE) SPECIFIC_IMPULSE_VACUUM_S() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(18))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *ENGINE) SpecificImpulseVacuumS() float64 {
+	return rcv.SPECIFIC_IMPULSE_VACUUM_S()
+}
+
+/// Specific impulse in vacuum, s.
+func (rcv *ENGINE) MutateSPECIFIC_IMPULSE_VACUUM_S(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(18, n)
+}
+
+func (rcv *ENGINE) MutateSpecificImpulseVacuumS(n float64) bool {
+	return rcv.MutateSPECIFIC_IMPULSE_VACUUM_S(n)
+}
+
+/// Inner diameter of the nozzle at its exit plane, m.
+func (rcv *ENGINE) NOZZLE_EXIT_DIAMETER_M() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(20))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *ENGINE) NozzleExitDiameterM() float64 {
+	return rcv.NOZZLE_EXIT_DIAMETER_M()
+}
+
+/// Inner diameter of the nozzle at its exit plane, m.
+func (rcv *ENGINE) MutateNOZZLE_EXIT_DIAMETER_M(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(20, n)
+}
+
+func (rcv *ENGINE) MutateNozzleExitDiameterM(n float64) bool {
+	return rcv.MutateNOZZLE_EXIT_DIAMETER_M(n)
+}
+
+/// Static pressure of the exhaust at the exit plane, Pa.
+func (rcv *ENGINE) NOZZLE_EXIT_PRESSURE_PA() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(22))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *ENGINE) NozzleExitPressurePa() float64 {
+	return rcv.NOZZLE_EXIT_PRESSURE_PA()
+}
+
+/// Static pressure of the exhaust at the exit plane, Pa.
+func (rcv *ENGINE) MutateNOZZLE_EXIT_PRESSURE_PA(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(22, n)
+}
+
+func (rcv *ENGINE) MutateNozzleExitPressurePa(n float64) bool {
+	return rcv.MutateNOZZLE_EXIT_PRESSURE_PA(n)
+}
+
+/// Static temperature of the exhaust at the exit plane, K.
+func (rcv *ENGINE) EXHAUST_EXIT_TEMPERATURE_K() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(24))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *ENGINE) ExhaustExitTemperatureK() float64 {
+	return rcv.EXHAUST_EXIT_TEMPERATURE_K()
+}
+
+/// Static temperature of the exhaust at the exit plane, K.
+func (rcv *ENGINE) MutateEXHAUST_EXIT_TEMPERATURE_K(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(24, n)
+}
+
+func (rcv *ENGINE) MutateExhaustExitTemperatureK(n float64) bool {
+	return rcv.MutateEXHAUST_EXIT_TEMPERATURE_K(n)
+}
+
+/// Ratio of specific heats of the exhaust during its expansion.
+func (rcv *ENGINE) EXHAUST_SPECIFIC_HEAT_RATIO() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(26))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *ENGINE) ExhaustSpecificHeatRatio() float64 {
+	return rcv.EXHAUST_SPECIFIC_HEAT_RATIO()
+}
+
+/// Ratio of specific heats of the exhaust during its expansion.
+func (rcv *ENGINE) MutateEXHAUST_SPECIFIC_HEAT_RATIO(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(26, n)
+}
+
+func (rcv *ENGINE) MutateExhaustSpecificHeatRatio(n float64) bool {
+	return rcv.MutateEXHAUST_SPECIFIC_HEAT_RATIO(n)
+}
+
+/// Heat released per kg of propellant once the exhaust has burned completely
+/// in air, water as vapour, J/kg.
+func (rcv *ENGINE) EXHAUST_HEAT_RELEASE_J_PER_KG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(28))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *ENGINE) ExhaustHeatReleaseJPerKg() float64 {
+	return rcv.EXHAUST_HEAT_RELEASE_J_PER_KG()
+}
+
+/// Heat released per kg of propellant once the exhaust has burned completely
+/// in air, water as vapour, J/kg.
+func (rcv *ENGINE) MutateEXHAUST_HEAT_RELEASE_J_PER_KG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(28, n)
+}
+
+func (rcv *ENGINE) MutateExhaustHeatReleaseJPerKg(n float64) bool {
+	return rcv.MutateEXHAUST_HEAT_RELEASE_J_PER_KG(n)
+}
+
+/// Oxidizer, such as "LOX", "N2O4" or "AP". For a solid motor, the oxidizer
+/// of the grain.
+func (rcv *ENGINE) OXIDIZER() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(30))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *ENGINE) Oxidizer() []byte {
+	return rcv.OXIDIZER()
+}
+
+/// Oxidizer, such as "LOX", "N2O4" or "AP". For a solid motor, the oxidizer
+/// of the grain.
+/// Fuel, such as "RP-1", "LH2", "CH4" or "Al/PBAN".
+func (rcv *ENGINE) FUEL() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(32))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *ENGINE) Fuel() []byte {
+	return rcv.FUEL()
+}
+
+/// Fuel, such as "RP-1", "LH2", "CH4" or "Al/PBAN".
+/// Soot (black carbon) in the exhaust at the exit plane, kg per kg of
+/// propellant, any turbine exhaust included.
+func (rcv *ENGINE) SOOT_MASS_FRACTION() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(34))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *ENGINE) SootMassFraction() float64 {
+	return rcv.SOOT_MASS_FRACTION()
+}
+
+/// Soot (black carbon) in the exhaust at the exit plane, kg per kg of
+/// propellant, any turbine exhaust included.
+func (rcv *ENGINE) MutateSOOT_MASS_FRACTION(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(34, n)
+}
+
+func (rcv *ENGINE) MutateSootMassFraction(n float64) bool {
+	return rcv.MutateSOOT_MASS_FRACTION(n)
+}
+
+/// Alumina (Al2O3) in the exhaust, kg per kg of propellant.
+func (rcv *ENGINE) ALUMINA_MASS_FRACTION() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(36))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *ENGINE) AluminaMassFraction() float64 {
+	return rcv.ALUMINA_MASS_FRACTION()
+}
+
+/// Alumina (Al2O3) in the exhaust, kg per kg of propellant.
+func (rcv *ENGINE) MutateALUMINA_MASS_FRACTION(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(36, n)
+}
+
+func (rcv *ENGINE) MutateAluminaMassFraction(n float64) bool {
+	return rcv.MutateALUMINA_MASS_FRACTION(n)
+}
+
+/// Water vapour in the exhaust at the exit plane, kg per kg of propellant.
+func (rcv *ENGINE) WATER_MASS_FRACTION() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(38))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *ENGINE) WaterMassFraction() float64 {
+	return rcv.WATER_MASS_FRACTION()
+}
+
+/// Water vapour in the exhaust at the exit plane, kg per kg of propellant.
+func (rcv *ENGINE) MutateWATER_MASS_FRACTION(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(38, n)
+}
+
+func (rcv *ENGINE) MutateWaterMassFraction(n float64) bool {
+	return rcv.MutateWATER_MASS_FRACTION(n)
+}
+
+/// Water vapour once the exhaust's hydrogen has burned completely in air, kg
+/// per kg of propellant. It exceeds WATER_MASS_FRACTION by the oxygen taken
+/// from the air.
+func (rcv *ENGINE) WATER_AFTERBURNED_MASS_FRACTION() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(40))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *ENGINE) WaterAfterburnedMassFraction() float64 {
+	return rcv.WATER_AFTERBURNED_MASS_FRACTION()
+}
+
+/// Water vapour once the exhaust's hydrogen has burned completely in air, kg
+/// per kg of propellant. It exceeds WATER_MASS_FRACTION by the oxygen taken
+/// from the air.
+func (rcv *ENGINE) MutateWATER_AFTERBURNED_MASS_FRACTION(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(40, n)
+}
+
+func (rcv *ENGINE) MutateWaterAfterburnedMassFraction(n float64) bool {
+	return rcv.MutateWATER_AFTERBURNED_MASS_FRACTION(n)
+}
+
+/// Sources of the figures from COUNT on.
+func (rcv *ENGINE) FIGURE_SOURCES(obj *ROCFigureSource, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(42))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(ROCFigureSource)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *ENGINE) FigureSources(obj *ROCFigureSource, j int) bool {
+	return rcv.FIGURE_SOURCES(obj, j)
+}
+
+func (rcv *ENGINE) FIGURE_SOURCESLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(42))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *ENGINE) FigureSourcesLength() int {
+	return rcv.FIGURE_SOURCESLength()
+}
+
+/// Sources of the figures from COUNT on.
 func ENGINEStart(builder *flatbuffers.Builder) {
-	builder.StartObject(3)
+	builder.StartObject(20)
 }
 func ENGINEAddENGINE_NAME(builder *flatbuffers.Builder, ENGINE_NAME flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ENGINE_NAME), 0)
@@ -120,6 +502,114 @@ func ENGINEAddTHRUST(builder *flatbuffers.Builder, THRUST float64) {
 }
 func ENGINEAddThrust(builder *flatbuffers.Builder, THRUST float64) {
 	ENGINEAddTHRUST(builder, THRUST)
+}
+func ENGINEAddCOUNT(builder *flatbuffers.Builder, COUNT int32) {
+	builder.PrependInt32Slot(3, COUNT, -1)
+}
+func ENGINEAddCount(builder *flatbuffers.Builder, COUNT int32) {
+	ENGINEAddCOUNT(builder, COUNT)
+}
+func ENGINEAddTHRUST_SEA_LEVEL_N(builder *flatbuffers.Builder, THRUST_SEA_LEVEL_N float64) {
+	builder.PrependFloat64Slot(4, THRUST_SEA_LEVEL_N, float64(math.NaN()))
+}
+func ENGINEAddThrustSeaLevelN(builder *flatbuffers.Builder, THRUST_SEA_LEVEL_N float64) {
+	ENGINEAddTHRUST_SEA_LEVEL_N(builder, THRUST_SEA_LEVEL_N)
+}
+func ENGINEAddTHRUST_VACUUM_N(builder *flatbuffers.Builder, THRUST_VACUUM_N float64) {
+	builder.PrependFloat64Slot(5, THRUST_VACUUM_N, float64(math.NaN()))
+}
+func ENGINEAddThrustVacuumN(builder *flatbuffers.Builder, THRUST_VACUUM_N float64) {
+	ENGINEAddTHRUST_VACUUM_N(builder, THRUST_VACUUM_N)
+}
+func ENGINEAddSPECIFIC_IMPULSE_SEA_LEVEL_S(builder *flatbuffers.Builder, SPECIFIC_IMPULSE_SEA_LEVEL_S float64) {
+	builder.PrependFloat64Slot(6, SPECIFIC_IMPULSE_SEA_LEVEL_S, float64(math.NaN()))
+}
+func ENGINEAddSpecificImpulseSeaLevelS(builder *flatbuffers.Builder, SPECIFIC_IMPULSE_SEA_LEVEL_S float64) {
+	ENGINEAddSPECIFIC_IMPULSE_SEA_LEVEL_S(builder, SPECIFIC_IMPULSE_SEA_LEVEL_S)
+}
+func ENGINEAddSPECIFIC_IMPULSE_VACUUM_S(builder *flatbuffers.Builder, SPECIFIC_IMPULSE_VACUUM_S float64) {
+	builder.PrependFloat64Slot(7, SPECIFIC_IMPULSE_VACUUM_S, float64(math.NaN()))
+}
+func ENGINEAddSpecificImpulseVacuumS(builder *flatbuffers.Builder, SPECIFIC_IMPULSE_VACUUM_S float64) {
+	ENGINEAddSPECIFIC_IMPULSE_VACUUM_S(builder, SPECIFIC_IMPULSE_VACUUM_S)
+}
+func ENGINEAddNOZZLE_EXIT_DIAMETER_M(builder *flatbuffers.Builder, NOZZLE_EXIT_DIAMETER_M float64) {
+	builder.PrependFloat64Slot(8, NOZZLE_EXIT_DIAMETER_M, float64(math.NaN()))
+}
+func ENGINEAddNozzleExitDiameterM(builder *flatbuffers.Builder, NOZZLE_EXIT_DIAMETER_M float64) {
+	ENGINEAddNOZZLE_EXIT_DIAMETER_M(builder, NOZZLE_EXIT_DIAMETER_M)
+}
+func ENGINEAddNOZZLE_EXIT_PRESSURE_PA(builder *flatbuffers.Builder, NOZZLE_EXIT_PRESSURE_PA float64) {
+	builder.PrependFloat64Slot(9, NOZZLE_EXIT_PRESSURE_PA, float64(math.NaN()))
+}
+func ENGINEAddNozzleExitPressurePa(builder *flatbuffers.Builder, NOZZLE_EXIT_PRESSURE_PA float64) {
+	ENGINEAddNOZZLE_EXIT_PRESSURE_PA(builder, NOZZLE_EXIT_PRESSURE_PA)
+}
+func ENGINEAddEXHAUST_EXIT_TEMPERATURE_K(builder *flatbuffers.Builder, EXHAUST_EXIT_TEMPERATURE_K float64) {
+	builder.PrependFloat64Slot(10, EXHAUST_EXIT_TEMPERATURE_K, float64(math.NaN()))
+}
+func ENGINEAddExhaustExitTemperatureK(builder *flatbuffers.Builder, EXHAUST_EXIT_TEMPERATURE_K float64) {
+	ENGINEAddEXHAUST_EXIT_TEMPERATURE_K(builder, EXHAUST_EXIT_TEMPERATURE_K)
+}
+func ENGINEAddEXHAUST_SPECIFIC_HEAT_RATIO(builder *flatbuffers.Builder, EXHAUST_SPECIFIC_HEAT_RATIO float64) {
+	builder.PrependFloat64Slot(11, EXHAUST_SPECIFIC_HEAT_RATIO, float64(math.NaN()))
+}
+func ENGINEAddExhaustSpecificHeatRatio(builder *flatbuffers.Builder, EXHAUST_SPECIFIC_HEAT_RATIO float64) {
+	ENGINEAddEXHAUST_SPECIFIC_HEAT_RATIO(builder, EXHAUST_SPECIFIC_HEAT_RATIO)
+}
+func ENGINEAddEXHAUST_HEAT_RELEASE_J_PER_KG(builder *flatbuffers.Builder, EXHAUST_HEAT_RELEASE_J_PER_KG float64) {
+	builder.PrependFloat64Slot(12, EXHAUST_HEAT_RELEASE_J_PER_KG, float64(math.NaN()))
+}
+func ENGINEAddExhaustHeatReleaseJPerKg(builder *flatbuffers.Builder, EXHAUST_HEAT_RELEASE_J_PER_KG float64) {
+	ENGINEAddEXHAUST_HEAT_RELEASE_J_PER_KG(builder, EXHAUST_HEAT_RELEASE_J_PER_KG)
+}
+func ENGINEAddOXIDIZER(builder *flatbuffers.Builder, OXIDIZER flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(13, flatbuffers.UOffsetT(OXIDIZER), 0)
+}
+func ENGINEAddOxidizer(builder *flatbuffers.Builder, OXIDIZER flatbuffers.UOffsetT) {
+	ENGINEAddOXIDIZER(builder, OXIDIZER)
+}
+func ENGINEAddFUEL(builder *flatbuffers.Builder, FUEL flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(14, flatbuffers.UOffsetT(FUEL), 0)
+}
+func ENGINEAddFuel(builder *flatbuffers.Builder, FUEL flatbuffers.UOffsetT) {
+	ENGINEAddFUEL(builder, FUEL)
+}
+func ENGINEAddSOOT_MASS_FRACTION(builder *flatbuffers.Builder, SOOT_MASS_FRACTION float64) {
+	builder.PrependFloat64Slot(15, SOOT_MASS_FRACTION, float64(math.NaN()))
+}
+func ENGINEAddSootMassFraction(builder *flatbuffers.Builder, SOOT_MASS_FRACTION float64) {
+	ENGINEAddSOOT_MASS_FRACTION(builder, SOOT_MASS_FRACTION)
+}
+func ENGINEAddALUMINA_MASS_FRACTION(builder *flatbuffers.Builder, ALUMINA_MASS_FRACTION float64) {
+	builder.PrependFloat64Slot(16, ALUMINA_MASS_FRACTION, float64(math.NaN()))
+}
+func ENGINEAddAluminaMassFraction(builder *flatbuffers.Builder, ALUMINA_MASS_FRACTION float64) {
+	ENGINEAddALUMINA_MASS_FRACTION(builder, ALUMINA_MASS_FRACTION)
+}
+func ENGINEAddWATER_MASS_FRACTION(builder *flatbuffers.Builder, WATER_MASS_FRACTION float64) {
+	builder.PrependFloat64Slot(17, WATER_MASS_FRACTION, float64(math.NaN()))
+}
+func ENGINEAddWaterMassFraction(builder *flatbuffers.Builder, WATER_MASS_FRACTION float64) {
+	ENGINEAddWATER_MASS_FRACTION(builder, WATER_MASS_FRACTION)
+}
+func ENGINEAddWATER_AFTERBURNED_MASS_FRACTION(builder *flatbuffers.Builder, WATER_AFTERBURNED_MASS_FRACTION float64) {
+	builder.PrependFloat64Slot(18, WATER_AFTERBURNED_MASS_FRACTION, float64(math.NaN()))
+}
+func ENGINEAddWaterAfterburnedMassFraction(builder *flatbuffers.Builder, WATER_AFTERBURNED_MASS_FRACTION float64) {
+	ENGINEAddWATER_AFTERBURNED_MASS_FRACTION(builder, WATER_AFTERBURNED_MASS_FRACTION)
+}
+func ENGINEAddFIGURE_SOURCES(builder *flatbuffers.Builder, FIGURE_SOURCES flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(19, flatbuffers.UOffsetT(FIGURE_SOURCES), 0)
+}
+func ENGINEAddFigureSources(builder *flatbuffers.Builder, FIGURE_SOURCES flatbuffers.UOffsetT) {
+	ENGINEAddFIGURE_SOURCES(builder, FIGURE_SOURCES)
+}
+func ENGINEStartFIGURE_SOURCESVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func ENGINEStartFigureSourcesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return ENGINEStartFIGURE_SOURCESVector(builder, numElems)
 }
 func ENGINEEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

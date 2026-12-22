@@ -59,6 +59,168 @@ class ENGINE : Table() {
             val o = __offset(8)
             return if(o != 0) bb.getDouble(o + bb_pos) else 0.0
         }
+    /**
+     * Number of engines like this one that burn together in the stage. -1: not
+     * stated.
+     */
+    val count : Int
+        get() {
+            val o = __offset(10)
+            return if(o != 0) bb.getInt(o + bb_pos) else -1
+        }
+    /**
+     * Thrust at sea level, N.
+     */
+    val thrustSeaLevelN : Double
+        get() {
+            val o = __offset(12)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Thrust in vacuum, N.
+     */
+    val thrustVacuumN : Double
+        get() {
+            val o = __offset(14)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Specific impulse at sea level (101325 Pa), s.
+     */
+    val specificImpulseSeaLevelS : Double
+        get() {
+            val o = __offset(16)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Specific impulse in vacuum, s.
+     */
+    val specificImpulseVacuumS : Double
+        get() {
+            val o = __offset(18)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Inner diameter of the nozzle at its exit plane, m.
+     */
+    val nozzleExitDiameterM : Double
+        get() {
+            val o = __offset(20)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Static pressure of the exhaust at the exit plane, Pa.
+     */
+    val nozzleExitPressurePa : Double
+        get() {
+            val o = __offset(22)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Static temperature of the exhaust at the exit plane, K.
+     */
+    val exhaustExitTemperatureK : Double
+        get() {
+            val o = __offset(24)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Ratio of specific heats of the exhaust during its expansion.
+     */
+    val exhaustSpecificHeatRatio : Double
+        get() {
+            val o = __offset(26)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Heat released per kg of propellant once the exhaust has burned completely
+     * in air, water as vapour, J/kg.
+     */
+    val exhaustHeatReleaseJPerKg : Double
+        get() {
+            val o = __offset(28)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Oxidizer, such as "LOX", "N2O4" or "AP". For a solid motor, the oxidizer
+     * of the grain.
+     */
+    val oxidizer : String?
+        get() {
+            val o = __offset(30)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val oxidizerAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(30, 1)
+    fun oxidizerInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 30, 1)
+    /**
+     * Fuel, such as "RP-1", "LH2", "CH4" or "Al/PBAN".
+     */
+    val fuel : String?
+        get() {
+            val o = __offset(32)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val fuelAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(32, 1)
+    fun fuelInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 32, 1)
+    /**
+     * Soot (black carbon) in the exhaust at the exit plane, kg per kg of
+     * propellant, any turbine exhaust included.
+     */
+    val sootMassFraction : Double
+        get() {
+            val o = __offset(34)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Alumina (Al2O3) in the exhaust, kg per kg of propellant.
+     */
+    val aluminaMassFraction : Double
+        get() {
+            val o = __offset(36)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Water vapour in the exhaust at the exit plane, kg per kg of propellant.
+     */
+    val waterMassFraction : Double
+        get() {
+            val o = __offset(38)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Water vapour once the exhaust's hydrogen has burned completely in air, kg
+     * per kg of propellant. It exceeds WATER_MASS_FRACTION by the oxygen taken
+     * from the air.
+     */
+    val waterAfterburnedMassFraction : Double
+        get() {
+            val o = __offset(40)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Sources of the figures from COUNT on.
+     */
+    fun figureSources(j: Int) : ROCFigureSource? = figureSources(ROCFigureSource(), j)
+    fun figureSources(obj: ROCFigureSource, j: Int) : ROCFigureSource? {
+        val o = __offset(42)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val figureSourcesLength : Int
+        get() {
+            val o = __offset(42); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsENGINE(_bb: ByteBuffer): ENGINE = getRootAsENGINE(_bb, ENGINE())
@@ -66,17 +228,59 @@ class ENGINE : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createENGINE(builder: FlatBufferBuilder, engineNameOffset: Int, type: Byte, thrust: Double) : Int {
-            builder.startTable(3)
+        fun createENGINE(builder: FlatBufferBuilder, engineNameOffset: Int, type: Byte, thrust: Double, count: Int, thrustSeaLevelN: Double, thrustVacuumN: Double, specificImpulseSeaLevelS: Double, specificImpulseVacuumS: Double, nozzleExitDiameterM: Double, nozzleExitPressurePa: Double, exhaustExitTemperatureK: Double, exhaustSpecificHeatRatio: Double, exhaustHeatReleaseJPerKg: Double, oxidizerOffset: Int, fuelOffset: Int, sootMassFraction: Double, aluminaMassFraction: Double, waterMassFraction: Double, waterAfterburnedMassFraction: Double, figureSourcesOffset: Int) : Int {
+            builder.startTable(20)
+            addWATERAFTERBURNEDMASSFRACTION(builder, waterAfterburnedMassFraction)
+            addWATERMASSFRACTION(builder, waterMassFraction)
+            addALUMINAMASSFRACTION(builder, aluminaMassFraction)
+            addSOOTMASSFRACTION(builder, sootMassFraction)
+            addEXHAUSTHEATRELEASEJPERKG(builder, exhaustHeatReleaseJPerKg)
+            addEXHAUSTSPECIFICHEATRATIO(builder, exhaustSpecificHeatRatio)
+            addEXHAUSTEXITTEMPERATUREK(builder, exhaustExitTemperatureK)
+            addNOZZLEEXITPRESSUREPA(builder, nozzleExitPressurePa)
+            addNOZZLEEXITDIAMETERM(builder, nozzleExitDiameterM)
+            addSPECIFICIMPULSEVACUUMS(builder, specificImpulseVacuumS)
+            addSPECIFICIMPULSESEALEVELS(builder, specificImpulseSeaLevelS)
+            addTHRUSTVACUUMN(builder, thrustVacuumN)
+            addTHRUSTSEALEVELN(builder, thrustSeaLevelN)
             addTHRUST(builder, thrust)
+            addFIGURESOURCES(builder, figureSourcesOffset)
+            addFUEL(builder, fuelOffset)
+            addOXIDIZER(builder, oxidizerOffset)
+            addCOUNT(builder, count)
             addENGINENAME(builder, engineNameOffset)
             addTYPE(builder, type)
             return endENGINE(builder)
         }
-        fun startENGINE(builder: FlatBufferBuilder) = builder.startTable(3)
+        fun startENGINE(builder: FlatBufferBuilder) = builder.startTable(20)
         fun addENGINENAME(builder: FlatBufferBuilder, engineName: Int) = builder.addOffset(0, engineName, 0)
         fun addTYPE(builder: FlatBufferBuilder, type: Byte) = builder.addByte(1, type, 0)
         fun addTHRUST(builder: FlatBufferBuilder, thrust: Double) = builder.addDouble(2, thrust, 0.0)
+        fun addCOUNT(builder: FlatBufferBuilder, count: Int) = builder.addInt(3, count, -1)
+        fun addTHRUSTSEALEVELN(builder: FlatBufferBuilder, thrustSeaLevelN: Double) = builder.addDouble(4, thrustSeaLevelN, Double.NaN)
+        fun addTHRUSTVACUUMN(builder: FlatBufferBuilder, thrustVacuumN: Double) = builder.addDouble(5, thrustVacuumN, Double.NaN)
+        fun addSPECIFICIMPULSESEALEVELS(builder: FlatBufferBuilder, specificImpulseSeaLevelS: Double) = builder.addDouble(6, specificImpulseSeaLevelS, Double.NaN)
+        fun addSPECIFICIMPULSEVACUUMS(builder: FlatBufferBuilder, specificImpulseVacuumS: Double) = builder.addDouble(7, specificImpulseVacuumS, Double.NaN)
+        fun addNOZZLEEXITDIAMETERM(builder: FlatBufferBuilder, nozzleExitDiameterM: Double) = builder.addDouble(8, nozzleExitDiameterM, Double.NaN)
+        fun addNOZZLEEXITPRESSUREPA(builder: FlatBufferBuilder, nozzleExitPressurePa: Double) = builder.addDouble(9, nozzleExitPressurePa, Double.NaN)
+        fun addEXHAUSTEXITTEMPERATUREK(builder: FlatBufferBuilder, exhaustExitTemperatureK: Double) = builder.addDouble(10, exhaustExitTemperatureK, Double.NaN)
+        fun addEXHAUSTSPECIFICHEATRATIO(builder: FlatBufferBuilder, exhaustSpecificHeatRatio: Double) = builder.addDouble(11, exhaustSpecificHeatRatio, Double.NaN)
+        fun addEXHAUSTHEATRELEASEJPERKG(builder: FlatBufferBuilder, exhaustHeatReleaseJPerKg: Double) = builder.addDouble(12, exhaustHeatReleaseJPerKg, Double.NaN)
+        fun addOXIDIZER(builder: FlatBufferBuilder, oxidizer: Int) = builder.addOffset(13, oxidizer, 0)
+        fun addFUEL(builder: FlatBufferBuilder, fuel: Int) = builder.addOffset(14, fuel, 0)
+        fun addSOOTMASSFRACTION(builder: FlatBufferBuilder, sootMassFraction: Double) = builder.addDouble(15, sootMassFraction, Double.NaN)
+        fun addALUMINAMASSFRACTION(builder: FlatBufferBuilder, aluminaMassFraction: Double) = builder.addDouble(16, aluminaMassFraction, Double.NaN)
+        fun addWATERMASSFRACTION(builder: FlatBufferBuilder, waterMassFraction: Double) = builder.addDouble(17, waterMassFraction, Double.NaN)
+        fun addWATERAFTERBURNEDMASSFRACTION(builder: FlatBufferBuilder, waterAfterburnedMassFraction: Double) = builder.addDouble(18, waterAfterburnedMassFraction, Double.NaN)
+        fun addFIGURESOURCES(builder: FlatBufferBuilder, figureSources: Int) = builder.addOffset(19, figureSources, 0)
+        fun createFigureSourcesVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startFigureSourcesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endENGINE(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

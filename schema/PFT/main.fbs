@@ -1,0 +1,303 @@
+// Hash: 37f6c865a4d9e66f654278c5a30948b91c4e394e2303bfd2aa20ead0a6aff030
+// Version: 1.376.0
+// -----------------------------------END_HEADER
+// Puff Trail (PFT)
+// Description
+// A trail of smoke, dust or condensed water that something moving left behind in the air, as a table of
+// puffs: one row for each piece of the trail, with where and when it was released, what it holds, and the
+// coefficients of a closed function of its age. A rocket's exhaust, a reentry's wake and a moving fire
+// leave the same kind of trail; SOURCE_KIND says which it is.
+//
+// Any clock time is drawn directly. A reader works out every puff from the clock alone, with the rule
+// below. Nothing is stepped or remembered between frames, so a jump of the clock, or a clock that runs
+// backwards, needs nothing new. The record is written once per trail.
+//
+// Division of labour. $GCT is a cloud field at one time, as Gaussians. $LAM is the ascent that released a
+// launch's exhaust. $ROC is the vehicle and its exhaust source. $WXF is the wind, temperature and humidity.
+// $PFT is what became of the exhaust.
+//
+// The rule. Times are seconds, lengths are metres, angles are degrees. For a puff p and a clock time t,
+//   a = t - (EPOCH + p.RELEASE_TIME_S).
+// For a < 0 the puff is not there yet. For a >= 0, with N = STABILITY_PER_S, n = GROWTH_EXPONENT:
+//   b  = min(a, RISE_END_S)
+//   s  = 2 sin^2(N b / 2) / N^2, or b^2 / 2 where N = 0
+//   R  = (INITIAL_RADIUS_M^n + GROWTH_COEFFICIENT s)^(1/n)
+//   up      = (R - INITIAL_RADIUS_M) / ENTRAINMENT
+//   sigma_h = sqrt(R^2 / 4 + 2 DIFFUSIVITY_H_M2_PER_S a + (EXPANSION_H_M_PER_S a)^2)
+//   sigma_v = sqrt(R^2 / 4 + 2 DIFFUSIVITY_V_M2_PER_S a)
+//   east    = RISE_WIND_E_M_PER_S  b + WIND_E_M_PER_S (a - b), and north likewise
+//   A = (AXIS_E_M + SHEAR_E_PER_S AXIS_U_M a, AXIS_N_M + SHEAR_N_PER_S AXIS_U_M a, AXIS_U_M)
+// The puff's centre is the release place, moved `east` and `north` along the ground at constant height
+// and `up`. Its matter is spread evenly along the straight line from centre - A to centre + A (a piece of
+// the path, tilted by the shear) and normally about that line, with standard deviation sigma_h along both
+// horizontal directions and sigma_v along the vertical. A puff with A = 0 is a ball. As one normal
+// distribution, for a reader that draws ellipsoids, its covariance is
+//   diag(sigma_h^2, sigma_h^2, sigma_v^2) + A A^T / 3.
+//
+// Each load l of the puff is one kind of matter. Its centre is lower by SETTLING_M_PER_S a. Its extinction
+// cross-section, m^2, at the wavelength of its constituent is
+//   C = EXTINCTION_AREA_M2 f(a), where
+//   f = 0 before ONSET_S, (a - ONSET_S) / (PEAK_S - ONSET_S) from ONSET_S to PEAK_S,
+//   f = 1 after PEAK_S where END_S is infinite, and otherwise
+//   f = max(0, (END_S - a) / (END_S - PEAK_S))^DECAY_EXPONENT.
+// Where PEAK_S = ONSET_S there is no first ramp, and where END_S = PEAK_S, f = 0 from then on.
+// The optical depth along a line of sight is C times the column density of the puff's distribution along
+// that line, summed over loads and puffs. Across the middle of a long puff, with the line of sight square
+// to A, it is C / (2 |A| sqrt(2 pi) sigma), where sigma is the standard deviation square to both. Through
+// the middle of a ball, seen from the side, it is C / (2 pi sigma_h sigma_v). The trail fades because the
+// same cross-section is spread over more air, and because condensed water evaporates.
+//
+// Unknown is not zero. A number that can be absent is NaN until it is stated. What the producer took
+// without data is in ASSUMPTIONS, and every input it did not have is in MISSING_INPUTS with what that
+// leaves out, so a trail drawn without wind says that there is no wind in it. A reader shows both.
+
+include "../XRC/main.fbs";
+
+/// What left the trail.
+/// ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+enum pftSourceKind : byte {
+  /// Not stated.
+  UNSPECIFIED = 0,
+  /// The exhaust of a launch vehicle's ascent.
+  LAUNCH_EXHAUST = 1,
+  /// The wake of a body entering the atmosphere.
+  REENTRY_WAKE = 2,
+  /// Smoke of a fire.
+  FIRE_SMOKE = 3,
+  /// Volcanic ash.
+  VOLCANIC_ASH = 4,
+  /// The condensation trail of an aircraft.
+  AIRCRAFT_CONTRAIL = 5,
+  /// Something this enum cannot express; NAME says what.
+  OTHER = 99
+}
+
+/// Kind of matter in a trail.
+/// ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+enum pftMatter : byte {
+  /// Not stated. A reader does not draw it.
+  UNSPECIFIED = 0,
+  /// Soot (black carbon).
+  SOOT = 1,
+  /// Alumina, Al2O3.
+  ALUMINA = 2,
+  /// Condensed water, liquid or ice.
+  CONDENSED_WATER = 3,
+  /// Water vapour. It is not visible; its extinction area is 0.
+  WATER_VAPOR = 4,
+  /// Dust or ash of mineral origin.
+  MINERAL_DUST = 5
+}
+
+/// How a puff was released, which fixes how it grows while it rises.
+/// ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+enum pftReleaseShape : byte {
+  /// Not stated.
+  UNSPECIFIED = 0,
+  /// A piece of a line, released along a path. GROWTH_EXPONENT is 3.
+  LINE = 1,
+  /// A ball: matter gathered in one place, such as the cloud at a launch pad.
+  /// GROWTH_EXPONENT is 4.
+  BALL = 2
+}
+
+/// An input that a trail can lack.
+/// ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+enum pftInput : byte {
+  /// Not stated.
+  UNSPECIFIED = 0,
+  /// Wind over height. Without it the trail neither drifts nor shears.
+  WIND = 1,
+  /// Humidity over height. Without it condensed water is not worked out.
+  HUMIDITY = 2,
+  /// Measured or forecast temperature over height.
+  TEMPERATURE = 3,
+  /// Heights of the pressure levels that the weather is given on.
+  LEVEL_HEIGHTS = 4,
+  /// The vehicle's mass over time.
+  VEHICLE_MASS = 5,
+  /// Thrust or throttle over time.
+  THRUST = 6,
+  /// An exhaust figure of the vehicle; NOTE names it.
+  EXHAUST_FIGURE = 7,
+  /// Water thrown on the pad against noise and heat, and dust raised there.
+  PAD_WATER_AND_DUST = 8,
+  /// An input this enum cannot express; NOTE names it.
+  OTHER = 99
+}
+
+/// One kind of matter of the trail and how it meets light.
+table PFTConstituent {
+  /// Kind of matter. One entry for each kind in the record.
+  MATTER: pftMatter = UNSPECIFIED;
+  /// Effective radius of the particles, m. NaN: not stated.
+  EFFECTIVE_RADIUS_M: double = nan;
+  /// Density of a particle, kg/m^3. NaN: not stated.
+  PARTICLE_DENSITY_KG_PER_M3: double = nan;
+  /// Wavelength of the figures below, um. NaN: not stated.
+  WAVELENGTH_UM: double = nan;
+  /// Extinction cross-section per mass, m^2/kg. NaN: not stated.
+  MASS_EXTINCTION_M2_PER_KG: double = nan;
+  /// Share of the extinction that is scattering, 0 to 1. NaN: not stated.
+  SINGLE_SCATTERING_ALBEDO: double = nan;
+  /// Mean cosine of the scattering angle, -1 to 1. NaN: not stated.
+  ASYMMETRY: double = nan;
+  /// Source of the figures.
+  SOURCE: string;
+}
+
+/// One kind of matter in one puff.
+table PFTLoad {
+  /// Kind of matter; the PFTConstituent with the same MATTER describes it.
+  MATTER: pftMatter = UNSPECIFIED;
+  /// Released mass, kg. For CONDENSED_WATER, the largest mass that is
+  /// condensed at one time.
+  MASS_KG: double = nan;
+  /// Extinction cross-section of that mass, m^2. NaN: not stated, and a reader
+  /// does not draw the load. 0: it does not show.
+  EXTINCTION_AREA_M2: double = nan;
+  /// Speed at which it falls through the air, m/s.
+  SETTLING_M_PER_S: double = 0;
+  /// Age at which it first shows, s.
+  ONSET_S: double = 0;
+  /// Age at which it is all there, s.
+  PEAK_S: double = 0;
+  /// Age at which it is gone, s. Infinite: it stays, and only thins out.
+  END_S: double = inf;
+  /// Exponent of its loss between PEAK_S and END_S.
+  DECAY_EXPONENT: double = 1;
+}
+
+/// One piece of the trail.
+table PFTPuff {
+  /// Release time, s after EPOCH: when the source passed the puff's middle.
+  RELEASE_TIME_S: double;
+  /// Geodetic latitude of the release place, degrees, WGS 84.
+  LATITUDE_DEG: double;
+  /// Longitude of the release place, degrees east.
+  LONGITUDE_DEG: double;
+  /// Height of the release place above the WGS 84 ellipsoid, m.
+  ALTITUDE_M: double;
+  /// How it was released.
+  SHAPE: pftReleaseShape = UNSPECIFIED;
+  /// Stage or part of the source that released it, counted from 1. 0: not
+  /// stated.
+  STAGE_NUMBER: int = 0;
+  /// Everything released into the puff, gas included, kg.
+  RELEASED_MASS_KG: double = nan;
+  /// Half of the puff's length along the path, to the east, m.
+  AXIS_E_M: double = 0;
+  /// Half of the puff's length along the path, to the north, m.
+  AXIS_N_M: double = 0;
+  /// Half of the puff's length along the path, upward, m.
+  AXIS_U_M: double = 0;
+  /// Radius once the matter has expanded to the pressure of the air, m.
+  INITIAL_RADIUS_M: double;
+  /// Exponent n of the growth law: 3 for LINE, 4 for BALL.
+  GROWTH_EXPONENT: double = 3;
+  /// Coefficient of the growth law, m^n/s^2: the push of the puff's heat.
+  GROWTH_COEFFICIENT: double = 0;
+  /// Frequency at which the air's layering stops the rise, 1/s. 0: air that
+  /// does not resist.
+  STABILITY_PER_S: double = 0;
+  /// Age at which the rise ends, s.
+  RISE_END_S: double = 0;
+  /// Growth of the radius per metre of rise. Never 0.
+  ENTRAINMENT: double = 1;
+  /// Turbulent diffusivity along the horizontal, m^2/s.
+  DIFFUSIVITY_H_M2_PER_S: double = 0;
+  /// Turbulent and molecular diffusivity along the vertical, m^2/s.
+  DIFFUSIVITY_V_M2_PER_S: double = 0;
+  /// Speed at which larger eddies widen the puff along the horizontal, m/s,
+  /// as a standard deviation.
+  EXPANSION_H_M_PER_S: double = 0;
+  /// Whether the wind of this puff was given. false: the wind and shear below
+  /// are 0 because nothing is known, not because the air is calm.
+  WIND_KNOWN: bool = false;
+  /// Eastward wind while the puff rises, m/s.
+  RISE_WIND_E_M_PER_S: double = 0;
+  /// Northward wind while the puff rises, m/s.
+  RISE_WIND_N_M_PER_S: double = 0;
+  /// Eastward wind after the rise, m/s.
+  WIND_E_M_PER_S: double = 0;
+  /// Northward wind after the rise, m/s.
+  WIND_N_M_PER_S: double = 0;
+  /// Change of the eastward wind with height, 1/s.
+  SHEAR_E_PER_S: double = 0;
+  /// Change of the northward wind with height, 1/s.
+  SHEAR_N_PER_S: double = 0;
+  /// Matter in the puff, one entry for each kind.
+  LOADS: [PFTLoad];
+  /// Age after which the optical depth across the puff's middle stays under
+  /// the record's VISIBLE_OPTICAL_DEPTH, s. Infinite: beyond what the
+  /// producer looked at. NaN: not worked out.
+  VISIBLE_UNTIL_S: double = nan;
+}
+
+/// Something the producer took without data for this trail.
+table PFTAssumption {
+  /// What it is about.
+  SUBJECT: string (required);
+  /// What was taken.
+  STATEMENT: string (required);
+  /// Its value, where it is one number. NaN: it is not.
+  VALUE: double = nan;
+  /// Unit of VALUE.
+  UNITS: string;
+  /// Publication it rests on. Absent: none.
+  SOURCE: string;
+}
+
+/// An input the producer did not have.
+table PFTMissingInput {
+  /// Which input.
+  INPUT: pftInput = UNSPECIFIED;
+  /// Lowest height without it, m. NaN: not tied to a height.
+  FROM_ALTITUDE_M: double = nan;
+  /// Highest height without it, m. NaN: not tied to a height.
+  TO_ALTITUDE_M: double = nan;
+  /// What the trail lacks for it, as a sentence to show.
+  NOTE: string (required);
+}
+
+/// Puff trail.
+table PFT {
+  /// Identifier of the trail, stable across revisions by its producer.
+  TRAIL_ID: string (required);
+  /// What left the trail.
+  SOURCE_KIND: pftSourceKind = UNSPECIFIED;
+  /// Name of the trail, such as the mission.
+  NAME: string;
+  /// Vehicle or body that left it.
+  VEHICLE_NAME: string;
+  /// When the record was written, ISO 8601 UTC. Absent where the producer has
+  /// no clock.
+  CREATED_AT: string;
+  /// Time that RELEASE_TIME_S counts from, ISO 8601 UTC: the liftoff of a
+  /// launch.
+  EPOCH: string (required);
+  /// Identifier of the producing module.
+  PRODUCER: string;
+  /// Its version.
+  PRODUCER_VERSION: string;
+  /// Records the trail was made from.
+  INPUTS: [XRCArtifact];
+  /// Kinds of matter in the trail and how they meet light.
+  CONSTITUENTS: [PFTConstituent];
+  /// The puffs, in order of release.
+  PUFFS: [PFTPuff];
+  /// Optical depth under which a puff counts as gone from sight.
+  VISIBLE_OPTICAL_DEPTH: double = nan;
+  /// Longest age the producer vouches for, s. NaN: not stated.
+  VALID_AGE_S: double = nan;
+  /// Highest release height the producer worked out, m. The source may have
+  /// released more above it. NaN: not stated.
+  TOP_ALTITUDE_M: double = nan;
+  /// What was taken without data.
+  ASSUMPTIONS: [PFTAssumption];
+  /// Inputs that were not there.
+  MISSING_INPUTS: [PFTMissingInput];
+}
+
+root_type PFT;
+file_identifier "$PFT";

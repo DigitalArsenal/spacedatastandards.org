@@ -5,6 +5,7 @@
 import * as flatbuffers from 'flatbuffers';
 
 import { ENGINE, ENGINET } from './ENGINE.js';
+import { ROCFigureSource, ROCFigureSourceT } from './ROCFigureSource.js';
 
 
 /**
@@ -75,8 +76,37 @@ BURN_DURATION():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
 }
 
+/**
+ * Usable propellant at ignition, kg. NaN: not stated.
+ */
+PROPELLANT_MASS_KG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 14);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Mass without usable propellant, kg. NaN: not stated.
+ */
+DRY_MASS_KG():number {
+  const offset = this.bb!.__offset(this.bb_pos, 16);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Sources of PROPELLANT_MASS_KG and DRY_MASS_KG.
+ */
+FIGURE_SOURCES(index: number, obj?:ROCFigureSource):ROCFigureSource|null {
+  const offset = this.bb!.__offset(this.bb_pos, 18);
+  return offset ? (obj || new ROCFigureSource()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+figureSourcesLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 18);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startSTAGE(builder:flatbuffers.Builder) {
-  builder.startObject(5);
+  builder.startObject(8);
 }
 
 static addStageNumber(builder:flatbuffers.Builder, STAGE_NUMBER:number) {
@@ -111,18 +141,45 @@ static addBurnDuration(builder:flatbuffers.Builder, BURN_DURATION:number) {
   builder.addFieldFloat64(4, BURN_DURATION, 0.0);
 }
 
+static addPropellantMassKg(builder:flatbuffers.Builder, PROPELLANT_MASS_KG:number) {
+  builder.addFieldFloat64(5, PROPELLANT_MASS_KG, NaN);
+}
+
+static addDryMassKg(builder:flatbuffers.Builder, DRY_MASS_KG:number) {
+  builder.addFieldFloat64(6, DRY_MASS_KG, NaN);
+}
+
+static addFigureSources(builder:flatbuffers.Builder, FIGURE_SOURCESOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(7, FIGURE_SOURCESOffset, 0);
+}
+
+static createFigureSourcesVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startFigureSourcesVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endSTAGE(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createSTAGE(builder:flatbuffers.Builder, STAGE_NUMBER:number, ENGINESOffset:flatbuffers.Offset, FUEL_TYPEOffset:flatbuffers.Offset, THRUST:number, BURN_DURATION:number):flatbuffers.Offset {
+static createSTAGE(builder:flatbuffers.Builder, STAGE_NUMBER:number, ENGINESOffset:flatbuffers.Offset, FUEL_TYPEOffset:flatbuffers.Offset, THRUST:number, BURN_DURATION:number, PROPELLANT_MASS_KG:number, DRY_MASS_KG:number, FIGURE_SOURCESOffset:flatbuffers.Offset):flatbuffers.Offset {
   STAGE.startSTAGE(builder);
   STAGE.addStageNumber(builder, STAGE_NUMBER);
   STAGE.addEngines(builder, ENGINESOffset);
   STAGE.addFuelType(builder, FUEL_TYPEOffset);
   STAGE.addThrust(builder, THRUST);
   STAGE.addBurnDuration(builder, BURN_DURATION);
+  STAGE.addPropellantMassKg(builder, PROPELLANT_MASS_KG);
+  STAGE.addDryMassKg(builder, DRY_MASS_KG);
+  STAGE.addFigureSources(builder, FIGURE_SOURCESOffset);
   return STAGE.endSTAGE(builder);
 }
 
@@ -132,7 +189,10 @@ unpack(): STAGET {
     this.bb!.createObjList<ENGINE, ENGINET>(this.ENGINES.bind(this), this.enginesLength()),
     this.FUEL_TYPE(),
     this.THRUST(),
-    this.BURN_DURATION()
+    this.BURN_DURATION(),
+    this.PROPELLANT_MASS_KG(),
+    this.DRY_MASS_KG(),
+    this.bb!.createObjList<ROCFigureSource, ROCFigureSourceT>(this.FIGURE_SOURCES.bind(this), this.figureSourcesLength())
   );
 }
 
@@ -143,6 +203,9 @@ unpackTo(_o: STAGET): void {
   _o.FUEL_TYPE = this.FUEL_TYPE();
   _o.THRUST = this.THRUST();
   _o.BURN_DURATION = this.BURN_DURATION();
+  _o.PROPELLANT_MASS_KG = this.PROPELLANT_MASS_KG();
+  _o.DRY_MASS_KG = this.DRY_MASS_KG();
+  _o.FIGURE_SOURCES = this.bb!.createObjList<ROCFigureSource, ROCFigureSourceT>(this.FIGURE_SOURCES.bind(this), this.figureSourcesLength());
 }
 }
 
@@ -152,20 +215,27 @@ constructor(
   public ENGINES: (ENGINET)[] = [],
   public FUEL_TYPE: string|Uint8Array|null = null,
   public THRUST: number = 0.0,
-  public BURN_DURATION: number = 0.0
+  public BURN_DURATION: number = 0.0,
+  public PROPELLANT_MASS_KG: number = NaN,
+  public DRY_MASS_KG: number = NaN,
+  public FIGURE_SOURCES: (ROCFigureSourceT)[] = []
 ){}
 
 
 pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const ENGINES = STAGE.createEnginesVector(builder, builder.createObjectOffsetList(this.ENGINES));
   const FUEL_TYPE = (this.FUEL_TYPE !== null ? builder.createString(this.FUEL_TYPE!) : 0);
+  const FIGURE_SOURCES = STAGE.createFigureSourcesVector(builder, builder.createObjectOffsetList(this.FIGURE_SOURCES));
 
   return STAGE.createSTAGE(builder,
     this.STAGE_NUMBER,
     ENGINES,
     FUEL_TYPE,
     this.THRUST,
-    this.BURN_DURATION
+    this.BURN_DURATION,
+    this.PROPELLANT_MASS_KG,
+    this.DRY_MASS_KG,
+    FIGURE_SOURCES
   );
 }
 }

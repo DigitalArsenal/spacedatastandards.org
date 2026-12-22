@@ -205,6 +205,7 @@ export * as OSM from './OSM/main.js';
 export * as PAP from './PAP/main.js';
 export * as PCE from './PCE/main.js';
 export * as PCF from './PCF/main.js';
+export * as PFT from './PFT/main.js';
 export * as PGM from './PGM/main.js';
 export * as PHB from './PHB/main.js';
 export * as PHY from './PHY/main.js';

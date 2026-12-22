@@ -747,3 +747,9 @@ Strictly append-only additive extensions on `$OCM` (`2.1.13 -> 2.1.14`) and `$MN
 - **`$MNV` (`0.0.4 -> 0.0.5`, `#1339`):**
   - **`MNV`:** Appends Gates' four 1-sigma burn execution error terms (JPL Technical Report 32-504, 1963): `EXECUTION_SIGMA_MAGNITUDE_FIXED: double = nan` (`s_mf`, km/s), `EXECUTION_SIGMA_MAGNITUDE_PROPORTIONAL: double = nan` (`k_m`, dimensionless fraction of `|delta-V|`), `EXECUTION_SIGMA_POINTING_FIXED: double = nan` (`s_pf`, km/s per axis orthogonal to `delta-V`), and `EXECUTION_SIGMA_POINTING_PROPORTIONAL: double = nan` (`k_p`, dimensionless / rad).
 E2E: `scripts/e2e/ocm-sar-mnv-gates.mjs`.
+
+### Exhaust Source on `$ROC` & the Puff Trail `$PFT` (package 1.377.0, `#153`, stack `#3633`)
+
+- **`$ROC` (append-only):** `STAGE` gains `PROPELLANT_MASS_KG` and `DRY_MASS_KG`; `ENGINE` gains `COUNT`, thrust and specific impulse at sea level and in vacuum, the nozzle exit, the heat release, oxidizer and fuel, and the mass fractions of soot, alumina and water. Each is NaN until stated (`COUNT` is -1), so 0 is data. `FIGURE_SOURCES: [ROCFigureSource]` names the source and `rocFigureBasis` of each figure by field name; a reader that needs a sourced figure refuses one without. The older `THRUST` fields keep their meaning and slots.
+- **`$PFT` (new, wide ordinal in `RECORDTYPE_ORDINALS.json`):** a drifting, fading trail as one row per released puff. The rule in the schema's header gives a puff's center, radii, tilt and optical depth at any clock time as a closed function of its age. A reader never steps or remembers state. `ASSUMPTIONS` and `MISSING_INPUTS` are part of the product: a reader shows that a trail has no wind in it.
+E2E: `scripts/e2e/pft-puff-trail.mjs`.

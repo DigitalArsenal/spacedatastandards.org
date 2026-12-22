@@ -64,6 +64,8 @@ export * from './rfmOriginKind.js';
 export * from './RFMUnion.js';
 export * from './rfmVectorSpecification.js';
 export * from './ROC.js';
+export * from './rocFigureBasis.js';
+export * from './ROCFigureSource.js';
 export * from './SimplePolarization.js';
 export * from './SIT.js';
 export * from './SITCitation.js';

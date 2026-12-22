@@ -53,23 +53,45 @@ public final class STAGE extends com.google.flatbuffers.Table {
    * Duration of the Burn (in Seconds)
    */
   public double BURN_DURATION() { int o = __offset(12); return o != 0 ? bb.getDouble(o + bb_pos) : 0.0; }
+  /**
+   * Usable propellant at ignition, kg. NaN: not stated.
+   */
+  public double PROPELLANT_MASS_KG() { int o = __offset(14); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Mass without usable propellant, kg. NaN: not stated.
+   */
+  public double DRY_MASS_KG() { int o = __offset(16); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Sources of PROPELLANT_MASS_KG and DRY_MASS_KG.
+   */
+  public ROCFigureSource FIGURE_SOURCES(int j) { return FIGURE_SOURCES(new ROCFigureSource(), j); }
+  public ROCFigureSource FIGURE_SOURCES(ROCFigureSource obj, int j) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int FIGURE_SOURCESLength() { int o = __offset(18); return o != 0 ? __vector_len(o) : 0; }
+  public ROCFigureSource.Vector figureSourcesVector() { return figureSourcesVector(new ROCFigureSource.Vector()); }
+  public ROCFigureSource.Vector figureSourcesVector(ROCFigureSource.Vector obj) { int o = __offset(18); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createSTAGE(FlatBufferBuilder builder,
       int STAGE_NUMBER,
       int ENGINESOffset,
       int FUEL_TYPEOffset,
       double THRUST,
-      double BURN_DURATION) {
-    builder.startTable(5);
+      double BURN_DURATION,
+      double PROPELLANT_MASS_KG,
+      double DRY_MASS_KG,
+      int FIGURE_SOURCESOffset) {
+    builder.startTable(8);
+    STAGE.addDryMassKg(builder, DRY_MASS_KG);
+    STAGE.addPropellantMassKg(builder, PROPELLANT_MASS_KG);
     STAGE.addBurnDuration(builder, BURN_DURATION);
     STAGE.addThrust(builder, THRUST);
+    STAGE.addFigureSources(builder, FIGURE_SOURCESOffset);
     STAGE.addFuelType(builder, FUEL_TYPEOffset);
     STAGE.addEngines(builder, ENGINESOffset);
     STAGE.addStageNumber(builder, STAGE_NUMBER);
     return STAGE.endSTAGE(builder);
   }
 
-  public static void startSTAGE(FlatBufferBuilder builder) { builder.startTable(5); }
+  public static void startSTAGE(FlatBufferBuilder builder) { builder.startTable(8); }
   public static void addStageNumber(FlatBufferBuilder builder, int STAGE_NUMBER) { builder.addInt(0, STAGE_NUMBER, 0); }
   public static void addEngines(FlatBufferBuilder builder, int ENGINESOffset) { builder.addOffset(1, ENGINESOffset, 0); }
   public static int createEnginesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
@@ -77,6 +99,11 @@ public final class STAGE extends com.google.flatbuffers.Table {
   public static void addFuelType(FlatBufferBuilder builder, int FUEL_TYPEOffset) { builder.addOffset(2, FUEL_TYPEOffset, 0); }
   public static void addThrust(FlatBufferBuilder builder, double THRUST) { builder.addDouble(3, THRUST, 0.0); }
   public static void addBurnDuration(FlatBufferBuilder builder, double BURN_DURATION) { builder.addDouble(4, BURN_DURATION, 0.0); }
+  public static void addPropellantMassKg(FlatBufferBuilder builder, double PROPELLANT_MASS_KG) { builder.addDouble(5, PROPELLANT_MASS_KG, Double.NaN); }
+  public static void addDryMassKg(FlatBufferBuilder builder, double DRY_MASS_KG) { builder.addDouble(6, DRY_MASS_KG, Double.NaN); }
+  public static void addFigureSources(FlatBufferBuilder builder, int FIGURE_SOURCESOffset) { builder.addOffset(7, FIGURE_SOURCESOffset, 0); }
+  public static int createFigureSourcesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startFigureSourcesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endSTAGE(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

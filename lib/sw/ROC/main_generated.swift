@@ -25,6 +25,31 @@ public enum ENGINE_TYPE: Int8, FlatbuffersVectorInitializable, Enum, Verifiable 
 }
 
 
+///  Where a stated figure comes from.
+///  ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+public enum rocFigureBasis: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated. A reader refuses a figure with this basis.
+  case unspecified = 0
+  ///  Published by the maker or an operator.
+  case published = 1
+  ///  Measured, in flight or on a test stand.
+  case measured = 2
+  ///  Computed by a published engine or plume analysis.
+  case modeled = 3
+  ///  Worked out from other sourced figures; NOTES says how.
+  case derived = 4
+  ///  Taken without a primary source; NOTES says why. A product made from it
+  ///  repeats it among its assumptions.
+  case assumed = 5
+
+  public static var max: rocFigureBasis { return .assumed }
+  public static var min: rocFigureBasis { return .unspecified }
+}
+
+
 ///  Rocket Configuration
 public struct ROC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -93,6 +118,77 @@ public struct ROC: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   }
 }
 
+///  The source of one or more figures of the table that carries this entry.
+///  A figure without an entry has no source, and a reader that needs a
+///  sourced figure refuses it.
+public struct ROCFigureSource: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$ROC" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: ROCFigureSource.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let FIELDS: VOffset = 4
+    static let BASIS: VOffset = 6
+    static let CITATION: VOffset = 8
+    static let URL: VOffset = 10
+    static let NOTES: VOffset = 12
+  }
+
+  ///  IDL names of the fields this source supports, such as
+  ///  SPECIFIC_IMPULSE_VACUUM_S.
+  public var FIELDS: FlatbufferVector<String?> { return _accessor.vector(at: VT.FIELDS, byteSize: 4) }
+  ///  How the figures were obtained.
+  public var BASIS: rocFigureBasis { let o = _accessor.offset(VT.BASIS); return o == 0 ? .unspecified : rocFigureBasis(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Title, publisher and date of the document, with its page or table.
+  public var CITATION: String! { let o = _accessor.offset(VT.CITATION); return _accessor.string(at: o) }
+  public var CITATIONSegmentArray: [UInt8]! { return _accessor.getVector(at: VT.CITATION) }
+  ///  Where the document is served.
+  public var URL: String? { let o = _accessor.offset(VT.URL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var URLSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.URL) }
+  ///  Conversion, derivation or caveat.
+  public var NOTES: String? { let o = _accessor.offset(VT.NOTES); return o == 0 ? nil : _accessor.string(at: o) }
+  public var NOTESSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.NOTES) }
+  public static func startROCFigureSource(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 5) }
+  public static func addVectorOf(FIELDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FIELDS, at: VT.FIELDS) }
+  public static func add(BASIS: rocFigureBasis, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BASIS.rawValue, def: 0, at: VT.BASIS) }
+  public static func add(CITATION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CITATION, at: VT.CITATION) }
+  public static func add(URL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: URL, at: VT.URL) }
+  public static func add(NOTES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NOTES, at: VT.NOTES) }
+  public static func endROCFigureSource(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4, 8]); return end }
+  public static func createROCFigureSource(
+    _ fbb: inout FlatBufferBuilder,
+    FIELDSVectorOffset FIELDS: Offset,
+    BASIS: rocFigureBasis = .unspecified,
+    CITATIONOffset CITATION: Offset,
+    URLOffset URL: Offset = Offset(),
+    NOTESOffset NOTES: Offset = Offset()
+  ) -> Offset {
+    let __start = ROCFigureSource.startROCFigureSource(&fbb)
+    ROCFigureSource.addVectorOf(FIELDS: FIELDS, &fbb)
+    ROCFigureSource.add(BASIS: BASIS, &fbb)
+    ROCFigureSource.add(CITATION: CITATION, &fbb)
+    ROCFigureSource.add(URL: URL, &fbb)
+    ROCFigureSource.add(NOTES: NOTES, &fbb)
+    return ROCFigureSource.endROCFigureSource(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.FIELDS, fieldName: "FIELDS", required: true, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.BASIS, fieldName: "BASIS", required: false, type: rocFigureBasis.self)
+    try _v.visit(field: VT.CITATION, fieldName: "CITATION", required: true, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.URL, fieldName: "URL", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.NOTES, fieldName: "NOTES", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
 ///  Stage Details
 public struct STAGE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -111,6 +207,9 @@ public struct STAGE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let FUEL_TYPE: VOffset = 8
     static let THRUST: VOffset = 10
     static let BURN_DURATION: VOffset = 12
+    static let PROPELLANT_MASS_KG: VOffset = 14
+    static let DRY_MASS_KG: VOffset = 16
+    static let FIGURE_SOURCES: VOffset = 18
   }
 
   ///  Stage Number
@@ -124,12 +223,21 @@ public struct STAGE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var THRUST: Double { let o = _accessor.offset(VT.THRUST); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Duration of the Burn (in Seconds)
   public var BURN_DURATION: Double { let o = _accessor.offset(VT.BURN_DURATION); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startSTAGE(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 5) }
+  ///  Usable propellant at ignition, kg. NaN: not stated.
+  public var PROPELLANT_MASS_KG: Double { let o = _accessor.offset(VT.PROPELLANT_MASS_KG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Mass without usable propellant, kg. NaN: not stated.
+  public var DRY_MASS_KG: Double { let o = _accessor.offset(VT.DRY_MASS_KG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Sources of PROPELLANT_MASS_KG and DRY_MASS_KG.
+  public var FIGURE_SOURCES: FlatbufferVector<ROCFigureSource> { return _accessor.vector(at: VT.FIGURE_SOURCES, byteSize: 4) }
+  public static func startSTAGE(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 8) }
   public static func add(STAGE_NUMBER: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: STAGE_NUMBER, def: 0, at: VT.STAGE_NUMBER) }
   public static func addVectorOf(ENGINES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ENGINES, at: VT.ENGINES) }
   public static func add(FUEL_TYPE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FUEL_TYPE, at: VT.FUEL_TYPE) }
   public static func add(THRUST: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: THRUST, def: 0.0, at: VT.THRUST) }
   public static func add(BURN_DURATION: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BURN_DURATION, def: 0.0, at: VT.BURN_DURATION) }
+  public static func add(PROPELLANT_MASS_KG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PROPELLANT_MASS_KG, def: .nan, at: VT.PROPELLANT_MASS_KG) }
+  public static func add(DRY_MASS_KG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DRY_MASS_KG, def: .nan, at: VT.DRY_MASS_KG) }
+  public static func addVectorOf(FIGURE_SOURCES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FIGURE_SOURCES, at: VT.FIGURE_SOURCES) }
   public static func endSTAGE(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSTAGE(
     _ fbb: inout FlatBufferBuilder,
@@ -137,7 +245,10 @@ public struct STAGE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     ENGINESVectorOffset ENGINES: Offset = Offset(),
     FUEL_TYPEOffset FUEL_TYPE: Offset = Offset(),
     THRUST: Double = 0.0,
-    BURN_DURATION: Double = 0.0
+    BURN_DURATION: Double = 0.0,
+    PROPELLANT_MASS_KG: Double = .nan,
+    DRY_MASS_KG: Double = .nan,
+    FIGURE_SOURCESVectorOffset FIGURE_SOURCES: Offset = Offset()
   ) -> Offset {
     let __start = STAGE.startSTAGE(&fbb)
     STAGE.add(STAGE_NUMBER: STAGE_NUMBER, &fbb)
@@ -145,6 +256,9 @@ public struct STAGE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     STAGE.add(FUEL_TYPE: FUEL_TYPE, &fbb)
     STAGE.add(THRUST: THRUST, &fbb)
     STAGE.add(BURN_DURATION: BURN_DURATION, &fbb)
+    STAGE.add(PROPELLANT_MASS_KG: PROPELLANT_MASS_KG, &fbb)
+    STAGE.add(DRY_MASS_KG: DRY_MASS_KG, &fbb)
+    STAGE.addVectorOf(FIGURE_SOURCES: FIGURE_SOURCES, &fbb)
     return STAGE.endSTAGE(&fbb, start: __start)
   }
 
@@ -155,6 +269,9 @@ public struct STAGE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.FUEL_TYPE, fieldName: "FUEL_TYPE", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.THRUST, fieldName: "THRUST", required: false, type: Double.self)
     try _v.visit(field: VT.BURN_DURATION, fieldName: "BURN_DURATION", required: false, type: Double.self)
+    try _v.visit(field: VT.PROPELLANT_MASS_KG, fieldName: "PROPELLANT_MASS_KG", required: false, type: Double.self)
+    try _v.visit(field: VT.DRY_MASS_KG, fieldName: "DRY_MASS_KG", required: false, type: Double.self)
+    try _v.visit(field: VT.FIGURE_SOURCES, fieldName: "FIGURE_SOURCES", required: false, type: ForwardOffset<Vector<ForwardOffset<ROCFigureSource>, ROCFigureSource>>.self)
     _v.finish()
   }
 }
@@ -227,6 +344,23 @@ public struct ENGINE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable 
     static let ENGINE_NAME: VOffset = 4
     static let TYPE: VOffset = 6
     static let THRUST: VOffset = 8
+    static let COUNT: VOffset = 10
+    static let THRUST_SEA_LEVEL_N: VOffset = 12
+    static let THRUST_VACUUM_N: VOffset = 14
+    static let SPECIFIC_IMPULSE_SEA_LEVEL_S: VOffset = 16
+    static let SPECIFIC_IMPULSE_VACUUM_S: VOffset = 18
+    static let NOZZLE_EXIT_DIAMETER_M: VOffset = 20
+    static let NOZZLE_EXIT_PRESSURE_PA: VOffset = 22
+    static let EXHAUST_EXIT_TEMPERATURE_K: VOffset = 24
+    static let EXHAUST_SPECIFIC_HEAT_RATIO: VOffset = 26
+    static let EXHAUST_HEAT_RELEASE_J_PER_KG: VOffset = 28
+    static let OXIDIZER: VOffset = 30
+    static let FUEL: VOffset = 32
+    static let SOOT_MASS_FRACTION: VOffset = 34
+    static let ALUMINA_MASS_FRACTION: VOffset = 36
+    static let WATER_MASS_FRACTION: VOffset = 38
+    static let WATER_AFTERBURNED_MASS_FRACTION: VOffset = 40
+    static let FIGURE_SOURCES: VOffset = 42
   }
 
   ///  Engine Name
@@ -236,21 +370,114 @@ public struct ENGINE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable 
   public var TYPE: ENGINE_TYPE { let o = _accessor.offset(VT.TYPE); return o == 0 ? .liquid : ENGINE_TYPE(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .liquid }
   ///  Thrust Produced by the Engine (in Newtons)
   public var THRUST: Double { let o = _accessor.offset(VT.THRUST); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startENGINE(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 3) }
+  ///  Number of engines like this one that burn together in the stage. -1: not
+  ///  stated.
+  public var COUNT: Int32 { let o = _accessor.offset(VT.COUNT); return o == 0 ? -1 : _accessor.readBuffer(of: Int32.self, at: o) }
+  ///  Thrust at sea level, N.
+  public var THRUST_SEA_LEVEL_N: Double { let o = _accessor.offset(VT.THRUST_SEA_LEVEL_N); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Thrust in vacuum, N.
+  public var THRUST_VACUUM_N: Double { let o = _accessor.offset(VT.THRUST_VACUUM_N); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Specific impulse at sea level (101325 Pa), s.
+  public var SPECIFIC_IMPULSE_SEA_LEVEL_S: Double { let o = _accessor.offset(VT.SPECIFIC_IMPULSE_SEA_LEVEL_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Specific impulse in vacuum, s.
+  public var SPECIFIC_IMPULSE_VACUUM_S: Double { let o = _accessor.offset(VT.SPECIFIC_IMPULSE_VACUUM_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Inner diameter of the nozzle at its exit plane, m.
+  public var NOZZLE_EXIT_DIAMETER_M: Double { let o = _accessor.offset(VT.NOZZLE_EXIT_DIAMETER_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Static pressure of the exhaust at the exit plane, Pa.
+  public var NOZZLE_EXIT_PRESSURE_PA: Double { let o = _accessor.offset(VT.NOZZLE_EXIT_PRESSURE_PA); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Static temperature of the exhaust at the exit plane, K.
+  public var EXHAUST_EXIT_TEMPERATURE_K: Double { let o = _accessor.offset(VT.EXHAUST_EXIT_TEMPERATURE_K); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Ratio of specific heats of the exhaust during its expansion.
+  public var EXHAUST_SPECIFIC_HEAT_RATIO: Double { let o = _accessor.offset(VT.EXHAUST_SPECIFIC_HEAT_RATIO); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Heat released per kg of propellant once the exhaust has burned completely
+  ///  in air, water as vapour, J/kg.
+  public var EXHAUST_HEAT_RELEASE_J_PER_KG: Double { let o = _accessor.offset(VT.EXHAUST_HEAT_RELEASE_J_PER_KG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Oxidizer, such as "LOX", "N2O4" or "AP". For a solid motor, the oxidizer
+  ///  of the grain.
+  public var OXIDIZER: String? { let o = _accessor.offset(VT.OXIDIZER); return o == 0 ? nil : _accessor.string(at: o) }
+  public var OXIDIZERSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.OXIDIZER) }
+  ///  Fuel, such as "RP-1", "LH2", "CH4" or "Al/PBAN".
+  public var FUEL: String? { let o = _accessor.offset(VT.FUEL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var FUELSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.FUEL) }
+  ///  Soot (black carbon) in the exhaust at the exit plane, kg per kg of
+  ///  propellant, any turbine exhaust included.
+  public var SOOT_MASS_FRACTION: Double { let o = _accessor.offset(VT.SOOT_MASS_FRACTION); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Alumina (Al2O3) in the exhaust, kg per kg of propellant.
+  public var ALUMINA_MASS_FRACTION: Double { let o = _accessor.offset(VT.ALUMINA_MASS_FRACTION); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Water vapour in the exhaust at the exit plane, kg per kg of propellant.
+  public var WATER_MASS_FRACTION: Double { let o = _accessor.offset(VT.WATER_MASS_FRACTION); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Water vapour once the exhaust's hydrogen has burned completely in air, kg
+  ///  per kg of propellant. It exceeds WATER_MASS_FRACTION by the oxygen taken
+  ///  from the air.
+  public var WATER_AFTERBURNED_MASS_FRACTION: Double { let o = _accessor.offset(VT.WATER_AFTERBURNED_MASS_FRACTION); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Sources of the figures from COUNT on.
+  public var FIGURE_SOURCES: FlatbufferVector<ROCFigureSource> { return _accessor.vector(at: VT.FIGURE_SOURCES, byteSize: 4) }
+  public static func startENGINE(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 20) }
   public static func add(ENGINE_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ENGINE_NAME, at: VT.ENGINE_NAME) }
   public static func add(TYPE: ENGINE_TYPE, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TYPE.rawValue, def: 0, at: VT.TYPE) }
   public static func add(THRUST: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: THRUST, def: 0.0, at: VT.THRUST) }
+  public static func add(COUNT: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: COUNT, def: -1, at: VT.COUNT) }
+  public static func add(THRUST_SEA_LEVEL_N: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: THRUST_SEA_LEVEL_N, def: .nan, at: VT.THRUST_SEA_LEVEL_N) }
+  public static func add(THRUST_VACUUM_N: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: THRUST_VACUUM_N, def: .nan, at: VT.THRUST_VACUUM_N) }
+  public static func add(SPECIFIC_IMPULSE_SEA_LEVEL_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SPECIFIC_IMPULSE_SEA_LEVEL_S, def: .nan, at: VT.SPECIFIC_IMPULSE_SEA_LEVEL_S) }
+  public static func add(SPECIFIC_IMPULSE_VACUUM_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SPECIFIC_IMPULSE_VACUUM_S, def: .nan, at: VT.SPECIFIC_IMPULSE_VACUUM_S) }
+  public static func add(NOZZLE_EXIT_DIAMETER_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NOZZLE_EXIT_DIAMETER_M, def: .nan, at: VT.NOZZLE_EXIT_DIAMETER_M) }
+  public static func add(NOZZLE_EXIT_PRESSURE_PA: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: NOZZLE_EXIT_PRESSURE_PA, def: .nan, at: VT.NOZZLE_EXIT_PRESSURE_PA) }
+  public static func add(EXHAUST_EXIT_TEMPERATURE_K: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EXHAUST_EXIT_TEMPERATURE_K, def: .nan, at: VT.EXHAUST_EXIT_TEMPERATURE_K) }
+  public static func add(EXHAUST_SPECIFIC_HEAT_RATIO: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EXHAUST_SPECIFIC_HEAT_RATIO, def: .nan, at: VT.EXHAUST_SPECIFIC_HEAT_RATIO) }
+  public static func add(EXHAUST_HEAT_RELEASE_J_PER_KG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: EXHAUST_HEAT_RELEASE_J_PER_KG, def: .nan, at: VT.EXHAUST_HEAT_RELEASE_J_PER_KG) }
+  public static func add(OXIDIZER: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OXIDIZER, at: VT.OXIDIZER) }
+  public static func add(FUEL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FUEL, at: VT.FUEL) }
+  public static func add(SOOT_MASS_FRACTION: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SOOT_MASS_FRACTION, def: .nan, at: VT.SOOT_MASS_FRACTION) }
+  public static func add(ALUMINA_MASS_FRACTION: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ALUMINA_MASS_FRACTION, def: .nan, at: VT.ALUMINA_MASS_FRACTION) }
+  public static func add(WATER_MASS_FRACTION: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WATER_MASS_FRACTION, def: .nan, at: VT.WATER_MASS_FRACTION) }
+  public static func add(WATER_AFTERBURNED_MASS_FRACTION: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WATER_AFTERBURNED_MASS_FRACTION, def: .nan, at: VT.WATER_AFTERBURNED_MASS_FRACTION) }
+  public static func addVectorOf(FIGURE_SOURCES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: FIGURE_SOURCES, at: VT.FIGURE_SOURCES) }
   public static func endENGINE(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createENGINE(
     _ fbb: inout FlatBufferBuilder,
     ENGINE_NAMEOffset ENGINE_NAME: Offset = Offset(),
     TYPE: ENGINE_TYPE = .liquid,
-    THRUST: Double = 0.0
+    THRUST: Double = 0.0,
+    COUNT: Int32 = -1,
+    THRUST_SEA_LEVEL_N: Double = .nan,
+    THRUST_VACUUM_N: Double = .nan,
+    SPECIFIC_IMPULSE_SEA_LEVEL_S: Double = .nan,
+    SPECIFIC_IMPULSE_VACUUM_S: Double = .nan,
+    NOZZLE_EXIT_DIAMETER_M: Double = .nan,
+    NOZZLE_EXIT_PRESSURE_PA: Double = .nan,
+    EXHAUST_EXIT_TEMPERATURE_K: Double = .nan,
+    EXHAUST_SPECIFIC_HEAT_RATIO: Double = .nan,
+    EXHAUST_HEAT_RELEASE_J_PER_KG: Double = .nan,
+    OXIDIZEROffset OXIDIZER: Offset = Offset(),
+    FUELOffset FUEL: Offset = Offset(),
+    SOOT_MASS_FRACTION: Double = .nan,
+    ALUMINA_MASS_FRACTION: Double = .nan,
+    WATER_MASS_FRACTION: Double = .nan,
+    WATER_AFTERBURNED_MASS_FRACTION: Double = .nan,
+    FIGURE_SOURCESVectorOffset FIGURE_SOURCES: Offset = Offset()
   ) -> Offset {
     let __start = ENGINE.startENGINE(&fbb)
     ENGINE.add(ENGINE_NAME: ENGINE_NAME, &fbb)
     ENGINE.add(TYPE: TYPE, &fbb)
     ENGINE.add(THRUST: THRUST, &fbb)
+    ENGINE.add(COUNT: COUNT, &fbb)
+    ENGINE.add(THRUST_SEA_LEVEL_N: THRUST_SEA_LEVEL_N, &fbb)
+    ENGINE.add(THRUST_VACUUM_N: THRUST_VACUUM_N, &fbb)
+    ENGINE.add(SPECIFIC_IMPULSE_SEA_LEVEL_S: SPECIFIC_IMPULSE_SEA_LEVEL_S, &fbb)
+    ENGINE.add(SPECIFIC_IMPULSE_VACUUM_S: SPECIFIC_IMPULSE_VACUUM_S, &fbb)
+    ENGINE.add(NOZZLE_EXIT_DIAMETER_M: NOZZLE_EXIT_DIAMETER_M, &fbb)
+    ENGINE.add(NOZZLE_EXIT_PRESSURE_PA: NOZZLE_EXIT_PRESSURE_PA, &fbb)
+    ENGINE.add(EXHAUST_EXIT_TEMPERATURE_K: EXHAUST_EXIT_TEMPERATURE_K, &fbb)
+    ENGINE.add(EXHAUST_SPECIFIC_HEAT_RATIO: EXHAUST_SPECIFIC_HEAT_RATIO, &fbb)
+    ENGINE.add(EXHAUST_HEAT_RELEASE_J_PER_KG: EXHAUST_HEAT_RELEASE_J_PER_KG, &fbb)
+    ENGINE.add(OXIDIZER: OXIDIZER, &fbb)
+    ENGINE.add(FUEL: FUEL, &fbb)
+    ENGINE.add(SOOT_MASS_FRACTION: SOOT_MASS_FRACTION, &fbb)
+    ENGINE.add(ALUMINA_MASS_FRACTION: ALUMINA_MASS_FRACTION, &fbb)
+    ENGINE.add(WATER_MASS_FRACTION: WATER_MASS_FRACTION, &fbb)
+    ENGINE.add(WATER_AFTERBURNED_MASS_FRACTION: WATER_AFTERBURNED_MASS_FRACTION, &fbb)
+    ENGINE.addVectorOf(FIGURE_SOURCES: FIGURE_SOURCES, &fbb)
     return ENGINE.endENGINE(&fbb, start: __start)
   }
 
@@ -259,6 +486,23 @@ public struct ENGINE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable 
     try _v.visit(field: VT.ENGINE_NAME, fieldName: "ENGINE_NAME", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.TYPE, fieldName: "TYPE", required: false, type: ENGINE_TYPE.self)
     try _v.visit(field: VT.THRUST, fieldName: "THRUST", required: false, type: Double.self)
+    try _v.visit(field: VT.COUNT, fieldName: "COUNT", required: false, type: Int32.self)
+    try _v.visit(field: VT.THRUST_SEA_LEVEL_N, fieldName: "THRUST_SEA_LEVEL_N", required: false, type: Double.self)
+    try _v.visit(field: VT.THRUST_VACUUM_N, fieldName: "THRUST_VACUUM_N", required: false, type: Double.self)
+    try _v.visit(field: VT.SPECIFIC_IMPULSE_SEA_LEVEL_S, fieldName: "SPECIFIC_IMPULSE_SEA_LEVEL_S", required: false, type: Double.self)
+    try _v.visit(field: VT.SPECIFIC_IMPULSE_VACUUM_S, fieldName: "SPECIFIC_IMPULSE_VACUUM_S", required: false, type: Double.self)
+    try _v.visit(field: VT.NOZZLE_EXIT_DIAMETER_M, fieldName: "NOZZLE_EXIT_DIAMETER_M", required: false, type: Double.self)
+    try _v.visit(field: VT.NOZZLE_EXIT_PRESSURE_PA, fieldName: "NOZZLE_EXIT_PRESSURE_PA", required: false, type: Double.self)
+    try _v.visit(field: VT.EXHAUST_EXIT_TEMPERATURE_K, fieldName: "EXHAUST_EXIT_TEMPERATURE_K", required: false, type: Double.self)
+    try _v.visit(field: VT.EXHAUST_SPECIFIC_HEAT_RATIO, fieldName: "EXHAUST_SPECIFIC_HEAT_RATIO", required: false, type: Double.self)
+    try _v.visit(field: VT.EXHAUST_HEAT_RELEASE_J_PER_KG, fieldName: "EXHAUST_HEAT_RELEASE_J_PER_KG", required: false, type: Double.self)
+    try _v.visit(field: VT.OXIDIZER, fieldName: "OXIDIZER", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.FUEL, fieldName: "FUEL", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SOOT_MASS_FRACTION, fieldName: "SOOT_MASS_FRACTION", required: false, type: Double.self)
+    try _v.visit(field: VT.ALUMINA_MASS_FRACTION, fieldName: "ALUMINA_MASS_FRACTION", required: false, type: Double.self)
+    try _v.visit(field: VT.WATER_MASS_FRACTION, fieldName: "WATER_MASS_FRACTION", required: false, type: Double.self)
+    try _v.visit(field: VT.WATER_AFTERBURNED_MASS_FRACTION, fieldName: "WATER_AFTERBURNED_MASS_FRACTION", required: false, type: Double.self)
+    try _v.visit(field: VT.FIGURE_SOURCES, fieldName: "FIGURE_SOURCES", required: false, type: ForwardOffset<Vector<ForwardOffset<ROCFigureSource>, ROCFigureSource>>.self)
     _v.finish()
   }
 }

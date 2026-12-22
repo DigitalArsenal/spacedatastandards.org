@@ -1,5 +1,5 @@
-// Hash: 8789e354a5c13c04467de67d2b709762e7bc307dec19b6893fb30e5ba7dfe4b7
-// Version: 1.44.117
+// Hash: f326b2c268e84b31457f9484a2ca21de2a85993998d295d6aab14eee342dbd5a
+// Version: 1.44.118
 // -----------------------------------END_HEADER
 include "../ABA/main.fbs";
 include "../ACH/main.fbs";
@@ -208,6 +208,7 @@ include "../OSM/main.fbs";
 include "../PAP/main.fbs";
 include "../PCE/main.fbs";
 include "../PCF/main.fbs";
+include "../PFT/main.fbs";
 include "../PGM/main.fbs";
 include "../PHB/main.fbs";
 include "../PHY/main.fbs";
@@ -540,7 +541,8 @@ enum RecordTypeExtended : ushort {
   OPS = 348,
   ORD = 349,
   WRS = 350,
-  OGR = 351
+  OGR = 351,
+  PFT = 352
 }  // Wide record types
 
 /// Individual record wrapper for any standard type.

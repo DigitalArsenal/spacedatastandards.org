@@ -87,8 +87,50 @@ class STAGE(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return 0.0
 
+    # Usable propellant at ignition, kg. NaN: not stated.
+    # STAGE
+    def PROPELLANT_MASS_KG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(14))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Mass without usable propellant, kg. NaN: not stated.
+    # STAGE
+    def DRY_MASS_KG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(16))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Sources of PROPELLANT_MASS_KG and DRY_MASS_KG.
+    # STAGE
+    def FIGURE_SOURCES(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(18))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from ROCFigureSource import ROCFigureSource
+            obj = ROCFigureSource()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # STAGE
+    def FIGURE_SOURCESLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(18))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # STAGE
+    def FIGURE_SOURCESIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(18))
+        return o == 0
+
 def STAGEStart(builder):
-    builder.StartObject(5)
+    builder.StartObject(8)
 
 def Start(builder):
     STAGEStart(builder)
@@ -135,6 +177,36 @@ def STAGEAddBURN_DURATION(builder, BURN_DURATION):
 def AddBURN_DURATION(builder, BURN_DURATION):
     STAGEAddBURN_DURATION(builder, BURN_DURATION)
 
+def STAGEAddPROPELLANT_MASS_KG(builder, PROPELLANT_MASS_KG):
+    builder.PrependFloat64Slot(5, PROPELLANT_MASS_KG, float('nan'))
+
+def AddPROPELLANT_MASS_KG(builder, PROPELLANT_MASS_KG):
+    STAGEAddPROPELLANT_MASS_KG(builder, PROPELLANT_MASS_KG)
+
+def STAGEAddDRY_MASS_KG(builder, DRY_MASS_KG):
+    builder.PrependFloat64Slot(6, DRY_MASS_KG, float('nan'))
+
+def AddDRY_MASS_KG(builder, DRY_MASS_KG):
+    STAGEAddDRY_MASS_KG(builder, DRY_MASS_KG)
+
+def STAGEAddFIGURE_SOURCES(builder, FIGURE_SOURCES):
+    builder.PrependUOffsetTRelativeSlot(7, flatbuffers.number_types.UOffsetTFlags.py_type(FIGURE_SOURCES), 0)
+
+def AddFIGURE_SOURCES(builder, FIGURE_SOURCES):
+    STAGEAddFIGURE_SOURCES(builder, FIGURE_SOURCES)
+
+def STAGEStartFIGURE_SOURCESVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartFIGURE_SOURCESVector(builder, numElems):
+    return STAGEStartFIGURE_SOURCESVector(builder, numElems)
+
+def STAGECreateFIGURE_SOURCESVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateFIGURE_SOURCESVector(builder, data):
+    return STAGECreateFIGURE_SOURCESVector(builder, data)
+
 def STAGEEnd(builder):
     return builder.EndObject()
 
@@ -142,6 +214,7 @@ def End(builder):
     return STAGEEnd(builder)
 
 import ENGINE
+import ROCFigureSource
 try:
     from typing import List
 except:
@@ -157,12 +230,18 @@ class STAGET(object):
         FUEL_TYPE = None,
         THRUST = 0.0,
         BURN_DURATION = 0.0,
+        PROPELLANT_MASS_KG = float('nan'),
+        DRY_MASS_KG = float('nan'),
+        FIGURE_SOURCES = None,
     ):
         self.STAGE_NUMBER = STAGE_NUMBER  # type: int
         self.ENGINES = ENGINES  # type: Optional[List[ENGINE.ENGINET]]
         self.FUEL_TYPE = FUEL_TYPE  # type: Optional[str]
         self.THRUST = THRUST  # type: float
         self.BURN_DURATION = BURN_DURATION  # type: float
+        self.PROPELLANT_MASS_KG = PROPELLANT_MASS_KG  # type: float
+        self.DRY_MASS_KG = DRY_MASS_KG  # type: float
+        self.FIGURE_SOURCES = FIGURE_SOURCES  # type: Optional[List[ROCFigureSource.ROCFigureSourceT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -197,6 +276,16 @@ class STAGET(object):
         self.FUEL_TYPE = STAGE.FUEL_TYPE()
         self.THRUST = STAGE.THRUST()
         self.BURN_DURATION = STAGE.BURN_DURATION()
+        self.PROPELLANT_MASS_KG = STAGE.PROPELLANT_MASS_KG()
+        self.DRY_MASS_KG = STAGE.DRY_MASS_KG()
+        if not STAGE.FIGURE_SOURCESIsNone():
+            self.FIGURE_SOURCES = []
+            for i in range(STAGE.FIGURE_SOURCESLength()):
+                if STAGE.FIGURE_SOURCES(i) is None:
+                    self.FIGURE_SOURCES.append(None)
+                else:
+                    rOCFigureSource_ = ROCFigureSource.ROCFigureSourceT.InitFromObj(STAGE.FIGURE_SOURCES(i))
+                    self.FIGURE_SOURCES.append(rOCFigureSource_)
 
     # STAGET
     def Pack(self, builder):
@@ -210,6 +299,14 @@ class STAGET(object):
             ENGINES = builder.EndVector()
         if self.FUEL_TYPE is not None:
             FUEL_TYPE = builder.CreateString(self.FUEL_TYPE)
+        if self.FIGURE_SOURCES is not None:
+            FIGURE_SOURCESlist = []
+            for i in range(len(self.FIGURE_SOURCES)):
+                FIGURE_SOURCESlist.append(self.FIGURE_SOURCES[i].Pack(builder))
+            STAGEStartFIGURE_SOURCESVector(builder, len(self.FIGURE_SOURCES))
+            for i in reversed(range(len(self.FIGURE_SOURCES))):
+                builder.PrependUOffsetTRelative(FIGURE_SOURCESlist[i])
+            FIGURE_SOURCES = builder.EndVector()
         STAGEStart(builder)
         STAGEAddSTAGE_NUMBER(builder, self.STAGE_NUMBER)
         if self.ENGINES is not None:
@@ -218,5 +315,9 @@ class STAGET(object):
             STAGEAddFUEL_TYPE(builder, FUEL_TYPE)
         STAGEAddTHRUST(builder, self.THRUST)
         STAGEAddBURN_DURATION(builder, self.BURN_DURATION)
+        STAGEAddPROPELLANT_MASS_KG(builder, self.PROPELLANT_MASS_KG)
+        STAGEAddDRY_MASS_KG(builder, self.DRY_MASS_KG)
+        if self.FIGURE_SOURCES is not None:
+            STAGEAddFIGURE_SOURCES(builder, FIGURE_SOURCES)
         STAGE = STAGEEnd(builder)
         return STAGE

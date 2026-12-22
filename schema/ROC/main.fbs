@@ -1,5 +1,5 @@
-// Hash: 5510e67118ccd08096b15bd935bdf6ea459d4e33d708eda38aaaa9f9cd730562
-// Version: 1.0.1
+// Hash: fbbebfabf430f1d2d0af613a5945b179504f0ff8eae660bfdb1125849581cb3a
+// Version: 1.0.2
 // -----------------------------------END_HEADER
 /// Rocket Configuration
 table ROC {
@@ -29,6 +29,41 @@ enum ENGINE_TYPE: byte {
   OTHER
 }
 
+/// Where a stated figure comes from.
+/// ORDINALS ARE WIRE VALUES: append new values only, never reorder or reuse.
+enum rocFigureBasis : byte {
+  /// Not stated. A reader refuses a figure with this basis.
+  UNSPECIFIED = 0,
+  /// Published by the maker or an operator.
+  PUBLISHED = 1,
+  /// Measured, in flight or on a test stand.
+  MEASURED = 2,
+  /// Computed by a published engine or plume analysis.
+  MODELED = 3,
+  /// Worked out from other sourced figures; NOTES says how.
+  DERIVED = 4,
+  /// Taken without a primary source; NOTES says why. A product made from it
+  /// repeats it among its assumptions.
+  ASSUMED = 5
+}
+
+/// The source of one or more figures of the table that carries this entry.
+/// A figure without an entry has no source, and a reader that needs a
+/// sourced figure refuses it.
+table ROCFigureSource {
+  /// IDL names of the fields this source supports, such as
+  /// SPECIFIC_IMPULSE_VACUUM_S.
+  FIELDS: [string] (required);
+  /// How the figures were obtained.
+  BASIS: rocFigureBasis = UNSPECIFIED;
+  /// Title, publisher and date of the document, with its page or table.
+  CITATION: string (required);
+  /// Where the document is served.
+  URL: string;
+  /// Conversion, derivation or caveat.
+  NOTES: string;
+}
+
 /// Stage Details
 table STAGE {
   /// Stage Number
@@ -45,6 +80,15 @@ table STAGE {
 
   /// Duration of the Burn (in Seconds)
   BURN_DURATION: double;
+
+  /// Usable propellant at ignition, kg. NaN: not stated.
+  PROPELLANT_MASS_KG: double = nan;
+
+  /// Mass without usable propellant, kg. NaN: not stated.
+  DRY_MASS_KG: double = nan;
+
+  /// Sources of PROPELLANT_MASS_KG and DRY_MASS_KG.
+  FIGURE_SOURCES: [ROCFigureSource];
 }
 
 /// Sustainer Details
@@ -69,6 +113,70 @@ table ENGINE {
 
   /// Thrust Produced by the Engine (in Newtons)
   THRUST: double;
+
+  // The exhaust source. Every figure below is of ONE engine at full thrust,
+  // is NaN until stated (0 is data, "none"), and names its source in
+  // FIGURE_SOURCES. Mass flow is not a field of its own: it is
+  // THRUST_VACUUM_N / (SPECIFIC_IMPULSE_VACUUM_S * 9.80665) kg/s.
+  // THRUST above stays as it was: a figure whose air pressure and source are
+  // not stated. A reader that needs the exhaust uses the fields below.
+
+  /// Number of engines like this one that burn together in the stage. -1: not
+  /// stated.
+  COUNT: int = -1;
+
+  /// Thrust at sea level, N.
+  THRUST_SEA_LEVEL_N: double = nan;
+
+  /// Thrust in vacuum, N.
+  THRUST_VACUUM_N: double = nan;
+
+  /// Specific impulse at sea level (101325 Pa), s.
+  SPECIFIC_IMPULSE_SEA_LEVEL_S: double = nan;
+
+  /// Specific impulse in vacuum, s.
+  SPECIFIC_IMPULSE_VACUUM_S: double = nan;
+
+  /// Inner diameter of the nozzle at its exit plane, m.
+  NOZZLE_EXIT_DIAMETER_M: double = nan;
+
+  /// Static pressure of the exhaust at the exit plane, Pa.
+  NOZZLE_EXIT_PRESSURE_PA: double = nan;
+
+  /// Static temperature of the exhaust at the exit plane, K.
+  EXHAUST_EXIT_TEMPERATURE_K: double = nan;
+
+  /// Ratio of specific heats of the exhaust during its expansion.
+  EXHAUST_SPECIFIC_HEAT_RATIO: double = nan;
+
+  /// Heat released per kg of propellant once the exhaust has burned completely
+  /// in air, water as vapour, J/kg.
+  EXHAUST_HEAT_RELEASE_J_PER_KG: double = nan;
+
+  /// Oxidizer, such as "LOX", "N2O4" or "AP". For a solid motor, the oxidizer
+  /// of the grain.
+  OXIDIZER: string;
+
+  /// Fuel, such as "RP-1", "LH2", "CH4" or "Al/PBAN".
+  FUEL: string;
+
+  /// Soot (black carbon) in the exhaust at the exit plane, kg per kg of
+  /// propellant, any turbine exhaust included.
+  SOOT_MASS_FRACTION: double = nan;
+
+  /// Alumina (Al2O3) in the exhaust, kg per kg of propellant.
+  ALUMINA_MASS_FRACTION: double = nan;
+
+  /// Water vapour in the exhaust at the exit plane, kg per kg of propellant.
+  WATER_MASS_FRACTION: double = nan;
+
+  /// Water vapour once the exhaust's hydrogen has burned completely in air, kg
+  /// per kg of propellant. It exceeds WATER_MASS_FRACTION by the oxygen taken
+  /// from the air.
+  WATER_AFTERBURNED_MASS_FRACTION: double = nan;
+
+  /// Sources of the figures from COUNT on.
+  FIGURE_SOURCES: [ROCFigureSource];
 }
 
 root_type ROC;
