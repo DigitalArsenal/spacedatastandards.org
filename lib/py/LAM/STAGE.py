@@ -29,7 +29,10 @@ class STAGE(object):
     def Init(self, buf, pos):
         self._tab = flatbuffers.table.Table(buf, pos)
 
-    # Stage Number
+    # Stage Number, from 1 in the order of ignition. Stages of the same
+    # STAGE_NUMBER ignite together: a core and its strap-on boosters are two
+    # STAGEs with STAGE_NUMBER 1, each with its own ENGINES, masses and
+    # BURN_DURATION. A stage without strap-ons has its number to itself.
     # STAGE
     def STAGE_NUMBER(self):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(4))

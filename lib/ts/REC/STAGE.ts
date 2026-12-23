@@ -30,7 +30,10 @@ static getSizePrefixedRootAsSTAGE(bb:flatbuffers.ByteBuffer, obj?:STAGE):STAGE {
 }
 
 /**
- * Stage Number
+ * Stage Number, from 1 in the order of ignition. Stages of the same
+ * STAGE_NUMBER ignite together: a core and its strap-on boosters are two
+ * STAGEs with STAGE_NUMBER 1, each with its own ENGINES, masses and
+ * BURN_DURATION. A stage without strap-ons has its number to itself.
  */
 STAGE_NUMBER():number {
   const offset = this.bb!.__offset(this.bb_pos, 4);

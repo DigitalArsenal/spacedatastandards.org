@@ -155,7 +155,10 @@ def ROCFigureSourceCreateFIELDSVector(b_:flatbuffers.builder, v_:[flatbuffers.of
 
 /// Stage Details
 class STAGE : flatbuffers.handle
-    /// Stage Number
+    /// Stage Number, from 1 in the order of ignition. Stages of the same
+    /// STAGE_NUMBER ignite together: a core and its strap-on boosters are two
+    /// STAGEs with STAGE_NUMBER 1, each with its own ENGINES, masses and
+    /// BURN_DURATION. A stage without strap-ons has its number to itself.
     def STAGE_NUMBER() -> int:
         return flatbuffers.field_int32(buf_, pos_, 4, 0)
     /// Engines Used in This Stage

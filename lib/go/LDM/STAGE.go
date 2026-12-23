@@ -43,7 +43,10 @@ func (rcv *STAGE) Table() flatbuffers.Table {
 	return rcv._tab
 }
 
-/// Stage Number
+/// Stage Number, from 1 in the order of ignition. Stages of the same
+/// STAGE_NUMBER ignite together: a core and its strap-on boosters are two
+/// STAGEs with STAGE_NUMBER 1, each with its own ENGINES, masses and
+/// BURN_DURATION. A stage without strap-ons has its number to itself.
 func (rcv *STAGE) STAGE_NUMBER() int32 {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(4))
 	if o != 0 {
@@ -56,7 +59,10 @@ func (rcv *STAGE) StageNumber() int32 {
 	return rcv.STAGE_NUMBER()
 }
 
-/// Stage Number
+/// Stage Number, from 1 in the order of ignition. Stages of the same
+/// STAGE_NUMBER ignite together: a core and its strap-on boosters are two
+/// STAGEs with STAGE_NUMBER 1, each with its own ENGINES, masses and
+/// BURN_DURATION. A stage without strap-ons has its number to itself.
 func (rcv *STAGE) MutateSTAGE_NUMBER(n int32) bool {
 	return rcv._tab.MutateInt32Slot(4, n)
 }
