@@ -502,8 +502,21 @@ class SCNReference(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # CIDv1 of the exact $AEM bytes of the attitude over time of this
+    # reference's object. At an instant the record covers, it takes the place of
+    # any DISPLAY_STYLE ATTITUDE_* pointing law that would apply to the
+    # reference; at any other instant the law applies. A segment covers its
+    # USEABLE_START_TIME to USEABLE_STOP_TIME where it states them, else its
+    # START_TIME to STOP_TIME. Empty when the reference has no attitude record.
+    # SCNReference
+    def ATTITUDE_CID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(86))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def SCNReferenceStart(builder):
-    builder.StartObject(41)
+    builder.StartObject(42)
 
 def Start(builder):
     SCNReferenceStart(builder)
@@ -826,6 +839,12 @@ def SCNReferenceAddACCESS_CHAIN_CID(builder, ACCESS_CHAIN_CID):
 def AddACCESS_CHAIN_CID(builder, ACCESS_CHAIN_CID):
     SCNReferenceAddACCESS_CHAIN_CID(builder, ACCESS_CHAIN_CID)
 
+def SCNReferenceAddATTITUDE_CID(builder, ATTITUDE_CID):
+    builder.PrependUOffsetTRelativeSlot(41, flatbuffers.number_types.UOffsetTFlags.py_type(ATTITUDE_CID), 0)
+
+def AddATTITUDE_CID(builder, ATTITUDE_CID):
+    SCNReferenceAddATTITUDE_CID(builder, ATTITUDE_CID)
+
 def SCNReferenceEnd(builder):
     return builder.EndObject()
 
@@ -896,6 +915,7 @@ class SCNReferenceT(object):
         TARGET_NAIF_ID = 0,
         CONSTELLATION_DESIGN_CID = None,
         ACCESS_CHAIN_CID = None,
+        ATTITUDE_CID = None,
     ):
         self.REFERENCE_ID = REFERENCE_ID  # type: Optional[str]
         self.NAME = NAME  # type: Optional[str]
@@ -938,6 +958,7 @@ class SCNReferenceT(object):
         self.TARGET_NAIF_ID = TARGET_NAIF_ID  # type: int
         self.CONSTELLATION_DESIGN_CID = CONSTELLATION_DESIGN_CID  # type: Optional[str]
         self.ACCESS_CHAIN_CID = ACCESS_CHAIN_CID  # type: Optional[str]
+        self.ATTITUDE_CID = ATTITUDE_CID  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -1044,6 +1065,7 @@ class SCNReferenceT(object):
         self.TARGET_NAIF_ID = SCNReference.TARGET_NAIF_ID()
         self.CONSTELLATION_DESIGN_CID = SCNReference.CONSTELLATION_DESIGN_CID()
         self.ACCESS_CHAIN_CID = SCNReference.ACCESS_CHAIN_CID()
+        self.ATTITUDE_CID = SCNReference.ATTITUDE_CID()
 
     # SCNReferenceT
     def Pack(self, builder):
@@ -1155,6 +1177,8 @@ class SCNReferenceT(object):
             CONSTELLATION_DESIGN_CID = builder.CreateString(self.CONSTELLATION_DESIGN_CID)
         if self.ACCESS_CHAIN_CID is not None:
             ACCESS_CHAIN_CID = builder.CreateString(self.ACCESS_CHAIN_CID)
+        if self.ATTITUDE_CID is not None:
+            ATTITUDE_CID = builder.CreateString(self.ATTITUDE_CID)
         SCNReferenceStart(builder)
         if self.REFERENCE_ID is not None:
             SCNReferenceAddREFERENCE_ID(builder, REFERENCE_ID)
@@ -1233,5 +1257,7 @@ class SCNReferenceT(object):
             SCNReferenceAddCONSTELLATION_DESIGN_CID(builder, CONSTELLATION_DESIGN_CID)
         if self.ACCESS_CHAIN_CID is not None:
             SCNReferenceAddACCESS_CHAIN_CID(builder, ACCESS_CHAIN_CID)
+        if self.ATTITUDE_CID is not None:
+            SCNReferenceAddATTITUDE_CID(builder, ATTITUDE_CID)
         SCNReference = SCNReferenceEnd(builder)
         return SCNReference

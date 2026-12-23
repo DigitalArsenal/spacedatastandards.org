@@ -441,22 +441,34 @@ class SCNReference extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// CIDv1 of the exact $AEM bytes of the attitude over time of this
+    /// reference's object. At an instant the record covers, it takes the place of
+    /// any DISPLAY_STYLE ATTITUDE_* pointing law that would apply to the
+    /// reference; at any other instant the law applies. A segment covers its
+    /// USEABLE_START_TIME to USEABLE_STOP_TIME where it states them, else its
+    /// START_TIME to STOP_TIME. Empty when the reference has no attitude record.
+    public function getATTITUDE_CID()
+    {
+        $o = $this->__offset(86);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSCNReference(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(41);
+        $builder->StartObject(42);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SCNReference
      */
-    public static function createSCNReference(FlatBufferBuilder $builder, $REFERENCE_ID, $NAME, $REFERENCE_KIND, $REMOVE, $NORAD_CAT_ID, $OBJECT_ID, $COUNTRY, $OWNER, $SOURCES, $DATA_MODES, $MEAN_ELEMENTS, $STATE_VECTORS, $MANEUVERS, $SITE, $SENSOR, $SENSOR_SYSTEM_ID, $SENSOR_ID, $SITE_POSITION, $VARIABLE_SATELLITE_ID, $VARIABLE_SITE_ID, $POINTS, $VIEW_CONE, $SUN_ADVANTAGE_TARGET, $EXCLUSION_ZONE, $OBSERVATION_EO, $OBSERVATION_RADAR, $COLOR, $SHOW_COVARIANCE, $DISPLAY_STYLE, $TRAJECTORY_CID, $MODEL_CID, $MILESTONES_CID, $MANEUVER_PLAN_CID, $PROPAGATOR_CONFIG_CID, $PARENT_REFERENCE_ID, $BRANCH_EPOCH, $TRAJECTORY_START_EPOCH, $TRAJECTORY_STOP_EPOCH, $TARGET_NAIF_ID, $CONSTELLATION_DESIGN_CID, $ACCESS_CHAIN_CID)
+    public static function createSCNReference(FlatBufferBuilder $builder, $REFERENCE_ID, $NAME, $REFERENCE_KIND, $REMOVE, $NORAD_CAT_ID, $OBJECT_ID, $COUNTRY, $OWNER, $SOURCES, $DATA_MODES, $MEAN_ELEMENTS, $STATE_VECTORS, $MANEUVERS, $SITE, $SENSOR, $SENSOR_SYSTEM_ID, $SENSOR_ID, $SITE_POSITION, $VARIABLE_SATELLITE_ID, $VARIABLE_SITE_ID, $POINTS, $VIEW_CONE, $SUN_ADVANTAGE_TARGET, $EXCLUSION_ZONE, $OBSERVATION_EO, $OBSERVATION_RADAR, $COLOR, $SHOW_COVARIANCE, $DISPLAY_STYLE, $TRAJECTORY_CID, $MODEL_CID, $MILESTONES_CID, $MANEUVER_PLAN_CID, $PROPAGATOR_CONFIG_CID, $PARENT_REFERENCE_ID, $BRANCH_EPOCH, $TRAJECTORY_START_EPOCH, $TRAJECTORY_STOP_EPOCH, $TARGET_NAIF_ID, $CONSTELLATION_DESIGN_CID, $ACCESS_CHAIN_CID, $ATTITUDE_CID)
     {
-        $builder->startObject(41);
+        $builder->startObject(42);
         self::addREFERENCE_ID($builder, $REFERENCE_ID);
         self::addNAME($builder, $NAME);
         self::addREFERENCE_KIND($builder, $REFERENCE_KIND);
@@ -498,6 +510,7 @@ class SCNReference extends Table
         self::addTARGET_NAIF_ID($builder, $TARGET_NAIF_ID);
         self::addCONSTELLATION_DESIGN_CID($builder, $CONSTELLATION_DESIGN_CID);
         self::addACCESS_CHAIN_CID($builder, $ACCESS_CHAIN_CID);
+        self::addATTITUDE_CID($builder, $ATTITUDE_CID);
         $o = $builder->endObject();
         return $o;
     }
@@ -1054,6 +1067,16 @@ class SCNReference extends Table
     public static function addACCESS_CHAIN_CID(FlatBufferBuilder $builder, $ACCESS_CHAIN_CID)
     {
         $builder->addOffsetX(40, $ACCESS_CHAIN_CID, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addATTITUDE_CID(FlatBufferBuilder $builder, $ATTITUDE_CID)
+    {
+        $builder->addOffsetX(41, $ATTITUDE_CID, 0);
     }
 
     /**

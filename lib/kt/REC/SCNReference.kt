@@ -576,6 +576,25 @@ class SCNReference : Table() {
         }
     val accessChainCidAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(84, 1)
     fun accessChainCidInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 84, 1)
+    /**
+     * CIDv1 of the exact $AEM bytes of the attitude over time of this
+     * reference's object. At an instant the record covers, it takes the place of
+     * any DISPLAY_STYLE ATTITUDE_* pointing law that would apply to the
+     * reference; at any other instant the law applies. A segment covers its
+     * USEABLE_START_TIME to USEABLE_STOP_TIME where it states them, else its
+     * START_TIME to STOP_TIME. Empty when the reference has no attitude record.
+     */
+    val attitudeCid : String?
+        get() {
+            val o = __offset(86)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val attitudeCidAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(86, 1)
+    fun attitudeCidInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 86, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSCNReference(_bb: ByteBuffer): SCNReference = getRootAsSCNReference(_bb, SCNReference())
@@ -583,8 +602,9 @@ class SCNReference : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createSCNReference(builder: FlatBufferBuilder, referenceIdOffset: Int, nameOffset: Int, referenceKind: Byte, remove: Boolean, noradCatId: UInt, objectIdOffset: Int, countryOffset: Int, ownerOffset: Int, sourcesOffset: Int, dataModesOffset: Int, meanElementsOffset: Int, stateVectorsOffset: Int, maneuversOffset: Int, siteOffset: Int, sensorOffset: Int, sensorSystemIdOffset: Int, sensorIdOffset: Int, sitePositionOffset: Int, variableSatelliteIdOffset: Int, variableSiteIdOffset: Int, pointsOffset: Int, viewConeOffset: Int, sunAdvantageTargetOffset: Int, exclusionZoneOffset: Int, observationEoOffset: Int, observationRadarOffset: Int, colorOffset: Int, showCovariance: Boolean, displayStyleOffset: Int, trajectoryCidOffset: Int, modelCidOffset: Int, milestonesCidOffset: Int, maneuverPlanCidOffset: Int, propagatorConfigCidOffset: Int, parentReferenceIdOffset: Int, branchEpochOffset: Int, trajectoryStartEpochOffset: Int, trajectoryStopEpochOffset: Int, targetNaifId: Int, constellationDesignCidOffset: Int, accessChainCidOffset: Int) : Int {
-            builder.startTable(41)
+        fun createSCNReference(builder: FlatBufferBuilder, referenceIdOffset: Int, nameOffset: Int, referenceKind: Byte, remove: Boolean, noradCatId: UInt, objectIdOffset: Int, countryOffset: Int, ownerOffset: Int, sourcesOffset: Int, dataModesOffset: Int, meanElementsOffset: Int, stateVectorsOffset: Int, maneuversOffset: Int, siteOffset: Int, sensorOffset: Int, sensorSystemIdOffset: Int, sensorIdOffset: Int, sitePositionOffset: Int, variableSatelliteIdOffset: Int, variableSiteIdOffset: Int, pointsOffset: Int, viewConeOffset: Int, sunAdvantageTargetOffset: Int, exclusionZoneOffset: Int, observationEoOffset: Int, observationRadarOffset: Int, colorOffset: Int, showCovariance: Boolean, displayStyleOffset: Int, trajectoryCidOffset: Int, modelCidOffset: Int, milestonesCidOffset: Int, maneuverPlanCidOffset: Int, propagatorConfigCidOffset: Int, parentReferenceIdOffset: Int, branchEpochOffset: Int, trajectoryStartEpochOffset: Int, trajectoryStopEpochOffset: Int, targetNaifId: Int, constellationDesignCidOffset: Int, accessChainCidOffset: Int, attitudeCidOffset: Int) : Int {
+            builder.startTable(42)
+            addATTITUDECID(builder, attitudeCidOffset)
             addACCESSCHAINCID(builder, accessChainCidOffset)
             addCONSTELLATIONDESIGNCID(builder, constellationDesignCidOffset)
             addTARGETNAIFID(builder, targetNaifId)
@@ -628,7 +648,7 @@ class SCNReference : Table() {
             addREFERENCEKIND(builder, referenceKind)
             return endSCNReference(builder)
         }
-        fun startSCNReference(builder: FlatBufferBuilder) = builder.startTable(41)
+        fun startSCNReference(builder: FlatBufferBuilder) = builder.startTable(42)
         fun addREFERENCEID(builder: FlatBufferBuilder, referenceId: Int) = builder.addOffset(0, referenceId, 0)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(1, name, 0)
         fun addREFERENCEKIND(builder: FlatBufferBuilder, referenceKind: Byte) = builder.addByte(2, referenceKind, 0)
@@ -718,6 +738,7 @@ class SCNReference : Table() {
         fun addTARGETNAIFID(builder: FlatBufferBuilder, targetNaifId: Int) = builder.addInt(38, targetNaifId, 0)
         fun addCONSTELLATIONDESIGNCID(builder: FlatBufferBuilder, constellationDesignCid: Int) = builder.addOffset(39, constellationDesignCid, 0)
         fun addACCESSCHAINCID(builder: FlatBufferBuilder, accessChainCid: Int) = builder.addOffset(40, accessChainCid, 0)
+        fun addATTITUDECID(builder: FlatBufferBuilder, attitudeCid: Int) = builder.addOffset(41, attitudeCid, 0)
         fun endSCNReference(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

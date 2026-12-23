@@ -972,13 +972,21 @@ class SCNReference : flatbuffers.handle
     /// without duplicating relay evidence).
     def ACCESS_CHAIN_CID() -> string:
         return flatbuffers.field_string(buf_, pos_, 84)
+    /// CIDv1 of the exact $AEM bytes of the attitude over time of this
+    /// reference's object. At an instant the record covers, it takes the place of
+    /// any DISPLAY_STYLE ATTITUDE_* pointing law that would apply to the
+    /// reference; at any other instant the law applies. A segment covers its
+    /// USEABLE_START_TIME to USEABLE_STOP_TIME where it states them, else its
+    /// START_TIME to STOP_TIME. Empty when the reference has no attitude record.
+    def ATTITUDE_CID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 86)
 
 def GetRootAsSCNReference(buf:string): return SCNReference { buf, flatbuffers.indirect(buf, 0) }
 
 struct SCNReferenceBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(41)
+        b_.StartObject(42)
         return this
     def add_REFERENCE_ID(REFERENCE_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, REFERENCE_ID)
@@ -1102,6 +1110,9 @@ struct SCNReferenceBuilder:
         return this
     def add_ACCESS_CHAIN_CID(ACCESS_CHAIN_CID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(40, ACCESS_CHAIN_CID)
+        return this
+    def add_ATTITUDE_CID(ATTITUDE_CID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(41, ATTITUDE_CID)
         return this
     def end():
         return b_.EndObject()

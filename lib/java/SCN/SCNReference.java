@@ -275,6 +275,17 @@ public final class SCNReference extends com.google.flatbuffers.Table {
   public String ACCESS_CHAIN_CID() { int o = __offset(84); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer ACCESS_CHAIN_CIDAsByteBuffer() { return __vector_as_bytebuffer(84, 1); }
   public ByteBuffer ACCESS_CHAIN_CIDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 84, 1); }
+  /**
+   * CIDv1 of the exact $AEM bytes of the attitude over time of this
+   * reference's object. At an instant the record covers, it takes the place of
+   * any DISPLAY_STYLE ATTITUDE_* pointing law that would apply to the
+   * reference; at any other instant the law applies. A segment covers its
+   * USEABLE_START_TIME to USEABLE_STOP_TIME where it states them, else its
+   * START_TIME to STOP_TIME. Empty when the reference has no attitude record.
+   */
+  public String ATTITUDE_CID() { int o = __offset(86); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer ATTITUDE_CIDAsByteBuffer() { return __vector_as_bytebuffer(86, 1); }
+  public ByteBuffer ATTITUDE_CIDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 86, 1); }
 
   public static int createSCNReference(FlatBufferBuilder builder,
       int REFERENCE_IDOffset,
@@ -317,8 +328,10 @@ public final class SCNReference extends com.google.flatbuffers.Table {
       int TRAJECTORY_STOP_EPOCHOffset,
       int TARGET_NAIF_ID,
       int CONSTELLATION_DESIGN_CIDOffset,
-      int ACCESS_CHAIN_CIDOffset) {
-    builder.startTable(41);
+      int ACCESS_CHAIN_CIDOffset,
+      int ATTITUDE_CIDOffset) {
+    builder.startTable(42);
+    SCNReference.addAttitudeCid(builder, ATTITUDE_CIDOffset);
     SCNReference.addAccessChainCid(builder, ACCESS_CHAIN_CIDOffset);
     SCNReference.addConstellationDesignCid(builder, CONSTELLATION_DESIGN_CIDOffset);
     SCNReference.addTargetNaifId(builder, TARGET_NAIF_ID);
@@ -363,7 +376,7 @@ public final class SCNReference extends com.google.flatbuffers.Table {
     return SCNReference.endSCNReference(builder);
   }
 
-  public static void startSCNReference(FlatBufferBuilder builder) { builder.startTable(41); }
+  public static void startSCNReference(FlatBufferBuilder builder) { builder.startTable(42); }
   public static void addReferenceId(FlatBufferBuilder builder, int REFERENCE_IDOffset) { builder.addOffset(0, REFERENCE_IDOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(1, NAMEOffset, 0); }
   public static void addReferenceKind(FlatBufferBuilder builder, byte REFERENCE_KIND) { builder.addByte(2, REFERENCE_KIND, 0); }
@@ -417,6 +430,7 @@ public final class SCNReference extends com.google.flatbuffers.Table {
   public static void addTargetNaifId(FlatBufferBuilder builder, int TARGET_NAIF_ID) { builder.addInt(38, TARGET_NAIF_ID, 0); }
   public static void addConstellationDesignCid(FlatBufferBuilder builder, int CONSTELLATION_DESIGN_CIDOffset) { builder.addOffset(39, CONSTELLATION_DESIGN_CIDOffset, 0); }
   public static void addAccessChainCid(FlatBufferBuilder builder, int ACCESS_CHAIN_CIDOffset) { builder.addOffset(40, ACCESS_CHAIN_CIDOffset, 0); }
+  public static void addAttitudeCid(FlatBufferBuilder builder, int ATTITUDE_CIDOffset) { builder.addOffset(41, ATTITUDE_CIDOffset, 0); }
   public static int endSCNReference(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

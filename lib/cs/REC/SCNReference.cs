@@ -242,6 +242,19 @@ public struct SCNReference : IFlatbufferObject
   public ArraySegment<byte>? GetACCESS_CHAIN_CIDBytes() { return __p.__vector_as_arraysegment(84); }
 #endif
   public byte[] GetACCESS_CHAIN_CIDArray() { return __p.__vector_as_array<byte>(84); }
+  /// CIDv1 of the exact $AEM bytes of the attitude over time of this
+  /// reference's object. At an instant the record covers, it takes the place of
+  /// any DISPLAY_STYLE ATTITUDE_* pointing law that would apply to the
+  /// reference; at any other instant the law applies. A segment covers its
+  /// USEABLE_START_TIME to USEABLE_STOP_TIME where it states them, else its
+  /// START_TIME to STOP_TIME. Empty when the reference has no attitude record.
+  public string ATTITUDE_CID { get { int o = __p.__offset(86); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetATTITUDE_CIDBytes() { return __p.__vector_as_span<byte>(86, 1); }
+#else
+  public ArraySegment<byte>? GetATTITUDE_CIDBytes() { return __p.__vector_as_arraysegment(86); }
+#endif
+  public byte[] GetATTITUDE_CIDArray() { return __p.__vector_as_array<byte>(86); }
 
   public static Offset<SCNReference> CreateSCNReference(FlatBufferBuilder builder,
       StringOffset REFERENCE_IDOffset = default(StringOffset),
@@ -284,8 +297,10 @@ public struct SCNReference : IFlatbufferObject
       StringOffset TRAJECTORY_STOP_EPOCHOffset = default(StringOffset),
       int TARGET_NAIF_ID = 0,
       StringOffset CONSTELLATION_DESIGN_CIDOffset = default(StringOffset),
-      StringOffset ACCESS_CHAIN_CIDOffset = default(StringOffset)) {
-    builder.StartTable(41);
+      StringOffset ACCESS_CHAIN_CIDOffset = default(StringOffset),
+      StringOffset ATTITUDE_CIDOffset = default(StringOffset)) {
+    builder.StartTable(42);
+    SCNReference.AddATTITUDE_CID(builder, ATTITUDE_CIDOffset);
     SCNReference.AddACCESS_CHAIN_CID(builder, ACCESS_CHAIN_CIDOffset);
     SCNReference.AddCONSTELLATION_DESIGN_CID(builder, CONSTELLATION_DESIGN_CIDOffset);
     SCNReference.AddTARGET_NAIF_ID(builder, TARGET_NAIF_ID);
@@ -330,7 +345,7 @@ public struct SCNReference : IFlatbufferObject
     return SCNReference.EndSCNReference(builder);
   }
 
-  public static void StartSCNReference(FlatBufferBuilder builder) { builder.StartTable(41); }
+  public static void StartSCNReference(FlatBufferBuilder builder) { builder.StartTable(42); }
   public static void AddREFERENCE_ID(FlatBufferBuilder builder, StringOffset REFERENCE_IDOffset) { builder.AddOffset(0, REFERENCE_IDOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(1, NAMEOffset.Value, 0); }
   public static void AddREFERENCE_KIND(FlatBufferBuilder builder, scenarioReferenceKind REFERENCE_KIND) { builder.AddSbyte(2, (sbyte)REFERENCE_KIND, 0); }
@@ -402,6 +417,7 @@ public struct SCNReference : IFlatbufferObject
   public static void AddTARGET_NAIF_ID(FlatBufferBuilder builder, int TARGET_NAIF_ID) { builder.AddInt(38, TARGET_NAIF_ID, 0); }
   public static void AddCONSTELLATION_DESIGN_CID(FlatBufferBuilder builder, StringOffset CONSTELLATION_DESIGN_CIDOffset) { builder.AddOffset(39, CONSTELLATION_DESIGN_CIDOffset.Value, 0); }
   public static void AddACCESS_CHAIN_CID(FlatBufferBuilder builder, StringOffset ACCESS_CHAIN_CIDOffset) { builder.AddOffset(40, ACCESS_CHAIN_CIDOffset.Value, 0); }
+  public static void AddATTITUDE_CID(FlatBufferBuilder builder, StringOffset ATTITUDE_CIDOffset) { builder.AddOffset(41, ATTITUDE_CIDOffset.Value, 0); }
   public static Offset<SCNReference> EndSCNReference(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<SCNReference>(o);
@@ -459,6 +475,7 @@ public struct SCNReference : IFlatbufferObject
     _o.TARGET_NAIF_ID = this.TARGET_NAIF_ID;
     _o.CONSTELLATION_DESIGN_CID = this.CONSTELLATION_DESIGN_CID;
     _o.ACCESS_CHAIN_CID = this.ACCESS_CHAIN_CID;
+    _o.ATTITUDE_CID = this.ATTITUDE_CID;
   }
   public static Offset<SCNReference> Pack(FlatBufferBuilder builder, SCNReferenceT _o) {
     if (_o == null) return default(Offset<SCNReference>);
@@ -528,6 +545,7 @@ public struct SCNReference : IFlatbufferObject
     var _TRAJECTORY_STOP_EPOCH = _o.TRAJECTORY_STOP_EPOCH == null ? default(StringOffset) : builder.CreateString(_o.TRAJECTORY_STOP_EPOCH);
     var _CONSTELLATION_DESIGN_CID = _o.CONSTELLATION_DESIGN_CID == null ? default(StringOffset) : builder.CreateString(_o.CONSTELLATION_DESIGN_CID);
     var _ACCESS_CHAIN_CID = _o.ACCESS_CHAIN_CID == null ? default(StringOffset) : builder.CreateString(_o.ACCESS_CHAIN_CID);
+    var _ATTITUDE_CID = _o.ATTITUDE_CID == null ? default(StringOffset) : builder.CreateString(_o.ATTITUDE_CID);
     return CreateSCNReference(
       builder,
       _REFERENCE_ID,
@@ -570,7 +588,8 @@ public struct SCNReference : IFlatbufferObject
       _TRAJECTORY_STOP_EPOCH,
       _o.TARGET_NAIF_ID,
       _CONSTELLATION_DESIGN_CID,
-      _ACCESS_CHAIN_CID);
+      _ACCESS_CHAIN_CID,
+      _ATTITUDE_CID);
   }
 }
 
@@ -617,6 +636,7 @@ public class SCNReferenceT
   public int TARGET_NAIF_ID { get; set; }
   public string CONSTELLATION_DESIGN_CID { get; set; }
   public string ACCESS_CHAIN_CID { get; set; }
+  public string ATTITUDE_CID { get; set; }
 
   public SCNReferenceT() {
     this.REFERENCE_ID = null;
@@ -660,6 +680,7 @@ public class SCNReferenceT
     this.TARGET_NAIF_ID = 0;
     this.CONSTELLATION_DESIGN_CID = null;
     this.ACCESS_CHAIN_CID = null;
+    this.ATTITUDE_CID = null;
   }
 }
 
@@ -710,6 +731,7 @@ static public class SCNReferenceVerify
       && verifier.VerifyField(tablePos, 80 /*TARGET_NAIF_ID*/, 4 /*int*/, 4, false)
       && verifier.VerifyString(tablePos, 82 /*CONSTELLATION_DESIGN_CID*/, false)
       && verifier.VerifyString(tablePos, 84 /*ACCESS_CHAIN_CID*/, false)
+      && verifier.VerifyString(tablePos, 86 /*ATTITUDE_CID*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

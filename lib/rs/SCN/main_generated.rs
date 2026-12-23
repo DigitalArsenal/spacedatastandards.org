@@ -4232,6 +4232,7 @@ impl<'a> SCNReference<'a> {
     pub const VT_TARGET_NAIF_ID: ::flatbuffers::VOffsetT = 80;
     pub const VT_CONSTELLATION_DESIGN_CID: ::flatbuffers::VOffsetT = 82;
     pub const VT_ACCESS_CHAIN_CID: ::flatbuffers::VOffsetT = 84;
+    pub const VT_ATTITUDE_CID: ::flatbuffers::VOffsetT = 86;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -4244,6 +4245,7 @@ impl<'a> SCNReference<'a> {
         args: &'args SCNReferenceArgs<'args>
     ) -> ::flatbuffers::WIPOffset<SCNReference<'bldr>> {
         let mut builder = SCNReferenceBuilder::new(_fbb);
+        if let Some(x) = args.ATTITUDE_CID { builder.add_ATTITUDE_CID(x); }
         if let Some(x) = args.ACCESS_CHAIN_CID { builder.add_ACCESS_CHAIN_CID(x); }
         if let Some(x) = args.CONSTELLATION_DESIGN_CID { builder.add_CONSTELLATION_DESIGN_CID(x); }
         builder.add_TARGET_NAIF_ID(args.TARGET_NAIF_ID);
@@ -4402,6 +4404,9 @@ impl<'a> SCNReference<'a> {
         let ACCESS_CHAIN_CID = self.ACCESS_CHAIN_CID().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let ATTITUDE_CID = self.ATTITUDE_CID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         SCNReferenceT {
             REFERENCE_ID,
             NAME,
@@ -4444,6 +4449,7 @@ impl<'a> SCNReference<'a> {
             TARGET_NAIF_ID,
             CONSTELLATION_DESIGN_CID,
             ACCESS_CHAIN_CID,
+            ATTITUDE_CID,
         }
     }
 
@@ -4825,6 +4831,20 @@ impl<'a> SCNReference<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNReference::VT_ACCESS_CHAIN_CID, None)}
     }
+
+    /// CIDv1 of the exact $AEM bytes of the attitude over time of this
+    /// reference's object. At an instant the record covers, it takes the place of
+    /// any DISPLAY_STYLE ATTITUDE_* pointing law that would apply to the
+    /// reference; at any other instant the law applies. A segment covers its
+    /// USEABLE_START_TIME to USEABLE_STOP_TIME where it states them, else its
+    /// START_TIME to STOP_TIME. Empty when the reference has no attitude record.
+    #[inline]
+    pub fn ATTITUDE_CID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SCNReference::VT_ATTITUDE_CID, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SCNReference<'_> {
@@ -4874,6 +4894,7 @@ impl ::flatbuffers::Verifiable for SCNReference<'_> {
             .visit_field::<i32>("TARGET_NAIF_ID", Self::VT_TARGET_NAIF_ID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CONSTELLATION_DESIGN_CID", Self::VT_CONSTELLATION_DESIGN_CID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ACCESS_CHAIN_CID", Self::VT_ACCESS_CHAIN_CID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ATTITUDE_CID", Self::VT_ATTITUDE_CID, false)?
             .finish();
         Ok(())
     }
@@ -4921,6 +4942,7 @@ pub struct SCNReferenceArgs<'a> {
     pub TARGET_NAIF_ID: i32,
     pub CONSTELLATION_DESIGN_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub ACCESS_CHAIN_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ATTITUDE_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for SCNReferenceArgs<'a> {
@@ -4968,6 +4990,7 @@ impl<'a> Default for SCNReferenceArgs<'a> {
             TARGET_NAIF_ID: 0,
             CONSTELLATION_DESIGN_CID: None,
             ACCESS_CHAIN_CID: None,
+            ATTITUDE_CID: None,
         }
     }
 }
@@ -5184,6 +5207,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SCNReferenceBuilder<'a, 'b, A
     }
 
     #[inline]
+    pub fn add_ATTITUDE_CID(&mut self, ATTITUDE_CID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SCNReference::VT_ATTITUDE_CID, ATTITUDE_CID);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SCNReferenceBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SCNReferenceBuilder {
@@ -5243,6 +5271,7 @@ impl ::core::fmt::Debug for SCNReference<'_> {
         ds.field("TARGET_NAIF_ID", &self.TARGET_NAIF_ID());
         ds.field("CONSTELLATION_DESIGN_CID", &self.CONSTELLATION_DESIGN_CID());
         ds.field("ACCESS_CHAIN_CID", &self.ACCESS_CHAIN_CID());
+        ds.field("ATTITUDE_CID", &self.ATTITUDE_CID());
         ds.finish()
     }
 }
@@ -5291,6 +5320,7 @@ pub struct SCNReferenceT {
     pub TARGET_NAIF_ID: i32,
     pub CONSTELLATION_DESIGN_CID: Option<alloc::string::String>,
     pub ACCESS_CHAIN_CID: Option<alloc::string::String>,
+    pub ATTITUDE_CID: Option<alloc::string::String>,
 }
 
 impl Default for SCNReferenceT {
@@ -5337,6 +5367,7 @@ impl Default for SCNReferenceT {
             TARGET_NAIF_ID: 0,
             CONSTELLATION_DESIGN_CID: None,
             ACCESS_CHAIN_CID: None,
+            ATTITUDE_CID: None,
         }
     }
 }
@@ -5459,6 +5490,9 @@ impl SCNReferenceT {
         let ACCESS_CHAIN_CID = self.ACCESS_CHAIN_CID.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let ATTITUDE_CID = self.ATTITUDE_CID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         SCNReference::create(_fbb, &SCNReferenceArgs{
             REFERENCE_ID,
             NAME,
@@ -5501,6 +5535,7 @@ impl SCNReferenceT {
             TARGET_NAIF_ID,
             CONSTELLATION_DESIGN_CID,
             ACCESS_CHAIN_CID,
+            ATTITUDE_CID,
         })
     }
 }
