@@ -374,12 +374,27 @@ enum lamReferenceMatch : byte {
   OTHER_VEHICLE
 }
 
+/// Who chose an ascent's reference. Ordinals are wire values: append only;
+/// never reorder or reuse.
+enum lamReferenceOrigin : byte {
+  /// Not stated.
+  UNSPECIFIED = 0,
+  /// The producer of this LAM holds the reference and vouches for the other
+  /// fields of the table.
+  PRODUCER,
+  /// The request brought the reference along. The producer passes on what the
+  /// request states of it, and MATCH is UNSPECIFIED where it states nothing.
+  REQUEST
+}
+
 /// The flight whose heights and speeds over time an ascent follows, where it
 /// was not measured on, nor simulated for, the launch itself.
 table lamReferenceAscent {
   /// Whether the reference flew on the launch's own vehicle. The producer
   /// decides it; names alone do not, since one vehicle has several.
   MATCH:lamReferenceMatch = UNSPECIFIED;
+  /// Who chose the reference: the producer, or the request.
+  ORIGIN:lamReferenceOrigin = UNSPECIFIED;
   /// Vehicle that flew the reference, e.g. "Falcon 9".
   VEHICLE_NAME:string;
   /// Mission of the reference, e.g. "CRS-16", or a name for a calculated one.
