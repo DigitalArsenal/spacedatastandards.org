@@ -234,6 +234,8 @@ public struct SCNDisplayStyle: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     static let PATH_AHEAD_REV: VOffset = 122
     static let PATH_BEHIND_REV: VOffset = 124
     static let RIC_AXES_FRAME: VOffset = 126
+    static let DOT_OPACITY: VOffset = 128
+    static let SENSOR_DETECTED_DOT_OPACITY: VOffset = 130
   }
 
   public var DOT_COLOR: String? { let o = _accessor.offset(VT.DOT_COLOR); return o == 0 ? nil : _accessor.string(at: o) }
@@ -357,7 +359,13 @@ public struct SCNDisplayStyle: FlatBufferVerifiableTable, FlatbuffersVectorIniti
   ///  inherits the object's or group's default frame. Independent of
   ///  SCNBodyDisplay.AXES_FRAME (the centered globe's axes).
   public var RIC_AXES_FRAME: scnEntityAxesFrame { let o = _accessor.offset(VT.RIC_AXES_FRAME); return o == 0 ? .unspecified : scnEntityAxesFrame(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
-  public static func startSCNDisplayStyle(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 62) }
+  ///  Opacity of the entity's dot in percent, 0 to 100. NaN when unset, which
+  ///  draws at 100.
+  public var DOT_OPACITY: Double { let o = _accessor.offset(VT.DOT_OPACITY); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Opacity in percent, 0 to 100, of catalog dots detected inside this sensor
+  ///  cone. NaN when unset, which draws at 100.
+  public var SENSOR_DETECTED_DOT_OPACITY: Double { let o = _accessor.offset(VT.SENSOR_DETECTED_DOT_OPACITY); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startSCNDisplayStyle(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 64) }
   public static func add(DOT_COLOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DOT_COLOR, at: VT.DOT_COLOR) }
   public static func add(DOT_SIZE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DOT_SIZE, def: .nan, at: VT.DOT_SIZE) }
   public static func add(OUTLINE_COLOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OUTLINE_COLOR, at: VT.OUTLINE_COLOR) }
@@ -420,6 +428,8 @@ public struct SCNDisplayStyle: FlatBufferVerifiableTable, FlatbuffersVectorIniti
   public static func add(PATH_AHEAD_REV: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PATH_AHEAD_REV, def: .nan, at: VT.PATH_AHEAD_REV) }
   public static func add(PATH_BEHIND_REV: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PATH_BEHIND_REV, def: .nan, at: VT.PATH_BEHIND_REV) }
   public static func add(RIC_AXES_FRAME: scnEntityAxesFrame, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RIC_AXES_FRAME.rawValue, def: 0, at: VT.RIC_AXES_FRAME) }
+  public static func add(DOT_OPACITY: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DOT_OPACITY, def: .nan, at: VT.DOT_OPACITY) }
+  public static func add(SENSOR_DETECTED_DOT_OPACITY: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SENSOR_DETECTED_DOT_OPACITY, def: .nan, at: VT.SENSOR_DETECTED_DOT_OPACITY) }
   public static func endSCNDisplayStyle(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSCNDisplayStyle(
     _ fbb: inout FlatBufferBuilder,
@@ -484,7 +494,9 @@ public struct SCNDisplayStyle: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     SENSOR_DETECTED_DOT_COLOROffset SENSOR_DETECTED_DOT_COLOR: Offset = Offset(),
     PATH_AHEAD_REV: Double = .nan,
     PATH_BEHIND_REV: Double = .nan,
-    RIC_AXES_FRAME: scnEntityAxesFrame = .unspecified
+    RIC_AXES_FRAME: scnEntityAxesFrame = .unspecified,
+    DOT_OPACITY: Double = .nan,
+    SENSOR_DETECTED_DOT_OPACITY: Double = .nan
   ) -> Offset {
     let __start = SCNDisplayStyle.startSCNDisplayStyle(&fbb)
     SCNDisplayStyle.add(DOT_COLOR: DOT_COLOR, &fbb)
@@ -549,6 +561,8 @@ public struct SCNDisplayStyle: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     SCNDisplayStyle.add(PATH_AHEAD_REV: PATH_AHEAD_REV, &fbb)
     SCNDisplayStyle.add(PATH_BEHIND_REV: PATH_BEHIND_REV, &fbb)
     SCNDisplayStyle.add(RIC_AXES_FRAME: RIC_AXES_FRAME, &fbb)
+    SCNDisplayStyle.add(DOT_OPACITY: DOT_OPACITY, &fbb)
+    SCNDisplayStyle.add(SENSOR_DETECTED_DOT_OPACITY: SENSOR_DETECTED_DOT_OPACITY, &fbb)
     return SCNDisplayStyle.endSCNDisplayStyle(&fbb, start: __start)
   }
 
@@ -616,6 +630,8 @@ public struct SCNDisplayStyle: FlatBufferVerifiableTable, FlatbuffersVectorIniti
     try _v.visit(field: VT.PATH_AHEAD_REV, fieldName: "PATH_AHEAD_REV", required: false, type: Double.self)
     try _v.visit(field: VT.PATH_BEHIND_REV, fieldName: "PATH_BEHIND_REV", required: false, type: Double.self)
     try _v.visit(field: VT.RIC_AXES_FRAME, fieldName: "RIC_AXES_FRAME", required: false, type: scnEntityAxesFrame.self)
+    try _v.visit(field: VT.DOT_OPACITY, fieldName: "DOT_OPACITY", required: false, type: Double.self)
+    try _v.visit(field: VT.SENSOR_DETECTED_DOT_OPACITY, fieldName: "SENSOR_DETECTED_DOT_OPACITY", required: false, type: Double.self)
     _v.finish()
   }
 }

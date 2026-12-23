@@ -1213,8 +1213,56 @@ func (rcv *SCNDisplayStyle) MutateRicAxesFrame(n scnEntityAxesFrame) bool {
 	return rcv.MutateRIC_AXES_FRAME(n)
 }
 
+/// Opacity of the entity's dot in percent, 0 to 100. NaN when unset, which
+/// draws at 100.
+func (rcv *SCNDisplayStyle) DOT_OPACITY() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(128))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SCNDisplayStyle) DotOpacity() float64 {
+	return rcv.DOT_OPACITY()
+}
+
+/// Opacity of the entity's dot in percent, 0 to 100. NaN when unset, which
+/// draws at 100.
+func (rcv *SCNDisplayStyle) MutateDOT_OPACITY(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(128, n)
+}
+
+func (rcv *SCNDisplayStyle) MutateDotOpacity(n float64) bool {
+	return rcv.MutateDOT_OPACITY(n)
+}
+
+/// Opacity in percent, 0 to 100, of catalog dots detected inside this sensor
+/// cone. NaN when unset, which draws at 100.
+func (rcv *SCNDisplayStyle) SENSOR_DETECTED_DOT_OPACITY() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(130))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SCNDisplayStyle) SensorDetectedDotOpacity() float64 {
+	return rcv.SENSOR_DETECTED_DOT_OPACITY()
+}
+
+/// Opacity in percent, 0 to 100, of catalog dots detected inside this sensor
+/// cone. NaN when unset, which draws at 100.
+func (rcv *SCNDisplayStyle) MutateSENSOR_DETECTED_DOT_OPACITY(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(130, n)
+}
+
+func (rcv *SCNDisplayStyle) MutateSensorDetectedDotOpacity(n float64) bool {
+	return rcv.MutateSENSOR_DETECTED_DOT_OPACITY(n)
+}
+
 func SCNDisplayStyleStart(builder *flatbuffers.Builder) {
-	builder.StartObject(62)
+	builder.StartObject(64)
 }
 func SCNDisplayStyleAddDOT_COLOR(builder *flatbuffers.Builder, DOT_COLOR flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(DOT_COLOR), 0)
@@ -1587,6 +1635,18 @@ func SCNDisplayStyleAddRIC_AXES_FRAME(builder *flatbuffers.Builder, RIC_AXES_FRA
 }
 func SCNDisplayStyleAddRicAxesFrame(builder *flatbuffers.Builder, RIC_AXES_FRAME scnEntityAxesFrame) {
 	SCNDisplayStyleAddRIC_AXES_FRAME(builder, RIC_AXES_FRAME)
+}
+func SCNDisplayStyleAddDOT_OPACITY(builder *flatbuffers.Builder, DOT_OPACITY float64) {
+	builder.PrependFloat64Slot(62, DOT_OPACITY, float64(math.NaN()))
+}
+func SCNDisplayStyleAddDotOpacity(builder *flatbuffers.Builder, DOT_OPACITY float64) {
+	SCNDisplayStyleAddDOT_OPACITY(builder, DOT_OPACITY)
+}
+func SCNDisplayStyleAddSENSOR_DETECTED_DOT_OPACITY(builder *flatbuffers.Builder, SENSOR_DETECTED_DOT_OPACITY float64) {
+	builder.PrependFloat64Slot(63, SENSOR_DETECTED_DOT_OPACITY, float64(math.NaN()))
+}
+func SCNDisplayStyleAddSensorDetectedDotOpacity(builder *flatbuffers.Builder, SENSOR_DETECTED_DOT_OPACITY float64) {
+	SCNDisplayStyleAddSENSOR_DETECTED_DOT_OPACITY(builder, SENSOR_DETECTED_DOT_OPACITY)
 }
 func SCNDisplayStyleEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -235,6 +235,12 @@ public struct SCNDisplayStyle : IFlatbufferObject
   /// inherits the object's or group's default frame. Independent of
   /// SCNBodyDisplay.AXES_FRAME (the centered globe's axes).
   public scnEntityAxesFrame RIC_AXES_FRAME { get { int o = __p.__offset(126); return o != 0 ? (scnEntityAxesFrame)__p.bb.GetSbyte(o + __p.bb_pos) : scnEntityAxesFrame.UNSPECIFIED; } }
+  /// Opacity of the entity's dot in percent, 0 to 100. NaN when unset, which
+  /// draws at 100.
+  public double DOT_OPACITY { get { int o = __p.__offset(128); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Opacity in percent, 0 to 100, of catalog dots detected inside this sensor
+  /// cone. NaN when unset, which draws at 100.
+  public double SENSOR_DETECTED_DOT_OPACITY { get { int o = __p.__offset(130); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<SCNDisplayStyle> CreateSCNDisplayStyle(FlatBufferBuilder builder,
       StringOffset DOT_COLOROffset = default(StringOffset),
@@ -298,8 +304,12 @@ public struct SCNDisplayStyle : IFlatbufferObject
       StringOffset SENSOR_DETECTED_DOT_COLOROffset = default(StringOffset),
       double PATH_AHEAD_REV = Double.NaN,
       double PATH_BEHIND_REV = Double.NaN,
-      scnEntityAxesFrame RIC_AXES_FRAME = scnEntityAxesFrame.UNSPECIFIED) {
-    builder.StartTable(62);
+      scnEntityAxesFrame RIC_AXES_FRAME = scnEntityAxesFrame.UNSPECIFIED,
+      double DOT_OPACITY = Double.NaN,
+      double SENSOR_DETECTED_DOT_OPACITY = Double.NaN) {
+    builder.StartTable(64);
+    SCNDisplayStyle.AddSENSOR_DETECTED_DOT_OPACITY(builder, SENSOR_DETECTED_DOT_OPACITY);
+    SCNDisplayStyle.AddDOT_OPACITY(builder, DOT_OPACITY);
     SCNDisplayStyle.AddPATH_BEHIND_REV(builder, PATH_BEHIND_REV);
     SCNDisplayStyle.AddPATH_AHEAD_REV(builder, PATH_AHEAD_REV);
     SCNDisplayStyle.AddSENSOR_DETECTED_DOT_SIZE(builder, SENSOR_DETECTED_DOT_SIZE);
@@ -365,7 +375,7 @@ public struct SCNDisplayStyle : IFlatbufferObject
     return SCNDisplayStyle.EndSCNDisplayStyle(builder);
   }
 
-  public static void StartSCNDisplayStyle(FlatBufferBuilder builder) { builder.StartTable(62); }
+  public static void StartSCNDisplayStyle(FlatBufferBuilder builder) { builder.StartTable(64); }
   public static void AddDOT_COLOR(FlatBufferBuilder builder, StringOffset DOT_COLOROffset) { builder.AddOffset(0, DOT_COLOROffset.Value, 0); }
   public static void AddDOT_SIZE(FlatBufferBuilder builder, double DOT_SIZE) { builder.AddDouble(1, DOT_SIZE, Double.NaN); }
   public static void AddOUTLINE_COLOR(FlatBufferBuilder builder, StringOffset OUTLINE_COLOROffset) { builder.AddOffset(2, OUTLINE_COLOROffset.Value, 0); }
@@ -428,6 +438,8 @@ public struct SCNDisplayStyle : IFlatbufferObject
   public static void AddPATH_AHEAD_REV(FlatBufferBuilder builder, double PATH_AHEAD_REV) { builder.AddDouble(59, PATH_AHEAD_REV, Double.NaN); }
   public static void AddPATH_BEHIND_REV(FlatBufferBuilder builder, double PATH_BEHIND_REV) { builder.AddDouble(60, PATH_BEHIND_REV, Double.NaN); }
   public static void AddRIC_AXES_FRAME(FlatBufferBuilder builder, scnEntityAxesFrame RIC_AXES_FRAME) { builder.AddSbyte(61, (sbyte)RIC_AXES_FRAME, 0); }
+  public static void AddDOT_OPACITY(FlatBufferBuilder builder, double DOT_OPACITY) { builder.AddDouble(62, DOT_OPACITY, Double.NaN); }
+  public static void AddSENSOR_DETECTED_DOT_OPACITY(FlatBufferBuilder builder, double SENSOR_DETECTED_DOT_OPACITY) { builder.AddDouble(63, SENSOR_DETECTED_DOT_OPACITY, Double.NaN); }
   public static Offset<SCNDisplayStyle> EndSCNDisplayStyle(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<SCNDisplayStyle>(o);
@@ -500,6 +512,8 @@ public struct SCNDisplayStyle : IFlatbufferObject
     _o.PATH_AHEAD_REV = this.PATH_AHEAD_REV;
     _o.PATH_BEHIND_REV = this.PATH_BEHIND_REV;
     _o.RIC_AXES_FRAME = this.RIC_AXES_FRAME;
+    _o.DOT_OPACITY = this.DOT_OPACITY;
+    _o.SENSOR_DETECTED_DOT_OPACITY = this.SENSOR_DETECTED_DOT_OPACITY;
   }
   public static Offset<SCNDisplayStyle> Pack(FlatBufferBuilder builder, SCNDisplayStyleT _o) {
     if (_o == null) return default(Offset<SCNDisplayStyle>);
@@ -585,7 +599,9 @@ public struct SCNDisplayStyle : IFlatbufferObject
       _SENSOR_DETECTED_DOT_COLOR,
       _o.PATH_AHEAD_REV,
       _o.PATH_BEHIND_REV,
-      _o.RIC_AXES_FRAME);
+      _o.RIC_AXES_FRAME,
+      _o.DOT_OPACITY,
+      _o.SENSOR_DETECTED_DOT_OPACITY);
   }
 }
 
@@ -653,6 +669,8 @@ public class SCNDisplayStyleT
   public double PATH_AHEAD_REV { get; set; }
   public double PATH_BEHIND_REV { get; set; }
   public scnEntityAxesFrame RIC_AXES_FRAME { get; set; }
+  public double DOT_OPACITY { get; set; }
+  public double SENSOR_DETECTED_DOT_OPACITY { get; set; }
 
   public SCNDisplayStyleT() {
     this.DOT_COLOR = null;
@@ -717,6 +735,8 @@ public class SCNDisplayStyleT
     this.PATH_AHEAD_REV = Double.NaN;
     this.PATH_BEHIND_REV = Double.NaN;
     this.RIC_AXES_FRAME = scnEntityAxesFrame.UNSPECIFIED;
+    this.DOT_OPACITY = Double.NaN;
+    this.SENSOR_DETECTED_DOT_OPACITY = Double.NaN;
   }
 }
 
@@ -788,6 +808,8 @@ static public class SCNDisplayStyleVerify
       && verifier.VerifyField(tablePos, 122 /*PATH_AHEAD_REV*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 124 /*PATH_BEHIND_REV*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 126 /*RIC_AXES_FRAME*/, 1 /*scnEntityAxesFrame*/, 1, false)
+      && verifier.VerifyField(tablePos, 128 /*DOT_OPACITY*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 130 /*SENSOR_DETECTED_DOT_OPACITY*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

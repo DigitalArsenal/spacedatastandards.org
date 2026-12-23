@@ -1,5 +1,5 @@
-// Hash: 9757e3c945a0cb1f54b20196cd010978868cd0432a0ea279d267e1e8234854b5
-// Version: 1.136.21
+// Hash: a3e8fca3d1e508a2c2692e3ca5eda0ae18be375112905b5e29ca2c3c00e37e84
+// Version: 1.136.22
 // -----------------------------------END_HEADER
 include "../EOO/main.fbs";
 include "../RDO/main.fbs";
@@ -185,6 +185,12 @@ table SCNDisplayStyle {
   /// inherits the object's or group's default frame. Independent of
   /// SCNBodyDisplay.AXES_FRAME (the centered globe's axes).
   RIC_AXES_FRAME:scnEntityAxesFrame = UNSPECIFIED;
+  /// Opacity of the entity's dot in percent, 0 to 100. NaN when unset, which
+  /// draws at 100.
+  DOT_OPACITY:double = nan;
+  /// Opacity in percent, 0 to 100, of catalog dots detected inside this sensor
+  /// cone. NaN when unset, which draws at 100.
+  SENSOR_DETECTED_DOT_OPACITY:double = nan;
 }
 
 /// Coordinate convention for a relative-motion RIC box.

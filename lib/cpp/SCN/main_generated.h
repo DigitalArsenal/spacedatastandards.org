@@ -467,7 +467,9 @@ struct SCNDisplayStyle FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_SENSOR_DETECTED_DOT_COLOR = 120,
     VT_PATH_AHEAD_REV = 122,
     VT_PATH_BEHIND_REV = 124,
-    VT_RIC_AXES_FRAME = 126
+    VT_RIC_AXES_FRAME = 126,
+    VT_DOT_OPACITY = 128,
+    VT_SENSOR_DETECTED_DOT_OPACITY = 130
   };
   const ::flatbuffers::String *DOT_COLOR() const {
     return GetPointer<const ::flatbuffers::String *>(VT_DOT_COLOR);
@@ -695,6 +697,16 @@ struct SCNDisplayStyle FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   scnEntityAxesFrame RIC_AXES_FRAME() const {
     return static_cast<scnEntityAxesFrame>(GetField<int8_t>(VT_RIC_AXES_FRAME, 0));
   }
+  /// Opacity of the entity's dot in percent, 0 to 100. NaN when unset, which
+  /// draws at 100.
+  double DOT_OPACITY() const {
+    return GetField<double>(VT_DOT_OPACITY, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Opacity in percent, 0 to 100, of catalog dots detected inside this sensor
+  /// cone. NaN when unset, which draws at 100.
+  double SENSOR_DETECTED_DOT_OPACITY() const {
+    return GetField<double>(VT_SENSOR_DETECTED_DOT_OPACITY, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -779,6 +791,8 @@ struct SCNDisplayStyle FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_PATH_AHEAD_REV, 8) &&
            VerifyField<double>(verifier, VT_PATH_BEHIND_REV, 8) &&
            VerifyField<int8_t>(verifier, VT_RIC_AXES_FRAME, 1) &&
+           VerifyField<double>(verifier, VT_DOT_OPACITY, 8) &&
+           VerifyField<double>(verifier, VT_SENSOR_DETECTED_DOT_OPACITY, 8) &&
            verifier.EndTable();
   }
 };
@@ -973,6 +987,12 @@ struct SCNDisplayStyleBuilder {
   void add_RIC_AXES_FRAME(scnEntityAxesFrame RIC_AXES_FRAME) {
     fbb_.AddElement<int8_t>(SCNDisplayStyle::VT_RIC_AXES_FRAME, static_cast<int8_t>(RIC_AXES_FRAME), 0);
   }
+  void add_DOT_OPACITY(double DOT_OPACITY) {
+    fbb_.AddElement<double>(SCNDisplayStyle::VT_DOT_OPACITY, DOT_OPACITY, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_SENSOR_DETECTED_DOT_OPACITY(double SENSOR_DETECTED_DOT_OPACITY) {
+    fbb_.AddElement<double>(SCNDisplayStyle::VT_SENSOR_DETECTED_DOT_OPACITY, SENSOR_DETECTED_DOT_OPACITY, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit SCNDisplayStyleBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1047,8 +1067,12 @@ inline ::flatbuffers::Offset<SCNDisplayStyle> CreateSCNDisplayStyle(
     ::flatbuffers::Offset<::flatbuffers::String> SENSOR_DETECTED_DOT_COLOR = 0,
     double PATH_AHEAD_REV = std::numeric_limits<double>::quiet_NaN(),
     double PATH_BEHIND_REV = std::numeric_limits<double>::quiet_NaN(),
-    scnEntityAxesFrame RIC_AXES_FRAME = scnEntityAxesFrame_UNSPECIFIED) {
+    scnEntityAxesFrame RIC_AXES_FRAME = scnEntityAxesFrame_UNSPECIFIED,
+    double DOT_OPACITY = std::numeric_limits<double>::quiet_NaN(),
+    double SENSOR_DETECTED_DOT_OPACITY = std::numeric_limits<double>::quiet_NaN()) {
   SCNDisplayStyleBuilder builder_(_fbb);
+  builder_.add_SENSOR_DETECTED_DOT_OPACITY(SENSOR_DETECTED_DOT_OPACITY);
+  builder_.add_DOT_OPACITY(DOT_OPACITY);
   builder_.add_PATH_BEHIND_REV(PATH_BEHIND_REV);
   builder_.add_PATH_AHEAD_REV(PATH_AHEAD_REV);
   builder_.add_SENSOR_DETECTED_DOT_SIZE(SENSOR_DETECTED_DOT_SIZE);
@@ -1177,7 +1201,9 @@ inline ::flatbuffers::Offset<SCNDisplayStyle> CreateSCNDisplayStyleDirect(
     const char *SENSOR_DETECTED_DOT_COLOR = nullptr,
     double PATH_AHEAD_REV = std::numeric_limits<double>::quiet_NaN(),
     double PATH_BEHIND_REV = std::numeric_limits<double>::quiet_NaN(),
-    scnEntityAxesFrame RIC_AXES_FRAME = scnEntityAxesFrame_UNSPECIFIED) {
+    scnEntityAxesFrame RIC_AXES_FRAME = scnEntityAxesFrame_UNSPECIFIED,
+    double DOT_OPACITY = std::numeric_limits<double>::quiet_NaN(),
+    double SENSOR_DETECTED_DOT_OPACITY = std::numeric_limits<double>::quiet_NaN()) {
   auto DOT_COLOR__ = DOT_COLOR ? _fbb.CreateString(DOT_COLOR) : 0;
   auto OUTLINE_COLOR__ = OUTLINE_COLOR ? _fbb.CreateString(OUTLINE_COLOR) : 0;
   auto PATH_RELATIVE_TO__ = PATH_RELATIVE_TO ? _fbb.CreateString(PATH_RELATIVE_TO) : 0;
@@ -1260,7 +1286,9 @@ inline ::flatbuffers::Offset<SCNDisplayStyle> CreateSCNDisplayStyleDirect(
       SENSOR_DETECTED_DOT_COLOR__,
       PATH_AHEAD_REV,
       PATH_BEHIND_REV,
-      RIC_AXES_FRAME);
+      RIC_AXES_FRAME,
+      DOT_OPACITY,
+      SENSOR_DETECTED_DOT_OPACITY);
 }
 
 /// Relative-motion RIC box and RPO time-lapse settings kept with a scenario.

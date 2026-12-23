@@ -913,6 +913,8 @@ impl<'a> SCNDisplayStyle<'a> {
     pub const VT_PATH_AHEAD_REV: ::flatbuffers::VOffsetT = 122;
     pub const VT_PATH_BEHIND_REV: ::flatbuffers::VOffsetT = 124;
     pub const VT_RIC_AXES_FRAME: ::flatbuffers::VOffsetT = 126;
+    pub const VT_DOT_OPACITY: ::flatbuffers::VOffsetT = 128;
+    pub const VT_SENSOR_DETECTED_DOT_OPACITY: ::flatbuffers::VOffsetT = 130;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -925,6 +927,8 @@ impl<'a> SCNDisplayStyle<'a> {
         args: &'args SCNDisplayStyleArgs<'args>
     ) -> ::flatbuffers::WIPOffset<SCNDisplayStyle<'bldr>> {
         let mut builder = SCNDisplayStyleBuilder::new(_fbb);
+        builder.add_SENSOR_DETECTED_DOT_OPACITY(args.SENSOR_DETECTED_DOT_OPACITY);
+        builder.add_DOT_OPACITY(args.DOT_OPACITY);
         builder.add_PATH_BEHIND_REV(args.PATH_BEHIND_REV);
         builder.add_PATH_AHEAD_REV(args.PATH_AHEAD_REV);
         builder.add_SENSOR_DETECTED_DOT_SIZE(args.SENSOR_DETECTED_DOT_SIZE);
@@ -1091,6 +1095,8 @@ impl<'a> SCNDisplayStyle<'a> {
         let PATH_AHEAD_REV = self.PATH_AHEAD_REV();
         let PATH_BEHIND_REV = self.PATH_BEHIND_REV();
         let RIC_AXES_FRAME = self.RIC_AXES_FRAME();
+        let DOT_OPACITY = self.DOT_OPACITY();
+        let SENSOR_DETECTED_DOT_OPACITY = self.SENSOR_DETECTED_DOT_OPACITY();
         SCNDisplayStyleT {
             DOT_COLOR,
             DOT_SIZE,
@@ -1154,6 +1160,8 @@ impl<'a> SCNDisplayStyle<'a> {
             PATH_AHEAD_REV,
             PATH_BEHIND_REV,
             RIC_AXES_FRAME,
+            DOT_OPACITY,
+            SENSOR_DETECTED_DOT_OPACITY,
         }
     }
 
@@ -1692,6 +1700,26 @@ impl<'a> SCNDisplayStyle<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<scnEntityAxesFrame>(SCNDisplayStyle::VT_RIC_AXES_FRAME, Some(scnEntityAxesFrame::UNSPECIFIED)).unwrap()}
     }
+
+    /// Opacity of the entity's dot in percent, 0 to 100. NaN when unset, which
+    /// draws at 100.
+    #[inline]
+    pub fn DOT_OPACITY(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SCNDisplayStyle::VT_DOT_OPACITY, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Opacity in percent, 0 to 100, of catalog dots detected inside this sensor
+    /// cone. NaN when unset, which draws at 100.
+    #[inline]
+    pub fn SENSOR_DETECTED_DOT_OPACITY(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SCNDisplayStyle::VT_SENSOR_DETECTED_DOT_OPACITY, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SCNDisplayStyle<'_> {
@@ -1762,6 +1790,8 @@ impl ::flatbuffers::Verifiable for SCNDisplayStyle<'_> {
             .visit_field::<f64>("PATH_AHEAD_REV", Self::VT_PATH_AHEAD_REV, false)?
             .visit_field::<f64>("PATH_BEHIND_REV", Self::VT_PATH_BEHIND_REV, false)?
             .visit_field::<scnEntityAxesFrame>("RIC_AXES_FRAME", Self::VT_RIC_AXES_FRAME, false)?
+            .visit_field::<f64>("DOT_OPACITY", Self::VT_DOT_OPACITY, false)?
+            .visit_field::<f64>("SENSOR_DETECTED_DOT_OPACITY", Self::VT_SENSOR_DETECTED_DOT_OPACITY, false)?
             .finish();
         Ok(())
     }
@@ -1830,6 +1860,8 @@ pub struct SCNDisplayStyleArgs<'a> {
     pub PATH_AHEAD_REV: f64,
     pub PATH_BEHIND_REV: f64,
     pub RIC_AXES_FRAME: scnEntityAxesFrame,
+    pub DOT_OPACITY: f64,
+    pub SENSOR_DETECTED_DOT_OPACITY: f64,
 }
 
 impl<'a> Default for SCNDisplayStyleArgs<'a> {
@@ -1898,6 +1930,8 @@ impl<'a> Default for SCNDisplayStyleArgs<'a> {
             PATH_AHEAD_REV: f64::NAN,
             PATH_BEHIND_REV: f64::NAN,
             RIC_AXES_FRAME: scnEntityAxesFrame::UNSPECIFIED,
+            DOT_OPACITY: f64::NAN,
+            SENSOR_DETECTED_DOT_OPACITY: f64::NAN,
         }
     }
 }
@@ -2219,6 +2253,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SCNDisplayStyleBuilder<'a, 'b
     }
 
     #[inline]
+    pub fn add_DOT_OPACITY(&mut self, DOT_OPACITY: f64) {
+        self.fbb_.push_slot::<f64>(SCNDisplayStyle::VT_DOT_OPACITY, DOT_OPACITY, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SENSOR_DETECTED_DOT_OPACITY(&mut self, SENSOR_DETECTED_DOT_OPACITY: f64) {
+        self.fbb_.push_slot::<f64>(SCNDisplayStyle::VT_SENSOR_DETECTED_DOT_OPACITY, SENSOR_DETECTED_DOT_OPACITY, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SCNDisplayStyleBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SCNDisplayStyleBuilder {
@@ -2299,6 +2343,8 @@ impl ::core::fmt::Debug for SCNDisplayStyle<'_> {
         ds.field("PATH_AHEAD_REV", &self.PATH_AHEAD_REV());
         ds.field("PATH_BEHIND_REV", &self.PATH_BEHIND_REV());
         ds.field("RIC_AXES_FRAME", &self.RIC_AXES_FRAME());
+        ds.field("DOT_OPACITY", &self.DOT_OPACITY());
+        ds.field("SENSOR_DETECTED_DOT_OPACITY", &self.SENSOR_DETECTED_DOT_OPACITY());
         ds.finish()
     }
 }
@@ -2368,6 +2414,8 @@ pub struct SCNDisplayStyleT {
     pub PATH_AHEAD_REV: f64,
     pub PATH_BEHIND_REV: f64,
     pub RIC_AXES_FRAME: scnEntityAxesFrame,
+    pub DOT_OPACITY: f64,
+    pub SENSOR_DETECTED_DOT_OPACITY: f64,
 }
 
 impl Default for SCNDisplayStyleT {
@@ -2435,6 +2483,8 @@ impl Default for SCNDisplayStyleT {
             PATH_AHEAD_REV: f64::NAN,
             PATH_BEHIND_REV: f64::NAN,
             RIC_AXES_FRAME: scnEntityAxesFrame::UNSPECIFIED,
+            DOT_OPACITY: f64::NAN,
+            SENSOR_DETECTED_DOT_OPACITY: f64::NAN,
         }
     }
 }
@@ -2544,6 +2594,8 @@ impl SCNDisplayStyleT {
         let PATH_AHEAD_REV = self.PATH_AHEAD_REV;
         let PATH_BEHIND_REV = self.PATH_BEHIND_REV;
         let RIC_AXES_FRAME = self.RIC_AXES_FRAME;
+        let DOT_OPACITY = self.DOT_OPACITY;
+        let SENSOR_DETECTED_DOT_OPACITY = self.SENSOR_DETECTED_DOT_OPACITY;
         SCNDisplayStyle::create(_fbb, &SCNDisplayStyleArgs{
             DOT_COLOR,
             DOT_SIZE,
@@ -2607,6 +2659,8 @@ impl SCNDisplayStyleT {
             PATH_AHEAD_REV,
             PATH_BEHIND_REV,
             RIC_AXES_FRAME,
+            DOT_OPACITY,
+            SENSOR_DETECTED_DOT_OPACITY,
         })
     }
 }

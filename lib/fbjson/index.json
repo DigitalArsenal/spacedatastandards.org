@@ -671713,6 +671713,18 @@
                                 }
                             },
                             "x-flatbuffer-default": "UNSPECIFIED"
+                        },
+                        "DOT_OPACITY": {
+                            "type": "number",
+                            "description": "Opacity of the entity's dot in percent, 0 to 100. NaN when unset, which\ndraws at 100.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SENSOR_DETECTED_DOT_OPACITY": {
+                            "type": "number",
+                            "description": "Opacity in percent, 0 to 100, of catalog dots detected inside this sensor\ncone. NaN when unset, which draws at 100.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
                         }
                     },
                     "additionalProperties": false
@@ -792871,6 +792883,18 @@
                                 }
                             },
                             "x-flatbuffer-default": "UNSPECIFIED"
+                        },
+                        "DOT_OPACITY": {
+                            "type": "number",
+                            "description": "Opacity of the entity's dot in percent, 0 to 100. NaN when unset, which\ndraws at 100.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SENSOR_DETECTED_DOT_OPACITY": {
+                            "type": "number",
+                            "description": "Opacity in percent, 0 to 100, of catalog dots detected inside this sensor\ncone. NaN when unset, which draws at 100.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
                         }
                     },
                     "additionalProperties": false
@@ -804044,6 +804068,18 @@
                                 }
                             },
                             "x-flatbuffer-default": "UNSPECIFIED"
+                        },
+                        "DOT_OPACITY": {
+                            "type": "number",
+                            "description": "Opacity of the entity's dot in percent, 0 to 100. NaN when unset, which\ndraws at 100.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "SENSOR_DETECTED_DOT_OPACITY": {
+                            "type": "number",
+                            "description": "Opacity in percent, 0 to 100, of catalog dots detected inside this sensor\ncone. NaN when unset, which draws at 100.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
                         }
                     },
                     "additionalProperties": false
