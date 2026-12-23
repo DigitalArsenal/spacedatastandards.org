@@ -49,6 +49,9 @@ struct lamTrajectoryBranchBuilder;
 struct lamAzimuthFit;
 struct lamAzimuthFitBuilder;
 
+struct lamReferenceAscent;
+struct lamReferenceAscentBuilder;
+
 struct LAM;
 struct LAMBuilder;
 
@@ -475,6 +478,88 @@ inline const char *EnumNamelamAreaEstimateRole(lamAreaEstimateRole e) {
   if (::flatbuffers::IsOutRange(e, lamAreaEstimateRole_UNUSED, lamAreaEstimateRole_CHECKED)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNameslamAreaEstimateRole()[index];
+}
+
+/// Whether an ascent's motion was taken from a flight of the same vehicle.
+/// Ordinals are wire values: append only; never reorder or reuse.
+enum lamReferenceMatch : int8_t {
+  /// Not stated. A reader takes it as unknown, never as SAME_VEHICLE.
+  lamReferenceMatch_UNSPECIFIED = 0,
+  /// The reference is a flight of the launch's own vehicle, or of a version of
+  /// it whose staging times are the same.
+  lamReferenceMatch_SAME_VEHICLE = 1,
+  /// The reference is a flight of another vehicle, for want of one of the
+  /// launch's own. Staging times, heights and speeds of the samples are that
+  /// vehicle's: thrust, mass, exhaust and dropped stages of the launch's
+  /// vehicle do not follow from them.
+  lamReferenceMatch_OTHER_VEHICLE = 2,
+  lamReferenceMatch_MIN = lamReferenceMatch_UNSPECIFIED,
+  lamReferenceMatch_MAX = lamReferenceMatch_OTHER_VEHICLE
+};
+
+inline const lamReferenceMatch (&EnumValueslamReferenceMatch())[3] {
+  static const lamReferenceMatch values[] = {
+    lamReferenceMatch_UNSPECIFIED,
+    lamReferenceMatch_SAME_VEHICLE,
+    lamReferenceMatch_OTHER_VEHICLE
+  };
+  return values;
+}
+
+inline const char * const *EnumNameslamReferenceMatch() {
+  static const char * const names[4] = {
+    "UNSPECIFIED",
+    "SAME_VEHICLE",
+    "OTHER_VEHICLE",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamelamReferenceMatch(lamReferenceMatch e) {
+  if (::flatbuffers::IsOutRange(e, lamReferenceMatch_UNSPECIFIED, lamReferenceMatch_OTHER_VEHICLE)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNameslamReferenceMatch()[index];
+}
+
+/// Who chose an ascent's reference. Ordinals are wire values: append only;
+/// never reorder or reuse.
+enum lamReferenceOrigin : int8_t {
+  /// Not stated.
+  lamReferenceOrigin_UNSPECIFIED = 0,
+  /// The producer of this LAM holds the reference and vouches for the other
+  /// fields of the table.
+  lamReferenceOrigin_PRODUCER = 1,
+  /// The request brought the reference along. The producer passes on what the
+  /// request states of it, and MATCH is UNSPECIFIED where it states nothing.
+  lamReferenceOrigin_REQUEST = 2,
+  lamReferenceOrigin_MIN = lamReferenceOrigin_UNSPECIFIED,
+  lamReferenceOrigin_MAX = lamReferenceOrigin_REQUEST
+};
+
+inline const lamReferenceOrigin (&EnumValueslamReferenceOrigin())[3] {
+  static const lamReferenceOrigin values[] = {
+    lamReferenceOrigin_UNSPECIFIED,
+    lamReferenceOrigin_PRODUCER,
+    lamReferenceOrigin_REQUEST
+  };
+  return values;
+}
+
+inline const char * const *EnumNameslamReferenceOrigin() {
+  static const char * const names[4] = {
+    "UNSPECIFIED",
+    "PRODUCER",
+    "REQUEST",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamelamReferenceOrigin(lamReferenceOrigin e) {
+  if (::flatbuffers::IsOutRange(e, lamReferenceOrigin_UNSPECIFIED, lamReferenceOrigin_REQUEST)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNameslamReferenceOrigin()[index];
 }
 
 /// Launch-ascent event.
@@ -1771,6 +1856,145 @@ inline ::flatbuffers::Offset<lamAzimuthFit> CreatelamAzimuthFit(
   return builder_.Finish();
 }
 
+/// The flight whose heights and speeds over time an ascent follows, where it
+/// was not measured on, nor simulated for, the launch itself.
+struct lamReferenceAscent FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef lamReferenceAscentBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_MATCH = 4,
+    VT_ORIGIN = 6,
+    VT_VEHICLE_NAME = 8,
+    VT_MISSION_NAME = 10,
+    VT_SOURCE = 12,
+    VT_CUTOFF_TIME_FROM_LAUNCH_S = 14,
+    VT_SCALED_AFTER_S = 16
+  };
+  /// Whether the reference flew on the launch's own vehicle. The producer
+  /// decides it; names alone do not, since one vehicle has several.
+  lamReferenceMatch MATCH() const {
+    return static_cast<lamReferenceMatch>(GetField<int8_t>(VT_MATCH, 0));
+  }
+  /// Who chose the reference: the producer, or the request.
+  lamReferenceOrigin ORIGIN() const {
+    return static_cast<lamReferenceOrigin>(GetField<int8_t>(VT_ORIGIN, 0));
+  }
+  /// Vehicle that flew the reference, e.g. "Falcon 9".
+  const ::flatbuffers::String *VEHICLE_NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_VEHICLE_NAME);
+  }
+  /// Mission of the reference, e.g. "CRS-16", or a name for a calculated one.
+  const ::flatbuffers::String *MISSION_NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_MISSION_NAME);
+  }
+  /// How the reference itself is known: TELEMETRY, TRACKING or SIMULATED.
+  lamTrajectorySource SOURCE() const {
+    return static_cast<lamTrajectorySource>(GetField<int8_t>(VT_SOURCE, 0));
+  }
+  /// Time from launch of the reference's own engine cutoff into orbit, in
+  /// seconds, before any scaling. NaN when unstated.
+  double CUTOFF_TIME_FROM_LAUNCH_S() const {
+    return GetField<double>(VT_CUTOFF_TIME_FROM_LAUNCH_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Time from launch, in seconds, after which the reference's time was
+  /// stretched or shortened evenly so that its cutoff falls at insertion. 0
+  /// when all of it was. NaN when unstated.
+  double SCALED_AFTER_S() const {
+    return GetField<double>(VT_SCALED_AFTER_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<int8_t>(verifier, VT_MATCH, 1) &&
+           VerifyField<int8_t>(verifier, VT_ORIGIN, 1) &&
+           VerifyOffset(verifier, VT_VEHICLE_NAME) &&
+           verifier.VerifyString(VEHICLE_NAME()) &&
+           VerifyOffset(verifier, VT_MISSION_NAME) &&
+           verifier.VerifyString(MISSION_NAME()) &&
+           VerifyField<int8_t>(verifier, VT_SOURCE, 1) &&
+           VerifyField<double>(verifier, VT_CUTOFF_TIME_FROM_LAUNCH_S, 8) &&
+           VerifyField<double>(verifier, VT_SCALED_AFTER_S, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct lamReferenceAscentBuilder {
+  typedef lamReferenceAscent Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_MATCH(lamReferenceMatch MATCH) {
+    fbb_.AddElement<int8_t>(lamReferenceAscent::VT_MATCH, static_cast<int8_t>(MATCH), 0);
+  }
+  void add_ORIGIN(lamReferenceOrigin ORIGIN) {
+    fbb_.AddElement<int8_t>(lamReferenceAscent::VT_ORIGIN, static_cast<int8_t>(ORIGIN), 0);
+  }
+  void add_VEHICLE_NAME(::flatbuffers::Offset<::flatbuffers::String> VEHICLE_NAME) {
+    fbb_.AddOffset(lamReferenceAscent::VT_VEHICLE_NAME, VEHICLE_NAME);
+  }
+  void add_MISSION_NAME(::flatbuffers::Offset<::flatbuffers::String> MISSION_NAME) {
+    fbb_.AddOffset(lamReferenceAscent::VT_MISSION_NAME, MISSION_NAME);
+  }
+  void add_SOURCE(lamTrajectorySource SOURCE) {
+    fbb_.AddElement<int8_t>(lamReferenceAscent::VT_SOURCE, static_cast<int8_t>(SOURCE), 0);
+  }
+  void add_CUTOFF_TIME_FROM_LAUNCH_S(double CUTOFF_TIME_FROM_LAUNCH_S) {
+    fbb_.AddElement<double>(lamReferenceAscent::VT_CUTOFF_TIME_FROM_LAUNCH_S, CUTOFF_TIME_FROM_LAUNCH_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_SCALED_AFTER_S(double SCALED_AFTER_S) {
+    fbb_.AddElement<double>(lamReferenceAscent::VT_SCALED_AFTER_S, SCALED_AFTER_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit lamReferenceAscentBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<lamReferenceAscent> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<lamReferenceAscent>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<lamReferenceAscent> CreatelamReferenceAscent(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    lamReferenceMatch MATCH = lamReferenceMatch_UNSPECIFIED,
+    lamReferenceOrigin ORIGIN = lamReferenceOrigin_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::String> VEHICLE_NAME = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> MISSION_NAME = 0,
+    lamTrajectorySource SOURCE = lamTrajectorySource_UNSPECIFIED,
+    double CUTOFF_TIME_FROM_LAUNCH_S = std::numeric_limits<double>::quiet_NaN(),
+    double SCALED_AFTER_S = std::numeric_limits<double>::quiet_NaN()) {
+  lamReferenceAscentBuilder builder_(_fbb);
+  builder_.add_SCALED_AFTER_S(SCALED_AFTER_S);
+  builder_.add_CUTOFF_TIME_FROM_LAUNCH_S(CUTOFF_TIME_FROM_LAUNCH_S);
+  builder_.add_MISSION_NAME(MISSION_NAME);
+  builder_.add_VEHICLE_NAME(VEHICLE_NAME);
+  builder_.add_SOURCE(SOURCE);
+  builder_.add_ORIGIN(ORIGIN);
+  builder_.add_MATCH(MATCH);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<lamReferenceAscent> CreatelamReferenceAscentDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    lamReferenceMatch MATCH = lamReferenceMatch_UNSPECIFIED,
+    lamReferenceOrigin ORIGIN = lamReferenceOrigin_UNSPECIFIED,
+    const char *VEHICLE_NAME = nullptr,
+    const char *MISSION_NAME = nullptr,
+    lamTrajectorySource SOURCE = lamTrajectorySource_UNSPECIFIED,
+    double CUTOFF_TIME_FROM_LAUNCH_S = std::numeric_limits<double>::quiet_NaN(),
+    double SCALED_AFTER_S = std::numeric_limits<double>::quiet_NaN()) {
+  auto VEHICLE_NAME__ = VEHICLE_NAME ? _fbb.CreateString(VEHICLE_NAME) : 0;
+  auto MISSION_NAME__ = MISSION_NAME ? _fbb.CreateString(MISSION_NAME) : 0;
+  return CreatelamReferenceAscent(
+      _fbb,
+      MATCH,
+      ORIGIN,
+      VEHICLE_NAME__,
+      MISSION_NAME__,
+      SOURCE,
+      CUTOFF_TIME_FROM_LAUNCH_S,
+      SCALED_AFTER_S);
+}
+
 /// Launch Ascent Message
 struct LAM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef LAMBuilder Builder;
@@ -1841,7 +2065,8 @@ struct LAM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_IN_PLANE_LIFTOFF_EPOCHS = 130,
     VT_HAZARD_AREAS = 132,
     VT_BRANCHES = 134,
-    VT_AZIMUTH_FIT = 136
+    VT_AZIMUTH_FIT = 136,
+    VT_REFERENCE_ASCENT = 138
   };
   /// Producer-defined message identifier.
   const ::flatbuffers::String *MESSAGE_ID() const {
@@ -2112,6 +2337,12 @@ struct LAM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const lamAzimuthFit *AZIMUTH_FIT() const {
     return GetPointer<const lamAzimuthFit *>(VT_AZIMUTH_FIT);
   }
+  /// The flight whose motion the samples follow. Present when
+  /// TRAJECTORY_SOURCE is PROJECTED or HAZARD_NOTICES and the producer knows
+  /// it. Absent, a reader cannot tell whose motion it is.
+  const lamReferenceAscent *REFERENCE_ASCENT() const {
+    return GetPointer<const lamReferenceAscent *>(VT_REFERENCE_ASCENT);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -2248,6 +2479,8 @@ struct LAM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVectorOfTables(BRANCHES()) &&
            VerifyOffset(verifier, VT_AZIMUTH_FIT) &&
            verifier.VerifyTable(AZIMUTH_FIT()) &&
+           VerifyOffset(verifier, VT_REFERENCE_ASCENT) &&
+           verifier.VerifyTable(REFERENCE_ASCENT()) &&
            verifier.EndTable();
   }
 };
@@ -2457,6 +2690,9 @@ struct LAMBuilder {
   void add_AZIMUTH_FIT(::flatbuffers::Offset<lamAzimuthFit> AZIMUTH_FIT) {
     fbb_.AddOffset(LAM::VT_AZIMUTH_FIT, AZIMUTH_FIT);
   }
+  void add_REFERENCE_ASCENT(::flatbuffers::Offset<lamReferenceAscent> REFERENCE_ASCENT) {
+    fbb_.AddOffset(LAM::VT_REFERENCE_ASCENT, REFERENCE_ASCENT);
+  }
   explicit LAMBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2536,7 +2772,8 @@ inline ::flatbuffers::Offset<LAM> CreateLAM(
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> IN_PLANE_LIFTOFF_EPOCHS = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<lamHazardArea>>> HAZARD_AREAS = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<lamTrajectoryBranch>>> BRANCHES = 0,
-    ::flatbuffers::Offset<lamAzimuthFit> AZIMUTH_FIT = 0) {
+    ::flatbuffers::Offset<lamAzimuthFit> AZIMUTH_FIT = 0,
+    ::flatbuffers::Offset<lamReferenceAscent> REFERENCE_ASCENT = 0) {
   LAMBuilder builder_(_fbb);
   builder_.add_PAYLOAD_INJECTION_ERROR_M_PER_S(PAYLOAD_INJECTION_ERROR_M_PER_S);
   builder_.add_INCLINATION_DEG(INCLINATION_DEG);
@@ -2545,6 +2782,7 @@ inline ::flatbuffers::Offset<LAM> CreateLAM(
   builder_.add_MAX_HEAT_FLUX_W_PER_M2(MAX_HEAT_FLUX_W_PER_M2);
   builder_.add_MAX_DYNAMIC_PRESSURE_PA(MAX_DYNAMIC_PRESSURE_PA);
   builder_.add_STEP_SIZE(STEP_SIZE);
+  builder_.add_REFERENCE_ASCENT(REFERENCE_ASCENT);
   builder_.add_AZIMUTH_FIT(AZIMUTH_FIT);
   builder_.add_BRANCHES(BRANCHES);
   builder_.add_HAZARD_AREAS(HAZARD_AREAS);
@@ -2676,7 +2914,8 @@ inline ::flatbuffers::Offset<LAM> CreateLAMDirect(
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *IN_PLANE_LIFTOFF_EPOCHS = nullptr,
     const std::vector<::flatbuffers::Offset<lamHazardArea>> *HAZARD_AREAS = nullptr,
     const std::vector<::flatbuffers::Offset<lamTrajectoryBranch>> *BRANCHES = nullptr,
-    ::flatbuffers::Offset<lamAzimuthFit> AZIMUTH_FIT = 0) {
+    ::flatbuffers::Offset<lamAzimuthFit> AZIMUTH_FIT = 0,
+    ::flatbuffers::Offset<lamReferenceAscent> REFERENCE_ASCENT = 0) {
   auto MESSAGE_ID__ = MESSAGE_ID ? _fbb.CreateString(MESSAGE_ID) : 0;
   auto CREATION_DATE__ = CREATION_DATE ? _fbb.CreateString(CREATION_DATE) : 0;
   auto ORIGINATOR__ = ORIGINATOR ? _fbb.CreateString(ORIGINATOR) : 0;
@@ -2792,7 +3031,8 @@ inline ::flatbuffers::Offset<LAM> CreateLAMDirect(
       IN_PLANE_LIFTOFF_EPOCHS__,
       HAZARD_AREAS__,
       BRANCHES__,
-      AZIMUTH_FIT);
+      AZIMUTH_FIT,
+      REFERENCE_ASCENT);
 }
 
 inline const LAM *GetLAM(const void *buf) {

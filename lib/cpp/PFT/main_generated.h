@@ -187,8 +187,10 @@ enum pftReleaseShape : int8_t {
   /// rises by itself, and 4 when a ball takes it up.
   pftReleaseShape_LINE = 1,
   /// A ball: matter gathered in one place, such as the cloud at a launch pad.
-  /// GROWTH_EXPONENT is 4. A ball that took time to gather may be held as
-  /// several puffs, by time of release.
+  /// GROWTH_EXPONENT is 4 where it rises from the first moment, and less where
+  /// it lies on the ground first. A ball that took time to gather may be held
+  /// as several puffs, by time of release, and a flat one as several side by
+  /// side.
   pftReleaseShape_BALL = 2,
   pftReleaseShape_MIN = pftReleaseShape_UNSPECIFIED,
   pftReleaseShape_MAX = pftReleaseShape_BALL
@@ -639,7 +641,9 @@ struct PFTPuff FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     return GetField<double>(VT_INITIAL_RADIUS_M, std::numeric_limits<double>::quiet_NaN());
   }
   /// Exponent n of the growth law, over 0: 3 for a line that rises by itself, 4
-  /// for a ball and for a line that a ball takes up.
+  /// for a ball that rises from the first moment and for a line that a ball
+  /// takes up. Less for a ball that lies on the ground before it rises: there it
+  /// is fitted to the rise, and need not be a whole number.
   double GROWTH_EXPONENT() const {
     return GetField<double>(VT_GROWTH_EXPONENT, std::numeric_limits<double>::quiet_NaN());
   }

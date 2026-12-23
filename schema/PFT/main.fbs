@@ -1,5 +1,5 @@
-// Hash: 10c867f497a57f4e2e0050d1b991e4abf85d33bca932dd5e19c8f62646b4318a
-// Version: 1.376.3
+// Hash: 9e3d0a39b7715f660876742abb166701c9f1820b74ed32dd7a3b686a82a5e8f7
+// Version: 1.376.4
 // -----------------------------------END_HEADER
 // Puff Trail (PFT)
 // Description
@@ -165,8 +165,10 @@ enum pftReleaseShape : byte {
   /// rises by itself, and 4 when a ball takes it up.
   LINE = 1,
   /// A ball: matter gathered in one place, such as the cloud at a launch pad.
-  /// GROWTH_EXPONENT is 4. A ball that took time to gather may be held as
-  /// several puffs, by time of release.
+  /// GROWTH_EXPONENT is 4 where it rises from the first moment, and less where
+  /// it lies on the ground first. A ball that took time to gather may be held
+  /// as several puffs, by time of release, and a flat one as several side by
+  /// side.
   BALL = 2
 }
 
@@ -275,7 +277,9 @@ table PFTPuff {
   /// Radius once the matter has expanded to the pressure of the air, m. Over 0.
   INITIAL_RADIUS_M: double = nan;
   /// Exponent n of the growth law, over 0: 3 for a line that rises by itself, 4
-  /// for a ball and for a line that a ball takes up.
+  /// for a ball that rises from the first moment and for a line that a ball
+  /// takes up. Less for a ball that lies on the ground before it rises: there it
+  /// is fitted to the rise, and need not be a whole number.
   GROWTH_EXPONENT: double = nan;
   /// Coefficient of the growth law, m^n/s^2: the push of the puff's heat. 0 or
   /// more. 0: it does not rise.

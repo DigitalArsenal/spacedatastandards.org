@@ -49,7 +49,9 @@ public struct PFTPuff : IFlatbufferObject
   /// Radius once the matter has expanded to the pressure of the air, m. Over 0.
   public double INITIAL_RADIUS_M { get { int o = __p.__offset(24); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
   /// Exponent n of the growth law, over 0: 3 for a line that rises by itself, 4
-  /// for a ball and for a line that a ball takes up.
+  /// for a ball that rises from the first moment and for a line that a ball
+  /// takes up. Less for a ball that lies on the ground before it rises: there it
+  /// is fitted to the rise, and need not be a whole number.
   public double GROWTH_EXPONENT { get { int o = __p.__offset(26); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
   /// Coefficient of the growth law, m^n/s^2: the push of the puff's heat. 0 or
   /// more. 0: it does not rise.

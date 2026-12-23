@@ -161,7 +161,9 @@ class PFTPuff extends Table
     }
 
     /// Exponent n of the growth law, over 0: 3 for a line that rises by itself, 4
-    /// for a ball and for a line that a ball takes up.
+    /// for a ball that rises from the first moment and for a line that a ball
+    /// takes up. Less for a ball that lies on the ground before it rises: there it
+    /// is fitted to the rise, and need not be a whole number.
     /**
      * @return double
      */

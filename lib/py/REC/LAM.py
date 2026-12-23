@@ -1132,8 +1132,22 @@ class LAM(object):
             return obj
         return None
 
+    # The flight whose motion the samples follow. Present when
+    # TRAJECTORY_SOURCE is PROJECTED or HAZARD_NOTICES and the producer knows
+    # it. Absent, a reader cannot tell whose motion it is.
+    # LAM
+    def REFERENCE_ASCENT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(138))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from lamReferenceAscent import lamReferenceAscent
+            obj = lamReferenceAscent()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
 def LAMStart(builder):
-    builder.StartObject(67)
+    builder.StartObject(68)
 
 def Start(builder):
     LAMStart(builder)
@@ -1948,6 +1962,12 @@ def LAMAddAZIMUTH_FIT(builder, AZIMUTH_FIT):
 def AddAZIMUTH_FIT(builder, AZIMUTH_FIT):
     LAMAddAZIMUTH_FIT(builder, AZIMUTH_FIT)
 
+def LAMAddREFERENCE_ASCENT(builder, REFERENCE_ASCENT):
+    builder.PrependUOffsetTRelativeSlot(67, flatbuffers.number_types.UOffsetTFlags.py_type(REFERENCE_ASCENT), 0)
+
+def AddREFERENCE_ASCENT(builder, REFERENCE_ASCENT):
+    LAMAddREFERENCE_ASCENT(builder, REFERENCE_ASCENT)
+
 def LAMEnd(builder):
     return builder.EndObject()
 
@@ -1969,6 +1989,7 @@ import lamAzimuthFit
 import lamConstraintViolation
 import lamHazardArea
 import lamInsertionOrbit
+import lamReferenceAscent
 import lamTargetOrbit
 import lamTrajectoryBranch
 try:
@@ -2048,6 +2069,7 @@ class LAMT(object):
         HAZARD_AREAS = None,
         BRANCHES = None,
         AZIMUTH_FIT = None,
+        REFERENCE_ASCENT = None,
     ):
         self.MESSAGE_ID = MESSAGE_ID  # type: Optional[str]
         self.CREATION_DATE = CREATION_DATE  # type: Optional[str]
@@ -2116,6 +2138,7 @@ class LAMT(object):
         self.HAZARD_AREAS = HAZARD_AREAS  # type: Optional[List[lamHazardArea.lamHazardAreaT]]
         self.BRANCHES = BRANCHES  # type: Optional[List[lamTrajectoryBranch.lamTrajectoryBranchT]]
         self.AZIMUTH_FIT = AZIMUTH_FIT  # type: Optional[lamAzimuthFit.lamAzimuthFitT]
+        self.REFERENCE_ASCENT = REFERENCE_ASCENT  # type: Optional[lamReferenceAscent.lamReferenceAscentT]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -2384,6 +2407,8 @@ class LAMT(object):
                     self.BRANCHES.append(lamTrajectoryBranch_)
         if LAM.AZIMUTH_FIT() is not None:
             self.AZIMUTH_FIT = lamAzimuthFit.lamAzimuthFitT.InitFromObj(LAM.AZIMUTH_FIT())
+        if LAM.REFERENCE_ASCENT() is not None:
+            self.REFERENCE_ASCENT = lamReferenceAscent.lamReferenceAscentT.InitFromObj(LAM.REFERENCE_ASCENT())
 
     # LAMT
     def Pack(self, builder):
@@ -2667,6 +2692,8 @@ class LAMT(object):
             BRANCHES = builder.EndVector()
         if self.AZIMUTH_FIT is not None:
             AZIMUTH_FIT = self.AZIMUTH_FIT.Pack(builder)
+        if self.REFERENCE_ASCENT is not None:
+            REFERENCE_ASCENT = self.REFERENCE_ASCENT.Pack(builder)
         LAMStart(builder)
         if self.MESSAGE_ID is not None:
             LAMAddMESSAGE_ID(builder, MESSAGE_ID)
@@ -2791,5 +2818,7 @@ class LAMT(object):
             LAMAddBRANCHES(builder, BRANCHES)
         if self.AZIMUTH_FIT is not None:
             LAMAddAZIMUTH_FIT(builder, AZIMUTH_FIT)
+        if self.REFERENCE_ASCENT is not None:
+            LAMAddREFERENCE_ASCENT(builder, REFERENCE_ASCENT)
         LAM = LAMEnd(builder)
         return LAM

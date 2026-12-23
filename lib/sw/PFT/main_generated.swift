@@ -94,8 +94,10 @@ public enum pftReleaseShape: Int8, FlatbuffersVectorInitializable, Enum, Verifia
   ///  rises by itself, and 4 when a ball takes it up.
   case line = 1
   ///  A ball: matter gathered in one place, such as the cloud at a launch pad.
-  ///  GROWTH_EXPONENT is 4. A ball that took time to gather may be held as
-  ///  several puffs, by time of release.
+  ///  GROWTH_EXPONENT is 4 where it rises from the first moment, and less where
+  ///  it lies on the ground first. A ball that took time to gather may be held
+  ///  as several puffs, by time of release, and a flat one as several side by
+  ///  side.
   case ball = 2
 
   public static var max: pftReleaseShape { return .ball }
@@ -391,7 +393,9 @@ public struct PFTPuff: FlatBufferVerifiableTable, FlatbuffersVectorInitializable
   ///  Radius once the matter has expanded to the pressure of the air, m. Over 0.
   public var INITIAL_RADIUS_M: Double { let o = _accessor.offset(VT.INITIAL_RADIUS_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Exponent n of the growth law, over 0: 3 for a line that rises by itself, 4
-  ///  for a ball and for a line that a ball takes up.
+  ///  for a ball that rises from the first moment and for a line that a ball
+  ///  takes up. Less for a ball that lies on the ground before it rises: there it
+  ///  is fitted to the rise, and need not be a whole number.
   public var GROWTH_EXPONENT: Double { let o = _accessor.offset(VT.GROWTH_EXPONENT); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   ///  Coefficient of the growth law, m^n/s^2: the push of the puff's heat. 0 or
   ///  more. 0: it does not rise.

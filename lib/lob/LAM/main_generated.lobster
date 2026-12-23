@@ -157,6 +157,32 @@ enum lamAreaEstimateRole:
     /// disagreement is carried in the INSERTION uncertainties.
     lamAreaEstimateRole_CHECKED = 2
 
+/// Whether an ascent's motion was taken from a flight of the same vehicle.
+/// Ordinals are wire values: append only; never reorder or reuse.
+enum lamReferenceMatch:
+    /// Not stated. A reader takes it as unknown, never as SAME_VEHICLE.
+    lamReferenceMatch_UNSPECIFIED = 0
+    /// The reference is a flight of the launch's own vehicle, or of a version of
+    /// it whose staging times are the same.
+    lamReferenceMatch_SAME_VEHICLE = 1
+    /// The reference is a flight of another vehicle, for want of one of the
+    /// launch's own. Staging times, heights and speeds of the samples are that
+    /// vehicle's: thrust, mass, exhaust and dropped stages of the launch's
+    /// vehicle do not follow from them.
+    lamReferenceMatch_OTHER_VEHICLE = 2
+
+/// Who chose an ascent's reference. Ordinals are wire values: append only;
+/// never reorder or reuse.
+enum lamReferenceOrigin:
+    /// Not stated.
+    lamReferenceOrigin_UNSPECIFIED = 0
+    /// The producer of this LAM holds the reference and vouches for the other
+    /// fields of the table.
+    lamReferenceOrigin_PRODUCER = 1
+    /// The request brought the reference along. The producer passes on what the
+    /// request states of it, and MATCH is UNSPECIFIED where it states nothing.
+    lamReferenceOrigin_REQUEST = 2
+
 class lamAscentEvent
 
 class lamConstraintViolation
@@ -172,6 +198,8 @@ class lamHazardArea
 class lamTrajectoryBranch
 
 class lamAzimuthFit
+
+class lamReferenceAscent
 
 class LAM
 
@@ -809,6 +837,66 @@ struct lamAzimuthFitBuilder:
     def end():
         return b_.EndObject()
 
+/// The flight whose heights and speeds over time an ascent follows, where it
+/// was not measured on, nor simulated for, the launch itself.
+class lamReferenceAscent : flatbuffers.handle
+    /// Whether the reference flew on the launch's own vehicle. The producer
+    /// decides it; names alone do not, since one vehicle has several.
+    def MATCH() -> lamReferenceMatch:
+        return lamReferenceMatch(flatbuffers.field_int8(buf_, pos_, 4, 0))
+    /// Who chose the reference: the producer, or the request.
+    def ORIGIN() -> lamReferenceOrigin:
+        return lamReferenceOrigin(flatbuffers.field_int8(buf_, pos_, 6, 0))
+    /// Vehicle that flew the reference, e.g. "Falcon 9".
+    def VEHICLE_NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    /// Mission of the reference, e.g. "CRS-16", or a name for a calculated one.
+    def MISSION_NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 10)
+    /// How the reference itself is known: TELEMETRY, TRACKING or SIMULATED.
+    def SOURCE() -> lamTrajectorySource:
+        return lamTrajectorySource(flatbuffers.field_int8(buf_, pos_, 12, 0))
+    /// Time from launch of the reference's own engine cutoff into orbit, in
+    /// seconds, before any scaling. NaN when unstated.
+    def CUTOFF_TIME_FROM_LAUNCH_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, nan)
+    /// Time from launch, in seconds, after which the reference's time was
+    /// stretched or shortened evenly so that its cutoff falls at insertion. 0
+    /// when all of it was. NaN when unstated.
+    def SCALED_AFTER_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, nan)
+
+def GetRootAslamReferenceAscent(buf:string): return lamReferenceAscent { buf, flatbuffers.indirect(buf, 0) }
+
+struct lamReferenceAscentBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(7)
+        return this
+    def add_MATCH(MATCH:lamReferenceMatch):
+        b_.PrependInt8Slot(0, MATCH, 0)
+        return this
+    def add_ORIGIN(ORIGIN:lamReferenceOrigin):
+        b_.PrependInt8Slot(1, ORIGIN, 0)
+        return this
+    def add_VEHICLE_NAME(VEHICLE_NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, VEHICLE_NAME)
+        return this
+    def add_MISSION_NAME(MISSION_NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, MISSION_NAME)
+        return this
+    def add_SOURCE(SOURCE:lamTrajectorySource):
+        b_.PrependInt8Slot(4, SOURCE, 0)
+        return this
+    def add_CUTOFF_TIME_FROM_LAUNCH_S(CUTOFF_TIME_FROM_LAUNCH_S:float):
+        b_.PrependFloat64Slot(5, CUTOFF_TIME_FROM_LAUNCH_S, nan)
+        return this
+    def add_SCALED_AFTER_S(SCALED_AFTER_S:float):
+        b_.PrependFloat64Slot(6, SCALED_AFTER_S, nan)
+        return this
+    def end():
+        return b_.EndObject()
+
 /// Launch Ascent Message
 class LAM : flatbuffers.handle
     /// Producer-defined message identifier.
@@ -1078,13 +1166,19 @@ class LAM : flatbuffers.handle
     def AZIMUTH_FIT() -> lamAzimuthFit?:
         let o = flatbuffers.field_table(buf_, pos_, 136)
         return if o: lamAzimuthFit { buf_, o } else: nil
+    /// The flight whose motion the samples follow. Present when
+    /// TRAJECTORY_SOURCE is PROJECTED or HAZARD_NOTICES and the producer knows
+    /// it. Absent, a reader cannot tell whose motion it is.
+    def REFERENCE_ASCENT() -> lamReferenceAscent?:
+        let o = flatbuffers.field_table(buf_, pos_, 138)
+        return if o: lamReferenceAscent { buf_, o } else: nil
 
 def GetRootAsLAM(buf:string): return LAM { buf, flatbuffers.indirect(buf, 0) }
 
 struct LAMBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(67)
+        b_.StartObject(68)
         return this
     def add_MESSAGE_ID(MESSAGE_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, MESSAGE_ID)
@@ -1286,6 +1380,9 @@ struct LAMBuilder:
         return this
     def add_AZIMUTH_FIT(AZIMUTH_FIT:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(66, AZIMUTH_FIT)
+        return this
+    def add_REFERENCE_ASCENT(REFERENCE_ASCENT:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(67, REFERENCE_ASCENT)
         return this
     def end():
         return b_.EndObject()

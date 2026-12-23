@@ -757,6 +757,12 @@ New wide standard **`$OXC`** (wide ordinal 352): which physical explanation of a
 - It never carries intent (`$IHE`) or detection evidence (`$MDE`). Every number is NaN until given.
 E2E: `scripts/e2e/oxc-orbit-explanations.mjs`.
 
+### Whose Motion a Projected Ascent Follows on `$LAM` (package 1.378.0, `#156`, stack `#3737`)
+
+- **`REFERENCE_ASCENT` (append-only):** the flight whose heights and speeds the samples follow, for `PROJECTED` and `HAZARD_NOTICES`. `MATCH` says whether it flew on the launch's own vehicle (`SAME_VEHICLE`, `OTHER_VEHICLE`) and `ORIGIN` who chose it (`PRODUCER`, `REQUEST`). A missing table, or `UNSPECIFIED`, means unknown, never the same vehicle. Thrust, mass and exhaust do not follow from another vehicle's motion.
+- **`$PFT` comments:** a ball that lies on the ground before it rises has a growth exponent below 4. No field changes.
+E2E: `scripts/e2e/lam-reference-ascent.mjs`.
+
 ### Exhaust Source on `$ROC` & the Puff Trail `$PFT` (package 1.377.0, `#153`, stack `#3633`)
 
 - **`$ROC` (append-only):** `STAGE` gains `PROPELLANT_MASS_KG` and `DRY_MASS_KG`; `ENGINE` gains `COUNT`, thrust and specific impulse at sea level and in vacuum, the nozzle exit, the heat release, oxidizer and fuel, and the mass fractions of soot, alumina and water. Each is NaN until stated (`COUNT` is -1), so 0 is data. `FIGURE_SOURCES: [ROCFigureSource]` names the source and `rocFigureBasis` of each figure by field name; a reader that needs a sourced figure refuses one without. The older `THRUST` fields keep their meaning and slots.

@@ -472,6 +472,13 @@ public final class LAM extends com.google.flatbuffers.Table {
    */
   public lamAzimuthFit AZIMUTH_FIT() { return AZIMUTH_FIT(new lamAzimuthFit()); }
   public lamAzimuthFit AZIMUTH_FIT(lamAzimuthFit obj) { int o = __offset(136); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * The flight whose motion the samples follow. Present when
+   * TRAJECTORY_SOURCE is PROJECTED or HAZARD_NOTICES and the producer knows
+   * it. Absent, a reader cannot tell whose motion it is.
+   */
+  public lamReferenceAscent REFERENCE_ASCENT() { return REFERENCE_ASCENT(new lamReferenceAscent()); }
+  public lamReferenceAscent REFERENCE_ASCENT(lamReferenceAscent obj) { int o = __offset(138); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createLAM(FlatBufferBuilder builder,
       int MESSAGE_IDOffset,
@@ -540,8 +547,9 @@ public final class LAM extends com.google.flatbuffers.Table {
       int IN_PLANE_LIFTOFF_EPOCHSOffset,
       int HAZARD_AREASOffset,
       int BRANCHESOffset,
-      int AZIMUTH_FITOffset) {
-    builder.startTable(67);
+      int AZIMUTH_FITOffset,
+      int REFERENCE_ASCENTOffset) {
+    builder.startTable(68);
     LAM.addPayloadInjectionErrorMPerS(builder, PAYLOAD_INJECTION_ERROR_M_PER_S);
     LAM.addInclinationDeg(builder, INCLINATION_DEG);
     LAM.addPeriapsisM(builder, PERIAPSIS_M);
@@ -549,6 +557,7 @@ public final class LAM extends com.google.flatbuffers.Table {
     LAM.addMaxHeatFluxWPerM2(builder, MAX_HEAT_FLUX_W_PER_M2);
     LAM.addMaxDynamicPressurePa(builder, MAX_DYNAMIC_PRESSURE_PA);
     LAM.addStepSize(builder, STEP_SIZE);
+    LAM.addReferenceAscent(builder, REFERENCE_ASCENTOffset);
     LAM.addAzimuthFit(builder, AZIMUTH_FITOffset);
     LAM.addBranches(builder, BRANCHESOffset);
     LAM.addHazardAreas(builder, HAZARD_AREASOffset);
@@ -612,7 +621,7 @@ public final class LAM extends com.google.flatbuffers.Table {
     return LAM.endLAM(builder);
   }
 
-  public static void startLAM(FlatBufferBuilder builder) { builder.startTable(67); }
+  public static void startLAM(FlatBufferBuilder builder) { builder.startTable(68); }
   public static void addMessageId(FlatBufferBuilder builder, int MESSAGE_IDOffset) { builder.addOffset(0, MESSAGE_IDOffset, 0); }
   public static void addCreationDate(FlatBufferBuilder builder, int CREATION_DATEOffset) { builder.addOffset(1, CREATION_DATEOffset, 0); }
   public static void addOriginator(FlatBufferBuilder builder, int ORIGINATOROffset) { builder.addOffset(2, ORIGINATOROffset, 0); }
@@ -736,6 +745,7 @@ public final class LAM extends com.google.flatbuffers.Table {
   public static int createBranchesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startBranchesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addAzimuthFit(FlatBufferBuilder builder, int AZIMUTH_FITOffset) { builder.addOffset(66, AZIMUTH_FITOffset, 0); }
+  public static void addReferenceAscent(FlatBufferBuilder builder, int REFERENCE_ASCENTOffset) { builder.addOffset(67, REFERENCE_ASCENTOffset, 0); }
   public static int endLAM(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

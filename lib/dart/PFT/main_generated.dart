@@ -602,7 +602,9 @@ class PFTPuff {
   double get INITIAL_RADIUS_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 24, double.nan);
   double get initialRadiusM => INITIAL_RADIUS_M;
   ///  Exponent n of the growth law, over 0: 3 for a line that rises by itself, 4
-  ///  for a ball and for a line that a ball takes up.
+  ///  for a ball that rises from the first moment and for a line that a ball
+  ///  takes up. Less for a ball that lies on the ground before it rises: there it
+  ///  is fitted to the rise, and need not be a whole number.
   double get GROWTH_EXPONENT => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 26, double.nan);
   double get growthExponent => GROWTH_EXPONENT;
   ///  Coefficient of the growth law, m^n/s^2: the push of the puff's heat. 0 or
