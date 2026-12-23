@@ -369,7 +369,10 @@ struct STAGE FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_DRY_MASS_KG = 16,
     VT_FIGURE_SOURCES = 18
   };
-  /// Stage Number
+  /// Stage Number, from 1 in the order of ignition. Stages of the same
+  /// STAGE_NUMBER ignite together: a core and its strap-on boosters are two
+  /// STAGEs with STAGE_NUMBER 1, each with its own ENGINES, masses and
+  /// BURN_DURATION. A stage without strap-ons has its number to itself.
   int32_t STAGE_NUMBER() const {
     return GetField<int32_t>(VT_STAGE_NUMBER, 0);
   }

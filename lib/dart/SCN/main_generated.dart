@@ -2050,10 +2050,18 @@ class SCNReference {
   ///  without duplicating relay evidence).
   String? get ACCESS_CHAIN_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 84);
   String? get accessChainCid => ACCESS_CHAIN_CID;
+  ///  CIDv1 of the exact $AEM bytes of the attitude over time of this
+  ///  reference's object. At an instant the record covers, it takes the place of
+  ///  any DISPLAY_STYLE ATTITUDE_* pointing law that would apply to the
+  ///  reference; at any other instant the law applies. A segment covers its
+  ///  USEABLE_START_TIME to USEABLE_STOP_TIME where it states them, else its
+  ///  START_TIME to STOP_TIME. Empty when the reference has no attitude record.
+  String? get ATTITUDE_CID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 86);
+  String? get attitudeCid => ATTITUDE_CID;
 
   @override
   String toString() {
-    return 'SCNReference{referenceId: ${referenceId}, NAME: ${NAME}, referenceKind: ${referenceKind}, REMOVE: ${REMOVE}, noradCatId: ${noradCatId}, objectId: ${objectId}, COUNTRY: ${COUNTRY}, OWNER: ${OWNER}, SOURCES: ${SOURCES}, dataModes: ${dataModes}, meanElements: ${meanElements}, stateVectors: ${stateVectors}, MANEUVERS: ${MANEUVERS}, SITE: ${SITE}, SENSOR: ${SENSOR}, sensorSystemId: ${sensorSystemId}, sensorId: ${sensorId}, sitePosition: ${sitePosition}, variableSatelliteId: ${variableSatelliteId}, variableSiteId: ${variableSiteId}, POINTS: ${POINTS}, viewCone: ${viewCone}, sunAdvantageTarget: ${sunAdvantageTarget}, exclusionZone: ${exclusionZone}, observationEo: ${observationEo}, observationRadar: ${observationRadar}, COLOR: ${COLOR}, showCovariance: ${showCovariance}, displayStyle: ${displayStyle}, trajectoryCid: ${trajectoryCid}, modelCid: ${modelCid}, milestonesCid: ${milestonesCid}, maneuverPlanCid: ${maneuverPlanCid}, propagatorConfigCid: ${propagatorConfigCid}, parentReferenceId: ${parentReferenceId}, branchEpoch: ${branchEpoch}, trajectoryStartEpoch: ${trajectoryStartEpoch}, trajectoryStopEpoch: ${trajectoryStopEpoch}, targetNaifId: ${targetNaifId}, constellationDesignCid: ${constellationDesignCid}, accessChainCid: ${accessChainCid}}';
+    return 'SCNReference{referenceId: ${referenceId}, NAME: ${NAME}, referenceKind: ${referenceKind}, REMOVE: ${REMOVE}, noradCatId: ${noradCatId}, objectId: ${objectId}, COUNTRY: ${COUNTRY}, OWNER: ${OWNER}, SOURCES: ${SOURCES}, dataModes: ${dataModes}, meanElements: ${meanElements}, stateVectors: ${stateVectors}, MANEUVERS: ${MANEUVERS}, SITE: ${SITE}, SENSOR: ${SENSOR}, sensorSystemId: ${sensorSystemId}, sensorId: ${sensorId}, sitePosition: ${sitePosition}, variableSatelliteId: ${variableSatelliteId}, variableSiteId: ${variableSiteId}, POINTS: ${POINTS}, viewCone: ${viewCone}, sunAdvantageTarget: ${sunAdvantageTarget}, exclusionZone: ${exclusionZone}, observationEo: ${observationEo}, observationRadar: ${observationRadar}, COLOR: ${COLOR}, showCovariance: ${showCovariance}, displayStyle: ${displayStyle}, trajectoryCid: ${trajectoryCid}, modelCid: ${modelCid}, milestonesCid: ${milestonesCid}, maneuverPlanCid: ${maneuverPlanCid}, propagatorConfigCid: ${propagatorConfigCid}, parentReferenceId: ${parentReferenceId}, branchEpoch: ${branchEpoch}, trajectoryStartEpoch: ${trajectoryStartEpoch}, trajectoryStopEpoch: ${trajectoryStopEpoch}, targetNaifId: ${targetNaifId}, constellationDesignCid: ${constellationDesignCid}, accessChainCid: ${accessChainCid}, attitudeCid: ${attitudeCid}}';
   }
 }
 
@@ -2071,7 +2079,7 @@ class SCNReferenceBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(41);
+    fbBuilder.startTable(42);
   }
 
   int addReferenceIdOffset(int? offset) {
@@ -2238,6 +2246,10 @@ class SCNReferenceBuilder {
     fbBuilder.addOffset(40, offset);
     return fbBuilder.offset;
   }
+  int addAttitudeCidOffset(int? offset) {
+    fbBuilder.addOffset(41, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -2286,6 +2298,7 @@ class SCNReferenceObjectBuilder extends fb.ObjectBuilder {
   final int? _TARGET_NAIF_ID;
   final String? _CONSTELLATION_DESIGN_CID;
   final String? _ACCESS_CHAIN_CID;
+  final String? _ATTITUDE_CID;
 
   SCNReferenceObjectBuilder({
     String? REFERENCE_ID,
@@ -2360,6 +2373,8 @@ class SCNReferenceObjectBuilder extends fb.ObjectBuilder {
     String? constellationDesignCid,
     String? ACCESS_CHAIN_CID,
     String? accessChainCid,
+    String? ATTITUDE_CID,
+    String? attitudeCid,
   })
       : _REFERENCE_ID = referenceId ?? REFERENCE_ID,
         _NAME = NAME,
@@ -2401,7 +2416,8 @@ class SCNReferenceObjectBuilder extends fb.ObjectBuilder {
         _TRAJECTORY_STOP_EPOCH = trajectoryStopEpoch ?? TRAJECTORY_STOP_EPOCH,
         _TARGET_NAIF_ID = targetNaifId ?? TARGET_NAIF_ID,
         _CONSTELLATION_DESIGN_CID = constellationDesignCid ?? CONSTELLATION_DESIGN_CID,
-        _ACCESS_CHAIN_CID = accessChainCid ?? ACCESS_CHAIN_CID;
+        _ACCESS_CHAIN_CID = accessChainCid ?? ACCESS_CHAIN_CID,
+        _ATTITUDE_CID = attitudeCid ?? ATTITUDE_CID;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -2469,7 +2485,9 @@ class SCNReferenceObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_CONSTELLATION_DESIGN_CID!);
     final int? ACCESS_CHAIN_CIDOffset = _ACCESS_CHAIN_CID == null ? null
         : fbBuilder.writeString(_ACCESS_CHAIN_CID!);
-    fbBuilder.startTable(41);
+    final int? ATTITUDE_CIDOffset = _ATTITUDE_CID == null ? null
+        : fbBuilder.writeString(_ATTITUDE_CID!);
+    fbBuilder.startTable(42);
     fbBuilder.addOffset(0, REFERENCE_IDOffset);
     fbBuilder.addOffset(1, NAMEOffset);
     fbBuilder.addInt8(2, _REFERENCE_KIND?.value);
@@ -2511,6 +2529,7 @@ class SCNReferenceObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addInt32(38, _TARGET_NAIF_ID);
     fbBuilder.addOffset(39, CONSTELLATION_DESIGN_CIDOffset);
     fbBuilder.addOffset(40, ACCESS_CHAIN_CIDOffset);
+    fbBuilder.addOffset(41, ATTITUDE_CIDOffset);
     return fbBuilder.endTable();
   }
 

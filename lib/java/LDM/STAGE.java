@@ -28,7 +28,10 @@ public final class STAGE extends com.google.flatbuffers.Table {
   public STAGE __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
   /**
-   * Stage Number
+   * Stage Number, from 1 in the order of ignition. Stages of the same
+   * STAGE_NUMBER ignite together: a core and its strap-on boosters are two
+   * STAGEs with STAGE_NUMBER 1, each with its own ENGINES, masses and
+   * BURN_DURATION. A stage without strap-ons has its number to itself.
    */
   public int STAGE_NUMBER() { int o = __offset(4); return o != 0 ? bb.getInt(o + bb_pos) : 0; }
   /**

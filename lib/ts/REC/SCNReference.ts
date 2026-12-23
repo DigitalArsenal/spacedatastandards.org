@@ -456,8 +456,23 @@ ACCESS_CHAIN_CID(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * CIDv1 of the exact $AEM bytes of the attitude over time of this
+ * reference's object. At an instant the record covers, it takes the place of
+ * any DISPLAY_STYLE ATTITUDE_* pointing law that would apply to the
+ * reference; at any other instant the law applies. A segment covers its
+ * USEABLE_START_TIME to USEABLE_STOP_TIME where it states them, else its
+ * START_TIME to STOP_TIME. Empty when the reference has no attitude record.
+ */
+ATTITUDE_CID():string|null
+ATTITUDE_CID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+ATTITUDE_CID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 86);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startSCNReference(builder:flatbuffers.Builder) {
-  builder.startObject(41);
+  builder.startObject(42);
 }
 
 static addReferenceId(builder:flatbuffers.Builder, REFERENCE_IDOffset:flatbuffers.Offset) {
@@ -696,6 +711,10 @@ static addAccessChainCid(builder:flatbuffers.Builder, ACCESS_CHAIN_CIDOffset:fla
   builder.addFieldOffset(40, ACCESS_CHAIN_CIDOffset, 0);
 }
 
+static addAttitudeCid(builder:flatbuffers.Builder, ATTITUDE_CIDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(41, ATTITUDE_CIDOffset, 0);
+}
+
 static endSCNReference(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -744,7 +763,8 @@ unpack(): SCNReferenceT {
     this.TRAJECTORY_STOP_EPOCH(),
     this.TARGET_NAIF_ID(),
     this.CONSTELLATION_DESIGN_CID(),
-    this.ACCESS_CHAIN_CID()
+    this.ACCESS_CHAIN_CID(),
+    this.ATTITUDE_CID()
   );
 }
 
@@ -791,6 +811,7 @@ unpackTo(_o: SCNReferenceT): void {
   _o.TARGET_NAIF_ID = this.TARGET_NAIF_ID();
   _o.CONSTELLATION_DESIGN_CID = this.CONSTELLATION_DESIGN_CID();
   _o.ACCESS_CHAIN_CID = this.ACCESS_CHAIN_CID();
+  _o.ATTITUDE_CID = this.ATTITUDE_CID();
 }
 }
 
@@ -836,7 +857,8 @@ constructor(
   public TRAJECTORY_STOP_EPOCH: string|Uint8Array|null = null,
   public TARGET_NAIF_ID: number = 0,
   public CONSTELLATION_DESIGN_CID: string|Uint8Array|null = null,
-  public ACCESS_CHAIN_CID: string|Uint8Array|null = null
+  public ACCESS_CHAIN_CID: string|Uint8Array|null = null,
+  public ATTITUDE_CID: string|Uint8Array|null = null
 ){}
 
 
@@ -877,6 +899,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const TRAJECTORY_STOP_EPOCH = (this.TRAJECTORY_STOP_EPOCH !== null ? builder.createString(this.TRAJECTORY_STOP_EPOCH!) : 0);
   const CONSTELLATION_DESIGN_CID = (this.CONSTELLATION_DESIGN_CID !== null ? builder.createString(this.CONSTELLATION_DESIGN_CID!) : 0);
   const ACCESS_CHAIN_CID = (this.ACCESS_CHAIN_CID !== null ? builder.createString(this.ACCESS_CHAIN_CID!) : 0);
+  const ATTITUDE_CID = (this.ATTITUDE_CID !== null ? builder.createString(this.ATTITUDE_CID!) : 0);
 
   SCNReference.startSCNReference(builder);
   SCNReference.addReferenceId(builder, REFERENCE_ID);
@@ -920,6 +943,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   SCNReference.addTargetNaifId(builder, this.TARGET_NAIF_ID);
   SCNReference.addConstellationDesignCid(builder, CONSTELLATION_DESIGN_CID);
   SCNReference.addAccessChainCid(builder, ACCESS_CHAIN_CID);
+  SCNReference.addAttitudeCid(builder, ATTITUDE_CID);
 
   return SCNReference.endSCNReference(builder);
 }

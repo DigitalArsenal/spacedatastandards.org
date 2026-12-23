@@ -1093,6 +1093,7 @@ public struct SCNReference: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
     static let TARGET_NAIF_ID: VOffset = 80
     static let CONSTELLATION_DESIGN_CID: VOffset = 82
     static let ACCESS_CHAIN_CID: VOffset = 84
+    static let ATTITUDE_CID: VOffset = 86
   }
 
   ///  Stable scenario-local id for this reference.
@@ -1208,7 +1209,15 @@ public struct SCNReference: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
   ///  without duplicating relay evidence).
   public var ACCESS_CHAIN_CID: String? { let o = _accessor.offset(VT.ACCESS_CHAIN_CID); return o == 0 ? nil : _accessor.string(at: o) }
   public var ACCESS_CHAIN_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ACCESS_CHAIN_CID) }
-  public static func startSCNReference(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 41) }
+  ///  CIDv1 of the exact $AEM bytes of the attitude over time of this
+  ///  reference's object. At an instant the record covers, it takes the place of
+  ///  any DISPLAY_STYLE ATTITUDE_* pointing law that would apply to the
+  ///  reference; at any other instant the law applies. A segment covers its
+  ///  USEABLE_START_TIME to USEABLE_STOP_TIME where it states them, else its
+  ///  START_TIME to STOP_TIME. Empty when the reference has no attitude record.
+  public var ATTITUDE_CID: String? { let o = _accessor.offset(VT.ATTITUDE_CID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ATTITUDE_CIDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ATTITUDE_CID) }
+  public static func startSCNReference(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 42) }
   public static func add(REFERENCE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REFERENCE_ID, at: VT.REFERENCE_ID) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(REFERENCE_KIND: scenarioReferenceKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: REFERENCE_KIND.rawValue, def: 0, at: VT.REFERENCE_KIND) }
@@ -1252,6 +1261,7 @@ public struct SCNReference: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
   public static func add(TARGET_NAIF_ID: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TARGET_NAIF_ID, def: 0, at: VT.TARGET_NAIF_ID) }
   public static func add(CONSTELLATION_DESIGN_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CONSTELLATION_DESIGN_CID, at: VT.CONSTELLATION_DESIGN_CID) }
   public static func add(ACCESS_CHAIN_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ACCESS_CHAIN_CID, at: VT.ACCESS_CHAIN_CID) }
+  public static func add(ATTITUDE_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ATTITUDE_CID, at: VT.ATTITUDE_CID) }
   public static func endSCNReference(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSCNReference(
     _ fbb: inout FlatBufferBuilder,
@@ -1295,7 +1305,8 @@ public struct SCNReference: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
     TRAJECTORY_STOP_EPOCHOffset TRAJECTORY_STOP_EPOCH: Offset = Offset(),
     TARGET_NAIF_ID: Int32 = 0,
     CONSTELLATION_DESIGN_CIDOffset CONSTELLATION_DESIGN_CID: Offset = Offset(),
-    ACCESS_CHAIN_CIDOffset ACCESS_CHAIN_CID: Offset = Offset()
+    ACCESS_CHAIN_CIDOffset ACCESS_CHAIN_CID: Offset = Offset(),
+    ATTITUDE_CIDOffset ATTITUDE_CID: Offset = Offset()
   ) -> Offset {
     let __start = SCNReference.startSCNReference(&fbb)
     SCNReference.add(REFERENCE_ID: REFERENCE_ID, &fbb)
@@ -1339,6 +1350,7 @@ public struct SCNReference: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
     SCNReference.add(TARGET_NAIF_ID: TARGET_NAIF_ID, &fbb)
     SCNReference.add(CONSTELLATION_DESIGN_CID: CONSTELLATION_DESIGN_CID, &fbb)
     SCNReference.add(ACCESS_CHAIN_CID: ACCESS_CHAIN_CID, &fbb)
+    SCNReference.add(ATTITUDE_CID: ATTITUDE_CID, &fbb)
     return SCNReference.endSCNReference(&fbb, start: __start)
   }
 
@@ -1385,6 +1397,7 @@ public struct SCNReference: FlatBufferVerifiableTable, FlatbuffersVectorInitiali
     try _v.visit(field: VT.TARGET_NAIF_ID, fieldName: "TARGET_NAIF_ID", required: false, type: Int32.self)
     try _v.visit(field: VT.CONSTELLATION_DESIGN_CID, fieldName: "CONSTELLATION_DESIGN_CID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.ACCESS_CHAIN_CID, fieldName: "ACCESS_CHAIN_CID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ATTITUDE_CID, fieldName: "ATTITUDE_CID", required: false, type: ForwardOffset<String>.self)
     _v.finish()
   }
 }

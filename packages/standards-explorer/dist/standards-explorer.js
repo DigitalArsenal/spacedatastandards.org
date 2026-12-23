@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.378.0+1797994485708",
+  version: "1.379.0+1798010479975",
   STANDARDS: {
     ABA: {
       IDL: `// Hash: 9d633afa99738792ffe6908aa6d8bce866f664c47c1e54e00cff64d65d4073aa
@@ -32809,8 +32809,8 @@ file_identifier "$RND";`,
       ]
     },
     ROC: {
-      IDL: `// Hash: fbbebfabf430f1d2d0af613a5945b179504f0ff8eae660bfdb1125849581cb3a
-// Version: 1.0.2
+      IDL: `// Hash: 12f0cb4795ead3755cf95689f2e5af94faef34a1317488ce752e3b6625489432
+// Version: 1.0.3
 // -----------------------------------END_HEADER
 /// Rocket Configuration
 table ROC {
@@ -32877,7 +32877,10 @@ table ROCFigureSource {
 
 /// Stage Details
 table STAGE {
-  /// Stage Number
+  /// Stage Number, from 1 in the order of ignition. Stages of the same
+  /// STAGE_NUMBER ignite together: a core and its strap-on boosters are two
+  /// STAGEs with STAGE_NUMBER 1, each with its own ENGINES, masses and
+  /// BURN_DURATION. A stage without strap-ons has its number to itself.
   STAGE_NUMBER: int;
 
   /// Engines Used in This Stage
@@ -33976,8 +33979,8 @@ file_identifier "$SCM";`,
       ]
     },
     SCN: {
-      IDL: `// Hash: 2d813077a0b546a8ab1547a5be7b559b3cea16155688720d0f4f494f129f03f6
-// Version: 1.136.20
+      IDL: `// Hash: 9757e3c945a0cb1f54b20196cd010978868cd0432a0ea279d267e1e8234854b5
+// Version: 1.136.21
 // -----------------------------------END_HEADER
 include "../EOO/main.fbs";
 include "../RDO/main.fbs";
@@ -34373,6 +34376,13 @@ table SCNReference {
   /// record governing this reference or relay network (keeps \`$SCN\` replayable
   /// without duplicating relay evidence).
   ACCESS_CHAIN_CID:string;
+  /// CIDv1 of the exact $AEM bytes of the attitude over time of this
+  /// reference's object. At an instant the record covers, it takes the place of
+  /// any DISPLAY_STYLE ATTITUDE_* pointing law that would apply to the
+  /// reference; at any other instant the law applies. A segment covers its
+  /// USEABLE_START_TIME to USEABLE_STOP_TIME where it states them, else its
+  /// START_TIME to STOP_TIME. Empty when the reference has no attitude record.
+  ATTITUDE_CID:string;
 }
 
 /// Imported scenario event payload composed from existing SDS records.
@@ -177949,7 +177959,7 @@ compressed). Nothing hashes the payload before the protocol hash.`
               type: "integer",
               minimum: -2147483648,
               maximum: 2147483647,
-              description: "Stage Number"
+              description: "Stage Number, from 1 in the order of ignition. Stages of the same\nSTAGE_NUMBER ignite together: a core and its strap-on boosters are two\nSTAGEs with STAGE_NUMBER 1, each with its own ENGINES, masses and\nBURN_DURATION. A stage without strap-ons has its number to itself."
             },
             ENGINES: {
               type: "array",
@@ -182496,7 +182506,7 @@ matching short name never shows that two records describe one object.`
               type: "integer",
               minimum: -2147483648,
               maximum: 2147483647,
-              description: "Stage Number"
+              description: "Stage Number, from 1 in the order of ignition. Stages of the same\nSTAGE_NUMBER ignite together: a core and its strap-on boosters are two\nSTAGEs with STAGE_NUMBER 1, each with its own ENGINES, masses and\nBURN_DURATION. A stage without strap-ons has its number to itself."
             },
             ENGINES: {
               type: "array",
@@ -322230,7 +322240,7 @@ free text.`
               type: "integer",
               minimum: -2147483648,
               maximum: 2147483647,
-              description: "Stage Number"
+              description: "Stage Number, from 1 in the order of ignition. Stages of the same\nSTAGE_NUMBER ignite together: a core and its strap-on boosters are two\nSTAGEs with STAGE_NUMBER 1, each with its own ENGINES, masses and\nBURN_DURATION. A stage without strap-ons has its number to itself."
             },
             ENGINES: {
               type: "array",
@@ -344626,6 +344636,10 @@ observations, e.g. "batch least squares". Empty: not fitted, or not stated.`
             ACCESS_CHAIN_CID: {
               type: "string",
               description: "CIDv1 of the exact `$ACH` multi-body access chain / optical relay result\nrecord governing this reference or relay network (keeps `$SCN` replayable\nwithout duplicating relay evidence)."
+            },
+            ATTITUDE_CID: {
+              type: "string",
+              description: "CIDv1 of the exact $AEM bytes of the attitude over time of this\nreference's object. At an instant the record covers, it takes the place of\nany DISPLAY_STYLE ATTITUDE_* pointing law that would apply to the\nreference; at any other instant the law applies. A segment covers its\nUSEABLE_START_TIME to USEABLE_STOP_TIME where it states them, else its\nSTART_TIME to STOP_TIME. Empty when the reference has no attitude record."
             }
           },
           additionalProperties: false
@@ -383077,7 +383091,7 @@ stated.`
               type: "integer",
               minimum: -2147483648,
               maximum: 2147483647,
-              description: "Stage Number"
+              description: "Stage Number, from 1 in the order of ignition. Stages of the same\nSTAGE_NUMBER ignite together: a core and its strap-on boosters are two\nSTAGEs with STAGE_NUMBER 1, each with its own ENGINES, masses and\nBURN_DURATION. A stage without strap-ons has its number to itself."
             },
             ENGINES: {
               type: "array",
@@ -401574,6 +401588,10 @@ free text.`
             ACCESS_CHAIN_CID: {
               type: "string",
               description: "CIDv1 of the exact `$ACH` multi-body access chain / optical relay result\nrecord governing this reference or relay network (keeps `$SCN` replayable\nwithout duplicating relay evidence)."
+            },
+            ATTITUDE_CID: {
+              type: "string",
+              description: "CIDv1 of the exact $AEM bytes of the attitude over time of this\nreference's object. At an instant the record covers, it takes the place of\nany DISPLAY_STYLE ATTITUDE_* pointing law that would apply to the\nreference; at any other instant the law applies. A segment covers its\nUSEABLE_START_TIME to USEABLE_STOP_TIME where it states them, else its\nSTART_TIME to STOP_TIME. Empty when the reference has no attitude record."
             }
           },
           additionalProperties: false
@@ -407035,6 +407053,10 @@ free text.`
             ACCESS_CHAIN_CID: {
               type: "string",
               description: "CIDv1 of the exact `$ACH` multi-body access chain / optical relay result\nrecord governing this reference or relay network (keeps `$SCN` replayable\nwithout duplicating relay evidence)."
+            },
+            ATTITUDE_CID: {
+              type: "string",
+              description: "CIDv1 of the exact $AEM bytes of the attitude over time of this\nreference's object. At an instant the record covers, it takes the place of\nany DISPLAY_STYLE ATTITUDE_* pointing law that would apply to the\nreference; at any other instant the law applies. A segment covers its\nUSEABLE_START_TIME to USEABLE_STOP_TIME where it states them, else its\nSTART_TIME to STOP_TIME. Empty when the reference has no attitude record."
             }
           },
           additionalProperties: false
@@ -777094,7 +777116,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               type: "integer",
               minimum: -2147483648,
               maximum: 2147483647,
-              description: "Stage Number",
+              description: "Stage Number, from 1 in the order of ignition. Stages of the same\nSTAGE_NUMBER ignite together: a core and its strap-on boosters are two\nSTAGEs with STAGE_NUMBER 1, each with its own ENGINES, masses and\nBURN_DURATION. A stage without strap-ons has its number to itself.",
               "x-flatbuffer-type": "int"
             },
             ENGINES: {
@@ -789060,7 +789082,7 @@ matching short name never shows that two records describe one object.`,
               type: "integer",
               minimum: -2147483648,
               maximum: 2147483647,
-              description: "Stage Number",
+              description: "Stage Number, from 1 in the order of ignition. Stages of the same\nSTAGE_NUMBER ignite together: a core and its strap-on boosters are two\nSTAGEs with STAGE_NUMBER 1, each with its own ENGINES, masses and\nBURN_DURATION. A stage without strap-ons has its number to itself.",
               "x-flatbuffer-type": "int"
             },
             ENGINES: {
@@ -1110050,7 +1110072,7 @@ free text.`,
               type: "integer",
               minimum: -2147483648,
               maximum: 2147483647,
-              description: "Stage Number",
+              description: "Stage Number, from 1 in the order of ignition. Stages of the same\nSTAGE_NUMBER ignite together: a core and its strap-on boosters are two\nSTAGEs with STAGE_NUMBER 1, each with its own ENGINES, masses and\nBURN_DURATION. A stage without strap-ons has its number to itself.",
               "x-flatbuffer-type": "int"
             },
             ENGINES: {
@@ -1144045,6 +1144067,11 @@ observations, e.g. "batch least squares". Empty: not fitted, or not stated.`,
             ACCESS_CHAIN_CID: {
               type: "string",
               description: "CIDv1 of the exact `$ACH` multi-body access chain / optical relay result\nrecord governing this reference or relay network (keeps `$SCN` replayable\nwithout duplicating relay evidence).",
+              "x-flatbuffer-type": "string"
+            },
+            ATTITUDE_CID: {
+              type: "string",
+              description: "CIDv1 of the exact $AEM bytes of the attitude over time of this\nreference's object. At an instant the record covers, it takes the place of\nany DISPLAY_STYLE ATTITUDE_* pointing law that would apply to the\nreference; at any other instant the law applies. A segment covers its\nUSEABLE_START_TIME to USEABLE_STOP_TIME where it states them, else its\nSTART_TIME to STOP_TIME. Empty when the reference has no attitude record.",
               "x-flatbuffer-type": "string"
             }
           },
@@ -1220787,7 +1220814,7 @@ stated.`,
               type: "integer",
               minimum: -2147483648,
               maximum: 2147483647,
-              description: "Stage Number",
+              description: "Stage Number, from 1 in the order of ignition. Stages of the same\nSTAGE_NUMBER ignite together: a core and its strap-on boosters are two\nSTAGEs with STAGE_NUMBER 1, each with its own ENGINES, masses and\nBURN_DURATION. A stage without strap-ons has its number to itself.",
               "x-flatbuffer-type": "int"
             },
             ENGINES: {
@@ -1265307,6 +1265334,11 @@ free text.`,
               type: "string",
               description: "CIDv1 of the exact `$ACH` multi-body access chain / optical relay result\nrecord governing this reference or relay network (keeps `$SCN` replayable\nwithout duplicating relay evidence).",
               "x-flatbuffer-type": "string"
+            },
+            ATTITUDE_CID: {
+              type: "string",
+              description: "CIDv1 of the exact $AEM bytes of the attitude over time of this\nreference's object. At an instant the record covers, it takes the place of\nany DISPLAY_STYLE ATTITUDE_* pointing law that would apply to the\nreference; at any other instant the law applies. A segment covers its\nUSEABLE_START_TIME to USEABLE_STOP_TIME where it states them, else its\nSTART_TIME to STOP_TIME. Empty when the reference has no attitude record.",
+              "x-flatbuffer-type": "string"
             }
           },
           additionalProperties: false
@@ -1276486,6 +1276518,11 @@ free text.`,
             ACCESS_CHAIN_CID: {
               type: "string",
               description: "CIDv1 of the exact `$ACH` multi-body access chain / optical relay result\nrecord governing this reference or relay network (keeps `$SCN` replayable\nwithout duplicating relay evidence).",
+              "x-flatbuffer-type": "string"
+            },
+            ATTITUDE_CID: {
+              type: "string",
+              description: "CIDv1 of the exact $AEM bytes of the attitude over time of this\nreference's object. At an instant the record covers, it takes the place of\nany DISPLAY_STYLE ATTITUDE_* pointing law that would apply to the\nreference; at any other instant the law applies. A segment covers its\nUSEABLE_START_TIME to USEABLE_STOP_TIME where it states them, else its\nSTART_TIME to STOP_TIME. Empty when the reference has no attitude record.",
               "x-flatbuffer-type": "string"
             }
           },

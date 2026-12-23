@@ -212,7 +212,10 @@ public struct STAGE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let FIGURE_SOURCES: VOffset = 18
   }
 
-  ///  Stage Number
+  ///  Stage Number, from 1 in the order of ignition. Stages of the same
+  ///  STAGE_NUMBER ignite together: a core and its strap-on boosters are two
+  ///  STAGEs with STAGE_NUMBER 1, each with its own ENGINES, masses and
+  ///  BURN_DURATION. A stage without strap-ons has its number to itself.
   public var STAGE_NUMBER: Int32 { let o = _accessor.offset(VT.STAGE_NUMBER); return o == 0 ? 0 : _accessor.readBuffer(of: Int32.self, at: o) }
   ///  Engines Used in This Stage
   public var ENGINES: FlatbufferVector<ENGINE> { return _accessor.vector(at: VT.ENGINES, byteSize: 4) }

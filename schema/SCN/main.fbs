@@ -1,5 +1,5 @@
-// Hash: 2d813077a0b546a8ab1547a5be7b559b3cea16155688720d0f4f494f129f03f6
-// Version: 1.136.20
+// Hash: 9757e3c945a0cb1f54b20196cd010978868cd0432a0ea279d267e1e8234854b5
+// Version: 1.136.21
 // -----------------------------------END_HEADER
 include "../EOO/main.fbs";
 include "../RDO/main.fbs";
@@ -395,6 +395,13 @@ table SCNReference {
   /// record governing this reference or relay network (keeps `$SCN` replayable
   /// without duplicating relay evidence).
   ACCESS_CHAIN_CID:string;
+  /// CIDv1 of the exact $AEM bytes of the attitude over time of this
+  /// reference's object. At an instant the record covers, it takes the place of
+  /// any DISPLAY_STYLE ATTITUDE_* pointing law that would apply to the
+  /// reference; at any other instant the law applies. A segment covers its
+  /// USEABLE_START_TIME to USEABLE_STOP_TIME where it states them, else its
+  /// START_TIME to STOP_TIME. Empty when the reference has no attitude record.
+  ATTITUDE_CID:string;
 }
 
 /// Imported scenario event payload composed from existing SDS records.

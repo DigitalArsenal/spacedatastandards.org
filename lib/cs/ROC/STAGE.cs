@@ -17,7 +17,10 @@ public struct STAGE : IFlatbufferObject
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
   public STAGE __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
-  /// Stage Number
+  /// Stage Number, from 1 in the order of ignition. Stages of the same
+  /// STAGE_NUMBER ignite together: a core and its strap-on boosters are two
+  /// STAGEs with STAGE_NUMBER 1, each with its own ENGINES, masses and
+  /// BURN_DURATION. A stage without strap-ons has its number to itself.
   public int STAGE_NUMBER { get { int o = __p.__offset(4); return o != 0 ? __p.bb.GetInt(o + __p.bb_pos) : (int)0; } }
   /// Engines Used in This Stage
   public ENGINE? ENGINES(int j) { int o = __p.__offset(6); return o != 0 ? (ENGINE?)(new ENGINE()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }

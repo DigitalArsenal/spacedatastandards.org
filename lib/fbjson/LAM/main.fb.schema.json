@@ -31109,7 +31109,7 @@
           "type": "integer",
           "minimum": -2147483648,
           "maximum": 2147483647,
-          "description": "Stage Number",
+          "description": "Stage Number, from 1 in the order of ignition. Stages of the same\nSTAGE_NUMBER ignite together: a core and its strap-on boosters are two\nSTAGEs with STAGE_NUMBER 1, each with its own ENGINES, masses and\nBURN_DURATION. A stage without strap-ons has its number to itself.",
           "x-flatbuffer-type": "int"
         },
         "ENGINES": {

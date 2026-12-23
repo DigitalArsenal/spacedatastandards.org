@@ -824,8 +824,32 @@ func (rcv *SCNReference) AccessChainCid() []byte {
 /// CIDv1 of the exact `$ACH` multi-body access chain / optical relay result
 /// record governing this reference or relay network (keeps `$SCN` replayable
 /// without duplicating relay evidence).
+/// CIDv1 of the exact $AEM bytes of the attitude over time of this
+/// reference's object. At an instant the record covers, it takes the place of
+/// any DISPLAY_STYLE ATTITUDE_* pointing law that would apply to the
+/// reference; at any other instant the law applies. A segment covers its
+/// USEABLE_START_TIME to USEABLE_STOP_TIME where it states them, else its
+/// START_TIME to STOP_TIME. Empty when the reference has no attitude record.
+func (rcv *SCNReference) ATTITUDE_CID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(86))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SCNReference) AttitudeCid() []byte {
+	return rcv.ATTITUDE_CID()
+}
+
+/// CIDv1 of the exact $AEM bytes of the attitude over time of this
+/// reference's object. At an instant the record covers, it takes the place of
+/// any DISPLAY_STYLE ATTITUDE_* pointing law that would apply to the
+/// reference; at any other instant the law applies. A segment covers its
+/// USEABLE_START_TIME to USEABLE_STOP_TIME where it states them, else its
+/// START_TIME to STOP_TIME. Empty when the reference has no attitude record.
 func SCNReferenceStart(builder *flatbuffers.Builder) {
-	builder.StartObject(41)
+	builder.StartObject(42)
 }
 func SCNReferenceAddREFERENCE_ID(builder *flatbuffers.Builder, REFERENCE_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(REFERENCE_ID), 0)
@@ -1108,6 +1132,12 @@ func SCNReferenceAddACCESS_CHAIN_CID(builder *flatbuffers.Builder, ACCESS_CHAIN_
 }
 func SCNReferenceAddAccessChainCid(builder *flatbuffers.Builder, ACCESS_CHAIN_CID flatbuffers.UOffsetT) {
 	SCNReferenceAddACCESS_CHAIN_CID(builder, ACCESS_CHAIN_CID)
+}
+func SCNReferenceAddATTITUDE_CID(builder *flatbuffers.Builder, ATTITUDE_CID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(41, flatbuffers.UOffsetT(ATTITUDE_CID), 0)
+}
+func SCNReferenceAddAttitudeCid(builder *flatbuffers.Builder, ATTITUDE_CID flatbuffers.UOffsetT) {
+	SCNReferenceAddATTITUDE_CID(builder, ATTITUDE_CID)
 }
 func SCNReferenceEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()
