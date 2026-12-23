@@ -390,8 +390,10 @@ impl pftReleaseShape {
     /// rises by itself, and 4 when a ball takes it up.
     pub const LINE: Self = Self(1);
     /// A ball: matter gathered in one place, such as the cloud at a launch pad.
-    /// GROWTH_EXPONENT is 4. A ball that took time to gather may be held as
-    /// several puffs, by time of release.
+    /// GROWTH_EXPONENT is 4 where it rises from the first moment, and less where
+    /// it lies on the ground first. A ball that took time to gather may be held
+    /// as several puffs, by time of release, and a flat one as several side by
+    /// side.
     pub const BALL: Self = Self(2);
 
     pub const ENUM_MIN: i8 = 0;
@@ -1527,7 +1529,9 @@ impl<'a> PFTPuff<'a> {
     }
 
     /// Exponent n of the growth law, over 0: 3 for a line that rises by itself, 4
-    /// for a ball and for a line that a ball takes up.
+    /// for a ball that rises from the first moment and for a line that a ball
+    /// takes up. Less for a ball that lies on the ground before it rises: there it
+    /// is fitted to the rise, and need not be a whole number.
     #[inline]
     pub fn GROWTH_EXPONENT(&self) -> f64 {
         // Safety:

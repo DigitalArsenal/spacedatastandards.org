@@ -956,6 +956,20 @@ class LAM : Table() {
             null
         }
     }
+    /**
+     * The flight whose motion the samples follow. Present when
+     * TRAJECTORY_SOURCE is PROJECTED or HAZARD_NOTICES and the producer knows
+     * it. Absent, a reader cannot tell whose motion it is.
+     */
+    val referenceAscent : lamReferenceAscent? get() = referenceAscent(lamReferenceAscent())
+    fun referenceAscent(obj: lamReferenceAscent) : lamReferenceAscent? {
+        val o = __offset(138)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsLAM(_bb: ByteBuffer): LAM = getRootAsLAM(_bb, LAM())
@@ -964,8 +978,8 @@ class LAM : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun LAMBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$LAM")
-        fun createLAM(builder: FlatBufferBuilder, messageIdOffset: Int, creationDateOffset: Int, originatorOffset: Int, missionNameOffset: Int, vehicleNameOffset: Int, timeSystemOffset: Int, refFrameOffset: Int, launchEpochOffset: Int, startTimeOffset: Int, stopTimeOffset: Int, stepSize: Double, launchDataOffset: Int, rocketConfigurationOffset: Int, eventRecordsOffset: Int, detectionsOffset: Int, boostTracksOffset: Int, burnOutVectorsOffset: Int, trajectoryOemOffset: Int, trajectoryOcmOffset: Int, atmosphereOffset: Int, hypersonicConditionsOffset: Int, propagatorNameOffset: Int, propagatorVersionOffset: Int, guidanceModelOffset: Int, thrustModelOffset: Int, aerodynamicModelOffset: Int, phase: Byte, constraintStatus: Byte, timeFromLaunchSOffset: Int, latitudeDegOffset: Int, longitudeDegOffset: Int, altitudeMOffset: Int, downrangeMOffset: Int, speedMPerSOffset: Int, machOffset: Int, dynamicPressurePaOffset: Int, heatFluxWPerM2Offset: Int, massKgOffset: Int, thrustNOffset: Int, accelerationGOffset: Int, pitchDegOffset: Int, flightPathAngleDegOffset: Int, iipLatitudeDegOffset: Int, iipLongitudeDegOffset: Int, maxDynamicPressurePa: Double, maxDynamicPressureEpochOffset: Int, maxHeatFluxWPerM2: Double, maxHeatFluxEpochOffset: Int, orbitInsertionEpochOffset: Int, apoapsisM: Double, periapsisM: Double, inclinationDeg: Double, payloadInjectionErrorMPerS: Double, ascentEventsOffset: Int, constraintViolationsOffset: Int, assumptionsOffset: Int, commentOffset: Int, targetOrbitOffset: Int, trajectorySource: Byte, speedReference: Byte, insertionOffset: Int, instantaneousPeriapsisAltitudeMOffset: Int, instantaneousApoapsisAltitudeMOffset: Int, inPlaneLiftoffEpochsOffset: Int, hazardAreasOffset: Int, branchesOffset: Int, azimuthFitOffset: Int) : Int {
-            builder.startTable(67)
+        fun createLAM(builder: FlatBufferBuilder, messageIdOffset: Int, creationDateOffset: Int, originatorOffset: Int, missionNameOffset: Int, vehicleNameOffset: Int, timeSystemOffset: Int, refFrameOffset: Int, launchEpochOffset: Int, startTimeOffset: Int, stopTimeOffset: Int, stepSize: Double, launchDataOffset: Int, rocketConfigurationOffset: Int, eventRecordsOffset: Int, detectionsOffset: Int, boostTracksOffset: Int, burnOutVectorsOffset: Int, trajectoryOemOffset: Int, trajectoryOcmOffset: Int, atmosphereOffset: Int, hypersonicConditionsOffset: Int, propagatorNameOffset: Int, propagatorVersionOffset: Int, guidanceModelOffset: Int, thrustModelOffset: Int, aerodynamicModelOffset: Int, phase: Byte, constraintStatus: Byte, timeFromLaunchSOffset: Int, latitudeDegOffset: Int, longitudeDegOffset: Int, altitudeMOffset: Int, downrangeMOffset: Int, speedMPerSOffset: Int, machOffset: Int, dynamicPressurePaOffset: Int, heatFluxWPerM2Offset: Int, massKgOffset: Int, thrustNOffset: Int, accelerationGOffset: Int, pitchDegOffset: Int, flightPathAngleDegOffset: Int, iipLatitudeDegOffset: Int, iipLongitudeDegOffset: Int, maxDynamicPressurePa: Double, maxDynamicPressureEpochOffset: Int, maxHeatFluxWPerM2: Double, maxHeatFluxEpochOffset: Int, orbitInsertionEpochOffset: Int, apoapsisM: Double, periapsisM: Double, inclinationDeg: Double, payloadInjectionErrorMPerS: Double, ascentEventsOffset: Int, constraintViolationsOffset: Int, assumptionsOffset: Int, commentOffset: Int, targetOrbitOffset: Int, trajectorySource: Byte, speedReference: Byte, insertionOffset: Int, instantaneousPeriapsisAltitudeMOffset: Int, instantaneousApoapsisAltitudeMOffset: Int, inPlaneLiftoffEpochsOffset: Int, hazardAreasOffset: Int, branchesOffset: Int, azimuthFitOffset: Int, referenceAscentOffset: Int) : Int {
+            builder.startTable(68)
             addPAYLOADINJECTIONERRORMPERS(builder, payloadInjectionErrorMPerS)
             addINCLINATIONDEG(builder, inclinationDeg)
             addPERIAPSISM(builder, periapsisM)
@@ -973,6 +987,7 @@ class LAM : Table() {
             addMAXHEATFLUXWPERM2(builder, maxHeatFluxWPerM2)
             addMAXDYNAMICPRESSUREPA(builder, maxDynamicPressurePa)
             addSTEPSIZE(builder, stepSize)
+            addREFERENCEASCENT(builder, referenceAscentOffset)
             addAZIMUTHFIT(builder, azimuthFitOffset)
             addBRANCHES(builder, branchesOffset)
             addHAZARDAREAS(builder, hazardAreasOffset)
@@ -1035,7 +1050,7 @@ class LAM : Table() {
             addPHASE(builder, phase)
             return endLAM(builder)
         }
-        fun startLAM(builder: FlatBufferBuilder) = builder.startTable(67)
+        fun startLAM(builder: FlatBufferBuilder) = builder.startTable(68)
         fun addMESSAGEID(builder: FlatBufferBuilder, messageId: Int) = builder.addOffset(0, messageId, 0)
         fun addCREATIONDATE(builder: FlatBufferBuilder, creationDate: Int) = builder.addOffset(1, creationDate, 0)
         fun addORIGINATOR(builder: FlatBufferBuilder, originator: Int) = builder.addOffset(2, originator, 0)
@@ -1327,6 +1342,7 @@ class LAM : Table() {
         }
         fun startBranchesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun addAZIMUTHFIT(builder: FlatBufferBuilder, azimuthFit: Int) = builder.addOffset(66, azimuthFit, 0)
+        fun addREFERENCEASCENT(builder: FlatBufferBuilder, referenceAscent: Int) = builder.addOffset(67, referenceAscent, 0)
         fun endLAM(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

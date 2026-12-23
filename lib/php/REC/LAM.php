@@ -917,22 +917,32 @@ class LAM extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    /// The flight whose motion the samples follow. Present when
+    /// TRAJECTORY_SOURCE is PROJECTED or HAZARD_NOTICES and the producer knows
+    /// it. Absent, a reader cannot tell whose motion it is.
+    public function getREFERENCE_ASCENT()
+    {
+        $obj = new LamReferenceAscent();
+        $o = $this->__offset(138);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startLAM(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(67);
+        $builder->StartObject(68);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return LAM
      */
-    public static function createLAM(FlatBufferBuilder $builder, $MESSAGE_ID, $CREATION_DATE, $ORIGINATOR, $MISSION_NAME, $VEHICLE_NAME, $TIME_SYSTEM, $REF_FRAME, $LAUNCH_EPOCH, $START_TIME, $STOP_TIME, $STEP_SIZE, $LAUNCH_DATA, $ROCKET_CONFIGURATION, $EVENT_RECORDS, $DETECTIONS, $BOOST_TRACKS, $BURN_OUT_VECTORS, $TRAJECTORY_OEM, $TRAJECTORY_OCM, $ATMOSPHERE, $HYPERSONIC_CONDITIONS, $PROPAGATOR_NAME, $PROPAGATOR_VERSION, $GUIDANCE_MODEL, $THRUST_MODEL, $AERODYNAMIC_MODEL, $PHASE, $CONSTRAINT_STATUS, $TIME_FROM_LAUNCH_S, $LATITUDE_DEG, $LONGITUDE_DEG, $ALTITUDE_M, $DOWNRANGE_M, $SPEED_M_PER_S, $MACH, $DYNAMIC_PRESSURE_PA, $HEAT_FLUX_W_PER_M2, $MASS_KG, $THRUST_N, $ACCELERATION_G, $PITCH_DEG, $FLIGHT_PATH_ANGLE_DEG, $IIP_LATITUDE_DEG, $IIP_LONGITUDE_DEG, $MAX_DYNAMIC_PRESSURE_PA, $MAX_DYNAMIC_PRESSURE_EPOCH, $MAX_HEAT_FLUX_W_PER_M2, $MAX_HEAT_FLUX_EPOCH, $ORBIT_INSERTION_EPOCH, $APOAPSIS_M, $PERIAPSIS_M, $INCLINATION_DEG, $PAYLOAD_INJECTION_ERROR_M_PER_S, $ASCENT_EVENTS, $CONSTRAINT_VIOLATIONS, $ASSUMPTIONS, $COMMENT, $TARGET_ORBIT, $TRAJECTORY_SOURCE, $SPEED_REFERENCE, $INSERTION, $INSTANTANEOUS_PERIAPSIS_ALTITUDE_M, $INSTANTANEOUS_APOAPSIS_ALTITUDE_M, $IN_PLANE_LIFTOFF_EPOCHS, $HAZARD_AREAS, $BRANCHES, $AZIMUTH_FIT)
+    public static function createLAM(FlatBufferBuilder $builder, $MESSAGE_ID, $CREATION_DATE, $ORIGINATOR, $MISSION_NAME, $VEHICLE_NAME, $TIME_SYSTEM, $REF_FRAME, $LAUNCH_EPOCH, $START_TIME, $STOP_TIME, $STEP_SIZE, $LAUNCH_DATA, $ROCKET_CONFIGURATION, $EVENT_RECORDS, $DETECTIONS, $BOOST_TRACKS, $BURN_OUT_VECTORS, $TRAJECTORY_OEM, $TRAJECTORY_OCM, $ATMOSPHERE, $HYPERSONIC_CONDITIONS, $PROPAGATOR_NAME, $PROPAGATOR_VERSION, $GUIDANCE_MODEL, $THRUST_MODEL, $AERODYNAMIC_MODEL, $PHASE, $CONSTRAINT_STATUS, $TIME_FROM_LAUNCH_S, $LATITUDE_DEG, $LONGITUDE_DEG, $ALTITUDE_M, $DOWNRANGE_M, $SPEED_M_PER_S, $MACH, $DYNAMIC_PRESSURE_PA, $HEAT_FLUX_W_PER_M2, $MASS_KG, $THRUST_N, $ACCELERATION_G, $PITCH_DEG, $FLIGHT_PATH_ANGLE_DEG, $IIP_LATITUDE_DEG, $IIP_LONGITUDE_DEG, $MAX_DYNAMIC_PRESSURE_PA, $MAX_DYNAMIC_PRESSURE_EPOCH, $MAX_HEAT_FLUX_W_PER_M2, $MAX_HEAT_FLUX_EPOCH, $ORBIT_INSERTION_EPOCH, $APOAPSIS_M, $PERIAPSIS_M, $INCLINATION_DEG, $PAYLOAD_INJECTION_ERROR_M_PER_S, $ASCENT_EVENTS, $CONSTRAINT_VIOLATIONS, $ASSUMPTIONS, $COMMENT, $TARGET_ORBIT, $TRAJECTORY_SOURCE, $SPEED_REFERENCE, $INSERTION, $INSTANTANEOUS_PERIAPSIS_ALTITUDE_M, $INSTANTANEOUS_APOAPSIS_ALTITUDE_M, $IN_PLANE_LIFTOFF_EPOCHS, $HAZARD_AREAS, $BRANCHES, $AZIMUTH_FIT, $REFERENCE_ASCENT)
     {
-        $builder->startObject(67);
+        $builder->startObject(68);
         self::addMESSAGE_ID($builder, $MESSAGE_ID);
         self::addCREATION_DATE($builder, $CREATION_DATE);
         self::addORIGINATOR($builder, $ORIGINATOR);
@@ -1000,6 +1010,7 @@ class LAM extends Table
         self::addHAZARD_AREAS($builder, $HAZARD_AREAS);
         self::addBRANCHES($builder, $BRANCHES);
         self::addAZIMUTH_FIT($builder, $AZIMUTH_FIT);
+        self::addREFERENCE_ASCENT($builder, $REFERENCE_ASCENT);
         $o = $builder->endObject();
         return $o;
     }
@@ -2344,6 +2355,16 @@ class LAM extends Table
     public static function addAZIMUTH_FIT(FlatBufferBuilder $builder, $AZIMUTH_FIT)
     {
         $builder->addOffsetX(66, $AZIMUTH_FIT, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addREFERENCE_ASCENT(FlatBufferBuilder $builder, $REFERENCE_ASCENT)
+    {
+        $builder->addOffsetX(67, $REFERENCE_ASCENT, 0);
     }
 
     /**

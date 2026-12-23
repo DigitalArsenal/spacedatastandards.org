@@ -241,7 +241,7 @@
         },
         "BALL": {
           "value": 2,
-          "description": "A ball: matter gathered in one place, such as the cloud at a launch pad. GROWTH_EXPONENT is 4. A ball that took time to gather may be held as several puffs, by time of release."
+          "description": "A ball: matter gathered in one place, such as the cloud at a launch pad. GROWTH_EXPONENT is 4 where it rises from the first moment, and less where it lies on the ground first. A ball that took time to gather may be held as several puffs, by time of release, and a flat one as several side by side."
         }
       }
     },
@@ -860,7 +860,7 @@
             },
             "BALL": {
               "value": 2,
-              "description": "A ball: matter gathered in one place, such as the cloud at a launch pad. GROWTH_EXPONENT is 4. A ball that took time to gather may be held as several puffs, by time of release."
+              "description": "A ball: matter gathered in one place, such as the cloud at a launch pad. GROWTH_EXPONENT is 4 where it rises from the first moment, and less where it lies on the ground first. A ball that took time to gather may be held as several puffs, by time of release, and a flat one as several side by side."
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -905,7 +905,7 @@
         },
         "GROWTH_EXPONENT": {
           "type": "number",
-          "description": "Exponent n of the growth law, over 0: 3 for a line that rises by itself, 4\nfor a ball and for a line that a ball takes up.",
+          "description": "Exponent n of the growth law, over 0: 3 for a line that rises by itself, 4\nfor a ball that rises from the first moment and for a line that a ball\ntakes up. Less for a ball that lies on the ground before it rises: there it\nis fitted to the rise, and need not be a whole number.",
           "x-flatbuffer-type": "double",
           "x-flatbuffer-default": "nan"
         },

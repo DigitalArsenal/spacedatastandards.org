@@ -21,6 +21,7 @@ import { lamConstraintViolation, lamConstraintViolationT } from './lamConstraint
 import { lamHazardArea, lamHazardAreaT } from './lamHazardArea.js';
 import { lamInsertionOrbit, lamInsertionOrbitT } from './lamInsertionOrbit.js';
 import { lamMissionPhase } from './lamMissionPhase.js';
+import { lamReferenceAscent, lamReferenceAscentT } from './lamReferenceAscent.js';
 import { lamSpeedReference } from './lamSpeedReference.js';
 import { lamTargetOrbit, lamTargetOrbitT } from './lamTargetOrbit.js';
 import { lamTrajectoryBranch, lamTrajectoryBranchT } from './lamTrajectoryBranch.js';
@@ -861,8 +862,18 @@ AZIMUTH_FIT(obj?:lamAzimuthFit):lamAzimuthFit|null {
   return offset ? (obj || new lamAzimuthFit()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+/**
+ * The flight whose motion the samples follow. Present when
+ * TRAJECTORY_SOURCE is PROJECTED or HAZARD_NOTICES and the producer knows
+ * it. Absent, a reader cannot tell whose motion it is.
+ */
+REFERENCE_ASCENT(obj?:lamReferenceAscent):lamReferenceAscent|null {
+  const offset = this.bb!.__offset(this.bb_pos, 138);
+  return offset ? (obj || new lamReferenceAscent()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startLAM(builder:flatbuffers.Builder) {
-  builder.startObject(67);
+  builder.startObject(68);
 }
 
 static addMessageId(builder:flatbuffers.Builder, MESSAGE_IDOffset:flatbuffers.Offset) {
@@ -1559,6 +1570,10 @@ static addAzimuthFit(builder:flatbuffers.Builder, AZIMUTH_FITOffset:flatbuffers.
   builder.addFieldOffset(66, AZIMUTH_FITOffset, 0);
 }
 
+static addReferenceAscent(builder:flatbuffers.Builder, REFERENCE_ASCENTOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(67, REFERENCE_ASCENTOffset, 0);
+}
+
 static endLAM(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -1641,7 +1656,8 @@ unpack(): LAMT {
     this.bb!.createScalarList<string>(this.IN_PLANE_LIFTOFF_EPOCHS.bind(this), this.inPlaneLiftoffEpochsLength()),
     this.bb!.createObjList<lamHazardArea, lamHazardAreaT>(this.HAZARD_AREAS.bind(this), this.hazardAreasLength()),
     this.bb!.createObjList<lamTrajectoryBranch, lamTrajectoryBranchT>(this.BRANCHES.bind(this), this.branchesLength()),
-    (this.AZIMUTH_FIT() !== null ? this.AZIMUTH_FIT()!.unpack() : null)
+    (this.AZIMUTH_FIT() !== null ? this.AZIMUTH_FIT()!.unpack() : null),
+    (this.REFERENCE_ASCENT() !== null ? this.REFERENCE_ASCENT()!.unpack() : null)
   );
 }
 
@@ -1714,6 +1730,7 @@ unpackTo(_o: LAMT): void {
   _o.HAZARD_AREAS = this.bb!.createObjList<lamHazardArea, lamHazardAreaT>(this.HAZARD_AREAS.bind(this), this.hazardAreasLength());
   _o.BRANCHES = this.bb!.createObjList<lamTrajectoryBranch, lamTrajectoryBranchT>(this.BRANCHES.bind(this), this.branchesLength());
   _o.AZIMUTH_FIT = (this.AZIMUTH_FIT() !== null ? this.AZIMUTH_FIT()!.unpack() : null);
+  _o.REFERENCE_ASCENT = (this.REFERENCE_ASCENT() !== null ? this.REFERENCE_ASCENT()!.unpack() : null);
 }
 }
 
@@ -1785,7 +1802,8 @@ constructor(
   public IN_PLANE_LIFTOFF_EPOCHS: (string)[] = [],
   public HAZARD_AREAS: (lamHazardAreaT)[] = [],
   public BRANCHES: (lamTrajectoryBranchT)[] = [],
-  public AZIMUTH_FIT: lamAzimuthFitT|null = null
+  public AZIMUTH_FIT: lamAzimuthFitT|null = null,
+  public REFERENCE_ASCENT: lamReferenceAscentT|null = null
 ){}
 
 
@@ -1846,6 +1864,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const HAZARD_AREAS = LAM.createHazardAreasVector(builder, builder.createObjectOffsetList(this.HAZARD_AREAS));
   const BRANCHES = LAM.createBranchesVector(builder, builder.createObjectOffsetList(this.BRANCHES));
   const AZIMUTH_FIT = (this.AZIMUTH_FIT !== null ? this.AZIMUTH_FIT!.pack(builder) : 0);
+  const REFERENCE_ASCENT = (this.REFERENCE_ASCENT !== null ? this.REFERENCE_ASCENT!.pack(builder) : 0);
 
   LAM.startLAM(builder);
   LAM.addMessageId(builder, MESSAGE_ID);
@@ -1915,6 +1934,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   LAM.addHazardAreas(builder, HAZARD_AREAS);
   LAM.addBranches(builder, BRANCHES);
   LAM.addAzimuthFit(builder, AZIMUTH_FIT);
+  LAM.addReferenceAscent(builder, REFERENCE_ASCENT);
 
   return LAM.endLAM(builder);
 }

@@ -7677,6 +7677,54 @@
         }
       }
     },
+    "lamReferenceMatch": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "SAME_VEHICLE",
+        "OTHER_VEHICLE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated. A reader takes it as unknown, never as SAME_VEHICLE."
+        },
+        "SAME_VEHICLE": {
+          "value": 1,
+          "description": "The reference is a flight of the launch's own vehicle, or of a version of it whose staging times are the same."
+        },
+        "OTHER_VEHICLE": {
+          "value": 2,
+          "description": "The reference is a flight of another vehicle, for want of one of the launch's own. Staging times, heights and speeds of the samples are that vehicle's: thrust, mass, exhaust and dropped stages of the launch's vehicle do not follow from them."
+        }
+      }
+    },
+    "lamReferenceOrigin": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "PRODUCER",
+        "REQUEST"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated."
+        },
+        "PRODUCER": {
+          "value": 1,
+          "description": "The producer of this LAM holds the reference and vouches for the other fields of the table."
+        },
+        "REQUEST": {
+          "value": 2,
+          "description": "The request brought the reference along. The producer passes on what the request states of it, and MATCH is UNSPECIFIED where it states nothing."
+        }
+      }
+    },
     "ATM": {
       "type": "object",
       "description": "Atmospheric Model Message",
@@ -32858,6 +32906,109 @@
       },
       "additionalProperties": false
     },
+    "lamReferenceAscent": {
+      "type": "object",
+      "description": "The flight whose heights and speeds over time an ascent follows, where it\nwas not measured on, nor simulated for, the launch itself.",
+      "properties": {
+        "MATCH": {
+          "$ref": "#/definitions/lamReferenceMatch",
+          "description": "Whether the reference flew on the launch's own vehicle. The producer\ndecides it; names alone do not, since one vehicle has several.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated. A reader takes it as unknown, never as SAME_VEHICLE."
+            },
+            "SAME_VEHICLE": {
+              "value": 1,
+              "description": "The reference is a flight of the launch's own vehicle, or of a version of it whose staging times are the same."
+            },
+            "OTHER_VEHICLE": {
+              "value": 2,
+              "description": "The reference is a flight of another vehicle, for want of one of the launch's own. Staging times, heights and speeds of the samples are that vehicle's: thrust, mass, exhaust and dropped stages of the launch's vehicle do not follow from them."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "ORIGIN": {
+          "$ref": "#/definitions/lamReferenceOrigin",
+          "description": "Who chose the reference: the producer, or the request.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated."
+            },
+            "PRODUCER": {
+              "value": 1,
+              "description": "The producer of this LAM holds the reference and vouches for the other fields of the table."
+            },
+            "REQUEST": {
+              "value": 2,
+              "description": "The request brought the reference along. The producer passes on what the request states of it, and MATCH is UNSPECIFIED where it states nothing."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "VEHICLE_NAME": {
+          "type": "string",
+          "description": "Vehicle that flew the reference, e.g. \"Falcon 9\".",
+          "x-flatbuffer-type": "string"
+        },
+        "MISSION_NAME": {
+          "type": "string",
+          "description": "Mission of the reference, e.g. \"CRS-16\", or a name for a calculated one.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE": {
+          "$ref": "#/definitions/lamTrajectorySource",
+          "description": "How the reference itself is known: TELEMETRY, TRACKING or SIMULATED.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "PROJECTED": {
+              "value": 1,
+              "description": "Projected from a target orbit and a reference ascent profile."
+            },
+            "TELEMETRY": {
+              "value": 2,
+              "description": "Reconstructed from vehicle telemetry."
+            },
+            "TRACKING": {
+              "value": 3,
+              "description": "Reconstructed from tracking observations or catalog element sets."
+            },
+            "SIMULATED": {
+              "value": 4,
+              "description": "Produced by a physics simulation of the vehicle."
+            },
+            "HAZARD_NOTICES": {
+              "value": 5,
+              "description": "Estimated from the hazard notices in HAZARD_AREAS: the plane from the launch azimuth fitted to their polygons (AZIMUTH_FIT), the profile from a reference ascent."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "CUTOFF_TIME_FROM_LAUNCH_S": {
+          "type": "number",
+          "description": "Time from launch of the reference's own engine cutoff into orbit, in\nseconds, before any scaling. NaN when unstated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SCALED_AFTER_S": {
+          "type": "number",
+          "description": "Time from launch, in seconds, after which the reference's time was\nstretched or shortened evenly so that its cutoff falls at insertion. 0\nwhen all of it was. NaN when unstated.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
     "LAM": {
       "type": "object",
       "description": "Launch Ascent Message",
@@ -33371,6 +33522,11 @@
           "$ref": "#/definitions/lamAzimuthFit",
           "description": "Launch azimuth fitted to the hazard polygons. Present when\nTRAJECTORY_SOURCE is HAZARD_NOTICES.",
           "x-flatbuffer-type": "lamAzimuthFit"
+        },
+        "REFERENCE_ASCENT": {
+          "$ref": "#/definitions/lamReferenceAscent",
+          "description": "The flight whose motion the samples follow. Present when\nTRAJECTORY_SOURCE is PROJECTED or HAZARD_NOTICES and the producer knows\nit. Absent, a reader cannot tell whose motion it is.",
+          "x-flatbuffer-type": "lamReferenceAscent"
         }
       },
       "additionalProperties": false

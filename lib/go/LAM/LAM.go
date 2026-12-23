@@ -1773,8 +1773,31 @@ func (rcv *LAM) AzimuthFit(obj *lamAzimuthFit) *lamAzimuthFit {
 
 /// Launch azimuth fitted to the hazard polygons. Present when
 /// TRAJECTORY_SOURCE is HAZARD_NOTICES.
+/// The flight whose motion the samples follow. Present when
+/// TRAJECTORY_SOURCE is PROJECTED or HAZARD_NOTICES and the producer knows
+/// it. Absent, a reader cannot tell whose motion it is.
+func (rcv *LAM) REFERENCE_ASCENT(obj *lamReferenceAscent) *lamReferenceAscent {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(138))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(lamReferenceAscent)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *LAM) ReferenceAscent(obj *lamReferenceAscent) *lamReferenceAscent {
+	return rcv.REFERENCE_ASCENT(obj)
+}
+
+/// The flight whose motion the samples follow. Present when
+/// TRAJECTORY_SOURCE is PROJECTED or HAZARD_NOTICES and the producer knows
+/// it. Absent, a reader cannot tell whose motion it is.
 func LAMStart(builder *flatbuffers.Builder) {
-	builder.StartObject(67)
+	builder.StartObject(68)
 }
 func LAMAddMESSAGE_ID(builder *flatbuffers.Builder, MESSAGE_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(MESSAGE_ID), 0)
@@ -2345,6 +2368,12 @@ func LAMAddAZIMUTH_FIT(builder *flatbuffers.Builder, AZIMUTH_FIT flatbuffers.UOf
 }
 func LAMAddAzimuthFit(builder *flatbuffers.Builder, AZIMUTH_FIT flatbuffers.UOffsetT) {
 	LAMAddAZIMUTH_FIT(builder, AZIMUTH_FIT)
+}
+func LAMAddREFERENCE_ASCENT(builder *flatbuffers.Builder, REFERENCE_ASCENT flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(67, flatbuffers.UOffsetT(REFERENCE_ASCENT), 0)
+}
+func LAMAddReferenceAscent(builder *flatbuffers.Builder, REFERENCE_ASCENT flatbuffers.UOffsetT) {
+	LAMAddREFERENCE_ASCENT(builder, REFERENCE_ASCENT)
 }
 func LAMEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

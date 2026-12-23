@@ -344,7 +344,7 @@
               },
         "GROWTH_EXPONENT" : {
                 "type" : "number",
-                "description" : "Exponent n of the growth law, over 0: 3 for a line that rises by itself, 4\nfor a ball and for a line that a ball takes up."
+                "description" : "Exponent n of the growth law, over 0: 3 for a line that rises by itself, 4\nfor a ball that rises from the first moment and for a line that a ball\ntakes up. Less for a ball that lies on the ground before it rises: there it\nis fitted to the rise, and need not be a whole number."
               },
         "GROWTH_COEFFICIENT" : {
                 "type" : "number",

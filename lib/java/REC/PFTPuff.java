@@ -82,7 +82,9 @@ public final class PFTPuff extends com.google.flatbuffers.Table {
   public double INITIAL_RADIUS_M() { int o = __offset(24); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**
    * Exponent n of the growth law, over 0: 3 for a line that rises by itself, 4
-   * for a ball and for a line that a ball takes up.
+   * for a ball that rises from the first moment and for a line that a ball
+   * takes up. Less for a ball that lies on the ground before it rises: there it
+   * is fitted to the rise, and need not be a whole number.
    */
   public double GROWTH_EXPONENT() { int o = __offset(26); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   /**

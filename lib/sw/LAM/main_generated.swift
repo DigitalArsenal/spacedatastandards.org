@@ -205,6 +205,48 @@ public enum lamAreaEstimateRole: Int8, FlatbuffersVectorInitializable, Enum, Ver
 }
 
 
+///  Whether an ascent's motion was taken from a flight of the same vehicle.
+///  Ordinals are wire values: append only; never reorder or reuse.
+public enum lamReferenceMatch: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated. A reader takes it as unknown, never as SAME_VEHICLE.
+  case unspecified = 0
+  ///  The reference is a flight of the launch's own vehicle, or of a version of
+  ///  it whose staging times are the same.
+  case sameVehicle = 1
+  ///  The reference is a flight of another vehicle, for want of one of the
+  ///  launch's own. Staging times, heights and speeds of the samples are that
+  ///  vehicle's: thrust, mass, exhaust and dropped stages of the launch's
+  ///  vehicle do not follow from them.
+  case otherVehicle = 2
+
+  public static var max: lamReferenceMatch { return .otherVehicle }
+  public static var min: lamReferenceMatch { return .unspecified }
+}
+
+
+///  Who chose an ascent's reference. Ordinals are wire values: append only;
+///  never reorder or reuse.
+public enum lamReferenceOrigin: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated.
+  case unspecified = 0
+  ///  The producer of this LAM holds the reference and vouches for the other
+  ///  fields of the table.
+  case producer = 1
+  ///  The request brought the reference along. The producer passes on what the
+  ///  request states of it, and MATCH is UNSPECIFIED where it states nothing.
+  case request = 2
+
+  public static var max: lamReferenceOrigin { return .request }
+  public static var min: lamReferenceOrigin { return .unspecified }
+}
+
+
 ///  Launch-ascent event.
 public struct lamAscentEvent: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -1001,6 +1043,92 @@ public struct lamAzimuthFit: FlatBufferVerifiableTable, FlatbuffersVectorInitial
   }
 }
 
+///  The flight whose heights and speeds over time an ascent follows, where it
+///  was not measured on, nor simulated for, the launch itself.
+public struct lamReferenceAscent: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$LAM" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: lamReferenceAscent.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let MATCH: VOffset = 4
+    static let ORIGIN: VOffset = 6
+    static let VEHICLE_NAME: VOffset = 8
+    static let MISSION_NAME: VOffset = 10
+    static let SOURCE: VOffset = 12
+    static let CUTOFF_TIME_FROM_LAUNCH_S: VOffset = 14
+    static let SCALED_AFTER_S: VOffset = 16
+  }
+
+  ///  Whether the reference flew on the launch's own vehicle. The producer
+  ///  decides it; names alone do not, since one vehicle has several.
+  public var MATCH: lamReferenceMatch { let o = _accessor.offset(VT.MATCH); return o == 0 ? .unspecified : lamReferenceMatch(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Who chose the reference: the producer, or the request.
+  public var ORIGIN: lamReferenceOrigin { let o = _accessor.offset(VT.ORIGIN); return o == 0 ? .unspecified : lamReferenceOrigin(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Vehicle that flew the reference, e.g. "Falcon 9".
+  public var VEHICLE_NAME: String? { let o = _accessor.offset(VT.VEHICLE_NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var VEHICLE_NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.VEHICLE_NAME) }
+  ///  Mission of the reference, e.g. "CRS-16", or a name for a calculated one.
+  public var MISSION_NAME: String? { let o = _accessor.offset(VT.MISSION_NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var MISSION_NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.MISSION_NAME) }
+  ///  How the reference itself is known: TELEMETRY, TRACKING or SIMULATED.
+  public var SOURCE: lamTrajectorySource { let o = _accessor.offset(VT.SOURCE); return o == 0 ? .unspecified : lamTrajectorySource(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  Time from launch of the reference's own engine cutoff into orbit, in
+  ///  seconds, before any scaling. NaN when unstated.
+  public var CUTOFF_TIME_FROM_LAUNCH_S: Double { let o = _accessor.offset(VT.CUTOFF_TIME_FROM_LAUNCH_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Time from launch, in seconds, after which the reference's time was
+  ///  stretched or shortened evenly so that its cutoff falls at insertion. 0
+  ///  when all of it was. NaN when unstated.
+  public var SCALED_AFTER_S: Double { let o = _accessor.offset(VT.SCALED_AFTER_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startlamReferenceAscent(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
+  public static func add(MATCH: lamReferenceMatch, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MATCH.rawValue, def: 0, at: VT.MATCH) }
+  public static func add(ORIGIN: lamReferenceOrigin, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ORIGIN.rawValue, def: 0, at: VT.ORIGIN) }
+  public static func add(VEHICLE_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VEHICLE_NAME, at: VT.VEHICLE_NAME) }
+  public static func add(MISSION_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MISSION_NAME, at: VT.MISSION_NAME) }
+  public static func add(SOURCE: lamTrajectorySource, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SOURCE.rawValue, def: 0, at: VT.SOURCE) }
+  public static func add(CUTOFF_TIME_FROM_LAUNCH_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CUTOFF_TIME_FROM_LAUNCH_S, def: .nan, at: VT.CUTOFF_TIME_FROM_LAUNCH_S) }
+  public static func add(SCALED_AFTER_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SCALED_AFTER_S, def: .nan, at: VT.SCALED_AFTER_S) }
+  public static func endlamReferenceAscent(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createlamReferenceAscent(
+    _ fbb: inout FlatBufferBuilder,
+    MATCH: lamReferenceMatch = .unspecified,
+    ORIGIN: lamReferenceOrigin = .unspecified,
+    VEHICLE_NAMEOffset VEHICLE_NAME: Offset = Offset(),
+    MISSION_NAMEOffset MISSION_NAME: Offset = Offset(),
+    SOURCE: lamTrajectorySource = .unspecified,
+    CUTOFF_TIME_FROM_LAUNCH_S: Double = .nan,
+    SCALED_AFTER_S: Double = .nan
+  ) -> Offset {
+    let __start = lamReferenceAscent.startlamReferenceAscent(&fbb)
+    lamReferenceAscent.add(MATCH: MATCH, &fbb)
+    lamReferenceAscent.add(ORIGIN: ORIGIN, &fbb)
+    lamReferenceAscent.add(VEHICLE_NAME: VEHICLE_NAME, &fbb)
+    lamReferenceAscent.add(MISSION_NAME: MISSION_NAME, &fbb)
+    lamReferenceAscent.add(SOURCE: SOURCE, &fbb)
+    lamReferenceAscent.add(CUTOFF_TIME_FROM_LAUNCH_S: CUTOFF_TIME_FROM_LAUNCH_S, &fbb)
+    lamReferenceAscent.add(SCALED_AFTER_S: SCALED_AFTER_S, &fbb)
+    return lamReferenceAscent.endlamReferenceAscent(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.MATCH, fieldName: "MATCH", required: false, type: lamReferenceMatch.self)
+    try _v.visit(field: VT.ORIGIN, fieldName: "ORIGIN", required: false, type: lamReferenceOrigin.self)
+    try _v.visit(field: VT.VEHICLE_NAME, fieldName: "VEHICLE_NAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.MISSION_NAME, fieldName: "MISSION_NAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SOURCE, fieldName: "SOURCE", required: false, type: lamTrajectorySource.self)
+    try _v.visit(field: VT.CUTOFF_TIME_FROM_LAUNCH_S, fieldName: "CUTOFF_TIME_FROM_LAUNCH_S", required: false, type: Double.self)
+    try _v.visit(field: VT.SCALED_AFTER_S, fieldName: "SCALED_AFTER_S", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
 ///  Launch Ascent Message
 public struct LAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -1081,6 +1209,7 @@ public struct LAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let HAZARD_AREAS: VOffset = 132
     static let BRANCHES: VOffset = 134
     static let AZIMUTH_FIT: VOffset = 136
+    static let REFERENCE_ASCENT: VOffset = 138
   }
 
   ///  Producer-defined message identifier.
@@ -1255,7 +1384,11 @@ public struct LAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Launch azimuth fitted to the hazard polygons. Present when
   ///  TRAJECTORY_SOURCE is HAZARD_NOTICES.
   public var AZIMUTH_FIT: lamAzimuthFit? { let o = _accessor.offset(VT.AZIMUTH_FIT); return o == 0 ? nil : lamAzimuthFit(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
-  public static func startLAM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 67) }
+  ///  The flight whose motion the samples follow. Present when
+  ///  TRAJECTORY_SOURCE is PROJECTED or HAZARD_NOTICES and the producer knows
+  ///  it. Absent, a reader cannot tell whose motion it is.
+  public var REFERENCE_ASCENT: lamReferenceAscent? { let o = _accessor.offset(VT.REFERENCE_ASCENT); return o == 0 ? nil : lamReferenceAscent(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  public static func startLAM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 68) }
   public static func add(MESSAGE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MESSAGE_ID, at: VT.MESSAGE_ID) }
   public static func add(CREATION_DATE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CREATION_DATE, at: VT.CREATION_DATE) }
   public static func add(ORIGINATOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORIGINATOR, at: VT.ORIGINATOR) }
@@ -1323,6 +1456,7 @@ public struct LAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(HAZARD_AREAS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: HAZARD_AREAS, at: VT.HAZARD_AREAS) }
   public static func addVectorOf(BRANCHES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BRANCHES, at: VT.BRANCHES) }
   public static func add(AZIMUTH_FIT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: AZIMUTH_FIT, at: VT.AZIMUTH_FIT) }
+  public static func add(REFERENCE_ASCENT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REFERENCE_ASCENT, at: VT.REFERENCE_ASCENT) }
   public static func endLAM(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createLAM(
     _ fbb: inout FlatBufferBuilder,
@@ -1392,7 +1526,8 @@ public struct LAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     IN_PLANE_LIFTOFF_EPOCHSVectorOffset IN_PLANE_LIFTOFF_EPOCHS: Offset = Offset(),
     HAZARD_AREASVectorOffset HAZARD_AREAS: Offset = Offset(),
     BRANCHESVectorOffset BRANCHES: Offset = Offset(),
-    AZIMUTH_FITOffset AZIMUTH_FIT: Offset = Offset()
+    AZIMUTH_FITOffset AZIMUTH_FIT: Offset = Offset(),
+    REFERENCE_ASCENTOffset REFERENCE_ASCENT: Offset = Offset()
   ) -> Offset {
     let __start = LAM.startLAM(&fbb)
     LAM.add(MESSAGE_ID: MESSAGE_ID, &fbb)
@@ -1462,6 +1597,7 @@ public struct LAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     LAM.addVectorOf(HAZARD_AREAS: HAZARD_AREAS, &fbb)
     LAM.addVectorOf(BRANCHES: BRANCHES, &fbb)
     LAM.add(AZIMUTH_FIT: AZIMUTH_FIT, &fbb)
+    LAM.add(REFERENCE_ASCENT: REFERENCE_ASCENT, &fbb)
     return LAM.endLAM(&fbb, start: __start)
   }
 
@@ -1534,6 +1670,7 @@ public struct LAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.HAZARD_AREAS, fieldName: "HAZARD_AREAS", required: false, type: ForwardOffset<Vector<ForwardOffset<lamHazardArea>, lamHazardArea>>.self)
     try _v.visit(field: VT.BRANCHES, fieldName: "BRANCHES", required: false, type: ForwardOffset<Vector<ForwardOffset<lamTrajectoryBranch>, lamTrajectoryBranch>>.self)
     try _v.visit(field: VT.AZIMUTH_FIT, fieldName: "AZIMUTH_FIT", required: false, type: ForwardOffset<lamAzimuthFit>.self)
+    try _v.visit(field: VT.REFERENCE_ASCENT, fieldName: "REFERENCE_ASCENT", required: false, type: ForwardOffset<lamReferenceAscent>.self)
     _v.finish()
   }
 }

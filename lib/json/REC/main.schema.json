@@ -2289,6 +2289,14 @@
       "type" : "string",
       "enum": ["UNUSED", "FITTED", "CHECKED"]
     },
+    "lamReferenceMatch" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "SAME_VEHICLE", "OTHER_VEHICLE"]
+    },
+    "lamReferenceOrigin" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "PRODUCER", "REQUEST"]
+    },
     "licensingConfigMessageType" : {
       "type" : "string",
       "enum": ["Configure", "Status"]
@@ -48363,6 +48371,41 @@
       },
       "additionalProperties" : false
     },
+    "lamReferenceAscent" : {
+      "type" : "object",
+      "description" : "The flight whose heights and speeds over time an ascent follows, where it\nwas not measured on, nor simulated for, the launch itself.",
+      "properties" : {
+        "MATCH" : {
+                "$ref" : "#/definitions/lamReferenceMatch",
+                "description" : "Whether the reference flew on the launch's own vehicle. The producer\ndecides it; names alone do not, since one vehicle has several."
+              },
+        "ORIGIN" : {
+                "$ref" : "#/definitions/lamReferenceOrigin",
+                "description" : "Who chose the reference: the producer, or the request."
+              },
+        "VEHICLE_NAME" : {
+                "type" : "string",
+                "description" : "Vehicle that flew the reference, e.g. \"Falcon 9\"."
+              },
+        "MISSION_NAME" : {
+                "type" : "string",
+                "description" : "Mission of the reference, e.g. \"CRS-16\", or a name for a calculated one."
+              },
+        "SOURCE" : {
+                "$ref" : "#/definitions/lamTrajectorySource",
+                "description" : "How the reference itself is known: TELEMETRY, TRACKING or SIMULATED."
+              },
+        "CUTOFF_TIME_FROM_LAUNCH_S" : {
+                "type" : "number",
+                "description" : "Time from launch of the reference's own engine cutoff into orbit, in\nseconds, before any scaling. NaN when unstated."
+              },
+        "SCALED_AFTER_S" : {
+                "type" : "number",
+                "description" : "Time from launch, in seconds, after which the reference's time was\nstretched or shortened evenly so that its cutoff falls at insertion. 0\nwhen all of it was. NaN when unstated."
+              }
+      },
+      "additionalProperties" : false
+    },
     "LAM" : {
       "type" : "object",
       "description" : "Launch Ascent Message",
@@ -48634,6 +48677,10 @@
         "AZIMUTH_FIT" : {
                 "$ref" : "#/definitions/lamAzimuthFit",
                 "description" : "Launch azimuth fitted to the hazard polygons. Present when\nTRAJECTORY_SOURCE is HAZARD_NOTICES."
+              },
+        "REFERENCE_ASCENT" : {
+                "$ref" : "#/definitions/lamReferenceAscent",
+                "description" : "The flight whose motion the samples follow. Present when\nTRAJECTORY_SOURCE is PROJECTED or HAZARD_NOTICES and the producer knows\nit. Absent, a reader cannot tell whose motion it is."
               }
       },
       "additionalProperties" : false
@@ -59398,7 +59445,7 @@
               },
         "GROWTH_EXPONENT" : {
                 "type" : "number",
-                "description" : "Exponent n of the growth law, over 0: 3 for a line that rises by itself, 4\nfor a ball and for a line that a ball takes up."
+                "description" : "Exponent n of the growth law, over 0: 3 for a line that rises by itself, 4\nfor a ball that rises from the first moment and for a line that a ball\ntakes up. Less for a ball that lies on the ground before it rises: there it\nis fitted to the rise, and need not be a whole number."
               },
         "GROWTH_COEFFICIENT" : {
                 "type" : "number",

@@ -18,8 +18,10 @@ class pftReleaseShape private constructor() {
         const val LINE: Byte = 1
         /**
          * A ball: matter gathered in one place, such as the cloud at a launch pad.
-         * GROWTH_EXPONENT is 4. A ball that took time to gather may be held as
-         * several puffs, by time of release.
+         * GROWTH_EXPONENT is 4 where it rises from the first moment, and less where
+         * it lies on the ground first. A ball that took time to gather may be held
+         * as several puffs, by time of release, and a flat one as several side by
+         * side.
          */
         const val BALL: Byte = 2
     }

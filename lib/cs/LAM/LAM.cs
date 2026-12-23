@@ -404,6 +404,10 @@ public struct LAM : IFlatbufferObject
   /// Launch azimuth fitted to the hazard polygons. Present when
   /// TRAJECTORY_SOURCE is HAZARD_NOTICES.
   public lamAzimuthFit? AZIMUTH_FIT { get { int o = __p.__offset(136); return o != 0 ? (lamAzimuthFit?)(new lamAzimuthFit()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// The flight whose motion the samples follow. Present when
+  /// TRAJECTORY_SOURCE is PROJECTED or HAZARD_NOTICES and the producer knows
+  /// it. Absent, a reader cannot tell whose motion it is.
+  public lamReferenceAscent? REFERENCE_ASCENT { get { int o = __p.__offset(138); return o != 0 ? (lamReferenceAscent?)(new lamReferenceAscent()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
 
   public static Offset<LAM> CreateLAM(FlatBufferBuilder builder,
       StringOffset MESSAGE_IDOffset = default(StringOffset),
@@ -472,8 +476,9 @@ public struct LAM : IFlatbufferObject
       VectorOffset IN_PLANE_LIFTOFF_EPOCHSOffset = default(VectorOffset),
       VectorOffset HAZARD_AREASOffset = default(VectorOffset),
       VectorOffset BRANCHESOffset = default(VectorOffset),
-      Offset<lamAzimuthFit> AZIMUTH_FITOffset = default(Offset<lamAzimuthFit>)) {
-    builder.StartTable(67);
+      Offset<lamAzimuthFit> AZIMUTH_FITOffset = default(Offset<lamAzimuthFit>),
+      Offset<lamReferenceAscent> REFERENCE_ASCENTOffset = default(Offset<lamReferenceAscent>)) {
+    builder.StartTable(68);
     LAM.AddPAYLOAD_INJECTION_ERROR_M_PER_S(builder, PAYLOAD_INJECTION_ERROR_M_PER_S);
     LAM.AddINCLINATION_DEG(builder, INCLINATION_DEG);
     LAM.AddPERIAPSIS_M(builder, PERIAPSIS_M);
@@ -481,6 +486,7 @@ public struct LAM : IFlatbufferObject
     LAM.AddMAX_HEAT_FLUX_W_PER_M2(builder, MAX_HEAT_FLUX_W_PER_M2);
     LAM.AddMAX_DYNAMIC_PRESSURE_PA(builder, MAX_DYNAMIC_PRESSURE_PA);
     LAM.AddSTEP_SIZE(builder, STEP_SIZE);
+    LAM.AddREFERENCE_ASCENT(builder, REFERENCE_ASCENTOffset);
     LAM.AddAZIMUTH_FIT(builder, AZIMUTH_FITOffset);
     LAM.AddBRANCHES(builder, BRANCHESOffset);
     LAM.AddHAZARD_AREAS(builder, HAZARD_AREASOffset);
@@ -544,7 +550,7 @@ public struct LAM : IFlatbufferObject
     return LAM.EndLAM(builder);
   }
 
-  public static void StartLAM(FlatBufferBuilder builder) { builder.StartTable(67); }
+  public static void StartLAM(FlatBufferBuilder builder) { builder.StartTable(68); }
   public static void AddMESSAGE_ID(FlatBufferBuilder builder, StringOffset MESSAGE_IDOffset) { builder.AddOffset(0, MESSAGE_IDOffset.Value, 0); }
   public static void AddCREATION_DATE(FlatBufferBuilder builder, StringOffset CREATION_DATEOffset) { builder.AddOffset(1, CREATION_DATEOffset.Value, 0); }
   public static void AddORIGINATOR(FlatBufferBuilder builder, StringOffset ORIGINATOROffset) { builder.AddOffset(2, ORIGINATOROffset.Value, 0); }
@@ -752,6 +758,7 @@ public struct LAM : IFlatbufferObject
   public static VectorOffset CreateBRANCHESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<lamTrajectoryBranch>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartBRANCHESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static void AddAZIMUTH_FIT(FlatBufferBuilder builder, Offset<lamAzimuthFit> AZIMUTH_FITOffset) { builder.AddOffset(66, AZIMUTH_FITOffset.Value, 0); }
+  public static void AddREFERENCE_ASCENT(FlatBufferBuilder builder, Offset<lamReferenceAscent> REFERENCE_ASCENTOffset) { builder.AddOffset(67, REFERENCE_ASCENTOffset.Value, 0); }
   public static Offset<LAM> EndLAM(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<LAM>(o);
@@ -859,6 +866,7 @@ public struct LAM : IFlatbufferObject
     _o.BRANCHES = new List<lamTrajectoryBranchT>();
     for (var _j = 0; _j < this.BRANCHESLength; ++_j) {_o.BRANCHES.Add(this.BRANCHES(_j).HasValue ? this.BRANCHES(_j).Value.UnPack() : null);}
     _o.AZIMUTH_FIT = this.AZIMUTH_FIT.HasValue ? this.AZIMUTH_FIT.Value.UnPack() : null;
+    _o.REFERENCE_ASCENT = this.REFERENCE_ASCENT.HasValue ? this.REFERENCE_ASCENT.Value.UnPack() : null;
   }
   public static Offset<LAM> Pack(FlatBufferBuilder builder, LAMT _o) {
     if (_o == null) return default(Offset<LAM>);
@@ -1040,6 +1048,7 @@ public struct LAM : IFlatbufferObject
       _BRANCHES = CreateBRANCHESVector(builder, __BRANCHES);
     }
     var _AZIMUTH_FIT = _o.AZIMUTH_FIT == null ? default(Offset<lamAzimuthFit>) : lamAzimuthFit.Pack(builder, _o.AZIMUTH_FIT);
+    var _REFERENCE_ASCENT = _o.REFERENCE_ASCENT == null ? default(Offset<lamReferenceAscent>) : lamReferenceAscent.Pack(builder, _o.REFERENCE_ASCENT);
     return CreateLAM(
       builder,
       _MESSAGE_ID,
@@ -1108,7 +1117,8 @@ public struct LAM : IFlatbufferObject
       _IN_PLANE_LIFTOFF_EPOCHS,
       _HAZARD_AREAS,
       _BRANCHES,
-      _AZIMUTH_FIT);
+      _AZIMUTH_FIT,
+      _REFERENCE_ASCENT);
   }
 }
 
@@ -1181,6 +1191,7 @@ public class LAMT
   public List<lamHazardAreaT> HAZARD_AREAS { get; set; }
   public List<lamTrajectoryBranchT> BRANCHES { get; set; }
   public lamAzimuthFitT AZIMUTH_FIT { get; set; }
+  public lamReferenceAscentT REFERENCE_ASCENT { get; set; }
 
   public LAMT() {
     this.MESSAGE_ID = null;
@@ -1250,6 +1261,7 @@ public class LAMT
     this.HAZARD_AREAS = null;
     this.BRANCHES = null;
     this.AZIMUTH_FIT = null;
+    this.REFERENCE_ASCENT = null;
   }
   public static LAMT DeserializeFromBinary(byte[] fbBuffer) {
     return LAM.GetRootAsLAM(new ByteBuffer(fbBuffer)).UnPack();
@@ -1334,6 +1346,7 @@ static public class LAMVerify
       && verifier.VerifyVectorOfTables(tablePos, 132 /*HAZARD_AREAS*/, lamHazardAreaVerify.Verify, false)
       && verifier.VerifyVectorOfTables(tablePos, 134 /*BRANCHES*/, lamTrajectoryBranchVerify.Verify, false)
       && verifier.VerifyTable(tablePos, 136 /*AZIMUTH_FIT*/, lamAzimuthFitVerify.Verify, false)
+      && verifier.VerifyTable(tablePos, 138 /*REFERENCE_ASCENT*/, lamReferenceAscentVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

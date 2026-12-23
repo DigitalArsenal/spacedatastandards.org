@@ -1076,6 +1076,220 @@ impl<'a> ::flatbuffers::Verifiable for lamAreaEstimateRole {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for lamAreaEstimateRole {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_LAM_REFERENCE_MATCH: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_LAM_REFERENCE_MATCH: i8 = 2;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_LAM_REFERENCE_MATCH: [lamReferenceMatch; 3] = [
+    lamReferenceMatch::UNSPECIFIED,
+    lamReferenceMatch::SAME_VEHICLE,
+    lamReferenceMatch::OTHER_VEHICLE,
+];
+
+/// Whether an ascent's motion was taken from a flight of the same vehicle.
+/// Ordinals are wire values: append only; never reorder or reuse.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct lamReferenceMatch(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl lamReferenceMatch {
+    /// Not stated. A reader takes it as unknown, never as SAME_VEHICLE.
+    pub const UNSPECIFIED: Self = Self(0);
+    /// The reference is a flight of the launch's own vehicle, or of a version of
+    /// it whose staging times are the same.
+    pub const SAME_VEHICLE: Self = Self(1);
+    /// The reference is a flight of another vehicle, for want of one of the
+    /// launch's own. Staging times, heights and speeds of the samples are that
+    /// vehicle's: thrust, mass, exhaust and dropped stages of the launch's
+    /// vehicle do not follow from them.
+    pub const OTHER_VEHICLE: Self = Self(2);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 2;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::SAME_VEHICLE,
+        Self::OTHER_VEHICLE,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::SAME_VEHICLE => Some("SAME_VEHICLE"),
+            Self::OTHER_VEHICLE => Some("OTHER_VEHICLE"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for lamReferenceMatch {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for lamReferenceMatch {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for lamReferenceMatch {
+    type Output = lamReferenceMatch;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for lamReferenceMatch {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for lamReferenceMatch {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for lamReferenceMatch {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_LAM_REFERENCE_ORIGIN: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_LAM_REFERENCE_ORIGIN: i8 = 2;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_LAM_REFERENCE_ORIGIN: [lamReferenceOrigin; 3] = [
+    lamReferenceOrigin::UNSPECIFIED,
+    lamReferenceOrigin::PRODUCER,
+    lamReferenceOrigin::REQUEST,
+];
+
+/// Who chose an ascent's reference. Ordinals are wire values: append only;
+/// never reorder or reuse.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct lamReferenceOrigin(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl lamReferenceOrigin {
+    /// Not stated.
+    pub const UNSPECIFIED: Self = Self(0);
+    /// The producer of this LAM holds the reference and vouches for the other
+    /// fields of the table.
+    pub const PRODUCER: Self = Self(1);
+    /// The request brought the reference along. The producer passes on what the
+    /// request states of it, and MATCH is UNSPECIFIED where it states nothing.
+    pub const REQUEST: Self = Self(2);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 2;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::PRODUCER,
+        Self::REQUEST,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::PRODUCER => Some("PRODUCER"),
+            Self::REQUEST => Some("REQUEST"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for lamReferenceOrigin {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for lamReferenceOrigin {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for lamReferenceOrigin {
+    type Output = lamReferenceOrigin;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for lamReferenceOrigin {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for lamReferenceOrigin {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for lamReferenceOrigin {}
+
 pub enum lamAscentEventOffset {}
 
 /// Launch-ascent event.
@@ -3962,6 +4176,313 @@ impl lamAzimuthFitT {
     }
 }
 
+pub enum lamReferenceAscentOffset {}
+
+/// The flight whose heights and speeds over time an ascent follows, where it
+/// was not measured on, nor simulated for, the launch itself.
+#[derive(Copy, Clone, PartialEq)]
+pub struct lamReferenceAscent<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for lamReferenceAscent<'a> {
+    type Inner = lamReferenceAscent<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> lamReferenceAscent<'a> {
+    pub const VT_MATCH: ::flatbuffers::VOffsetT = 4;
+    pub const VT_ORIGIN: ::flatbuffers::VOffsetT = 6;
+    pub const VT_VEHICLE_NAME: ::flatbuffers::VOffsetT = 8;
+    pub const VT_MISSION_NAME: ::flatbuffers::VOffsetT = 10;
+    pub const VT_SOURCE: ::flatbuffers::VOffsetT = 12;
+    pub const VT_CUTOFF_TIME_FROM_LAUNCH_S: ::flatbuffers::VOffsetT = 14;
+    pub const VT_SCALED_AFTER_S: ::flatbuffers::VOffsetT = 16;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        lamReferenceAscent { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args lamReferenceAscentArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<lamReferenceAscent<'bldr>> {
+        let mut builder = lamReferenceAscentBuilder::new(_fbb);
+        builder.add_SCALED_AFTER_S(args.SCALED_AFTER_S);
+        builder.add_CUTOFF_TIME_FROM_LAUNCH_S(args.CUTOFF_TIME_FROM_LAUNCH_S);
+        if let Some(x) = args.MISSION_NAME { builder.add_MISSION_NAME(x); }
+        if let Some(x) = args.VEHICLE_NAME { builder.add_VEHICLE_NAME(x); }
+        builder.add_SOURCE(args.SOURCE);
+        builder.add_ORIGIN(args.ORIGIN);
+        builder.add_MATCH(args.MATCH);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> lamReferenceAscentT {
+        let MATCH = self.MATCH();
+        let ORIGIN = self.ORIGIN();
+        let VEHICLE_NAME = self.VEHICLE_NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let MISSION_NAME = self.MISSION_NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SOURCE = self.SOURCE();
+        let CUTOFF_TIME_FROM_LAUNCH_S = self.CUTOFF_TIME_FROM_LAUNCH_S();
+        let SCALED_AFTER_S = self.SCALED_AFTER_S();
+        lamReferenceAscentT {
+            MATCH,
+            ORIGIN,
+            VEHICLE_NAME,
+            MISSION_NAME,
+            SOURCE,
+            CUTOFF_TIME_FROM_LAUNCH_S,
+            SCALED_AFTER_S,
+        }
+    }
+
+    /// Whether the reference flew on the launch's own vehicle. The producer
+    /// decides it; names alone do not, since one vehicle has several.
+    #[inline]
+    pub fn MATCH(&self) -> lamReferenceMatch {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<lamReferenceMatch>(lamReferenceAscent::VT_MATCH, Some(lamReferenceMatch::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Who chose the reference: the producer, or the request.
+    #[inline]
+    pub fn ORIGIN(&self) -> lamReferenceOrigin {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<lamReferenceOrigin>(lamReferenceAscent::VT_ORIGIN, Some(lamReferenceOrigin::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Vehicle that flew the reference, e.g. "Falcon 9".
+    #[inline]
+    pub fn VEHICLE_NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(lamReferenceAscent::VT_VEHICLE_NAME, None)}
+    }
+
+    /// Mission of the reference, e.g. "CRS-16", or a name for a calculated one.
+    #[inline]
+    pub fn MISSION_NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(lamReferenceAscent::VT_MISSION_NAME, None)}
+    }
+
+    /// How the reference itself is known: TELEMETRY, TRACKING or SIMULATED.
+    #[inline]
+    pub fn SOURCE(&self) -> lamTrajectorySource {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<lamTrajectorySource>(lamReferenceAscent::VT_SOURCE, Some(lamTrajectorySource::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Time from launch of the reference's own engine cutoff into orbit, in
+    /// seconds, before any scaling. NaN when unstated.
+    #[inline]
+    pub fn CUTOFF_TIME_FROM_LAUNCH_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(lamReferenceAscent::VT_CUTOFF_TIME_FROM_LAUNCH_S, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Time from launch, in seconds, after which the reference's time was
+    /// stretched or shortened evenly so that its cutoff falls at insertion. 0
+    /// when all of it was. NaN when unstated.
+    #[inline]
+    pub fn SCALED_AFTER_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(lamReferenceAscent::VT_SCALED_AFTER_S, Some(f64::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for lamReferenceAscent<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<lamReferenceMatch>("MATCH", Self::VT_MATCH, false)?
+            .visit_field::<lamReferenceOrigin>("ORIGIN", Self::VT_ORIGIN, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("VEHICLE_NAME", Self::VT_VEHICLE_NAME, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MISSION_NAME", Self::VT_MISSION_NAME, false)?
+            .visit_field::<lamTrajectorySource>("SOURCE", Self::VT_SOURCE, false)?
+            .visit_field::<f64>("CUTOFF_TIME_FROM_LAUNCH_S", Self::VT_CUTOFF_TIME_FROM_LAUNCH_S, false)?
+            .visit_field::<f64>("SCALED_AFTER_S", Self::VT_SCALED_AFTER_S, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct lamReferenceAscentArgs<'a> {
+    pub MATCH: lamReferenceMatch,
+    pub ORIGIN: lamReferenceOrigin,
+    pub VEHICLE_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub MISSION_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SOURCE: lamTrajectorySource,
+    pub CUTOFF_TIME_FROM_LAUNCH_S: f64,
+    pub SCALED_AFTER_S: f64,
+}
+
+impl<'a> Default for lamReferenceAscentArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        lamReferenceAscentArgs {
+            MATCH: lamReferenceMatch::UNSPECIFIED,
+            ORIGIN: lamReferenceOrigin::UNSPECIFIED,
+            VEHICLE_NAME: None,
+            MISSION_NAME: None,
+            SOURCE: lamTrajectorySource::UNSPECIFIED,
+            CUTOFF_TIME_FROM_LAUNCH_S: f64::NAN,
+            SCALED_AFTER_S: f64::NAN,
+        }
+    }
+}
+
+pub struct lamReferenceAscentBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> lamReferenceAscentBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_MATCH(&mut self, MATCH: lamReferenceMatch) {
+        self.fbb_.push_slot::<lamReferenceMatch>(lamReferenceAscent::VT_MATCH, MATCH, lamReferenceMatch::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_ORIGIN(&mut self, ORIGIN: lamReferenceOrigin) {
+        self.fbb_.push_slot::<lamReferenceOrigin>(lamReferenceAscent::VT_ORIGIN, ORIGIN, lamReferenceOrigin::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_VEHICLE_NAME(&mut self, VEHICLE_NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(lamReferenceAscent::VT_VEHICLE_NAME, VEHICLE_NAME);
+    }
+
+    #[inline]
+    pub fn add_MISSION_NAME(&mut self, MISSION_NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(lamReferenceAscent::VT_MISSION_NAME, MISSION_NAME);
+    }
+
+    #[inline]
+    pub fn add_SOURCE(&mut self, SOURCE: lamTrajectorySource) {
+        self.fbb_.push_slot::<lamTrajectorySource>(lamReferenceAscent::VT_SOURCE, SOURCE, lamTrajectorySource::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_CUTOFF_TIME_FROM_LAUNCH_S(&mut self, CUTOFF_TIME_FROM_LAUNCH_S: f64) {
+        self.fbb_.push_slot::<f64>(lamReferenceAscent::VT_CUTOFF_TIME_FROM_LAUNCH_S, CUTOFF_TIME_FROM_LAUNCH_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SCALED_AFTER_S(&mut self, SCALED_AFTER_S: f64) {
+        self.fbb_.push_slot::<f64>(lamReferenceAscent::VT_SCALED_AFTER_S, SCALED_AFTER_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> lamReferenceAscentBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        lamReferenceAscentBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<lamReferenceAscent<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for lamReferenceAscent<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("lamReferenceAscent");
+        ds.field("MATCH", &self.MATCH());
+        ds.field("ORIGIN", &self.ORIGIN());
+        ds.field("VEHICLE_NAME", &self.VEHICLE_NAME());
+        ds.field("MISSION_NAME", &self.MISSION_NAME());
+        ds.field("SOURCE", &self.SOURCE());
+        ds.field("CUTOFF_TIME_FROM_LAUNCH_S", &self.CUTOFF_TIME_FROM_LAUNCH_S());
+        ds.field("SCALED_AFTER_S", &self.SCALED_AFTER_S());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct lamReferenceAscentT {
+    pub MATCH: lamReferenceMatch,
+    pub ORIGIN: lamReferenceOrigin,
+    pub VEHICLE_NAME: Option<alloc::string::String>,
+    pub MISSION_NAME: Option<alloc::string::String>,
+    pub SOURCE: lamTrajectorySource,
+    pub CUTOFF_TIME_FROM_LAUNCH_S: f64,
+    pub SCALED_AFTER_S: f64,
+}
+
+impl Default for lamReferenceAscentT {
+    fn default() -> Self {
+        Self {
+            MATCH: lamReferenceMatch::UNSPECIFIED,
+            ORIGIN: lamReferenceOrigin::UNSPECIFIED,
+            VEHICLE_NAME: None,
+            MISSION_NAME: None,
+            SOURCE: lamTrajectorySource::UNSPECIFIED,
+            CUTOFF_TIME_FROM_LAUNCH_S: f64::NAN,
+            SCALED_AFTER_S: f64::NAN,
+        }
+    }
+}
+
+impl lamReferenceAscentT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<lamReferenceAscent<'b>> {
+        let MATCH = self.MATCH;
+        let ORIGIN = self.ORIGIN;
+        let VEHICLE_NAME = self.VEHICLE_NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let MISSION_NAME = self.MISSION_NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SOURCE = self.SOURCE;
+        let CUTOFF_TIME_FROM_LAUNCH_S = self.CUTOFF_TIME_FROM_LAUNCH_S;
+        let SCALED_AFTER_S = self.SCALED_AFTER_S;
+        lamReferenceAscent::create(_fbb, &lamReferenceAscentArgs{
+            MATCH,
+            ORIGIN,
+            VEHICLE_NAME,
+            MISSION_NAME,
+            SOURCE,
+            CUTOFF_TIME_FROM_LAUNCH_S,
+            SCALED_AFTER_S,
+        })
+    }
+}
+
 pub enum LAMOffset {}
 
 /// Launch Ascent Message
@@ -4047,6 +4568,7 @@ impl<'a> LAM<'a> {
     pub const VT_HAZARD_AREAS: ::flatbuffers::VOffsetT = 132;
     pub const VT_BRANCHES: ::flatbuffers::VOffsetT = 134;
     pub const VT_AZIMUTH_FIT: ::flatbuffers::VOffsetT = 136;
+    pub const VT_REFERENCE_ASCENT: ::flatbuffers::VOffsetT = 138;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -4066,6 +4588,7 @@ impl<'a> LAM<'a> {
         builder.add_MAX_HEAT_FLUX_W_PER_M2(args.MAX_HEAT_FLUX_W_PER_M2);
         builder.add_MAX_DYNAMIC_PRESSURE_PA(args.MAX_DYNAMIC_PRESSURE_PA);
         builder.add_STEP_SIZE(args.STEP_SIZE);
+        if let Some(x) = args.REFERENCE_ASCENT { builder.add_REFERENCE_ASCENT(x); }
         if let Some(x) = args.AZIMUTH_FIT { builder.add_AZIMUTH_FIT(x); }
         if let Some(x) = args.BRANCHES { builder.add_BRANCHES(x); }
         if let Some(x) = args.HAZARD_AREAS { builder.add_HAZARD_AREAS(x); }
@@ -4309,6 +4832,9 @@ impl<'a> LAM<'a> {
         let AZIMUTH_FIT = self.AZIMUTH_FIT().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let REFERENCE_ASCENT = self.REFERENCE_ASCENT().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         LAMT {
             MESSAGE_ID,
             CREATION_DATE,
@@ -4377,6 +4903,7 @@ impl<'a> LAM<'a> {
             HAZARD_AREAS,
             BRANCHES,
             AZIMUTH_FIT,
+            REFERENCE_ASCENT,
         }
     }
 
@@ -4983,6 +5510,17 @@ impl<'a> LAM<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<lamAzimuthFit>>(LAM::VT_AZIMUTH_FIT, None)}
     }
+
+    /// The flight whose motion the samples follow. Present when
+    /// TRAJECTORY_SOURCE is PROJECTED or HAZARD_NOTICES and the producer knows
+    /// it. Absent, a reader cannot tell whose motion it is.
+    #[inline]
+    pub fn REFERENCE_ASCENT(&self) -> Option<lamReferenceAscent<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<lamReferenceAscent>>(LAM::VT_REFERENCE_ASCENT, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for LAM<'_> {
@@ -5058,6 +5596,7 @@ impl ::flatbuffers::Verifiable for LAM<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<lamHazardArea>>>>("HAZARD_AREAS", Self::VT_HAZARD_AREAS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<lamTrajectoryBranch>>>>("BRANCHES", Self::VT_BRANCHES, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<lamAzimuthFit>>("AZIMUTH_FIT", Self::VT_AZIMUTH_FIT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<lamReferenceAscent>>("REFERENCE_ASCENT", Self::VT_REFERENCE_ASCENT, false)?
             .finish();
         Ok(())
     }
@@ -5131,6 +5670,7 @@ pub struct LAMArgs<'a> {
     pub HAZARD_AREAS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<lamHazardArea<'a>>>>>,
     pub BRANCHES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<lamTrajectoryBranch<'a>>>>>,
     pub AZIMUTH_FIT: Option<::flatbuffers::WIPOffset<lamAzimuthFit<'a>>>,
+    pub REFERENCE_ASCENT: Option<::flatbuffers::WIPOffset<lamReferenceAscent<'a>>>,
 }
 
 impl<'a> Default for LAMArgs<'a> {
@@ -5204,6 +5744,7 @@ impl<'a> Default for LAMArgs<'a> {
             HAZARD_AREAS: None,
             BRANCHES: None,
             AZIMUTH_FIT: None,
+            REFERENCE_ASCENT: None,
         }
     }
 }
@@ -5550,6 +6091,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> LAMBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_REFERENCE_ASCENT(&mut self, REFERENCE_ASCENT: ::flatbuffers::WIPOffset<lamReferenceAscent<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<lamReferenceAscent>>(LAM::VT_REFERENCE_ASCENT, REFERENCE_ASCENT);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> LAMBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         LAMBuilder {
@@ -5635,6 +6181,7 @@ impl ::core::fmt::Debug for LAM<'_> {
         ds.field("HAZARD_AREAS", &self.HAZARD_AREAS());
         ds.field("BRANCHES", &self.BRANCHES());
         ds.field("AZIMUTH_FIT", &self.AZIMUTH_FIT());
+        ds.field("REFERENCE_ASCENT", &self.REFERENCE_ASCENT());
         ds.finish()
     }
 }
@@ -5709,6 +6256,7 @@ pub struct LAMT {
     pub HAZARD_AREAS: Option<alloc::vec::Vec<lamHazardAreaT>>,
     pub BRANCHES: Option<alloc::vec::Vec<lamTrajectoryBranchT>>,
     pub AZIMUTH_FIT: Option<alloc::boxed::Box<lamAzimuthFitT>>,
+    pub REFERENCE_ASCENT: Option<alloc::boxed::Box<lamReferenceAscentT>>,
 }
 
 impl Default for LAMT {
@@ -5781,6 +6329,7 @@ impl Default for LAMT {
             HAZARD_AREAS: None,
             BRANCHES: None,
             AZIMUTH_FIT: None,
+            REFERENCE_ASCENT: None,
         }
     }
 }
@@ -5969,6 +6518,9 @@ impl LAMT {
         let AZIMUTH_FIT = self.AZIMUTH_FIT.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let REFERENCE_ASCENT = self.REFERENCE_ASCENT.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         LAM::create(_fbb, &LAMArgs{
             MESSAGE_ID,
             CREATION_DATE,
@@ -6037,6 +6589,7 @@ impl LAMT {
             HAZARD_AREAS,
             BRANCHES,
             AZIMUTH_FIT,
+            REFERENCE_ASCENT,
         })
     }
 }
