@@ -505,8 +505,26 @@ class SCNDisplayStyle(object):
             return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
         return 0
 
+    # Opacity of the entity's dot in percent, 0 to 100. NaN when unset, which
+    # draws at 100.
+    # SCNDisplayStyle
+    def DOT_OPACITY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(128))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Opacity in percent, 0 to 100, of catalog dots detected inside this sensor
+    # cone. NaN when unset, which draws at 100.
+    # SCNDisplayStyle
+    def SENSOR_DETECTED_DOT_OPACITY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(130))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def SCNDisplayStyleStart(builder):
-    builder.StartObject(62)
+    builder.StartObject(64)
 
 def Start(builder):
     SCNDisplayStyleStart(builder)
@@ -883,6 +901,18 @@ def SCNDisplayStyleAddRIC_AXES_FRAME(builder, RIC_AXES_FRAME):
 def AddRIC_AXES_FRAME(builder, RIC_AXES_FRAME):
     SCNDisplayStyleAddRIC_AXES_FRAME(builder, RIC_AXES_FRAME)
 
+def SCNDisplayStyleAddDOT_OPACITY(builder, DOT_OPACITY):
+    builder.PrependFloat64Slot(62, DOT_OPACITY, float('nan'))
+
+def AddDOT_OPACITY(builder, DOT_OPACITY):
+    SCNDisplayStyleAddDOT_OPACITY(builder, DOT_OPACITY)
+
+def SCNDisplayStyleAddSENSOR_DETECTED_DOT_OPACITY(builder, SENSOR_DETECTED_DOT_OPACITY):
+    builder.PrependFloat64Slot(63, SENSOR_DETECTED_DOT_OPACITY, float('nan'))
+
+def AddSENSOR_DETECTED_DOT_OPACITY(builder, SENSOR_DETECTED_DOT_OPACITY):
+    SCNDisplayStyleAddSENSOR_DETECTED_DOT_OPACITY(builder, SENSOR_DETECTED_DOT_OPACITY)
+
 def SCNDisplayStyleEnd(builder):
     return builder.EndObject()
 
@@ -957,6 +987,8 @@ class SCNDisplayStyleT(object):
         PATH_AHEAD_REV = float('nan'),
         PATH_BEHIND_REV = float('nan'),
         RIC_AXES_FRAME = 0,
+        DOT_OPACITY = float('nan'),
+        SENSOR_DETECTED_DOT_OPACITY = float('nan'),
     ):
         self.DOT_COLOR = DOT_COLOR  # type: Optional[str]
         self.DOT_SIZE = DOT_SIZE  # type: float
@@ -1020,6 +1052,8 @@ class SCNDisplayStyleT(object):
         self.PATH_AHEAD_REV = PATH_AHEAD_REV  # type: float
         self.PATH_BEHIND_REV = PATH_BEHIND_REV  # type: float
         self.RIC_AXES_FRAME = RIC_AXES_FRAME  # type: int
+        self.DOT_OPACITY = DOT_OPACITY  # type: float
+        self.SENSOR_DETECTED_DOT_OPACITY = SENSOR_DETECTED_DOT_OPACITY  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -1104,6 +1138,8 @@ class SCNDisplayStyleT(object):
         self.PATH_AHEAD_REV = SCNDisplayStyle.PATH_AHEAD_REV()
         self.PATH_BEHIND_REV = SCNDisplayStyle.PATH_BEHIND_REV()
         self.RIC_AXES_FRAME = SCNDisplayStyle.RIC_AXES_FRAME()
+        self.DOT_OPACITY = SCNDisplayStyle.DOT_OPACITY()
+        self.SENSOR_DETECTED_DOT_OPACITY = SCNDisplayStyle.SENSOR_DETECTED_DOT_OPACITY()
 
     # SCNDisplayStyleT
     def Pack(self, builder):
@@ -1227,5 +1263,7 @@ class SCNDisplayStyleT(object):
         SCNDisplayStyleAddPATH_AHEAD_REV(builder, self.PATH_AHEAD_REV)
         SCNDisplayStyleAddPATH_BEHIND_REV(builder, self.PATH_BEHIND_REV)
         SCNDisplayStyleAddRIC_AXES_FRAME(builder, self.RIC_AXES_FRAME)
+        SCNDisplayStyleAddDOT_OPACITY(builder, self.DOT_OPACITY)
+        SCNDisplayStyleAddSENSOR_DETECTED_DOT_OPACITY(builder, self.SENSOR_DETECTED_DOT_OPACITY)
         SCNDisplayStyle = SCNDisplayStyleEnd(builder)
         return SCNDisplayStyle

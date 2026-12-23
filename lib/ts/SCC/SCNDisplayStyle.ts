@@ -479,8 +479,26 @@ RIC_AXES_FRAME():scnEntityAxesFrame {
   return offset ? this.bb!.readInt8(this.bb_pos + offset) : scnEntityAxesFrame.UNSPECIFIED;
 }
 
+/**
+ * Opacity of the entity's dot in percent, 0 to 100. NaN when unset, which
+ * draws at 100.
+ */
+DOT_OPACITY():number {
+  const offset = this.bb!.__offset(this.bb_pos, 128);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Opacity in percent, 0 to 100, of catalog dots detected inside this sensor
+ * cone. NaN when unset, which draws at 100.
+ */
+SENSOR_DETECTED_DOT_OPACITY():number {
+  const offset = this.bb!.__offset(this.bb_pos, 130);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
 static startSCNDisplayStyle(builder:flatbuffers.Builder) {
-  builder.startObject(62);
+  builder.startObject(64);
 }
 
 static addDotColor(builder:flatbuffers.Builder, DOT_COLOROffset:flatbuffers.Offset) {
@@ -731,12 +749,20 @@ static addRicAxesFrame(builder:flatbuffers.Builder, RIC_AXES_FRAME:scnEntityAxes
   builder.addFieldInt8(61, RIC_AXES_FRAME, scnEntityAxesFrame.UNSPECIFIED);
 }
 
+static addDotOpacity(builder:flatbuffers.Builder, DOT_OPACITY:number) {
+  builder.addFieldFloat64(62, DOT_OPACITY, NaN);
+}
+
+static addSensorDetectedDotOpacity(builder:flatbuffers.Builder, SENSOR_DETECTED_DOT_OPACITY:number) {
+  builder.addFieldFloat64(63, SENSOR_DETECTED_DOT_OPACITY, NaN);
+}
+
 static endSCNDisplayStyle(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createSCNDisplayStyle(builder:flatbuffers.Builder, DOT_COLOROffset:flatbuffers.Offset, DOT_SIZE:number, OUTLINE_COLOROffset:flatbuffers.Offset, OUTLINE_WIDTH:number, SHOW_PATH:scnToggle, PATH_RELATIVE_TOOffset:flatbuffers.Offset, PATH_COLOROffset:flatbuffers.Offset, PATH_WIDTH:number, PATH_AHEAD_MIN:number, PATH_BEHIND_MIN:number, SHOW_LABEL:scnToggle, LABEL_COLOROffset:flatbuffers.Offset, LABEL_SIZE:number, LABEL_OPACITY:number, SHOW_RIC_AXES:scnToggle, RIC_AXES_LENGTH_KM:number, SHOW_MODEL:scnToggle, SHOW_COVARIANCE:scnToggle, SHOW_SELECTOR:scnToggle, SHOW_SELECTOR_LABEL:scnToggle, SELECTOR_COLOROffset:flatbuffers.Offset, SELECTOR_WIDTH:number, SELECTOR_SEGMENTS:number, SELECTOR_FILL:number, SELECTOR_BINDINGOffset:flatbuffers.Offset, SELECTOR_MIN:number, SELECTOR_MAX:number, ORIENT_RADIAL_DEG:number, ORIENT_CROSS_TRACK_DEG:number, ORIENT_IN_TRACK_DEG:number, LABEL_COUNT:number, RIC_AXES_COUNT:number, MODEL_COUNT:number, COVARIANCE_COUNT:number, PATH_LIMIT:number, MODEL_SCALE:number, ATTITUDE_LAWOffset:flatbuffers.Offset, ATTITUDE_AXISOffset:flatbuffers.Offset, ATTITUDE_TARGETOffset:flatbuffers.Offset, ATTITUDE_SLEW_RATE:number, SENSOR_COLOROffset:flatbuffers.Offset, SENSOR_OPACITY:number, SENSOR_VISIBLE_COLOROffset:flatbuffers.Offset, SENSOR_OCCLUDED_COLOROffset:flatbuffers.Offset, SENSOR_INTERSECTION_COLOROffset:flatbuffers.Offset, SENSOR_DISPLAYOffset:flatbuffers.Offset, SENSOR_SURFACEOffset:flatbuffers.Offset, SENSOR_STRIPE_COLOROffset:flatbuffers.Offset, SENSOR_INTERSECTION:scnToggle, SENSOR_VOLUME:scnToggle, SENSOR_END_CAP:scnToggle, SENSOR_VIEWSHED:scnToggle, SENSOR_OVERLAYOffset:flatbuffers.Offset, SENSOR_STOP_AT_OCCLUSION:scnToggle, SENSOR_ON_TERRAIN:scnToggle, SENSOR_RESOLUTION:number, SENSOR_LOBE_CUTOFF_DB:number, SENSOR_DETECTED_DOT_SIZE:number, SENSOR_DETECTED_DOT_COLOROffset:flatbuffers.Offset, PATH_AHEAD_REV:number, PATH_BEHIND_REV:number, RIC_AXES_FRAME:scnEntityAxesFrame):flatbuffers.Offset {
+static createSCNDisplayStyle(builder:flatbuffers.Builder, DOT_COLOROffset:flatbuffers.Offset, DOT_SIZE:number, OUTLINE_COLOROffset:flatbuffers.Offset, OUTLINE_WIDTH:number, SHOW_PATH:scnToggle, PATH_RELATIVE_TOOffset:flatbuffers.Offset, PATH_COLOROffset:flatbuffers.Offset, PATH_WIDTH:number, PATH_AHEAD_MIN:number, PATH_BEHIND_MIN:number, SHOW_LABEL:scnToggle, LABEL_COLOROffset:flatbuffers.Offset, LABEL_SIZE:number, LABEL_OPACITY:number, SHOW_RIC_AXES:scnToggle, RIC_AXES_LENGTH_KM:number, SHOW_MODEL:scnToggle, SHOW_COVARIANCE:scnToggle, SHOW_SELECTOR:scnToggle, SHOW_SELECTOR_LABEL:scnToggle, SELECTOR_COLOROffset:flatbuffers.Offset, SELECTOR_WIDTH:number, SELECTOR_SEGMENTS:number, SELECTOR_FILL:number, SELECTOR_BINDINGOffset:flatbuffers.Offset, SELECTOR_MIN:number, SELECTOR_MAX:number, ORIENT_RADIAL_DEG:number, ORIENT_CROSS_TRACK_DEG:number, ORIENT_IN_TRACK_DEG:number, LABEL_COUNT:number, RIC_AXES_COUNT:number, MODEL_COUNT:number, COVARIANCE_COUNT:number, PATH_LIMIT:number, MODEL_SCALE:number, ATTITUDE_LAWOffset:flatbuffers.Offset, ATTITUDE_AXISOffset:flatbuffers.Offset, ATTITUDE_TARGETOffset:flatbuffers.Offset, ATTITUDE_SLEW_RATE:number, SENSOR_COLOROffset:flatbuffers.Offset, SENSOR_OPACITY:number, SENSOR_VISIBLE_COLOROffset:flatbuffers.Offset, SENSOR_OCCLUDED_COLOROffset:flatbuffers.Offset, SENSOR_INTERSECTION_COLOROffset:flatbuffers.Offset, SENSOR_DISPLAYOffset:flatbuffers.Offset, SENSOR_SURFACEOffset:flatbuffers.Offset, SENSOR_STRIPE_COLOROffset:flatbuffers.Offset, SENSOR_INTERSECTION:scnToggle, SENSOR_VOLUME:scnToggle, SENSOR_END_CAP:scnToggle, SENSOR_VIEWSHED:scnToggle, SENSOR_OVERLAYOffset:flatbuffers.Offset, SENSOR_STOP_AT_OCCLUSION:scnToggle, SENSOR_ON_TERRAIN:scnToggle, SENSOR_RESOLUTION:number, SENSOR_LOBE_CUTOFF_DB:number, SENSOR_DETECTED_DOT_SIZE:number, SENSOR_DETECTED_DOT_COLOROffset:flatbuffers.Offset, PATH_AHEAD_REV:number, PATH_BEHIND_REV:number, RIC_AXES_FRAME:scnEntityAxesFrame, DOT_OPACITY:number, SENSOR_DETECTED_DOT_OPACITY:number):flatbuffers.Offset {
   SCNDisplayStyle.startSCNDisplayStyle(builder);
   SCNDisplayStyle.addDotColor(builder, DOT_COLOROffset);
   SCNDisplayStyle.addDotSize(builder, DOT_SIZE);
@@ -800,6 +826,8 @@ static createSCNDisplayStyle(builder:flatbuffers.Builder, DOT_COLOROffset:flatbu
   SCNDisplayStyle.addPathAheadRev(builder, PATH_AHEAD_REV);
   SCNDisplayStyle.addPathBehindRev(builder, PATH_BEHIND_REV);
   SCNDisplayStyle.addRicAxesFrame(builder, RIC_AXES_FRAME);
+  SCNDisplayStyle.addDotOpacity(builder, DOT_OPACITY);
+  SCNDisplayStyle.addSensorDetectedDotOpacity(builder, SENSOR_DETECTED_DOT_OPACITY);
   return SCNDisplayStyle.endSCNDisplayStyle(builder);
 }
 
@@ -866,7 +894,9 @@ unpack(): SCNDisplayStyleT {
     this.SENSOR_DETECTED_DOT_COLOR(),
     this.PATH_AHEAD_REV(),
     this.PATH_BEHIND_REV(),
-    this.RIC_AXES_FRAME()
+    this.RIC_AXES_FRAME(),
+    this.DOT_OPACITY(),
+    this.SENSOR_DETECTED_DOT_OPACITY()
   );
 }
 
@@ -934,6 +964,8 @@ unpackTo(_o: SCNDisplayStyleT): void {
   _o.PATH_AHEAD_REV = this.PATH_AHEAD_REV();
   _o.PATH_BEHIND_REV = this.PATH_BEHIND_REV();
   _o.RIC_AXES_FRAME = this.RIC_AXES_FRAME();
+  _o.DOT_OPACITY = this.DOT_OPACITY();
+  _o.SENSOR_DETECTED_DOT_OPACITY = this.SENSOR_DETECTED_DOT_OPACITY();
 }
 }
 
@@ -1000,7 +1032,9 @@ constructor(
   public SENSOR_DETECTED_DOT_COLOR: string|Uint8Array|null = null,
   public PATH_AHEAD_REV: number = NaN,
   public PATH_BEHIND_REV: number = NaN,
-  public RIC_AXES_FRAME: scnEntityAxesFrame = scnEntityAxesFrame.UNSPECIFIED
+  public RIC_AXES_FRAME: scnEntityAxesFrame = scnEntityAxesFrame.UNSPECIFIED,
+  public DOT_OPACITY: number = NaN,
+  public SENSOR_DETECTED_DOT_OPACITY: number = NaN
 ){}
 
 
@@ -1087,7 +1121,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     SENSOR_DETECTED_DOT_COLOR,
     this.PATH_AHEAD_REV,
     this.PATH_BEHIND_REV,
-    this.RIC_AXES_FRAME
+    this.RIC_AXES_FRAME,
+    this.DOT_OPACITY,
+    this.SENSOR_DETECTED_DOT_OPACITY
   );
 }
 }

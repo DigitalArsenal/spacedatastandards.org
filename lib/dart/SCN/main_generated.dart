@@ -509,10 +509,18 @@ class SCNDisplayStyle {
   ///  SCNBodyDisplay.AXES_FRAME (the centered globe's axes).
   scnEntityAxesFrame get RIC_AXES_FRAME => scnEntityAxesFrame.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 126, 0));
   scnEntityAxesFrame get ricAxesFrame => RIC_AXES_FRAME;
+  ///  Opacity of the entity's dot in percent, 0 to 100. NaN when unset, which
+  ///  draws at 100.
+  double get DOT_OPACITY => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 128, double.nan);
+  double get dotOpacity => DOT_OPACITY;
+  ///  Opacity in percent, 0 to 100, of catalog dots detected inside this sensor
+  ///  cone. NaN when unset, which draws at 100.
+  double get SENSOR_DETECTED_DOT_OPACITY => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 130, double.nan);
+  double get sensorDetectedDotOpacity => SENSOR_DETECTED_DOT_OPACITY;
 
   @override
   String toString() {
-    return 'SCNDisplayStyle{dotColor: ${dotColor}, dotSize: ${dotSize}, outlineColor: ${outlineColor}, outlineWidth: ${outlineWidth}, showPath: ${showPath}, pathRelativeTo: ${pathRelativeTo}, pathColor: ${pathColor}, pathWidth: ${pathWidth}, pathAheadMin: ${pathAheadMin}, pathBehindMin: ${pathBehindMin}, showLabel: ${showLabel}, labelColor: ${labelColor}, labelSize: ${labelSize}, labelOpacity: ${labelOpacity}, showRicAxes: ${showRicAxes}, ricAxesLengthKm: ${ricAxesLengthKm}, showModel: ${showModel}, showCovariance: ${showCovariance}, showSelector: ${showSelector}, showSelectorLabel: ${showSelectorLabel}, selectorColor: ${selectorColor}, selectorWidth: ${selectorWidth}, selectorSegments: ${selectorSegments}, selectorFill: ${selectorFill}, selectorBinding: ${selectorBinding}, selectorMin: ${selectorMin}, selectorMax: ${selectorMax}, orientRadialDeg: ${orientRadialDeg}, orientCrossTrackDeg: ${orientCrossTrackDeg}, orientInTrackDeg: ${orientInTrackDeg}, labelCount: ${labelCount}, ricAxesCount: ${ricAxesCount}, modelCount: ${modelCount}, covarianceCount: ${covarianceCount}, pathLimit: ${pathLimit}, modelScale: ${modelScale}, attitudeLaw: ${attitudeLaw}, attitudeAxis: ${attitudeAxis}, attitudeTarget: ${attitudeTarget}, attitudeSlewRate: ${attitudeSlewRate}, sensorColor: ${sensorColor}, sensorOpacity: ${sensorOpacity}, sensorVisibleColor: ${sensorVisibleColor}, sensorOccludedColor: ${sensorOccludedColor}, sensorIntersectionColor: ${sensorIntersectionColor}, sensorDisplay: ${sensorDisplay}, sensorSurface: ${sensorSurface}, sensorStripeColor: ${sensorStripeColor}, sensorIntersection: ${sensorIntersection}, sensorVolume: ${sensorVolume}, sensorEndCap: ${sensorEndCap}, sensorViewshed: ${sensorViewshed}, sensorOverlay: ${sensorOverlay}, sensorStopAtOcclusion: ${sensorStopAtOcclusion}, sensorOnTerrain: ${sensorOnTerrain}, sensorResolution: ${sensorResolution}, sensorLobeCutoffDb: ${sensorLobeCutoffDb}, sensorDetectedDotSize: ${sensorDetectedDotSize}, sensorDetectedDotColor: ${sensorDetectedDotColor}, pathAheadRev: ${pathAheadRev}, pathBehindRev: ${pathBehindRev}, ricAxesFrame: ${ricAxesFrame}}';
+    return 'SCNDisplayStyle{dotColor: ${dotColor}, dotSize: ${dotSize}, outlineColor: ${outlineColor}, outlineWidth: ${outlineWidth}, showPath: ${showPath}, pathRelativeTo: ${pathRelativeTo}, pathColor: ${pathColor}, pathWidth: ${pathWidth}, pathAheadMin: ${pathAheadMin}, pathBehindMin: ${pathBehindMin}, showLabel: ${showLabel}, labelColor: ${labelColor}, labelSize: ${labelSize}, labelOpacity: ${labelOpacity}, showRicAxes: ${showRicAxes}, ricAxesLengthKm: ${ricAxesLengthKm}, showModel: ${showModel}, showCovariance: ${showCovariance}, showSelector: ${showSelector}, showSelectorLabel: ${showSelectorLabel}, selectorColor: ${selectorColor}, selectorWidth: ${selectorWidth}, selectorSegments: ${selectorSegments}, selectorFill: ${selectorFill}, selectorBinding: ${selectorBinding}, selectorMin: ${selectorMin}, selectorMax: ${selectorMax}, orientRadialDeg: ${orientRadialDeg}, orientCrossTrackDeg: ${orientCrossTrackDeg}, orientInTrackDeg: ${orientInTrackDeg}, labelCount: ${labelCount}, ricAxesCount: ${ricAxesCount}, modelCount: ${modelCount}, covarianceCount: ${covarianceCount}, pathLimit: ${pathLimit}, modelScale: ${modelScale}, attitudeLaw: ${attitudeLaw}, attitudeAxis: ${attitudeAxis}, attitudeTarget: ${attitudeTarget}, attitudeSlewRate: ${attitudeSlewRate}, sensorColor: ${sensorColor}, sensorOpacity: ${sensorOpacity}, sensorVisibleColor: ${sensorVisibleColor}, sensorOccludedColor: ${sensorOccludedColor}, sensorIntersectionColor: ${sensorIntersectionColor}, sensorDisplay: ${sensorDisplay}, sensorSurface: ${sensorSurface}, sensorStripeColor: ${sensorStripeColor}, sensorIntersection: ${sensorIntersection}, sensorVolume: ${sensorVolume}, sensorEndCap: ${sensorEndCap}, sensorViewshed: ${sensorViewshed}, sensorOverlay: ${sensorOverlay}, sensorStopAtOcclusion: ${sensorStopAtOcclusion}, sensorOnTerrain: ${sensorOnTerrain}, sensorResolution: ${sensorResolution}, sensorLobeCutoffDb: ${sensorLobeCutoffDb}, sensorDetectedDotSize: ${sensorDetectedDotSize}, sensorDetectedDotColor: ${sensorDetectedDotColor}, pathAheadRev: ${pathAheadRev}, pathBehindRev: ${pathBehindRev}, ricAxesFrame: ${ricAxesFrame}, dotOpacity: ${dotOpacity}, sensorDetectedDotOpacity: ${sensorDetectedDotOpacity}}';
   }
 }
 
@@ -530,7 +538,7 @@ class SCNDisplayStyleBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(62);
+    fbBuilder.startTable(64);
   }
 
   int addDotColorOffset(int? offset) {
@@ -781,6 +789,14 @@ class SCNDisplayStyleBuilder {
     fbBuilder.addInt8(61, RIC_AXES_FRAME?.value);
     return fbBuilder.offset;
   }
+  int addDotOpacity(double? DOT_OPACITY) {
+    fbBuilder.addFloat64(62, DOT_OPACITY);
+    return fbBuilder.offset;
+  }
+  int addSensorDetectedDotOpacity(double? SENSOR_DETECTED_DOT_OPACITY) {
+    fbBuilder.addFloat64(63, SENSOR_DETECTED_DOT_OPACITY);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -850,6 +866,8 @@ class SCNDisplayStyleObjectBuilder extends fb.ObjectBuilder {
   final double? _PATH_AHEAD_REV;
   final double? _PATH_BEHIND_REV;
   final scnEntityAxesFrame? _RIC_AXES_FRAME;
+  final double? _DOT_OPACITY;
+  final double? _SENSOR_DETECTED_DOT_OPACITY;
 
   SCNDisplayStyleObjectBuilder({
     String? DOT_COLOR,
@@ -976,6 +994,10 @@ class SCNDisplayStyleObjectBuilder extends fb.ObjectBuilder {
     double? pathBehindRev,
     scnEntityAxesFrame? RIC_AXES_FRAME,
     scnEntityAxesFrame? ricAxesFrame,
+    double? DOT_OPACITY,
+    double? dotOpacity,
+    double? SENSOR_DETECTED_DOT_OPACITY,
+    double? sensorDetectedDotOpacity,
   })
       : _DOT_COLOR = dotColor ?? DOT_COLOR,
         _DOT_SIZE = dotSize ?? DOT_SIZE,
@@ -1038,7 +1060,9 @@ class SCNDisplayStyleObjectBuilder extends fb.ObjectBuilder {
         _SENSOR_DETECTED_DOT_COLOR = sensorDetectedDotColor ?? SENSOR_DETECTED_DOT_COLOR,
         _PATH_AHEAD_REV = pathAheadRev ?? PATH_AHEAD_REV,
         _PATH_BEHIND_REV = pathBehindRev ?? PATH_BEHIND_REV,
-        _RIC_AXES_FRAME = ricAxesFrame ?? RIC_AXES_FRAME;
+        _RIC_AXES_FRAME = ricAxesFrame ?? RIC_AXES_FRAME,
+        _DOT_OPACITY = dotOpacity ?? DOT_OPACITY,
+        _SENSOR_DETECTED_DOT_OPACITY = sensorDetectedDotOpacity ?? SENSOR_DETECTED_DOT_OPACITY;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1081,7 +1105,7 @@ class SCNDisplayStyleObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_SENSOR_OVERLAY!);
     final int? SENSOR_DETECTED_DOT_COLOROffset = _SENSOR_DETECTED_DOT_COLOR == null ? null
         : fbBuilder.writeString(_SENSOR_DETECTED_DOT_COLOR!);
-    fbBuilder.startTable(62);
+    fbBuilder.startTable(64);
     fbBuilder.addOffset(0, DOT_COLOROffset);
     fbBuilder.addFloat64(1, _DOT_SIZE);
     fbBuilder.addOffset(2, OUTLINE_COLOROffset);
@@ -1144,6 +1168,8 @@ class SCNDisplayStyleObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(59, _PATH_AHEAD_REV);
     fbBuilder.addFloat64(60, _PATH_BEHIND_REV);
     fbBuilder.addInt8(61, _RIC_AXES_FRAME?.value);
+    fbBuilder.addFloat64(62, _DOT_OPACITY);
+    fbBuilder.addFloat64(63, _SENSOR_DETECTED_DOT_OPACITY);
     return fbBuilder.endTable();
   }
 

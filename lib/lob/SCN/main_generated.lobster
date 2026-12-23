@@ -307,13 +307,21 @@ class SCNDisplayStyle : flatbuffers.handle
     /// SCNBodyDisplay.AXES_FRAME (the centered globe's axes).
     def RIC_AXES_FRAME() -> scnEntityAxesFrame:
         return scnEntityAxesFrame(flatbuffers.field_int8(buf_, pos_, 126, 0))
+    /// Opacity of the entity's dot in percent, 0 to 100. NaN when unset, which
+    /// draws at 100.
+    def DOT_OPACITY() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 128, nan)
+    /// Opacity in percent, 0 to 100, of catalog dots detected inside this sensor
+    /// cone. NaN when unset, which draws at 100.
+    def SENSOR_DETECTED_DOT_OPACITY() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 130, nan)
 
 def GetRootAsSCNDisplayStyle(buf:string): return SCNDisplayStyle { buf, flatbuffers.indirect(buf, 0) }
 
 struct SCNDisplayStyleBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(62)
+        b_.StartObject(64)
         return this
     def add_DOT_COLOR(DOT_COLOR:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, DOT_COLOR)
@@ -500,6 +508,12 @@ struct SCNDisplayStyleBuilder:
         return this
     def add_RIC_AXES_FRAME(RIC_AXES_FRAME:scnEntityAxesFrame):
         b_.PrependInt8Slot(61, RIC_AXES_FRAME, 0)
+        return this
+    def add_DOT_OPACITY(DOT_OPACITY:float):
+        b_.PrependFloat64Slot(62, DOT_OPACITY, nan)
+        return this
+    def add_SENSOR_DETECTED_DOT_OPACITY(SENSOR_DETECTED_DOT_OPACITY:float):
+        b_.PrependFloat64Slot(63, SENSOR_DETECTED_DOT_OPACITY, nan)
         return this
     def end():
         return b_.EndObject()

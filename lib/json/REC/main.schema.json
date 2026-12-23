@@ -66373,6 +66373,14 @@
         "RIC_AXES_FRAME" : {
                 "$ref" : "#/definitions/scnEntityAxesFrame",
                 "description" : "Reference frame for the entity's displayed axes (#2941). UNSPECIFIED\ninherits the object's or group's default frame. Independent of\nSCNBodyDisplay.AXES_FRAME (the centered globe's axes)."
+              },
+        "DOT_OPACITY" : {
+                "type" : "number",
+                "description" : "Opacity of the entity's dot in percent, 0 to 100. NaN when unset, which\ndraws at 100."
+              },
+        "SENSOR_DETECTED_DOT_OPACITY" : {
+                "type" : "number",
+                "description" : "Opacity in percent, 0 to 100, of catalog dots detected inside this sensor\ncone. NaN when unset, which draws at 100."
               }
       },
       "additionalProperties" : false
