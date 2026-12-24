@@ -423,8 +423,43 @@ class SKI(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(84))
         return o == 0
 
+    # The picture itself, one entry for each spectral band. Its camera frame: SEN_QUAT turns camera axes into the frame of
+    # SENX, SENY and SENZ; the camera looks along its +Z axis, +X points to the right of the frame and +Y down.
+    # SKI
+    def BANDS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(86))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from SKIBand import SKIBand
+            obj = SKIBand()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # SKI
+    def BANDSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(86))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # SKI
+    def BANDSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(86))
+        return o == 0
+
+    # True when the picture was computed and no sensor took it
+    # SKI
+    def IS_SIMULATED(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(88))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
 def SKIStart(builder):
-    builder.StartObject(41)
+    builder.StartObject(43)
 
 def Start(builder):
     SKIStart(builder)
@@ -731,12 +766,37 @@ def SKICreateEO_OBSERVATIONSVector(builder, data):
 def CreateEO_OBSERVATIONSVector(builder, data):
     return SKICreateEO_OBSERVATIONSVector(builder, data)
 
+def SKIAddBANDS(builder, BANDS):
+    builder.PrependUOffsetTRelativeSlot(41, flatbuffers.number_types.UOffsetTFlags.py_type(BANDS), 0)
+
+def AddBANDS(builder, BANDS):
+    SKIAddBANDS(builder, BANDS)
+
+def SKIStartBANDSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartBANDSVector(builder, numElems):
+    return SKIStartBANDSVector(builder, numElems)
+
+def SKICreateBANDSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateBANDSVector(builder, data):
+    return SKICreateBANDSVector(builder, data)
+
+def SKIAddIS_SIMULATED(builder, IS_SIMULATED):
+    builder.PrependBoolSlot(42, IS_SIMULATED, 0)
+
+def AddIS_SIMULATED(builder, IS_SIMULATED):
+    SKIAddIS_SIMULATED(builder, IS_SIMULATED)
+
 def SKIEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return SKIEnd(builder)
 
+import SKIBand
 try:
     from typing import List
 except:
@@ -788,6 +848,8 @@ class SKIT(object):
         TAGS = None,
         DESCRIPTION = None,
         EO_OBSERVATIONS = None,
+        BANDS = None,
+        IS_SIMULATED = False,
     ):
         self.ID = ID  # type: Optional[str]
         self.ON_ORBIT = ON_ORBIT  # type: Optional[str]
@@ -830,6 +892,8 @@ class SKIT(object):
         self.TAGS = TAGS  # type: Optional[List[Optional[str]]]
         self.DESCRIPTION = DESCRIPTION  # type: Optional[str]
         self.EO_OBSERVATIONS = EO_OBSERVATIONS  # type: Optional[List[Optional[str]]]
+        self.BANDS = BANDS  # type: Optional[List[SKIBand.SKIBandT]]
+        self.IS_SIMULATED = IS_SIMULATED  # type: bool
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -911,6 +975,15 @@ class SKIT(object):
             self.EO_OBSERVATIONS = []
             for i in range(SKI.EO_OBSERVATIONSLength()):
                 self.EO_OBSERVATIONS.append(SKI.EO_OBSERVATIONS(i))
+        if not SKI.BANDSIsNone():
+            self.BANDS = []
+            for i in range(SKI.BANDSLength()):
+                if SKI.BANDS(i) is None:
+                    self.BANDS.append(None)
+                else:
+                    sKIBand_ = SKIBand.SKIBandT.InitFromObj(SKI.BANDS(i))
+                    self.BANDS.append(sKIBand_)
+        self.IS_SIMULATED = SKI.IS_SIMULATED()
 
     # SKIT
     def Pack(self, builder):
@@ -976,6 +1049,14 @@ class SKIT(object):
             for i in reversed(range(len(self.EO_OBSERVATIONS))):
                 builder.PrependUOffsetTRelative(EO_OBSERVATIONSlist[i])
             EO_OBSERVATIONS = builder.EndVector()
+        if self.BANDS is not None:
+            BANDSlist = []
+            for i in range(len(self.BANDS)):
+                BANDSlist.append(self.BANDS[i].Pack(builder))
+            SKIStartBANDSVector(builder, len(self.BANDS))
+            for i in reversed(range(len(self.BANDS))):
+                builder.PrependUOffsetTRelative(BANDSlist[i])
+            BANDS = builder.EndVector()
         SKIStart(builder)
         if self.ID is not None:
             SKIAddID(builder, ID)
@@ -1037,5 +1118,8 @@ class SKIT(object):
             SKIAddDESCRIPTION(builder, DESCRIPTION)
         if self.EO_OBSERVATIONS is not None:
             SKIAddEO_OBSERVATIONS(builder, EO_OBSERVATIONS)
+        if self.BANDS is not None:
+            SKIAddBANDS(builder, BANDS)
+        SKIAddIS_SIMULATED(builder, self.IS_SIMULATED)
         SKI = SKIEnd(builder)
         return SKI

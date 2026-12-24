@@ -9,7 +9,67 @@ enum imageCategory:
     imageCategory_UV = 4
     imageCategory_BROADBAND = 5
 
+class SKIBand
+
 class SKI
+
+/// Pixel values of one spectral band of a picture
+class SKIBand : flatbuffers.handle
+    /// Center wavelength (micrometers)
+    def WAVELENGTH_UM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 4, 0.0)
+    /// Full width of the band (micrometers), 0 when not stated
+    def BANDWIDTH_UM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, 0.0)
+    /// What a value times SCALE_FACTOR is, such as Radiance at the sensor
+    def QUANTITY() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    /// Units of a value times SCALE_FACTOR, such as W m-2 sr-1 um-1
+    def UNITS() -> string:
+        return flatbuffers.field_string(buf_, pos_, 10)
+    /// Multiplies every value
+    def SCALE_FACTOR() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, 1.0)
+    /// FRAME_WIDTH_PIXELS x FRAME_HEIGHT_PIXELS values, row by row from the top of the frame, each row from the left
+    def VALUES(i:int) -> int:
+        return read_uint16_le(buf_, buf_.flatbuffers.field_vector(pos_, 14) + i * 2)
+    def VALUES_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 14)
+
+def GetRootAsSKIBand(buf:string): return SKIBand { buf, flatbuffers.indirect(buf, 0) }
+
+struct SKIBandBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(6)
+        return this
+    def add_WAVELENGTH_UM(WAVELENGTH_UM:float):
+        b_.PrependFloat64Slot(0, WAVELENGTH_UM, 0.0)
+        return this
+    def add_BANDWIDTH_UM(BANDWIDTH_UM:float):
+        b_.PrependFloat64Slot(1, BANDWIDTH_UM, 0.0)
+        return this
+    def add_QUANTITY(QUANTITY:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, QUANTITY)
+        return this
+    def add_UNITS(UNITS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, UNITS)
+        return this
+    def add_SCALE_FACTOR(SCALE_FACTOR:float):
+        b_.PrependFloat64Slot(4, SCALE_FACTOR, 1.0)
+        return this
+    def add_VALUES(VALUES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, VALUES)
+        return this
+    def end():
+        return b_.EndObject()
+
+def SKIBandStartVALUESVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(2, n_, 2)
+def SKIBandCreateVALUESVector(b_:flatbuffers.builder, v_:[int]):
+    b_.StartVector(2, v_.length, 2)
+    reverse(v_) e_: b_.PrependUint16(e_)
+    return b_.EndVector(v_.length)
 
 /// Sky Imagery
 class SKI : flatbuffers.handle
@@ -144,13 +204,22 @@ class SKI : flatbuffers.handle
         return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 84) + i * 4)
     def EO_OBSERVATIONS_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 84)
+    /// The picture itself, one entry for each spectral band. Its camera frame: SEN_QUAT turns camera axes into the frame of
+    /// SENX, SENY and SENZ; the camera looks along its +Z axis, +X points to the right of the frame and +Y down.
+    def BANDS(i:int) -> SKIBand:
+        return SKIBand { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 86) + i * 4) }
+    def BANDS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 86)
+    /// True when the picture was computed and no sensor took it
+    def IS_SIMULATED() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 88, 0))
 
 def GetRootAsSKI(buf:string): return SKI { buf, flatbuffers.indirect(buf, 0) }
 
 struct SKIBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(41)
+        b_.StartObject(43)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -275,6 +344,12 @@ struct SKIBuilder:
     def add_EO_OBSERVATIONS(EO_OBSERVATIONS:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(40, EO_OBSERVATIONS)
         return this
+    def add_BANDS(BANDS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(41, BANDS)
+        return this
+    def add_IS_SIMULATED(IS_SIMULATED:bool):
+        b_.PrependBoolSlot(42, IS_SIMULATED, 0)
+        return this
     def end():
         return b_.EndObject()
 
@@ -302,6 +377,13 @@ def SKICreateTAGSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
 def SKIStartEOOBSERVATIONSVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def SKICreateEOOBSERVATIONSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def SKIStartBANDSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def SKICreateBANDSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

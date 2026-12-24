@@ -678512,6 +678512,49 @@
                     },
                     "additionalProperties": false
                 },
+                "SKIBand": {
+                    "type": "object",
+                    "description": "Pixel values of one spectral band of a picture",
+                    "properties": {
+                        "WAVELENGTH_UM": {
+                            "type": "number",
+                            "description": "Center wavelength (micrometers)",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "BANDWIDTH_UM": {
+                            "type": "number",
+                            "description": "Full width of the band (micrometers), 0 when not stated",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "QUANTITY": {
+                            "type": "string",
+                            "description": "What a value times SCALE_FACTOR is, such as Radiance at the sensor",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "UNITS": {
+                            "type": "string",
+                            "description": "Units of a value times SCALE_FACTOR, such as W m-2 sr-1 um-1",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SCALE_FACTOR": {
+                            "type": "number",
+                            "description": "Multiplies every value",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "1.0"
+                        },
+                        "VALUES": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 65535
+                            },
+                            "description": "FRAME_WIDTH_PIXELS x FRAME_HEIGHT_PIXELS values, row by row from the top of the frame, each row from the left",
+                            "x-flatbuffer-type": "[uint16]"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "SKI": {
                     "type": "object",
                     "description": "Sky Imagery",
@@ -678767,6 +678810,20 @@
                             },
                             "description": "Associated EO observation references",
                             "x-flatbuffer-type": "[string]"
+                        },
+                        "BANDS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/SKIBand"
+                            },
+                            "description": "The picture itself, one entry for each spectral band. Its camera frame: SEN_QUAT turns camera axes into the frame of\nSENX, SENY and SENZ; the camera looks along its +Z axis, +X points to the right of the frame and +Y down.",
+                            "x-flatbuffer-type": "[SKIBand]"
+                        },
+                        "IS_SIMULATED": {
+                            "type": "boolean",
+                            "description": "True when the picture was computed and no sensor took it",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
                         }
                     },
                     "additionalProperties": false
@@ -816552,6 +816609,49 @@
                         }
                     }
                 },
+                "SKIBand": {
+                    "type": "object",
+                    "description": "Pixel values of one spectral band of a picture",
+                    "properties": {
+                        "WAVELENGTH_UM": {
+                            "type": "number",
+                            "description": "Center wavelength (micrometers)",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "BANDWIDTH_UM": {
+                            "type": "number",
+                            "description": "Full width of the band (micrometers), 0 when not stated",
+                            "x-flatbuffer-type": "double"
+                        },
+                        "QUANTITY": {
+                            "type": "string",
+                            "description": "What a value times SCALE_FACTOR is, such as Radiance at the sensor",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "UNITS": {
+                            "type": "string",
+                            "description": "Units of a value times SCALE_FACTOR, such as W m-2 sr-1 um-1",
+                            "x-flatbuffer-type": "string"
+                        },
+                        "SCALE_FACTOR": {
+                            "type": "number",
+                            "description": "Multiplies every value",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "1.0"
+                        },
+                        "VALUES": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 65535
+                            },
+                            "description": "FRAME_WIDTH_PIXELS x FRAME_HEIGHT_PIXELS values, row by row from the top of the frame, each row from the left",
+                            "x-flatbuffer-type": "[uint16]"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "SKI": {
                     "type": "object",
                     "description": "Sky Imagery",
@@ -816807,6 +816907,20 @@
                             },
                             "description": "Associated EO observation references",
                             "x-flatbuffer-type": "[string]"
+                        },
+                        "BANDS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/SKIBand"
+                            },
+                            "description": "The picture itself, one entry for each spectral band. Its camera frame: SEN_QUAT turns camera axes into the frame of\nSENX, SENY and SENZ; the camera looks along its +Z axis, +X points to the right of the frame and +Y down.",
+                            "x-flatbuffer-type": "[SKIBand]"
+                        },
+                        "IS_SIMULATED": {
+                            "type": "boolean",
+                            "description": "True when the picture was computed and no sensor took it",
+                            "x-flatbuffer-type": "bool",
+                            "x-flatbuffer-default": "false"
                         }
                     },
                     "additionalProperties": false

@@ -882,8 +882,65 @@ func (rcv *SKI) EoObservationsLength() int {
 }
 
 /// Associated EO observation references
+/// The picture itself, one entry for each spectral band. Its camera frame: SEN_QUAT turns camera axes into the frame of
+/// SENX, SENY and SENZ; the camera looks along its +Z axis, +X points to the right of the frame and +Y down.
+func (rcv *SKI) BANDS(obj *SKIBand, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(86))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(SKIBand)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *SKI) Bands(obj *SKIBand, j int) bool {
+	return rcv.BANDS(obj, j)
+}
+
+func (rcv *SKI) BANDSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(86))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *SKI) BandsLength() int {
+	return rcv.BANDSLength()
+}
+
+/// The picture itself, one entry for each spectral band. Its camera frame: SEN_QUAT turns camera axes into the frame of
+/// SENX, SENY and SENZ; the camera looks along its +Z axis, +X points to the right of the frame and +Y down.
+/// True when the picture was computed and no sensor took it
+func (rcv *SKI) IS_SIMULATED() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(88))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *SKI) IsSimulated() bool {
+	return rcv.IS_SIMULATED()
+}
+
+/// True when the picture was computed and no sensor took it
+func (rcv *SKI) MutateIS_SIMULATED(n bool) bool {
+	return rcv._tab.MutateBoolSlot(88, n)
+}
+
+func (rcv *SKI) MutateIsSimulated(n bool) bool {
+	return rcv.MutateIS_SIMULATED(n)
+}
+
 func SKIStart(builder *flatbuffers.Builder) {
-	builder.StartObject(41)
+	builder.StartObject(43)
 }
 func SKIAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -1154,6 +1211,24 @@ func SKIStartEO_OBSERVATIONSVector(builder *flatbuffers.Builder, numElems int) f
 }
 func SKIStartEoObservationsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return SKIStartEO_OBSERVATIONSVector(builder, numElems)
+}
+func SKIAddBANDS(builder *flatbuffers.Builder, BANDS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(41, flatbuffers.UOffsetT(BANDS), 0)
+}
+func SKIAddBands(builder *flatbuffers.Builder, BANDS flatbuffers.UOffsetT) {
+	SKIAddBANDS(builder, BANDS)
+}
+func SKIStartBANDSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func SKIStartBandsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return SKIStartBANDSVector(builder, numElems)
+}
+func SKIAddIS_SIMULATED(builder *flatbuffers.Builder, IS_SIMULATED bool) {
+	builder.PrependBoolSlot(42, IS_SIMULATED, false)
+}
+func SKIAddIsSimulated(builder *flatbuffers.Builder, IS_SIMULATED bool) {
+	SKIAddIS_SIMULATED(builder, IS_SIMULATED)
 }
 func SKIEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

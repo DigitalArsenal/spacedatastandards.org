@@ -24,6 +24,81 @@ public enum imageCategory: Int8, FlatbuffersVectorInitializable, Enum, Verifiabl
 }
 
 
+///  Pixel values of one spectral band of a picture
+public struct SKIBand: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$SKI" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: SKIBand.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let WAVELENGTH_UM: VOffset = 4
+    static let BANDWIDTH_UM: VOffset = 6
+    static let QUANTITY: VOffset = 8
+    static let UNITS: VOffset = 10
+    static let SCALE_FACTOR: VOffset = 12
+    static let VALUES: VOffset = 14
+  }
+
+  ///  Center wavelength (micrometers)
+  public var WAVELENGTH_UM: Double { let o = _accessor.offset(VT.WAVELENGTH_UM); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Full width of the band (micrometers), 0 when not stated
+  public var BANDWIDTH_UM: Double { let o = _accessor.offset(VT.BANDWIDTH_UM); return o == 0 ? 0.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  What a value times SCALE_FACTOR is, such as Radiance at the sensor
+  public var QUANTITY: String? { let o = _accessor.offset(VT.QUANTITY); return o == 0 ? nil : _accessor.string(at: o) }
+  public var QUANTITYSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.QUANTITY) }
+  ///  Units of a value times SCALE_FACTOR, such as W m-2 sr-1 um-1
+  public var UNITS: String? { let o = _accessor.offset(VT.UNITS); return o == 0 ? nil : _accessor.string(at: o) }
+  public var UNITSSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.UNITS) }
+  ///  Multiplies every value
+  public var SCALE_FACTOR: Double { let o = _accessor.offset(VT.SCALE_FACTOR); return o == 0 ? 1.0 : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  FRAME_WIDTH_PIXELS x FRAME_HEIGHT_PIXELS values, row by row from the top of the frame, each row from the left
+  public var VALUES: FlatbufferVector<UInt16> { return _accessor.vector(at: VT.VALUES, byteSize: 2) }
+  public func withUnsafePointerToValues<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.VALUES, body: body) }
+  public static func startSKIBand(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 6) }
+  public static func add(WAVELENGTH_UM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WAVELENGTH_UM, def: 0.0, at: VT.WAVELENGTH_UM) }
+  public static func add(BANDWIDTH_UM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BANDWIDTH_UM, def: 0.0, at: VT.BANDWIDTH_UM) }
+  public static func add(QUANTITY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: QUANTITY, at: VT.QUANTITY) }
+  public static func add(UNITS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: UNITS, at: VT.UNITS) }
+  public static func add(SCALE_FACTOR: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SCALE_FACTOR, def: 1.0, at: VT.SCALE_FACTOR) }
+  public static func addVectorOf(VALUES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VALUES, at: VT.VALUES) }
+  public static func endSKIBand(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createSKIBand(
+    _ fbb: inout FlatBufferBuilder,
+    WAVELENGTH_UM: Double = 0.0,
+    BANDWIDTH_UM: Double = 0.0,
+    QUANTITYOffset QUANTITY: Offset = Offset(),
+    UNITSOffset UNITS: Offset = Offset(),
+    SCALE_FACTOR: Double = 1.0,
+    VALUESVectorOffset VALUES: Offset = Offset()
+  ) -> Offset {
+    let __start = SKIBand.startSKIBand(&fbb)
+    SKIBand.add(WAVELENGTH_UM: WAVELENGTH_UM, &fbb)
+    SKIBand.add(BANDWIDTH_UM: BANDWIDTH_UM, &fbb)
+    SKIBand.add(QUANTITY: QUANTITY, &fbb)
+    SKIBand.add(UNITS: UNITS, &fbb)
+    SKIBand.add(SCALE_FACTOR: SCALE_FACTOR, &fbb)
+    SKIBand.addVectorOf(VALUES: VALUES, &fbb)
+    return SKIBand.endSKIBand(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.WAVELENGTH_UM, fieldName: "WAVELENGTH_UM", required: false, type: Double.self)
+    try _v.visit(field: VT.BANDWIDTH_UM, fieldName: "BANDWIDTH_UM", required: false, type: Double.self)
+    try _v.visit(field: VT.QUANTITY, fieldName: "QUANTITY", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.UNITS, fieldName: "UNITS", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SCALE_FACTOR, fieldName: "SCALE_FACTOR", required: false, type: Double.self)
+    try _v.visit(field: VT.VALUES, fieldName: "VALUES", required: false, type: ForwardOffset<Vector<UInt16, UInt16>>.self)
+    _v.finish()
+  }
+}
+
 ///  Sky Imagery
 public struct SKI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -78,6 +153,8 @@ public struct SKI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let TAGS: VOffset = 80
     static let DESCRIPTION: VOffset = 82
     static let EO_OBSERVATIONS: VOffset = 84
+    static let BANDS: VOffset = 86
+    static let IS_SIMULATED: VOffset = 88
   }
 
   ///  Unique identifier
@@ -179,7 +256,12 @@ public struct SKI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var DESCRIPTIONSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.DESCRIPTION) }
   ///  Associated EO observation references
   public var EO_OBSERVATIONS: FlatbufferVector<String?> { return _accessor.vector(at: VT.EO_OBSERVATIONS, byteSize: 4) }
-  public static func startSKI(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 41) }
+  ///  The picture itself, one entry for each spectral band. Its camera frame: SEN_QUAT turns camera axes into the frame of
+  ///  SENX, SENY and SENZ; the camera looks along its +Z axis, +X points to the right of the frame and +Y down.
+  public var BANDS: FlatbufferVector<SKIBand> { return _accessor.vector(at: VT.BANDS, byteSize: 4) }
+  ///  True when the picture was computed and no sensor took it
+  public var IS_SIMULATED: Bool { let o = _accessor.offset(VT.IS_SIMULATED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  public static func startSKI(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 43) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(ON_ORBIT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ON_ORBIT, at: VT.ON_ORBIT) }
   public static func add(ORIG_OBJECT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORIG_OBJECT_ID, at: VT.ORIG_OBJECT_ID) }
@@ -221,6 +303,9 @@ public struct SKI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(TAGS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TAGS, at: VT.TAGS) }
   public static func add(DESCRIPTION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DESCRIPTION, at: VT.DESCRIPTION) }
   public static func addVectorOf(EO_OBSERVATIONS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EO_OBSERVATIONS, at: VT.EO_OBSERVATIONS) }
+  public static func addVectorOf(BANDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BANDS, at: VT.BANDS) }
+  public static func add(IS_SIMULATED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: IS_SIMULATED, def: false,
+   at: VT.IS_SIMULATED) }
   public static func endSKI(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSKI(
     _ fbb: inout FlatBufferBuilder,
@@ -264,7 +349,9 @@ public struct SKI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     TRANSACTION_IDOffset TRANSACTION_ID: Offset = Offset(),
     TAGSVectorOffset TAGS: Offset = Offset(),
     DESCRIPTIONOffset DESCRIPTION: Offset = Offset(),
-    EO_OBSERVATIONSVectorOffset EO_OBSERVATIONS: Offset = Offset()
+    EO_OBSERVATIONSVectorOffset EO_OBSERVATIONS: Offset = Offset(),
+    BANDSVectorOffset BANDS: Offset = Offset(),
+    IS_SIMULATED: Bool = false
   ) -> Offset {
     let __start = SKI.startSKI(&fbb)
     SKI.add(ID: ID, &fbb)
@@ -308,6 +395,8 @@ public struct SKI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SKI.addVectorOf(TAGS: TAGS, &fbb)
     SKI.add(DESCRIPTION: DESCRIPTION, &fbb)
     SKI.addVectorOf(EO_OBSERVATIONS: EO_OBSERVATIONS, &fbb)
+    SKI.addVectorOf(BANDS: BANDS, &fbb)
+    SKI.add(IS_SIMULATED: IS_SIMULATED, &fbb)
     return SKI.endSKI(&fbb, start: __start)
   }
 
@@ -354,6 +443,8 @@ public struct SKI: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.TAGS, fieldName: "TAGS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
     try _v.visit(field: VT.DESCRIPTION, fieldName: "DESCRIPTION", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.EO_OBSERVATIONS, fieldName: "EO_OBSERVATIONS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.BANDS, fieldName: "BANDS", required: false, type: ForwardOffset<Vector<ForwardOffset<SKIBand>, SKIBand>>.self)
+    try _v.visit(field: VT.IS_SIMULATED, fieldName: "IS_SIMULATED", required: false, type: Bool.self)
     _v.finish()
   }
 }

@@ -113,6 +113,286 @@ impl<'a> ::flatbuffers::Verifiable for imageCategory {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for imageCategory {}
 
+pub enum SKIBandOffset {}
+
+/// Pixel values of one spectral band of a picture
+#[derive(Copy, Clone, PartialEq)]
+pub struct SKIBand<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for SKIBand<'a> {
+    type Inner = SKIBand<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> SKIBand<'a> {
+    pub const VT_WAVELENGTH_UM: ::flatbuffers::VOffsetT = 4;
+    pub const VT_BANDWIDTH_UM: ::flatbuffers::VOffsetT = 6;
+    pub const VT_QUANTITY: ::flatbuffers::VOffsetT = 8;
+    pub const VT_UNITS: ::flatbuffers::VOffsetT = 10;
+    pub const VT_SCALE_FACTOR: ::flatbuffers::VOffsetT = 12;
+    pub const VT_VALUES: ::flatbuffers::VOffsetT = 14;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        SKIBand { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args SKIBandArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<SKIBand<'bldr>> {
+        let mut builder = SKIBandBuilder::new(_fbb);
+        builder.add_SCALE_FACTOR(args.SCALE_FACTOR);
+        builder.add_BANDWIDTH_UM(args.BANDWIDTH_UM);
+        builder.add_WAVELENGTH_UM(args.WAVELENGTH_UM);
+        if let Some(x) = args.VALUES { builder.add_VALUES(x); }
+        if let Some(x) = args.UNITS { builder.add_UNITS(x); }
+        if let Some(x) = args.QUANTITY { builder.add_QUANTITY(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> SKIBandT {
+        let WAVELENGTH_UM = self.WAVELENGTH_UM();
+        let BANDWIDTH_UM = self.BANDWIDTH_UM();
+        let QUANTITY = self.QUANTITY().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let UNITS = self.UNITS().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SCALE_FACTOR = self.SCALE_FACTOR();
+        let VALUES = self.VALUES().map(|x| {
+            x.into_iter().collect()
+        });
+        SKIBandT {
+            WAVELENGTH_UM,
+            BANDWIDTH_UM,
+            QUANTITY,
+            UNITS,
+            SCALE_FACTOR,
+            VALUES,
+        }
+    }
+
+    /// Center wavelength (micrometers)
+    #[inline]
+    pub fn WAVELENGTH_UM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SKIBand::VT_WAVELENGTH_UM, Some(0.0)).unwrap()}
+    }
+
+    /// Full width of the band (micrometers), 0 when not stated
+    #[inline]
+    pub fn BANDWIDTH_UM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SKIBand::VT_BANDWIDTH_UM, Some(0.0)).unwrap()}
+    }
+
+    /// What a value times SCALE_FACTOR is, such as Radiance at the sensor
+    #[inline]
+    pub fn QUANTITY(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SKIBand::VT_QUANTITY, None)}
+    }
+
+    /// Units of a value times SCALE_FACTOR, such as W m-2 sr-1 um-1
+    #[inline]
+    pub fn UNITS(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SKIBand::VT_UNITS, None)}
+    }
+
+    /// Multiplies every value
+    #[inline]
+    pub fn SCALE_FACTOR(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SKIBand::VT_SCALE_FACTOR, Some(1.0)).unwrap()}
+    }
+
+    /// FRAME_WIDTH_PIXELS x FRAME_HEIGHT_PIXELS values, row by row from the top of the frame, each row from the left
+    #[inline]
+    pub fn VALUES(&self) -> Option<::flatbuffers::Vector<'a, u16>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, u16>>>(SKIBand::VT_VALUES, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for SKIBand<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<f64>("WAVELENGTH_UM", Self::VT_WAVELENGTH_UM, false)?
+            .visit_field::<f64>("BANDWIDTH_UM", Self::VT_BANDWIDTH_UM, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("QUANTITY", Self::VT_QUANTITY, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("UNITS", Self::VT_UNITS, false)?
+            .visit_field::<f64>("SCALE_FACTOR", Self::VT_SCALE_FACTOR, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u16>>>("VALUES", Self::VT_VALUES, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct SKIBandArgs<'a> {
+    pub WAVELENGTH_UM: f64,
+    pub BANDWIDTH_UM: f64,
+    pub QUANTITY: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub UNITS: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SCALE_FACTOR: f64,
+    pub VALUES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u16>>>,
+}
+
+impl<'a> Default for SKIBandArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        SKIBandArgs {
+            WAVELENGTH_UM: 0.0,
+            BANDWIDTH_UM: 0.0,
+            QUANTITY: None,
+            UNITS: None,
+            SCALE_FACTOR: 1.0,
+            VALUES: None,
+        }
+    }
+}
+
+pub struct SKIBandBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SKIBandBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_WAVELENGTH_UM(&mut self, WAVELENGTH_UM: f64) {
+        self.fbb_.push_slot::<f64>(SKIBand::VT_WAVELENGTH_UM, WAVELENGTH_UM, 0.0);
+    }
+
+    #[inline]
+    pub fn add_BANDWIDTH_UM(&mut self, BANDWIDTH_UM: f64) {
+        self.fbb_.push_slot::<f64>(SKIBand::VT_BANDWIDTH_UM, BANDWIDTH_UM, 0.0);
+    }
+
+    #[inline]
+    pub fn add_QUANTITY(&mut self, QUANTITY: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SKIBand::VT_QUANTITY, QUANTITY);
+    }
+
+    #[inline]
+    pub fn add_UNITS(&mut self, UNITS: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SKIBand::VT_UNITS, UNITS);
+    }
+
+    #[inline]
+    pub fn add_SCALE_FACTOR(&mut self, SCALE_FACTOR: f64) {
+        self.fbb_.push_slot::<f64>(SKIBand::VT_SCALE_FACTOR, SCALE_FACTOR, 1.0);
+    }
+
+    #[inline]
+    pub fn add_VALUES(&mut self, VALUES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , u16>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SKIBand::VT_VALUES, VALUES);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SKIBandBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        SKIBandBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<SKIBand<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for SKIBand<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("SKIBand");
+        ds.field("WAVELENGTH_UM", &self.WAVELENGTH_UM());
+        ds.field("BANDWIDTH_UM", &self.BANDWIDTH_UM());
+        ds.field("QUANTITY", &self.QUANTITY());
+        ds.field("UNITS", &self.UNITS());
+        ds.field("SCALE_FACTOR", &self.SCALE_FACTOR());
+        ds.field("VALUES", &self.VALUES());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct SKIBandT {
+    pub WAVELENGTH_UM: f64,
+    pub BANDWIDTH_UM: f64,
+    pub QUANTITY: Option<alloc::string::String>,
+    pub UNITS: Option<alloc::string::String>,
+    pub SCALE_FACTOR: f64,
+    pub VALUES: Option<alloc::vec::Vec<u16>>,
+}
+
+impl Default for SKIBandT {
+    fn default() -> Self {
+        Self {
+            WAVELENGTH_UM: 0.0,
+            BANDWIDTH_UM: 0.0,
+            QUANTITY: None,
+            UNITS: None,
+            SCALE_FACTOR: 1.0,
+            VALUES: None,
+        }
+    }
+}
+
+impl SKIBandT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<SKIBand<'b>> {
+        let WAVELENGTH_UM = self.WAVELENGTH_UM;
+        let BANDWIDTH_UM = self.BANDWIDTH_UM;
+        let QUANTITY = self.QUANTITY.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let UNITS = self.UNITS.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SCALE_FACTOR = self.SCALE_FACTOR;
+        let VALUES = self.VALUES.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        SKIBand::create(_fbb, &SKIBandArgs{
+            WAVELENGTH_UM,
+            BANDWIDTH_UM,
+            QUANTITY,
+            UNITS,
+            SCALE_FACTOR,
+            VALUES,
+        })
+    }
+}
+
 pub enum SKIOffset {}
 
 /// Sky Imagery
@@ -172,6 +452,8 @@ impl<'a> SKI<'a> {
     pub const VT_TAGS: ::flatbuffers::VOffsetT = 80;
     pub const VT_DESCRIPTION: ::flatbuffers::VOffsetT = 82;
     pub const VT_EO_OBSERVATIONS: ::flatbuffers::VOffsetT = 84;
+    pub const VT_BANDS: ::flatbuffers::VOffsetT = 86;
+    pub const VT_IS_SIMULATED: ::flatbuffers::VOffsetT = 88;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -199,6 +481,7 @@ impl<'a> SKI<'a> {
         builder.add_SENALT(args.SENALT);
         builder.add_SENLON(args.SENLON);
         builder.add_SENLAT(args.SENLAT);
+        if let Some(x) = args.BANDS { builder.add_BANDS(x); }
         if let Some(x) = args.EO_OBSERVATIONS { builder.add_EO_OBSERVATIONS(x); }
         if let Some(x) = args.DESCRIPTION { builder.add_DESCRIPTION(x); }
         if let Some(x) = args.TAGS { builder.add_TAGS(x); }
@@ -223,6 +506,7 @@ impl<'a> SKI<'a> {
         builder.add_FRAME_WIDTH_PIXELS(args.FRAME_WIDTH_PIXELS);
         builder.add_SEQUENCE_ID(args.SEQUENCE_ID);
         builder.add_IMAGE_SET_LENGTH(args.IMAGE_SET_LENGTH);
+        builder.add_IS_SIMULATED(args.IS_SIMULATED);
         builder.add_PIXEL_BIT_DEPTH(args.PIXEL_BIT_DEPTH);
         builder.add_IMAGE_TYPE(args.IMAGE_TYPE);
         builder.finish()
@@ -308,6 +592,10 @@ impl<'a> SKI<'a> {
         let EO_OBSERVATIONS = self.EO_OBSERVATIONS().map(|x| {
             x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
         });
+        let BANDS = self.BANDS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let IS_SIMULATED = self.IS_SIMULATED();
         SKIT {
             ID,
             ON_ORBIT,
@@ -350,6 +638,8 @@ impl<'a> SKI<'a> {
             TAGS,
             DESCRIPTION,
             EO_OBSERVATIONS,
+            BANDS,
+            IS_SIMULATED,
         }
     }
 
@@ -721,6 +1011,25 @@ impl<'a> SKI<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(SKI::VT_EO_OBSERVATIONS, None)}
     }
+
+    /// The picture itself, one entry for each spectral band. Its camera frame: SEN_QUAT turns camera axes into the frame of
+    /// SENX, SENY and SENZ; the camera looks along its +Z axis, +X points to the right of the frame and +Y down.
+    #[inline]
+    pub fn BANDS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SKIBand<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SKIBand>>>>(SKI::VT_BANDS, None)}
+    }
+
+    /// True when the picture was computed and no sensor took it
+    #[inline]
+    pub fn IS_SIMULATED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(SKI::VT_IS_SIMULATED, Some(false)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SKI<'_> {
@@ -770,6 +1079,8 @@ impl ::flatbuffers::Verifiable for SKI<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("TAGS", Self::VT_TAGS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DESCRIPTION", Self::VT_DESCRIPTION, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("EO_OBSERVATIONS", Self::VT_EO_OBSERVATIONS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<SKIBand>>>>("BANDS", Self::VT_BANDS, false)?
+            .visit_field::<bool>("IS_SIMULATED", Self::VT_IS_SIMULATED, false)?
             .finish();
         Ok(())
     }
@@ -817,6 +1128,8 @@ pub struct SKIArgs<'a> {
     pub TAGS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
     pub DESCRIPTION: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub EO_OBSERVATIONS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub BANDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SKIBand<'a>>>>>,
+    pub IS_SIMULATED: bool,
 }
 
 impl<'a> Default for SKIArgs<'a> {
@@ -864,6 +1177,8 @@ impl<'a> Default for SKIArgs<'a> {
             TAGS: None,
             DESCRIPTION: None,
             EO_OBSERVATIONS: None,
+            BANDS: None,
+            IS_SIMULATED: false,
         }
     }
 }
@@ -1080,6 +1395,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SKIBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_BANDS(&mut self, BANDS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<SKIBand<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SKI::VT_BANDS, BANDS);
+    }
+
+    #[inline]
+    pub fn add_IS_SIMULATED(&mut self, IS_SIMULATED: bool) {
+        self.fbb_.push_slot::<bool>(SKI::VT_IS_SIMULATED, IS_SIMULATED, false);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SKIBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SKIBuilder {
@@ -1139,6 +1464,8 @@ impl ::core::fmt::Debug for SKI<'_> {
         ds.field("TAGS", &self.TAGS());
         ds.field("DESCRIPTION", &self.DESCRIPTION());
         ds.field("EO_OBSERVATIONS", &self.EO_OBSERVATIONS());
+        ds.field("BANDS", &self.BANDS());
+        ds.field("IS_SIMULATED", &self.IS_SIMULATED());
         ds.finish()
     }
 }
@@ -1187,6 +1514,8 @@ pub struct SKIT {
     pub TAGS: Option<alloc::vec::Vec<alloc::string::String>>,
     pub DESCRIPTION: Option<alloc::string::String>,
     pub EO_OBSERVATIONS: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub BANDS: Option<alloc::vec::Vec<SKIBandT>>,
+    pub IS_SIMULATED: bool,
 }
 
 impl Default for SKIT {
@@ -1233,6 +1562,8 @@ impl Default for SKIT {
             TAGS: None,
             DESCRIPTION: None,
             EO_OBSERVATIONS: None,
+            BANDS: None,
+            IS_SIMULATED: false,
         }
     }
 }
@@ -1321,6 +1652,10 @@ impl SKIT {
         let EO_OBSERVATIONS = self.EO_OBSERVATIONS.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
         });
+        let BANDS = self.BANDS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let IS_SIMULATED = self.IS_SIMULATED;
         SKI::create(_fbb, &SKIArgs{
             ID,
             ON_ORBIT,
@@ -1363,6 +1698,8 @@ impl SKIT {
             TAGS,
             DESCRIPTION,
             EO_OBSERVATIONS,
+            BANDS,
+            IS_SIMULATED,
         })
     }
 }

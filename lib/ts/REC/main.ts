@@ -2156,6 +2156,7 @@ export * from './sitReferenceRole.js';
 export * from './SITStatusEvidence.js';
 export * from './sizeShapeProfile.js';
 export * from './SKI.js';
+export * from './SKIBand.js';
 export * from './SKQ.js';
 export * from './SKQDetection.js';
 export * from './SKQPointing.js';

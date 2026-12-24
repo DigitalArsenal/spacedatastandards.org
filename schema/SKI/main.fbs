@@ -1,5 +1,5 @@
-// Hash: 5771e0b46222977e934a32c1ee6b534bc5a23b2cd772886f9741196907649920
-// Version: 0.0.4
+// Hash: 1e693a4fdecb5f48b9ed5e5ac6a2da05db808ca3ab5a66623ebb79db5b8fbce1
+// Version: 0.0.5
 // -----------------------------------END_HEADER
 enum imageCategory : byte {
   VISIBLE,
@@ -8,6 +8,22 @@ enum imageCategory : byte {
   HYPERSPECTRAL,
   UV,
   BROADBAND
+}
+
+/// Pixel values of one spectral band of a picture
+table SKIBand {
+  /// Center wavelength (micrometers)
+  WAVELENGTH_UM:double;
+  /// Full width of the band (micrometers), 0 when not stated
+  BANDWIDTH_UM:double;
+  /// What a value times SCALE_FACTOR is, such as Radiance at the sensor
+  QUANTITY:string;
+  /// Units of a value times SCALE_FACTOR, such as W m-2 sr-1 um-1
+  UNITS:string;
+  /// Multiplies every value
+  SCALE_FACTOR:double = 1.0;
+  /// FRAME_WIDTH_PIXELS x FRAME_HEIGHT_PIXELS values, row by row from the top of the frame, each row from the left
+  VALUES:[uint16];
 }
 
 /// Sky Imagery
@@ -94,6 +110,11 @@ table SKI {
   DESCRIPTION:string;
   /// Associated EO observation references
   EO_OBSERVATIONS:[string];
+  /// The picture itself, one entry for each spectral band. Its camera frame: SEN_QUAT turns camera axes into the frame of
+  /// SENX, SENY and SENZ; the camera looks along its +Z axis, +X points to the right of the frame and +Y down.
+  BANDS:[SKIBand];
+  /// True when the picture was computed and no sensor took it
+  IS_SIMULATED:bool = false;
 }
 
 root_type SKI;

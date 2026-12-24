@@ -70188,6 +70188,37 @@
       },
       "additionalProperties" : false
     },
+    "SKIBand" : {
+      "type" : "object",
+      "description" : "Pixel values of one spectral band of a picture",
+      "properties" : {
+        "WAVELENGTH_UM" : {
+                "type" : "number",
+                "description" : "Center wavelength (micrometers)"
+              },
+        "BANDWIDTH_UM" : {
+                "type" : "number",
+                "description" : "Full width of the band (micrometers), 0 when not stated"
+              },
+        "QUANTITY" : {
+                "type" : "string",
+                "description" : "What a value times SCALE_FACTOR is, such as Radiance at the sensor"
+              },
+        "UNITS" : {
+                "type" : "string",
+                "description" : "Units of a value times SCALE_FACTOR, such as W m-2 sr-1 um-1"
+              },
+        "SCALE_FACTOR" : {
+                "type" : "number",
+                "description" : "Multiplies every value"
+              },
+        "VALUES" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" : 65535},
+                "description" : "FRAME_WIDTH_PIXELS x FRAME_HEIGHT_PIXELS values, row by row from the top of the frame, each row from the left"
+              }
+      },
+      "additionalProperties" : false
+    },
     "SKI" : {
       "type" : "object",
       "description" : "Sky Imagery",
@@ -70355,6 +70386,14 @@
         "EO_OBSERVATIONS" : {
                 "type" : "array", "items" : {"type" : "string"},
                 "description" : "Associated EO observation references"
+              },
+        "BANDS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/SKIBand"},
+                "description" : "The picture itself, one entry for each spectral band. Its camera frame: SEN_QUAT turns camera axes into the frame of\nSENX, SENY and SENZ; the camera looks along its +Z axis, +X points to the right of the frame and +Y down."
+              },
+        "IS_SIMULATED" : {
+                "type" : "boolean",
+                "description" : "True when the picture was computed and no sensor took it"
               }
       },
       "additionalProperties" : false

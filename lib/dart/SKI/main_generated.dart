@@ -48,6 +48,141 @@ class _imageCategoryReader extends fb.Reader<imageCategory> {
       imageCategory.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  Pixel values of one spectral band of a picture
+class SKIBand {
+  SKIBand._(this._bc, this._bcOffset);
+  factory SKIBand(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<SKIBand> reader = _SKIBandReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Center wavelength (micrometers)
+  double get WAVELENGTH_UM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 4, 0.0);
+  double get wavelengthUm => WAVELENGTH_UM;
+  ///  Full width of the band (micrometers), 0 when not stated
+  double get BANDWIDTH_UM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, 0.0);
+  double get bandwidthUm => BANDWIDTH_UM;
+  ///  What a value times SCALE_FACTOR is, such as Radiance at the sensor
+  String? get QUANTITY => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  ///  Units of a value times SCALE_FACTOR, such as W m-2 sr-1 um-1
+  String? get UNITS => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
+  ///  Multiplies every value
+  double get SCALE_FACTOR => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, 1.0);
+  double get scaleFactor => SCALE_FACTOR;
+  ///  FRAME_WIDTH_PIXELS x FRAME_HEIGHT_PIXELS values, row by row from the top of the frame, each row from the left
+  List<int>? get VALUES => const fb.ListReader<int>(fb.Uint16Reader()).vTableGetNullable(_bc, _bcOffset, 14);
+
+  @override
+  String toString() {
+    return 'SKIBand{wavelengthUm: ${wavelengthUm}, bandwidthUm: ${bandwidthUm}, QUANTITY: ${QUANTITY}, UNITS: ${UNITS}, scaleFactor: ${scaleFactor}, VALUES: ${VALUES}}';
+  }
+}
+
+class _SKIBandReader extends fb.TableReader<SKIBand> {
+  const _SKIBandReader();
+
+  @override
+  SKIBand createObject(fb.BufferContext bc, int offset) =>
+    SKIBand._(bc, offset);
+}
+
+class SKIBandBuilder {
+  SKIBandBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(6);
+  }
+
+  int addWavelengthUm(double? WAVELENGTH_UM) {
+    fbBuilder.addFloat64(0, WAVELENGTH_UM);
+    return fbBuilder.offset;
+  }
+  int addBandwidthUm(double? BANDWIDTH_UM) {
+    fbBuilder.addFloat64(1, BANDWIDTH_UM);
+    return fbBuilder.offset;
+  }
+  int addQuantityOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addUnitsOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addScaleFactor(double? SCALE_FACTOR) {
+    fbBuilder.addFloat64(4, SCALE_FACTOR);
+    return fbBuilder.offset;
+  }
+  int addValuesOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class SKIBandObjectBuilder extends fb.ObjectBuilder {
+  final double? _WAVELENGTH_UM;
+  final double? _BANDWIDTH_UM;
+  final String? _QUANTITY;
+  final String? _UNITS;
+  final double? _SCALE_FACTOR;
+  final List<int>? _VALUES;
+
+  SKIBandObjectBuilder({
+    double? WAVELENGTH_UM,
+    double? wavelengthUm,
+    double? BANDWIDTH_UM,
+    double? bandwidthUm,
+    String? QUANTITY,
+    String? UNITS,
+    double? SCALE_FACTOR,
+    double? scaleFactor,
+    List<int>? VALUES,
+  })
+      : _WAVELENGTH_UM = wavelengthUm ?? WAVELENGTH_UM,
+        _BANDWIDTH_UM = bandwidthUm ?? BANDWIDTH_UM,
+        _QUANTITY = QUANTITY,
+        _UNITS = UNITS,
+        _SCALE_FACTOR = scaleFactor ?? SCALE_FACTOR,
+        _VALUES = VALUES;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? QUANTITYOffset = _QUANTITY == null ? null
+        : fbBuilder.writeString(_QUANTITY!);
+    final int? UNITSOffset = _UNITS == null ? null
+        : fbBuilder.writeString(_UNITS!);
+    final int? VALUESOffset = _VALUES == null ? null
+        : fbBuilder.writeListUint16(_VALUES!);
+    fbBuilder.startTable(6);
+    fbBuilder.addFloat64(0, _WAVELENGTH_UM);
+    fbBuilder.addFloat64(1, _BANDWIDTH_UM);
+    fbBuilder.addOffset(2, QUANTITYOffset);
+    fbBuilder.addOffset(3, UNITSOffset);
+    fbBuilder.addFloat64(4, _SCALE_FACTOR);
+    fbBuilder.addOffset(5, VALUESOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Sky Imagery
 class SKI {
   SKI._(this._bc, this._bcOffset);
@@ -173,10 +308,16 @@ class SKI {
   ///  Associated EO observation references
   List<String>? get EO_OBSERVATIONS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 84);
   List<String>? get eoObservations => EO_OBSERVATIONS;
+  ///  The picture itself, one entry for each spectral band. Its camera frame: SEN_QUAT turns camera axes into the frame of
+  ///  SENX, SENY and SENZ; the camera looks along its +Z axis, +X points to the right of the frame and +Y down.
+  List<SKIBand>? get BANDS => const fb.ListReader<SKIBand>(SKIBand.reader).vTableGetNullable(_bc, _bcOffset, 86);
+  ///  True when the picture was computed and no sensor took it
+  bool get IS_SIMULATED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 88, false);
+  bool get isSimulated => IS_SIMULATED;
 
   @override
   String toString() {
-    return 'SKI{ID: ${ID}, onOrbit: ${onOrbit}, origObjectId: ${origObjectId}, satNo: ${satNo}, idSensor: ${idSensor}, origSensorId: ${origSensorId}, SENLAT: ${SENLAT}, SENLON: ${SENLON}, SENALT: ${SENALT}, SENX: ${SENX}, SENY: ${SENY}, SENZ: ${SENZ}, senQuat: ${senQuat}, senQuatDot: ${senQuatDot}, imageType: ${imageType}, expStartTime: ${expStartTime}, expEndTime: ${expEndTime}, imageSourceInfo: ${imageSourceInfo}, topLeftStartAz: ${topLeftStartAz}, topLeftStartEl: ${topLeftStartEl}, topLeftStopAz: ${topLeftStopAz}, topLeftStopEl: ${topLeftStopEl}, imageSetId: ${imageSetId}, imageSetLength: ${imageSetLength}, sequenceId: ${sequenceId}, frameFovwidth: ${frameFovwidth}, frameFovheight: ${frameFovheight}, pixelFovwidth: ${pixelFovwidth}, pixelFovheight: ${pixelFovheight}, frameWidthPixels: ${frameWidthPixels}, frameHeightPixels: ${frameHeightPixels}, pixelBitDepth: ${pixelBitDepth}, annotationKey: ${annotationKey}, calibrationKey: ${calibrationKey}, FILENAME: ${FILENAME}, FILESIZE: ${FILESIZE}, checksumValue: ${checksumValue}, transactionId: ${transactionId}, TAGS: ${TAGS}, DESCRIPTION: ${DESCRIPTION}, eoObservations: ${eoObservations}}';
+    return 'SKI{ID: ${ID}, onOrbit: ${onOrbit}, origObjectId: ${origObjectId}, satNo: ${satNo}, idSensor: ${idSensor}, origSensorId: ${origSensorId}, SENLAT: ${SENLAT}, SENLON: ${SENLON}, SENALT: ${SENALT}, SENX: ${SENX}, SENY: ${SENY}, SENZ: ${SENZ}, senQuat: ${senQuat}, senQuatDot: ${senQuatDot}, imageType: ${imageType}, expStartTime: ${expStartTime}, expEndTime: ${expEndTime}, imageSourceInfo: ${imageSourceInfo}, topLeftStartAz: ${topLeftStartAz}, topLeftStartEl: ${topLeftStartEl}, topLeftStopAz: ${topLeftStopAz}, topLeftStopEl: ${topLeftStopEl}, imageSetId: ${imageSetId}, imageSetLength: ${imageSetLength}, sequenceId: ${sequenceId}, frameFovwidth: ${frameFovwidth}, frameFovheight: ${frameFovheight}, pixelFovwidth: ${pixelFovwidth}, pixelFovheight: ${pixelFovheight}, frameWidthPixels: ${frameWidthPixels}, frameHeightPixels: ${frameHeightPixels}, pixelBitDepth: ${pixelBitDepth}, annotationKey: ${annotationKey}, calibrationKey: ${calibrationKey}, FILENAME: ${FILENAME}, FILESIZE: ${FILESIZE}, checksumValue: ${checksumValue}, transactionId: ${transactionId}, TAGS: ${TAGS}, DESCRIPTION: ${DESCRIPTION}, eoObservations: ${eoObservations}, BANDS: ${BANDS}, isSimulated: ${isSimulated}}';
   }
 }
 
@@ -194,7 +335,7 @@ class SKIBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(41);
+    fbBuilder.startTable(43);
   }
 
   int addIdOffset(int? offset) {
@@ -361,6 +502,14 @@ class SKIBuilder {
     fbBuilder.addOffset(40, offset);
     return fbBuilder.offset;
   }
+  int addBandsOffset(int? offset) {
+    fbBuilder.addOffset(41, offset);
+    return fbBuilder.offset;
+  }
+  int addIsSimulated(bool? IS_SIMULATED) {
+    fbBuilder.addBool(42, IS_SIMULATED);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -409,6 +558,8 @@ class SKIObjectBuilder extends fb.ObjectBuilder {
   final List<String>? _TAGS;
   final String? _DESCRIPTION;
   final List<String>? _EO_OBSERVATIONS;
+  final List<SKIBandObjectBuilder>? _BANDS;
+  final bool? _IS_SIMULATED;
 
   SKIObjectBuilder({
     String? ID,
@@ -482,6 +633,9 @@ class SKIObjectBuilder extends fb.ObjectBuilder {
     String? DESCRIPTION,
     List<String>? EO_OBSERVATIONS,
     List<String>? eoObservations,
+    List<SKIBandObjectBuilder>? BANDS,
+    bool? IS_SIMULATED,
+    bool? isSimulated,
   })
       : _ID = ID,
         _ON_ORBIT = onOrbit ?? ON_ORBIT,
@@ -523,7 +677,9 @@ class SKIObjectBuilder extends fb.ObjectBuilder {
         _TRANSACTION_ID = transactionId ?? TRANSACTION_ID,
         _TAGS = TAGS,
         _DESCRIPTION = DESCRIPTION,
-        _EO_OBSERVATIONS = eoObservations ?? EO_OBSERVATIONS;
+        _EO_OBSERVATIONS = eoObservations ?? EO_OBSERVATIONS,
+        _BANDS = BANDS,
+        _IS_SIMULATED = isSimulated ?? IS_SIMULATED;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -566,7 +722,9 @@ class SKIObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_DESCRIPTION!);
     final int? EO_OBSERVATIONSOffset = _EO_OBSERVATIONS == null ? null
         : fbBuilder.writeList(_EO_OBSERVATIONS!.map(fbBuilder.writeString).toList());
-    fbBuilder.startTable(41);
+    final int? BANDSOffset = _BANDS == null ? null
+        : fbBuilder.writeList(_BANDS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(43);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, ON_ORBITOffset);
     fbBuilder.addOffset(2, ORIG_OBJECT_IDOffset);
@@ -608,6 +766,8 @@ class SKIObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(38, TAGSOffset);
     fbBuilder.addOffset(39, DESCRIPTIONOffset);
     fbBuilder.addOffset(40, EO_OBSERVATIONSOffset);
+    fbBuilder.addOffset(41, BANDSOffset);
+    fbBuilder.addBool(42, _IS_SIMULATED);
     return fbBuilder.endTable();
   }
 

@@ -446,22 +446,53 @@ class SKI extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// The picture itself, one entry for each spectral band. Its camera frame: SEN_QUAT turns camera axes into the frame of
+    /// SENX, SENY and SENZ; the camera looks along its +Z axis, +X points to the right of the frame and +Y down.
+    /**
+     * @returnVectorOffset
+     */
+    public function getBANDS($j)
+    {
+        $o = $this->__offset(86);
+        $obj = new SKIBand();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getBANDSLength()
+    {
+        $o = $this->__offset(86);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// True when the picture was computed and no sensor took it
+    /**
+     * @return bool
+     */
+    public function getIS_SIMULATED()
+    {
+        $o = $this->__offset(88);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSKI(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(41);
+        $builder->StartObject(43);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SKI
      */
-    public static function createSKI(FlatBufferBuilder $builder, $ID, $ON_ORBIT, $ORIG_OBJECT_ID, $SAT_NO, $ID_SENSOR, $ORIG_SENSOR_ID, $SENLAT, $SENLON, $SENALT, $SENX, $SENY, $SENZ, $SEN_QUAT, $SEN_QUAT_DOT, $IMAGE_TYPE, $EXP_START_TIME, $EXP_END_TIME, $IMAGE_SOURCE_INFO, $TOP_LEFT_START_AZ, $TOP_LEFT_START_EL, $TOP_LEFT_STOP_AZ, $TOP_LEFT_STOP_EL, $IMAGE_SET_ID, $IMAGE_SET_LENGTH, $SEQUENCE_ID, $FRAME_FOVWIDTH, $FRAME_FOVHEIGHT, $PIXEL_FOVWIDTH, $PIXEL_FOVHEIGHT, $FRAME_WIDTH_PIXELS, $FRAME_HEIGHT_PIXELS, $PIXEL_BIT_DEPTH, $ANNOTATION_KEY, $CALIBRATION_KEY, $FILENAME, $FILESIZE, $CHECKSUM_VALUE, $TRANSACTION_ID, $TAGS, $DESCRIPTION, $EO_OBSERVATIONS)
+    public static function createSKI(FlatBufferBuilder $builder, $ID, $ON_ORBIT, $ORIG_OBJECT_ID, $SAT_NO, $ID_SENSOR, $ORIG_SENSOR_ID, $SENLAT, $SENLON, $SENALT, $SENX, $SENY, $SENZ, $SEN_QUAT, $SEN_QUAT_DOT, $IMAGE_TYPE, $EXP_START_TIME, $EXP_END_TIME, $IMAGE_SOURCE_INFO, $TOP_LEFT_START_AZ, $TOP_LEFT_START_EL, $TOP_LEFT_STOP_AZ, $TOP_LEFT_STOP_EL, $IMAGE_SET_ID, $IMAGE_SET_LENGTH, $SEQUENCE_ID, $FRAME_FOVWIDTH, $FRAME_FOVHEIGHT, $PIXEL_FOVWIDTH, $PIXEL_FOVHEIGHT, $FRAME_WIDTH_PIXELS, $FRAME_HEIGHT_PIXELS, $PIXEL_BIT_DEPTH, $ANNOTATION_KEY, $CALIBRATION_KEY, $FILENAME, $FILESIZE, $CHECKSUM_VALUE, $TRANSACTION_ID, $TAGS, $DESCRIPTION, $EO_OBSERVATIONS, $BANDS, $IS_SIMULATED)
     {
-        $builder->startObject(41);
+        $builder->startObject(43);
         self::addID($builder, $ID);
         self::addON_ORBIT($builder, $ON_ORBIT);
         self::addORIG_OBJECT_ID($builder, $ORIG_OBJECT_ID);
@@ -503,6 +534,8 @@ class SKI extends Table
         self::addTAGS($builder, $TAGS);
         self::addDESCRIPTION($builder, $DESCRIPTION);
         self::addEO_OBSERVATIONS($builder, $EO_OBSERVATIONS);
+        self::addBANDS($builder, $BANDS);
+        self::addIS_SIMULATED($builder, $IS_SIMULATED);
         $o = $builder->endObject();
         return $o;
     }
@@ -1011,6 +1044,50 @@ class SKI extends Table
     public static function startEO_OBSERVATIONSVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addBANDS(FlatBufferBuilder $builder, $BANDS)
+    {
+        $builder->addOffsetX(41, $BANDS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createBANDSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startBANDSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addIS_SIMULATED(FlatBufferBuilder $builder, $IS_SIMULATED)
+    {
+        $builder->addBoolX(42, $IS_SIMULATED, false);
     }
 
     /**
