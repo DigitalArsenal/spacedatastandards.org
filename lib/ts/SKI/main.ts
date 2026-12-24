@@ -4,3 +4,4 @@
 
 export * from './imageCategory.js';
 export * from './SKI.js';
+export * from './SKIBand.js';

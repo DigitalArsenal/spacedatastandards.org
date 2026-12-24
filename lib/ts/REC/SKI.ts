@@ -4,6 +4,7 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { SKIBand, SKIBandT } from './SKIBand.js';
 import { imageCategory } from './imageCategory.js';
 
 
@@ -424,8 +425,30 @@ eoObservationsLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * The picture itself, one entry for each spectral band. Its camera frame: SEN_QUAT turns camera axes into the frame of
+ * SENX, SENY and SENZ; the camera looks along its +Z axis, +X points to the right of the frame and +Y down.
+ */
+BANDS(index: number, obj?:SKIBand):SKIBand|null {
+  const offset = this.bb!.__offset(this.bb_pos, 86);
+  return offset ? (obj || new SKIBand()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+bandsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 86);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * True when the picture was computed and no sensor took it
+ */
+IS_SIMULATED():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 88);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
 static startSKI(builder:flatbuffers.Builder) {
-  builder.startObject(41);
+  builder.startObject(43);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -650,6 +673,26 @@ static startEoObservationsVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addBands(builder:flatbuffers.Builder, BANDSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(41, BANDSOffset, 0);
+}
+
+static createBandsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startBandsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addIsSimulated(builder:flatbuffers.Builder, IS_SIMULATED:boolean) {
+  builder.addFieldInt8(42, +IS_SIMULATED, +false);
+}
+
 static endSKI(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -663,7 +706,7 @@ static finishSizePrefixedSKIBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$SKI', true);
 }
 
-static createSKI(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, ON_ORBITOffset:flatbuffers.Offset, ORIG_OBJECT_IDOffset:flatbuffers.Offset, SAT_NO:number, ID_SENSOROffset:flatbuffers.Offset, ORIG_SENSOR_IDOffset:flatbuffers.Offset, SENLAT:number, SENLON:number, SENALT:number, SENX:number, SENY:number, SENZ:number, SEN_QUATOffset:flatbuffers.Offset, SEN_QUAT_DOTOffset:flatbuffers.Offset, IMAGE_TYPE:imageCategory, EXP_START_TIMEOffset:flatbuffers.Offset, EXP_END_TIMEOffset:flatbuffers.Offset, IMAGE_SOURCE_INFOOffset:flatbuffers.Offset, TOP_LEFT_START_AZ:number, TOP_LEFT_START_EL:number, TOP_LEFT_STOP_AZ:number, TOP_LEFT_STOP_EL:number, IMAGE_SET_IDOffset:flatbuffers.Offset, IMAGE_SET_LENGTH:number, SEQUENCE_ID:number, FRAME_FOVWIDTH:number, FRAME_FOVHEIGHT:number, PIXEL_FOVWIDTH:number, PIXEL_FOVHEIGHT:number, FRAME_WIDTH_PIXELS:number, FRAME_HEIGHT_PIXELS:number, PIXEL_BIT_DEPTH:number, ANNOTATION_KEYOffset:flatbuffers.Offset, CALIBRATION_KEYOffset:flatbuffers.Offset, FILENAMEOffset:flatbuffers.Offset, FILESIZE:bigint, CHECKSUM_VALUEOffset:flatbuffers.Offset, TRANSACTION_IDOffset:flatbuffers.Offset, TAGSOffset:flatbuffers.Offset, DESCRIPTIONOffset:flatbuffers.Offset, EO_OBSERVATIONSOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createSKI(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, ON_ORBITOffset:flatbuffers.Offset, ORIG_OBJECT_IDOffset:flatbuffers.Offset, SAT_NO:number, ID_SENSOROffset:flatbuffers.Offset, ORIG_SENSOR_IDOffset:flatbuffers.Offset, SENLAT:number, SENLON:number, SENALT:number, SENX:number, SENY:number, SENZ:number, SEN_QUATOffset:flatbuffers.Offset, SEN_QUAT_DOTOffset:flatbuffers.Offset, IMAGE_TYPE:imageCategory, EXP_START_TIMEOffset:flatbuffers.Offset, EXP_END_TIMEOffset:flatbuffers.Offset, IMAGE_SOURCE_INFOOffset:flatbuffers.Offset, TOP_LEFT_START_AZ:number, TOP_LEFT_START_EL:number, TOP_LEFT_STOP_AZ:number, TOP_LEFT_STOP_EL:number, IMAGE_SET_IDOffset:flatbuffers.Offset, IMAGE_SET_LENGTH:number, SEQUENCE_ID:number, FRAME_FOVWIDTH:number, FRAME_FOVHEIGHT:number, PIXEL_FOVWIDTH:number, PIXEL_FOVHEIGHT:number, FRAME_WIDTH_PIXELS:number, FRAME_HEIGHT_PIXELS:number, PIXEL_BIT_DEPTH:number, ANNOTATION_KEYOffset:flatbuffers.Offset, CALIBRATION_KEYOffset:flatbuffers.Offset, FILENAMEOffset:flatbuffers.Offset, FILESIZE:bigint, CHECKSUM_VALUEOffset:flatbuffers.Offset, TRANSACTION_IDOffset:flatbuffers.Offset, TAGSOffset:flatbuffers.Offset, DESCRIPTIONOffset:flatbuffers.Offset, EO_OBSERVATIONSOffset:flatbuffers.Offset, BANDSOffset:flatbuffers.Offset, IS_SIMULATED:boolean):flatbuffers.Offset {
   SKI.startSKI(builder);
   SKI.addId(builder, IDOffset);
   SKI.addOnOrbit(builder, ON_ORBITOffset);
@@ -706,6 +749,8 @@ static createSKI(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, ON_OR
   SKI.addTags(builder, TAGSOffset);
   SKI.addDescription(builder, DESCRIPTIONOffset);
   SKI.addEoObservations(builder, EO_OBSERVATIONSOffset);
+  SKI.addBands(builder, BANDSOffset);
+  SKI.addIsSimulated(builder, IS_SIMULATED);
   return SKI.endSKI(builder);
 }
 
@@ -751,7 +796,9 @@ unpack(): SKIT {
     this.TRANSACTION_ID(),
     this.bb!.createScalarList<string>(this.TAGS.bind(this), this.tagsLength()),
     this.DESCRIPTION(),
-    this.bb!.createScalarList<string>(this.EO_OBSERVATIONS.bind(this), this.eoObservationsLength())
+    this.bb!.createScalarList<string>(this.EO_OBSERVATIONS.bind(this), this.eoObservationsLength()),
+    this.bb!.createObjList<SKIBand, SKIBandT>(this.BANDS.bind(this), this.bandsLength()),
+    this.IS_SIMULATED()
   );
 }
 
@@ -798,6 +845,8 @@ unpackTo(_o: SKIT): void {
   _o.TAGS = this.bb!.createScalarList<string>(this.TAGS.bind(this), this.tagsLength());
   _o.DESCRIPTION = this.DESCRIPTION();
   _o.EO_OBSERVATIONS = this.bb!.createScalarList<string>(this.EO_OBSERVATIONS.bind(this), this.eoObservationsLength());
+  _o.BANDS = this.bb!.createObjList<SKIBand, SKIBandT>(this.BANDS.bind(this), this.bandsLength());
+  _o.IS_SIMULATED = this.IS_SIMULATED();
 }
 }
 
@@ -843,7 +892,9 @@ constructor(
   public TRANSACTION_ID: string|Uint8Array|null = null,
   public TAGS: (string)[] = [],
   public DESCRIPTION: string|Uint8Array|null = null,
-  public EO_OBSERVATIONS: (string)[] = []
+  public EO_OBSERVATIONS: (string)[] = [],
+  public BANDS: (SKIBandT)[] = [],
+  public IS_SIMULATED: boolean = false
 ){}
 
 
@@ -867,6 +918,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const TAGS = SKI.createTagsVector(builder, builder.createObjectOffsetList(this.TAGS));
   const DESCRIPTION = (this.DESCRIPTION !== null ? builder.createString(this.DESCRIPTION!) : 0);
   const EO_OBSERVATIONS = SKI.createEoObservationsVector(builder, builder.createObjectOffsetList(this.EO_OBSERVATIONS));
+  const BANDS = SKI.createBandsVector(builder, builder.createObjectOffsetList(this.BANDS));
 
   return SKI.createSKI(builder,
     ID,
@@ -909,7 +961,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     TRANSACTION_ID,
     TAGS,
     DESCRIPTION,
-    EO_OBSERVATIONS
+    EO_OBSERVATIONS,
+    BANDS,
+    this.IS_SIMULATED
   );
 }
 }

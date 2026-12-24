@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.380.0+1798043364906",
+  version: "1.381.0+1798086908309",
   STANDARDS: {
     ABA: {
       IDL: `// Hash: 9d633afa99738792ffe6908aa6d8bce866f664c47c1e54e00cff64d65d4073aa
@@ -36447,7 +36447,7 @@ file_identifier "$SIT";`,
       ]
     },
     SKI: {
-      IDL: '// Hash: 5771e0b46222977e934a32c1ee6b534bc5a23b2cd772886f9741196907649920\n// Version: 0.0.4\n// -----------------------------------END_HEADER\nenum imageCategory : byte {\n  VISIBLE,\n  INFRARED,\n  MULTISPECTRAL,\n  HYPERSPECTRAL,\n  UV,\n  BROADBAND\n}\n\n/// Sky Imagery\ntable SKI {\n  /// Unique identifier\n  ID:string;\n  /// On-orbit reference\n  ON_ORBIT:string;\n  /// International designator\n  ORIG_OBJECT_ID:string;\n  /// Satellite catalog number\n  SAT_NO:uint32;\n  /// Sensor identifier\n  ID_SENSOR:string;\n  /// Original sensor identifier\n  ORIG_SENSOR_ID:string;\n  /// Sensor geodetic latitude (degrees)\n  SENLAT:double;\n  /// Sensor geodetic longitude (degrees)\n  SENLON:double;\n  /// Sensor altitude (km)\n  SENALT:double;\n  /// Sensor ECEF X position (km)\n  SENX:double;\n  /// Sensor ECEF Y position (km)\n  SENY:double;\n  /// Sensor ECEF Z position (km)\n  SENZ:double;\n  /// Sensor quaternion (scalar-last: q1, q2, q3, q0)\n  SEN_QUAT:[double];\n  /// Sensor quaternion rate\n  SEN_QUAT_DOT:[double];\n  /// Image type\n  IMAGE_TYPE:imageCategory;\n  /// Exposure start time (ISO 8601)\n  EXP_START_TIME:string;\n  /// Exposure end time (ISO 8601)\n  EXP_END_TIME:string;\n  /// Image source information\n  IMAGE_SOURCE_INFO:string;\n  /// Top-left corner start azimuth (degrees)\n  TOP_LEFT_START_AZ:double;\n  /// Top-left corner start elevation (degrees)\n  TOP_LEFT_START_EL:double;\n  /// Top-left corner stop azimuth (degrees)\n  TOP_LEFT_STOP_AZ:double;\n  /// Top-left corner stop elevation (degrees)\n  TOP_LEFT_STOP_EL:double;\n  /// Image set identifier\n  IMAGE_SET_ID:string;\n  /// Number of images in set\n  IMAGE_SET_LENGTH:uint16;\n  /// Sequence number within set\n  SEQUENCE_ID:uint16;\n  /// Frame field-of-view width (degrees)\n  FRAME_FOVWIDTH:double;\n  /// Frame field-of-view height (degrees)\n  FRAME_FOVHEIGHT:double;\n  /// Pixel field-of-view width (arcseconds)\n  PIXEL_FOVWIDTH:double;\n  /// Pixel field-of-view height (arcseconds)\n  PIXEL_FOVHEIGHT:double;\n  /// Frame width (pixels)\n  FRAME_WIDTH_PIXELS:uint16;\n  /// Frame height (pixels)\n  FRAME_HEIGHT_PIXELS:uint16;\n  /// Pixel bit depth\n  PIXEL_BIT_DEPTH:uint8;\n  /// Annotation key reference\n  ANNOTATION_KEY:string;\n  /// Calibration key reference\n  CALIBRATION_KEY:string;\n  /// Image filename\n  FILENAME:string;\n  /// File size (bytes)\n  FILESIZE:long;\n  /// File checksum value\n  CHECKSUM_VALUE:string;\n  /// Transaction identifier\n  TRANSACTION_ID:string;\n  /// Associated tags\n  TAGS:[string];\n  /// Description\n  DESCRIPTION:string;\n  /// Associated EO observation references\n  EO_OBSERVATIONS:[string];\n}\n\nroot_type SKI;\nfile_identifier "$SKI";',
+      IDL: '// Hash: 1e693a4fdecb5f48b9ed5e5ac6a2da05db808ca3ab5a66623ebb79db5b8fbce1\n// Version: 0.0.5\n// -----------------------------------END_HEADER\nenum imageCategory : byte {\n  VISIBLE,\n  INFRARED,\n  MULTISPECTRAL,\n  HYPERSPECTRAL,\n  UV,\n  BROADBAND\n}\n\n/// Pixel values of one spectral band of a picture\ntable SKIBand {\n  /// Center wavelength (micrometers)\n  WAVELENGTH_UM:double;\n  /// Full width of the band (micrometers), 0 when not stated\n  BANDWIDTH_UM:double;\n  /// What a value times SCALE_FACTOR is, such as Radiance at the sensor\n  QUANTITY:string;\n  /// Units of a value times SCALE_FACTOR, such as W m-2 sr-1 um-1\n  UNITS:string;\n  /// Multiplies every value\n  SCALE_FACTOR:double = 1.0;\n  /// FRAME_WIDTH_PIXELS x FRAME_HEIGHT_PIXELS values, row by row from the top of the frame, each row from the left\n  VALUES:[uint16];\n}\n\n/// Sky Imagery\ntable SKI {\n  /// Unique identifier\n  ID:string;\n  /// On-orbit reference\n  ON_ORBIT:string;\n  /// International designator\n  ORIG_OBJECT_ID:string;\n  /// Satellite catalog number\n  SAT_NO:uint32;\n  /// Sensor identifier\n  ID_SENSOR:string;\n  /// Original sensor identifier\n  ORIG_SENSOR_ID:string;\n  /// Sensor geodetic latitude (degrees)\n  SENLAT:double;\n  /// Sensor geodetic longitude (degrees)\n  SENLON:double;\n  /// Sensor altitude (km)\n  SENALT:double;\n  /// Sensor ECEF X position (km)\n  SENX:double;\n  /// Sensor ECEF Y position (km)\n  SENY:double;\n  /// Sensor ECEF Z position (km)\n  SENZ:double;\n  /// Sensor quaternion (scalar-last: q1, q2, q3, q0)\n  SEN_QUAT:[double];\n  /// Sensor quaternion rate\n  SEN_QUAT_DOT:[double];\n  /// Image type\n  IMAGE_TYPE:imageCategory;\n  /// Exposure start time (ISO 8601)\n  EXP_START_TIME:string;\n  /// Exposure end time (ISO 8601)\n  EXP_END_TIME:string;\n  /// Image source information\n  IMAGE_SOURCE_INFO:string;\n  /// Top-left corner start azimuth (degrees)\n  TOP_LEFT_START_AZ:double;\n  /// Top-left corner start elevation (degrees)\n  TOP_LEFT_START_EL:double;\n  /// Top-left corner stop azimuth (degrees)\n  TOP_LEFT_STOP_AZ:double;\n  /// Top-left corner stop elevation (degrees)\n  TOP_LEFT_STOP_EL:double;\n  /// Image set identifier\n  IMAGE_SET_ID:string;\n  /// Number of images in set\n  IMAGE_SET_LENGTH:uint16;\n  /// Sequence number within set\n  SEQUENCE_ID:uint16;\n  /// Frame field-of-view width (degrees)\n  FRAME_FOVWIDTH:double;\n  /// Frame field-of-view height (degrees)\n  FRAME_FOVHEIGHT:double;\n  /// Pixel field-of-view width (arcseconds)\n  PIXEL_FOVWIDTH:double;\n  /// Pixel field-of-view height (arcseconds)\n  PIXEL_FOVHEIGHT:double;\n  /// Frame width (pixels)\n  FRAME_WIDTH_PIXELS:uint16;\n  /// Frame height (pixels)\n  FRAME_HEIGHT_PIXELS:uint16;\n  /// Pixel bit depth\n  PIXEL_BIT_DEPTH:uint8;\n  /// Annotation key reference\n  ANNOTATION_KEY:string;\n  /// Calibration key reference\n  CALIBRATION_KEY:string;\n  /// Image filename\n  FILENAME:string;\n  /// File size (bytes)\n  FILESIZE:long;\n  /// File checksum value\n  CHECKSUM_VALUE:string;\n  /// Transaction identifier\n  TRANSACTION_ID:string;\n  /// Associated tags\n  TAGS:[string];\n  /// Description\n  DESCRIPTION:string;\n  /// Associated EO observation references\n  EO_OBSERVATIONS:[string];\n  /// The picture itself, one entry for each spectral band. Its camera frame: SEN_QUAT turns camera axes into the frame of\n  /// SENX, SENY and SENZ; the camera looks along its +Z axis, +X points to the right of the frame and +Y down.\n  BANDS:[SKIBand];\n  /// True when the picture was computed and no sensor took it\n  IS_SIMULATED:bool = false;\n}\n\nroot_type SKI;\nfile_identifier "$SKI";',
       files: [
         "./dist/SKI/SKI.cpp.tar.gz",
         "./dist/SKI/SKI.cs.tar.gz",
@@ -348753,6 +348753,42 @@ Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scena
           },
           additionalProperties: false
         },
+        SKIBand: {
+          type: "object",
+          description: "Pixel values of one spectral band of a picture",
+          properties: {
+            WAVELENGTH_UM: {
+              type: "number",
+              description: "Center wavelength (micrometers)"
+            },
+            BANDWIDTH_UM: {
+              type: "number",
+              description: "Full width of the band (micrometers), 0 when not stated"
+            },
+            QUANTITY: {
+              type: "string",
+              description: "What a value times SCALE_FACTOR is, such as Radiance at the sensor"
+            },
+            UNITS: {
+              type: "string",
+              description: "Units of a value times SCALE_FACTOR, such as W m-2 sr-1 um-1"
+            },
+            SCALE_FACTOR: {
+              type: "number",
+              description: "Multiplies every value"
+            },
+            VALUES: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 65535
+              },
+              description: "FRAME_WIDTH_PIXELS x FRAME_HEIGHT_PIXELS values, row by row from the top of the frame, each row from the left"
+            }
+          },
+          additionalProperties: false
+        },
         SKI: {
           type: "object",
           description: "Sky Imagery",
@@ -348946,6 +348982,17 @@ Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scena
                 type: "string"
               },
               description: "Associated EO observation references"
+            },
+            BANDS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/SKIBand"
+              },
+              description: "The picture itself, one entry for each spectral band. Its camera frame: SEN_QUAT turns camera axes into the frame of\nSENX, SENY and SENZ; the camera looks along its +Z axis, +X points to the right of the frame and +Y down."
+            },
+            IS_SIMULATED: {
+              type: "boolean",
+              description: "True when the picture was computed and no sensor took it"
             }
           },
           additionalProperties: false
@@ -413311,6 +413358,42 @@ free text.`
             "BROADBAND"
           ]
         },
+        SKIBand: {
+          type: "object",
+          description: "Pixel values of one spectral band of a picture",
+          properties: {
+            WAVELENGTH_UM: {
+              type: "number",
+              description: "Center wavelength (micrometers)"
+            },
+            BANDWIDTH_UM: {
+              type: "number",
+              description: "Full width of the band (micrometers), 0 when not stated"
+            },
+            QUANTITY: {
+              type: "string",
+              description: "What a value times SCALE_FACTOR is, such as Radiance at the sensor"
+            },
+            UNITS: {
+              type: "string",
+              description: "Units of a value times SCALE_FACTOR, such as W m-2 sr-1 um-1"
+            },
+            SCALE_FACTOR: {
+              type: "number",
+              description: "Multiplies every value"
+            },
+            VALUES: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 65535
+              },
+              description: "FRAME_WIDTH_PIXELS x FRAME_HEIGHT_PIXELS values, row by row from the top of the frame, each row from the left"
+            }
+          },
+          additionalProperties: false
+        },
         SKI: {
           type: "object",
           description: "Sky Imagery",
@@ -413504,6 +413587,17 @@ free text.`
                 type: "string"
               },
               description: "Associated EO observation references"
+            },
+            BANDS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/SKIBand"
+              },
+              description: "The picture itself, one entry for each spectral band. Its camera frame: SEN_QUAT turns camera axes into the frame of\nSENX, SENY and SENZ; the camera looks along its +Z axis, +X points to the right of the frame and +Y down."
+            },
+            IS_SIMULATED: {
+              type: "boolean",
+              description: "True when the picture was computed and no sensor took it"
             }
           },
           additionalProperties: false
@@ -1150369,6 +1150463,49 @@ Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scena
           },
           additionalProperties: false
         },
+        SKIBand: {
+          type: "object",
+          description: "Pixel values of one spectral band of a picture",
+          properties: {
+            WAVELENGTH_UM: {
+              type: "number",
+              description: "Center wavelength (micrometers)",
+              "x-flatbuffer-type": "double"
+            },
+            BANDWIDTH_UM: {
+              type: "number",
+              description: "Full width of the band (micrometers), 0 when not stated",
+              "x-flatbuffer-type": "double"
+            },
+            QUANTITY: {
+              type: "string",
+              description: "What a value times SCALE_FACTOR is, such as Radiance at the sensor",
+              "x-flatbuffer-type": "string"
+            },
+            UNITS: {
+              type: "string",
+              description: "Units of a value times SCALE_FACTOR, such as W m-2 sr-1 um-1",
+              "x-flatbuffer-type": "string"
+            },
+            SCALE_FACTOR: {
+              type: "number",
+              description: "Multiplies every value",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "1.0"
+            },
+            VALUES: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 65535
+              },
+              description: "FRAME_WIDTH_PIXELS x FRAME_HEIGHT_PIXELS values, row by row from the top of the frame, each row from the left",
+              "x-flatbuffer-type": "[uint16]"
+            }
+          },
+          additionalProperties: false
+        },
         SKI: {
           type: "object",
           description: "Sky Imagery",
@@ -1150624,6 +1150761,20 @@ Empty defaults to the verifier's active profile ("ml-dsa-65" in spaceaware-scena
               },
               description: "Associated EO observation references",
               "x-flatbuffer-type": "[string]"
+            },
+            BANDS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/SKIBand"
+              },
+              description: "The picture itself, one entry for each spectral band. Its camera frame: SEN_QUAT turns camera axes into the frame of\nSENX, SENY and SENZ; the camera looks along its +Z axis, +X points to the right of the frame and +Y down.",
+              "x-flatbuffer-type": "[SKIBand]"
+            },
+            IS_SIMULATED: {
+              type: "boolean",
+              description: "True when the picture was computed and no sensor took it",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
             }
           },
           additionalProperties: false
@@ -1288537,6 +1288688,49 @@ free text.`,
             }
           }
         },
+        SKIBand: {
+          type: "object",
+          description: "Pixel values of one spectral band of a picture",
+          properties: {
+            WAVELENGTH_UM: {
+              type: "number",
+              description: "Center wavelength (micrometers)",
+              "x-flatbuffer-type": "double"
+            },
+            BANDWIDTH_UM: {
+              type: "number",
+              description: "Full width of the band (micrometers), 0 when not stated",
+              "x-flatbuffer-type": "double"
+            },
+            QUANTITY: {
+              type: "string",
+              description: "What a value times SCALE_FACTOR is, such as Radiance at the sensor",
+              "x-flatbuffer-type": "string"
+            },
+            UNITS: {
+              type: "string",
+              description: "Units of a value times SCALE_FACTOR, such as W m-2 sr-1 um-1",
+              "x-flatbuffer-type": "string"
+            },
+            SCALE_FACTOR: {
+              type: "number",
+              description: "Multiplies every value",
+              "x-flatbuffer-type": "double",
+              "x-flatbuffer-default": "1.0"
+            },
+            VALUES: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 65535
+              },
+              description: "FRAME_WIDTH_PIXELS x FRAME_HEIGHT_PIXELS values, row by row from the top of the frame, each row from the left",
+              "x-flatbuffer-type": "[uint16]"
+            }
+          },
+          additionalProperties: false
+        },
         SKI: {
           type: "object",
           description: "Sky Imagery",
@@ -1288792,6 +1288986,20 @@ free text.`,
               },
               description: "Associated EO observation references",
               "x-flatbuffer-type": "[string]"
+            },
+            BANDS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/SKIBand"
+              },
+              description: "The picture itself, one entry for each spectral band. Its camera frame: SEN_QUAT turns camera axes into the frame of\nSENX, SENY and SENZ; the camera looks along its +Z axis, +X points to the right of the frame and +Y down.",
+              "x-flatbuffer-type": "[SKIBand]"
+            },
+            IS_SIMULATED: {
+              type: "boolean",
+              description: "True when the picture was computed and no sensor took it",
+              "x-flatbuffer-type": "bool",
+              "x-flatbuffer-default": "false"
             }
           },
           additionalProperties: false

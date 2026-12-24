@@ -207,6 +207,12 @@ public struct SKI : IFlatbufferObject
   /// Associated EO observation references
   public string EO_OBSERVATIONS(int j) { int o = __p.__offset(84); return o != 0 ? __p.__string(__p.__vector(o) + j * 4) : null; }
   public int EO_OBSERVATIONSLength { get { int o = __p.__offset(84); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// The picture itself, one entry for each spectral band. Its camera frame: SEN_QUAT turns camera axes into the frame of
+  /// SENX, SENY and SENZ; the camera looks along its +Z axis, +X points to the right of the frame and +Y down.
+  public SKIBand? BANDS(int j) { int o = __p.__offset(86); return o != 0 ? (SKIBand?)(new SKIBand()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int BANDSLength { get { int o = __p.__offset(86); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// True when the picture was computed and no sensor took it
+  public bool IS_SIMULATED { get { int o = __p.__offset(88); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
 
   public static Offset<SKI> CreateSKI(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -249,8 +255,10 @@ public struct SKI : IFlatbufferObject
       StringOffset TRANSACTION_IDOffset = default(StringOffset),
       VectorOffset TAGSOffset = default(VectorOffset),
       StringOffset DESCRIPTIONOffset = default(StringOffset),
-      VectorOffset EO_OBSERVATIONSOffset = default(VectorOffset)) {
-    builder.StartTable(41);
+      VectorOffset EO_OBSERVATIONSOffset = default(VectorOffset),
+      VectorOffset BANDSOffset = default(VectorOffset),
+      bool IS_SIMULATED = false) {
+    builder.StartTable(43);
     SKI.AddFILESIZE(builder, FILESIZE);
     SKI.AddPIXEL_FOVHEIGHT(builder, PIXEL_FOVHEIGHT);
     SKI.AddPIXEL_FOVWIDTH(builder, PIXEL_FOVWIDTH);
@@ -266,6 +274,7 @@ public struct SKI : IFlatbufferObject
     SKI.AddSENALT(builder, SENALT);
     SKI.AddSENLON(builder, SENLON);
     SKI.AddSENLAT(builder, SENLAT);
+    SKI.AddBANDS(builder, BANDSOffset);
     SKI.AddEO_OBSERVATIONS(builder, EO_OBSERVATIONSOffset);
     SKI.AddDESCRIPTION(builder, DESCRIPTIONOffset);
     SKI.AddTAGS(builder, TAGSOffset);
@@ -290,12 +299,13 @@ public struct SKI : IFlatbufferObject
     SKI.AddFRAME_WIDTH_PIXELS(builder, FRAME_WIDTH_PIXELS);
     SKI.AddSEQUENCE_ID(builder, SEQUENCE_ID);
     SKI.AddIMAGE_SET_LENGTH(builder, IMAGE_SET_LENGTH);
+    SKI.AddIS_SIMULATED(builder, IS_SIMULATED);
     SKI.AddPIXEL_BIT_DEPTH(builder, PIXEL_BIT_DEPTH);
     SKI.AddIMAGE_TYPE(builder, IMAGE_TYPE);
     return SKI.EndSKI(builder);
   }
 
-  public static void StartSKI(FlatBufferBuilder builder) { builder.StartTable(41); }
+  public static void StartSKI(FlatBufferBuilder builder) { builder.StartTable(43); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddON_ORBIT(FlatBufferBuilder builder, StringOffset ON_ORBITOffset) { builder.AddOffset(1, ON_ORBITOffset.Value, 0); }
   public static void AddORIG_OBJECT_ID(FlatBufferBuilder builder, StringOffset ORIG_OBJECT_IDOffset) { builder.AddOffset(2, ORIG_OBJECT_IDOffset.Value, 0); }
@@ -357,6 +367,13 @@ public struct SKI : IFlatbufferObject
   public static VectorOffset CreateEO_OBSERVATIONSVectorBlock(FlatBufferBuilder builder, ArraySegment<StringOffset> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateEO_OBSERVATIONSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<StringOffset>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartEO_OBSERVATIONSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddBANDS(FlatBufferBuilder builder, VectorOffset BANDSOffset) { builder.AddOffset(41, BANDSOffset.Value, 0); }
+  public static VectorOffset CreateBANDSVector(FlatBufferBuilder builder, Offset<SKIBand>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateBANDSVectorBlock(FlatBufferBuilder builder, Offset<SKIBand>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateBANDSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<SKIBand>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateBANDSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<SKIBand>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartBANDSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddIS_SIMULATED(FlatBufferBuilder builder, bool IS_SIMULATED) { builder.AddBool(42, IS_SIMULATED, false); }
   public static Offset<SKI> EndSKI(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<SKI>(o);
@@ -414,6 +431,9 @@ public struct SKI : IFlatbufferObject
     _o.DESCRIPTION = this.DESCRIPTION;
     _o.EO_OBSERVATIONS = new List<string>();
     for (var _j = 0; _j < this.EO_OBSERVATIONSLength; ++_j) {_o.EO_OBSERVATIONS.Add(this.EO_OBSERVATIONS(_j));}
+    _o.BANDS = new List<SKIBandT>();
+    for (var _j = 0; _j < this.BANDSLength; ++_j) {_o.BANDS.Add(this.BANDS(_j).HasValue ? this.BANDS(_j).Value.UnPack() : null);}
+    _o.IS_SIMULATED = this.IS_SIMULATED;
   }
   public static Offset<SKI> Pack(FlatBufferBuilder builder, SKIT _o) {
     if (_o == null) return default(Offset<SKI>);
@@ -453,6 +473,12 @@ public struct SKI : IFlatbufferObject
       var __EO_OBSERVATIONS = new StringOffset[_o.EO_OBSERVATIONS.Count];
       for (var _j = 0; _j < __EO_OBSERVATIONS.Length; ++_j) { __EO_OBSERVATIONS[_j] = builder.CreateString(_o.EO_OBSERVATIONS[_j]); }
       _EO_OBSERVATIONS = CreateEO_OBSERVATIONSVector(builder, __EO_OBSERVATIONS);
+    }
+    var _BANDS = default(VectorOffset);
+    if (_o.BANDS != null) {
+      var __BANDS = new Offset<SKIBand>[_o.BANDS.Count];
+      for (var _j = 0; _j < __BANDS.Length; ++_j) { __BANDS[_j] = SKIBand.Pack(builder, _o.BANDS[_j]); }
+      _BANDS = CreateBANDSVector(builder, __BANDS);
     }
     return CreateSKI(
       builder,
@@ -496,7 +522,9 @@ public struct SKI : IFlatbufferObject
       _TRANSACTION_ID,
       _TAGS,
       _DESCRIPTION,
-      _EO_OBSERVATIONS);
+      _EO_OBSERVATIONS,
+      _BANDS,
+      _o.IS_SIMULATED);
   }
 }
 
@@ -543,6 +571,8 @@ public class SKIT
   public List<string> TAGS { get; set; }
   public string DESCRIPTION { get; set; }
   public List<string> EO_OBSERVATIONS { get; set; }
+  public List<SKIBandT> BANDS { get; set; }
+  public bool IS_SIMULATED { get; set; }
 
   public SKIT() {
     this.ID = null;
@@ -586,6 +616,8 @@ public class SKIT
     this.TAGS = null;
     this.DESCRIPTION = null;
     this.EO_OBSERVATIONS = null;
+    this.BANDS = null;
+    this.IS_SIMULATED = false;
   }
   public static SKIT DeserializeFromBinary(byte[] fbBuffer) {
     return SKI.GetRootAsSKI(new ByteBuffer(fbBuffer)).UnPack();
@@ -644,6 +676,8 @@ static public class SKIVerify
       && verifier.VerifyVectorOfStrings(tablePos, 80 /*TAGS*/, false)
       && verifier.VerifyString(tablePos, 82 /*DESCRIPTION*/, false)
       && verifier.VerifyVectorOfStrings(tablePos, 84 /*EO_OBSERVATIONS*/, false)
+      && verifier.VerifyVectorOfTables(tablePos, 86 /*BANDS*/, SKIBandVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 88 /*IS_SIMULATED*/, 1 /*bool*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

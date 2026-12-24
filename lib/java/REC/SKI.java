@@ -238,6 +238,19 @@ public final class SKI extends com.google.flatbuffers.Table {
   public int EO_OBSERVATIONSLength() { int o = __offset(84); return o != 0 ? __vector_len(o) : 0; }
   public StringVector eoObservationsVector() { return eoObservationsVector(new StringVector()); }
   public StringVector eoObservationsVector(StringVector obj) { int o = __offset(84); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * The picture itself, one entry for each spectral band. Its camera frame: SEN_QUAT turns camera axes into the frame of
+   * SENX, SENY and SENZ; the camera looks along its +Z axis, +X points to the right of the frame and +Y down.
+   */
+  public SKIBand BANDS(int j) { return BANDS(new SKIBand(), j); }
+  public SKIBand BANDS(SKIBand obj, int j) { int o = __offset(86); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int BANDSLength() { int o = __offset(86); return o != 0 ? __vector_len(o) : 0; }
+  public SKIBand.Vector bandsVector() { return bandsVector(new SKIBand.Vector()); }
+  public SKIBand.Vector bandsVector(SKIBand.Vector obj) { int o = __offset(86); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * True when the picture was computed and no sensor took it
+   */
+  public boolean IS_SIMULATED() { int o = __offset(88); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createSKI(FlatBufferBuilder builder,
       int IDOffset,
@@ -280,8 +293,10 @@ public final class SKI extends com.google.flatbuffers.Table {
       int TRANSACTION_IDOffset,
       int TAGSOffset,
       int DESCRIPTIONOffset,
-      int EO_OBSERVATIONSOffset) {
-    builder.startTable(41);
+      int EO_OBSERVATIONSOffset,
+      int BANDSOffset,
+      boolean IS_SIMULATED) {
+    builder.startTable(43);
     SKI.addFilesize(builder, FILESIZE);
     SKI.addPixelFovheight(builder, PIXEL_FOVHEIGHT);
     SKI.addPixelFovwidth(builder, PIXEL_FOVWIDTH);
@@ -297,6 +312,7 @@ public final class SKI extends com.google.flatbuffers.Table {
     SKI.addSenalt(builder, SENALT);
     SKI.addSenlon(builder, SENLON);
     SKI.addSenlat(builder, SENLAT);
+    SKI.addBands(builder, BANDSOffset);
     SKI.addEoObservations(builder, EO_OBSERVATIONSOffset);
     SKI.addDescription(builder, DESCRIPTIONOffset);
     SKI.addTags(builder, TAGSOffset);
@@ -321,12 +337,13 @@ public final class SKI extends com.google.flatbuffers.Table {
     SKI.addFrameWidthPixels(builder, FRAME_WIDTH_PIXELS);
     SKI.addSequenceId(builder, SEQUENCE_ID);
     SKI.addImageSetLength(builder, IMAGE_SET_LENGTH);
+    SKI.addIsSimulated(builder, IS_SIMULATED);
     SKI.addPixelBitDepth(builder, PIXEL_BIT_DEPTH);
     SKI.addImageType(builder, IMAGE_TYPE);
     return SKI.endSKI(builder);
   }
 
-  public static void startSKI(FlatBufferBuilder builder) { builder.startTable(41); }
+  public static void startSKI(FlatBufferBuilder builder) { builder.startTable(43); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addOnOrbit(FlatBufferBuilder builder, int ON_ORBITOffset) { builder.addOffset(1, ON_ORBITOffset, 0); }
   public static void addOrigObjectId(FlatBufferBuilder builder, int ORIG_OBJECT_IDOffset) { builder.addOffset(2, ORIG_OBJECT_IDOffset, 0); }
@@ -376,6 +393,10 @@ public final class SKI extends com.google.flatbuffers.Table {
   public static void addEoObservations(FlatBufferBuilder builder, int EO_OBSERVATIONSOffset) { builder.addOffset(40, EO_OBSERVATIONSOffset, 0); }
   public static int createEoObservationsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startEoObservationsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addBands(FlatBufferBuilder builder, int BANDSOffset) { builder.addOffset(41, BANDSOffset, 0); }
+  public static int createBandsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startBandsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addIsSimulated(FlatBufferBuilder builder, boolean IS_SIMULATED) { builder.addBoolean(42, IS_SIMULATED, false); }
   public static int endSKI(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

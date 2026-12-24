@@ -13,6 +13,9 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
               FLATBUFFERS_VERSION_REVISION == 19,
              "Non-compatible flatbuffers version included");
 
+struct SKIBand;
+struct SKIBandBuilder;
+
 struct SKI;
 struct SKIBuilder;
 
@@ -56,6 +59,129 @@ inline const char *EnumNameimageCategory(imageCategory e) {
   if (::flatbuffers::IsOutRange(e, imageCategory_VISIBLE, imageCategory_BROADBAND)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesimageCategory()[index];
+}
+
+/// Pixel values of one spectral band of a picture
+struct SKIBand FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef SKIBandBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_WAVELENGTH_UM = 4,
+    VT_BANDWIDTH_UM = 6,
+    VT_QUANTITY = 8,
+    VT_UNITS = 10,
+    VT_SCALE_FACTOR = 12,
+    VT_VALUES = 14
+  };
+  /// Center wavelength (micrometers)
+  double WAVELENGTH_UM() const {
+    return GetField<double>(VT_WAVELENGTH_UM, 0.0);
+  }
+  /// Full width of the band (micrometers), 0 when not stated
+  double BANDWIDTH_UM() const {
+    return GetField<double>(VT_BANDWIDTH_UM, 0.0);
+  }
+  /// What a value times SCALE_FACTOR is, such as Radiance at the sensor
+  const ::flatbuffers::String *QUANTITY() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_QUANTITY);
+  }
+  /// Units of a value times SCALE_FACTOR, such as W m-2 sr-1 um-1
+  const ::flatbuffers::String *UNITS() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_UNITS);
+  }
+  /// Multiplies every value
+  double SCALE_FACTOR() const {
+    return GetField<double>(VT_SCALE_FACTOR, 1.0);
+  }
+  /// FRAME_WIDTH_PIXELS x FRAME_HEIGHT_PIXELS values, row by row from the top of the frame, each row from the left
+  const ::flatbuffers::Vector<uint16_t> *VALUES() const {
+    return GetPointer<const ::flatbuffers::Vector<uint16_t> *>(VT_VALUES);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<double>(verifier, VT_WAVELENGTH_UM, 8) &&
+           VerifyField<double>(verifier, VT_BANDWIDTH_UM, 8) &&
+           VerifyOffset(verifier, VT_QUANTITY) &&
+           verifier.VerifyString(QUANTITY()) &&
+           VerifyOffset(verifier, VT_UNITS) &&
+           verifier.VerifyString(UNITS()) &&
+           VerifyField<double>(verifier, VT_SCALE_FACTOR, 8) &&
+           VerifyOffset(verifier, VT_VALUES) &&
+           verifier.VerifyVector(VALUES()) &&
+           verifier.EndTable();
+  }
+};
+
+struct SKIBandBuilder {
+  typedef SKIBand Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_WAVELENGTH_UM(double WAVELENGTH_UM) {
+    fbb_.AddElement<double>(SKIBand::VT_WAVELENGTH_UM, WAVELENGTH_UM, 0.0);
+  }
+  void add_BANDWIDTH_UM(double BANDWIDTH_UM) {
+    fbb_.AddElement<double>(SKIBand::VT_BANDWIDTH_UM, BANDWIDTH_UM, 0.0);
+  }
+  void add_QUANTITY(::flatbuffers::Offset<::flatbuffers::String> QUANTITY) {
+    fbb_.AddOffset(SKIBand::VT_QUANTITY, QUANTITY);
+  }
+  void add_UNITS(::flatbuffers::Offset<::flatbuffers::String> UNITS) {
+    fbb_.AddOffset(SKIBand::VT_UNITS, UNITS);
+  }
+  void add_SCALE_FACTOR(double SCALE_FACTOR) {
+    fbb_.AddElement<double>(SKIBand::VT_SCALE_FACTOR, SCALE_FACTOR, 1.0);
+  }
+  void add_VALUES(::flatbuffers::Offset<::flatbuffers::Vector<uint16_t>> VALUES) {
+    fbb_.AddOffset(SKIBand::VT_VALUES, VALUES);
+  }
+  explicit SKIBandBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<SKIBand> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<SKIBand>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<SKIBand> CreateSKIBand(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double WAVELENGTH_UM = 0.0,
+    double BANDWIDTH_UM = 0.0,
+    ::flatbuffers::Offset<::flatbuffers::String> QUANTITY = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> UNITS = 0,
+    double SCALE_FACTOR = 1.0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<uint16_t>> VALUES = 0) {
+  SKIBandBuilder builder_(_fbb);
+  builder_.add_SCALE_FACTOR(SCALE_FACTOR);
+  builder_.add_BANDWIDTH_UM(BANDWIDTH_UM);
+  builder_.add_WAVELENGTH_UM(WAVELENGTH_UM);
+  builder_.add_VALUES(VALUES);
+  builder_.add_UNITS(UNITS);
+  builder_.add_QUANTITY(QUANTITY);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<SKIBand> CreateSKIBandDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double WAVELENGTH_UM = 0.0,
+    double BANDWIDTH_UM = 0.0,
+    const char *QUANTITY = nullptr,
+    const char *UNITS = nullptr,
+    double SCALE_FACTOR = 1.0,
+    const std::vector<uint16_t> *VALUES = nullptr) {
+  auto QUANTITY__ = QUANTITY ? _fbb.CreateString(QUANTITY) : 0;
+  auto UNITS__ = UNITS ? _fbb.CreateString(UNITS) : 0;
+  auto VALUES__ = VALUES ? _fbb.CreateVector<uint16_t>(*VALUES) : 0;
+  return CreateSKIBand(
+      _fbb,
+      WAVELENGTH_UM,
+      BANDWIDTH_UM,
+      QUANTITY__,
+      UNITS__,
+      SCALE_FACTOR,
+      VALUES__);
 }
 
 /// Sky Imagery
@@ -102,7 +228,9 @@ struct SKI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_TRANSACTION_ID = 78,
     VT_TAGS = 80,
     VT_DESCRIPTION = 82,
-    VT_EO_OBSERVATIONS = 84
+    VT_EO_OBSERVATIONS = 84,
+    VT_BANDS = 86,
+    VT_IS_SIMULATED = 88
   };
   /// Unique identifier
   const ::flatbuffers::String *ID() const {
@@ -268,6 +396,15 @@ struct SKI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *EO_OBSERVATIONS() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_EO_OBSERVATIONS);
   }
+  /// The picture itself, one entry for each spectral band. Its camera frame: SEN_QUAT turns camera axes into the frame of
+  /// SENX, SENY and SENZ; the camera looks along its +Z axis, +X points to the right of the frame and +Y down.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<SKIBand>> *BANDS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<SKIBand>> *>(VT_BANDS);
+  }
+  /// True when the picture was computed and no sensor took it
+  bool IS_SIMULATED() const {
+    return GetField<uint8_t>(VT_IS_SIMULATED, 0) != 0;
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -333,6 +470,10 @@ struct SKI FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_EO_OBSERVATIONS) &&
            verifier.VerifyVector(EO_OBSERVATIONS()) &&
            verifier.VerifyVectorOfStrings(EO_OBSERVATIONS()) &&
+           VerifyOffset(verifier, VT_BANDS) &&
+           verifier.VerifyVector(BANDS()) &&
+           verifier.VerifyVectorOfTables(BANDS()) &&
+           VerifyField<uint8_t>(verifier, VT_IS_SIMULATED, 1) &&
            verifier.EndTable();
   }
 };
@@ -464,6 +605,12 @@ struct SKIBuilder {
   void add_EO_OBSERVATIONS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> EO_OBSERVATIONS) {
     fbb_.AddOffset(SKI::VT_EO_OBSERVATIONS, EO_OBSERVATIONS);
   }
+  void add_BANDS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SKIBand>>> BANDS) {
+    fbb_.AddOffset(SKI::VT_BANDS, BANDS);
+  }
+  void add_IS_SIMULATED(bool IS_SIMULATED) {
+    fbb_.AddElement<uint8_t>(SKI::VT_IS_SIMULATED, static_cast<uint8_t>(IS_SIMULATED), 0);
+  }
   explicit SKIBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -517,7 +664,9 @@ inline ::flatbuffers::Offset<SKI> CreateSKI(
     ::flatbuffers::Offset<::flatbuffers::String> TRANSACTION_ID = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> TAGS = 0,
     ::flatbuffers::Offset<::flatbuffers::String> DESCRIPTION = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> EO_OBSERVATIONS = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> EO_OBSERVATIONS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SKIBand>>> BANDS = 0,
+    bool IS_SIMULATED = false) {
   SKIBuilder builder_(_fbb);
   builder_.add_FILESIZE(FILESIZE);
   builder_.add_PIXEL_FOVHEIGHT(PIXEL_FOVHEIGHT);
@@ -534,6 +683,7 @@ inline ::flatbuffers::Offset<SKI> CreateSKI(
   builder_.add_SENALT(SENALT);
   builder_.add_SENLON(SENLON);
   builder_.add_SENLAT(SENLAT);
+  builder_.add_BANDS(BANDS);
   builder_.add_EO_OBSERVATIONS(EO_OBSERVATIONS);
   builder_.add_DESCRIPTION(DESCRIPTION);
   builder_.add_TAGS(TAGS);
@@ -558,6 +708,7 @@ inline ::flatbuffers::Offset<SKI> CreateSKI(
   builder_.add_FRAME_WIDTH_PIXELS(FRAME_WIDTH_PIXELS);
   builder_.add_SEQUENCE_ID(SEQUENCE_ID);
   builder_.add_IMAGE_SET_LENGTH(IMAGE_SET_LENGTH);
+  builder_.add_IS_SIMULATED(IS_SIMULATED);
   builder_.add_PIXEL_BIT_DEPTH(PIXEL_BIT_DEPTH);
   builder_.add_IMAGE_TYPE(IMAGE_TYPE);
   return builder_.Finish();
@@ -605,7 +756,9 @@ inline ::flatbuffers::Offset<SKI> CreateSKIDirect(
     const char *TRANSACTION_ID = nullptr,
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *TAGS = nullptr,
     const char *DESCRIPTION = nullptr,
-    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *EO_OBSERVATIONS = nullptr) {
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *EO_OBSERVATIONS = nullptr,
+    const std::vector<::flatbuffers::Offset<SKIBand>> *BANDS = nullptr,
+    bool IS_SIMULATED = false) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto ON_ORBIT__ = ON_ORBIT ? _fbb.CreateString(ON_ORBIT) : 0;
   auto ORIG_OBJECT_ID__ = ORIG_OBJECT_ID ? _fbb.CreateString(ORIG_OBJECT_ID) : 0;
@@ -625,6 +778,7 @@ inline ::flatbuffers::Offset<SKI> CreateSKIDirect(
   auto TAGS__ = TAGS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*TAGS) : 0;
   auto DESCRIPTION__ = DESCRIPTION ? _fbb.CreateString(DESCRIPTION) : 0;
   auto EO_OBSERVATIONS__ = EO_OBSERVATIONS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*EO_OBSERVATIONS) : 0;
+  auto BANDS__ = BANDS ? _fbb.CreateVector<::flatbuffers::Offset<SKIBand>>(*BANDS) : 0;
   return CreateSKI(
       _fbb,
       ID__,
@@ -667,7 +821,9 @@ inline ::flatbuffers::Offset<SKI> CreateSKIDirect(
       TRANSACTION_ID__,
       TAGS__,
       DESCRIPTION__,
-      EO_OBSERVATIONS__);
+      EO_OBSERVATIONS__,
+      BANDS__,
+      IS_SIMULATED);
 }
 
 inline const SKI *GetSKI(const void *buf) {
