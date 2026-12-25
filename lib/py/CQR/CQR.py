@@ -4,6 +4,7 @@
 
 import flatbuffers
 from flatbuffers.compat import import_numpy
+from FlatbuffersEncryption import FlatbuffersEncryption
 np = import_numpy()
 
 # Conjunction Query and Result — pair/catalog screening, encounter-plane
@@ -31,6 +32,39 @@ class CQR(object):
     # CQR
     def Init(self, buf, pos):
         self._tab = flatbuffers.table.Table(buf, pos)
+
+    # Field-encryption format 3 walk program of CQR (see FlatbuffersEncryption).
+    _FLATBUFFERS_ENCRYPTION_PROGRAM = (
+        13, 14, 21, 25, 29, 36, 40, 104, 117, 136, 151, 158, 168, 181, 2, 4,
+        20, 1, 4, 16, 2, 1, 5, 8, 2, 1, 4, 44, 3, 2, 4, 54,
+        4, 4, 56, 4, 1, 4, 8, 5, 27, 1, 12, 4, 22, 6, 3, 24,
+        5, 62, 7, 1, 4, 5, 44, 8, 1, 26, 5, 52, 9, 1, 8, 4,
+        78, 10, 1, 10, 1, 14, 1, 16, 1, 18, 1, 6, 4, 60, 11, 1,
+        20, 1, 48, 2, 54, 1, 4, 76, 12, 0, 58, 1, 1, 56, 1, 46,
+        1, 74, 1, 34, 1, 28, 1, 50, 6, 1, 4, 1, 8, 1, 10, 1,
+        14, 1, 6, 1, 12, 8, 4, 16, 6, 1, 8, 0, 4, 1, 1, 6,
+        1, 14, 1, 18, 1, 10, 1, 12, 7, 1, 14, 3, 18, 1, 16, 1,
+        8, 1, 6, 1, 10, 1, 12, 3, 1, 6, 1, 4, 1, 8, 4, 1,
+        10, 1, 8, 1, 6, 0, 4, 2, 6, 1, 14, 1, 10, 1, 6, 1,
+        8, 1, 4, 1, 12, 7, 1, 12, 0, 6, 1, 0, 8, 8, 1, 16,
+        1, 14, 1, 10, 0, 4, 1
+    )
+
+    @classmethod
+    def EncryptBuffer(cls, buf, key, record_index=0):
+        """Returns a copy of a CQR buffer with its (encrypted) fields
+        encrypted with field-encryption format 3 (key: 32 bytes;
+        record_index: unique per buffer under the key)."""
+        return FlatbuffersEncryption.crypt_buffer(
+            buf, key, record_index, cls._FLATBUFFERS_ENCRYPTION_PROGRAM)
+
+    @classmethod
+    def DecryptBuffer(cls, buf, key, record_index=0):
+        """Returns a copy of a CQR buffer with its (encrypted) fields
+        decrypted with field-encryption format 3 (key: 32 bytes;
+        record_index: unique per buffer under the key)."""
+        return FlatbuffersEncryption.crypt_buffer(
+            buf, key, record_index, cls._FLATBUFFERS_ENCRYPTION_PROGRAM)
 
     # CQR
     def PAIR_REQUEST(self):

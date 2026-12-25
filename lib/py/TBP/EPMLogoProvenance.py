@@ -4,6 +4,7 @@
 
 import flatbuffers
 from flatbuffers.compat import import_numpy
+from FlatbuffersEncryption import FlatbuffersEncryption
 np = import_numpy()
 
 # Where a logo was obtained and on what terms.
@@ -28,6 +29,27 @@ class EPMLogoProvenance(object):
     # EPMLogoProvenance
     def Init(self, buf, pos):
         self._tab = flatbuffers.table.Table(buf, pos)
+
+    # Field-encryption format 3 walk program of EPMLogoProvenance (see FlatbuffersEncryption).
+    _FLATBUFFERS_ENCRYPTION_PROGRAM = (
+        1, 2, 6, 1, 14, 1, 10, 1, 6, 1, 8, 1, 4, 1, 12
+    )
+
+    @classmethod
+    def EncryptBuffer(cls, buf, key, record_index=0):
+        """Returns a copy of a EPMLogoProvenance buffer with its (encrypted) fields
+        encrypted with field-encryption format 3 (key: 32 bytes;
+        record_index: unique per buffer under the key)."""
+        return FlatbuffersEncryption.crypt_buffer(
+            buf, key, record_index, cls._FLATBUFFERS_ENCRYPTION_PROGRAM)
+
+    @classmethod
+    def DecryptBuffer(cls, buf, key, record_index=0):
+        """Returns a copy of a EPMLogoProvenance buffer with its (encrypted) fields
+        decrypted with field-encryption format 3 (key: 32 bytes;
+        record_index: unique per buffer under the key)."""
+        return FlatbuffersEncryption.crypt_buffer(
+            buf, key, record_index, cls._FLATBUFFERS_ENCRYPTION_PROGRAM)
 
     # The exact URL the logo bytes were retrieved from
     # EPMLogoProvenance

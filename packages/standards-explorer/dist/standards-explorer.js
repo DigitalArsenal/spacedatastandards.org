@@ -31,7 +31,7 @@ var init_module = __esm({
 
 // ../../dist/manifest.json
 var manifest_default = {
-  version: "1.382.0+1798195962994",
+  version: "1.384.0+1798197685315",
   STANDARDS: {
     ABA: {
       IDL: `// Hash: 9d633afa99738792ffe6908aa6d8bce866f664c47c1e54e00cff64d65d4073aa
@@ -10981,9 +10981,14 @@ file_identifier "$EOO";`,
       ]
     },
     EPM: {
-      IDL: `// Hash: 053f9237804d99a06de54abbf6f3e2272953f0a54646c4d5df492a2be8e80b6f
-// Version: 1.0.15
+      IDL: `// Hash: 729a70b3bd471854c4280532636050591b382c803fd7c632f703a03609e54437
+// Version: 1.0.16
 // -----------------------------------END_HEADER
+/// Fields marked (encrypted) are the ones an encrypted $EPM hides (see $FET).
+/// What stays readable is what the network runs on: the keys, their addresses
+/// and proofs, and the revision. In a record in the clear a mark means nothing.
+attribute "encrypted";
+
 enum KeyType : byte {
   Signing,
   Encryption
@@ -11237,17 +11242,17 @@ table CryptoKey {
 /// Represents a geographic address
 table Address {
   /// Country of the address
-  COUNTRY: string;
+  COUNTRY: string (encrypted);
   /// Region of the address (e.g., state or province)
-  REGION: string;
+  REGION: string (encrypted);
   /// Locality of the address (e.g., city or town)
-  LOCALITY: string;
+  LOCALITY: string (encrypted);
   /// Postal code of the address
-  POSTAL_CODE: string;
+  POSTAL_CODE: string (encrypted);
   /// Street address
-  STREET: string;
+  STREET: string (encrypted);
   /// Post office box number
-  POST_OFFICE_BOX_NUMBER: string;
+  POST_OFFICE_BOX_NUMBER: string (encrypted);
 }
 
 /// Proves a blockchain key derives from the same HD wallet as the signing key
@@ -11299,73 +11304,73 @@ table DomainProof {
   /// decode; generated code has no accessor for it. Read DOMAINS.
   DNS_DOMAIN: string (deprecated);
   /// Public key for this proof (hex-encoded)
-  PUBLIC_KEY: string;
+  PUBLIC_KEY: string (encrypted);
   /// BIP-32 / SLIP-10 derivation path of the proving key. The signer is the
   /// Ed25519 EPM/publication key at m/44'/0'/0'/0'/0'
-  KEY_PATH: string;
+  KEY_PATH: string (encrypted);
   /// Signature over the attestation payload (hex-encoded)
-  SIGNATURE: string;
+  SIGNATURE: string (encrypted);
   /// The canonical payload that was signed, verbatim (hex-encoded)
-  SIGNED_PAYLOAD: string;
+  SIGNED_PAYLOAD: string (encrypted);
   /// Signature algorithm. ABSENT means ed25519
-  ALGORITHM: string;
+  ALGORITHM: string (encrypted);
   /// Signature encoding format. ABSENT means the canonical encoding of
   /// ALGORITHM (raw-ed25519 for ed25519)
-  ENCODING: string;
+  ENCODING: string (encrypted);
   /// The fully-qualified domain names the proof binds, one or more, each
   /// lowercase ASCII (internationalized names in punycode), e.g.
   /// ["node.example.org", "node.example.com"]. An empty vector is invalid.
   /// SIGNED_PAYLOAD covers every name, in this order.
-  DOMAINS: [string];
+  DOMAINS: [string] (encrypted);
 }
 
 /// An organization's record in an external register.
 table EPMExternalIdentifier {
   /// Publisher-stable, lowercase identifier of the register (wikidata,
   /// gleif-lei, sec-cik, sam-uei, satcat-owner, ror)
-  REGISTRY: string;
+  REGISTRY: string (encrypted);
   /// The register's identifier of the organization, verbatim
-  RECORD_ID: string;
+  RECORD_ID: string (encrypted);
   /// Where the register's record can be read
-  URL: string;
+  URL: string (encrypted);
 }
 
 /// Where a logo was obtained and on what terms.
 table EPMLogoProvenance {
   /// The exact URL the logo bytes were retrieved from
-  SOURCE_URL: string;
+  SOURCE_URL: string (encrypted);
   /// RFC 3339 UTC timestamp when the bytes were retrieved
-  RETRIEVED_AT: string;
+  RETRIEVED_AT: string (encrypted);
   /// 64 lowercase hexadecimal characters: SHA-256 of the exact bytes
   /// retrieved from SOURCE_URL, before any conversion or resize into PHOTO
-  SOURCE_SHA256: string;
+  SOURCE_SHA256: string (encrypted);
   /// Terms under which the source permits redistribution of the logo,
   /// verbatim. Empty means unknown terms, never public domain
-  LICENSE: string;
+  LICENSE: string (encrypted);
   /// Trademark status or notice the source states for the logo, verbatim
-  TRADEMARK_NOTE: string;
+  TRADEMARK_NOTE: string (encrypted);
   /// Attribution the source requires be displayed with the logo
-  ATTRIBUTION: string;
+  ATTRIBUTION: string (encrypted);
 }
 
 /// One way to reach an entity: a desk, department or regional office.
 table EPMContactPoint {
   /// What the contact point is for
-  KIND: epmContactKind = UNSPECIFIED;
+  KIND: epmContactKind = UNSPECIFIED (encrypted);
   /// The source's own wording for the contact point ("Media relations")
-  LABEL: string;
+  LABEL: string (encrypted);
   /// Email address
-  EMAIL: string;
+  EMAIL: string (encrypted);
   /// Telephone number, as the source gives it
-  TELEPHONE: string;
+  TELEPHONE: string (encrypted);
   /// Contact page or form
-  URL: string;
+  URL: string (encrypted);
   /// Language the contact point answers in, BCP 47
-  LANGUAGE: string;
+  LANGUAGE: string (encrypted);
   /// Postal address of the contact point
   ADDRESS: Address;
   /// Where the contact point was read
-  SOURCE_URL: string;
+  SOURCE_URL: string (encrypted);
 }
 
 /// Sourced organization size assessment: a tier grounded in an explicit
@@ -11375,24 +11380,24 @@ table EPMOrganizationSize {
   /// Coarse size tier derived from BASIS and BASIS_VALUE under the normative
   /// thresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is
   /// recorded or when no tier is assigned.
-  TIER: epmSizeTier = UNSPECIFIED;
+  TIER: epmSizeTier = UNSPECIFIED (encrypted);
   /// Quantitative basis that BASIS_VALUE measures and that determines TIER.
-  BASIS: epmSizeBasis = UNSPECIFIED;
+  BASIS: epmSizeBasis = UNSPECIFIED (encrypted);
   /// Numeric sort value in the integer unit of BASIS (headcount, whole USD,
   /// active spacecraft count, or launch count). 0 means not stated.
-  BASIS_VALUE: uint64 = 0;
+  BASIS_VALUE: uint64 = 0 (encrypted);
   /// The figure verbatim as the source states it (e.g., "420 employees",
   /// "$4.2 billion FY2025", "184 active satellites").
-  STATED_VALUE: string;
+  STATED_VALUE: string (encrypted);
   /// Effective date or reporting period the figure describes, ISO 8601
   /// (e.g., "2025", "2025-12-31", or RFC 3339 UTC timestamp). Empty when the
   /// source states no effective date.
-  AS_OF: string;
+  AS_OF: string (encrypted);
   /// Exact URL of the public filing, registry record, or official page from
   /// which the figure was read.
-  SOURCE_URL: string;
+  SOURCE_URL: string (encrypted);
   /// RFC 3339 UTC timestamp when the figure was retrieved from SOURCE_URL.
-  RETRIEVED_AT: string;
+  RETRIEVED_AT: string (encrypted);
 }
 
 /// Sourced founding year of an organization. Absent on EPM when unknown;
@@ -11400,46 +11405,46 @@ table EPMOrganizationSize {
 table EPMFounding {
   /// Four-digit Gregorian calendar year in which the organization was
   /// founded (e.g., 1958, 2002). 0 means not stated.
-  YEAR: uint16 = 0;
+  YEAR: uint16 = 0 (encrypted);
   /// The founding date or year verbatim as the source states it (e.g.,
   /// "1958-07-29", "2002").
-  STATED_VALUE: string;
+  STATED_VALUE: string (encrypted);
   /// Exact URL of the corporate registry record, official filing, or
   /// organization page from which the founding year was read.
-  SOURCE_URL: string;
+  SOURCE_URL: string (encrypted);
   /// RFC 3339 UTC timestamp when the founding year was retrieved from
   /// SOURCE_URL.
-  RETRIEVED_AT: string;
+  RETRIEVED_AT: string (encrypted);
 }
 
 /// Entity Profile Message
 table EPM {
   /// Distinguished Name of the entity
-  DN: string;
+  DN: string (encrypted);
   /// Common name of the entity (person or organization)
-  LEGAL_NAME: string;
+  LEGAL_NAME: string (encrypted);
   /// Family name or surname of the person
-  FAMILY_NAME: string;
+  FAMILY_NAME: string (encrypted);
   /// Given name or first name of the person
-  GIVEN_NAME: string;
+  GIVEN_NAME: string (encrypted);
   /// Additional name or middle name of the person
-  ADDITIONAL_NAME: string;
+  ADDITIONAL_NAME: string (encrypted);
   /// Honorific prefix preceding the person's name (e.g., Mr., Dr.)
-  HONORIFIC_PREFIX: string;
+  HONORIFIC_PREFIX: string (encrypted);
   /// Honorific suffix following the person's name (e.g., Jr., Sr.)
-  HONORIFIC_SUFFIX: string;
+  HONORIFIC_SUFFIX: string (encrypted);
   /// Job title of the person
-  JOB_TITLE: string;
+  JOB_TITLE: string (encrypted);
   /// Occupation of the person
-  OCCUPATION: string;
+  OCCUPATION: string (encrypted);
   /// Physical Address
   ADDRESS: Address;
   /// Alternate names for the entity
-  ALTERNATE_NAMES: [string];
+  ALTERNATE_NAMES: [string] (encrypted);
   /// Email address of the entity
-  EMAIL: string;
+  EMAIL: string (encrypted);
   /// Telephone number of the entity
-  TELEPHONE: string;
+  TELEPHONE: string (encrypted);
   /// Cryptographic keys associated with the entity
   KEYS: [CryptoKey];
   /// Multiformat addresses associated with the entity
@@ -11447,7 +11452,7 @@ table EPM {
   /// Signature over canonical EPM content (hex), produced by the entity's
   /// signing key under the algorithm declared in SIGNATURE_ALGORITHM
   /// (absent declaration = Ed25519)
-  SIGNATURE: string;
+  SIGNATURE: string (encrypted);
   /// Unix timestamp (seconds) when the EPM was signed
   SIGNATURE_TIMESTAMP: int64;
   /// Chain binding proofs linking blockchain keys to the same HD wallet
@@ -11470,7 +11475,7 @@ table EPM {
   /// fetches the record, so a producer keeps the image small (a few tens of
   /// kilobytes at most). Signed like every other content field: it
   /// participates in the canonical preimage (CANONICAL_SERIALIZATION.md)
-  PHOTO: string;
+  PHOTO: string (encrypted);
   /// Publisher-stable key of an organization (ENTITY_TYPE Organization only):
   /// lowercase ASCII letters, digits and hyphens. The publisher that first
   /// issues the organization's record assigns it, keeps it unique among the
@@ -11479,20 +11484,20 @@ table EPM {
   /// signing key rotates and when the organization claims a placeholder
   /// record and republishes it under its own keys. $SIT parties and product
   /// records ($SPC, $BUS, $OPP, $SUE, $CAR) reference the organization by it
-  ORGANIZATION_ID: string;
+  ORGANIZATION_ID: string (encrypted);
   /// The organization's official website, an absolute https URL
-  WEBSITE: string;
+  WEBSITE: string (encrypted);
   /// The organization's records in external registers
   EXTERNAL_IDENTIFIERS: [EPMExternalIdentifier];
   /// What the organization does, each role once (UNSPECIFIED never listed)
-  ORGANIZATION_ROLES: [epmOrganizationRole];
+  ORGANIZATION_ROLES: [epmOrganizationRole] (encrypted);
   /// ORGANIZATION_ID of the organization that owns or controls this one.
   /// Absent for a top-level organization or when not known. Subsidiaries are
   /// not stored here: they are the records whose PARENT_ORGANIZATION_ID
   /// equals this record's ORGANIZATION_ID
-  PARENT_ORGANIZATION_ID: string;
+  PARENT_ORGANIZATION_ID: string (encrypted);
   /// Where the organization stands
-  ORGANIZATION_STATUS: epmOrganizationStatus = UNSPECIFIED;
+  ORGANIZATION_STATUS: epmOrganizationStatus = UNSPECIFIED (encrypted);
   /// Where PHOTO was obtained and on what terms, when PHOTO is a logo taken
   /// from a third-party source
   LOGO_PROVENANCE: EPMLogoProvenance;
@@ -11520,7 +11525,7 @@ table EPM {
   TRANSPORT_BINDING_SIGNATURE: [ubyte];
   /// IPFS CID of the entity's profile photo or logo, decoupling large images
   /// from inline \`PHOTO\` data URIs to avoid 64 KiB transport payload limits.
-  PHOTO_CID: string;
+  PHOTO_CID: string (encrypted);
   /// Sourced organization size tier and quantitative basis (ENTITY_TYPE
   /// Organization only). Absent when no sourced size figure is available;
   /// never guessed. Inside the signed preimage (CANONICAL_SERIALIZATION.md
@@ -13843,6 +13848,113 @@ file_identifier "$FCK";`,
         "./dist/FCS/FCS.rs.tar.gz",
         "./dist/FCS/FCS.sw.tar.gz",
         "./dist/FCS/FCS.ts.tar.gz"
+      ]
+    },
+    FET: {
+      IDL: `// Hash: e60b731fd4670b6ec97e40b0cff09489f2b4b8b43d92544ef7989232df7f5cb2
+// Version: 1.0.1
+// -----------------------------------END_HEADER
+include "../ENC/main.fbs";
+
+/// Field Encryption Trailer (FET)
+/// Description
+/// Who can open an encrypted record, who wrote it, and which bytes of it are
+/// encrypted. It travels behind the record, in the same frame:
+///
+///   uint32 length | record | trailer
+///
+///   trailer = $FET FlatBuffer (without a size prefix)
+///           | 16-byte AES-GCM tag
+///           | ML-DSA-65 signature (3309 bytes)
+///           | zero bytes, until the trailer's length is a multiple of 8
+///           | uint32 length of the $FET FlatBuffer
+///           | uint32 length of the signature
+///           | uint32 length of the whole trailer
+///           | the four bytes "$FET"
+///
+/// Integers are little-endian. The leading length counts record and trailer.
+///
+/// THE RECORD is the ordinary FlatBuffer of its standard, of the same size,
+/// with ciphertext in place of the bytes in SPANS. The first byte of its file
+/// identifier is "#" instead of "$" ("#EPM"), and it is stored, sent and
+/// queried as the type "<standard>_SEALED" ("EPM_SEALED"). A reader therefore
+/// never takes it for a record in the clear, and refuses it when the trailer
+/// is missing or damaged. Its CID is the SHA-256 of record and trailer.
+///
+/// WHAT IS ENCRYPTED. When the standard's root table marks fields
+/// (encrypted): every marked field, those of nested tables included. When it
+/// marks none: every field. Offsets, lengths, field presence and union types
+/// stay readable. A field that stays readable never shares its value with an
+/// encrypted one. A mark means nothing for a record in the clear.
+///
+/// CIPHER. AES-256-GCM over the bytes of SPANS, in order. The key is
+/// HKDF-SHA256(record key, no salt, "flatbuffers-buffer-gcm" | four zero
+/// bytes); the nonce is 12 zero bytes. The additional data is the record with
+/// the bytes of SPANS set to zero, then "sdn-record/1", then the SHA-256 of
+/// the $FET FlatBuffer. The record key is 32 random bytes, new for every
+/// record written.
+///
+/// SIGNATURE. ML-DSA-65 with an empty context, over "sdn-sealed-record/1" and
+/// the SHA-256 of record, $FET FlatBuffer and tag. The key is a signing key of
+/// the writer's $EPM. For an $EPM itself it is the identity key that its
+/// TRANSPORT_BINDING_SIGNATURE covers.
+
+/// A run of encrypted bytes. Runs are in order, never empty and never overlap.
+struct FETSpan {
+  /// First byte, counted from the start of the record
+  OFFSET: uint32;
+  /// Number of bytes
+  LENGTH: uint32;
+}
+
+/// The record key, encrypted for one reader.
+table FETReader {
+  /// KEY_EXCHANGE is X25519_MLKEM768, SYMMETRIC is AES_256_GCM, KEY_DERIVATION
+  /// is HKDF_SHA256, CONTEXT is "space-data-network/record/v1", and
+  /// RECIPIENT_KEY_ID is absent: the reader is not named. Anything else is
+  /// refused.
+  ///
+  /// The shared secret is SHA3-256(ML-KEM secret | X25519 secret | X25519
+  /// ephemeral key | reader's X25519 key | the six bytes 5c 2e 2f 2f 5e 5c).
+  /// The wrapping key is HKDF-SHA256(shared secret, no salt, CONTEXT). The
+  /// additional data is "sdn-enc-field-v1", a zero byte, and the ID of
+  /// WRAPPED_KEY as two big-endian bytes (00 01).
+  HEADER: ENC;
+  /// The 32-byte record key, encrypted
+  WRAPPED_KEY: [ubyte];
+}
+
+/// Field Encryption Trailer
+table FET {
+  /// The encrypted bytes
+  SPANS: [FETSpan];
+  /// SHA-256 of the writer's public ML-DSA-65 key (32 bytes)
+  SIGNER_KEY_ID: [ubyte];
+  /// SHA-256 of "sdn-record-key/1" and the record key (32 bytes). A reader
+  /// refuses a key that does not match, so every reader opens the same record
+  KEY_CHECK: [ubyte];
+  /// Who can open the record, 1 to 64. The writer is one of them
+  READERS: [FETReader];
+}
+
+root_type FET;
+file_identifier "$FET";`,
+      files: [
+        "./dist/FET/FET.cpp.tar.gz",
+        "./dist/FET/FET.cs.tar.gz",
+        "./dist/FET/FET.dart.tar.gz",
+        "./dist/FET/FET.fbjson.tar.gz",
+        "./dist/FET/FET.go.tar.gz",
+        "./dist/FET/FET.java.tar.gz",
+        "./dist/FET/FET.js.tar.gz",
+        "./dist/FET/FET.json.tar.gz",
+        "./dist/FET/FET.kt.tar.gz",
+        "./dist/FET/FET.lob.tar.gz",
+        "./dist/FET/FET.php.tar.gz",
+        "./dist/FET/FET.py.tar.gz",
+        "./dist/FET/FET.rs.tar.gz",
+        "./dist/FET/FET.sw.tar.gz",
+        "./dist/FET/FET.ts.tar.gz"
       ]
     },
     FIL: {
@@ -31941,8 +32053,8 @@ file_identifier "$RDO";`,
       ]
     },
     REC: {
-      IDL: `// Hash: 08606f05b884b9393dd7ba82190d447d9aa3f2232fc7814bd2bea736ee7281a2
-// Version: 1.44.120
+      IDL: `// Hash: 5a86897579bddbefa873a1bf8849f4626464ccb034df075ac681a02227a5c1d9
+// Version: 1.44.121
 // -----------------------------------END_HEADER
 include "../ABA/main.fbs";
 include "../ACH/main.fbs";
@@ -32046,6 +32158,7 @@ include "../EXO/main.fbs";
 include "../FBL/main.fbs";
 include "../FCK/main.fbs";
 include "../FCS/main.fbs";
+include "../FET/main.fbs";
 include "../FIL/main.fbs";
 include "../FLW/main.fbs";
 include "../FMB/main.fbs";
@@ -32491,7 +32604,8 @@ enum RecordTypeExtended : ushort {
   OXC = 352,
   PFT = 353,
   PVD = 354,
-  PVS = 355
+  PVS = 355,
+  FET = 356
 }  // Wide record types
 
 /// Individual record wrapper for any standard type.
@@ -141997,6 +142111,264 @@ compressed). Nothing hashes the payload before the protocol hash.`
         }
       },
       $ref: "#/definitions/FCS"
+    },
+    FET: {
+      $schema: "https://json-schema.org/draft/2019-09/schema",
+      definitions: {
+        KeyExchange: {
+          type: "string",
+          enum: [
+            "X25519",
+            "Secp256k1",
+            "P256",
+            "X25519_MLKEM768",
+            "MLKEM768",
+            "MLKEM1024"
+          ]
+        },
+        SymmetricAlgo: {
+          type: "string",
+          enum: [
+            "AES_256_CTR",
+            "AES_256_GCM"
+          ]
+        },
+        KDF: {
+          type: "string",
+          enum: [
+            "HKDF_SHA256",
+            "HKDF_SHA384",
+            "SHAKE256"
+          ]
+        },
+        ENC: {
+          type: "object",
+          description: "Encryption Header containing all parameters needed for decryption",
+          properties: {
+            VERSION: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Schema version for forward compatibility"
+            },
+            KEY_EXCHANGE: {
+              $ref: "#/definitions/KeyExchange",
+              description: "Key exchange algorithm used"
+            },
+            SYMMETRIC: {
+              $ref: "#/definitions/SymmetricAlgo",
+              description: "Symmetric encryption algorithm used"
+            },
+            KEY_DERIVATION: {
+              $ref: "#/definitions/KDF",
+              description: "Key derivation function used"
+            },
+            EPHEMERAL_PUBLIC_KEY: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm).\nFor X25519_MLKEM768 this is the 32-byte X25519 ephemeral public key. For\nthe pure ML-KEM exchanges (MLKEM768, MLKEM1024) it is an EMPTY vector,\nstill written because the field is required."
+            },
+            NONCE_START: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Random 12-byte nonce starting value. Incremented for each record in the stream to ensure unique nonces."
+            },
+            RECIPIENT_KEY_ID: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Optional identifier for the recipient's public key (up to 32 bytes)"
+            },
+            CONTEXT: {
+              type: "string",
+              description: "Optional domain separation context string"
+            },
+            SCHEMA_HASH: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Optional SHA-256 hash of the FlatBuffers schema (32 bytes)"
+            },
+            ROOT_TYPE: {
+              type: "string",
+              description: "Optional root type name from the schema"
+            },
+            TIMESTAMP: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Optional Unix timestamp (milliseconds) when encryption was performed"
+            },
+            KEM_CIPHERTEXT: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "ML-KEM ciphertext (FIPS 203) encapsulated to the recipient's public key:\n1088 bytes for ML-KEM-768 (X25519_MLKEM768, MLKEM768), 1568 bytes for\nML-KEM-1024 (MLKEM1024). ABSENT for the classical exchanges."
+            },
+            AUTH_TAG: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "AEAD authentication tag: 16 bytes for AES_256_GCM. ABSENT for\nAES_256_CTR, which is not authenticated."
+            }
+          },
+          required: [
+            "EPHEMERAL_PUBLIC_KEY",
+            "NONCE_START"
+          ],
+          additionalProperties: false
+        },
+        FETSpan: {
+          type: "object",
+          description: `Field Encryption Trailer (FET)
+Description
+Who can open an encrypted record, who wrote it, and which bytes of it are
+encrypted. It travels behind the record, in the same frame:
+
+uint32 length | record | trailer
+
+trailer = $FET FlatBuffer (without a size prefix)
+| 16-byte AES-GCM tag
+| ML-DSA-65 signature (3309 bytes)
+| zero bytes, until the trailer's length is a multiple of 8
+| uint32 length of the $FET FlatBuffer
+| uint32 length of the signature
+| uint32 length of the whole trailer
+| the four bytes "$FET"
+
+Integers are little-endian. The leading length counts record and trailer.
+
+THE RECORD is the ordinary FlatBuffer of its standard, of the same size,
+with ciphertext in place of the bytes in SPANS. The first byte of its file
+identifier is "#" instead of "$" ("#EPM"), and it is stored, sent and
+queried as the type "<standard>_SEALED" ("EPM_SEALED"). A reader therefore
+never takes it for a record in the clear, and refuses it when the trailer
+is missing or damaged. Its CID is the SHA-256 of record and trailer.
+
+WHAT IS ENCRYPTED. When the standard's root table marks fields
+(encrypted): every marked field, those of nested tables included. When it
+marks none: every field. Offsets, lengths, field presence and union types
+stay readable. A field that stays readable never shares its value with an
+encrypted one. A mark means nothing for a record in the clear.
+
+CIPHER. AES-256-GCM over the bytes of SPANS, in order. The key is
+HKDF-SHA256(record key, no salt, "flatbuffers-buffer-gcm" | four zero
+bytes); the nonce is 12 zero bytes. The additional data is the record with
+the bytes of SPANS set to zero, then "sdn-record/1", then the SHA-256 of
+the $FET FlatBuffer. The record key is 32 random bytes, new for every
+record written.
+
+SIGNATURE. ML-DSA-65 with an empty context, over "sdn-sealed-record/1" and
+the SHA-256 of record, $FET FlatBuffer and tag. The key is a signing key of
+the writer's $EPM. For an $EPM itself it is the identity key that its
+TRANSPORT_BINDING_SIGNATURE covers.
+A run of encrypted bytes. Runs are in order, never empty and never overlap.`,
+          properties: {
+            OFFSET: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "First byte, counted from the start of the record"
+            },
+            LENGTH: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of bytes"
+            }
+          },
+          additionalProperties: false
+        },
+        FETReader: {
+          type: "object",
+          description: "The record key, encrypted for one reader.",
+          properties: {
+            HEADER: {
+              $ref: "#/definitions/ENC",
+              description: `KEY_EXCHANGE is X25519_MLKEM768, SYMMETRIC is AES_256_GCM, KEY_DERIVATION
+is HKDF_SHA256, CONTEXT is "space-data-network/record/v1", and
+RECIPIENT_KEY_ID is absent: the reader is not named. Anything else is
+refused.
+
+The shared secret is SHA3-256(ML-KEM secret | X25519 secret | X25519
+ephemeral key | reader's X25519 key | the six bytes 5c 2e 2f 2f 5e 5c).
+The wrapping key is HKDF-SHA256(shared secret, no salt, CONTEXT). The
+additional data is "sdn-enc-field-v1", a zero byte, and the ID of
+WRAPPED_KEY as two big-endian bytes (00 01).`
+            },
+            WRAPPED_KEY: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "The 32-byte record key, encrypted"
+            }
+          },
+          additionalProperties: false
+        },
+        FET: {
+          type: "object",
+          description: "Field Encryption Trailer",
+          properties: {
+            SPANS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/FETSpan"
+              },
+              description: "The encrypted bytes"
+            },
+            SIGNER_KEY_ID: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "SHA-256 of the writer's public ML-DSA-65 key (32 bytes)"
+            },
+            KEY_CHECK: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: 'SHA-256 of "sdn-record-key/1" and the record key (32 bytes). A reader\nrefuses a key that does not match, so every reader opens the same record'
+            },
+            READERS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/FETReader"
+              },
+              description: "Who can open the record, 1 to 64. The writer is one of them"
+            }
+          },
+          additionalProperties: false
+        }
+      },
+      $ref: "#/definitions/FET"
     },
     FIL: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
@@ -276257,7 +276629,8 @@ turned into a number.`
             "OXC",
             "PFT",
             "PVD",
-            "PVS"
+            "PVS",
+            "FET"
           ]
         },
         ABA: {
@@ -318043,6 +318416,135 @@ header, e.g. "1.324.2".`
             TIME_TO_INTERCEPT_S: {
               type: "number",
               description: "Computed time to intercept or closest approach in seconds (-1 if unset)."
+            }
+          },
+          additionalProperties: false
+        },
+        FETSpan: {
+          type: "object",
+          description: `Field Encryption Trailer (FET)
+Description
+Who can open an encrypted record, who wrote it, and which bytes of it are
+encrypted. It travels behind the record, in the same frame:
+
+uint32 length | record | trailer
+
+trailer = $FET FlatBuffer (without a size prefix)
+| 16-byte AES-GCM tag
+| ML-DSA-65 signature (3309 bytes)
+| zero bytes, until the trailer's length is a multiple of 8
+| uint32 length of the $FET FlatBuffer
+| uint32 length of the signature
+| uint32 length of the whole trailer
+| the four bytes "$FET"
+
+Integers are little-endian. The leading length counts record and trailer.
+
+THE RECORD is the ordinary FlatBuffer of its standard, of the same size,
+with ciphertext in place of the bytes in SPANS. The first byte of its file
+identifier is "#" instead of "$" ("#EPM"), and it is stored, sent and
+queried as the type "<standard>_SEALED" ("EPM_SEALED"). A reader therefore
+never takes it for a record in the clear, and refuses it when the trailer
+is missing or damaged. Its CID is the SHA-256 of record and trailer.
+
+WHAT IS ENCRYPTED. When the standard's root table marks fields
+(encrypted): every marked field, those of nested tables included. When it
+marks none: every field. Offsets, lengths, field presence and union types
+stay readable. A field that stays readable never shares its value with an
+encrypted one. A mark means nothing for a record in the clear.
+
+CIPHER. AES-256-GCM over the bytes of SPANS, in order. The key is
+HKDF-SHA256(record key, no salt, "flatbuffers-buffer-gcm" | four zero
+bytes); the nonce is 12 zero bytes. The additional data is the record with
+the bytes of SPANS set to zero, then "sdn-record/1", then the SHA-256 of
+the $FET FlatBuffer. The record key is 32 random bytes, new for every
+record written.
+
+SIGNATURE. ML-DSA-65 with an empty context, over "sdn-sealed-record/1" and
+the SHA-256 of record, $FET FlatBuffer and tag. The key is a signing key of
+the writer's $EPM. For an $EPM itself it is the identity key that its
+TRANSPORT_BINDING_SIGNATURE covers.
+A run of encrypted bytes. Runs are in order, never empty and never overlap.`,
+          properties: {
+            OFFSET: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "First byte, counted from the start of the record"
+            },
+            LENGTH: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of bytes"
+            }
+          },
+          additionalProperties: false
+        },
+        FETReader: {
+          type: "object",
+          description: "The record key, encrypted for one reader.",
+          properties: {
+            HEADER: {
+              $ref: "#/definitions/ENC",
+              description: `KEY_EXCHANGE is X25519_MLKEM768, SYMMETRIC is AES_256_GCM, KEY_DERIVATION
+is HKDF_SHA256, CONTEXT is "space-data-network/record/v1", and
+RECIPIENT_KEY_ID is absent: the reader is not named. Anything else is
+refused.
+
+The shared secret is SHA3-256(ML-KEM secret | X25519 secret | X25519
+ephemeral key | reader's X25519 key | the six bytes 5c 2e 2f 2f 5e 5c).
+The wrapping key is HKDF-SHA256(shared secret, no salt, CONTEXT). The
+additional data is "sdn-enc-field-v1", a zero byte, and the ID of
+WRAPPED_KEY as two big-endian bytes (00 01).`
+            },
+            WRAPPED_KEY: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "The 32-byte record key, encrypted"
+            }
+          },
+          additionalProperties: false
+        },
+        FET: {
+          type: "object",
+          description: "Field Encryption Trailer",
+          properties: {
+            SPANS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/FETSpan"
+              },
+              description: "The encrypted bytes"
+            },
+            SIGNER_KEY_ID: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "SHA-256 of the writer's public ML-DSA-65 key (32 bytes)"
+            },
+            KEY_CHECK: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: 'SHA-256 of "sdn-record-key/1" and the record key (32 bytes). A reader\nrefuses a key that does not match, so every reader opens the same record'
+            },
+            READERS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/FETReader"
+              },
+              description: "Who can open the record, 1 to 64. The writer is one of them"
             }
           },
           additionalProperties: false
@@ -523922,44 +524424,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
           properties: {
             KIND: {
               $ref: "#/definitions/epmContactKind",
-              description: "What the contact point is for",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated"
-                },
-                GENERAL: {
-                  value: 1,
-                  description: "General enquiries"
-                },
-                SALES: {
-                  value: 2,
-                  description: "Sales and business development"
-                },
-                SUPPORT: {
-                  value: 3,
-                  description: "Customer or technical support"
-                },
-                PRESS: {
-                  value: 4,
-                  description: "Press and media relations"
-                },
-                SECURITY: {
-                  value: 5,
-                  description: "Security and vulnerability reports"
-                },
-                PROCUREMENT: {
-                  value: 6,
-                  description: "Procurement and supplier enquiries"
-                },
-                CAREERS: {
-                  value: 7,
-                  description: "Recruiting"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "What the contact point is for"
             },
             LABEL: {
               type: "string",
@@ -524005,77 +524470,17 @@ compressed). Nothing hashes the payload before the protocol hash.`,
           properties: {
             TIER: {
               $ref: "#/definitions/epmSizeTier",
-              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated or no sourced basis available"
-                },
-                STARTUP_SEED: {
-                  value: 1,
-                  description: "Seed-stage startup"
-                },
-                STARTUP_GROWTH: {
-                  value: 2,
-                  description: "Growth-stage startup"
-                },
-                SMALL: {
-                  value: 3,
-                  description: "Small organization"
-                },
-                MID: {
-                  value: 4,
-                  description: "Mid-size organization"
-                },
-                LARGE: {
-                  value: 5,
-                  description: "Large organization"
-                },
-                PRIME: {
-                  value: 6,
-                  description: "Major prime contractor or top-scale enterprise"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned."
             },
             BASIS: {
               $ref: "#/definitions/epmSizeBasis",
-              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated"
-                },
-                EMPLOYEES: {
-                  value: 1,
-                  description: "Employee headcount (whole count of personnel)"
-                },
-                ANNUAL_REVENUE_USD: {
-                  value: 2,
-                  description: "Annual revenue in whole United States dollars (USD)"
-                },
-                SATELLITES_OPERATED: {
-                  value: 3,
-                  description: "Number of active spacecraft operated by the organization"
-                },
-                LAUNCHES: {
-                  value: 4,
-                  description: "Cumulative orbital launch attempts conducted as launch provider"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER."
             },
             BASIS_VALUE: {
               type: "integer",
               minimum: 0,
               maximum: 18446744073709552e3,
-              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated.",
-              "x-flatbuffer-type": "uint64",
-              "x-flatbuffer-default": "0"
+              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated."
             },
             STATED_VALUE: {
               type: "string",
@@ -524108,9 +524513,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               type: "integer",
               minimum: 0,
               maximum: 65535,
-              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated.",
-              "x-flatbuffer-type": "uint16",
-              "x-flatbuffer-default": "0"
+              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated."
             },
             STATED_VALUE: {
               type: "string",
@@ -524308,28 +524711,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             },
             ORGANIZATION_STATUS: {
               $ref: "#/definitions/epmOrganizationStatus",
-              description: "Where the organization stands",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated"
-                },
-                ACTIVE: {
-                  value: 1,
-                  description: "Operating under its own name"
-                },
-                ACQUIRED: {
-                  value: 2,
-                  description: "Bought by another organization; PARENT_ORGANIZATION_ID names the buyer when its record is known"
-                },
-                DEFUNCT: {
-                  value: 3,
-                  description: "Ceased operating"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "Where the organization stands"
             },
             LOGO_PROVENANCE: {
               $ref: "#/definitions/EPMLogoProvenance",
@@ -565234,44 +565616,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
           properties: {
             KIND: {
               $ref: "#/definitions/epmContactKind",
-              description: "What the contact point is for",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated"
-                },
-                GENERAL: {
-                  value: 1,
-                  description: "General enquiries"
-                },
-                SALES: {
-                  value: 2,
-                  description: "Sales and business development"
-                },
-                SUPPORT: {
-                  value: 3,
-                  description: "Customer or technical support"
-                },
-                PRESS: {
-                  value: 4,
-                  description: "Press and media relations"
-                },
-                SECURITY: {
-                  value: 5,
-                  description: "Security and vulnerability reports"
-                },
-                PROCUREMENT: {
-                  value: 6,
-                  description: "Procurement and supplier enquiries"
-                },
-                CAREERS: {
-                  value: 7,
-                  description: "Recruiting"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "What the contact point is for"
             },
             LABEL: {
               type: "string",
@@ -565317,77 +565662,17 @@ compressed). Nothing hashes the payload before the protocol hash.`,
           properties: {
             TIER: {
               $ref: "#/definitions/epmSizeTier",
-              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated or no sourced basis available"
-                },
-                STARTUP_SEED: {
-                  value: 1,
-                  description: "Seed-stage startup"
-                },
-                STARTUP_GROWTH: {
-                  value: 2,
-                  description: "Growth-stage startup"
-                },
-                SMALL: {
-                  value: 3,
-                  description: "Small organization"
-                },
-                MID: {
-                  value: 4,
-                  description: "Mid-size organization"
-                },
-                LARGE: {
-                  value: 5,
-                  description: "Large organization"
-                },
-                PRIME: {
-                  value: 6,
-                  description: "Major prime contractor or top-scale enterprise"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned."
             },
             BASIS: {
               $ref: "#/definitions/epmSizeBasis",
-              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated"
-                },
-                EMPLOYEES: {
-                  value: 1,
-                  description: "Employee headcount (whole count of personnel)"
-                },
-                ANNUAL_REVENUE_USD: {
-                  value: 2,
-                  description: "Annual revenue in whole United States dollars (USD)"
-                },
-                SATELLITES_OPERATED: {
-                  value: 3,
-                  description: "Number of active spacecraft operated by the organization"
-                },
-                LAUNCHES: {
-                  value: 4,
-                  description: "Cumulative orbital launch attempts conducted as launch provider"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER."
             },
             BASIS_VALUE: {
               type: "integer",
               minimum: 0,
               maximum: 18446744073709552e3,
-              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated.",
-              "x-flatbuffer-type": "uint64",
-              "x-flatbuffer-default": "0"
+              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated."
             },
             STATED_VALUE: {
               type: "string",
@@ -565420,9 +565705,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               type: "integer",
               minimum: 0,
               maximum: 65535,
-              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated.",
-              "x-flatbuffer-type": "uint16",
-              "x-flatbuffer-default": "0"
+              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated."
             },
             STATED_VALUE: {
               type: "string",
@@ -565620,28 +565903,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             },
             ORGANIZATION_STATUS: {
               $ref: "#/definitions/epmOrganizationStatus",
-              description: "Where the organization stands",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated"
-                },
-                ACTIVE: {
-                  value: 1,
-                  description: "Operating under its own name"
-                },
-                ACQUIRED: {
-                  value: 2,
-                  description: "Bought by another organization; PARENT_ORGANIZATION_ID names the buyer when its record is known"
-                },
-                DEFUNCT: {
-                  value: 3,
-                  description: "Ceased operating"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "Where the organization stands"
             },
             LOGO_PROVENANCE: {
               $ref: "#/definitions/EPMLogoProvenance",
@@ -602864,44 +603126,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
           properties: {
             KIND: {
               $ref: "#/definitions/epmContactKind",
-              description: "What the contact point is for",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated"
-                },
-                GENERAL: {
-                  value: 1,
-                  description: "General enquiries"
-                },
-                SALES: {
-                  value: 2,
-                  description: "Sales and business development"
-                },
-                SUPPORT: {
-                  value: 3,
-                  description: "Customer or technical support"
-                },
-                PRESS: {
-                  value: 4,
-                  description: "Press and media relations"
-                },
-                SECURITY: {
-                  value: 5,
-                  description: "Security and vulnerability reports"
-                },
-                PROCUREMENT: {
-                  value: 6,
-                  description: "Procurement and supplier enquiries"
-                },
-                CAREERS: {
-                  value: 7,
-                  description: "Recruiting"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "What the contact point is for"
             },
             LABEL: {
               type: "string",
@@ -602947,77 +603172,17 @@ compressed). Nothing hashes the payload before the protocol hash.`,
           properties: {
             TIER: {
               $ref: "#/definitions/epmSizeTier",
-              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated or no sourced basis available"
-                },
-                STARTUP_SEED: {
-                  value: 1,
-                  description: "Seed-stage startup"
-                },
-                STARTUP_GROWTH: {
-                  value: 2,
-                  description: "Growth-stage startup"
-                },
-                SMALL: {
-                  value: 3,
-                  description: "Small organization"
-                },
-                MID: {
-                  value: 4,
-                  description: "Mid-size organization"
-                },
-                LARGE: {
-                  value: 5,
-                  description: "Large organization"
-                },
-                PRIME: {
-                  value: 6,
-                  description: "Major prime contractor or top-scale enterprise"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned."
             },
             BASIS: {
               $ref: "#/definitions/epmSizeBasis",
-              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated"
-                },
-                EMPLOYEES: {
-                  value: 1,
-                  description: "Employee headcount (whole count of personnel)"
-                },
-                ANNUAL_REVENUE_USD: {
-                  value: 2,
-                  description: "Annual revenue in whole United States dollars (USD)"
-                },
-                SATELLITES_OPERATED: {
-                  value: 3,
-                  description: "Number of active spacecraft operated by the organization"
-                },
-                LAUNCHES: {
-                  value: 4,
-                  description: "Cumulative orbital launch attempts conducted as launch provider"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER."
             },
             BASIS_VALUE: {
               type: "integer",
               minimum: 0,
               maximum: 18446744073709552e3,
-              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated.",
-              "x-flatbuffer-type": "uint64",
-              "x-flatbuffer-default": "0"
+              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated."
             },
             STATED_VALUE: {
               type: "string",
@@ -603050,9 +603215,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               type: "integer",
               minimum: 0,
               maximum: 65535,
-              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated.",
-              "x-flatbuffer-type": "uint16",
-              "x-flatbuffer-default": "0"
+              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated."
             },
             STATED_VALUE: {
               type: "string",
@@ -603250,28 +603413,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             },
             ORGANIZATION_STATUS: {
               $ref: "#/definitions/epmOrganizationStatus",
-              description: "Where the organization stands",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated"
-                },
-                ACTIVE: {
-                  value: 1,
-                  description: "Operating under its own name"
-                },
-                ACQUIRED: {
-                  value: 2,
-                  description: "Bought by another organization; PARENT_ORGANIZATION_ID names the buyer when its record is known"
-                },
-                DEFUNCT: {
-                  value: 3,
-                  description: "Ceased operating"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "Where the organization stands"
             },
             LOGO_PROVENANCE: {
               $ref: "#/definitions/EPMLogoProvenance",
@@ -677929,44 +678071,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
           properties: {
             KIND: {
               $ref: "#/definitions/epmContactKind",
-              description: "What the contact point is for",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated"
-                },
-                GENERAL: {
-                  value: 1,
-                  description: "General enquiries"
-                },
-                SALES: {
-                  value: 2,
-                  description: "Sales and business development"
-                },
-                SUPPORT: {
-                  value: 3,
-                  description: "Customer or technical support"
-                },
-                PRESS: {
-                  value: 4,
-                  description: "Press and media relations"
-                },
-                SECURITY: {
-                  value: 5,
-                  description: "Security and vulnerability reports"
-                },
-                PROCUREMENT: {
-                  value: 6,
-                  description: "Procurement and supplier enquiries"
-                },
-                CAREERS: {
-                  value: 7,
-                  description: "Recruiting"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "What the contact point is for"
             },
             LABEL: {
               type: "string",
@@ -678012,77 +678117,17 @@ compressed). Nothing hashes the payload before the protocol hash.`,
           properties: {
             TIER: {
               $ref: "#/definitions/epmSizeTier",
-              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated or no sourced basis available"
-                },
-                STARTUP_SEED: {
-                  value: 1,
-                  description: "Seed-stage startup"
-                },
-                STARTUP_GROWTH: {
-                  value: 2,
-                  description: "Growth-stage startup"
-                },
-                SMALL: {
-                  value: 3,
-                  description: "Small organization"
-                },
-                MID: {
-                  value: 4,
-                  description: "Mid-size organization"
-                },
-                LARGE: {
-                  value: 5,
-                  description: "Large organization"
-                },
-                PRIME: {
-                  value: 6,
-                  description: "Major prime contractor or top-scale enterprise"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned."
             },
             BASIS: {
               $ref: "#/definitions/epmSizeBasis",
-              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated"
-                },
-                EMPLOYEES: {
-                  value: 1,
-                  description: "Employee headcount (whole count of personnel)"
-                },
-                ANNUAL_REVENUE_USD: {
-                  value: 2,
-                  description: "Annual revenue in whole United States dollars (USD)"
-                },
-                SATELLITES_OPERATED: {
-                  value: 3,
-                  description: "Number of active spacecraft operated by the organization"
-                },
-                LAUNCHES: {
-                  value: 4,
-                  description: "Cumulative orbital launch attempts conducted as launch provider"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER."
             },
             BASIS_VALUE: {
               type: "integer",
               minimum: 0,
               maximum: 18446744073709552e3,
-              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated.",
-              "x-flatbuffer-type": "uint64",
-              "x-flatbuffer-default": "0"
+              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated."
             },
             STATED_VALUE: {
               type: "string",
@@ -678115,9 +678160,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               type: "integer",
               minimum: 0,
               maximum: 65535,
-              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated.",
-              "x-flatbuffer-type": "uint16",
-              "x-flatbuffer-default": "0"
+              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated."
             },
             STATED_VALUE: {
               type: "string",
@@ -678315,28 +678358,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             },
             ORGANIZATION_STATUS: {
               $ref: "#/definitions/epmOrganizationStatus",
-              description: "Where the organization stands",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated"
-                },
-                ACTIVE: {
-                  value: 1,
-                  description: "Operating under its own name"
-                },
-                ACQUIRED: {
-                  value: 2,
-                  description: "Bought by another organization; PARENT_ORGANIZATION_ID names the buyer when its record is known"
-                },
-                DEFUNCT: {
-                  value: 3,
-                  description: "Ceased operating"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "Where the organization stands"
             },
             LOGO_PROVENANCE: {
               $ref: "#/definitions/EPMLogoProvenance",
@@ -697015,6 +697037,390 @@ compressed). Nothing hashes the payload before the protocol hash.`,
       $ref: "#/definitions/FCS",
       "x-flatbuffer-root-type": "FCS",
       "x-flatbuffer-file-identifier": "$FCS"
+    },
+    FET: {
+      $schema: "https://json-schema.org/draft/2019-09/schema",
+      definitions: {
+        KeyExchange: {
+          type: "string",
+          enum: [
+            "X25519",
+            "Secp256k1",
+            "P256",
+            "X25519_MLKEM768",
+            "MLKEM768",
+            "MLKEM1024"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            X25519: {
+              value: 0
+            },
+            Secp256k1: {
+              value: 1
+            },
+            P256: {
+              value: 2
+            },
+            X25519_MLKEM768: {
+              value: 3,
+              description: "Hybrid X25519 + ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY carries the 32-byte X25519 ephemeral public key; KEM_CIPHERTEXT carries the 1088-byte ML-KEM-768 ciphertext. Both shared secrets feed KEY_DERIVATION."
+            },
+            MLKEM768: {
+              value: 4,
+              description: "Pure ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector; KEM_CIPHERTEXT carries the 1088-byte ciphertext."
+            },
+            MLKEM1024: {
+              value: 5,
+              description: "Pure ML-KEM-1024 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector; KEM_CIPHERTEXT carries the 1568-byte ciphertext."
+            }
+          }
+        },
+        SymmetricAlgo: {
+          type: "string",
+          enum: [
+            "AES_256_CTR",
+            "AES_256_GCM"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            AES_256_CTR: {
+              value: 0
+            },
+            AES_256_GCM: {
+              value: 1,
+              description: "AES-256-GCM (NIST SP 800-38D) with a 16-byte tag carried in AUTH_TAG."
+            }
+          }
+        },
+        KDF: {
+          type: "string",
+          enum: [
+            "HKDF_SHA256",
+            "HKDF_SHA384",
+            "SHAKE256"
+          ],
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            HKDF_SHA256: {
+              value: 0
+            },
+            HKDF_SHA384: {
+              value: 1,
+              description: "HKDF (RFC 5869) over SHA-384."
+            },
+            SHAKE256: {
+              value: 2,
+              description: "SHAKE256 (FIPS 202) extendable-output function."
+            }
+          }
+        },
+        ENC: {
+          type: "object",
+          description: "Encryption Header containing all parameters needed for decryption",
+          properties: {
+            VERSION: {
+              type: "integer",
+              minimum: 0,
+              maximum: 255,
+              description: "Schema version for forward compatibility",
+              "x-flatbuffer-type": "ubyte",
+              "x-flatbuffer-default": "1"
+            },
+            KEY_EXCHANGE: {
+              $ref: "#/definitions/KeyExchange",
+              description: "Key exchange algorithm used",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                X25519: {
+                  value: 0
+                },
+                Secp256k1: {
+                  value: 1
+                },
+                P256: {
+                  value: 2
+                },
+                X25519_MLKEM768: {
+                  value: 3,
+                  description: "Hybrid X25519 + ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY carries the 32-byte X25519 ephemeral public key; KEM_CIPHERTEXT carries the 1088-byte ML-KEM-768 ciphertext. Both shared secrets feed KEY_DERIVATION."
+                },
+                MLKEM768: {
+                  value: 4,
+                  description: "Pure ML-KEM-768 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector; KEM_CIPHERTEXT carries the 1088-byte ciphertext."
+                },
+                MLKEM1024: {
+                  value: 5,
+                  description: "Pure ML-KEM-1024 (FIPS 203). EPHEMERAL_PUBLIC_KEY is an empty vector; KEM_CIPHERTEXT carries the 1568-byte ciphertext."
+                }
+              },
+              "x-flatbuffer-default": "X25519"
+            },
+            SYMMETRIC: {
+              $ref: "#/definitions/SymmetricAlgo",
+              description: "Symmetric encryption algorithm used",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                AES_256_CTR: {
+                  value: 0
+                },
+                AES_256_GCM: {
+                  value: 1,
+                  description: "AES-256-GCM (NIST SP 800-38D) with a 16-byte tag carried in AUTH_TAG."
+                }
+              },
+              "x-flatbuffer-default": "AES_256_CTR"
+            },
+            KEY_DERIVATION: {
+              $ref: "#/definitions/KDF",
+              description: "Key derivation function used",
+              "x-flatbuffer-type": "enum",
+              "x-flatbuffer-enum-type": "byte",
+              "x-flatbuffer-enum-values": {
+                HKDF_SHA256: {
+                  value: 0
+                },
+                HKDF_SHA384: {
+                  value: 1,
+                  description: "HKDF (RFC 5869) over SHA-384."
+                },
+                SHAKE256: {
+                  value: 2,
+                  description: "SHAKE256 (FIPS 202) extendable-output function."
+                }
+              },
+              "x-flatbuffer-default": "HKDF_SHA256"
+            },
+            EPHEMERAL_PUBLIC_KEY: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Ephemeral public key for ECDH key agreement (32-65 bytes depending on algorithm).\nFor X25519_MLKEM768 this is the 32-byte X25519 ephemeral public key. For\nthe pure ML-KEM exchanges (MLKEM768, MLKEM1024) it is an EMPTY vector,\nstill written because the field is required.",
+              "x-flatbuffer-type": "[ubyte]",
+              "x-flatbuffer-required": true
+            },
+            NONCE_START: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Random 12-byte nonce starting value. Incremented for each record in the stream to ensure unique nonces.",
+              "x-flatbuffer-type": "[ubyte]",
+              "x-flatbuffer-required": true
+            },
+            RECIPIENT_KEY_ID: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Optional identifier for the recipient's public key (up to 32 bytes)",
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            CONTEXT: {
+              type: "string",
+              description: "Optional domain separation context string",
+              "x-flatbuffer-type": "string"
+            },
+            SCHEMA_HASH: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "Optional SHA-256 hash of the FlatBuffers schema (32 bytes)",
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            ROOT_TYPE: {
+              type: "string",
+              description: "Optional root type name from the schema",
+              "x-flatbuffer-type": "string"
+            },
+            TIMESTAMP: {
+              type: "integer",
+              minimum: 0,
+              maximum: 18446744073709552e3,
+              description: "Optional Unix timestamp (milliseconds) when encryption was performed",
+              "x-flatbuffer-type": "uint64"
+            },
+            KEM_CIPHERTEXT: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "ML-KEM ciphertext (FIPS 203) encapsulated to the recipient's public key:\n1088 bytes for ML-KEM-768 (X25519_MLKEM768, MLKEM768), 1568 bytes for\nML-KEM-1024 (MLKEM1024). ABSENT for the classical exchanges.",
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            AUTH_TAG: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "AEAD authentication tag: 16 bytes for AES_256_GCM. ABSENT for\nAES_256_CTR, which is not authenticated.",
+              "x-flatbuffer-type": "[ubyte]"
+            }
+          },
+          required: [
+            "EPHEMERAL_PUBLIC_KEY",
+            "NONCE_START"
+          ],
+          additionalProperties: false
+        },
+        FETSpan: {
+          type: "object",
+          description: `Field Encryption Trailer (FET)
+Description
+Who can open an encrypted record, who wrote it, and which bytes of it are
+encrypted. It travels behind the record, in the same frame:
+
+uint32 length | record | trailer
+
+trailer = $FET FlatBuffer (without a size prefix)
+| 16-byte AES-GCM tag
+| ML-DSA-65 signature (3309 bytes)
+| zero bytes, until the trailer's length is a multiple of 8
+| uint32 length of the $FET FlatBuffer
+| uint32 length of the signature
+| uint32 length of the whole trailer
+| the four bytes "$FET"
+
+Integers are little-endian. The leading length counts record and trailer.
+
+THE RECORD is the ordinary FlatBuffer of its standard, of the same size,
+with ciphertext in place of the bytes in SPANS. The first byte of its file
+identifier is "#" instead of "$" ("#EPM"), and it is stored, sent and
+queried as the type "<standard>_SEALED" ("EPM_SEALED"). A reader therefore
+never takes it for a record in the clear, and refuses it when the trailer
+is missing or damaged. Its CID is the SHA-256 of record and trailer.
+
+WHAT IS ENCRYPTED. When the standard's root table marks fields
+(encrypted): every marked field, those of nested tables included. When it
+marks none: every field. Offsets, lengths, field presence and union types
+stay readable. A field that stays readable never shares its value with an
+encrypted one. A mark means nothing for a record in the clear.
+
+CIPHER. AES-256-GCM over the bytes of SPANS, in order. The key is
+HKDF-SHA256(record key, no salt, "flatbuffers-buffer-gcm" | four zero
+bytes); the nonce is 12 zero bytes. The additional data is the record with
+the bytes of SPANS set to zero, then "sdn-record/1", then the SHA-256 of
+the $FET FlatBuffer. The record key is 32 random bytes, new for every
+record written.
+
+SIGNATURE. ML-DSA-65 with an empty context, over "sdn-sealed-record/1" and
+the SHA-256 of record, $FET FlatBuffer and tag. The key is a signing key of
+the writer's $EPM. For an $EPM itself it is the identity key that its
+TRANSPORT_BINDING_SIGNATURE covers.
+A run of encrypted bytes. Runs are in order, never empty and never overlap.`,
+          properties: {
+            OFFSET: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "First byte, counted from the start of the record"
+            },
+            LENGTH: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of bytes"
+            }
+          },
+          additionalProperties: false
+        },
+        FETReader: {
+          type: "object",
+          description: "The record key, encrypted for one reader.",
+          properties: {
+            HEADER: {
+              $ref: "#/definitions/ENC",
+              description: `KEY_EXCHANGE is X25519_MLKEM768, SYMMETRIC is AES_256_GCM, KEY_DERIVATION
+is HKDF_SHA256, CONTEXT is "space-data-network/record/v1", and
+RECIPIENT_KEY_ID is absent: the reader is not named. Anything else is
+refused.
+
+The shared secret is SHA3-256(ML-KEM secret | X25519 secret | X25519
+ephemeral key | reader's X25519 key | the six bytes 5c 2e 2f 2f 5e 5c).
+The wrapping key is HKDF-SHA256(shared secret, no salt, CONTEXT). The
+additional data is "sdn-enc-field-v1", a zero byte, and the ID of
+WRAPPED_KEY as two big-endian bytes (00 01).`,
+              "x-flatbuffer-type": "ENC"
+            },
+            WRAPPED_KEY: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "The 32-byte record key, encrypted",
+              "x-flatbuffer-type": "[ubyte]"
+            }
+          },
+          additionalProperties: false
+        },
+        FET: {
+          type: "object",
+          description: "Field Encryption Trailer",
+          properties: {
+            SPANS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/FETSpan"
+              },
+              description: "The encrypted bytes",
+              "x-flatbuffer-type": "[FETSpan]"
+            },
+            SIGNER_KEY_ID: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "SHA-256 of the writer's public ML-DSA-65 key (32 bytes)",
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            KEY_CHECK: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: 'SHA-256 of "sdn-record-key/1" and the record key (32 bytes). A reader\nrefuses a key that does not match, so every reader opens the same record',
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            READERS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/FETReader"
+              },
+              description: "Who can open the record, 1 to 64. The writer is one of them",
+              "x-flatbuffer-type": "[FETReader]"
+            }
+          },
+          additionalProperties: false
+        }
+      },
+      $ref: "#/definitions/FET",
+      "x-flatbuffer-root-type": "FET",
+      "x-flatbuffer-file-identifier": "$FET"
     },
     FIL: {
       $schema: "https://json-schema.org/draft/2019-09/schema",
@@ -782398,44 +782804,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
           properties: {
             KIND: {
               $ref: "#/definitions/epmContactKind",
-              description: "What the contact point is for",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated"
-                },
-                GENERAL: {
-                  value: 1,
-                  description: "General enquiries"
-                },
-                SALES: {
-                  value: 2,
-                  description: "Sales and business development"
-                },
-                SUPPORT: {
-                  value: 3,
-                  description: "Customer or technical support"
-                },
-                PRESS: {
-                  value: 4,
-                  description: "Press and media relations"
-                },
-                SECURITY: {
-                  value: 5,
-                  description: "Security and vulnerability reports"
-                },
-                PROCUREMENT: {
-                  value: 6,
-                  description: "Procurement and supplier enquiries"
-                },
-                CAREERS: {
-                  value: 7,
-                  description: "Recruiting"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "What the contact point is for"
             },
             LABEL: {
               type: "string",
@@ -782481,77 +782850,17 @@ compressed). Nothing hashes the payload before the protocol hash.`,
           properties: {
             TIER: {
               $ref: "#/definitions/epmSizeTier",
-              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated or no sourced basis available"
-                },
-                STARTUP_SEED: {
-                  value: 1,
-                  description: "Seed-stage startup"
-                },
-                STARTUP_GROWTH: {
-                  value: 2,
-                  description: "Growth-stage startup"
-                },
-                SMALL: {
-                  value: 3,
-                  description: "Small organization"
-                },
-                MID: {
-                  value: 4,
-                  description: "Mid-size organization"
-                },
-                LARGE: {
-                  value: 5,
-                  description: "Large organization"
-                },
-                PRIME: {
-                  value: 6,
-                  description: "Major prime contractor or top-scale enterprise"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned."
             },
             BASIS: {
               $ref: "#/definitions/epmSizeBasis",
-              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated"
-                },
-                EMPLOYEES: {
-                  value: 1,
-                  description: "Employee headcount (whole count of personnel)"
-                },
-                ANNUAL_REVENUE_USD: {
-                  value: 2,
-                  description: "Annual revenue in whole United States dollars (USD)"
-                },
-                SATELLITES_OPERATED: {
-                  value: 3,
-                  description: "Number of active spacecraft operated by the organization"
-                },
-                LAUNCHES: {
-                  value: 4,
-                  description: "Cumulative orbital launch attempts conducted as launch provider"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER."
             },
             BASIS_VALUE: {
               type: "integer",
               minimum: 0,
               maximum: 18446744073709552e3,
-              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated.",
-              "x-flatbuffer-type": "uint64",
-              "x-flatbuffer-default": "0"
+              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated."
             },
             STATED_VALUE: {
               type: "string",
@@ -782584,9 +782893,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               type: "integer",
               minimum: 0,
               maximum: 65535,
-              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated.",
-              "x-flatbuffer-type": "uint16",
-              "x-flatbuffer-default": "0"
+              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated."
             },
             STATED_VALUE: {
               type: "string",
@@ -782784,28 +783091,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             },
             ORGANIZATION_STATUS: {
               $ref: "#/definitions/epmOrganizationStatus",
-              description: "Where the organization stands",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated"
-                },
-                ACTIVE: {
-                  value: 1,
-                  description: "Operating under its own name"
-                },
-                ACQUIRED: {
-                  value: 2,
-                  description: "Bought by another organization; PARENT_ORGANIZATION_ID names the buyer when its record is known"
-                },
-                DEFUNCT: {
-                  value: 3,
-                  description: "Ceased operating"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "Where the organization stands"
             },
             LOGO_PROVENANCE: {
               $ref: "#/definitions/EPMLogoProvenance",
@@ -792720,44 +793006,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
           properties: {
             KIND: {
               $ref: "#/definitions/epmContactKind",
-              description: "What the contact point is for",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated"
-                },
-                GENERAL: {
-                  value: 1,
-                  description: "General enquiries"
-                },
-                SALES: {
-                  value: 2,
-                  description: "Sales and business development"
-                },
-                SUPPORT: {
-                  value: 3,
-                  description: "Customer or technical support"
-                },
-                PRESS: {
-                  value: 4,
-                  description: "Press and media relations"
-                },
-                SECURITY: {
-                  value: 5,
-                  description: "Security and vulnerability reports"
-                },
-                PROCUREMENT: {
-                  value: 6,
-                  description: "Procurement and supplier enquiries"
-                },
-                CAREERS: {
-                  value: 7,
-                  description: "Recruiting"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "What the contact point is for"
             },
             LABEL: {
               type: "string",
@@ -792803,77 +793052,17 @@ compressed). Nothing hashes the payload before the protocol hash.`,
           properties: {
             TIER: {
               $ref: "#/definitions/epmSizeTier",
-              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated or no sourced basis available"
-                },
-                STARTUP_SEED: {
-                  value: 1,
-                  description: "Seed-stage startup"
-                },
-                STARTUP_GROWTH: {
-                  value: 2,
-                  description: "Growth-stage startup"
-                },
-                SMALL: {
-                  value: 3,
-                  description: "Small organization"
-                },
-                MID: {
-                  value: 4,
-                  description: "Mid-size organization"
-                },
-                LARGE: {
-                  value: 5,
-                  description: "Large organization"
-                },
-                PRIME: {
-                  value: 6,
-                  description: "Major prime contractor or top-scale enterprise"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned."
             },
             BASIS: {
               $ref: "#/definitions/epmSizeBasis",
-              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated"
-                },
-                EMPLOYEES: {
-                  value: 1,
-                  description: "Employee headcount (whole count of personnel)"
-                },
-                ANNUAL_REVENUE_USD: {
-                  value: 2,
-                  description: "Annual revenue in whole United States dollars (USD)"
-                },
-                SATELLITES_OPERATED: {
-                  value: 3,
-                  description: "Number of active spacecraft operated by the organization"
-                },
-                LAUNCHES: {
-                  value: 4,
-                  description: "Cumulative orbital launch attempts conducted as launch provider"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER."
             },
             BASIS_VALUE: {
               type: "integer",
               minimum: 0,
               maximum: 18446744073709552e3,
-              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated.",
-              "x-flatbuffer-type": "uint64",
-              "x-flatbuffer-default": "0"
+              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated."
             },
             STATED_VALUE: {
               type: "string",
@@ -792906,9 +793095,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               type: "integer",
               minimum: 0,
               maximum: 65535,
-              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated.",
-              "x-flatbuffer-type": "uint16",
-              "x-flatbuffer-default": "0"
+              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated."
             },
             STATED_VALUE: {
               type: "string",
@@ -793106,28 +793293,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             },
             ORGANIZATION_STATUS: {
               $ref: "#/definitions/epmOrganizationStatus",
-              description: "Where the organization stands",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated"
-                },
-                ACTIVE: {
-                  value: 1,
-                  description: "Operating under its own name"
-                },
-                ACQUIRED: {
-                  value: 2,
-                  description: "Bought by another organization; PARENT_ORGANIZATION_ID names the buyer when its record is known"
-                },
-                DEFUNCT: {
-                  value: 3,
-                  description: "Ceased operating"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "Where the organization stands"
             },
             LOGO_PROVENANCE: {
               $ref: "#/definitions/EPMLogoProvenance",
@@ -827890,44 +828056,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
           properties: {
             KIND: {
               $ref: "#/definitions/epmContactKind",
-              description: "What the contact point is for",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated"
-                },
-                GENERAL: {
-                  value: 1,
-                  description: "General enquiries"
-                },
-                SALES: {
-                  value: 2,
-                  description: "Sales and business development"
-                },
-                SUPPORT: {
-                  value: 3,
-                  description: "Customer or technical support"
-                },
-                PRESS: {
-                  value: 4,
-                  description: "Press and media relations"
-                },
-                SECURITY: {
-                  value: 5,
-                  description: "Security and vulnerability reports"
-                },
-                PROCUREMENT: {
-                  value: 6,
-                  description: "Procurement and supplier enquiries"
-                },
-                CAREERS: {
-                  value: 7,
-                  description: "Recruiting"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "What the contact point is for"
             },
             LABEL: {
               type: "string",
@@ -827973,77 +828102,17 @@ compressed). Nothing hashes the payload before the protocol hash.`,
           properties: {
             TIER: {
               $ref: "#/definitions/epmSizeTier",
-              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated or no sourced basis available"
-                },
-                STARTUP_SEED: {
-                  value: 1,
-                  description: "Seed-stage startup"
-                },
-                STARTUP_GROWTH: {
-                  value: 2,
-                  description: "Growth-stage startup"
-                },
-                SMALL: {
-                  value: 3,
-                  description: "Small organization"
-                },
-                MID: {
-                  value: 4,
-                  description: "Mid-size organization"
-                },
-                LARGE: {
-                  value: 5,
-                  description: "Large organization"
-                },
-                PRIME: {
-                  value: 6,
-                  description: "Major prime contractor or top-scale enterprise"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned."
             },
             BASIS: {
               $ref: "#/definitions/epmSizeBasis",
-              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated"
-                },
-                EMPLOYEES: {
-                  value: 1,
-                  description: "Employee headcount (whole count of personnel)"
-                },
-                ANNUAL_REVENUE_USD: {
-                  value: 2,
-                  description: "Annual revenue in whole United States dollars (USD)"
-                },
-                SATELLITES_OPERATED: {
-                  value: 3,
-                  description: "Number of active spacecraft operated by the organization"
-                },
-                LAUNCHES: {
-                  value: 4,
-                  description: "Cumulative orbital launch attempts conducted as launch provider"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER."
             },
             BASIS_VALUE: {
               type: "integer",
               minimum: 0,
               maximum: 18446744073709552e3,
-              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated.",
-              "x-flatbuffer-type": "uint64",
-              "x-flatbuffer-default": "0"
+              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated."
             },
             STATED_VALUE: {
               type: "string",
@@ -828076,9 +828145,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               type: "integer",
               minimum: 0,
               maximum: 65535,
-              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated.",
-              "x-flatbuffer-type": "uint16",
-              "x-flatbuffer-default": "0"
+              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated."
             },
             STATED_VALUE: {
               type: "string",
@@ -828276,28 +828343,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             },
             ORGANIZATION_STATUS: {
               $ref: "#/definitions/epmOrganizationStatus",
-              description: "Where the organization stands",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated"
-                },
-                ACTIVE: {
-                  value: 1,
-                  description: "Operating under its own name"
-                },
-                ACQUIRED: {
-                  value: 2,
-                  description: "Bought by another organization; PARENT_ORGANIZATION_ID names the buyer when its record is known"
-                },
-                DEFUNCT: {
-                  value: 3,
-                  description: "Ceased operating"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "Where the organization stands"
             },
             LOGO_PROVENANCE: {
               $ref: "#/definitions/EPMLogoProvenance",
@@ -936660,44 +936706,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
           properties: {
             KIND: {
               $ref: "#/definitions/epmContactKind",
-              description: "What the contact point is for",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated"
-                },
-                GENERAL: {
-                  value: 1,
-                  description: "General enquiries"
-                },
-                SALES: {
-                  value: 2,
-                  description: "Sales and business development"
-                },
-                SUPPORT: {
-                  value: 3,
-                  description: "Customer or technical support"
-                },
-                PRESS: {
-                  value: 4,
-                  description: "Press and media relations"
-                },
-                SECURITY: {
-                  value: 5,
-                  description: "Security and vulnerability reports"
-                },
-                PROCUREMENT: {
-                  value: 6,
-                  description: "Procurement and supplier enquiries"
-                },
-                CAREERS: {
-                  value: 7,
-                  description: "Recruiting"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "What the contact point is for"
             },
             LABEL: {
               type: "string",
@@ -936743,77 +936752,17 @@ compressed). Nothing hashes the payload before the protocol hash.`,
           properties: {
             TIER: {
               $ref: "#/definitions/epmSizeTier",
-              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated or no sourced basis available"
-                },
-                STARTUP_SEED: {
-                  value: 1,
-                  description: "Seed-stage startup"
-                },
-                STARTUP_GROWTH: {
-                  value: 2,
-                  description: "Growth-stage startup"
-                },
-                SMALL: {
-                  value: 3,
-                  description: "Small organization"
-                },
-                MID: {
-                  value: 4,
-                  description: "Mid-size organization"
-                },
-                LARGE: {
-                  value: 5,
-                  description: "Large organization"
-                },
-                PRIME: {
-                  value: 6,
-                  description: "Major prime contractor or top-scale enterprise"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned."
             },
             BASIS: {
               $ref: "#/definitions/epmSizeBasis",
-              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated"
-                },
-                EMPLOYEES: {
-                  value: 1,
-                  description: "Employee headcount (whole count of personnel)"
-                },
-                ANNUAL_REVENUE_USD: {
-                  value: 2,
-                  description: "Annual revenue in whole United States dollars (USD)"
-                },
-                SATELLITES_OPERATED: {
-                  value: 3,
-                  description: "Number of active spacecraft operated by the organization"
-                },
-                LAUNCHES: {
-                  value: 4,
-                  description: "Cumulative orbital launch attempts conducted as launch provider"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER."
             },
             BASIS_VALUE: {
               type: "integer",
               minimum: 0,
               maximum: 18446744073709552e3,
-              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated.",
-              "x-flatbuffer-type": "uint64",
-              "x-flatbuffer-default": "0"
+              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated."
             },
             STATED_VALUE: {
               type: "string",
@@ -936846,9 +936795,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               type: "integer",
               minimum: 0,
               maximum: 65535,
-              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated.",
-              "x-flatbuffer-type": "uint16",
-              "x-flatbuffer-default": "0"
+              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated."
             },
             STATED_VALUE: {
               type: "string",
@@ -937046,28 +936993,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             },
             ORGANIZATION_STATUS: {
               $ref: "#/definitions/epmOrganizationStatus",
-              description: "Where the organization stands",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated"
-                },
-                ACTIVE: {
-                  value: 1,
-                  description: "Operating under its own name"
-                },
-                ACQUIRED: {
-                  value: 2,
-                  description: "Bought by another organization; PARENT_ORGANIZATION_ID names the buyer when its record is known"
-                },
-                DEFUNCT: {
-                  value: 3,
-                  description: "Ceased operating"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "Where the organization stands"
             },
             LOGO_PROVENANCE: {
               $ref: "#/definitions/EPMLogoProvenance",
@@ -1038091,7 +1038017,8 @@ turned into a number.`,
             "OXC",
             "PFT",
             "PVD",
-            "PVS"
+            "PVS",
+            "FET"
           ],
           "x-flatbuffer-type": "enum",
           "x-flatbuffer-enum-type": "ushort",
@@ -1038398,6 +1038325,9 @@ turned into a number.`,
             },
             PVS: {
               value: 355
+            },
+            FET: {
+              value: 356
             }
           }
         },
@@ -1062935,44 +1062865,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
           properties: {
             KIND: {
               $ref: "#/definitions/epmContactKind",
-              description: "What the contact point is for",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated"
-                },
-                GENERAL: {
-                  value: 1,
-                  description: "General enquiries"
-                },
-                SALES: {
-                  value: 2,
-                  description: "Sales and business development"
-                },
-                SUPPORT: {
-                  value: 3,
-                  description: "Customer or technical support"
-                },
-                PRESS: {
-                  value: 4,
-                  description: "Press and media relations"
-                },
-                SECURITY: {
-                  value: 5,
-                  description: "Security and vulnerability reports"
-                },
-                PROCUREMENT: {
-                  value: 6,
-                  description: "Procurement and supplier enquiries"
-                },
-                CAREERS: {
-                  value: 7,
-                  description: "Recruiting"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "What the contact point is for"
             },
             LABEL: {
               type: "string",
@@ -1063018,77 +1062911,17 @@ compressed). Nothing hashes the payload before the protocol hash.`,
           properties: {
             TIER: {
               $ref: "#/definitions/epmSizeTier",
-              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated or no sourced basis available"
-                },
-                STARTUP_SEED: {
-                  value: 1,
-                  description: "Seed-stage startup"
-                },
-                STARTUP_GROWTH: {
-                  value: 2,
-                  description: "Growth-stage startup"
-                },
-                SMALL: {
-                  value: 3,
-                  description: "Small organization"
-                },
-                MID: {
-                  value: 4,
-                  description: "Mid-size organization"
-                },
-                LARGE: {
-                  value: 5,
-                  description: "Large organization"
-                },
-                PRIME: {
-                  value: 6,
-                  description: "Major prime contractor or top-scale enterprise"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned."
             },
             BASIS: {
               $ref: "#/definitions/epmSizeBasis",
-              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated"
-                },
-                EMPLOYEES: {
-                  value: 1,
-                  description: "Employee headcount (whole count of personnel)"
-                },
-                ANNUAL_REVENUE_USD: {
-                  value: 2,
-                  description: "Annual revenue in whole United States dollars (USD)"
-                },
-                SATELLITES_OPERATED: {
-                  value: 3,
-                  description: "Number of active spacecraft operated by the organization"
-                },
-                LAUNCHES: {
-                  value: 4,
-                  description: "Cumulative orbital launch attempts conducted as launch provider"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER."
             },
             BASIS_VALUE: {
               type: "integer",
               minimum: 0,
               maximum: 18446744073709552e3,
-              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated.",
-              "x-flatbuffer-type": "uint64",
-              "x-flatbuffer-default": "0"
+              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated."
             },
             STATED_VALUE: {
               type: "string",
@@ -1063121,9 +1062954,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               type: "integer",
               minimum: 0,
               maximum: 65535,
-              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated.",
-              "x-flatbuffer-type": "uint16",
-              "x-flatbuffer-default": "0"
+              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated."
             },
             STATED_VALUE: {
               type: "string",
@@ -1063321,28 +1063152,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             },
             ORGANIZATION_STATUS: {
               $ref: "#/definitions/epmOrganizationStatus",
-              description: "Where the organization stands",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated"
-                },
-                ACTIVE: {
-                  value: 1,
-                  description: "Operating under its own name"
-                },
-                ACQUIRED: {
-                  value: 2,
-                  description: "Bought by another organization; PARENT_ORGANIZATION_ID names the buyer when its record is known"
-                },
-                DEFUNCT: {
-                  value: 3,
-                  description: "Ceased operating"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "Where the organization stands"
             },
             LOGO_PROVENANCE: {
               $ref: "#/definitions/EPMLogoProvenance",
@@ -1111803,6 +1111613,141 @@ header, e.g. "1.324.2".`,
               description: "Computed time to intercept or closest approach in seconds (-1 if unset).",
               "x-flatbuffer-type": "double",
               "x-flatbuffer-default": "-1"
+            }
+          },
+          additionalProperties: false
+        },
+        FETSpan: {
+          type: "object",
+          description: `Field Encryption Trailer (FET)
+Description
+Who can open an encrypted record, who wrote it, and which bytes of it are
+encrypted. It travels behind the record, in the same frame:
+
+uint32 length | record | trailer
+
+trailer = $FET FlatBuffer (without a size prefix)
+| 16-byte AES-GCM tag
+| ML-DSA-65 signature (3309 bytes)
+| zero bytes, until the trailer's length is a multiple of 8
+| uint32 length of the $FET FlatBuffer
+| uint32 length of the signature
+| uint32 length of the whole trailer
+| the four bytes "$FET"
+
+Integers are little-endian. The leading length counts record and trailer.
+
+THE RECORD is the ordinary FlatBuffer of its standard, of the same size,
+with ciphertext in place of the bytes in SPANS. The first byte of its file
+identifier is "#" instead of "$" ("#EPM"), and it is stored, sent and
+queried as the type "<standard>_SEALED" ("EPM_SEALED"). A reader therefore
+never takes it for a record in the clear, and refuses it when the trailer
+is missing or damaged. Its CID is the SHA-256 of record and trailer.
+
+WHAT IS ENCRYPTED. When the standard's root table marks fields
+(encrypted): every marked field, those of nested tables included. When it
+marks none: every field. Offsets, lengths, field presence and union types
+stay readable. A field that stays readable never shares its value with an
+encrypted one. A mark means nothing for a record in the clear.
+
+CIPHER. AES-256-GCM over the bytes of SPANS, in order. The key is
+HKDF-SHA256(record key, no salt, "flatbuffers-buffer-gcm" | four zero
+bytes); the nonce is 12 zero bytes. The additional data is the record with
+the bytes of SPANS set to zero, then "sdn-record/1", then the SHA-256 of
+the $FET FlatBuffer. The record key is 32 random bytes, new for every
+record written.
+
+SIGNATURE. ML-DSA-65 with an empty context, over "sdn-sealed-record/1" and
+the SHA-256 of record, $FET FlatBuffer and tag. The key is a signing key of
+the writer's $EPM. For an $EPM itself it is the identity key that its
+TRANSPORT_BINDING_SIGNATURE covers.
+A run of encrypted bytes. Runs are in order, never empty and never overlap.`,
+          properties: {
+            OFFSET: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "First byte, counted from the start of the record"
+            },
+            LENGTH: {
+              type: "integer",
+              minimum: 0,
+              maximum: 4294967295,
+              description: "Number of bytes"
+            }
+          },
+          additionalProperties: false
+        },
+        FETReader: {
+          type: "object",
+          description: "The record key, encrypted for one reader.",
+          properties: {
+            HEADER: {
+              $ref: "#/definitions/ENC",
+              description: `KEY_EXCHANGE is X25519_MLKEM768, SYMMETRIC is AES_256_GCM, KEY_DERIVATION
+is HKDF_SHA256, CONTEXT is "space-data-network/record/v1", and
+RECIPIENT_KEY_ID is absent: the reader is not named. Anything else is
+refused.
+
+The shared secret is SHA3-256(ML-KEM secret | X25519 secret | X25519
+ephemeral key | reader's X25519 key | the six bytes 5c 2e 2f 2f 5e 5c).
+The wrapping key is HKDF-SHA256(shared secret, no salt, CONTEXT). The
+additional data is "sdn-enc-field-v1", a zero byte, and the ID of
+WRAPPED_KEY as two big-endian bytes (00 01).`,
+              "x-flatbuffer-type": "ENC"
+            },
+            WRAPPED_KEY: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "The 32-byte record key, encrypted",
+              "x-flatbuffer-type": "[ubyte]"
+            }
+          },
+          additionalProperties: false
+        },
+        FET: {
+          type: "object",
+          description: "Field Encryption Trailer",
+          properties: {
+            SPANS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/FETSpan"
+              },
+              description: "The encrypted bytes",
+              "x-flatbuffer-type": "[FETSpan]"
+            },
+            SIGNER_KEY_ID: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: "SHA-256 of the writer's public ML-DSA-65 key (32 bytes)",
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            KEY_CHECK: {
+              type: "array",
+              items: {
+                type: "integer",
+                minimum: 0,
+                maximum: 255
+              },
+              description: 'SHA-256 of "sdn-record-key/1" and the record key (32 bytes). A reader\nrefuses a key that does not match, so every reader opens the same record',
+              "x-flatbuffer-type": "[ubyte]"
+            },
+            READERS: {
+              type: "array",
+              items: {
+                $ref: "#/definitions/FETReader"
+              },
+              description: "Who can open the record, 1 to 64. The writer is one of them",
+              "x-flatbuffer-type": "[FETReader]"
             }
           },
           additionalProperties: false
@@ -1199154,6 +1199099,9 @@ match a CID. A cited CID with no matching record is unchecked.`,
                 },
                 PVS: {
                   value: 355
+                },
+                FET: {
+                  value: 356
                 }
               },
               "x-flatbuffer-default": "NONE"
@@ -1368820,44 +1368768,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
           properties: {
             KIND: {
               $ref: "#/definitions/epmContactKind",
-              description: "What the contact point is for",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated"
-                },
-                GENERAL: {
-                  value: 1,
-                  description: "General enquiries"
-                },
-                SALES: {
-                  value: 2,
-                  description: "Sales and business development"
-                },
-                SUPPORT: {
-                  value: 3,
-                  description: "Customer or technical support"
-                },
-                PRESS: {
-                  value: 4,
-                  description: "Press and media relations"
-                },
-                SECURITY: {
-                  value: 5,
-                  description: "Security and vulnerability reports"
-                },
-                PROCUREMENT: {
-                  value: 6,
-                  description: "Procurement and supplier enquiries"
-                },
-                CAREERS: {
-                  value: 7,
-                  description: "Recruiting"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "What the contact point is for"
             },
             LABEL: {
               type: "string",
@@ -1368903,77 +1368814,17 @@ compressed). Nothing hashes the payload before the protocol hash.`,
           properties: {
             TIER: {
               $ref: "#/definitions/epmSizeTier",
-              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated or no sourced basis available"
-                },
-                STARTUP_SEED: {
-                  value: 1,
-                  description: "Seed-stage startup"
-                },
-                STARTUP_GROWTH: {
-                  value: 2,
-                  description: "Growth-stage startup"
-                },
-                SMALL: {
-                  value: 3,
-                  description: "Small organization"
-                },
-                MID: {
-                  value: 4,
-                  description: "Mid-size organization"
-                },
-                LARGE: {
-                  value: 5,
-                  description: "Large organization"
-                },
-                PRIME: {
-                  value: 6,
-                  description: "Major prime contractor or top-scale enterprise"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned."
             },
             BASIS: {
               $ref: "#/definitions/epmSizeBasis",
-              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER.",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated"
-                },
-                EMPLOYEES: {
-                  value: 1,
-                  description: "Employee headcount (whole count of personnel)"
-                },
-                ANNUAL_REVENUE_USD: {
-                  value: 2,
-                  description: "Annual revenue in whole United States dollars (USD)"
-                },
-                SATELLITES_OPERATED: {
-                  value: 3,
-                  description: "Number of active spacecraft operated by the organization"
-                },
-                LAUNCHES: {
-                  value: 4,
-                  description: "Cumulative orbital launch attempts conducted as launch provider"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "Quantitative basis that BASIS_VALUE measures and that determines TIER."
             },
             BASIS_VALUE: {
               type: "integer",
               minimum: 0,
               maximum: 18446744073709552e3,
-              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated.",
-              "x-flatbuffer-type": "uint64",
-              "x-flatbuffer-default": "0"
+              description: "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated."
             },
             STATED_VALUE: {
               type: "string",
@@ -1369006,9 +1368857,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
               type: "integer",
               minimum: 0,
               maximum: 65535,
-              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated.",
-              "x-flatbuffer-type": "uint16",
-              "x-flatbuffer-default": "0"
+              description: "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated."
             },
             STATED_VALUE: {
               type: "string",
@@ -1369206,28 +1369055,7 @@ compressed). Nothing hashes the payload before the protocol hash.`,
             },
             ORGANIZATION_STATUS: {
               $ref: "#/definitions/epmOrganizationStatus",
-              description: "Where the organization stands",
-              "x-flatbuffer-type": "enum",
-              "x-flatbuffer-enum-type": "byte",
-              "x-flatbuffer-enum-values": {
-                UNSPECIFIED: {
-                  value: 0,
-                  description: "Not stated"
-                },
-                ACTIVE: {
-                  value: 1,
-                  description: "Operating under its own name"
-                },
-                ACQUIRED: {
-                  value: 2,
-                  description: "Bought by another organization; PARENT_ORGANIZATION_ID names the buyer when its record is known"
-                },
-                DEFUNCT: {
-                  value: 3,
-                  description: "Ceased operating"
-                }
-              },
-              "x-flatbuffer-default": "UNSPECIFIED"
+              description: "Where the organization stands"
             },
             LOGO_PROVENANCE: {
               $ref: "#/definitions/EPMLogoProvenance",

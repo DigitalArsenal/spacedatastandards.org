@@ -54,6 +54,35 @@ func (rcv *EPM) Table() flatbuffers.Table {
 	return rcv._tab
 }
 
+// Field-encryption format 3 walk program of EPM (see flatbuffers_encryption.go).
+var flatbuffersEncryptionProgramEPM = []int{
+	8, 9, 73, 86, 105, 120, 127, 137, 150, 27, 1, 12, 4, 22, 1, 3,
+	24, 5, 62, 2, 1, 4, 5, 44, 3, 1, 26, 5, 52, 4, 1, 8,
+	4, 78, 5, 1, 10, 1, 14, 1, 16, 1, 18, 1, 6, 4, 60, 6,
+	1, 20, 1, 48, 2, 54, 1, 4, 76, 7, 0, 58, 1, 1, 56, 1,
+	46, 1, 74, 1, 34, 1, 28, 1, 50, 6, 1, 4, 1, 8, 1, 10,
+	1, 14, 1, 6, 1, 12, 8, 4, 16, 1, 1, 8, 0, 4, 1, 1,
+	6, 1, 14, 1, 18, 1, 10, 1, 12, 7, 1, 14, 3, 18, 1, 16,
+	1, 8, 1, 6, 1, 10, 1, 12, 3, 1, 6, 1, 4, 1, 8, 4,
+	1, 10, 1, 8, 1, 6, 0, 4, 2, 6, 1, 14, 1, 10, 1, 6,
+	1, 8, 1, 4, 1, 12, 7, 1, 12, 0, 6, 1, 0, 8, 8, 1,
+	16, 1, 14, 1, 10, 0, 4, 1,
+}
+
+// EPMEncryptBuffer encrypts, in place, the (encrypted) fields of a EPM
+// buffer with field-encryption format 3 (key: 32 bytes; recordIndex: unique
+// per buffer under the key). No byte changes when it returns an error.
+func EPMEncryptBuffer(buf, key []byte, recordIndex uint32) error {
+	return flatbuffersEncryptionCrypt(buf, key, recordIndex, flatbuffersEncryptionProgramEPM)
+}
+
+// EPMDecryptBuffer decrypts, in place, the (encrypted) fields of a EPM
+// buffer with field-encryption format 3 (key: 32 bytes; recordIndex: unique
+// per buffer under the key). No byte changes when it returns an error.
+func EPMDecryptBuffer(buf, key []byte, recordIndex uint32) error {
+	return flatbuffersEncryptionCrypt(buf, key, recordIndex, flatbuffersEncryptionProgramEPM)
+}
+
 /// Distinguished Name of the entity
 func (rcv *EPM) DN() []byte {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(4))

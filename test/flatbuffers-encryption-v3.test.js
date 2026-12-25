@@ -129,7 +129,10 @@ describe('FlatBuffers field-encryption format 3 (TS/JS helper)', function () {
     const files = runner.generateCode(await loadSchemaInput('KMF'), 'python', { preserveCase: true });
     assert.deepEqual([...KMFHelper.FLATBUFFERS_ENCRYPTION_PROGRAMS.KMF], pythonProgram(files, 'KMF'));
     assert.deepEqual(Object.keys(KMFHelper.FLATBUFFERS_ENCRYPTION_PROGRAMS), ['KMF']);
-    assert.deepEqual(Object.keys(RECHelper.FLATBUFFERS_ENCRYPTION_PROGRAMS).sort(), ['KMF', 'REC', 'Record']);
+    // The tables $EPM marks, and the standards that hold an $EPM.
+    assert.deepEqual(Object.keys(RECHelper.FLATBUFFERS_ENCRYPTION_PROGRAMS).sort(), ['Address', 'CDM', 'CDMObject', 'CQR', 'CQRCatalogResult',
+      'CQREvent', 'DomainProof', 'EPM', 'EPMContactPoint', 'EPMExternalIdentifier', 'EPMFounding', 'EPMLogoProvenance', 'EPMOrganizationSize',
+      'KMF', 'LAM', 'LDM', 'MPL', 'REC', 'Record', 'mplRelativeRequest', 'mplRequest']);
     assert.deepEqual(RECHelper.FLATBUFFERS_ENCRYPTION_PROGRAMS.KMF, KMFHelper.FLATBUFFERS_ENCRYPTION_PROGRAMS.KMF);
   });
 

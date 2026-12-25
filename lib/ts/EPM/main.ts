@@ -19,4 +19,5 @@ export * from './EPMOrganizationSize.js';
 export * from './epmOrganizationStatus.js';
 export * from './epmSizeBasis.js';
 export * from './epmSizeTier.js';
+export * from './flatbuffers-encryption.js';
 export * from './KeyType.js';

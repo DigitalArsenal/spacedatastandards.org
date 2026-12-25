@@ -23,6 +23,26 @@ public struct DomainProof : IFlatbufferObject
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
   public DomainProof __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
+  // Field-encryption format 3 walk program of DomainProof (see FlatbuffersEncryption).
+  private static readonly int[] FlatbuffersEncryptionProgram = {
+    1, 2, 7, 1, 14, 3, 18, 1, 16, 1, 8, 1, 6, 1, 10, 1,
+    12
+  };
+  /// <summary>
+  /// Encrypts, in place, the (encrypted) fields of the DomainProof buffer that starts at
+  /// _bb.Position, with field-encryption format 3 (key: 32 bytes; recordIndex:
+  /// unique per buffer under the key). Throws ArgumentException, before any
+  /// byte changes, for a bad key or a malformed buffer.
+  /// </summary>
+  public static void EncryptBuffer(ByteBuffer _bb, byte[] key, uint recordIndex) { FlatbuffersEncryption.CryptBuffer(_bb, key, recordIndex, FlatbuffersEncryptionProgram); }
+  /// <summary>
+  /// Decrypts, in place, the (encrypted) fields of the DomainProof buffer that starts at
+  /// _bb.Position, with field-encryption format 3 (key: 32 bytes; recordIndex:
+  /// unique per buffer under the key). Throws ArgumentException, before any
+  /// byte changes, for a bad key or a malformed buffer.
+  /// </summary>
+  public static void DecryptBuffer(ByteBuffer _bb, byte[] key, uint recordIndex) { FlatbuffersEncryption.CryptBuffer(_bb, key, recordIndex, FlatbuffersEncryptionProgram); }
+
   /// Public key for this proof (hex-encoded)
   public string PUBLIC_KEY { get { int o = __p.__offset(6); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
 #if ENABLE_SPAN_T

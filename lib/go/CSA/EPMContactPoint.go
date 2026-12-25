@@ -42,6 +42,27 @@ func (rcv *EPMContactPoint) Table() flatbuffers.Table {
 	return rcv._tab
 }
 
+// Field-encryption format 3 walk program of EPMContactPoint (see flatbuffers_encryption.go).
+var flatbuffersEncryptionProgramEPMContactPoint = []int{
+	2, 3, 22, 8, 4, 16, 1, 1, 8, 0, 4, 1, 1, 6, 1, 14,
+	1, 18, 1, 10, 1, 12, 6, 1, 4, 1, 8, 1, 10, 1, 14, 1,
+	6, 1, 12,
+}
+
+// EPMContactPointEncryptBuffer encrypts, in place, the (encrypted) fields of a EPMContactPoint
+// buffer with field-encryption format 3 (key: 32 bytes; recordIndex: unique
+// per buffer under the key). No byte changes when it returns an error.
+func EPMContactPointEncryptBuffer(buf, key []byte, recordIndex uint32) error {
+	return flatbuffersEncryptionCrypt(buf, key, recordIndex, flatbuffersEncryptionProgramEPMContactPoint)
+}
+
+// EPMContactPointDecryptBuffer decrypts, in place, the (encrypted) fields of a EPMContactPoint
+// buffer with field-encryption format 3 (key: 32 bytes; recordIndex: unique
+// per buffer under the key). No byte changes when it returns an error.
+func EPMContactPointDecryptBuffer(buf, key []byte, recordIndex uint32) error {
+	return flatbuffersEncryptionCrypt(buf, key, recordIndex, flatbuffersEncryptionProgramEPMContactPoint)
+}
+
 /// What the contact point is for
 func (rcv *EPMContactPoint) KIND() epmContactKind {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(4))

@@ -114,4 +114,5 @@ public enum RecordTypeExtended : ushort
   PFT = 353,
   PVD = 354,
   PVS = 355,
+  FET = 356,
 };

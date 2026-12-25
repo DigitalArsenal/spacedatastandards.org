@@ -355,6 +355,7 @@ use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
+use crate::main_generated::*;
 extern crate alloc;
 pub mod flatbuffers_encryption {
 //! Field-encryption format 3: encrypts or decrypts, in place, every
@@ -8859,11 +8860,11 @@ impl RecordTypeT {
 pub const ENUM_MIN_RECORD_TYPE_EXTENDED: u16 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_RECORD_TYPE_EXTENDED: u16 = 355;
+pub const ENUM_MAX_RECORD_TYPE_EXTENDED: u16 = 356;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 101] = [
+pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 102] = [
     RecordTypeExtended::NONE,
     RecordTypeExtended::ABA,
     RecordTypeExtended::CVR,
@@ -8965,6 +8966,7 @@ pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 101] = [
     RecordTypeExtended::PFT,
     RecordTypeExtended::PVD,
     RecordTypeExtended::PVS,
+    RecordTypeExtended::FET,
 ];
 
 /// WIDE RECORD TYPES -- APPEND ONLY, FOREVER.
@@ -9083,9 +9085,10 @@ impl RecordTypeExtended {
     pub const PFT: Self = Self(353);
     pub const PVD: Self = Self(354);
     pub const PVS: Self = Self(355);
+    pub const FET: Self = Self(356);
 
     pub const ENUM_MIN: u16 = 0;
-    pub const ENUM_MAX: u16 = 355;
+    pub const ENUM_MAX: u16 = 356;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::NONE,
         Self::ABA,
@@ -9188,6 +9191,7 @@ impl RecordTypeExtended {
         Self::PFT,
         Self::PVD,
         Self::PVS,
+        Self::FET,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -9294,6 +9298,7 @@ impl RecordTypeExtended {
             Self::PFT => Some("PFT"),
             Self::PVD => Some("PVD"),
             Self::PVS => Some("PVS"),
+            Self::FET => Some("FET"),
             _ => None,
         }
     }
@@ -9404,7 +9409,21 @@ impl<'a> Record<'a> {
     /// Field-encryption format 3 walk program of Record (see
     /// flatbuffers_encryption).
     pub const FLATBUFFERS_ENCRYPTION_PROGRAM: &'static [u32] = &[
-        2, 3, 10, 1, 6, 6, 4, 1, 63, 1, 1, 2, 12, 1,
+        17, 18, 35, 42, 106, 110, 114, 124, 131, 135, 148, 167, 182, 189, 199, 212,
+        230, 234, 1, 6, 6, 4, 6, 21, 1, 43, 2, 63, 3, 66, 4, 70,
+        5, 248, 6, 2, 4, 54, 7, 4, 56, 7, 27, 1, 12, 4, 22, 8,
+        3, 24, 5, 62, 9, 1, 4, 5, 44, 10, 1, 26, 5, 52, 11, 1,
+        8, 4, 78, 12, 1, 10, 1, 14, 1, 16, 1, 18, 1, 6, 4, 60,
+        13, 1, 20, 1, 48, 2, 54, 1, 4, 76, 14, 0, 58, 1, 1, 56,
+        1, 46, 1, 74, 1, 34, 1, 28, 1, 50, 1, 2, 12, 1, 1, 4,
+        26, 5, 3, 5, 52, 2, 5, 14, 2, 5, 12, 2, 2, 4, 20, 15,
+        4, 16, 16, 1, 4, 8, 2, 6, 1, 4, 1, 8, 1, 10, 1, 14,
+        1, 6, 1, 12, 8, 4, 16, 8, 1, 8, 0, 4, 1, 1, 6, 1,
+        14, 1, 18, 1, 10, 1, 12, 7, 1, 14, 3, 18, 1, 16, 1, 8,
+        1, 6, 1, 10, 1, 12, 3, 1, 6, 1, 4, 1, 8, 4, 1, 10,
+        1, 8, 1, 6, 0, 4, 2, 6, 1, 14, 1, 10, 1, 6, 1, 8,
+        1, 4, 1, 12, 7, 1, 12, 0, 6, 1, 0, 8, 8, 1, 16, 1,
+        14, 1, 10, 0, 4, 1, 1, 5, 8, 16, 1, 4, 44, 1,
     ];
 
     /// Encrypts, in place, the (encrypted) fields of a Record buffer with
@@ -16823,8 +16842,22 @@ impl<'a> REC<'a> {
     /// Field-encryption format 3 walk program of REC (see
     /// flatbuffers_encryption).
     pub const FLATBUFFERS_ENCRYPTION_PROGRAM: &'static [u32] = &[
-        3, 4, 8, 15, 1, 5, 6, 1, 1, 6, 6, 4, 1, 63, 2, 1,
-        2, 12, 1,
+        18, 19, 23, 40, 47, 111, 115, 119, 129, 136, 140, 153, 172, 187, 194, 204,
+        217, 235, 239, 1, 5, 6, 1, 1, 6, 6, 4, 6, 21, 2, 43, 3,
+        63, 4, 66, 5, 70, 6, 248, 7, 2, 4, 54, 8, 4, 56, 8, 27,
+        1, 12, 4, 22, 9, 3, 24, 5, 62, 10, 1, 4, 5, 44, 11, 1,
+        26, 5, 52, 12, 1, 8, 4, 78, 13, 1, 10, 1, 14, 1, 16, 1,
+        18, 1, 6, 4, 60, 14, 1, 20, 1, 48, 2, 54, 1, 4, 76, 15,
+        0, 58, 1, 1, 56, 1, 46, 1, 74, 1, 34, 1, 28, 1, 50, 1,
+        2, 12, 1, 1, 4, 26, 6, 3, 5, 52, 3, 5, 14, 3, 5, 12,
+        3, 2, 4, 20, 16, 4, 16, 17, 1, 4, 8, 3, 6, 1, 4, 1,
+        8, 1, 10, 1, 14, 1, 6, 1, 12, 8, 4, 16, 9, 1, 8, 0,
+        4, 1, 1, 6, 1, 14, 1, 18, 1, 10, 1, 12, 7, 1, 14, 3,
+        18, 1, 16, 1, 8, 1, 6, 1, 10, 1, 12, 3, 1, 6, 1, 4,
+        1, 8, 4, 1, 10, 1, 8, 1, 6, 0, 4, 2, 6, 1, 14, 1,
+        10, 1, 6, 1, 8, 1, 4, 1, 12, 7, 1, 12, 0, 6, 1, 0,
+        8, 8, 1, 16, 1, 14, 1, 10, 0, 4, 1, 1, 5, 8, 17, 1,
+        4, 44, 2,
     ];
 
     /// Encrypts, in place, the (encrypted) fields of a REC buffer with

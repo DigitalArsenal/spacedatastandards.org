@@ -4,6 +4,7 @@
 
 import flatbuffers
 from flatbuffers.compat import import_numpy
+from FlatbuffersEncryption import FlatbuffersEncryption
 np = import_numpy()
 
 # Stable order by TCA then primary/secondary identity; ties retain original
@@ -30,6 +31,38 @@ class CQRCatalogResult(object):
     # CQRCatalogResult
     def Init(self, buf, pos):
         self._tab = flatbuffers.table.Table(buf, pos)
+
+    # Field-encryption format 3 walk program of CQRCatalogResult (see FlatbuffersEncryption).
+    _FLATBUFFERS_ENCRYPTION_PROGRAM = (
+        12, 13, 17, 21, 28, 32, 96, 109, 128, 143, 150, 160, 173, 1, 5, 8,
+        1, 1, 4, 44, 2, 2, 4, 54, 3, 4, 56, 3, 1, 4, 8, 4,
+        27, 1, 12, 4, 22, 5, 3, 24, 5, 62, 6, 1, 4, 5, 44, 7,
+        1, 26, 5, 52, 8, 1, 8, 4, 78, 9, 1, 10, 1, 14, 1, 16,
+        1, 18, 1, 6, 4, 60, 10, 1, 20, 1, 48, 2, 54, 1, 4, 76,
+        11, 0, 58, 1, 1, 56, 1, 46, 1, 74, 1, 34, 1, 28, 1, 50,
+        6, 1, 4, 1, 8, 1, 10, 1, 14, 1, 6, 1, 12, 8, 4, 16,
+        5, 1, 8, 0, 4, 1, 1, 6, 1, 14, 1, 18, 1, 10, 1, 12,
+        7, 1, 14, 3, 18, 1, 16, 1, 8, 1, 6, 1, 10, 1, 12, 3,
+        1, 6, 1, 4, 1, 8, 4, 1, 10, 1, 8, 1, 6, 0, 4, 2,
+        6, 1, 14, 1, 10, 1, 6, 1, 8, 1, 4, 1, 12, 7, 1, 12,
+        0, 6, 1, 0, 8, 8, 1, 16, 1, 14, 1, 10, 0, 4, 1
+    )
+
+    @classmethod
+    def EncryptBuffer(cls, buf, key, record_index=0):
+        """Returns a copy of a CQRCatalogResult buffer with its (encrypted) fields
+        encrypted with field-encryption format 3 (key: 32 bytes;
+        record_index: unique per buffer under the key)."""
+        return FlatbuffersEncryption.crypt_buffer(
+            buf, key, record_index, cls._FLATBUFFERS_ENCRYPTION_PROGRAM)
+
+    @classmethod
+    def DecryptBuffer(cls, buf, key, record_index=0):
+        """Returns a copy of a CQRCatalogResult buffer with its (encrypted) fields
+        decrypted with field-encryption format 3 (key: 32 bytes;
+        record_index: unique per buffer under the key)."""
+        return FlatbuffersEncryption.crypt_buffer(
+            buf, key, record_index, cls._FLATBUFFERS_ENCRYPTION_PROGRAM)
 
     # CQRCatalogResult
     def OBJECTS_PARSED(self):

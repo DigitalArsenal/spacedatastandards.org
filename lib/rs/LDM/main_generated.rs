@@ -11,6 +11,464 @@ use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
 extern crate alloc;
+pub mod flatbuffers_encryption {
+//! Field-encryption format 3: encrypts or decrypts, in place, every
+//! (encrypted) field instance of a buffer exactly as the C++ walker
+//! (flatbuffers::EncryptBuffer/DecryptBuffer, version 3) and flatc-wasm do.
+//! The record's key is
+//! K = HKDF-SHA256(key, no salt, "flatbuffers-buffer-v3" || BE32(record_index)),
+//! and each instance is AES-256-CTR encrypted with K and the IV
+//! BE32(position of its first byte in the buffer) || 12 zero bytes, so no two
+//! instances share a key stream. (key, record_index) must be unique per
+//! buffer. Generated tables call it with their walk program.
+#![allow(clippy::all)]
+
+extern crate alloc;
+
+use alloc::collections::BTreeSet;
+
+/// Why a buffer or key was refused. No byte of the buffer has changed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Error(pub &'static str);
+
+impl core::fmt::Display for Error {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        write!(f, "FlatbuffersEncryption: {}", self.0)
+    }
+}
+
+const SBOX: [u8; 256] = [
+    0x63, 0x7c, 0x77, 0x7b, 0xf2, 0x6b, 0x6f, 0xc5, 0x30, 0x01, 0x67, 0x2b, 0xfe, 0xd7, 0xab, 0x76,
+    0xca, 0x82, 0xc9, 0x7d, 0xfa, 0x59, 0x47, 0xf0, 0xad, 0xd4, 0xa2, 0xaf, 0x9c, 0xa4, 0x72, 0xc0,
+    0xb7, 0xfd, 0x93, 0x26, 0x36, 0x3f, 0xf7, 0xcc, 0x34, 0xa5, 0xe5, 0xf1, 0x71, 0xd8, 0x31, 0x15,
+    0x04, 0xc7, 0x23, 0xc3, 0x18, 0x96, 0x05, 0x9a, 0x07, 0x12, 0x80, 0xe2, 0xeb, 0x27, 0xb2, 0x75,
+    0x09, 0x83, 0x2c, 0x1a, 0x1b, 0x6e, 0x5a, 0xa0, 0x52, 0x3b, 0xd6, 0xb3, 0x29, 0xe3, 0x2f, 0x84,
+    0x53, 0xd1, 0x00, 0xed, 0x20, 0xfc, 0xb1, 0x5b, 0x6a, 0xcb, 0xbe, 0x39, 0x4a, 0x4c, 0x58, 0xcf,
+    0xd0, 0xef, 0xaa, 0xfb, 0x43, 0x4d, 0x33, 0x85, 0x45, 0xf9, 0x02, 0x7f, 0x50, 0x3c, 0x9f, 0xa8,
+    0x51, 0xa3, 0x40, 0x8f, 0x92, 0x9d, 0x38, 0xf5, 0xbc, 0xb6, 0xda, 0x21, 0x10, 0xff, 0xf3, 0xd2,
+    0xcd, 0x0c, 0x13, 0xec, 0x5f, 0x97, 0x44, 0x17, 0xc4, 0xa7, 0x7e, 0x3d, 0x64, 0x5d, 0x19, 0x73,
+    0x60, 0x81, 0x4f, 0xdc, 0x22, 0x2a, 0x90, 0x88, 0x46, 0xee, 0xb8, 0x14, 0xde, 0x5e, 0x0b, 0xdb,
+    0xe0, 0x32, 0x3a, 0x0a, 0x49, 0x06, 0x24, 0x5c, 0xc2, 0xd3, 0xac, 0x62, 0x91, 0x95, 0xe4, 0x79,
+    0xe7, 0xc8, 0x37, 0x6d, 0x8d, 0xd5, 0x4e, 0xa9, 0x6c, 0x56, 0xf4, 0xea, 0x65, 0x7a, 0xae, 0x08,
+    0xba, 0x78, 0x25, 0x2e, 0x1c, 0xa6, 0xb4, 0xc6, 0xe8, 0xdd, 0x74, 0x1f, 0x4b, 0xbd, 0x8b, 0x8a,
+    0x70, 0x3e, 0xb5, 0x66, 0x48, 0x03, 0xf6, 0x0e, 0x61, 0x35, 0x57, 0xb9, 0x86, 0xc1, 0x1d, 0x9e,
+    0xe1, 0xf8, 0x98, 0x11, 0x69, 0xd9, 0x8e, 0x94, 0x9b, 0x1e, 0x87, 0xe9, 0xce, 0x55, 0x28, 0xdf,
+    0x8c, 0xa1, 0x89, 0x0d, 0xbf, 0xe6, 0x42, 0x68, 0x41, 0x99, 0x2d, 0x0f, 0xb0, 0x54, 0xbb, 0x16,
+];
+
+const K: [u32; 64] = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+];
+
+struct Sha256 {
+    state: [u32; 8],
+    block: [u8; 64],
+    used: usize,
+    length: u64,
+}
+
+impl Sha256 {
+    fn new() -> Self {
+        Sha256 {
+            state: [
+                0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+                0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19,
+            ],
+            block: [0; 64],
+            used: 0,
+            length: 0,
+        }
+    }
+
+    fn compress(&mut self) {
+        let mut w = [0u32; 64];
+        for i in 0..16 {
+            w[i] = u32::from_be_bytes([
+                self.block[4 * i], self.block[4 * i + 1],
+                self.block[4 * i + 2], self.block[4 * i + 3],
+            ]);
+        }
+        for i in 16..64 {
+            let s0 = w[i - 15].rotate_right(7) ^ w[i - 15].rotate_right(18) ^ (w[i - 15] >> 3);
+            let s1 = w[i - 2].rotate_right(17) ^ w[i - 2].rotate_right(19) ^ (w[i - 2] >> 10);
+            w[i] = w[i - 16].wrapping_add(s0).wrapping_add(w[i - 7]).wrapping_add(s1);
+        }
+        let mut v = self.state;
+        for i in 0..64 {
+            let s1 = v[4].rotate_right(6) ^ v[4].rotate_right(11) ^ v[4].rotate_right(25);
+            let ch = (v[4] & v[5]) ^ (!v[4] & v[6]);
+            let t1 = v[7].wrapping_add(s1).wrapping_add(ch).wrapping_add(K[i]).wrapping_add(w[i]);
+            let s0 = v[0].rotate_right(2) ^ v[0].rotate_right(13) ^ v[0].rotate_right(22);
+            let maj = (v[0] & v[1]) ^ (v[0] & v[2]) ^ (v[1] & v[2]);
+            let t2 = s0.wrapping_add(maj);
+            v = [t1.wrapping_add(t2), v[0], v[1], v[2], v[3].wrapping_add(t1), v[4], v[5], v[6]];
+        }
+        for i in 0..8 {
+            self.state[i] = self.state[i].wrapping_add(v[i]);
+        }
+    }
+
+    fn update(&mut self, data: &[u8]) {
+        for &byte in data {
+            self.block[self.used] = byte;
+            self.used += 1;
+            self.length += 8;
+            if self.used == 64 {
+                self.compress();
+                self.used = 0;
+            }
+        }
+    }
+
+    fn finish(mut self) -> [u8; 32] {
+        let length = self.length;
+        self.update(&[0x80]);
+        while self.used != 56 {
+            self.update(&[0]);
+        }
+        self.update(&length.to_be_bytes());
+        let mut out = [0u8; 32];
+        for i in 0..8 {
+            out[4 * i..4 * i + 4].copy_from_slice(&self.state[i].to_be_bytes());
+        }
+        out
+    }
+}
+
+fn hmac(key: &[u8; 32], parts: &[&[u8]]) -> [u8; 32] {
+    let mut ipad = [0x36u8; 64];
+    let mut opad = [0x5cu8; 64];
+    for i in 0..32 {
+        ipad[i] ^= key[i];
+        opad[i] ^= key[i];
+    }
+    let mut inner = Sha256::new();
+    inner.update(&ipad);
+    for part in parts {
+        inner.update(part);
+    }
+    let digest = inner.finish();
+    let mut outer = Sha256::new();
+    outer.update(&opad);
+    outer.update(&digest);
+    outer.finish()
+}
+
+/// HKDF-SHA256(key, no salt, "flatbuffers-buffer-v3" || BE32(record_index)).
+pub fn buffer_key(key: &[u8], record_index: u32) -> [u8; 32] {
+    let prk = hmac(&[0u8; 32], &[key]);
+    hmac(&prk, &[b"flatbuffers-buffer-v3", &record_index.to_be_bytes(), &[1u8]])
+}
+
+fn xtime(a: u8) -> u8 {
+    (a << 1) ^ (if a & 0x80 != 0 { 0x1b } else { 0 })
+}
+
+fn expand_key(key: &[u8; 32]) -> [u8; 240] {
+    let mut w = [0u8; 240];
+    w[..32].copy_from_slice(key);
+    let mut rcon = 1u8;
+    let mut i = 32;
+    while i < 240 {
+        let mut t = [w[i - 4], w[i - 3], w[i - 2], w[i - 1]];
+        if i % 32 == 0 {
+            t = [SBOX[t[1] as usize] ^ rcon, SBOX[t[2] as usize], SBOX[t[3] as usize], SBOX[t[0] as usize]];
+            rcon = xtime(rcon);
+        } else if i % 32 == 16 {
+            t = [SBOX[t[0] as usize], SBOX[t[1] as usize], SBOX[t[2] as usize], SBOX[t[3] as usize]];
+        }
+        for j in 0..4 {
+            w[i + j] = w[i - 32 + j] ^ t[j];
+        }
+        i += 4;
+    }
+    w
+}
+
+fn encrypt_block(w: &[u8; 240], block: &[u8; 16]) -> [u8; 16] {
+    let mut s = [0u8; 16];
+    for i in 0..16 {
+        s[i] = block[i] ^ w[i];
+    }
+    for round in 1..15 {
+        let mut t = [0u8; 16];
+        for i in 0..16 {
+            t[i] = SBOX[s[i] as usize];
+        }
+        s = [t[0], t[5], t[10], t[15], t[4], t[9], t[14], t[3],
+             t[8], t[13], t[2], t[7], t[12], t[1], t[6], t[11]];
+        if round < 14 {
+            for c in (0..16).step_by(4) {
+                let (a0, a1, a2, a3) = (s[c], s[c + 1], s[c + 2], s[c + 3]);
+                let x = a0 ^ a1 ^ a2 ^ a3;
+                s[c] = a0 ^ x ^ xtime(a0 ^ a1);
+                s[c + 1] = a1 ^ x ^ xtime(a1 ^ a2);
+                s[c + 2] = a2 ^ x ^ xtime(a2 ^ a3);
+                s[c + 3] = a3 ^ x ^ xtime(a3 ^ a0);
+            }
+        }
+        for i in 0..16 {
+            s[i] ^= w[16 * round + i];
+        }
+    }
+    s
+}
+
+const MALFORMED: Error = Error("the buffer is malformed");
+
+struct Walk<'b> {
+    buf: &'b mut [u8],
+    program: &'b [u32],
+    round_keys: Option<[u8; 240]>, // None: a dry run that only checks the buffer
+    tables: BTreeSet<u64>,
+    regions: BTreeSet<u64>,
+}
+
+impl<'b> Walk<'b> {
+    fn check(&self, pos: u64, length: u64) -> Result<(), Error> {
+        let size = self.buf.len() as u64;
+        if pos > size || length > size - pos {
+            return Err(MALFORMED);
+        }
+        Ok(())
+    }
+
+    fn u8(&self, pos: u64) -> Result<u64, Error> {
+        self.check(pos, 1)?;
+        Ok(self.buf[pos as usize] as u64)
+    }
+
+    fn u16(&self, pos: u64) -> Result<u64, Error> {
+        self.check(pos, 2)?;
+        let p = pos as usize;
+        Ok(u16::from_le_bytes([self.buf[p], self.buf[p + 1]]) as u64)
+    }
+
+    fn u32(&self, pos: u64) -> Result<u64, Error> {
+        self.check(pos, 4)?;
+        let p = pos as usize;
+        Ok(u32::from_le_bytes([self.buf[p], self.buf[p + 1], self.buf[p + 2], self.buf[p + 3]]) as u64)
+    }
+
+    fn follow(&self, pos: u64) -> Result<u64, Error> {
+        let target = pos + self.u32(pos)?;
+        self.check(target, 4)?;
+        Ok(target)
+    }
+
+    fn count(&self, pos: u64, element_size: u64) -> Result<u64, Error> {
+        let n = self.u32(pos)?;
+        self.check(pos + 4, n * element_size)?;
+        Ok(n)
+    }
+
+    fn crypt(&mut self, start: u64, length: u64) {
+        if length == 0 || !self.regions.insert(start) {
+            return;
+        }
+        let w = match &self.round_keys {
+            Some(w) => w,
+            None => return,
+        };
+        let mut counter = [0u8; 16];
+        counter[..4].copy_from_slice(&(start as u32).to_be_bytes());
+        let region = &mut self.buf[start as usize..(start + length) as usize];
+        for chunk in region.chunks_mut(16) {
+            let stream = encrypt_block(w, &counter);
+            for (byte, key) in chunk.iter_mut().zip(stream.iter()) {
+                *byte ^= key;
+            }
+            for k in (0..16).rev() {
+                counter[k] = counter[k].wrapping_add(1);
+                if counter[k] != 0 {
+                    break;
+                }
+            }
+        }
+    }
+
+    fn string(&mut self, pos: u64) -> Result<(), Error> {
+        let s = self.follow(pos)?;
+        let n = self.u32(s)?;
+        self.check(s + 4, n + 1)?;
+        self.crypt(s + 4, n);
+        Ok(())
+    }
+
+    fn vtable(&self, table: u64) -> Result<u64, Error> {
+        let soffset = self.u32(table)? as u32 as i32 as i64;
+        let vtable = table as i64 - soffset;
+        if vtable < 0 {
+            return Err(MALFORMED);
+        }
+        Ok(vtable as u64)
+    }
+
+    fn field(&self, table: u64, slot: u64) -> Result<u64, Error> {
+        let vtable = self.vtable(table)?;
+        if slot + 2 > self.u16(vtable)? {
+            return Ok(0);
+        }
+        let offset = self.u16(vtable + slot)?;
+        Ok(if offset == 0 { 0 } else { table + offset })
+    }
+
+    fn enter(&mut self, table: u64, depth: u32) -> Result<bool, Error> {
+        if depth > 64 {
+            return Err(Error("tables nested deeper than 64 levels"));
+        }
+        if !self.tables.insert(table) {
+            return Ok(false);
+        }
+        let vtable = self.vtable(table)?;
+        self.check(vtable, 4)?;
+        let vtable_size = self.u16(vtable)?;
+        let table_size = self.u16(vtable + 2)?;
+        if vtable_size < 4 || vtable_size & 1 != 0 {
+            return Err(MALFORMED);
+        }
+        self.check(vtable, vtable_size)?;
+        self.check(table, table_size)?;
+        let mut slot = 4;
+        while slot < vtable_size {
+            let offset = self.u16(vtable + slot)?;
+            if offset != 0 && offset >= table_size {
+                return Err(MALFORMED);
+            }
+            slot += 2;
+        }
+        Ok(true)
+    }
+
+    fn member(&self, at: usize, n: usize, union_type: u64) -> Option<usize> {
+        (0..n)
+            .find(|i| self.program[at + 2 * i] as u64 == union_type)
+            .map(|i| self.program[at + 2 * i + 1] as usize)
+    }
+
+    fn walk(&mut self, index: usize, table: u64, depth: u32) -> Result<(), Error> {
+        if !self.enter(table, depth)? {
+            return Ok(());
+        }
+        let p = self.program;
+        let mut at = p[1 + index] as usize;
+        let ops = p[at] as usize;
+        at += 1;
+        for _ in 0..ops {
+            let kind = p[at];
+            let slot = p[at + 1] as u64;
+            at += 2;
+            let (mut arg, mut type_slot, mut members, mut n) = (0u64, 0u64, 0usize, 0usize);
+            match kind {
+                0 | 2 | 4 | 5 => {
+                    arg = p[at] as u64;
+                    at += 1;
+                }
+                6 | 7 => {
+                    type_slot = p[at] as u64;
+                    n = p[at + 1] as usize;
+                    members = at + 2;
+                    at += 2 + 2 * n;
+                }
+                _ => {}
+            }
+            let loc = self.field(table, slot)?;
+            if loc == 0 {
+                continue;
+            }
+            match kind {
+                0 => {
+                    self.check(loc, arg)?;
+                    self.crypt(loc, arg);
+                }
+                1 => self.string(loc)?,
+                2 => {
+                    let v = self.follow(loc)?;
+                    let count = self.count(v, arg)?;
+                    self.crypt(v + 4, count * arg);
+                }
+                3 => {
+                    let v = self.follow(loc)?;
+                    for i in 0..self.count(v, 4)? {
+                        self.string(v + 4 + 4 * i)?;
+                    }
+                }
+                4 => {
+                    let target = self.follow(loc)?;
+                    self.walk(arg as usize, target, depth + 1)?;
+                }
+                5 => {
+                    let v = self.follow(loc)?;
+                    for i in 0..self.count(v, 4)? {
+                        let target = self.follow(v + 4 + 4 * i)?;
+                        self.walk(arg as usize, target, depth + 1)?;
+                    }
+                }
+                6 => {
+                    let type_loc = self.field(table, type_slot)?;
+                    if type_loc == 0 {
+                        continue;
+                    }
+                    if let Some(member) = self.member(members, n, self.u8(type_loc)?) {
+                        let target = self.follow(loc)?;
+                        self.walk(member, target, depth + 1)?;
+                    }
+                }
+                7 => {
+                    let type_loc = self.field(table, type_slot)?;
+                    if type_loc == 0 {
+                        continue;
+                    }
+                    let types = self.follow(type_loc)?;
+                    let count = self.count(types, 1)?;
+                    let values = self.follow(loc)?;
+                    if self.count(values, 4)? != count {
+                        return Err(MALFORMED);
+                    }
+                    for i in 0..count {
+                        if let Some(member) = self.member(members, n, self.u8(types + 4 + i)?) {
+                            let target = self.follow(values + 4 + 4 * i)?;
+                            self.walk(member, target, depth + 1)?;
+                        }
+                    }
+                }
+                _ => return Err(Error("unknown walk program op")),
+            }
+        }
+        Ok(())
+    }
+}
+
+/// Encrypts or decrypts (the same operation), in place, every (encrypted)
+/// field instance of `buf` by a table's walk program. On an error (a bad key
+/// or a malformed buffer) no byte has changed.
+pub fn crypt_buffer(buf: &mut [u8], key: &[u8], record_index: u32, program: &[u32]) -> Result<(), Error> {
+    if key.len() != 32 {
+        return Err(Error("the key must be 32 bytes"));
+    }
+    if buf.len() < 4 || buf.len() > 0x7FFF_FFFF {
+        return Err(Error("invalid buffer"));
+    }
+    let root = u32::from_le_bytes([buf[0], buf[1], buf[2], buf[3]]) as u64;
+    {
+        let mut dry = Walk { buf: &mut *buf, program, round_keys: None, tables: BTreeSet::new(), regions: BTreeSet::new() };
+        dry.check(root, 4)?;
+        dry.walk(0, root, 0)?;
+    }
+    let round_keys = expand_key(&buffer_key(key, record_index));
+    let mut walk = Walk { buf, program, round_keys: Some(round_keys), tables: BTreeSet::new(), regions: BTreeSet::new() };
+    walk.walk(0, root, 0)
+}
+
+}  // pub mod flatbuffers_encryption
+
 
 pub enum LDMOffset {}
 
@@ -70,6 +528,37 @@ impl<'a> LDM<'a> {
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
         LDM { _tab: table }
+    }
+
+    /// Field-encryption format 3 walk program of LDM (see
+    /// flatbuffers_encryption).
+    pub const FLATBUFFERS_ENCRYPTION_PROGRAM: &'static [u32] = &[
+        9, 10, 20, 84, 97, 116, 131, 138, 148, 161, 3, 5, 52, 1, 5, 14,
+        1, 5, 12, 1, 27, 1, 12, 4, 22, 2, 3, 24, 5, 62, 3, 1,
+        4, 5, 44, 4, 1, 26, 5, 52, 5, 1, 8, 4, 78, 6, 1, 10,
+        1, 14, 1, 16, 1, 18, 1, 6, 4, 60, 7, 1, 20, 1, 48, 2,
+        54, 1, 4, 76, 8, 0, 58, 1, 1, 56, 1, 46, 1, 74, 1, 34,
+        1, 28, 1, 50, 6, 1, 4, 1, 8, 1, 10, 1, 14, 1, 6, 1,
+        12, 8, 4, 16, 2, 1, 8, 0, 4, 1, 1, 6, 1, 14, 1, 18,
+        1, 10, 1, 12, 7, 1, 14, 3, 18, 1, 16, 1, 8, 1, 6, 1,
+        10, 1, 12, 3, 1, 6, 1, 4, 1, 8, 4, 1, 10, 1, 8, 1,
+        6, 0, 4, 2, 6, 1, 14, 1, 10, 1, 6, 1, 8, 1, 4, 1,
+        12, 7, 1, 12, 0, 6, 1, 0, 8, 8, 1, 16, 1, 14, 1, 10,
+        0, 4, 1,
+    ];
+
+    /// Encrypts, in place, the (encrypted) fields of a LDM buffer with
+    /// field-encryption format 3 (key: 32 bytes; record_index: unique per buffer
+    /// under the key). On an error no byte has changed.
+    pub fn encrypt_buffer(buf: &mut [u8], key: &[u8], record_index: u32) -> Result<(), self::flatbuffers_encryption::Error> {
+        self::flatbuffers_encryption::crypt_buffer(buf, key, record_index, Self::FLATBUFFERS_ENCRYPTION_PROGRAM)
+    }
+
+    /// Decrypts, in place, the (encrypted) fields of a LDM buffer with
+    /// field-encryption format 3 (key: 32 bytes; record_index: unique per buffer
+    /// under the key). On an error no byte has changed.
+    pub fn decrypt_buffer(buf: &mut [u8], key: &[u8], record_index: u32) -> Result<(), self::flatbuffers_encryption::Error> {
+        self::flatbuffers_encryption::crypt_buffer(buf, key, record_index, Self::FLATBUFFERS_ENCRYPTION_PROGRAM)
     }
 
     #[allow(unused_mut)]

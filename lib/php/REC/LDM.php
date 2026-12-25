@@ -19,6 +19,44 @@ class LDM extends Table
         return ($obj->init($bb->getInt($bb->getPosition()) + $bb->getPosition(), $bb));
     }
 
+    // Field-encryption format 3 walk program of LDM (see FlatbuffersEncryption).
+    const FLATBUFFERS_ENCRYPTION_PROGRAM = array(
+        9, 10, 20, 84, 97, 116, 131, 138, 148, 161, 3, 5, 52, 1, 5, 14,
+        1, 5, 12, 1, 27, 1, 12, 4, 22, 2, 3, 24, 5, 62, 3, 1,
+        4, 5, 44, 4, 1, 26, 5, 52, 5, 1, 8, 4, 78, 6, 1, 10,
+        1, 14, 1, 16, 1, 18, 1, 6, 4, 60, 7, 1, 20, 1, 48, 2,
+        54, 1, 4, 76, 8, 0, 58, 1, 1, 56, 1, 46, 1, 74, 1, 34,
+        1, 28, 1, 50, 6, 1, 4, 1, 8, 1, 10, 1, 14, 1, 6, 1,
+        12, 8, 4, 16, 2, 1, 8, 0, 4, 1, 1, 6, 1, 14, 1, 18,
+        1, 10, 1, 12, 7, 1, 14, 3, 18, 1, 16, 1, 8, 1, 6, 1,
+        10, 1, 12, 3, 1, 6, 1, 4, 1, 8, 4, 1, 10, 1, 8, 1,
+        6, 0, 4, 2, 6, 1, 14, 1, 10, 1, 6, 1, 8, 1, 4, 1,
+        12, 7, 1, 12, 0, 6, 1, 0, 8, 8, 1, 16, 1, 14, 1, 10,
+        0, 4, 1
+    );
+
+    /**
+     * Returns a copy of a LDM buffer (a string) with its (encrypted) fields
+     * encrypted with field-encryption format 3 ($key: 32 bytes; $recordIndex:
+     * unique per buffer under the key).
+     * @throws \InvalidArgumentException for a bad key or a malformed buffer
+     */
+    public static function encryptBuffer($bytes, $key, $recordIndex = 0)
+    {
+        return FlatbuffersEncryption::cryptBuffer($bytes, $key, $recordIndex, self::FLATBUFFERS_ENCRYPTION_PROGRAM);
+    }
+
+    /**
+     * Returns a copy of a LDM buffer (a string) with its (encrypted) fields
+     * decrypted with field-encryption format 3 ($key: 32 bytes; $recordIndex:
+     * unique per buffer under the key).
+     * @throws \InvalidArgumentException for a bad key or a malformed buffer
+     */
+    public static function decryptBuffer($bytes, $key, $recordIndex = 0)
+    {
+        return FlatbuffersEncryption::cryptBuffer($bytes, $key, $recordIndex, self::FLATBUFFERS_ENCRYPTION_PROGRAM);
+    }
+
     public static function LDMIdentifier()
     {
         return '$LDM';

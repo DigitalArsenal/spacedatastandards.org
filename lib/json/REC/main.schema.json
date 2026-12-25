@@ -4107,7 +4107,7 @@
     },
     "RecordTypeExtended" : {
       "type" : "string",
-      "enum": ["NONE", "ABA", "CVR", "PVN", "SBD", "APR", "ASG", "DAV", "DCL", "ERM", "FIL", "LFV", "MDE", "MPL", "NEV", "NHS", "OIL", "PNV", "PPS", "RND", "SBC", "SCR", "SRG", "TBP", "WHA", "XMT", "EXO", "GLX", "FCK", "FMB", "FSG", "PIN", "SDI", "SFE", "SRO", "SRT", "GNM", "CME", "SWA", "SWS", "SSY", "MOR", "DRB", "COA", "SLO", "UST", "THP", "TMX", "DCO", "RBF", "RDE", "AIS", "AGP", "CDS", "CHT", "FLW", "PRS", "SRM", "BFT", "SSF", "ADF", "ACH", "ACU", "DCK", "GNC", "GSD", "IHE", "MSC", "MVW", "THM", "FBL", "SCA", "CMP", "STD", "WXA", "MLS", "XRC", "DSR", "SSG", "WSH", "CAR", "SPC", "SUE", "MSR", "PLN", "MLC", "CTE", "SPE", "SSR", "TLN", "CSA", "ADJ", "DVA", "OPS", "ORD", "WRS", "OGR", "OXC", "PFT", "PVD", "PVS"]
+      "enum": ["NONE", "ABA", "CVR", "PVN", "SBD", "APR", "ASG", "DAV", "DCL", "ERM", "FIL", "LFV", "MDE", "MPL", "NEV", "NHS", "OIL", "PNV", "PPS", "RND", "SBC", "SCR", "SRG", "TBP", "WHA", "XMT", "EXO", "GLX", "FCK", "FMB", "FSG", "PIN", "SDI", "SFE", "SRO", "SRT", "GNM", "CME", "SWA", "SWS", "SSY", "MOR", "DRB", "COA", "SLO", "UST", "THP", "TMX", "DCO", "RBF", "RDE", "AIS", "AGP", "CDS", "CHT", "FLW", "PRS", "SRM", "BFT", "SSF", "ADF", "ACH", "ACU", "DCK", "GNC", "GSD", "IHE", "MSC", "MVW", "THM", "FBL", "SCA", "CMP", "STD", "WXA", "MLS", "XRC", "DSR", "SSG", "WSH", "CAR", "SPC", "SUE", "MSR", "PLN", "MLC", "CTE", "SPE", "SSR", "TLN", "CSA", "ADJ", "DVA", "OPS", "ORD", "WRS", "OGR", "OXC", "PFT", "PVD", "PVS", "FET"]
     },
     "ABA" : {
       "type" : "object",
@@ -39746,6 +39746,59 @@
         "TIME_TO_INTERCEPT_S" : {
                 "type" : "number",
                 "description" : "Computed time to intercept or closest approach in seconds (-1 if unset)."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "FETSpan" : {
+      "type" : "object",
+      "description" : "Field Encryption Trailer (FET)\nDescription\nWho can open an encrypted record, who wrote it, and which bytes of it are\nencrypted. It travels behind the record, in the same frame:\n\nuint32 length | record | trailer\n\ntrailer = $FET FlatBuffer (without a size prefix)\n| 16-byte AES-GCM tag\n| ML-DSA-65 signature (3309 bytes)\n| zero bytes, until the trailer's length is a multiple of 8\n| uint32 length of the $FET FlatBuffer\n| uint32 length of the signature\n| uint32 length of the whole trailer\n| the four bytes \"$FET\"\n\nIntegers are little-endian. The leading length counts record and trailer.\n\nTHE RECORD is the ordinary FlatBuffer of its standard, of the same size,\nwith ciphertext in place of the bytes in SPANS. The first byte of its file\nidentifier is \"#\" instead of \"$\" (\"#EPM\"), and it is stored, sent and\nqueried as the type \"<standard>_SEALED\" (\"EPM_SEALED\"). A reader therefore\nnever takes it for a record in the clear, and refuses it when the trailer\nis missing or damaged. Its CID is the SHA-256 of record and trailer.\n\nWHAT IS ENCRYPTED. When the standard's root table marks fields\n(encrypted): every marked field, those of nested tables included. When it\nmarks none: every field. Offsets, lengths, field presence and union types\nstay readable. A field that stays readable never shares its value with an\nencrypted one. A mark means nothing for a record in the clear.\n\nCIPHER. AES-256-GCM over the bytes of SPANS, in order. The key is\nHKDF-SHA256(record key, no salt, \"flatbuffers-buffer-gcm\" | four zero\nbytes); the nonce is 12 zero bytes. The additional data is the record with\nthe bytes of SPANS set to zero, then \"sdn-record/1\", then the SHA-256 of\nthe $FET FlatBuffer. The record key is 32 random bytes, new for every\nrecord written.\n\nSIGNATURE. ML-DSA-65 with an empty context, over \"sdn-sealed-record/1\" and\nthe SHA-256 of record, $FET FlatBuffer and tag. The key is a signing key of\nthe writer's $EPM. For an $EPM itself it is the identity key that its\nTRANSPORT_BINDING_SIGNATURE covers.\nA run of encrypted bytes. Runs are in order, never empty and never overlap.",
+      "properties" : {
+        "OFFSET" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "First byte, counted from the start of the record"
+              },
+        "LENGTH" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Number of bytes"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "FETReader" : {
+      "type" : "object",
+      "description" : "The record key, encrypted for one reader.",
+      "properties" : {
+        "HEADER" : {
+                "$ref" : "#/definitions/ENC",
+                "description" : "KEY_EXCHANGE is X25519_MLKEM768, SYMMETRIC is AES_256_GCM, KEY_DERIVATION\nis HKDF_SHA256, CONTEXT is \"space-data-network/record/v1\", and\nRECIPIENT_KEY_ID is absent: the reader is not named. Anything else is\nrefused.\n\nThe shared secret is SHA3-256(ML-KEM secret | X25519 secret | X25519\nephemeral key | reader's X25519 key | the six bytes 5c 2e 2f 2f 5e 5c).\nThe wrapping key is HKDF-SHA256(shared secret, no salt, CONTEXT). The\nadditional data is \"sdn-enc-field-v1\", a zero byte, and the ID of\nWRAPPED_KEY as two big-endian bytes (00 01)."
+              },
+        "WRAPPED_KEY" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
+                "description" : "The 32-byte record key, encrypted"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "FET" : {
+      "type" : "object",
+      "description" : "Field Encryption Trailer",
+      "properties" : {
+        "SPANS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/FETSpan"},
+                "description" : "The encrypted bytes"
+              },
+        "SIGNER_KEY_ID" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
+                "description" : "SHA-256 of the writer's public ML-DSA-65 key (32 bytes)"
+              },
+        "KEY_CHECK" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
+                "description" : "SHA-256 of \"sdn-record-key/1\" and the record key (32 bytes). A reader\nrefuses a key that does not match, so every reader opens the same record"
+              },
+        "READERS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/FETReader"},
+                "description" : "Who can open the record, 1 to 64. The writer is one of them"
               }
       },
       "additionalProperties" : false

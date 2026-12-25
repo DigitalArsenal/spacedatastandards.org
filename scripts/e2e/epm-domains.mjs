@@ -87,8 +87,8 @@ try {
   });
   assert.deepEqual(declared.map((f) => f.name), DECLARED, 'DomainProof declares slot 0 retired, the six others unchanged, DOMAINS last');
   assert.deepEqual([declared[0].type, declared[0].attrs], ['string', 'deprecated'], 'slot 0 is still a string, deprecated in place, never retyped');
-  assert.deepEqual(declared.slice(1, 7).map((f) => [f.type, f.attrs]), Array(6).fill(['string', '']), 'the six other fields keep their type');
-  assert.deepEqual([declared[7].type, declared[7].attrs], ['[string]', ''], 'DOMAINS is [string], not required (a stored proof has no DOMAINS)');
+  assert.deepEqual(declared.slice(1, 7).map((f) => [f.type, f.attrs]), Array(6).fill(['string', 'encrypted']), 'the six other fields keep their type (an encrypted $EPM hides them)');
+  assert.deepEqual([declared[7].type, declared[7].attrs], ['[string]', 'encrypted'], 'DOMAINS is [string], not required (a stored proof has no DOMAINS)');
   assert.deepEqual(model.tables.get('DomainProof').fields.map((f) => f.name), READABLE, 'the readable fields of DomainProof');
   assert.deepEqual(model.tables.get('DomainProof').fields.at(-1), { name: 'DOMAINS', vector: true, elem: 'string', def: null, required: false });
   for (const [name, table] of model.tables) assert.ok(!table.fields.some((f) => f.name === 'DOMAIN'), `${name} must not declare a field named DOMAIN`);
