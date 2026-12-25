@@ -1,0 +1,3868 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "CelestialFrame": {
+      "type": "string",
+      "enum": [
+        "GCRF",
+        "ICRF",
+        "J2000",
+        "J2000A",
+        "EME2000",
+        "TEMEOFDATE",
+        "GTOD",
+        "CIRS",
+        "MOD_EARTH",
+        "MOD_CB",
+        "MOD_MOON",
+        "TOD_EARTH",
+        "TOD_CB",
+        "TOD_MOON",
+        "TOE_EARTH",
+        "TOE_CB",
+        "TOE_MOON",
+        "ITRF2000",
+        "ITRF93",
+        "ITRF97",
+        "EFG",
+        "FIXED_CB",
+        "FIXED_EARTH",
+        "WGS84",
+        "DTRFYYYY",
+        "ALIGN_EARTH",
+        "ALIGN_CB",
+        "B1950"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "GCRF": {
+          "value": 0,
+          "description": "OID: 1.3.112.4.57.2.9 Inertial Earth-centered frame aligned with Earth's center of mass."
+        },
+        "ICRF": {
+          "value": 1,
+          "description": "OID: 1.3.112.4.57.2.11 International Celestial Reference Frame based on distant quasars."
+        },
+        "J2000": {
+          "value": 2,
+          "description": "OID: 1.3.112.4.57.2.14 Classical J2000 inertial frame defined at epoch J2000.0."
+        },
+        "J2000A": {
+          "value": 3,
+          "description": "OID: 1.3.112.4.57.2.15 Updated J2000 frame using IAU2000A precession-nutation models."
+        },
+        "EME2000": {
+          "value": 4,
+          "description": "OID: 1.3.112.4.57.2.7 Earth Mean Equator frame at epoch J2000 used in orbit determination."
+        },
+        "TEMEOFDATE": {
+          "value": 5,
+          "description": "OID: 1.3.112.4.57.2.25 True Equator Mean Equinox of Date frame for satellite tracking."
+        },
+        "GTOD": {
+          "value": 6,
+          "description": "OID: 1.3.112.4.57.2.10 Greenwich True of Date: Earth rotation relative to celestial reference."
+        },
+        "CIRS": {
+          "value": 7,
+          "description": "OID: 1.3.112.4.57.2.4 Celestial Intermediate Reference System based on CIP and CIO."
+        },
+        "MOD_EARTH": {
+          "value": 8,
+          "description": "OID: 1.3.112.4.57.2.18 Mean of Date (MOD) Earth frame using IAU1976 precession."
+        },
+        "MOD_CB": {
+          "value": 9,
+          "description": "OID: 1.3.112.4.57.2.17 Mean of Date (MOD) celestial body frame evaluated at each epoch."
+        },
+        "MOD_MOON": {
+          "value": 10,
+          "description": "OID: 1.3.112.4.57.2.19 Mean of Date (MOD) Moon frame evaluated at each epoch."
+        },
+        "TOD_EARTH": {
+          "value": 11,
+          "description": "OID: 1.3.112.4.57.2.29 True of Date (TOD) Earth frame with polar motion included."
+        },
+        "TOD_CB": {
+          "value": 12,
+          "description": "OID: 1.3.112.4.57.2.28 True of Date (TOD) celestial body frame."
+        },
+        "TOD_MOON": {
+          "value": 13,
+          "description": "OID: 1.3.112.4.57.2.30 True of Date (TOD) Moon frame."
+        },
+        "TOE_EARTH": {
+          "value": 14,
+          "description": "OID: 1.3.112.4.57.2.32 True of Epoch (TOE) Earth frame at specific epoch."
+        },
+        "TOE_CB": {
+          "value": 15,
+          "description": "OID: 1.3.112.4.57.2.31 True of Epoch (TOE) celestial body frame at specific epoch."
+        },
+        "TOE_MOON": {
+          "value": 16,
+          "description": "OID: 1.3.112.4.57.2.33 True of Epoch (TOE) Moon frame at specific epoch."
+        },
+        "ITRF2000": {
+          "value": 17,
+          "description": "OID: 1.3.112.4.57.2.13 International Terrestrial Reference Frame 2000 (Earth-fixed)."
+        },
+        "ITRF93": {
+          "value": 18,
+          "description": "OID: 1.3.112.4.57.2.13 International Terrestrial Reference Frame 1993 (Earth-fixed)."
+        },
+        "ITRF97": {
+          "value": 19,
+          "description": "OID: 1.3.112.4.57.2.13 International Terrestrial Reference Frame 1997 (Earth-fixed)."
+        },
+        "EFG": {
+          "value": 20,
+          "description": "OID: 1.3.112.4.57.2.6 Earth-Fixed Geocentric frame using geodetic coordinates."
+        },
+        "FIXED_CB": {
+          "value": 21,
+          "description": "OID: 1.3.112.4.57.2.8 Fixed frame of a celestial body."
+        },
+        "FIXED_EARTH": {
+          "value": 22,
+          "description": "OID: 1.3.112.4.57.2.39 Fixed Earth frame aligned with WGS84 ellipsoid."
+        },
+        "WGS84": {
+          "value": 23,
+          "description": "WGS84 Earth-fixed terrestrial system."
+        },
+        "DTRFYYYY": {
+          "value": 24,
+          "description": "OID: 1.3.112.4.57.2.5 Dynamic Terrestrial Reference Frame for a given year (DTRFYYYY)."
+        },
+        "ALIGN_EARTH": {
+          "value": 25,
+          "description": "OID: 1.3.112.4.57.2.2 Mean Earth Equator and Equinox (ALIGN_EARTH) frame."
+        },
+        "ALIGN_CB": {
+          "value": 26,
+          "description": "OID: 1.3.112.4.57.2.1 Mean Central Body Equator and Equinox (ALIGN_CB) frame."
+        },
+        "B1950": {
+          "value": 27,
+          "description": "OID: 1.3.112.4.57.2.3 Classical Besselian 1950 equator and equinox frame."
+        }
+      }
+    },
+    "SpacecraftFrame": {
+      "type": "string",
+      "enum": [
+        "ACC_i",
+        "ACTUATOR_i",
+        "AST_i",
+        "CSS_i",
+        "DSS_i",
+        "ESA_i",
+        "GYRO_FRAME_i",
+        "IMU_FRAME_i",
+        "INSTRUMENT_i",
+        "MTA_i",
+        "RW_i",
+        "SA_i",
+        "SC_BODY_i",
+        "SENSOR_i",
+        "STARTRACKER_i",
+        "TAM_i"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "ACC_i": {
+          "value": 0,
+          "description": "OID: 1.3.112.4.57.8.1 Accelerometer instrument frame."
+        },
+        "ACTUATOR_i": {
+          "value": 1,
+          "description": "OID: 1.3.112.4.57.8.2 Actuator system frame."
+        },
+        "AST_i": {
+          "value": 2,
+          "description": "OID: 1.3.112.4.57.8.3 Attitude Sensor Target frame."
+        },
+        "CSS_i": {
+          "value": 3,
+          "description": "OID: 1.3.112.4.57.8.4 Coarse Sun Sensor frame."
+        },
+        "DSS_i": {
+          "value": 4,
+          "description": "OID: 1.3.112.4.57.8.5 Digital Sun Sensor frame."
+        },
+        "ESA_i": {
+          "value": 5,
+          "description": "OID: 1.3.112.4.57.8.6 Earth Sensor Assembly frame."
+        },
+        "GYRO_FRAME_i": {
+          "value": 6,
+          "description": "OID: 1.3.112.4.57.8.7 Gyroscope instrument frame."
+        },
+        "IMU_FRAME_i": {
+          "value": 7,
+          "description": "OID: 1.3.112.4.57.8.8 Inertial Measurement Unit frame."
+        },
+        "INSTRUMENT_i": {
+          "value": 8,
+          "description": "OID: 1.3.112.4.57.8.9 Generic instrument mounting frame."
+        },
+        "MTA_i": {
+          "value": 9,
+          "description": "OID: 1.3.112.4.57.8.10 Magnetic Torquer Assembly frame."
+        },
+        "RW_i": {
+          "value": 10,
+          "description": "OID: 1.3.112.4.57.8.11 Reaction Wheel assembly frame."
+        },
+        "SA_i": {
+          "value": 11,
+          "description": "OID: 1.3.112.4.57.8.12 Solar Array frame."
+        },
+        "SC_BODY_i": {
+          "value": 12,
+          "description": "OID: 1.3.112.4.57.8.13 Spacecraft body fixed frame."
+        },
+        "SENSOR_i": {
+          "value": 13,
+          "description": "OID: 1.3.112.4.57.8.14 Generic sensor assembly frame."
+        },
+        "STARTRACKER_i": {
+          "value": 14,
+          "description": "OID: 1.3.112.4.57.8.15 Star Tracker instrument frame."
+        },
+        "TAM_i": {
+          "value": 15,
+          "description": "OID: 1.3.112.4.57.8.16 Thermal Assembly Module frame."
+        }
+      }
+    },
+    "OrbitFrame": {
+      "type": "string",
+      "enum": [
+        "EQW_INERTIAL",
+        "LVLH_INERTIAL",
+        "LVLH_ROTATING",
+        "NSW_INERTIAL",
+        "NSW_ROTATING",
+        "NTW_INERTIAL",
+        "NTW_ROTATING",
+        "PQW_INERTIAL",
+        "RSW_INERTIAL",
+        "RSW_ROTATING",
+        "SEZ_INERTIAL",
+        "SEZ_ROTATING",
+        "TNW_INERTIAL",
+        "TNW_ROTATING",
+        "VNC_INERTIAL",
+        "VNC_ROTATING"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "EQW_INERTIAL": {
+          "value": 0,
+          "description": "OID: 1.3.112.4.57.3.1 Earth Equatorial Inertial frame aligned with J2000 epoch."
+        },
+        "LVLH_INERTIAL": {
+          "value": 1,
+          "description": "OID: 1.3.112.4.57.3.3 Local Vertical Local Horizontal inertial frame."
+        },
+        "LVLH_ROTATING": {
+          "value": 2,
+          "description": "OID: 1.3.112.4.57.3.2 Local Vertical Local Horizontal rotating frame."
+        },
+        "NSW_INERTIAL": {
+          "value": 3,
+          "description": "OID: 1.3.112.4.57.3.5 Normal along-track cross-track inertial frame."
+        },
+        "NSW_ROTATING": {
+          "value": 4,
+          "description": "OID: 1.3.112.4.57.3.4 Normal along-track cross-track rotating frame."
+        },
+        "NTW_INERTIAL": {
+          "value": 5,
+          "description": "OID: 1.3.112.4.57.3.7 Orbit normal Tangential cross-track inertial frame."
+        },
+        "NTW_ROTATING": {
+          "value": 6,
+          "description": "OID: 1.3.112.4.57.3.6 Orbit normal Tangential cross-track rotating frame."
+        },
+        "PQW_INERTIAL": {
+          "value": 7,
+          "description": "OID: 1.3.112.4.57.3.8 Perifocal frame aligned with orbit's perigee."
+        },
+        "RSW_INERTIAL": {
+          "value": 8,
+          "description": "OID: 1.3.112.4.57.3.10 Radial along-track cross-track inertial frame."
+        },
+        "RSW_ROTATING": {
+          "value": 9,
+          "description": "OID: 1.3.112.4.57.3.9 Radial along-track cross-track rotating frame."
+        },
+        "SEZ_INERTIAL": {
+          "value": 10,
+          "description": "OID: 1.3.112.4.57.3.14 South-East-Zenith inertial (topocentric) frame."
+        },
+        "SEZ_ROTATING": {
+          "value": 11,
+          "description": "OID: 1.3.112.4.57.3.13 South-East-Zenith rotating (topocentric) frame."
+        },
+        "TNW_INERTIAL": {
+          "value": 12,
+          "description": "OID: 1.3.112.4.57.3.12 Transverse normal cross-track inertial frame."
+        },
+        "TNW_ROTATING": {
+          "value": 13,
+          "description": "OID: 1.3.112.4.57.3.11 Transverse normal cross-track rotating frame."
+        },
+        "VNC_INERTIAL": {
+          "value": 14,
+          "description": "OID: 1.3.112.4.57.3.16 Velocity-normal co-normal inertial frame."
+        },
+        "VNC_ROTATING": {
+          "value": 15,
+          "description": "OID: 1.3.112.4.57.3.15 Velocity-normal co-normal rotating frame."
+        }
+      }
+    },
+    "CustomFrame": {
+      "type": "string",
+      "enum": [
+        "ECEF",
+        "TEME",
+        "TEMEOFEPOCH",
+        "ENU",
+        "NED",
+        "NEU",
+        "RIC",
+        "RTN",
+        "TVN",
+        "VVLH",
+        "QSW",
+        "LTP",
+        "LVLH",
+        "PNE",
+        "BRF",
+        "RSW",
+        "TNW",
+        "UVW"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "ECEF": {
+          "value": 0,
+          "description": "Earth-Centered-Earth-Fixed: Rotates with Earth. X-axis at prime meridian, Y eastward, Z towards North Pole."
+        },
+        "TEME": {
+          "value": 1,
+          "description": "True Equator Mean Equinox of Date, same as TEMEOFDATE: Dynamic frame for SGP4 satellite tracking."
+        },
+        "TEMEOFEPOCH": {
+          "value": 2,
+          "description": "True Equator Mean Equinox of Epoch: Static version of TEMEOFDATE at a given epoch."
+        },
+        "ENU": {
+          "value": 3,
+          "description": "East-North-Up: Local tangent plane for surface points."
+        },
+        "NED": {
+          "value": 4,
+          "description": "North-East-Down: Aviation/navigation frame aligned with gravity."
+        },
+        "NEU": {
+          "value": 5,
+          "description": "North-East-Up: Local tangent plane variant with Up positive."
+        },
+        "RIC": {
+          "value": 6,
+          "description": "Radial-Intrack-Cross-track: Spacecraft orientation aligned with orbit."
+        },
+        "RTN": {
+          "value": 7,
+          "description": "Radial-Transverse-Normal: Orbit frame for spacecraft dynamics."
+        },
+        "TVN": {
+          "value": 8,
+          "description": "Transverse-Velocity-Normal: Alternative orbit frame."
+        },
+        "VVLH": {
+          "value": 9,
+          "description": "Vehicle-Velocity-Local-Horizontal: Orbit frame aligned with velocity vector."
+        },
+        "QSW": {
+          "value": 10,
+          "description": "Radial-Tangential-Cross-track: Equivalent to LVLH/QSW."
+        },
+        "LTP": {
+          "value": 11,
+          "description": "Local Tangent Plane: Surface-fixed frame centered on a point."
+        },
+        "LVLH": {
+          "value": 12,
+          "description": "Local Vertical-Local Horizontal: Z axis towards Earth center, X along velocity."
+        },
+        "PNE": {
+          "value": 13,
+          "description": "Polar-North-East: Surface coordinate frame."
+        },
+        "BRF": {
+          "value": 14,
+          "description": "Body-Fixed Reference Frame: Fixed to a spacecraft or celestial object."
+        },
+        "RSW": {
+          "value": 15,
+          "description": "Radial-Along-track-Cross-track: Same as RSW."
+        },
+        "TNW": {
+          "value": 16,
+          "description": "Tangential-Normal-Cross-track: Same as TNW."
+        },
+        "UVW": {
+          "value": 17,
+          "description": "Radial-UTF: Radial, Along-track, Cross-track variant."
+        }
+      }
+    },
+    "rfmAxisType": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "MEAN_EQUATOR_EQUINOX_J2000",
+        "MEAN_ECLIPTIC_EQUINOX_J2000",
+        "ICRF",
+        "TRUE_EQUATOR_MEAN_EQUINOX_OF_DATE",
+        "MEAN_OF_DATE_EQUATOR",
+        "MEAN_OF_DATE_ECLIPTIC",
+        "TRUE_OF_DATE_EQUATOR",
+        "TRUE_OF_DATE_ECLIPTIC",
+        "MEAN_OF_EPOCH_EQUATOR",
+        "MEAN_OF_EPOCH_ECLIPTIC",
+        "TRUE_OF_EPOCH_EQUATOR",
+        "TRUE_OF_EPOCH_ECLIPTIC",
+        "BODY_FIXED",
+        "BODY_INERTIAL",
+        "OBJECT_REFERENCED",
+        "LOCAL_ALIGNED_CONSTRAINED",
+        "BODY_EQUATOR",
+        "SOLAR_ECLIPTIC_MAGNETOSPHERIC",
+        "SOLAR_MAGNETOSPHERIC",
+        "TOPOCENTRIC",
+        "BODY_SPIN_SUN",
+        "EPHEMERIS_KERNEL_DEFINED",
+        "MEAN_OF_DATE_EQUATOR_FK5",
+        "TRUE_OF_DATE_EQUATOR_FK5",
+        "TRUE_OF_DATE_EQUATOR_IERS1996",
+        "TRUE_OF_DATE_EQUATOR_IERS2003",
+        "TOPOCENTRIC_EAST_NORTH_UP",
+        "TOPOCENTRIC_NORTH_EAST_DOWN",
+        "TOPOCENTRIC_SOUTH_EAST_ZENITH",
+        "ORBITAL_VELOCITY_NORMAL_CONORMAL",
+        "ORBITAL_RADIAL_TRANSVERSE_NORMAL",
+        "ORBITAL_LOCAL_VERTICAL_LOCAL_HORIZONTAL",
+        "GALACTIC"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "MEAN_EQUATOR_EQUINOX_J2000": {
+          "value": 1,
+          "description": "Mean equator and mean equinox of the J2000.0 epoch."
+        },
+        "MEAN_ECLIPTIC_EQUINOX_J2000": {
+          "value": 2,
+          "description": "Mean ecliptic and mean equinox of the J2000.0 epoch."
+        },
+        "ICRF": {
+          "value": 3,
+          "description": "International Celestial Reference Frame axes."
+        },
+        "TRUE_EQUATOR_MEAN_EQUINOX_OF_DATE": {
+          "value": 4,
+          "description": "True equator, mean equinox of date."
+        },
+        "MEAN_OF_DATE_EQUATOR": {
+          "value": 5,
+          "description": "Mean equator of date (precession applied to the epoch of the state)."
+        },
+        "MEAN_OF_DATE_ECLIPTIC": {
+          "value": 6,
+          "description": "Mean ecliptic of date."
+        },
+        "TRUE_OF_DATE_EQUATOR": {
+          "value": 7,
+          "description": "True equator of date (precession and nutation applied)."
+        },
+        "TRUE_OF_DATE_ECLIPTIC": {
+          "value": 8,
+          "description": "True ecliptic of date."
+        },
+        "MEAN_OF_EPOCH_EQUATOR": {
+          "value": 9,
+          "description": "Mean equator of a fixed reference epoch."
+        },
+        "MEAN_OF_EPOCH_ECLIPTIC": {
+          "value": 10,
+          "description": "Mean ecliptic of a fixed reference epoch."
+        },
+        "TRUE_OF_EPOCH_EQUATOR": {
+          "value": 11,
+          "description": "True equator of a fixed reference epoch."
+        },
+        "TRUE_OF_EPOCH_ECLIPTIC": {
+          "value": 12,
+          "description": "True ecliptic of a fixed reference epoch."
+        },
+        "BODY_FIXED": {
+          "value": 13,
+          "description": "Axes rotating with the body named by AXIS_REFERENCE_BODY_NAIF_ID, per its published rotation elements."
+        },
+        "BODY_INERTIAL": {
+          "value": 14,
+          "description": "Non-rotating axes aligned with the reference body's equator and prime meridian at the reference epoch."
+        },
+        "OBJECT_REFERENCED": {
+          "value": 15,
+          "description": "Axes built from the relative geometry of two named objects; see RFMObjectReferencedAxes."
+        },
+        "LOCAL_ALIGNED_CONSTRAINED": {
+          "value": 16,
+          "description": "Axes built by aligning one vector and constraining a second; see RFMLocalAlignedConstrainedAxes."
+        },
+        "BODY_EQUATOR": {
+          "value": 17,
+          "description": "Axes in the reference body's equatorial plane at the requested epoch."
+        },
+        "SOLAR_ECLIPTIC_MAGNETOSPHERIC": {
+          "value": 18,
+          "description": "Solar-ecliptic magnetospheric axes: X toward the Sun, Z along the ecliptic north, commonly abbreviated GSE."
+        },
+        "SOLAR_MAGNETOSPHERIC": {
+          "value": 19,
+          "description": "Solar-magnetospheric axes: X toward the Sun, Z in the plane containing the body magnetic dipole, commonly abbreviated GSM."
+        },
+        "TOPOCENTRIC": {
+          "value": 20,
+          "description": "Local horizon axes at a surface site; the site is carried on RFMOrigin."
+        },
+        "BODY_SPIN_SUN": {
+          "value": 21,
+          "description": "Axes fixed by the body spin axis and the body-to-Sun direction."
+        },
+        "EPHEMERIS_KERNEL_DEFINED": {
+          "value": 22,
+          "description": "Axes defined by a loaded ephemeris/orientation kernel; identified by KERNEL_FRAME_NAME / KERNEL_FRAME_ID on RFMCoordinateSystem."
+        },
+        "MEAN_OF_DATE_EQUATOR_FK5": {
+          "value": 23,
+          "description": "LEGACY, retained and NAMED rather than left implicit: mean equator of date computed with the IAU-76/FK5 precession theory instead of the IAU-2006/2000A chain. Results differ from MEAN_OF_DATE_EQUATOR at the milliarcsecond level and the two are not interchangeable."
+        },
+        "TRUE_OF_DATE_EQUATOR_FK5": {
+          "value": 24,
+          "description": "LEGACY, retained and NAMED: true equator of date computed with the IAU-76/FK5 precession-nutation theory. See MEAN_OF_DATE_EQUATOR_FK5."
+        },
+        "TRUE_OF_DATE_EQUATOR_IERS1996": {
+          "value": 25,
+          "description": "True equator of date computed with the IERS Conventions (1996) reduction (IERS Technical Note 21): IAU 1976 precession, IAU 1980 nutation with the observed celestial pole offsets applied. Distinct from TRUE_OF_DATE_EQUATOR_FK5 (no offsets) and TRUE_OF_DATE_EQUATOR (IAU-2006/2000A)."
+        },
+        "TRUE_OF_DATE_EQUATOR_IERS2003": {
+          "value": 26,
+          "description": "True equator of date computed with the IERS Conventions (2003) reduction (IERS Technical Note 32): IAU 2000A nutation on the IAU 1976 precession with the IAU 2000 precession-rate corrections. The mean-of-date equator under this reduction is MEAN_OF_DATE_EQUATOR_FK5."
+        },
+        "TOPOCENTRIC_EAST_NORTH_UP": {
+          "value": 27,
+          "description": "Topocentric East-North-Up axes at a surface site; the site is carried on RFMOrigin. TOPOCENTRIC (20) does not fix the axis order; this does."
+        },
+        "TOPOCENTRIC_NORTH_EAST_DOWN": {
+          "value": 28,
+          "description": "Topocentric North-East-Down axes at a surface site."
+        },
+        "TOPOCENTRIC_SOUTH_EAST_ZENITH": {
+          "value": 29,
+          "description": "Topocentric South-East-Zenith axes at a surface site."
+        },
+        "ORBITAL_VELOCITY_NORMAL_CONORMAL": {
+          "value": 30,
+          "description": "Orbital axes from the object's state: X along the velocity, Z along the orbit normal, Y completing the right-handed set (VNC). The object is the origin body of the coordinate system."
+        },
+        "ORBITAL_RADIAL_TRANSVERSE_NORMAL": {
+          "value": 31,
+          "description": "Orbital axes from the object's state: X radial (outward), Z along the orbit normal, Y transverse completing the set (RTN, also RSW)."
+        },
+        "ORBITAL_LOCAL_VERTICAL_LOCAL_HORIZONTAL": {
+          "value": 32,
+          "description": "Orbital axes from the object's state: Z toward the central body (nadir), Y opposite the orbit normal, X completing the set (LVLH)."
+        },
+        "GALACTIC": {
+          "value": 33,
+          "description": "IAU 1958 Galactic longitude/latitude axes, Hipparcos realization: NGP RA = 192.85948 deg, Dec = +27.12825 deg; l_Omega = 32.93192 deg. ESA SP-1200 (1997), Vol. 1, Section 1.5.3. Cartesian X points to l=0,b=0, Y to l=90,b=0, Z to the north Galactic pole (right-handed). This fixes orientation only, not the origin or the direction of Sgr A*. Explicit Galactocentric parameters select the derived orientation documented on ROLL_DEG; choosing an origin alone never rotates the axes. See Liu, Zhu & Zhang (2011), A&A 526, A16, on the definition and its realization in ICRS; do not substitute a newly fitted Galactic plane."
+        }
+      }
+    },
+    "rfmOriginKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "CELESTIAL_BODY",
+        "BARYCENTRE",
+        "LIBRATION_POINT",
+        "SPACE_OBJECT",
+        "GROUND_SITE",
+        "GALACTIC_CENTER"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "CELESTIAL_BODY": {
+          "value": 1,
+          "description": "The centre of mass of a single celestial body."
+        },
+        "BARYCENTRE": {
+          "value": 2,
+          "description": "The barycentre of a named system of bodies."
+        },
+        "LIBRATION_POINT": {
+          "value": 3,
+          "description": "A libration (Lagrange) point of a two-body system."
+        },
+        "SPACE_OBJECT": {
+          "value": 4,
+          "description": "Another tracked space object, identified by OBJECT_ID."
+        },
+        "GROUND_SITE": {
+          "value": 5,
+          "description": "A fixed site on a body surface, identified by SITE_ID and the geodetic fields on RFMOrigin."
+        },
+        "GALACTIC_CENTER": {
+          "value": 6,
+          "description": "Galactic center at Sgr A*. Its ICRS direction, solar distance, height, roll and velocity are explicit parameters on RFMCoordinateSystem. No ephemeris body code is implied by this origin."
+        }
+      }
+    },
+    "rfmLibrationPoint": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "L1": {
+          "value": 1
+        },
+        "L2": {
+          "value": 2
+        },
+        "L3": {
+          "value": 3
+        },
+        "L4": {
+          "value": 4
+        },
+        "L5": {
+          "value": 5
+        }
+      }
+    },
+    "rfmVectorSpecification": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "RADIAL",
+        "ANTI_RADIAL",
+        "VELOCITY",
+        "ANTI_VELOCITY",
+        "ORBIT_NORMAL",
+        "ANTI_ORBIT_NORMAL"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "RADIAL": {
+          "value": 1,
+          "description": "Primary-to-secondary position direction."
+        },
+        "ANTI_RADIAL": {
+          "value": 2,
+          "description": "Negated RADIAL."
+        },
+        "VELOCITY": {
+          "value": 3,
+          "description": "Relative velocity direction."
+        },
+        "ANTI_VELOCITY": {
+          "value": 4,
+          "description": "Negated VELOCITY."
+        },
+        "ORBIT_NORMAL": {
+          "value": 5,
+          "description": "Orbit normal, RADIAL crossed into VELOCITY."
+        },
+        "ANTI_ORBIT_NORMAL": {
+          "value": 6,
+          "description": "Negated ORBIT_NORMAL."
+        }
+      }
+    },
+    "RFMUnion": {
+      "type": "string",
+      "enum": [
+        "NONE",
+        "CelestialFrameWrapper",
+        "SpacecraftFrameWrapper",
+        "OrbitFrameWrapper",
+        "CustomFrameWrapper",
+        "RFMCoordinateSystemWrapper"
+      ]
+    },
+    "shcNormalization": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "FULLY_NORMALIZED",
+        "UNNORMALIZED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "FULLY_NORMALIZED": {
+          "value": 1,
+          "description": "4-pi (fully) normalized, the geodesy convention."
+        },
+        "UNNORMALIZED": {
+          "value": 2,
+          "description": "Unnormalized (raw) coefficients."
+        }
+      }
+    },
+    "shcTideSystem": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "TIDE_FREE",
+        "ZERO_TIDE",
+        "MEAN_TIDE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "TIDE_FREE": {
+          "value": 1
+        },
+        "ZERO_TIDE": {
+          "value": 2
+        },
+        "MEAN_TIDE": {
+          "value": 3
+        }
+      }
+    },
+    "pvsAssist": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "OFF",
+        "DAMP_RATES",
+        "HOLD_ATTITUDE",
+        "HOLD_VELOCITY",
+        "POINT_PROGRADE",
+        "POINT_RETROGRADE",
+        "POINT_TO_CENTER",
+        "POINT_FROM_CENTER",
+        "POINT_TO_TARGET",
+        "TRANSFER_TO_TARGET"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "The vehicle's own default."
+        },
+        "OFF": {
+          "value": 1,
+          "description": "None: the controls act on the vehicle directly."
+        },
+        "DAMP_RATES": {
+          "value": 2,
+          "description": "Turning is damped when the controls are let go."
+        },
+        "HOLD_ATTITUDE": {
+          "value": 3,
+          "description": "The attitude is held when the controls are let go."
+        },
+        "HOLD_VELOCITY": {
+          "value": 4,
+          "description": "The velocity is held when the controls are let go: speed and height for an aircraft, speed for a rover, velocity relative to the center for a spacecraft."
+        },
+        "POINT_PROGRADE": {
+          "value": 5,
+          "description": "Nose along the motion relative to the center."
+        },
+        "POINT_RETROGRADE": {
+          "value": 6,
+          "description": "Nose against it."
+        },
+        "POINT_TO_CENTER": {
+          "value": 7,
+          "description": "Nose toward the center."
+        },
+        "POINT_FROM_CENTER": {
+          "value": 8,
+          "description": "Nose away from it."
+        },
+        "POINT_TO_TARGET": {
+          "value": 9,
+          "description": "Nose toward PVSControls.TARGET_NAIF_ID."
+        },
+        "TRANSFER_TO_TARGET": {
+          "value": 10,
+          "description": "Flies to PVSControls.TARGET_NAIF_ID, turns around, brakes and enters an orbit around it. PVSOutput.TRANSFER_PHASE says how far it is."
+        }
+      }
+    },
+    "pvsPlacement": {
+      "type": "string",
+      "enum": [
+        "AS_GIVEN",
+        "TRIMMED_FLIGHT",
+        "ON_WHEELS",
+        "CIRCULAR_ORBIT"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "AS_GIVEN": {
+          "value": 0,
+          "description": "Exactly as the state says."
+        },
+        "TRIMMED_FLIGHT": {
+          "value": 1,
+          "description": "In steady flight: at the position and velocity given, the module finds the attitude, trim and throttle that hold them, nose along the motion and wings level. BODY_TO_FIXED is not read."
+        },
+        "ON_WHEELS": {
+          "value": 2,
+          "description": "At rest on its wheels: the longitude and latitude of the position and the heading of BODY_TO_FIXED are kept, and the module finds height, pitch and roll on the ground patch. The velocity is not read."
+        },
+        "CIRCULAR_ORBIT": {
+          "value": 3,
+          "description": "In a circular orbit the module works out, from ORBIT_HEIGHT_M, ORBIT_NORMAL_INERTIAL and ORBIT_SIDE_INERTIAL. Position, velocity and attitude are not read."
+        }
+      }
+    },
+    "pvsTransferPhase": {
+      "type": "string",
+      "enum": [
+        "NONE",
+        "CLIMB_CLEAR",
+        "ACCELERATE",
+        "BRAKE",
+        "ARRIVED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "NONE": {
+          "value": 0,
+          "description": "No transfer."
+        },
+        "CLIMB_CLEAR": {
+          "value": 1,
+          "description": "Getting clear of the body it leaves."
+        },
+        "ACCELERATE": {
+          "value": 2
+        },
+        "BRAKE": {
+          "value": 3
+        },
+        "ARRIVED": {
+          "value": 4,
+          "description": "In orbit around the target."
+        }
+      }
+    },
+    "pvsGroundKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "HARD",
+        "DEFORMABLE",
+        "WATER"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "HARD": {
+          "value": 1,
+          "description": "Rock, concrete, asphalt: it does not yield."
+        },
+        "DEFORMABLE": {
+          "value": 2,
+          "description": "Soil, sand, regolith, snow: a wheel sinks into it."
+        },
+        "WATER": {
+          "value": 3,
+          "description": "Open water; HEIGHTS_M is its surface."
+        }
+      }
+    },
+    "pvsPhase": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "ON_GROUND",
+        "IN_AIR",
+        "IN_SPACE",
+        "WRECKED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "ON_GROUND": {
+          "value": 1,
+          "description": "Something on the vehicle touches the ground."
+        },
+        "IN_AIR": {
+          "value": 2,
+          "description": "Flying where the air matters."
+        },
+        "IN_SPACE": {
+          "value": 3,
+          "description": "Flying where it does not."
+        },
+        "WRECKED": {
+          "value": 4,
+          "description": "Wrecked. The state no longer changes until a new START."
+        }
+      }
+    },
+    "pvsAltitudeDatum": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "MEAN_SEA_LEVEL",
+        "ELLIPSOID",
+        "SPHERE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "MEAN_SEA_LEVEL": {
+          "value": 1,
+          "description": "Mean sea level (the geoid)."
+        },
+        "ELLIPSOID": {
+          "value": 2,
+          "description": "The center's reference ellipsoid; WGS 84 for the Earth."
+        },
+        "SPHERE": {
+          "value": 3,
+          "description": "A sphere of the center's mean radius."
+        }
+      }
+    },
+    "pvsAirBasis": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "GIVEN",
+        "STANDARD_ATMOSPHERE",
+        "VACUUM"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "GIVEN": {
+          "value": 1,
+          "description": "The caller's PVSAir."
+        },
+        "STANDARD_ATMOSPHERE": {
+          "value": 2,
+          "description": "The module's own standard atmosphere, for what PVSAir did not state."
+        },
+        "VACUUM": {
+          "value": 3,
+          "description": "No air."
+        }
+      }
+    },
+    "pvsWarning": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "STALL",
+        "OVERSPEED",
+        "OVERLOAD",
+        "GROUND_PROXIMITY",
+        "GEAR_NOT_DOWN",
+        "ENERGY_LOW",
+        "ENERGY_OUT",
+        "ENGINE_OUT",
+        "WHEEL_SLIP",
+        "STUCK",
+        "TIP_RISK",
+        "TIPPED_OVER",
+        "HARD_LANDING",
+        "CRASHED",
+        "OFF_GROUND_PATCH",
+        "OUTSIDE_MODEL_RANGE",
+        "IN_UNMODELED_AIR",
+        "IMPACT_COURSE",
+        "NO_CLOSED_ORBIT",
+        "NEAR_LIGHT_SPEED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "STALL": {
+          "value": 1
+        },
+        "OVERSPEED": {
+          "value": 2,
+          "description": "Faster than the vehicle allows."
+        },
+        "OVERLOAD": {
+          "value": 3,
+          "description": "More load factor than the vehicle allows."
+        },
+        "GROUND_PROXIMITY": {
+          "value": 4,
+          "description": "The ground is close on the present path."
+        },
+        "GEAR_NOT_DOWN": {
+          "value": 5,
+          "description": "Low and slow with the landing gear not down."
+        },
+        "ENERGY_LOW": {
+          "value": 6,
+          "description": "Fuel or battery nearly used up."
+        },
+        "ENERGY_OUT": {
+          "value": 7,
+          "description": "Fuel or battery used up."
+        },
+        "ENGINE_OUT": {
+          "value": 8,
+          "description": "An engine or motor has stopped that should run."
+        },
+        "WHEEL_SLIP": {
+          "value": 9,
+          "description": "Wheels turn without gripping."
+        },
+        "STUCK": {
+          "value": 10,
+          "description": "The wheels turn and the vehicle does not move."
+        },
+        "TIP_RISK": {
+          "value": 11,
+          "description": "About to tip over."
+        },
+        "TIPPED_OVER": {
+          "value": 12,
+          "description": "On its side or its back."
+        },
+        "HARD_LANDING": {
+          "value": 13,
+          "description": "It touched down harder than it is built for."
+        },
+        "CRASHED": {
+          "value": 14,
+          "description": "It hit the ground or something on it and is wrecked."
+        },
+        "OFF_GROUND_PATCH": {
+          "value": 15,
+          "description": "Outside the ground patch: the ground below is not known."
+        },
+        "OUTSIDE_MODEL_RANGE": {
+          "value": 16,
+          "description": "Outside the range the vehicle's data cover, so the motion is less certain."
+        },
+        "IN_UNMODELED_AIR": {
+          "value": 17,
+          "description": "Below the top of an atmosphere whose drag the module does not model."
+        },
+        "IMPACT_COURSE": {
+          "value": 18,
+          "description": "The lowest point of the orbit is under the ground."
+        },
+        "NO_CLOSED_ORBIT": {
+          "value": 19,
+          "description": "No lasting circular orbit exists around this body, as at Phobos; a distant retrograde one is flown instead."
+        },
+        "NEAR_LIGHT_SPEED": {
+          "value": 20,
+          "description": "So fast that Newtonian motion no longer holds."
+        }
+      }
+    },
+    "pvsPartKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "ELEVATOR",
+        "AILERON",
+        "RUDDER",
+        "ELEVON",
+        "FLAP",
+        "SLAT",
+        "SPOILER",
+        "SPEED_BRAKE",
+        "LANDING_GEAR",
+        "NOZZLE",
+        "ROCKER",
+        "BOGIE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "ELEVATOR": {
+          "value": 1
+        },
+        "AILERON": {
+          "value": 2
+        },
+        "RUDDER": {
+          "value": 3
+        },
+        "ELEVON": {
+          "value": 4,
+          "description": "Elevator and aileron in one."
+        },
+        "FLAP": {
+          "value": 5
+        },
+        "SLAT": {
+          "value": 6
+        },
+        "SPOILER": {
+          "value": 7
+        },
+        "SPEED_BRAKE": {
+          "value": 8
+        },
+        "LANDING_GEAR": {
+          "value": 9
+        },
+        "NOZZLE": {
+          "value": 10,
+          "description": "An engine nozzle that turns."
+        },
+        "ROCKER": {
+          "value": 11,
+          "description": "The larger arm of a rocker-bogie suspension."
+        },
+        "BOGIE": {
+          "value": 12,
+          "description": "The smaller arm, pivoted on the rocker."
+        }
+      }
+    },
+    "pvsSide": {
+      "type": "string",
+      "enum": [
+        "CENTER",
+        "LEFT",
+        "RIGHT"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "CENTER": {
+          "value": 0
+        },
+        "LEFT": {
+          "value": 1
+        },
+        "RIGHT": {
+          "value": 2
+        }
+      }
+    },
+    "RFMOrigin": {
+      "type": "object",
+      "description": "The point a coordinate system is centred on. Body and barycentre\nidentifiers are integer ephemeris body codes; text NAME is descriptive\nonly and is never the machine key.",
+      "properties": {
+        "KIND": {
+          "$ref": "#/definitions/rfmOriginKind",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "CELESTIAL_BODY": {
+              "value": 1,
+              "description": "The centre of mass of a single celestial body."
+            },
+            "BARYCENTRE": {
+              "value": 2,
+              "description": "The barycentre of a named system of bodies."
+            },
+            "LIBRATION_POINT": {
+              "value": 3,
+              "description": "A libration (Lagrange) point of a two-body system."
+            },
+            "SPACE_OBJECT": {
+              "value": 4,
+              "description": "Another tracked space object, identified by OBJECT_ID."
+            },
+            "GROUND_SITE": {
+              "value": 5,
+              "description": "A fixed site on a body surface, identified by SITE_ID and the geodetic fields on RFMOrigin."
+            },
+            "GALACTIC_CENTER": {
+              "value": 6,
+              "description": "Galactic center at Sgr A*. Its ICRS direction, solar distance, height, roll and velocity are explicit parameters on RFMCoordinateSystem. No ephemeris body code is implied by this origin."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "CELESTIAL_BODY_ID": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "Ephemeris body code when KIND is CELESTIAL_BODY.",
+          "x-flatbuffer-type": "int"
+        },
+        "BARYCENTRE_ID": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "Ephemeris body code of the barycentre when KIND is BARYCENTRE.",
+          "x-flatbuffer-type": "int"
+        },
+        "LIBRATION_POINT": {
+          "$ref": "#/definitions/rfmLibrationPoint",
+          "description": "Which libration point, when KIND is LIBRATION_POINT.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "L1": {
+              "value": 1
+            },
+            "L2": {
+              "value": 2
+            },
+            "L3": {
+              "value": 3
+            },
+            "L4": {
+              "value": 4
+            },
+            "L5": {
+              "value": 5
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "LIBRATION_PRIMARY_ID": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "Ephemeris body code of the libration system primary.",
+          "x-flatbuffer-type": "int"
+        },
+        "LIBRATION_SECONDARY_ID": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "Ephemeris body code of the libration system secondary.",
+          "x-flatbuffer-type": "int"
+        },
+        "OBJECT_ID": {
+          "type": "string",
+          "description": "Identifier of the space object when KIND is SPACE_OBJECT.",
+          "x-flatbuffer-type": "string"
+        },
+        "SITE_ID": {
+          "type": "string",
+          "description": "Identifier of the surface site when KIND is GROUND_SITE.",
+          "x-flatbuffer-type": "string"
+        },
+        "SITE_BODY_ID": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "Ephemeris body code of the body the site sits on.",
+          "x-flatbuffer-type": "int"
+        },
+        "SITE_LATITUDE": {
+          "type": "number",
+          "description": "Geodetic latitude of the site, degrees, positive north.",
+          "x-flatbuffer-type": "double"
+        },
+        "SITE_LONGITUDE": {
+          "type": "number",
+          "description": "Geodetic longitude of the site, degrees, positive east.",
+          "x-flatbuffer-type": "double"
+        },
+        "SITE_ALTITUDE": {
+          "type": "number",
+          "description": "Height of the site above the reference ellipsoid, metres.",
+          "x-flatbuffer-type": "double"
+        },
+        "NAME": {
+          "type": "string",
+          "description": "Human-readable label. Descriptive only.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "RFMObjectReferencedAxes": {
+      "type": "object",
+      "description": "Axes built from the relative geometry of two objects. Exactly two of the\nthree axis assignments are independent; the third completes the triad.",
+      "properties": {
+        "PRIMARY_OBJECT_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "SECONDARY_OBJECT_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "X_AXIS": {
+          "$ref": "#/definitions/rfmVectorSpecification",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "RADIAL": {
+              "value": 1,
+              "description": "Primary-to-secondary position direction."
+            },
+            "ANTI_RADIAL": {
+              "value": 2,
+              "description": "Negated RADIAL."
+            },
+            "VELOCITY": {
+              "value": 3,
+              "description": "Relative velocity direction."
+            },
+            "ANTI_VELOCITY": {
+              "value": 4,
+              "description": "Negated VELOCITY."
+            },
+            "ORBIT_NORMAL": {
+              "value": 5,
+              "description": "Orbit normal, RADIAL crossed into VELOCITY."
+            },
+            "ANTI_ORBIT_NORMAL": {
+              "value": 6,
+              "description": "Negated ORBIT_NORMAL."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "Y_AXIS": {
+          "$ref": "#/definitions/rfmVectorSpecification",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "RADIAL": {
+              "value": 1,
+              "description": "Primary-to-secondary position direction."
+            },
+            "ANTI_RADIAL": {
+              "value": 2,
+              "description": "Negated RADIAL."
+            },
+            "VELOCITY": {
+              "value": 3,
+              "description": "Relative velocity direction."
+            },
+            "ANTI_VELOCITY": {
+              "value": 4,
+              "description": "Negated VELOCITY."
+            },
+            "ORBIT_NORMAL": {
+              "value": 5,
+              "description": "Orbit normal, RADIAL crossed into VELOCITY."
+            },
+            "ANTI_ORBIT_NORMAL": {
+              "value": 6,
+              "description": "Negated ORBIT_NORMAL."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "Z_AXIS": {
+          "$ref": "#/definitions/rfmVectorSpecification",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "RADIAL": {
+              "value": 1,
+              "description": "Primary-to-secondary position direction."
+            },
+            "ANTI_RADIAL": {
+              "value": 2,
+              "description": "Negated RADIAL."
+            },
+            "VELOCITY": {
+              "value": 3,
+              "description": "Relative velocity direction."
+            },
+            "ANTI_VELOCITY": {
+              "value": 4,
+              "description": "Negated VELOCITY."
+            },
+            "ORBIT_NORMAL": {
+              "value": 5,
+              "description": "Orbit normal, RADIAL crossed into VELOCITY."
+            },
+            "ANTI_ORBIT_NORMAL": {
+              "value": 6,
+              "description": "Negated ORBIT_NORMAL."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        }
+      },
+      "additionalProperties": false
+    },
+    "RFMLocalAlignedConstrainedAxes": {
+      "type": "object",
+      "description": "Axes built by aligning one vector with a reference direction and using a\nsecond vector as a constraint. Vectors are 3-element, expressed in the\ncoordinate system named by REFERENCE_COORDINATE_SYSTEM_NAME.",
+      "properties": {
+        "REFERENCE_OBJECT_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "REFERENCE_COORDINATE_SYSTEM_NAME": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "ALIGNMENT_VECTOR": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "x-flatbuffer-type": "[double]"
+        },
+        "ALIGNMENT_REFERENCE_VECTOR": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "x-flatbuffer-type": "[double]"
+        },
+        "CONSTRAINT_VECTOR": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "x-flatbuffer-type": "[double]"
+        },
+        "CONSTRAINT_REFERENCE_VECTOR": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "x-flatbuffer-type": "[double]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "RFMCoordinateSystem": {
+      "type": "object",
+      "description": "A fully specified coordinate system: an axis set, an origin, and the epoch\nand time system the axis set is evaluated at. This is the unit a frames\nconsumer needs; the pre-existing RFMUnion members name an axis convention\nalone and cannot express an origin.",
+      "properties": {
+        "NAME": {
+          "type": "string",
+          "description": "Stable name for this coordinate system within the producing data set.",
+          "x-flatbuffer-type": "string"
+        },
+        "AXIS_TYPE": {
+          "$ref": "#/definitions/rfmAxisType",
+          "description": "Orientation rule.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "MEAN_EQUATOR_EQUINOX_J2000": {
+              "value": 1,
+              "description": "Mean equator and mean equinox of the J2000.0 epoch."
+            },
+            "MEAN_ECLIPTIC_EQUINOX_J2000": {
+              "value": 2,
+              "description": "Mean ecliptic and mean equinox of the J2000.0 epoch."
+            },
+            "ICRF": {
+              "value": 3,
+              "description": "International Celestial Reference Frame axes."
+            },
+            "TRUE_EQUATOR_MEAN_EQUINOX_OF_DATE": {
+              "value": 4,
+              "description": "True equator, mean equinox of date."
+            },
+            "MEAN_OF_DATE_EQUATOR": {
+              "value": 5,
+              "description": "Mean equator of date (precession applied to the epoch of the state)."
+            },
+            "MEAN_OF_DATE_ECLIPTIC": {
+              "value": 6,
+              "description": "Mean ecliptic of date."
+            },
+            "TRUE_OF_DATE_EQUATOR": {
+              "value": 7,
+              "description": "True equator of date (precession and nutation applied)."
+            },
+            "TRUE_OF_DATE_ECLIPTIC": {
+              "value": 8,
+              "description": "True ecliptic of date."
+            },
+            "MEAN_OF_EPOCH_EQUATOR": {
+              "value": 9,
+              "description": "Mean equator of a fixed reference epoch."
+            },
+            "MEAN_OF_EPOCH_ECLIPTIC": {
+              "value": 10,
+              "description": "Mean ecliptic of a fixed reference epoch."
+            },
+            "TRUE_OF_EPOCH_EQUATOR": {
+              "value": 11,
+              "description": "True equator of a fixed reference epoch."
+            },
+            "TRUE_OF_EPOCH_ECLIPTIC": {
+              "value": 12,
+              "description": "True ecliptic of a fixed reference epoch."
+            },
+            "BODY_FIXED": {
+              "value": 13,
+              "description": "Axes rotating with the body named by AXIS_REFERENCE_BODY_NAIF_ID, per its published rotation elements."
+            },
+            "BODY_INERTIAL": {
+              "value": 14,
+              "description": "Non-rotating axes aligned with the reference body's equator and prime meridian at the reference epoch."
+            },
+            "OBJECT_REFERENCED": {
+              "value": 15,
+              "description": "Axes built from the relative geometry of two named objects; see RFMObjectReferencedAxes."
+            },
+            "LOCAL_ALIGNED_CONSTRAINED": {
+              "value": 16,
+              "description": "Axes built by aligning one vector and constraining a second; see RFMLocalAlignedConstrainedAxes."
+            },
+            "BODY_EQUATOR": {
+              "value": 17,
+              "description": "Axes in the reference body's equatorial plane at the requested epoch."
+            },
+            "SOLAR_ECLIPTIC_MAGNETOSPHERIC": {
+              "value": 18,
+              "description": "Solar-ecliptic magnetospheric axes: X toward the Sun, Z along the ecliptic north, commonly abbreviated GSE."
+            },
+            "SOLAR_MAGNETOSPHERIC": {
+              "value": 19,
+              "description": "Solar-magnetospheric axes: X toward the Sun, Z in the plane containing the body magnetic dipole, commonly abbreviated GSM."
+            },
+            "TOPOCENTRIC": {
+              "value": 20,
+              "description": "Local horizon axes at a surface site; the site is carried on RFMOrigin."
+            },
+            "BODY_SPIN_SUN": {
+              "value": 21,
+              "description": "Axes fixed by the body spin axis and the body-to-Sun direction."
+            },
+            "EPHEMERIS_KERNEL_DEFINED": {
+              "value": 22,
+              "description": "Axes defined by a loaded ephemeris/orientation kernel; identified by KERNEL_FRAME_NAME / KERNEL_FRAME_ID on RFMCoordinateSystem."
+            },
+            "MEAN_OF_DATE_EQUATOR_FK5": {
+              "value": 23,
+              "description": "LEGACY, retained and NAMED rather than left implicit: mean equator of date computed with the IAU-76/FK5 precession theory instead of the IAU-2006/2000A chain. Results differ from MEAN_OF_DATE_EQUATOR at the milliarcsecond level and the two are not interchangeable."
+            },
+            "TRUE_OF_DATE_EQUATOR_FK5": {
+              "value": 24,
+              "description": "LEGACY, retained and NAMED: true equator of date computed with the IAU-76/FK5 precession-nutation theory. See MEAN_OF_DATE_EQUATOR_FK5."
+            },
+            "TRUE_OF_DATE_EQUATOR_IERS1996": {
+              "value": 25,
+              "description": "True equator of date computed with the IERS Conventions (1996) reduction (IERS Technical Note 21): IAU 1976 precession, IAU 1980 nutation with the observed celestial pole offsets applied. Distinct from TRUE_OF_DATE_EQUATOR_FK5 (no offsets) and TRUE_OF_DATE_EQUATOR (IAU-2006/2000A)."
+            },
+            "TRUE_OF_DATE_EQUATOR_IERS2003": {
+              "value": 26,
+              "description": "True equator of date computed with the IERS Conventions (2003) reduction (IERS Technical Note 32): IAU 2000A nutation on the IAU 1976 precession with the IAU 2000 precession-rate corrections. The mean-of-date equator under this reduction is MEAN_OF_DATE_EQUATOR_FK5."
+            },
+            "TOPOCENTRIC_EAST_NORTH_UP": {
+              "value": 27,
+              "description": "Topocentric East-North-Up axes at a surface site; the site is carried on RFMOrigin. TOPOCENTRIC (20) does not fix the axis order; this does."
+            },
+            "TOPOCENTRIC_NORTH_EAST_DOWN": {
+              "value": 28,
+              "description": "Topocentric North-East-Down axes at a surface site."
+            },
+            "TOPOCENTRIC_SOUTH_EAST_ZENITH": {
+              "value": 29,
+              "description": "Topocentric South-East-Zenith axes at a surface site."
+            },
+            "ORBITAL_VELOCITY_NORMAL_CONORMAL": {
+              "value": 30,
+              "description": "Orbital axes from the object's state: X along the velocity, Z along the orbit normal, Y completing the right-handed set (VNC). The object is the origin body of the coordinate system."
+            },
+            "ORBITAL_RADIAL_TRANSVERSE_NORMAL": {
+              "value": 31,
+              "description": "Orbital axes from the object's state: X radial (outward), Z along the orbit normal, Y transverse completing the set (RTN, also RSW)."
+            },
+            "ORBITAL_LOCAL_VERTICAL_LOCAL_HORIZONTAL": {
+              "value": 32,
+              "description": "Orbital axes from the object's state: Z toward the central body (nadir), Y opposite the orbit normal, X completing the set (LVLH)."
+            },
+            "GALACTIC": {
+              "value": 33,
+              "description": "IAU 1958 Galactic longitude/latitude axes, Hipparcos realization: NGP RA = 192.85948 deg, Dec = +27.12825 deg; l_Omega = 32.93192 deg. ESA SP-1200 (1997), Vol. 1, Section 1.5.3. Cartesian X points to l=0,b=0, Y to l=90,b=0, Z to the north Galactic pole (right-handed). This fixes orientation only, not the origin or the direction of Sgr A*. Explicit Galactocentric parameters select the derived orientation documented on ROLL_DEG; choosing an origin alone never rotates the axes. See Liu, Zhu & Zhang (2011), A&A 526, A16, on the definition and its realization in ICRS; do not substitute a newly fitted Galactic plane."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "ORIGIN": {
+          "$ref": "#/definitions/RFMOrigin",
+          "description": "Centre of the system.",
+          "x-flatbuffer-type": "RFMOrigin"
+        },
+        "AXIS_REFERENCE_BODY_ID": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "Ephemeris body code whose equator/rotation defines the axes, for the\nbody-referenced axis types. Independent of ORIGIN.",
+          "x-flatbuffer-type": "int"
+        },
+        "EPOCH": {
+          "type": "string",
+          "description": "Reference epoch the axis set is evaluated at, ISO 8601. Required for the\nof-date and of-epoch axis types; ignored by the inertial ones.",
+          "x-flatbuffer-type": "string"
+        },
+        "EPOCH_TIME_SYSTEM": {
+          "type": "string",
+          "description": "Time system the EPOCH is expressed in, named by the $TIM timingStandard\nmember name (for example \"UTC\", \"TAI\", \"TT\", \"TDB\", \"A1\").",
+          "x-flatbuffer-type": "string"
+        },
+        "OBJECT_REFERENCED_AXES": {
+          "$ref": "#/definitions/RFMObjectReferencedAxes",
+          "description": "Extra parameters for OBJECT_REFERENCED axes.",
+          "x-flatbuffer-type": "RFMObjectReferencedAxes"
+        },
+        "LOCAL_ALIGNED_CONSTRAINED_AXES": {
+          "$ref": "#/definitions/RFMLocalAlignedConstrainedAxes",
+          "description": "Extra parameters for LOCAL_ALIGNED_CONSTRAINED axes.",
+          "x-flatbuffer-type": "RFMLocalAlignedConstrainedAxes"
+        },
+        "KERNEL_FRAME_NAME": {
+          "type": "string",
+          "description": "Kernel-declared frame name for EPHEMERIS_KERNEL_DEFINED axes.",
+          "x-flatbuffer-type": "string"
+        },
+        "KERNEL_FRAME_ID": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "Kernel-declared numeric frame id for EPHEMERIS_KERNEL_DEFINED axes.",
+          "x-flatbuffer-type": "int"
+        },
+        "EOP_DATA_SET_CID": {
+          "type": "string",
+          "description": "Content identifier of the Earth-orientation data set used to realise\nthis system, when the axis chain requires one. Recorded so that two\nconsumers can prove they used the same table rather than assume it.",
+          "x-flatbuffer-type": "string"
+        },
+        "GALCEN_RA_DEG": {
+          "type": "number",
+          "description": "ICRS right ascension of the Galactic center, degrees. NaN means absent.\nSgr A*: 17h45m40.0409s (Reid & Brunthaler 2004, ApJ 616, 872).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "GALCEN_DEC_DEG": {
+          "type": "number",
+          "description": "ICRS declination of the Galactic center, degrees. NaN means absent.\nSgr A*: -29d00m28.118s (Reid & Brunthaler 2004, ApJ 616, 872).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "GALCEN_DISTANCE_PC": {
+          "type": "number",
+          "description": "Sun-to-Galactic-center distance R0, parsecs. NaN means absent.\nExample: 8178 pc (GRAVITY Collaboration 2019, A&A 625, L10).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "Z_SUN_PC": {
+          "type": "number",
+          "description": "Solar height above the Galactic midplane, parsecs, positive north.\nNaN means absent; example: 20.8 pc (Bennett & Bovy 2019, MNRAS 482, 1417).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ROLL_DEG": {
+          "type": "number",
+          "description": "Roll angle in degrees in the Astropy Galactocentric convention.\nNaN means absent, not zero. With GALACTIC axes, the five explicit scalar\nparameters define a derived Galactocentric orientation: X points from\nthe Sun toward the center's projection in the midplane, Y follows\nGalactic rotation, and Z completes a right-handed triad toward Galactic\nnorth. This parameterized orientation is independent of ORIGIN; with\nGALACTIC_CENTER the Sun lies at X=-sqrt(R0^2-Z_SUN_PC^2), Y=0, Z=Z_SUN_PC.\nAll five scalars must be finite for a spatial Galactocentric transform,\nwith R0 > 0 and abs(Z_SUN_PC) <= R0; none has an assumed default.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "V_SUN_KMS": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Total solar velocity [v_X,v_Y,v_Z] in km/s in the resulting Galactocentric\naxes, including circular motion (not just peculiar U,V,W). Exactly three\ncomponents when present; omit the vector when unknown, or use NaN for\nan unknown component. A velocity transform requires all three finite.\nSchonrich, Binney & Dehnen (2010), MNRAS 403, 1829, constrain peculiar\nmotion; Reid & Brunthaler (2020), ApJ 892, 39, constrain Sgr A* motion.\nPublishers must state their adopted total velocity; no default is implied.",
+          "x-flatbuffer-type": "[double]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "CelestialFrameWrapper": {
+      "type": "object",
+      "properties": {
+        "frame": {
+          "$ref": "#/definitions/CelestialFrame",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "GCRF": {
+              "value": 0,
+              "description": "OID: 1.3.112.4.57.2.9 Inertial Earth-centered frame aligned with Earth's center of mass."
+            },
+            "ICRF": {
+              "value": 1,
+              "description": "OID: 1.3.112.4.57.2.11 International Celestial Reference Frame based on distant quasars."
+            },
+            "J2000": {
+              "value": 2,
+              "description": "OID: 1.3.112.4.57.2.14 Classical J2000 inertial frame defined at epoch J2000.0."
+            },
+            "J2000A": {
+              "value": 3,
+              "description": "OID: 1.3.112.4.57.2.15 Updated J2000 frame using IAU2000A precession-nutation models."
+            },
+            "EME2000": {
+              "value": 4,
+              "description": "OID: 1.3.112.4.57.2.7 Earth Mean Equator frame at epoch J2000 used in orbit determination."
+            },
+            "TEMEOFDATE": {
+              "value": 5,
+              "description": "OID: 1.3.112.4.57.2.25 True Equator Mean Equinox of Date frame for satellite tracking."
+            },
+            "GTOD": {
+              "value": 6,
+              "description": "OID: 1.3.112.4.57.2.10 Greenwich True of Date: Earth rotation relative to celestial reference."
+            },
+            "CIRS": {
+              "value": 7,
+              "description": "OID: 1.3.112.4.57.2.4 Celestial Intermediate Reference System based on CIP and CIO."
+            },
+            "MOD_EARTH": {
+              "value": 8,
+              "description": "OID: 1.3.112.4.57.2.18 Mean of Date (MOD) Earth frame using IAU1976 precession."
+            },
+            "MOD_CB": {
+              "value": 9,
+              "description": "OID: 1.3.112.4.57.2.17 Mean of Date (MOD) celestial body frame evaluated at each epoch."
+            },
+            "MOD_MOON": {
+              "value": 10,
+              "description": "OID: 1.3.112.4.57.2.19 Mean of Date (MOD) Moon frame evaluated at each epoch."
+            },
+            "TOD_EARTH": {
+              "value": 11,
+              "description": "OID: 1.3.112.4.57.2.29 True of Date (TOD) Earth frame with polar motion included."
+            },
+            "TOD_CB": {
+              "value": 12,
+              "description": "OID: 1.3.112.4.57.2.28 True of Date (TOD) celestial body frame."
+            },
+            "TOD_MOON": {
+              "value": 13,
+              "description": "OID: 1.3.112.4.57.2.30 True of Date (TOD) Moon frame."
+            },
+            "TOE_EARTH": {
+              "value": 14,
+              "description": "OID: 1.3.112.4.57.2.32 True of Epoch (TOE) Earth frame at specific epoch."
+            },
+            "TOE_CB": {
+              "value": 15,
+              "description": "OID: 1.3.112.4.57.2.31 True of Epoch (TOE) celestial body frame at specific epoch."
+            },
+            "TOE_MOON": {
+              "value": 16,
+              "description": "OID: 1.3.112.4.57.2.33 True of Epoch (TOE) Moon frame at specific epoch."
+            },
+            "ITRF2000": {
+              "value": 17,
+              "description": "OID: 1.3.112.4.57.2.13 International Terrestrial Reference Frame 2000 (Earth-fixed)."
+            },
+            "ITRF93": {
+              "value": 18,
+              "description": "OID: 1.3.112.4.57.2.13 International Terrestrial Reference Frame 1993 (Earth-fixed)."
+            },
+            "ITRF97": {
+              "value": 19,
+              "description": "OID: 1.3.112.4.57.2.13 International Terrestrial Reference Frame 1997 (Earth-fixed)."
+            },
+            "EFG": {
+              "value": 20,
+              "description": "OID: 1.3.112.4.57.2.6 Earth-Fixed Geocentric frame using geodetic coordinates."
+            },
+            "FIXED_CB": {
+              "value": 21,
+              "description": "OID: 1.3.112.4.57.2.8 Fixed frame of a celestial body."
+            },
+            "FIXED_EARTH": {
+              "value": 22,
+              "description": "OID: 1.3.112.4.57.2.39 Fixed Earth frame aligned with WGS84 ellipsoid."
+            },
+            "WGS84": {
+              "value": 23,
+              "description": "WGS84 Earth-fixed terrestrial system."
+            },
+            "DTRFYYYY": {
+              "value": 24,
+              "description": "OID: 1.3.112.4.57.2.5 Dynamic Terrestrial Reference Frame for a given year (DTRFYYYY)."
+            },
+            "ALIGN_EARTH": {
+              "value": 25,
+              "description": "OID: 1.3.112.4.57.2.2 Mean Earth Equator and Equinox (ALIGN_EARTH) frame."
+            },
+            "ALIGN_CB": {
+              "value": 26,
+              "description": "OID: 1.3.112.4.57.2.1 Mean Central Body Equator and Equinox (ALIGN_CB) frame."
+            },
+            "B1950": {
+              "value": 27,
+              "description": "OID: 1.3.112.4.57.2.3 Classical Besselian 1950 equator and equinox frame."
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "SpacecraftFrameWrapper": {
+      "type": "object",
+      "properties": {
+        "frame": {
+          "$ref": "#/definitions/SpacecraftFrame",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "ACC_i": {
+              "value": 0,
+              "description": "OID: 1.3.112.4.57.8.1 Accelerometer instrument frame."
+            },
+            "ACTUATOR_i": {
+              "value": 1,
+              "description": "OID: 1.3.112.4.57.8.2 Actuator system frame."
+            },
+            "AST_i": {
+              "value": 2,
+              "description": "OID: 1.3.112.4.57.8.3 Attitude Sensor Target frame."
+            },
+            "CSS_i": {
+              "value": 3,
+              "description": "OID: 1.3.112.4.57.8.4 Coarse Sun Sensor frame."
+            },
+            "DSS_i": {
+              "value": 4,
+              "description": "OID: 1.3.112.4.57.8.5 Digital Sun Sensor frame."
+            },
+            "ESA_i": {
+              "value": 5,
+              "description": "OID: 1.3.112.4.57.8.6 Earth Sensor Assembly frame."
+            },
+            "GYRO_FRAME_i": {
+              "value": 6,
+              "description": "OID: 1.3.112.4.57.8.7 Gyroscope instrument frame."
+            },
+            "IMU_FRAME_i": {
+              "value": 7,
+              "description": "OID: 1.3.112.4.57.8.8 Inertial Measurement Unit frame."
+            },
+            "INSTRUMENT_i": {
+              "value": 8,
+              "description": "OID: 1.3.112.4.57.8.9 Generic instrument mounting frame."
+            },
+            "MTA_i": {
+              "value": 9,
+              "description": "OID: 1.3.112.4.57.8.10 Magnetic Torquer Assembly frame."
+            },
+            "RW_i": {
+              "value": 10,
+              "description": "OID: 1.3.112.4.57.8.11 Reaction Wheel assembly frame."
+            },
+            "SA_i": {
+              "value": 11,
+              "description": "OID: 1.3.112.4.57.8.12 Solar Array frame."
+            },
+            "SC_BODY_i": {
+              "value": 12,
+              "description": "OID: 1.3.112.4.57.8.13 Spacecraft body fixed frame."
+            },
+            "SENSOR_i": {
+              "value": 13,
+              "description": "OID: 1.3.112.4.57.8.14 Generic sensor assembly frame."
+            },
+            "STARTRACKER_i": {
+              "value": 14,
+              "description": "OID: 1.3.112.4.57.8.15 Star Tracker instrument frame."
+            },
+            "TAM_i": {
+              "value": 15,
+              "description": "OID: 1.3.112.4.57.8.16 Thermal Assembly Module frame."
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "OrbitFrameWrapper": {
+      "type": "object",
+      "properties": {
+        "frame": {
+          "$ref": "#/definitions/OrbitFrame",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "EQW_INERTIAL": {
+              "value": 0,
+              "description": "OID: 1.3.112.4.57.3.1 Earth Equatorial Inertial frame aligned with J2000 epoch."
+            },
+            "LVLH_INERTIAL": {
+              "value": 1,
+              "description": "OID: 1.3.112.4.57.3.3 Local Vertical Local Horizontal inertial frame."
+            },
+            "LVLH_ROTATING": {
+              "value": 2,
+              "description": "OID: 1.3.112.4.57.3.2 Local Vertical Local Horizontal rotating frame."
+            },
+            "NSW_INERTIAL": {
+              "value": 3,
+              "description": "OID: 1.3.112.4.57.3.5 Normal along-track cross-track inertial frame."
+            },
+            "NSW_ROTATING": {
+              "value": 4,
+              "description": "OID: 1.3.112.4.57.3.4 Normal along-track cross-track rotating frame."
+            },
+            "NTW_INERTIAL": {
+              "value": 5,
+              "description": "OID: 1.3.112.4.57.3.7 Orbit normal Tangential cross-track inertial frame."
+            },
+            "NTW_ROTATING": {
+              "value": 6,
+              "description": "OID: 1.3.112.4.57.3.6 Orbit normal Tangential cross-track rotating frame."
+            },
+            "PQW_INERTIAL": {
+              "value": 7,
+              "description": "OID: 1.3.112.4.57.3.8 Perifocal frame aligned with orbit's perigee."
+            },
+            "RSW_INERTIAL": {
+              "value": 8,
+              "description": "OID: 1.3.112.4.57.3.10 Radial along-track cross-track inertial frame."
+            },
+            "RSW_ROTATING": {
+              "value": 9,
+              "description": "OID: 1.3.112.4.57.3.9 Radial along-track cross-track rotating frame."
+            },
+            "SEZ_INERTIAL": {
+              "value": 10,
+              "description": "OID: 1.3.112.4.57.3.14 South-East-Zenith inertial (topocentric) frame."
+            },
+            "SEZ_ROTATING": {
+              "value": 11,
+              "description": "OID: 1.3.112.4.57.3.13 South-East-Zenith rotating (topocentric) frame."
+            },
+            "TNW_INERTIAL": {
+              "value": 12,
+              "description": "OID: 1.3.112.4.57.3.12 Transverse normal cross-track inertial frame."
+            },
+            "TNW_ROTATING": {
+              "value": 13,
+              "description": "OID: 1.3.112.4.57.3.11 Transverse normal cross-track rotating frame."
+            },
+            "VNC_INERTIAL": {
+              "value": 14,
+              "description": "OID: 1.3.112.4.57.3.16 Velocity-normal co-normal inertial frame."
+            },
+            "VNC_ROTATING": {
+              "value": 15,
+              "description": "OID: 1.3.112.4.57.3.15 Velocity-normal co-normal rotating frame."
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "CustomFrameWrapper": {
+      "type": "object",
+      "properties": {
+        "frame": {
+          "$ref": "#/definitions/CustomFrame",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "ECEF": {
+              "value": 0,
+              "description": "Earth-Centered-Earth-Fixed: Rotates with Earth. X-axis at prime meridian, Y eastward, Z towards North Pole."
+            },
+            "TEME": {
+              "value": 1,
+              "description": "True Equator Mean Equinox of Date, same as TEMEOFDATE: Dynamic frame for SGP4 satellite tracking."
+            },
+            "TEMEOFEPOCH": {
+              "value": 2,
+              "description": "True Equator Mean Equinox of Epoch: Static version of TEMEOFDATE at a given epoch."
+            },
+            "ENU": {
+              "value": 3,
+              "description": "East-North-Up: Local tangent plane for surface points."
+            },
+            "NED": {
+              "value": 4,
+              "description": "North-East-Down: Aviation/navigation frame aligned with gravity."
+            },
+            "NEU": {
+              "value": 5,
+              "description": "North-East-Up: Local tangent plane variant with Up positive."
+            },
+            "RIC": {
+              "value": 6,
+              "description": "Radial-Intrack-Cross-track: Spacecraft orientation aligned with orbit."
+            },
+            "RTN": {
+              "value": 7,
+              "description": "Radial-Transverse-Normal: Orbit frame for spacecraft dynamics."
+            },
+            "TVN": {
+              "value": 8,
+              "description": "Transverse-Velocity-Normal: Alternative orbit frame."
+            },
+            "VVLH": {
+              "value": 9,
+              "description": "Vehicle-Velocity-Local-Horizontal: Orbit frame aligned with velocity vector."
+            },
+            "QSW": {
+              "value": 10,
+              "description": "Radial-Tangential-Cross-track: Equivalent to LVLH/QSW."
+            },
+            "LTP": {
+              "value": 11,
+              "description": "Local Tangent Plane: Surface-fixed frame centered on a point."
+            },
+            "LVLH": {
+              "value": 12,
+              "description": "Local Vertical-Local Horizontal: Z axis towards Earth center, X along velocity."
+            },
+            "PNE": {
+              "value": 13,
+              "description": "Polar-North-East: Surface coordinate frame."
+            },
+            "BRF": {
+              "value": 14,
+              "description": "Body-Fixed Reference Frame: Fixed to a spacecraft or celestial object."
+            },
+            "RSW": {
+              "value": 15,
+              "description": "Radial-Along-track-Cross-track: Same as RSW."
+            },
+            "TNW": {
+              "value": 16,
+              "description": "Tangential-Normal-Cross-track: Same as TNW."
+            },
+            "UVW": {
+              "value": 17,
+              "description": "Radial-UTF: Radial, Along-track, Cross-track variant."
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "RFMCoordinateSystemWrapper": {
+      "type": "object",
+      "properties": {
+        "COORDINATE_SYSTEM": {
+          "$ref": "#/definitions/RFMCoordinateSystem",
+          "x-flatbuffer-type": "RFMCoordinateSystem"
+        }
+      },
+      "additionalProperties": false
+    },
+    "RFM": {
+      "type": "object",
+      "description": "Reference Frame Message",
+      "properties": {
+        "REFERENCE_FRAME_type": {
+          "$ref": "#/definitions/RFMUnion"
+        },
+        "REFERENCE_FRAME": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/CelestialFrameWrapper"
+            },
+            {
+              "$ref": "#/definitions/SpacecraftFrameWrapper"
+            },
+            {
+              "$ref": "#/definitions/OrbitFrameWrapper"
+            },
+            {
+              "$ref": "#/definitions/CustomFrameWrapper"
+            },
+            {
+              "$ref": "#/definitions/RFMCoordinateSystemWrapper"
+            }
+          ],
+          "x-flatbuffer-type": "RFMUnion"
+        },
+        "INDEX": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "x-flatbuffer-type": "int"
+        },
+        "NAME": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "SHCVariableTerm": {
+      "type": "object",
+      "description": "One time-variable coefficient term: a rate or a periodic variation applied\nto the static coefficient at DEGREE/ORDER.",
+      "properties": {
+        "DEGREE": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "x-flatbuffer-type": "ushort"
+        },
+        "ORDER": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "x-flatbuffer-type": "ushort"
+        },
+        "TERM_TYPE": {
+          "type": "string",
+          "description": "Kind of variation: \"TREND\", \"ASIN\", \"ACOS\".",
+          "x-flatbuffer-type": "string"
+        },
+        "C_VALUE": {
+          "type": "number",
+          "description": "Coefficient of the variation for the cosine (C) and sine (S) terms.",
+          "x-flatbuffer-type": "double"
+        },
+        "S_VALUE": {
+          "type": "number",
+          "x-flatbuffer-type": "double"
+        },
+        "PERIOD_YEARS": {
+          "type": "number",
+          "description": "Period of a periodic term, years. Unused for a trend.",
+          "x-flatbuffer-type": "double"
+        },
+        "REFERENCE_EPOCH": {
+          "type": "string",
+          "description": "Epoch the term is referenced to, ISO 8601.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "SHC": {
+      "type": "object",
+      "description": "Spherical-Harmonic Coefficient Set \u2014 an actual gravity field, as opposed to\nthe NAME of one.\n\nThis is deliberately NOT $GRV. $GRV is a model SELECTOR: it names a model,\nbounds its degree/order, toggles third-body and tidal effects, and carries\nscalar J2..J6. It cannot carry a coefficient set, and a named model without\nits coefficients is not interchange \u2014 it is a citation.\n\nCoefficients are carried as four parallel arrays of equal length, indexed\ntogether: entry i is the coefficient at DEGREES[i], ORDERS[i] with cosine\nterm C[i] and sine term S[i]. Parallel arrays rather than a table per\ncoefficient because a 200x200 field is ~40,000 coefficients and a\ntable-per-coefficient encoding is pathological in both size and decode cost.",
+      "properties": {
+        "MODEL_NAME": {
+          "type": "string",
+          "description": "Identifier of the coefficient set, e.g. \"EGM2008\", \"GGGRX1200\".",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "CENTRAL_BODY_NAIF_ID": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "Body the field describes, as a NAIF integer ID (399 = Earth, 301 = Moon,\n499 = Mars). NAIF ID is normative; BODY_NAME is advisory. Note that a\nbarycenter (e.g. 4) is NOT the body (e.g. 499).",
+          "x-flatbuffer-type": "int"
+        },
+        "BODY_NAME": {
+          "type": "string",
+          "description": "Advisory body name.",
+          "x-flatbuffer-type": "string"
+        },
+        "GM": {
+          "type": "number",
+          "description": "Gravitational parameter of the body, m^3/s^2. Part of the set: a field's\ncoefficients are only meaningful with the GM they were solved against.",
+          "x-flatbuffer-type": "double"
+        },
+        "REFERENCE_RADIUS": {
+          "type": "number",
+          "description": "Reference radius of the expansion, metres. Also part of the set.",
+          "x-flatbuffer-type": "double"
+        },
+        "MAX_DEGREE": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "Maximum degree and order present in the arrays.",
+          "x-flatbuffer-type": "ushort"
+        },
+        "MAX_ORDER": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "x-flatbuffer-type": "ushort"
+        },
+        "NORMALIZATION": {
+          "$ref": "#/definitions/shcNormalization",
+          "description": "Normalization convention. A set published without this is unusable;\nconsumers MUST reject UNSPECIFIED rather than assuming a convention.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "FULLY_NORMALIZED": {
+              "value": 1,
+              "description": "4-pi (fully) normalized, the geodesy convention."
+            },
+            "UNNORMALIZED": {
+              "value": 2,
+              "description": "Unnormalized (raw) coefficients."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "PERMANENT_TIDE_SYSTEM": {
+          "$ref": "#/definitions/shcTideSystem",
+          "description": "Permanent-tide system. Consumers MUST reject UNSPECIFIED for any\napplication sensitive at the 1e-9 level in C20.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "TIDE_FREE": {
+              "value": 1
+            },
+            "ZERO_TIDE": {
+              "value": 2
+            },
+            "MEAN_TIDE": {
+              "value": 3
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "REFERENCE_EPOCH": {
+          "type": "string",
+          "description": "Epoch the static coefficients are referenced to, ISO 8601. Required when\nVARIABLE_TERMS is present.",
+          "x-flatbuffer-type": "string"
+        },
+        "DEGREES": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "description": "Parallel coefficient arrays. DEGREES, ORDERS, C and S MUST have identical\nlengths; a record where they do not is invalid.",
+          "x-flatbuffer-type": "[ushort]"
+        },
+        "ORDERS": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "x-flatbuffer-type": "[ushort]"
+        },
+        "C": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "x-flatbuffer-type": "[double]"
+        },
+        "S": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "x-flatbuffer-type": "[double]"
+        },
+        "C_SIGMA": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Optional 1-sigma uncertainties, parallel to C and S when present.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "S_SIGMA": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "x-flatbuffer-type": "[double]"
+        },
+        "VARIABLE_TERMS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SHCVariableTerm"
+          },
+          "description": "Optional time-variable terms applied on top of the static field.",
+          "x-flatbuffer-type": "[SHCVariableTerm]"
+        },
+        "SOURCE": {
+          "type": "string",
+          "description": "Tide-free/zero-tide conversion already applied, publication reference, or\nany other provenance needed to reproduce the set.",
+          "x-flatbuffer-type": "string"
+        },
+        "CITATION": {
+          "type": "string",
+          "description": "Citation for the field, e.g. the paper or data-centre DOI.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "required": [
+        "MODEL_NAME"
+      ],
+      "additionalProperties": false
+    },
+    "PVSVector": {
+      "type": "object",
+      "description": "Piloted Vehicle Step (PVS)\nDescription\nOne call to a module that simulates a vehicle somebody steers: an aircraft,\na rover or a spacecraft. The caller sends an INPUT 60 to 120 times a second\n(the controls, the surroundings and a time step) and gets an OUTPUT back\n(the state, the instruments, the wheels and the moving parts). The same\nrecord serves all three kinds; a vehicle leaves out what it does not have.\n$PVD describes the vehicles a module offers.\n\nExactly one of INPUT and OUTPUT is set.\n\nUnits are SI and in the field name: m, m/s, m/s**2, rad, rad/s, N, kg, s.\nEvery angle is in radians. Fractions and pilot inputs have no unit.\n\nNot stated is not zero. A number that may be unknown defaults to NaN, and an\nabsent struct or table was not stated; 0 is a statement. An empty list or\nstring means the same as an absent one.\n\nAxes. All are right-handed.\n- Body axes: +X forward, +Y to the right, +Z down, fixed to the vehicle.\nTheir origin is a point fixed to the structure that the module chooses,\nand never moves as fuel burns. PVD.MODEL_ORIGIN_M places the 3D model on it.\n- Fixed axes: they turn with the center. Origin at its center of mass, +Z\nalong its north pole, +X through its prime meridian. For the Earth they are\nthe WGS 84 axes; for another body, its IAU axes, as the caller states them\nin PVSBody.FIXED_TO_INERTIAL.\n- Inertial axes: ICRF directions, origin at the center's center of mass.\nThe center is the body whose NAIF ID is given beside the state.\n\nQuaternions. A_TO_B takes a vector's components in A to its components in B:\nv_B = q v_A q*, with W the scalar part.\n\nTime. SIM_TIME_S counts SI seconds from the start of the session, at the pace\nof the simulation, not of the clock on the wall. The epoch is TAI seconds\nafter 2000-01-01T12:00:00 TAI (Julian date 2451545.0 TAI).\n\nKept between calls. A module holds one state for each SESSION_ID. A table or\nstruct in PVSInput that is absent leaves the last one sent in force, so the\nground, the air and even the controls are sent only when they change. A\nmodule that is sent something it cannot honor refuses the call by name in\nits invoke response and leaves the state as it was.\n\n$GNC is the boundary of autonomous flight software and $ACU its actuators;\nneither carries a pilot's controls, wheels, instruments or ground. $OEM,\n$AEM and $ACM hold histories; a flight worth keeping is written to them.\nThree components along the axes the field names.",
+      "properties": {
+        "X": {
+          "type": "number"
+        },
+        "Y": {
+          "type": "number"
+        },
+        "Z": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PVSQuaternion": {
+      "type": "object",
+      "description": "A unit quaternion; W is the scalar part.",
+      "properties": {
+        "X": {
+          "type": "number"
+        },
+        "Y": {
+          "type": "number"
+        },
+        "Z": {
+          "type": "number"
+        },
+        "W": {
+          "type": "number"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PVSStartState": {
+      "type": "object",
+      "description": "Starts a session, or starts it over.",
+      "properties": {
+        "VEHICLE_ID": {
+          "type": "string",
+          "description": "PVD.VEHICLE_ID of the vehicle to simulate.",
+          "x-flatbuffer-type": "string"
+        },
+        "EPOCH_TAI_S": {
+          "type": "number",
+          "description": "Epoch at SIM_TIME_S 0, TAI seconds after 2000-01-01T12:00:00 TAI.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CENTER_NAIF_ID": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "NAIF ID of the center the state below is relative to; 0 is not stated.",
+          "x-flatbuffer-type": "int"
+        },
+        "PLACEMENT": {
+          "$ref": "#/definitions/pvsPlacement",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "AS_GIVEN": {
+              "value": 0,
+              "description": "Exactly as the state says."
+            },
+            "TRIMMED_FLIGHT": {
+              "value": 1,
+              "description": "In steady flight: at the position and velocity given, the module finds the attitude, trim and throttle that hold them, nose along the motion and wings level. BODY_TO_FIXED is not read."
+            },
+            "ON_WHEELS": {
+              "value": 2,
+              "description": "At rest on its wheels: the longitude and latitude of the position and the heading of BODY_TO_FIXED are kept, and the module finds height, pitch and roll on the ground patch. The velocity is not read."
+            },
+            "CIRCULAR_ORBIT": {
+              "value": 3,
+              "description": "In a circular orbit the module works out, from ORBIT_HEIGHT_M, ORBIT_NORMAL_INERTIAL and ORBIT_SIDE_INERTIAL. Position, velocity and attitude are not read."
+            }
+          },
+          "x-flatbuffer-default": "AS_GIVEN"
+        },
+        "POSITION_FIXED_M": {
+          "$ref": "#/definitions/PVSVector",
+          "description": "Body origin in fixed axes, m.",
+          "x-flatbuffer-type": "PVSVector"
+        },
+        "VELOCITY_FIXED_M_S": {
+          "$ref": "#/definitions/PVSVector",
+          "description": "Velocity relative to the turning center, in fixed axes, m/s. Zero is at\nrest on the ground.",
+          "x-flatbuffer-type": "PVSVector"
+        },
+        "BODY_TO_FIXED": {
+          "$ref": "#/definitions/PVSQuaternion",
+          "x-flatbuffer-type": "PVSQuaternion"
+        },
+        "BODY_RATES_FIXED_RAD_S": {
+          "$ref": "#/definitions/PVSVector",
+          "description": "Turn rate of the body relative to the fixed axes, along body axes, rad/s.\nAbsent is no turning.",
+          "x-flatbuffer-type": "PVSVector"
+        },
+        "ORBIT_HEIGHT_M": {
+          "type": "number",
+          "description": "For CIRCULAR_ORBIT: height above the center's equatorial radius, m; NaN lets\nthe module pick a safe one.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ORBIT_NORMAL_INERTIAL": {
+          "$ref": "#/definitions/PVSVector",
+          "description": "Direction of the orbit's angular momentum and of the side to start on, along\ninertial axes, of any length. Absent: the module picks.",
+          "x-flatbuffer-type": "PVSVector"
+        },
+        "ORBIT_SIDE_INERTIAL": {
+          "$ref": "#/definitions/PVSVector",
+          "x-flatbuffer-type": "PVSVector"
+        },
+        "FUEL_FRACTION": {
+          "type": "number",
+          "description": "Fuel or battery on board, 0 to 1 of a full load; NaN is a full load.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "CHECKPOINT": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "PVSOutput.CHECKPOINT of the same module version and vehicle. When it is\ngiven the session goes on from there and only VEHICLE_ID is read beside it.",
+          "x-flatbuffer-type": "[ubyte]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PVSControls": {
+      "type": "object",
+      "description": "The pilot's controls, held over the whole call. The table is sent as a whole:\na control left out is at its default. A vehicle ignores what it does not have.",
+      "properties": {
+        "PITCH": {
+          "type": "number",
+          "description": "-1 to 1; positive raises the nose.",
+          "x-flatbuffer-type": "float"
+        },
+        "ROLL": {
+          "type": "number",
+          "description": "-1 to 1; positive lowers the right side.",
+          "x-flatbuffer-type": "float"
+        },
+        "YAW": {
+          "type": "number",
+          "description": "-1 to 1; positive turns the nose right.",
+          "x-flatbuffer-type": "float"
+        },
+        "PITCH_TRIM": {
+          "type": "number",
+          "description": "-1 to 1; a steady offset added to PITCH.",
+          "x-flatbuffer-type": "float"
+        },
+        "THROTTLE": {
+          "type": "number",
+          "description": "0 idle to 1 full, all engines.",
+          "x-flatbuffer-type": "float"
+        },
+        "ENGINE_THROTTLES": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "0 to 1 for each engine, in the order of PVSOutput.ENGINES. Empty: every\nengine follows THROTTLE. Otherwise one value for every engine, and\nTHROTTLE is not read.",
+          "x-flatbuffer-type": "[float]"
+        },
+        "BOOST": {
+          "type": "boolean",
+          "description": "More than full dry thrust: afterburner, or a spacecraft's boost.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "STEERING": {
+          "type": "number",
+          "description": "-1 to 1, steered wheels; positive turns right. An aircraft's nose wheel\nfollows YAW as well.",
+          "x-flatbuffer-type": "float"
+        },
+        "DRIVE": {
+          "type": "number",
+          "description": "-1 to 1, driven wheels; positive drives forward, negative backward.",
+          "x-flatbuffer-type": "float"
+        },
+        "BRAKE_LEFT": {
+          "type": "number",
+          "description": "0 to 1, wheel brakes of the left and the right side.",
+          "x-flatbuffer-type": "float"
+        },
+        "BRAKE_RIGHT": {
+          "type": "number",
+          "x-flatbuffer-type": "float"
+        },
+        "PARKING_BRAKE": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "FLAPS": {
+          "type": "number",
+          "description": "0 up to 1 fully down.",
+          "x-flatbuffer-type": "float"
+        },
+        "GEAR_DOWN": {
+          "type": "boolean",
+          "description": "True puts the landing gear down, false brings it up.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "true"
+        },
+        "SPEED_BRAKE": {
+          "type": "number",
+          "description": "0 closed to 1 fully open.",
+          "x-flatbuffer-type": "float"
+        },
+        "TRANSLATION": {
+          "$ref": "#/definitions/PVSVector",
+          "description": "Translation thrusters, each axis -1 to 1 of full thrust along body axes:\n+X pushes forward, +Y right, +Z down.",
+          "x-flatbuffer-type": "PVSVector"
+        },
+        "ASSIST": {
+          "$ref": "#/definitions/pvsAssist",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "The vehicle's own default."
+            },
+            "OFF": {
+              "value": 1,
+              "description": "None: the controls act on the vehicle directly."
+            },
+            "DAMP_RATES": {
+              "value": 2,
+              "description": "Turning is damped when the controls are let go."
+            },
+            "HOLD_ATTITUDE": {
+              "value": 3,
+              "description": "The attitude is held when the controls are let go."
+            },
+            "HOLD_VELOCITY": {
+              "value": 4,
+              "description": "The velocity is held when the controls are let go: speed and height for an aircraft, speed for a rover, velocity relative to the center for a spacecraft."
+            },
+            "POINT_PROGRADE": {
+              "value": 5,
+              "description": "Nose along the motion relative to the center."
+            },
+            "POINT_RETROGRADE": {
+              "value": 6,
+              "description": "Nose against it."
+            },
+            "POINT_TO_CENTER": {
+              "value": 7,
+              "description": "Nose toward the center."
+            },
+            "POINT_FROM_CENTER": {
+              "value": 8,
+              "description": "Nose away from it."
+            },
+            "POINT_TO_TARGET": {
+              "value": 9,
+              "description": "Nose toward PVSControls.TARGET_NAIF_ID."
+            },
+            "TRANSFER_TO_TARGET": {
+              "value": 10,
+              "description": "Flies to PVSControls.TARGET_NAIF_ID, turns around, brakes and enters an orbit around it. PVSOutput.TRANSFER_PHASE says how far it is."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "TARGET_NAIF_ID": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "NAIF ID of the body that POINT_TO_TARGET and TRANSFER_TO_TARGET go by, one\nof BODIES; 0 is none.",
+          "x-flatbuffer-type": "int"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PVSBody": {
+      "type": "object",
+      "description": "A body that attracts the vehicle, at the start of the call it is sent on. From\nthere it moves on by VELOCITY_INERTIAL_M_S and turns on by SPIN_RATE_RAD_S,\nthrough later calls too, until it is sent again. GM, spin, radii, atmosphere\nand gravity field are sent once: left out later, those last stated for the same\nNAIF_ID hold for the session.",
+      "properties": {
+        "NAIF_ID": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "x-flatbuffer-type": "int"
+        },
+        "GM_M3_S2": {
+          "type": "number",
+          "description": "Gravitational parameter, m**3/s**2.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "POSITION_INERTIAL_M": {
+          "$ref": "#/definitions/PVSVector",
+          "description": "Relative to the center (PVSInput.CENTER_NAIF_ID), along inertial axes, m\nand m/s. Absent for the center itself.",
+          "x-flatbuffer-type": "PVSVector"
+        },
+        "VELOCITY_INERTIAL_M_S": {
+          "$ref": "#/definitions/PVSVector",
+          "x-flatbuffer-type": "PVSVector"
+        },
+        "END_POSITION_INERTIAL_M": {
+          "$ref": "#/definitions/PVSVector",
+          "description": "The same at the end of the call, relative to where the center is then, for a\ncall that covers minutes. Both or neither. The body then follows the cubic\nthrough the two states, and goes on from the second one.",
+          "x-flatbuffer-type": "PVSVector"
+        },
+        "END_VELOCITY_INERTIAL_M_S": {
+          "$ref": "#/definitions/PVSVector",
+          "x-flatbuffer-type": "PVSVector"
+        },
+        "FIXED_TO_INERTIAL": {
+          "$ref": "#/definitions/PVSQuaternion",
+          "description": "The body's own fixed axes. Required for the center.",
+          "x-flatbuffer-type": "PVSQuaternion"
+        },
+        "SPIN_RATE_RAD_S": {
+          "type": "number",
+          "description": "Turn rate about its north pole, rad/s; positive is eastward.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "EQUATORIAL_RADIUS_M": {
+          "type": "number",
+          "description": "Reference ellipsoid, m; equal for a sphere.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "POLAR_RADIUS_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ATMOSPHERE_TOP_M": {
+          "type": "number",
+          "description": "Height of the top of its atmosphere above the equatorial radius, m; 0 is no\natmosphere.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "GRAVITY_FIELD": {
+          "$ref": "#/definitions/SHC",
+          "description": "Gravity field in the body's fixed axes, as a $SHC with its own GM, which then\ncounts instead of GM_M3_S2. Absent: a point mass.",
+          "x-flatbuffer-type": "SHC"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PVSAir": {
+      "type": "object",
+      "description": "The air around the vehicle. What is NaN or absent the module takes from its\nown standard atmosphere and says so in PVSOutput.AIR_BASIS.",
+      "properties": {
+        "DENSITY_KG_M3": {
+          "type": "number",
+          "description": "kg/m**3; 0 is vacuum.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PRESSURE_PA": {
+          "type": "number",
+          "description": "Static pressure, Pa.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "TEMPERATURE_K": {
+          "type": "number",
+          "description": "Static temperature, K.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SPEED_OF_SOUND_M_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "WIND_ENU_M_S": {
+          "$ref": "#/definitions/PVSVector",
+          "description": "Velocity of the air relative to the ground, m/s: +X toward the east, +Y\ntoward the north, +Z up, at the vehicle. A wind from the west has a\npositive X.",
+          "x-flatbuffer-type": "PVSVector"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PVSSoil": {
+      "type": "object",
+      "description": "How the ground holds a wheel. NaN: the vehicle's or the module's own value.",
+      "properties": {
+        "FRICTION": {
+          "type": "number",
+          "description": "Coulomb friction with a rubber tire or a metal wheel on it, dimensionless.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "ROLLING_RESISTANCE": {
+          "type": "number",
+          "description": "Rolling resistance over wheel load, dimensionless.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "BEKKER_K_C": {
+          "type": "number",
+          "description": "Bekker pressure and sinkage: p = (K_C / b + K_PHI) z**N, with b the smaller\nside of the contact patch and z the sinkage. K_C in N/m**(N+1), K_PHI in\nN/m**(N+2), N dimensionless.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "BEKKER_K_PHI": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "BEKKER_N": {
+          "type": "number",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "COHESION_PA": {
+          "type": "number",
+          "description": "Mohr-Coulomb shear strength: cohesion, Pa, and friction angle, rad.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "FRICTION_ANGLE_RAD": {
+          "type": "number",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "SHEAR_DISPLACEMENT_M": {
+          "type": "number",
+          "description": "Janosi shear displacement, m.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "ELASTIC_STIFFNESS_PA_M": {
+          "type": "number",
+          "description": "Elastic stiffness of the soil as it is unloaded, Pa/m.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DAMPING_PA_S_M": {
+          "type": "number",
+          "description": "Damping per area, Pa s/m.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PVSGround": {
+      "type": "object",
+      "description": "Heights of the ground on a regular grid around the vehicle.\n\nSample (column i, row j) is HEIGHTS_M[j * COLUMNS + i], and lies at\nX = i * SPACING_X_M, Y = j * SPACING_Y_M, Z = its height in patch axes. The\nground between samples is two flat triangles for each cell, split from (i, j)\nto (i + 1, j + 1). For a patch laid level, +X is east, +Y north and +Z up.\nA new patch replaces the last one as a whole.",
+      "properties": {
+        "PATCH_ID": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "The caller's number for this patch, above 0. PVSOutput repeats the one in\nuse.",
+          "x-flatbuffer-type": "uint"
+        },
+        "BODY_NAIF_ID": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "The body whose fixed axes the patch is laid in; 0 is the center.",
+          "x-flatbuffer-type": "int"
+        },
+        "ORIGIN_FIXED_M": {
+          "$ref": "#/definitions/PVSVector",
+          "description": "Patch axes' origin, sample (0, 0) at height 0, in fixed axes, m.",
+          "x-flatbuffer-type": "PVSVector"
+        },
+        "PATCH_TO_FIXED": {
+          "$ref": "#/definitions/PVSQuaternion",
+          "x-flatbuffer-type": "PVSQuaternion"
+        },
+        "SPACING_X_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SPACING_Y_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "COLUMNS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "x-flatbuffer-type": "uint"
+        },
+        "ROWS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "x-flatbuffer-type": "uint"
+        },
+        "HEIGHTS_M": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "COLUMNS * ROWS heights along patch +Z, m. NaN: not known there, and a\ncell with such a corner is no ground.",
+          "x-flatbuffer-type": "[float]"
+        },
+        "KIND": {
+          "$ref": "#/definitions/pvsGroundKind",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "HARD": {
+              "value": 1,
+              "description": "Rock, concrete, asphalt: it does not yield."
+            },
+            "DEFORMABLE": {
+              "value": 2,
+              "description": "Soil, sand, regolith, snow: a wheel sinks into it."
+            },
+            "WATER": {
+              "value": 3,
+              "description": "Open water; HEIGHTS_M is its surface."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "SOIL": {
+          "$ref": "#/definitions/PVSSoil",
+          "x-flatbuffer-type": "PVSSoil"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PVSInput": {
+      "type": "object",
+      "description": "What the caller sends.",
+      "properties": {
+        "START": {
+          "$ref": "#/definitions/PVSStartState",
+          "description": "Present on the first call of a session and to start over. The state is set\nfirst and then stepped; with STEP_COUNT 0 it is only set.",
+          "x-flatbuffer-type": "PVSStartState"
+        },
+        "SIM_TIME_S": {
+          "type": "number",
+          "description": "SIM_TIME_S of the last OUTPUT, 0 after START. A module refuses another\nvalue, so a call that is lost or repeated is noticed.",
+          "x-flatbuffer-type": "double"
+        },
+        "STEP_S": {
+          "type": "number",
+          "description": "Length of one step, s, above 0.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "STEP_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Steps in this call, all with these controls. Only the state after the last\none comes back.",
+          "x-flatbuffer-type": "uint",
+          "x-flatbuffer-default": "1"
+        },
+        "CONTROLS": {
+          "$ref": "#/definitions/PVSControls",
+          "x-flatbuffer-type": "PVSControls"
+        },
+        "CENTER_NAIF_ID": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "NAIF ID of the center that BODIES is relative to; 0 keeps the last one. It\nmay differ from the center of the last OUTPUT.",
+          "x-flatbuffer-type": "int"
+        },
+        "BODIES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PVSBody"
+          },
+          "description": "Every body whose gravity counts, the center among them. A new list replaces\nthe last one as a whole. Send it again before the straight-line motion of\nPVSBody is too far off; near one body only, once a session will do.",
+          "x-flatbuffer-type": "[PVSBody]"
+        },
+        "GRAVITY_FIXED_M_S2": {
+          "$ref": "#/definitions/PVSVector",
+          "description": "Gravity at the vehicle in fixed axes, m/s**2, without the centrifugal part,\nfrom a caller with a finer gravity field. It takes the place of the\nattraction of BODIES until a call sends BODIES without it. The center must\nstill have been sent, for its axes and its turning.",
+          "x-flatbuffer-type": "PVSVector"
+        },
+        "AIR": {
+          "$ref": "#/definitions/PVSAir",
+          "x-flatbuffer-type": "PVSAir"
+        },
+        "GROUND": {
+          "$ref": "#/definitions/PVSGround",
+          "x-flatbuffer-type": "PVSGround"
+        },
+        "WANT_CHECKPOINT": {
+          "type": "boolean",
+          "description": "Asks for PVSOutput.CHECKPOINT.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PVSInstruments": {
+      "type": "object",
+      "description": "What the pilot's instruments show, computed by the module.",
+      "properties": {
+        "INDICATED_AIRSPEED_M_S": {
+          "type": "number",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "TRUE_AIRSPEED_M_S": {
+          "type": "number",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "MACH": {
+          "type": "number",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "GROUND_SPEED_M_S": {
+          "type": "number",
+          "description": "Speed over the ground, level with it, m/s, never negative.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "FORWARD_SPEED_M_S": {
+          "type": "number",
+          "description": "Speed along body +X relative to the ground, m/s; negative is backward.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "VERTICAL_SPEED_M_S": {
+          "type": "number",
+          "description": "Positive climbs, m/s.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "ALTITUDE_M": {
+          "type": "number",
+          "description": "Height of the body origin above ALTITUDE_DATUM, m; for the Earth, above\nsea level.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ALTITUDE_DATUM": {
+          "$ref": "#/definitions/pvsAltitudeDatum",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "MEAN_SEA_LEVEL": {
+              "value": 1,
+              "description": "Mean sea level (the geoid)."
+            },
+            "ELLIPSOID": {
+              "value": 2,
+              "description": "The center's reference ellipsoid; WGS 84 for the Earth."
+            },
+            "SPHERE": {
+              "value": 3,
+              "description": "A sphere of the center's mean radius."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "HEIGHT_ABOVE_GROUND_M": {
+          "type": "number",
+          "description": "Height of the vehicle's lowest point above the ground patch, m.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ANGLE_OF_ATTACK_RAD": {
+          "type": "number",
+          "description": "Positive when the air comes from below the nose, rad.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "SIDESLIP_RAD": {
+          "type": "number",
+          "description": "Positive when the air comes from the right of the nose, rad.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "LOAD_FACTOR_G": {
+          "type": "number",
+          "description": "Along body -Z, in units of 9.80665 m/s**2, without gravity: 1 in level\nflight on the Earth, 0 in free fall.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "HEADING_RAD": {
+          "type": "number",
+          "description": "Direction of the nose, clockwise from true north, 0 to 2 pi, rad.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "PITCH_RAD": {
+          "type": "number",
+          "description": "Nose above the horizon, -pi/2 to pi/2, rad.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "ROLL_RAD": {
+          "type": "number",
+          "description": "Right side down is positive, -pi to pi, rad.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "TRACK_RAD": {
+          "type": "number",
+          "description": "Direction of motion over the ground, clockwise from true north, 0 to 2 pi,\nrad; NaN at rest.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "MASS_KG": {
+          "type": "number",
+          "description": "Vehicle with everything on board, kg.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "FUEL_KG": {
+          "type": "number",
+          "description": "Fuel and oxidizer on board, kg; NaN for a vehicle without them.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "FUEL_FRACTION": {
+          "type": "number",
+          "description": "Fuel or battery left, 0 to 1 of a full load.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "DELTA_V_LEFT_M_S": {
+          "type": "number",
+          "description": "Speed change the fuel left can still give in vacuum, m/s; infinite for a\nvehicle with PVD.FUEL_UNLIMITED.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "PERIAPSIS_ALTITUDE_M": {
+          "type": "number",
+          "description": "Lowest and highest point of the present orbit above the center's\nequatorial radius, m. The highest is infinite on an escape path.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "APOAPSIS_ALTITUDE_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "TIME_TO_PERIAPSIS_S": {
+          "type": "number",
+          "description": "Time until the vehicle is next there, s.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "TIME_TO_APOAPSIS_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "INERTIAL_SPEED_M_S": {
+          "type": "number",
+          "description": "Speed relative to the center, along inertial axes, m/s, never negative.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "TARGET_DISTANCE_M": {
+          "type": "number",
+          "description": "From the vehicle to the center of mass of TARGET_NAIF_ID, m.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "TARGET_SPEED_M_S": {
+          "type": "number",
+          "description": "Speed relative to it, m/s, never negative.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "TIME_TO_ARRIVAL_S": {
+          "type": "number",
+          "description": "Until TRANSFER_TO_TARGET is in orbit there, s.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PVSEngine": {
+      "type": "object",
+      "description": "One engine or motor.",
+      "properties": {
+        "RUNNING": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "BOOST": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "THROTTLE": {
+          "type": "number",
+          "description": "The throttle it follows now, 0 to 1.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "THRUST_N": {
+          "type": "number",
+          "description": "Thrust, N; positive pushes the vehicle the way it is meant to.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SHAFT_RATE_RAD_S": {
+          "type": "number",
+          "description": "Shaft, propeller or low-pressure spool speed, rad/s.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "SPEED_FRACTION": {
+          "type": "number",
+          "description": "The same as a fraction of its rated speed (N1 of a jet engine).",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "FUEL_FLOW_KG_S": {
+          "type": "number",
+          "description": "Fuel and oxidizer used, kg/s.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PVSWheel": {
+      "type": "object",
+      "description": "One wheel.",
+      "properties": {
+        "POSITION_BODY_M": {
+          "$ref": "#/definitions/PVSVector",
+          "description": "Hub in body axes, m, with the suspension as it is now.",
+          "x-flatbuffer-type": "PVSVector"
+        },
+        "ROTATION_RAD": {
+          "type": "number",
+          "description": "Angle turned about the axle, 0 to 2 pi, rad; it grows as the wheel rolls\nforward.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "ROTATION_RATE_RAD_S": {
+          "type": "number",
+          "description": "Positive rolls forward, rad/s.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "STEERING_RAD": {
+          "type": "number",
+          "description": "Positive turns the wheel to the right, rad.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "SUSPENSION_M": {
+          "type": "number",
+          "description": "Suspension travel, m, from fully extended; positive is compressed.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "CONTACT": {
+          "type": "boolean",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "LOAD_N": {
+          "type": "number",
+          "description": "Force of the ground on the wheel along the ground's normal, N.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "SLIP_RATIO": {
+          "type": "number",
+          "description": "(rim speed - forward speed) / the larger of the two, -1 to 1: positive\nspins, negative skids.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "SLIP_ANGLE_RAD": {
+          "type": "number",
+          "description": "Angle from where the wheel points to where its hub moves, rad; positive\nmoves to the right.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "SINKAGE_M": {
+          "type": "number",
+          "description": "Depth of the wheel's lowest point below the undisturbed ground, m.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "TORQUE_NM": {
+          "type": "number",
+          "description": "Torque that drives it, N m; positive drives forward, negative brakes.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PVSPart": {
+      "type": "object",
+      "description": "One part of the vehicle that moves: a control surface, the gear or an arm.",
+      "properties": {
+        "KIND": {
+          "$ref": "#/definitions/pvsPartKind",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "ELEVATOR": {
+              "value": 1
+            },
+            "AILERON": {
+              "value": 2
+            },
+            "RUDDER": {
+              "value": 3
+            },
+            "ELEVON": {
+              "value": 4,
+              "description": "Elevator and aileron in one."
+            },
+            "FLAP": {
+              "value": 5
+            },
+            "SLAT": {
+              "value": 6
+            },
+            "SPOILER": {
+              "value": 7
+            },
+            "SPEED_BRAKE": {
+              "value": 8
+            },
+            "LANDING_GEAR": {
+              "value": 9
+            },
+            "NOZZLE": {
+              "value": 10,
+              "description": "An engine nozzle that turns."
+            },
+            "ROCKER": {
+              "value": 11,
+              "description": "The larger arm of a rocker-bogie suspension."
+            },
+            "BOGIE": {
+              "value": 12,
+              "description": "The smaller arm, pivoted on the rocker."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "SIDE": {
+          "$ref": "#/definitions/pvsSide",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "CENTER": {
+              "value": 0
+            },
+            "LEFT": {
+              "value": 1
+            },
+            "RIGHT": {
+              "value": 2
+            }
+          },
+          "x-flatbuffer-default": "CENTER"
+        },
+        "INDEX": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "Number among the parts of the same KIND and SIDE, from 0, front to back.",
+          "x-flatbuffer-type": "ubyte"
+        },
+        "ANGLE_RAD": {
+          "type": "number",
+          "description": "Deflection from neutral, rad. A surface hinged across the vehicle: trailing\nedge down is positive, on either side; a slat: leading edge down. A rudder:\ntrailing edge left. A nozzle: exhaust turned down. A rocker or bogie:\nfront end up. A spoiler or speed brake: open.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "EXTENSION": {
+          "type": "number",
+          "description": "How far a part that extends is out: 0 stowed to 1 out and locked.",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PVSOutput": {
+      "type": "object",
+      "description": "What the module answers: the state at SIM_TIME_S.",
+      "properties": {
+        "SIM_TIME_S": {
+          "type": "number",
+          "x-flatbuffer-type": "double"
+        },
+        "EPOCH_TAI_S": {
+          "type": "number",
+          "description": "TAI seconds after 2000-01-01T12:00:00 TAI.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CENTER_NAIF_ID": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "NAIF ID of the body whose gravity rules here, the center of every state in\nthis table. It changes when the vehicle passes from one body to another.",
+          "x-flatbuffer-type": "int"
+        },
+        "FIXED_FRAME": {
+          "$ref": "#/definitions/CelestialFrame",
+          "description": "WGS84 for the Earth, else FIXED_CB.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "GCRF": {
+              "value": 0,
+              "description": "OID: 1.3.112.4.57.2.9 Inertial Earth-centered frame aligned with Earth's center of mass."
+            },
+            "ICRF": {
+              "value": 1,
+              "description": "OID: 1.3.112.4.57.2.11 International Celestial Reference Frame based on distant quasars."
+            },
+            "J2000": {
+              "value": 2,
+              "description": "OID: 1.3.112.4.57.2.14 Classical J2000 inertial frame defined at epoch J2000.0."
+            },
+            "J2000A": {
+              "value": 3,
+              "description": "OID: 1.3.112.4.57.2.15 Updated J2000 frame using IAU2000A precession-nutation models."
+            },
+            "EME2000": {
+              "value": 4,
+              "description": "OID: 1.3.112.4.57.2.7 Earth Mean Equator frame at epoch J2000 used in orbit determination."
+            },
+            "TEMEOFDATE": {
+              "value": 5,
+              "description": "OID: 1.3.112.4.57.2.25 True Equator Mean Equinox of Date frame for satellite tracking."
+            },
+            "GTOD": {
+              "value": 6,
+              "description": "OID: 1.3.112.4.57.2.10 Greenwich True of Date: Earth rotation relative to celestial reference."
+            },
+            "CIRS": {
+              "value": 7,
+              "description": "OID: 1.3.112.4.57.2.4 Celestial Intermediate Reference System based on CIP and CIO."
+            },
+            "MOD_EARTH": {
+              "value": 8,
+              "description": "OID: 1.3.112.4.57.2.18 Mean of Date (MOD) Earth frame using IAU1976 precession."
+            },
+            "MOD_CB": {
+              "value": 9,
+              "description": "OID: 1.3.112.4.57.2.17 Mean of Date (MOD) celestial body frame evaluated at each epoch."
+            },
+            "MOD_MOON": {
+              "value": 10,
+              "description": "OID: 1.3.112.4.57.2.19 Mean of Date (MOD) Moon frame evaluated at each epoch."
+            },
+            "TOD_EARTH": {
+              "value": 11,
+              "description": "OID: 1.3.112.4.57.2.29 True of Date (TOD) Earth frame with polar motion included."
+            },
+            "TOD_CB": {
+              "value": 12,
+              "description": "OID: 1.3.112.4.57.2.28 True of Date (TOD) celestial body frame."
+            },
+            "TOD_MOON": {
+              "value": 13,
+              "description": "OID: 1.3.112.4.57.2.30 True of Date (TOD) Moon frame."
+            },
+            "TOE_EARTH": {
+              "value": 14,
+              "description": "OID: 1.3.112.4.57.2.32 True of Epoch (TOE) Earth frame at specific epoch."
+            },
+            "TOE_CB": {
+              "value": 15,
+              "description": "OID: 1.3.112.4.57.2.31 True of Epoch (TOE) celestial body frame at specific epoch."
+            },
+            "TOE_MOON": {
+              "value": 16,
+              "description": "OID: 1.3.112.4.57.2.33 True of Epoch (TOE) Moon frame at specific epoch."
+            },
+            "ITRF2000": {
+              "value": 17,
+              "description": "OID: 1.3.112.4.57.2.13 International Terrestrial Reference Frame 2000 (Earth-fixed)."
+            },
+            "ITRF93": {
+              "value": 18,
+              "description": "OID: 1.3.112.4.57.2.13 International Terrestrial Reference Frame 1993 (Earth-fixed)."
+            },
+            "ITRF97": {
+              "value": 19,
+              "description": "OID: 1.3.112.4.57.2.13 International Terrestrial Reference Frame 1997 (Earth-fixed)."
+            },
+            "EFG": {
+              "value": 20,
+              "description": "OID: 1.3.112.4.57.2.6 Earth-Fixed Geocentric frame using geodetic coordinates."
+            },
+            "FIXED_CB": {
+              "value": 21,
+              "description": "OID: 1.3.112.4.57.2.8 Fixed frame of a celestial body."
+            },
+            "FIXED_EARTH": {
+              "value": 22,
+              "description": "OID: 1.3.112.4.57.2.39 Fixed Earth frame aligned with WGS84 ellipsoid."
+            },
+            "WGS84": {
+              "value": 23,
+              "description": "WGS84 Earth-fixed terrestrial system."
+            },
+            "DTRFYYYY": {
+              "value": 24,
+              "description": "OID: 1.3.112.4.57.2.5 Dynamic Terrestrial Reference Frame for a given year (DTRFYYYY)."
+            },
+            "ALIGN_EARTH": {
+              "value": 25,
+              "description": "OID: 1.3.112.4.57.2.2 Mean Earth Equator and Equinox (ALIGN_EARTH) frame."
+            },
+            "ALIGN_CB": {
+              "value": 26,
+              "description": "OID: 1.3.112.4.57.2.1 Mean Central Body Equator and Equinox (ALIGN_CB) frame."
+            },
+            "B1950": {
+              "value": 27,
+              "description": "OID: 1.3.112.4.57.2.3 Classical Besselian 1950 equator and equinox frame."
+            }
+          },
+          "x-flatbuffer-default": "FIXED_CB"
+        },
+        "INERTIAL_FRAME": {
+          "$ref": "#/definitions/CelestialFrame",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "GCRF": {
+              "value": 0,
+              "description": "OID: 1.3.112.4.57.2.9 Inertial Earth-centered frame aligned with Earth's center of mass."
+            },
+            "ICRF": {
+              "value": 1,
+              "description": "OID: 1.3.112.4.57.2.11 International Celestial Reference Frame based on distant quasars."
+            },
+            "J2000": {
+              "value": 2,
+              "description": "OID: 1.3.112.4.57.2.14 Classical J2000 inertial frame defined at epoch J2000.0."
+            },
+            "J2000A": {
+              "value": 3,
+              "description": "OID: 1.3.112.4.57.2.15 Updated J2000 frame using IAU2000A precession-nutation models."
+            },
+            "EME2000": {
+              "value": 4,
+              "description": "OID: 1.3.112.4.57.2.7 Earth Mean Equator frame at epoch J2000 used in orbit determination."
+            },
+            "TEMEOFDATE": {
+              "value": 5,
+              "description": "OID: 1.3.112.4.57.2.25 True Equator Mean Equinox of Date frame for satellite tracking."
+            },
+            "GTOD": {
+              "value": 6,
+              "description": "OID: 1.3.112.4.57.2.10 Greenwich True of Date: Earth rotation relative to celestial reference."
+            },
+            "CIRS": {
+              "value": 7,
+              "description": "OID: 1.3.112.4.57.2.4 Celestial Intermediate Reference System based on CIP and CIO."
+            },
+            "MOD_EARTH": {
+              "value": 8,
+              "description": "OID: 1.3.112.4.57.2.18 Mean of Date (MOD) Earth frame using IAU1976 precession."
+            },
+            "MOD_CB": {
+              "value": 9,
+              "description": "OID: 1.3.112.4.57.2.17 Mean of Date (MOD) celestial body frame evaluated at each epoch."
+            },
+            "MOD_MOON": {
+              "value": 10,
+              "description": "OID: 1.3.112.4.57.2.19 Mean of Date (MOD) Moon frame evaluated at each epoch."
+            },
+            "TOD_EARTH": {
+              "value": 11,
+              "description": "OID: 1.3.112.4.57.2.29 True of Date (TOD) Earth frame with polar motion included."
+            },
+            "TOD_CB": {
+              "value": 12,
+              "description": "OID: 1.3.112.4.57.2.28 True of Date (TOD) celestial body frame."
+            },
+            "TOD_MOON": {
+              "value": 13,
+              "description": "OID: 1.3.112.4.57.2.30 True of Date (TOD) Moon frame."
+            },
+            "TOE_EARTH": {
+              "value": 14,
+              "description": "OID: 1.3.112.4.57.2.32 True of Epoch (TOE) Earth frame at specific epoch."
+            },
+            "TOE_CB": {
+              "value": 15,
+              "description": "OID: 1.3.112.4.57.2.31 True of Epoch (TOE) celestial body frame at specific epoch."
+            },
+            "TOE_MOON": {
+              "value": 16,
+              "description": "OID: 1.3.112.4.57.2.33 True of Epoch (TOE) Moon frame at specific epoch."
+            },
+            "ITRF2000": {
+              "value": 17,
+              "description": "OID: 1.3.112.4.57.2.13 International Terrestrial Reference Frame 2000 (Earth-fixed)."
+            },
+            "ITRF93": {
+              "value": 18,
+              "description": "OID: 1.3.112.4.57.2.13 International Terrestrial Reference Frame 1993 (Earth-fixed)."
+            },
+            "ITRF97": {
+              "value": 19,
+              "description": "OID: 1.3.112.4.57.2.13 International Terrestrial Reference Frame 1997 (Earth-fixed)."
+            },
+            "EFG": {
+              "value": 20,
+              "description": "OID: 1.3.112.4.57.2.6 Earth-Fixed Geocentric frame using geodetic coordinates."
+            },
+            "FIXED_CB": {
+              "value": 21,
+              "description": "OID: 1.3.112.4.57.2.8 Fixed frame of a celestial body."
+            },
+            "FIXED_EARTH": {
+              "value": 22,
+              "description": "OID: 1.3.112.4.57.2.39 Fixed Earth frame aligned with WGS84 ellipsoid."
+            },
+            "WGS84": {
+              "value": 23,
+              "description": "WGS84 Earth-fixed terrestrial system."
+            },
+            "DTRFYYYY": {
+              "value": 24,
+              "description": "OID: 1.3.112.4.57.2.5 Dynamic Terrestrial Reference Frame for a given year (DTRFYYYY)."
+            },
+            "ALIGN_EARTH": {
+              "value": 25,
+              "description": "OID: 1.3.112.4.57.2.2 Mean Earth Equator and Equinox (ALIGN_EARTH) frame."
+            },
+            "ALIGN_CB": {
+              "value": 26,
+              "description": "OID: 1.3.112.4.57.2.1 Mean Central Body Equator and Equinox (ALIGN_CB) frame."
+            },
+            "B1950": {
+              "value": 27,
+              "description": "OID: 1.3.112.4.57.2.3 Classical Besselian 1950 equator and equinox frame."
+            }
+          },
+          "x-flatbuffer-default": "ICRF"
+        },
+        "POSITION_FIXED_M": {
+          "$ref": "#/definitions/PVSVector",
+          "description": "Body origin in the center's fixed axes, m.",
+          "x-flatbuffer-type": "PVSVector"
+        },
+        "VELOCITY_FIXED_M_S": {
+          "$ref": "#/definitions/PVSVector",
+          "description": "Relative to the turning center, along its fixed axes, m/s.",
+          "x-flatbuffer-type": "PVSVector"
+        },
+        "POSITION_INERTIAL_M": {
+          "$ref": "#/definitions/PVSVector",
+          "description": "Body origin relative to the center, along inertial axes, m and m/s.",
+          "x-flatbuffer-type": "PVSVector"
+        },
+        "VELOCITY_INERTIAL_M_S": {
+          "$ref": "#/definitions/PVSVector",
+          "x-flatbuffer-type": "PVSVector"
+        },
+        "BODY_TO_FIXED": {
+          "$ref": "#/definitions/PVSQuaternion",
+          "x-flatbuffer-type": "PVSQuaternion"
+        },
+        "BODY_TO_INERTIAL": {
+          "$ref": "#/definitions/PVSQuaternion",
+          "x-flatbuffer-type": "PVSQuaternion"
+        },
+        "BODY_RATES_RAD_S": {
+          "$ref": "#/definitions/PVSVector",
+          "description": "Turn rate relative to inertial axes, along body axes, rad/s: +X rolls right,\n+Y raises the nose, +Z turns the nose right.",
+          "x-flatbuffer-type": "PVSVector"
+        },
+        "ACCELERATION_INERTIAL_M_S2": {
+          "$ref": "#/definitions/PVSVector",
+          "description": "Acceleration of the body origin relative to the center, gravity included,\nalong inertial axes, m/s**2.",
+          "x-flatbuffer-type": "PVSVector"
+        },
+        "SPECIFIC_FORCE_BODY_M_S2": {
+          "$ref": "#/definitions/PVSVector",
+          "description": "What an accelerometer at the body origin reads, along body axes, m/s**2:\neverything but gravity. At rest on level ground, Z is negative.",
+          "x-flatbuffer-type": "PVSVector"
+        },
+        "PHASE": {
+          "$ref": "#/definitions/pvsPhase",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "ON_GROUND": {
+              "value": 1,
+              "description": "Something on the vehicle touches the ground."
+            },
+            "IN_AIR": {
+              "value": 2,
+              "description": "Flying where the air matters."
+            },
+            "IN_SPACE": {
+              "value": 3,
+              "description": "Flying where it does not."
+            },
+            "WRECKED": {
+              "value": 4,
+              "description": "Wrecked. The state no longer changes until a new START."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "INSTRUMENTS": {
+          "$ref": "#/definitions/PVSInstruments",
+          "x-flatbuffer-type": "PVSInstruments"
+        },
+        "ENGINES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PVSEngine"
+          },
+          "description": "Each in an order that stays the same for the whole session.",
+          "x-flatbuffer-type": "[PVSEngine]"
+        },
+        "WHEELS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PVSWheel"
+          },
+          "x-flatbuffer-type": "[PVSWheel]"
+        },
+        "PARTS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PVSPart"
+          },
+          "x-flatbuffer-type": "[PVSPart]"
+        },
+        "WARNINGS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/pvsWarning"
+          },
+          "description": "Those in force now, the most urgent first. Empty is none.",
+          "x-flatbuffer-type": "[pvsWarning]"
+        },
+        "CONTROLS": {
+          "$ref": "#/definitions/PVSControls",
+          "description": "The controls in force, with what the module set itself: the trim and throttle\nof a TRIMMED_FLIGHT start, or an ASSIST that ended. What an assist does with\nthe stick is not in it, so sending it back changes nothing.",
+          "x-flatbuffer-type": "PVSControls"
+        },
+        "TRANSFER_PHASE": {
+          "$ref": "#/definitions/pvsTransferPhase",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "NONE": {
+              "value": 0,
+              "description": "No transfer."
+            },
+            "CLIMB_CLEAR": {
+              "value": 1,
+              "description": "Getting clear of the body it leaves."
+            },
+            "ACCELERATE": {
+              "value": 2
+            },
+            "BRAKE": {
+              "value": 3
+            },
+            "ARRIVED": {
+              "value": 4,
+              "description": "In orbit around the target."
+            }
+          },
+          "x-flatbuffer-default": "NONE"
+        },
+        "AIR_BASIS": {
+          "$ref": "#/definitions/pvsAirBasis",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "GIVEN": {
+              "value": 1,
+              "description": "The caller's PVSAir."
+            },
+            "STANDARD_ATMOSPHERE": {
+              "value": 2,
+              "description": "The module's own standard atmosphere, for what PVSAir did not state."
+            },
+            "VACUUM": {
+              "value": 3,
+              "description": "No air."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "GROUND_PATCH_ID": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "PVSGround.PATCH_ID in use; 0 is none.",
+          "x-flatbuffer-type": "uint"
+        },
+        "CHECKPOINT": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Everything the module needs to go on from here, in its own form. Only when\nWANT_CHECKPOINT was set.",
+          "x-flatbuffer-type": "[ubyte]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PVS": {
+      "type": "object",
+      "description": "Piloted Vehicle Step",
+      "properties": {
+        "SESSION_ID": {
+          "type": "string",
+          "description": "The caller's name for this vehicle in this run.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "SEQUENCE": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "The caller's number for the call; the OUTPUT repeats it.",
+          "x-flatbuffer-type": "uint"
+        },
+        "INPUT": {
+          "$ref": "#/definitions/PVSInput",
+          "x-flatbuffer-type": "PVSInput"
+        },
+        "OUTPUT": {
+          "$ref": "#/definitions/PVSOutput",
+          "x-flatbuffer-type": "PVSOutput"
+        }
+      },
+      "required": [
+        "SESSION_ID"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$ref": "#/definitions/PVS",
+  "x-flatbuffer-root-type": "PVS",
+  "x-flatbuffer-file-identifier": "$PVS"
+}

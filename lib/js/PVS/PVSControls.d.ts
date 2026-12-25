@@ -1,0 +1,135 @@
+import * as flatbuffers from 'flatbuffers';
+import { PVSVector, PVSVectorT } from './PVSVector.js';
+import { pvsAssist } from './pvsAssist.js';
+/**
+ * The pilot's controls, held over the whole call. The table is sent as a whole:
+ * a control left out is at its default. A vehicle ignores what it does not have.
+ */
+export declare class PVSControls implements flatbuffers.IUnpackableObject<PVSControlsT> {
+    bb: flatbuffers.ByteBuffer | null;
+    bb_pos: number;
+    __init(i: number, bb: flatbuffers.ByteBuffer): PVSControls;
+    static getRootAsPVSControls(bb: flatbuffers.ByteBuffer, obj?: PVSControls): PVSControls;
+    static getSizePrefixedRootAsPVSControls(bb: flatbuffers.ByteBuffer, obj?: PVSControls): PVSControls;
+    /**
+     * -1 to 1; positive raises the nose.
+     */
+    PITCH(): number;
+    /**
+     * -1 to 1; positive lowers the right side.
+     */
+    ROLL(): number;
+    /**
+     * -1 to 1; positive turns the nose right.
+     */
+    YAW(): number;
+    /**
+     * -1 to 1; a steady offset added to PITCH.
+     */
+    PITCH_TRIM(): number;
+    /**
+     * 0 idle to 1 full, all engines.
+     */
+    THROTTLE(): number;
+    /**
+     * 0 to 1 for each engine, in the order of PVSOutput.ENGINES. Empty: every
+     * engine follows THROTTLE. Otherwise one value for every engine, and
+     * THROTTLE is not read.
+     */
+    ENGINE_THROTTLES(index: number): number | null;
+    engineThrottlesLength(): number;
+    engineThrottlesArray(): Float32Array | null;
+    /**
+     * More than full dry thrust: afterburner, or a spacecraft's boost.
+     */
+    BOOST(): boolean;
+    /**
+     * -1 to 1, steered wheels; positive turns right. An aircraft's nose wheel
+     * follows YAW as well.
+     */
+    STEERING(): number;
+    /**
+     * -1 to 1, driven wheels; positive drives forward, negative backward.
+     */
+    DRIVE(): number;
+    /**
+     * 0 to 1, wheel brakes of the left and the right side.
+     */
+    BRAKE_LEFT(): number;
+    BRAKE_RIGHT(): number;
+    PARKING_BRAKE(): boolean;
+    /**
+     * 0 up to 1 fully down.
+     */
+    FLAPS(): number;
+    /**
+     * True puts the landing gear down, false brings it up.
+     */
+    GEAR_DOWN(): boolean;
+    /**
+     * 0 closed to 1 fully open.
+     */
+    SPEED_BRAKE(): number;
+    /**
+     * Translation thrusters, each axis -1 to 1 of full thrust along body axes:
+     * +X pushes forward, +Y right, +Z down.
+     */
+    TRANSLATION(obj?: PVSVector): PVSVector | null;
+    ASSIST(): pvsAssist;
+    /**
+     * NAIF ID of the body that POINT_TO_TARGET and TRANSFER_TO_TARGET go by, one
+     * of BODIES; 0 is none.
+     */
+    TARGET_NAIF_ID(): number;
+    static startPVSControls(builder: flatbuffers.Builder): void;
+    static addPitch(builder: flatbuffers.Builder, PITCH: number): void;
+    static addRoll(builder: flatbuffers.Builder, ROLL: number): void;
+    static addYaw(builder: flatbuffers.Builder, YAW: number): void;
+    static addPitchTrim(builder: flatbuffers.Builder, PITCH_TRIM: number): void;
+    static addThrottle(builder: flatbuffers.Builder, THROTTLE: number): void;
+    static addEngineThrottles(builder: flatbuffers.Builder, ENGINE_THROTTLESOffset: flatbuffers.Offset): void;
+    static createEngineThrottlesVector(builder: flatbuffers.Builder, data: number[] | Float32Array): flatbuffers.Offset;
+    /**
+     * @deprecated This Uint8Array overload will be removed in the future.
+     */
+    static createEngineThrottlesVector(builder: flatbuffers.Builder, data: number[] | Uint8Array): flatbuffers.Offset;
+    static startEngineThrottlesVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addBoost(builder: flatbuffers.Builder, BOOST: boolean): void;
+    static addSteering(builder: flatbuffers.Builder, STEERING: number): void;
+    static addDrive(builder: flatbuffers.Builder, DRIVE: number): void;
+    static addBrakeLeft(builder: flatbuffers.Builder, BRAKE_LEFT: number): void;
+    static addBrakeRight(builder: flatbuffers.Builder, BRAKE_RIGHT: number): void;
+    static addParkingBrake(builder: flatbuffers.Builder, PARKING_BRAKE: boolean): void;
+    static addFlaps(builder: flatbuffers.Builder, FLAPS: number): void;
+    static addGearDown(builder: flatbuffers.Builder, GEAR_DOWN: boolean): void;
+    static addSpeedBrake(builder: flatbuffers.Builder, SPEED_BRAKE: number): void;
+    static addTranslation(builder: flatbuffers.Builder, TRANSLATIONOffset: flatbuffers.Offset): void;
+    static addAssist(builder: flatbuffers.Builder, ASSIST: pvsAssist): void;
+    static addTargetNaifId(builder: flatbuffers.Builder, TARGET_NAIF_ID: number): void;
+    static endPVSControls(builder: flatbuffers.Builder): flatbuffers.Offset;
+    unpack(): PVSControlsT;
+    unpackTo(_o: PVSControlsT): void;
+}
+export declare class PVSControlsT implements flatbuffers.IGeneratedObject {
+    PITCH: number;
+    ROLL: number;
+    YAW: number;
+    PITCH_TRIM: number;
+    THROTTLE: number;
+    ENGINE_THROTTLES: (number)[];
+    BOOST: boolean;
+    STEERING: number;
+    DRIVE: number;
+    BRAKE_LEFT: number;
+    BRAKE_RIGHT: number;
+    PARKING_BRAKE: boolean;
+    FLAPS: number;
+    GEAR_DOWN: boolean;
+    SPEED_BRAKE: number;
+    TRANSLATION: PVSVectorT | null;
+    ASSIST: pvsAssist;
+    TARGET_NAIF_ID: number;
+    constructor(PITCH?: number, ROLL?: number, YAW?: number, PITCH_TRIM?: number, THROTTLE?: number, ENGINE_THROTTLES?: (number)[], BOOST?: boolean, STEERING?: number, DRIVE?: number, BRAKE_LEFT?: number, BRAKE_RIGHT?: number, PARKING_BRAKE?: boolean, FLAPS?: number, GEAR_DOWN?: boolean, SPEED_BRAKE?: number, TRANSLATION?: PVSVectorT | null, ASSIST?: pvsAssist, TARGET_NAIF_ID?: number);
+    pack(builder: flatbuffers.Builder): flatbuffers.Offset;
+}
+//# sourceMappingURL=PVSControls.d.ts.map

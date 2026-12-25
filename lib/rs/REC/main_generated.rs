@@ -353,6 +353,8 @@ use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
+use crate::main_generated::*;
+use crate::main_generated::*;
 extern crate alloc;
 pub mod flatbuffers_encryption {
 //! Field-encryption format 3: encrypts or decrypts, in place, every
@@ -8857,11 +8859,11 @@ impl RecordTypeT {
 pub const ENUM_MIN_RECORD_TYPE_EXTENDED: u16 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_RECORD_TYPE_EXTENDED: u16 = 353;
+pub const ENUM_MAX_RECORD_TYPE_EXTENDED: u16 = 355;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 99] = [
+pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 101] = [
     RecordTypeExtended::NONE,
     RecordTypeExtended::ABA,
     RecordTypeExtended::CVR,
@@ -8961,6 +8963,8 @@ pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 99] = [
     RecordTypeExtended::OGR,
     RecordTypeExtended::OXC,
     RecordTypeExtended::PFT,
+    RecordTypeExtended::PVD,
+    RecordTypeExtended::PVS,
 ];
 
 /// WIDE RECORD TYPES -- APPEND ONLY, FOREVER.
@@ -9077,9 +9081,11 @@ impl RecordTypeExtended {
     pub const OGR: Self = Self(351);
     pub const OXC: Self = Self(352);
     pub const PFT: Self = Self(353);
+    pub const PVD: Self = Self(354);
+    pub const PVS: Self = Self(355);
 
     pub const ENUM_MIN: u16 = 0;
-    pub const ENUM_MAX: u16 = 353;
+    pub const ENUM_MAX: u16 = 355;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::NONE,
         Self::ABA,
@@ -9180,6 +9186,8 @@ impl RecordTypeExtended {
         Self::OGR,
         Self::OXC,
         Self::PFT,
+        Self::PVD,
+        Self::PVS,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -9284,6 +9292,8 @@ impl RecordTypeExtended {
             Self::OGR => Some("OGR"),
             Self::OXC => Some("OXC"),
             Self::PFT => Some("PFT"),
+            Self::PVD => Some("PVD"),
+            Self::PVS => Some("PVS"),
             _ => None,
         }
     }

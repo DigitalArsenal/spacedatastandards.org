@@ -113,5 +113,7 @@ class RecordTypeExtended private constructor() {
         const val OGR: UShort = 351u
         const val OXC: UShort = 352u
         const val PFT: UShort = 353u
+        const val PVD: UShort = 354u
+        const val PVS: UShort = 355u
     }
 }

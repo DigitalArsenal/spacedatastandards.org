@@ -231,7 +231,9 @@ import PRS.main_generated
 import PRW.main_generated
 import PSS.main_generated
 import PUR.main_generated
+import PVD.main_generated
 import PVN.main_generated
+import PVS.main_generated
 import QEM.main_generated
 import QRP.main_generated
 import RAF.main_generated
@@ -1114,6 +1116,8 @@ enum RecordTypeExtended:
     RecordTypeExtended_OGR = 351
     RecordTypeExtended_OXC = 352
     RecordTypeExtended_PFT = 353
+    RecordTypeExtended_PVD = 354
+    RecordTypeExtended_PVS = 355
 
 class Record
 

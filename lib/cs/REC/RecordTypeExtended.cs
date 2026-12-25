@@ -112,4 +112,6 @@ public enum RecordTypeExtended : ushort
   OGR = 351,
   OXC = 352,
   PFT = 353,
+  PVD = 354,
+  PVS = 355,
 };

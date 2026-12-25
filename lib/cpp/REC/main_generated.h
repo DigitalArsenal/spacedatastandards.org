@@ -244,7 +244,9 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 #include "../PRW/main_generated.h"
 #include "../PSS/main_generated.h"
 #include "../PUR/main_generated.h"
+#include "../PVD/main_generated.h"
 #include "../PVN/main_generated.h"
+#include "../PVS/main_generated.h"
 #include "../QEM/main_generated.h"
 #include "../QRP/main_generated.h"
 #include "../RAF/main_generated.h"
@@ -2317,11 +2319,13 @@ enum RecordTypeExtended : uint16_t {
   RecordTypeExtended_OGR = 351,
   RecordTypeExtended_OXC = 352,
   RecordTypeExtended_PFT = 353,
+  RecordTypeExtended_PVD = 354,
+  RecordTypeExtended_PVS = 355,
   RecordTypeExtended_MIN = RecordTypeExtended_NONE,
-  RecordTypeExtended_MAX = RecordTypeExtended_PFT
+  RecordTypeExtended_MAX = RecordTypeExtended_PVS
 };
 
-inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[99] {
+inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[101] {
   static const RecordTypeExtended values[] = {
     RecordTypeExtended_NONE,
     RecordTypeExtended_ABA,
@@ -2421,13 +2425,15 @@ inline const RecordTypeExtended (&EnumValuesRecordTypeExtended())[99] {
     RecordTypeExtended_WRS,
     RecordTypeExtended_OGR,
     RecordTypeExtended_OXC,
-    RecordTypeExtended_PFT
+    RecordTypeExtended_PFT,
+    RecordTypeExtended_PVD,
+    RecordTypeExtended_PVS
   };
   return values;
 }
 
 inline const char * const *EnumNamesRecordTypeExtended() {
-  static const char * const names[355] = {
+  static const char * const names[357] = {
     "NONE",
     "",
     "",
@@ -2782,13 +2788,15 @@ inline const char * const *EnumNamesRecordTypeExtended() {
     "OGR",
     "OXC",
     "PFT",
+    "PVD",
+    "PVS",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameRecordTypeExtended(RecordTypeExtended e) {
-  if (::flatbuffers::IsOutRange(e, RecordTypeExtended_NONE, RecordTypeExtended_PFT)) return "";
+  if (::flatbuffers::IsOutRange(e, RecordTypeExtended_NONE, RecordTypeExtended_PVS)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesRecordTypeExtended()[index];
 }

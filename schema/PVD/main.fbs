@@ -1,0 +1,118 @@
+// Hash: 6eb7e88fc088d6c2f45dabbd9ea1654cd3a9465e8e226e8ee50d004ae73b966e
+// Version: 1.381.0
+// -----------------------------------END_HEADER
+include "../OPP/main.fbs";
+include "../PVS/main.fbs";
+
+/// Piloted Vehicle Description (PVD)
+/// Description
+/// One vehicle that a simulation module lets somebody steer, as a menu shows it:
+/// what it is, which bodies it suits, where its figures come from, and which 3D
+/// model stands for it. A module gives one PVD for each vehicle it offers, so a
+/// console lists them without knowing any by name. $PVS flies or drives it.
+///
+/// A number not stated is NaN, a count not stated is -1. Body axes are those of
+/// $PVS: +X forward, +Y to the right, +Z down.
+
+/// Kind of vehicle. Append new values only; never reorder or reuse existing
+/// values.
+enum pvdVehicleKind : ubyte {
+  UNSPECIFIED,
+  AIRCRAFT,
+  ROVER,
+  SPACECRAFT
+}
+
+/// Which bodies a vehicle suits. Append new values only; never reorder or reuse
+/// existing values.
+enum pvdBodyRule : ubyte {
+  UNSPECIFIED,
+  /// Those in BODY_NAIF_IDS, and no others.
+  LISTED,
+  /// Every body with solid ground.
+  SOLID_GROUND,
+  /// Every body.
+  ANY
+}
+
+/// Whether the vehicle exists. Append new values only; never reorder or reuse
+/// existing values.
+enum pvdReality : ubyte {
+  /// Not stated. A menu must not present it as a real one.
+  UNSPECIFIED,
+  /// Built, flown or driven, and simulated from data about it.
+  REAL,
+  /// Invented. Its figures are its designer's own.
+  FICTIONAL
+}
+
+/// Where the vehicle's figures come from.
+table PVDSource {
+  /// The model, report or library, e.g. "JSBSim c172p".
+  TITLE: string (required);
+  AUTHORS: [string];
+  /// Release, revision or date.
+  VERSION: string;
+  URL: string;
+  /// SPDX identifier, or the terms as written. Empty is terms not known, never
+  /// the public domain.
+  LICENSE: string;
+}
+
+/// Piloted Vehicle Description
+table PVD {
+  /// Unique within the module; PVSStartState.VEHICLE_ID names it.
+  VEHICLE_ID: string (required);
+  /// The module that simulates it: PLG.PLUGIN_ID, and its version.
+  MODULE_ID: string;
+  MODULE_VERSION: string;
+  /// As a menu shows it.
+  NAME: string (required);
+  KIND: pvdVehicleKind = UNSPECIFIED;
+  /// One or two plain sentences.
+  SUMMARY: string;
+  MANUFACTURER: string;
+  REALITY: pvdReality = UNSPECIFIED;
+  /// What is assumed or invented, such as the engine of a fictional ship.
+  ASSUMPTIONS: [string];
+  SOURCES: [PVDSource];
+  BODY_RULE: pvdBodyRule = UNSPECIFIED;
+  /// NAIF IDs, for LISTED.
+  BODY_NAIF_IDS: [int];
+  /// The 3D model, by its $VAM. Absent when there is none yet.
+  MODEL: OPPAssetRef;
+  /// The model's origin in body axes, m, and the turn from the model file's axes
+  /// to body axes. Both absent: the file is already in body axes.
+  MODEL_ORIGIN_M: PVSVector;
+  MODEL_TO_BODY: PVSQuaternion;
+  /// The pilot's eye in body axes, m; for a rover, its driving camera.
+  EYE_POINT_M: PVSVector;
+  /// Without fuel or cargo, kg.
+  EMPTY_MASS_KG: double = nan;
+  /// Heaviest it may start, kg.
+  MAXIMUM_MASS_KG: double = nan;
+  /// Full load of fuel and oxidizer, kg.
+  FUEL_CAPACITY_KG: double = nan;
+  /// True for an invented vehicle whose fuel never runs out.
+  FUEL_UNLIMITED: bool = false;
+  /// All engines at full throttle without and with boost, N: in vacuum for a
+  /// spacecraft, at rest at sea level for an aircraft.
+  THRUST_N: double = nan;
+  BOOST_THRUST_N: double = nan;
+  /// Effective exhaust speed of a rocket, m/s.
+  EXHAUST_SPEED_M_S: double = nan;
+  /// Along body X, m.
+  LENGTH_M: double = nan;
+  /// Along body Y, m: the wingspan of an aircraft.
+  WIDTH_M: double = nan;
+  /// Along body Z, m.
+  HEIGHT_M: double = nan;
+  ENGINE_COUNT: int = -1;
+  WHEEL_COUNT: int = -1;
+  /// Step length the module recommends, and the longest it accepts, s.
+  RECOMMENDED_STEP_S: double = nan;
+  LONGEST_STEP_S: double = nan;
+}
+
+root_type PVD;
+file_identifier "$PVD";

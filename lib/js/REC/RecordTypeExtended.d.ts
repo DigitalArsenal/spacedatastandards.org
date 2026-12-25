@@ -108,6 +108,8 @@ export declare enum RecordTypeExtended {
     WRS = 350,
     OGR = 351,
     OXC = 352,
-    PFT = 353
+    PFT = 353,
+    PVD = 354,
+    PVS = 355
 }
 //# sourceMappingURL=RecordTypeExtended.d.ts.map
