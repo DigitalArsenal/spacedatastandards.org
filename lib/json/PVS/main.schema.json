@@ -1,0 +1,1164 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "CelestialFrame" : {
+      "type" : "string",
+      "enum": ["GCRF", "ICRF", "J2000", "J2000A", "EME2000", "TEMEOFDATE", "GTOD", "CIRS", "MOD_EARTH", "MOD_CB", "MOD_MOON", "TOD_EARTH", "TOD_CB", "TOD_MOON", "TOE_EARTH", "TOE_CB", "TOE_MOON", "ITRF2000", "ITRF93", "ITRF97", "EFG", "FIXED_CB", "FIXED_EARTH", "WGS84", "DTRFYYYY", "ALIGN_EARTH", "ALIGN_CB", "B1950"]
+    },
+    "SpacecraftFrame" : {
+      "type" : "string",
+      "enum": ["ACC_i", "ACTUATOR_i", "AST_i", "CSS_i", "DSS_i", "ESA_i", "GYRO_FRAME_i", "IMU_FRAME_i", "INSTRUMENT_i", "MTA_i", "RW_i", "SA_i", "SC_BODY_i", "SENSOR_i", "STARTRACKER_i", "TAM_i"]
+    },
+    "OrbitFrame" : {
+      "type" : "string",
+      "enum": ["EQW_INERTIAL", "LVLH_INERTIAL", "LVLH_ROTATING", "NSW_INERTIAL", "NSW_ROTATING", "NTW_INERTIAL", "NTW_ROTATING", "PQW_INERTIAL", "RSW_INERTIAL", "RSW_ROTATING", "SEZ_INERTIAL", "SEZ_ROTATING", "TNW_INERTIAL", "TNW_ROTATING", "VNC_INERTIAL", "VNC_ROTATING"]
+    },
+    "CustomFrame" : {
+      "type" : "string",
+      "enum": ["ECEF", "TEME", "TEMEOFEPOCH", "ENU", "NED", "NEU", "RIC", "RTN", "TVN", "VVLH", "QSW", "LTP", "LVLH", "PNE", "BRF", "RSW", "TNW", "UVW"]
+    },
+    "rfmAxisType" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "MEAN_EQUATOR_EQUINOX_J2000", "MEAN_ECLIPTIC_EQUINOX_J2000", "ICRF", "TRUE_EQUATOR_MEAN_EQUINOX_OF_DATE", "MEAN_OF_DATE_EQUATOR", "MEAN_OF_DATE_ECLIPTIC", "TRUE_OF_DATE_EQUATOR", "TRUE_OF_DATE_ECLIPTIC", "MEAN_OF_EPOCH_EQUATOR", "MEAN_OF_EPOCH_ECLIPTIC", "TRUE_OF_EPOCH_EQUATOR", "TRUE_OF_EPOCH_ECLIPTIC", "BODY_FIXED", "BODY_INERTIAL", "OBJECT_REFERENCED", "LOCAL_ALIGNED_CONSTRAINED", "BODY_EQUATOR", "SOLAR_ECLIPTIC_MAGNETOSPHERIC", "SOLAR_MAGNETOSPHERIC", "TOPOCENTRIC", "BODY_SPIN_SUN", "EPHEMERIS_KERNEL_DEFINED", "MEAN_OF_DATE_EQUATOR_FK5", "TRUE_OF_DATE_EQUATOR_FK5", "TRUE_OF_DATE_EQUATOR_IERS1996", "TRUE_OF_DATE_EQUATOR_IERS2003", "TOPOCENTRIC_EAST_NORTH_UP", "TOPOCENTRIC_NORTH_EAST_DOWN", "TOPOCENTRIC_SOUTH_EAST_ZENITH", "ORBITAL_VELOCITY_NORMAL_CONORMAL", "ORBITAL_RADIAL_TRANSVERSE_NORMAL", "ORBITAL_LOCAL_VERTICAL_LOCAL_HORIZONTAL", "GALACTIC"]
+    },
+    "rfmOriginKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "CELESTIAL_BODY", "BARYCENTRE", "LIBRATION_POINT", "SPACE_OBJECT", "GROUND_SITE", "GALACTIC_CENTER"]
+    },
+    "rfmLibrationPoint" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "L1", "L2", "L3", "L4", "L5"]
+    },
+    "rfmVectorSpecification" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "RADIAL", "ANTI_RADIAL", "VELOCITY", "ANTI_VELOCITY", "ORBIT_NORMAL", "ANTI_ORBIT_NORMAL"]
+    },
+    "RFMUnion" : {
+      "type" : "string",
+      "enum": ["NONE", "CelestialFrameWrapper", "SpacecraftFrameWrapper", "OrbitFrameWrapper", "CustomFrameWrapper", "RFMCoordinateSystemWrapper"]
+    },
+    "shcNormalization" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "FULLY_NORMALIZED", "UNNORMALIZED"]
+    },
+    "shcTideSystem" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "TIDE_FREE", "ZERO_TIDE", "MEAN_TIDE"]
+    },
+    "pvsAssist" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "OFF", "DAMP_RATES", "HOLD_ATTITUDE", "HOLD_VELOCITY", "POINT_PROGRADE", "POINT_RETROGRADE", "POINT_TO_CENTER", "POINT_FROM_CENTER", "POINT_TO_TARGET", "TRANSFER_TO_TARGET"]
+    },
+    "pvsPlacement" : {
+      "type" : "string",
+      "enum": ["AS_GIVEN", "TRIMMED_FLIGHT", "ON_WHEELS", "CIRCULAR_ORBIT"]
+    },
+    "pvsTransferPhase" : {
+      "type" : "string",
+      "enum": ["NONE", "CLIMB_CLEAR", "ACCELERATE", "BRAKE", "ARRIVED"]
+    },
+    "pvsGroundKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "HARD", "DEFORMABLE", "WATER"]
+    },
+    "pvsPhase" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "ON_GROUND", "IN_AIR", "IN_SPACE", "WRECKED"]
+    },
+    "pvsAltitudeDatum" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "MEAN_SEA_LEVEL", "ELLIPSOID", "SPHERE"]
+    },
+    "pvsAirBasis" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "GIVEN", "STANDARD_ATMOSPHERE", "VACUUM"]
+    },
+    "pvsWarning" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "STALL", "OVERSPEED", "OVERLOAD", "GROUND_PROXIMITY", "GEAR_NOT_DOWN", "ENERGY_LOW", "ENERGY_OUT", "ENGINE_OUT", "WHEEL_SLIP", "STUCK", "TIP_RISK", "TIPPED_OVER", "HARD_LANDING", "CRASHED", "OFF_GROUND_PATCH", "OUTSIDE_MODEL_RANGE", "IN_UNMODELED_AIR", "IMPACT_COURSE", "NO_CLOSED_ORBIT", "NEAR_LIGHT_SPEED"]
+    },
+    "pvsPartKind" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "ELEVATOR", "AILERON", "RUDDER", "ELEVON", "FLAP", "SLAT", "SPOILER", "SPEED_BRAKE", "LANDING_GEAR", "NOZZLE", "ROCKER", "BOGIE"]
+    },
+    "pvsSide" : {
+      "type" : "string",
+      "enum": ["CENTER", "LEFT", "RIGHT"]
+    },
+    "RFMOrigin" : {
+      "type" : "object",
+      "description" : "The point a coordinate system is centred on. Body and barycentre\nidentifiers are integer ephemeris body codes; text NAME is descriptive\nonly and is never the machine key.",
+      "properties" : {
+        "KIND" : {
+                "$ref" : "#/definitions/rfmOriginKind"
+              },
+        "CELESTIAL_BODY_ID" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "Ephemeris body code when KIND is CELESTIAL_BODY."
+              },
+        "BARYCENTRE_ID" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "Ephemeris body code of the barycentre when KIND is BARYCENTRE."
+              },
+        "LIBRATION_POINT" : {
+                "$ref" : "#/definitions/rfmLibrationPoint",
+                "description" : "Which libration point, when KIND is LIBRATION_POINT."
+              },
+        "LIBRATION_PRIMARY_ID" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "Ephemeris body code of the libration system primary."
+              },
+        "LIBRATION_SECONDARY_ID" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "Ephemeris body code of the libration system secondary."
+              },
+        "OBJECT_ID" : {
+                "type" : "string",
+                "description" : "Identifier of the space object when KIND is SPACE_OBJECT."
+              },
+        "SITE_ID" : {
+                "type" : "string",
+                "description" : "Identifier of the surface site when KIND is GROUND_SITE."
+              },
+        "SITE_BODY_ID" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "Ephemeris body code of the body the site sits on."
+              },
+        "SITE_LATITUDE" : {
+                "type" : "number",
+                "description" : "Geodetic latitude of the site, degrees, positive north."
+              },
+        "SITE_LONGITUDE" : {
+                "type" : "number",
+                "description" : "Geodetic longitude of the site, degrees, positive east."
+              },
+        "SITE_ALTITUDE" : {
+                "type" : "number",
+                "description" : "Height of the site above the reference ellipsoid, metres."
+              },
+        "NAME" : {
+                "type" : "string",
+                "description" : "Human-readable label. Descriptive only."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "RFMObjectReferencedAxes" : {
+      "type" : "object",
+      "description" : "Axes built from the relative geometry of two objects. Exactly two of the\nthree axis assignments are independent; the third completes the triad.",
+      "properties" : {
+        "PRIMARY_OBJECT_ID" : {
+                "type" : "string"
+              },
+        "SECONDARY_OBJECT_ID" : {
+                "type" : "string"
+              },
+        "X_AXIS" : {
+                "$ref" : "#/definitions/rfmVectorSpecification"
+              },
+        "Y_AXIS" : {
+                "$ref" : "#/definitions/rfmVectorSpecification"
+              },
+        "Z_AXIS" : {
+                "$ref" : "#/definitions/rfmVectorSpecification"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "RFMLocalAlignedConstrainedAxes" : {
+      "type" : "object",
+      "description" : "Axes built by aligning one vector with a reference direction and using a\nsecond vector as a constraint. Vectors are 3-element, expressed in the\ncoordinate system named by REFERENCE_COORDINATE_SYSTEM_NAME.",
+      "properties" : {
+        "REFERENCE_OBJECT_ID" : {
+                "type" : "string"
+              },
+        "REFERENCE_COORDINATE_SYSTEM_NAME" : {
+                "type" : "string"
+              },
+        "ALIGNMENT_VECTOR" : {
+                "type" : "array", "items" : {"type" : "number"}
+              },
+        "ALIGNMENT_REFERENCE_VECTOR" : {
+                "type" : "array", "items" : {"type" : "number"}
+              },
+        "CONSTRAINT_VECTOR" : {
+                "type" : "array", "items" : {"type" : "number"}
+              },
+        "CONSTRAINT_REFERENCE_VECTOR" : {
+                "type" : "array", "items" : {"type" : "number"}
+              }
+      },
+      "additionalProperties" : false
+    },
+    "RFMCoordinateSystem" : {
+      "type" : "object",
+      "description" : "A fully specified coordinate system: an axis set, an origin, and the epoch\nand time system the axis set is evaluated at. This is the unit a frames\nconsumer needs; the pre-existing RFMUnion members name an axis convention\nalone and cannot express an origin.",
+      "properties" : {
+        "NAME" : {
+                "type" : "string",
+                "description" : "Stable name for this coordinate system within the producing data set."
+              },
+        "AXIS_TYPE" : {
+                "$ref" : "#/definitions/rfmAxisType",
+                "description" : "Orientation rule."
+              },
+        "ORIGIN" : {
+                "$ref" : "#/definitions/RFMOrigin",
+                "description" : "Centre of the system."
+              },
+        "AXIS_REFERENCE_BODY_ID" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "Ephemeris body code whose equator/rotation defines the axes, for the\nbody-referenced axis types. Independent of ORIGIN."
+              },
+        "EPOCH" : {
+                "type" : "string",
+                "description" : "Reference epoch the axis set is evaluated at, ISO 8601. Required for the\nof-date and of-epoch axis types; ignored by the inertial ones."
+              },
+        "EPOCH_TIME_SYSTEM" : {
+                "type" : "string",
+                "description" : "Time system the EPOCH is expressed in, named by the $TIM timingStandard\nmember name (for example \"UTC\", \"TAI\", \"TT\", \"TDB\", \"A1\")."
+              },
+        "OBJECT_REFERENCED_AXES" : {
+                "$ref" : "#/definitions/RFMObjectReferencedAxes",
+                "description" : "Extra parameters for OBJECT_REFERENCED axes."
+              },
+        "LOCAL_ALIGNED_CONSTRAINED_AXES" : {
+                "$ref" : "#/definitions/RFMLocalAlignedConstrainedAxes",
+                "description" : "Extra parameters for LOCAL_ALIGNED_CONSTRAINED axes."
+              },
+        "KERNEL_FRAME_NAME" : {
+                "type" : "string",
+                "description" : "Kernel-declared frame name for EPHEMERIS_KERNEL_DEFINED axes."
+              },
+        "KERNEL_FRAME_ID" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "Kernel-declared numeric frame id for EPHEMERIS_KERNEL_DEFINED axes."
+              },
+        "EOP_DATA_SET_CID" : {
+                "type" : "string",
+                "description" : "Content identifier of the Earth-orientation data set used to realise\nthis system, when the axis chain requires one. Recorded so that two\nconsumers can prove they used the same table rather than assume it."
+              },
+        "GALCEN_RA_DEG" : {
+                "type" : "number",
+                "description" : "ICRS right ascension of the Galactic center, degrees. NaN means absent.\nSgr A*: 17h45m40.0409s (Reid & Brunthaler 2004, ApJ 616, 872)."
+              },
+        "GALCEN_DEC_DEG" : {
+                "type" : "number",
+                "description" : "ICRS declination of the Galactic center, degrees. NaN means absent.\nSgr A*: -29d00m28.118s (Reid & Brunthaler 2004, ApJ 616, 872)."
+              },
+        "GALCEN_DISTANCE_PC" : {
+                "type" : "number",
+                "description" : "Sun-to-Galactic-center distance R0, parsecs. NaN means absent.\nExample: 8178 pc (GRAVITY Collaboration 2019, A&A 625, L10)."
+              },
+        "Z_SUN_PC" : {
+                "type" : "number",
+                "description" : "Solar height above the Galactic midplane, parsecs, positive north.\nNaN means absent; example: 20.8 pc (Bennett & Bovy 2019, MNRAS 482, 1417)."
+              },
+        "ROLL_DEG" : {
+                "type" : "number",
+                "description" : "Roll angle in degrees in the Astropy Galactocentric convention.\nNaN means absent, not zero. With GALACTIC axes, the five explicit scalar\nparameters define a derived Galactocentric orientation: X points from\nthe Sun toward the center's projection in the midplane, Y follows\nGalactic rotation, and Z completes a right-handed triad toward Galactic\nnorth. This parameterized orientation is independent of ORIGIN; with\nGALACTIC_CENTER the Sun lies at X=-sqrt(R0^2-Z_SUN_PC^2), Y=0, Z=Z_SUN_PC.\nAll five scalars must be finite for a spatial Galactocentric transform,\nwith R0 > 0 and abs(Z_SUN_PC) <= R0; none has an assumed default."
+              },
+        "V_SUN_KMS" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Total solar velocity [v_X,v_Y,v_Z] in km/s in the resulting Galactocentric\naxes, including circular motion (not just peculiar U,V,W). Exactly three\ncomponents when present; omit the vector when unknown, or use NaN for\nan unknown component. A velocity transform requires all three finite.\nSchonrich, Binney & Dehnen (2010), MNRAS 403, 1829, constrain peculiar\nmotion; Reid & Brunthaler (2020), ApJ 892, 39, constrain Sgr A* motion.\nPublishers must state their adopted total velocity; no default is implied."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "CelestialFrameWrapper" : {
+      "type" : "object",
+      "properties" : {
+        "frame" : {
+                "$ref" : "#/definitions/CelestialFrame"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "SpacecraftFrameWrapper" : {
+      "type" : "object",
+      "properties" : {
+        "frame" : {
+                "$ref" : "#/definitions/SpacecraftFrame"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "OrbitFrameWrapper" : {
+      "type" : "object",
+      "properties" : {
+        "frame" : {
+                "$ref" : "#/definitions/OrbitFrame"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "CustomFrameWrapper" : {
+      "type" : "object",
+      "properties" : {
+        "frame" : {
+                "$ref" : "#/definitions/CustomFrame"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "RFMCoordinateSystemWrapper" : {
+      "type" : "object",
+      "properties" : {
+        "COORDINATE_SYSTEM" : {
+                "$ref" : "#/definitions/RFMCoordinateSystem"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "RFM" : {
+      "type" : "object",
+      "description" : "Reference Frame Message",
+      "properties" : {
+        "REFERENCE_FRAME_type" : {
+                "$ref" : "#/definitions/RFMUnion"
+              },
+        "REFERENCE_FRAME" : {
+                "anyOf": [{ "$ref" : "#/definitions/CelestialFrameWrapper" },{ "$ref" : "#/definitions/SpacecraftFrameWrapper" },{ "$ref" : "#/definitions/OrbitFrameWrapper" },{ "$ref" : "#/definitions/CustomFrameWrapper" },{ "$ref" : "#/definitions/RFMCoordinateSystemWrapper" }]
+              },
+        "INDEX" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647
+              },
+        "NAME" : {
+                "type" : "string"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "SHCVariableTerm" : {
+      "type" : "object",
+      "description" : "One time-variable coefficient term: a rate or a periodic variation applied\nto the static coefficient at DEGREE/ORDER.",
+      "properties" : {
+        "DEGREE" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535
+              },
+        "ORDER" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535
+              },
+        "TERM_TYPE" : {
+                "type" : "string",
+                "description" : "Kind of variation: \"TREND\", \"ASIN\", \"ACOS\"."
+              },
+        "C_VALUE" : {
+                "type" : "number",
+                "description" : "Coefficient of the variation for the cosine (C) and sine (S) terms."
+              },
+        "S_VALUE" : {
+                "type" : "number"
+              },
+        "PERIOD_YEARS" : {
+                "type" : "number",
+                "description" : "Period of a periodic term, years. Unused for a trend."
+              },
+        "REFERENCE_EPOCH" : {
+                "type" : "string",
+                "description" : "Epoch the term is referenced to, ISO 8601."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "SHC" : {
+      "type" : "object",
+      "description" : "Spherical-Harmonic Coefficient Set — an actual gravity field, as opposed to\nthe NAME of one.\n\nThis is deliberately NOT $GRV. $GRV is a model SELECTOR: it names a model,\nbounds its degree/order, toggles third-body and tidal effects, and carries\nscalar J2..J6. It cannot carry a coefficient set, and a named model without\nits coefficients is not interchange — it is a citation.\n\nCoefficients are carried as four parallel arrays of equal length, indexed\ntogether: entry i is the coefficient at DEGREES[i], ORDERS[i] with cosine\nterm C[i] and sine term S[i]. Parallel arrays rather than a table per\ncoefficient because a 200x200 field is ~40,000 coefficients and a\ntable-per-coefficient encoding is pathological in both size and decode cost.",
+      "properties" : {
+        "MODEL_NAME" : {
+                "type" : "string",
+                "description" : "Identifier of the coefficient set, e.g. \"EGM2008\", \"GGGRX1200\"."
+              },
+        "CENTRAL_BODY_NAIF_ID" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "Body the field describes, as a NAIF integer ID (399 = Earth, 301 = Moon,\n499 = Mars). NAIF ID is normative; BODY_NAME is advisory. Note that a\nbarycenter (e.g. 4) is NOT the body (e.g. 499)."
+              },
+        "BODY_NAME" : {
+                "type" : "string",
+                "description" : "Advisory body name."
+              },
+        "GM" : {
+                "type" : "number",
+                "description" : "Gravitational parameter of the body, m^3/s^2. Part of the set: a field's\ncoefficients are only meaningful with the GM they were solved against."
+              },
+        "REFERENCE_RADIUS" : {
+                "type" : "number",
+                "description" : "Reference radius of the expansion, metres. Also part of the set."
+              },
+        "MAX_DEGREE" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535,
+                "description" : "Maximum degree and order present in the arrays."
+              },
+        "MAX_ORDER" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535
+              },
+        "NORMALIZATION" : {
+                "$ref" : "#/definitions/shcNormalization",
+                "description" : "Normalization convention. A set published without this is unusable;\nconsumers MUST reject UNSPECIFIED rather than assuming a convention."
+              },
+        "PERMANENT_TIDE_SYSTEM" : {
+                "$ref" : "#/definitions/shcTideSystem",
+                "description" : "Permanent-tide system. Consumers MUST reject UNSPECIFIED for any\napplication sensitive at the 1e-9 level in C20."
+              },
+        "REFERENCE_EPOCH" : {
+                "type" : "string",
+                "description" : "Epoch the static coefficients are referenced to, ISO 8601. Required when\nVARIABLE_TERMS is present."
+              },
+        "DEGREES" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" : 65535},
+                "description" : "Parallel coefficient arrays. DEGREES, ORDERS, C and S MUST have identical\nlengths; a record where they do not is invalid."
+              },
+        "ORDERS" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" : 65535}
+              },
+        "C" : {
+                "type" : "array", "items" : {"type" : "number"}
+              },
+        "S" : {
+                "type" : "array", "items" : {"type" : "number"}
+              },
+        "C_SIGMA" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "Optional 1-sigma uncertainties, parallel to C and S when present."
+              },
+        "S_SIGMA" : {
+                "type" : "array", "items" : {"type" : "number"}
+              },
+        "VARIABLE_TERMS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/SHCVariableTerm"},
+                "description" : "Optional time-variable terms applied on top of the static field."
+              },
+        "SOURCE" : {
+                "type" : "string",
+                "description" : "Tide-free/zero-tide conversion already applied, publication reference, or\nany other provenance needed to reproduce the set."
+              },
+        "CITATION" : {
+                "type" : "string",
+                "description" : "Citation for the field, e.g. the paper or data-centre DOI."
+              }
+      },
+      "required" : ["MODEL_NAME"],
+      "additionalProperties" : false
+    },
+    "PVSVector" : {
+      "type" : "object",
+      "description" : "Piloted Vehicle Step (PVS)\nDescription\nOne call to a module that simulates a vehicle somebody steers: an aircraft,\na rover or a spacecraft. The caller sends an INPUT 60 to 120 times a second\n(the controls, the surroundings and a time step) and gets an OUTPUT back\n(the state, the instruments, the wheels and the moving parts). The same\nrecord serves all three kinds; a vehicle leaves out what it does not have.\n$PVD describes the vehicles a module offers.\n\nExactly one of INPUT and OUTPUT is set.\n\nUnits are SI and in the field name: m, m/s, m/s**2, rad, rad/s, N, kg, s.\nEvery angle is in radians. Fractions and pilot inputs have no unit.\n\nNot stated is not zero. A number that may be unknown defaults to NaN, and an\nabsent struct or table was not stated; 0 is a statement. An empty list or\nstring means the same as an absent one.\n\nAxes. All are right-handed.\n- Body axes: +X forward, +Y to the right, +Z down, fixed to the vehicle.\nTheir origin is a point fixed to the structure that the module chooses,\nand never moves as fuel burns. PVD.MODEL_ORIGIN_M places the 3D model on it.\n- Fixed axes: they turn with the center. Origin at its center of mass, +Z\nalong its north pole, +X through its prime meridian. For the Earth they are\nthe WGS 84 axes; for another body, its IAU axes, as the caller states them\nin PVSBody.FIXED_TO_INERTIAL.\n- Inertial axes: ICRF directions, origin at the center's center of mass.\nThe center is the body whose NAIF ID is given beside the state.\n\nQuaternions. A_TO_B takes a vector's components in A to its components in B:\nv_B = q v_A q*, with W the scalar part.\n\nTime. SIM_TIME_S counts SI seconds from the start of the session, at the pace\nof the simulation, not of the clock on the wall. The epoch is TAI seconds\nafter 2000-01-01T12:00:00 TAI (Julian date 2451545.0 TAI).\n\nKept between calls. A module holds one state for each SESSION_ID. A table or\nstruct in PVSInput that is absent leaves the last one sent in force, so the\nground, the air and even the controls are sent only when they change. A\nmodule that is sent something it cannot honor refuses the call by name in\nits invoke response and leaves the state as it was.\n\n$GNC is the boundary of autonomous flight software and $ACU its actuators;\nneither carries a pilot's controls, wheels, instruments or ground. $OEM,\n$AEM and $ACM hold histories; a flight worth keeping is written to them.\nThree components along the axes the field names.",
+      "properties" : {
+        "X" : {
+                "type" : "number"
+              },
+        "Y" : {
+                "type" : "number"
+              },
+        "Z" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "PVSQuaternion" : {
+      "type" : "object",
+      "description" : "A unit quaternion; W is the scalar part.",
+      "properties" : {
+        "X" : {
+                "type" : "number"
+              },
+        "Y" : {
+                "type" : "number"
+              },
+        "Z" : {
+                "type" : "number"
+              },
+        "W" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "PVSStartState" : {
+      "type" : "object",
+      "description" : "Starts a session, or starts it over.",
+      "properties" : {
+        "VEHICLE_ID" : {
+                "type" : "string",
+                "description" : "PVD.VEHICLE_ID of the vehicle to simulate."
+              },
+        "EPOCH_TAI_S" : {
+                "type" : "number",
+                "description" : "Epoch at SIM_TIME_S 0, TAI seconds after 2000-01-01T12:00:00 TAI."
+              },
+        "CENTER_NAIF_ID" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "NAIF ID of the center the state below is relative to; 0 is not stated."
+              },
+        "PLACEMENT" : {
+                "$ref" : "#/definitions/pvsPlacement"
+              },
+        "POSITION_FIXED_M" : {
+                "$ref" : "#/definitions/PVSVector",
+                "description" : "Body origin in fixed axes, m."
+              },
+        "VELOCITY_FIXED_M_S" : {
+                "$ref" : "#/definitions/PVSVector",
+                "description" : "Velocity relative to the turning center, in fixed axes, m/s. Zero is at\nrest on the ground."
+              },
+        "BODY_TO_FIXED" : {
+                "$ref" : "#/definitions/PVSQuaternion"
+              },
+        "BODY_RATES_FIXED_RAD_S" : {
+                "$ref" : "#/definitions/PVSVector",
+                "description" : "Turn rate of the body relative to the fixed axes, along body axes, rad/s.\nAbsent is no turning."
+              },
+        "ORBIT_HEIGHT_M" : {
+                "type" : "number",
+                "description" : "For CIRCULAR_ORBIT: height above the center's equatorial radius, m; NaN lets\nthe module pick a safe one."
+              },
+        "ORBIT_NORMAL_INERTIAL" : {
+                "$ref" : "#/definitions/PVSVector",
+                "description" : "Direction of the orbit's angular momentum and of the side to start on, along\ninertial axes, of any length. Absent: the module picks."
+              },
+        "ORBIT_SIDE_INERTIAL" : {
+                "$ref" : "#/definitions/PVSVector"
+              },
+        "FUEL_FRACTION" : {
+                "type" : "number",
+                "description" : "Fuel or battery on board, 0 to 1 of a full load; NaN is a full load."
+              },
+        "CHECKPOINT" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
+                "description" : "PVSOutput.CHECKPOINT of the same module version and vehicle. When it is\ngiven the session goes on from there and only VEHICLE_ID is read beside it."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "PVSControls" : {
+      "type" : "object",
+      "description" : "The pilot's controls, held over the whole call. The table is sent as a whole:\na control left out is at its default. A vehicle ignores what it does not have.",
+      "properties" : {
+        "PITCH" : {
+                "type" : "number",
+                "description" : "-1 to 1; positive raises the nose."
+              },
+        "ROLL" : {
+                "type" : "number",
+                "description" : "-1 to 1; positive lowers the right side."
+              },
+        "YAW" : {
+                "type" : "number",
+                "description" : "-1 to 1; positive turns the nose right."
+              },
+        "PITCH_TRIM" : {
+                "type" : "number",
+                "description" : "-1 to 1; a steady offset added to PITCH."
+              },
+        "THROTTLE" : {
+                "type" : "number",
+                "description" : "0 idle to 1 full, all engines."
+              },
+        "ENGINE_THROTTLES" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "0 to 1 for each engine, in the order of PVSOutput.ENGINES. Empty: every\nengine follows THROTTLE. Otherwise one value for every engine, and\nTHROTTLE is not read."
+              },
+        "BOOST" : {
+                "type" : "boolean",
+                "description" : "More than full dry thrust: afterburner, or a spacecraft's boost."
+              },
+        "STEERING" : {
+                "type" : "number",
+                "description" : "-1 to 1, steered wheels; positive turns right. An aircraft's nose wheel\nfollows YAW as well."
+              },
+        "DRIVE" : {
+                "type" : "number",
+                "description" : "-1 to 1, driven wheels; positive drives forward, negative backward."
+              },
+        "BRAKE_LEFT" : {
+                "type" : "number",
+                "description" : "0 to 1, wheel brakes of the left and the right side."
+              },
+        "BRAKE_RIGHT" : {
+                "type" : "number"
+              },
+        "PARKING_BRAKE" : {
+                "type" : "boolean"
+              },
+        "FLAPS" : {
+                "type" : "number",
+                "description" : "0 up to 1 fully down."
+              },
+        "GEAR_DOWN" : {
+                "type" : "boolean",
+                "description" : "True puts the landing gear down, false brings it up."
+              },
+        "SPEED_BRAKE" : {
+                "type" : "number",
+                "description" : "0 closed to 1 fully open."
+              },
+        "TRANSLATION" : {
+                "$ref" : "#/definitions/PVSVector",
+                "description" : "Translation thrusters, each axis -1 to 1 of full thrust along body axes:\n+X pushes forward, +Y right, +Z down."
+              },
+        "ASSIST" : {
+                "$ref" : "#/definitions/pvsAssist"
+              },
+        "TARGET_NAIF_ID" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "NAIF ID of the body that POINT_TO_TARGET and TRANSFER_TO_TARGET go by, one\nof BODIES; 0 is none."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "PVSBody" : {
+      "type" : "object",
+      "description" : "A body that attracts the vehicle, at the start of the call it is sent on. From\nthere it moves on by VELOCITY_INERTIAL_M_S and turns on by SPIN_RATE_RAD_S,\nthrough later calls too, until it is sent again. GM, spin, radii, atmosphere\nand gravity field are sent once: left out later, those last stated for the same\nNAIF_ID hold for the session.",
+      "properties" : {
+        "NAIF_ID" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647
+              },
+        "GM_M3_S2" : {
+                "type" : "number",
+                "description" : "Gravitational parameter, m**3/s**2."
+              },
+        "POSITION_INERTIAL_M" : {
+                "$ref" : "#/definitions/PVSVector",
+                "description" : "Relative to the center (PVSInput.CENTER_NAIF_ID), along inertial axes, m\nand m/s. Absent for the center itself."
+              },
+        "VELOCITY_INERTIAL_M_S" : {
+                "$ref" : "#/definitions/PVSVector"
+              },
+        "END_POSITION_INERTIAL_M" : {
+                "$ref" : "#/definitions/PVSVector",
+                "description" : "The same at the end of the call, relative to where the center is then, for a\ncall that covers minutes. Both or neither. The body then follows the cubic\nthrough the two states, and goes on from the second one."
+              },
+        "END_VELOCITY_INERTIAL_M_S" : {
+                "$ref" : "#/definitions/PVSVector"
+              },
+        "FIXED_TO_INERTIAL" : {
+                "$ref" : "#/definitions/PVSQuaternion",
+                "description" : "The body's own fixed axes. Required for the center."
+              },
+        "SPIN_RATE_RAD_S" : {
+                "type" : "number",
+                "description" : "Turn rate about its north pole, rad/s; positive is eastward."
+              },
+        "EQUATORIAL_RADIUS_M" : {
+                "type" : "number",
+                "description" : "Reference ellipsoid, m; equal for a sphere."
+              },
+        "POLAR_RADIUS_M" : {
+                "type" : "number"
+              },
+        "ATMOSPHERE_TOP_M" : {
+                "type" : "number",
+                "description" : "Height of the top of its atmosphere above the equatorial radius, m; 0 is no\natmosphere."
+              },
+        "GRAVITY_FIELD" : {
+                "$ref" : "#/definitions/SHC",
+                "description" : "Gravity field in the body's fixed axes, as a $SHC with its own GM, which then\ncounts instead of GM_M3_S2. Absent: a point mass."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "PVSAir" : {
+      "type" : "object",
+      "description" : "The air around the vehicle. What is NaN or absent the module takes from its\nown standard atmosphere and says so in PVSOutput.AIR_BASIS.",
+      "properties" : {
+        "DENSITY_KG_M3" : {
+                "type" : "number",
+                "description" : "kg/m**3; 0 is vacuum."
+              },
+        "PRESSURE_PA" : {
+                "type" : "number",
+                "description" : "Static pressure, Pa."
+              },
+        "TEMPERATURE_K" : {
+                "type" : "number",
+                "description" : "Static temperature, K."
+              },
+        "SPEED_OF_SOUND_M_S" : {
+                "type" : "number"
+              },
+        "WIND_ENU_M_S" : {
+                "$ref" : "#/definitions/PVSVector",
+                "description" : "Velocity of the air relative to the ground, m/s: +X toward the east, +Y\ntoward the north, +Z up, at the vehicle. A wind from the west has a\npositive X."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "PVSSoil" : {
+      "type" : "object",
+      "description" : "How the ground holds a wheel. NaN: the vehicle's or the module's own value.",
+      "properties" : {
+        "FRICTION" : {
+                "type" : "number",
+                "description" : "Coulomb friction with a rubber tire or a metal wheel on it, dimensionless."
+              },
+        "ROLLING_RESISTANCE" : {
+                "type" : "number",
+                "description" : "Rolling resistance over wheel load, dimensionless."
+              },
+        "BEKKER_K_C" : {
+                "type" : "number",
+                "description" : "Bekker pressure and sinkage: p = (K_C / b + K_PHI) z**N, with b the smaller\nside of the contact patch and z the sinkage. K_C in N/m**(N+1), K_PHI in\nN/m**(N+2), N dimensionless."
+              },
+        "BEKKER_K_PHI" : {
+                "type" : "number"
+              },
+        "BEKKER_N" : {
+                "type" : "number"
+              },
+        "COHESION_PA" : {
+                "type" : "number",
+                "description" : "Mohr-Coulomb shear strength: cohesion, Pa, and friction angle, rad."
+              },
+        "FRICTION_ANGLE_RAD" : {
+                "type" : "number"
+              },
+        "SHEAR_DISPLACEMENT_M" : {
+                "type" : "number",
+                "description" : "Janosi shear displacement, m."
+              },
+        "ELASTIC_STIFFNESS_PA_M" : {
+                "type" : "number",
+                "description" : "Elastic stiffness of the soil as it is unloaded, Pa/m."
+              },
+        "DAMPING_PA_S_M" : {
+                "type" : "number",
+                "description" : "Damping per area, Pa s/m."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "PVSGround" : {
+      "type" : "object",
+      "description" : "Heights of the ground on a regular grid around the vehicle.\n\nSample (column i, row j) is HEIGHTS_M[j * COLUMNS + i], and lies at\nX = i * SPACING_X_M, Y = j * SPACING_Y_M, Z = its height in patch axes. The\nground between samples is two flat triangles for each cell, split from (i, j)\nto (i + 1, j + 1). For a patch laid level, +X is east, +Y north and +Z up.\nA new patch replaces the last one as a whole.",
+      "properties" : {
+        "PATCH_ID" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "The caller's number for this patch, above 0. PVSOutput repeats the one in\nuse."
+              },
+        "BODY_NAIF_ID" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "The body whose fixed axes the patch is laid in; 0 is the center."
+              },
+        "ORIGIN_FIXED_M" : {
+                "$ref" : "#/definitions/PVSVector",
+                "description" : "Patch axes' origin, sample (0, 0) at height 0, in fixed axes, m."
+              },
+        "PATCH_TO_FIXED" : {
+                "$ref" : "#/definitions/PVSQuaternion"
+              },
+        "SPACING_X_M" : {
+                "type" : "number"
+              },
+        "SPACING_Y_M" : {
+                "type" : "number"
+              },
+        "COLUMNS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "ROWS" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295
+              },
+        "HEIGHTS_M" : {
+                "type" : "array", "items" : {"type" : "number"},
+                "description" : "COLUMNS * ROWS heights along patch +Z, m. NaN: not known there, and a\ncell with such a corner is no ground."
+              },
+        "KIND" : {
+                "$ref" : "#/definitions/pvsGroundKind"
+              },
+        "SOIL" : {
+                "$ref" : "#/definitions/PVSSoil"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "PVSInput" : {
+      "type" : "object",
+      "description" : "What the caller sends.",
+      "properties" : {
+        "START" : {
+                "$ref" : "#/definitions/PVSStartState",
+                "description" : "Present on the first call of a session and to start over. The state is set\nfirst and then stepped; with STEP_COUNT 0 it is only set."
+              },
+        "SIM_TIME_S" : {
+                "type" : "number",
+                "description" : "SIM_TIME_S of the last OUTPUT, 0 after START. A module refuses another\nvalue, so a call that is lost or repeated is noticed."
+              },
+        "STEP_S" : {
+                "type" : "number",
+                "description" : "Length of one step, s, above 0."
+              },
+        "STEP_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Steps in this call, all with these controls. Only the state after the last\none comes back."
+              },
+        "CONTROLS" : {
+                "$ref" : "#/definitions/PVSControls"
+              },
+        "CENTER_NAIF_ID" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "NAIF ID of the center that BODIES is relative to; 0 keeps the last one. It\nmay differ from the center of the last OUTPUT."
+              },
+        "BODIES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/PVSBody"},
+                "description" : "Every body whose gravity counts, the center among them. A new list replaces\nthe last one as a whole. Send it again before the straight-line motion of\nPVSBody is too far off; near one body only, once a session will do."
+              },
+        "GRAVITY_FIXED_M_S2" : {
+                "$ref" : "#/definitions/PVSVector",
+                "description" : "Gravity at the vehicle in fixed axes, m/s**2, without the centrifugal part,\nfrom a caller with a finer gravity field. It takes the place of the\nattraction of BODIES until a call sends BODIES without it. The center must\nstill have been sent, for its axes and its turning."
+              },
+        "AIR" : {
+                "$ref" : "#/definitions/PVSAir"
+              },
+        "GROUND" : {
+                "$ref" : "#/definitions/PVSGround"
+              },
+        "WANT_CHECKPOINT" : {
+                "type" : "boolean",
+                "description" : "Asks for PVSOutput.CHECKPOINT."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "PVSInstruments" : {
+      "type" : "object",
+      "description" : "What the pilot's instruments show, computed by the module.",
+      "properties" : {
+        "INDICATED_AIRSPEED_M_S" : {
+                "type" : "number"
+              },
+        "TRUE_AIRSPEED_M_S" : {
+                "type" : "number"
+              },
+        "MACH" : {
+                "type" : "number"
+              },
+        "GROUND_SPEED_M_S" : {
+                "type" : "number",
+                "description" : "Speed over the ground, level with it, m/s, never negative."
+              },
+        "FORWARD_SPEED_M_S" : {
+                "type" : "number",
+                "description" : "Speed along body +X relative to the ground, m/s; negative is backward."
+              },
+        "VERTICAL_SPEED_M_S" : {
+                "type" : "number",
+                "description" : "Positive climbs, m/s."
+              },
+        "ALTITUDE_M" : {
+                "type" : "number",
+                "description" : "Height of the body origin above ALTITUDE_DATUM, m; for the Earth, above\nsea level."
+              },
+        "ALTITUDE_DATUM" : {
+                "$ref" : "#/definitions/pvsAltitudeDatum"
+              },
+        "HEIGHT_ABOVE_GROUND_M" : {
+                "type" : "number",
+                "description" : "Height of the vehicle's lowest point above the ground patch, m."
+              },
+        "ANGLE_OF_ATTACK_RAD" : {
+                "type" : "number",
+                "description" : "Positive when the air comes from below the nose, rad."
+              },
+        "SIDESLIP_RAD" : {
+                "type" : "number",
+                "description" : "Positive when the air comes from the right of the nose, rad."
+              },
+        "LOAD_FACTOR_G" : {
+                "type" : "number",
+                "description" : "Along body -Z, in units of 9.80665 m/s**2, without gravity: 1 in level\nflight on the Earth, 0 in free fall."
+              },
+        "HEADING_RAD" : {
+                "type" : "number",
+                "description" : "Direction of the nose, clockwise from true north, 0 to 2 pi, rad."
+              },
+        "PITCH_RAD" : {
+                "type" : "number",
+                "description" : "Nose above the horizon, -pi/2 to pi/2, rad."
+              },
+        "ROLL_RAD" : {
+                "type" : "number",
+                "description" : "Right side down is positive, -pi to pi, rad."
+              },
+        "TRACK_RAD" : {
+                "type" : "number",
+                "description" : "Direction of motion over the ground, clockwise from true north, 0 to 2 pi,\nrad; NaN at rest."
+              },
+        "MASS_KG" : {
+                "type" : "number",
+                "description" : "Vehicle with everything on board, kg."
+              },
+        "FUEL_KG" : {
+                "type" : "number",
+                "description" : "Fuel and oxidizer on board, kg; NaN for a vehicle without them."
+              },
+        "FUEL_FRACTION" : {
+                "type" : "number",
+                "description" : "Fuel or battery left, 0 to 1 of a full load."
+              },
+        "DELTA_V_LEFT_M_S" : {
+                "type" : "number",
+                "description" : "Speed change the fuel left can still give in vacuum, m/s; infinite for a\nvehicle with PVD.FUEL_UNLIMITED."
+              },
+        "PERIAPSIS_ALTITUDE_M" : {
+                "type" : "number",
+                "description" : "Lowest and highest point of the present orbit above the center's\nequatorial radius, m. The highest is infinite on an escape path."
+              },
+        "APOAPSIS_ALTITUDE_M" : {
+                "type" : "number"
+              },
+        "TIME_TO_PERIAPSIS_S" : {
+                "type" : "number",
+                "description" : "Time until the vehicle is next there, s."
+              },
+        "TIME_TO_APOAPSIS_S" : {
+                "type" : "number"
+              },
+        "INERTIAL_SPEED_M_S" : {
+                "type" : "number",
+                "description" : "Speed relative to the center, along inertial axes, m/s, never negative."
+              },
+        "TARGET_DISTANCE_M" : {
+                "type" : "number",
+                "description" : "From the vehicle to the center of mass of TARGET_NAIF_ID, m."
+              },
+        "TARGET_SPEED_M_S" : {
+                "type" : "number",
+                "description" : "Speed relative to it, m/s, never negative."
+              },
+        "TIME_TO_ARRIVAL_S" : {
+                "type" : "number",
+                "description" : "Until TRANSFER_TO_TARGET is in orbit there, s."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "PVSEngine" : {
+      "type" : "object",
+      "description" : "One engine or motor.",
+      "properties" : {
+        "RUNNING" : {
+                "type" : "boolean"
+              },
+        "BOOST" : {
+                "type" : "boolean"
+              },
+        "THROTTLE" : {
+                "type" : "number",
+                "description" : "The throttle it follows now, 0 to 1."
+              },
+        "THRUST_N" : {
+                "type" : "number",
+                "description" : "Thrust, N; positive pushes the vehicle the way it is meant to."
+              },
+        "SHAFT_RATE_RAD_S" : {
+                "type" : "number",
+                "description" : "Shaft, propeller or low-pressure spool speed, rad/s."
+              },
+        "SPEED_FRACTION" : {
+                "type" : "number",
+                "description" : "The same as a fraction of its rated speed (N1 of a jet engine)."
+              },
+        "FUEL_FLOW_KG_S" : {
+                "type" : "number",
+                "description" : "Fuel and oxidizer used, kg/s."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "PVSWheel" : {
+      "type" : "object",
+      "description" : "One wheel.",
+      "properties" : {
+        "POSITION_BODY_M" : {
+                "$ref" : "#/definitions/PVSVector",
+                "description" : "Hub in body axes, m, with the suspension as it is now."
+              },
+        "ROTATION_RAD" : {
+                "type" : "number",
+                "description" : "Angle turned about the axle, 0 to 2 pi, rad; it grows as the wheel rolls\nforward."
+              },
+        "ROTATION_RATE_RAD_S" : {
+                "type" : "number",
+                "description" : "Positive rolls forward, rad/s."
+              },
+        "STEERING_RAD" : {
+                "type" : "number",
+                "description" : "Positive turns the wheel to the right, rad."
+              },
+        "SUSPENSION_M" : {
+                "type" : "number",
+                "description" : "Suspension travel, m, from fully extended; positive is compressed."
+              },
+        "CONTACT" : {
+                "type" : "boolean"
+              },
+        "LOAD_N" : {
+                "type" : "number",
+                "description" : "Force of the ground on the wheel along the ground's normal, N."
+              },
+        "SLIP_RATIO" : {
+                "type" : "number",
+                "description" : "(rim speed - forward speed) / the larger of the two, -1 to 1: positive\nspins, negative skids."
+              },
+        "SLIP_ANGLE_RAD" : {
+                "type" : "number",
+                "description" : "Angle from where the wheel points to where its hub moves, rad; positive\nmoves to the right."
+              },
+        "SINKAGE_M" : {
+                "type" : "number",
+                "description" : "Depth of the wheel's lowest point below the undisturbed ground, m."
+              },
+        "TORQUE_NM" : {
+                "type" : "number",
+                "description" : "Torque that drives it, N m; positive drives forward, negative brakes."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "PVSPart" : {
+      "type" : "object",
+      "description" : "One part of the vehicle that moves: a control surface, the gear or an arm.",
+      "properties" : {
+        "KIND" : {
+                "$ref" : "#/definitions/pvsPartKind"
+              },
+        "SIDE" : {
+                "$ref" : "#/definitions/pvsSide"
+              },
+        "INDEX" : {
+                "type" : "integer", "minimum" : 0, "maximum" :255,
+                "description" : "Number among the parts of the same KIND and SIDE, from 0, front to back."
+              },
+        "ANGLE_RAD" : {
+                "type" : "number",
+                "description" : "Deflection from neutral, rad. A surface hinged across the vehicle: trailing\nedge down is positive, on either side; a slat: leading edge down. A rudder:\ntrailing edge left. A nozzle: exhaust turned down. A rocker or bogie:\nfront end up. A spoiler or speed brake: open."
+              },
+        "EXTENSION" : {
+                "type" : "number",
+                "description" : "How far a part that extends is out: 0 stowed to 1 out and locked."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "PVSOutput" : {
+      "type" : "object",
+      "description" : "What the module answers: the state at SIM_TIME_S.",
+      "properties" : {
+        "SIM_TIME_S" : {
+                "type" : "number"
+              },
+        "EPOCH_TAI_S" : {
+                "type" : "number",
+                "description" : "TAI seconds after 2000-01-01T12:00:00 TAI."
+              },
+        "CENTER_NAIF_ID" : {
+                "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
+                "description" : "NAIF ID of the body whose gravity rules here, the center of every state in\nthis table. It changes when the vehicle passes from one body to another."
+              },
+        "FIXED_FRAME" : {
+                "$ref" : "#/definitions/CelestialFrame",
+                "description" : "WGS84 for the Earth, else FIXED_CB."
+              },
+        "INERTIAL_FRAME" : {
+                "$ref" : "#/definitions/CelestialFrame"
+              },
+        "POSITION_FIXED_M" : {
+                "$ref" : "#/definitions/PVSVector",
+                "description" : "Body origin in the center's fixed axes, m."
+              },
+        "VELOCITY_FIXED_M_S" : {
+                "$ref" : "#/definitions/PVSVector",
+                "description" : "Relative to the turning center, along its fixed axes, m/s."
+              },
+        "POSITION_INERTIAL_M" : {
+                "$ref" : "#/definitions/PVSVector",
+                "description" : "Body origin relative to the center, along inertial axes, m and m/s."
+              },
+        "VELOCITY_INERTIAL_M_S" : {
+                "$ref" : "#/definitions/PVSVector"
+              },
+        "BODY_TO_FIXED" : {
+                "$ref" : "#/definitions/PVSQuaternion"
+              },
+        "BODY_TO_INERTIAL" : {
+                "$ref" : "#/definitions/PVSQuaternion"
+              },
+        "BODY_RATES_RAD_S" : {
+                "$ref" : "#/definitions/PVSVector",
+                "description" : "Turn rate relative to inertial axes, along body axes, rad/s: +X rolls right,\n+Y raises the nose, +Z turns the nose right."
+              },
+        "ACCELERATION_INERTIAL_M_S2" : {
+                "$ref" : "#/definitions/PVSVector",
+                "description" : "Acceleration of the body origin relative to the center, gravity included,\nalong inertial axes, m/s**2."
+              },
+        "SPECIFIC_FORCE_BODY_M_S2" : {
+                "$ref" : "#/definitions/PVSVector",
+                "description" : "What an accelerometer at the body origin reads, along body axes, m/s**2:\neverything but gravity. At rest on level ground, Z is negative."
+              },
+        "PHASE" : {
+                "$ref" : "#/definitions/pvsPhase"
+              },
+        "INSTRUMENTS" : {
+                "$ref" : "#/definitions/PVSInstruments"
+              },
+        "ENGINES" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/PVSEngine"},
+                "description" : "Each in an order that stays the same for the whole session."
+              },
+        "WHEELS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/PVSWheel"}
+              },
+        "PARTS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/PVSPart"}
+              },
+        "WARNINGS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/pvsWarning"},
+                "description" : "Those in force now, the most urgent first. Empty is none."
+              },
+        "CONTROLS" : {
+                "$ref" : "#/definitions/PVSControls",
+                "description" : "The controls in force, with what the module set itself: the trim and throttle\nof a TRIMMED_FLIGHT start, or an ASSIST that ended. What an assist does with\nthe stick is not in it, so sending it back changes nothing."
+              },
+        "TRANSFER_PHASE" : {
+                "$ref" : "#/definitions/pvsTransferPhase"
+              },
+        "AIR_BASIS" : {
+                "$ref" : "#/definitions/pvsAirBasis"
+              },
+        "GROUND_PATCH_ID" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "PVSGround.PATCH_ID in use; 0 is none."
+              },
+        "CHECKPOINT" : {
+                "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255},
+                "description" : "Everything the module needs to go on from here, in its own form. Only when\nWANT_CHECKPOINT was set."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "PVS" : {
+      "type" : "object",
+      "description" : "Piloted Vehicle Step",
+      "properties" : {
+        "SESSION_ID" : {
+                "type" : "string",
+                "description" : "The caller's name for this vehicle in this run."
+              },
+        "SEQUENCE" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "The caller's number for the call; the OUTPUT repeats it."
+              },
+        "INPUT" : {
+                "$ref" : "#/definitions/PVSInput"
+              },
+        "OUTPUT" : {
+                "$ref" : "#/definitions/PVSOutput"
+              }
+      },
+      "required" : ["SESSION_ID"],
+      "additionalProperties" : false
+    }
+  },
+  "$ref" : "#/definitions/PVS"
+}

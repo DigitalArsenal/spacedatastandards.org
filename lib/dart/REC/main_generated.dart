@@ -236,7 +236,9 @@ import '../PRS/main_generated.dart';
 import '../PRW/main_generated.dart';
 import '../PSS/main_generated.dart';
 import '../PUR/main_generated.dart';
+import '../PVD/main_generated.dart';
 import '../PVN/main_generated.dart';
+import '../PVS/main_generated.dart';
 import '../QEM/main_generated.dart';
 import '../QRP/main_generated.dart';
 import '../RAF/main_generated.dart';
@@ -1023,7 +1025,9 @@ enum RecordTypeExtended {
   WRS(350),
   OGR(351),
   OXC(352),
-  PFT(353);
+  PFT(353),
+  PVD(354),
+  PVS(355);
 
   final int value;
   const RecordTypeExtended(this.value);
@@ -1129,6 +1133,8 @@ enum RecordTypeExtended {
       case 351: return RecordTypeExtended.OGR;
       case 352: return RecordTypeExtended.OXC;
       case 353: return RecordTypeExtended.PFT;
+      case 354: return RecordTypeExtended.PVD;
+      case 355: return RecordTypeExtended.PVS;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -1137,7 +1143,7 @@ enum RecordTypeExtended {
       value == null ? null : RecordTypeExtended.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 353;
+  static const int maxValue = 355;
   static const fb.Reader<RecordTypeExtended> reader = _RecordTypeExtendedReader();
 }
 

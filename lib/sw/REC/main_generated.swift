@@ -405,8 +405,10 @@ public enum RecordTypeExtended: UInt16, FlatbuffersVectorInitializable, Enum, Ve
   case ogr = 351
   case oxc = 352
   case pft = 353
+  case pvd = 354
+  case pvs = 355
 
-  public static var max: RecordTypeExtended { return .pft }
+  public static var max: RecordTypeExtended { return .pvs }
   public static var min: RecordTypeExtended { return .none_ }
 }
 

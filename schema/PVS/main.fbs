@@ -1,0 +1,641 @@
+// Hash: b81a6d8f23178fb3e1447b4991fa77af4799e6e43018c4a55c623f01734b2a56
+// Version: 1.381.0
+// -----------------------------------END_HEADER
+include "../RFM/main.fbs";
+include "../SHC/main.fbs";
+
+/// Piloted Vehicle Step (PVS)
+/// Description
+/// One call to a module that simulates a vehicle somebody steers: an aircraft,
+/// a rover or a spacecraft. The caller sends an INPUT 60 to 120 times a second
+/// (the controls, the surroundings and a time step) and gets an OUTPUT back
+/// (the state, the instruments, the wheels and the moving parts). The same
+/// record serves all three kinds; a vehicle leaves out what it does not have.
+/// $PVD describes the vehicles a module offers.
+///
+/// Exactly one of INPUT and OUTPUT is set.
+///
+/// Units are SI and in the field name: m, m/s, m/s**2, rad, rad/s, N, kg, s.
+/// Every angle is in radians. Fractions and pilot inputs have no unit.
+///
+/// Not stated is not zero. A number that may be unknown defaults to NaN, and an
+/// absent struct or table was not stated; 0 is a statement. An empty list or
+/// string means the same as an absent one.
+///
+/// Axes. All are right-handed.
+/// - Body axes: +X forward, +Y to the right, +Z down, fixed to the vehicle.
+///   Their origin is a point fixed to the structure that the module chooses,
+///   and never moves as fuel burns. PVD.MODEL_ORIGIN_M places the 3D model on it.
+/// - Fixed axes: they turn with the center. Origin at its center of mass, +Z
+///   along its north pole, +X through its prime meridian. For the Earth they are
+///   the WGS 84 axes; for another body, its IAU axes, as the caller states them
+///   in PVSBody.FIXED_TO_INERTIAL.
+/// - Inertial axes: ICRF directions, origin at the center's center of mass.
+/// The center is the body whose NAIF ID is given beside the state.
+///
+/// Quaternions. A_TO_B takes a vector's components in A to its components in B:
+/// v_B = q v_A q*, with W the scalar part.
+///
+/// Time. SIM_TIME_S counts SI seconds from the start of the session, at the pace
+/// of the simulation, not of the clock on the wall. The epoch is TAI seconds
+/// after 2000-01-01T12:00:00 TAI (Julian date 2451545.0 TAI).
+///
+/// Kept between calls. A module holds one state for each SESSION_ID. A table or
+/// struct in PVSInput that is absent leaves the last one sent in force, so the
+/// ground, the air and even the controls are sent only when they change. A
+/// module that is sent something it cannot honor refuses the call by name in
+/// its invoke response and leaves the state as it was.
+///
+/// $GNC is the boundary of autonomous flight software and $ACU its actuators;
+/// neither carries a pilot's controls, wheels, instruments or ground. $OEM,
+/// $AEM and $ACM hold histories; a flight worth keeping is written to them.
+
+/// Three components along the axes the field names.
+struct PVSVector {
+  X: double;
+  Y: double;
+  Z: double;
+}
+
+/// A unit quaternion; W is the scalar part.
+struct PVSQuaternion {
+  X: double;
+  Y: double;
+  Z: double;
+  W: double;
+}
+
+/// How much the module helps the pilot. Append new values only; never reorder
+/// or reuse existing values.
+enum pvsAssist : ubyte {
+  /// The vehicle's own default.
+  UNSPECIFIED,
+  /// None: the controls act on the vehicle directly.
+  OFF,
+  /// Turning is damped when the controls are let go.
+  DAMP_RATES,
+  /// The attitude is held when the controls are let go.
+  HOLD_ATTITUDE,
+  /// The velocity is held when the controls are let go: speed and height for an
+  /// aircraft, speed for a rover, velocity relative to the center for a
+  /// spacecraft.
+  HOLD_VELOCITY,
+  /// Nose along the motion relative to the center.
+  POINT_PROGRADE,
+  /// Nose against it.
+  POINT_RETROGRADE,
+  /// Nose toward the center.
+  POINT_TO_CENTER,
+  /// Nose away from it.
+  POINT_FROM_CENTER,
+  /// Nose toward PVSControls.TARGET_NAIF_ID.
+  POINT_TO_TARGET,
+  /// Flies to PVSControls.TARGET_NAIF_ID, turns around, brakes and enters an
+  /// orbit around it. PVSOutput.TRANSFER_PHASE says how far it is.
+  TRANSFER_TO_TARGET
+}
+
+/// How PVSStartState places the vehicle. Append new values only; never reorder or
+/// reuse existing values.
+enum pvsPlacement : ubyte {
+  /// Exactly as the state says.
+  AS_GIVEN,
+  /// In steady flight: at the position and velocity given, the module finds the
+  /// attitude, trim and throttle that hold them, nose along the motion and wings
+  /// level. BODY_TO_FIXED is not read.
+  TRIMMED_FLIGHT,
+  /// At rest on its wheels: the longitude and latitude of the position and the
+  /// heading of BODY_TO_FIXED are kept, and the module finds height, pitch and
+  /// roll on the ground patch. The velocity is not read.
+  ON_WHEELS,
+  /// In a circular orbit the module works out, from ORBIT_HEIGHT_M,
+  /// ORBIT_NORMAL_INERTIAL and ORBIT_SIDE_INERTIAL. Position, velocity and
+  /// attitude are not read.
+  CIRCULAR_ORBIT
+}
+
+/// How far a TRANSFER_TO_TARGET has come. Append new values only; never reorder
+/// or reuse existing values.
+enum pvsTransferPhase : ubyte {
+  /// No transfer.
+  NONE,
+  /// Getting clear of the body it leaves.
+  CLIMB_CLEAR,
+  ACCELERATE,
+  BRAKE,
+  /// In orbit around the target.
+  ARRIVED
+}
+
+/// What the ground is. Append new values only; never reorder or reuse existing
+/// values.
+enum pvsGroundKind : ubyte {
+  UNSPECIFIED,
+  /// Rock, concrete, asphalt: it does not yield.
+  HARD,
+  /// Soil, sand, regolith, snow: a wheel sinks into it.
+  DEFORMABLE,
+  /// Open water; HEIGHTS_M is its surface.
+  WATER
+}
+
+/// Where the vehicle is. Append new values only; never reorder or reuse
+/// existing values.
+enum pvsPhase : ubyte {
+  UNSPECIFIED,
+  /// Something on the vehicle touches the ground.
+  ON_GROUND,
+  /// Flying where the air matters.
+  IN_AIR,
+  /// Flying where it does not.
+  IN_SPACE,
+  /// Wrecked. The state no longer changes until a new START.
+  WRECKED
+}
+
+/// The surface PVSInstruments.ALTITUDE_M is measured from. Append new values
+/// only; never reorder or reuse existing values.
+enum pvsAltitudeDatum : ubyte {
+  UNSPECIFIED,
+  /// Mean sea level (the geoid).
+  MEAN_SEA_LEVEL,
+  /// The center's reference ellipsoid; WGS 84 for the Earth.
+  ELLIPSOID,
+  /// A sphere of the center's mean radius.
+  SPHERE
+}
+
+/// How the air the vehicle flew through was known. Append new values only;
+/// never reorder or reuse existing values.
+enum pvsAirBasis : ubyte {
+  UNSPECIFIED,
+  /// The caller's PVSAir.
+  GIVEN,
+  /// The module's own standard atmosphere, for what PVSAir did not state.
+  STANDARD_ATMOSPHERE,
+  /// No air.
+  VACUUM
+}
+
+/// Something the pilot must know. Append new values only; never reorder or
+/// reuse existing values.
+enum pvsWarning : ubyte {
+  UNSPECIFIED,
+  STALL,
+  /// Faster than the vehicle allows.
+  OVERSPEED,
+  /// More load factor than the vehicle allows.
+  OVERLOAD,
+  /// The ground is close on the present path.
+  GROUND_PROXIMITY,
+  /// Low and slow with the landing gear not down.
+  GEAR_NOT_DOWN,
+  /// Fuel or battery nearly used up.
+  ENERGY_LOW,
+  /// Fuel or battery used up.
+  ENERGY_OUT,
+  /// An engine or motor has stopped that should run.
+  ENGINE_OUT,
+  /// Wheels turn without gripping.
+  WHEEL_SLIP,
+  /// The wheels turn and the vehicle does not move.
+  STUCK,
+  /// About to tip over.
+  TIP_RISK,
+  /// On its side or its back.
+  TIPPED_OVER,
+  /// It touched down harder than it is built for.
+  HARD_LANDING,
+  /// It hit the ground or something on it and is wrecked.
+  CRASHED,
+  /// Outside the ground patch: the ground below is not known.
+  OFF_GROUND_PATCH,
+  /// Outside the range the vehicle's data cover, so the motion is less certain.
+  OUTSIDE_MODEL_RANGE,
+  /// Below the top of an atmosphere whose drag the module does not model.
+  IN_UNMODELED_AIR,
+  /// The lowest point of the orbit is under the ground.
+  IMPACT_COURSE,
+  /// No lasting circular orbit exists around this body, as at Phobos; a distant
+  /// retrograde one is flown instead.
+  NO_CLOSED_ORBIT,
+  /// So fast that Newtonian motion no longer holds.
+  NEAR_LIGHT_SPEED
+}
+
+/// What a moving part is. Append new values only; never reorder or reuse
+/// existing values.
+enum pvsPartKind : ubyte {
+  UNSPECIFIED,
+  ELEVATOR,
+  AILERON,
+  RUDDER,
+  /// Elevator and aileron in one.
+  ELEVON,
+  FLAP,
+  SLAT,
+  SPOILER,
+  SPEED_BRAKE,
+  LANDING_GEAR,
+  /// An engine nozzle that turns.
+  NOZZLE,
+  /// The larger arm of a rocker-bogie suspension.
+  ROCKER,
+  /// The smaller arm, pivoted on the rocker.
+  BOGIE
+}
+
+/// Which side of the vehicle a part is on. Append new values only; never
+/// reorder or reuse existing values.
+enum pvsSide : ubyte {
+  CENTER,
+  LEFT,
+  RIGHT
+}
+
+/// Starts a session, or starts it over.
+table PVSStartState {
+  /// PVD.VEHICLE_ID of the vehicle to simulate.
+  VEHICLE_ID: string;
+  /// Epoch at SIM_TIME_S 0, TAI seconds after 2000-01-01T12:00:00 TAI.
+  EPOCH_TAI_S: double = nan;
+  /// NAIF ID of the center the state below is relative to; 0 is not stated.
+  CENTER_NAIF_ID: int;
+  PLACEMENT: pvsPlacement = AS_GIVEN;
+  /// Body origin in fixed axes, m.
+  POSITION_FIXED_M: PVSVector;
+  /// Velocity relative to the turning center, in fixed axes, m/s. Zero is at
+  /// rest on the ground.
+  VELOCITY_FIXED_M_S: PVSVector;
+  BODY_TO_FIXED: PVSQuaternion;
+  /// Turn rate of the body relative to the fixed axes, along body axes, rad/s.
+  /// Absent is no turning.
+  BODY_RATES_FIXED_RAD_S: PVSVector;
+  /// For CIRCULAR_ORBIT: height above the center's equatorial radius, m; NaN lets
+  /// the module pick a safe one.
+  ORBIT_HEIGHT_M: double = nan;
+  /// Direction of the orbit's angular momentum and of the side to start on, along
+  /// inertial axes, of any length. Absent: the module picks.
+  ORBIT_NORMAL_INERTIAL: PVSVector;
+  ORBIT_SIDE_INERTIAL: PVSVector;
+  /// Fuel or battery on board, 0 to 1 of a full load; NaN is a full load.
+  FUEL_FRACTION: float = nan;
+  /// PVSOutput.CHECKPOINT of the same module version and vehicle. When it is
+  /// given the session goes on from there and only VEHICLE_ID is read beside it.
+  CHECKPOINT: [ubyte];
+}
+
+/// The pilot's controls, held over the whole call. The table is sent as a whole:
+/// a control left out is at its default. A vehicle ignores what it does not have.
+table PVSControls {
+  /// -1 to 1; positive raises the nose.
+  PITCH: float;
+  /// -1 to 1; positive lowers the right side.
+  ROLL: float;
+  /// -1 to 1; positive turns the nose right.
+  YAW: float;
+  /// -1 to 1; a steady offset added to PITCH.
+  PITCH_TRIM: float;
+  /// 0 idle to 1 full, all engines.
+  THROTTLE: float;
+  /// 0 to 1 for each engine, in the order of PVSOutput.ENGINES. Empty: every
+  /// engine follows THROTTLE. Otherwise one value for every engine, and
+  /// THROTTLE is not read.
+  ENGINE_THROTTLES: [float];
+  /// More than full dry thrust: afterburner, or a spacecraft's boost.
+  BOOST: bool = false;
+  /// -1 to 1, steered wheels; positive turns right. An aircraft's nose wheel
+  /// follows YAW as well.
+  STEERING: float;
+  /// -1 to 1, driven wheels; positive drives forward, negative backward.
+  DRIVE: float;
+  /// 0 to 1, wheel brakes of the left and the right side.
+  BRAKE_LEFT: float;
+  BRAKE_RIGHT: float;
+  PARKING_BRAKE: bool = false;
+  /// 0 up to 1 fully down.
+  FLAPS: float;
+  /// True puts the landing gear down, false brings it up.
+  GEAR_DOWN: bool = true;
+  /// 0 closed to 1 fully open.
+  SPEED_BRAKE: float;
+  /// Translation thrusters, each axis -1 to 1 of full thrust along body axes:
+  /// +X pushes forward, +Y right, +Z down.
+  TRANSLATION: PVSVector;
+  ASSIST: pvsAssist = UNSPECIFIED;
+  /// NAIF ID of the body that POINT_TO_TARGET and TRANSFER_TO_TARGET go by, one
+  /// of BODIES; 0 is none.
+  TARGET_NAIF_ID: int;
+}
+
+/// A body that attracts the vehicle, at the start of the call it is sent on. From
+/// there it moves on by VELOCITY_INERTIAL_M_S and turns on by SPIN_RATE_RAD_S,
+/// through later calls too, until it is sent again. GM, spin, radii, atmosphere
+/// and gravity field are sent once: left out later, those last stated for the same
+/// NAIF_ID hold for the session.
+table PVSBody {
+  NAIF_ID: int;
+  /// Gravitational parameter, m**3/s**2.
+  GM_M3_S2: double = nan;
+  /// Relative to the center (PVSInput.CENTER_NAIF_ID), along inertial axes, m
+  /// and m/s. Absent for the center itself.
+  POSITION_INERTIAL_M: PVSVector;
+  VELOCITY_INERTIAL_M_S: PVSVector;
+  /// The same at the end of the call, relative to where the center is then, for a
+  /// call that covers minutes. Both or neither. The body then follows the cubic
+  /// through the two states, and goes on from the second one.
+  END_POSITION_INERTIAL_M: PVSVector;
+  END_VELOCITY_INERTIAL_M_S: PVSVector;
+  /// The body's own fixed axes. Required for the center.
+  FIXED_TO_INERTIAL: PVSQuaternion;
+  /// Turn rate about its north pole, rad/s; positive is eastward.
+  SPIN_RATE_RAD_S: double = nan;
+  /// Reference ellipsoid, m; equal for a sphere.
+  EQUATORIAL_RADIUS_M: double = nan;
+  POLAR_RADIUS_M: double = nan;
+  /// Height of the top of its atmosphere above the equatorial radius, m; 0 is no
+  /// atmosphere.
+  ATMOSPHERE_TOP_M: double = nan;
+  /// Gravity field in the body's fixed axes, as a $SHC with its own GM, which then
+  /// counts instead of GM_M3_S2. Absent: a point mass.
+  GRAVITY_FIELD: SHC;
+}
+
+/// The air around the vehicle. What is NaN or absent the module takes from its
+/// own standard atmosphere and says so in PVSOutput.AIR_BASIS.
+table PVSAir {
+  /// kg/m**3; 0 is vacuum.
+  DENSITY_KG_M3: double = nan;
+  /// Static pressure, Pa.
+  PRESSURE_PA: double = nan;
+  /// Static temperature, K.
+  TEMPERATURE_K: double = nan;
+  SPEED_OF_SOUND_M_S: double = nan;
+  /// Velocity of the air relative to the ground, m/s: +X toward the east, +Y
+  /// toward the north, +Z up, at the vehicle. A wind from the west has a
+  /// positive X.
+  WIND_ENU_M_S: PVSVector;
+}
+
+/// How the ground holds a wheel. NaN: the vehicle's or the module's own value.
+table PVSSoil {
+  /// Coulomb friction with a rubber tire or a metal wheel on it, dimensionless.
+  FRICTION: float = nan;
+  /// Rolling resistance over wheel load, dimensionless.
+  ROLLING_RESISTANCE: float = nan;
+  /// Bekker pressure and sinkage: p = (K_C / b + K_PHI) z**N, with b the smaller
+  /// side of the contact patch and z the sinkage. K_C in N/m**(N+1), K_PHI in
+  /// N/m**(N+2), N dimensionless.
+  BEKKER_K_C: double = nan;
+  BEKKER_K_PHI: double = nan;
+  BEKKER_N: float = nan;
+  /// Mohr-Coulomb shear strength: cohesion, Pa, and friction angle, rad.
+  COHESION_PA: double = nan;
+  FRICTION_ANGLE_RAD: float = nan;
+  /// Janosi shear displacement, m.
+  SHEAR_DISPLACEMENT_M: float = nan;
+  /// Elastic stiffness of the soil as it is unloaded, Pa/m.
+  ELASTIC_STIFFNESS_PA_M: double = nan;
+  /// Damping per area, Pa s/m.
+  DAMPING_PA_S_M: double = nan;
+}
+
+/// Heights of the ground on a regular grid around the vehicle.
+///
+/// Sample (column i, row j) is HEIGHTS_M[j * COLUMNS + i], and lies at
+/// X = i * SPACING_X_M, Y = j * SPACING_Y_M, Z = its height in patch axes. The
+/// ground between samples is two flat triangles for each cell, split from (i, j)
+/// to (i + 1, j + 1). For a patch laid level, +X is east, +Y north and +Z up.
+/// A new patch replaces the last one as a whole.
+table PVSGround {
+  /// The caller's number for this patch, above 0. PVSOutput repeats the one in
+  /// use.
+  PATCH_ID: uint;
+  /// The body whose fixed axes the patch is laid in; 0 is the center.
+  BODY_NAIF_ID: int;
+  /// Patch axes' origin, sample (0, 0) at height 0, in fixed axes, m.
+  ORIGIN_FIXED_M: PVSVector;
+  PATCH_TO_FIXED: PVSQuaternion;
+  SPACING_X_M: double = nan;
+  SPACING_Y_M: double = nan;
+  COLUMNS: uint;
+  ROWS: uint;
+  /// COLUMNS * ROWS heights along patch +Z, m. NaN: not known there, and a
+  /// cell with such a corner is no ground.
+  HEIGHTS_M: [float];
+  KIND: pvsGroundKind = UNSPECIFIED;
+  SOIL: PVSSoil;
+}
+
+/// What the caller sends.
+table PVSInput {
+  /// Present on the first call of a session and to start over. The state is set
+  /// first and then stepped; with STEP_COUNT 0 it is only set.
+  START: PVSStartState;
+  /// SIM_TIME_S of the last OUTPUT, 0 after START. A module refuses another
+  /// value, so a call that is lost or repeated is noticed.
+  SIM_TIME_S: double;
+  /// Length of one step, s, above 0.
+  STEP_S: double = nan;
+  /// Steps in this call, all with these controls. Only the state after the last
+  /// one comes back.
+  STEP_COUNT: uint = 1;
+  CONTROLS: PVSControls;
+  /// NAIF ID of the center that BODIES is relative to; 0 keeps the last one. It
+  /// may differ from the center of the last OUTPUT.
+  CENTER_NAIF_ID: int;
+  /// Every body whose gravity counts, the center among them. A new list replaces
+  /// the last one as a whole. Send it again before the straight-line motion of
+  /// PVSBody is too far off; near one body only, once a session will do.
+  BODIES: [PVSBody];
+  /// Gravity at the vehicle in fixed axes, m/s**2, without the centrifugal part,
+  /// from a caller with a finer gravity field. It takes the place of the
+  /// attraction of BODIES until a call sends BODIES without it. The center must
+  /// still have been sent, for its axes and its turning.
+  GRAVITY_FIXED_M_S2: PVSVector;
+  AIR: PVSAir;
+  GROUND: PVSGround;
+  /// Asks for PVSOutput.CHECKPOINT.
+  WANT_CHECKPOINT: bool = false;
+}
+
+/// What the pilot's instruments show, computed by the module.
+table PVSInstruments {
+  INDICATED_AIRSPEED_M_S: float = nan;
+  TRUE_AIRSPEED_M_S: float = nan;
+  MACH: float = nan;
+  /// Speed over the ground, level with it, m/s, never negative.
+  GROUND_SPEED_M_S: float = nan;
+  /// Speed along body +X relative to the ground, m/s; negative is backward.
+  FORWARD_SPEED_M_S: float = nan;
+  /// Positive climbs, m/s.
+  VERTICAL_SPEED_M_S: float = nan;
+  /// Height of the body origin above ALTITUDE_DATUM, m; for the Earth, above
+  /// sea level.
+  ALTITUDE_M: double = nan;
+  ALTITUDE_DATUM: pvsAltitudeDatum = UNSPECIFIED;
+  /// Height of the vehicle's lowest point above the ground patch, m.
+  HEIGHT_ABOVE_GROUND_M: double = nan;
+  /// Positive when the air comes from below the nose, rad.
+  ANGLE_OF_ATTACK_RAD: float = nan;
+  /// Positive when the air comes from the right of the nose, rad.
+  SIDESLIP_RAD: float = nan;
+  /// Along body -Z, in units of 9.80665 m/s**2, without gravity: 1 in level
+  /// flight on the Earth, 0 in free fall.
+  LOAD_FACTOR_G: float = nan;
+  /// Direction of the nose, clockwise from true north, 0 to 2 pi, rad.
+  HEADING_RAD: float = nan;
+  /// Nose above the horizon, -pi/2 to pi/2, rad.
+  PITCH_RAD: float = nan;
+  /// Right side down is positive, -pi to pi, rad.
+  ROLL_RAD: float = nan;
+  /// Direction of motion over the ground, clockwise from true north, 0 to 2 pi,
+  /// rad; NaN at rest.
+  TRACK_RAD: float = nan;
+  /// Vehicle with everything on board, kg.
+  MASS_KG: double = nan;
+  /// Fuel and oxidizer on board, kg; NaN for a vehicle without them.
+  FUEL_KG: double = nan;
+  /// Fuel or battery left, 0 to 1 of a full load.
+  FUEL_FRACTION: float = nan;
+  /// Speed change the fuel left can still give in vacuum, m/s; infinite for a
+  /// vehicle with PVD.FUEL_UNLIMITED.
+  DELTA_V_LEFT_M_S: float = nan;
+  /// Lowest and highest point of the present orbit above the center's
+  /// equatorial radius, m. The highest is infinite on an escape path.
+  PERIAPSIS_ALTITUDE_M: double = nan;
+  APOAPSIS_ALTITUDE_M: double = nan;
+  /// Time until the vehicle is next there, s.
+  TIME_TO_PERIAPSIS_S: double = nan;
+  TIME_TO_APOAPSIS_S: double = nan;
+  /// Speed relative to the center, along inertial axes, m/s, never negative.
+  INERTIAL_SPEED_M_S: double = nan;
+  /// From the vehicle to the center of mass of TARGET_NAIF_ID, m.
+  TARGET_DISTANCE_M: double = nan;
+  /// Speed relative to it, m/s, never negative.
+  TARGET_SPEED_M_S: double = nan;
+  /// Until TRANSFER_TO_TARGET is in orbit there, s.
+  TIME_TO_ARRIVAL_S: double = nan;
+}
+
+/// One engine or motor.
+table PVSEngine {
+  RUNNING: bool = false;
+  BOOST: bool = false;
+  /// The throttle it follows now, 0 to 1.
+  THROTTLE: float = nan;
+  /// Thrust, N; positive pushes the vehicle the way it is meant to.
+  THRUST_N: double = nan;
+  /// Shaft, propeller or low-pressure spool speed, rad/s.
+  SHAFT_RATE_RAD_S: float = nan;
+  /// The same as a fraction of its rated speed (N1 of a jet engine).
+  SPEED_FRACTION: float = nan;
+  /// Fuel and oxidizer used, kg/s.
+  FUEL_FLOW_KG_S: float = nan;
+}
+
+/// One wheel.
+table PVSWheel {
+  /// Hub in body axes, m, with the suspension as it is now.
+  POSITION_BODY_M: PVSVector;
+  /// Angle turned about the axle, 0 to 2 pi, rad; it grows as the wheel rolls
+  /// forward.
+  ROTATION_RAD: float = nan;
+  /// Positive rolls forward, rad/s.
+  ROTATION_RATE_RAD_S: float = nan;
+  /// Positive turns the wheel to the right, rad.
+  STEERING_RAD: float = nan;
+  /// Suspension travel, m, from fully extended; positive is compressed.
+  SUSPENSION_M: float = nan;
+  CONTACT: bool = false;
+  /// Force of the ground on the wheel along the ground's normal, N.
+  LOAD_N: float = nan;
+  /// (rim speed - forward speed) / the larger of the two, -1 to 1: positive
+  /// spins, negative skids.
+  SLIP_RATIO: float = nan;
+  /// Angle from where the wheel points to where its hub moves, rad; positive
+  /// moves to the right.
+  SLIP_ANGLE_RAD: float = nan;
+  /// Depth of the wheel's lowest point below the undisturbed ground, m.
+  SINKAGE_M: float = nan;
+  /// Torque that drives it, N m; positive drives forward, negative brakes.
+  TORQUE_NM: float = nan;
+}
+
+/// One part of the vehicle that moves: a control surface, the gear or an arm.
+table PVSPart {
+  KIND: pvsPartKind = UNSPECIFIED;
+  SIDE: pvsSide = CENTER;
+  /// Number among the parts of the same KIND and SIDE, from 0, front to back.
+  INDEX: ubyte;
+  /// Deflection from neutral, rad. A surface hinged across the vehicle: trailing
+  /// edge down is positive, on either side; a slat: leading edge down. A rudder:
+  /// trailing edge left. A nozzle: exhaust turned down. A rocker or bogie:
+  /// front end up. A spoiler or speed brake: open.
+  ANGLE_RAD: float = nan;
+  /// How far a part that extends is out: 0 stowed to 1 out and locked.
+  EXTENSION: float = nan;
+}
+
+/// What the module answers: the state at SIM_TIME_S.
+table PVSOutput {
+  SIM_TIME_S: double;
+  /// TAI seconds after 2000-01-01T12:00:00 TAI.
+  EPOCH_TAI_S: double = nan;
+  /// NAIF ID of the body whose gravity rules here, the center of every state in
+  /// this table. It changes when the vehicle passes from one body to another.
+  CENTER_NAIF_ID: int;
+  /// WGS84 for the Earth, else FIXED_CB.
+  FIXED_FRAME: CelestialFrame = FIXED_CB;
+  INERTIAL_FRAME: CelestialFrame = ICRF;
+  /// Body origin in the center's fixed axes, m.
+  POSITION_FIXED_M: PVSVector;
+  /// Relative to the turning center, along its fixed axes, m/s.
+  VELOCITY_FIXED_M_S: PVSVector;
+  /// Body origin relative to the center, along inertial axes, m and m/s.
+  POSITION_INERTIAL_M: PVSVector;
+  VELOCITY_INERTIAL_M_S: PVSVector;
+  BODY_TO_FIXED: PVSQuaternion;
+  BODY_TO_INERTIAL: PVSQuaternion;
+  /// Turn rate relative to inertial axes, along body axes, rad/s: +X rolls right,
+  /// +Y raises the nose, +Z turns the nose right.
+  BODY_RATES_RAD_S: PVSVector;
+  /// Acceleration of the body origin relative to the center, gravity included,
+  /// along inertial axes, m/s**2.
+  ACCELERATION_INERTIAL_M_S2: PVSVector;
+  /// What an accelerometer at the body origin reads, along body axes, m/s**2:
+  /// everything but gravity. At rest on level ground, Z is negative.
+  SPECIFIC_FORCE_BODY_M_S2: PVSVector;
+  PHASE: pvsPhase = UNSPECIFIED;
+  INSTRUMENTS: PVSInstruments;
+  /// Each in an order that stays the same for the whole session.
+  ENGINES: [PVSEngine];
+  WHEELS: [PVSWheel];
+  PARTS: [PVSPart];
+  /// Those in force now, the most urgent first. Empty is none.
+  WARNINGS: [pvsWarning];
+  /// The controls in force, with what the module set itself: the trim and throttle
+  /// of a TRIMMED_FLIGHT start, or an ASSIST that ended. What an assist does with
+  /// the stick is not in it, so sending it back changes nothing.
+  CONTROLS: PVSControls;
+  TRANSFER_PHASE: pvsTransferPhase = NONE;
+  AIR_BASIS: pvsAirBasis = UNSPECIFIED;
+  /// PVSGround.PATCH_ID in use; 0 is none.
+  GROUND_PATCH_ID: uint;
+  /// Everything the module needs to go on from here, in its own form. Only when
+  /// WANT_CHECKPOINT was set.
+  CHECKPOINT: [ubyte];
+}
+
+/// Piloted Vehicle Step
+table PVS {
+  /// The caller's name for this vehicle in this run.
+  SESSION_ID: string (required);
+  /// The caller's number for the call; the OUTPUT repeats it.
+  SEQUENCE: uint;
+  INPUT: PVSInput;
+  OUTPUT: PVSOutput;
+}
+
+root_type PVS;
+file_identifier "$PVS";

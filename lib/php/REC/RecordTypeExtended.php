@@ -111,6 +111,8 @@ class RecordTypeExtended
     const OGR = 351;
     const OXC = 352;
     const PFT = 353;
+    const PVD = 354;
+    const PVS = 355;
 
     private static $names = array(
         RecordTypeExtended::NONE=>"NONE",
@@ -212,6 +214,8 @@ class RecordTypeExtended
         RecordTypeExtended::OGR=>"OGR",
         RecordTypeExtended::OXC=>"OXC",
         RecordTypeExtended::PFT=>"PFT",
+        RecordTypeExtended::PVD=>"PVD",
+        RecordTypeExtended::PVS=>"PVS",
     );
 
     public static function Name($e)

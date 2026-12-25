@@ -757,6 +757,14 @@ New wide standard **`$OXC`** (wide ordinal 352): which physical explanation of a
 - It never carries intent (`$IHE`) or detection evidence (`$MDE`). Every number is NaN until given.
 E2E: `scripts/e2e/oxc-orbit-explanations.mjs`.
 
+### Piloted Vehicles `$PVS` / `$PVD` (package 1.382.0, stack `#4032`)
+
+Two new wide standards for a vehicle somebody steers: an aircraft, a rover or a spacecraft. Zero changes to existing ordinals or field slots.
+- **`$PVS` (355), piloted vehicle step:** one call to a simulation module, 60 to 120 times a second. `INPUT` (`START`, controls, attracting bodies, air, ground patch, step length and count) or `OUTPUT` (state in the center's fixed axes and in inertial axes, instruments, engines, wheels, moving parts, warnings, the controls in force, checkpoint). SI units and radians; body axes are +X forward, +Y right, +Z down. A table or struct of `INPUT` that is absent leaves the last one sent in force; the heights of the ground are one `[float]`, sent when they change. A body's gravity field is a `$SHC`.
+- **`$PVD` (354), piloted vehicle description:** one per vehicle a module offers, for a menu: kind, the bodies it suits (`BODY_RULE`), sources with authors and licence, `REALITY` (`REAL` or `FICTIONAL`; `UNSPECIFIED` is never shown as real), the 3D model by `OPPAssetRef`, masses, sizes and thrust.
+- `$GNC` stays the boundary of autonomous flight software and `$ACU` its actuators; a flight worth keeping is written to `$OEM` and `$AEM`.
+E2E: `scripts/e2e/pvs-piloted-vehicle.mjs`.
+
 ### Whose Motion a Projected Ascent Follows on `$LAM` (package 1.378.0, `#156`, stack `#3737`)
 
 - **`REFERENCE_ASCENT` (append-only):** the flight whose heights and speeds the samples follow, for `PROJECTED` and `HAZARD_NOTICES`. `MATCH` says whether it flew on the launch's own vehicle (`SAME_VEHICLE`, `OTHER_VEHICLE`) and `ORIGIN` who chose it (`PRODUCER`, `REQUEST`). A missing table, or `UNSPECIFIED`, means unknown, never the same vehicle. Thrust, mass and exhaust do not follow from another vehicle's motion.
