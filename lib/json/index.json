@@ -134126,6 +134126,707 @@
             },
             "$ref": "#/definitions/LCH"
         },
+        "LCV": {
+            "$schema": "https://json-schema.org/draft/2019-09/schema",
+            "definitions": {
+                "timingStandard": {
+                    "type": "string",
+                    "enum": [
+                        "GMST",
+                        "GPS",
+                        "MET",
+                        "MRT",
+                        "SCLK",
+                        "TAI",
+                        "TCB",
+                        "TDB",
+                        "TCG",
+                        "TT",
+                        "UT1",
+                        "UTC",
+                        "GLONASS",
+                        "GST",
+                        "QZSS",
+                        "BDT",
+                        "NAVIC",
+                        "SBAS",
+                        "A1"
+                    ]
+                },
+                "timEpochRepresentation": {
+                    "type": "string",
+                    "enum": [
+                        "JULIAN_DATE",
+                        "MODIFIED_JULIAN_DATE",
+                        "UNIX_SECONDS",
+                        "ISO8601",
+                        "GPS_SECONDS",
+                        "GNSS_WEEK_SECONDS",
+                        "CCSDS_TIME_CODE",
+                        "MISSION_ELAPSED_SECONDS"
+                    ]
+                },
+                "timCcsdsTimeCodeKind": {
+                    "type": "string",
+                    "enum": [
+                        "NONE",
+                        "UNSEGMENTED",
+                        "DAY_SEGMENTED",
+                        "CALENDAR_SEGMENTED"
+                    ]
+                },
+                "timConversionStatus": {
+                    "type": "string",
+                    "enum": [
+                        "OK",
+                        "INVALID_INPUT",
+                        "UNSUPPORTED_TIME_SYSTEM",
+                        "LEAP_SECOND_DATA_REQUIRED",
+                        "EOP_DATA_REQUIRED",
+                        "OUT_OF_RANGE"
+                    ]
+                },
+                "pvnSourceKind": {
+                    "type": "string",
+                    "enum": [
+                        "Unspecified",
+                        "ElementSet",
+                        "Ephemeris",
+                        "Observation",
+                        "Reference",
+                        "Forecast",
+                        "Model"
+                    ]
+                },
+                "pvnLicenseClass": {
+                    "type": "string",
+                    "enum": [
+                        "Unspecified",
+                        "Reproducible",
+                        "CiteOnly",
+                        "ShareAlike",
+                        "NonCommercial"
+                    ]
+                },
+                "lcvTargetKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "STAR",
+                        "SMALL_BODY",
+                        "SKY_POSITION",
+                        "OTHER"
+                    ]
+                },
+                "lcvTimeReference": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "SOLAR_SYSTEM_BARYCENTER",
+                        "HELIOCENTER",
+                        "GEOCENTER",
+                        "OBSERVER"
+                    ]
+                },
+                "lcvFluxKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "TOTAL",
+                        "DIFFERENCE",
+                        "DIFFERENCE_PLUS_REFERENCE"
+                    ]
+                },
+                "TIMCcsdsTimeCode": {
+                    "type": "object",
+                    "description": "CCSDS time-code payload and preamble metadata.",
+                    "properties": {
+                        "CODE_KIND": {
+                            "$ref": "#/definitions/timCcsdsTimeCodeKind",
+                            "description": "CCSDS time-code family."
+                        },
+                        "PREAMBLE_FIELD1": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 255,
+                            "description": "First CCSDS preamble field octet."
+                        },
+                        "PREAMBLE_FIELD2": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 255,
+                            "description": "Second CCSDS preamble field octet; ignored when not signaled by preamble 1."
+                        },
+                        "TIME_FIELD": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 255
+                            },
+                            "description": "Raw CCSDS time field octets."
+                        },
+                        "AGENCY_DEFINED_EPOCH_ISO8601": {
+                            "type": "string",
+                            "description": "Optional agency-defined epoch timestamp for agency epoch time codes."
+                        },
+                        "CCSDS_EPOCH_ISO8601": {
+                            "type": "string",
+                            "description": "Optional CCSDS epoch override timestamp; defaults to 1958-01-01T00:00:00 TAI."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "TIMInstant": {
+                    "type": "object",
+                    "description": "Numeric or textual instant tagged with its time system and representation.",
+                    "properties": {
+                        "TIME_SYSTEM": {
+                            "$ref": "#/definitions/timingStandard",
+                            "description": "Time system for this instant."
+                        },
+                        "EPOCH_FORMAT": {
+                            "$ref": "#/definitions/timEpochRepresentation",
+                            "description": "Interpretation of JULIAN_DATE, SECONDS, and ISO8601."
+                        },
+                        "JULIAN_DATE": {
+                            "type": "number",
+                            "description": "Julian Date or Modified Julian Date day value, selected by EPOCH_FORMAT."
+                        },
+                        "SECONDS": {
+                            "type": "number",
+                            "description": "Seconds for UNIX_SECONDS, GPS_SECONDS, GNSS_WEEK_SECONDS, or MISSION_ELAPSED_SECONDS."
+                        },
+                        "ISO8601": {
+                            "type": "string",
+                            "description": "ISO 8601 timestamp text for ISO8601 inputs or display outputs."
+                        },
+                        "SUBSECOND_NANOS": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "Additional nanoseconds beyond the fractional scalar/text value."
+                        },
+                        "EPOCH_LABEL": {
+                            "type": "string",
+                            "description": "Optional application-defined epoch label for MET, MRT, or SCLK values."
+                        },
+                        "GNSS_WEEK": {
+                            "type": "integer",
+                            "minimum": -2147483648,
+                            "maximum": 2147483647,
+                            "description": "GNSS week number when EPOCH_FORMAT is GNSS_WEEK_SECONDS."
+                        },
+                        "HAS_GNSS_ROLLOVER_REFERENCE": {
+                            "type": "boolean",
+                            "description": "Whether GNSS_ROLLOVER_REFERENCE_ISO8601 should be applied."
+                        },
+                        "GNSS_ROLLOVER_REFERENCE_ISO8601": {
+                            "type": "string",
+                            "description": "Optional Orekit-style GNSS week rollover reference timestamp."
+                        },
+                        "CCSDS_TIME_CODE": {
+                            "$ref": "#/definitions/TIMCcsdsTimeCode",
+                            "description": "CCSDS time-code payload when EPOCH_FORMAT is CCSDS_TIME_CODE."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "TIMConversionRequest": {
+                    "type": "object",
+                    "description": "Request to convert one instant into another time system/representation.",
+                    "properties": {
+                        "SOURCE": {
+                            "$ref": "#/definitions/TIMInstant",
+                            "description": "Source instant to convert."
+                        },
+                        "TARGET_TIME_SYSTEM": {
+                            "$ref": "#/definitions/timingStandard",
+                            "description": "Target time system."
+                        },
+                        "TARGET_EPOCH_FORMAT": {
+                            "$ref": "#/definitions/timEpochRepresentation",
+                            "description": "Preferred target representation."
+                        },
+                        "TAI_MINUS_UTC_SECONDS": {
+                            "type": "number",
+                            "description": "Optional TAI-UTC override in seconds for the source instant."
+                        },
+                        "HAS_TAI_MINUS_UTC": {
+                            "type": "boolean",
+                            "description": "Whether TAI_MINUS_UTC_SECONDS should override runtime leap-second data."
+                        },
+                        "DUT1_SECONDS": {
+                            "type": "number",
+                            "description": "Optional UT1-UTC override in seconds for UT1 conversions."
+                        },
+                        "HAS_DUT1": {
+                            "type": "boolean",
+                            "description": "Whether DUT1_SECONDS should override runtime Earth-orientation data."
+                        },
+                        "TRACE_ID": {
+                            "type": "string",
+                            "description": "Optional caller trace/correlation identifier."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "TIMConversionResult": {
+                    "type": "object",
+                    "description": "Result of a time conversion request.",
+                    "properties": {
+                        "SOURCE": {
+                            "$ref": "#/definitions/TIMInstant",
+                            "description": "Original source instant."
+                        },
+                        "TARGET": {
+                            "$ref": "#/definitions/TIMInstant",
+                            "description": "Converted target instant."
+                        },
+                        "DELTA_SECONDS": {
+                            "type": "number",
+                            "description": "Target minus source offset in SI seconds for the requested conversion."
+                        },
+                        "STATUS": {
+                            "$ref": "#/definitions/timConversionStatus",
+                            "description": "Conversion status."
+                        },
+                        "ERROR_MESSAGE": {
+                            "type": "string",
+                            "description": "Optional error detail when STATUS is not OK."
+                        },
+                        "TRACE_ID": {
+                            "type": "string",
+                            "description": "Caller trace/correlation identifier copied from the request when present."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "TIM": {
+                    "type": "object",
+                    "description": "Time System and time-conversion envelope.",
+                    "properties": {
+                        "TIME_SYSTEM": {
+                            "$ref": "#/definitions/timingStandard",
+                            "description": "Legacy time-system selector retained for existing TIM consumers."
+                        },
+                        "INSTANT": {
+                            "$ref": "#/definitions/TIMInstant",
+                            "description": "A single tagged instant."
+                        },
+                        "CONVERSION_REQUEST": {
+                            "$ref": "#/definitions/TIMConversionRequest",
+                            "description": "Time conversion request."
+                        },
+                        "CONVERSION_RESULT": {
+                            "$ref": "#/definitions/TIMConversionResult",
+                            "description": "Time conversion result."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "PVNSourceReceipt": {
+                    "type": "object",
+                    "description": "One retrieval of the source identified by the enclosing PVN.",
+                    "properties": {
+                        "RETRIEVED_AT": {
+                            "type": "string",
+                            "description": "RFC 3339 UTC time of retrieval with three fractional digits."
+                        },
+                        "SOURCE_SHA256": {
+                            "type": "string",
+                            "description": "SHA-256 of the exact bytes retrieved, in 64 lowercase hexadecimal characters."
+                        },
+                        "SOURCE_BYTES": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Number of bytes covered by SOURCE_SHA256, including only the bytes\nreceived for a range request."
+                        },
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "Public location of the retrieved material, free of access credentials."
+                        },
+                        "SOURCE_VERSION": {
+                            "type": "string",
+                            "description": "Verbatim revision, edition or update marker when the source supplies one."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "PVN": {
+                    "type": "object",
+                    "description": "Product Provenance",
+                    "properties": {
+                        "SOURCE_ID": {
+                            "type": "string",
+                            "description": "Publisher-stable, lowercase identifier of the source in the provider's\nregistry of sources."
+                        },
+                        "SOURCE_KIND": {
+                            "$ref": "#/definitions/pvnSourceKind",
+                            "description": "What kind of data the source supplies."
+                        },
+                        "ORIGINATOR": {
+                            "type": "string",
+                            "description": "Agency, operator or catalog that created the source data, as it names\nitself. Not a message's CCSDS ORIGINATOR, which names who created the\nmessage."
+                        },
+                        "PROVIDER_ID": {
+                            "type": "string",
+                            "description": "Identifier of the provider that published the product, as the provider\nnames itself: the module, node or service that retrieved the source data."
+                        },
+                        "PRODUCER": {
+                            "type": "string",
+                            "description": "Identifier of the software that made the product from the source data,\nwith its version when it has one."
+                        },
+                        "LICENSE_CLASS": {
+                            "$ref": "#/definitions/pvnLicenseClass",
+                            "description": "What the source's terms permit for the product."
+                        },
+                        "LICENSE_ID": {
+                            "type": "string",
+                            "description": "Identifier of the terms LICENSE_CLASS was read from: an SPDX license\nidentifier where one applies, else the identifier of the terms in the\nprovider's licence register."
+                        },
+                        "LINEAGE": {
+                            "type": "string",
+                            "description": "Identifier of the lineage the source's data descends from. Sources that\nrepublish one upstream share its lineage, so their products are not\nindependent of each other."
+                        },
+                        "SOURCE_URL": {
+                            "type": "string",
+                            "description": "Replayable URL or provider query identifying the source material as it\nwas retrieved (the SOURCE_URL of $CMR and $AVL)."
+                        },
+                        "SOURCE_VERSION": {
+                            "type": "string",
+                            "description": "Source revision, edition or upstream update marker verbatim: for a file\nits originator stamps, the stamp."
+                        },
+                        "RETRIEVED_AT": {
+                            "type": "string",
+                            "description": "RFC 3339 UTC fixed-millisecond time the source material was retrieved.\nFor several retrievals this is the latest time in SOURCE_RECEIPTS."
+                        },
+                        "SOURCE_SHA256": {
+                            "type": "string",
+                            "description": "SHA-256 of the exact source payload bytes as retrieved, 64 lowercase\nhexadecimal characters. Empty when the source cannot expose replayable\nbytes."
+                        },
+                        "SOURCE_BYTES": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 18446744073709551615,
+                            "description": "Number of source bytes SOURCE_SHA256 covers: the length of the prefix when\nthe source was fetched by range. 0 when not stated."
+                        },
+                        "PRODUCER_SHA256": {
+                            "type": "string",
+                            "description": "SHA-256 of the build of PRODUCER that made the product (its dist\nmodule.wasm), 64 lowercase hexadecimal characters. Stamped by the host\nthat loaded the producing module: a module cannot hash its own bytes.\nEmpty when not stated."
+                        },
+                        "SOURCE_RECEIPTS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PVNSourceReceipt"
+                            },
+                            "description": "An absent or empty vector leaves the scalar fields above in effect\nfor one retrieval.\nFor several retrievals, list every capture of the same SOURCE_ID\nand SOURCE_KIND with the same ORIGINATOR, LICENSE_CLASS and LICENSE_ID.\nOrder by RETRIEVED_AT, then SOURCE_SHA256, SOURCE_URL and SOURCE_VERSION,\nascending by UTF-8 bytes with an absent revision treated as empty.\nLeave scalar SOURCE_URL, SOURCE_VERSION and SOURCE_SHA256 unset and\nSOURCE_BYTES at zero. Each digest and length describes one retrieval."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "LCVSeries": {
+                    "type": "object",
+                    "description": "One curve: rows sharing band, field, aperture and reduction. Every column\nis either empty (not supplied) or as long as TIME_JD; CAMERAS is the list\nCAMERA_INDEX points into. NaN: not stated.",
+                    "properties": {
+                        "BAND_ID": {
+                            "type": "string",
+                            "description": "Band identifier; resolves to a `$PHB` BAND_ID."
+                        },
+                        "FLUX_KIND": {
+                            "$ref": "#/definitions/lcvFluxKind",
+                            "description": "What the brightness measures."
+                        },
+                        "PRODUCT": {
+                            "type": "string",
+                            "description": "Reduction or product as the source names it, e.g. \"reduced\", \"sub\", \"PDCSAP\"."
+                        },
+                        "FIELD": {
+                            "type": "string",
+                            "description": "Survey field or observing sector, as the source names it."
+                        },
+                        "APERTURE": {
+                            "type": "string",
+                            "description": "Photometric aperture, as the source names it."
+                        },
+                        "TIME_JD": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Mid-exposure time, Julian Date (days), in the record's TIME_SYSTEM at its TIME_REFERENCE."
+                        },
+                        "TIME_UTC_JD": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "The same instants as the observer's Julian Date (days), UTC, when TIME_JD is stated otherwise."
+                        },
+                        "MAG": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Magnitude in the band's system; NaN when not detected."
+                        },
+                        "MAG_UNC": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "One-sigma uncertainty of MAG (magnitudes)."
+                        },
+                        "LIMIT_MAG": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Limiting magnitude of the exposure at LIMIT_SIGMA, whether or not detected."
+                        },
+                        "FLUX_DENSITY_JY": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Flux density, janskys."
+                        },
+                        "FLUX_DENSITY_UNC_JY": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "One-sigma uncertainty of FLUX_DENSITY_JY, janskys."
+                        },
+                        "COUNT_RATE_PER_S": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Detected count rate, counts s-1."
+                        },
+                        "COUNT_RATE_UNC_PER_S": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "One-sigma uncertainty of COUNT_RATE_PER_S, counts s-1."
+                        },
+                        "DETECTED": {
+                            "type": "array",
+                            "items": {
+                                "type": "boolean"
+                            },
+                            "description": "True when the source reports a detection."
+                        },
+                        "QUALITY": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 4294967295
+                            },
+                            "description": "Source quality mask; a set bit is a raised warning."
+                        },
+                        "QUALITY_KNOWN_MASK": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 4294967295
+                            },
+                            "description": "Bits of QUALITY whose checks were run."
+                        },
+                        "MOVING_QUALITY": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 4294967295
+                            },
+                            "description": "Second source mask for moving-target extraction."
+                        },
+                        "CAMERA_INDEX": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 65535
+                            },
+                            "description": "Index of each row's camera in CAMERAS."
+                        },
+                        "CAMERAS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Camera names as the source states them."
+                        },
+                        "IMAGE_NUMBER": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 4294967295
+                            },
+                            "description": "Source image number, unique within its camera."
+                        },
+                        "RA": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Right ascension of a moving target at which the row was measured, degrees, ICRS."
+                        },
+                        "DEC": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Declination of a moving target at which the row was measured, degrees, ICRS."
+                        },
+                        "HELIOCENTRIC_DISTANCE_AU": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Distance from the Sun to the target, AU."
+                        },
+                        "OBSERVER_DISTANCE_AU": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Distance from the observer to the target, AU."
+                        },
+                        "SOLAR_PHASE_ANGLE": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Sun-target-observer angle, degrees."
+                        },
+                        "EMISSION_TIME_JD": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Time the measured light left the target, Julian Date (days), TDB,\nwhatever the record's TIME_SYSTEM."
+                        },
+                        "RECOMMENDED": {
+                            "type": "array",
+                            "items": {
+                                "type": "boolean"
+                            },
+                            "description": "True when the row passes the source's own rule for recommended rows."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "LCV": {
+                    "type": "object",
+                    "description": "Light Curve: brightness over time of one target from one source.\nA long curve may span several records, one $QRP page each.",
+                    "properties": {
+                        "ID": {
+                            "type": "string",
+                            "description": "Identifier of this light curve, unique within the publisher."
+                        },
+                        "TARGET_KIND": {
+                            "$ref": "#/definitions/lcvTargetKind",
+                            "description": "Kind of target."
+                        },
+                        "TARGET_ID": {
+                            "type": "string",
+                            "description": "Target identifier as the source catalogue states it (a string: may need 63 bits)."
+                        },
+                        "TARGET_CATALOG": {
+                            "type": "string",
+                            "description": "Name of the catalogue TARGET_ID belongs to."
+                        },
+                        "DESIGNATIONS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Other designations of the target, e.g. \"Gaia DR4 660820614442429056\"."
+                        },
+                        "NUMBER": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Minor-planet number (SBD.NUMBER); 0 when not a numbered small body."
+                        },
+                        "DESIGNATION": {
+                            "type": "string",
+                            "description": "Principal provisional or comet designation of a small body (SBD.DESIGNATION)."
+                        },
+                        "NAME": {
+                            "type": "string",
+                            "description": "IAU name of the target (SBD.NAME for a small body)."
+                        },
+                        "RA": {
+                            "type": "number",
+                            "description": "Right ascension of a fixed target, degrees, ICRS; NaN for a moving target (see LCVSeries.RA)."
+                        },
+                        "DEC": {
+                            "type": "number",
+                            "description": "Declination of a fixed target, degrees, ICRS; NaN for a moving target (see LCVSeries.DEC)."
+                        },
+                        "TIME_SYSTEM": {
+                            "$ref": "#/definitions/timingStandard",
+                            "description": "Time scale of TIME_JD."
+                        },
+                        "TIME_REFERENCE": {
+                            "$ref": "#/definitions/lcvTimeReference",
+                            "description": "Point TIME_JD is referred to."
+                        },
+                        "LIMIT_SIGMA": {
+                            "type": "number",
+                            "description": "Significance of LIMIT_MAG, standard deviations."
+                        },
+                        "QUALITY_SCHEME": {
+                            "type": "string",
+                            "description": "Name and version of the quality-bit definitions, e.g. \"Q5\"."
+                        },
+                        "QUALITY_BIT_NAMES": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Name of each QUALITY bit, bit 0 first."
+                        },
+                        "MOVING_QUALITY_BIT_NAMES": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Name of each MOVING_QUALITY bit, bit 0 first."
+                        },
+                        "CITATION": {
+                            "type": "string",
+                            "description": "Citation the source asks for."
+                        },
+                        "SERIES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/LCVSeries"
+                            },
+                            "description": "The curves."
+                        },
+                        "PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Source, release (SOURCE_VERSION), retrieval time and terms."
+                        }
+                    },
+                    "required": [
+                        "ID"
+                    ],
+                    "additionalProperties": false
+                }
+            },
+            "$ref": "#/definitions/LCV"
+        },
         "LDM": {
             "$schema": "https://json-schema.org/draft/2019-09/schema",
             "definitions": {
@@ -223965,6 +224666,35 @@
                         "Error"
                     ]
                 },
+                "lcvTargetKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "STAR",
+                        "SMALL_BODY",
+                        "SKY_POSITION",
+                        "OTHER"
+                    ]
+                },
+                "lcvTimeReference": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "SOLAR_SYSTEM_BARYCENTER",
+                        "HELIOCENTER",
+                        "GEOCENTER",
+                        "OBSERVER"
+                    ]
+                },
+                "lcvFluxKind": {
+                    "type": "string",
+                    "enum": [
+                        "UNSPECIFIED",
+                        "TOTAL",
+                        "DIFFERENCE",
+                        "DIFFERENCE_PLUS_REFERENCE"
+                    ]
+                },
                 "lfvRole": {
                     "type": "string",
                     "enum": [
@@ -229433,7 +230163,8 @@
                         "PFT",
                         "PVD",
                         "PVS",
-                        "FET"
+                        "FET",
+                        "LCV"
                     ]
                 },
                 "ABA": {
@@ -281933,6 +282664,304 @@
                     "required": [
                         "REQUEST_ID",
                         "MODULE_ID"
+                    ],
+                    "additionalProperties": false
+                },
+                "LCVSeries": {
+                    "type": "object",
+                    "description": "One curve: rows sharing band, field, aperture and reduction. Every column\nis either empty (not supplied) or as long as TIME_JD; CAMERAS is the list\nCAMERA_INDEX points into. NaN: not stated.",
+                    "properties": {
+                        "BAND_ID": {
+                            "type": "string",
+                            "description": "Band identifier; resolves to a `$PHB` BAND_ID."
+                        },
+                        "FLUX_KIND": {
+                            "$ref": "#/definitions/lcvFluxKind",
+                            "description": "What the brightness measures."
+                        },
+                        "PRODUCT": {
+                            "type": "string",
+                            "description": "Reduction or product as the source names it, e.g. \"reduced\", \"sub\", \"PDCSAP\"."
+                        },
+                        "FIELD": {
+                            "type": "string",
+                            "description": "Survey field or observing sector, as the source names it."
+                        },
+                        "APERTURE": {
+                            "type": "string",
+                            "description": "Photometric aperture, as the source names it."
+                        },
+                        "TIME_JD": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Mid-exposure time, Julian Date (days), in the record's TIME_SYSTEM at its TIME_REFERENCE."
+                        },
+                        "TIME_UTC_JD": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "The same instants as the observer's Julian Date (days), UTC, when TIME_JD is stated otherwise."
+                        },
+                        "MAG": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Magnitude in the band's system; NaN when not detected."
+                        },
+                        "MAG_UNC": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "One-sigma uncertainty of MAG (magnitudes)."
+                        },
+                        "LIMIT_MAG": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Limiting magnitude of the exposure at LIMIT_SIGMA, whether or not detected."
+                        },
+                        "FLUX_DENSITY_JY": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Flux density, janskys."
+                        },
+                        "FLUX_DENSITY_UNC_JY": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "One-sigma uncertainty of FLUX_DENSITY_JY, janskys."
+                        },
+                        "COUNT_RATE_PER_S": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Detected count rate, counts s-1."
+                        },
+                        "COUNT_RATE_UNC_PER_S": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "One-sigma uncertainty of COUNT_RATE_PER_S, counts s-1."
+                        },
+                        "DETECTED": {
+                            "type": "array",
+                            "items": {
+                                "type": "boolean"
+                            },
+                            "description": "True when the source reports a detection."
+                        },
+                        "QUALITY": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 4294967295
+                            },
+                            "description": "Source quality mask; a set bit is a raised warning."
+                        },
+                        "QUALITY_KNOWN_MASK": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 4294967295
+                            },
+                            "description": "Bits of QUALITY whose checks were run."
+                        },
+                        "MOVING_QUALITY": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 4294967295
+                            },
+                            "description": "Second source mask for moving-target extraction."
+                        },
+                        "CAMERA_INDEX": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 65535
+                            },
+                            "description": "Index of each row's camera in CAMERAS."
+                        },
+                        "CAMERAS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Camera names as the source states them."
+                        },
+                        "IMAGE_NUMBER": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 4294967295
+                            },
+                            "description": "Source image number, unique within its camera."
+                        },
+                        "RA": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Right ascension of a moving target at which the row was measured, degrees, ICRS."
+                        },
+                        "DEC": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Declination of a moving target at which the row was measured, degrees, ICRS."
+                        },
+                        "HELIOCENTRIC_DISTANCE_AU": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Distance from the Sun to the target, AU."
+                        },
+                        "OBSERVER_DISTANCE_AU": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Distance from the observer to the target, AU."
+                        },
+                        "SOLAR_PHASE_ANGLE": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Sun-target-observer angle, degrees."
+                        },
+                        "EMISSION_TIME_JD": {
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "description": "Time the measured light left the target, Julian Date (days), TDB,\nwhatever the record's TIME_SYSTEM."
+                        },
+                        "RECOMMENDED": {
+                            "type": "array",
+                            "items": {
+                                "type": "boolean"
+                            },
+                            "description": "True when the row passes the source's own rule for recommended rows."
+                        }
+                    },
+                    "additionalProperties": false
+                },
+                "LCV": {
+                    "type": "object",
+                    "description": "Light Curve: brightness over time of one target from one source.\nA long curve may span several records, one $QRP page each.",
+                    "properties": {
+                        "ID": {
+                            "type": "string",
+                            "description": "Identifier of this light curve, unique within the publisher."
+                        },
+                        "TARGET_KIND": {
+                            "$ref": "#/definitions/lcvTargetKind",
+                            "description": "Kind of target."
+                        },
+                        "TARGET_ID": {
+                            "type": "string",
+                            "description": "Target identifier as the source catalogue states it (a string: may need 63 bits)."
+                        },
+                        "TARGET_CATALOG": {
+                            "type": "string",
+                            "description": "Name of the catalogue TARGET_ID belongs to."
+                        },
+                        "DESIGNATIONS": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Other designations of the target, e.g. \"Gaia DR4 660820614442429056\"."
+                        },
+                        "NUMBER": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 4294967295,
+                            "description": "Minor-planet number (SBD.NUMBER); 0 when not a numbered small body."
+                        },
+                        "DESIGNATION": {
+                            "type": "string",
+                            "description": "Principal provisional or comet designation of a small body (SBD.DESIGNATION)."
+                        },
+                        "NAME": {
+                            "type": "string",
+                            "description": "IAU name of the target (SBD.NAME for a small body)."
+                        },
+                        "RA": {
+                            "type": "number",
+                            "description": "Right ascension of a fixed target, degrees, ICRS; NaN for a moving target (see LCVSeries.RA)."
+                        },
+                        "DEC": {
+                            "type": "number",
+                            "description": "Declination of a fixed target, degrees, ICRS; NaN for a moving target (see LCVSeries.DEC)."
+                        },
+                        "TIME_SYSTEM": {
+                            "$ref": "#/definitions/timingStandard",
+                            "description": "Time scale of TIME_JD."
+                        },
+                        "TIME_REFERENCE": {
+                            "$ref": "#/definitions/lcvTimeReference",
+                            "description": "Point TIME_JD is referred to."
+                        },
+                        "LIMIT_SIGMA": {
+                            "type": "number",
+                            "description": "Significance of LIMIT_MAG, standard deviations."
+                        },
+                        "QUALITY_SCHEME": {
+                            "type": "string",
+                            "description": "Name and version of the quality-bit definitions, e.g. \"Q5\"."
+                        },
+                        "QUALITY_BIT_NAMES": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Name of each QUALITY bit, bit 0 first."
+                        },
+                        "MOVING_QUALITY_BIT_NAMES": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "description": "Name of each MOVING_QUALITY bit, bit 0 first."
+                        },
+                        "CITATION": {
+                            "type": "string",
+                            "description": "Citation the source asks for."
+                        },
+                        "SERIES": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/LCVSeries"
+                            },
+                            "description": "The curves."
+                        },
+                        "PROVENANCE": {
+                            "$ref": "#/definitions/PVN",
+                            "description": "Source, release (SOURCE_VERSION), retrieval time and terms."
+                        }
+                    },
+                    "required": [
+                        "ID"
                     ],
                     "additionalProperties": false
                 },

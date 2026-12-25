@@ -1,0 +1,1584 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "definitions": {
+    "timingStandard": {
+      "type": "string",
+      "enum": [
+        "GMST",
+        "GPS",
+        "MET",
+        "MRT",
+        "SCLK",
+        "TAI",
+        "TCB",
+        "TDB",
+        "TCG",
+        "TT",
+        "UT1",
+        "UTC",
+        "GLONASS",
+        "GST",
+        "QZSS",
+        "BDT",
+        "NAVIC",
+        "SBAS",
+        "A1"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "GMST": {
+          "value": 0,
+          "description": "Greenwich Mean Sidereal Time"
+        },
+        "GPS": {
+          "value": 1,
+          "description": "Global Positioning System"
+        },
+        "MET": {
+          "value": 2,
+          "description": "Mission Elapsed Time"
+        },
+        "MRT": {
+          "value": 3,
+          "description": "Mission Relative Time"
+        },
+        "SCLK": {
+          "value": 4,
+          "description": "Spacecraft Clock (receiver) (requires rules for interpretation in ICD)"
+        },
+        "TAI": {
+          "value": 5,
+          "description": "International Atomic Time"
+        },
+        "TCB": {
+          "value": 6,
+          "description": "Barycentric Coordinate Time"
+        },
+        "TDB": {
+          "value": 7,
+          "description": "Barycentric Dynamical Time"
+        },
+        "TCG": {
+          "value": 8,
+          "description": "Geocentric Coordinate Time"
+        },
+        "TT": {
+          "value": 9,
+          "description": "Terrestrial Time"
+        },
+        "UT1": {
+          "value": 10,
+          "description": "Universal Time"
+        },
+        "UTC": {
+          "value": 11,
+          "description": "Coordinated Universal Time"
+        },
+        "GLONASS": {
+          "value": 12,
+          "description": "GLONASS Time"
+        },
+        "GST": {
+          "value": 13,
+          "description": "Galileo System Time"
+        },
+        "QZSS": {
+          "value": 14,
+          "description": "Quasi-Zenith Satellite System Time"
+        },
+        "BDT": {
+          "value": 15,
+          "description": "BeiDou Time"
+        },
+        "NAVIC": {
+          "value": 16,
+          "description": "Navigation with Indian Constellation Time"
+        },
+        "SBAS": {
+          "value": 17,
+          "description": "Satellite-Based Augmentation System Time"
+        },
+        "A1": {
+          "value": 18,
+          "description": "Atomic time scale of the reference atomic-time network, offset from International Atomic Time by the fixed constant A1 - TAI = 0.0343817 s exactly. Appended last; never reorder or reuse existing values."
+        }
+      }
+    },
+    "timEpochRepresentation": {
+      "type": "string",
+      "enum": [
+        "JULIAN_DATE",
+        "MODIFIED_JULIAN_DATE",
+        "UNIX_SECONDS",
+        "ISO8601",
+        "GPS_SECONDS",
+        "GNSS_WEEK_SECONDS",
+        "CCSDS_TIME_CODE",
+        "MISSION_ELAPSED_SECONDS"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "JULIAN_DATE": {
+          "value": 0,
+          "description": "Julian Date day count."
+        },
+        "MODIFIED_JULIAN_DATE": {
+          "value": 1,
+          "description": "Modified Julian Date day count (JD - 2400000.5)."
+        },
+        "UNIX_SECONDS": {
+          "value": 2,
+          "description": "Seconds since 1970-01-01T00:00:00 UTC."
+        },
+        "ISO8601": {
+          "value": 3,
+          "description": "ISO 8601 timestamp text."
+        },
+        "GPS_SECONDS": {
+          "value": 4,
+          "description": "Seconds since 1980-01-06T00:00:00 GPS."
+        },
+        "GNSS_WEEK_SECONDS": {
+          "value": 5,
+          "description": "GNSS week number plus seconds within the week."
+        },
+        "CCSDS_TIME_CODE": {
+          "value": 6,
+          "description": "CCSDS binary time-code field with preamble metadata."
+        },
+        "MISSION_ELAPSED_SECONDS": {
+          "value": 7,
+          "description": "Seconds from an application-defined mission epoch."
+        }
+      }
+    },
+    "timCcsdsTimeCodeKind": {
+      "type": "string",
+      "enum": [
+        "NONE",
+        "UNSEGMENTED",
+        "DAY_SEGMENTED",
+        "CALENDAR_SEGMENTED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "NONE": {
+          "value": 0,
+          "description": "No CCSDS time code selected."
+        },
+        "UNSEGMENTED": {
+          "value": 1,
+          "description": "CCSDS Unsegmented Time Code (CUC)."
+        },
+        "DAY_SEGMENTED": {
+          "value": 2,
+          "description": "CCSDS Day Segmented Time Code (CDS)."
+        },
+        "CALENDAR_SEGMENTED": {
+          "value": 3,
+          "description": "CCSDS Calendar Segmented Time Code (CCS)."
+        }
+      }
+    },
+    "timConversionStatus": {
+      "type": "string",
+      "enum": [
+        "OK",
+        "INVALID_INPUT",
+        "UNSUPPORTED_TIME_SYSTEM",
+        "LEAP_SECOND_DATA_REQUIRED",
+        "EOP_DATA_REQUIRED",
+        "OUT_OF_RANGE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "OK": {
+          "value": 0,
+          "description": "Conversion completed."
+        },
+        "INVALID_INPUT": {
+          "value": 1,
+          "description": "Input epoch or requested representation is invalid."
+        },
+        "UNSUPPORTED_TIME_SYSTEM": {
+          "value": 2,
+          "description": "Requested source or target time system is not supported."
+        },
+        "LEAP_SECOND_DATA_REQUIRED": {
+          "value": 3,
+          "description": "Conversion requires leap-second data that was not available."
+        },
+        "EOP_DATA_REQUIRED": {
+          "value": 4,
+          "description": "Conversion requires Earth-orientation data that was not available."
+        },
+        "OUT_OF_RANGE": {
+          "value": 5,
+          "description": "Requested instant is outside the supported conversion range."
+        }
+      }
+    },
+    "pvnSourceKind": {
+      "type": "string",
+      "enum": [
+        "Unspecified",
+        "ElementSet",
+        "Ephemeris",
+        "Observation",
+        "Reference",
+        "Forecast",
+        "Model"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "Unspecified": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "ElementSet": {
+          "value": 1,
+          "description": "Element sets of a catalog"
+        },
+        "Ephemeris": {
+          "value": 2,
+          "description": "Ephemerides: states over time, from an operator or a precise-orbit service"
+        },
+        "Observation": {
+          "value": 3,
+          "description": "Observations (ranges, angles, other measurements) that states are estimated from"
+        },
+        "Reference": {
+          "value": 4,
+          "description": "Reference registers of sites and facilities (status, dates, identity)"
+        },
+        "Forecast": {
+          "value": 5,
+          "description": "Forecasts: values a centre predicts for a time not yet observed. A record that holds any forecast value is at most Forecast, never Observation."
+        },
+        "Model": {
+          "value": 6,
+          "description": "Modelled values: worked out from other values or a long mean, not measured and not forecast by a centre. A record that holds any such value is Model. The least observed kind a record holds names it."
+        }
+      }
+    },
+    "pvnLicenseClass": {
+      "type": "string",
+      "enum": [
+        "Unspecified",
+        "Reproducible",
+        "CiteOnly",
+        "ShareAlike",
+        "NonCommercial"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "Unspecified": {
+          "value": 0,
+          "description": "Not stated. Never a grant: treated as CiteOnly."
+        },
+        "Reproducible": {
+          "value": 1,
+          "description": "The records may be republished, with the credit the terms ask."
+        },
+        "CiteOnly": {
+          "value": 2,
+          "description": "The records are computed on and cited, never republished."
+        },
+        "ShareAlike": {
+          "value": 3,
+          "description": "The records may be republished under the same terms, which every derived record carries."
+        },
+        "NonCommercial": {
+          "value": 4,
+          "description": "The records may be republished for non-commercial use only."
+        }
+      }
+    },
+    "lcvTargetKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "STAR",
+        "SMALL_BODY",
+        "SKY_POSITION",
+        "OTHER"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        }
+      }
+    },
+    "lcvTimeReference": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "SOLAR_SYSTEM_BARYCENTER",
+        "HELIOCENTER",
+        "GEOCENTER",
+        "OBSERVER"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        }
+      }
+    },
+    "lcvFluxKind": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "TOTAL",
+        "DIFFERENCE",
+        "DIFFERENCE_PLUS_REFERENCE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "ubyte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0
+        },
+        "TOTAL": {
+          "value": 1,
+          "description": "Total brightness of the target."
+        },
+        "DIFFERENCE": {
+          "value": 2,
+          "description": "Signed difference from a reference image; may be negative."
+        },
+        "DIFFERENCE_PLUS_REFERENCE": {
+          "value": 3,
+          "description": "Difference plus the reference image's flux."
+        }
+      }
+    },
+    "TIMCcsdsTimeCode": {
+      "type": "object",
+      "description": "CCSDS time-code payload and preamble metadata.",
+      "properties": {
+        "CODE_KIND": {
+          "$ref": "#/definitions/timCcsdsTimeCodeKind",
+          "description": "CCSDS time-code family.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NONE": {
+              "value": 0,
+              "description": "No CCSDS time code selected."
+            },
+            "UNSEGMENTED": {
+              "value": 1,
+              "description": "CCSDS Unsegmented Time Code (CUC)."
+            },
+            "DAY_SEGMENTED": {
+              "value": 2,
+              "description": "CCSDS Day Segmented Time Code (CDS)."
+            },
+            "CALENDAR_SEGMENTED": {
+              "value": 3,
+              "description": "CCSDS Calendar Segmented Time Code (CCS)."
+            }
+          }
+        },
+        "PREAMBLE_FIELD1": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "First CCSDS preamble field octet.",
+          "x-flatbuffer-type": "ubyte"
+        },
+        "PREAMBLE_FIELD2": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 255,
+          "description": "Second CCSDS preamble field octet; ignored when not signaled by preamble 1.",
+          "x-flatbuffer-type": "ubyte"
+        },
+        "TIME_FIELD": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "description": "Raw CCSDS time field octets.",
+          "x-flatbuffer-type": "[ubyte]"
+        },
+        "AGENCY_DEFINED_EPOCH_ISO8601": {
+          "type": "string",
+          "description": "Optional agency-defined epoch timestamp for agency epoch time codes.",
+          "x-flatbuffer-type": "string"
+        },
+        "CCSDS_EPOCH_ISO8601": {
+          "type": "string",
+          "description": "Optional CCSDS epoch override timestamp; defaults to 1958-01-01T00:00:00 TAI.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "TIMInstant": {
+      "type": "object",
+      "description": "Numeric or textual instant tagged with its time system and representation.",
+      "properties": {
+        "TIME_SYSTEM": {
+          "$ref": "#/definitions/timingStandard",
+          "description": "Time system for this instant.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "GMST": {
+              "value": 0,
+              "description": "Greenwich Mean Sidereal Time"
+            },
+            "GPS": {
+              "value": 1,
+              "description": "Global Positioning System"
+            },
+            "MET": {
+              "value": 2,
+              "description": "Mission Elapsed Time"
+            },
+            "MRT": {
+              "value": 3,
+              "description": "Mission Relative Time"
+            },
+            "SCLK": {
+              "value": 4,
+              "description": "Spacecraft Clock (receiver) (requires rules for interpretation in ICD)"
+            },
+            "TAI": {
+              "value": 5,
+              "description": "International Atomic Time"
+            },
+            "TCB": {
+              "value": 6,
+              "description": "Barycentric Coordinate Time"
+            },
+            "TDB": {
+              "value": 7,
+              "description": "Barycentric Dynamical Time"
+            },
+            "TCG": {
+              "value": 8,
+              "description": "Geocentric Coordinate Time"
+            },
+            "TT": {
+              "value": 9,
+              "description": "Terrestrial Time"
+            },
+            "UT1": {
+              "value": 10,
+              "description": "Universal Time"
+            },
+            "UTC": {
+              "value": 11,
+              "description": "Coordinated Universal Time"
+            },
+            "GLONASS": {
+              "value": 12,
+              "description": "GLONASS Time"
+            },
+            "GST": {
+              "value": 13,
+              "description": "Galileo System Time"
+            },
+            "QZSS": {
+              "value": 14,
+              "description": "Quasi-Zenith Satellite System Time"
+            },
+            "BDT": {
+              "value": 15,
+              "description": "BeiDou Time"
+            },
+            "NAVIC": {
+              "value": 16,
+              "description": "Navigation with Indian Constellation Time"
+            },
+            "SBAS": {
+              "value": 17,
+              "description": "Satellite-Based Augmentation System Time"
+            },
+            "A1": {
+              "value": 18,
+              "description": "Atomic time scale of the reference atomic-time network, offset from International Atomic Time by the fixed constant A1 - TAI = 0.0343817 s exactly. Appended last; never reorder or reuse existing values."
+            }
+          }
+        },
+        "EPOCH_FORMAT": {
+          "$ref": "#/definitions/timEpochRepresentation",
+          "description": "Interpretation of JULIAN_DATE, SECONDS, and ISO8601.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "JULIAN_DATE": {
+              "value": 0,
+              "description": "Julian Date day count."
+            },
+            "MODIFIED_JULIAN_DATE": {
+              "value": 1,
+              "description": "Modified Julian Date day count (JD - 2400000.5)."
+            },
+            "UNIX_SECONDS": {
+              "value": 2,
+              "description": "Seconds since 1970-01-01T00:00:00 UTC."
+            },
+            "ISO8601": {
+              "value": 3,
+              "description": "ISO 8601 timestamp text."
+            },
+            "GPS_SECONDS": {
+              "value": 4,
+              "description": "Seconds since 1980-01-06T00:00:00 GPS."
+            },
+            "GNSS_WEEK_SECONDS": {
+              "value": 5,
+              "description": "GNSS week number plus seconds within the week."
+            },
+            "CCSDS_TIME_CODE": {
+              "value": 6,
+              "description": "CCSDS binary time-code field with preamble metadata."
+            },
+            "MISSION_ELAPSED_SECONDS": {
+              "value": 7,
+              "description": "Seconds from an application-defined mission epoch."
+            }
+          }
+        },
+        "JULIAN_DATE": {
+          "type": "number",
+          "description": "Julian Date or Modified Julian Date day value, selected by EPOCH_FORMAT.",
+          "x-flatbuffer-type": "double"
+        },
+        "SECONDS": {
+          "type": "number",
+          "description": "Seconds for UNIX_SECONDS, GPS_SECONDS, GNSS_WEEK_SECONDS, or MISSION_ELAPSED_SECONDS.",
+          "x-flatbuffer-type": "double"
+        },
+        "ISO8601": {
+          "type": "string",
+          "description": "ISO 8601 timestamp text for ISO8601 inputs or display outputs.",
+          "x-flatbuffer-type": "string"
+        },
+        "SUBSECOND_NANOS": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "Additional nanoseconds beyond the fractional scalar/text value.",
+          "x-flatbuffer-type": "int"
+        },
+        "EPOCH_LABEL": {
+          "type": "string",
+          "description": "Optional application-defined epoch label for MET, MRT, or SCLK values.",
+          "x-flatbuffer-type": "string"
+        },
+        "GNSS_WEEK": {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483647,
+          "description": "GNSS week number when EPOCH_FORMAT is GNSS_WEEK_SECONDS.",
+          "x-flatbuffer-type": "int"
+        },
+        "HAS_GNSS_ROLLOVER_REFERENCE": {
+          "type": "boolean",
+          "description": "Whether GNSS_ROLLOVER_REFERENCE_ISO8601 should be applied.",
+          "x-flatbuffer-type": "bool"
+        },
+        "GNSS_ROLLOVER_REFERENCE_ISO8601": {
+          "type": "string",
+          "description": "Optional Orekit-style GNSS week rollover reference timestamp.",
+          "x-flatbuffer-type": "string"
+        },
+        "CCSDS_TIME_CODE": {
+          "$ref": "#/definitions/TIMCcsdsTimeCode",
+          "description": "CCSDS time-code payload when EPOCH_FORMAT is CCSDS_TIME_CODE.",
+          "x-flatbuffer-type": "TIMCcsdsTimeCode"
+        }
+      },
+      "additionalProperties": false
+    },
+    "TIMConversionRequest": {
+      "type": "object",
+      "description": "Request to convert one instant into another time system/representation.",
+      "properties": {
+        "SOURCE": {
+          "$ref": "#/definitions/TIMInstant",
+          "description": "Source instant to convert.",
+          "x-flatbuffer-type": "TIMInstant"
+        },
+        "TARGET_TIME_SYSTEM": {
+          "$ref": "#/definitions/timingStandard",
+          "description": "Target time system.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "GMST": {
+              "value": 0,
+              "description": "Greenwich Mean Sidereal Time"
+            },
+            "GPS": {
+              "value": 1,
+              "description": "Global Positioning System"
+            },
+            "MET": {
+              "value": 2,
+              "description": "Mission Elapsed Time"
+            },
+            "MRT": {
+              "value": 3,
+              "description": "Mission Relative Time"
+            },
+            "SCLK": {
+              "value": 4,
+              "description": "Spacecraft Clock (receiver) (requires rules for interpretation in ICD)"
+            },
+            "TAI": {
+              "value": 5,
+              "description": "International Atomic Time"
+            },
+            "TCB": {
+              "value": 6,
+              "description": "Barycentric Coordinate Time"
+            },
+            "TDB": {
+              "value": 7,
+              "description": "Barycentric Dynamical Time"
+            },
+            "TCG": {
+              "value": 8,
+              "description": "Geocentric Coordinate Time"
+            },
+            "TT": {
+              "value": 9,
+              "description": "Terrestrial Time"
+            },
+            "UT1": {
+              "value": 10,
+              "description": "Universal Time"
+            },
+            "UTC": {
+              "value": 11,
+              "description": "Coordinated Universal Time"
+            },
+            "GLONASS": {
+              "value": 12,
+              "description": "GLONASS Time"
+            },
+            "GST": {
+              "value": 13,
+              "description": "Galileo System Time"
+            },
+            "QZSS": {
+              "value": 14,
+              "description": "Quasi-Zenith Satellite System Time"
+            },
+            "BDT": {
+              "value": 15,
+              "description": "BeiDou Time"
+            },
+            "NAVIC": {
+              "value": 16,
+              "description": "Navigation with Indian Constellation Time"
+            },
+            "SBAS": {
+              "value": 17,
+              "description": "Satellite-Based Augmentation System Time"
+            },
+            "A1": {
+              "value": 18,
+              "description": "Atomic time scale of the reference atomic-time network, offset from International Atomic Time by the fixed constant A1 - TAI = 0.0343817 s exactly. Appended last; never reorder or reuse existing values."
+            }
+          }
+        },
+        "TARGET_EPOCH_FORMAT": {
+          "$ref": "#/definitions/timEpochRepresentation",
+          "description": "Preferred target representation.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "JULIAN_DATE": {
+              "value": 0,
+              "description": "Julian Date day count."
+            },
+            "MODIFIED_JULIAN_DATE": {
+              "value": 1,
+              "description": "Modified Julian Date day count (JD - 2400000.5)."
+            },
+            "UNIX_SECONDS": {
+              "value": 2,
+              "description": "Seconds since 1970-01-01T00:00:00 UTC."
+            },
+            "ISO8601": {
+              "value": 3,
+              "description": "ISO 8601 timestamp text."
+            },
+            "GPS_SECONDS": {
+              "value": 4,
+              "description": "Seconds since 1980-01-06T00:00:00 GPS."
+            },
+            "GNSS_WEEK_SECONDS": {
+              "value": 5,
+              "description": "GNSS week number plus seconds within the week."
+            },
+            "CCSDS_TIME_CODE": {
+              "value": 6,
+              "description": "CCSDS binary time-code field with preamble metadata."
+            },
+            "MISSION_ELAPSED_SECONDS": {
+              "value": 7,
+              "description": "Seconds from an application-defined mission epoch."
+            }
+          }
+        },
+        "TAI_MINUS_UTC_SECONDS": {
+          "type": "number",
+          "description": "Optional TAI-UTC override in seconds for the source instant.",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_TAI_MINUS_UTC": {
+          "type": "boolean",
+          "description": "Whether TAI_MINUS_UTC_SECONDS should override runtime leap-second data.",
+          "x-flatbuffer-type": "bool"
+        },
+        "DUT1_SECONDS": {
+          "type": "number",
+          "description": "Optional UT1-UTC override in seconds for UT1 conversions.",
+          "x-flatbuffer-type": "double"
+        },
+        "HAS_DUT1": {
+          "type": "boolean",
+          "description": "Whether DUT1_SECONDS should override runtime Earth-orientation data.",
+          "x-flatbuffer-type": "bool"
+        },
+        "TRACE_ID": {
+          "type": "string",
+          "description": "Optional caller trace/correlation identifier.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "TIMConversionResult": {
+      "type": "object",
+      "description": "Result of a time conversion request.",
+      "properties": {
+        "SOURCE": {
+          "$ref": "#/definitions/TIMInstant",
+          "description": "Original source instant.",
+          "x-flatbuffer-type": "TIMInstant"
+        },
+        "TARGET": {
+          "$ref": "#/definitions/TIMInstant",
+          "description": "Converted target instant.",
+          "x-flatbuffer-type": "TIMInstant"
+        },
+        "DELTA_SECONDS": {
+          "type": "number",
+          "description": "Target minus source offset in SI seconds for the requested conversion.",
+          "x-flatbuffer-type": "double"
+        },
+        "STATUS": {
+          "$ref": "#/definitions/timConversionStatus",
+          "description": "Conversion status.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "OK": {
+              "value": 0,
+              "description": "Conversion completed."
+            },
+            "INVALID_INPUT": {
+              "value": 1,
+              "description": "Input epoch or requested representation is invalid."
+            },
+            "UNSUPPORTED_TIME_SYSTEM": {
+              "value": 2,
+              "description": "Requested source or target time system is not supported."
+            },
+            "LEAP_SECOND_DATA_REQUIRED": {
+              "value": 3,
+              "description": "Conversion requires leap-second data that was not available."
+            },
+            "EOP_DATA_REQUIRED": {
+              "value": 4,
+              "description": "Conversion requires Earth-orientation data that was not available."
+            },
+            "OUT_OF_RANGE": {
+              "value": 5,
+              "description": "Requested instant is outside the supported conversion range."
+            }
+          }
+        },
+        "ERROR_MESSAGE": {
+          "type": "string",
+          "description": "Optional error detail when STATUS is not OK.",
+          "x-flatbuffer-type": "string"
+        },
+        "TRACE_ID": {
+          "type": "string",
+          "description": "Caller trace/correlation identifier copied from the request when present.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "TIM": {
+      "type": "object",
+      "description": "Time System and time-conversion envelope.",
+      "properties": {
+        "TIME_SYSTEM": {
+          "$ref": "#/definitions/timingStandard",
+          "description": "Legacy time-system selector retained for existing TIM consumers.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "GMST": {
+              "value": 0,
+              "description": "Greenwich Mean Sidereal Time"
+            },
+            "GPS": {
+              "value": 1,
+              "description": "Global Positioning System"
+            },
+            "MET": {
+              "value": 2,
+              "description": "Mission Elapsed Time"
+            },
+            "MRT": {
+              "value": 3,
+              "description": "Mission Relative Time"
+            },
+            "SCLK": {
+              "value": 4,
+              "description": "Spacecraft Clock (receiver) (requires rules for interpretation in ICD)"
+            },
+            "TAI": {
+              "value": 5,
+              "description": "International Atomic Time"
+            },
+            "TCB": {
+              "value": 6,
+              "description": "Barycentric Coordinate Time"
+            },
+            "TDB": {
+              "value": 7,
+              "description": "Barycentric Dynamical Time"
+            },
+            "TCG": {
+              "value": 8,
+              "description": "Geocentric Coordinate Time"
+            },
+            "TT": {
+              "value": 9,
+              "description": "Terrestrial Time"
+            },
+            "UT1": {
+              "value": 10,
+              "description": "Universal Time"
+            },
+            "UTC": {
+              "value": 11,
+              "description": "Coordinated Universal Time"
+            },
+            "GLONASS": {
+              "value": 12,
+              "description": "GLONASS Time"
+            },
+            "GST": {
+              "value": 13,
+              "description": "Galileo System Time"
+            },
+            "QZSS": {
+              "value": 14,
+              "description": "Quasi-Zenith Satellite System Time"
+            },
+            "BDT": {
+              "value": 15,
+              "description": "BeiDou Time"
+            },
+            "NAVIC": {
+              "value": 16,
+              "description": "Navigation with Indian Constellation Time"
+            },
+            "SBAS": {
+              "value": 17,
+              "description": "Satellite-Based Augmentation System Time"
+            },
+            "A1": {
+              "value": 18,
+              "description": "Atomic time scale of the reference atomic-time network, offset from International Atomic Time by the fixed constant A1 - TAI = 0.0343817 s exactly. Appended last; never reorder or reuse existing values."
+            }
+          }
+        },
+        "INSTANT": {
+          "$ref": "#/definitions/TIMInstant",
+          "description": "A single tagged instant.",
+          "x-flatbuffer-type": "TIMInstant"
+        },
+        "CONVERSION_REQUEST": {
+          "$ref": "#/definitions/TIMConversionRequest",
+          "description": "Time conversion request.",
+          "x-flatbuffer-type": "TIMConversionRequest"
+        },
+        "CONVERSION_RESULT": {
+          "$ref": "#/definitions/TIMConversionResult",
+          "description": "Time conversion result.",
+          "x-flatbuffer-type": "TIMConversionResult"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PVNSourceReceipt": {
+      "type": "object",
+      "description": "One retrieval of the source identified by the enclosing PVN.",
+      "properties": {
+        "RETRIEVED_AT": {
+          "type": "string",
+          "description": "RFC 3339 UTC time of retrieval with three fractional digits.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_SHA256": {
+          "type": "string",
+          "description": "SHA-256 of the exact bytes retrieved, in 64 lowercase hexadecimal characters.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_BYTES": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Number of bytes covered by SOURCE_SHA256, including only the bytes\nreceived for a range request.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "SOURCE_URL": {
+          "type": "string",
+          "description": "Public location of the retrieved material, free of access credentials.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_VERSION": {
+          "type": "string",
+          "description": "Verbatim revision, edition or update marker when the source supplies one.",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "PVN": {
+      "type": "object",
+      "description": "Product Provenance",
+      "properties": {
+        "SOURCE_ID": {
+          "type": "string",
+          "description": "Publisher-stable, lowercase identifier of the source in the provider's\nregistry of sources.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_KIND": {
+          "$ref": "#/definitions/pvnSourceKind",
+          "description": "What kind of data the source supplies.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "Unspecified": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "ElementSet": {
+              "value": 1,
+              "description": "Element sets of a catalog"
+            },
+            "Ephemeris": {
+              "value": 2,
+              "description": "Ephemerides: states over time, from an operator or a precise-orbit service"
+            },
+            "Observation": {
+              "value": 3,
+              "description": "Observations (ranges, angles, other measurements) that states are estimated from"
+            },
+            "Reference": {
+              "value": 4,
+              "description": "Reference registers of sites and facilities (status, dates, identity)"
+            },
+            "Forecast": {
+              "value": 5,
+              "description": "Forecasts: values a centre predicts for a time not yet observed. A record that holds any forecast value is at most Forecast, never Observation."
+            },
+            "Model": {
+              "value": 6,
+              "description": "Modelled values: worked out from other values or a long mean, not measured and not forecast by a centre. A record that holds any such value is Model. The least observed kind a record holds names it."
+            }
+          },
+          "x-flatbuffer-default": "Unspecified"
+        },
+        "ORIGINATOR": {
+          "type": "string",
+          "description": "Agency, operator or catalog that created the source data, as it names\nitself. Not a message's CCSDS ORIGINATOR, which names who created the\nmessage.",
+          "x-flatbuffer-type": "string"
+        },
+        "PROVIDER_ID": {
+          "type": "string",
+          "description": "Identifier of the provider that published the product, as the provider\nnames itself: the module, node or service that retrieved the source data.",
+          "x-flatbuffer-type": "string"
+        },
+        "PRODUCER": {
+          "type": "string",
+          "description": "Identifier of the software that made the product from the source data,\nwith its version when it has one.",
+          "x-flatbuffer-type": "string"
+        },
+        "LICENSE_CLASS": {
+          "$ref": "#/definitions/pvnLicenseClass",
+          "description": "What the source's terms permit for the product.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "Unspecified": {
+              "value": 0,
+              "description": "Not stated. Never a grant: treated as CiteOnly."
+            },
+            "Reproducible": {
+              "value": 1,
+              "description": "The records may be republished, with the credit the terms ask."
+            },
+            "CiteOnly": {
+              "value": 2,
+              "description": "The records are computed on and cited, never republished."
+            },
+            "ShareAlike": {
+              "value": 3,
+              "description": "The records may be republished under the same terms, which every derived record carries."
+            },
+            "NonCommercial": {
+              "value": 4,
+              "description": "The records may be republished for non-commercial use only."
+            }
+          },
+          "x-flatbuffer-default": "Unspecified"
+        },
+        "LICENSE_ID": {
+          "type": "string",
+          "description": "Identifier of the terms LICENSE_CLASS was read from: an SPDX license\nidentifier where one applies, else the identifier of the terms in the\nprovider's licence register.",
+          "x-flatbuffer-type": "string"
+        },
+        "LINEAGE": {
+          "type": "string",
+          "description": "Identifier of the lineage the source's data descends from. Sources that\nrepublish one upstream share its lineage, so their products are not\nindependent of each other.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_URL": {
+          "type": "string",
+          "description": "Replayable URL or provider query identifying the source material as it\nwas retrieved (the SOURCE_URL of $CMR and $AVL).",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_VERSION": {
+          "type": "string",
+          "description": "Source revision, edition or upstream update marker verbatim: for a file\nits originator stamps, the stamp.",
+          "x-flatbuffer-type": "string"
+        },
+        "RETRIEVED_AT": {
+          "type": "string",
+          "description": "RFC 3339 UTC fixed-millisecond time the source material was retrieved.\nFor several retrievals this is the latest time in SOURCE_RECEIPTS.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_SHA256": {
+          "type": "string",
+          "description": "SHA-256 of the exact source payload bytes as retrieved, 64 lowercase\nhexadecimal characters. Empty when the source cannot expose replayable\nbytes.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_BYTES": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615,
+          "description": "Number of source bytes SOURCE_SHA256 covers: the length of the prefix when\nthe source was fetched by range. 0 when not stated.",
+          "x-flatbuffer-type": "uint64"
+        },
+        "PRODUCER_SHA256": {
+          "type": "string",
+          "description": "SHA-256 of the build of PRODUCER that made the product (its dist\nmodule.wasm), 64 lowercase hexadecimal characters. Stamped by the host\nthat loaded the producing module: a module cannot hash its own bytes.\nEmpty when not stated.",
+          "x-flatbuffer-type": "string"
+        },
+        "SOURCE_RECEIPTS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PVNSourceReceipt"
+          },
+          "description": "An absent or empty vector leaves the scalar fields above in effect\nfor one retrieval.\nFor several retrievals, list every capture of the same SOURCE_ID\nand SOURCE_KIND with the same ORIGINATOR, LICENSE_CLASS and LICENSE_ID.\nOrder by RETRIEVED_AT, then SOURCE_SHA256, SOURCE_URL and SOURCE_VERSION,\nascending by UTF-8 bytes with an absent revision treated as empty.\nLeave scalar SOURCE_URL, SOURCE_VERSION and SOURCE_SHA256 unset and\nSOURCE_BYTES at zero. Each digest and length describes one retrieval.",
+          "x-flatbuffer-type": "[PVNSourceReceipt]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "LCVSeries": {
+      "type": "object",
+      "description": "One curve: rows sharing band, field, aperture and reduction. Every column\nis either empty (not supplied) or as long as TIME_JD; CAMERAS is the list\nCAMERA_INDEX points into. NaN: not stated.",
+      "properties": {
+        "BAND_ID": {
+          "type": "string",
+          "description": "Band identifier; resolves to a `$PHB` BAND_ID.",
+          "x-flatbuffer-type": "string"
+        },
+        "FLUX_KIND": {
+          "$ref": "#/definitions/lcvFluxKind",
+          "description": "What the brightness measures.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            },
+            "TOTAL": {
+              "value": 1,
+              "description": "Total brightness of the target."
+            },
+            "DIFFERENCE": {
+              "value": 2,
+              "description": "Signed difference from a reference image; may be negative."
+            },
+            "DIFFERENCE_PLUS_REFERENCE": {
+              "value": 3,
+              "description": "Difference plus the reference image's flux."
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "PRODUCT": {
+          "type": "string",
+          "description": "Reduction or product as the source names it, e.g. \"reduced\", \"sub\", \"PDCSAP\".",
+          "x-flatbuffer-type": "string"
+        },
+        "FIELD": {
+          "type": "string",
+          "description": "Survey field or observing sector, as the source names it.",
+          "x-flatbuffer-type": "string"
+        },
+        "APERTURE": {
+          "type": "string",
+          "description": "Photometric aperture, as the source names it.",
+          "x-flatbuffer-type": "string"
+        },
+        "TIME_JD": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Mid-exposure time, Julian Date (days), in the record's TIME_SYSTEM at its TIME_REFERENCE.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "TIME_UTC_JD": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "The same instants as the observer's Julian Date (days), UTC, when TIME_JD is stated otherwise.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "MAG": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Magnitude in the band's system; NaN when not detected.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "MAG_UNC": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "One-sigma uncertainty of MAG (magnitudes).",
+          "x-flatbuffer-type": "[double]"
+        },
+        "LIMIT_MAG": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Limiting magnitude of the exposure at LIMIT_SIGMA, whether or not detected.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "FLUX_DENSITY_JY": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Flux density, janskys.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "FLUX_DENSITY_UNC_JY": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "One-sigma uncertainty of FLUX_DENSITY_JY, janskys.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "COUNT_RATE_PER_S": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Detected count rate, counts s-1.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "COUNT_RATE_UNC_PER_S": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "One-sigma uncertainty of COUNT_RATE_PER_S, counts s-1.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "DETECTED": {
+          "type": "array",
+          "items": {
+            "type": "boolean"
+          },
+          "description": "True when the source reports a detection.",
+          "x-flatbuffer-type": "[bool]"
+        },
+        "QUALITY": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "description": "Source quality mask; a set bit is a raised warning.",
+          "x-flatbuffer-type": "[uint32]"
+        },
+        "QUALITY_KNOWN_MASK": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "description": "Bits of QUALITY whose checks were run.",
+          "x-flatbuffer-type": "[uint32]"
+        },
+        "MOVING_QUALITY": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "description": "Second source mask for moving-target extraction.",
+          "x-flatbuffer-type": "[uint32]"
+        },
+        "CAMERA_INDEX": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65535
+          },
+          "description": "Index of each row's camera in CAMERAS.",
+          "x-flatbuffer-type": "[uint16]"
+        },
+        "CAMERAS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Camera names as the source states them.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "IMAGE_NUMBER": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4294967295
+          },
+          "description": "Source image number, unique within its camera.",
+          "x-flatbuffer-type": "[uint32]"
+        },
+        "RA": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Right ascension of a moving target at which the row was measured, degrees, ICRS.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "DEC": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Declination of a moving target at which the row was measured, degrees, ICRS.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "HELIOCENTRIC_DISTANCE_AU": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Distance from the Sun to the target, AU.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "OBSERVER_DISTANCE_AU": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Distance from the observer to the target, AU.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "SOLAR_PHASE_ANGLE": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Sun-target-observer angle, degrees.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "EMISSION_TIME_JD": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Time the measured light left the target, Julian Date (days), TDB,\nwhatever the record's TIME_SYSTEM.",
+          "x-flatbuffer-type": "[double]"
+        },
+        "RECOMMENDED": {
+          "type": "array",
+          "items": {
+            "type": "boolean"
+          },
+          "description": "True when the row passes the source's own rule for recommended rows.",
+          "x-flatbuffer-type": "[bool]"
+        }
+      },
+      "additionalProperties": false
+    },
+    "LCV": {
+      "type": "object",
+      "description": "Light Curve: brightness over time of one target from one source.\nA long curve may span several records, one $QRP page each.",
+      "properties": {
+        "ID": {
+          "type": "string",
+          "description": "Identifier of this light curve, unique within the publisher.",
+          "x-flatbuffer-type": "string",
+          "x-flatbuffer-required": true
+        },
+        "TARGET_KIND": {
+          "$ref": "#/definitions/lcvTargetKind",
+          "description": "Kind of target.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "TARGET_ID": {
+          "type": "string",
+          "description": "Target identifier as the source catalogue states it (a string: may need 63 bits).",
+          "x-flatbuffer-type": "string"
+        },
+        "TARGET_CATALOG": {
+          "type": "string",
+          "description": "Name of the catalogue TARGET_ID belongs to.",
+          "x-flatbuffer-type": "string"
+        },
+        "DESIGNATIONS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Other designations of the target, e.g. \"Gaia DR4 660820614442429056\".",
+          "x-flatbuffer-type": "[string]"
+        },
+        "NUMBER": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Minor-planet number (SBD.NUMBER); 0 when not a numbered small body.",
+          "x-flatbuffer-type": "uint32"
+        },
+        "DESIGNATION": {
+          "type": "string",
+          "description": "Principal provisional or comet designation of a small body (SBD.DESIGNATION).",
+          "x-flatbuffer-type": "string"
+        },
+        "NAME": {
+          "type": "string",
+          "description": "IAU name of the target (SBD.NAME for a small body).",
+          "x-flatbuffer-type": "string"
+        },
+        "RA": {
+          "type": "number",
+          "description": "Right ascension of a fixed target, degrees, ICRS; NaN for a moving target (see LCVSeries.RA).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DEC": {
+          "type": "number",
+          "description": "Declination of a fixed target, degrees, ICRS; NaN for a moving target (see LCVSeries.DEC).",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "TIME_SYSTEM": {
+          "$ref": "#/definitions/timingStandard",
+          "description": "Time scale of TIME_JD.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "GMST": {
+              "value": 0,
+              "description": "Greenwich Mean Sidereal Time"
+            },
+            "GPS": {
+              "value": 1,
+              "description": "Global Positioning System"
+            },
+            "MET": {
+              "value": 2,
+              "description": "Mission Elapsed Time"
+            },
+            "MRT": {
+              "value": 3,
+              "description": "Mission Relative Time"
+            },
+            "SCLK": {
+              "value": 4,
+              "description": "Spacecraft Clock (receiver) (requires rules for interpretation in ICD)"
+            },
+            "TAI": {
+              "value": 5,
+              "description": "International Atomic Time"
+            },
+            "TCB": {
+              "value": 6,
+              "description": "Barycentric Coordinate Time"
+            },
+            "TDB": {
+              "value": 7,
+              "description": "Barycentric Dynamical Time"
+            },
+            "TCG": {
+              "value": 8,
+              "description": "Geocentric Coordinate Time"
+            },
+            "TT": {
+              "value": 9,
+              "description": "Terrestrial Time"
+            },
+            "UT1": {
+              "value": 10,
+              "description": "Universal Time"
+            },
+            "UTC": {
+              "value": 11,
+              "description": "Coordinated Universal Time"
+            },
+            "GLONASS": {
+              "value": 12,
+              "description": "GLONASS Time"
+            },
+            "GST": {
+              "value": 13,
+              "description": "Galileo System Time"
+            },
+            "QZSS": {
+              "value": 14,
+              "description": "Quasi-Zenith Satellite System Time"
+            },
+            "BDT": {
+              "value": 15,
+              "description": "BeiDou Time"
+            },
+            "NAVIC": {
+              "value": 16,
+              "description": "Navigation with Indian Constellation Time"
+            },
+            "SBAS": {
+              "value": 17,
+              "description": "Satellite-Based Augmentation System Time"
+            },
+            "A1": {
+              "value": 18,
+              "description": "Atomic time scale of the reference atomic-time network, offset from International Atomic Time by the fixed constant A1 - TAI = 0.0343817 s exactly. Appended last; never reorder or reuse existing values."
+            }
+          },
+          "x-flatbuffer-default": "UTC"
+        },
+        "TIME_REFERENCE": {
+          "$ref": "#/definitions/lcvTimeReference",
+          "description": "Point TIME_JD is referred to.",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "ubyte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "LIMIT_SIGMA": {
+          "type": "number",
+          "description": "Significance of LIMIT_MAG, standard deviations.",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "QUALITY_SCHEME": {
+          "type": "string",
+          "description": "Name and version of the quality-bit definitions, e.g. \"Q5\".",
+          "x-flatbuffer-type": "string"
+        },
+        "QUALITY_BIT_NAMES": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Name of each QUALITY bit, bit 0 first.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "MOVING_QUALITY_BIT_NAMES": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Name of each MOVING_QUALITY bit, bit 0 first.",
+          "x-flatbuffer-type": "[string]"
+        },
+        "CITATION": {
+          "type": "string",
+          "description": "Citation the source asks for.",
+          "x-flatbuffer-type": "string"
+        },
+        "SERIES": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/LCVSeries"
+          },
+          "description": "The curves.",
+          "x-flatbuffer-type": "[LCVSeries]"
+        },
+        "PROVENANCE": {
+          "$ref": "#/definitions/PVN",
+          "description": "Source, release (SOURCE_VERSION), retrieval time and terms.",
+          "x-flatbuffer-type": "PVN"
+        }
+      },
+      "required": [
+        "ID"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$ref": "#/definitions/LCV",
+  "x-flatbuffer-root-type": "LCV",
+  "x-flatbuffer-file-identifier": "$LCV"
+}

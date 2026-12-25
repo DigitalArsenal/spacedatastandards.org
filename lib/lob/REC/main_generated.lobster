@@ -145,6 +145,7 @@ import LAM.main_generated
 import LCC.main_generated
 import LCF.main_generated
 import LCH.main_generated
+import LCV.main_generated
 import LDM.main_generated
 import LFV.main_generated
 import LGR.main_generated
@@ -1120,6 +1121,7 @@ enum RecordTypeExtended:
     RecordTypeExtended_PVD = 354
     RecordTypeExtended_PVS = 355
     RecordTypeExtended_FET = 356
+    RecordTypeExtended_LCV = 357
 
 class Record
 

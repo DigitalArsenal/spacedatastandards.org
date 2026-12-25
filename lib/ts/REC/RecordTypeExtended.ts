@@ -115,5 +115,6 @@ export enum RecordTypeExtended {
   PFT = 353,
   PVD = 354,
   PVS = 355,
-  FET = 356
+  FET = 356,
+  LCV = 357
 }
