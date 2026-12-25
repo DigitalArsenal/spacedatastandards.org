@@ -327,8 +327,62 @@ class PVD(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return float('nan')
 
+    # WGS 84 height of the recommended start in the air, m; at another body, the
+    # height above its reference ellipsoid.
+    # PVD
+    def START_HEIGHT_M(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(64))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # True airspeed there, in level flight, m/s; without air, the speed relative
+    # to the ground.
+    # PVD
+    def START_SPEED_M_S(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(66))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # From rest to 50 m above the ground at full throttle and boost, m. A menu
+    # offers a start on the ground only where this fits.
+    # PVD
+    def RUNWAY_LENGTH_M(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(68))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # One for each wheel, in the order of PVSOutput.WHEELS. Absent or empty when
+    # the module does not know their size.
+    # PVD
+    def WHEELS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(70))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from PVDWheel import PVDWheel
+            obj = PVDWheel()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # PVD
+    def WHEELSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(70))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # PVD
+    def WHEELSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(70))
+        return o == 0
+
 def PVDStart(builder):
-    builder.StartObject(30)
+    builder.StartObject(34)
 
 def Start(builder):
     PVDStart(builder)
@@ -553,6 +607,42 @@ def PVDAddLONGEST_STEP_S(builder, LONGEST_STEP_S):
 def AddLONGEST_STEP_S(builder, LONGEST_STEP_S):
     PVDAddLONGEST_STEP_S(builder, LONGEST_STEP_S)
 
+def PVDAddSTART_HEIGHT_M(builder, START_HEIGHT_M):
+    builder.PrependFloat64Slot(30, START_HEIGHT_M, float('nan'))
+
+def AddSTART_HEIGHT_M(builder, START_HEIGHT_M):
+    PVDAddSTART_HEIGHT_M(builder, START_HEIGHT_M)
+
+def PVDAddSTART_SPEED_M_S(builder, START_SPEED_M_S):
+    builder.PrependFloat64Slot(31, START_SPEED_M_S, float('nan'))
+
+def AddSTART_SPEED_M_S(builder, START_SPEED_M_S):
+    PVDAddSTART_SPEED_M_S(builder, START_SPEED_M_S)
+
+def PVDAddRUNWAY_LENGTH_M(builder, RUNWAY_LENGTH_M):
+    builder.PrependFloat64Slot(32, RUNWAY_LENGTH_M, float('nan'))
+
+def AddRUNWAY_LENGTH_M(builder, RUNWAY_LENGTH_M):
+    PVDAddRUNWAY_LENGTH_M(builder, RUNWAY_LENGTH_M)
+
+def PVDAddWHEELS(builder, WHEELS):
+    builder.PrependUOffsetTRelativeSlot(33, flatbuffers.number_types.UOffsetTFlags.py_type(WHEELS), 0)
+
+def AddWHEELS(builder, WHEELS):
+    PVDAddWHEELS(builder, WHEELS)
+
+def PVDStartWHEELSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartWHEELSVector(builder, numElems):
+    return PVDStartWHEELSVector(builder, numElems)
+
+def PVDCreateWHEELSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateWHEELSVector(builder, data):
+    return PVDCreateWHEELSVector(builder, data)
+
 def PVDEnd(builder):
     return builder.EndObject()
 
@@ -561,6 +651,7 @@ def End(builder):
 
 import OPPAssetRef
 import PVDSource
+import PVDWheel
 import PVSQuaternion
 import PVSVector
 try:
@@ -603,6 +694,10 @@ class PVDT(object):
         WHEEL_COUNT = -1,
         RECOMMENDED_STEP_S = float('nan'),
         LONGEST_STEP_S = float('nan'),
+        START_HEIGHT_M = float('nan'),
+        START_SPEED_M_S = float('nan'),
+        RUNWAY_LENGTH_M = float('nan'),
+        WHEELS = None,
     ):
         self.VEHICLE_ID = VEHICLE_ID  # type: Optional[str]
         self.MODULE_ID = MODULE_ID  # type: Optional[str]
@@ -634,6 +729,10 @@ class PVDT(object):
         self.WHEEL_COUNT = WHEEL_COUNT  # type: int
         self.RECOMMENDED_STEP_S = RECOMMENDED_STEP_S  # type: float
         self.LONGEST_STEP_S = LONGEST_STEP_S  # type: float
+        self.START_HEIGHT_M = START_HEIGHT_M  # type: float
+        self.START_SPEED_M_S = START_SPEED_M_S  # type: float
+        self.RUNWAY_LENGTH_M = RUNWAY_LENGTH_M  # type: float
+        self.WHEELS = WHEELS  # type: Optional[List[PVDWheel.PVDWheelT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -706,6 +805,17 @@ class PVDT(object):
         self.WHEEL_COUNT = PVD.WHEEL_COUNT()
         self.RECOMMENDED_STEP_S = PVD.RECOMMENDED_STEP_S()
         self.LONGEST_STEP_S = PVD.LONGEST_STEP_S()
+        self.START_HEIGHT_M = PVD.START_HEIGHT_M()
+        self.START_SPEED_M_S = PVD.START_SPEED_M_S()
+        self.RUNWAY_LENGTH_M = PVD.RUNWAY_LENGTH_M()
+        if not PVD.WHEELSIsNone():
+            self.WHEELS = []
+            for i in range(PVD.WHEELSLength()):
+                if PVD.WHEELS(i) is None:
+                    self.WHEELS.append(None)
+                else:
+                    pVDWheel_ = PVDWheel.PVDWheelT.InitFromObj(PVD.WHEELS(i))
+                    self.WHEELS.append(pVDWheel_)
 
     # PVDT
     def Pack(self, builder):
@@ -747,6 +857,14 @@ class PVDT(object):
                 BODY_NAIF_IDS = builder.EndVector()
         if self.MODEL is not None:
             MODEL = self.MODEL.Pack(builder)
+        if self.WHEELS is not None:
+            WHEELSlist = []
+            for i in range(len(self.WHEELS)):
+                WHEELSlist.append(self.WHEELS[i].Pack(builder))
+            PVDStartWHEELSVector(builder, len(self.WHEELS))
+            for i in reversed(range(len(self.WHEELS))):
+                builder.PrependUOffsetTRelative(WHEELSlist[i])
+            WHEELS = builder.EndVector()
         PVDStart(builder)
         if self.VEHICLE_ID is not None:
             PVDAddVEHICLE_ID(builder, VEHICLE_ID)
@@ -794,5 +912,10 @@ class PVDT(object):
         PVDAddWHEEL_COUNT(builder, self.WHEEL_COUNT)
         PVDAddRECOMMENDED_STEP_S(builder, self.RECOMMENDED_STEP_S)
         PVDAddLONGEST_STEP_S(builder, self.LONGEST_STEP_S)
+        PVDAddSTART_HEIGHT_M(builder, self.START_HEIGHT_M)
+        PVDAddSTART_SPEED_M_S(builder, self.START_SPEED_M_S)
+        PVDAddRUNWAY_LENGTH_M(builder, self.RUNWAY_LENGTH_M)
+        if self.WHEELS is not None:
+            PVDAddWHEELS(builder, WHEELS)
         PVD = PVDEnd(builder)
         return PVD

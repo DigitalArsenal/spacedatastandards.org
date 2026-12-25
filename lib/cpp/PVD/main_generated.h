@@ -19,6 +19,9 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 struct PVDSource;
 struct PVDSourceBuilder;
 
+struct PVDWheel;
+struct PVDWheelBuilder;
+
 struct PVD;
 struct PVDBuilder;
 
@@ -263,6 +266,62 @@ inline ::flatbuffers::Offset<PVDSource> CreatePVDSourceDirect(
       LICENSE__);
 }
 
+/// One wheel as it is built. A nose wheel and a main wheel differ.
+struct PVDWheel FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef PVDWheelBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_RADIUS_M = 4,
+    VT_WIDTH_M = 6
+  };
+  /// Not loaded, half of the tyre's outer diameter, m. NaN when the source gives
+  /// none.
+  double RADIUS_M() const {
+    return GetField<double>(VT_RADIUS_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Of the tyre, m. NaN when the source gives none.
+  double WIDTH_M() const {
+    return GetField<double>(VT_WIDTH_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<double>(verifier, VT_RADIUS_M, 8) &&
+           VerifyField<double>(verifier, VT_WIDTH_M, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct PVDWheelBuilder {
+  typedef PVDWheel Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_RADIUS_M(double RADIUS_M) {
+    fbb_.AddElement<double>(PVDWheel::VT_RADIUS_M, RADIUS_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_WIDTH_M(double WIDTH_M) {
+    fbb_.AddElement<double>(PVDWheel::VT_WIDTH_M, WIDTH_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit PVDWheelBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<PVDWheel> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<PVDWheel>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<PVDWheel> CreatePVDWheel(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double RADIUS_M = std::numeric_limits<double>::quiet_NaN(),
+    double WIDTH_M = std::numeric_limits<double>::quiet_NaN()) {
+  PVDWheelBuilder builder_(_fbb);
+  builder_.add_WIDTH_M(WIDTH_M);
+  builder_.add_RADIUS_M(RADIUS_M);
+  return builder_.Finish();
+}
+
 /// Piloted Vehicle Description
 struct PVD FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef PVDBuilder Builder;
@@ -296,7 +355,11 @@ struct PVD FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_ENGINE_COUNT = 56,
     VT_WHEEL_COUNT = 58,
     VT_RECOMMENDED_STEP_S = 60,
-    VT_LONGEST_STEP_S = 62
+    VT_LONGEST_STEP_S = 62,
+    VT_START_HEIGHT_M = 64,
+    VT_START_SPEED_M_S = 66,
+    VT_RUNWAY_LENGTH_M = 68,
+    VT_WHEELS = 70
   };
   /// Unique within the module; PVSStartState.VEHICLE_ID names it.
   const ::flatbuffers::String *VEHICLE_ID() const {
@@ -409,6 +472,26 @@ struct PVD FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double LONGEST_STEP_S() const {
     return GetField<double>(VT_LONGEST_STEP_S, std::numeric_limits<double>::quiet_NaN());
   }
+  /// WGS 84 height of the recommended start in the air, m; at another body, the
+  /// height above its reference ellipsoid.
+  double START_HEIGHT_M() const {
+    return GetField<double>(VT_START_HEIGHT_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// True airspeed there, in level flight, m/s; without air, the speed relative
+  /// to the ground.
+  double START_SPEED_M_S() const {
+    return GetField<double>(VT_START_SPEED_M_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// From rest to 50 m above the ground at full throttle and boost, m. A menu
+  /// offers a start on the ground only where this fits.
+  double RUNWAY_LENGTH_M() const {
+    return GetField<double>(VT_RUNWAY_LENGTH_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// One for each wheel, in the order of PVSOutput.WHEELS. Absent or empty when
+  /// the module does not know their size.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<PVDWheel>> *WHEELS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<PVDWheel>> *>(VT_WHEELS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -454,6 +537,12 @@ struct PVD FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<int32_t>(verifier, VT_WHEEL_COUNT, 4) &&
            VerifyField<double>(verifier, VT_RECOMMENDED_STEP_S, 8) &&
            VerifyField<double>(verifier, VT_LONGEST_STEP_S, 8) &&
+           VerifyField<double>(verifier, VT_START_HEIGHT_M, 8) &&
+           VerifyField<double>(verifier, VT_START_SPEED_M_S, 8) &&
+           VerifyField<double>(verifier, VT_RUNWAY_LENGTH_M, 8) &&
+           VerifyOffset(verifier, VT_WHEELS) &&
+           verifier.VerifyVector(WHEELS()) &&
+           verifier.VerifyVectorOfTables(WHEELS()) &&
            verifier.EndTable();
   }
 };
@@ -552,6 +641,18 @@ struct PVDBuilder {
   void add_LONGEST_STEP_S(double LONGEST_STEP_S) {
     fbb_.AddElement<double>(PVD::VT_LONGEST_STEP_S, LONGEST_STEP_S, std::numeric_limits<double>::quiet_NaN());
   }
+  void add_START_HEIGHT_M(double START_HEIGHT_M) {
+    fbb_.AddElement<double>(PVD::VT_START_HEIGHT_M, START_HEIGHT_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_START_SPEED_M_S(double START_SPEED_M_S) {
+    fbb_.AddElement<double>(PVD::VT_START_SPEED_M_S, START_SPEED_M_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_RUNWAY_LENGTH_M(double RUNWAY_LENGTH_M) {
+    fbb_.AddElement<double>(PVD::VT_RUNWAY_LENGTH_M, RUNWAY_LENGTH_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_WHEELS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PVDWheel>>> WHEELS) {
+    fbb_.AddOffset(PVD::VT_WHEELS, WHEELS);
+  }
   explicit PVDBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -596,8 +697,15 @@ inline ::flatbuffers::Offset<PVD> CreatePVD(
     int32_t ENGINE_COUNT = -1,
     int32_t WHEEL_COUNT = -1,
     double RECOMMENDED_STEP_S = std::numeric_limits<double>::quiet_NaN(),
-    double LONGEST_STEP_S = std::numeric_limits<double>::quiet_NaN()) {
+    double LONGEST_STEP_S = std::numeric_limits<double>::quiet_NaN(),
+    double START_HEIGHT_M = std::numeric_limits<double>::quiet_NaN(),
+    double START_SPEED_M_S = std::numeric_limits<double>::quiet_NaN(),
+    double RUNWAY_LENGTH_M = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<PVDWheel>>> WHEELS = 0) {
   PVDBuilder builder_(_fbb);
+  builder_.add_RUNWAY_LENGTH_M(RUNWAY_LENGTH_M);
+  builder_.add_START_SPEED_M_S(START_SPEED_M_S);
+  builder_.add_START_HEIGHT_M(START_HEIGHT_M);
   builder_.add_LONGEST_STEP_S(LONGEST_STEP_S);
   builder_.add_RECOMMENDED_STEP_S(RECOMMENDED_STEP_S);
   builder_.add_HEIGHT_M(HEIGHT_M);
@@ -609,6 +717,7 @@ inline ::flatbuffers::Offset<PVD> CreatePVD(
   builder_.add_FUEL_CAPACITY_KG(FUEL_CAPACITY_KG);
   builder_.add_MAXIMUM_MASS_KG(MAXIMUM_MASS_KG);
   builder_.add_EMPTY_MASS_KG(EMPTY_MASS_KG);
+  builder_.add_WHEELS(WHEELS);
   builder_.add_WHEEL_COUNT(WHEEL_COUNT);
   builder_.add_ENGINE_COUNT(ENGINE_COUNT);
   builder_.add_EYE_POINT_M(EYE_POINT_M);
@@ -662,7 +771,11 @@ inline ::flatbuffers::Offset<PVD> CreatePVDDirect(
     int32_t ENGINE_COUNT = -1,
     int32_t WHEEL_COUNT = -1,
     double RECOMMENDED_STEP_S = std::numeric_limits<double>::quiet_NaN(),
-    double LONGEST_STEP_S = std::numeric_limits<double>::quiet_NaN()) {
+    double LONGEST_STEP_S = std::numeric_limits<double>::quiet_NaN(),
+    double START_HEIGHT_M = std::numeric_limits<double>::quiet_NaN(),
+    double START_SPEED_M_S = std::numeric_limits<double>::quiet_NaN(),
+    double RUNWAY_LENGTH_M = std::numeric_limits<double>::quiet_NaN(),
+    const std::vector<::flatbuffers::Offset<PVDWheel>> *WHEELS = nullptr) {
   auto VEHICLE_ID__ = VEHICLE_ID ? _fbb.CreateString(VEHICLE_ID) : 0;
   auto MODULE_ID__ = MODULE_ID ? _fbb.CreateString(MODULE_ID) : 0;
   auto MODULE_VERSION__ = MODULE_VERSION ? _fbb.CreateString(MODULE_VERSION) : 0;
@@ -672,6 +785,7 @@ inline ::flatbuffers::Offset<PVD> CreatePVDDirect(
   auto ASSUMPTIONS__ = ASSUMPTIONS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*ASSUMPTIONS) : 0;
   auto SOURCES__ = SOURCES ? _fbb.CreateVector<::flatbuffers::Offset<PVDSource>>(*SOURCES) : 0;
   auto BODY_NAIF_IDS__ = BODY_NAIF_IDS ? _fbb.CreateVector<int32_t>(*BODY_NAIF_IDS) : 0;
+  auto WHEELS__ = WHEELS ? _fbb.CreateVector<::flatbuffers::Offset<PVDWheel>>(*WHEELS) : 0;
   return CreatePVD(
       _fbb,
       VEHICLE_ID__,
@@ -703,7 +817,11 @@ inline ::flatbuffers::Offset<PVD> CreatePVDDirect(
       ENGINE_COUNT,
       WHEEL_COUNT,
       RECOMMENDED_STEP_S,
-      LONGEST_STEP_S);
+      LONGEST_STEP_S,
+      START_HEIGHT_M,
+      START_SPEED_M_S,
+      RUNWAY_LENGTH_M,
+      WHEELS__);
 }
 
 inline const PVD *GetPVD(const void *buf) {

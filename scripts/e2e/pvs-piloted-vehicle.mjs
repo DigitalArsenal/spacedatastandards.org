@@ -103,6 +103,7 @@ static void answer(const char* name, Builder& b, const PVS* in, flatbuffers::Off
   FinishPVSBuffer(b, r.Finish());
   std::ofstream(std::string(name) + ".out", std::ios::binary).write(reinterpret_cast<const char*>(b.GetBufferPointer()), b.GetSize());
 }
+int describe();
 static double end(const PVSInput* i) { return i->SIM_TIME_S() + i->STEP_S() * i->STEP_COUNT(); }
 int main() {
   { // the plane
@@ -189,10 +190,40 @@ int main() {
     const auto* i = p->INPUT(); const auto* s = i->START();
     CHECK(i->STEP_COUNT() == 0 && s->PLACEMENT() == pvsPlacement_CIRCULAR_ORBIT && std::isnan(s->ORBIT_HEIGHT_M()) && s->ORBIT_NORMAL_INERTIAL()->Z() == 1 && !s->ORBIT_SIDE_INERTIAL() && !s->POSITION_FIXED_M());
   }
+  return describe();
+}
+`);
+  // The module describes its own vehicles: where a plane starts, the runway it needs, a rover's wheels.
+  fs.writeFileSync(path.join(tmp, 'describe.cpp'), `#include <fstream>
+#include <vector>
+#include "PVD/main_generated.h"
+static void write(const char* name, flatbuffers::FlatBufferBuilder& b, flatbuffers::Offset<PVD> d) {
+  FinishPVDBuffer(b, d);
+  std::ofstream(name, std::ios::binary).write(reinterpret_cast<const char*>(b.GetBufferPointer()), b.GetSize());
+}
+int describe() {
+  {
+    flatbuffers::FlatBufferBuilder b;
+    const auto id = b.CreateString("c172p"), name = b.CreateString("Cessna 172P");
+    PVDBuilder d(b);
+    d.add_VEHICLE_ID(id); d.add_NAME(name); d.add_KIND(pvdVehicleKind_AIRCRAFT); d.add_WHEEL_COUNT(3);
+    d.add_START_HEIGHT_M(1500.5); d.add_START_SPEED_M_S(55); d.add_RUNWAY_LENGTH_M(640.25);
+    write("plane.pvd", b, d.Finish());
+  }
+  {
+    flatbuffers::FlatBufferBuilder b;
+    const auto id = b.CreateString("viper"), name = b.CreateString("VIPER");
+    std::vector<flatbuffers::Offset<PVDWheel>> wheels;
+    for (int k = 0; k < 4; k++) { PVDWheelBuilder w(b); w.add_RADIUS_M(0.25); if (k) w.add_WIDTH_M(0.2 + k / 64.0); wheels.push_back(w.Finish()); }
+    const auto list = b.CreateVector(wheels);
+    PVDBuilder d(b);
+    d.add_VEHICLE_ID(id); d.add_NAME(name); d.add_KIND(pvdVehicleKind_ROVER); d.add_WHEEL_COUNT(4); d.add_WHEELS(list);
+    write("rover.pvd", b, d.Finish());
+  }
   return 0;
 }
 `);
-  execFileSync(process.env.CXX || 'c++', ['-std=c++17', '-I', path.join(root, 'lib/cpp'), '-I', include, 'module.cpp', '-o', 'module'], { cwd: tmp, stdio: 'inherit' });
+  execFileSync(process.env.CXX || 'c++', ['-std=c++17', '-I', path.join(root, 'lib/cpp'), '-I', include, 'module.cpp', 'describe.cpp', '-o', 'module'], { cwd: tmp, stdio: 'inherit' });
   execFileSync(path.join(tmp, 'module'), { cwd: tmp, stdio: 'inherit' });
 
   const outputs = Object.fromEntries(['plane', 'rover', 'spacecraft'].map((name) => {
@@ -272,6 +303,14 @@ int main() {
   assert.deepEqual(menu(599, false), ['fighter'], 'nothing drives on Jupiter');
   assert.ok(Number.isNaN(vehicles[1].back.EMPTY_MASS_KG) && vehicles[2].back.WHEEL_COUNT === -1, 'not stated');
   assert.equal(vehicles[2].back.BOOST_THRUST_N, 4e6);
+
+  // What a module says of its vehicles, so that the engine and the menu carry no such figures themselves.
+  const described = (name) => PVD.PVD.getRootAsPVD(new flatbuffers.ByteBuffer(new Uint8Array(fs.readFileSync(path.join(tmp, name))))).unpack();
+  const plane = described('plane.pvd'), rover = described('rover.pvd');
+  assert.deepEqual([plane.START_HEIGHT_M, plane.START_SPEED_M_S, plane.RUNWAY_LENGTH_M, plane.WHEELS], [1500.5, 55, 640.25, []]);
+  assert.deepEqual(rover.WHEELS.map((w) => [w.RADIUS_M, w.WIDTH_M]), [[0.25, NaN], [0.25, 0.215625], [0.25, 0.23125], [0.25, 0.246875]]);
+  assert.equal(rover.WHEELS.length, outputs.rover.out.wheelsLength(), 'one for each wheel of the OUTPUT');
+  assert.ok([rover.START_HEIGHT_M, rover.START_SPEED_M_S, rover.RUNWAY_LENGTH_M].every(Number.isNaN), 'not stated');
 
   // The wide records.
   assert.deepEqual([REC.RecordTypeExtended.PVD, REC.RecordTypeExtended.PVS], [354, 355]);

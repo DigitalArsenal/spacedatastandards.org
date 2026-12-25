@@ -259,6 +259,94 @@ class PVDSourceObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  One wheel as it is built. A nose wheel and a main wheel differ.
+class PVDWheel {
+  PVDWheel._(this._bc, this._bcOffset);
+  factory PVDWheel(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<PVDWheel> reader = _PVDWheelReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Not loaded, half of the tyre's outer diameter, m. NaN when the source gives
+  ///  none.
+  double get RADIUS_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 4, double.nan);
+  double get radiusM => RADIUS_M;
+  ///  Of the tyre, m. NaN when the source gives none.
+  double get WIDTH_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get widthM => WIDTH_M;
+
+  @override
+  String toString() {
+    return 'PVDWheel{radiusM: ${radiusM}, widthM: ${widthM}}';
+  }
+}
+
+class _PVDWheelReader extends fb.TableReader<PVDWheel> {
+  const _PVDWheelReader();
+
+  @override
+  PVDWheel createObject(fb.BufferContext bc, int offset) =>
+    PVDWheel._(bc, offset);
+}
+
+class PVDWheelBuilder {
+  PVDWheelBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(2);
+  }
+
+  int addRadiusM(double? RADIUS_M) {
+    fbBuilder.addFloat64(0, RADIUS_M);
+    return fbBuilder.offset;
+  }
+  int addWidthM(double? WIDTH_M) {
+    fbBuilder.addFloat64(1, WIDTH_M);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class PVDWheelObjectBuilder extends fb.ObjectBuilder {
+  final double? _RADIUS_M;
+  final double? _WIDTH_M;
+
+  PVDWheelObjectBuilder({
+    double? RADIUS_M,
+    double? radiusM,
+    double? WIDTH_M,
+    double? widthM,
+  })
+      : _RADIUS_M = radiusM ?? RADIUS_M,
+        _WIDTH_M = widthM ?? WIDTH_M;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    fbBuilder.startTable(2);
+    fbBuilder.addFloat64(0, _RADIUS_M);
+    fbBuilder.addFloat64(1, _WIDTH_M);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Piloted Vehicle Description
 class PVD {
   PVD._(this._bc, this._bcOffset);
@@ -345,10 +433,25 @@ class PVD {
   double get recommendedStepS => RECOMMENDED_STEP_S;
   double get LONGEST_STEP_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 62, double.nan);
   double get longestStepS => LONGEST_STEP_S;
+  ///  WGS 84 height of the recommended start in the air, m; at another body, the
+  ///  height above its reference ellipsoid.
+  double get START_HEIGHT_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 64, double.nan);
+  double get startHeightM => START_HEIGHT_M;
+  ///  True airspeed there, in level flight, m/s; without air, the speed relative
+  ///  to the ground.
+  double get START_SPEED_M_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 66, double.nan);
+  double get startSpeedMS => START_SPEED_M_S;
+  ///  From rest to 50 m above the ground at full throttle and boost, m. A menu
+  ///  offers a start on the ground only where this fits.
+  double get RUNWAY_LENGTH_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 68, double.nan);
+  double get runwayLengthM => RUNWAY_LENGTH_M;
+  ///  One for each wheel, in the order of PVSOutput.WHEELS. Absent or empty when
+  ///  the module does not know their size.
+  List<PVDWheel>? get WHEELS => const fb.ListReader<PVDWheel>(PVDWheel.reader).vTableGetNullable(_bc, _bcOffset, 70);
 
   @override
   String toString() {
-    return 'PVD{vehicleId: ${vehicleId}, moduleId: ${moduleId}, moduleVersion: ${moduleVersion}, NAME: ${NAME}, KIND: ${KIND}, SUMMARY: ${SUMMARY}, MANUFACTURER: ${MANUFACTURER}, REALITY: ${REALITY}, ASSUMPTIONS: ${ASSUMPTIONS}, SOURCES: ${SOURCES}, bodyRule: ${bodyRule}, bodyNaifIds: ${bodyNaifIds}, MODEL: ${MODEL}, modelOriginM: ${modelOriginM}, modelToBody: ${modelToBody}, eyePointM: ${eyePointM}, emptyMassKg: ${emptyMassKg}, maximumMassKg: ${maximumMassKg}, fuelCapacityKg: ${fuelCapacityKg}, fuelUnlimited: ${fuelUnlimited}, thrustN: ${thrustN}, boostThrustN: ${boostThrustN}, exhaustSpeedMS: ${exhaustSpeedMS}, lengthM: ${lengthM}, widthM: ${widthM}, heightM: ${heightM}, engineCount: ${engineCount}, wheelCount: ${wheelCount}, recommendedStepS: ${recommendedStepS}, longestStepS: ${longestStepS}}';
+    return 'PVD{vehicleId: ${vehicleId}, moduleId: ${moduleId}, moduleVersion: ${moduleVersion}, NAME: ${NAME}, KIND: ${KIND}, SUMMARY: ${SUMMARY}, MANUFACTURER: ${MANUFACTURER}, REALITY: ${REALITY}, ASSUMPTIONS: ${ASSUMPTIONS}, SOURCES: ${SOURCES}, bodyRule: ${bodyRule}, bodyNaifIds: ${bodyNaifIds}, MODEL: ${MODEL}, modelOriginM: ${modelOriginM}, modelToBody: ${modelToBody}, eyePointM: ${eyePointM}, emptyMassKg: ${emptyMassKg}, maximumMassKg: ${maximumMassKg}, fuelCapacityKg: ${fuelCapacityKg}, fuelUnlimited: ${fuelUnlimited}, thrustN: ${thrustN}, boostThrustN: ${boostThrustN}, exhaustSpeedMS: ${exhaustSpeedMS}, lengthM: ${lengthM}, widthM: ${widthM}, heightM: ${heightM}, engineCount: ${engineCount}, wheelCount: ${wheelCount}, recommendedStepS: ${recommendedStepS}, longestStepS: ${longestStepS}, startHeightM: ${startHeightM}, startSpeedMS: ${startSpeedMS}, runwayLengthM: ${runwayLengthM}, WHEELS: ${WHEELS}}';
   }
 }
 
@@ -366,7 +469,7 @@ class PVDBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(30);
+    fbBuilder.startTable(34);
   }
 
   int addVehicleIdOffset(int? offset) {
@@ -489,6 +592,22 @@ class PVDBuilder {
     fbBuilder.addFloat64(29, LONGEST_STEP_S);
     return fbBuilder.offset;
   }
+  int addStartHeightM(double? START_HEIGHT_M) {
+    fbBuilder.addFloat64(30, START_HEIGHT_M);
+    return fbBuilder.offset;
+  }
+  int addStartSpeedMS(double? START_SPEED_M_S) {
+    fbBuilder.addFloat64(31, START_SPEED_M_S);
+    return fbBuilder.offset;
+  }
+  int addRunwayLengthM(double? RUNWAY_LENGTH_M) {
+    fbBuilder.addFloat64(32, RUNWAY_LENGTH_M);
+    return fbBuilder.offset;
+  }
+  int addWheelsOffset(int? offset) {
+    fbBuilder.addOffset(33, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -526,6 +645,10 @@ class PVDObjectBuilder extends fb.ObjectBuilder {
   final int? _WHEEL_COUNT;
   final double? _RECOMMENDED_STEP_S;
   final double? _LONGEST_STEP_S;
+  final double? _START_HEIGHT_M;
+  final double? _START_SPEED_M_S;
+  final double? _RUNWAY_LENGTH_M;
+  final List<PVDWheelObjectBuilder>? _WHEELS;
 
   PVDObjectBuilder({
     String? VEHICLE_ID,
@@ -580,6 +703,13 @@ class PVDObjectBuilder extends fb.ObjectBuilder {
     double? recommendedStepS,
     double? LONGEST_STEP_S,
     double? longestStepS,
+    double? START_HEIGHT_M,
+    double? startHeightM,
+    double? START_SPEED_M_S,
+    double? startSpeedMS,
+    double? RUNWAY_LENGTH_M,
+    double? runwayLengthM,
+    List<PVDWheelObjectBuilder>? WHEELS,
   })
       : _VEHICLE_ID = vehicleId ?? VEHICLE_ID,
         _MODULE_ID = moduleId ?? MODULE_ID,
@@ -610,7 +740,11 @@ class PVDObjectBuilder extends fb.ObjectBuilder {
         _ENGINE_COUNT = engineCount ?? ENGINE_COUNT,
         _WHEEL_COUNT = wheelCount ?? WHEEL_COUNT,
         _RECOMMENDED_STEP_S = recommendedStepS ?? RECOMMENDED_STEP_S,
-        _LONGEST_STEP_S = longestStepS ?? LONGEST_STEP_S;
+        _LONGEST_STEP_S = longestStepS ?? LONGEST_STEP_S,
+        _START_HEIGHT_M = startHeightM ?? START_HEIGHT_M,
+        _START_SPEED_M_S = startSpeedMS ?? START_SPEED_M_S,
+        _RUNWAY_LENGTH_M = runwayLengthM ?? RUNWAY_LENGTH_M,
+        _WHEELS = WHEELS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -634,7 +768,9 @@ class PVDObjectBuilder extends fb.ObjectBuilder {
     final int? BODY_NAIF_IDSOffset = _BODY_NAIF_IDS == null ? null
         : fbBuilder.writeListInt32(_BODY_NAIF_IDS!);
     final int? MODELOffset = _MODEL?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(30);
+    final int? WHEELSOffset = _WHEELS == null ? null
+        : fbBuilder.writeList(_WHEELS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(34);
     fbBuilder.addOffset(0, VEHICLE_IDOffset);
     fbBuilder.addOffset(1, MODULE_IDOffset);
     fbBuilder.addOffset(2, MODULE_VERSIONOffset);
@@ -671,6 +807,10 @@ class PVDObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addInt32(27, _WHEEL_COUNT);
     fbBuilder.addFloat64(28, _RECOMMENDED_STEP_S);
     fbBuilder.addFloat64(29, _LONGEST_STEP_S);
+    fbBuilder.addFloat64(30, _START_HEIGHT_M);
+    fbBuilder.addFloat64(31, _START_SPEED_M_S);
+    fbBuilder.addFloat64(32, _RUNWAY_LENGTH_M);
+    fbBuilder.addOffset(33, WHEELSOffset);
     return fbBuilder.endTable();
   }
 

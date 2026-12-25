@@ -1827,6 +1827,7 @@ export * from './pvdBodyRule.js';
 export * from './pvdReality.js';
 export * from './PVDSource.js';
 export * from './pvdVehicleKind.js';
+export * from './PVDWheel.js';
 export * from './PVN.js';
 export * from './pvnLicenseClass.js';
 export * from './pvnSourceKind.js';

@@ -1,6 +1,7 @@
 import * as flatbuffers from 'flatbuffers';
 import { OPPAssetRef, OPPAssetRefT } from './OPPAssetRef.js';
 import { PVDSource, PVDSourceT } from './PVDSource.js';
+import { PVDWheel, PVDWheelT } from './PVDWheel.js';
 import { PVSQuaternion, PVSQuaternionT } from './PVSQuaternion.js';
 import { PVSVector, PVSVectorT } from './PVSVector.js';
 import { pvdBodyRule } from './pvdBodyRule.js';
@@ -116,6 +117,27 @@ export declare class PVD implements flatbuffers.IUnpackableObject<PVDT> {
      */
     RECOMMENDED_STEP_S(): number;
     LONGEST_STEP_S(): number;
+    /**
+     * WGS 84 height of the recommended start in the air, m; at another body, the
+     * height above its reference ellipsoid.
+     */
+    START_HEIGHT_M(): number;
+    /**
+     * True airspeed there, in level flight, m/s; without air, the speed relative
+     * to the ground.
+     */
+    START_SPEED_M_S(): number;
+    /**
+     * From rest to 50 m above the ground at full throttle and boost, m. A menu
+     * offers a start on the ground only where this fits.
+     */
+    RUNWAY_LENGTH_M(): number;
+    /**
+     * One for each wheel, in the order of PVSOutput.WHEELS. Absent or empty when
+     * the module does not know their size.
+     */
+    WHEELS(index: number, obj?: PVDWheel): PVDWheel | null;
+    wheelsLength(): number;
     static startPVD(builder: flatbuffers.Builder): void;
     static addVehicleId(builder: flatbuffers.Builder, VEHICLE_IDOffset: flatbuffers.Offset): void;
     static addModuleId(builder: flatbuffers.Builder, MODULE_IDOffset: flatbuffers.Offset): void;
@@ -157,6 +179,12 @@ export declare class PVD implements flatbuffers.IUnpackableObject<PVDT> {
     static addWheelCount(builder: flatbuffers.Builder, WHEEL_COUNT: number): void;
     static addRecommendedStepS(builder: flatbuffers.Builder, RECOMMENDED_STEP_S: number): void;
     static addLongestStepS(builder: flatbuffers.Builder, LONGEST_STEP_S: number): void;
+    static addStartHeightM(builder: flatbuffers.Builder, START_HEIGHT_M: number): void;
+    static addStartSpeedMS(builder: flatbuffers.Builder, START_SPEED_M_S: number): void;
+    static addRunwayLengthM(builder: flatbuffers.Builder, RUNWAY_LENGTH_M: number): void;
+    static addWheels(builder: flatbuffers.Builder, WHEELSOffset: flatbuffers.Offset): void;
+    static createWheelsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startWheelsVector(builder: flatbuffers.Builder, numElems: number): void;
     static endPVD(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishPVDBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedPVDBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -194,7 +222,11 @@ export declare class PVDT implements flatbuffers.IGeneratedObject {
     WHEEL_COUNT: number;
     RECOMMENDED_STEP_S: number;
     LONGEST_STEP_S: number;
-    constructor(VEHICLE_ID?: string | Uint8Array | null, MODULE_ID?: string | Uint8Array | null, MODULE_VERSION?: string | Uint8Array | null, NAME?: string | Uint8Array | null, KIND?: pvdVehicleKind, SUMMARY?: string | Uint8Array | null, MANUFACTURER?: string | Uint8Array | null, REALITY?: pvdReality, ASSUMPTIONS?: (string)[], SOURCES?: (PVDSourceT)[], BODY_RULE?: pvdBodyRule, BODY_NAIF_IDS?: (number)[], MODEL?: OPPAssetRefT | null, MODEL_ORIGIN_M?: PVSVectorT | null, MODEL_TO_BODY?: PVSQuaternionT | null, EYE_POINT_M?: PVSVectorT | null, EMPTY_MASS_KG?: number, MAXIMUM_MASS_KG?: number, FUEL_CAPACITY_KG?: number, FUEL_UNLIMITED?: boolean, THRUST_N?: number, BOOST_THRUST_N?: number, EXHAUST_SPEED_M_S?: number, LENGTH_M?: number, WIDTH_M?: number, HEIGHT_M?: number, ENGINE_COUNT?: number, WHEEL_COUNT?: number, RECOMMENDED_STEP_S?: number, LONGEST_STEP_S?: number);
+    START_HEIGHT_M: number;
+    START_SPEED_M_S: number;
+    RUNWAY_LENGTH_M: number;
+    WHEELS: (PVDWheelT)[];
+    constructor(VEHICLE_ID?: string | Uint8Array | null, MODULE_ID?: string | Uint8Array | null, MODULE_VERSION?: string | Uint8Array | null, NAME?: string | Uint8Array | null, KIND?: pvdVehicleKind, SUMMARY?: string | Uint8Array | null, MANUFACTURER?: string | Uint8Array | null, REALITY?: pvdReality, ASSUMPTIONS?: (string)[], SOURCES?: (PVDSourceT)[], BODY_RULE?: pvdBodyRule, BODY_NAIF_IDS?: (number)[], MODEL?: OPPAssetRefT | null, MODEL_ORIGIN_M?: PVSVectorT | null, MODEL_TO_BODY?: PVSQuaternionT | null, EYE_POINT_M?: PVSVectorT | null, EMPTY_MASS_KG?: number, MAXIMUM_MASS_KG?: number, FUEL_CAPACITY_KG?: number, FUEL_UNLIMITED?: boolean, THRUST_N?: number, BOOST_THRUST_N?: number, EXHAUST_SPEED_M_S?: number, LENGTH_M?: number, WIDTH_M?: number, HEIGHT_M?: number, ENGINE_COUNT?: number, WHEEL_COUNT?: number, RECOMMENDED_STEP_S?: number, LONGEST_STEP_S?: number, START_HEIGHT_M?: number, START_SPEED_M_S?: number, RUNWAY_LENGTH_M?: number, WHEELS?: (PVDWheelT)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=PVD.d.ts.map

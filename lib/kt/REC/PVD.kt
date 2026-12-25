@@ -314,6 +314,50 @@ class PVD : Table() {
             val o = __offset(62)
             return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
+    /**
+     * WGS 84 height of the recommended start in the air, m; at another body, the
+     * height above its reference ellipsoid.
+     */
+    val startHeightM : Double
+        get() {
+            val o = __offset(64)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * True airspeed there, in level flight, m/s; without air, the speed relative
+     * to the ground.
+     */
+    val startSpeedMS : Double
+        get() {
+            val o = __offset(66)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * From rest to 50 m above the ground at full throttle and boost, m. A menu
+     * offers a start on the ground only where this fits.
+     */
+    val runwayLengthM : Double
+        get() {
+            val o = __offset(68)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * One for each wheel, in the order of PVSOutput.WHEELS. Absent or empty when
+     * the module does not know their size.
+     */
+    fun wheels(j: Int) : PVDWheel? = wheels(PVDWheel(), j)
+    fun wheels(obj: PVDWheel, j: Int) : PVDWheel? {
+        val o = __offset(70)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val wheelsLength : Int
+        get() {
+            val o = __offset(70); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsPVD(_bb: ByteBuffer): PVD = getRootAsPVD(_bb, PVD())
@@ -322,7 +366,7 @@ class PVD : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun PVDBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$PVD")
-        fun startPVD(builder: FlatBufferBuilder) = builder.startTable(30)
+        fun startPVD(builder: FlatBufferBuilder) = builder.startTable(34)
         fun addVEHICLEID(builder: FlatBufferBuilder, vehicleId: Int) = builder.addOffset(0, vehicleId, 0)
         fun addMODULEID(builder: FlatBufferBuilder, moduleId: Int) = builder.addOffset(1, moduleId, 0)
         fun addMODULEVERSION(builder: FlatBufferBuilder, moduleVersion: Int) = builder.addOffset(2, moduleVersion, 0)
@@ -377,6 +421,18 @@ class PVD : Table() {
         fun addWHEELCOUNT(builder: FlatBufferBuilder, wheelCount: Int) = builder.addInt(27, wheelCount, -1)
         fun addRECOMMENDEDSTEPS(builder: FlatBufferBuilder, recommendedStepS: Double) = builder.addDouble(28, recommendedStepS, Double.NaN)
         fun addLONGESTSTEPS(builder: FlatBufferBuilder, longestStepS: Double) = builder.addDouble(29, longestStepS, Double.NaN)
+        fun addSTARTHEIGHTM(builder: FlatBufferBuilder, startHeightM: Double) = builder.addDouble(30, startHeightM, Double.NaN)
+        fun addSTARTSPEEDMS(builder: FlatBufferBuilder, startSpeedMS: Double) = builder.addDouble(31, startSpeedMS, Double.NaN)
+        fun addRUNWAYLENGTHM(builder: FlatBufferBuilder, runwayLengthM: Double) = builder.addDouble(32, runwayLengthM, Double.NaN)
+        fun addWHEELS(builder: FlatBufferBuilder, wheels: Int) = builder.addOffset(33, wheels, 0)
+        fun createWheelsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startWheelsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endPVD(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

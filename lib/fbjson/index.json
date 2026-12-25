@@ -509396,6 +509396,25 @@
                     ],
                     "additionalProperties": false
                 },
+                "PVDWheel": {
+                    "type": "object",
+                    "description": "One wheel as it is built. A nose wheel and a main wheel differ.",
+                    "properties": {
+                        "RADIUS_M": {
+                            "type": "number",
+                            "description": "Not loaded, half of the tyre's outer diameter, m. NaN when the source gives\nnone.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "WIDTH_M": {
+                            "type": "number",
+                            "description": "Of the tyre, m. NaN when the source gives none.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "PVD": {
                     "type": "object",
                     "description": "Piloted Vehicle Description",
@@ -509620,6 +509639,32 @@
                             "type": "number",
                             "x-flatbuffer-type": "double",
                             "x-flatbuffer-default": "nan"
+                        },
+                        "START_HEIGHT_M": {
+                            "type": "number",
+                            "description": "WGS 84 height of the recommended start in the air, m; at another body, the\nheight above its reference ellipsoid.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "START_SPEED_M_S": {
+                            "type": "number",
+                            "description": "True airspeed there, in level flight, m/s; without air, the speed relative\nto the ground.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "RUNWAY_LENGTH_M": {
+                            "type": "number",
+                            "description": "From rest to 50 m above the ground at full throttle and boost, m. A menu\noffers a start on the ground only where this fits.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "WHEELS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PVDWheel"
+                            },
+                            "description": "One for each wheel, in the order of PVSOutput.WHEELS. Absent or empty when\nthe module does not know their size.",
+                            "x-flatbuffer-type": "[PVDWheel]"
                         }
                     },
                     "required": [
@@ -674336,6 +674381,25 @@
                     ],
                     "additionalProperties": false
                 },
+                "PVDWheel": {
+                    "type": "object",
+                    "description": "One wheel as it is built. A nose wheel and a main wheel differ.",
+                    "properties": {
+                        "RADIUS_M": {
+                            "type": "number",
+                            "description": "Not loaded, half of the tyre's outer diameter, m. NaN when the source gives\nnone.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "WIDTH_M": {
+                            "type": "number",
+                            "description": "Of the tyre, m. NaN when the source gives none.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        }
+                    },
+                    "additionalProperties": false
+                },
                 "PVD": {
                     "type": "object",
                     "description": "Piloted Vehicle Description",
@@ -674560,6 +674624,32 @@
                             "type": "number",
                             "x-flatbuffer-type": "double",
                             "x-flatbuffer-default": "nan"
+                        },
+                        "START_HEIGHT_M": {
+                            "type": "number",
+                            "description": "WGS 84 height of the recommended start in the air, m; at another body, the\nheight above its reference ellipsoid.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "START_SPEED_M_S": {
+                            "type": "number",
+                            "description": "True airspeed there, in level flight, m/s; without air, the speed relative\nto the ground.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "RUNWAY_LENGTH_M": {
+                            "type": "number",
+                            "description": "From rest to 50 m above the ground at full throttle and boost, m. A menu\noffers a start on the ground only where this fits.",
+                            "x-flatbuffer-type": "double",
+                            "x-flatbuffer-default": "nan"
+                        },
+                        "WHEELS": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/PVDWheel"
+                            },
+                            "description": "One for each wheel, in the order of PVSOutput.WHEELS. Absent or empty when\nthe module does not know their size.",
+                            "x-flatbuffer-type": "[PVDWheel]"
                         }
                     },
                     "required": [

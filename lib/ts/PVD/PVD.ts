@@ -6,6 +6,7 @@ import * as flatbuffers from 'flatbuffers';
 
 import { OPPAssetRef, OPPAssetRefT } from './OPPAssetRef.js';
 import { PVDSource, PVDSourceT } from './PVDSource.js';
+import { PVDWheel, PVDWheelT } from './PVDWheel.js';
 import { PVSQuaternion, PVSQuaternionT } from './PVSQuaternion.js';
 import { PVSVector, PVSVectorT } from './PVSVector.js';
 import { pvdBodyRule } from './pvdBodyRule.js';
@@ -281,8 +282,49 @@ LONGEST_STEP_S():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
 }
 
+/**
+ * WGS 84 height of the recommended start in the air, m; at another body, the
+ * height above its reference ellipsoid.
+ */
+START_HEIGHT_M():number {
+  const offset = this.bb!.__offset(this.bb_pos, 64);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * True airspeed there, in level flight, m/s; without air, the speed relative
+ * to the ground.
+ */
+START_SPEED_M_S():number {
+  const offset = this.bb!.__offset(this.bb_pos, 66);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * From rest to 50 m above the ground at full throttle and boost, m. A menu
+ * offers a start on the ground only where this fits.
+ */
+RUNWAY_LENGTH_M():number {
+  const offset = this.bb!.__offset(this.bb_pos, 68);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * One for each wheel, in the order of PVSOutput.WHEELS. Absent or empty when
+ * the module does not know their size.
+ */
+WHEELS(index: number, obj?:PVDWheel):PVDWheel|null {
+  const offset = this.bb!.__offset(this.bb_pos, 70);
+  return offset ? (obj || new PVDWheel()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+wheelsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 70);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startPVD(builder:flatbuffers.Builder) {
-  builder.startObject(30);
+  builder.startObject(34);
 }
 
 static addVehicleId(builder:flatbuffers.Builder, VEHICLE_IDOffset:flatbuffers.Offset) {
@@ -446,6 +488,34 @@ static addLongestStepS(builder:flatbuffers.Builder, LONGEST_STEP_S:number) {
   builder.addFieldFloat64(29, LONGEST_STEP_S, NaN);
 }
 
+static addStartHeightM(builder:flatbuffers.Builder, START_HEIGHT_M:number) {
+  builder.addFieldFloat64(30, START_HEIGHT_M, NaN);
+}
+
+static addStartSpeedMS(builder:flatbuffers.Builder, START_SPEED_M_S:number) {
+  builder.addFieldFloat64(31, START_SPEED_M_S, NaN);
+}
+
+static addRunwayLengthM(builder:flatbuffers.Builder, RUNWAY_LENGTH_M:number) {
+  builder.addFieldFloat64(32, RUNWAY_LENGTH_M, NaN);
+}
+
+static addWheels(builder:flatbuffers.Builder, WHEELSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(33, WHEELSOffset, 0);
+}
+
+static createWheelsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startWheelsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endPVD(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // VEHICLE_ID
@@ -493,7 +563,11 @@ unpack(): PVDT {
     this.ENGINE_COUNT(),
     this.WHEEL_COUNT(),
     this.RECOMMENDED_STEP_S(),
-    this.LONGEST_STEP_S()
+    this.LONGEST_STEP_S(),
+    this.START_HEIGHT_M(),
+    this.START_SPEED_M_S(),
+    this.RUNWAY_LENGTH_M(),
+    this.bb!.createObjList<PVDWheel, PVDWheelT>(this.WHEELS.bind(this), this.wheelsLength())
   );
 }
 
@@ -529,6 +603,10 @@ unpackTo(_o: PVDT): void {
   _o.WHEEL_COUNT = this.WHEEL_COUNT();
   _o.RECOMMENDED_STEP_S = this.RECOMMENDED_STEP_S();
   _o.LONGEST_STEP_S = this.LONGEST_STEP_S();
+  _o.START_HEIGHT_M = this.START_HEIGHT_M();
+  _o.START_SPEED_M_S = this.START_SPEED_M_S();
+  _o.RUNWAY_LENGTH_M = this.RUNWAY_LENGTH_M();
+  _o.WHEELS = this.bb!.createObjList<PVDWheel, PVDWheelT>(this.WHEELS.bind(this), this.wheelsLength());
 }
 }
 
@@ -563,7 +641,11 @@ constructor(
   public ENGINE_COUNT: number = -1,
   public WHEEL_COUNT: number = -1,
   public RECOMMENDED_STEP_S: number = NaN,
-  public LONGEST_STEP_S: number = NaN
+  public LONGEST_STEP_S: number = NaN,
+  public START_HEIGHT_M: number = NaN,
+  public START_SPEED_M_S: number = NaN,
+  public RUNWAY_LENGTH_M: number = NaN,
+  public WHEELS: (PVDWheelT)[] = []
 ){}
 
 
@@ -578,6 +660,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const SOURCES = PVD.createSourcesVector(builder, builder.createObjectOffsetList(this.SOURCES));
   const BODY_NAIF_IDS = PVD.createBodyNaifIdsVector(builder, this.BODY_NAIF_IDS);
   const MODEL = (this.MODEL !== null ? this.MODEL!.pack(builder) : 0);
+  const WHEELS = PVD.createWheelsVector(builder, builder.createObjectOffsetList(this.WHEELS));
 
   PVD.startPVD(builder);
   PVD.addVehicleId(builder, VEHICLE_ID);
@@ -610,6 +693,10 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   PVD.addWheelCount(builder, this.WHEEL_COUNT);
   PVD.addRecommendedStepS(builder, this.RECOMMENDED_STEP_S);
   PVD.addLongestStepS(builder, this.LONGEST_STEP_S);
+  PVD.addStartHeightM(builder, this.START_HEIGHT_M);
+  PVD.addStartSpeedMS(builder, this.START_SPEED_M_S);
+  PVD.addRunwayLengthM(builder, this.RUNWAY_LENGTH_M);
+  PVD.addWheels(builder, WHEELS);
 
   return PVD.endPVD(builder);
 }
