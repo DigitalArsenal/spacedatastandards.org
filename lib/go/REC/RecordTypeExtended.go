@@ -118,6 +118,7 @@ const (
 	RecordTypeExtendedPVD  RecordTypeExtended = 354
 	RecordTypeExtendedPVS  RecordTypeExtended = 355
 	RecordTypeExtendedFET  RecordTypeExtended = 356
+	RecordTypeExtendedLCV  RecordTypeExtended = 357
 )
 
 var EnumNamesRecordTypeExtended = map[RecordTypeExtended]string{
@@ -223,6 +224,7 @@ var EnumNamesRecordTypeExtended = map[RecordTypeExtended]string{
 	RecordTypeExtendedPVD:  "PVD",
 	RecordTypeExtendedPVS:  "PVS",
 	RecordTypeExtendedFET:  "FET",
+	RecordTypeExtendedLCV:  "LCV",
 }
 
 var EnumValuesRecordTypeExtended = map[string]RecordTypeExtended{
@@ -328,6 +330,7 @@ var EnumValuesRecordTypeExtended = map[string]RecordTypeExtended{
 	"PVD":  RecordTypeExtendedPVD,
 	"PVS":  RecordTypeExtendedPVS,
 	"FET":  RecordTypeExtendedFET,
+	"LCV":  RecordTypeExtendedLCV,
 }
 
 func (v RecordTypeExtended) String() string {

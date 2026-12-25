@@ -143,6 +143,7 @@ export * as LAM from './LAM/main.js';
 export * as LCC from './LCC/main.js';
 export * as LCF from './LCF/main.js';
 export * as LCH from './LCH/main.js';
+export * as LCV from './LCV/main.js';
 export * as LDM from './LDM/main.js';
 export * as LFV from './LFV/main.js';
 export * as LGR from './LGR/main.js';

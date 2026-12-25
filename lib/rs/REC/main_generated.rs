@@ -356,6 +356,7 @@ use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
 use crate::main_generated::*;
+use crate::main_generated::*;
 extern crate alloc;
 pub mod flatbuffers_encryption {
 //! Field-encryption format 3: encrypts or decrypts, in place, every
@@ -8860,11 +8861,11 @@ impl RecordTypeT {
 pub const ENUM_MIN_RECORD_TYPE_EXTENDED: u16 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_RECORD_TYPE_EXTENDED: u16 = 356;
+pub const ENUM_MAX_RECORD_TYPE_EXTENDED: u16 = 357;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 102] = [
+pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 103] = [
     RecordTypeExtended::NONE,
     RecordTypeExtended::ABA,
     RecordTypeExtended::CVR,
@@ -8967,6 +8968,7 @@ pub const ENUM_VALUES_RECORD_TYPE_EXTENDED: [RecordTypeExtended; 102] = [
     RecordTypeExtended::PVD,
     RecordTypeExtended::PVS,
     RecordTypeExtended::FET,
+    RecordTypeExtended::LCV,
 ];
 
 /// WIDE RECORD TYPES -- APPEND ONLY, FOREVER.
@@ -9086,9 +9088,10 @@ impl RecordTypeExtended {
     pub const PVD: Self = Self(354);
     pub const PVS: Self = Self(355);
     pub const FET: Self = Self(356);
+    pub const LCV: Self = Self(357);
 
     pub const ENUM_MIN: u16 = 0;
-    pub const ENUM_MAX: u16 = 356;
+    pub const ENUM_MAX: u16 = 357;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::NONE,
         Self::ABA,
@@ -9192,6 +9195,7 @@ impl RecordTypeExtended {
         Self::PVD,
         Self::PVS,
         Self::FET,
+        Self::LCV,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -9299,6 +9303,7 @@ impl RecordTypeExtended {
             Self::PVD => Some("PVD"),
             Self::PVS => Some("PVS"),
             Self::FET => Some("FET"),
+            Self::LCV => Some("LCV"),
             _ => None,
         }
     }

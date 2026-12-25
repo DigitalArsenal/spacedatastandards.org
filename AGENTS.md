@@ -773,6 +773,16 @@ Two new wide standards for a vehicle somebody steers: an aircraft, a rover or a 
 - `$GNC` stays the boundary of autonomous flight software and `$ACU` its actuators; a flight worth keeping is written to `$OEM` and `$AEM`.
 E2E: `scripts/e2e/pvs-piloted-vehicle.mjs`.
 
+### Light Curves `$LCV` (package 1.386.0, stack `#4047`)
+
+New wide standard **`$LCV`** (wide ordinal 357): brightness over time of one target from one source: a star, an asteroid or comet, or a position on the sky. Zero changes to existing ordinals or field slots.
+- **One record per target, one `LCVSeries` per curve.** The rows of a series share band (`BAND_ID` of a `$PHB`), field, aperture and reduction. Each column is a vector as long as `TIME_JD`, or empty when the source does not supply it. `CAMERAS` is the list that `CAMERA_INDEX` points into. A long curve is several records, one `$QRP` page each.
+- **Not stated is NaN or empty, never a marker value.** A source's own marker for "not detected" becomes NaN in `MAG` and `MAG_UNC`, with `DETECTED` false; `LIMIT_MAG` stands on every row that has one. Flux density is in janskys: a source in mJy is divided by 1000.
+- **Times** are full Julian Dates in `TIME_SYSTEM` at `TIME_REFERENCE`: barycentric time is `TDB` and `SOLAR_SYSTEM_BARYCENTER`, an observed Julian Date is `UTC` and `OBSERVER` with `TIME_UTC_JD` empty. A source's offset is added back (TESS BTJD: 2457000).
+- **Moving targets** leave the record's `RA` and `DEC` NaN and carry them per row, with distances, phase angle and `EMISSION_TIME_JD` (always TDB).
+- `$PHB` describes the band; `PHBMeasurement` on `$STR` and `$CSO` stays the catalogue brightness of an object, never a time series.
+E2E: `scripts/e2e/lcv-light-curve.mjs`.
+
 ### Whose Motion a Projected Ascent Follows on `$LAM` (package 1.378.0, `#156`, stack `#3737`)
 
 - **`REFERENCE_ASCENT` (append-only):** the flight whose heights and speeds the samples follow, for `PROJECTED` and `HAZARD_NOTICES`. `MATCH` says whether it flew on the launch's own vehicle (`SAME_VEHICLE`, `OTHER_VEHICLE`) and `ORIGIN` who chose it (`PRODUCER`, `REQUEST`). A missing table, or `UNSPECIFIED`, means unknown, never the same vehicle. Thrust, mass and exhaust do not follow from another vehicle's motion.
