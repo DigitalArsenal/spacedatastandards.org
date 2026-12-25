@@ -1,6 +1,11 @@
-// Hash: 053f9237804d99a06de54abbf6f3e2272953f0a54646c4d5df492a2be8e80b6f
-// Version: 1.0.15
+// Hash: 729a70b3bd471854c4280532636050591b382c803fd7c632f703a03609e54437
+// Version: 1.0.16
 // -----------------------------------END_HEADER
+/// Fields marked (encrypted) are the ones an encrypted $EPM hides (see $FET).
+/// What stays readable is what the network runs on: the keys, their addresses
+/// and proofs, and the revision. In a record in the clear a mark means nothing.
+attribute "encrypted";
+
 enum KeyType : byte {
   Signing,
   Encryption
@@ -254,17 +259,17 @@ table CryptoKey {
 /// Represents a geographic address
 table Address {
   /// Country of the address
-  COUNTRY: string;
+  COUNTRY: string (encrypted);
   /// Region of the address (e.g., state or province)
-  REGION: string;
+  REGION: string (encrypted);
   /// Locality of the address (e.g., city or town)
-  LOCALITY: string;
+  LOCALITY: string (encrypted);
   /// Postal code of the address
-  POSTAL_CODE: string;
+  POSTAL_CODE: string (encrypted);
   /// Street address
-  STREET: string;
+  STREET: string (encrypted);
   /// Post office box number
-  POST_OFFICE_BOX_NUMBER: string;
+  POST_OFFICE_BOX_NUMBER: string (encrypted);
 }
 
 /// Proves a blockchain key derives from the same HD wallet as the signing key
@@ -316,73 +321,73 @@ table DomainProof {
   /// decode; generated code has no accessor for it. Read DOMAINS.
   DNS_DOMAIN: string (deprecated);
   /// Public key for this proof (hex-encoded)
-  PUBLIC_KEY: string;
+  PUBLIC_KEY: string (encrypted);
   /// BIP-32 / SLIP-10 derivation path of the proving key. The signer is the
   /// Ed25519 EPM/publication key at m/44'/0'/0'/0'/0'
-  KEY_PATH: string;
+  KEY_PATH: string (encrypted);
   /// Signature over the attestation payload (hex-encoded)
-  SIGNATURE: string;
+  SIGNATURE: string (encrypted);
   /// The canonical payload that was signed, verbatim (hex-encoded)
-  SIGNED_PAYLOAD: string;
+  SIGNED_PAYLOAD: string (encrypted);
   /// Signature algorithm. ABSENT means ed25519
-  ALGORITHM: string;
+  ALGORITHM: string (encrypted);
   /// Signature encoding format. ABSENT means the canonical encoding of
   /// ALGORITHM (raw-ed25519 for ed25519)
-  ENCODING: string;
+  ENCODING: string (encrypted);
   /// The fully-qualified domain names the proof binds, one or more, each
   /// lowercase ASCII (internationalized names in punycode), e.g.
   /// ["node.example.org", "node.example.com"]. An empty vector is invalid.
   /// SIGNED_PAYLOAD covers every name, in this order.
-  DOMAINS: [string];
+  DOMAINS: [string] (encrypted);
 }
 
 /// An organization's record in an external register.
 table EPMExternalIdentifier {
   /// Publisher-stable, lowercase identifier of the register (wikidata,
   /// gleif-lei, sec-cik, sam-uei, satcat-owner, ror)
-  REGISTRY: string;
+  REGISTRY: string (encrypted);
   /// The register's identifier of the organization, verbatim
-  RECORD_ID: string;
+  RECORD_ID: string (encrypted);
   /// Where the register's record can be read
-  URL: string;
+  URL: string (encrypted);
 }
 
 /// Where a logo was obtained and on what terms.
 table EPMLogoProvenance {
   /// The exact URL the logo bytes were retrieved from
-  SOURCE_URL: string;
+  SOURCE_URL: string (encrypted);
   /// RFC 3339 UTC timestamp when the bytes were retrieved
-  RETRIEVED_AT: string;
+  RETRIEVED_AT: string (encrypted);
   /// 64 lowercase hexadecimal characters: SHA-256 of the exact bytes
   /// retrieved from SOURCE_URL, before any conversion or resize into PHOTO
-  SOURCE_SHA256: string;
+  SOURCE_SHA256: string (encrypted);
   /// Terms under which the source permits redistribution of the logo,
   /// verbatim. Empty means unknown terms, never public domain
-  LICENSE: string;
+  LICENSE: string (encrypted);
   /// Trademark status or notice the source states for the logo, verbatim
-  TRADEMARK_NOTE: string;
+  TRADEMARK_NOTE: string (encrypted);
   /// Attribution the source requires be displayed with the logo
-  ATTRIBUTION: string;
+  ATTRIBUTION: string (encrypted);
 }
 
 /// One way to reach an entity: a desk, department or regional office.
 table EPMContactPoint {
   /// What the contact point is for
-  KIND: epmContactKind = UNSPECIFIED;
+  KIND: epmContactKind = UNSPECIFIED (encrypted);
   /// The source's own wording for the contact point ("Media relations")
-  LABEL: string;
+  LABEL: string (encrypted);
   /// Email address
-  EMAIL: string;
+  EMAIL: string (encrypted);
   /// Telephone number, as the source gives it
-  TELEPHONE: string;
+  TELEPHONE: string (encrypted);
   /// Contact page or form
-  URL: string;
+  URL: string (encrypted);
   /// Language the contact point answers in, BCP 47
-  LANGUAGE: string;
+  LANGUAGE: string (encrypted);
   /// Postal address of the contact point
   ADDRESS: Address;
   /// Where the contact point was read
-  SOURCE_URL: string;
+  SOURCE_URL: string (encrypted);
 }
 
 /// Sourced organization size assessment: a tier grounded in an explicit
@@ -392,24 +397,24 @@ table EPMOrganizationSize {
   /// Coarse size tier derived from BASIS and BASIS_VALUE under the normative
   /// thresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is
   /// recorded or when no tier is assigned.
-  TIER: epmSizeTier = UNSPECIFIED;
+  TIER: epmSizeTier = UNSPECIFIED (encrypted);
   /// Quantitative basis that BASIS_VALUE measures and that determines TIER.
-  BASIS: epmSizeBasis = UNSPECIFIED;
+  BASIS: epmSizeBasis = UNSPECIFIED (encrypted);
   /// Numeric sort value in the integer unit of BASIS (headcount, whole USD,
   /// active spacecraft count, or launch count). 0 means not stated.
-  BASIS_VALUE: uint64 = 0;
+  BASIS_VALUE: uint64 = 0 (encrypted);
   /// The figure verbatim as the source states it (e.g., "420 employees",
   /// "$4.2 billion FY2025", "184 active satellites").
-  STATED_VALUE: string;
+  STATED_VALUE: string (encrypted);
   /// Effective date or reporting period the figure describes, ISO 8601
   /// (e.g., "2025", "2025-12-31", or RFC 3339 UTC timestamp). Empty when the
   /// source states no effective date.
-  AS_OF: string;
+  AS_OF: string (encrypted);
   /// Exact URL of the public filing, registry record, or official page from
   /// which the figure was read.
-  SOURCE_URL: string;
+  SOURCE_URL: string (encrypted);
   /// RFC 3339 UTC timestamp when the figure was retrieved from SOURCE_URL.
-  RETRIEVED_AT: string;
+  RETRIEVED_AT: string (encrypted);
 }
 
 /// Sourced founding year of an organization. Absent on EPM when unknown;
@@ -417,46 +422,46 @@ table EPMOrganizationSize {
 table EPMFounding {
   /// Four-digit Gregorian calendar year in which the organization was
   /// founded (e.g., 1958, 2002). 0 means not stated.
-  YEAR: uint16 = 0;
+  YEAR: uint16 = 0 (encrypted);
   /// The founding date or year verbatim as the source states it (e.g.,
   /// "1958-07-29", "2002").
-  STATED_VALUE: string;
+  STATED_VALUE: string (encrypted);
   /// Exact URL of the corporate registry record, official filing, or
   /// organization page from which the founding year was read.
-  SOURCE_URL: string;
+  SOURCE_URL: string (encrypted);
   /// RFC 3339 UTC timestamp when the founding year was retrieved from
   /// SOURCE_URL.
-  RETRIEVED_AT: string;
+  RETRIEVED_AT: string (encrypted);
 }
 
 /// Entity Profile Message
 table EPM {
   /// Distinguished Name of the entity
-  DN: string;
+  DN: string (encrypted);
   /// Common name of the entity (person or organization)
-  LEGAL_NAME: string;
+  LEGAL_NAME: string (encrypted);
   /// Family name or surname of the person
-  FAMILY_NAME: string;
+  FAMILY_NAME: string (encrypted);
   /// Given name or first name of the person
-  GIVEN_NAME: string;
+  GIVEN_NAME: string (encrypted);
   /// Additional name or middle name of the person
-  ADDITIONAL_NAME: string;
+  ADDITIONAL_NAME: string (encrypted);
   /// Honorific prefix preceding the person's name (e.g., Mr., Dr.)
-  HONORIFIC_PREFIX: string;
+  HONORIFIC_PREFIX: string (encrypted);
   /// Honorific suffix following the person's name (e.g., Jr., Sr.)
-  HONORIFIC_SUFFIX: string;
+  HONORIFIC_SUFFIX: string (encrypted);
   /// Job title of the person
-  JOB_TITLE: string;
+  JOB_TITLE: string (encrypted);
   /// Occupation of the person
-  OCCUPATION: string;
+  OCCUPATION: string (encrypted);
   /// Physical Address
   ADDRESS: Address;
   /// Alternate names for the entity
-  ALTERNATE_NAMES: [string];
+  ALTERNATE_NAMES: [string] (encrypted);
   /// Email address of the entity
-  EMAIL: string;
+  EMAIL: string (encrypted);
   /// Telephone number of the entity
-  TELEPHONE: string;
+  TELEPHONE: string (encrypted);
   /// Cryptographic keys associated with the entity
   KEYS: [CryptoKey];
   /// Multiformat addresses associated with the entity
@@ -464,7 +469,7 @@ table EPM {
   /// Signature over canonical EPM content (hex), produced by the entity's
   /// signing key under the algorithm declared in SIGNATURE_ALGORITHM
   /// (absent declaration = Ed25519)
-  SIGNATURE: string;
+  SIGNATURE: string (encrypted);
   /// Unix timestamp (seconds) when the EPM was signed
   SIGNATURE_TIMESTAMP: int64;
   /// Chain binding proofs linking blockchain keys to the same HD wallet
@@ -487,7 +492,7 @@ table EPM {
   /// fetches the record, so a producer keeps the image small (a few tens of
   /// kilobytes at most). Signed like every other content field: it
   /// participates in the canonical preimage (CANONICAL_SERIALIZATION.md)
-  PHOTO: string;
+  PHOTO: string (encrypted);
   /// Publisher-stable key of an organization (ENTITY_TYPE Organization only):
   /// lowercase ASCII letters, digits and hyphens. The publisher that first
   /// issues the organization's record assigns it, keeps it unique among the
@@ -496,20 +501,20 @@ table EPM {
   /// signing key rotates and when the organization claims a placeholder
   /// record and republishes it under its own keys. $SIT parties and product
   /// records ($SPC, $BUS, $OPP, $SUE, $CAR) reference the organization by it
-  ORGANIZATION_ID: string;
+  ORGANIZATION_ID: string (encrypted);
   /// The organization's official website, an absolute https URL
-  WEBSITE: string;
+  WEBSITE: string (encrypted);
   /// The organization's records in external registers
   EXTERNAL_IDENTIFIERS: [EPMExternalIdentifier];
   /// What the organization does, each role once (UNSPECIFIED never listed)
-  ORGANIZATION_ROLES: [epmOrganizationRole];
+  ORGANIZATION_ROLES: [epmOrganizationRole] (encrypted);
   /// ORGANIZATION_ID of the organization that owns or controls this one.
   /// Absent for a top-level organization or when not known. Subsidiaries are
   /// not stored here: they are the records whose PARENT_ORGANIZATION_ID
   /// equals this record's ORGANIZATION_ID
-  PARENT_ORGANIZATION_ID: string;
+  PARENT_ORGANIZATION_ID: string (encrypted);
   /// Where the organization stands
-  ORGANIZATION_STATUS: epmOrganizationStatus = UNSPECIFIED;
+  ORGANIZATION_STATUS: epmOrganizationStatus = UNSPECIFIED (encrypted);
   /// Where PHOTO was obtained and on what terms, when PHOTO is a logo taken
   /// from a third-party source
   LOGO_PROVENANCE: EPMLogoProvenance;
@@ -537,7 +542,7 @@ table EPM {
   TRANSPORT_BINDING_SIGNATURE: [ubyte];
   /// IPFS CID of the entity's profile photo or logo, decoupling large images
   /// from inline `PHOTO` data URIs to avoid 64 KiB transport payload limits.
-  PHOTO_CID: string;
+  PHOTO_CID: string (encrypted);
   /// Sourced organization size tier and quantitative basis (ENTITY_TYPE
   /// Organization only). Absent when no sourced size figure is available;
   /// never guessed. Inside the signed preimage (CANONICAL_SERIALIZATION.md

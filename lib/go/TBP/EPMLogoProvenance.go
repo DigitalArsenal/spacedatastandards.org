@@ -42,6 +42,25 @@ func (rcv *EPMLogoProvenance) Table() flatbuffers.Table {
 	return rcv._tab
 }
 
+// Field-encryption format 3 walk program of EPMLogoProvenance (see flatbuffers_encryption.go).
+var flatbuffersEncryptionProgramEPMLogoProvenance = []int{
+	1, 2, 6, 1, 14, 1, 10, 1, 6, 1, 8, 1, 4, 1, 12,
+}
+
+// EPMLogoProvenanceEncryptBuffer encrypts, in place, the (encrypted) fields of a EPMLogoProvenance
+// buffer with field-encryption format 3 (key: 32 bytes; recordIndex: unique
+// per buffer under the key). No byte changes when it returns an error.
+func EPMLogoProvenanceEncryptBuffer(buf, key []byte, recordIndex uint32) error {
+	return flatbuffersEncryptionCrypt(buf, key, recordIndex, flatbuffersEncryptionProgramEPMLogoProvenance)
+}
+
+// EPMLogoProvenanceDecryptBuffer decrypts, in place, the (encrypted) fields of a EPMLogoProvenance
+// buffer with field-encryption format 3 (key: 32 bytes; recordIndex: unique
+// per buffer under the key). No byte changes when it returns an error.
+func EPMLogoProvenanceDecryptBuffer(buf, key []byte, recordIndex uint32) error {
+	return flatbuffersEncryptionCrypt(buf, key, recordIndex, flatbuffersEncryptionProgramEPMLogoProvenance)
+}
+
 /// The exact URL the logo bytes were retrieved from
 func (rcv *EPMLogoProvenance) SOURCE_URL() []byte {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(4))

@@ -495,6 +495,36 @@ class CDMObject : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
+        // Field-encryption format 3 walk program of CDMObject (see FlatbuffersEncryption).
+        private val FLATBUFFERS_ENCRYPTION_PROGRAM = intArrayOf(
+            9, 10, 14, 78, 91, 110, 125, 132, 142, 155, 1, 4, 8, 1, 27, 1,
+            12, 4, 22, 2, 3, 24, 5, 62, 3, 1, 4, 5, 44, 4, 1, 26,
+            5, 52, 5, 1, 8, 4, 78, 6, 1, 10, 1, 14, 1, 16, 1, 18,
+            1, 6, 4, 60, 7, 1, 20, 1, 48, 2, 54, 1, 4, 76, 8, 0,
+            58, 1, 1, 56, 1, 46, 1, 74, 1, 34, 1, 28, 1, 50, 6, 1,
+            4, 1, 8, 1, 10, 1, 14, 1, 6, 1, 12, 8, 4, 16, 2, 1,
+            8, 0, 4, 1, 1, 6, 1, 14, 1, 18, 1, 10, 1, 12, 7, 1,
+            14, 3, 18, 1, 16, 1, 8, 1, 6, 1, 10, 1, 12, 3, 1, 6,
+            1, 4, 1, 8, 4, 1, 10, 1, 8, 1, 6, 0, 4, 2, 6, 1,
+            14, 1, 10, 1, 6, 1, 8, 1, 4, 1, 12, 7, 1, 12, 0, 6,
+            1, 0, 8, 8, 1, 16, 1, 14, 1, 10, 0, 4, 1
+        )
+        /**
+         * Encrypts, in place, the (encrypted) fields of the CDMObject buffer that starts at
+         * _bb.position(), with field-encryption format 3 (key: 32 bytes; recordIndex:
+         * an unsigned 32-bit value, unique per buffer under the key). Throws
+         * IllegalArgumentException, before any byte changes, for a bad key or a
+         * malformed buffer.
+         */
+        fun encryptBuffer(_bb: ByteBuffer, key: ByteArray, recordIndex: Int) = FlatbuffersEncryption.cryptBuffer(_bb, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAM)
+        /**
+         * Decrypts, in place, the (encrypted) fields of the CDMObject buffer that starts at
+         * _bb.position(), with field-encryption format 3 (key: 32 bytes; recordIndex:
+         * an unsigned 32-bit value, unique per buffer under the key). Throws
+         * IllegalArgumentException, before any byte changes, for a bad key or a
+         * malformed buffer.
+         */
+        fun decryptBuffer(_bb: ByteBuffer, key: ByteArray, recordIndex: Int) = FlatbuffersEncryption.cryptBuffer(_bb, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAM)
         fun createCDMObject(builder: FlatBufferBuilder, commentOffset: Int, objectOffset: Int, pocOffset: Int, operatorContactPositionOffset: Int, operatorOrganizationOffset: Int, ephemerisNameOffset: Int, covarianceMethod: Byte, referenceFrameOffset: Int, gravityModelOffset: Int, atmosphericModelOffset: Int, nBodyPerturbationsOffset: Int, solarRadPressure: Boolean, earthTides: Boolean, intrackThrust: Boolean, timeLastobStartOffset: Int, timeLastobEndOffset: Int, recommendedOdSpan: Double, actualOdSpan: Double, obsAvailable: UInt, obsUsed: UInt, tracksAvailable: UInt, tracksUsed: UInt, residualsAccepted: Double, weightedRms: Double, areaPc: Double, areaDrg: Double, areaSrp: Double, crAreaOverMass: Double, thrustAcceleration: Double, sedr: Double, x: Double, y: Double, z: Double, xDot: Double, yDot: Double, zDot: Double, covarianceOffset: Int, objectDesignatorOffset: Int, catalogNameOffset: Int, maneuverable: Byte, cdAreaOverMass: Double, densityForecastUncertainty: Double, dcpSensitivityVectorPositionOffset: Int, dcpSensitivityVectorVelocityOffset: Int) : Int {
             builder.startTable(44)
             addDENSITYFORECASTUNCERTAINTY(builder, densityForecastUncertainty)

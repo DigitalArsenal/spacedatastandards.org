@@ -79,6 +79,26 @@ class EPMExternalIdentifier : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
+        // Field-encryption format 3 walk program of EPMExternalIdentifier (see FlatbuffersEncryption).
+        private val FLATBUFFERS_ENCRYPTION_PROGRAM = intArrayOf(
+            1, 2, 3, 1, 6, 1, 4, 1, 8
+        )
+        /**
+         * Encrypts, in place, the (encrypted) fields of the EPMExternalIdentifier buffer that starts at
+         * _bb.position(), with field-encryption format 3 (key: 32 bytes; recordIndex:
+         * an unsigned 32-bit value, unique per buffer under the key). Throws
+         * IllegalArgumentException, before any byte changes, for a bad key or a
+         * malformed buffer.
+         */
+        fun encryptBuffer(_bb: ByteBuffer, key: ByteArray, recordIndex: Int) = FlatbuffersEncryption.cryptBuffer(_bb, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAM)
+        /**
+         * Decrypts, in place, the (encrypted) fields of the EPMExternalIdentifier buffer that starts at
+         * _bb.position(), with field-encryption format 3 (key: 32 bytes; recordIndex:
+         * an unsigned 32-bit value, unique per buffer under the key). Throws
+         * IllegalArgumentException, before any byte changes, for a bad key or a
+         * malformed buffer.
+         */
+        fun decryptBuffer(_bb: ByteBuffer, key: ByteArray, recordIndex: Int) = FlatbuffersEncryption.cryptBuffer(_bb, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAM)
         fun createEPMExternalIdentifier(builder: FlatBufferBuilder, registryOffset: Int, recordIdOffset: Int, urlOffset: Int) : Int {
             builder.startTable(3)
             addURL(builder, urlOffset)

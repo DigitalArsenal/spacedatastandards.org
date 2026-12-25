@@ -42,6 +42,25 @@ func (rcv *Address) Table() flatbuffers.Table {
 	return rcv._tab
 }
 
+// Field-encryption format 3 walk program of Address (see flatbuffers_encryption.go).
+var flatbuffersEncryptionProgramAddress = []int{
+	1, 2, 6, 1, 4, 1, 8, 1, 10, 1, 14, 1, 6, 1, 12,
+}
+
+// AddressEncryptBuffer encrypts, in place, the (encrypted) fields of a Address
+// buffer with field-encryption format 3 (key: 32 bytes; recordIndex: unique
+// per buffer under the key). No byte changes when it returns an error.
+func AddressEncryptBuffer(buf, key []byte, recordIndex uint32) error {
+	return flatbuffersEncryptionCrypt(buf, key, recordIndex, flatbuffersEncryptionProgramAddress)
+}
+
+// AddressDecryptBuffer decrypts, in place, the (encrypted) fields of a Address
+// buffer with field-encryption format 3 (key: 32 bytes; recordIndex: unique
+// per buffer under the key). No byte changes when it returns an error.
+func AddressDecryptBuffer(buf, key []byte, recordIndex uint32) error {
+	return flatbuffersEncryptionCrypt(buf, key, recordIndex, flatbuffersEncryptionProgramAddress)
+}
+
 /// Country of the address
 func (rcv *Address) COUNTRY() []byte {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(4))

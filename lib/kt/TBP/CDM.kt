@@ -371,6 +371,37 @@ class CDM : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
+        // Field-encryption format 3 walk program of CDM (see FlatbuffersEncryption).
+        private val FLATBUFFERS_ENCRYPTION_PROGRAM = intArrayOf(
+            10, 11, 18, 22, 86, 99, 118, 133, 140, 150, 163, 2, 4, 54, 1, 4,
+            56, 1, 1, 4, 8, 2, 27, 1, 12, 4, 22, 3, 3, 24, 5, 62,
+            4, 1, 4, 5, 44, 5, 1, 26, 5, 52, 6, 1, 8, 4, 78, 7,
+            1, 10, 1, 14, 1, 16, 1, 18, 1, 6, 4, 60, 8, 1, 20, 1,
+            48, 2, 54, 1, 4, 76, 9, 0, 58, 1, 1, 56, 1, 46, 1, 74,
+            1, 34, 1, 28, 1, 50, 6, 1, 4, 1, 8, 1, 10, 1, 14, 1,
+            6, 1, 12, 8, 4, 16, 3, 1, 8, 0, 4, 1, 1, 6, 1, 14,
+            1, 18, 1, 10, 1, 12, 7, 1, 14, 3, 18, 1, 16, 1, 8, 1,
+            6, 1, 10, 1, 12, 3, 1, 6, 1, 4, 1, 8, 4, 1, 10, 1,
+            8, 1, 6, 0, 4, 2, 6, 1, 14, 1, 10, 1, 6, 1, 8, 1,
+            4, 1, 12, 7, 1, 12, 0, 6, 1, 0, 8, 8, 1, 16, 1, 14,
+            1, 10, 0, 4, 1
+        )
+        /**
+         * Encrypts, in place, the (encrypted) fields of the CDM buffer that starts at
+         * _bb.position(), with field-encryption format 3 (key: 32 bytes; recordIndex:
+         * an unsigned 32-bit value, unique per buffer under the key). Throws
+         * IllegalArgumentException, before any byte changes, for a bad key or a
+         * malformed buffer.
+         */
+        fun encryptBuffer(_bb: ByteBuffer, key: ByteArray, recordIndex: Int) = FlatbuffersEncryption.cryptBuffer(_bb, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAM)
+        /**
+         * Decrypts, in place, the (encrypted) fields of the CDM buffer that starts at
+         * _bb.position(), with field-encryption format 3 (key: 32 bytes; recordIndex:
+         * an unsigned 32-bit value, unique per buffer under the key). Throws
+         * IllegalArgumentException, before any byte changes, for a bad key or a
+         * malformed buffer.
+         */
+        fun decryptBuffer(_bb: ByteBuffer, key: ByteArray, recordIndex: Int) = FlatbuffersEncryption.cryptBuffer(_bb, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAM)
         fun CDMBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$CDM")
         fun createCDM(builder: FlatBufferBuilder, ccsdsCdmVers: Double, creationDateOffset: Int, originatorOffset: Int, messageForOffset: Int, messageIdOffset: Int, tcaOffset: Int, missDistance: Double, relativeSpeed: Double, relativePositionR: Double, relativePositionT: Double, relativePositionN: Double, relativeVelocityR: Double, relativeVelocityT: Double, relativeVelocityN: Double, startScreenPeriodOffset: Int, stopScreenPeriodOffset: Int, screenVolumeFrameOffset: Int, screenVolumeShape: Byte, screenVolumeX: Double, screenVolumeY: Double, screenVolumeZ: Double, screenEntryTimeOffset: Int, screenExitTimeOffset: Int, collisionProbability: Double, collisionProbabilityMethodOffset: Int, object1Offset: Int, object2Offset: Int, object1DatasourceOffset: Int, object2DatasourceOffset: Int, commentOffset: Int) : Int {
             builder.startTable(30)

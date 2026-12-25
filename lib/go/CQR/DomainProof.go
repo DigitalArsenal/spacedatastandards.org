@@ -48,6 +48,26 @@ func (rcv *DomainProof) Table() flatbuffers.Table {
 	return rcv._tab
 }
 
+// Field-encryption format 3 walk program of DomainProof (see flatbuffers_encryption.go).
+var flatbuffersEncryptionProgramDomainProof = []int{
+	1, 2, 7, 1, 14, 3, 18, 1, 16, 1, 8, 1, 6, 1, 10, 1,
+	12,
+}
+
+// DomainProofEncryptBuffer encrypts, in place, the (encrypted) fields of a DomainProof
+// buffer with field-encryption format 3 (key: 32 bytes; recordIndex: unique
+// per buffer under the key). No byte changes when it returns an error.
+func DomainProofEncryptBuffer(buf, key []byte, recordIndex uint32) error {
+	return flatbuffersEncryptionCrypt(buf, key, recordIndex, flatbuffersEncryptionProgramDomainProof)
+}
+
+// DomainProofDecryptBuffer decrypts, in place, the (encrypted) fields of a DomainProof
+// buffer with field-encryption format 3 (key: 32 bytes; recordIndex: unique
+// per buffer under the key). No byte changes when it returns an error.
+func DomainProofDecryptBuffer(buf, key []byte, recordIndex uint32) error {
+	return flatbuffersEncryptionCrypt(buf, key, recordIndex, flatbuffersEncryptionProgramDomainProof)
+}
+
 /// Public key for this proof (hex-encoded)
 func (rcv *DomainProof) PUBLIC_KEY() []byte {
 	o := flatbuffers.UOffsetT(rcv._tab.Offset(6))

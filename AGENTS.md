@@ -757,6 +757,14 @@ New wide standard **`$OXC`** (wide ordinal 352): which physical explanation of a
 - It never carries intent (`$IHE`) or detection evidence (`$MDE`). Every number is NaN until given.
 E2E: `scripts/e2e/oxc-orbit-explanations.mjs`.
 
+### Encrypted Records `$FET` & the Marks of `$EPM` (package 1.384.0, stack `#829`, `#4030`)
+
+- **`$FET` (new, wide ordinal 356):** the trailer of an encrypted record of any standard: which bytes are encrypted, the record key wrapped for 1 to 64 readers with X25519 and ML-KEM-768, a check of that key, and the writer. The header of `schema/FET/main.fbs` is the whole format, cipher and signature included. FlatSQL is the one implementation.
+- **An encrypted record is a type of its own:** file identifier `#EPM` instead of `$EPM`, type name `EPM_SEALED`. Never give either to a new standard. A reader refuses one whose trailer is missing.
+- **`(encrypted)` marks:** a standard whose root table marks fields encrypts those, nested tables included; one that marks none encrypts every field. Mark only fields a record in the clear may show: a mark means nothing there and changes no byte.
+- **`$EPM` (`1.0.15 -> 1.0.16`):** everything is marked except what the network runs on: `KEYS`, `MULTIFORMAT_ADDRESS`, `TRANSPORT_BINDING_SIGNATURE`, `CHAIN_PROOFS`, `SIGNATURE_ALGORITHM`, `SIGNATURE_TIMESTAMP`, `REVISION_SEQ`, `PREVIOUS_EPM_CID`, `EXPIRES_AT_MS`, `REVOKED` and `ENTITY_TYPE`. A field added to `$EPM` is marked unless the network cannot run without it.
+E2E: `scripts/e2e/fet-encrypted-records.mjs`.
+
 ### Piloted Vehicles `$PVS` / `$PVD` (package 1.382.0, stack `#4032`)
 
 Two new wide standards for a vehicle somebody steers: an aircraft, a rover or a spacecraft. Zero changes to existing ordinals or field slots.

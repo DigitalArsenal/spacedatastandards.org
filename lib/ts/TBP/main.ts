@@ -39,6 +39,7 @@ export * from './epmOrganizationStatus.js';
 export * from './epmSizeBasis.js';
 export * from './epmSizeTier.js';
 export * from './F107DataType.js';
+export * from './flatbuffers-encryption.js';
 export * from './FluxQualifier.js';
 export * from './FrequencyRange.js';
 export * from './IDM.js';

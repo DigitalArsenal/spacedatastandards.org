@@ -42,6 +42,25 @@ func (rcv *EPMExternalIdentifier) Table() flatbuffers.Table {
 	return rcv._tab
 }
 
+// Field-encryption format 3 walk program of EPMExternalIdentifier (see flatbuffers_encryption.go).
+var flatbuffersEncryptionProgramEPMExternalIdentifier = []int{
+	1, 2, 3, 1, 6, 1, 4, 1, 8,
+}
+
+// EPMExternalIdentifierEncryptBuffer encrypts, in place, the (encrypted) fields of a EPMExternalIdentifier
+// buffer with field-encryption format 3 (key: 32 bytes; recordIndex: unique
+// per buffer under the key). No byte changes when it returns an error.
+func EPMExternalIdentifierEncryptBuffer(buf, key []byte, recordIndex uint32) error {
+	return flatbuffersEncryptionCrypt(buf, key, recordIndex, flatbuffersEncryptionProgramEPMExternalIdentifier)
+}
+
+// EPMExternalIdentifierDecryptBuffer decrypts, in place, the (encrypted) fields of a EPMExternalIdentifier
+// buffer with field-encryption format 3 (key: 32 bytes; recordIndex: unique
+// per buffer under the key). No byte changes when it returns an error.
+func EPMExternalIdentifierDecryptBuffer(buf, key []byte, recordIndex uint32) error {
+	return flatbuffersEncryptionCrypt(buf, key, recordIndex, flatbuffersEncryptionProgramEPMExternalIdentifier)
+}
+
 /// Publisher-stable, lowercase identifier of the register (wikidata,
 /// gleif-lei, sec-cik, sam-uei, satcat-owner, ror)
 func (rcv *EPMExternalIdentifier) REGISTRY() []byte {

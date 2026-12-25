@@ -286,17 +286,354 @@ export class FlatbuffersEncryption {
  * or reaches one through a table, a vector of tables or a union.
  */
 export const FLATBUFFERS_ENCRYPTION_PROGRAMS: Readonly<Record<string, readonly number[]>> = {
+  "Address": [
+    1, 2, 6, 1, 4, 1, 8, 1, 10, 1, 14, 1, 6, 1, 12
+  ],
+  "CDM": [
+    10, 11, 18, 22, 86, 99, 118, 133, 140, 150, 163, 2, 4, 54, 1, 4,
+    56, 1, 1, 4, 8, 2, 27, 1, 12, 4, 22, 3, 3, 24, 5, 62,
+    4, 1, 4, 5, 44, 5, 1, 26, 5, 52, 6, 1, 8, 4, 78, 7,
+    1, 10, 1, 14, 1, 16, 1, 18, 1, 6, 4, 60, 8, 1, 20, 1,
+    48, 2, 54, 1, 4, 76, 9, 0, 58, 1, 1, 56, 1, 46, 1, 74,
+    1, 34, 1, 28, 1, 50, 6, 1, 4, 1, 8, 1, 10, 1, 14, 1,
+    6, 1, 12, 8, 4, 16, 3, 1, 8, 0, 4, 1, 1, 6, 1, 14,
+    1, 18, 1, 10, 1, 12, 7, 1, 14, 3, 18, 1, 16, 1, 8, 1,
+    6, 1, 10, 1, 12, 3, 1, 6, 1, 4, 1, 8, 4, 1, 10, 1,
+    8, 1, 6, 0, 4, 2, 6, 1, 14, 1, 10, 1, 6, 1, 8, 1,
+    4, 1, 12, 7, 1, 12, 0, 6, 1, 0, 8, 8, 1, 16, 1, 14,
+    1, 10, 0, 4, 1
+  ],
+  "CDMObject": [
+    9, 10, 14, 78, 91, 110, 125, 132, 142, 155, 1, 4, 8, 1, 27, 1,
+    12, 4, 22, 2, 3, 24, 5, 62, 3, 1, 4, 5, 44, 4, 1, 26,
+    5, 52, 5, 1, 8, 4, 78, 6, 1, 10, 1, 14, 1, 16, 1, 18,
+    1, 6, 4, 60, 7, 1, 20, 1, 48, 2, 54, 1, 4, 76, 8, 0,
+    58, 1, 1, 56, 1, 46, 1, 74, 1, 34, 1, 28, 1, 50, 6, 1,
+    4, 1, 8, 1, 10, 1, 14, 1, 6, 1, 12, 8, 4, 16, 2, 1,
+    8, 0, 4, 1, 1, 6, 1, 14, 1, 18, 1, 10, 1, 12, 7, 1,
+    14, 3, 18, 1, 16, 1, 8, 1, 6, 1, 10, 1, 12, 3, 1, 6,
+    1, 4, 1, 8, 4, 1, 10, 1, 8, 1, 6, 0, 4, 2, 6, 1,
+    14, 1, 10, 1, 6, 1, 8, 1, 4, 1, 12, 7, 1, 12, 0, 6,
+    1, 0, 8, 8, 1, 16, 1, 14, 1, 10, 0, 4, 1
+  ],
+  "CQR": [
+    13, 14, 21, 25, 29, 36, 40, 104, 117, 136, 151, 158, 168, 181, 2, 4,
+    20, 1, 4, 16, 2, 1, 5, 8, 2, 1, 4, 44, 3, 2, 4, 54,
+    4, 4, 56, 4, 1, 4, 8, 5, 27, 1, 12, 4, 22, 6, 3, 24,
+    5, 62, 7, 1, 4, 5, 44, 8, 1, 26, 5, 52, 9, 1, 8, 4,
+    78, 10, 1, 10, 1, 14, 1, 16, 1, 18, 1, 6, 4, 60, 11, 1,
+    20, 1, 48, 2, 54, 1, 4, 76, 12, 0, 58, 1, 1, 56, 1, 46,
+    1, 74, 1, 34, 1, 28, 1, 50, 6, 1, 4, 1, 8, 1, 10, 1,
+    14, 1, 6, 1, 12, 8, 4, 16, 6, 1, 8, 0, 4, 1, 1, 6,
+    1, 14, 1, 18, 1, 10, 1, 12, 7, 1, 14, 3, 18, 1, 16, 1,
+    8, 1, 6, 1, 10, 1, 12, 3, 1, 6, 1, 4, 1, 8, 4, 1,
+    10, 1, 8, 1, 6, 0, 4, 2, 6, 1, 14, 1, 10, 1, 6, 1,
+    8, 1, 4, 1, 12, 7, 1, 12, 0, 6, 1, 0, 8, 8, 1, 16,
+    1, 14, 1, 10, 0, 4, 1
+  ],
+  "CQRCatalogResult": [
+    12, 13, 17, 21, 28, 32, 96, 109, 128, 143, 150, 160, 173, 1, 5, 8,
+    1, 1, 4, 44, 2, 2, 4, 54, 3, 4, 56, 3, 1, 4, 8, 4,
+    27, 1, 12, 4, 22, 5, 3, 24, 5, 62, 6, 1, 4, 5, 44, 7,
+    1, 26, 5, 52, 8, 1, 8, 4, 78, 9, 1, 10, 1, 14, 1, 16,
+    1, 18, 1, 6, 4, 60, 10, 1, 20, 1, 48, 2, 54, 1, 4, 76,
+    11, 0, 58, 1, 1, 56, 1, 46, 1, 74, 1, 34, 1, 28, 1, 50,
+    6, 1, 4, 1, 8, 1, 10, 1, 14, 1, 6, 1, 12, 8, 4, 16,
+    5, 1, 8, 0, 4, 1, 1, 6, 1, 14, 1, 18, 1, 10, 1, 12,
+    7, 1, 14, 3, 18, 1, 16, 1, 8, 1, 6, 1, 10, 1, 12, 3,
+    1, 6, 1, 4, 1, 8, 4, 1, 10, 1, 8, 1, 6, 0, 4, 2,
+    6, 1, 14, 1, 10, 1, 6, 1, 8, 1, 4, 1, 12, 7, 1, 12,
+    0, 6, 1, 0, 8, 8, 1, 16, 1, 14, 1, 10, 0, 4, 1
+  ],
+  "CQREvent": [
+    11, 12, 16, 23, 27, 91, 104, 123, 138, 145, 155, 168, 1, 4, 44, 1,
+    2, 4, 54, 2, 4, 56, 2, 1, 4, 8, 3, 27, 1, 12, 4, 22,
+    4, 3, 24, 5, 62, 5, 1, 4, 5, 44, 6, 1, 26, 5, 52, 7,
+    1, 8, 4, 78, 8, 1, 10, 1, 14, 1, 16, 1, 18, 1, 6, 4,
+    60, 9, 1, 20, 1, 48, 2, 54, 1, 4, 76, 10, 0, 58, 1, 1,
+    56, 1, 46, 1, 74, 1, 34, 1, 28, 1, 50, 6, 1, 4, 1, 8,
+    1, 10, 1, 14, 1, 6, 1, 12, 8, 4, 16, 4, 1, 8, 0, 4,
+    1, 1, 6, 1, 14, 1, 18, 1, 10, 1, 12, 7, 1, 14, 3, 18,
+    1, 16, 1, 8, 1, 6, 1, 10, 1, 12, 3, 1, 6, 1, 4, 1,
+    8, 4, 1, 10, 1, 8, 1, 6, 0, 4, 2, 6, 1, 14, 1, 10,
+    1, 6, 1, 8, 1, 4, 1, 12, 7, 1, 12, 0, 6, 1, 0, 8,
+    8, 1, 16, 1, 14, 1, 10, 0, 4, 1
+  ],
+  "DomainProof": [
+    1, 2, 7, 1, 14, 3, 18, 1, 16, 1, 8, 1, 6, 1, 10, 1,
+    12
+  ],
+  "EPM": [
+    8, 9, 73, 86, 105, 120, 127, 137, 150, 27, 1, 12, 4, 22, 1, 3,
+    24, 5, 62, 2, 1, 4, 5, 44, 3, 1, 26, 5, 52, 4, 1, 8,
+    4, 78, 5, 1, 10, 1, 14, 1, 16, 1, 18, 1, 6, 4, 60, 6,
+    1, 20, 1, 48, 2, 54, 1, 4, 76, 7, 0, 58, 1, 1, 56, 1,
+    46, 1, 74, 1, 34, 1, 28, 1, 50, 6, 1, 4, 1, 8, 1, 10,
+    1, 14, 1, 6, 1, 12, 8, 4, 16, 1, 1, 8, 0, 4, 1, 1,
+    6, 1, 14, 1, 18, 1, 10, 1, 12, 7, 1, 14, 3, 18, 1, 16,
+    1, 8, 1, 6, 1, 10, 1, 12, 3, 1, 6, 1, 4, 1, 8, 4,
+    1, 10, 1, 8, 1, 6, 0, 4, 2, 6, 1, 14, 1, 10, 1, 6,
+    1, 8, 1, 4, 1, 12, 7, 1, 12, 0, 6, 1, 0, 8, 8, 1,
+    16, 1, 14, 1, 10, 0, 4, 1
+  ],
+  "EPMContactPoint": [
+    2, 3, 22, 8, 4, 16, 1, 1, 8, 0, 4, 1, 1, 6, 1, 14,
+    1, 18, 1, 10, 1, 12, 6, 1, 4, 1, 8, 1, 10, 1, 14, 1,
+    6, 1, 12
+  ],
+  "EPMExternalIdentifier": [
+    1, 2, 3, 1, 6, 1, 4, 1, 8
+  ],
+  "EPMFounding": [
+    1, 2, 4, 1, 10, 1, 8, 1, 6, 0, 4, 2
+  ],
+  "EPMLogoProvenance": [
+    1, 2, 6, 1, 14, 1, 10, 1, 6, 1, 8, 1, 4, 1, 12
+  ],
+  "EPMOrganizationSize": [
+    1, 2, 7, 1, 12, 0, 6, 1, 0, 8, 8, 1, 16, 1, 14, 1,
+    10, 0, 4, 1
+  ],
   "KMF": [
     1, 2, 1, 2, 12, 1
   ],
+  "LAM": [
+    10, 11, 15, 25, 89, 102, 121, 136, 143, 153, 166, 1, 4, 26, 1, 3,
+    5, 52, 2, 5, 14, 2, 5, 12, 2, 27, 1, 12, 4, 22, 3, 3,
+    24, 5, 62, 4, 1, 4, 5, 44, 5, 1, 26, 5, 52, 6, 1, 8,
+    4, 78, 7, 1, 10, 1, 14, 1, 16, 1, 18, 1, 6, 4, 60, 8,
+    1, 20, 1, 48, 2, 54, 1, 4, 76, 9, 0, 58, 1, 1, 56, 1,
+    46, 1, 74, 1, 34, 1, 28, 1, 50, 6, 1, 4, 1, 8, 1, 10,
+    1, 14, 1, 6, 1, 12, 8, 4, 16, 3, 1, 8, 0, 4, 1, 1,
+    6, 1, 14, 1, 18, 1, 10, 1, 12, 7, 1, 14, 3, 18, 1, 16,
+    1, 8, 1, 6, 1, 10, 1, 12, 3, 1, 6, 1, 4, 1, 8, 4,
+    1, 10, 1, 8, 1, 6, 0, 4, 2, 6, 1, 14, 1, 10, 1, 6,
+    1, 8, 1, 4, 1, 12, 7, 1, 12, 0, 6, 1, 0, 8, 8, 1,
+    16, 1, 14, 1, 10, 0, 4, 1
+  ],
+  "LDM": [
+    9, 10, 20, 84, 97, 116, 131, 138, 148, 161, 3, 5, 52, 1, 5, 14,
+    1, 5, 12, 1, 27, 1, 12, 4, 22, 2, 3, 24, 5, 62, 3, 1,
+    4, 5, 44, 4, 1, 26, 5, 52, 5, 1, 8, 4, 78, 6, 1, 10,
+    1, 14, 1, 16, 1, 18, 1, 6, 4, 60, 7, 1, 20, 1, 48, 2,
+    54, 1, 4, 76, 8, 0, 58, 1, 1, 56, 1, 46, 1, 74, 1, 34,
+    1, 28, 1, 50, 6, 1, 4, 1, 8, 1, 10, 1, 14, 1, 6, 1,
+    12, 8, 4, 16, 2, 1, 8, 0, 4, 1, 1, 6, 1, 14, 1, 18,
+    1, 10, 1, 12, 7, 1, 14, 3, 18, 1, 16, 1, 8, 1, 6, 1,
+    10, 1, 12, 3, 1, 6, 1, 4, 1, 8, 4, 1, 10, 1, 8, 1,
+    6, 0, 4, 2, 6, 1, 14, 1, 10, 1, 6, 1, 8, 1, 4, 1,
+    12, 7, 1, 12, 0, 6, 1, 0, 8, 8, 1, 16, 1, 14, 1, 10,
+    0, 4, 1
+  ],
+  "MPL": [
+    13, 14, 18, 22, 26, 33, 37, 101, 114, 133, 148, 155, 165, 178, 1, 4,
+    20, 1, 1, 4, 12, 2, 1, 4, 44, 3, 2, 4, 54, 4, 4, 56,
+    4, 1, 4, 8, 5, 27, 1, 12, 4, 22, 6, 3, 24, 5, 62, 7,
+    1, 4, 5, 44, 8, 1, 26, 5, 52, 9, 1, 8, 4, 78, 10, 1,
+    10, 1, 14, 1, 16, 1, 18, 1, 6, 4, 60, 11, 1, 20, 1, 48,
+    2, 54, 1, 4, 76, 12, 0, 58, 1, 1, 56, 1, 46, 1, 74, 1,
+    34, 1, 28, 1, 50, 6, 1, 4, 1, 8, 1, 10, 1, 14, 1, 6,
+    1, 12, 8, 4, 16, 6, 1, 8, 0, 4, 1, 1, 6, 1, 14, 1,
+    18, 1, 10, 1, 12, 7, 1, 14, 3, 18, 1, 16, 1, 8, 1, 6,
+    1, 10, 1, 12, 3, 1, 6, 1, 4, 1, 8, 4, 1, 10, 1, 8,
+    1, 6, 0, 4, 2, 6, 1, 14, 1, 10, 1, 6, 1, 8, 1, 4,
+    1, 12, 7, 1, 12, 0, 6, 1, 0, 8, 8, 1, 16, 1, 14, 1,
+    10, 0, 4, 1
+  ],
   "REC": [
-    3, 4, 8, 15, 1, 5, 6, 1, 1, 6, 6, 4, 1, 63, 2, 1,
-    2, 12, 1
+    18, 19, 23, 40, 47, 111, 115, 119, 129, 136, 140, 153, 172, 187, 194, 204,
+    217, 235, 239, 1, 5, 6, 1, 1, 6, 6, 4, 6, 21, 2, 43, 3,
+    63, 4, 66, 5, 70, 6, 248, 7, 2, 4, 54, 8, 4, 56, 8, 27,
+    1, 12, 4, 22, 9, 3, 24, 5, 62, 10, 1, 4, 5, 44, 11, 1,
+    26, 5, 52, 12, 1, 8, 4, 78, 13, 1, 10, 1, 14, 1, 16, 1,
+    18, 1, 6, 4, 60, 14, 1, 20, 1, 48, 2, 54, 1, 4, 76, 15,
+    0, 58, 1, 1, 56, 1, 46, 1, 74, 1, 34, 1, 28, 1, 50, 1,
+    2, 12, 1, 1, 4, 26, 6, 3, 5, 52, 3, 5, 14, 3, 5, 12,
+    3, 2, 4, 20, 16, 4, 16, 17, 1, 4, 8, 3, 6, 1, 4, 1,
+    8, 1, 10, 1, 14, 1, 6, 1, 12, 8, 4, 16, 9, 1, 8, 0,
+    4, 1, 1, 6, 1, 14, 1, 18, 1, 10, 1, 12, 7, 1, 14, 3,
+    18, 1, 16, 1, 8, 1, 6, 1, 10, 1, 12, 3, 1, 6, 1, 4,
+    1, 8, 4, 1, 10, 1, 8, 1, 6, 0, 4, 2, 6, 1, 14, 1,
+    10, 1, 6, 1, 8, 1, 4, 1, 12, 7, 1, 12, 0, 6, 1, 0,
+    8, 8, 1, 16, 1, 14, 1, 10, 0, 4, 1, 1, 5, 8, 17, 1,
+    4, 44, 2
   ],
   "Record": [
-    2, 3, 10, 1, 6, 6, 4, 1, 63, 1, 1, 2, 12, 1
+    17, 18, 35, 42, 106, 110, 114, 124, 131, 135, 148, 167, 182, 189, 199, 212,
+    230, 234, 1, 6, 6, 4, 6, 21, 1, 43, 2, 63, 3, 66, 4, 70,
+    5, 248, 6, 2, 4, 54, 7, 4, 56, 7, 27, 1, 12, 4, 22, 8,
+    3, 24, 5, 62, 9, 1, 4, 5, 44, 10, 1, 26, 5, 52, 11, 1,
+    8, 4, 78, 12, 1, 10, 1, 14, 1, 16, 1, 18, 1, 6, 4, 60,
+    13, 1, 20, 1, 48, 2, 54, 1, 4, 76, 14, 0, 58, 1, 1, 56,
+    1, 46, 1, 74, 1, 34, 1, 28, 1, 50, 1, 2, 12, 1, 1, 4,
+    26, 5, 3, 5, 52, 2, 5, 14, 2, 5, 12, 2, 2, 4, 20, 15,
+    4, 16, 16, 1, 4, 8, 2, 6, 1, 4, 1, 8, 1, 10, 1, 14,
+    1, 6, 1, 12, 8, 4, 16, 8, 1, 8, 0, 4, 1, 1, 6, 1,
+    14, 1, 18, 1, 10, 1, 12, 7, 1, 14, 3, 18, 1, 16, 1, 8,
+    1, 6, 1, 10, 1, 12, 3, 1, 6, 1, 4, 1, 8, 4, 1, 10,
+    1, 8, 1, 6, 0, 4, 2, 6, 1, 14, 1, 10, 1, 6, 1, 8,
+    1, 4, 1, 12, 7, 1, 12, 0, 6, 1, 0, 8, 8, 1, 16, 1,
+    14, 1, 10, 0, 4, 1, 1, 5, 8, 16, 1, 4, 44, 1
+  ],
+  "mplRelativeRequest": [
+    11, 12, 16, 23, 27, 91, 104, 123, 138, 145, 155, 168, 1, 4, 44, 1,
+    2, 4, 54, 2, 4, 56, 2, 1, 4, 8, 3, 27, 1, 12, 4, 22,
+    4, 3, 24, 5, 62, 5, 1, 4, 5, 44, 6, 1, 26, 5, 52, 7,
+    1, 8, 4, 78, 8, 1, 10, 1, 14, 1, 16, 1, 18, 1, 6, 4,
+    60, 9, 1, 20, 1, 48, 2, 54, 1, 4, 76, 10, 0, 58, 1, 1,
+    56, 1, 46, 1, 74, 1, 34, 1, 28, 1, 50, 6, 1, 4, 1, 8,
+    1, 10, 1, 14, 1, 6, 1, 12, 8, 4, 16, 4, 1, 8, 0, 4,
+    1, 1, 6, 1, 14, 1, 18, 1, 10, 1, 12, 7, 1, 14, 3, 18,
+    1, 16, 1, 8, 1, 6, 1, 10, 1, 12, 3, 1, 6, 1, 4, 1,
+    8, 4, 1, 10, 1, 8, 1, 6, 0, 4, 2, 6, 1, 14, 1, 10,
+    1, 6, 1, 8, 1, 4, 1, 12, 7, 1, 12, 0, 6, 1, 0, 8,
+    8, 1, 16, 1, 14, 1, 10, 0, 4, 1
+  ],
+  "mplRequest": [
+    12, 13, 17, 21, 28, 32, 96, 109, 128, 143, 150, 160, 173, 1, 4, 12,
+    1, 1, 4, 44, 2, 2, 4, 54, 3, 4, 56, 3, 1, 4, 8, 4,
+    27, 1, 12, 4, 22, 5, 3, 24, 5, 62, 6, 1, 4, 5, 44, 7,
+    1, 26, 5, 52, 8, 1, 8, 4, 78, 9, 1, 10, 1, 14, 1, 16,
+    1, 18, 1, 6, 4, 60, 10, 1, 20, 1, 48, 2, 54, 1, 4, 76,
+    11, 0, 58, 1, 1, 56, 1, 46, 1, 74, 1, 34, 1, 28, 1, 50,
+    6, 1, 4, 1, 8, 1, 10, 1, 14, 1, 6, 1, 12, 8, 4, 16,
+    5, 1, 8, 0, 4, 1, 1, 6, 1, 14, 1, 18, 1, 10, 1, 12,
+    7, 1, 14, 3, 18, 1, 16, 1, 8, 1, 6, 1, 10, 1, 12, 3,
+    1, 6, 1, 4, 1, 8, 4, 1, 10, 1, 8, 1, 6, 0, 4, 2,
+    6, 1, 14, 1, 10, 1, 6, 1, 8, 1, 4, 1, 12, 7, 1, 12,
+    0, 6, 1, 0, 8, 8, 1, 16, 1, 14, 1, 10, 0, 4, 1
   ],
 };
+
+/** Encrypts the (encrypted) fields of a Address buffer in place (key: 32 bytes; recordIndex: unique per buffer under the key). */
+export function encryptAddressBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
+  return FlatbuffersEncryption.cryptBuffer(buffer, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAMS["Address"]);
+}
+
+/** Decrypts the (encrypted) fields of a Address buffer in place (key: 32 bytes; recordIndex: the one it was encrypted with). */
+export function decryptAddressBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
+  return FlatbuffersEncryption.cryptBuffer(buffer, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAMS["Address"]);
+}
+
+/** Encrypts the (encrypted) fields of a CDM buffer in place (key: 32 bytes; recordIndex: unique per buffer under the key). */
+export function encryptCDMBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
+  return FlatbuffersEncryption.cryptBuffer(buffer, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAMS["CDM"]);
+}
+
+/** Decrypts the (encrypted) fields of a CDM buffer in place (key: 32 bytes; recordIndex: the one it was encrypted with). */
+export function decryptCDMBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
+  return FlatbuffersEncryption.cryptBuffer(buffer, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAMS["CDM"]);
+}
+
+/** Encrypts the (encrypted) fields of a CDMObject buffer in place (key: 32 bytes; recordIndex: unique per buffer under the key). */
+export function encryptCDMObjectBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
+  return FlatbuffersEncryption.cryptBuffer(buffer, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAMS["CDMObject"]);
+}
+
+/** Decrypts the (encrypted) fields of a CDMObject buffer in place (key: 32 bytes; recordIndex: the one it was encrypted with). */
+export function decryptCDMObjectBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
+  return FlatbuffersEncryption.cryptBuffer(buffer, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAMS["CDMObject"]);
+}
+
+/** Encrypts the (encrypted) fields of a CQR buffer in place (key: 32 bytes; recordIndex: unique per buffer under the key). */
+export function encryptCQRBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
+  return FlatbuffersEncryption.cryptBuffer(buffer, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAMS["CQR"]);
+}
+
+/** Decrypts the (encrypted) fields of a CQR buffer in place (key: 32 bytes; recordIndex: the one it was encrypted with). */
+export function decryptCQRBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
+  return FlatbuffersEncryption.cryptBuffer(buffer, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAMS["CQR"]);
+}
+
+/** Encrypts the (encrypted) fields of a CQRCatalogResult buffer in place (key: 32 bytes; recordIndex: unique per buffer under the key). */
+export function encryptCQRCatalogResultBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
+  return FlatbuffersEncryption.cryptBuffer(buffer, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAMS["CQRCatalogResult"]);
+}
+
+/** Decrypts the (encrypted) fields of a CQRCatalogResult buffer in place (key: 32 bytes; recordIndex: the one it was encrypted with). */
+export function decryptCQRCatalogResultBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
+  return FlatbuffersEncryption.cryptBuffer(buffer, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAMS["CQRCatalogResult"]);
+}
+
+/** Encrypts the (encrypted) fields of a CQREvent buffer in place (key: 32 bytes; recordIndex: unique per buffer under the key). */
+export function encryptCQREventBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
+  return FlatbuffersEncryption.cryptBuffer(buffer, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAMS["CQREvent"]);
+}
+
+/** Decrypts the (encrypted) fields of a CQREvent buffer in place (key: 32 bytes; recordIndex: the one it was encrypted with). */
+export function decryptCQREventBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
+  return FlatbuffersEncryption.cryptBuffer(buffer, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAMS["CQREvent"]);
+}
+
+/** Encrypts the (encrypted) fields of a DomainProof buffer in place (key: 32 bytes; recordIndex: unique per buffer under the key). */
+export function encryptDomainProofBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
+  return FlatbuffersEncryption.cryptBuffer(buffer, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAMS["DomainProof"]);
+}
+
+/** Decrypts the (encrypted) fields of a DomainProof buffer in place (key: 32 bytes; recordIndex: the one it was encrypted with). */
+export function decryptDomainProofBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
+  return FlatbuffersEncryption.cryptBuffer(buffer, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAMS["DomainProof"]);
+}
+
+/** Encrypts the (encrypted) fields of a EPM buffer in place (key: 32 bytes; recordIndex: unique per buffer under the key). */
+export function encryptEPMBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
+  return FlatbuffersEncryption.cryptBuffer(buffer, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAMS["EPM"]);
+}
+
+/** Decrypts the (encrypted) fields of a EPM buffer in place (key: 32 bytes; recordIndex: the one it was encrypted with). */
+export function decryptEPMBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
+  return FlatbuffersEncryption.cryptBuffer(buffer, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAMS["EPM"]);
+}
+
+/** Encrypts the (encrypted) fields of a EPMContactPoint buffer in place (key: 32 bytes; recordIndex: unique per buffer under the key). */
+export function encryptEPMContactPointBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
+  return FlatbuffersEncryption.cryptBuffer(buffer, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAMS["EPMContactPoint"]);
+}
+
+/** Decrypts the (encrypted) fields of a EPMContactPoint buffer in place (key: 32 bytes; recordIndex: the one it was encrypted with). */
+export function decryptEPMContactPointBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
+  return FlatbuffersEncryption.cryptBuffer(buffer, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAMS["EPMContactPoint"]);
+}
+
+/** Encrypts the (encrypted) fields of a EPMExternalIdentifier buffer in place (key: 32 bytes; recordIndex: unique per buffer under the key). */
+export function encryptEPMExternalIdentifierBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
+  return FlatbuffersEncryption.cryptBuffer(buffer, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAMS["EPMExternalIdentifier"]);
+}
+
+/** Decrypts the (encrypted) fields of a EPMExternalIdentifier buffer in place (key: 32 bytes; recordIndex: the one it was encrypted with). */
+export function decryptEPMExternalIdentifierBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
+  return FlatbuffersEncryption.cryptBuffer(buffer, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAMS["EPMExternalIdentifier"]);
+}
+
+/** Encrypts the (encrypted) fields of a EPMFounding buffer in place (key: 32 bytes; recordIndex: unique per buffer under the key). */
+export function encryptEPMFoundingBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
+  return FlatbuffersEncryption.cryptBuffer(buffer, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAMS["EPMFounding"]);
+}
+
+/** Decrypts the (encrypted) fields of a EPMFounding buffer in place (key: 32 bytes; recordIndex: the one it was encrypted with). */
+export function decryptEPMFoundingBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
+  return FlatbuffersEncryption.cryptBuffer(buffer, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAMS["EPMFounding"]);
+}
+
+/** Encrypts the (encrypted) fields of a EPMLogoProvenance buffer in place (key: 32 bytes; recordIndex: unique per buffer under the key). */
+export function encryptEPMLogoProvenanceBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
+  return FlatbuffersEncryption.cryptBuffer(buffer, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAMS["EPMLogoProvenance"]);
+}
+
+/** Decrypts the (encrypted) fields of a EPMLogoProvenance buffer in place (key: 32 bytes; recordIndex: the one it was encrypted with). */
+export function decryptEPMLogoProvenanceBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
+  return FlatbuffersEncryption.cryptBuffer(buffer, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAMS["EPMLogoProvenance"]);
+}
+
+/** Encrypts the (encrypted) fields of a EPMOrganizationSize buffer in place (key: 32 bytes; recordIndex: unique per buffer under the key). */
+export function encryptEPMOrganizationSizeBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
+  return FlatbuffersEncryption.cryptBuffer(buffer, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAMS["EPMOrganizationSize"]);
+}
+
+/** Decrypts the (encrypted) fields of a EPMOrganizationSize buffer in place (key: 32 bytes; recordIndex: the one it was encrypted with). */
+export function decryptEPMOrganizationSizeBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
+  return FlatbuffersEncryption.cryptBuffer(buffer, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAMS["EPMOrganizationSize"]);
+}
 
 /** Encrypts the (encrypted) fields of a KMF buffer in place (key: 32 bytes; recordIndex: unique per buffer under the key). */
 export function encryptKMFBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
@@ -306,6 +643,36 @@ export function encryptKMFBuffer(buffer: Uint8Array, key: Uint8Array, recordInde
 /** Decrypts the (encrypted) fields of a KMF buffer in place (key: 32 bytes; recordIndex: the one it was encrypted with). */
 export function decryptKMFBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
   return FlatbuffersEncryption.cryptBuffer(buffer, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAMS["KMF"]);
+}
+
+/** Encrypts the (encrypted) fields of a LAM buffer in place (key: 32 bytes; recordIndex: unique per buffer under the key). */
+export function encryptLAMBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
+  return FlatbuffersEncryption.cryptBuffer(buffer, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAMS["LAM"]);
+}
+
+/** Decrypts the (encrypted) fields of a LAM buffer in place (key: 32 bytes; recordIndex: the one it was encrypted with). */
+export function decryptLAMBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
+  return FlatbuffersEncryption.cryptBuffer(buffer, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAMS["LAM"]);
+}
+
+/** Encrypts the (encrypted) fields of a LDM buffer in place (key: 32 bytes; recordIndex: unique per buffer under the key). */
+export function encryptLDMBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
+  return FlatbuffersEncryption.cryptBuffer(buffer, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAMS["LDM"]);
+}
+
+/** Decrypts the (encrypted) fields of a LDM buffer in place (key: 32 bytes; recordIndex: the one it was encrypted with). */
+export function decryptLDMBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
+  return FlatbuffersEncryption.cryptBuffer(buffer, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAMS["LDM"]);
+}
+
+/** Encrypts the (encrypted) fields of a MPL buffer in place (key: 32 bytes; recordIndex: unique per buffer under the key). */
+export function encryptMPLBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
+  return FlatbuffersEncryption.cryptBuffer(buffer, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAMS["MPL"]);
+}
+
+/** Decrypts the (encrypted) fields of a MPL buffer in place (key: 32 bytes; recordIndex: the one it was encrypted with). */
+export function decryptMPLBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
+  return FlatbuffersEncryption.cryptBuffer(buffer, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAMS["MPL"]);
 }
 
 /** Encrypts the (encrypted) fields of a REC buffer in place (key: 32 bytes; recordIndex: unique per buffer under the key). */
@@ -326,4 +693,24 @@ export function encryptRecordBuffer(buffer: Uint8Array, key: Uint8Array, recordI
 /** Decrypts the (encrypted) fields of a Record buffer in place (key: 32 bytes; recordIndex: the one it was encrypted with). */
 export function decryptRecordBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
   return FlatbuffersEncryption.cryptBuffer(buffer, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAMS["Record"]);
+}
+
+/** Encrypts the (encrypted) fields of a mplRelativeRequest buffer in place (key: 32 bytes; recordIndex: unique per buffer under the key). */
+export function encryptmplRelativeRequestBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
+  return FlatbuffersEncryption.cryptBuffer(buffer, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAMS["mplRelativeRequest"]);
+}
+
+/** Decrypts the (encrypted) fields of a mplRelativeRequest buffer in place (key: 32 bytes; recordIndex: the one it was encrypted with). */
+export function decryptmplRelativeRequestBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
+  return FlatbuffersEncryption.cryptBuffer(buffer, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAMS["mplRelativeRequest"]);
+}
+
+/** Encrypts the (encrypted) fields of a mplRequest buffer in place (key: 32 bytes; recordIndex: unique per buffer under the key). */
+export function encryptmplRequestBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
+  return FlatbuffersEncryption.cryptBuffer(buffer, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAMS["mplRequest"]);
+}
+
+/** Decrypts the (encrypted) fields of a mplRequest buffer in place (key: 32 bytes; recordIndex: the one it was encrypted with). */
+export function decryptmplRequestBuffer(buffer: Uint8Array, key: Uint8Array, recordIndex: number = 0): Promise<Uint8Array> {
+  return FlatbuffersEncryption.cryptBuffer(buffer, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAMS["mplRequest"]);
 }

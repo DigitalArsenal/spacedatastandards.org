@@ -114,5 +114,6 @@ export enum RecordTypeExtended {
   OXC = 352,
   PFT = 353,
   PVD = 354,
-  PVS = 355
+  PVS = 355,
+  FET = 356
 }

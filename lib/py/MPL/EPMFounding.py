@@ -4,6 +4,7 @@
 
 import flatbuffers
 from flatbuffers.compat import import_numpy
+from FlatbuffersEncryption import FlatbuffersEncryption
 np = import_numpy()
 
 # Sourced founding year of an organization. Absent on EPM when unknown;
@@ -29,6 +30,27 @@ class EPMFounding(object):
     # EPMFounding
     def Init(self, buf, pos):
         self._tab = flatbuffers.table.Table(buf, pos)
+
+    # Field-encryption format 3 walk program of EPMFounding (see FlatbuffersEncryption).
+    _FLATBUFFERS_ENCRYPTION_PROGRAM = (
+        1, 2, 4, 1, 10, 1, 8, 1, 6, 0, 4, 2
+    )
+
+    @classmethod
+    def EncryptBuffer(cls, buf, key, record_index=0):
+        """Returns a copy of a EPMFounding buffer with its (encrypted) fields
+        encrypted with field-encryption format 3 (key: 32 bytes;
+        record_index: unique per buffer under the key)."""
+        return FlatbuffersEncryption.crypt_buffer(
+            buf, key, record_index, cls._FLATBUFFERS_ENCRYPTION_PROGRAM)
+
+    @classmethod
+    def DecryptBuffer(cls, buf, key, record_index=0):
+        """Returns a copy of a EPMFounding buffer with its (encrypted) fields
+        decrypted with field-encryption format 3 (key: 32 bytes;
+        record_index: unique per buffer under the key)."""
+        return FlatbuffersEncryption.crypt_buffer(
+            buf, key, record_index, cls._FLATBUFFERS_ENCRYPTION_PROGRAM)
 
     # Four-digit Gregorian calendar year in which the organization was
     # founded (e.g., 1958, 2002). 0 means not stated.

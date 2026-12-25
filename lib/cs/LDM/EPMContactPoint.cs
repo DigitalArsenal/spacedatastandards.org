@@ -17,6 +17,27 @@ public struct EPMContactPoint : IFlatbufferObject
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
   public EPMContactPoint __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
+  // Field-encryption format 3 walk program of EPMContactPoint (see FlatbuffersEncryption).
+  private static readonly int[] FlatbuffersEncryptionProgram = {
+    2, 3, 22, 8, 4, 16, 1, 1, 8, 0, 4, 1, 1, 6, 1, 14,
+    1, 18, 1, 10, 1, 12, 6, 1, 4, 1, 8, 1, 10, 1, 14, 1,
+    6, 1, 12
+  };
+  /// <summary>
+  /// Encrypts, in place, the (encrypted) fields of the EPMContactPoint buffer that starts at
+  /// _bb.Position, with field-encryption format 3 (key: 32 bytes; recordIndex:
+  /// unique per buffer under the key). Throws ArgumentException, before any
+  /// byte changes, for a bad key or a malformed buffer.
+  /// </summary>
+  public static void EncryptBuffer(ByteBuffer _bb, byte[] key, uint recordIndex) { FlatbuffersEncryption.CryptBuffer(_bb, key, recordIndex, FlatbuffersEncryptionProgram); }
+  /// <summary>
+  /// Decrypts, in place, the (encrypted) fields of the EPMContactPoint buffer that starts at
+  /// _bb.Position, with field-encryption format 3 (key: 32 bytes; recordIndex:
+  /// unique per buffer under the key). Throws ArgumentException, before any
+  /// byte changes, for a bad key or a malformed buffer.
+  /// </summary>
+  public static void DecryptBuffer(ByteBuffer _bb, byte[] key, uint recordIndex) { FlatbuffersEncryption.CryptBuffer(_bb, key, recordIndex, FlatbuffersEncryptionProgram); }
+
   /// What the contact point is for
   public epmContactKind KIND { get { int o = __p.__offset(4); return o != 0 ? (epmContactKind)__p.bb.GetSbyte(o + __p.bb_pos) : epmContactKind.UNSPECIFIED; } }
   /// The source's own wording for the contact point ("Media relations")

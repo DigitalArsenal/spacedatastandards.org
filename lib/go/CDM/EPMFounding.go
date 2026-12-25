@@ -43,6 +43,25 @@ func (rcv *EPMFounding) Table() flatbuffers.Table {
 	return rcv._tab
 }
 
+// Field-encryption format 3 walk program of EPMFounding (see flatbuffers_encryption.go).
+var flatbuffersEncryptionProgramEPMFounding = []int{
+	1, 2, 4, 1, 10, 1, 8, 1, 6, 0, 4, 2,
+}
+
+// EPMFoundingEncryptBuffer encrypts, in place, the (encrypted) fields of a EPMFounding
+// buffer with field-encryption format 3 (key: 32 bytes; recordIndex: unique
+// per buffer under the key). No byte changes when it returns an error.
+func EPMFoundingEncryptBuffer(buf, key []byte, recordIndex uint32) error {
+	return flatbuffersEncryptionCrypt(buf, key, recordIndex, flatbuffersEncryptionProgramEPMFounding)
+}
+
+// EPMFoundingDecryptBuffer decrypts, in place, the (encrypted) fields of a EPMFounding
+// buffer with field-encryption format 3 (key: 32 bytes; recordIndex: unique
+// per buffer under the key). No byte changes when it returns an error.
+func EPMFoundingDecryptBuffer(buf, key []byte, recordIndex uint32) error {
+	return flatbuffersEncryptionCrypt(buf, key, recordIndex, flatbuffersEncryptionProgramEPMFounding)
+}
+
 /// Four-digit Gregorian calendar year in which the organization was
 /// founded (e.g., 1958, 2002). 0 means not stated.
 func (rcv *EPMFounding) YEAR() uint16 {

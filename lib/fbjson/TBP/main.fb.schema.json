@@ -10351,44 +10351,7 @@
       "properties": {
         "KIND": {
           "$ref": "#/definitions/epmContactKind",
-          "description": "What the contact point is for",
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "byte",
-          "x-flatbuffer-enum-values": {
-            "UNSPECIFIED": {
-              "value": 0,
-              "description": "Not stated"
-            },
-            "GENERAL": {
-              "value": 1,
-              "description": "General enquiries"
-            },
-            "SALES": {
-              "value": 2,
-              "description": "Sales and business development"
-            },
-            "SUPPORT": {
-              "value": 3,
-              "description": "Customer or technical support"
-            },
-            "PRESS": {
-              "value": 4,
-              "description": "Press and media relations"
-            },
-            "SECURITY": {
-              "value": 5,
-              "description": "Security and vulnerability reports"
-            },
-            "PROCUREMENT": {
-              "value": 6,
-              "description": "Procurement and supplier enquiries"
-            },
-            "CAREERS": {
-              "value": 7,
-              "description": "Recruiting"
-            }
-          },
-          "x-flatbuffer-default": "UNSPECIFIED"
+          "description": "What the contact point is for"
         },
         "LABEL": {
           "type": "string",
@@ -10434,77 +10397,17 @@
       "properties": {
         "TIER": {
           "$ref": "#/definitions/epmSizeTier",
-          "description": "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned.",
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "byte",
-          "x-flatbuffer-enum-values": {
-            "UNSPECIFIED": {
-              "value": 0,
-              "description": "Not stated or no sourced basis available"
-            },
-            "STARTUP_SEED": {
-              "value": 1,
-              "description": "Seed-stage startup"
-            },
-            "STARTUP_GROWTH": {
-              "value": 2,
-              "description": "Growth-stage startup"
-            },
-            "SMALL": {
-              "value": 3,
-              "description": "Small organization"
-            },
-            "MID": {
-              "value": 4,
-              "description": "Mid-size organization"
-            },
-            "LARGE": {
-              "value": 5,
-              "description": "Large organization"
-            },
-            "PRIME": {
-              "value": 6,
-              "description": "Major prime contractor or top-scale enterprise"
-            }
-          },
-          "x-flatbuffer-default": "UNSPECIFIED"
+          "description": "Coarse size tier derived from BASIS and BASIS_VALUE under the normative\nthresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is\nrecorded or when no tier is assigned."
         },
         "BASIS": {
           "$ref": "#/definitions/epmSizeBasis",
-          "description": "Quantitative basis that BASIS_VALUE measures and that determines TIER.",
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "byte",
-          "x-flatbuffer-enum-values": {
-            "UNSPECIFIED": {
-              "value": 0,
-              "description": "Not stated"
-            },
-            "EMPLOYEES": {
-              "value": 1,
-              "description": "Employee headcount (whole count of personnel)"
-            },
-            "ANNUAL_REVENUE_USD": {
-              "value": 2,
-              "description": "Annual revenue in whole United States dollars (USD)"
-            },
-            "SATELLITES_OPERATED": {
-              "value": 3,
-              "description": "Number of active spacecraft operated by the organization"
-            },
-            "LAUNCHES": {
-              "value": 4,
-              "description": "Cumulative orbital launch attempts conducted as launch provider"
-            }
-          },
-          "x-flatbuffer-default": "UNSPECIFIED"
+          "description": "Quantitative basis that BASIS_VALUE measures and that determines TIER."
         },
         "BASIS_VALUE": {
           "type": "integer",
           "minimum": 0,
           "maximum": 18446744073709551615,
-          "description": "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated.",
-          "x-flatbuffer-type": "uint64",
-          "x-flatbuffer-default": "0"
+          "description": "Numeric sort value in the integer unit of BASIS (headcount, whole USD,\nactive spacecraft count, or launch count). 0 means not stated."
         },
         "STATED_VALUE": {
           "type": "string",
@@ -10537,9 +10440,7 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 65535,
-          "description": "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated.",
-          "x-flatbuffer-type": "uint16",
-          "x-flatbuffer-default": "0"
+          "description": "Four-digit Gregorian calendar year in which the organization was\nfounded (e.g., 1958, 2002). 0 means not stated."
         },
         "STATED_VALUE": {
           "type": "string",
@@ -10737,28 +10638,7 @@
         },
         "ORGANIZATION_STATUS": {
           "$ref": "#/definitions/epmOrganizationStatus",
-          "description": "Where the organization stands",
-          "x-flatbuffer-type": "enum",
-          "x-flatbuffer-enum-type": "byte",
-          "x-flatbuffer-enum-values": {
-            "UNSPECIFIED": {
-              "value": 0,
-              "description": "Not stated"
-            },
-            "ACTIVE": {
-              "value": 1,
-              "description": "Operating under its own name"
-            },
-            "ACQUIRED": {
-              "value": 2,
-              "description": "Bought by another organization; PARENT_ORGANIZATION_ID names the buyer when its record is known"
-            },
-            "DEFUNCT": {
-              "value": 3,
-              "description": "Ceased operating"
-            }
-          },
-          "x-flatbuffer-default": "UNSPECIFIED"
+          "description": "Where the organization stands"
         },
         "LOGO_PROVENANCE": {
           "$ref": "#/definitions/EPMLogoProvenance",

@@ -44,6 +44,26 @@ func (rcv *EPMOrganizationSize) Table() flatbuffers.Table {
 	return rcv._tab
 }
 
+// Field-encryption format 3 walk program of EPMOrganizationSize (see flatbuffers_encryption.go).
+var flatbuffersEncryptionProgramEPMOrganizationSize = []int{
+	1, 2, 7, 1, 12, 0, 6, 1, 0, 8, 8, 1, 16, 1, 14, 1,
+	10, 0, 4, 1,
+}
+
+// EPMOrganizationSizeEncryptBuffer encrypts, in place, the (encrypted) fields of a EPMOrganizationSize
+// buffer with field-encryption format 3 (key: 32 bytes; recordIndex: unique
+// per buffer under the key). No byte changes when it returns an error.
+func EPMOrganizationSizeEncryptBuffer(buf, key []byte, recordIndex uint32) error {
+	return flatbuffersEncryptionCrypt(buf, key, recordIndex, flatbuffersEncryptionProgramEPMOrganizationSize)
+}
+
+// EPMOrganizationSizeDecryptBuffer decrypts, in place, the (encrypted) fields of a EPMOrganizationSize
+// buffer with field-encryption format 3 (key: 32 bytes; recordIndex: unique
+// per buffer under the key). No byte changes when it returns an error.
+func EPMOrganizationSizeDecryptBuffer(buf, key []byte, recordIndex uint32) error {
+	return flatbuffersEncryptionCrypt(buf, key, recordIndex, flatbuffersEncryptionProgramEPMOrganizationSize)
+}
+
 /// Coarse size tier derived from BASIS and BASIS_VALUE under the normative
 /// thresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is
 /// recorded or when no tier is assigned.

@@ -552,6 +552,37 @@ class LDM : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
+        // Field-encryption format 3 walk program of LDM (see FlatbuffersEncryption).
+        private val FLATBUFFERS_ENCRYPTION_PROGRAM = intArrayOf(
+            9, 10, 20, 84, 97, 116, 131, 138, 148, 161, 3, 5, 52, 1, 5, 14,
+            1, 5, 12, 1, 27, 1, 12, 4, 22, 2, 3, 24, 5, 62, 3, 1,
+            4, 5, 44, 4, 1, 26, 5, 52, 5, 1, 8, 4, 78, 6, 1, 10,
+            1, 14, 1, 16, 1, 18, 1, 6, 4, 60, 7, 1, 20, 1, 48, 2,
+            54, 1, 4, 76, 8, 0, 58, 1, 1, 56, 1, 46, 1, 74, 1, 34,
+            1, 28, 1, 50, 6, 1, 4, 1, 8, 1, 10, 1, 14, 1, 6, 1,
+            12, 8, 4, 16, 2, 1, 8, 0, 4, 1, 1, 6, 1, 14, 1, 18,
+            1, 10, 1, 12, 7, 1, 14, 3, 18, 1, 16, 1, 8, 1, 6, 1,
+            10, 1, 12, 3, 1, 6, 1, 4, 1, 8, 4, 1, 10, 1, 8, 1,
+            6, 0, 4, 2, 6, 1, 14, 1, 10, 1, 6, 1, 8, 1, 4, 1,
+            12, 7, 1, 12, 0, 6, 1, 0, 8, 8, 1, 16, 1, 14, 1, 10,
+            0, 4, 1
+        )
+        /**
+         * Encrypts, in place, the (encrypted) fields of the LDM buffer that starts at
+         * _bb.position(), with field-encryption format 3 (key: 32 bytes; recordIndex:
+         * an unsigned 32-bit value, unique per buffer under the key). Throws
+         * IllegalArgumentException, before any byte changes, for a bad key or a
+         * malformed buffer.
+         */
+        fun encryptBuffer(_bb: ByteBuffer, key: ByteArray, recordIndex: Int) = FlatbuffersEncryption.cryptBuffer(_bb, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAM)
+        /**
+         * Decrypts, in place, the (encrypted) fields of the LDM buffer that starts at
+         * _bb.position(), with field-encryption format 3 (key: 32 bytes; recordIndex:
+         * an unsigned 32-bit value, unique per buffer under the key). Throws
+         * IllegalArgumentException, before any byte changes, for a bad key or a
+         * malformed buffer.
+         */
+        fun decryptBuffer(_bb: ByteBuffer, key: ByteArray, recordIndex: Int) = FlatbuffersEncryption.cryptBuffer(_bb, key, recordIndex, FLATBUFFERS_ENCRYPTION_PROGRAM)
         fun LDMBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$LDM")
         fun createLDM(builder: FlatBufferBuilder, siteOffset: Int, azimuth: Float, referencesOffset: Int, agencyNameOffset: Int, pointsOfContactOffset: Int, operationsPointsOfContactOffset: Int, netOffset: Int, rocketConfigurationOffset: Int, missionNameOffset: Int, missionDescriptionOffset: Int, missionTypeOffset: Int, orbitTypeOffset: Int, weatherConditionsOffset: Int, launchStatusOffset: Int, webcastUrlOffset: Int, mediaLinksOffset: Int, earliestLaunchTimesOffset: Int, latestLaunchTimesOffset: Int, lcolaWindowClosuresOffset: Int, objectsOffset: Int, trackingRequirementsOffset: Int, colaScreenDurationOffset: Int, probabilityOfCollisionThresholdOffset: Int, colaRunsRequiredOffset: Int, colaPointsOfContactOffset: Int, orbitalParametersOffset: Int, burnOutVectorsOffset: Int, idOffset: Int, customerOffset: Int, padOffset: Int, statusReasonOffset: Int, sourceUrlOffset: Int, sourceTimestampOffset: Int, previousNetOffset: Int, previousStatusOffset: Int, canonicalIdOffset: Int) : Int {
             builder.startTable(36)

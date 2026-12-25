@@ -19,6 +19,26 @@ public struct EPMOrganizationSize : IFlatbufferObject
   public void __init(int _i, ByteBuffer _bb) { __p = new Table(_i, _bb); }
   public EPMOrganizationSize __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
+  // Field-encryption format 3 walk program of EPMOrganizationSize (see FlatbuffersEncryption).
+  private static readonly int[] FlatbuffersEncryptionProgram = {
+    1, 2, 7, 1, 12, 0, 6, 1, 0, 8, 8, 1, 16, 1, 14, 1,
+    10, 0, 4, 1
+  };
+  /// <summary>
+  /// Encrypts, in place, the (encrypted) fields of the EPMOrganizationSize buffer that starts at
+  /// _bb.Position, with field-encryption format 3 (key: 32 bytes; recordIndex:
+  /// unique per buffer under the key). Throws ArgumentException, before any
+  /// byte changes, for a bad key or a malformed buffer.
+  /// </summary>
+  public static void EncryptBuffer(ByteBuffer _bb, byte[] key, uint recordIndex) { FlatbuffersEncryption.CryptBuffer(_bb, key, recordIndex, FlatbuffersEncryptionProgram); }
+  /// <summary>
+  /// Decrypts, in place, the (encrypted) fields of the EPMOrganizationSize buffer that starts at
+  /// _bb.Position, with field-encryption format 3 (key: 32 bytes; recordIndex:
+  /// unique per buffer under the key). Throws ArgumentException, before any
+  /// byte changes, for a bad key or a malformed buffer.
+  /// </summary>
+  public static void DecryptBuffer(ByteBuffer _bb, byte[] key, uint recordIndex) { FlatbuffersEncryption.CryptBuffer(_bb, key, recordIndex, FlatbuffersEncryptionProgram); }
+
   /// Coarse size tier derived from BASIS and BASIS_VALUE under the normative
   /// thresholds of epmSizeTier. UNSPECIFIED when only a raw basis figure is
   /// recorded or when no tier is assigned.

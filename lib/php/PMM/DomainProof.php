@@ -25,6 +25,34 @@ class DomainProof extends Table
         return ($obj->init($bb->getInt($bb->getPosition()) + $bb->getPosition(), $bb));
     }
 
+    // Field-encryption format 3 walk program of DomainProof (see FlatbuffersEncryption).
+    const FLATBUFFERS_ENCRYPTION_PROGRAM = array(
+        1, 2, 7, 1, 14, 3, 18, 1, 16, 1, 8, 1, 6, 1, 10, 1,
+        12
+    );
+
+    /**
+     * Returns a copy of a DomainProof buffer (a string) with its (encrypted) fields
+     * encrypted with field-encryption format 3 ($key: 32 bytes; $recordIndex:
+     * unique per buffer under the key).
+     * @throws \InvalidArgumentException for a bad key or a malformed buffer
+     */
+    public static function encryptBuffer($bytes, $key, $recordIndex = 0)
+    {
+        return FlatbuffersEncryption::cryptBuffer($bytes, $key, $recordIndex, self::FLATBUFFERS_ENCRYPTION_PROGRAM);
+    }
+
+    /**
+     * Returns a copy of a DomainProof buffer (a string) with its (encrypted) fields
+     * decrypted with field-encryption format 3 ($key: 32 bytes; $recordIndex:
+     * unique per buffer under the key).
+     * @throws \InvalidArgumentException for a bad key or a malformed buffer
+     */
+    public static function decryptBuffer($bytes, $key, $recordIndex = 0)
+    {
+        return FlatbuffersEncryption::cryptBuffer($bytes, $key, $recordIndex, self::FLATBUFFERS_ENCRYPTION_PROGRAM);
+    }
+
     public static function DomainProofIdentifier()
     {
         return '$EPM';
