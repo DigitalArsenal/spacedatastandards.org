@@ -115,6 +115,19 @@ public struct PVD : IFlatbufferObject
   /// Step length the module recommends, and the longest it accepts, s.
   public double RECOMMENDED_STEP_S { get { int o = __p.__offset(60); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
   public double LONGEST_STEP_S { get { int o = __p.__offset(62); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// WGS 84 height of the recommended start in the air, m; at another body, the
+  /// height above its reference ellipsoid.
+  public double START_HEIGHT_M { get { int o = __p.__offset(64); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// True airspeed there, in level flight, m/s; without air, the speed relative
+  /// to the ground.
+  public double START_SPEED_M_S { get { int o = __p.__offset(66); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// From rest to 50 m above the ground at full throttle and boost, m. A menu
+  /// offers a start on the ground only where this fits.
+  public double RUNWAY_LENGTH_M { get { int o = __p.__offset(68); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// One for each wheel, in the order of PVSOutput.WHEELS. Absent or empty when
+  /// the module does not know their size.
+  public PVDWheel? WHEELS(int j) { int o = __p.__offset(70); return o != 0 ? (PVDWheel?)(new PVDWheel()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int WHEELSLength { get { int o = __p.__offset(70); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<PVD> CreatePVD(FlatBufferBuilder builder,
       StringOffset VEHICLE_IDOffset = default(StringOffset),
@@ -146,8 +159,15 @@ public struct PVD : IFlatbufferObject
       int ENGINE_COUNT = -1,
       int WHEEL_COUNT = -1,
       double RECOMMENDED_STEP_S = Double.NaN,
-      double LONGEST_STEP_S = Double.NaN) {
-    builder.StartTable(30);
+      double LONGEST_STEP_S = Double.NaN,
+      double START_HEIGHT_M = Double.NaN,
+      double START_SPEED_M_S = Double.NaN,
+      double RUNWAY_LENGTH_M = Double.NaN,
+      VectorOffset WHEELSOffset = default(VectorOffset)) {
+    builder.StartTable(34);
+    PVD.AddRUNWAY_LENGTH_M(builder, RUNWAY_LENGTH_M);
+    PVD.AddSTART_SPEED_M_S(builder, START_SPEED_M_S);
+    PVD.AddSTART_HEIGHT_M(builder, START_HEIGHT_M);
     PVD.AddLONGEST_STEP_S(builder, LONGEST_STEP_S);
     PVD.AddRECOMMENDED_STEP_S(builder, RECOMMENDED_STEP_S);
     PVD.AddHEIGHT_M(builder, HEIGHT_M);
@@ -159,6 +179,7 @@ public struct PVD : IFlatbufferObject
     PVD.AddFUEL_CAPACITY_KG(builder, FUEL_CAPACITY_KG);
     PVD.AddMAXIMUM_MASS_KG(builder, MAXIMUM_MASS_KG);
     PVD.AddEMPTY_MASS_KG(builder, EMPTY_MASS_KG);
+    PVD.AddWHEELS(builder, WHEELSOffset);
     PVD.AddWHEEL_COUNT(builder, WHEEL_COUNT);
     PVD.AddENGINE_COUNT(builder, ENGINE_COUNT);
     PVD.AddEYE_POINT_M(builder, PVSVector.Pack(builder, EYE_POINT_M));
@@ -181,7 +202,7 @@ public struct PVD : IFlatbufferObject
     return PVD.EndPVD(builder);
   }
 
-  public static void StartPVD(FlatBufferBuilder builder) { builder.StartTable(30); }
+  public static void StartPVD(FlatBufferBuilder builder) { builder.StartTable(34); }
   public static void AddVEHICLE_ID(FlatBufferBuilder builder, StringOffset VEHICLE_IDOffset) { builder.AddOffset(0, VEHICLE_IDOffset.Value, 0); }
   public static void AddMODULE_ID(FlatBufferBuilder builder, StringOffset MODULE_IDOffset) { builder.AddOffset(1, MODULE_IDOffset.Value, 0); }
   public static void AddMODULE_VERSION(FlatBufferBuilder builder, StringOffset MODULE_VERSIONOffset) { builder.AddOffset(2, MODULE_VERSIONOffset.Value, 0); }
@@ -227,6 +248,15 @@ public struct PVD : IFlatbufferObject
   public static void AddWHEEL_COUNT(FlatBufferBuilder builder, int WHEEL_COUNT) { builder.AddInt(27, WHEEL_COUNT, -1); }
   public static void AddRECOMMENDED_STEP_S(FlatBufferBuilder builder, double RECOMMENDED_STEP_S) { builder.AddDouble(28, RECOMMENDED_STEP_S, Double.NaN); }
   public static void AddLONGEST_STEP_S(FlatBufferBuilder builder, double LONGEST_STEP_S) { builder.AddDouble(29, LONGEST_STEP_S, Double.NaN); }
+  public static void AddSTART_HEIGHT_M(FlatBufferBuilder builder, double START_HEIGHT_M) { builder.AddDouble(30, START_HEIGHT_M, Double.NaN); }
+  public static void AddSTART_SPEED_M_S(FlatBufferBuilder builder, double START_SPEED_M_S) { builder.AddDouble(31, START_SPEED_M_S, Double.NaN); }
+  public static void AddRUNWAY_LENGTH_M(FlatBufferBuilder builder, double RUNWAY_LENGTH_M) { builder.AddDouble(32, RUNWAY_LENGTH_M, Double.NaN); }
+  public static void AddWHEELS(FlatBufferBuilder builder, VectorOffset WHEELSOffset) { builder.AddOffset(33, WHEELSOffset.Value, 0); }
+  public static VectorOffset CreateWHEELSVector(FlatBufferBuilder builder, Offset<PVDWheel>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateWHEELSVectorBlock(FlatBufferBuilder builder, Offset<PVDWheel>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateWHEELSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<PVDWheel>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateWHEELSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<PVDWheel>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartWHEELSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<PVD> EndPVD(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     builder.Required(o, 4);  // VEHICLE_ID
@@ -274,6 +304,11 @@ public struct PVD : IFlatbufferObject
     _o.WHEEL_COUNT = this.WHEEL_COUNT;
     _o.RECOMMENDED_STEP_S = this.RECOMMENDED_STEP_S;
     _o.LONGEST_STEP_S = this.LONGEST_STEP_S;
+    _o.START_HEIGHT_M = this.START_HEIGHT_M;
+    _o.START_SPEED_M_S = this.START_SPEED_M_S;
+    _o.RUNWAY_LENGTH_M = this.RUNWAY_LENGTH_M;
+    _o.WHEELS = new List<PVDWheelT>();
+    for (var _j = 0; _j < this.WHEELSLength; ++_j) {_o.WHEELS.Add(this.WHEELS(_j).HasValue ? this.WHEELS(_j).Value.UnPack() : null);}
   }
   public static Offset<PVD> Pack(FlatBufferBuilder builder, PVDT _o) {
     if (_o == null) return default(Offset<PVD>);
@@ -301,6 +336,12 @@ public struct PVD : IFlatbufferObject
       _BODY_NAIF_IDS = CreateBODY_NAIF_IDSVector(builder, __BODY_NAIF_IDS);
     }
     var _MODEL = _o.MODEL == null ? default(Offset<OPPAssetRef>) : OPPAssetRef.Pack(builder, _o.MODEL);
+    var _WHEELS = default(VectorOffset);
+    if (_o.WHEELS != null) {
+      var __WHEELS = new Offset<PVDWheel>[_o.WHEELS.Count];
+      for (var _j = 0; _j < __WHEELS.Length; ++_j) { __WHEELS[_j] = PVDWheel.Pack(builder, _o.WHEELS[_j]); }
+      _WHEELS = CreateWHEELSVector(builder, __WHEELS);
+    }
     return CreatePVD(
       builder,
       _VEHICLE_ID,
@@ -332,7 +373,11 @@ public struct PVD : IFlatbufferObject
       _o.ENGINE_COUNT,
       _o.WHEEL_COUNT,
       _o.RECOMMENDED_STEP_S,
-      _o.LONGEST_STEP_S);
+      _o.LONGEST_STEP_S,
+      _o.START_HEIGHT_M,
+      _o.START_SPEED_M_S,
+      _o.RUNWAY_LENGTH_M,
+      _WHEELS);
   }
 }
 
@@ -368,6 +413,10 @@ public class PVDT
   public int WHEEL_COUNT { get; set; }
   public double RECOMMENDED_STEP_S { get; set; }
   public double LONGEST_STEP_S { get; set; }
+  public double START_HEIGHT_M { get; set; }
+  public double START_SPEED_M_S { get; set; }
+  public double RUNWAY_LENGTH_M { get; set; }
+  public List<PVDWheelT> WHEELS { get; set; }
 
   public PVDT() {
     this.VEHICLE_ID = null;
@@ -400,6 +449,10 @@ public class PVDT
     this.WHEEL_COUNT = -1;
     this.RECOMMENDED_STEP_S = Double.NaN;
     this.LONGEST_STEP_S = Double.NaN;
+    this.START_HEIGHT_M = Double.NaN;
+    this.START_SPEED_M_S = Double.NaN;
+    this.RUNWAY_LENGTH_M = Double.NaN;
+    this.WHEELS = null;
   }
   public static PVDT DeserializeFromBinary(byte[] fbBuffer) {
     return PVD.GetRootAsPVD(new ByteBuffer(fbBuffer)).UnPack();
@@ -447,6 +500,10 @@ static public class PVDVerify
       && verifier.VerifyField(tablePos, 58 /*WHEEL_COUNT*/, 4 /*int*/, 4, false)
       && verifier.VerifyField(tablePos, 60 /*RECOMMENDED_STEP_S*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 62 /*LONGEST_STEP_S*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 64 /*START_HEIGHT_M*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 66 /*START_SPEED_M_S*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 68 /*RUNWAY_LENGTH_M*/, 8 /*double*/, 8, false)
+      && verifier.VerifyVectorOfTables(tablePos, 70 /*WHEELS*/, PVDWheelVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

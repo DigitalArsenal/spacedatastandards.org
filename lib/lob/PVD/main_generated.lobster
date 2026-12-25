@@ -45,6 +45,8 @@ enum pvdReality:
 
 class PVDSource
 
+class PVDWheel
+
 class PVD
 
 /// Where the vehicle's figures come from.
@@ -97,6 +99,32 @@ def PVDSourceCreateAUTHORSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)
+
+/// One wheel as it is built. A nose wheel and a main wheel differ.
+class PVDWheel : flatbuffers.handle
+    /// Not loaded, half of the tyre's outer diameter, m. NaN when the source gives
+    /// none.
+    def RADIUS_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 4, nan)
+    /// Of the tyre, m. NaN when the source gives none.
+    def WIDTH_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, nan)
+
+def GetRootAsPVDWheel(buf:string): return PVDWheel { buf, flatbuffers.indirect(buf, 0) }
+
+struct PVDWheelBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(2)
+        return this
+    def add_RADIUS_M(RADIUS_M:float):
+        b_.PrependFloat64Slot(0, RADIUS_M, nan)
+        return this
+    def add_WIDTH_M(WIDTH_M:float):
+        b_.PrependFloat64Slot(1, WIDTH_M, nan)
+        return this
+    def end():
+        return b_.EndObject()
 
 /// Piloted Vehicle Description
 class PVD : flatbuffers.handle
@@ -191,13 +219,31 @@ class PVD : flatbuffers.handle
         return flatbuffers.field_float64(buf_, pos_, 60, nan)
     def LONGEST_STEP_S() -> float:
         return flatbuffers.field_float64(buf_, pos_, 62, nan)
+    /// WGS 84 height of the recommended start in the air, m; at another body, the
+    /// height above its reference ellipsoid.
+    def START_HEIGHT_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 64, nan)
+    /// True airspeed there, in level flight, m/s; without air, the speed relative
+    /// to the ground.
+    def START_SPEED_M_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 66, nan)
+    /// From rest to 50 m above the ground at full throttle and boost, m. A menu
+    /// offers a start on the ground only where this fits.
+    def RUNWAY_LENGTH_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 68, nan)
+    /// One for each wheel, in the order of PVSOutput.WHEELS. Absent or empty when
+    /// the module does not know their size.
+    def WHEELS(i:int) -> PVDWheel:
+        return PVDWheel { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 70) + i * 4) }
+    def WHEELS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 70)
 
 def GetRootAsPVD(buf:string): return PVD { buf, flatbuffers.indirect(buf, 0) }
 
 struct PVDBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(30)
+        b_.StartObject(34)
         return this
     def add_VEHICLE_ID(VEHICLE_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, VEHICLE_ID)
@@ -289,6 +335,18 @@ struct PVDBuilder:
     def add_LONGEST_STEP_S(LONGEST_STEP_S:float):
         b_.PrependFloat64Slot(29, LONGEST_STEP_S, nan)
         return this
+    def add_START_HEIGHT_M(START_HEIGHT_M:float):
+        b_.PrependFloat64Slot(30, START_HEIGHT_M, nan)
+        return this
+    def add_START_SPEED_M_S(START_SPEED_M_S:float):
+        b_.PrependFloat64Slot(31, START_SPEED_M_S, nan)
+        return this
+    def add_RUNWAY_LENGTH_M(RUNWAY_LENGTH_M:float):
+        b_.PrependFloat64Slot(32, RUNWAY_LENGTH_M, nan)
+        return this
+    def add_WHEELS(WHEELS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(33, WHEELS)
+        return this
     def end():
         return b_.EndObject()
 
@@ -311,4 +369,11 @@ def PVDStartBODYNAIFIDSVector(b_:flatbuffers.builder, n_:int):
 def PVDCreateBODYNAIFIDSVector(b_:flatbuffers.builder, v_:[int]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependInt32(e_)
+    return b_.EndVector(v_.length)
+
+def PVDStartWHEELSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def PVDCreateWHEELSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

@@ -145,8 +145,32 @@ public final class PVD extends com.google.flatbuffers.Table {
    */
   public double RECOMMENDED_STEP_S() { int o = __offset(60); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
   public double LONGEST_STEP_S() { int o = __offset(62); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * WGS 84 height of the recommended start in the air, m; at another body, the
+   * height above its reference ellipsoid.
+   */
+  public double START_HEIGHT_M() { int o = __offset(64); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * True airspeed there, in level flight, m/s; without air, the speed relative
+   * to the ground.
+   */
+  public double START_SPEED_M_S() { int o = __offset(66); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * From rest to 50 m above the ground at full throttle and boost, m. A menu
+   * offers a start on the ground only where this fits.
+   */
+  public double RUNWAY_LENGTH_M() { int o = __offset(68); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * One for each wheel, in the order of PVSOutput.WHEELS. Absent or empty when
+   * the module does not know their size.
+   */
+  public PVDWheel WHEELS(int j) { return WHEELS(new PVDWheel(), j); }
+  public PVDWheel WHEELS(PVDWheel obj, int j) { int o = __offset(70); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int WHEELSLength() { int o = __offset(70); return o != 0 ? __vector_len(o) : 0; }
+  public PVDWheel.Vector wheelsVector() { return wheelsVector(new PVDWheel.Vector()); }
+  public PVDWheel.Vector wheelsVector(PVDWheel.Vector obj) { int o = __offset(70); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
-  public static void startPVD(FlatBufferBuilder builder) { builder.startTable(30); }
+  public static void startPVD(FlatBufferBuilder builder) { builder.startTable(34); }
   public static void addVehicleId(FlatBufferBuilder builder, int VEHICLE_IDOffset) { builder.addOffset(0, VEHICLE_IDOffset, 0); }
   public static void addModuleId(FlatBufferBuilder builder, int MODULE_IDOffset) { builder.addOffset(1, MODULE_IDOffset, 0); }
   public static void addModuleVersion(FlatBufferBuilder builder, int MODULE_VERSIONOffset) { builder.addOffset(2, MODULE_VERSIONOffset, 0); }
@@ -183,6 +207,12 @@ public final class PVD extends com.google.flatbuffers.Table {
   public static void addWheelCount(FlatBufferBuilder builder, int WHEEL_COUNT) { builder.addInt(27, WHEEL_COUNT, -1); }
   public static void addRecommendedStepS(FlatBufferBuilder builder, double RECOMMENDED_STEP_S) { builder.addDouble(28, RECOMMENDED_STEP_S, Double.NaN); }
   public static void addLongestStepS(FlatBufferBuilder builder, double LONGEST_STEP_S) { builder.addDouble(29, LONGEST_STEP_S, Double.NaN); }
+  public static void addStartHeightM(FlatBufferBuilder builder, double START_HEIGHT_M) { builder.addDouble(30, START_HEIGHT_M, Double.NaN); }
+  public static void addStartSpeedMS(FlatBufferBuilder builder, double START_SPEED_M_S) { builder.addDouble(31, START_SPEED_M_S, Double.NaN); }
+  public static void addRunwayLengthM(FlatBufferBuilder builder, double RUNWAY_LENGTH_M) { builder.addDouble(32, RUNWAY_LENGTH_M, Double.NaN); }
+  public static void addWheels(FlatBufferBuilder builder, int WHEELSOffset) { builder.addOffset(33, WHEELSOffset, 0); }
+  public static int createWheelsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startWheelsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endPVD(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // VEHICLE_ID

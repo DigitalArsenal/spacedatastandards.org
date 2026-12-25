@@ -671,8 +671,115 @@ func (rcv *PVD) MutateLongestStepS(n float64) bool {
 	return rcv.MutateLONGEST_STEP_S(n)
 }
 
+/// WGS 84 height of the recommended start in the air, m; at another body, the
+/// height above its reference ellipsoid.
+func (rcv *PVD) START_HEIGHT_M() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(64))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *PVD) StartHeightM() float64 {
+	return rcv.START_HEIGHT_M()
+}
+
+/// WGS 84 height of the recommended start in the air, m; at another body, the
+/// height above its reference ellipsoid.
+func (rcv *PVD) MutateSTART_HEIGHT_M(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(64, n)
+}
+
+func (rcv *PVD) MutateStartHeightM(n float64) bool {
+	return rcv.MutateSTART_HEIGHT_M(n)
+}
+
+/// True airspeed there, in level flight, m/s; without air, the speed relative
+/// to the ground.
+func (rcv *PVD) START_SPEED_M_S() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(66))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *PVD) StartSpeedMS() float64 {
+	return rcv.START_SPEED_M_S()
+}
+
+/// True airspeed there, in level flight, m/s; without air, the speed relative
+/// to the ground.
+func (rcv *PVD) MutateSTART_SPEED_M_S(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(66, n)
+}
+
+func (rcv *PVD) MutateStartSpeedMS(n float64) bool {
+	return rcv.MutateSTART_SPEED_M_S(n)
+}
+
+/// From rest to 50 m above the ground at full throttle and boost, m. A menu
+/// offers a start on the ground only where this fits.
+func (rcv *PVD) RUNWAY_LENGTH_M() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(68))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *PVD) RunwayLengthM() float64 {
+	return rcv.RUNWAY_LENGTH_M()
+}
+
+/// From rest to 50 m above the ground at full throttle and boost, m. A menu
+/// offers a start on the ground only where this fits.
+func (rcv *PVD) MutateRUNWAY_LENGTH_M(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(68, n)
+}
+
+func (rcv *PVD) MutateRunwayLengthM(n float64) bool {
+	return rcv.MutateRUNWAY_LENGTH_M(n)
+}
+
+/// One for each wheel, in the order of PVSOutput.WHEELS. Absent or empty when
+/// the module does not know their size.
+func (rcv *PVD) WHEELS(obj *PVDWheel, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(70))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(PVDWheel)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *PVD) Wheels(obj *PVDWheel, j int) bool {
+	return rcv.WHEELS(obj, j)
+}
+
+func (rcv *PVD) WHEELSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(70))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *PVD) WheelsLength() int {
+	return rcv.WHEELSLength()
+}
+
+/// One for each wheel, in the order of PVSOutput.WHEELS. Absent or empty when
+/// the module does not know their size.
 func PVDStart(builder *flatbuffers.Builder) {
-	builder.StartObject(30)
+	builder.StartObject(34)
 }
 func PVDAddVEHICLE_ID(builder *flatbuffers.Builder, VEHICLE_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(VEHICLE_ID), 0)
@@ -871,6 +978,36 @@ func PVDAddLONGEST_STEP_S(builder *flatbuffers.Builder, LONGEST_STEP_S float64) 
 }
 func PVDAddLongestStepS(builder *flatbuffers.Builder, LONGEST_STEP_S float64) {
 	PVDAddLONGEST_STEP_S(builder, LONGEST_STEP_S)
+}
+func PVDAddSTART_HEIGHT_M(builder *flatbuffers.Builder, START_HEIGHT_M float64) {
+	builder.PrependFloat64Slot(30, START_HEIGHT_M, float64(math.NaN()))
+}
+func PVDAddStartHeightM(builder *flatbuffers.Builder, START_HEIGHT_M float64) {
+	PVDAddSTART_HEIGHT_M(builder, START_HEIGHT_M)
+}
+func PVDAddSTART_SPEED_M_S(builder *flatbuffers.Builder, START_SPEED_M_S float64) {
+	builder.PrependFloat64Slot(31, START_SPEED_M_S, float64(math.NaN()))
+}
+func PVDAddStartSpeedMS(builder *flatbuffers.Builder, START_SPEED_M_S float64) {
+	PVDAddSTART_SPEED_M_S(builder, START_SPEED_M_S)
+}
+func PVDAddRUNWAY_LENGTH_M(builder *flatbuffers.Builder, RUNWAY_LENGTH_M float64) {
+	builder.PrependFloat64Slot(32, RUNWAY_LENGTH_M, float64(math.NaN()))
+}
+func PVDAddRunwayLengthM(builder *flatbuffers.Builder, RUNWAY_LENGTH_M float64) {
+	PVDAddRUNWAY_LENGTH_M(builder, RUNWAY_LENGTH_M)
+}
+func PVDAddWHEELS(builder *flatbuffers.Builder, WHEELS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(33, flatbuffers.UOffsetT(WHEELS), 0)
+}
+func PVDAddWheels(builder *flatbuffers.Builder, WHEELS flatbuffers.UOffsetT) {
+	PVDAddWHEELS(builder, WHEELS)
+}
+func PVDStartWHEELSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func PVDStartWheelsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return PVDStartWHEELSVector(builder, numElems)
 }
 func PVDEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

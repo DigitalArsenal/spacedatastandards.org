@@ -138,6 +138,51 @@ public struct PVDSource: FlatBufferVerifiableTable, FlatbuffersVectorInitializab
   }
 }
 
+///  One wheel as it is built. A nose wheel and a main wheel differ.
+public struct PVDWheel: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$PVD" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: PVDWheel.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let RADIUS_M: VOffset = 4
+    static let WIDTH_M: VOffset = 6
+  }
+
+  ///  Not loaded, half of the tyre's outer diameter, m. NaN when the source gives
+  ///  none.
+  public var RADIUS_M: Double { let o = _accessor.offset(VT.RADIUS_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Of the tyre, m. NaN when the source gives none.
+  public var WIDTH_M: Double { let o = _accessor.offset(VT.WIDTH_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startPVDWheel(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 2) }
+  public static func add(RADIUS_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RADIUS_M, def: .nan, at: VT.RADIUS_M) }
+  public static func add(WIDTH_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WIDTH_M, def: .nan, at: VT.WIDTH_M) }
+  public static func endPVDWheel(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createPVDWheel(
+    _ fbb: inout FlatBufferBuilder,
+    RADIUS_M: Double = .nan,
+    WIDTH_M: Double = .nan
+  ) -> Offset {
+    let __start = PVDWheel.startPVDWheel(&fbb)
+    PVDWheel.add(RADIUS_M: RADIUS_M, &fbb)
+    PVDWheel.add(WIDTH_M: WIDTH_M, &fbb)
+    return PVDWheel.endPVDWheel(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.RADIUS_M, fieldName: "RADIUS_M", required: false, type: Double.self)
+    try _v.visit(field: VT.WIDTH_M, fieldName: "WIDTH_M", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
 ///  Piloted Vehicle Description
 public struct PVD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -181,6 +226,10 @@ public struct PVD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let WHEEL_COUNT: VOffset = 58
     static let RECOMMENDED_STEP_S: VOffset = 60
     static let LONGEST_STEP_S: VOffset = 62
+    static let START_HEIGHT_M: VOffset = 64
+    static let START_SPEED_M_S: VOffset = 66
+    static let RUNWAY_LENGTH_M: VOffset = 68
+    static let WHEELS: VOffset = 70
   }
 
   ///  Unique within the module; PVSStartState.VEHICLE_ID names it.
@@ -244,7 +293,19 @@ public struct PVD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Step length the module recommends, and the longest it accepts, s.
   public var RECOMMENDED_STEP_S: Double { let o = _accessor.offset(VT.RECOMMENDED_STEP_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
   public var LONGEST_STEP_S: Double { let o = _accessor.offset(VT.LONGEST_STEP_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startPVD(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 30) }
+  ///  WGS 84 height of the recommended start in the air, m; at another body, the
+  ///  height above its reference ellipsoid.
+  public var START_HEIGHT_M: Double { let o = _accessor.offset(VT.START_HEIGHT_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  True airspeed there, in level flight, m/s; without air, the speed relative
+  ///  to the ground.
+  public var START_SPEED_M_S: Double { let o = _accessor.offset(VT.START_SPEED_M_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  From rest to 50 m above the ground at full throttle and boost, m. A menu
+  ///  offers a start on the ground only where this fits.
+  public var RUNWAY_LENGTH_M: Double { let o = _accessor.offset(VT.RUNWAY_LENGTH_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  One for each wheel, in the order of PVSOutput.WHEELS. Absent or empty when
+  ///  the module does not know their size.
+  public var WHEELS: FlatbufferVector<PVDWheel> { return _accessor.vector(at: VT.WHEELS, byteSize: 4) }
+  public static func startPVD(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 34) }
   public static func add(VEHICLE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VEHICLE_ID, at: VT.VEHICLE_ID) }
   public static func add(MODULE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MODULE_ID, at: VT.MODULE_ID) }
   public static func add(MODULE_VERSION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MODULE_VERSION, at: VT.MODULE_VERSION) }
@@ -276,6 +337,10 @@ public struct PVD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(WHEEL_COUNT: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WHEEL_COUNT, def: -1, at: VT.WHEEL_COUNT) }
   public static func add(RECOMMENDED_STEP_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RECOMMENDED_STEP_S, def: .nan, at: VT.RECOMMENDED_STEP_S) }
   public static func add(LONGEST_STEP_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LONGEST_STEP_S, def: .nan, at: VT.LONGEST_STEP_S) }
+  public static func add(START_HEIGHT_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: START_HEIGHT_M, def: .nan, at: VT.START_HEIGHT_M) }
+  public static func add(START_SPEED_M_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: START_SPEED_M_S, def: .nan, at: VT.START_SPEED_M_S) }
+  public static func add(RUNWAY_LENGTH_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RUNWAY_LENGTH_M, def: .nan, at: VT.RUNWAY_LENGTH_M) }
+  public static func addVectorOf(WHEELS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: WHEELS, at: VT.WHEELS) }
   public static func endPVD(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4, 10]); return end }
   public static func createPVD(
     _ fbb: inout FlatBufferBuilder,
@@ -308,7 +373,11 @@ public struct PVD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     ENGINE_COUNT: Int32 = -1,
     WHEEL_COUNT: Int32 = -1,
     RECOMMENDED_STEP_S: Double = .nan,
-    LONGEST_STEP_S: Double = .nan
+    LONGEST_STEP_S: Double = .nan,
+    START_HEIGHT_M: Double = .nan,
+    START_SPEED_M_S: Double = .nan,
+    RUNWAY_LENGTH_M: Double = .nan,
+    WHEELSVectorOffset WHEELS: Offset = Offset()
   ) -> Offset {
     let __start = PVD.startPVD(&fbb)
     PVD.add(VEHICLE_ID: VEHICLE_ID, &fbb)
@@ -341,6 +410,10 @@ public struct PVD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     PVD.add(WHEEL_COUNT: WHEEL_COUNT, &fbb)
     PVD.add(RECOMMENDED_STEP_S: RECOMMENDED_STEP_S, &fbb)
     PVD.add(LONGEST_STEP_S: LONGEST_STEP_S, &fbb)
+    PVD.add(START_HEIGHT_M: START_HEIGHT_M, &fbb)
+    PVD.add(START_SPEED_M_S: START_SPEED_M_S, &fbb)
+    PVD.add(RUNWAY_LENGTH_M: RUNWAY_LENGTH_M, &fbb)
+    PVD.addVectorOf(WHEELS: WHEELS, &fbb)
     return PVD.endPVD(&fbb, start: __start)
   }
 
@@ -376,6 +449,10 @@ public struct PVD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.WHEEL_COUNT, fieldName: "WHEEL_COUNT", required: false, type: Int32.self)
     try _v.visit(field: VT.RECOMMENDED_STEP_S, fieldName: "RECOMMENDED_STEP_S", required: false, type: Double.self)
     try _v.visit(field: VT.LONGEST_STEP_S, fieldName: "LONGEST_STEP_S", required: false, type: Double.self)
+    try _v.visit(field: VT.START_HEIGHT_M, fieldName: "START_HEIGHT_M", required: false, type: Double.self)
+    try _v.visit(field: VT.START_SPEED_M_S, fieldName: "START_SPEED_M_S", required: false, type: Double.self)
+    try _v.visit(field: VT.RUNWAY_LENGTH_M, fieldName: "RUNWAY_LENGTH_M", required: false, type: Double.self)
+    try _v.visit(field: VT.WHEELS, fieldName: "WHEELS", required: false, type: ForwardOffset<Vector<ForwardOffset<PVDWheel>, PVDWheel>>.self)
     _v.finish()
   }
 }

@@ -596,6 +596,171 @@ impl PVDSourceT {
     }
 }
 
+pub enum PVDWheelOffset {}
+
+/// One wheel as it is built. A nose wheel and a main wheel differ.
+#[derive(Copy, Clone, PartialEq)]
+pub struct PVDWheel<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for PVDWheel<'a> {
+    type Inner = PVDWheel<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> PVDWheel<'a> {
+    pub const VT_RADIUS_M: ::flatbuffers::VOffsetT = 4;
+    pub const VT_WIDTH_M: ::flatbuffers::VOffsetT = 6;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        PVDWheel { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args PVDWheelArgs
+    ) -> ::flatbuffers::WIPOffset<PVDWheel<'bldr>> {
+        let mut builder = PVDWheelBuilder::new(_fbb);
+        builder.add_WIDTH_M(args.WIDTH_M);
+        builder.add_RADIUS_M(args.RADIUS_M);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> PVDWheelT {
+        let RADIUS_M = self.RADIUS_M();
+        let WIDTH_M = self.WIDTH_M();
+        PVDWheelT {
+            RADIUS_M,
+            WIDTH_M,
+        }
+    }
+
+    /// Not loaded, half of the tyre's outer diameter, m. NaN when the source gives
+    /// none.
+    #[inline]
+    pub fn RADIUS_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PVDWheel::VT_RADIUS_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Of the tyre, m. NaN when the source gives none.
+    #[inline]
+    pub fn WIDTH_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PVDWheel::VT_WIDTH_M, Some(f64::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for PVDWheel<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<f64>("RADIUS_M", Self::VT_RADIUS_M, false)?
+            .visit_field::<f64>("WIDTH_M", Self::VT_WIDTH_M, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct PVDWheelArgs {
+    pub RADIUS_M: f64,
+    pub WIDTH_M: f64,
+}
+
+impl<'a> Default for PVDWheelArgs {
+    #[inline]
+    fn default() -> Self {
+        PVDWheelArgs {
+            RADIUS_M: f64::NAN,
+            WIDTH_M: f64::NAN,
+        }
+    }
+}
+
+pub struct PVDWheelBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PVDWheelBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_RADIUS_M(&mut self, RADIUS_M: f64) {
+        self.fbb_.push_slot::<f64>(PVDWheel::VT_RADIUS_M, RADIUS_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_WIDTH_M(&mut self, WIDTH_M: f64) {
+        self.fbb_.push_slot::<f64>(PVDWheel::VT_WIDTH_M, WIDTH_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PVDWheelBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        PVDWheelBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<PVDWheel<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for PVDWheel<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("PVDWheel");
+        ds.field("RADIUS_M", &self.RADIUS_M());
+        ds.field("WIDTH_M", &self.WIDTH_M());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct PVDWheelT {
+    pub RADIUS_M: f64,
+    pub WIDTH_M: f64,
+}
+
+impl Default for PVDWheelT {
+    fn default() -> Self {
+        Self {
+            RADIUS_M: f64::NAN,
+            WIDTH_M: f64::NAN,
+        }
+    }
+}
+
+impl PVDWheelT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<PVDWheel<'b>> {
+        let RADIUS_M = self.RADIUS_M;
+        let WIDTH_M = self.WIDTH_M;
+        PVDWheel::create(_fbb, &PVDWheelArgs{
+            RADIUS_M,
+            WIDTH_M,
+        })
+    }
+}
+
 pub enum PVDOffset {}
 
 /// Piloted Vehicle Description
@@ -644,6 +809,10 @@ impl<'a> PVD<'a> {
     pub const VT_WHEEL_COUNT: ::flatbuffers::VOffsetT = 58;
     pub const VT_RECOMMENDED_STEP_S: ::flatbuffers::VOffsetT = 60;
     pub const VT_LONGEST_STEP_S: ::flatbuffers::VOffsetT = 62;
+    pub const VT_START_HEIGHT_M: ::flatbuffers::VOffsetT = 64;
+    pub const VT_START_SPEED_M_S: ::flatbuffers::VOffsetT = 66;
+    pub const VT_RUNWAY_LENGTH_M: ::flatbuffers::VOffsetT = 68;
+    pub const VT_WHEELS: ::flatbuffers::VOffsetT = 70;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -656,6 +825,9 @@ impl<'a> PVD<'a> {
         args: &'args PVDArgs<'args>
     ) -> ::flatbuffers::WIPOffset<PVD<'bldr>> {
         let mut builder = PVDBuilder::new(_fbb);
+        builder.add_RUNWAY_LENGTH_M(args.RUNWAY_LENGTH_M);
+        builder.add_START_SPEED_M_S(args.START_SPEED_M_S);
+        builder.add_START_HEIGHT_M(args.START_HEIGHT_M);
         builder.add_LONGEST_STEP_S(args.LONGEST_STEP_S);
         builder.add_RECOMMENDED_STEP_S(args.RECOMMENDED_STEP_S);
         builder.add_HEIGHT_M(args.HEIGHT_M);
@@ -667,6 +839,7 @@ impl<'a> PVD<'a> {
         builder.add_FUEL_CAPACITY_KG(args.FUEL_CAPACITY_KG);
         builder.add_MAXIMUM_MASS_KG(args.MAXIMUM_MASS_KG);
         builder.add_EMPTY_MASS_KG(args.EMPTY_MASS_KG);
+        if let Some(x) = args.WHEELS { builder.add_WHEELS(x); }
         builder.add_WHEEL_COUNT(args.WHEEL_COUNT);
         builder.add_ENGINE_COUNT(args.ENGINE_COUNT);
         if let Some(x) = args.EYE_POINT_M { builder.add_EYE_POINT_M(x); }
@@ -748,6 +921,12 @@ impl<'a> PVD<'a> {
         let WHEEL_COUNT = self.WHEEL_COUNT();
         let RECOMMENDED_STEP_S = self.RECOMMENDED_STEP_S();
         let LONGEST_STEP_S = self.LONGEST_STEP_S();
+        let START_HEIGHT_M = self.START_HEIGHT_M();
+        let START_SPEED_M_S = self.START_SPEED_M_S();
+        let RUNWAY_LENGTH_M = self.RUNWAY_LENGTH_M();
+        let WHEELS = self.WHEELS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         PVDT {
             VEHICLE_ID,
             MODULE_ID,
@@ -779,6 +958,10 @@ impl<'a> PVD<'a> {
             WHEEL_COUNT,
             RECOMMENDED_STEP_S,
             LONGEST_STEP_S,
+            START_HEIGHT_M,
+            START_SPEED_M_S,
+            RUNWAY_LENGTH_M,
+            WHEELS,
         }
     }
 
@@ -1042,6 +1225,46 @@ impl<'a> PVD<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(PVD::VT_LONGEST_STEP_S, Some(f64::NAN)).unwrap()}
     }
+
+    /// WGS 84 height of the recommended start in the air, m; at another body, the
+    /// height above its reference ellipsoid.
+    #[inline]
+    pub fn START_HEIGHT_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PVD::VT_START_HEIGHT_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// True airspeed there, in level flight, m/s; without air, the speed relative
+    /// to the ground.
+    #[inline]
+    pub fn START_SPEED_M_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PVD::VT_START_SPEED_M_S, Some(f64::NAN)).unwrap()}
+    }
+
+    /// From rest to 50 m above the ground at full throttle and boost, m. A menu
+    /// offers a start on the ground only where this fits.
+    #[inline]
+    pub fn RUNWAY_LENGTH_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PVD::VT_RUNWAY_LENGTH_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// One for each wheel, in the order of PVSOutput.WHEELS. Absent or empty when
+    /// the module does not know their size.
+    #[inline]
+    pub fn WHEELS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PVDWheel<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PVDWheel>>>>(PVD::VT_WHEELS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PVD<'_> {
@@ -1080,6 +1303,10 @@ impl ::flatbuffers::Verifiable for PVD<'_> {
             .visit_field::<i32>("WHEEL_COUNT", Self::VT_WHEEL_COUNT, false)?
             .visit_field::<f64>("RECOMMENDED_STEP_S", Self::VT_RECOMMENDED_STEP_S, false)?
             .visit_field::<f64>("LONGEST_STEP_S", Self::VT_LONGEST_STEP_S, false)?
+            .visit_field::<f64>("START_HEIGHT_M", Self::VT_START_HEIGHT_M, false)?
+            .visit_field::<f64>("START_SPEED_M_S", Self::VT_START_SPEED_M_S, false)?
+            .visit_field::<f64>("RUNWAY_LENGTH_M", Self::VT_RUNWAY_LENGTH_M, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<PVDWheel>>>>("WHEELS", Self::VT_WHEELS, false)?
             .finish();
         Ok(())
     }
@@ -1116,6 +1343,10 @@ pub struct PVDArgs<'a> {
     pub WHEEL_COUNT: i32,
     pub RECOMMENDED_STEP_S: f64,
     pub LONGEST_STEP_S: f64,
+    pub START_HEIGHT_M: f64,
+    pub START_SPEED_M_S: f64,
+    pub RUNWAY_LENGTH_M: f64,
+    pub WHEELS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PVDWheel<'a>>>>>,
 }
 
 impl<'a> Default for PVDArgs<'a> {
@@ -1152,6 +1383,10 @@ impl<'a> Default for PVDArgs<'a> {
             WHEEL_COUNT: -1,
             RECOMMENDED_STEP_S: f64::NAN,
             LONGEST_STEP_S: f64::NAN,
+            START_HEIGHT_M: f64::NAN,
+            START_SPEED_M_S: f64::NAN,
+            RUNWAY_LENGTH_M: f64::NAN,
+            WHEELS: None,
         }
     }
 }
@@ -1313,6 +1548,26 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PVDBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_START_HEIGHT_M(&mut self, START_HEIGHT_M: f64) {
+        self.fbb_.push_slot::<f64>(PVD::VT_START_HEIGHT_M, START_HEIGHT_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_START_SPEED_M_S(&mut self, START_SPEED_M_S: f64) {
+        self.fbb_.push_slot::<f64>(PVD::VT_START_SPEED_M_S, START_SPEED_M_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_RUNWAY_LENGTH_M(&mut self, RUNWAY_LENGTH_M: f64) {
+        self.fbb_.push_slot::<f64>(PVD::VT_RUNWAY_LENGTH_M, RUNWAY_LENGTH_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_WHEELS(&mut self, WHEELS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<PVDWheel<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PVD::VT_WHEELS, WHEELS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PVDBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PVDBuilder {
@@ -1363,6 +1618,10 @@ impl ::core::fmt::Debug for PVD<'_> {
         ds.field("WHEEL_COUNT", &self.WHEEL_COUNT());
         ds.field("RECOMMENDED_STEP_S", &self.RECOMMENDED_STEP_S());
         ds.field("LONGEST_STEP_S", &self.LONGEST_STEP_S());
+        ds.field("START_HEIGHT_M", &self.START_HEIGHT_M());
+        ds.field("START_SPEED_M_S", &self.START_SPEED_M_S());
+        ds.field("RUNWAY_LENGTH_M", &self.RUNWAY_LENGTH_M());
+        ds.field("WHEELS", &self.WHEELS());
         ds.finish()
     }
 }
@@ -1400,6 +1659,10 @@ pub struct PVDT {
     pub WHEEL_COUNT: i32,
     pub RECOMMENDED_STEP_S: f64,
     pub LONGEST_STEP_S: f64,
+    pub START_HEIGHT_M: f64,
+    pub START_SPEED_M_S: f64,
+    pub RUNWAY_LENGTH_M: f64,
+    pub WHEELS: Option<alloc::vec::Vec<PVDWheelT>>,
 }
 
 impl Default for PVDT {
@@ -1435,6 +1698,10 @@ impl Default for PVDT {
             WHEEL_COUNT: -1,
             RECOMMENDED_STEP_S: f64::NAN,
             LONGEST_STEP_S: f64::NAN,
+            START_HEIGHT_M: f64::NAN,
+            START_SPEED_M_S: f64::NAN,
+            RUNWAY_LENGTH_M: f64::NAN,
+            WHEELS: None,
         }
     }
 }
@@ -1499,6 +1766,12 @@ impl PVDT {
         let WHEEL_COUNT = self.WHEEL_COUNT;
         let RECOMMENDED_STEP_S = self.RECOMMENDED_STEP_S;
         let LONGEST_STEP_S = self.LONGEST_STEP_S;
+        let START_HEIGHT_M = self.START_HEIGHT_M;
+        let START_SPEED_M_S = self.START_SPEED_M_S;
+        let RUNWAY_LENGTH_M = self.RUNWAY_LENGTH_M;
+        let WHEELS = self.WHEELS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         PVD::create(_fbb, &PVDArgs{
             VEHICLE_ID,
             MODULE_ID,
@@ -1530,6 +1803,10 @@ impl PVDT {
             WHEEL_COUNT,
             RECOMMENDED_STEP_S,
             LONGEST_STEP_S,
+            START_HEIGHT_M,
+            START_SPEED_M_S,
+            RUNWAY_LENGTH_M,
+            WHEELS,
         })
     }
 }

@@ -336,22 +336,76 @@ class PVD extends Table
         return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
     }
 
+    /// WGS 84 height of the recommended start in the air, m; at another body, the
+    /// height above its reference ellipsoid.
+    /**
+     * @return double
+     */
+    public function getSTART_HEIGHT_M()
+    {
+        $o = $this->__offset(64);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// True airspeed there, in level flight, m/s; without air, the speed relative
+    /// to the ground.
+    /**
+     * @return double
+     */
+    public function getSTART_SPEED_M_S()
+    {
+        $o = $this->__offset(66);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// From rest to 50 m above the ground at full throttle and boost, m. A menu
+    /// offers a start on the ground only where this fits.
+    /**
+     * @return double
+     */
+    public function getRUNWAY_LENGTH_M()
+    {
+        $o = $this->__offset(68);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// One for each wheel, in the order of PVSOutput.WHEELS. Absent or empty when
+    /// the module does not know their size.
+    /**
+     * @returnVectorOffset
+     */
+    public function getWHEELS($j)
+    {
+        $o = $this->__offset(70);
+        $obj = new PVDWheel();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getWHEELSLength()
+    {
+        $o = $this->__offset(70);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startPVD(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(30);
+        $builder->StartObject(34);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return PVD
      */
-    public static function createPVD(FlatBufferBuilder $builder, $VEHICLE_ID, $MODULE_ID, $MODULE_VERSION, $NAME, $KIND, $SUMMARY, $MANUFACTURER, $REALITY, $ASSUMPTIONS, $SOURCES, $BODY_RULE, $BODY_NAIF_IDS, $MODEL, $MODEL_ORIGIN_M, $MODEL_TO_BODY, $EYE_POINT_M, $EMPTY_MASS_KG, $MAXIMUM_MASS_KG, $FUEL_CAPACITY_KG, $FUEL_UNLIMITED, $THRUST_N, $BOOST_THRUST_N, $EXHAUST_SPEED_M_S, $LENGTH_M, $WIDTH_M, $HEIGHT_M, $ENGINE_COUNT, $WHEEL_COUNT, $RECOMMENDED_STEP_S, $LONGEST_STEP_S)
+    public static function createPVD(FlatBufferBuilder $builder, $VEHICLE_ID, $MODULE_ID, $MODULE_VERSION, $NAME, $KIND, $SUMMARY, $MANUFACTURER, $REALITY, $ASSUMPTIONS, $SOURCES, $BODY_RULE, $BODY_NAIF_IDS, $MODEL, $MODEL_ORIGIN_M, $MODEL_TO_BODY, $EYE_POINT_M, $EMPTY_MASS_KG, $MAXIMUM_MASS_KG, $FUEL_CAPACITY_KG, $FUEL_UNLIMITED, $THRUST_N, $BOOST_THRUST_N, $EXHAUST_SPEED_M_S, $LENGTH_M, $WIDTH_M, $HEIGHT_M, $ENGINE_COUNT, $WHEEL_COUNT, $RECOMMENDED_STEP_S, $LONGEST_STEP_S, $START_HEIGHT_M, $START_SPEED_M_S, $RUNWAY_LENGTH_M, $WHEELS)
     {
-        $builder->startObject(30);
+        $builder->startObject(34);
         self::addVEHICLE_ID($builder, $VEHICLE_ID);
         self::addMODULE_ID($builder, $MODULE_ID);
         self::addMODULE_VERSION($builder, $MODULE_VERSION);
@@ -382,6 +436,10 @@ class PVD extends Table
         self::addWHEEL_COUNT($builder, $WHEEL_COUNT);
         self::addRECOMMENDED_STEP_S($builder, $RECOMMENDED_STEP_S);
         self::addLONGEST_STEP_S($builder, $LONGEST_STEP_S);
+        self::addSTART_HEIGHT_M($builder, $START_HEIGHT_M);
+        self::addSTART_SPEED_M_S($builder, $START_SPEED_M_S);
+        self::addRUNWAY_LENGTH_M($builder, $RUNWAY_LENGTH_M);
+        self::addWHEELS($builder, $WHEELS);
         $o = $builder->endObject();
         $builder->required($o, 4);  // VEHICLE_ID
         $builder->required($o, 10);  // NAME
@@ -758,6 +816,70 @@ class PVD extends Table
     public static function addLONGEST_STEP_S(FlatBufferBuilder $builder, $LONGEST_STEP_S)
     {
         $builder->addDoubleX(29, $LONGEST_STEP_S, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addSTART_HEIGHT_M(FlatBufferBuilder $builder, $START_HEIGHT_M)
+    {
+        $builder->addDoubleX(30, $START_HEIGHT_M, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addSTART_SPEED_M_S(FlatBufferBuilder $builder, $START_SPEED_M_S)
+    {
+        $builder->addDoubleX(31, $START_SPEED_M_S, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addRUNWAY_LENGTH_M(FlatBufferBuilder $builder, $RUNWAY_LENGTH_M)
+    {
+        $builder->addDoubleX(32, $RUNWAY_LENGTH_M, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addWHEELS(FlatBufferBuilder $builder, $WHEELS)
+    {
+        $builder->addOffsetX(33, $WHEELS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createWHEELSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startWHEELSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**
