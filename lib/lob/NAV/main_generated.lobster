@@ -259,13 +259,23 @@ class NAV : flatbuffers.handle
     def FLIGHT_DECK_STATE() -> NAVFlightDeckState?:
         let o = flatbuffers.field_table(buf_, pos_, 74)
         return if o: NAVFlightDeckState { buf_, o } else: nil
+    /// True when the ship's position uses navigation satellites in low Earth orbit. False
+    /// means it does not, or not stated.
+    def LEO_PNT_AUGMENTED() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 76, 0))
+    /// Sources of the ship's position and time. A constellation is spelled as in $GNO
+    /// gnssConstellation ("GPS", "LEO_PNT"); others by name ("INS"). Empty means not stated.
+    def PNT_SOURCE_TAGS(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 78) + i * 4)
+    def PNT_SOURCE_TAGS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 78)
 
 def GetRootAsNAV(buf:string): return NAV { buf, flatbuffers.indirect(buf, 0) }
 
 struct NAVBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(36)
+        b_.StartObject(38)
         return this
     def add_POSITION_X(POSITION_X:float):
         b_.PrependFloat64Slot(0, POSITION_X, 0.0)
@@ -375,6 +385,12 @@ struct NAVBuilder:
     def add_FLIGHT_DECK_STATE(FLIGHT_DECK_STATE:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(35, FLIGHT_DECK_STATE)
         return this
+    def add_LEO_PNT_AUGMENTED(LEO_PNT_AUGMENTED:bool):
+        b_.PrependBoolSlot(36, LEO_PNT_AUGMENTED, 0)
+        return this
+    def add_PNT_SOURCE_TAGS(PNT_SOURCE_TAGS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(37, PNT_SOURCE_TAGS)
+        return this
     def end():
         return b_.EndObject()
 
@@ -383,4 +399,11 @@ def NAVStartRESERVEDVector(b_:flatbuffers.builder, n_:int):
 def NAVCreateRESERVEDVector(b_:flatbuffers.builder, v_:[int]):
     b_.StartVector(1, v_.length, 1)
     reverse(v_) e_: b_.PrependUint8(e_)
+    return b_.EndVector(v_.length)
+
+def NAVStartPNTSOURCETAGSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def NAVCreatePNTSOURCETAGSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

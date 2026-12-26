@@ -38,5 +38,13 @@ class senMountingClass private constructor() {
          * A spacecraft
          */
         const val SPACECRAFT: Byte = 7
+        /**
+         * A free balloon that controls its altitude in the stratosphere. Appended 1.389.0
+         */
+        const val STRATOSPHERIC_BALLOON: Byte = 8
+        /**
+         * A tethered balloon or an airship
+         */
+        const val AEROSTAT: Byte = 9
     }
 }

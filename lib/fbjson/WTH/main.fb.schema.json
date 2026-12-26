@@ -1,6 +1,98 @@
 {
   "$schema": "https://json-schema.org/draft/2019-09/schema",
   "definitions": {
+    "SoundingControlMode": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "ASCENDING",
+        "DESCENDING",
+        "FLOAT",
+        "CONTROLLED_ALTITUDE"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "ASCENDING": {
+          "value": 1,
+          "description": "Rising"
+        },
+        "DESCENDING": {
+          "value": 2,
+          "description": "Sinking"
+        },
+        "FLOAT": {
+          "value": 3,
+          "description": "Drifting at the altitude it is in balance at"
+        },
+        "CONTROLLED_ALTITUDE": {
+          "value": 4,
+          "description": "Steering to an altitude chosen for its wind"
+        }
+      }
+    },
+    "SoundingProfileSample": {
+      "type": "object",
+      "description": "One point of a sounding: where the platform was and what it measured there. NaN means not stated.",
+      "properties": {
+        "EPOCH": {
+          "type": "string",
+          "description": "Time of the sample (ISO 8601 UTC)",
+          "x-flatbuffer-type": "string"
+        },
+        "LAT_DEG": {
+          "type": "number",
+          "description": "Position, WGS-84 degrees north and east",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LON_DEG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ALT_KM": {
+          "type": "number",
+          "description": "Altitude above mean sea level (km)",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PRESSURE_HPA": {
+          "type": "number",
+          "description": "Pressure (hPa)",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "TEMPERATURE_K": {
+          "type": "number",
+          "description": "Temperature (K)",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "RELATIVE_HUMIDITY_PCT": {
+          "type": "number",
+          "description": "Relative humidity (percent)",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "WIND_U_MS": {
+          "type": "number",
+          "description": "Wind toward the east and toward the north (m/s)",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "WIND_V_MS": {
+          "type": "number",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
     "WTH": {
       "type": "object",
       "description": "Weather Data",
@@ -216,6 +308,48 @@
           },
           "description": "Source identifiers",
           "x-flatbuffer-type": "[string]"
+        },
+        "PLATFORM_CLASS": {
+          "type": "string",
+          "description": "What carried the sensor, spelled as a member of $SEN senMountingClass where one fits, e.g.\n\"STRATOSPHERIC_BALLOON\"",
+          "x-flatbuffer-type": "string"
+        },
+        "ALTITUDE_CONTROL_MODE": {
+          "$ref": "#/definitions/SoundingControlMode",
+          "description": "What the platform did with its altitude at OB_TIME",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "ASCENDING": {
+              "value": 1,
+              "description": "Rising"
+            },
+            "DESCENDING": {
+              "value": 2,
+              "description": "Sinking"
+            },
+            "FLOAT": {
+              "value": 3,
+              "description": "Drifting at the altitude it is in balance at"
+            },
+            "CONTROLLED_ALTITUDE": {
+              "value": 4,
+              "description": "Steering to an altitude chosen for its wind"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "SOUNDING_PROFILE": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SoundingProfileSample"
+          },
+          "description": "The sounding, in order of time",
+          "x-flatbuffer-type": "[SoundingProfileSample]"
         }
       },
       "additionalProperties": false

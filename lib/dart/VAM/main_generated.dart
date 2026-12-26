@@ -334,6 +334,47 @@ class _visualAssetPartKindReader extends fb.Reader<visualAssetPartKind> {
       visualAssetPartKind.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  What the shape of a model rests on. Append new values only; never reorder or reuse existing values.
+enum vamMorphologyProvenance {
+  UNSPECIFIED(0),
+  MANUFACTURER_CAD(1),
+  VERIFIED_NEI(2),
+  GROUND_TELESCOPE_MORPHOLOGY(3),
+  SPECULATIVE_ESTIMATE(4);
+
+  final int value;
+  const vamMorphologyProvenance(this.value);
+
+  factory vamMorphologyProvenance.fromValue(int value) {
+    switch (value) {
+      case 0: return vamMorphologyProvenance.UNSPECIFIED;
+      case 1: return vamMorphologyProvenance.MANUFACTURER_CAD;
+      case 2: return vamMorphologyProvenance.VERIFIED_NEI;
+      case 3: return vamMorphologyProvenance.GROUND_TELESCOPE_MORPHOLOGY;
+      case 4: return vamMorphologyProvenance.SPECULATIVE_ESTIMATE;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static vamMorphologyProvenance? _createOrNull(int? value) =>
+      value == null ? null : vamMorphologyProvenance.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 4;
+  static const fb.Reader<vamMorphologyProvenance> reader = _vamMorphologyProvenanceReader();
+}
+
+class _vamMorphologyProvenanceReader extends fb.Reader<vamMorphologyProvenance> {
+  const _vamMorphologyProvenanceReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  vamMorphologyProvenance read(fb.BufferContext bc, int offset) =>
+      vamMorphologyProvenance.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
 ///  Three-dimensional vector.
 class VAMVector3 {
   VAMVector3._(this._bc, this._bcOffset);
@@ -2869,10 +2910,13 @@ class VAM {
   VAMMetadataOnlyReview? get metadataReview => METADATA_REVIEW;
   ///  The parts the model draws, such as a launch vehicle's stages, boosters and fairings and its capsule. Absent for a model of one part.
   List<VAMPart>? get PARTS => const fb.ListReader<VAMPart>(VAMPart.reader).vTableGetNullable(_bc, _bcOffset, 32);
+  ///  What the shape of the model rests on.
+  vamMorphologyProvenance get MORPHOLOGY_PROVENANCE => vamMorphologyProvenance.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 34, 0));
+  vamMorphologyProvenance get morphologyProvenance => MORPHOLOGY_PROVENANCE;
 
   @override
   String toString() {
-    return 'VAM{ID: ${ID}, VERSION: ${VERSION}, entityId: ${entityId}, entityKind: ${entityKind}, canonicalVariantId: ${canonicalVariantId}, alternateVariantIds: ${alternateVariantIds}, VARIANTS: ${VARIANTS}, REVIEW: ${REVIEW}, reviewState: ${reviewState}, createdAt: ${createdAt}, updatedAt: ${updatedAt}, supersedesVamCid: ${supersedesVamCid}, dpmCid: ${dpmCid}, metadataReview: ${metadataReview}, PARTS: ${PARTS}}';
+    return 'VAM{ID: ${ID}, VERSION: ${VERSION}, entityId: ${entityId}, entityKind: ${entityKind}, canonicalVariantId: ${canonicalVariantId}, alternateVariantIds: ${alternateVariantIds}, VARIANTS: ${VARIANTS}, REVIEW: ${REVIEW}, reviewState: ${reviewState}, createdAt: ${createdAt}, updatedAt: ${updatedAt}, supersedesVamCid: ${supersedesVamCid}, dpmCid: ${dpmCid}, metadataReview: ${metadataReview}, PARTS: ${PARTS}, morphologyProvenance: ${morphologyProvenance}}';
   }
 }
 
@@ -2890,7 +2934,7 @@ class VAMBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(15);
+    fbBuilder.startTable(16);
   }
 
   int addIdOffset(int? offset) {
@@ -2953,6 +2997,10 @@ class VAMBuilder {
     fbBuilder.addOffset(14, offset);
     return fbBuilder.offset;
   }
+  int addMorphologyProvenance(vamMorphologyProvenance? MORPHOLOGY_PROVENANCE) {
+    fbBuilder.addInt8(15, MORPHOLOGY_PROVENANCE?.value);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -2975,6 +3023,7 @@ class VAMObjectBuilder extends fb.ObjectBuilder {
   final String? _DPM_CID;
   final VAMMetadataOnlyReviewObjectBuilder? _METADATA_REVIEW;
   final List<VAMPartObjectBuilder>? _PARTS;
+  final vamMorphologyProvenance? _MORPHOLOGY_PROVENANCE;
 
   VAMObjectBuilder({
     String? ID,
@@ -3002,6 +3051,8 @@ class VAMObjectBuilder extends fb.ObjectBuilder {
     VAMMetadataOnlyReviewObjectBuilder? METADATA_REVIEW,
     VAMMetadataOnlyReviewObjectBuilder? metadataReview,
     List<VAMPartObjectBuilder>? PARTS,
+    vamMorphologyProvenance? MORPHOLOGY_PROVENANCE,
+    vamMorphologyProvenance? morphologyProvenance,
   })
       : _ID = ID,
         _VERSION = VERSION,
@@ -3017,7 +3068,8 @@ class VAMObjectBuilder extends fb.ObjectBuilder {
         _SUPERSEDES_VAM_CID = supersedesVamCid ?? SUPERSEDES_VAM_CID,
         _DPM_CID = dpmCid ?? DPM_CID,
         _METADATA_REVIEW = metadataReview ?? METADATA_REVIEW,
-        _PARTS = PARTS;
+        _PARTS = PARTS,
+        _MORPHOLOGY_PROVENANCE = morphologyProvenance ?? MORPHOLOGY_PROVENANCE;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -3048,7 +3100,7 @@ class VAMObjectBuilder extends fb.ObjectBuilder {
     final int? METADATA_REVIEWOffset = _METADATA_REVIEW?.getOrCreateOffset(fbBuilder);
     final int? PARTSOffset = _PARTS == null ? null
         : fbBuilder.writeList(_PARTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(15);
+    fbBuilder.startTable(16);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, VERSIONOffset);
     fbBuilder.addOffset(2, ENTITY_IDOffset);
@@ -3064,6 +3116,7 @@ class VAMObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(12, DPM_CIDOffset);
     fbBuilder.addOffset(13, METADATA_REVIEWOffset);
     fbBuilder.addOffset(14, PARTSOffset);
+    fbBuilder.addInt8(15, _MORPHOLOGY_PROVENANCE?.value);
     return fbBuilder.endTable();
   }
 

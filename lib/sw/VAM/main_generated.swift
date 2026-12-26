@@ -142,6 +142,27 @@ public enum visualAssetPartKind: Int8, FlatbuffersVectorInitializable, Enum, Ver
 }
 
 
+///  What the shape of a model rests on. Append new values only; never reorder or reuse existing values.
+public enum vamMorphologyProvenance: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated.
+  case unspecified = 0
+  ///  Drawings or CAD of the manufacturer.
+  case manufacturerCad = 1
+  ///  Resolved images taken from space (non-Earth imaging), checked.
+  case verifiedNei = 2
+  ///  Resolved images taken with a telescope on the ground.
+  case groundTelescopeMorphology = 3
+  ///  Conjecture. A viewer shows such a model as one.
+  case speculativeEstimate = 4
+
+  public static var max: vamMorphologyProvenance { return .speculativeEstimate }
+  public static var min: vamMorphologyProvenance { return .unspecified }
+}
+
+
 ///  Three-dimensional vector.
 public struct VAMVector3: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -1525,6 +1546,7 @@ public struct VAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let DPM_CID: VOffset = 28
     static let METADATA_REVIEW: VOffset = 30
     static let PARTS: VOffset = 32
+    static let MORPHOLOGY_PROVENANCE: VOffset = 34
   }
 
   public var ID: String! { let o = _accessor.offset(VT.ID); return _accessor.string(at: o) }
@@ -1560,7 +1582,9 @@ public struct VAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var METADATA_REVIEW: VAMMetadataOnlyReview? { let o = _accessor.offset(VT.METADATA_REVIEW); return o == 0 ? nil : VAMMetadataOnlyReview(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
   ///  The parts the model draws, such as a launch vehicle's stages, boosters and fairings and its capsule. Absent for a model of one part.
   public var PARTS: FlatbufferVector<VAMPart> { return _accessor.vector(at: VT.PARTS, byteSize: 4) }
-  public static func startVAM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 15) }
+  ///  What the shape of the model rests on.
+  public var MORPHOLOGY_PROVENANCE: vamMorphologyProvenance { let o = _accessor.offset(VT.MORPHOLOGY_PROVENANCE); return o == 0 ? .unspecified : vamMorphologyProvenance(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  public static func startVAM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 16) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(VERSION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VERSION, at: VT.VERSION) }
   public static func add(ENTITY_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ENTITY_ID, at: VT.ENTITY_ID) }
@@ -1576,6 +1600,7 @@ public struct VAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(DPM_CID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DPM_CID, at: VT.DPM_CID) }
   public static func add(METADATA_REVIEW: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: METADATA_REVIEW, at: VT.METADATA_REVIEW) }
   public static func addVectorOf(PARTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PARTS, at: VT.PARTS) }
+  public static func add(MORPHOLOGY_PROVENANCE: vamMorphologyProvenance, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MORPHOLOGY_PROVENANCE.rawValue, def: 0, at: VT.MORPHOLOGY_PROVENANCE) }
   public static func endVAM(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); fbb.require(table: end, fields: [4, 8]); return end }
   public static func createVAM(
     _ fbb: inout FlatBufferBuilder,
@@ -1593,7 +1618,8 @@ public struct VAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SUPERSEDES_VAM_CIDOffset SUPERSEDES_VAM_CID: Offset = Offset(),
     DPM_CIDOffset DPM_CID: Offset = Offset(),
     METADATA_REVIEWOffset METADATA_REVIEW: Offset = Offset(),
-    PARTSVectorOffset PARTS: Offset = Offset()
+    PARTSVectorOffset PARTS: Offset = Offset(),
+    MORPHOLOGY_PROVENANCE: vamMorphologyProvenance = .unspecified
   ) -> Offset {
     let __start = VAM.startVAM(&fbb)
     VAM.add(ID: ID, &fbb)
@@ -1611,6 +1637,7 @@ public struct VAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     VAM.add(DPM_CID: DPM_CID, &fbb)
     VAM.add(METADATA_REVIEW: METADATA_REVIEW, &fbb)
     VAM.addVectorOf(PARTS: PARTS, &fbb)
+    VAM.add(MORPHOLOGY_PROVENANCE: MORPHOLOGY_PROVENANCE, &fbb)
     return VAM.endVAM(&fbb, start: __start)
   }
 
@@ -1631,6 +1658,7 @@ public struct VAM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.DPM_CID, fieldName: "DPM_CID", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.METADATA_REVIEW, fieldName: "METADATA_REVIEW", required: false, type: ForwardOffset<VAMMetadataOnlyReview>.self)
     try _v.visit(field: VT.PARTS, fieldName: "PARTS", required: false, type: ForwardOffset<Vector<ForwardOffset<VAMPart>, VAMPart>>.self)
+    try _v.visit(field: VT.MORPHOLOGY_PROVENANCE, fieldName: "MORPHOLOGY_PROVENANCE", required: false, type: vamMorphologyProvenance.self)
     _v.finish()
   }
 }

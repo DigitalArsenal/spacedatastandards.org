@@ -306,8 +306,39 @@ class NAV(object):
             return obj
         return None
 
+    # True when the ship's position uses navigation satellites in low Earth orbit. False
+    # means it does not, or not stated.
+    # NAV
+    def LEO_PNT_AUGMENTED(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(76))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
+    # Sources of the ship's position and time. A constellation is spelled as in $GNO
+    # gnssConstellation ("GPS", "LEO_PNT"); others by name ("INS"). Empty means not stated.
+    # NAV
+    def PNT_SOURCE_TAGS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(78))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.String(a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 4))
+        return ""
+
+    # NAV
+    def PNT_SOURCE_TAGSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(78))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # NAV
+    def PNT_SOURCE_TAGSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(78))
+        return o == 0
+
 def NAVStart(builder):
-    builder.StartObject(36)
+    builder.StartObject(38)
 
 def Start(builder):
     NAVStart(builder)
@@ -544,6 +575,30 @@ def NAVAddFLIGHT_DECK_STATE(builder, FLIGHT_DECK_STATE):
 def AddFLIGHT_DECK_STATE(builder, FLIGHT_DECK_STATE):
     NAVAddFLIGHT_DECK_STATE(builder, FLIGHT_DECK_STATE)
 
+def NAVAddLEO_PNT_AUGMENTED(builder, LEO_PNT_AUGMENTED):
+    builder.PrependBoolSlot(36, LEO_PNT_AUGMENTED, 0)
+
+def AddLEO_PNT_AUGMENTED(builder, LEO_PNT_AUGMENTED):
+    NAVAddLEO_PNT_AUGMENTED(builder, LEO_PNT_AUGMENTED)
+
+def NAVAddPNT_SOURCE_TAGS(builder, PNT_SOURCE_TAGS):
+    builder.PrependUOffsetTRelativeSlot(37, flatbuffers.number_types.UOffsetTFlags.py_type(PNT_SOURCE_TAGS), 0)
+
+def AddPNT_SOURCE_TAGS(builder, PNT_SOURCE_TAGS):
+    NAVAddPNT_SOURCE_TAGS(builder, PNT_SOURCE_TAGS)
+
+def NAVStartPNT_SOURCE_TAGSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartPNT_SOURCE_TAGSVector(builder, numElems):
+    return NAVStartPNT_SOURCE_TAGSVector(builder, numElems)
+
+def NAVCreatePNT_SOURCE_TAGSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreatePNT_SOURCE_TAGSVector(builder, data):
+    return NAVCreatePNT_SOURCE_TAGSVector(builder, data)
+
 def NAVEnd(builder):
     return builder.EndObject()
 
@@ -597,6 +652,8 @@ class NAVT(object):
         PROPULSION_TYPE = 0,
         RESERVED = None,
         FLIGHT_DECK_STATE = None,
+        LEO_PNT_AUGMENTED = False,
+        PNT_SOURCE_TAGS = None,
     ):
         self.POSITION_X = POSITION_X  # type: float
         self.POSITION_Y = POSITION_Y  # type: float
@@ -634,6 +691,8 @@ class NAVT(object):
         self.PROPULSION_TYPE = PROPULSION_TYPE  # type: int
         self.RESERVED = RESERVED  # type: Optional[List[int]]
         self.FLIGHT_DECK_STATE = FLIGHT_DECK_STATE  # type: Optional[NAVFlightDeckState.NAVFlightDeckStateT]
+        self.LEO_PNT_AUGMENTED = LEO_PNT_AUGMENTED  # type: bool
+        self.PNT_SOURCE_TAGS = PNT_SOURCE_TAGS  # type: Optional[List[Optional[str]]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -699,6 +758,11 @@ class NAVT(object):
                 self.RESERVED = NAV.RESERVEDAsNumpy()
         if NAV.FLIGHT_DECK_STATE() is not None:
             self.FLIGHT_DECK_STATE = NAVFlightDeckState.NAVFlightDeckStateT.InitFromObj(NAV.FLIGHT_DECK_STATE())
+        self.LEO_PNT_AUGMENTED = NAV.LEO_PNT_AUGMENTED()
+        if not NAV.PNT_SOURCE_TAGSIsNone():
+            self.PNT_SOURCE_TAGS = []
+            for i in range(NAV.PNT_SOURCE_TAGSLength()):
+                self.PNT_SOURCE_TAGS.append(NAV.PNT_SOURCE_TAGS(i))
 
     # NAVT
     def Pack(self, builder):
@@ -716,6 +780,14 @@ class NAVT(object):
                 RESERVED = builder.EndVector()
         if self.FLIGHT_DECK_STATE is not None:
             FLIGHT_DECK_STATE = self.FLIGHT_DECK_STATE.Pack(builder)
+        if self.PNT_SOURCE_TAGS is not None:
+            PNT_SOURCE_TAGSlist = []
+            for i in range(len(self.PNT_SOURCE_TAGS)):
+                PNT_SOURCE_TAGSlist.append(builder.CreateString(self.PNT_SOURCE_TAGS[i]))
+            NAVStartPNT_SOURCE_TAGSVector(builder, len(self.PNT_SOURCE_TAGS))
+            for i in reversed(range(len(self.PNT_SOURCE_TAGS))):
+                builder.PrependUOffsetTRelative(PNT_SOURCE_TAGSlist[i])
+            PNT_SOURCE_TAGS = builder.EndVector()
         NAVStart(builder)
         NAVAddPOSITION_X(builder, self.POSITION_X)
         NAVAddPOSITION_Y(builder, self.POSITION_Y)
@@ -757,5 +829,8 @@ class NAVT(object):
             NAVAddRESERVED(builder, RESERVED)
         if self.FLIGHT_DECK_STATE is not None:
             NAVAddFLIGHT_DECK_STATE(builder, FLIGHT_DECK_STATE)
+        NAVAddLEO_PNT_AUGMENTED(builder, self.LEO_PNT_AUGMENTED)
+        if self.PNT_SOURCE_TAGS is not None:
+            NAVAddPNT_SOURCE_TAGS(builder, PNT_SOURCE_TAGS)
         NAV = NAVEnd(builder)
         return NAV

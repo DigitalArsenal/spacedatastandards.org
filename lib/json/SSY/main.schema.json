@@ -3,7 +3,7 @@
   "definitions": {
     "exoDisposition" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "CONFIRMED", "CANDIDATE", "DISPUTED", "RETRACTED"]
+      "enum": ["UNSPECIFIED", "CONFIRMED", "CANDIDATE", "DISPUTED", "RETRACTED", "FALSE_POSITIVE"]
     },
     "ssySystemKind" : {
       "type" : "string",
@@ -19,11 +19,15 @@
     },
     "ssyDistanceTechnique" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "HOST", "TRGB", "SBF", "TULLY_FISHER", "BARYONIC_TULLY_FISHER", "CMD", "RR_LYRAE", "HORIZONTAL_BRANCH", "NUMERICAL_ACTION", "BRIGHTEST_STARS", "SUPERNOVA", "CEPHEID", "PARALLAX", "KINEMATIC", "OTHER"]
+      "enum": ["UNSPECIFIED", "HOST", "TRGB", "SBF", "TULLY_FISHER", "BARYONIC_TULLY_FISHER", "CMD", "RR_LYRAE", "HORIZONTAL_BRANCH", "NUMERICAL_ACTION", "BRIGHTEST_STARS", "SUPERNOVA", "CEPHEID", "PARALLAX", "KINEMATIC", "OTHER", "REDSHIFT_HUBBLE_FLOW", "COSMICFLOWS_RECONSTRUCTION", "FUNDAMENTAL_PLANE", "SN_IA"]
     },
     "ssyMetallicityTechnique" : {
       "type" : "string",
       "enum": ["UNSPECIFIED", "SPECTROSCOPIC", "PHOTOMETRIC", "ISOCHRONE"]
+    },
+    "ssyRedshiftType" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "SPECTROSCOPIC", "PHOTOMETRIC", "ESTIMATED"]
     },
     "ssyProfileModel" : {
       "type" : "string",
@@ -187,6 +191,59 @@
               },
         "SOURCE_QUERY" : {
                 "type" : "string"
+              },
+        "TRANSIT_DEPTH_PPM" : {
+                "type" : "number",
+                "description" : "Share of the starlight blocked at mid-transit, parts per million."
+              },
+        "TRANSIT_DURATION_HR" : {
+                "type" : "number",
+                "description" : "First to fourth contact, hours."
+              },
+        "INGRESS_DURATION_HR" : {
+                "type" : "number",
+                "description" : "First to second contact, hours."
+              },
+        "IMPACT_PARAMETER" : {
+                "type" : "number",
+                "description" : "Distance of the planet from the star's center at mid-transit, seen on the sky,\nstellar radii."
+              },
+        "TRANSIT_SNR" : {
+                "type" : "number",
+                "description" : "Signal-to-noise ratio of all transits together."
+              },
+        "EPOCH_BJD_TDB" : {
+                "type" : "number",
+                "description" : "Middle of one transit, full Barycentric Julian Date in TDB (days), no offset removed."
+              },
+        "STELLAR_RADIUS_RSUN" : {
+                "type" : "number",
+                "description" : "The host star as the fit took it: radius and mass in solar units, effective\ntemperature in kelvin, mean density in kg/m^3."
+              },
+        "STELLAR_MASS_MSUN" : {
+                "type" : "number"
+              },
+        "STELLAR_TEFF_K" : {
+                "type" : "number"
+              },
+        "STELLAR_DENSITY_KG_M3" : {
+                "type" : "number"
+              },
+        "CONTAMINATION_RATIO" : {
+                "type" : "number",
+                "description" : "Flux of neighboring stars in the aperture divided by the host's, as $STR.CONTAMINATION_RATIO."
+              },
+        "FALSE_POSITIVE_SCORE" : {
+                "type" : "number",
+                "description" : "Score of the publisher's vetting, from 0 (planet-like) to 1 (false positive)."
+              },
+        "ODD_EVEN_SIGMA" : {
+                "type" : "number",
+                "description" : "Difference of the depths of odd and even transits, in standard deviations. A large\none points to an eclipsing binary of twice the period."
+              },
+        "SECONDARY_ECLIPSE_SNR" : {
+                "type" : "number",
+                "description" : "Signal-to-noise ratio of an eclipse half an orbit from the transit, or wherever the\nfit found the strongest one."
               }
       },
       "required" : ["PL_NAME", "RETRIEVED_AT"],
@@ -360,6 +417,37 @@
         "FRAME_NOTE" : {
                 "type" : "string",
                 "description" : "Frame constants used, verbatim (e.g. astropy Galactocentric \"latest\";\nLG apex 316 km/s toward l=93, b=-4)."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "ssyCosmology" : {
+      "type" : "object",
+      "description" : "The cosmological model that derived distances and times were computed with.\nDensity parameters are present-day fractions of the critical density and sum to 1.\nNaN means not stated.",
+      "properties" : {
+        "NAME" : {
+                "type" : "string",
+                "description" : "Name of the parameter set, e.g. Planck18."
+              },
+        "H0_KM_S_MPC" : {
+                "type" : "number",
+                "description" : "Hubble constant, km/s/Mpc."
+              },
+        "OMEGA_M" : {
+                "type" : "number",
+                "description" : "Matter."
+              },
+        "OMEGA_LAMBDA" : {
+                "type" : "number",
+                "description" : "Dark energy (cosmological constant)."
+              },
+        "OMEGA_K" : {
+                "type" : "number",
+                "description" : "Curvature; 0 for a flat model."
+              },
+        "OMEGA_R" : {
+                "type" : "number",
+                "description" : "Radiation and neutrinos."
               }
       },
       "additionalProperties" : false
@@ -665,6 +753,44 @@
               },
         "RETRIEVED_AT" : {
                 "type" : "string"
+              },
+        "REDSHIFT_HELIO" : {
+                "type" : "number",
+                "description" : "Measured redshift, dimensionless, relative to the Sun and to the cosmic microwave\nbackground. A blueshift is negative."
+              },
+        "REDSHIFT_CMB" : {
+                "type" : "number"
+              },
+        "REDSHIFT_SIGMA" : {
+                "type" : "number",
+                "description" : "One-sigma uncertainty of the measured redshift."
+              },
+        "REDSHIFT_TYPE" : {
+                "$ref" : "#/definitions/ssyRedshiftType"
+              },
+        "COMOVING_DISTANCE_MPC" : {
+                "type" : "number",
+                "description" : "Line-of-sight comoving distance, Mpc, derived with COSMOLOGY."
+              },
+        "LUMINOSITY_DISTANCE_MPC" : {
+                "type" : "number",
+                "description" : "Luminosity distance, Mpc, derived with COSMOLOGY."
+              },
+        "LIGHT_TRAVEL_TIME_GYR" : {
+                "type" : "number",
+                "description" : "Time the observed light traveled, Gyr, derived with COSMOLOGY."
+              },
+        "LOOKBACK_EPOCH" : {
+                "type" : "string",
+                "description" : "When the observed light left the system, in words, e.g. \"2.02 Gyr before present\".\nNot ISO 8601: no calendar reaches it."
+              },
+        "PECULIAR_VELOCITY_KM_S" : {
+                "type" : "number",
+                "description" : "Line-of-sight velocity relative to the expansion, km/s, positive receding."
+              },
+        "COSMOLOGY" : {
+                "$ref" : "#/definitions/ssyCosmology",
+                "description" : "Model the derived distances and times were computed with."
               }
       },
       "required" : ["ID"],

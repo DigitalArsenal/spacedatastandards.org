@@ -149,7 +149,9 @@ struct ATM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef ATMBuilder Builder;
   enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
     VT_MODEL = 4,
-    VT_YEAR = 6
+    VT_YEAR = 6,
+    VT_TRACE_GASES = 8,
+    VT_RETRIEVAL_PRODUCT_ID = 10
   };
   /// Canonical model family
   AtmosphericModelFamily MODEL() const {
@@ -159,11 +161,26 @@ struct ATM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   int32_t YEAR() const {
     return GetField<int32_t>(VT_YEAR, 0);
   }
+  /// Trace gases the model gives profiles of, spelled as the members of $ENV
+  /// TraceGasSpecies ("NO2"). Empty: none, or not stated. The measured columns are $ENV.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *TRACE_GASES() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_TRACE_GASES);
+  }
+  /// Trace-gas product whose retrieval took its prior profiles from this model, e.g.
+  /// "TEMPO_NO2_L2_V03". Empty: none, or not stated.
+  const ::flatbuffers::String *RETRIEVAL_PRODUCT_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_RETRIEVAL_PRODUCT_ID);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
            VerifyField<int8_t>(verifier, VT_MODEL, 1) &&
            VerifyField<int32_t>(verifier, VT_YEAR, 4) &&
+           VerifyOffset(verifier, VT_TRACE_GASES) &&
+           verifier.VerifyVector(TRACE_GASES()) &&
+           verifier.VerifyVectorOfStrings(TRACE_GASES()) &&
+           VerifyOffset(verifier, VT_RETRIEVAL_PRODUCT_ID) &&
+           verifier.VerifyString(RETRIEVAL_PRODUCT_ID()) &&
            verifier.EndTable();
   }
 };
@@ -177,6 +194,12 @@ struct ATMBuilder {
   }
   void add_YEAR(int32_t YEAR) {
     fbb_.AddElement<int32_t>(ATM::VT_YEAR, YEAR, 0);
+  }
+  void add_TRACE_GASES(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> TRACE_GASES) {
+    fbb_.AddOffset(ATM::VT_TRACE_GASES, TRACE_GASES);
+  }
+  void add_RETRIEVAL_PRODUCT_ID(::flatbuffers::Offset<::flatbuffers::String> RETRIEVAL_PRODUCT_ID) {
+    fbb_.AddOffset(ATM::VT_RETRIEVAL_PRODUCT_ID, RETRIEVAL_PRODUCT_ID);
   }
   explicit ATMBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
@@ -192,11 +215,31 @@ struct ATMBuilder {
 inline ::flatbuffers::Offset<ATM> CreateATM(
     ::flatbuffers::FlatBufferBuilder &_fbb,
     AtmosphericModelFamily MODEL = AtmosphericModelFamily_CIRA_XX,
-    int32_t YEAR = 0) {
+    int32_t YEAR = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> TRACE_GASES = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> RETRIEVAL_PRODUCT_ID = 0) {
   ATMBuilder builder_(_fbb);
+  builder_.add_RETRIEVAL_PRODUCT_ID(RETRIEVAL_PRODUCT_ID);
+  builder_.add_TRACE_GASES(TRACE_GASES);
   builder_.add_YEAR(YEAR);
   builder_.add_MODEL(MODEL);
   return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<ATM> CreateATMDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    AtmosphericModelFamily MODEL = AtmosphericModelFamily_CIRA_XX,
+    int32_t YEAR = 0,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *TRACE_GASES = nullptr,
+    const char *RETRIEVAL_PRODUCT_ID = nullptr) {
+  auto TRACE_GASES__ = TRACE_GASES ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*TRACE_GASES) : 0;
+  auto RETRIEVAL_PRODUCT_ID__ = RETRIEVAL_PRODUCT_ID ? _fbb.CreateString(RETRIEVAL_PRODUCT_ID) : 0;
+  return CreateATM(
+      _fbb,
+      MODEL,
+      YEAR,
+      TRACE_GASES__,
+      RETRIEVAL_PRODUCT_ID__);
 }
 
 inline const ATM *GetATM(const void *buf) {

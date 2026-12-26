@@ -309,6 +309,88 @@ class SEN : Table() {
             val o = __offset(52)
             return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
         }
+    /**
+     * Lamp or laser that lights what the sensor looks at. ILLUMINATORS are the radio
+     * transmitters of a passive radar
+     */
+    val activeIlluminator : senActiveOpticalIlluminator? get() = activeIlluminator(senActiveOpticalIlluminator())
+    fun activeIlluminator(obj: senActiveOpticalIlluminator) : senActiveOpticalIlluminator? {
+        val o = __offset(54)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
+    /**
+     * True when the platform can choose its altitude, such as a sounding balloon. False means
+     * it cannot, or not stated
+     */
+    val altitudeControlCapable : Boolean
+        get() {
+            val o = __offset(56)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
+    /**
+     * Lowest altitude the platform works at, km. NaN means not stated
+     */
+    val operatingAltMinKm : Float
+        get() {
+            val o = __offset(58)
+            return if(o != 0) bb.getFloat(o + bb_pos) else Float.NaN
+        }
+    /**
+     * Highest altitude the platform works at, km. NaN means not stated
+     */
+    val operatingAltMaxKm : Float
+        get() {
+            val o = __offset(60)
+            return if(o != 0) bb.getFloat(o + bb_pos) else Float.NaN
+        }
+    /**
+     * The antennas of an array, one by one. ARRAY_GEOMETRY describes the layout as a whole
+     */
+    fun arrayElements(j: Int) : ArrayElementState? = arrayElements(ArrayElementState(), j)
+    fun arrayElements(obj: ArrayElementState, j: Int) : ArrayElementState? {
+        val o = __offset(62)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val arrayElementsLength : Int
+        get() {
+            val o = __offset(62); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * The subarrays the antennas are split into
+     */
+    fun subarrayConfigs(j: Int) : SubarrayConfig? = subarrayConfigs(SubarrayConfig(), j)
+    fun subarrayConfigs(obj: SubarrayConfig, j: Int) : SubarrayConfig? {
+        val o = __offset(64)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val subarrayConfigsLength : Int
+        get() {
+            val o = __offset(64); return if (o != 0) __vector_len(o) else 0
+        }
+    /**
+     * The array's signal processor
+     */
+    val beamformerState : BeamformerState? get() = beamformerState(BeamformerState())
+    fun beamformerState(obj: BeamformerState) : BeamformerState? {
+        val o = __offset(66)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSEN(_bb: ByteBuffer): SEN = getRootAsSEN(_bb, SEN())
@@ -317,14 +399,20 @@ class SEN : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun SENBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$SEN")
-        fun createSEN(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, typeOffset: Int, status: Byte, siteIdOffset: Int, latitude: Double, longitude: Double, altitude: Double, statusTimeOffset: Int, maintenanceOffset: Int, plansOffset: Int, statisticsOffset: Int, notesOffset: Int, activityOffset: Int, azimuthDeg: Double, elevationDeg: Double, windSpeedKmh: Double, isMspa: Boolean, isArrayed: Boolean, isDdor: Boolean, arrayGeometryOffset: Int, radarMode: Byte, illuminatorsOffset: Int, mountingClass: Byte, passiveEmconOnly: Boolean) : Int {
-            builder.startTable(25)
+        fun createSEN(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, typeOffset: Int, status: Byte, siteIdOffset: Int, latitude: Double, longitude: Double, altitude: Double, statusTimeOffset: Int, maintenanceOffset: Int, plansOffset: Int, statisticsOffset: Int, notesOffset: Int, activityOffset: Int, azimuthDeg: Double, elevationDeg: Double, windSpeedKmh: Double, isMspa: Boolean, isArrayed: Boolean, isDdor: Boolean, arrayGeometryOffset: Int, radarMode: Byte, illuminatorsOffset: Int, mountingClass: Byte, passiveEmconOnly: Boolean, activeIlluminatorOffset: Int, altitudeControlCapable: Boolean, operatingAltMinKm: Float, operatingAltMaxKm: Float, arrayElementsOffset: Int, subarrayConfigsOffset: Int, beamformerStateOffset: Int) : Int {
+            builder.startTable(32)
             addWINDSPEEDKMH(builder, windSpeedKmh)
             addELEVATIONDEG(builder, elevationDeg)
             addAZIMUTHDEG(builder, azimuthDeg)
             addALTITUDE(builder, altitude)
             addLONGITUDE(builder, longitude)
             addLATITUDE(builder, latitude)
+            addBEAMFORMERSTATE(builder, beamformerStateOffset)
+            addSUBARRAYCONFIGS(builder, subarrayConfigsOffset)
+            addARRAYELEMENTS(builder, arrayElementsOffset)
+            addOPERATINGALTMAXKM(builder, operatingAltMaxKm)
+            addOPERATINGALTMINKM(builder, operatingAltMinKm)
+            addACTIVEILLUMINATOR(builder, activeIlluminatorOffset)
             addILLUMINATORS(builder, illuminatorsOffset)
             addARRAYGEOMETRY(builder, arrayGeometryOffset)
             addACTIVITY(builder, activityOffset)
@@ -337,6 +425,7 @@ class SEN : Table() {
             addTYPE(builder, typeOffset)
             addNAME(builder, nameOffset)
             addID(builder, idOffset)
+            addALTITUDECONTROLCAPABLE(builder, altitudeControlCapable)
             addPASSIVEEMCONONLY(builder, passiveEmconOnly)
             addMOUNTINGCLASS(builder, mountingClass)
             addRADARMODE(builder, radarMode)
@@ -346,7 +435,7 @@ class SEN : Table() {
             addSTATUS(builder, status)
             return endSEN(builder)
         }
-        fun startSEN(builder: FlatBufferBuilder) = builder.startTable(25)
+        fun startSEN(builder: FlatBufferBuilder) = builder.startTable(32)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(1, name, 0)
         fun addTYPE(builder: FlatBufferBuilder, type: Int) = builder.addOffset(2, type, 0)
@@ -404,6 +493,29 @@ class SEN : Table() {
         fun startIlluminatorsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun addMOUNTINGCLASS(builder: FlatBufferBuilder, mountingClass: Byte) = builder.addByte(23, mountingClass, 0)
         fun addPASSIVEEMCONONLY(builder: FlatBufferBuilder, passiveEmconOnly: Boolean) = builder.addBoolean(24, passiveEmconOnly, false)
+        fun addACTIVEILLUMINATOR(builder: FlatBufferBuilder, activeIlluminator: Int) = builder.addOffset(25, activeIlluminator, 0)
+        fun addALTITUDECONTROLCAPABLE(builder: FlatBufferBuilder, altitudeControlCapable: Boolean) = builder.addBoolean(26, altitudeControlCapable, false)
+        fun addOPERATINGALTMINKM(builder: FlatBufferBuilder, operatingAltMinKm: Float) = builder.addFloat(27, operatingAltMinKm, Double.NaN)
+        fun addOPERATINGALTMAXKM(builder: FlatBufferBuilder, operatingAltMaxKm: Float) = builder.addFloat(28, operatingAltMaxKm, Double.NaN)
+        fun addARRAYELEMENTS(builder: FlatBufferBuilder, arrayElements: Int) = builder.addOffset(29, arrayElements, 0)
+        fun createArrayElementsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startArrayElementsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addSUBARRAYCONFIGS(builder: FlatBufferBuilder, subarrayConfigs: Int) = builder.addOffset(30, subarrayConfigs, 0)
+        fun createSubarrayConfigsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startSubarrayConfigsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addBEAMFORMERSTATE(builder: FlatBufferBuilder, beamformerState: Int) = builder.addOffset(31, beamformerState, 0)
         fun endSEN(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

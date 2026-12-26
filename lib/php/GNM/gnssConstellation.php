@@ -11,6 +11,8 @@ class gnssConstellation
     const IRNSS = 5;
     const SBAS = 6;
     const MIXED = 7;
+    /// Navigation satellites in low Earth orbit; LEO_PNT_PROVIDER names whose. Appended 1.389.0.
+    const LEO_PNT = 8;
 
     private static $names = array(
         gnssConstellation::GPS=>"GPS",
@@ -21,6 +23,7 @@ class gnssConstellation
         gnssConstellation::IRNSS=>"IRNSS",
         gnssConstellation::SBAS=>"SBAS",
         gnssConstellation::MIXED=>"MIXED",
+        gnssConstellation::LEO_PNT=>"LEO_PNT",
     );
 
     public static function Name($e)

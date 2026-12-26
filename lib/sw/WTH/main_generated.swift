@@ -8,6 +8,119 @@ import Common
 
 import FlatBuffers
 
+///  What a sounding platform does with its altitude. Append new values only.
+public enum SoundingControlMode: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated
+  case unspecified = 0
+  ///  Rising
+  case ascending = 1
+  ///  Sinking
+  case descending = 2
+  ///  Drifting at the altitude it is in balance at
+  case float = 3
+  ///  Steering to an altitude chosen for its wind
+  case controlledAltitude = 4
+
+  public static var max: SoundingControlMode { return .controlledAltitude }
+  public static var min: SoundingControlMode { return .unspecified }
+}
+
+
+///  One point of a sounding: where the platform was and what it measured there. NaN means not stated.
+public struct SoundingProfileSample: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$WTH" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: SoundingProfileSample.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let EPOCH: VOffset = 4
+    static let LAT_DEG: VOffset = 6
+    static let LON_DEG: VOffset = 8
+    static let ALT_KM: VOffset = 10
+    static let PRESSURE_HPA: VOffset = 12
+    static let TEMPERATURE_K: VOffset = 14
+    static let RELATIVE_HUMIDITY_PCT: VOffset = 16
+    static let WIND_U_MS: VOffset = 18
+    static let WIND_V_MS: VOffset = 20
+  }
+
+  ///  Time of the sample (ISO 8601 UTC)
+  public var EPOCH: String? { let o = _accessor.offset(VT.EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.EPOCH) }
+  ///  Position, WGS-84 degrees north and east
+  public var LAT_DEG: Double { let o = _accessor.offset(VT.LAT_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var LON_DEG: Double { let o = _accessor.offset(VT.LON_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Altitude above mean sea level (km)
+  public var ALT_KM: Double { let o = _accessor.offset(VT.ALT_KM); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Pressure (hPa)
+  public var PRESSURE_HPA: Double { let o = _accessor.offset(VT.PRESSURE_HPA); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Temperature (K)
+  public var TEMPERATURE_K: Double { let o = _accessor.offset(VT.TEMPERATURE_K); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Relative humidity (percent)
+  public var RELATIVE_HUMIDITY_PCT: Float32 { let o = _accessor.offset(VT.RELATIVE_HUMIDITY_PCT); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Wind toward the east and toward the north (m/s)
+  public var WIND_U_MS: Float32 { let o = _accessor.offset(VT.WIND_U_MS); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  public var WIND_V_MS: Float32 { let o = _accessor.offset(VT.WIND_V_MS); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  public static func startSoundingProfileSample(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 9) }
+  public static func add(EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EPOCH, at: VT.EPOCH) }
+  public static func add(LAT_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LAT_DEG, def: .nan, at: VT.LAT_DEG) }
+  public static func add(LON_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LON_DEG, def: .nan, at: VT.LON_DEG) }
+  public static func add(ALT_KM: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ALT_KM, def: .nan, at: VT.ALT_KM) }
+  public static func add(PRESSURE_HPA: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PRESSURE_HPA, def: .nan, at: VT.PRESSURE_HPA) }
+  public static func add(TEMPERATURE_K: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: TEMPERATURE_K, def: .nan, at: VT.TEMPERATURE_K) }
+  public static func add(RELATIVE_HUMIDITY_PCT: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RELATIVE_HUMIDITY_PCT, def: .nan, at: VT.RELATIVE_HUMIDITY_PCT) }
+  public static func add(WIND_U_MS: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WIND_U_MS, def: .nan, at: VT.WIND_U_MS) }
+  public static func add(WIND_V_MS: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: WIND_V_MS, def: .nan, at: VT.WIND_V_MS) }
+  public static func endSoundingProfileSample(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createSoundingProfileSample(
+    _ fbb: inout FlatBufferBuilder,
+    EPOCHOffset EPOCH: Offset = Offset(),
+    LAT_DEG: Double = .nan,
+    LON_DEG: Double = .nan,
+    ALT_KM: Double = .nan,
+    PRESSURE_HPA: Double = .nan,
+    TEMPERATURE_K: Double = .nan,
+    RELATIVE_HUMIDITY_PCT: Float32 = .nan,
+    WIND_U_MS: Float32 = .nan,
+    WIND_V_MS: Float32 = .nan
+  ) -> Offset {
+    let __start = SoundingProfileSample.startSoundingProfileSample(&fbb)
+    SoundingProfileSample.add(EPOCH: EPOCH, &fbb)
+    SoundingProfileSample.add(LAT_DEG: LAT_DEG, &fbb)
+    SoundingProfileSample.add(LON_DEG: LON_DEG, &fbb)
+    SoundingProfileSample.add(ALT_KM: ALT_KM, &fbb)
+    SoundingProfileSample.add(PRESSURE_HPA: PRESSURE_HPA, &fbb)
+    SoundingProfileSample.add(TEMPERATURE_K: TEMPERATURE_K, &fbb)
+    SoundingProfileSample.add(RELATIVE_HUMIDITY_PCT: RELATIVE_HUMIDITY_PCT, &fbb)
+    SoundingProfileSample.add(WIND_U_MS: WIND_U_MS, &fbb)
+    SoundingProfileSample.add(WIND_V_MS: WIND_V_MS, &fbb)
+    return SoundingProfileSample.endSoundingProfileSample(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.EPOCH, fieldName: "EPOCH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.LAT_DEG, fieldName: "LAT_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.LON_DEG, fieldName: "LON_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.ALT_KM, fieldName: "ALT_KM", required: false, type: Double.self)
+    try _v.visit(field: VT.PRESSURE_HPA, fieldName: "PRESSURE_HPA", required: false, type: Double.self)
+    try _v.visit(field: VT.TEMPERATURE_K, fieldName: "TEMPERATURE_K", required: false, type: Double.self)
+    try _v.visit(field: VT.RELATIVE_HUMIDITY_PCT, fieldName: "RELATIVE_HUMIDITY_PCT", required: false, type: Float32.self)
+    try _v.visit(field: VT.WIND_U_MS, fieldName: "WIND_U_MS", required: false, type: Float32.self)
+    try _v.visit(field: VT.WIND_V_MS, fieldName: "WIND_V_MS", required: false, type: Float32.self)
+    _v.finish()
+  }
+}
+
 ///  Weather Data
 public struct WTH: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -53,6 +166,9 @@ public struct WTH: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let POS_CONFIDENCE: VOffset = 62
     static let SRC_TYPS: VOffset = 64
     static let SRC_IDS: VOffset = 66
+    static let PLATFORM_CLASS: VOffset = 68
+    static let ALTITUDE_CONTROL_MODE: VOffset = 70
+    static let SOUNDING_PROFILE: VOffset = 72
   }
 
   ///  Unique identifier
@@ -135,7 +251,15 @@ public struct WTH: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var SRC_TYPS: FlatbufferVector<String?> { return _accessor.vector(at: VT.SRC_TYPS, byteSize: 4) }
   ///  Source identifiers
   public var SRC_IDS: FlatbufferVector<String?> { return _accessor.vector(at: VT.SRC_IDS, byteSize: 4) }
-  public static func startWTH(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 32) }
+  ///  What carried the sensor, spelled as a member of $SEN senMountingClass where one fits, e.g.
+  ///  "STRATOSPHERIC_BALLOON"
+  public var PLATFORM_CLASS: String? { let o = _accessor.offset(VT.PLATFORM_CLASS); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PLATFORM_CLASSSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PLATFORM_CLASS) }
+  ///  What the platform did with its altitude at OB_TIME
+  public var ALTITUDE_CONTROL_MODE: SoundingControlMode { let o = _accessor.offset(VT.ALTITUDE_CONTROL_MODE); return o == 0 ? .unspecified : SoundingControlMode(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  The sounding, in order of time
+  public var SOUNDING_PROFILE: FlatbufferVector<SoundingProfileSample> { return _accessor.vector(at: VT.SOUNDING_PROFILE, byteSize: 4) }
+  public static func startWTH(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 35) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(ID_SENSOR: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID_SENSOR, at: VT.ID_SENSOR) }
   public static func add(ORIG_SENSOR_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORIG_SENSOR_ID, at: VT.ORIG_SENSOR_ID) }
@@ -168,6 +292,9 @@ public struct WTH: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(POS_CONFIDENCE: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: POS_CONFIDENCE, def: 0.0, at: VT.POS_CONFIDENCE) }
   public static func addVectorOf(SRC_TYPS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SRC_TYPS, at: VT.SRC_TYPS) }
   public static func addVectorOf(SRC_IDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SRC_IDS, at: VT.SRC_IDS) }
+  public static func add(PLATFORM_CLASS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PLATFORM_CLASS, at: VT.PLATFORM_CLASS) }
+  public static func add(ALTITUDE_CONTROL_MODE: SoundingControlMode, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ALTITUDE_CONTROL_MODE.rawValue, def: 0, at: VT.ALTITUDE_CONTROL_MODE) }
+  public static func addVectorOf(SOUNDING_PROFILE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOUNDING_PROFILE, at: VT.SOUNDING_PROFILE) }
   public static func endWTH(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createWTH(
     _ fbb: inout FlatBufferBuilder,
@@ -202,7 +329,10 @@ public struct WTH: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     LIGHT_DET_SENSORSVectorOffset LIGHT_DET_SENSORS: Offset = Offset(),
     POS_CONFIDENCE: Double = 0.0,
     SRC_TYPSVectorOffset SRC_TYPS: Offset = Offset(),
-    SRC_IDSVectorOffset SRC_IDS: Offset = Offset()
+    SRC_IDSVectorOffset SRC_IDS: Offset = Offset(),
+    PLATFORM_CLASSOffset PLATFORM_CLASS: Offset = Offset(),
+    ALTITUDE_CONTROL_MODE: SoundingControlMode = .unspecified,
+    SOUNDING_PROFILEVectorOffset SOUNDING_PROFILE: Offset = Offset()
   ) -> Offset {
     let __start = WTH.startWTH(&fbb)
     WTH.add(ID: ID, &fbb)
@@ -237,6 +367,9 @@ public struct WTH: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     WTH.add(POS_CONFIDENCE: POS_CONFIDENCE, &fbb)
     WTH.addVectorOf(SRC_TYPS: SRC_TYPS, &fbb)
     WTH.addVectorOf(SRC_IDS: SRC_IDS, &fbb)
+    WTH.add(PLATFORM_CLASS: PLATFORM_CLASS, &fbb)
+    WTH.add(ALTITUDE_CONTROL_MODE: ALTITUDE_CONTROL_MODE, &fbb)
+    WTH.addVectorOf(SOUNDING_PROFILE: SOUNDING_PROFILE, &fbb)
     return WTH.endWTH(&fbb, start: __start)
   }
 
@@ -274,6 +407,9 @@ public struct WTH: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.POS_CONFIDENCE, fieldName: "POS_CONFIDENCE", required: false, type: Double.self)
     try _v.visit(field: VT.SRC_TYPS, fieldName: "SRC_TYPS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
     try _v.visit(field: VT.SRC_IDS, fieldName: "SRC_IDS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.PLATFORM_CLASS, fieldName: "PLATFORM_CLASS", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ALTITUDE_CONTROL_MODE, fieldName: "ALTITUDE_CONTROL_MODE", required: false, type: SoundingControlMode.self)
+    try _v.visit(field: VT.SOUNDING_PROFILE, fieldName: "SOUNDING_PROFILE", required: false, type: ForwardOffset<Vector<ForwardOffset<SoundingProfileSample>, SoundingProfileSample>>.self)
     _v.finish()
   }
 }

@@ -692,6 +692,11 @@ impl<'a> BUS<'a> {
     pub const VT_NOTES: ::flatbuffers::VOffsetT = 52;
     pub const VT_MANUFACTURER_ORGANIZATION_ID: ::flatbuffers::VOffsetT = 54;
     pub const VT_RECOVERY_SYSTEM: ::flatbuffers::VOffsetT = 56;
+    pub const VT_DEPLOYABLE_RADIATOR_AREA_M2: ::flatbuffers::VOffsetT = 58;
+    pub const VT_RADIATOR_DEBRIS_CROSS_SECTION_M2: ::flatbuffers::VOffsetT = 60;
+    pub const VT_DRAG_COEFFICIENT: ::flatbuffers::VOffsetT = 62;
+    pub const VT_FRONTAL_AREA_M2: ::flatbuffers::VOffsetT = 64;
+    pub const VT_AO_RESISTANT_COATING: ::flatbuffers::VOffsetT = 66;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -704,6 +709,10 @@ impl<'a> BUS<'a> {
         args: &'args BUSArgs<'args>
     ) -> ::flatbuffers::WIPOffset<BUS<'bldr>> {
         let mut builder = BUSBuilder::new(_fbb);
+        builder.add_FRONTAL_AREA_M2(args.FRONTAL_AREA_M2);
+        builder.add_DRAG_COEFFICIENT(args.DRAG_COEFFICIENT);
+        builder.add_RADIATOR_DEBRIS_CROSS_SECTION_M2(args.RADIATOR_DEBRIS_CROSS_SECTION_M2);
+        builder.add_DEPLOYABLE_RADIATOR_AREA_M2(args.DEPLOYABLE_RADIATOR_AREA_M2);
         builder.add_DOWNLINK_RATE(args.DOWNLINK_RATE);
         builder.add_DATA_STORAGE(args.DATA_STORAGE);
         builder.add_DESIGN_LIFE(args.DESIGN_LIFE);
@@ -721,6 +730,7 @@ impl<'a> BUS<'a> {
         builder.add_PAYLOAD_MASS(args.PAYLOAD_MASS);
         builder.add_WET_MASS(args.WET_MASS);
         builder.add_DRY_MASS(args.DRY_MASS);
+        if let Some(x) = args.AO_RESISTANT_COATING { builder.add_AO_RESISTANT_COATING(x); }
         if let Some(x) = args.RECOVERY_SYSTEM { builder.add_RECOVERY_SYSTEM(x); }
         if let Some(x) = args.MANUFACTURER_ORGANIZATION_ID { builder.add_MANUFACTURER_ORGANIZATION_ID(x); }
         if let Some(x) = args.NOTES { builder.add_NOTES(x); }
@@ -774,6 +784,13 @@ impl<'a> BUS<'a> {
         let RECOVERY_SYSTEM = self.RECOVERY_SYSTEM().map(|x| {
             alloc::boxed::Box::new(x.unpack())
         });
+        let DEPLOYABLE_RADIATOR_AREA_M2 = self.DEPLOYABLE_RADIATOR_AREA_M2();
+        let RADIATOR_DEBRIS_CROSS_SECTION_M2 = self.RADIATOR_DEBRIS_CROSS_SECTION_M2();
+        let DRAG_COEFFICIENT = self.DRAG_COEFFICIENT();
+        let FRONTAL_AREA_M2 = self.FRONTAL_AREA_M2();
+        let AO_RESISTANT_COATING = self.AO_RESISTANT_COATING().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         BUST {
             ID,
             NAME,
@@ -802,6 +819,11 @@ impl<'a> BUS<'a> {
             NOTES,
             MANUFACTURER_ORGANIZATION_ID,
             RECOVERY_SYSTEM,
+            DEPLOYABLE_RADIATOR_AREA_M2,
+            RADIATOR_DEBRIS_CROSS_SECTION_M2,
+            DRAG_COEFFICIENT,
+            FRONTAL_AREA_M2,
+            AO_RESISTANT_COATING,
         }
     }
 
@@ -1048,6 +1070,51 @@ impl<'a> BUS<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<BUSRecoverySystem>>(BUS::VT_RECOVERY_SYSTEM, None)}
     }
+
+    /// Area of the radiators once deployed, m^2. NaN means not stated
+    #[inline]
+    pub fn DEPLOYABLE_RADIATOR_AREA_M2(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(BUS::VT_DEPLOYABLE_RADIATOR_AREA_M2, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Cross-section the deployed radiators add for collisions with debris, m^2. NaN means not stated
+    #[inline]
+    pub fn RADIATOR_DEBRIS_CROSS_SECTION_M2(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(BUS::VT_RADIATOR_DEBRIS_CROSS_SECTION_M2, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Drag coefficient, referred to FRONTAL_AREA_M2. NaN means not stated
+    #[inline]
+    pub fn DRAG_COEFFICIENT(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(BUS::VT_DRAG_COEFFICIENT, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Area facing the direction of flight, m^2. NaN means not stated
+    #[inline]
+    pub fn FRONTAL_AREA_M2(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(BUS::VT_FRONTAL_AREA_M2, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Coating that resists atomic oxygen, as the source names it
+    #[inline]
+    pub fn AO_RESISTANT_COATING(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(BUS::VT_AO_RESISTANT_COATING, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for BUS<'_> {
@@ -1083,6 +1150,11 @@ impl ::flatbuffers::Verifiable for BUS<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NOTES", Self::VT_NOTES, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MANUFACTURER_ORGANIZATION_ID", Self::VT_MANUFACTURER_ORGANIZATION_ID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<BUSRecoverySystem>>("RECOVERY_SYSTEM", Self::VT_RECOVERY_SYSTEM, false)?
+            .visit_field::<f64>("DEPLOYABLE_RADIATOR_AREA_M2", Self::VT_DEPLOYABLE_RADIATOR_AREA_M2, false)?
+            .visit_field::<f64>("RADIATOR_DEBRIS_CROSS_SECTION_M2", Self::VT_RADIATOR_DEBRIS_CROSS_SECTION_M2, false)?
+            .visit_field::<f64>("DRAG_COEFFICIENT", Self::VT_DRAG_COEFFICIENT, false)?
+            .visit_field::<f64>("FRONTAL_AREA_M2", Self::VT_FRONTAL_AREA_M2, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("AO_RESISTANT_COATING", Self::VT_AO_RESISTANT_COATING, false)?
             .finish();
         Ok(())
     }
@@ -1116,6 +1188,11 @@ pub struct BUSArgs<'a> {
     pub NOTES: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub MANUFACTURER_ORGANIZATION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub RECOVERY_SYSTEM: Option<::flatbuffers::WIPOffset<BUSRecoverySystem<'a>>>,
+    pub DEPLOYABLE_RADIATOR_AREA_M2: f64,
+    pub RADIATOR_DEBRIS_CROSS_SECTION_M2: f64,
+    pub DRAG_COEFFICIENT: f64,
+    pub FRONTAL_AREA_M2: f64,
+    pub AO_RESISTANT_COATING: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for BUSArgs<'a> {
@@ -1149,6 +1226,11 @@ impl<'a> Default for BUSArgs<'a> {
             NOTES: None,
             MANUFACTURER_ORGANIZATION_ID: None,
             RECOVERY_SYSTEM: None,
+            DEPLOYABLE_RADIATOR_AREA_M2: f64::NAN,
+            RADIATOR_DEBRIS_CROSS_SECTION_M2: f64::NAN,
+            DRAG_COEFFICIENT: f64::NAN,
+            FRONTAL_AREA_M2: f64::NAN,
+            AO_RESISTANT_COATING: None,
         }
     }
 }
@@ -1295,6 +1377,31 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> BUSBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_DEPLOYABLE_RADIATOR_AREA_M2(&mut self, DEPLOYABLE_RADIATOR_AREA_M2: f64) {
+        self.fbb_.push_slot::<f64>(BUS::VT_DEPLOYABLE_RADIATOR_AREA_M2, DEPLOYABLE_RADIATOR_AREA_M2, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_RADIATOR_DEBRIS_CROSS_SECTION_M2(&mut self, RADIATOR_DEBRIS_CROSS_SECTION_M2: f64) {
+        self.fbb_.push_slot::<f64>(BUS::VT_RADIATOR_DEBRIS_CROSS_SECTION_M2, RADIATOR_DEBRIS_CROSS_SECTION_M2, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_DRAG_COEFFICIENT(&mut self, DRAG_COEFFICIENT: f64) {
+        self.fbb_.push_slot::<f64>(BUS::VT_DRAG_COEFFICIENT, DRAG_COEFFICIENT, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_FRONTAL_AREA_M2(&mut self, FRONTAL_AREA_M2: f64) {
+        self.fbb_.push_slot::<f64>(BUS::VT_FRONTAL_AREA_M2, FRONTAL_AREA_M2, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_AO_RESISTANT_COATING(&mut self, AO_RESISTANT_COATING: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(BUS::VT_AO_RESISTANT_COATING, AO_RESISTANT_COATING);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> BUSBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         BUSBuilder {
@@ -1340,6 +1447,11 @@ impl ::core::fmt::Debug for BUS<'_> {
         ds.field("NOTES", &self.NOTES());
         ds.field("MANUFACTURER_ORGANIZATION_ID", &self.MANUFACTURER_ORGANIZATION_ID());
         ds.field("RECOVERY_SYSTEM", &self.RECOVERY_SYSTEM());
+        ds.field("DEPLOYABLE_RADIATOR_AREA_M2", &self.DEPLOYABLE_RADIATOR_AREA_M2());
+        ds.field("RADIATOR_DEBRIS_CROSS_SECTION_M2", &self.RADIATOR_DEBRIS_CROSS_SECTION_M2());
+        ds.field("DRAG_COEFFICIENT", &self.DRAG_COEFFICIENT());
+        ds.field("FRONTAL_AREA_M2", &self.FRONTAL_AREA_M2());
+        ds.field("AO_RESISTANT_COATING", &self.AO_RESISTANT_COATING());
         ds.finish()
     }
 }
@@ -1374,6 +1486,11 @@ pub struct BUST {
     pub NOTES: Option<alloc::string::String>,
     pub MANUFACTURER_ORGANIZATION_ID: Option<alloc::string::String>,
     pub RECOVERY_SYSTEM: Option<alloc::boxed::Box<BUSRecoverySystemT>>,
+    pub DEPLOYABLE_RADIATOR_AREA_M2: f64,
+    pub RADIATOR_DEBRIS_CROSS_SECTION_M2: f64,
+    pub DRAG_COEFFICIENT: f64,
+    pub FRONTAL_AREA_M2: f64,
+    pub AO_RESISTANT_COATING: Option<alloc::string::String>,
 }
 
 impl Default for BUST {
@@ -1406,6 +1523,11 @@ impl Default for BUST {
             NOTES: None,
             MANUFACTURER_ORGANIZATION_ID: None,
             RECOVERY_SYSTEM: None,
+            DEPLOYABLE_RADIATOR_AREA_M2: f64::NAN,
+            RADIATOR_DEBRIS_CROSS_SECTION_M2: f64::NAN,
+            DRAG_COEFFICIENT: f64::NAN,
+            FRONTAL_AREA_M2: f64::NAN,
+            AO_RESISTANT_COATING: None,
         }
     }
 }
@@ -1454,6 +1576,13 @@ impl BUST {
         let RECOVERY_SYSTEM = self.RECOVERY_SYSTEM.as_ref().map(|x|{
             x.pack(_fbb)
         });
+        let DEPLOYABLE_RADIATOR_AREA_M2 = self.DEPLOYABLE_RADIATOR_AREA_M2;
+        let RADIATOR_DEBRIS_CROSS_SECTION_M2 = self.RADIATOR_DEBRIS_CROSS_SECTION_M2;
+        let DRAG_COEFFICIENT = self.DRAG_COEFFICIENT;
+        let FRONTAL_AREA_M2 = self.FRONTAL_AREA_M2;
+        let AO_RESISTANT_COATING = self.AO_RESISTANT_COATING.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         BUS::create(_fbb, &BUSArgs{
             ID,
             NAME,
@@ -1482,6 +1611,11 @@ impl BUST {
             NOTES,
             MANUFACTURER_ORGANIZATION_ID,
             RECOVERY_SYSTEM,
+            DEPLOYABLE_RADIATOR_AREA_M2,
+            RADIATOR_DEBRIS_CROSS_SECTION_M2,
+            DRAG_COEFFICIENT,
+            FRONTAL_AREA_M2,
+            AO_RESISTANT_COATING,
         })
     }
 }

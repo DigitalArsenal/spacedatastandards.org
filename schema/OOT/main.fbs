@@ -1,5 +1,5 @@
-// Hash: 0bb5970ea035508d8e55a9903c55df3d44c6b8cf197aadf3fcd9ac19a15ef0ca
-// Version: 0.0.2
+// Hash: a3cbea4d73f58df90bc7d8e7362afaf12a254518e50074787f8f9cec0b600124
+// Version: 0.0.3
 // -----------------------------------END_HEADER
 enum thrusterType : byte {
   CHEMICAL_MONO,
@@ -14,7 +14,10 @@ enum thrusterType : byte {
   SOLID,
   HYBRID,
   NUCLEAR_THERMAL,
-  SOLAR_THERMAL
+  SOLAR_THERMAL,
+  /// Air-breathing electric propulsion: the propellant is the thin air it flies through.
+  /// Appended 1.389.0
+  ELECTRIC_ABEP = 13
 }
 
 /// On-Orbit Thruster
@@ -53,6 +56,17 @@ table OOT {
   PURPOSE:string;
   /// Additional notes
   NOTES:string;
+  /// Area of the inlet that collects air, m^2. NaN means not stated
+  INLET_AREA_M2:double = nan;
+  /// Share of the air entering the inlet that reaches the thruster, from 0 to 1. NaN means not stated
+  COLLECTION_EFFICIENCY:double = nan;
+  /// Lowest and highest altitude it can run at, km. NaN means not stated
+  OPERATING_ALTITUDE_MIN_KM:double = nan;
+  OPERATING_ALTITUDE_MAX_KM:double = nan;
+  /// Gases it collects, e.g. "N2,O". PROPELLANT stays what it carries on board
+  AMBIENT_PROPELLANT_SPECIES:string;
+  /// True when the propellant is collected in flight, so that PROPELLANT_MASS does not limit it
+  PROPELLANT_HARVESTED:bool = false;
 }
 
 root_type OOT;

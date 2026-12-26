@@ -4,6 +4,7 @@ package THM
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Conductive and Radiative Spacecraft Thermal Network record.
@@ -624,8 +625,96 @@ func (rcv *THM) NodeSeriesLength() int {
 	return rcv.NODE_SERIESLength()
 }
 
+/// Area of the radiators once deployed, m^2.
+func (rcv *THM) DEPLOYABLE_RADIATOR_AREA_M2() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(56))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *THM) DeployableRadiatorAreaM2() float64 {
+	return rcv.DEPLOYABLE_RADIATOR_AREA_M2()
+}
+
+/// Area of the radiators once deployed, m^2.
+func (rcv *THM) MutateDEPLOYABLE_RADIATOR_AREA_M2(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(56, n)
+}
+
+func (rcv *THM) MutateDeployableRadiatorAreaM2(n float64) bool {
+	return rcv.MutateDEPLOYABLE_RADIATOR_AREA_M2(n)
+}
+
+/// Highest temperature at which the radiators reject heat, K.
+func (rcv *THM) PEAK_REJECTION_TEMP_K() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(58))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *THM) PeakRejectionTempK() float64 {
+	return rcv.PEAK_REJECTION_TEMP_K()
+}
+
+/// Highest temperature at which the radiators reject heat, K.
+func (rcv *THM) MutatePEAK_REJECTION_TEMP_K(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(58, n)
+}
+
+func (rcv *THM) MutatePeakRejectionTempK(n float64) bool {
+	return rcv.MutatePEAK_REJECTION_TEMP_K(n)
+}
+
+/// How long the load runs in each duty cycle, s.
+func (rcv *THM) ACTIVE_DUTY_CYCLE_S() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(60))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *THM) ActiveDutyCycleS() float64 {
+	return rcv.ACTIVE_DUTY_CYCLE_S()
+}
+
+/// How long the load runs in each duty cycle, s.
+func (rcv *THM) MutateACTIVE_DUTY_CYCLE_S(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(60, n)
+}
+
+func (rcv *THM) MutateActiveDutyCycleS(n float64) bool {
+	return rcv.MutateACTIVE_DUTY_CYCLE_S(n)
+}
+
+/// How long the network cools in each duty cycle, s.
+func (rcv *THM) COOLDOWN_CYCLE_S() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(62))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *THM) CooldownCycleS() float64 {
+	return rcv.COOLDOWN_CYCLE_S()
+}
+
+/// How long the network cools in each duty cycle, s.
+func (rcv *THM) MutateCOOLDOWN_CYCLE_S(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(62, n)
+}
+
+func (rcv *THM) MutateCooldownCycleS(n float64) bool {
+	return rcv.MutateCOOLDOWN_CYCLE_S(n)
+}
+
 func THMStart(builder *flatbuffers.Builder) {
-	builder.StartObject(26)
+	builder.StartObject(30)
 }
 func THMAddNETWORK_ID(builder *flatbuffers.Builder, NETWORK_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(NETWORK_ID), 0)
@@ -824,6 +913,30 @@ func THMStartNODE_SERIESVector(builder *flatbuffers.Builder, numElems int) flatb
 }
 func THMStartNodeSeriesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return THMStartNODE_SERIESVector(builder, numElems)
+}
+func THMAddDEPLOYABLE_RADIATOR_AREA_M2(builder *flatbuffers.Builder, DEPLOYABLE_RADIATOR_AREA_M2 float64) {
+	builder.PrependFloat64Slot(26, DEPLOYABLE_RADIATOR_AREA_M2, float64(math.NaN()))
+}
+func THMAddDeployableRadiatorAreaM2(builder *flatbuffers.Builder, DEPLOYABLE_RADIATOR_AREA_M2 float64) {
+	THMAddDEPLOYABLE_RADIATOR_AREA_M2(builder, DEPLOYABLE_RADIATOR_AREA_M2)
+}
+func THMAddPEAK_REJECTION_TEMP_K(builder *flatbuffers.Builder, PEAK_REJECTION_TEMP_K float64) {
+	builder.PrependFloat64Slot(27, PEAK_REJECTION_TEMP_K, float64(math.NaN()))
+}
+func THMAddPeakRejectionTempK(builder *flatbuffers.Builder, PEAK_REJECTION_TEMP_K float64) {
+	THMAddPEAK_REJECTION_TEMP_K(builder, PEAK_REJECTION_TEMP_K)
+}
+func THMAddACTIVE_DUTY_CYCLE_S(builder *flatbuffers.Builder, ACTIVE_DUTY_CYCLE_S float64) {
+	builder.PrependFloat64Slot(28, ACTIVE_DUTY_CYCLE_S, float64(math.NaN()))
+}
+func THMAddActiveDutyCycleS(builder *flatbuffers.Builder, ACTIVE_DUTY_CYCLE_S float64) {
+	THMAddACTIVE_DUTY_CYCLE_S(builder, ACTIVE_DUTY_CYCLE_S)
+}
+func THMAddCOOLDOWN_CYCLE_S(builder *flatbuffers.Builder, COOLDOWN_CYCLE_S float64) {
+	builder.PrependFloat64Slot(29, COOLDOWN_CYCLE_S, float64(math.NaN()))
+}
+func THMAddCooldownCycleS(builder *flatbuffers.Builder, COOLDOWN_CYCLE_S float64) {
+	THMAddCOOLDOWN_CYCLE_S(builder, COOLDOWN_CYCLE_S)
 }
 func THMEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

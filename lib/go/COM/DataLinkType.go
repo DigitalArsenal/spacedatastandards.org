@@ -7,57 +7,60 @@ import "strconv"
 type DataLinkType int8
 
 const (
-	DataLinkTypeLINK_16   DataLinkType = 0
-	DataLinkTypeLINK_11   DataLinkType = 1
-	DataLinkTypeLINK_22   DataLinkType = 2
-	DataLinkTypeCDL       DataLinkType = 3
-	DataLinkTypeTCDL      DataLinkType = 4
-	DataLinkTypeSADL      DataLinkType = 5
-	DataLinkTypeIFDL      DataLinkType = 6
-	DataLinkTypeVMF       DataLinkType = 7
-	DataLinkTypeJREAP     DataLinkType = 8
-	DataLinkTypeSATCOM    DataLinkType = 9
-	DataLinkTypeADS_B     DataLinkType = 10
-	DataLinkTypeAIS       DataLinkType = 11
-	DataLinkTypeHAVEQUICK DataLinkType = 12
-	DataLinkTypeSINCGARS  DataLinkType = 13
-	DataLinkTypeCUSTOM    DataLinkType = 14
+	DataLinkTypeLINK_16    DataLinkType = 0
+	DataLinkTypeLINK_11    DataLinkType = 1
+	DataLinkTypeLINK_22    DataLinkType = 2
+	DataLinkTypeCDL        DataLinkType = 3
+	DataLinkTypeTCDL       DataLinkType = 4
+	DataLinkTypeSADL       DataLinkType = 5
+	DataLinkTypeIFDL       DataLinkType = 6
+	DataLinkTypeVMF        DataLinkType = 7
+	DataLinkTypeJREAP      DataLinkType = 8
+	DataLinkTypeSATCOM     DataLinkType = 9
+	DataLinkTypeADS_B      DataLinkType = 10
+	DataLinkTypeAIS        DataLinkType = 11
+	DataLinkTypeHAVEQUICK  DataLinkType = 12
+	DataLinkTypeSINCGARS   DataLinkType = 13
+	DataLinkTypeCUSTOM     DataLinkType = 14
+	DataLinkTypeMANET_MESH DataLinkType = 15
 )
 
 var EnumNamesDataLinkType = map[DataLinkType]string{
-	DataLinkTypeLINK_16:   "LINK_16",
-	DataLinkTypeLINK_11:   "LINK_11",
-	DataLinkTypeLINK_22:   "LINK_22",
-	DataLinkTypeCDL:       "CDL",
-	DataLinkTypeTCDL:      "TCDL",
-	DataLinkTypeSADL:      "SADL",
-	DataLinkTypeIFDL:      "IFDL",
-	DataLinkTypeVMF:       "VMF",
-	DataLinkTypeJREAP:     "JREAP",
-	DataLinkTypeSATCOM:    "SATCOM",
-	DataLinkTypeADS_B:     "ADS_B",
-	DataLinkTypeAIS:       "AIS",
-	DataLinkTypeHAVEQUICK: "HAVEQUICK",
-	DataLinkTypeSINCGARS:  "SINCGARS",
-	DataLinkTypeCUSTOM:    "CUSTOM",
+	DataLinkTypeLINK_16:    "LINK_16",
+	DataLinkTypeLINK_11:    "LINK_11",
+	DataLinkTypeLINK_22:    "LINK_22",
+	DataLinkTypeCDL:        "CDL",
+	DataLinkTypeTCDL:       "TCDL",
+	DataLinkTypeSADL:       "SADL",
+	DataLinkTypeIFDL:       "IFDL",
+	DataLinkTypeVMF:        "VMF",
+	DataLinkTypeJREAP:      "JREAP",
+	DataLinkTypeSATCOM:     "SATCOM",
+	DataLinkTypeADS_B:      "ADS_B",
+	DataLinkTypeAIS:        "AIS",
+	DataLinkTypeHAVEQUICK:  "HAVEQUICK",
+	DataLinkTypeSINCGARS:   "SINCGARS",
+	DataLinkTypeCUSTOM:     "CUSTOM",
+	DataLinkTypeMANET_MESH: "MANET_MESH",
 }
 
 var EnumValuesDataLinkType = map[string]DataLinkType{
-	"LINK_16":   DataLinkTypeLINK_16,
-	"LINK_11":   DataLinkTypeLINK_11,
-	"LINK_22":   DataLinkTypeLINK_22,
-	"CDL":       DataLinkTypeCDL,
-	"TCDL":      DataLinkTypeTCDL,
-	"SADL":      DataLinkTypeSADL,
-	"IFDL":      DataLinkTypeIFDL,
-	"VMF":       DataLinkTypeVMF,
-	"JREAP":     DataLinkTypeJREAP,
-	"SATCOM":    DataLinkTypeSATCOM,
-	"ADS_B":     DataLinkTypeADS_B,
-	"AIS":       DataLinkTypeAIS,
-	"HAVEQUICK": DataLinkTypeHAVEQUICK,
-	"SINCGARS":  DataLinkTypeSINCGARS,
-	"CUSTOM":    DataLinkTypeCUSTOM,
+	"LINK_16":    DataLinkTypeLINK_16,
+	"LINK_11":    DataLinkTypeLINK_11,
+	"LINK_22":    DataLinkTypeLINK_22,
+	"CDL":        DataLinkTypeCDL,
+	"TCDL":       DataLinkTypeTCDL,
+	"SADL":       DataLinkTypeSADL,
+	"IFDL":       DataLinkTypeIFDL,
+	"VMF":        DataLinkTypeVMF,
+	"JREAP":      DataLinkTypeJREAP,
+	"SATCOM":     DataLinkTypeSATCOM,
+	"ADS_B":      DataLinkTypeADS_B,
+	"AIS":        DataLinkTypeAIS,
+	"HAVEQUICK":  DataLinkTypeHAVEQUICK,
+	"SINCGARS":   DataLinkTypeSINCGARS,
+	"CUSTOM":     DataLinkTypeCUSTOM,
+	"MANET_MESH": DataLinkTypeMANET_MESH,
 }
 
 func (v DataLinkType) String() string {

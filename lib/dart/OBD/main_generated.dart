@@ -313,10 +313,34 @@ class OBD {
   ///  Rejected observation identifiers
   List<String>? get REJECTED_OB_IDS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 78);
   List<String>? get rejectedObIds => REJECTED_OB_IDS;
+  ///  Object this one came off: its catalog number, or its name when it has none. Empty when
+  ///  it is no fragment, or not stated
+  String? get PARENT_OBJECT_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 80);
+  String? get parentObjectId => PARENT_OBJECT_ID;
+  ///  Estimated time it came off (ISO 8601 UTC)
+  String? get ESTIMATED_DETACHMENT_EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 82);
+  String? get estimatedDetachmentEpoch => ESTIMATED_DETACHMENT_EPOCH;
+  ///  Velocity relative to the parent at that time, m/s, as [radial, transverse, normal] in the
+  ///  parent's RTN frame. Empty when not stated
+  List<double>? get SEPARATION_DV_MS => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 84);
+  List<double>? get separationDvMs => SEPARATION_DV_MS;
+  ///  Fitted solar radiation pressure parameter: reflectivity coefficient times area over mass,
+  ///  Cr*A/m, m^2/kg. NaN when not fitted
+  double get FITTED_CR_AM_M2_KG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 86, double.nan);
+  double get fittedCrAmM2Kg => FITTED_CR_AM_M2_KG;
+  ///  One-sigma uncertainty of FITTED_CR_AM_M2_KG, m^2/kg. NaN when not stated
+  double get FITTED_CR_AM_SIGMA => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 88, double.nan);
+  double get fittedCrAmSigma => FITTED_CR_AM_SIGMA;
+  ///  Unweighted RMS of the residuals of the fit without solar radiation pressure, and of the fit
+  ///  with it, both in the unit of the observations (pixels for image positions). NaN when not stated
+  double get BASELINE_NO_SRP_RMS => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 90, double.nan);
+  double get baselineNoSrpRms => BASELINE_NO_SRP_RMS;
+  double get FITTED_SRP_RMS => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 92, double.nan);
+  double get fittedSrpRms => FITTED_SRP_RMS;
 
   @override
   String toString() {
-    return 'OBD{ID: ${ID}, satNo: ${satNo}, origObjectId: ${origObjectId}, onOrbit: ${onOrbit}, startTime: ${startTime}, endTime: ${endTime}, METHOD: ${METHOD}, methodSource: ${methodSource}, initialOd: ${initialOd}, aprioriIdElset: ${aprioriIdElset}, aprioriElset: ${aprioriElset}, aprioriIdStateVector: ${aprioriIdStateVector}, aprioriStateVector: ${aprioriStateVector}, lastObStart: ${lastObStart}, lastObEnd: ${lastObEnd}, timeSpan: ${timeSpan}, fitSpan: ${fitSpan}, effectiveFrom: ${effectiveFrom}, effectiveUntil: ${effectiveUntil}, WRMS: ${WRMS}, previousWrms: ${previousWrms}, firstPassWrms: ${firstPassWrms}, bestPassWrms: ${bestPassWrms}, errorGrowthRate: ${errorGrowthRate}, EDR: ${EDR}, ballisticCoeffEst: ${ballisticCoeffEst}, ballisticCoeffModel: ${ballisticCoeffModel}, agomEst: ${agomEst}, agomModel: ${agomModel}, rmsConvergenceCriteria: ${rmsConvergenceCriteria}, numIterations: ${numIterations}, numAcceptedObs: ${numAcceptedObs}, numRejectedObs: ${numRejectedObs}, SENSORS: ${SENSORS}, acceptedObTyps: ${acceptedObTyps}, acceptedObIds: ${acceptedObIds}, rejectedObTyps: ${rejectedObTyps}, rejectedObIds: ${rejectedObIds}}';
+    return 'OBD{ID: ${ID}, satNo: ${satNo}, origObjectId: ${origObjectId}, onOrbit: ${onOrbit}, startTime: ${startTime}, endTime: ${endTime}, METHOD: ${METHOD}, methodSource: ${methodSource}, initialOd: ${initialOd}, aprioriIdElset: ${aprioriIdElset}, aprioriElset: ${aprioriElset}, aprioriIdStateVector: ${aprioriIdStateVector}, aprioriStateVector: ${aprioriStateVector}, lastObStart: ${lastObStart}, lastObEnd: ${lastObEnd}, timeSpan: ${timeSpan}, fitSpan: ${fitSpan}, effectiveFrom: ${effectiveFrom}, effectiveUntil: ${effectiveUntil}, WRMS: ${WRMS}, previousWrms: ${previousWrms}, firstPassWrms: ${firstPassWrms}, bestPassWrms: ${bestPassWrms}, errorGrowthRate: ${errorGrowthRate}, EDR: ${EDR}, ballisticCoeffEst: ${ballisticCoeffEst}, ballisticCoeffModel: ${ballisticCoeffModel}, agomEst: ${agomEst}, agomModel: ${agomModel}, rmsConvergenceCriteria: ${rmsConvergenceCriteria}, numIterations: ${numIterations}, numAcceptedObs: ${numAcceptedObs}, numRejectedObs: ${numRejectedObs}, SENSORS: ${SENSORS}, acceptedObTyps: ${acceptedObTyps}, acceptedObIds: ${acceptedObIds}, rejectedObTyps: ${rejectedObTyps}, rejectedObIds: ${rejectedObIds}, parentObjectId: ${parentObjectId}, estimatedDetachmentEpoch: ${estimatedDetachmentEpoch}, separationDvMs: ${separationDvMs}, fittedCrAmM2Kg: ${fittedCrAmM2Kg}, fittedCrAmSigma: ${fittedCrAmSigma}, baselineNoSrpRms: ${baselineNoSrpRms}, fittedSrpRms: ${fittedSrpRms}}';
   }
 }
 
@@ -334,7 +358,7 @@ class OBDBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(38);
+    fbBuilder.startTable(45);
   }
 
   int addIdOffset(int? offset) {
@@ -489,6 +513,34 @@ class OBDBuilder {
     fbBuilder.addOffset(37, offset);
     return fbBuilder.offset;
   }
+  int addParentObjectIdOffset(int? offset) {
+    fbBuilder.addOffset(38, offset);
+    return fbBuilder.offset;
+  }
+  int addEstimatedDetachmentEpochOffset(int? offset) {
+    fbBuilder.addOffset(39, offset);
+    return fbBuilder.offset;
+  }
+  int addSeparationDvMsOffset(int? offset) {
+    fbBuilder.addOffset(40, offset);
+    return fbBuilder.offset;
+  }
+  int addFittedCrAmM2Kg(double? FITTED_CR_AM_M2_KG) {
+    fbBuilder.addFloat64(41, FITTED_CR_AM_M2_KG);
+    return fbBuilder.offset;
+  }
+  int addFittedCrAmSigma(double? FITTED_CR_AM_SIGMA) {
+    fbBuilder.addFloat64(42, FITTED_CR_AM_SIGMA);
+    return fbBuilder.offset;
+  }
+  int addBaselineNoSrpRms(double? BASELINE_NO_SRP_RMS) {
+    fbBuilder.addFloat64(43, BASELINE_NO_SRP_RMS);
+    return fbBuilder.offset;
+  }
+  int addFittedSrpRms(double? FITTED_SRP_RMS) {
+    fbBuilder.addFloat64(44, FITTED_SRP_RMS);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -534,6 +586,13 @@ class OBDObjectBuilder extends fb.ObjectBuilder {
   final List<String>? _ACCEPTED_OB_IDS;
   final List<String>? _REJECTED_OB_TYPS;
   final List<String>? _REJECTED_OB_IDS;
+  final String? _PARENT_OBJECT_ID;
+  final String? _ESTIMATED_DETACHMENT_EPOCH;
+  final List<double>? _SEPARATION_DV_MS;
+  final double? _FITTED_CR_AM_M2_KG;
+  final double? _FITTED_CR_AM_SIGMA;
+  final double? _BASELINE_NO_SRP_RMS;
+  final double? _FITTED_SRP_RMS;
 
   OBDObjectBuilder({
     String? ID,
@@ -607,6 +666,20 @@ class OBDObjectBuilder extends fb.ObjectBuilder {
     List<String>? rejectedObTyps,
     List<String>? REJECTED_OB_IDS,
     List<String>? rejectedObIds,
+    String? PARENT_OBJECT_ID,
+    String? parentObjectId,
+    String? ESTIMATED_DETACHMENT_EPOCH,
+    String? estimatedDetachmentEpoch,
+    List<double>? SEPARATION_DV_MS,
+    List<double>? separationDvMs,
+    double? FITTED_CR_AM_M2_KG,
+    double? fittedCrAmM2Kg,
+    double? FITTED_CR_AM_SIGMA,
+    double? fittedCrAmSigma,
+    double? BASELINE_NO_SRP_RMS,
+    double? baselineNoSrpRms,
+    double? FITTED_SRP_RMS,
+    double? fittedSrpRms,
   })
       : _ID = ID,
         _SAT_NO = satNo ?? SAT_NO,
@@ -645,7 +718,14 @@ class OBDObjectBuilder extends fb.ObjectBuilder {
         _ACCEPTED_OB_TYPS = acceptedObTyps ?? ACCEPTED_OB_TYPS,
         _ACCEPTED_OB_IDS = acceptedObIds ?? ACCEPTED_OB_IDS,
         _REJECTED_OB_TYPS = rejectedObTyps ?? REJECTED_OB_TYPS,
-        _REJECTED_OB_IDS = rejectedObIds ?? REJECTED_OB_IDS;
+        _REJECTED_OB_IDS = rejectedObIds ?? REJECTED_OB_IDS,
+        _PARENT_OBJECT_ID = parentObjectId ?? PARENT_OBJECT_ID,
+        _ESTIMATED_DETACHMENT_EPOCH = estimatedDetachmentEpoch ?? ESTIMATED_DETACHMENT_EPOCH,
+        _SEPARATION_DV_MS = separationDvMs ?? SEPARATION_DV_MS,
+        _FITTED_CR_AM_M2_KG = fittedCrAmM2Kg ?? FITTED_CR_AM_M2_KG,
+        _FITTED_CR_AM_SIGMA = fittedCrAmSigma ?? FITTED_CR_AM_SIGMA,
+        _BASELINE_NO_SRP_RMS = baselineNoSrpRms ?? BASELINE_NO_SRP_RMS,
+        _FITTED_SRP_RMS = fittedSrpRms ?? FITTED_SRP_RMS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -692,7 +772,13 @@ class OBDObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_REJECTED_OB_TYPS!.map(fbBuilder.writeString).toList());
     final int? REJECTED_OB_IDSOffset = _REJECTED_OB_IDS == null ? null
         : fbBuilder.writeList(_REJECTED_OB_IDS!.map(fbBuilder.writeString).toList());
-    fbBuilder.startTable(38);
+    final int? PARENT_OBJECT_IDOffset = _PARENT_OBJECT_ID == null ? null
+        : fbBuilder.writeString(_PARENT_OBJECT_ID!);
+    final int? ESTIMATED_DETACHMENT_EPOCHOffset = _ESTIMATED_DETACHMENT_EPOCH == null ? null
+        : fbBuilder.writeString(_ESTIMATED_DETACHMENT_EPOCH!);
+    final int? SEPARATION_DV_MSOffset = _SEPARATION_DV_MS == null ? null
+        : fbBuilder.writeListFloat64(_SEPARATION_DV_MS!);
+    fbBuilder.startTable(45);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addUint32(1, _SAT_NO);
     fbBuilder.addOffset(2, ORIG_OBJECT_IDOffset);
@@ -731,6 +817,13 @@ class OBDObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(35, ACCEPTED_OB_IDSOffset);
     fbBuilder.addOffset(36, REJECTED_OB_TYPSOffset);
     fbBuilder.addOffset(37, REJECTED_OB_IDSOffset);
+    fbBuilder.addOffset(38, PARENT_OBJECT_IDOffset);
+    fbBuilder.addOffset(39, ESTIMATED_DETACHMENT_EPOCHOffset);
+    fbBuilder.addOffset(40, SEPARATION_DV_MSOffset);
+    fbBuilder.addFloat64(41, _FITTED_CR_AM_M2_KG);
+    fbBuilder.addFloat64(42, _FITTED_CR_AM_SIGMA);
+    fbBuilder.addFloat64(43, _BASELINE_NO_SRP_RMS);
+    fbBuilder.addFloat64(44, _FITTED_SRP_RMS);
     return fbBuilder.endTable();
   }
 

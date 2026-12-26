@@ -115,6 +115,12 @@ public final class SNR extends com.google.flatbuffers.Table {
   public String NOTES() { int o = __offset(34); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer NOTESAsByteBuffer() { return __vector_as_bytebuffer(34, 1); }
   public ByteBuffer NOTESInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 34, 1); }
+  /**
+   * Lamp or laser that is part of the sensor and lights what it looks at. $SEN carries
+   * the same for one sensor in operation.
+   */
+  public snrActiveOpticalIlluminator ACTIVE_ILLUMINATOR() { return ACTIVE_ILLUMINATOR(new snrActiveOpticalIlluminator()); }
+  public snrActiveOpticalIlluminator ACTIVE_ILLUMINATOR(snrActiveOpticalIlluminator obj) { int o = __offset(36); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createSNR(FlatBufferBuilder builder,
       int SENSOR_IDOffset,
@@ -132,8 +138,10 @@ public final class SNR extends com.google.flatbuffers.Table {
       int RFOffset,
       int OPTICALOffset,
       int PROVENANCEOffset,
-      int NOTESOffset) {
-    builder.startTable(16);
+      int NOTESOffset,
+      int ACTIVE_ILLUMINATOROffset) {
+    builder.startTable(17);
+    SNR.addActiveIlluminator(builder, ACTIVE_ILLUMINATOROffset);
     SNR.addNotes(builder, NOTESOffset);
     SNR.addProvenance(builder, PROVENANCEOffset);
     SNR.addOptical(builder, OPTICALOffset);
@@ -153,7 +161,7 @@ public final class SNR extends com.google.flatbuffers.Table {
     return SNR.endSNR(builder);
   }
 
-  public static void startSNR(FlatBufferBuilder builder) { builder.startTable(16); }
+  public static void startSNR(FlatBufferBuilder builder) { builder.startTable(17); }
   public static void addSensorId(FlatBufferBuilder builder, int SENSOR_IDOffset) { builder.addOffset(0, SENSOR_IDOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(1, NAMEOffset, 0); }
   public static void addNoradCatId(FlatBufferBuilder builder, long NORAD_CAT_ID) { builder.addInt(2, (int) NORAD_CAT_ID, (int) 0L); }
@@ -172,6 +180,7 @@ public final class SNR extends com.google.flatbuffers.Table {
   public static void addOptical(FlatBufferBuilder builder, int OPTICALOffset) { builder.addOffset(13, OPTICALOffset, 0); }
   public static void addProvenance(FlatBufferBuilder builder, int PROVENANCEOffset) { builder.addOffset(14, PROVENANCEOffset, 0); }
   public static void addNotes(FlatBufferBuilder builder, int NOTESOffset) { builder.addOffset(15, NOTESOffset, 0); }
+  public static void addActiveIlluminator(FlatBufferBuilder builder, int ACTIVE_ILLUMINATOROffset) { builder.addOffset(16, ACTIVE_ILLUMINATOROffset, 0); }
   public static int endSNR(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // SENSOR_ID

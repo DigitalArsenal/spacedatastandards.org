@@ -10,5 +10,10 @@ export enum gnssConstellation {
   QZSS = 4,
   IRNSS = 5,
   SBAS = 6,
-  MIXED = 7
+  MIXED = 7,
+
+  /**
+   * Navigation satellites in low Earth orbit; LEO_PNT_PROVIDER names whose. Appended 1.389.0.
+   */
+  LEO_PNT = 8
 }

@@ -319,6 +319,45 @@ public final class SSY extends com.google.flatbuffers.Table {
   public String RETRIEVED_AT() { int o = __offset(184); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer RETRIEVED_ATAsByteBuffer() { return __vector_as_bytebuffer(184, 1); }
   public ByteBuffer RETRIEVED_ATInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 184, 1); }
+  /**
+   * Measured redshift, dimensionless, relative to the Sun and to the cosmic microwave
+   * background. A blueshift is negative.
+   */
+  public double REDSHIFT_HELIO() { int o = __offset(186); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  public double REDSHIFT_CMB() { int o = __offset(188); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * One-sigma uncertainty of the measured redshift.
+   */
+  public double REDSHIFT_SIGMA() { int o = __offset(190); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  public byte REDSHIFT_TYPE() { int o = __offset(192); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Line-of-sight comoving distance, Mpc, derived with COSMOLOGY.
+   */
+  public double COMOVING_DISTANCE_MPC() { int o = __offset(194); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Luminosity distance, Mpc, derived with COSMOLOGY.
+   */
+  public double LUMINOSITY_DISTANCE_MPC() { int o = __offset(196); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Time the observed light traveled, Gyr, derived with COSMOLOGY.
+   */
+  public double LIGHT_TRAVEL_TIME_GYR() { int o = __offset(198); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * When the observed light left the system, in words, e.g. "2.02 Gyr before present".
+   * Not ISO 8601: no calendar reaches it.
+   */
+  public String LOOKBACK_EPOCH() { int o = __offset(200); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer LOOKBACK_EPOCHAsByteBuffer() { return __vector_as_bytebuffer(200, 1); }
+  public ByteBuffer LOOKBACK_EPOCHInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 200, 1); }
+  /**
+   * Line-of-sight velocity relative to the expansion, km/s, positive receding.
+   */
+  public double PECULIAR_VELOCITY_KM_S() { int o = __offset(202); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Model the derived distances and times were computed with.
+   */
+  public ssyCosmology COSMOLOGY() { return COSMOLOGY(new ssyCosmology()); }
+  public ssyCosmology COSMOLOGY(ssyCosmology obj) { int o = __offset(204); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createSSY(FlatBufferBuilder builder,
       int IDOffset,
@@ -411,9 +450,28 @@ public final class SSY extends com.google.flatbuffers.Table {
       int SOURCE_SHA256Offset,
       int CITATIONOffset,
       int LICENSEOffset,
-      int RETRIEVED_ATOffset) {
-    builder.startTable(91);
+      int RETRIEVED_ATOffset,
+      double REDSHIFT_HELIO,
+      double REDSHIFT_CMB,
+      double REDSHIFT_SIGMA,
+      byte REDSHIFT_TYPE,
+      double COMOVING_DISTANCE_MPC,
+      double LUMINOSITY_DISTANCE_MPC,
+      double LIGHT_TRAVEL_TIME_GYR,
+      int LOOKBACK_EPOCHOffset,
+      double PECULIAR_VELOCITY_KM_S,
+      int COSMOLOGYOffset) {
+    builder.startTable(101);
+    SSY.addPeculiarVelocityKmS(builder, PECULIAR_VELOCITY_KM_S);
+    SSY.addLightTravelTimeGyr(builder, LIGHT_TRAVEL_TIME_GYR);
+    SSY.addLuminosityDistanceMpc(builder, LUMINOSITY_DISTANCE_MPC);
+    SSY.addComovingDistanceMpc(builder, COMOVING_DISTANCE_MPC);
+    SSY.addRedshiftSigma(builder, REDSHIFT_SIGMA);
+    SSY.addRedshiftCmb(builder, REDSHIFT_CMB);
+    SSY.addRedshiftHelio(builder, REDSHIFT_HELIO);
     SSY.addLimitConfidence(builder, LIMIT_CONFIDENCE);
+    SSY.addCosmology(builder, COSMOLOGYOffset);
+    SSY.addLookbackEpoch(builder, LOOKBACK_EPOCHOffset);
     SSY.addRetrievedAt(builder, RETRIEVED_ATOffset);
     SSY.addLicense(builder, LICENSEOffset);
     SSY.addCitation(builder, CITATIONOffset);
@@ -497,6 +555,7 @@ public final class SSY extends com.google.flatbuffers.Table {
     SSY.addAbbreviation(builder, ABBREVIATIONOffset);
     SSY.addName(builder, NAMEOffset);
     SSY.addId(builder, IDOffset);
+    SSY.addRedshiftType(builder, REDSHIFT_TYPE);
     SSY.addMetallicityBasis(builder, METALLICITY_BASIS);
     SSY.addDistanceMethod(builder, DISTANCE_METHOD);
     SSY.addFalsePositive(builder, FALSE_POSITIVE);
@@ -507,7 +566,7 @@ public final class SSY extends com.google.flatbuffers.Table {
     return SSY.endSSY(builder);
   }
 
-  public static void startSSY(FlatBufferBuilder builder) { builder.startTable(91); }
+  public static void startSSY(FlatBufferBuilder builder) { builder.startTable(101); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(1, NAMEOffset, 0); }
   public static void addAbbreviation(FlatBufferBuilder builder, int ABBREVIATIONOffset) { builder.addOffset(2, ABBREVIATIONOffset, 0); }
@@ -619,6 +678,16 @@ public final class SSY extends com.google.flatbuffers.Table {
   public static void addCitation(FlatBufferBuilder builder, int CITATIONOffset) { builder.addOffset(88, CITATIONOffset, 0); }
   public static void addLicense(FlatBufferBuilder builder, int LICENSEOffset) { builder.addOffset(89, LICENSEOffset, 0); }
   public static void addRetrievedAt(FlatBufferBuilder builder, int RETRIEVED_ATOffset) { builder.addOffset(90, RETRIEVED_ATOffset, 0); }
+  public static void addRedshiftHelio(FlatBufferBuilder builder, double REDSHIFT_HELIO) { builder.addDouble(91, REDSHIFT_HELIO, Double.NaN); }
+  public static void addRedshiftCmb(FlatBufferBuilder builder, double REDSHIFT_CMB) { builder.addDouble(92, REDSHIFT_CMB, Double.NaN); }
+  public static void addRedshiftSigma(FlatBufferBuilder builder, double REDSHIFT_SIGMA) { builder.addDouble(93, REDSHIFT_SIGMA, Double.NaN); }
+  public static void addRedshiftType(FlatBufferBuilder builder, byte REDSHIFT_TYPE) { builder.addByte(94, REDSHIFT_TYPE, 0); }
+  public static void addComovingDistanceMpc(FlatBufferBuilder builder, double COMOVING_DISTANCE_MPC) { builder.addDouble(95, COMOVING_DISTANCE_MPC, Double.NaN); }
+  public static void addLuminosityDistanceMpc(FlatBufferBuilder builder, double LUMINOSITY_DISTANCE_MPC) { builder.addDouble(96, LUMINOSITY_DISTANCE_MPC, Double.NaN); }
+  public static void addLightTravelTimeGyr(FlatBufferBuilder builder, double LIGHT_TRAVEL_TIME_GYR) { builder.addDouble(97, LIGHT_TRAVEL_TIME_GYR, Double.NaN); }
+  public static void addLookbackEpoch(FlatBufferBuilder builder, int LOOKBACK_EPOCHOffset) { builder.addOffset(98, LOOKBACK_EPOCHOffset, 0); }
+  public static void addPeculiarVelocityKmS(FlatBufferBuilder builder, double PECULIAR_VELOCITY_KM_S) { builder.addDouble(99, PECULIAR_VELOCITY_KM_S, Double.NaN); }
+  public static void addCosmology(FlatBufferBuilder builder, int COSMOLOGYOffset) { builder.addOffset(100, COSMOLOGYOffset, 0); }
   public static int endSSY(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // ID

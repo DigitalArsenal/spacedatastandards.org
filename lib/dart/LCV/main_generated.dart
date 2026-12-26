@@ -219,10 +219,18 @@ class LCVSeries {
   List<double>? get emissionTimeJd => EMISSION_TIME_JD;
   ///  True when the row passes the source's own rule for recommended rows.
   List<bool>? get RECOMMENDED => const fb.ListReader<bool>(fb.BoolReader()).vTableGetNullable(_bc, _bcOffset, 58);
+  ///  Brightness divided by the curve's own normal level, near 1.0 outside events (QLP
+  ///  KSPSAP, or SPOC PDCSAP divided by its median). It implies no zero point: a
+  ///  calibrated brightness is MAG or FLUX_DENSITY_JY.
+  List<double>? get RELATIVE_FLUX => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 60);
+  List<double>? get relativeFlux => RELATIVE_FLUX;
+  ///  One-sigma uncertainty of RELATIVE_FLUX.
+  List<double>? get RELATIVE_FLUX_UNC => const fb.ListReader<double>(fb.Float64Reader()).vTableGetNullable(_bc, _bcOffset, 62);
+  List<double>? get relativeFluxUnc => RELATIVE_FLUX_UNC;
 
   @override
   String toString() {
-    return 'LCVSeries{bandId: ${bandId}, fluxKind: ${fluxKind}, PRODUCT: ${PRODUCT}, FIELD: ${FIELD}, APERTURE: ${APERTURE}, timeJd: ${timeJd}, timeUtcJd: ${timeUtcJd}, MAG: ${MAG}, magUnc: ${magUnc}, limitMag: ${limitMag}, fluxDensityJy: ${fluxDensityJy}, fluxDensityUncJy: ${fluxDensityUncJy}, countRatePerS: ${countRatePerS}, countRateUncPerS: ${countRateUncPerS}, DETECTED: ${DETECTED}, QUALITY: ${QUALITY}, qualityKnownMask: ${qualityKnownMask}, movingQuality: ${movingQuality}, cameraIndex: ${cameraIndex}, CAMERAS: ${CAMERAS}, imageNumber: ${imageNumber}, RA: ${RA}, DEC: ${DEC}, heliocentricDistanceAu: ${heliocentricDistanceAu}, observerDistanceAu: ${observerDistanceAu}, solarPhaseAngle: ${solarPhaseAngle}, emissionTimeJd: ${emissionTimeJd}, RECOMMENDED: ${RECOMMENDED}}';
+    return 'LCVSeries{bandId: ${bandId}, fluxKind: ${fluxKind}, PRODUCT: ${PRODUCT}, FIELD: ${FIELD}, APERTURE: ${APERTURE}, timeJd: ${timeJd}, timeUtcJd: ${timeUtcJd}, MAG: ${MAG}, magUnc: ${magUnc}, limitMag: ${limitMag}, fluxDensityJy: ${fluxDensityJy}, fluxDensityUncJy: ${fluxDensityUncJy}, countRatePerS: ${countRatePerS}, countRateUncPerS: ${countRateUncPerS}, DETECTED: ${DETECTED}, QUALITY: ${QUALITY}, qualityKnownMask: ${qualityKnownMask}, movingQuality: ${movingQuality}, cameraIndex: ${cameraIndex}, CAMERAS: ${CAMERAS}, imageNumber: ${imageNumber}, RA: ${RA}, DEC: ${DEC}, heliocentricDistanceAu: ${heliocentricDistanceAu}, observerDistanceAu: ${observerDistanceAu}, solarPhaseAngle: ${solarPhaseAngle}, emissionTimeJd: ${emissionTimeJd}, RECOMMENDED: ${RECOMMENDED}, relativeFlux: ${relativeFlux}, relativeFluxUnc: ${relativeFluxUnc}}';
   }
 }
 
@@ -240,7 +248,7 @@ class LCVSeriesBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(28);
+    fbBuilder.startTable(30);
   }
 
   int addBandIdOffset(int? offset) {
@@ -355,6 +363,14 @@ class LCVSeriesBuilder {
     fbBuilder.addOffset(27, offset);
     return fbBuilder.offset;
   }
+  int addRelativeFluxOffset(int? offset) {
+    fbBuilder.addOffset(28, offset);
+    return fbBuilder.offset;
+  }
+  int addRelativeFluxUncOffset(int? offset) {
+    fbBuilder.addOffset(29, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -390,6 +406,8 @@ class LCVSeriesObjectBuilder extends fb.ObjectBuilder {
   final List<double>? _SOLAR_PHASE_ANGLE;
   final List<double>? _EMISSION_TIME_JD;
   final List<bool>? _RECOMMENDED;
+  final List<double>? _RELATIVE_FLUX;
+  final List<double>? _RELATIVE_FLUX_UNC;
 
   LCVSeriesObjectBuilder({
     String? BAND_ID,
@@ -438,6 +456,10 @@ class LCVSeriesObjectBuilder extends fb.ObjectBuilder {
     List<double>? EMISSION_TIME_JD,
     List<double>? emissionTimeJd,
     List<bool>? RECOMMENDED,
+    List<double>? RELATIVE_FLUX,
+    List<double>? relativeFlux,
+    List<double>? RELATIVE_FLUX_UNC,
+    List<double>? relativeFluxUnc,
   })
       : _BAND_ID = bandId ?? BAND_ID,
         _FLUX_KIND = fluxKind ?? FLUX_KIND,
@@ -466,7 +488,9 @@ class LCVSeriesObjectBuilder extends fb.ObjectBuilder {
         _OBSERVER_DISTANCE_AU = observerDistanceAu ?? OBSERVER_DISTANCE_AU,
         _SOLAR_PHASE_ANGLE = solarPhaseAngle ?? SOLAR_PHASE_ANGLE,
         _EMISSION_TIME_JD = emissionTimeJd ?? EMISSION_TIME_JD,
-        _RECOMMENDED = RECOMMENDED;
+        _RECOMMENDED = RECOMMENDED,
+        _RELATIVE_FLUX = relativeFlux ?? RELATIVE_FLUX,
+        _RELATIVE_FLUX_UNC = relativeFluxUnc ?? RELATIVE_FLUX_UNC;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -525,7 +549,11 @@ class LCVSeriesObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeListFloat64(_EMISSION_TIME_JD!);
     final int? RECOMMENDEDOffset = _RECOMMENDED == null ? null
         : fbBuilder.writeListBool(_RECOMMENDED!);
-    fbBuilder.startTable(28);
+    final int? RELATIVE_FLUXOffset = _RELATIVE_FLUX == null ? null
+        : fbBuilder.writeListFloat64(_RELATIVE_FLUX!);
+    final int? RELATIVE_FLUX_UNCOffset = _RELATIVE_FLUX_UNC == null ? null
+        : fbBuilder.writeListFloat64(_RELATIVE_FLUX_UNC!);
+    fbBuilder.startTable(30);
     fbBuilder.addOffset(0, BAND_IDOffset);
     fbBuilder.addUint8(1, _FLUX_KIND?.value);
     fbBuilder.addOffset(2, PRODUCTOffset);
@@ -554,6 +582,8 @@ class LCVSeriesObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(25, SOLAR_PHASE_ANGLEOffset);
     fbBuilder.addOffset(26, EMISSION_TIME_JDOffset);
     fbBuilder.addOffset(27, RECOMMENDEDOffset);
+    fbBuilder.addOffset(28, RELATIVE_FLUXOffset);
+    fbBuilder.addOffset(29, RELATIVE_FLUX_UNCOffset);
     return fbBuilder.endTable();
   }
 

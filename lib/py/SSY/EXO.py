@@ -323,8 +323,121 @@ class EXO(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Share of the starlight blocked at mid-transit, parts per million.
+    # EXO
+    def TRANSIT_DEPTH_PPM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(68))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # First to fourth contact, hours.
+    # EXO
+    def TRANSIT_DURATION_HR(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(70))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # First to second contact, hours.
+    # EXO
+    def INGRESS_DURATION_HR(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(72))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Distance of the planet from the star's center at mid-transit, seen on the sky,
+    # stellar radii.
+    # EXO
+    def IMPACT_PARAMETER(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(74))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Signal-to-noise ratio of all transits together.
+    # EXO
+    def TRANSIT_SNR(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(76))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Middle of one transit, full Barycentric Julian Date in TDB (days), no offset removed.
+    # EXO
+    def EPOCH_BJD_TDB(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(78))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # The host star as the fit took it: radius and mass in solar units, effective
+    # temperature in kelvin, mean density in kg/m^3.
+    # EXO
+    def STELLAR_RADIUS_RSUN(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(80))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # EXO
+    def STELLAR_MASS_MSUN(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(82))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # EXO
+    def STELLAR_TEFF_K(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(84))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # EXO
+    def STELLAR_DENSITY_KG_M3(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(86))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Flux of neighboring stars in the aperture divided by the host's, as $STR.CONTAMINATION_RATIO.
+    # EXO
+    def CONTAMINATION_RATIO(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(88))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Score of the publisher's vetting, from 0 (planet-like) to 1 (false positive).
+    # EXO
+    def FALSE_POSITIVE_SCORE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(90))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Difference of the depths of odd and even transits, in standard deviations. A large
+    # one points to an eclipsing binary of twice the period.
+    # EXO
+    def ODD_EVEN_SIGMA(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(92))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Signal-to-noise ratio of an eclipse half an orbit from the transit, or wherever the
+    # fit found the strongest one.
+    # EXO
+    def SECONDARY_ECLIPSE_SNR(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(94))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def EXOStart(builder):
-    builder.StartObject(32)
+    builder.StartObject(46)
 
 def Start(builder):
     EXOStart(builder)
@@ -521,6 +634,90 @@ def EXOAddSOURCE_QUERY(builder, SOURCE_QUERY):
 def AddSOURCE_QUERY(builder, SOURCE_QUERY):
     EXOAddSOURCE_QUERY(builder, SOURCE_QUERY)
 
+def EXOAddTRANSIT_DEPTH_PPM(builder, TRANSIT_DEPTH_PPM):
+    builder.PrependFloat64Slot(32, TRANSIT_DEPTH_PPM, float('nan'))
+
+def AddTRANSIT_DEPTH_PPM(builder, TRANSIT_DEPTH_PPM):
+    EXOAddTRANSIT_DEPTH_PPM(builder, TRANSIT_DEPTH_PPM)
+
+def EXOAddTRANSIT_DURATION_HR(builder, TRANSIT_DURATION_HR):
+    builder.PrependFloat64Slot(33, TRANSIT_DURATION_HR, float('nan'))
+
+def AddTRANSIT_DURATION_HR(builder, TRANSIT_DURATION_HR):
+    EXOAddTRANSIT_DURATION_HR(builder, TRANSIT_DURATION_HR)
+
+def EXOAddINGRESS_DURATION_HR(builder, INGRESS_DURATION_HR):
+    builder.PrependFloat64Slot(34, INGRESS_DURATION_HR, float('nan'))
+
+def AddINGRESS_DURATION_HR(builder, INGRESS_DURATION_HR):
+    EXOAddINGRESS_DURATION_HR(builder, INGRESS_DURATION_HR)
+
+def EXOAddIMPACT_PARAMETER(builder, IMPACT_PARAMETER):
+    builder.PrependFloat64Slot(35, IMPACT_PARAMETER, float('nan'))
+
+def AddIMPACT_PARAMETER(builder, IMPACT_PARAMETER):
+    EXOAddIMPACT_PARAMETER(builder, IMPACT_PARAMETER)
+
+def EXOAddTRANSIT_SNR(builder, TRANSIT_SNR):
+    builder.PrependFloat64Slot(36, TRANSIT_SNR, float('nan'))
+
+def AddTRANSIT_SNR(builder, TRANSIT_SNR):
+    EXOAddTRANSIT_SNR(builder, TRANSIT_SNR)
+
+def EXOAddEPOCH_BJD_TDB(builder, EPOCH_BJD_TDB):
+    builder.PrependFloat64Slot(37, EPOCH_BJD_TDB, float('nan'))
+
+def AddEPOCH_BJD_TDB(builder, EPOCH_BJD_TDB):
+    EXOAddEPOCH_BJD_TDB(builder, EPOCH_BJD_TDB)
+
+def EXOAddSTELLAR_RADIUS_RSUN(builder, STELLAR_RADIUS_RSUN):
+    builder.PrependFloat64Slot(38, STELLAR_RADIUS_RSUN, float('nan'))
+
+def AddSTELLAR_RADIUS_RSUN(builder, STELLAR_RADIUS_RSUN):
+    EXOAddSTELLAR_RADIUS_RSUN(builder, STELLAR_RADIUS_RSUN)
+
+def EXOAddSTELLAR_MASS_MSUN(builder, STELLAR_MASS_MSUN):
+    builder.PrependFloat64Slot(39, STELLAR_MASS_MSUN, float('nan'))
+
+def AddSTELLAR_MASS_MSUN(builder, STELLAR_MASS_MSUN):
+    EXOAddSTELLAR_MASS_MSUN(builder, STELLAR_MASS_MSUN)
+
+def EXOAddSTELLAR_TEFF_K(builder, STELLAR_TEFF_K):
+    builder.PrependFloat64Slot(40, STELLAR_TEFF_K, float('nan'))
+
+def AddSTELLAR_TEFF_K(builder, STELLAR_TEFF_K):
+    EXOAddSTELLAR_TEFF_K(builder, STELLAR_TEFF_K)
+
+def EXOAddSTELLAR_DENSITY_KG_M3(builder, STELLAR_DENSITY_KG_M3):
+    builder.PrependFloat64Slot(41, STELLAR_DENSITY_KG_M3, float('nan'))
+
+def AddSTELLAR_DENSITY_KG_M3(builder, STELLAR_DENSITY_KG_M3):
+    EXOAddSTELLAR_DENSITY_KG_M3(builder, STELLAR_DENSITY_KG_M3)
+
+def EXOAddCONTAMINATION_RATIO(builder, CONTAMINATION_RATIO):
+    builder.PrependFloat64Slot(42, CONTAMINATION_RATIO, float('nan'))
+
+def AddCONTAMINATION_RATIO(builder, CONTAMINATION_RATIO):
+    EXOAddCONTAMINATION_RATIO(builder, CONTAMINATION_RATIO)
+
+def EXOAddFALSE_POSITIVE_SCORE(builder, FALSE_POSITIVE_SCORE):
+    builder.PrependFloat64Slot(43, FALSE_POSITIVE_SCORE, float('nan'))
+
+def AddFALSE_POSITIVE_SCORE(builder, FALSE_POSITIVE_SCORE):
+    EXOAddFALSE_POSITIVE_SCORE(builder, FALSE_POSITIVE_SCORE)
+
+def EXOAddODD_EVEN_SIGMA(builder, ODD_EVEN_SIGMA):
+    builder.PrependFloat64Slot(44, ODD_EVEN_SIGMA, float('nan'))
+
+def AddODD_EVEN_SIGMA(builder, ODD_EVEN_SIGMA):
+    EXOAddODD_EVEN_SIGMA(builder, ODD_EVEN_SIGMA)
+
+def EXOAddSECONDARY_ECLIPSE_SNR(builder, SECONDARY_ECLIPSE_SNR):
+    builder.PrependFloat64Slot(45, SECONDARY_ECLIPSE_SNR, float('nan'))
+
+def AddSECONDARY_ECLIPSE_SNR(builder, SECONDARY_ECLIPSE_SNR):
+    EXOAddSECONDARY_ECLIPSE_SNR(builder, SECONDARY_ECLIPSE_SNR)
+
 def EXOEnd(builder):
     return builder.EndObject()
 
@@ -570,6 +767,20 @@ class EXOT(object):
         RETRIEVED_AT = None,
         SOURCE_CATALOG = None,
         SOURCE_QUERY = None,
+        TRANSIT_DEPTH_PPM = float('nan'),
+        TRANSIT_DURATION_HR = float('nan'),
+        INGRESS_DURATION_HR = float('nan'),
+        IMPACT_PARAMETER = float('nan'),
+        TRANSIT_SNR = float('nan'),
+        EPOCH_BJD_TDB = float('nan'),
+        STELLAR_RADIUS_RSUN = float('nan'),
+        STELLAR_MASS_MSUN = float('nan'),
+        STELLAR_TEFF_K = float('nan'),
+        STELLAR_DENSITY_KG_M3 = float('nan'),
+        CONTAMINATION_RATIO = float('nan'),
+        FALSE_POSITIVE_SCORE = float('nan'),
+        ODD_EVEN_SIGMA = float('nan'),
+        SECONDARY_ECLIPSE_SNR = float('nan'),
     ):
         self.PL_NAME = PL_NAME  # type: Optional[str]
         self.HOSTNAME = HOSTNAME  # type: Optional[str]
@@ -603,6 +814,20 @@ class EXOT(object):
         self.RETRIEVED_AT = RETRIEVED_AT  # type: Optional[str]
         self.SOURCE_CATALOG = SOURCE_CATALOG  # type: Optional[str]
         self.SOURCE_QUERY = SOURCE_QUERY  # type: Optional[str]
+        self.TRANSIT_DEPTH_PPM = TRANSIT_DEPTH_PPM  # type: float
+        self.TRANSIT_DURATION_HR = TRANSIT_DURATION_HR  # type: float
+        self.INGRESS_DURATION_HR = INGRESS_DURATION_HR  # type: float
+        self.IMPACT_PARAMETER = IMPACT_PARAMETER  # type: float
+        self.TRANSIT_SNR = TRANSIT_SNR  # type: float
+        self.EPOCH_BJD_TDB = EPOCH_BJD_TDB  # type: float
+        self.STELLAR_RADIUS_RSUN = STELLAR_RADIUS_RSUN  # type: float
+        self.STELLAR_MASS_MSUN = STELLAR_MASS_MSUN  # type: float
+        self.STELLAR_TEFF_K = STELLAR_TEFF_K  # type: float
+        self.STELLAR_DENSITY_KG_M3 = STELLAR_DENSITY_KG_M3  # type: float
+        self.CONTAMINATION_RATIO = CONTAMINATION_RATIO  # type: float
+        self.FALSE_POSITIVE_SCORE = FALSE_POSITIVE_SCORE  # type: float
+        self.ODD_EVEN_SIGMA = ODD_EVEN_SIGMA  # type: float
+        self.SECONDARY_ECLIPSE_SNR = SECONDARY_ECLIPSE_SNR  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -670,6 +895,20 @@ class EXOT(object):
         self.RETRIEVED_AT = EXO.RETRIEVED_AT()
         self.SOURCE_CATALOG = EXO.SOURCE_CATALOG()
         self.SOURCE_QUERY = EXO.SOURCE_QUERY()
+        self.TRANSIT_DEPTH_PPM = EXO.TRANSIT_DEPTH_PPM()
+        self.TRANSIT_DURATION_HR = EXO.TRANSIT_DURATION_HR()
+        self.INGRESS_DURATION_HR = EXO.INGRESS_DURATION_HR()
+        self.IMPACT_PARAMETER = EXO.IMPACT_PARAMETER()
+        self.TRANSIT_SNR = EXO.TRANSIT_SNR()
+        self.EPOCH_BJD_TDB = EXO.EPOCH_BJD_TDB()
+        self.STELLAR_RADIUS_RSUN = EXO.STELLAR_RADIUS_RSUN()
+        self.STELLAR_MASS_MSUN = EXO.STELLAR_MASS_MSUN()
+        self.STELLAR_TEFF_K = EXO.STELLAR_TEFF_K()
+        self.STELLAR_DENSITY_KG_M3 = EXO.STELLAR_DENSITY_KG_M3()
+        self.CONTAMINATION_RATIO = EXO.CONTAMINATION_RATIO()
+        self.FALSE_POSITIVE_SCORE = EXO.FALSE_POSITIVE_SCORE()
+        self.ODD_EVEN_SIGMA = EXO.ODD_EVEN_SIGMA()
+        self.SECONDARY_ECLIPSE_SNR = EXO.SECONDARY_ECLIPSE_SNR()
 
     # EXOT
     def Pack(self, builder):
@@ -790,5 +1029,19 @@ class EXOT(object):
             EXOAddSOURCE_CATALOG(builder, SOURCE_CATALOG)
         if self.SOURCE_QUERY is not None:
             EXOAddSOURCE_QUERY(builder, SOURCE_QUERY)
+        EXOAddTRANSIT_DEPTH_PPM(builder, self.TRANSIT_DEPTH_PPM)
+        EXOAddTRANSIT_DURATION_HR(builder, self.TRANSIT_DURATION_HR)
+        EXOAddINGRESS_DURATION_HR(builder, self.INGRESS_DURATION_HR)
+        EXOAddIMPACT_PARAMETER(builder, self.IMPACT_PARAMETER)
+        EXOAddTRANSIT_SNR(builder, self.TRANSIT_SNR)
+        EXOAddEPOCH_BJD_TDB(builder, self.EPOCH_BJD_TDB)
+        EXOAddSTELLAR_RADIUS_RSUN(builder, self.STELLAR_RADIUS_RSUN)
+        EXOAddSTELLAR_MASS_MSUN(builder, self.STELLAR_MASS_MSUN)
+        EXOAddSTELLAR_TEFF_K(builder, self.STELLAR_TEFF_K)
+        EXOAddSTELLAR_DENSITY_KG_M3(builder, self.STELLAR_DENSITY_KG_M3)
+        EXOAddCONTAMINATION_RATIO(builder, self.CONTAMINATION_RATIO)
+        EXOAddFALSE_POSITIVE_SCORE(builder, self.FALSE_POSITIVE_SCORE)
+        EXOAddODD_EVEN_SIGMA(builder, self.ODD_EVEN_SIGMA)
+        EXOAddSECONDARY_ECLIPSE_SNR(builder, self.SECONDARY_ECLIPSE_SNR)
         EXO = EXOEnd(builder)
         return EXO

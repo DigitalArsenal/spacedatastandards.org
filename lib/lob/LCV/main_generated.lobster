@@ -168,13 +168,25 @@ class LCVSeries : flatbuffers.handle
         return bool(read_int8_le(buf_, buf_.flatbuffers.field_vector(pos_, 58) + i * 1))
     def RECOMMENDED_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 58)
+    /// Brightness divided by the curve's own normal level, near 1.0 outside events (QLP
+    /// KSPSAP, or SPOC PDCSAP divided by its median). It implies no zero point: a
+    /// calibrated brightness is MAG or FLUX_DENSITY_JY.
+    def RELATIVE_FLUX(i:int) -> float:
+        return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 60) + i * 8)
+    def RELATIVE_FLUX_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 60)
+    /// One-sigma uncertainty of RELATIVE_FLUX.
+    def RELATIVE_FLUX_UNC(i:int) -> float:
+        return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 62) + i * 8)
+    def RELATIVE_FLUX_UNC_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 62)
 
 def GetRootAsLCVSeries(buf:string): return LCVSeries { buf, flatbuffers.indirect(buf, 0) }
 
 struct LCVSeriesBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(28)
+        b_.StartObject(30)
         return this
     def add_BAND_ID(BAND_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, BAND_ID)
@@ -259,6 +271,12 @@ struct LCVSeriesBuilder:
         return this
     def add_RECOMMENDED(RECOMMENDED:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(27, RECOMMENDED)
+        return this
+    def add_RELATIVE_FLUX(RELATIVE_FLUX:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(28, RELATIVE_FLUX)
+        return this
+    def add_RELATIVE_FLUX_UNC(RELATIVE_FLUX_UNC:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(29, RELATIVE_FLUX_UNC)
         return this
     def end():
         return b_.EndObject()
@@ -422,6 +440,20 @@ def LCVSeriesStartRECOMMENDEDVector(b_:flatbuffers.builder, n_:int):
 def LCVSeriesCreateRECOMMENDEDVector(b_:flatbuffers.builder, v_:[bool]):
     b_.StartVector(1, v_.length, 1)
     reverse(v_) e_: b_.PrependBool(e_)
+    return b_.EndVector(v_.length)
+
+def LCVSeriesStartRELATIVEFLUXVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(8, n_, 8)
+def LCVSeriesCreateRELATIVEFLUXVector(b_:flatbuffers.builder, v_:[float]):
+    b_.StartVector(8, v_.length, 8)
+    reverse(v_) e_: b_.PrependFloat64(e_)
+    return b_.EndVector(v_.length)
+
+def LCVSeriesStartRELATIVEFLUXUNCVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(8, n_, 8)
+def LCVSeriesCreateRELATIVEFLUXUNCVector(b_:flatbuffers.builder, v_:[float]):
+    b_.StartVector(8, v_.length, 8)
+    reverse(v_) e_: b_.PrependFloat64(e_)
     return b_.EndVector(v_.length)
 
 /// Light Curve: brightness over time of one target from one source.

@@ -16,7 +16,8 @@
         "SOLID",
         "HYBRID",
         "NUCLEAR_THERMAL",
-        "SOLAR_THERMAL"
+        "SOLAR_THERMAL",
+        "ELECTRIC_ABEP"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -59,6 +60,10 @@
         },
         "SOLAR_THERMAL": {
           "value": 12
+        },
+        "ELECTRIC_ABEP": {
+          "value": 13,
+          "description": "Air-breathing electric propulsion: the propellant is the thin air it flies through. Appended 1.389.0"
         }
       }
     },
@@ -130,6 +135,10 @@
             },
             "SOLAR_THERMAL": {
               "value": 12
+            },
+            "ELECTRIC_ABEP": {
+              "value": 13,
+              "description": "Air-breathing electric propulsion: the propellant is the thin air it flies through. Appended 1.389.0"
             }
           }
         },
@@ -194,6 +203,40 @@
           "type": "string",
           "description": "Additional notes",
           "x-flatbuffer-type": "string"
+        },
+        "INLET_AREA_M2": {
+          "type": "number",
+          "description": "Area of the inlet that collects air, m^2. NaN means not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "COLLECTION_EFFICIENCY": {
+          "type": "number",
+          "description": "Share of the air entering the inlet that reaches the thruster, from 0 to 1. NaN means not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "OPERATING_ALTITUDE_MIN_KM": {
+          "type": "number",
+          "description": "Lowest and highest altitude it can run at, km. NaN means not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "OPERATING_ALTITUDE_MAX_KM": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "AMBIENT_PROPELLANT_SPECIES": {
+          "type": "string",
+          "description": "Gases it collects, e.g. \"N2,O\". PROPELLANT stays what it carries on board",
+          "x-flatbuffer-type": "string"
+        },
+        "PROPELLANT_HARVESTED": {
+          "type": "boolean",
+          "description": "True when the propellant is collected in flight, so that PROPELLANT_MASS does not limit it",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
         }
       },
       "additionalProperties": false

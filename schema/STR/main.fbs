@@ -1,5 +1,5 @@
-// Hash: b4e03e434a6d3e5d9b864939985996c05a742bb5efa7ee6f53f847592011b64a
-// Version: 0.0.6
+// Hash: 32cbdd5a5c0eccfd768a01bffec1ba96c689b7600d12c8d6284da02551238e2a
+// Version: 0.0.7
 // -----------------------------------END_HEADER
 include "../PHB/main.fbs";
 
@@ -167,6 +167,17 @@ table STR {
   DISTANCE_METHOD:strDistanceEstimator = UNSPECIFIED;
   /// Bibliographic code of the distance catalog or method, e.g. "2021AJ....161..147B"
   DISTANCE_REF:string;
+
+  // Appended in 1.389.0: radius, mass and crowding, as an input catalog of a
+  // photometric survey states them. NaN: unknown, never zero.
+
+  /// Stellar radius (solar radii)
+  RADIUS_RSUN:double = nan;
+  /// Stellar mass (solar masses)
+  MASS_MSUN:double = nan;
+  /// Flux of neighboring stars in the photometric aperture divided by the flux of this
+  /// star (TESS Input Catalog `contratio`); 0 means no contaminating flux
+  CONTAMINATION_RATIO:double = nan;
 }
 
 root_type STR;

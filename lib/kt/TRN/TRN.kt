@@ -63,6 +63,30 @@ class TRN : Table() {
             val o = __offset(12)
             return if(o != 0) bb.getDouble(o + bb_pos) else 1.0
         }
+    /**
+     * What the terrain is
+     */
+    val productKind : Byte
+        get() {
+            val o = __offset(14)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Surface models and tilesets, one entry per product and collection
+     */
+    fun meshAssets(j: Int) : TRNMeshAsset? = meshAssets(TRNMeshAsset(), j)
+    fun meshAssets(obj: TRNMeshAsset, j: Int) : TRNMeshAsset? {
+        val o = __offset(16)
+        return if (o != 0) {
+            obj.__assign(__indirect(__vector(o) + j * 4), bb)
+        } else {
+            null
+        }
+    }
+    val meshAssetsLength : Int
+        get() {
+            val o = __offset(16); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsTRN(_bb: ByteBuffer): TRN = getRootAsTRN(_bb, TRN())
@@ -71,16 +95,18 @@ class TRN : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun TRNBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$TRN")
-        fun createTRN(builder: FlatBufferBuilder, sourcesOffset: Int, interpolation: Byte, cacheEnabled: Boolean, maxCacheTiles: UShort, verticalExaggeration: Double) : Int {
-            builder.startTable(5)
+        fun createTRN(builder: FlatBufferBuilder, sourcesOffset: Int, interpolation: Byte, cacheEnabled: Boolean, maxCacheTiles: UShort, verticalExaggeration: Double, productKind: Byte, meshAssetsOffset: Int) : Int {
+            builder.startTable(7)
             addVERTICALEXAGGERATION(builder, verticalExaggeration)
+            addMESHASSETS(builder, meshAssetsOffset)
             addSOURCES(builder, sourcesOffset)
             addMAXCACHETILES(builder, maxCacheTiles)
+            addPRODUCTKIND(builder, productKind)
             addCACHEENABLED(builder, cacheEnabled)
             addINTERPOLATION(builder, interpolation)
             return endTRN(builder)
         }
-        fun startTRN(builder: FlatBufferBuilder) = builder.startTable(5)
+        fun startTRN(builder: FlatBufferBuilder) = builder.startTable(7)
         fun addSOURCES(builder: FlatBufferBuilder, sources: Int) = builder.addOffset(0, sources, 0)
         fun createSourcesVector(builder: FlatBufferBuilder, data: ByteArray) : Int {
             builder.startVector(1, data.size, 1)
@@ -94,6 +120,16 @@ class TRN : Table() {
         fun addCACHEENABLED(builder: FlatBufferBuilder, cacheEnabled: Boolean) = builder.addBoolean(2, cacheEnabled, true)
         fun addMAXCACHETILES(builder: FlatBufferBuilder, maxCacheTiles: UShort) = builder.addShort(3, maxCacheTiles.toShort(), 100)
         fun addVERTICALEXAGGERATION(builder: FlatBufferBuilder, verticalExaggeration: Double) = builder.addDouble(4, verticalExaggeration, 1.0)
+        fun addPRODUCTKIND(builder: FlatBufferBuilder, productKind: Byte) = builder.addByte(5, productKind, 0)
+        fun addMESHASSETS(builder: FlatBufferBuilder, meshAssets: Int) = builder.addOffset(6, meshAssets, 0)
+        fun createMeshAssetsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startMeshAssetsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endTRN(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

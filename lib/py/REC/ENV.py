@@ -133,8 +133,60 @@ class ENV(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(26))
         return o == 0
 
+    # Trace-gas columns, one entry per pixel and species.
+    # ENV
+    def TRACE_GAS_RETRIEVALS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from TraceGasRetrieval import TraceGasRetrieval
+            obj = TraceGasRetrieval()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # ENV
+    def TRACE_GAS_RETRIEVALSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # ENV
+    def TRACE_GAS_RETRIEVALSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(28))
+        return o == 0
+
+    # Emission rates of single facilities.
+    # ENV
+    def POINT_SOURCE_EMISSIONS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from PointSourceEmission import PointSourceEmission
+            obj = PointSourceEmission()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # ENV
+    def POINT_SOURCE_EMISSIONSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # ENV
+    def POINT_SOURCE_EMISSIONSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(30))
+        return o == 0
+
 def ENVStart(builder):
-    builder.StartObject(12)
+    builder.StartObject(14)
 
 def Start(builder):
     ENVStart(builder)
@@ -227,12 +279,50 @@ def ENVCreateRESERVEDVector(builder, data):
 def CreateRESERVEDVector(builder, data):
     return ENVCreateRESERVEDVector(builder, data)
 
+def ENVAddTRACE_GAS_RETRIEVALS(builder, TRACE_GAS_RETRIEVALS):
+    builder.PrependUOffsetTRelativeSlot(12, flatbuffers.number_types.UOffsetTFlags.py_type(TRACE_GAS_RETRIEVALS), 0)
+
+def AddTRACE_GAS_RETRIEVALS(builder, TRACE_GAS_RETRIEVALS):
+    ENVAddTRACE_GAS_RETRIEVALS(builder, TRACE_GAS_RETRIEVALS)
+
+def ENVStartTRACE_GAS_RETRIEVALSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartTRACE_GAS_RETRIEVALSVector(builder, numElems):
+    return ENVStartTRACE_GAS_RETRIEVALSVector(builder, numElems)
+
+def ENVCreateTRACE_GAS_RETRIEVALSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateTRACE_GAS_RETRIEVALSVector(builder, data):
+    return ENVCreateTRACE_GAS_RETRIEVALSVector(builder, data)
+
+def ENVAddPOINT_SOURCE_EMISSIONS(builder, POINT_SOURCE_EMISSIONS):
+    builder.PrependUOffsetTRelativeSlot(13, flatbuffers.number_types.UOffsetTFlags.py_type(POINT_SOURCE_EMISSIONS), 0)
+
+def AddPOINT_SOURCE_EMISSIONS(builder, POINT_SOURCE_EMISSIONS):
+    ENVAddPOINT_SOURCE_EMISSIONS(builder, POINT_SOURCE_EMISSIONS)
+
+def ENVStartPOINT_SOURCE_EMISSIONSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartPOINT_SOURCE_EMISSIONSVector(builder, numElems):
+    return ENVStartPOINT_SOURCE_EMISSIONSVector(builder, numElems)
+
+def ENVCreatePOINT_SOURCE_EMISSIONSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreatePOINT_SOURCE_EMISSIONSVector(builder, data):
+    return ENVCreatePOINT_SOURCE_EMISSIONSVector(builder, data)
+
 def ENVEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return ENVEnd(builder)
 
+import PointSourceEmission
+import TraceGasRetrieval
 try:
     from typing import List
 except:
@@ -255,6 +345,8 @@ class ENVT(object):
         MAGNETIC_DECLINATION = 0.0,
         MAGNETIC_INCLINATION = 0.0,
         RESERVED = None,
+        TRACE_GAS_RETRIEVALS = None,
+        POINT_SOURCE_EMISSIONS = None,
     ):
         self.ATMOSPHERE = ATMOSPHERE  # type: Optional[str]
         self.WEATHER = WEATHER  # type: Optional[str]
@@ -268,6 +360,8 @@ class ENVT(object):
         self.MAGNETIC_DECLINATION = MAGNETIC_DECLINATION  # type: float
         self.MAGNETIC_INCLINATION = MAGNETIC_INCLINATION  # type: float
         self.RESERVED = RESERVED  # type: Optional[List[int]]
+        self.TRACE_GAS_RETRIEVALS = TRACE_GAS_RETRIEVALS  # type: Optional[List[TraceGasRetrieval.TraceGasRetrievalT]]
+        self.POINT_SOURCE_EMISSIONS = POINT_SOURCE_EMISSIONS  # type: Optional[List[PointSourceEmission.PointSourceEmissionT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -308,6 +402,22 @@ class ENVT(object):
                     self.RESERVED.append(ENV.RESERVED(i))
             else:
                 self.RESERVED = ENV.RESERVEDAsNumpy()
+        if not ENV.TRACE_GAS_RETRIEVALSIsNone():
+            self.TRACE_GAS_RETRIEVALS = []
+            for i in range(ENV.TRACE_GAS_RETRIEVALSLength()):
+                if ENV.TRACE_GAS_RETRIEVALS(i) is None:
+                    self.TRACE_GAS_RETRIEVALS.append(None)
+                else:
+                    traceGasRetrieval_ = TraceGasRetrieval.TraceGasRetrievalT.InitFromObj(ENV.TRACE_GAS_RETRIEVALS(i))
+                    self.TRACE_GAS_RETRIEVALS.append(traceGasRetrieval_)
+        if not ENV.POINT_SOURCE_EMISSIONSIsNone():
+            self.POINT_SOURCE_EMISSIONS = []
+            for i in range(ENV.POINT_SOURCE_EMISSIONSLength()):
+                if ENV.POINT_SOURCE_EMISSIONS(i) is None:
+                    self.POINT_SOURCE_EMISSIONS.append(None)
+                else:
+                    pointSourceEmission_ = PointSourceEmission.PointSourceEmissionT.InitFromObj(ENV.POINT_SOURCE_EMISSIONS(i))
+                    self.POINT_SOURCE_EMISSIONS.append(pointSourceEmission_)
 
     # ENVT
     def Pack(self, builder):
@@ -323,6 +433,22 @@ class ENVT(object):
                 for i in reversed(range(len(self.RESERVED))):
                     builder.PrependUint8(self.RESERVED[i])
                 RESERVED = builder.EndVector()
+        if self.TRACE_GAS_RETRIEVALS is not None:
+            TRACE_GAS_RETRIEVALSlist = []
+            for i in range(len(self.TRACE_GAS_RETRIEVALS)):
+                TRACE_GAS_RETRIEVALSlist.append(self.TRACE_GAS_RETRIEVALS[i].Pack(builder))
+            ENVStartTRACE_GAS_RETRIEVALSVector(builder, len(self.TRACE_GAS_RETRIEVALS))
+            for i in reversed(range(len(self.TRACE_GAS_RETRIEVALS))):
+                builder.PrependUOffsetTRelative(TRACE_GAS_RETRIEVALSlist[i])
+            TRACE_GAS_RETRIEVALS = builder.EndVector()
+        if self.POINT_SOURCE_EMISSIONS is not None:
+            POINT_SOURCE_EMISSIONSlist = []
+            for i in range(len(self.POINT_SOURCE_EMISSIONS)):
+                POINT_SOURCE_EMISSIONSlist.append(self.POINT_SOURCE_EMISSIONS[i].Pack(builder))
+            ENVStartPOINT_SOURCE_EMISSIONSVector(builder, len(self.POINT_SOURCE_EMISSIONS))
+            for i in reversed(range(len(self.POINT_SOURCE_EMISSIONS))):
+                builder.PrependUOffsetTRelative(POINT_SOURCE_EMISSIONSlist[i])
+            POINT_SOURCE_EMISSIONS = builder.EndVector()
         ENVStart(builder)
         if self.ATMOSPHERE is not None:
             ENVAddATMOSPHERE(builder, ATMOSPHERE)
@@ -339,5 +465,9 @@ class ENVT(object):
         ENVAddMAGNETIC_INCLINATION(builder, self.MAGNETIC_INCLINATION)
         if self.RESERVED is not None:
             ENVAddRESERVED(builder, RESERVED)
+        if self.TRACE_GAS_RETRIEVALS is not None:
+            ENVAddTRACE_GAS_RETRIEVALS(builder, TRACE_GAS_RETRIEVALS)
+        if self.POINT_SOURCE_EMISSIONS is not None:
+            ENVAddPOINT_SOURCE_EMISSIONS(builder, POINT_SOURCE_EMISSIONS)
         ENV = ENVEnd(builder)
         return ENV

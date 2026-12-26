@@ -116,6 +116,241 @@ class LDMStackingMilestoneObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  One live or recorded video of the launch.
+class LaunchVideoFeed {
+  LaunchVideoFeed._(this._bc, this._bcOffset);
+  factory LaunchVideoFeed(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<LaunchVideoFeed> reader = _LaunchVideoFeedReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Who makes the video, as the source names it.
+  String? get PROVIDER => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  ///  Where it is shown, e.g. "YouTube".
+  String? get PLATFORM => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  ///  Address of the video.
+  String? get STREAM_URL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  String? get streamUrl => STREAM_URL;
+  ///  The platform's own identifier, for a player that embeds it.
+  String? get EMBED_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
+  String? get embedId => EMBED_ID;
+  ///  True while it is broadcast live.
+  bool get IS_LIVE => const fb.BoolReader().vTableGet(_bc, _bcOffset, 12, false);
+  bool get isLive => IS_LIVE;
+  ///  True when it is a recording. False together with IS_LIVE: announced, not
+  ///  yet begun.
+  bool get IS_REPLAY => const fb.BoolReader().vTableGet(_bc, _bcOffset, 14, false);
+  bool get isReplay => IS_REPLAY;
+  ///  When it began or is to begin, RFC 3339 UTC.
+  String? get START_EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 16);
+  String? get startEpoch => START_EPOCH;
+  ///  When it ended, RFC 3339 UTC. Empty while it runs.
+  String? get END_EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 18);
+  String? get endEpoch => END_EPOCH;
+  ///  False when the source states that nobody talks over it.
+  bool get HAS_COMMENTARY => const fb.BoolReader().vTableGet(_bc, _bcOffset, 20, true);
+  bool get hasCommentary => HAS_COMMENTARY;
+  ///  Name of the camera, as the source gives it.
+  String? get CAMERA_NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 22);
+  String? get cameraName => CAMERA_NAME;
+  ///  What the camera sees, e.g. "pad, wide".
+  String? get VIEWPOINT => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 24);
+  ///  $SIT.ID of the place the camera shows.
+  String? get SITE_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 26);
+  String? get siteId => SITE_ID;
+  ///  Credit and terms of reuse, in the source's words. Empty means terms
+  ///  unknown, not a grant.
+  String? get CREDIT_LICENSE_TEXT => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 28);
+  String? get creditLicenseText => CREDIT_LICENSE_TEXT;
+
+  @override
+  String toString() {
+    return 'LaunchVideoFeed{PROVIDER: ${PROVIDER}, PLATFORM: ${PLATFORM}, streamUrl: ${streamUrl}, embedId: ${embedId}, isLive: ${isLive}, isReplay: ${isReplay}, startEpoch: ${startEpoch}, endEpoch: ${endEpoch}, hasCommentary: ${hasCommentary}, cameraName: ${cameraName}, VIEWPOINT: ${VIEWPOINT}, siteId: ${siteId}, creditLicenseText: ${creditLicenseText}}';
+  }
+}
+
+class _LaunchVideoFeedReader extends fb.TableReader<LaunchVideoFeed> {
+  const _LaunchVideoFeedReader();
+
+  @override
+  LaunchVideoFeed createObject(fb.BufferContext bc, int offset) =>
+    LaunchVideoFeed._(bc, offset);
+}
+
+class LaunchVideoFeedBuilder {
+  LaunchVideoFeedBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(13);
+  }
+
+  int addProviderOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addPlatformOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addStreamUrlOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addEmbedIdOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addIsLive(bool? IS_LIVE) {
+    fbBuilder.addBool(4, IS_LIVE);
+    return fbBuilder.offset;
+  }
+  int addIsReplay(bool? IS_REPLAY) {
+    fbBuilder.addBool(5, IS_REPLAY);
+    return fbBuilder.offset;
+  }
+  int addStartEpochOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+  int addEndEpochOffset(int? offset) {
+    fbBuilder.addOffset(7, offset);
+    return fbBuilder.offset;
+  }
+  int addHasCommentary(bool? HAS_COMMENTARY) {
+    fbBuilder.addBool(8, HAS_COMMENTARY);
+    return fbBuilder.offset;
+  }
+  int addCameraNameOffset(int? offset) {
+    fbBuilder.addOffset(9, offset);
+    return fbBuilder.offset;
+  }
+  int addViewpointOffset(int? offset) {
+    fbBuilder.addOffset(10, offset);
+    return fbBuilder.offset;
+  }
+  int addSiteIdOffset(int? offset) {
+    fbBuilder.addOffset(11, offset);
+    return fbBuilder.offset;
+  }
+  int addCreditLicenseTextOffset(int? offset) {
+    fbBuilder.addOffset(12, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class LaunchVideoFeedObjectBuilder extends fb.ObjectBuilder {
+  final String? _PROVIDER;
+  final String? _PLATFORM;
+  final String? _STREAM_URL;
+  final String? _EMBED_ID;
+  final bool? _IS_LIVE;
+  final bool? _IS_REPLAY;
+  final String? _START_EPOCH;
+  final String? _END_EPOCH;
+  final bool? _HAS_COMMENTARY;
+  final String? _CAMERA_NAME;
+  final String? _VIEWPOINT;
+  final String? _SITE_ID;
+  final String? _CREDIT_LICENSE_TEXT;
+
+  LaunchVideoFeedObjectBuilder({
+    String? PROVIDER,
+    String? PLATFORM,
+    String? STREAM_URL,
+    String? streamUrl,
+    String? EMBED_ID,
+    String? embedId,
+    bool? IS_LIVE,
+    bool? isLive,
+    bool? IS_REPLAY,
+    bool? isReplay,
+    String? START_EPOCH,
+    String? startEpoch,
+    String? END_EPOCH,
+    String? endEpoch,
+    bool? HAS_COMMENTARY,
+    bool? hasCommentary,
+    String? CAMERA_NAME,
+    String? cameraName,
+    String? VIEWPOINT,
+    String? SITE_ID,
+    String? siteId,
+    String? CREDIT_LICENSE_TEXT,
+    String? creditLicenseText,
+  })
+      : _PROVIDER = PROVIDER,
+        _PLATFORM = PLATFORM,
+        _STREAM_URL = streamUrl ?? STREAM_URL,
+        _EMBED_ID = embedId ?? EMBED_ID,
+        _IS_LIVE = isLive ?? IS_LIVE,
+        _IS_REPLAY = isReplay ?? IS_REPLAY,
+        _START_EPOCH = startEpoch ?? START_EPOCH,
+        _END_EPOCH = endEpoch ?? END_EPOCH,
+        _HAS_COMMENTARY = hasCommentary ?? HAS_COMMENTARY,
+        _CAMERA_NAME = cameraName ?? CAMERA_NAME,
+        _VIEWPOINT = VIEWPOINT,
+        _SITE_ID = siteId ?? SITE_ID,
+        _CREDIT_LICENSE_TEXT = creditLicenseText ?? CREDIT_LICENSE_TEXT;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? PROVIDEROffset = _PROVIDER == null ? null
+        : fbBuilder.writeString(_PROVIDER!);
+    final int? PLATFORMOffset = _PLATFORM == null ? null
+        : fbBuilder.writeString(_PLATFORM!);
+    final int? STREAM_URLOffset = _STREAM_URL == null ? null
+        : fbBuilder.writeString(_STREAM_URL!);
+    final int? EMBED_IDOffset = _EMBED_ID == null ? null
+        : fbBuilder.writeString(_EMBED_ID!);
+    final int? START_EPOCHOffset = _START_EPOCH == null ? null
+        : fbBuilder.writeString(_START_EPOCH!);
+    final int? END_EPOCHOffset = _END_EPOCH == null ? null
+        : fbBuilder.writeString(_END_EPOCH!);
+    final int? CAMERA_NAMEOffset = _CAMERA_NAME == null ? null
+        : fbBuilder.writeString(_CAMERA_NAME!);
+    final int? VIEWPOINTOffset = _VIEWPOINT == null ? null
+        : fbBuilder.writeString(_VIEWPOINT!);
+    final int? SITE_IDOffset = _SITE_ID == null ? null
+        : fbBuilder.writeString(_SITE_ID!);
+    final int? CREDIT_LICENSE_TEXTOffset = _CREDIT_LICENSE_TEXT == null ? null
+        : fbBuilder.writeString(_CREDIT_LICENSE_TEXT!);
+    fbBuilder.startTable(13);
+    fbBuilder.addOffset(0, PROVIDEROffset);
+    fbBuilder.addOffset(1, PLATFORMOffset);
+    fbBuilder.addOffset(2, STREAM_URLOffset);
+    fbBuilder.addOffset(3, EMBED_IDOffset);
+    fbBuilder.addBool(4, _IS_LIVE);
+    fbBuilder.addBool(5, _IS_REPLAY);
+    fbBuilder.addOffset(6, START_EPOCHOffset);
+    fbBuilder.addOffset(7, END_EPOCHOffset);
+    fbBuilder.addBool(8, _HAS_COMMENTARY);
+    fbBuilder.addOffset(9, CAMERA_NAMEOffset);
+    fbBuilder.addOffset(10, VIEWPOINTOffset);
+    fbBuilder.addOffset(11, SITE_IDOffset);
+    fbBuilder.addOffset(12, CREDIT_LICENSE_TEXTOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 /// Field-encryption format 3: encrypts or decrypts, in place, every
 /// (encrypted) field instance of a buffer exactly as the C++ walker
 /// (flatbuffers::EncryptBuffer/DecryptBuffer, version 3) and flatc-wasm do.
@@ -673,10 +908,22 @@ class LDM {
   ///  Steps of stacking the vehicle, in order.
   List<LDMStackingMilestone>? get STACKING_MILESTONES => const fb.ListReader<LDMStackingMilestone>(LDMStackingMilestone.reader).vTableGetNullable(_bc, _bcOffset, 84);
   List<LDMStackingMilestone>? get stackingMilestones => STACKING_MILESTONES;
+  ///  Where a site that moves stood for this launch, WGS-84 degrees north and
+  ///  east. NaN when SITE does not move, or not stated.
+  double get DEPLOYED_SITE_LAT_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 86, double.nan);
+  double get deployedSiteLatDeg => DEPLOYED_SITE_LAT_DEG;
+  double get DEPLOYED_SITE_LON_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 88, double.nan);
+  double get deployedSiteLonDeg => DEPLOYED_SITE_LON_DEG;
+  ///  $AVL.ID of each airspace or sea area closed for this launch.
+  List<String>? get CORRIDOR_AVOIDANCE_IDS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 90);
+  List<String>? get corridorAvoidanceIds => CORRIDOR_AVOIDANCE_IDS;
+  ///  Videos of the launch. WEBCAST_URL stays the one the agency names.
+  List<LaunchVideoFeed>? get VIDEO_FEEDS => const fb.ListReader<LaunchVideoFeed>(LaunchVideoFeed.reader).vTableGetNullable(_bc, _bcOffset, 92);
+  List<LaunchVideoFeed>? get videoFeeds => VIDEO_FEEDS;
 
   @override
   String toString() {
-    return 'LDM{SITE: ${SITE}, AZIMUTH: ${AZIMUTH}, REFERENCES: ${REFERENCES}, agencyName: ${agencyName}, pointsOfContact: ${pointsOfContact}, operationsPointsOfContact: ${operationsPointsOfContact}, NET: ${NET}, rocketConfiguration: ${rocketConfiguration}, missionName: ${missionName}, missionDescription: ${missionDescription}, missionType: ${missionType}, orbitType: ${orbitType}, weatherConditions: ${weatherConditions}, launchStatus: ${launchStatus}, webcastUrl: ${webcastUrl}, mediaLinks: ${mediaLinks}, earliestLaunchTimes: ${earliestLaunchTimes}, latestLaunchTimes: ${latestLaunchTimes}, lcolaWindowClosures: ${lcolaWindowClosures}, OBJECTS: ${OBJECTS}, trackingRequirements: ${trackingRequirements}, colaScreenDuration: ${colaScreenDuration}, probabilityOfCollisionThreshold: ${probabilityOfCollisionThreshold}, colaRunsRequired: ${colaRunsRequired}, colaPointsOfContact: ${colaPointsOfContact}, orbitalParameters: ${orbitalParameters}, burnOutVectors: ${burnOutVectors}, ID: ${ID}, CUSTOMER: ${CUSTOMER}, PAD: ${PAD}, statusReason: ${statusReason}, sourceUrl: ${sourceUrl}, sourceTimestamp: ${sourceTimestamp}, previousNet: ${previousNet}, previousStatus: ${previousStatus}, canonicalId: ${canonicalId}, integrationFacilityId: ${integrationFacilityId}, integrationBayName: ${integrationBayName}, bayOccupiedStart: ${bayOccupiedStart}, bayOccupiedEnd: ${bayOccupiedEnd}, stackingMilestones: ${stackingMilestones}}';
+    return 'LDM{SITE: ${SITE}, AZIMUTH: ${AZIMUTH}, REFERENCES: ${REFERENCES}, agencyName: ${agencyName}, pointsOfContact: ${pointsOfContact}, operationsPointsOfContact: ${operationsPointsOfContact}, NET: ${NET}, rocketConfiguration: ${rocketConfiguration}, missionName: ${missionName}, missionDescription: ${missionDescription}, missionType: ${missionType}, orbitType: ${orbitType}, weatherConditions: ${weatherConditions}, launchStatus: ${launchStatus}, webcastUrl: ${webcastUrl}, mediaLinks: ${mediaLinks}, earliestLaunchTimes: ${earliestLaunchTimes}, latestLaunchTimes: ${latestLaunchTimes}, lcolaWindowClosures: ${lcolaWindowClosures}, OBJECTS: ${OBJECTS}, trackingRequirements: ${trackingRequirements}, colaScreenDuration: ${colaScreenDuration}, probabilityOfCollisionThreshold: ${probabilityOfCollisionThreshold}, colaRunsRequired: ${colaRunsRequired}, colaPointsOfContact: ${colaPointsOfContact}, orbitalParameters: ${orbitalParameters}, burnOutVectors: ${burnOutVectors}, ID: ${ID}, CUSTOMER: ${CUSTOMER}, PAD: ${PAD}, statusReason: ${statusReason}, sourceUrl: ${sourceUrl}, sourceTimestamp: ${sourceTimestamp}, previousNet: ${previousNet}, previousStatus: ${previousStatus}, canonicalId: ${canonicalId}, integrationFacilityId: ${integrationFacilityId}, integrationBayName: ${integrationBayName}, bayOccupiedStart: ${bayOccupiedStart}, bayOccupiedEnd: ${bayOccupiedEnd}, stackingMilestones: ${stackingMilestones}, deployedSiteLatDeg: ${deployedSiteLatDeg}, deployedSiteLonDeg: ${deployedSiteLonDeg}, corridorAvoidanceIds: ${corridorAvoidanceIds}, videoFeeds: ${videoFeeds}}';
   }
 }
 
@@ -694,7 +941,7 @@ class LDMBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(41);
+    fbBuilder.startTable(45);
   }
 
   int addSiteOffset(int? offset) {
@@ -861,6 +1108,22 @@ class LDMBuilder {
     fbBuilder.addOffset(40, offset);
     return fbBuilder.offset;
   }
+  int addDeployedSiteLatDeg(double? DEPLOYED_SITE_LAT_DEG) {
+    fbBuilder.addFloat64(41, DEPLOYED_SITE_LAT_DEG);
+    return fbBuilder.offset;
+  }
+  int addDeployedSiteLonDeg(double? DEPLOYED_SITE_LON_DEG) {
+    fbBuilder.addFloat64(42, DEPLOYED_SITE_LON_DEG);
+    return fbBuilder.offset;
+  }
+  int addCorridorAvoidanceIdsOffset(int? offset) {
+    fbBuilder.addOffset(43, offset);
+    return fbBuilder.offset;
+  }
+  int addVideoFeedsOffset(int? offset) {
+    fbBuilder.addOffset(44, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -909,6 +1172,10 @@ class LDMObjectBuilder extends fb.ObjectBuilder {
   final String? _BAY_OCCUPIED_START;
   final String? _BAY_OCCUPIED_END;
   final List<LDMStackingMilestoneObjectBuilder>? _STACKING_MILESTONES;
+  final double? _DEPLOYED_SITE_LAT_DEG;
+  final double? _DEPLOYED_SITE_LON_DEG;
+  final List<String>? _CORRIDOR_AVOIDANCE_IDS;
+  final List<LaunchVideoFeedObjectBuilder>? _VIDEO_FEEDS;
 
   LDMObjectBuilder({
     SITObjectBuilder? SITE,
@@ -985,6 +1252,14 @@ class LDMObjectBuilder extends fb.ObjectBuilder {
     String? bayOccupiedEnd,
     List<LDMStackingMilestoneObjectBuilder>? STACKING_MILESTONES,
     List<LDMStackingMilestoneObjectBuilder>? stackingMilestones,
+    double? DEPLOYED_SITE_LAT_DEG,
+    double? deployedSiteLatDeg,
+    double? DEPLOYED_SITE_LON_DEG,
+    double? deployedSiteLonDeg,
+    List<String>? CORRIDOR_AVOIDANCE_IDS,
+    List<String>? corridorAvoidanceIds,
+    List<LaunchVideoFeedObjectBuilder>? VIDEO_FEEDS,
+    List<LaunchVideoFeedObjectBuilder>? videoFeeds,
   })
       : _SITE = SITE,
         _AZIMUTH = AZIMUTH,
@@ -1026,7 +1301,11 @@ class LDMObjectBuilder extends fb.ObjectBuilder {
         _INTEGRATION_BAY_NAME = integrationBayName ?? INTEGRATION_BAY_NAME,
         _BAY_OCCUPIED_START = bayOccupiedStart ?? BAY_OCCUPIED_START,
         _BAY_OCCUPIED_END = bayOccupiedEnd ?? BAY_OCCUPIED_END,
-        _STACKING_MILESTONES = stackingMilestones ?? STACKING_MILESTONES;
+        _STACKING_MILESTONES = stackingMilestones ?? STACKING_MILESTONES,
+        _DEPLOYED_SITE_LAT_DEG = deployedSiteLatDeg ?? DEPLOYED_SITE_LAT_DEG,
+        _DEPLOYED_SITE_LON_DEG = deployedSiteLonDeg ?? DEPLOYED_SITE_LON_DEG,
+        _CORRIDOR_AVOIDANCE_IDS = corridorAvoidanceIds ?? CORRIDOR_AVOIDANCE_IDS,
+        _VIDEO_FEEDS = videoFeeds ?? VIDEO_FEEDS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -1109,7 +1388,11 @@ class LDMObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_BAY_OCCUPIED_END!);
     final int? STACKING_MILESTONESOffset = _STACKING_MILESTONES == null ? null
         : fbBuilder.writeList(_STACKING_MILESTONES!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(41);
+    final int? CORRIDOR_AVOIDANCE_IDSOffset = _CORRIDOR_AVOIDANCE_IDS == null ? null
+        : fbBuilder.writeList(_CORRIDOR_AVOIDANCE_IDS!.map(fbBuilder.writeString).toList());
+    final int? VIDEO_FEEDSOffset = _VIDEO_FEEDS == null ? null
+        : fbBuilder.writeList(_VIDEO_FEEDS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(45);
     fbBuilder.addOffset(0, SITEOffset);
     fbBuilder.addFloat32(1, _AZIMUTH);
     fbBuilder.addOffset(2, REFERENCESOffset);
@@ -1151,6 +1434,10 @@ class LDMObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(38, BAY_OCCUPIED_STARTOffset);
     fbBuilder.addOffset(39, BAY_OCCUPIED_ENDOffset);
     fbBuilder.addOffset(40, STACKING_MILESTONESOffset);
+    fbBuilder.addFloat64(41, _DEPLOYED_SITE_LAT_DEG);
+    fbBuilder.addFloat64(42, _DEPLOYED_SITE_LON_DEG);
+    fbBuilder.addOffset(43, CORRIDOR_AVOIDANCE_IDSOffset);
+    fbBuilder.addOffset(44, VIDEO_FEEDSOffset);
     return fbBuilder.endTable();
   }
 

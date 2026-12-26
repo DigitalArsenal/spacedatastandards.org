@@ -4,6 +4,7 @@ package CSA
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// RF Band Specification
@@ -731,8 +732,128 @@ func (rcv *RFB) RxRefConditions() []byte {
 /// RX_POWER_MAX are stated (e.g., "near ground, worst normal
 /// orientation"). CITATION carries the governing interface specification
 /// document and section.
+/// The power beam, for an emitter that sends power rather than data. Appended 1.389.0.
+func (rcv *RFB) WPT_BEAM(obj *MicrowaveWptBeam) *MicrowaveWptBeam {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(68))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(MicrowaveWptBeam)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *RFB) WptBeam(obj *MicrowaveWptBeam) *MicrowaveWptBeam {
+	return rcv.WPT_BEAM(obj)
+}
+
+/// The power beam, for an emitter that sends power rather than data. Appended 1.389.0.
+/// Tuning range of a receiver whose band can be moved.
+func (rcv *RFB) TUNABLE_PASSBAND(obj *TunablePassband) *TunablePassband {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(70))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(TunablePassband)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *RFB) TunablePassband(obj *TunablePassband) *TunablePassband {
+	return rcv.TUNABLE_PASSBAND(obj)
+}
+
+/// Tuning range of a receiver whose band can be moved.
+/// Under which rules the band is used.
+func (rcv *RFB) SPECTRUM_REGIME() rfSpectrumRegime {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(72))
+	if o != 0 {
+		return rfSpectrumRegime(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *RFB) SpectrumRegime() rfSpectrumRegime {
+	return rcv.SPECTRUM_REGIME()
+}
+
+/// Under which rules the band is used.
+func (rcv *RFB) MutateSPECTRUM_REGIME(n rfSpectrumRegime) bool {
+	return rcv._tab.MutateInt8Slot(72, int8(n))
+}
+
+func (rcv *RFB) MutateSpectrumRegime(n rfSpectrumRegime) bool {
+	return rcv.MutateSPECTRUM_REGIME(n)
+}
+
+/// Widest single channel (MHz). NaN when not stated.
+func (rcv *RFB) MAX_CHANNEL_BANDWIDTH_MHZ() float32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(74))
+	if o != 0 {
+		return rcv._tab.GetFloat32(o + rcv._tab.Pos)
+	}
+	return float32(math.NaN())
+}
+
+func (rcv *RFB) MaxChannelBandwidthMhz() float32 {
+	return rcv.MAX_CHANNEL_BANDWIDTH_MHZ()
+}
+
+/// Widest single channel (MHz). NaN when not stated.
+func (rcv *RFB) MutateMAX_CHANNEL_BANDWIDTH_MHZ(n float32) bool {
+	return rcv._tab.MutateFloat32Slot(74, n)
+}
+
+func (rcv *RFB) MutateMaxChannelBandwidthMhz(n float32) bool {
+	return rcv.MutateMAX_CHANNEL_BANDWIDTH_MHZ(n)
+}
+
+/// Area one spot beam covers on the ground (km^2). NaN when not stated.
+func (rcv *RFB) SPOT_BEAM_FOOTPRINT_AREA_KM2() float32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(76))
+	if o != 0 {
+		return rcv._tab.GetFloat32(o + rcv._tab.Pos)
+	}
+	return float32(math.NaN())
+}
+
+func (rcv *RFB) SpotBeamFootprintAreaKm2() float32 {
+	return rcv.SPOT_BEAM_FOOTPRINT_AREA_KM2()
+}
+
+/// Area one spot beam covers on the ground (km^2). NaN when not stated.
+func (rcv *RFB) MutateSPOT_BEAM_FOOTPRINT_AREA_KM2(n float32) bool {
+	return rcv._tab.MutateFloat32Slot(76, n)
+}
+
+func (rcv *RFB) MutateSpotBeamFootprintAreaKm2(n float32) bool {
+	return rcv.MutateSPOT_BEAM_FOOTPRINT_AREA_KM2(n)
+}
+
+/// Protocol by which ordinary, unmodified devices use the band, e.g.
+/// "IEEE 802.11ax" or "3GPP NTN". Empty when none, or not stated.
+func (rcv *RFB) UNMODIFIED_DEVICE_PROTOCOL() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(78))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *RFB) UnmodifiedDeviceProtocol() []byte {
+	return rcv.UNMODIFIED_DEVICE_PROTOCOL()
+}
+
+/// Protocol by which ordinary, unmodified devices use the band, e.g.
+/// "IEEE 802.11ax" or "3GPP NTN". Empty when none, or not stated.
 func RFBStart(builder *flatbuffers.Builder) {
-	builder.StartObject(32)
+	builder.StartObject(38)
 }
 func RFBAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -925,6 +1046,42 @@ func RFBAddRX_REF_CONDITIONS(builder *flatbuffers.Builder, RX_REF_CONDITIONS fla
 }
 func RFBAddRxRefConditions(builder *flatbuffers.Builder, RX_REF_CONDITIONS flatbuffers.UOffsetT) {
 	RFBAddRX_REF_CONDITIONS(builder, RX_REF_CONDITIONS)
+}
+func RFBAddWPT_BEAM(builder *flatbuffers.Builder, WPT_BEAM flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(32, flatbuffers.UOffsetT(WPT_BEAM), 0)
+}
+func RFBAddWptBeam(builder *flatbuffers.Builder, WPT_BEAM flatbuffers.UOffsetT) {
+	RFBAddWPT_BEAM(builder, WPT_BEAM)
+}
+func RFBAddTUNABLE_PASSBAND(builder *flatbuffers.Builder, TUNABLE_PASSBAND flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(33, flatbuffers.UOffsetT(TUNABLE_PASSBAND), 0)
+}
+func RFBAddTunablePassband(builder *flatbuffers.Builder, TUNABLE_PASSBAND flatbuffers.UOffsetT) {
+	RFBAddTUNABLE_PASSBAND(builder, TUNABLE_PASSBAND)
+}
+func RFBAddSPECTRUM_REGIME(builder *flatbuffers.Builder, SPECTRUM_REGIME rfSpectrumRegime) {
+	builder.PrependInt8Slot(34, int8(SPECTRUM_REGIME), 0)
+}
+func RFBAddSpectrumRegime(builder *flatbuffers.Builder, SPECTRUM_REGIME rfSpectrumRegime) {
+	RFBAddSPECTRUM_REGIME(builder, SPECTRUM_REGIME)
+}
+func RFBAddMAX_CHANNEL_BANDWIDTH_MHZ(builder *flatbuffers.Builder, MAX_CHANNEL_BANDWIDTH_MHZ float32) {
+	builder.PrependFloat32Slot(35, MAX_CHANNEL_BANDWIDTH_MHZ, float32(math.NaN()))
+}
+func RFBAddMaxChannelBandwidthMhz(builder *flatbuffers.Builder, MAX_CHANNEL_BANDWIDTH_MHZ float32) {
+	RFBAddMAX_CHANNEL_BANDWIDTH_MHZ(builder, MAX_CHANNEL_BANDWIDTH_MHZ)
+}
+func RFBAddSPOT_BEAM_FOOTPRINT_AREA_KM2(builder *flatbuffers.Builder, SPOT_BEAM_FOOTPRINT_AREA_KM2 float32) {
+	builder.PrependFloat32Slot(36, SPOT_BEAM_FOOTPRINT_AREA_KM2, float32(math.NaN()))
+}
+func RFBAddSpotBeamFootprintAreaKm2(builder *flatbuffers.Builder, SPOT_BEAM_FOOTPRINT_AREA_KM2 float32) {
+	RFBAddSPOT_BEAM_FOOTPRINT_AREA_KM2(builder, SPOT_BEAM_FOOTPRINT_AREA_KM2)
+}
+func RFBAddUNMODIFIED_DEVICE_PROTOCOL(builder *flatbuffers.Builder, UNMODIFIED_DEVICE_PROTOCOL flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(37, flatbuffers.UOffsetT(UNMODIFIED_DEVICE_PROTOCOL), 0)
+}
+func RFBAddUnmodifiedDeviceProtocol(builder *flatbuffers.Builder, UNMODIFIED_DEVICE_PROTOCOL flatbuffers.UOffsetT) {
+	RFBAddUNMODIFIED_DEVICE_PROTOCOL(builder, UNMODIFIED_DEVICE_PROTOCOL)
 }
 func RFBEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

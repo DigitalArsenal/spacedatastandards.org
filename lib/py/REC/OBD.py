@@ -403,8 +403,87 @@ class OBD(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(78))
         return o == 0
 
+    # Object this one came off: its catalog number, or its name when it has none. Empty when
+    # it is no fragment, or not stated
+    # OBD
+    def PARENT_OBJECT_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(80))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Estimated time it came off (ISO 8601 UTC)
+    # OBD
+    def ESTIMATED_DETACHMENT_EPOCH(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(82))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Velocity relative to the parent at that time, m/s, as [radial, transverse, normal] in the
+    # parent's RTN frame. Empty when not stated
+    # OBD
+    def SEPARATION_DV_MS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(84))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 8))
+        return 0
+
+    # OBD
+    def SEPARATION_DV_MSAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(84))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Float64Flags, o)
+        return 0
+
+    # OBD
+    def SEPARATION_DV_MSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(84))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # OBD
+    def SEPARATION_DV_MSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(84))
+        return o == 0
+
+    # Fitted solar radiation pressure parameter: reflectivity coefficient times area over mass,
+    # Cr*A/m, m^2/kg. NaN when not fitted
+    # OBD
+    def FITTED_CR_AM_M2_KG(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(86))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # One-sigma uncertainty of FITTED_CR_AM_M2_KG, m^2/kg. NaN when not stated
+    # OBD
+    def FITTED_CR_AM_SIGMA(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(88))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Unweighted RMS of the residuals of the fit without solar radiation pressure, and of the fit
+    # with it, both in the unit of the observations (pixels for image positions). NaN when not stated
+    # OBD
+    def BASELINE_NO_SRP_RMS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(90))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # OBD
+    def FITTED_SRP_RMS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(92))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def OBDStart(builder):
-    builder.StartObject(38)
+    builder.StartObject(45)
 
 def Start(builder):
     OBDStart(builder)
@@ -697,6 +776,64 @@ def OBDCreateREJECTED_OB_IDSVector(builder, data):
 def CreateREJECTED_OB_IDSVector(builder, data):
     return OBDCreateREJECTED_OB_IDSVector(builder, data)
 
+def OBDAddPARENT_OBJECT_ID(builder, PARENT_OBJECT_ID):
+    builder.PrependUOffsetTRelativeSlot(38, flatbuffers.number_types.UOffsetTFlags.py_type(PARENT_OBJECT_ID), 0)
+
+def AddPARENT_OBJECT_ID(builder, PARENT_OBJECT_ID):
+    OBDAddPARENT_OBJECT_ID(builder, PARENT_OBJECT_ID)
+
+def OBDAddESTIMATED_DETACHMENT_EPOCH(builder, ESTIMATED_DETACHMENT_EPOCH):
+    builder.PrependUOffsetTRelativeSlot(39, flatbuffers.number_types.UOffsetTFlags.py_type(ESTIMATED_DETACHMENT_EPOCH), 0)
+
+def AddESTIMATED_DETACHMENT_EPOCH(builder, ESTIMATED_DETACHMENT_EPOCH):
+    OBDAddESTIMATED_DETACHMENT_EPOCH(builder, ESTIMATED_DETACHMENT_EPOCH)
+
+def OBDAddSEPARATION_DV_MS(builder, SEPARATION_DV_MS):
+    builder.PrependUOffsetTRelativeSlot(40, flatbuffers.number_types.UOffsetTFlags.py_type(SEPARATION_DV_MS), 0)
+
+def AddSEPARATION_DV_MS(builder, SEPARATION_DV_MS):
+    OBDAddSEPARATION_DV_MS(builder, SEPARATION_DV_MS)
+
+def OBDStartSEPARATION_DV_MSVector(builder, numElems):
+    return builder.StartVector(8, numElems, 8)
+
+def StartSEPARATION_DV_MSVector(builder, numElems):
+    return OBDStartSEPARATION_DV_MSVector(builder, numElems)
+
+def OBDCreateSEPARATION_DV_MSVector(builder, data):
+    data = list(data)
+    builder.StartVector(8, len(data), 8)
+    for item in reversed(data):
+        builder.PrependFloat64(item)
+    return builder.EndVector()
+
+def CreateSEPARATION_DV_MSVector(builder, data):
+    return OBDCreateSEPARATION_DV_MSVector(builder, data)
+
+def OBDAddFITTED_CR_AM_M2_KG(builder, FITTED_CR_AM_M2_KG):
+    builder.PrependFloat64Slot(41, FITTED_CR_AM_M2_KG, float('nan'))
+
+def AddFITTED_CR_AM_M2_KG(builder, FITTED_CR_AM_M2_KG):
+    OBDAddFITTED_CR_AM_M2_KG(builder, FITTED_CR_AM_M2_KG)
+
+def OBDAddFITTED_CR_AM_SIGMA(builder, FITTED_CR_AM_SIGMA):
+    builder.PrependFloat64Slot(42, FITTED_CR_AM_SIGMA, float('nan'))
+
+def AddFITTED_CR_AM_SIGMA(builder, FITTED_CR_AM_SIGMA):
+    OBDAddFITTED_CR_AM_SIGMA(builder, FITTED_CR_AM_SIGMA)
+
+def OBDAddBASELINE_NO_SRP_RMS(builder, BASELINE_NO_SRP_RMS):
+    builder.PrependFloat64Slot(43, BASELINE_NO_SRP_RMS, float('nan'))
+
+def AddBASELINE_NO_SRP_RMS(builder, BASELINE_NO_SRP_RMS):
+    OBDAddBASELINE_NO_SRP_RMS(builder, BASELINE_NO_SRP_RMS)
+
+def OBDAddFITTED_SRP_RMS(builder, FITTED_SRP_RMS):
+    builder.PrependFloat64Slot(44, FITTED_SRP_RMS, float('nan'))
+
+def AddFITTED_SRP_RMS(builder, FITTED_SRP_RMS):
+    OBDAddFITTED_SRP_RMS(builder, FITTED_SRP_RMS)
+
 def OBDEnd(builder):
     return builder.EndObject()
 
@@ -752,6 +889,13 @@ class OBDT(object):
         ACCEPTED_OB_IDS = None,
         REJECTED_OB_TYPS = None,
         REJECTED_OB_IDS = None,
+        PARENT_OBJECT_ID = None,
+        ESTIMATED_DETACHMENT_EPOCH = None,
+        SEPARATION_DV_MS = None,
+        FITTED_CR_AM_M2_KG = float('nan'),
+        FITTED_CR_AM_SIGMA = float('nan'),
+        BASELINE_NO_SRP_RMS = float('nan'),
+        FITTED_SRP_RMS = float('nan'),
     ):
         self.ID = ID  # type: Optional[str]
         self.SAT_NO = SAT_NO  # type: int
@@ -791,6 +935,13 @@ class OBDT(object):
         self.ACCEPTED_OB_IDS = ACCEPTED_OB_IDS  # type: Optional[List[Optional[str]]]
         self.REJECTED_OB_TYPS = REJECTED_OB_TYPS  # type: Optional[List[Optional[str]]]
         self.REJECTED_OB_IDS = REJECTED_OB_IDS  # type: Optional[List[Optional[str]]]
+        self.PARENT_OBJECT_ID = PARENT_OBJECT_ID  # type: Optional[str]
+        self.ESTIMATED_DETACHMENT_EPOCH = ESTIMATED_DETACHMENT_EPOCH  # type: Optional[str]
+        self.SEPARATION_DV_MS = SEPARATION_DV_MS  # type: Optional[List[float]]
+        self.FITTED_CR_AM_M2_KG = FITTED_CR_AM_M2_KG  # type: float
+        self.FITTED_CR_AM_SIGMA = FITTED_CR_AM_SIGMA  # type: float
+        self.BASELINE_NO_SRP_RMS = BASELINE_NO_SRP_RMS  # type: float
+        self.FITTED_SRP_RMS = FITTED_SRP_RMS  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -870,6 +1021,19 @@ class OBDT(object):
             self.REJECTED_OB_IDS = []
             for i in range(OBD.REJECTED_OB_IDSLength()):
                 self.REJECTED_OB_IDS.append(OBD.REJECTED_OB_IDS(i))
+        self.PARENT_OBJECT_ID = OBD.PARENT_OBJECT_ID()
+        self.ESTIMATED_DETACHMENT_EPOCH = OBD.ESTIMATED_DETACHMENT_EPOCH()
+        if not OBD.SEPARATION_DV_MSIsNone():
+            if np is None:
+                self.SEPARATION_DV_MS = []
+                for i in range(OBD.SEPARATION_DV_MSLength()):
+                    self.SEPARATION_DV_MS.append(OBD.SEPARATION_DV_MS(i))
+            else:
+                self.SEPARATION_DV_MS = OBD.SEPARATION_DV_MSAsNumpy()
+        self.FITTED_CR_AM_M2_KG = OBD.FITTED_CR_AM_M2_KG()
+        self.FITTED_CR_AM_SIGMA = OBD.FITTED_CR_AM_SIGMA()
+        self.BASELINE_NO_SRP_RMS = OBD.BASELINE_NO_SRP_RMS()
+        self.FITTED_SRP_RMS = OBD.FITTED_SRP_RMS()
 
     # OBDT
     def Pack(self, builder):
@@ -945,6 +1109,18 @@ class OBDT(object):
             for i in reversed(range(len(self.REJECTED_OB_IDS))):
                 builder.PrependUOffsetTRelative(REJECTED_OB_IDSlist[i])
             REJECTED_OB_IDS = builder.EndVector()
+        if self.PARENT_OBJECT_ID is not None:
+            PARENT_OBJECT_ID = builder.CreateString(self.PARENT_OBJECT_ID)
+        if self.ESTIMATED_DETACHMENT_EPOCH is not None:
+            ESTIMATED_DETACHMENT_EPOCH = builder.CreateString(self.ESTIMATED_DETACHMENT_EPOCH)
+        if self.SEPARATION_DV_MS is not None:
+            if np is not None and type(self.SEPARATION_DV_MS) is np.ndarray:
+                SEPARATION_DV_MS = builder.CreateNumpyVector(self.SEPARATION_DV_MS)
+            else:
+                OBDStartSEPARATION_DV_MSVector(builder, len(self.SEPARATION_DV_MS))
+                for i in reversed(range(len(self.SEPARATION_DV_MS))):
+                    builder.PrependFloat64(self.SEPARATION_DV_MS[i])
+                SEPARATION_DV_MS = builder.EndVector()
         OBDStart(builder)
         if self.ID is not None:
             OBDAddID(builder, ID)
@@ -1005,5 +1181,15 @@ class OBDT(object):
             OBDAddREJECTED_OB_TYPS(builder, REJECTED_OB_TYPS)
         if self.REJECTED_OB_IDS is not None:
             OBDAddREJECTED_OB_IDS(builder, REJECTED_OB_IDS)
+        if self.PARENT_OBJECT_ID is not None:
+            OBDAddPARENT_OBJECT_ID(builder, PARENT_OBJECT_ID)
+        if self.ESTIMATED_DETACHMENT_EPOCH is not None:
+            OBDAddESTIMATED_DETACHMENT_EPOCH(builder, ESTIMATED_DETACHMENT_EPOCH)
+        if self.SEPARATION_DV_MS is not None:
+            OBDAddSEPARATION_DV_MS(builder, SEPARATION_DV_MS)
+        OBDAddFITTED_CR_AM_M2_KG(builder, self.FITTED_CR_AM_M2_KG)
+        OBDAddFITTED_CR_AM_SIGMA(builder, self.FITTED_CR_AM_SIGMA)
+        OBDAddBASELINE_NO_SRP_RMS(builder, self.BASELINE_NO_SRP_RMS)
+        OBDAddFITTED_SRP_RMS(builder, self.FITTED_SRP_RMS)
         OBD = OBDEnd(builder)
         return OBD

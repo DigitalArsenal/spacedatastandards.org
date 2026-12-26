@@ -2,4 +2,6 @@
 
 /* eslint-disable @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any, @typescript-eslint/no-non-null-assertion */
 
+export * from './SoundingControlMode.js';
+export * from './SoundingProfileSample.js';
 export * from './WTH.js';

@@ -173,8 +173,49 @@ func (rcv *PLD) InstrumentsLength() int {
 	return rcv.INSTRUMENTSLength()
 }
 
+/// The computer, for a payload that computes in orbit
+func (rcv *PLD) COMPUTE_PAYLOAD(obj *ComputePayload) *ComputePayload {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(18))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(ComputePayload)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *PLD) ComputePayload(obj *ComputePayload) *ComputePayload {
+	return rcv.COMPUTE_PAYLOAD(obj)
+}
+
+/// The computer, for a payload that computes in orbit
+/// What the payload is for
+func (rcv *PLD) PAYLOAD_ROLE() pldMissionRole {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(20))
+	if o != 0 {
+		return pldMissionRole(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *PLD) PayloadRole() pldMissionRole {
+	return rcv.PAYLOAD_ROLE()
+}
+
+/// What the payload is for
+func (rcv *PLD) MutatePAYLOAD_ROLE(n pldMissionRole) bool {
+	return rcv._tab.MutateInt8Slot(20, int8(n))
+}
+
+func (rcv *PLD) MutatePayloadRole(n pldMissionRole) bool {
+	return rcv.MutatePAYLOAD_ROLE(n)
+}
+
 func PLDStart(builder *flatbuffers.Builder) {
-	builder.StartObject(7)
+	builder.StartObject(9)
 }
 func PLDAddPAYLOAD_DURATION(builder *flatbuffers.Builder, PAYLOAD_DURATION flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(PAYLOAD_DURATION), 0)
@@ -223,6 +264,18 @@ func PLDStartINSTRUMENTSVector(builder *flatbuffers.Builder, numElems int) flatb
 }
 func PLDStartInstrumentsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return PLDStartINSTRUMENTSVector(builder, numElems)
+}
+func PLDAddCOMPUTE_PAYLOAD(builder *flatbuffers.Builder, COMPUTE_PAYLOAD flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(7, flatbuffers.UOffsetT(COMPUTE_PAYLOAD), 0)
+}
+func PLDAddComputePayload(builder *flatbuffers.Builder, COMPUTE_PAYLOAD flatbuffers.UOffsetT) {
+	PLDAddCOMPUTE_PAYLOAD(builder, COMPUTE_PAYLOAD)
+}
+func PLDAddPAYLOAD_ROLE(builder *flatbuffers.Builder, PAYLOAD_ROLE pldMissionRole) {
+	builder.PrependInt8Slot(8, int8(PAYLOAD_ROLE), 0)
+}
+func PLDAddPayloadRole(builder *flatbuffers.Builder, PAYLOAD_ROLE pldMissionRole) {
+	PLDAddPAYLOAD_ROLE(builder, PAYLOAD_ROLE)
 }
 func PLDEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

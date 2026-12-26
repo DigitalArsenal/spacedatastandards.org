@@ -15,6 +15,9 @@ enum thrusterType:
     thrusterType_HYBRID = 10
     thrusterType_NUCLEAR_THERMAL = 11
     thrusterType_SOLAR_THERMAL = 12
+    /// Air-breathing electric propulsion: the propellant is the thin air it flies through.
+    /// Appended 1.389.0
+    thrusterType_ELECTRIC_ABEP = 13
 
 class OOT
 
@@ -71,13 +74,30 @@ class OOT : flatbuffers.handle
     /// Additional notes
     def NOTES() -> string:
         return flatbuffers.field_string(buf_, pos_, 36)
+    /// Area of the inlet that collects air, m^2. NaN means not stated
+    def INLET_AREA_M2() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 38, nan)
+    /// Share of the air entering the inlet that reaches the thruster, from 0 to 1. NaN means not stated
+    def COLLECTION_EFFICIENCY() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 40, nan)
+    /// Lowest and highest altitude it can run at, km. NaN means not stated
+    def OPERATING_ALTITUDE_MIN_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 42, nan)
+    def OPERATING_ALTITUDE_MAX_KM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 44, nan)
+    /// Gases it collects, e.g. "N2,O". PROPELLANT stays what it carries on board
+    def AMBIENT_PROPELLANT_SPECIES() -> string:
+        return flatbuffers.field_string(buf_, pos_, 46)
+    /// True when the propellant is collected in flight, so that PROPELLANT_MASS does not limit it
+    def PROPELLANT_HARVESTED() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 48, 0))
 
 def GetRootAsOOT(buf:string): return OOT { buf, flatbuffers.indirect(buf, 0) }
 
 struct OOTBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(17)
+        b_.StartObject(23)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -129,6 +149,24 @@ struct OOTBuilder:
         return this
     def add_NOTES(NOTES:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(16, NOTES)
+        return this
+    def add_INLET_AREA_M2(INLET_AREA_M2:float):
+        b_.PrependFloat64Slot(17, INLET_AREA_M2, nan)
+        return this
+    def add_COLLECTION_EFFICIENCY(COLLECTION_EFFICIENCY:float):
+        b_.PrependFloat64Slot(18, COLLECTION_EFFICIENCY, nan)
+        return this
+    def add_OPERATING_ALTITUDE_MIN_KM(OPERATING_ALTITUDE_MIN_KM:float):
+        b_.PrependFloat64Slot(19, OPERATING_ALTITUDE_MIN_KM, nan)
+        return this
+    def add_OPERATING_ALTITUDE_MAX_KM(OPERATING_ALTITUDE_MAX_KM:float):
+        b_.PrependFloat64Slot(20, OPERATING_ALTITUDE_MAX_KM, nan)
+        return this
+    def add_AMBIENT_PROPELLANT_SPECIES(AMBIENT_PROPELLANT_SPECIES:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(21, AMBIENT_PROPELLANT_SPECIES)
+        return this
+    def add_PROPELLANT_HARVESTED(PROPELLANT_HARVESTED:bool):
+        b_.PrependBoolSlot(22, PROPELLANT_HARVESTED, 0)
         return this
     def end():
         return b_.EndObject()

@@ -327,22 +327,62 @@ class THM extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// Area of the radiators once deployed, m^2.
+    /**
+     * @return double
+     */
+    public function getDEPLOYABLE_RADIATOR_AREA_M2()
+    {
+        $o = $this->__offset(56);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Highest temperature at which the radiators reject heat, K.
+    /**
+     * @return double
+     */
+    public function getPEAK_REJECTION_TEMP_K()
+    {
+        $o = $this->__offset(58);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// How long the load runs in each duty cycle, s.
+    /**
+     * @return double
+     */
+    public function getACTIVE_DUTY_CYCLE_S()
+    {
+        $o = $this->__offset(60);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// How long the network cools in each duty cycle, s.
+    /**
+     * @return double
+     */
+    public function getCOOLDOWN_CYCLE_S()
+    {
+        $o = $this->__offset(62);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startTHM(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(26);
+        $builder->StartObject(30);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return THM
      */
-    public static function createTHM(FlatBufferBuilder $builder, $NETWORK_ID, $OBJECT_ID, $ENVELOPE_KIND, $RESULT_STATE, $CENTRAL_BODY_NAIF_ID, $LOAD_NODE_ID, $LOSS_NODE_ID, $SOLAR_IRRADIANCE_W_M2, $PLANET_ALBEDO, $PLANET_IR_W_M2, $EARTH_QUADRATURE_ORDER, $MAX_STEP_S, $NODE_COUNT, $SAMPLE_COUNT, $AGGREGATE_MIN_TEMP_K, $AGGREGATE_MAX_TEMP_K, $MAX_ENERGY_RESIDUAL_W, $ERROR_CODE, $ERROR_MESSAGE, $NODES, $LINKS, $SURFACES, $ELAPSED_S, $AGGREGATE_TEMPERATURE_K, $BALANCE_RESIDUAL_W, $NODE_SERIES)
+    public static function createTHM(FlatBufferBuilder $builder, $NETWORK_ID, $OBJECT_ID, $ENVELOPE_KIND, $RESULT_STATE, $CENTRAL_BODY_NAIF_ID, $LOAD_NODE_ID, $LOSS_NODE_ID, $SOLAR_IRRADIANCE_W_M2, $PLANET_ALBEDO, $PLANET_IR_W_M2, $EARTH_QUADRATURE_ORDER, $MAX_STEP_S, $NODE_COUNT, $SAMPLE_COUNT, $AGGREGATE_MIN_TEMP_K, $AGGREGATE_MAX_TEMP_K, $MAX_ENERGY_RESIDUAL_W, $ERROR_CODE, $ERROR_MESSAGE, $NODES, $LINKS, $SURFACES, $ELAPSED_S, $AGGREGATE_TEMPERATURE_K, $BALANCE_RESIDUAL_W, $NODE_SERIES, $DEPLOYABLE_RADIATOR_AREA_M2, $PEAK_REJECTION_TEMP_K, $ACTIVE_DUTY_CYCLE_S, $COOLDOWN_CYCLE_S)
     {
-        $builder->startObject(26);
+        $builder->startObject(30);
         self::addNETWORK_ID($builder, $NETWORK_ID);
         self::addOBJECT_ID($builder, $OBJECT_ID);
         self::addENVELOPE_KIND($builder, $ENVELOPE_KIND);
@@ -369,6 +409,10 @@ class THM extends Table
         self::addAGGREGATE_TEMPERATURE_K($builder, $AGGREGATE_TEMPERATURE_K);
         self::addBALANCE_RESIDUAL_W($builder, $BALANCE_RESIDUAL_W);
         self::addNODE_SERIES($builder, $NODE_SERIES);
+        self::addDEPLOYABLE_RADIATOR_AREA_M2($builder, $DEPLOYABLE_RADIATOR_AREA_M2);
+        self::addPEAK_REJECTION_TEMP_K($builder, $PEAK_REJECTION_TEMP_K);
+        self::addACTIVE_DUTY_CYCLE_S($builder, $ACTIVE_DUTY_CYCLE_S);
+        self::addCOOLDOWN_CYCLE_S($builder, $COOLDOWN_CYCLE_S);
         $o = $builder->endObject();
         return $o;
     }
@@ -799,6 +843,46 @@ class THM extends Table
     public static function startNODE_SERIESVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addDEPLOYABLE_RADIATOR_AREA_M2(FlatBufferBuilder $builder, $DEPLOYABLE_RADIATOR_AREA_M2)
+    {
+        $builder->addDoubleX(26, $DEPLOYABLE_RADIATOR_AREA_M2, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addPEAK_REJECTION_TEMP_K(FlatBufferBuilder $builder, $PEAK_REJECTION_TEMP_K)
+    {
+        $builder->addDoubleX(27, $PEAK_REJECTION_TEMP_K, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addACTIVE_DUTY_CYCLE_S(FlatBufferBuilder $builder, $ACTIVE_DUTY_CYCLE_S)
+    {
+        $builder->addDoubleX(28, $ACTIVE_DUTY_CYCLE_S, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addCOOLDOWN_CYCLE_S(FlatBufferBuilder $builder, $COOLDOWN_CYCLE_S)
+    {
+        $builder->addDoubleX(29, $COOLDOWN_CYCLE_S, NAN);
     }
 
     /**

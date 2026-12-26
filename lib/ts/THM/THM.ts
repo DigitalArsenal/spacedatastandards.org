@@ -229,8 +229,40 @@ nodeSeriesLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Area of the radiators once deployed, m^2.
+ */
+DEPLOYABLE_RADIATOR_AREA_M2():number {
+  const offset = this.bb!.__offset(this.bb_pos, 56);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Highest temperature at which the radiators reject heat, K.
+ */
+PEAK_REJECTION_TEMP_K():number {
+  const offset = this.bb!.__offset(this.bb_pos, 58);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * How long the load runs in each duty cycle, s.
+ */
+ACTIVE_DUTY_CYCLE_S():number {
+  const offset = this.bb!.__offset(this.bb_pos, 60);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * How long the network cools in each duty cycle, s.
+ */
+COOLDOWN_CYCLE_S():number {
+  const offset = this.bb!.__offset(this.bb_pos, 62);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
 static startTHM(builder:flatbuffers.Builder) {
-  builder.startObject(26);
+  builder.startObject(30);
 }
 
 static addNetworkId(builder:flatbuffers.Builder, NETWORK_IDOffset:flatbuffers.Offset) {
@@ -436,6 +468,22 @@ static startNodeSeriesVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addDeployableRadiatorAreaM2(builder:flatbuffers.Builder, DEPLOYABLE_RADIATOR_AREA_M2:number) {
+  builder.addFieldFloat64(26, DEPLOYABLE_RADIATOR_AREA_M2, NaN);
+}
+
+static addPeakRejectionTempK(builder:flatbuffers.Builder, PEAK_REJECTION_TEMP_K:number) {
+  builder.addFieldFloat64(27, PEAK_REJECTION_TEMP_K, NaN);
+}
+
+static addActiveDutyCycleS(builder:flatbuffers.Builder, ACTIVE_DUTY_CYCLE_S:number) {
+  builder.addFieldFloat64(28, ACTIVE_DUTY_CYCLE_S, NaN);
+}
+
+static addCooldownCycleS(builder:flatbuffers.Builder, COOLDOWN_CYCLE_S:number) {
+  builder.addFieldFloat64(29, COOLDOWN_CYCLE_S, NaN);
+}
+
 static endTHM(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -449,7 +497,7 @@ static finishSizePrefixedTHMBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$THM', true);
 }
 
-static createTHM(builder:flatbuffers.Builder, NETWORK_IDOffset:flatbuffers.Offset, OBJECT_IDOffset:flatbuffers.Offset, ENVELOPE_KIND:thmEnvelopeKind, RESULT_STATE:thmResultState, CENTRAL_BODY_NAIF_ID:number, LOAD_NODE_IDOffset:flatbuffers.Offset, LOSS_NODE_IDOffset:flatbuffers.Offset, SOLAR_IRRADIANCE_W_M2:number, PLANET_ALBEDO:number, PLANET_IR_W_M2:number, EARTH_QUADRATURE_ORDER:number, MAX_STEP_S:number, NODE_COUNT:number, SAMPLE_COUNT:number, AGGREGATE_MIN_TEMP_K:number, AGGREGATE_MAX_TEMP_K:number, MAX_ENERGY_RESIDUAL_W:number, ERROR_CODEOffset:flatbuffers.Offset, ERROR_MESSAGEOffset:flatbuffers.Offset, NODESOffset:flatbuffers.Offset, LINKSOffset:flatbuffers.Offset, SURFACESOffset:flatbuffers.Offset, ELAPSED_SOffset:flatbuffers.Offset, AGGREGATE_TEMPERATURE_KOffset:flatbuffers.Offset, BALANCE_RESIDUAL_WOffset:flatbuffers.Offset, NODE_SERIESOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createTHM(builder:flatbuffers.Builder, NETWORK_IDOffset:flatbuffers.Offset, OBJECT_IDOffset:flatbuffers.Offset, ENVELOPE_KIND:thmEnvelopeKind, RESULT_STATE:thmResultState, CENTRAL_BODY_NAIF_ID:number, LOAD_NODE_IDOffset:flatbuffers.Offset, LOSS_NODE_IDOffset:flatbuffers.Offset, SOLAR_IRRADIANCE_W_M2:number, PLANET_ALBEDO:number, PLANET_IR_W_M2:number, EARTH_QUADRATURE_ORDER:number, MAX_STEP_S:number, NODE_COUNT:number, SAMPLE_COUNT:number, AGGREGATE_MIN_TEMP_K:number, AGGREGATE_MAX_TEMP_K:number, MAX_ENERGY_RESIDUAL_W:number, ERROR_CODEOffset:flatbuffers.Offset, ERROR_MESSAGEOffset:flatbuffers.Offset, NODESOffset:flatbuffers.Offset, LINKSOffset:flatbuffers.Offset, SURFACESOffset:flatbuffers.Offset, ELAPSED_SOffset:flatbuffers.Offset, AGGREGATE_TEMPERATURE_KOffset:flatbuffers.Offset, BALANCE_RESIDUAL_WOffset:flatbuffers.Offset, NODE_SERIESOffset:flatbuffers.Offset, DEPLOYABLE_RADIATOR_AREA_M2:number, PEAK_REJECTION_TEMP_K:number, ACTIVE_DUTY_CYCLE_S:number, COOLDOWN_CYCLE_S:number):flatbuffers.Offset {
   THM.startTHM(builder);
   THM.addNetworkId(builder, NETWORK_IDOffset);
   THM.addObjectId(builder, OBJECT_IDOffset);
@@ -477,6 +525,10 @@ static createTHM(builder:flatbuffers.Builder, NETWORK_IDOffset:flatbuffers.Offse
   THM.addAggregateTemperatureK(builder, AGGREGATE_TEMPERATURE_KOffset);
   THM.addBalanceResidualW(builder, BALANCE_RESIDUAL_WOffset);
   THM.addNodeSeries(builder, NODE_SERIESOffset);
+  THM.addDeployableRadiatorAreaM2(builder, DEPLOYABLE_RADIATOR_AREA_M2);
+  THM.addPeakRejectionTempK(builder, PEAK_REJECTION_TEMP_K);
+  THM.addActiveDutyCycleS(builder, ACTIVE_DUTY_CYCLE_S);
+  THM.addCooldownCycleS(builder, COOLDOWN_CYCLE_S);
   return THM.endTHM(builder);
 }
 
@@ -507,7 +559,11 @@ unpack(): THMT {
     this.bb!.createScalarList<number>(this.ELAPSED_S.bind(this), this.elapsedSLength()),
     this.bb!.createScalarList<number>(this.AGGREGATE_TEMPERATURE_K.bind(this), this.aggregateTemperatureKLength()),
     this.bb!.createScalarList<number>(this.BALANCE_RESIDUAL_W.bind(this), this.balanceResidualWLength()),
-    this.bb!.createObjList<THMNodeSeries, THMNodeSeriesT>(this.NODE_SERIES.bind(this), this.nodeSeriesLength())
+    this.bb!.createObjList<THMNodeSeries, THMNodeSeriesT>(this.NODE_SERIES.bind(this), this.nodeSeriesLength()),
+    this.DEPLOYABLE_RADIATOR_AREA_M2(),
+    this.PEAK_REJECTION_TEMP_K(),
+    this.ACTIVE_DUTY_CYCLE_S(),
+    this.COOLDOWN_CYCLE_S()
   );
 }
 
@@ -539,6 +595,10 @@ unpackTo(_o: THMT): void {
   _o.AGGREGATE_TEMPERATURE_K = this.bb!.createScalarList<number>(this.AGGREGATE_TEMPERATURE_K.bind(this), this.aggregateTemperatureKLength());
   _o.BALANCE_RESIDUAL_W = this.bb!.createScalarList<number>(this.BALANCE_RESIDUAL_W.bind(this), this.balanceResidualWLength());
   _o.NODE_SERIES = this.bb!.createObjList<THMNodeSeries, THMNodeSeriesT>(this.NODE_SERIES.bind(this), this.nodeSeriesLength());
+  _o.DEPLOYABLE_RADIATOR_AREA_M2 = this.DEPLOYABLE_RADIATOR_AREA_M2();
+  _o.PEAK_REJECTION_TEMP_K = this.PEAK_REJECTION_TEMP_K();
+  _o.ACTIVE_DUTY_CYCLE_S = this.ACTIVE_DUTY_CYCLE_S();
+  _o.COOLDOWN_CYCLE_S = this.COOLDOWN_CYCLE_S();
 }
 }
 
@@ -569,7 +629,11 @@ constructor(
   public ELAPSED_S: (number)[] = [],
   public AGGREGATE_TEMPERATURE_K: (number)[] = [],
   public BALANCE_RESIDUAL_W: (number)[] = [],
-  public NODE_SERIES: (THMNodeSeriesT)[] = []
+  public NODE_SERIES: (THMNodeSeriesT)[] = [],
+  public DEPLOYABLE_RADIATOR_AREA_M2: number = NaN,
+  public PEAK_REJECTION_TEMP_K: number = NaN,
+  public ACTIVE_DUTY_CYCLE_S: number = NaN,
+  public COOLDOWN_CYCLE_S: number = NaN
 ){}
 
 
@@ -614,7 +678,11 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     ELAPSED_S,
     AGGREGATE_TEMPERATURE_K,
     BALANCE_RESIDUAL_W,
-    NODE_SERIES
+    NODE_SERIES,
+    this.DEPLOYABLE_RADIATOR_AREA_M2,
+    this.PEAK_REJECTION_TEMP_K,
+    this.ACTIVE_DUTY_CYCLE_S,
+    this.COOLDOWN_CYCLE_S
   );
 }
 }

@@ -254,6 +254,38 @@ class THM : Table() {
         get() {
             val o = __offset(54); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * Area of the radiators once deployed, m^2.
+     */
+    val deployableRadiatorAreaM2 : Double
+        get() {
+            val o = __offset(56)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Highest temperature at which the radiators reject heat, K.
+     */
+    val peakRejectionTempK : Double
+        get() {
+            val o = __offset(58)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * How long the load runs in each duty cycle, s.
+     */
+    val activeDutyCycleS : Double
+        get() {
+            val o = __offset(60)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * How long the network cools in each duty cycle, s.
+     */
+    val cooldownCycleS : Double
+        get() {
+            val o = __offset(62)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsTHM(_bb: ByteBuffer): THM = getRootAsTHM(_bb, THM())
@@ -262,8 +294,12 @@ class THM : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun THMBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$THM")
-        fun createTHM(builder: FlatBufferBuilder, networkIdOffset: Int, objectIdOffset: Int, envelopeKind: Byte, resultState: Byte, centralBodyNaifId: Int, loadNodeIdOffset: Int, lossNodeIdOffset: Int, solarIrradianceWM2: Double, planetAlbedo: Double, planetIrWM2: Double, earthQuadratureOrder: UShort, maxStepS: Double, nodeCount: UShort, sampleCount: UInt, aggregateMinTempK: Double, aggregateMaxTempK: Double, maxEnergyResidualW: Double, errorCodeOffset: Int, errorMessageOffset: Int, nodesOffset: Int, linksOffset: Int, surfacesOffset: Int, elapsedSOffset: Int, aggregateTemperatureKOffset: Int, balanceResidualWOffset: Int, nodeSeriesOffset: Int) : Int {
-            builder.startTable(26)
+        fun createTHM(builder: FlatBufferBuilder, networkIdOffset: Int, objectIdOffset: Int, envelopeKind: Byte, resultState: Byte, centralBodyNaifId: Int, loadNodeIdOffset: Int, lossNodeIdOffset: Int, solarIrradianceWM2: Double, planetAlbedo: Double, planetIrWM2: Double, earthQuadratureOrder: UShort, maxStepS: Double, nodeCount: UShort, sampleCount: UInt, aggregateMinTempK: Double, aggregateMaxTempK: Double, maxEnergyResidualW: Double, errorCodeOffset: Int, errorMessageOffset: Int, nodesOffset: Int, linksOffset: Int, surfacesOffset: Int, elapsedSOffset: Int, aggregateTemperatureKOffset: Int, balanceResidualWOffset: Int, nodeSeriesOffset: Int, deployableRadiatorAreaM2: Double, peakRejectionTempK: Double, activeDutyCycleS: Double, cooldownCycleS: Double) : Int {
+            builder.startTable(30)
+            addCOOLDOWNCYCLES(builder, cooldownCycleS)
+            addACTIVEDUTYCYCLES(builder, activeDutyCycleS)
+            addPEAKREJECTIONTEMPK(builder, peakRejectionTempK)
+            addDEPLOYABLERADIATORAREAM2(builder, deployableRadiatorAreaM2)
             addMAXENERGYRESIDUALW(builder, maxEnergyResidualW)
             addAGGREGATEMAXTEMPK(builder, aggregateMaxTempK)
             addAGGREGATEMINTEMPK(builder, aggregateMinTempK)
@@ -292,7 +328,7 @@ class THM : Table() {
             addENVELOPEKIND(builder, envelopeKind)
             return endTHM(builder)
         }
-        fun startTHM(builder: FlatBufferBuilder) = builder.startTable(26)
+        fun startTHM(builder: FlatBufferBuilder) = builder.startTable(30)
         fun addNETWORKID(builder: FlatBufferBuilder, networkId: Int) = builder.addOffset(0, networkId, 0)
         fun addOBJECTID(builder: FlatBufferBuilder, objectId: Int) = builder.addOffset(1, objectId, 0)
         fun addENVELOPEKIND(builder: FlatBufferBuilder, envelopeKind: Byte) = builder.addByte(2, envelopeKind, 1)
@@ -375,6 +411,10 @@ class THM : Table() {
             return builder.endVector()
         }
         fun startNodeSeriesVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addDEPLOYABLERADIATORAREAM2(builder: FlatBufferBuilder, deployableRadiatorAreaM2: Double) = builder.addDouble(26, deployableRadiatorAreaM2, Double.NaN)
+        fun addPEAKREJECTIONTEMPK(builder: FlatBufferBuilder, peakRejectionTempK: Double) = builder.addDouble(27, peakRejectionTempK, Double.NaN)
+        fun addACTIVEDUTYCYCLES(builder: FlatBufferBuilder, activeDutyCycleS: Double) = builder.addDouble(28, activeDutyCycleS, Double.NaN)
+        fun addCOOLDOWNCYCLES(builder: FlatBufferBuilder, cooldownCycleS: Double) = builder.addDouble(29, cooldownCycleS, Double.NaN)
         fun endTHM(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

@@ -35,5 +35,21 @@ class ssyDistanceTechnique private constructor() {
          * Stated verbatim in DISTANCE_METHOD_TEXT.
          */
         const val OTHER: UByte = 15u
+        /**
+         * Redshift alone, through the expansion law of COSMOLOGY. Appended 1.389.0.
+         */
+        const val REDSHIFT_HUBBLE_FLOW: UByte = 16u
+        /**
+         * Redshift corrected by a reconstructed velocity field (Cosmicflows).
+         */
+        const val COSMICFLOWS_RECONSTRUCTION: UByte = 17u
+        /**
+         * Fundamental plane of early-type galaxies.
+         */
+        const val FUNDAMENTAL_PLANE: UByte = 18u
+        /**
+         * Type Ia supernova; SUPERNOVA is any other type, or a type not stated.
+         */
+        const val SN_IA: UByte = 19u
     }
 }

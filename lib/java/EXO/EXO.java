@@ -149,6 +149,57 @@ public final class EXO extends com.google.flatbuffers.Table {
   public String SOURCE_QUERY() { int o = __offset(66); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer SOURCE_QUERYAsByteBuffer() { return __vector_as_bytebuffer(66, 1); }
   public ByteBuffer SOURCE_QUERYInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 66, 1); }
+  /**
+   * Share of the starlight blocked at mid-transit, parts per million.
+   */
+  public double TRANSIT_DEPTH_PPM() { int o = __offset(68); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * First to fourth contact, hours.
+   */
+  public double TRANSIT_DURATION_HR() { int o = __offset(70); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * First to second contact, hours.
+   */
+  public double INGRESS_DURATION_HR() { int o = __offset(72); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Distance of the planet from the star's center at mid-transit, seen on the sky,
+   * stellar radii.
+   */
+  public double IMPACT_PARAMETER() { int o = __offset(74); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Signal-to-noise ratio of all transits together.
+   */
+  public double TRANSIT_SNR() { int o = __offset(76); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Middle of one transit, full Barycentric Julian Date in TDB (days), no offset removed.
+   */
+  public double EPOCH_BJD_TDB() { int o = __offset(78); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * The host star as the fit took it: radius and mass in solar units, effective
+   * temperature in kelvin, mean density in kg/m^3.
+   */
+  public double STELLAR_RADIUS_RSUN() { int o = __offset(80); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  public double STELLAR_MASS_MSUN() { int o = __offset(82); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  public double STELLAR_TEFF_K() { int o = __offset(84); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  public double STELLAR_DENSITY_KG_M3() { int o = __offset(86); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Flux of neighboring stars in the aperture divided by the host's, as $STR.CONTAMINATION_RATIO.
+   */
+  public double CONTAMINATION_RATIO() { int o = __offset(88); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Score of the publisher's vetting, from 0 (planet-like) to 1 (false positive).
+   */
+  public double FALSE_POSITIVE_SCORE() { int o = __offset(90); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Difference of the depths of odd and even transits, in standard deviations. A large
+   * one points to an eclipsing binary of twice the period.
+   */
+  public double ODD_EVEN_SIGMA() { int o = __offset(92); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Signal-to-noise ratio of an eclipse half an orbit from the transit, or wherever the
+   * fit found the strongest one.
+   */
+  public double SECONDARY_ECLIPSE_SNR() { int o = __offset(94); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
   public static int createEXO(FlatBufferBuilder builder,
       int PL_NAMEOffset,
@@ -182,8 +233,36 @@ public final class EXO extends com.google.flatbuffers.Table {
       int STATUS_REFERENCEOffset,
       int RETRIEVED_ATOffset,
       int SOURCE_CATALOGOffset,
-      int SOURCE_QUERYOffset) {
-    builder.startTable(32);
+      int SOURCE_QUERYOffset,
+      double TRANSIT_DEPTH_PPM,
+      double TRANSIT_DURATION_HR,
+      double INGRESS_DURATION_HR,
+      double IMPACT_PARAMETER,
+      double TRANSIT_SNR,
+      double EPOCH_BJD_TDB,
+      double STELLAR_RADIUS_RSUN,
+      double STELLAR_MASS_MSUN,
+      double STELLAR_TEFF_K,
+      double STELLAR_DENSITY_KG_M3,
+      double CONTAMINATION_RATIO,
+      double FALSE_POSITIVE_SCORE,
+      double ODD_EVEN_SIGMA,
+      double SECONDARY_ECLIPSE_SNR) {
+    builder.startTable(46);
+    EXO.addSecondaryEclipseSnr(builder, SECONDARY_ECLIPSE_SNR);
+    EXO.addOddEvenSigma(builder, ODD_EVEN_SIGMA);
+    EXO.addFalsePositiveScore(builder, FALSE_POSITIVE_SCORE);
+    EXO.addContaminationRatio(builder, CONTAMINATION_RATIO);
+    EXO.addStellarDensityKgM3(builder, STELLAR_DENSITY_KG_M3);
+    EXO.addStellarTeffK(builder, STELLAR_TEFF_K);
+    EXO.addStellarMassMsun(builder, STELLAR_MASS_MSUN);
+    EXO.addStellarRadiusRsun(builder, STELLAR_RADIUS_RSUN);
+    EXO.addEpochBjdTdb(builder, EPOCH_BJD_TDB);
+    EXO.addTransitSnr(builder, TRANSIT_SNR);
+    EXO.addImpactParameter(builder, IMPACT_PARAMETER);
+    EXO.addIngressDurationHr(builder, INGRESS_DURATION_HR);
+    EXO.addTransitDurationHr(builder, TRANSIT_DURATION_HR);
+    EXO.addTransitDepthPpm(builder, TRANSIT_DEPTH_PPM);
     EXO.addSourceQuery(builder, SOURCE_QUERYOffset);
     EXO.addSourceCatalog(builder, SOURCE_CATALOGOffset);
     EXO.addRetrievedAt(builder, RETRIEVED_ATOffset);
@@ -219,7 +298,7 @@ public final class EXO extends com.google.flatbuffers.Table {
     return EXO.endEXO(builder);
   }
 
-  public static void startEXO(FlatBufferBuilder builder) { builder.startTable(32); }
+  public static void startEXO(FlatBufferBuilder builder) { builder.startTable(46); }
   public static void addPlName(FlatBufferBuilder builder, int PL_NAMEOffset) { builder.addOffset(0, PL_NAMEOffset, 0); }
   public static void addHostname(FlatBufferBuilder builder, int HOSTNAMEOffset) { builder.addOffset(1, HOSTNAMEOffset, 0); }
   public static void addGaiaDr3Id(FlatBufferBuilder builder, int GAIA_DR3_IDOffset) { builder.addOffset(2, GAIA_DR3_IDOffset, 0); }
@@ -252,6 +331,20 @@ public final class EXO extends com.google.flatbuffers.Table {
   public static void addRetrievedAt(FlatBufferBuilder builder, int RETRIEVED_ATOffset) { builder.addOffset(29, RETRIEVED_ATOffset, 0); }
   public static void addSourceCatalog(FlatBufferBuilder builder, int SOURCE_CATALOGOffset) { builder.addOffset(30, SOURCE_CATALOGOffset, 0); }
   public static void addSourceQuery(FlatBufferBuilder builder, int SOURCE_QUERYOffset) { builder.addOffset(31, SOURCE_QUERYOffset, 0); }
+  public static void addTransitDepthPpm(FlatBufferBuilder builder, double TRANSIT_DEPTH_PPM) { builder.addDouble(32, TRANSIT_DEPTH_PPM, Double.NaN); }
+  public static void addTransitDurationHr(FlatBufferBuilder builder, double TRANSIT_DURATION_HR) { builder.addDouble(33, TRANSIT_DURATION_HR, Double.NaN); }
+  public static void addIngressDurationHr(FlatBufferBuilder builder, double INGRESS_DURATION_HR) { builder.addDouble(34, INGRESS_DURATION_HR, Double.NaN); }
+  public static void addImpactParameter(FlatBufferBuilder builder, double IMPACT_PARAMETER) { builder.addDouble(35, IMPACT_PARAMETER, Double.NaN); }
+  public static void addTransitSnr(FlatBufferBuilder builder, double TRANSIT_SNR) { builder.addDouble(36, TRANSIT_SNR, Double.NaN); }
+  public static void addEpochBjdTdb(FlatBufferBuilder builder, double EPOCH_BJD_TDB) { builder.addDouble(37, EPOCH_BJD_TDB, Double.NaN); }
+  public static void addStellarRadiusRsun(FlatBufferBuilder builder, double STELLAR_RADIUS_RSUN) { builder.addDouble(38, STELLAR_RADIUS_RSUN, Double.NaN); }
+  public static void addStellarMassMsun(FlatBufferBuilder builder, double STELLAR_MASS_MSUN) { builder.addDouble(39, STELLAR_MASS_MSUN, Double.NaN); }
+  public static void addStellarTeffK(FlatBufferBuilder builder, double STELLAR_TEFF_K) { builder.addDouble(40, STELLAR_TEFF_K, Double.NaN); }
+  public static void addStellarDensityKgM3(FlatBufferBuilder builder, double STELLAR_DENSITY_KG_M3) { builder.addDouble(41, STELLAR_DENSITY_KG_M3, Double.NaN); }
+  public static void addContaminationRatio(FlatBufferBuilder builder, double CONTAMINATION_RATIO) { builder.addDouble(42, CONTAMINATION_RATIO, Double.NaN); }
+  public static void addFalsePositiveScore(FlatBufferBuilder builder, double FALSE_POSITIVE_SCORE) { builder.addDouble(43, FALSE_POSITIVE_SCORE, Double.NaN); }
+  public static void addOddEvenSigma(FlatBufferBuilder builder, double ODD_EVEN_SIGMA) { builder.addDouble(44, ODD_EVEN_SIGMA, Double.NaN); }
+  public static void addSecondaryEclipseSnr(FlatBufferBuilder builder, double SECONDARY_ECLIPSE_SNR) { builder.addDouble(45, SECONDARY_ECLIPSE_SNR, Double.NaN); }
   public static int endEXO(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // PL_NAME

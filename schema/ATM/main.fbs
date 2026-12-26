@@ -1,5 +1,5 @@
-// Hash: 0fefdca4bbcb7857e93403dd11f29a678d454ab71b14385715c52f6a72dd77ec
-// Version: 1.0.2
+// Hash: 458a04ec7a9c5acd74214aff1dae125fc11f1a9059a3f59619c01d484b4e90a9
+// Version: 1.0.3
 // -----------------------------------END_HEADER
 // https://sanaregistry.org/r/atmosphere_models/
 
@@ -99,6 +99,12 @@ table ATM {
   MODEL: AtmosphericModelFamily;
   /// Four-digit year identifying the model version (e.g., 1970, 2008, 2020)
   YEAR: int;
+  /// Trace gases the model gives profiles of, spelled as the members of $ENV
+  /// TraceGasSpecies ("NO2"). Empty: none, or not stated. The measured columns are $ENV.
+  TRACE_GASES: [string];
+  /// Trace-gas product whose retrieval took its prior profiles from this model, e.g.
+  /// "TEMPO_NO2_L2_V03". Empty: none, or not stated.
+  RETRIEVAL_PRODUCT_ID: string;
 }
 
 root_type ATM;

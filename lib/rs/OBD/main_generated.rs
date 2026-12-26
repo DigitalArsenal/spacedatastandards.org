@@ -457,6 +457,13 @@ impl<'a> OBD<'a> {
     pub const VT_ACCEPTED_OB_IDS: ::flatbuffers::VOffsetT = 74;
     pub const VT_REJECTED_OB_TYPS: ::flatbuffers::VOffsetT = 76;
     pub const VT_REJECTED_OB_IDS: ::flatbuffers::VOffsetT = 78;
+    pub const VT_PARENT_OBJECT_ID: ::flatbuffers::VOffsetT = 80;
+    pub const VT_ESTIMATED_DETACHMENT_EPOCH: ::flatbuffers::VOffsetT = 82;
+    pub const VT_SEPARATION_DV_MS: ::flatbuffers::VOffsetT = 84;
+    pub const VT_FITTED_CR_AM_M2_KG: ::flatbuffers::VOffsetT = 86;
+    pub const VT_FITTED_CR_AM_SIGMA: ::flatbuffers::VOffsetT = 88;
+    pub const VT_BASELINE_NO_SRP_RMS: ::flatbuffers::VOffsetT = 90;
+    pub const VT_FITTED_SRP_RMS: ::flatbuffers::VOffsetT = 92;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -469,6 +476,10 @@ impl<'a> OBD<'a> {
         args: &'args OBDArgs<'args>
     ) -> ::flatbuffers::WIPOffset<OBD<'bldr>> {
         let mut builder = OBDBuilder::new(_fbb);
+        builder.add_FITTED_SRP_RMS(args.FITTED_SRP_RMS);
+        builder.add_BASELINE_NO_SRP_RMS(args.BASELINE_NO_SRP_RMS);
+        builder.add_FITTED_CR_AM_SIGMA(args.FITTED_CR_AM_SIGMA);
+        builder.add_FITTED_CR_AM_M2_KG(args.FITTED_CR_AM_M2_KG);
         builder.add_RMS_CONVERGENCE_CRITERIA(args.RMS_CONVERGENCE_CRITERIA);
         builder.add_EDR(args.EDR);
         builder.add_ERROR_GROWTH_RATE(args.ERROR_GROWTH_RATE);
@@ -478,6 +489,9 @@ impl<'a> OBD<'a> {
         builder.add_WRMS(args.WRMS);
         builder.add_FIT_SPAN(args.FIT_SPAN);
         builder.add_TIME_SPAN(args.TIME_SPAN);
+        if let Some(x) = args.SEPARATION_DV_MS { builder.add_SEPARATION_DV_MS(x); }
+        if let Some(x) = args.ESTIMATED_DETACHMENT_EPOCH { builder.add_ESTIMATED_DETACHMENT_EPOCH(x); }
+        if let Some(x) = args.PARENT_OBJECT_ID { builder.add_PARENT_OBJECT_ID(x); }
         if let Some(x) = args.REJECTED_OB_IDS { builder.add_REJECTED_OB_IDS(x); }
         if let Some(x) = args.REJECTED_OB_TYPS { builder.add_REJECTED_OB_TYPS(x); }
         if let Some(x) = args.ACCEPTED_OB_IDS { builder.add_ACCEPTED_OB_IDS(x); }
@@ -591,6 +605,19 @@ impl<'a> OBD<'a> {
         let REJECTED_OB_IDS = self.REJECTED_OB_IDS().map(|x| {
             x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
         });
+        let PARENT_OBJECT_ID = self.PARENT_OBJECT_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ESTIMATED_DETACHMENT_EPOCH = self.ESTIMATED_DETACHMENT_EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SEPARATION_DV_MS = self.SEPARATION_DV_MS().map(|x| {
+            x.into_iter().collect()
+        });
+        let FITTED_CR_AM_M2_KG = self.FITTED_CR_AM_M2_KG();
+        let FITTED_CR_AM_SIGMA = self.FITTED_CR_AM_SIGMA();
+        let BASELINE_NO_SRP_RMS = self.BASELINE_NO_SRP_RMS();
+        let FITTED_SRP_RMS = self.FITTED_SRP_RMS();
         OBDT {
             ID,
             SAT_NO,
@@ -630,6 +657,13 @@ impl<'a> OBD<'a> {
             ACCEPTED_OB_IDS,
             REJECTED_OB_TYPS,
             REJECTED_OB_IDS,
+            PARENT_OBJECT_ID,
+            ESTIMATED_DETACHMENT_EPOCH,
+            SEPARATION_DV_MS,
+            FITTED_CR_AM_M2_KG,
+            FITTED_CR_AM_SIGMA,
+            BASELINE_NO_SRP_RMS,
+            FITTED_SRP_RMS,
         }
     }
 
@@ -974,6 +1008,72 @@ impl<'a> OBD<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(OBD::VT_REJECTED_OB_IDS, None)}
     }
+
+    /// Object this one came off: its catalog number, or its name when it has none. Empty when
+    /// it is no fragment, or not stated
+    #[inline]
+    pub fn PARENT_OBJECT_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OBD::VT_PARENT_OBJECT_ID, None)}
+    }
+
+    /// Estimated time it came off (ISO 8601 UTC)
+    #[inline]
+    pub fn ESTIMATED_DETACHMENT_EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OBD::VT_ESTIMATED_DETACHMENT_EPOCH, None)}
+    }
+
+    /// Velocity relative to the parent at that time, m/s, as [radial, transverse, normal] in the
+    /// parent's RTN frame. Empty when not stated
+    #[inline]
+    pub fn SEPARATION_DV_MS(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(OBD::VT_SEPARATION_DV_MS, None)}
+    }
+
+    /// Fitted solar radiation pressure parameter: reflectivity coefficient times area over mass,
+    /// Cr*A/m, m^2/kg. NaN when not fitted
+    #[inline]
+    pub fn FITTED_CR_AM_M2_KG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OBD::VT_FITTED_CR_AM_M2_KG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// One-sigma uncertainty of FITTED_CR_AM_M2_KG, m^2/kg. NaN when not stated
+    #[inline]
+    pub fn FITTED_CR_AM_SIGMA(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OBD::VT_FITTED_CR_AM_SIGMA, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Unweighted RMS of the residuals of the fit without solar radiation pressure, and of the fit
+    /// with it, both in the unit of the observations (pixels for image positions). NaN when not stated
+    #[inline]
+    pub fn BASELINE_NO_SRP_RMS(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OBD::VT_BASELINE_NO_SRP_RMS, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn FITTED_SRP_RMS(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OBD::VT_FITTED_SRP_RMS, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for OBD<'_> {
@@ -1020,6 +1120,13 @@ impl ::flatbuffers::Verifiable for OBD<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("ACCEPTED_OB_IDS", Self::VT_ACCEPTED_OB_IDS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("REJECTED_OB_TYPS", Self::VT_REJECTED_OB_TYPS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("REJECTED_OB_IDS", Self::VT_REJECTED_OB_IDS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PARENT_OBJECT_ID", Self::VT_PARENT_OBJECT_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ESTIMATED_DETACHMENT_EPOCH", Self::VT_ESTIMATED_DETACHMENT_EPOCH, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("SEPARATION_DV_MS", Self::VT_SEPARATION_DV_MS, false)?
+            .visit_field::<f64>("FITTED_CR_AM_M2_KG", Self::VT_FITTED_CR_AM_M2_KG, false)?
+            .visit_field::<f64>("FITTED_CR_AM_SIGMA", Self::VT_FITTED_CR_AM_SIGMA, false)?
+            .visit_field::<f64>("BASELINE_NO_SRP_RMS", Self::VT_BASELINE_NO_SRP_RMS, false)?
+            .visit_field::<f64>("FITTED_SRP_RMS", Self::VT_FITTED_SRP_RMS, false)?
             .finish();
         Ok(())
     }
@@ -1064,6 +1171,13 @@ pub struct OBDArgs<'a> {
     pub ACCEPTED_OB_IDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
     pub REJECTED_OB_TYPS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
     pub REJECTED_OB_IDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub PARENT_OBJECT_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ESTIMATED_DETACHMENT_EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SEPARATION_DV_MS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+    pub FITTED_CR_AM_M2_KG: f64,
+    pub FITTED_CR_AM_SIGMA: f64,
+    pub BASELINE_NO_SRP_RMS: f64,
+    pub FITTED_SRP_RMS: f64,
 }
 
 impl<'a> Default for OBDArgs<'a> {
@@ -1108,6 +1222,13 @@ impl<'a> Default for OBDArgs<'a> {
             ACCEPTED_OB_IDS: None,
             REJECTED_OB_TYPS: None,
             REJECTED_OB_IDS: None,
+            PARENT_OBJECT_ID: None,
+            ESTIMATED_DETACHMENT_EPOCH: None,
+            SEPARATION_DV_MS: None,
+            FITTED_CR_AM_M2_KG: f64::NAN,
+            FITTED_CR_AM_SIGMA: f64::NAN,
+            BASELINE_NO_SRP_RMS: f64::NAN,
+            FITTED_SRP_RMS: f64::NAN,
         }
     }
 }
@@ -1309,6 +1430,41 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> OBDBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_PARENT_OBJECT_ID(&mut self, PARENT_OBJECT_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OBD::VT_PARENT_OBJECT_ID, PARENT_OBJECT_ID);
+    }
+
+    #[inline]
+    pub fn add_ESTIMATED_DETACHMENT_EPOCH(&mut self, ESTIMATED_DETACHMENT_EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OBD::VT_ESTIMATED_DETACHMENT_EPOCH, ESTIMATED_DETACHMENT_EPOCH);
+    }
+
+    #[inline]
+    pub fn add_SEPARATION_DV_MS(&mut self, SEPARATION_DV_MS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OBD::VT_SEPARATION_DV_MS, SEPARATION_DV_MS);
+    }
+
+    #[inline]
+    pub fn add_FITTED_CR_AM_M2_KG(&mut self, FITTED_CR_AM_M2_KG: f64) {
+        self.fbb_.push_slot::<f64>(OBD::VT_FITTED_CR_AM_M2_KG, FITTED_CR_AM_M2_KG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_FITTED_CR_AM_SIGMA(&mut self, FITTED_CR_AM_SIGMA: f64) {
+        self.fbb_.push_slot::<f64>(OBD::VT_FITTED_CR_AM_SIGMA, FITTED_CR_AM_SIGMA, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_BASELINE_NO_SRP_RMS(&mut self, BASELINE_NO_SRP_RMS: f64) {
+        self.fbb_.push_slot::<f64>(OBD::VT_BASELINE_NO_SRP_RMS, BASELINE_NO_SRP_RMS, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_FITTED_SRP_RMS(&mut self, FITTED_SRP_RMS: f64) {
+        self.fbb_.push_slot::<f64>(OBD::VT_FITTED_SRP_RMS, FITTED_SRP_RMS, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> OBDBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         OBDBuilder {
@@ -1365,6 +1521,13 @@ impl ::core::fmt::Debug for OBD<'_> {
         ds.field("ACCEPTED_OB_IDS", &self.ACCEPTED_OB_IDS());
         ds.field("REJECTED_OB_TYPS", &self.REJECTED_OB_TYPS());
         ds.field("REJECTED_OB_IDS", &self.REJECTED_OB_IDS());
+        ds.field("PARENT_OBJECT_ID", &self.PARENT_OBJECT_ID());
+        ds.field("ESTIMATED_DETACHMENT_EPOCH", &self.ESTIMATED_DETACHMENT_EPOCH());
+        ds.field("SEPARATION_DV_MS", &self.SEPARATION_DV_MS());
+        ds.field("FITTED_CR_AM_M2_KG", &self.FITTED_CR_AM_M2_KG());
+        ds.field("FITTED_CR_AM_SIGMA", &self.FITTED_CR_AM_SIGMA());
+        ds.field("BASELINE_NO_SRP_RMS", &self.BASELINE_NO_SRP_RMS());
+        ds.field("FITTED_SRP_RMS", &self.FITTED_SRP_RMS());
         ds.finish()
     }
 }
@@ -1410,6 +1573,13 @@ pub struct OBDT {
     pub ACCEPTED_OB_IDS: Option<alloc::vec::Vec<alloc::string::String>>,
     pub REJECTED_OB_TYPS: Option<alloc::vec::Vec<alloc::string::String>>,
     pub REJECTED_OB_IDS: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub PARENT_OBJECT_ID: Option<alloc::string::String>,
+    pub ESTIMATED_DETACHMENT_EPOCH: Option<alloc::string::String>,
+    pub SEPARATION_DV_MS: Option<alloc::vec::Vec<f64>>,
+    pub FITTED_CR_AM_M2_KG: f64,
+    pub FITTED_CR_AM_SIGMA: f64,
+    pub BASELINE_NO_SRP_RMS: f64,
+    pub FITTED_SRP_RMS: f64,
 }
 
 impl Default for OBDT {
@@ -1453,6 +1623,13 @@ impl Default for OBDT {
             ACCEPTED_OB_IDS: None,
             REJECTED_OB_TYPS: None,
             REJECTED_OB_IDS: None,
+            PARENT_OBJECT_ID: None,
+            ESTIMATED_DETACHMENT_EPOCH: None,
+            SEPARATION_DV_MS: None,
+            FITTED_CR_AM_M2_KG: f64::NAN,
+            FITTED_CR_AM_SIGMA: f64::NAN,
+            BASELINE_NO_SRP_RMS: f64::NAN,
+            FITTED_SRP_RMS: f64::NAN,
         }
     }
 }
@@ -1542,6 +1719,19 @@ impl OBDT {
         let REJECTED_OB_IDS = self.REJECTED_OB_IDS.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
         });
+        let PARENT_OBJECT_ID = self.PARENT_OBJECT_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ESTIMATED_DETACHMENT_EPOCH = self.ESTIMATED_DETACHMENT_EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SEPARATION_DV_MS = self.SEPARATION_DV_MS.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let FITTED_CR_AM_M2_KG = self.FITTED_CR_AM_M2_KG;
+        let FITTED_CR_AM_SIGMA = self.FITTED_CR_AM_SIGMA;
+        let BASELINE_NO_SRP_RMS = self.BASELINE_NO_SRP_RMS;
+        let FITTED_SRP_RMS = self.FITTED_SRP_RMS;
         OBD::create(_fbb, &OBDArgs{
             ID,
             SAT_NO,
@@ -1581,6 +1771,13 @@ impl OBDT {
             ACCEPTED_OB_IDS,
             REJECTED_OB_TYPS,
             REJECTED_OB_IDS,
+            PARENT_OBJECT_ID,
+            ESTIMATED_DETACHMENT_EPOCH,
+            SEPARATION_DV_MS,
+            FITTED_CR_AM_M2_KG,
+            FITTED_CR_AM_SIGMA,
+            BASELINE_NO_SRP_RMS,
+            FITTED_SRP_RMS,
         })
     }
 }

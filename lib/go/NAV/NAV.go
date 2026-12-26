@@ -787,8 +787,61 @@ func (rcv *NAV) FlightDeckState(obj *NAVFlightDeckState) *NAVFlightDeckState {
 }
 
 /// Flight deck, hangar and elevators. Absent when the ship has none, or not stated.
+/// True when the ship's position uses navigation satellites in low Earth orbit. False
+/// means it does not, or not stated.
+func (rcv *NAV) LEO_PNT_AUGMENTED() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(76))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *NAV) LeoPntAugmented() bool {
+	return rcv.LEO_PNT_AUGMENTED()
+}
+
+/// True when the ship's position uses navigation satellites in low Earth orbit. False
+/// means it does not, or not stated.
+func (rcv *NAV) MutateLEO_PNT_AUGMENTED(n bool) bool {
+	return rcv._tab.MutateBoolSlot(76, n)
+}
+
+func (rcv *NAV) MutateLeoPntAugmented(n bool) bool {
+	return rcv.MutateLEO_PNT_AUGMENTED(n)
+}
+
+/// Sources of the ship's position and time. A constellation is spelled as in $GNO
+/// gnssConstellation ("GPS", "LEO_PNT"); others by name ("INS"). Empty means not stated.
+func (rcv *NAV) PNT_SOURCE_TAGS(j int) []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(78))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.ByteVector(a + flatbuffers.UOffsetT(j*4))
+	}
+	return nil
+}
+
+func (rcv *NAV) PntSourceTags(j int) []byte {
+	return rcv.PNT_SOURCE_TAGS(j)
+}
+
+func (rcv *NAV) PNT_SOURCE_TAGSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(78))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *NAV) PntSourceTagsLength() int {
+	return rcv.PNT_SOURCE_TAGSLength()
+}
+
+/// Sources of the ship's position and time. A constellation is spelled as in $GNO
+/// gnssConstellation ("GPS", "LEO_PNT"); others by name ("INS"). Empty means not stated.
 func NAVStart(builder *flatbuffers.Builder) {
-	builder.StartObject(36)
+	builder.StartObject(38)
 }
 func NAVAddPOSITION_X(builder *flatbuffers.Builder, POSITION_X float64) {
 	builder.PrependFloat64Slot(0, POSITION_X, 0.0)
@@ -1011,6 +1064,24 @@ func NAVAddFLIGHT_DECK_STATE(builder *flatbuffers.Builder, FLIGHT_DECK_STATE fla
 }
 func NAVAddFlightDeckState(builder *flatbuffers.Builder, FLIGHT_DECK_STATE flatbuffers.UOffsetT) {
 	NAVAddFLIGHT_DECK_STATE(builder, FLIGHT_DECK_STATE)
+}
+func NAVAddLEO_PNT_AUGMENTED(builder *flatbuffers.Builder, LEO_PNT_AUGMENTED bool) {
+	builder.PrependBoolSlot(36, LEO_PNT_AUGMENTED, false)
+}
+func NAVAddLeoPntAugmented(builder *flatbuffers.Builder, LEO_PNT_AUGMENTED bool) {
+	NAVAddLEO_PNT_AUGMENTED(builder, LEO_PNT_AUGMENTED)
+}
+func NAVAddPNT_SOURCE_TAGS(builder *flatbuffers.Builder, PNT_SOURCE_TAGS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(37, flatbuffers.UOffsetT(PNT_SOURCE_TAGS), 0)
+}
+func NAVAddPntSourceTags(builder *flatbuffers.Builder, PNT_SOURCE_TAGS flatbuffers.UOffsetT) {
+	NAVAddPNT_SOURCE_TAGS(builder, PNT_SOURCE_TAGS)
+}
+func NAVStartPNT_SOURCE_TAGSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func NAVStartPntSourceTagsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return NAVStartPNT_SOURCE_TAGSVector(builder, numElems)
 }
 func NAVEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

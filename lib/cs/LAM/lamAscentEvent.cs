@@ -59,6 +59,10 @@ public struct lamAscentEvent : IFlatbufferObject
   public ArraySegment<byte>? GetDESCRIPTIONBytes() { return __p.__vector_as_arraysegment(20); }
 #endif
   public byte[] GetDESCRIPTIONArray() { return __p.__vector_as_array<byte>(20); }
+  /// VAMPart.ID of each vehicle part the event moves, in the $VAM of the
+  /// vehicle, such as the stage or fairing that separates.
+  public string VAM_PART_IDS(int j) { int o = __p.__offset(22); return o != 0 ? __p.__string(__p.__vector(o) + j * 4) : null; }
+  public int VAM_PART_IDSLength { get { int o = __p.__offset(22); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<lamAscentEvent> CreatelamAscentEvent(FlatBufferBuilder builder,
       StringOffset EVENT_IDOffset = default(StringOffset),
@@ -69,12 +73,14 @@ public struct lamAscentEvent : IFlatbufferObject
       double ALTITUDE_M = 0.0,
       double SPEED_M_PER_S = 0.0,
       double MASS_KG = 0.0,
-      StringOffset DESCRIPTIONOffset = default(StringOffset)) {
-    builder.StartTable(9);
+      StringOffset DESCRIPTIONOffset = default(StringOffset),
+      VectorOffset VAM_PART_IDSOffset = default(VectorOffset)) {
+    builder.StartTable(10);
     lamAscentEvent.AddMASS_KG(builder, MASS_KG);
     lamAscentEvent.AddSPEED_M_PER_S(builder, SPEED_M_PER_S);
     lamAscentEvent.AddALTITUDE_M(builder, ALTITUDE_M);
     lamAscentEvent.AddTIME_FROM_LAUNCH_S(builder, TIME_FROM_LAUNCH_S);
+    lamAscentEvent.AddVAM_PART_IDS(builder, VAM_PART_IDSOffset);
     lamAscentEvent.AddDESCRIPTION(builder, DESCRIPTIONOffset);
     lamAscentEvent.AddEPOCH(builder, EPOCHOffset);
     lamAscentEvent.AddEVENT_TYPE(builder, EVENT_TYPEOffset);
@@ -83,7 +89,7 @@ public struct lamAscentEvent : IFlatbufferObject
     return lamAscentEvent.EndlamAscentEvent(builder);
   }
 
-  public static void StartlamAscentEvent(FlatBufferBuilder builder) { builder.StartTable(9); }
+  public static void StartlamAscentEvent(FlatBufferBuilder builder) { builder.StartTable(10); }
   public static void AddEVENT_ID(FlatBufferBuilder builder, StringOffset EVENT_IDOffset) { builder.AddOffset(0, EVENT_IDOffset.Value, 0); }
   public static void AddEVENT_TYPE(FlatBufferBuilder builder, StringOffset EVENT_TYPEOffset) { builder.AddOffset(1, EVENT_TYPEOffset.Value, 0); }
   public static void AddEPOCH(FlatBufferBuilder builder, StringOffset EPOCHOffset) { builder.AddOffset(2, EPOCHOffset.Value, 0); }
@@ -93,6 +99,12 @@ public struct lamAscentEvent : IFlatbufferObject
   public static void AddSPEED_M_PER_S(FlatBufferBuilder builder, double SPEED_M_PER_S) { builder.AddDouble(6, SPEED_M_PER_S, 0.0); }
   public static void AddMASS_KG(FlatBufferBuilder builder, double MASS_KG) { builder.AddDouble(7, MASS_KG, 0.0); }
   public static void AddDESCRIPTION(FlatBufferBuilder builder, StringOffset DESCRIPTIONOffset) { builder.AddOffset(8, DESCRIPTIONOffset.Value, 0); }
+  public static void AddVAM_PART_IDS(FlatBufferBuilder builder, VectorOffset VAM_PART_IDSOffset) { builder.AddOffset(9, VAM_PART_IDSOffset.Value, 0); }
+  public static VectorOffset CreateVAM_PART_IDSVector(FlatBufferBuilder builder, StringOffset[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateVAM_PART_IDSVectorBlock(FlatBufferBuilder builder, StringOffset[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateVAM_PART_IDSVectorBlock(FlatBufferBuilder builder, ArraySegment<StringOffset> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateVAM_PART_IDSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<StringOffset>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartVAM_PART_IDSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<lamAscentEvent> EndlamAscentEvent(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<lamAscentEvent>(o);
@@ -112,6 +124,8 @@ public struct lamAscentEvent : IFlatbufferObject
     _o.SPEED_M_PER_S = this.SPEED_M_PER_S;
     _o.MASS_KG = this.MASS_KG;
     _o.DESCRIPTION = this.DESCRIPTION;
+    _o.VAM_PART_IDS = new List<string>();
+    for (var _j = 0; _j < this.VAM_PART_IDSLength; ++_j) {_o.VAM_PART_IDS.Add(this.VAM_PART_IDS(_j));}
   }
   public static Offset<lamAscentEvent> Pack(FlatBufferBuilder builder, lamAscentEventT _o) {
     if (_o == null) return default(Offset<lamAscentEvent>);
@@ -119,6 +133,12 @@ public struct lamAscentEvent : IFlatbufferObject
     var _EVENT_TYPE = _o.EVENT_TYPE == null ? default(StringOffset) : builder.CreateString(_o.EVENT_TYPE);
     var _EPOCH = _o.EPOCH == null ? default(StringOffset) : builder.CreateString(_o.EPOCH);
     var _DESCRIPTION = _o.DESCRIPTION == null ? default(StringOffset) : builder.CreateString(_o.DESCRIPTION);
+    var _VAM_PART_IDS = default(VectorOffset);
+    if (_o.VAM_PART_IDS != null) {
+      var __VAM_PART_IDS = new StringOffset[_o.VAM_PART_IDS.Count];
+      for (var _j = 0; _j < __VAM_PART_IDS.Length; ++_j) { __VAM_PART_IDS[_j] = builder.CreateString(_o.VAM_PART_IDS[_j]); }
+      _VAM_PART_IDS = CreateVAM_PART_IDSVector(builder, __VAM_PART_IDS);
+    }
     return CreatelamAscentEvent(
       builder,
       _EVENT_ID,
@@ -129,7 +149,8 @@ public struct lamAscentEvent : IFlatbufferObject
       _o.ALTITUDE_M,
       _o.SPEED_M_PER_S,
       _o.MASS_KG,
-      _DESCRIPTION);
+      _DESCRIPTION,
+      _VAM_PART_IDS);
   }
 }
 
@@ -144,6 +165,7 @@ public class lamAscentEventT
   public double SPEED_M_PER_S { get; set; }
   public double MASS_KG { get; set; }
   public string DESCRIPTION { get; set; }
+  public List<string> VAM_PART_IDS { get; set; }
 
   public lamAscentEventT() {
     this.EVENT_ID = null;
@@ -155,6 +177,7 @@ public class lamAscentEventT
     this.SPEED_M_PER_S = 0.0;
     this.MASS_KG = 0.0;
     this.DESCRIPTION = null;
+    this.VAM_PART_IDS = null;
   }
 }
 
@@ -173,6 +196,7 @@ static public class lamAscentEventVerify
       && verifier.VerifyField(tablePos, 16 /*SPEED_M_PER_S*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 18 /*MASS_KG*/, 8 /*double*/, 8, false)
       && verifier.VerifyString(tablePos, 20 /*DESCRIPTION*/, false)
+      && verifier.VerifyVectorOfStrings(tablePos, 22 /*VAM_PART_IDS*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

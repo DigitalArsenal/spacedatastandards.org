@@ -22,5 +22,17 @@ class linkSignalContent private constructor() {
          * Carrier modulated with data (DSN Now signalType "data").
          */
         const val DATA: Byte = 3
+        /**
+         * Single photons that carry a quantum key. Appended 1.389.0
+         */
+        const val QUANTUM_SINGLE_PHOTON: Byte = 4
+        /**
+         * Photons of entangled pairs
+         */
+        const val QUANTUM_ENTANGLEMENT: Byte = 5
+        /**
+         * Photons measured jointly to entangle two distant nodes (entanglement swapping)
+         */
+        const val QUANTUM_ENTANGLEMENT_SWAP: Byte = 6
     }
 }

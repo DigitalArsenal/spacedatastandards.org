@@ -16,5 +16,7 @@ class BandType private constructor() {
         const val V_BAND: Byte = 10
         const val W_BAND: Byte = 11
         const val MM_WAVE: Byte = 12
+        const val OPTICAL_FSO: Byte = 13
+        const val OPTICAL_QUANTUM: Byte = 14
     }
 }

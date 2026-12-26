@@ -97,6 +97,22 @@ public final class THM extends com.google.flatbuffers.Table {
   public int NODE_SERIESLength() { int o = __offset(54); return o != 0 ? __vector_len(o) : 0; }
   public THMNodeSeries.Vector nodeSeriesVector() { return nodeSeriesVector(new THMNodeSeries.Vector()); }
   public THMNodeSeries.Vector nodeSeriesVector(THMNodeSeries.Vector obj) { int o = __offset(54); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Area of the radiators once deployed, m^2.
+   */
+  public double DEPLOYABLE_RADIATOR_AREA_M2() { int o = __offset(56); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Highest temperature at which the radiators reject heat, K.
+   */
+  public double PEAK_REJECTION_TEMP_K() { int o = __offset(58); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * How long the load runs in each duty cycle, s.
+   */
+  public double ACTIVE_DUTY_CYCLE_S() { int o = __offset(60); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * How long the network cools in each duty cycle, s.
+   */
+  public double COOLDOWN_CYCLE_S() { int o = __offset(62); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
   public static int createTHM(FlatBufferBuilder builder,
       int NETWORK_IDOffset,
@@ -124,8 +140,16 @@ public final class THM extends com.google.flatbuffers.Table {
       int ELAPSED_SOffset,
       int AGGREGATE_TEMPERATURE_KOffset,
       int BALANCE_RESIDUAL_WOffset,
-      int NODE_SERIESOffset) {
-    builder.startTable(26);
+      int NODE_SERIESOffset,
+      double DEPLOYABLE_RADIATOR_AREA_M2,
+      double PEAK_REJECTION_TEMP_K,
+      double ACTIVE_DUTY_CYCLE_S,
+      double COOLDOWN_CYCLE_S) {
+    builder.startTable(30);
+    THM.addCooldownCycleS(builder, COOLDOWN_CYCLE_S);
+    THM.addActiveDutyCycleS(builder, ACTIVE_DUTY_CYCLE_S);
+    THM.addPeakRejectionTempK(builder, PEAK_REJECTION_TEMP_K);
+    THM.addDeployableRadiatorAreaM2(builder, DEPLOYABLE_RADIATOR_AREA_M2);
     THM.addMaxEnergyResidualW(builder, MAX_ENERGY_RESIDUAL_W);
     THM.addAggregateMaxTempK(builder, AGGREGATE_MAX_TEMP_K);
     THM.addAggregateMinTempK(builder, AGGREGATE_MIN_TEMP_K);
@@ -155,7 +179,7 @@ public final class THM extends com.google.flatbuffers.Table {
     return THM.endTHM(builder);
   }
 
-  public static void startTHM(FlatBufferBuilder builder) { builder.startTable(26); }
+  public static void startTHM(FlatBufferBuilder builder) { builder.startTable(30); }
   public static void addNetworkId(FlatBufferBuilder builder, int NETWORK_IDOffset) { builder.addOffset(0, NETWORK_IDOffset, 0); }
   public static void addObjectId(FlatBufferBuilder builder, int OBJECT_IDOffset) { builder.addOffset(1, OBJECT_IDOffset, 0); }
   public static void addEnvelopeKind(FlatBufferBuilder builder, byte ENVELOPE_KIND) { builder.addByte(2, ENVELOPE_KIND, 1); }
@@ -196,6 +220,10 @@ public final class THM extends com.google.flatbuffers.Table {
   public static void addNodeSeries(FlatBufferBuilder builder, int NODE_SERIESOffset) { builder.addOffset(25, NODE_SERIESOffset, 0); }
   public static int createNodeSeriesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startNodeSeriesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addDeployableRadiatorAreaM2(FlatBufferBuilder builder, double DEPLOYABLE_RADIATOR_AREA_M2) { builder.addDouble(26, DEPLOYABLE_RADIATOR_AREA_M2, Double.NaN); }
+  public static void addPeakRejectionTempK(FlatBufferBuilder builder, double PEAK_REJECTION_TEMP_K) { builder.addDouble(27, PEAK_REJECTION_TEMP_K, Double.NaN); }
+  public static void addActiveDutyCycleS(FlatBufferBuilder builder, double ACTIVE_DUTY_CYCLE_S) { builder.addDouble(28, ACTIVE_DUTY_CYCLE_S, Double.NaN); }
+  public static void addCooldownCycleS(FlatBufferBuilder builder, double COOLDOWN_CYCLE_S) { builder.addDouble(29, COOLDOWN_CYCLE_S, Double.NaN); }
   public static int endTHM(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

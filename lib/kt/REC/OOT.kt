@@ -207,6 +207,57 @@ class OOT : Table() {
         }
     val notesAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(36, 1)
     fun notesInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 36, 1)
+    /**
+     * Area of the inlet that collects air, m^2. NaN means not stated
+     */
+    val inletAreaM2 : Double
+        get() {
+            val o = __offset(38)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Share of the air entering the inlet that reaches the thruster, from 0 to 1. NaN means not stated
+     */
+    val collectionEfficiency : Double
+        get() {
+            val o = __offset(40)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Lowest and highest altitude it can run at, km. NaN means not stated
+     */
+    val operatingAltitudeMinKm : Double
+        get() {
+            val o = __offset(42)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    val operatingAltitudeMaxKm : Double
+        get() {
+            val o = __offset(44)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Gases it collects, e.g. "N2,O". PROPELLANT stays what it carries on board
+     */
+    val ambientPropellantSpecies : String?
+        get() {
+            val o = __offset(46)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val ambientPropellantSpeciesAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(46, 1)
+    fun ambientPropellantSpeciesInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 46, 1)
+    /**
+     * True when the propellant is collected in flight, so that PROPELLANT_MASS does not limit it
+     */
+    val propellantHarvested : Boolean
+        get() {
+            val o = __offset(48)
+            return if(o != 0) 0.toByte() != bb.get(o + bb_pos) else false
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsOOT(_bb: ByteBuffer): OOT = getRootAsOOT(_bb, OOT())
@@ -215,8 +266,12 @@ class OOT : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun OOTBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$OOT")
-        fun createOOT(builder: FlatBufferBuilder, idOffset: Int, idOnOrbitOffset: Int, idThrusterOffset: Int, nameOffset: Int, type: Byte, quantity: UInt, thrust: Double, isp: Double, propellantOffset: Int, propellantMass: Double, propellantRemaining: Double, deltaVTotal: Double, deltaVRemaining: Double, totalImpulse: Double, mass: Double, purposeOffset: Int, notesOffset: Int) : Int {
-            builder.startTable(17)
+        fun createOOT(builder: FlatBufferBuilder, idOffset: Int, idOnOrbitOffset: Int, idThrusterOffset: Int, nameOffset: Int, type: Byte, quantity: UInt, thrust: Double, isp: Double, propellantOffset: Int, propellantMass: Double, propellantRemaining: Double, deltaVTotal: Double, deltaVRemaining: Double, totalImpulse: Double, mass: Double, purposeOffset: Int, notesOffset: Int, inletAreaM2: Double, collectionEfficiency: Double, operatingAltitudeMinKm: Double, operatingAltitudeMaxKm: Double, ambientPropellantSpeciesOffset: Int, propellantHarvested: Boolean) : Int {
+            builder.startTable(23)
+            addOPERATINGALTITUDEMAXKM(builder, operatingAltitudeMaxKm)
+            addOPERATINGALTITUDEMINKM(builder, operatingAltitudeMinKm)
+            addCOLLECTIONEFFICIENCY(builder, collectionEfficiency)
+            addINLETAREAM2(builder, inletAreaM2)
             addMASS(builder, mass)
             addTOTALIMPULSE(builder, totalImpulse)
             addDELTAVREMAINING(builder, deltaVRemaining)
@@ -225,6 +280,7 @@ class OOT : Table() {
             addPROPELLANTMASS(builder, propellantMass)
             addISP(builder, isp)
             addTHRUST(builder, thrust)
+            addAMBIENTPROPELLANTSPECIES(builder, ambientPropellantSpeciesOffset)
             addNOTES(builder, notesOffset)
             addPURPOSE(builder, purposeOffset)
             addPROPELLANT(builder, propellantOffset)
@@ -233,10 +289,11 @@ class OOT : Table() {
             addIDTHRUSTER(builder, idThrusterOffset)
             addIDONORBIT(builder, idOnOrbitOffset)
             addID(builder, idOffset)
+            addPROPELLANTHARVESTED(builder, propellantHarvested)
             addTYPE(builder, type)
             return endOOT(builder)
         }
-        fun startOOT(builder: FlatBufferBuilder) = builder.startTable(17)
+        fun startOOT(builder: FlatBufferBuilder) = builder.startTable(23)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addIDONORBIT(builder: FlatBufferBuilder, idOnOrbit: Int) = builder.addOffset(1, idOnOrbit, 0)
         fun addIDTHRUSTER(builder: FlatBufferBuilder, idThruster: Int) = builder.addOffset(2, idThruster, 0)
@@ -254,6 +311,12 @@ class OOT : Table() {
         fun addMASS(builder: FlatBufferBuilder, mass: Double) = builder.addDouble(14, mass, 0.0)
         fun addPURPOSE(builder: FlatBufferBuilder, purpose: Int) = builder.addOffset(15, purpose, 0)
         fun addNOTES(builder: FlatBufferBuilder, notes: Int) = builder.addOffset(16, notes, 0)
+        fun addINLETAREAM2(builder: FlatBufferBuilder, inletAreaM2: Double) = builder.addDouble(17, inletAreaM2, Double.NaN)
+        fun addCOLLECTIONEFFICIENCY(builder: FlatBufferBuilder, collectionEfficiency: Double) = builder.addDouble(18, collectionEfficiency, Double.NaN)
+        fun addOPERATINGALTITUDEMINKM(builder: FlatBufferBuilder, operatingAltitudeMinKm: Double) = builder.addDouble(19, operatingAltitudeMinKm, Double.NaN)
+        fun addOPERATINGALTITUDEMAXKM(builder: FlatBufferBuilder, operatingAltitudeMaxKm: Double) = builder.addDouble(20, operatingAltitudeMaxKm, Double.NaN)
+        fun addAMBIENTPROPELLANTSPECIES(builder: FlatBufferBuilder, ambientPropellantSpecies: Int) = builder.addOffset(21, ambientPropellantSpecies, 0)
+        fun addPROPELLANTHARVESTED(builder: FlatBufferBuilder, propellantHarvested: Boolean) = builder.addBoolean(22, propellantHarvested, false)
         fun endOOT(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

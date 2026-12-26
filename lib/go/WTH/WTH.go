@@ -931,8 +931,79 @@ func (rcv *WTH) SrcIdsLength() int {
 }
 
 /// Source identifiers
+/// What carried the sensor, spelled as a member of $SEN senMountingClass where one fits, e.g.
+/// "STRATOSPHERIC_BALLOON"
+func (rcv *WTH) PLATFORM_CLASS() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(68))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *WTH) PlatformClass() []byte {
+	return rcv.PLATFORM_CLASS()
+}
+
+/// What carried the sensor, spelled as a member of $SEN senMountingClass where one fits, e.g.
+/// "STRATOSPHERIC_BALLOON"
+/// What the platform did with its altitude at OB_TIME
+func (rcv *WTH) ALTITUDE_CONTROL_MODE() SoundingControlMode {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(70))
+	if o != 0 {
+		return SoundingControlMode(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *WTH) AltitudeControlMode() SoundingControlMode {
+	return rcv.ALTITUDE_CONTROL_MODE()
+}
+
+/// What the platform did with its altitude at OB_TIME
+func (rcv *WTH) MutateALTITUDE_CONTROL_MODE(n SoundingControlMode) bool {
+	return rcv._tab.MutateInt8Slot(70, int8(n))
+}
+
+func (rcv *WTH) MutateAltitudeControlMode(n SoundingControlMode) bool {
+	return rcv.MutateALTITUDE_CONTROL_MODE(n)
+}
+
+/// The sounding, in order of time
+func (rcv *WTH) SOUNDING_PROFILE(obj *SoundingProfileSample, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(72))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(SoundingProfileSample)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *WTH) SoundingProfile(obj *SoundingProfileSample, j int) bool {
+	return rcv.SOUNDING_PROFILE(obj, j)
+}
+
+func (rcv *WTH) SOUNDING_PROFILELength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(72))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *WTH) SoundingProfileLength() int {
+	return rcv.SOUNDING_PROFILELength()
+}
+
+/// The sounding, in order of time
 func WTHStart(builder *flatbuffers.Builder) {
-	builder.StartObject(32)
+	builder.StartObject(35)
 }
 func WTHAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -1209,6 +1280,30 @@ func WTHStartSRC_IDSVector(builder *flatbuffers.Builder, numElems int) flatbuffe
 }
 func WTHStartSrcIdsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return WTHStartSRC_IDSVector(builder, numElems)
+}
+func WTHAddPLATFORM_CLASS(builder *flatbuffers.Builder, PLATFORM_CLASS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(32, flatbuffers.UOffsetT(PLATFORM_CLASS), 0)
+}
+func WTHAddPlatformClass(builder *flatbuffers.Builder, PLATFORM_CLASS flatbuffers.UOffsetT) {
+	WTHAddPLATFORM_CLASS(builder, PLATFORM_CLASS)
+}
+func WTHAddALTITUDE_CONTROL_MODE(builder *flatbuffers.Builder, ALTITUDE_CONTROL_MODE SoundingControlMode) {
+	builder.PrependInt8Slot(33, int8(ALTITUDE_CONTROL_MODE), 0)
+}
+func WTHAddAltitudeControlMode(builder *flatbuffers.Builder, ALTITUDE_CONTROL_MODE SoundingControlMode) {
+	WTHAddALTITUDE_CONTROL_MODE(builder, ALTITUDE_CONTROL_MODE)
+}
+func WTHAddSOUNDING_PROFILE(builder *flatbuffers.Builder, SOUNDING_PROFILE flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(34, flatbuffers.UOffsetT(SOUNDING_PROFILE), 0)
+}
+func WTHAddSoundingProfile(builder *flatbuffers.Builder, SOUNDING_PROFILE flatbuffers.UOffsetT) {
+	WTHAddSOUNDING_PROFILE(builder, SOUNDING_PROFILE)
+}
+func WTHStartSOUNDING_PROFILEVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func WTHStartSoundingProfileVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return WTHStartSOUNDING_PROFILEVector(builder, numElems)
 }
 func WTHEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

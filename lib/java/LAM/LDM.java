@@ -333,6 +333,27 @@ public final class LDM extends com.google.flatbuffers.Table {
   public int STACKING_MILESTONESLength() { int o = __offset(84); return o != 0 ? __vector_len(o) : 0; }
   public LDMStackingMilestone.Vector stackingMilestonesVector() { return stackingMilestonesVector(new LDMStackingMilestone.Vector()); }
   public LDMStackingMilestone.Vector stackingMilestonesVector(LDMStackingMilestone.Vector obj) { int o = __offset(84); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Where a site that moves stood for this launch, WGS-84 degrees north and
+   * east. NaN when SITE does not move, or not stated.
+   */
+  public double DEPLOYED_SITE_LAT_DEG() { int o = __offset(86); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  public double DEPLOYED_SITE_LON_DEG() { int o = __offset(88); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * $AVL.ID of each airspace or sea area closed for this launch.
+   */
+  public String CORRIDOR_AVOIDANCE_IDS(int j) { int o = __offset(90); return o != 0 ? __string(__vector(o) + j * 4) : null; }
+  public int CORRIDOR_AVOIDANCE_IDSLength() { int o = __offset(90); return o != 0 ? __vector_len(o) : 0; }
+  public StringVector corridorAvoidanceIdsVector() { return corridorAvoidanceIdsVector(new StringVector()); }
+  public StringVector corridorAvoidanceIdsVector(StringVector obj) { int o = __offset(90); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Videos of the launch. WEBCAST_URL stays the one the agency names.
+   */
+  public LaunchVideoFeed VIDEO_FEEDS(int j) { return VIDEO_FEEDS(new LaunchVideoFeed(), j); }
+  public LaunchVideoFeed VIDEO_FEEDS(LaunchVideoFeed obj, int j) { int o = __offset(92); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int VIDEO_FEEDSLength() { int o = __offset(92); return o != 0 ? __vector_len(o) : 0; }
+  public LaunchVideoFeed.Vector videoFeedsVector() { return videoFeedsVector(new LaunchVideoFeed.Vector()); }
+  public LaunchVideoFeed.Vector videoFeedsVector(LaunchVideoFeed.Vector obj) { int o = __offset(92); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createLDM(FlatBufferBuilder builder,
       int SITEOffset,
@@ -375,8 +396,16 @@ public final class LDM extends com.google.flatbuffers.Table {
       int INTEGRATION_BAY_NAMEOffset,
       int BAY_OCCUPIED_STARTOffset,
       int BAY_OCCUPIED_ENDOffset,
-      int STACKING_MILESTONESOffset) {
-    builder.startTable(41);
+      int STACKING_MILESTONESOffset,
+      double DEPLOYED_SITE_LAT_DEG,
+      double DEPLOYED_SITE_LON_DEG,
+      int CORRIDOR_AVOIDANCE_IDSOffset,
+      int VIDEO_FEEDSOffset) {
+    builder.startTable(45);
+    LDM.addDeployedSiteLonDeg(builder, DEPLOYED_SITE_LON_DEG);
+    LDM.addDeployedSiteLatDeg(builder, DEPLOYED_SITE_LAT_DEG);
+    LDM.addVideoFeeds(builder, VIDEO_FEEDSOffset);
+    LDM.addCorridorAvoidanceIds(builder, CORRIDOR_AVOIDANCE_IDSOffset);
     LDM.addStackingMilestones(builder, STACKING_MILESTONESOffset);
     LDM.addBayOccupiedEnd(builder, BAY_OCCUPIED_ENDOffset);
     LDM.addBayOccupiedStart(builder, BAY_OCCUPIED_STARTOffset);
@@ -421,7 +450,7 @@ public final class LDM extends com.google.flatbuffers.Table {
     return LDM.endLDM(builder);
   }
 
-  public static void startLDM(FlatBufferBuilder builder) { builder.startTable(41); }
+  public static void startLDM(FlatBufferBuilder builder) { builder.startTable(45); }
   public static void addSite(FlatBufferBuilder builder, int SITEOffset) { builder.addOffset(0, SITEOffset, 0); }
   public static void addAzimuth(FlatBufferBuilder builder, float AZIMUTH) { builder.addFloat(1, AZIMUTH, 0.0f); }
   public static void addReferences(FlatBufferBuilder builder, int REFERENCESOffset) { builder.addOffset(2, REFERENCESOffset, 0); }
@@ -487,6 +516,14 @@ public final class LDM extends com.google.flatbuffers.Table {
   public static void addStackingMilestones(FlatBufferBuilder builder, int STACKING_MILESTONESOffset) { builder.addOffset(40, STACKING_MILESTONESOffset, 0); }
   public static int createStackingMilestonesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startStackingMilestonesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addDeployedSiteLatDeg(FlatBufferBuilder builder, double DEPLOYED_SITE_LAT_DEG) { builder.addDouble(41, DEPLOYED_SITE_LAT_DEG, Double.NaN); }
+  public static void addDeployedSiteLonDeg(FlatBufferBuilder builder, double DEPLOYED_SITE_LON_DEG) { builder.addDouble(42, DEPLOYED_SITE_LON_DEG, Double.NaN); }
+  public static void addCorridorAvoidanceIds(FlatBufferBuilder builder, int CORRIDOR_AVOIDANCE_IDSOffset) { builder.addOffset(43, CORRIDOR_AVOIDANCE_IDSOffset, 0); }
+  public static int createCorridorAvoidanceIdsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startCorridorAvoidanceIdsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addVideoFeeds(FlatBufferBuilder builder, int VIDEO_FEEDSOffset) { builder.addOffset(44, VIDEO_FEEDSOffset, 0); }
+  public static int createVideoFeedsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startVideoFeedsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endLDM(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

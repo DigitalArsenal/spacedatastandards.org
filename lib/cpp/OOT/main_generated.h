@@ -30,11 +30,14 @@ enum thrusterType : int8_t {
   thrusterType_HYBRID = 10,
   thrusterType_NUCLEAR_THERMAL = 11,
   thrusterType_SOLAR_THERMAL = 12,
+  /// Air-breathing electric propulsion: the propellant is the thin air it flies through.
+  /// Appended 1.389.0
+  thrusterType_ELECTRIC_ABEP = 13,
   thrusterType_MIN = thrusterType_CHEMICAL_MONO,
-  thrusterType_MAX = thrusterType_SOLAR_THERMAL
+  thrusterType_MAX = thrusterType_ELECTRIC_ABEP
 };
 
-inline const thrusterType (&EnumValuesthrusterType())[13] {
+inline const thrusterType (&EnumValuesthrusterType())[14] {
   static const thrusterType values[] = {
     thrusterType_CHEMICAL_MONO,
     thrusterType_CHEMICAL_BI,
@@ -48,13 +51,14 @@ inline const thrusterType (&EnumValuesthrusterType())[13] {
     thrusterType_SOLID,
     thrusterType_HYBRID,
     thrusterType_NUCLEAR_THERMAL,
-    thrusterType_SOLAR_THERMAL
+    thrusterType_SOLAR_THERMAL,
+    thrusterType_ELECTRIC_ABEP
   };
   return values;
 }
 
 inline const char * const *EnumNamesthrusterType() {
-  static const char * const names[14] = {
+  static const char * const names[15] = {
     "CHEMICAL_MONO",
     "CHEMICAL_BI",
     "COLD_GAS",
@@ -68,13 +72,14 @@ inline const char * const *EnumNamesthrusterType() {
     "HYBRID",
     "NUCLEAR_THERMAL",
     "SOLAR_THERMAL",
+    "ELECTRIC_ABEP",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamethrusterType(thrusterType e) {
-  if (::flatbuffers::IsOutRange(e, thrusterType_CHEMICAL_MONO, thrusterType_SOLAR_THERMAL)) return "";
+  if (::flatbuffers::IsOutRange(e, thrusterType_CHEMICAL_MONO, thrusterType_ELECTRIC_ABEP)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesthrusterType()[index];
 }
@@ -99,7 +104,13 @@ struct OOT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_TOTAL_IMPULSE = 30,
     VT_MASS = 32,
     VT_PURPOSE = 34,
-    VT_NOTES = 36
+    VT_NOTES = 36,
+    VT_INLET_AREA_M2 = 38,
+    VT_COLLECTION_EFFICIENCY = 40,
+    VT_OPERATING_ALTITUDE_MIN_KM = 42,
+    VT_OPERATING_ALTITUDE_MAX_KM = 44,
+    VT_AMBIENT_PROPELLANT_SPECIES = 46,
+    VT_PROPELLANT_HARVESTED = 48
   };
   /// Unique identifier
   const ::flatbuffers::String *ID() const {
@@ -169,6 +180,29 @@ struct OOT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *NOTES() const {
     return GetPointer<const ::flatbuffers::String *>(VT_NOTES);
   }
+  /// Area of the inlet that collects air, m^2. NaN means not stated
+  double INLET_AREA_M2() const {
+    return GetField<double>(VT_INLET_AREA_M2, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Share of the air entering the inlet that reaches the thruster, from 0 to 1. NaN means not stated
+  double COLLECTION_EFFICIENCY() const {
+    return GetField<double>(VT_COLLECTION_EFFICIENCY, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Lowest and highest altitude it can run at, km. NaN means not stated
+  double OPERATING_ALTITUDE_MIN_KM() const {
+    return GetField<double>(VT_OPERATING_ALTITUDE_MIN_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  double OPERATING_ALTITUDE_MAX_KM() const {
+    return GetField<double>(VT_OPERATING_ALTITUDE_MAX_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Gases it collects, e.g. "N2,O". PROPELLANT stays what it carries on board
+  const ::flatbuffers::String *AMBIENT_PROPELLANT_SPECIES() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_AMBIENT_PROPELLANT_SPECIES);
+  }
+  /// True when the propellant is collected in flight, so that PROPELLANT_MASS does not limit it
+  bool PROPELLANT_HARVESTED() const {
+    return GetField<uint8_t>(VT_PROPELLANT_HARVESTED, 0) != 0;
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -196,6 +230,13 @@ struct OOT FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(PURPOSE()) &&
            VerifyOffset(verifier, VT_NOTES) &&
            verifier.VerifyString(NOTES()) &&
+           VerifyField<double>(verifier, VT_INLET_AREA_M2, 8) &&
+           VerifyField<double>(verifier, VT_COLLECTION_EFFICIENCY, 8) &&
+           VerifyField<double>(verifier, VT_OPERATING_ALTITUDE_MIN_KM, 8) &&
+           VerifyField<double>(verifier, VT_OPERATING_ALTITUDE_MAX_KM, 8) &&
+           VerifyOffset(verifier, VT_AMBIENT_PROPELLANT_SPECIES) &&
+           verifier.VerifyString(AMBIENT_PROPELLANT_SPECIES()) &&
+           VerifyField<uint8_t>(verifier, VT_PROPELLANT_HARVESTED, 1) &&
            verifier.EndTable();
   }
 };
@@ -255,6 +296,24 @@ struct OOTBuilder {
   void add_NOTES(::flatbuffers::Offset<::flatbuffers::String> NOTES) {
     fbb_.AddOffset(OOT::VT_NOTES, NOTES);
   }
+  void add_INLET_AREA_M2(double INLET_AREA_M2) {
+    fbb_.AddElement<double>(OOT::VT_INLET_AREA_M2, INLET_AREA_M2, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_COLLECTION_EFFICIENCY(double COLLECTION_EFFICIENCY) {
+    fbb_.AddElement<double>(OOT::VT_COLLECTION_EFFICIENCY, COLLECTION_EFFICIENCY, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_OPERATING_ALTITUDE_MIN_KM(double OPERATING_ALTITUDE_MIN_KM) {
+    fbb_.AddElement<double>(OOT::VT_OPERATING_ALTITUDE_MIN_KM, OPERATING_ALTITUDE_MIN_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_OPERATING_ALTITUDE_MAX_KM(double OPERATING_ALTITUDE_MAX_KM) {
+    fbb_.AddElement<double>(OOT::VT_OPERATING_ALTITUDE_MAX_KM, OPERATING_ALTITUDE_MAX_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_AMBIENT_PROPELLANT_SPECIES(::flatbuffers::Offset<::flatbuffers::String> AMBIENT_PROPELLANT_SPECIES) {
+    fbb_.AddOffset(OOT::VT_AMBIENT_PROPELLANT_SPECIES, AMBIENT_PROPELLANT_SPECIES);
+  }
+  void add_PROPELLANT_HARVESTED(bool PROPELLANT_HARVESTED) {
+    fbb_.AddElement<uint8_t>(OOT::VT_PROPELLANT_HARVESTED, static_cast<uint8_t>(PROPELLANT_HARVESTED), 0);
+  }
   explicit OOTBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -284,8 +343,18 @@ inline ::flatbuffers::Offset<OOT> CreateOOT(
     double TOTAL_IMPULSE = 0.0,
     double MASS = 0.0,
     ::flatbuffers::Offset<::flatbuffers::String> PURPOSE = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> NOTES = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> NOTES = 0,
+    double INLET_AREA_M2 = std::numeric_limits<double>::quiet_NaN(),
+    double COLLECTION_EFFICIENCY = std::numeric_limits<double>::quiet_NaN(),
+    double OPERATING_ALTITUDE_MIN_KM = std::numeric_limits<double>::quiet_NaN(),
+    double OPERATING_ALTITUDE_MAX_KM = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> AMBIENT_PROPELLANT_SPECIES = 0,
+    bool PROPELLANT_HARVESTED = false) {
   OOTBuilder builder_(_fbb);
+  builder_.add_OPERATING_ALTITUDE_MAX_KM(OPERATING_ALTITUDE_MAX_KM);
+  builder_.add_OPERATING_ALTITUDE_MIN_KM(OPERATING_ALTITUDE_MIN_KM);
+  builder_.add_COLLECTION_EFFICIENCY(COLLECTION_EFFICIENCY);
+  builder_.add_INLET_AREA_M2(INLET_AREA_M2);
   builder_.add_MASS(MASS);
   builder_.add_TOTAL_IMPULSE(TOTAL_IMPULSE);
   builder_.add_DELTA_V_REMAINING(DELTA_V_REMAINING);
@@ -294,6 +363,7 @@ inline ::flatbuffers::Offset<OOT> CreateOOT(
   builder_.add_PROPELLANT_MASS(PROPELLANT_MASS);
   builder_.add_ISP(ISP);
   builder_.add_THRUST(THRUST);
+  builder_.add_AMBIENT_PROPELLANT_SPECIES(AMBIENT_PROPELLANT_SPECIES);
   builder_.add_NOTES(NOTES);
   builder_.add_PURPOSE(PURPOSE);
   builder_.add_PROPELLANT(PROPELLANT);
@@ -302,6 +372,7 @@ inline ::flatbuffers::Offset<OOT> CreateOOT(
   builder_.add_ID_THRUSTER(ID_THRUSTER);
   builder_.add_ID_ON_ORBIT(ID_ON_ORBIT);
   builder_.add_ID(ID);
+  builder_.add_PROPELLANT_HARVESTED(PROPELLANT_HARVESTED);
   builder_.add_TYPE(TYPE);
   return builder_.Finish();
 }
@@ -324,7 +395,13 @@ inline ::flatbuffers::Offset<OOT> CreateOOTDirect(
     double TOTAL_IMPULSE = 0.0,
     double MASS = 0.0,
     const char *PURPOSE = nullptr,
-    const char *NOTES = nullptr) {
+    const char *NOTES = nullptr,
+    double INLET_AREA_M2 = std::numeric_limits<double>::quiet_NaN(),
+    double COLLECTION_EFFICIENCY = std::numeric_limits<double>::quiet_NaN(),
+    double OPERATING_ALTITUDE_MIN_KM = std::numeric_limits<double>::quiet_NaN(),
+    double OPERATING_ALTITUDE_MAX_KM = std::numeric_limits<double>::quiet_NaN(),
+    const char *AMBIENT_PROPELLANT_SPECIES = nullptr,
+    bool PROPELLANT_HARVESTED = false) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto ID_ON_ORBIT__ = ID_ON_ORBIT ? _fbb.CreateString(ID_ON_ORBIT) : 0;
   auto ID_THRUSTER__ = ID_THRUSTER ? _fbb.CreateString(ID_THRUSTER) : 0;
@@ -332,6 +409,7 @@ inline ::flatbuffers::Offset<OOT> CreateOOTDirect(
   auto PROPELLANT__ = PROPELLANT ? _fbb.CreateString(PROPELLANT) : 0;
   auto PURPOSE__ = PURPOSE ? _fbb.CreateString(PURPOSE) : 0;
   auto NOTES__ = NOTES ? _fbb.CreateString(NOTES) : 0;
+  auto AMBIENT_PROPELLANT_SPECIES__ = AMBIENT_PROPELLANT_SPECIES ? _fbb.CreateString(AMBIENT_PROPELLANT_SPECIES) : 0;
   return CreateOOT(
       _fbb,
       ID__,
@@ -350,7 +428,13 @@ inline ::flatbuffers::Offset<OOT> CreateOOTDirect(
       TOTAL_IMPULSE,
       MASS,
       PURPOSE__,
-      NOTES__);
+      NOTES__,
+      INLET_AREA_M2,
+      COLLECTION_EFFICIENCY,
+      OPERATING_ALTITUDE_MIN_KM,
+      OPERATING_ALTITUDE_MAX_KM,
+      AMBIENT_PROPELLANT_SPECIES__,
+      PROPELLANT_HARVESTED);
 }
 
 inline const OOT *GetOOT(const void *buf) {

@@ -5,6 +5,10 @@
       "type" : "string",
       "enum": ["SUCCESS", "PARTIAL_SUCCESS", "FAILURE", "IN_PROGRESS", "UNKNOWN"]
     },
+    "lneCountdownState" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "SCHEDULED", "COUNTDOWN", "COUNTDOWN_HOLD", "SCRUBBED", "RESCHEDULED", "LIFTOFF"]
+    },
     "LNE" : {
       "type" : "object",
       "description" : "Launch Event",
@@ -96,6 +100,26 @@
         "REMARKS" : {
                 "type" : "string",
                 "description" : "Additional remarks"
+              },
+        "COUNTDOWN_STATE" : {
+                "$ref" : "#/definitions/lneCountdownState",
+                "description" : "Where the launch stood. Before liftoff OUTCOME is UNKNOWN and a writer sets it so,\nbecause an unset OUTCOME reads as SUCCESS"
+              },
+        "SCRUB_TIME" : {
+                "type" : "string",
+                "description" : "When the attempt was scrubbed (ISO 8601). $LDM.PREVIOUS_NET is the time it had aimed at"
+              },
+        "SCRUB_CAUSE" : {
+                "type" : "string",
+                "description" : "Why it was scrubbed or held, in the source's words"
+              },
+        "NEW_NET_EPOCH" : {
+                "type" : "string",
+                "description" : "New no-earlier-than launch time (ISO 8601). Empty until one is announced"
+              },
+        "VAM_PART_IDS" : {
+                "type" : "array", "items" : {"type" : "string"},
+                "description" : "VAMPart.ID of each vehicle part the event is about, in the $VAM of the vehicle, such as\nthe stage that separates"
               }
       },
       "additionalProperties" : false

@@ -85,6 +85,10 @@
       "type" : "string",
       "enum": ["UNSPECIFIED", "GRAVING_DOCK", "FLOATING_DOCK", "MARINE_RAILWAY", "SHIP_LIFT", "OTHER"]
     },
+    "SiteMobilityType" : {
+      "type" : "string",
+      "enum": ["FIXED", "MOBILE_LAND", "OFFSHORE_PLATFORM", "AIR_LAUNCH"]
+    },
     "FrequencyRange" : {
       "type" : "object",
       "description" : "Frequency range with lower and upper limits",
@@ -776,6 +780,75 @@
       },
       "additionalProperties" : false
     },
+    "RectennaReceiver" : {
+      "type" : "object",
+      "description" : "An antenna that turns a microwave power beam into direct current. NaN, and 0 in\nthe count, mean not stated.",
+      "properties" : {
+        "APERTURE_AREA_M2" : {
+                "type" : "number",
+                "description" : "Area that collects the beam, m^2"
+              },
+        "ELEMENT_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Number of rectifying elements"
+              },
+        "RECOVERED_DC_POWER_W" : {
+                "type" : "number",
+                "description" : "Direct-current power recovered, W"
+              },
+        "CONVERSION_EFFICIENCY" : {
+                "type" : "number",
+                "description" : "Share of the received power that becomes direct current, from 0 to 1"
+              },
+        "OPERATING_FREQ_GHZ" : {
+                "type" : "number",
+                "description" : "Frequency of the power beam, GHz"
+              },
+        "PILOT_BEACON_FREQ_GHZ" : {
+                "type" : "number",
+                "description" : "Frequency of the pilot beacon that steers the beam, GHz"
+              }
+      },
+      "additionalProperties" : false
+    },
+    "OffshoreConstraints" : {
+      "type" : "object",
+      "description" : "The vessel under an offshore site and the weather it can launch in. NaN, and 0\nin MAX_SEA_STATE, mean not stated.",
+      "properties" : {
+        "HOME_PORT_LAT_DEG" : {
+                "type" : "number",
+                "description" : "Where the platform is based, WGS-84 degrees north and east. SIT.LATITUDE and\nLONGITUDE stay the place it operates at"
+              },
+        "HOME_PORT_LON_DEG" : {
+                "type" : "number"
+              },
+        "VESSEL_MMSI" : {
+                "type" : "string",
+                "description" : "Maritime Mobile Service Identity, nine digits; joins to $AIS"
+              },
+        "VESSEL_IMO" : {
+                "type" : "string",
+                "description" : "IMO ship number, seven digits"
+              },
+        "AIS_ENTITY_ID" : {
+                "type" : "string",
+                "description" : "Entity key of the vessel's $AIS track"
+              },
+        "MAX_SEA_STATE" : {
+                "type" : "integer", "minimum" : 0, "maximum" :255,
+                "description" : "Highest sea state for a launch, WMO code 1 to 9"
+              },
+        "MAX_SIG_WAVE_HEIGHT_M" : {
+                "type" : "number",
+                "description" : "Highest significant wave height for a launch, m"
+              },
+        "MAX_WIND_SWELL_MS" : {
+                "type" : "number",
+                "description" : "Highest wind for a launch, m/s"
+              }
+      },
+      "additionalProperties" : false
+    },
     "SIT" : {
       "type" : "object",
       "description" : "Site Information Message",
@@ -947,6 +1020,26 @@
         "INTEGRATION_BAY_COUNT" : {
                 "type" : "integer", "minimum" : -2147483648, "maximum" : 2147483647,
                 "description" : "Number of bays in which vehicles or spacecraft are stacked, for an\nINTEGRATION_FACILITY. -1 means not stated. $LDM says which launch holds a\nbay and when."
+              },
+        "RECTENNA_RECEIVER" : {
+                "$ref" : "#/definitions/RectennaReceiver",
+                "description" : "The receiver of a microwave power beam at the site. Absent when it has none, or\nnot stated."
+              },
+        "MOBILITY_TYPE" : {
+                "$ref" : "#/definitions/SiteMobilityType",
+                "description" : "Whether the site stays where it is."
+              },
+        "OFFSHORE_CONSTRAINTS" : {
+                "$ref" : "#/definitions/OffshoreConstraints",
+                "description" : "Vessel and launch weather limits of an OFFSHORE_PLATFORM. $LDM says where it\nstood for one launch."
+              },
+        "ARRAY_ELEMENT_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Number of antennas of an array at the site. 0 means none, or not stated. $SEN\ndescribes each."
+              },
+        "MAX_SUBARRAY_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 65535,
+                "description" : "Highest number of independent subarrays the antennas can be split into. 0 means\nnot stated."
               }
       },
       "additionalProperties" : false

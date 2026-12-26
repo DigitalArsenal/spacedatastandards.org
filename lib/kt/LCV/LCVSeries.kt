@@ -485,6 +485,42 @@ class LCVSeries : Table() {
         }
     val recommendedAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(58, 1)
     fun recommendedInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 58, 1)
+    /**
+     * Brightness divided by the curve's own normal level, near 1.0 outside events (QLP
+     * KSPSAP, or SPOC PDCSAP divided by its median). It implies no zero point: a
+     * calibrated brightness is MAG or FLUX_DENSITY_JY.
+     */
+    fun relativeFlux(j: Int) : Double {
+        val o = __offset(60)
+        return if (o != 0) {
+            bb.getDouble(__vector(o) + j * 8)
+        } else {
+            0.0
+        }
+    }
+    val relativeFluxLength : Int
+        get() {
+            val o = __offset(60); return if (o != 0) __vector_len(o) else 0
+        }
+    val relativeFluxAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(60, 8)
+    fun relativeFluxInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 60, 8)
+    /**
+     * One-sigma uncertainty of RELATIVE_FLUX.
+     */
+    fun relativeFluxUnc(j: Int) : Double {
+        val o = __offset(62)
+        return if (o != 0) {
+            bb.getDouble(__vector(o) + j * 8)
+        } else {
+            0.0
+        }
+    }
+    val relativeFluxUncLength : Int
+        get() {
+            val o = __offset(62); return if (o != 0) __vector_len(o) else 0
+        }
+    val relativeFluxUncAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(62, 8)
+    fun relativeFluxUncInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 62, 8)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsLCVSeries(_bb: ByteBuffer): LCVSeries = getRootAsLCVSeries(_bb, LCVSeries())
@@ -492,8 +528,10 @@ class LCVSeries : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createLCVSeries(builder: FlatBufferBuilder, bandIdOffset: Int, fluxKind: UByte, productOffset: Int, fieldOffset: Int, apertureOffset: Int, timeJdOffset: Int, timeUtcJdOffset: Int, magOffset: Int, magUncOffset: Int, limitMagOffset: Int, fluxDensityJyOffset: Int, fluxDensityUncJyOffset: Int, countRatePerSOffset: Int, countRateUncPerSOffset: Int, detectedOffset: Int, qualityOffset: Int, qualityKnownMaskOffset: Int, movingQualityOffset: Int, cameraIndexOffset: Int, camerasOffset: Int, imageNumberOffset: Int, raOffset: Int, decOffset: Int, heliocentricDistanceAuOffset: Int, observerDistanceAuOffset: Int, solarPhaseAngleOffset: Int, emissionTimeJdOffset: Int, recommendedOffset: Int) : Int {
-            builder.startTable(28)
+        fun createLCVSeries(builder: FlatBufferBuilder, bandIdOffset: Int, fluxKind: UByte, productOffset: Int, fieldOffset: Int, apertureOffset: Int, timeJdOffset: Int, timeUtcJdOffset: Int, magOffset: Int, magUncOffset: Int, limitMagOffset: Int, fluxDensityJyOffset: Int, fluxDensityUncJyOffset: Int, countRatePerSOffset: Int, countRateUncPerSOffset: Int, detectedOffset: Int, qualityOffset: Int, qualityKnownMaskOffset: Int, movingQualityOffset: Int, cameraIndexOffset: Int, camerasOffset: Int, imageNumberOffset: Int, raOffset: Int, decOffset: Int, heliocentricDistanceAuOffset: Int, observerDistanceAuOffset: Int, solarPhaseAngleOffset: Int, emissionTimeJdOffset: Int, recommendedOffset: Int, relativeFluxOffset: Int, relativeFluxUncOffset: Int) : Int {
+            builder.startTable(30)
+            addRELATIVEFLUXUNC(builder, relativeFluxUncOffset)
+            addRELATIVEFLUX(builder, relativeFluxOffset)
             addRECOMMENDED(builder, recommendedOffset)
             addEMISSIONTIMEJD(builder, emissionTimeJdOffset)
             addSOLARPHASEANGLE(builder, solarPhaseAngleOffset)
@@ -524,7 +562,7 @@ class LCVSeries : Table() {
             addFLUXKIND(builder, fluxKind)
             return endLCVSeries(builder)
         }
-        fun startLCVSeries(builder: FlatBufferBuilder) = builder.startTable(28)
+        fun startLCVSeries(builder: FlatBufferBuilder) = builder.startTable(30)
         fun addBANDID(builder: FlatBufferBuilder, bandId: Int) = builder.addOffset(0, bandId, 0)
         fun addFLUXKIND(builder: FlatBufferBuilder, fluxKind: UByte) = builder.addByte(1, fluxKind.toByte(), 0)
         fun addPRODUCT(builder: FlatBufferBuilder, product: Int) = builder.addOffset(2, product, 0)
@@ -742,6 +780,24 @@ class LCVSeries : Table() {
             return builder.endVector()
         }
         fun startRecommendedVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(1, numElems, 1)
+        fun addRELATIVEFLUX(builder: FlatBufferBuilder, relativeFlux: Int) = builder.addOffset(28, relativeFlux, 0)
+        fun createRelativeFluxVector(builder: FlatBufferBuilder, data: DoubleArray) : Int {
+            builder.startVector(8, data.size, 8)
+            for (i in data.size - 1 downTo 0) {
+                builder.addDouble(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startRelativeFluxVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(8, numElems, 8)
+        fun addRELATIVEFLUXUNC(builder: FlatBufferBuilder, relativeFluxUnc: Int) = builder.addOffset(29, relativeFluxUnc, 0)
+        fun createRelativeFluxUncVector(builder: FlatBufferBuilder, data: DoubleArray) : Int {
+            builder.startVector(8, data.size, 8)
+            for (i in data.size - 1 downTo 0) {
+                builder.addDouble(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startRelativeFluxUncVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(8, numElems, 8)
         fun endLCVSeries(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

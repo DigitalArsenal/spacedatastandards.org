@@ -617,10 +617,18 @@ class NAV {
   ///  Flight deck, hangar and elevators. Absent when the ship has none, or not stated.
   NAVFlightDeckState? get FLIGHT_DECK_STATE => NAVFlightDeckState.reader.vTableGetNullable(_bc, _bcOffset, 74);
   NAVFlightDeckState? get flightDeckState => FLIGHT_DECK_STATE;
+  ///  True when the ship's position uses navigation satellites in low Earth orbit. False
+  ///  means it does not, or not stated.
+  bool get LEO_PNT_AUGMENTED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 76, false);
+  bool get leoPntAugmented => LEO_PNT_AUGMENTED;
+  ///  Sources of the ship's position and time. A constellation is spelled as in $GNO
+  ///  gnssConstellation ("GPS", "LEO_PNT"); others by name ("INS"). Empty means not stated.
+  List<String>? get PNT_SOURCE_TAGS => const fb.ListReader<String>(fb.StringReader()).vTableGetNullable(_bc, _bcOffset, 78);
+  List<String>? get pntSourceTags => PNT_SOURCE_TAGS;
 
   @override
   String toString() {
-    return 'NAV{positionX: ${positionX}, positionY: ${positionY}, positionZ: ${positionZ}, velocityX: ${velocityX}, velocityY: ${velocityY}, velocityZ: ${velocityZ}, attitudeX: ${attitudeX}, attitudeY: ${attitudeY}, attitudeZ: ${attitudeZ}, attitudeW: ${attitudeW}, omegaX: ${omegaX}, omegaY: ${omegaY}, omegaZ: ${omegaZ}, speedKnots: ${speedKnots}, HEADING: ${HEADING}, COURSE: ${COURSE}, rudderAngle: ${rudderAngle}, HULL: ${HULL}, PROPULSION: ${PROPULSION}, dcState: ${dcState}, firesActive: ${firesActive}, floodingActive: ${floodingActive}, crewCasualties: ${crewCasualties}, hullIntegrity: ${hullIntegrity}, powerAvailable: ${powerAvailable}, weaponsOnline: ${weaponsOnline}, sensorsOnline: ${sensorsOnline}, RESERVED1: ${RESERVED1}, fuelRemaining: ${fuelRemaining}, ammoMain: ${ammoMain}, missilesRemaining: ${missilesRemaining}, torpedoesRemaining: ${torpedoesRemaining}, vesselType: ${vesselType}, propulsionType: ${propulsionType}, RESERVED: ${RESERVED}, flightDeckState: ${flightDeckState}}';
+    return 'NAV{positionX: ${positionX}, positionY: ${positionY}, positionZ: ${positionZ}, velocityX: ${velocityX}, velocityY: ${velocityY}, velocityZ: ${velocityZ}, attitudeX: ${attitudeX}, attitudeY: ${attitudeY}, attitudeZ: ${attitudeZ}, attitudeW: ${attitudeW}, omegaX: ${omegaX}, omegaY: ${omegaY}, omegaZ: ${omegaZ}, speedKnots: ${speedKnots}, HEADING: ${HEADING}, COURSE: ${COURSE}, rudderAngle: ${rudderAngle}, HULL: ${HULL}, PROPULSION: ${PROPULSION}, dcState: ${dcState}, firesActive: ${firesActive}, floodingActive: ${floodingActive}, crewCasualties: ${crewCasualties}, hullIntegrity: ${hullIntegrity}, powerAvailable: ${powerAvailable}, weaponsOnline: ${weaponsOnline}, sensorsOnline: ${sensorsOnline}, RESERVED1: ${RESERVED1}, fuelRemaining: ${fuelRemaining}, ammoMain: ${ammoMain}, missilesRemaining: ${missilesRemaining}, torpedoesRemaining: ${torpedoesRemaining}, vesselType: ${vesselType}, propulsionType: ${propulsionType}, RESERVED: ${RESERVED}, flightDeckState: ${flightDeckState}, leoPntAugmented: ${leoPntAugmented}, pntSourceTags: ${pntSourceTags}}';
   }
 }
 
@@ -638,7 +646,7 @@ class NAVBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(36);
+    fbBuilder.startTable(38);
   }
 
   int addPositionX(double? POSITION_X) {
@@ -785,6 +793,14 @@ class NAVBuilder {
     fbBuilder.addOffset(35, offset);
     return fbBuilder.offset;
   }
+  int addLeoPntAugmented(bool? LEO_PNT_AUGMENTED) {
+    fbBuilder.addBool(36, LEO_PNT_AUGMENTED);
+    return fbBuilder.offset;
+  }
+  int addPntSourceTagsOffset(int? offset) {
+    fbBuilder.addOffset(37, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -828,6 +844,8 @@ class NAVObjectBuilder extends fb.ObjectBuilder {
   final int? _PROPULSION_TYPE;
   final List<int>? _RESERVED;
   final NAVFlightDeckStateObjectBuilder? _FLIGHT_DECK_STATE;
+  final bool? _LEO_PNT_AUGMENTED;
+  final List<String>? _PNT_SOURCE_TAGS;
 
   NAVObjectBuilder({
     double? POSITION_X,
@@ -896,6 +914,10 @@ class NAVObjectBuilder extends fb.ObjectBuilder {
     List<int>? RESERVED,
     NAVFlightDeckStateObjectBuilder? FLIGHT_DECK_STATE,
     NAVFlightDeckStateObjectBuilder? flightDeckState,
+    bool? LEO_PNT_AUGMENTED,
+    bool? leoPntAugmented,
+    List<String>? PNT_SOURCE_TAGS,
+    List<String>? pntSourceTags,
   })
       : _POSITION_X = positionX ?? POSITION_X,
         _POSITION_Y = positionY ?? POSITION_Y,
@@ -932,7 +954,9 @@ class NAVObjectBuilder extends fb.ObjectBuilder {
         _VESSEL_TYPE = vesselType ?? VESSEL_TYPE,
         _PROPULSION_TYPE = propulsionType ?? PROPULSION_TYPE,
         _RESERVED = RESERVED,
-        _FLIGHT_DECK_STATE = flightDeckState ?? FLIGHT_DECK_STATE;
+        _FLIGHT_DECK_STATE = flightDeckState ?? FLIGHT_DECK_STATE,
+        _LEO_PNT_AUGMENTED = leoPntAugmented ?? LEO_PNT_AUGMENTED,
+        _PNT_SOURCE_TAGS = pntSourceTags ?? PNT_SOURCE_TAGS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -944,7 +968,9 @@ class NAVObjectBuilder extends fb.ObjectBuilder {
     final int? RESERVEDOffset = _RESERVED == null ? null
         : fbBuilder.writeListUint8(_RESERVED!);
     final int? FLIGHT_DECK_STATEOffset = _FLIGHT_DECK_STATE?.getOrCreateOffset(fbBuilder);
-    fbBuilder.startTable(36);
+    final int? PNT_SOURCE_TAGSOffset = _PNT_SOURCE_TAGS == null ? null
+        : fbBuilder.writeList(_PNT_SOURCE_TAGS!.map(fbBuilder.writeString).toList());
+    fbBuilder.startTable(38);
     fbBuilder.addFloat64(0, _POSITION_X);
     fbBuilder.addFloat64(1, _POSITION_Y);
     fbBuilder.addFloat64(2, _POSITION_Z);
@@ -981,6 +1007,8 @@ class NAVObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addUint8(33, _PROPULSION_TYPE);
     fbBuilder.addOffset(34, RESERVEDOffset);
     fbBuilder.addOffset(35, FLIGHT_DECK_STATEOffset);
+    fbBuilder.addBool(36, _LEO_PNT_AUGMENTED);
+    fbBuilder.addOffset(37, PNT_SOURCE_TAGSOffset);
     return fbBuilder.endTable();
   }
 

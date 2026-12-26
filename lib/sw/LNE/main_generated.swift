@@ -23,6 +23,32 @@ public enum launchOutcome: Int8, FlatbuffersVectorInitializable, Enum, Verifiabl
 }
 
 
+///  Where a launch stood when the event took place. How a flight ended is
+///  launchOutcome. Append new values only.
+public enum lneCountdownState: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated
+  case unspecified = 0
+  ///  A launch time is set and the countdown has not begun
+  case scheduled = 1
+  ///  The countdown runs
+  case countdown = 2
+  ///  The countdown is stopped and can go on
+  case countdownHold = 3
+  ///  This launch attempt is over without a liftoff
+  case scrubbed = 4
+  ///  A new launch time is set after a scrub or delay
+  case rescheduled = 5
+  ///  The vehicle has left the pad
+  case liftoff = 6
+
+  public static var max: lneCountdownState { return .liftoff }
+  public static var min: lneCountdownState { return .unspecified }
+}
+
+
 ///  Launch Event
 public struct LNE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -58,6 +84,11 @@ public struct LNE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let LAUNCH_COUNTRY: VOffset = 42
     static let MISSION_NAME: VOffset = 44
     static let REMARKS: VOffset = 46
+    static let COUNTDOWN_STATE: VOffset = 48
+    static let SCRUB_TIME: VOffset = 50
+    static let SCRUB_CAUSE: VOffset = 52
+    static let NEW_NET_EPOCH: VOffset = 54
+    static let VAM_PART_IDS: VOffset = 56
   }
 
   ///  Unique identifier
@@ -123,7 +154,22 @@ public struct LNE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Additional remarks
   public var REMARKS: String? { let o = _accessor.offset(VT.REMARKS); return o == 0 ? nil : _accessor.string(at: o) }
   public var REMARKSSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.REMARKS) }
-  public static func startLNE(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 22) }
+  ///  Where the launch stood. Before liftoff OUTCOME is UNKNOWN and a writer sets it so,
+  ///  because an unset OUTCOME reads as SUCCESS
+  public var COUNTDOWN_STATE: lneCountdownState { let o = _accessor.offset(VT.COUNTDOWN_STATE); return o == 0 ? .unspecified : lneCountdownState(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  ///  When the attempt was scrubbed (ISO 8601). $LDM.PREVIOUS_NET is the time it had aimed at
+  public var SCRUB_TIME: String? { let o = _accessor.offset(VT.SCRUB_TIME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SCRUB_TIMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SCRUB_TIME) }
+  ///  Why it was scrubbed or held, in the source's words
+  public var SCRUB_CAUSE: String? { let o = _accessor.offset(VT.SCRUB_CAUSE); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SCRUB_CAUSESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SCRUB_CAUSE) }
+  ///  New no-earlier-than launch time (ISO 8601). Empty until one is announced
+  public var NEW_NET_EPOCH: String? { let o = _accessor.offset(VT.NEW_NET_EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var NEW_NET_EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.NEW_NET_EPOCH) }
+  ///  VAMPart.ID of each vehicle part the event is about, in the $VAM of the vehicle, such as
+  ///  the stage that separates
+  public var VAM_PART_IDS: FlatbufferVector<String?> { return _accessor.vector(at: VT.VAM_PART_IDS, byteSize: 4) }
+  public static func startLNE(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 27) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(SAT_NO: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SAT_NO, def: 0, at: VT.SAT_NO) }
   public static func add(ORIG_OBJECT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORIG_OBJECT_ID, at: VT.ORIG_OBJECT_ID) }
@@ -146,6 +192,11 @@ public struct LNE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(LAUNCH_COUNTRY: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LAUNCH_COUNTRY, at: VT.LAUNCH_COUNTRY) }
   public static func add(MISSION_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MISSION_NAME, at: VT.MISSION_NAME) }
   public static func add(REMARKS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REMARKS, at: VT.REMARKS) }
+  public static func add(COUNTDOWN_STATE: lneCountdownState, _ fbb: inout FlatBufferBuilder) { fbb.add(element: COUNTDOWN_STATE.rawValue, def: 0, at: VT.COUNTDOWN_STATE) }
+  public static func add(SCRUB_TIME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SCRUB_TIME, at: VT.SCRUB_TIME) }
+  public static func add(SCRUB_CAUSE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SCRUB_CAUSE, at: VT.SCRUB_CAUSE) }
+  public static func add(NEW_NET_EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NEW_NET_EPOCH, at: VT.NEW_NET_EPOCH) }
+  public static func addVectorOf(VAM_PART_IDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VAM_PART_IDS, at: VT.VAM_PART_IDS) }
   public static func endLNE(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createLNE(
     _ fbb: inout FlatBufferBuilder,
@@ -170,7 +221,12 @@ public struct LNE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     ON_ORBITOffset ON_ORBIT: Offset = Offset(),
     LAUNCH_COUNTRYOffset LAUNCH_COUNTRY: Offset = Offset(),
     MISSION_NAMEOffset MISSION_NAME: Offset = Offset(),
-    REMARKSOffset REMARKS: Offset = Offset()
+    REMARKSOffset REMARKS: Offset = Offset(),
+    COUNTDOWN_STATE: lneCountdownState = .unspecified,
+    SCRUB_TIMEOffset SCRUB_TIME: Offset = Offset(),
+    SCRUB_CAUSEOffset SCRUB_CAUSE: Offset = Offset(),
+    NEW_NET_EPOCHOffset NEW_NET_EPOCH: Offset = Offset(),
+    VAM_PART_IDSVectorOffset VAM_PART_IDS: Offset = Offset()
   ) -> Offset {
     let __start = LNE.startLNE(&fbb)
     LNE.add(ID: ID, &fbb)
@@ -195,6 +251,11 @@ public struct LNE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     LNE.add(LAUNCH_COUNTRY: LAUNCH_COUNTRY, &fbb)
     LNE.add(MISSION_NAME: MISSION_NAME, &fbb)
     LNE.add(REMARKS: REMARKS, &fbb)
+    LNE.add(COUNTDOWN_STATE: COUNTDOWN_STATE, &fbb)
+    LNE.add(SCRUB_TIME: SCRUB_TIME, &fbb)
+    LNE.add(SCRUB_CAUSE: SCRUB_CAUSE, &fbb)
+    LNE.add(NEW_NET_EPOCH: NEW_NET_EPOCH, &fbb)
+    LNE.addVectorOf(VAM_PART_IDS: VAM_PART_IDS, &fbb)
     return LNE.endLNE(&fbb, start: __start)
   }
 
@@ -222,6 +283,11 @@ public struct LNE: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.LAUNCH_COUNTRY, fieldName: "LAUNCH_COUNTRY", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.MISSION_NAME, fieldName: "MISSION_NAME", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.REMARKS, fieldName: "REMARKS", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.COUNTDOWN_STATE, fieldName: "COUNTDOWN_STATE", required: false, type: lneCountdownState.self)
+    try _v.visit(field: VT.SCRUB_TIME, fieldName: "SCRUB_TIME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SCRUB_CAUSE, fieldName: "SCRUB_CAUSE", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.NEW_NET_EPOCH, fieldName: "NEW_NET_EPOCH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.VAM_PART_IDS, fieldName: "VAM_PART_IDS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
     _v.finish()
   }
 }

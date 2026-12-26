@@ -872,6 +872,119 @@ impl<'a> ::flatbuffers::Verifiable for visualAssetPartKind {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for visualAssetPartKind {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_VAM_MORPHOLOGY_PROVENANCE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_VAM_MORPHOLOGY_PROVENANCE: i8 = 4;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_VAM_MORPHOLOGY_PROVENANCE: [vamMorphologyProvenance; 5] = [
+    vamMorphologyProvenance::UNSPECIFIED,
+    vamMorphologyProvenance::MANUFACTURER_CAD,
+    vamMorphologyProvenance::VERIFIED_NEI,
+    vamMorphologyProvenance::GROUND_TELESCOPE_MORPHOLOGY,
+    vamMorphologyProvenance::SPECULATIVE_ESTIMATE,
+];
+
+/// What the shape of a model rests on. Append new values only; never reorder or reuse existing values.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct vamMorphologyProvenance(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl vamMorphologyProvenance {
+    /// Not stated.
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Drawings or CAD of the manufacturer.
+    pub const MANUFACTURER_CAD: Self = Self(1);
+    /// Resolved images taken from space (non-Earth imaging), checked.
+    pub const VERIFIED_NEI: Self = Self(2);
+    /// Resolved images taken with a telescope on the ground.
+    pub const GROUND_TELESCOPE_MORPHOLOGY: Self = Self(3);
+    /// Conjecture. A viewer shows such a model as one.
+    pub const SPECULATIVE_ESTIMATE: Self = Self(4);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 4;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::MANUFACTURER_CAD,
+        Self::VERIFIED_NEI,
+        Self::GROUND_TELESCOPE_MORPHOLOGY,
+        Self::SPECULATIVE_ESTIMATE,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::MANUFACTURER_CAD => Some("MANUFACTURER_CAD"),
+            Self::VERIFIED_NEI => Some("VERIFIED_NEI"),
+            Self::GROUND_TELESCOPE_MORPHOLOGY => Some("GROUND_TELESCOPE_MORPHOLOGY"),
+            Self::SPECULATIVE_ESTIMATE => Some("SPECULATIVE_ESTIMATE"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for vamMorphologyProvenance {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for vamMorphologyProvenance {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for vamMorphologyProvenance {
+    type Output = vamMorphologyProvenance;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for vamMorphologyProvenance {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for vamMorphologyProvenance {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for vamMorphologyProvenance {}
+
 pub enum VAMVector3Offset {}
 
 /// Three-dimensional vector.
@@ -6366,6 +6479,7 @@ impl<'a> VAM<'a> {
     pub const VT_DPM_CID: ::flatbuffers::VOffsetT = 28;
     pub const VT_METADATA_REVIEW: ::flatbuffers::VOffsetT = 30;
     pub const VT_PARTS: ::flatbuffers::VOffsetT = 32;
+    pub const VT_MORPHOLOGY_PROVENANCE: ::flatbuffers::VOffsetT = 34;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -6392,6 +6506,7 @@ impl<'a> VAM<'a> {
         if let Some(x) = args.ENTITY_ID { builder.add_ENTITY_ID(x); }
         if let Some(x) = args.VERSION { builder.add_VERSION(x); }
         if let Some(x) = args.ID { builder.add_ID(x); }
+        builder.add_MORPHOLOGY_PROVENANCE(args.MORPHOLOGY_PROVENANCE);
         builder.add_REVIEW_STATE(args.REVIEW_STATE);
         builder.finish()
     }
@@ -6442,6 +6557,7 @@ impl<'a> VAM<'a> {
         let PARTS = self.PARTS().map(|x| {
             x.iter().map(|t| t.unpack()).collect()
         });
+        let MORPHOLOGY_PROVENANCE = self.MORPHOLOGY_PROVENANCE();
         VAMT {
             ID,
             VERSION,
@@ -6458,6 +6574,7 @@ impl<'a> VAM<'a> {
             DPM_CID,
             METADATA_REVIEW,
             PARTS,
+            MORPHOLOGY_PROVENANCE,
         }
     }
 
@@ -6589,6 +6706,15 @@ impl<'a> VAM<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<VAMPart>>>>(VAM::VT_PARTS, None)}
     }
+
+    /// What the shape of the model rests on.
+    #[inline]
+    pub fn MORPHOLOGY_PROVENANCE(&self) -> vamMorphologyProvenance {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<vamMorphologyProvenance>(VAM::VT_MORPHOLOGY_PROVENANCE, Some(vamMorphologyProvenance::UNSPECIFIED)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for VAM<'_> {
@@ -6612,6 +6738,7 @@ impl ::flatbuffers::Verifiable for VAM<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("DPM_CID", Self::VT_DPM_CID, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<VAMMetadataOnlyReview>>("METADATA_REVIEW", Self::VT_METADATA_REVIEW, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<VAMPart>>>>("PARTS", Self::VT_PARTS, false)?
+            .visit_field::<vamMorphologyProvenance>("MORPHOLOGY_PROVENANCE", Self::VT_MORPHOLOGY_PROVENANCE, false)?
             .finish();
         Ok(())
     }
@@ -6633,6 +6760,7 @@ pub struct VAMArgs<'a> {
     pub DPM_CID: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub METADATA_REVIEW: Option<::flatbuffers::WIPOffset<VAMMetadataOnlyReview<'a>>>,
     pub PARTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<VAMPart<'a>>>>>,
+    pub MORPHOLOGY_PROVENANCE: vamMorphologyProvenance,
 }
 
 impl<'a> Default for VAMArgs<'a> {
@@ -6654,6 +6782,7 @@ impl<'a> Default for VAMArgs<'a> {
             DPM_CID: None,
             METADATA_REVIEW: None,
             PARTS: None,
+            MORPHOLOGY_PROVENANCE: vamMorphologyProvenance::UNSPECIFIED,
         }
     }
 }
@@ -6740,6 +6869,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> VAMBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_MORPHOLOGY_PROVENANCE(&mut self, MORPHOLOGY_PROVENANCE: vamMorphologyProvenance) {
+        self.fbb_.push_slot::<vamMorphologyProvenance>(VAM::VT_MORPHOLOGY_PROVENANCE, MORPHOLOGY_PROVENANCE, vamMorphologyProvenance::UNSPECIFIED);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> VAMBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         VAMBuilder {
@@ -6775,6 +6909,7 @@ impl ::core::fmt::Debug for VAM<'_> {
         ds.field("DPM_CID", &self.DPM_CID());
         ds.field("METADATA_REVIEW", &self.METADATA_REVIEW());
         ds.field("PARTS", &self.PARTS());
+        ds.field("MORPHOLOGY_PROVENANCE", &self.MORPHOLOGY_PROVENANCE());
         ds.finish()
     }
 }
@@ -6797,6 +6932,7 @@ pub struct VAMT {
     pub DPM_CID: Option<alloc::string::String>,
     pub METADATA_REVIEW: Option<alloc::boxed::Box<VAMMetadataOnlyReviewT>>,
     pub PARTS: Option<alloc::vec::Vec<VAMPartT>>,
+    pub MORPHOLOGY_PROVENANCE: vamMorphologyProvenance,
 }
 
 impl Default for VAMT {
@@ -6817,6 +6953,7 @@ impl Default for VAMT {
             DPM_CID: None,
             METADATA_REVIEW: None,
             PARTS: None,
+            MORPHOLOGY_PROVENANCE: vamMorphologyProvenance::UNSPECIFIED,
         }
     }
 }
@@ -6871,6 +7008,7 @@ impl VAMT {
         let PARTS = self.PARTS.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
+        let MORPHOLOGY_PROVENANCE = self.MORPHOLOGY_PROVENANCE;
         VAM::create(_fbb, &VAMArgs{
             ID,
             VERSION,
@@ -6887,6 +7025,7 @@ impl VAMT {
             DPM_CID,
             METADATA_REVIEW,
             PARTS,
+            MORPHOLOGY_PROVENANCE,
         })
     }
 }

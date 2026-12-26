@@ -44,5 +44,15 @@ export enum senMountingClass {
   /**
    * A spacecraft
    */
-  SPACECRAFT = 7
+  SPACECRAFT = 7,
+
+  /**
+   * A free balloon that controls its altitude in the stratosphere. Appended 1.389.0
+   */
+  STRATOSPHERIC_BALLOON = 8,
+
+  /**
+   * A tethered balloon or an airship
+   */
+  AEROSTAT = 9
 }

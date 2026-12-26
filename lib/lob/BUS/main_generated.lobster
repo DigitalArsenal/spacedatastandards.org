@@ -177,13 +177,28 @@ class BUS : flatbuffers.handle
     def RECOVERY_SYSTEM() -> BUSRecoverySystem?:
         let o = flatbuffers.field_table(buf_, pos_, 56)
         return if o: BUSRecoverySystem { buf_, o } else: nil
+    /// Area of the radiators once deployed, m^2. NaN means not stated
+    def DEPLOYABLE_RADIATOR_AREA_M2() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 58, nan)
+    /// Cross-section the deployed radiators add for collisions with debris, m^2. NaN means not stated
+    def RADIATOR_DEBRIS_CROSS_SECTION_M2() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 60, nan)
+    /// Drag coefficient, referred to FRONTAL_AREA_M2. NaN means not stated
+    def DRAG_COEFFICIENT() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 62, nan)
+    /// Area facing the direction of flight, m^2. NaN means not stated
+    def FRONTAL_AREA_M2() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 64, nan)
+    /// Coating that resists atomic oxygen, as the source names it
+    def AO_RESISTANT_COATING() -> string:
+        return flatbuffers.field_string(buf_, pos_, 66)
 
 def GetRootAsBUS(buf:string): return BUS { buf, flatbuffers.indirect(buf, 0) }
 
 struct BUSBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(27)
+        b_.StartObject(32)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -265,6 +280,21 @@ struct BUSBuilder:
         return this
     def add_RECOVERY_SYSTEM(RECOVERY_SYSTEM:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(26, RECOVERY_SYSTEM)
+        return this
+    def add_DEPLOYABLE_RADIATOR_AREA_M2(DEPLOYABLE_RADIATOR_AREA_M2:float):
+        b_.PrependFloat64Slot(27, DEPLOYABLE_RADIATOR_AREA_M2, nan)
+        return this
+    def add_RADIATOR_DEBRIS_CROSS_SECTION_M2(RADIATOR_DEBRIS_CROSS_SECTION_M2:float):
+        b_.PrependFloat64Slot(28, RADIATOR_DEBRIS_CROSS_SECTION_M2, nan)
+        return this
+    def add_DRAG_COEFFICIENT(DRAG_COEFFICIENT:float):
+        b_.PrependFloat64Slot(29, DRAG_COEFFICIENT, nan)
+        return this
+    def add_FRONTAL_AREA_M2(FRONTAL_AREA_M2:float):
+        b_.PrependFloat64Slot(30, FRONTAL_AREA_M2, nan)
+        return this
+    def add_AO_RESISTANT_COATING(AO_RESISTANT_COATING:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(31, AO_RESISTANT_COATING)
         return this
     def end():
         return b_.EndObject()

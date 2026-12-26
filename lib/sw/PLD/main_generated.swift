@@ -8,6 +8,150 @@ import Common
 
 import FlatBuffers
 
+///  What a payload is for. Append new values only.
+public enum pldMissionRole: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Not stated
+  case unspecified = 0
+  case communications = 1
+  case earthObservation = 2
+  case navigation = 3
+  case science = 4
+  ///  Computing in orbit; COMPUTE_PAYLOAD describes it
+  case compute = 5
+  ///  Sends power by microwaves
+  case wptMicrowave = 6
+  ///  Sends power by light
+  case wptOptical = 7
+  ///  Relays other spacecraft's data
+  case relay = 8
+  ///  A stated role that no other member names
+  case other = 9
+
+  public static var max: pldMissionRole { return .other }
+  public static var min: pldMissionRole { return .unspecified }
+}
+
+
+///  A computer flown to do work in orbit. NaN, and 0 in the count, mean not stated.
+public struct ComputePayload: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$PLD" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: ComputePayload.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let ACCELERATOR_MODEL: VOffset = 4
+    static let ACCELERATOR_COUNT: VOffset = 6
+    static let PEAK_COMPUTE_TOPS: VOffset = 8
+    static let SUSTAINED_COMPUTE_TOPS: VOffset = 10
+    static let MEMORY_GB: VOffset = 12
+    static let RAD_HARDENING_TIER: VOffset = 14
+    static let PEAK_POWER_W: VOffset = 16
+    static let SUSTAINED_POWER_W: VOffset = 18
+    static let THERMAL_DISSIPATION_W: VOffset = 20
+    static let ACTIVE_DUTY_DURATION_S: VOffset = 22
+    static let COOLDOWN_DURATION_S: VOffset = 24
+    static let ONBOARD_RUNTIME: VOffset = 26
+  }
+
+  ///  Model of the accelerator, as the source names it
+  public var ACCELERATOR_MODEL: String? { let o = _accessor.offset(VT.ACCELERATOR_MODEL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ACCELERATOR_MODELSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ACCELERATOR_MODEL) }
+  ///  Number of accelerators
+  public var ACCELERATOR_COUNT: UInt32 { let o = _accessor.offset(VT.ACCELERATOR_COUNT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  Highest computing rate of all accelerators, 10^12 operations per second
+  public var PEAK_COMPUTE_TOPS: Double { let o = _accessor.offset(VT.PEAK_COMPUTE_TOPS); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Computing rate it can hold through a duty cycle, 10^12 operations per second
+  public var SUSTAINED_COMPUTE_TOPS: Double { let o = _accessor.offset(VT.SUSTAINED_COMPUTE_TOPS); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Accelerator memory, gigabytes
+  public var MEMORY_GB: Double { let o = _accessor.offset(VT.MEMORY_GB); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Radiation-hardening tier, as the source names it
+  public var RAD_HARDENING_TIER: String? { let o = _accessor.offset(VT.RAD_HARDENING_TIER); return o == 0 ? nil : _accessor.string(at: o) }
+  public var RAD_HARDENING_TIERSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.RAD_HARDENING_TIER) }
+  ///  Highest electrical power, W
+  public var PEAK_POWER_W: Double { let o = _accessor.offset(VT.PEAK_POWER_W); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Electrical power through a duty cycle, W
+  public var SUSTAINED_POWER_W: Double { let o = _accessor.offset(VT.SUSTAINED_POWER_W); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Heat to reject while computing, W
+  public var THERMAL_DISSIPATION_W: Double { let o = _accessor.offset(VT.THERMAL_DISSIPATION_W); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  How long it computes before it must cool, s
+  public var ACTIVE_DUTY_DURATION_S: Double { let o = _accessor.offset(VT.ACTIVE_DUTY_DURATION_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  How long it cools before it can compute again, s
+  public var COOLDOWN_DURATION_S: Double { let o = _accessor.offset(VT.COOLDOWN_DURATION_S); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Operating system or runtime on board
+  public var ONBOARD_RUNTIME: String? { let o = _accessor.offset(VT.ONBOARD_RUNTIME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ONBOARD_RUNTIMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ONBOARD_RUNTIME) }
+  public static func startComputePayload(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 12) }
+  public static func add(ACCELERATOR_MODEL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ACCELERATOR_MODEL, at: VT.ACCELERATOR_MODEL) }
+  public static func add(ACCELERATOR_COUNT: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ACCELERATOR_COUNT, def: 0, at: VT.ACCELERATOR_COUNT) }
+  public static func add(PEAK_COMPUTE_TOPS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PEAK_COMPUTE_TOPS, def: .nan, at: VT.PEAK_COMPUTE_TOPS) }
+  public static func add(SUSTAINED_COMPUTE_TOPS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SUSTAINED_COMPUTE_TOPS, def: .nan, at: VT.SUSTAINED_COMPUTE_TOPS) }
+  public static func add(MEMORY_GB: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MEMORY_GB, def: .nan, at: VT.MEMORY_GB) }
+  public static func add(RAD_HARDENING_TIER: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RAD_HARDENING_TIER, at: VT.RAD_HARDENING_TIER) }
+  public static func add(PEAK_POWER_W: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PEAK_POWER_W, def: .nan, at: VT.PEAK_POWER_W) }
+  public static func add(SUSTAINED_POWER_W: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SUSTAINED_POWER_W, def: .nan, at: VT.SUSTAINED_POWER_W) }
+  public static func add(THERMAL_DISSIPATION_W: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: THERMAL_DISSIPATION_W, def: .nan, at: VT.THERMAL_DISSIPATION_W) }
+  public static func add(ACTIVE_DUTY_DURATION_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ACTIVE_DUTY_DURATION_S, def: .nan, at: VT.ACTIVE_DUTY_DURATION_S) }
+  public static func add(COOLDOWN_DURATION_S: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: COOLDOWN_DURATION_S, def: .nan, at: VT.COOLDOWN_DURATION_S) }
+  public static func add(ONBOARD_RUNTIME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ONBOARD_RUNTIME, at: VT.ONBOARD_RUNTIME) }
+  public static func endComputePayload(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createComputePayload(
+    _ fbb: inout FlatBufferBuilder,
+    ACCELERATOR_MODELOffset ACCELERATOR_MODEL: Offset = Offset(),
+    ACCELERATOR_COUNT: UInt32 = 0,
+    PEAK_COMPUTE_TOPS: Double = .nan,
+    SUSTAINED_COMPUTE_TOPS: Double = .nan,
+    MEMORY_GB: Double = .nan,
+    RAD_HARDENING_TIEROffset RAD_HARDENING_TIER: Offset = Offset(),
+    PEAK_POWER_W: Double = .nan,
+    SUSTAINED_POWER_W: Double = .nan,
+    THERMAL_DISSIPATION_W: Double = .nan,
+    ACTIVE_DUTY_DURATION_S: Double = .nan,
+    COOLDOWN_DURATION_S: Double = .nan,
+    ONBOARD_RUNTIMEOffset ONBOARD_RUNTIME: Offset = Offset()
+  ) -> Offset {
+    let __start = ComputePayload.startComputePayload(&fbb)
+    ComputePayload.add(ACCELERATOR_MODEL: ACCELERATOR_MODEL, &fbb)
+    ComputePayload.add(ACCELERATOR_COUNT: ACCELERATOR_COUNT, &fbb)
+    ComputePayload.add(PEAK_COMPUTE_TOPS: PEAK_COMPUTE_TOPS, &fbb)
+    ComputePayload.add(SUSTAINED_COMPUTE_TOPS: SUSTAINED_COMPUTE_TOPS, &fbb)
+    ComputePayload.add(MEMORY_GB: MEMORY_GB, &fbb)
+    ComputePayload.add(RAD_HARDENING_TIER: RAD_HARDENING_TIER, &fbb)
+    ComputePayload.add(PEAK_POWER_W: PEAK_POWER_W, &fbb)
+    ComputePayload.add(SUSTAINED_POWER_W: SUSTAINED_POWER_W, &fbb)
+    ComputePayload.add(THERMAL_DISSIPATION_W: THERMAL_DISSIPATION_W, &fbb)
+    ComputePayload.add(ACTIVE_DUTY_DURATION_S: ACTIVE_DUTY_DURATION_S, &fbb)
+    ComputePayload.add(COOLDOWN_DURATION_S: COOLDOWN_DURATION_S, &fbb)
+    ComputePayload.add(ONBOARD_RUNTIME: ONBOARD_RUNTIME, &fbb)
+    return ComputePayload.endComputePayload(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.ACCELERATOR_MODEL, fieldName: "ACCELERATOR_MODEL", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ACCELERATOR_COUNT, fieldName: "ACCELERATOR_COUNT", required: false, type: UInt32.self)
+    try _v.visit(field: VT.PEAK_COMPUTE_TOPS, fieldName: "PEAK_COMPUTE_TOPS", required: false, type: Double.self)
+    try _v.visit(field: VT.SUSTAINED_COMPUTE_TOPS, fieldName: "SUSTAINED_COMPUTE_TOPS", required: false, type: Double.self)
+    try _v.visit(field: VT.MEMORY_GB, fieldName: "MEMORY_GB", required: false, type: Double.self)
+    try _v.visit(field: VT.RAD_HARDENING_TIER, fieldName: "RAD_HARDENING_TIER", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PEAK_POWER_W, fieldName: "PEAK_POWER_W", required: false, type: Double.self)
+    try _v.visit(field: VT.SUSTAINED_POWER_W, fieldName: "SUSTAINED_POWER_W", required: false, type: Double.self)
+    try _v.visit(field: VT.THERMAL_DISSIPATION_W, fieldName: "THERMAL_DISSIPATION_W", required: false, type: Double.self)
+    try _v.visit(field: VT.ACTIVE_DUTY_DURATION_S, fieldName: "ACTIVE_DUTY_DURATION_S", required: false, type: Double.self)
+    try _v.visit(field: VT.COOLDOWN_DURATION_S, fieldName: "COOLDOWN_DURATION_S", required: false, type: Double.self)
+    try _v.visit(field: VT.ONBOARD_RUNTIME, fieldName: "ONBOARD_RUNTIME", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
 ///  Payload Information
 public struct PLD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -28,6 +172,8 @@ public struct PLD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let SOLAR_ARRAY_DIMENSIONS: VOffset = 12
     static let NOMINAL_OPERATIONAL_LIFETIME: VOffset = 14
     static let INSTRUMENTS: VOffset = 16
+    static let COMPUTE_PAYLOAD: VOffset = 18
+    static let PAYLOAD_ROLE: VOffset = 20
   }
 
   public var PAYLOAD_DURATION: String? { let o = _accessor.offset(VT.PAYLOAD_DURATION); return o == 0 ? nil : _accessor.string(at: o) }
@@ -41,7 +187,11 @@ public struct PLD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var NOMINAL_OPERATIONAL_LIFETIME: String? { let o = _accessor.offset(VT.NOMINAL_OPERATIONAL_LIFETIME); return o == 0 ? nil : _accessor.string(at: o) }
   public var NOMINAL_OPERATIONAL_LIFETIMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.NOMINAL_OPERATIONAL_LIFETIME) }
   public var INSTRUMENTS: FlatbufferVector<IDM> { return _accessor.vector(at: VT.INSTRUMENTS, byteSize: 4) }
-  public static func startPLD(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
+  ///  The computer, for a payload that computes in orbit
+  public var COMPUTE_PAYLOAD: ComputePayload? { let o = _accessor.offset(VT.COMPUTE_PAYLOAD); return o == 0 ? nil : ComputePayload(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  What the payload is for
+  public var PAYLOAD_ROLE: pldMissionRole { let o = _accessor.offset(VT.PAYLOAD_ROLE); return o == 0 ? .unspecified : pldMissionRole(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .unspecified }
+  public static func startPLD(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 9) }
   public static func add(PAYLOAD_DURATION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PAYLOAD_DURATION, at: VT.PAYLOAD_DURATION) }
   public static func add(MASS_AT_LAUNCH: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MASS_AT_LAUNCH, def: 0.0, at: VT.MASS_AT_LAUNCH) }
   public static func add(DIMENSIONS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DIMENSIONS, at: VT.DIMENSIONS) }
@@ -49,6 +199,8 @@ public struct PLD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(SOLAR_ARRAY_DIMENSIONS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOLAR_ARRAY_DIMENSIONS, at: VT.SOLAR_ARRAY_DIMENSIONS) }
   public static func add(NOMINAL_OPERATIONAL_LIFETIME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NOMINAL_OPERATIONAL_LIFETIME, at: VT.NOMINAL_OPERATIONAL_LIFETIME) }
   public static func addVectorOf(INSTRUMENTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: INSTRUMENTS, at: VT.INSTRUMENTS) }
+  public static func add(COMPUTE_PAYLOAD: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COMPUTE_PAYLOAD, at: VT.COMPUTE_PAYLOAD) }
+  public static func add(PAYLOAD_ROLE: pldMissionRole, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PAYLOAD_ROLE.rawValue, def: 0, at: VT.PAYLOAD_ROLE) }
   public static func endPLD(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createPLD(
     _ fbb: inout FlatBufferBuilder,
@@ -58,7 +210,9 @@ public struct PLD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SOLAR_ARRAY_AREA: Float32 = 0.0,
     SOLAR_ARRAY_DIMENSIONSOffset SOLAR_ARRAY_DIMENSIONS: Offset = Offset(),
     NOMINAL_OPERATIONAL_LIFETIMEOffset NOMINAL_OPERATIONAL_LIFETIME: Offset = Offset(),
-    INSTRUMENTSVectorOffset INSTRUMENTS: Offset = Offset()
+    INSTRUMENTSVectorOffset INSTRUMENTS: Offset = Offset(),
+    COMPUTE_PAYLOADOffset COMPUTE_PAYLOAD: Offset = Offset(),
+    PAYLOAD_ROLE: pldMissionRole = .unspecified
   ) -> Offset {
     let __start = PLD.startPLD(&fbb)
     PLD.add(PAYLOAD_DURATION: PAYLOAD_DURATION, &fbb)
@@ -68,6 +222,8 @@ public struct PLD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     PLD.add(SOLAR_ARRAY_DIMENSIONS: SOLAR_ARRAY_DIMENSIONS, &fbb)
     PLD.add(NOMINAL_OPERATIONAL_LIFETIME: NOMINAL_OPERATIONAL_LIFETIME, &fbb)
     PLD.addVectorOf(INSTRUMENTS: INSTRUMENTS, &fbb)
+    PLD.add(COMPUTE_PAYLOAD: COMPUTE_PAYLOAD, &fbb)
+    PLD.add(PAYLOAD_ROLE: PAYLOAD_ROLE, &fbb)
     return PLD.endPLD(&fbb, start: __start)
   }
 
@@ -80,6 +236,8 @@ public struct PLD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.SOLAR_ARRAY_DIMENSIONS, fieldName: "SOLAR_ARRAY_DIMENSIONS", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.NOMINAL_OPERATIONAL_LIFETIME, fieldName: "NOMINAL_OPERATIONAL_LIFETIME", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.INSTRUMENTS, fieldName: "INSTRUMENTS", required: false, type: ForwardOffset<Vector<ForwardOffset<IDM>, IDM>>.self)
+    try _v.visit(field: VT.COMPUTE_PAYLOAD, fieldName: "COMPUTE_PAYLOAD", required: false, type: ForwardOffset<ComputePayload>.self)
+    try _v.visit(field: VT.PAYLOAD_ROLE, fieldName: "PAYLOAD_ROLE", required: false, type: pldMissionRole.self)
     _v.finish()
   }
 }

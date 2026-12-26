@@ -857,6 +857,114 @@ impl<'a> ::flatbuffers::Verifiable for sitDryDockKind {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for sitDryDockKind {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_SITE_MOBILITY_TYPE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_SITE_MOBILITY_TYPE: i8 = 3;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_SITE_MOBILITY_TYPE: [SiteMobilityType; 4] = [
+    SiteMobilityType::FIXED,
+    SiteMobilityType::MOBILE_LAND,
+    SiteMobilityType::OFFSHORE_PLATFORM,
+    SiteMobilityType::AIR_LAUNCH,
+];
+
+/// Whether a site stays where it is. Ordinals are wire values: append only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct SiteMobilityType(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl SiteMobilityType {
+    /// Fixed to the ground, or not stated
+    pub const FIXED: Self = Self(0);
+    /// Moves on land
+    pub const MOBILE_LAND: Self = Self(1);
+    /// A ship, barge or platform at sea
+    pub const OFFSHORE_PLATFORM: Self = Self(2);
+    /// An aircraft
+    pub const AIR_LAUNCH: Self = Self(3);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 3;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::FIXED,
+        Self::MOBILE_LAND,
+        Self::OFFSHORE_PLATFORM,
+        Self::AIR_LAUNCH,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::FIXED => Some("FIXED"),
+            Self::MOBILE_LAND => Some("MOBILE_LAND"),
+            Self::OFFSHORE_PLATFORM => Some("OFFSHORE_PLATFORM"),
+            Self::AIR_LAUNCH => Some("AIR_LAUNCH"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for SiteMobilityType {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for SiteMobilityType {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for SiteMobilityType {
+    type Output = SiteMobilityType;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for SiteMobilityType {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for SiteMobilityType {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for SiteMobilityType {}
+
 pub enum SITCitationOffset {}
 
 /// Where one statement about a site was read: the source, the record, the
@@ -2575,6 +2683,608 @@ impl SITDryDockSpecT {
     }
 }
 
+pub enum RectennaReceiverOffset {}
+
+/// An antenna that turns a microwave power beam into direct current. NaN, and 0 in
+/// the count, mean not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct RectennaReceiver<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for RectennaReceiver<'a> {
+    type Inner = RectennaReceiver<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> RectennaReceiver<'a> {
+    pub const VT_APERTURE_AREA_M2: ::flatbuffers::VOffsetT = 4;
+    pub const VT_ELEMENT_COUNT: ::flatbuffers::VOffsetT = 6;
+    pub const VT_RECOVERED_DC_POWER_W: ::flatbuffers::VOffsetT = 8;
+    pub const VT_CONVERSION_EFFICIENCY: ::flatbuffers::VOffsetT = 10;
+    pub const VT_OPERATING_FREQ_GHZ: ::flatbuffers::VOffsetT = 12;
+    pub const VT_PILOT_BEACON_FREQ_GHZ: ::flatbuffers::VOffsetT = 14;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        RectennaReceiver { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args RectennaReceiverArgs
+    ) -> ::flatbuffers::WIPOffset<RectennaReceiver<'bldr>> {
+        let mut builder = RectennaReceiverBuilder::new(_fbb);
+        builder.add_PILOT_BEACON_FREQ_GHZ(args.PILOT_BEACON_FREQ_GHZ);
+        builder.add_OPERATING_FREQ_GHZ(args.OPERATING_FREQ_GHZ);
+        builder.add_RECOVERED_DC_POWER_W(args.RECOVERED_DC_POWER_W);
+        builder.add_APERTURE_AREA_M2(args.APERTURE_AREA_M2);
+        builder.add_CONVERSION_EFFICIENCY(args.CONVERSION_EFFICIENCY);
+        builder.add_ELEMENT_COUNT(args.ELEMENT_COUNT);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> RectennaReceiverT {
+        let APERTURE_AREA_M2 = self.APERTURE_AREA_M2();
+        let ELEMENT_COUNT = self.ELEMENT_COUNT();
+        let RECOVERED_DC_POWER_W = self.RECOVERED_DC_POWER_W();
+        let CONVERSION_EFFICIENCY = self.CONVERSION_EFFICIENCY();
+        let OPERATING_FREQ_GHZ = self.OPERATING_FREQ_GHZ();
+        let PILOT_BEACON_FREQ_GHZ = self.PILOT_BEACON_FREQ_GHZ();
+        RectennaReceiverT {
+            APERTURE_AREA_M2,
+            ELEMENT_COUNT,
+            RECOVERED_DC_POWER_W,
+            CONVERSION_EFFICIENCY,
+            OPERATING_FREQ_GHZ,
+            PILOT_BEACON_FREQ_GHZ,
+        }
+    }
+
+    /// Area that collects the beam, m^2
+    #[inline]
+    pub fn APERTURE_AREA_M2(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(RectennaReceiver::VT_APERTURE_AREA_M2, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Number of rectifying elements
+    #[inline]
+    pub fn ELEMENT_COUNT(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(RectennaReceiver::VT_ELEMENT_COUNT, Some(0)).unwrap()}
+    }
+
+    /// Direct-current power recovered, W
+    #[inline]
+    pub fn RECOVERED_DC_POWER_W(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(RectennaReceiver::VT_RECOVERED_DC_POWER_W, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Share of the received power that becomes direct current, from 0 to 1
+    #[inline]
+    pub fn CONVERSION_EFFICIENCY(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(RectennaReceiver::VT_CONVERSION_EFFICIENCY, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Frequency of the power beam, GHz
+    #[inline]
+    pub fn OPERATING_FREQ_GHZ(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(RectennaReceiver::VT_OPERATING_FREQ_GHZ, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Frequency of the pilot beacon that steers the beam, GHz
+    #[inline]
+    pub fn PILOT_BEACON_FREQ_GHZ(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(RectennaReceiver::VT_PILOT_BEACON_FREQ_GHZ, Some(f64::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for RectennaReceiver<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<f64>("APERTURE_AREA_M2", Self::VT_APERTURE_AREA_M2, false)?
+            .visit_field::<u32>("ELEMENT_COUNT", Self::VT_ELEMENT_COUNT, false)?
+            .visit_field::<f64>("RECOVERED_DC_POWER_W", Self::VT_RECOVERED_DC_POWER_W, false)?
+            .visit_field::<f32>("CONVERSION_EFFICIENCY", Self::VT_CONVERSION_EFFICIENCY, false)?
+            .visit_field::<f64>("OPERATING_FREQ_GHZ", Self::VT_OPERATING_FREQ_GHZ, false)?
+            .visit_field::<f64>("PILOT_BEACON_FREQ_GHZ", Self::VT_PILOT_BEACON_FREQ_GHZ, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct RectennaReceiverArgs {
+    pub APERTURE_AREA_M2: f64,
+    pub ELEMENT_COUNT: u32,
+    pub RECOVERED_DC_POWER_W: f64,
+    pub CONVERSION_EFFICIENCY: f32,
+    pub OPERATING_FREQ_GHZ: f64,
+    pub PILOT_BEACON_FREQ_GHZ: f64,
+}
+
+impl<'a> Default for RectennaReceiverArgs {
+    #[inline]
+    fn default() -> Self {
+        RectennaReceiverArgs {
+            APERTURE_AREA_M2: f64::NAN,
+            ELEMENT_COUNT: 0,
+            RECOVERED_DC_POWER_W: f64::NAN,
+            CONVERSION_EFFICIENCY: f32::NAN,
+            OPERATING_FREQ_GHZ: f64::NAN,
+            PILOT_BEACON_FREQ_GHZ: f64::NAN,
+        }
+    }
+}
+
+pub struct RectennaReceiverBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> RectennaReceiverBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_APERTURE_AREA_M2(&mut self, APERTURE_AREA_M2: f64) {
+        self.fbb_.push_slot::<f64>(RectennaReceiver::VT_APERTURE_AREA_M2, APERTURE_AREA_M2, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ELEMENT_COUNT(&mut self, ELEMENT_COUNT: u32) {
+        self.fbb_.push_slot::<u32>(RectennaReceiver::VT_ELEMENT_COUNT, ELEMENT_COUNT, 0);
+    }
+
+    #[inline]
+    pub fn add_RECOVERED_DC_POWER_W(&mut self, RECOVERED_DC_POWER_W: f64) {
+        self.fbb_.push_slot::<f64>(RectennaReceiver::VT_RECOVERED_DC_POWER_W, RECOVERED_DC_POWER_W, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_CONVERSION_EFFICIENCY(&mut self, CONVERSION_EFFICIENCY: f32) {
+        self.fbb_.push_slot::<f32>(RectennaReceiver::VT_CONVERSION_EFFICIENCY, CONVERSION_EFFICIENCY, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_OPERATING_FREQ_GHZ(&mut self, OPERATING_FREQ_GHZ: f64) {
+        self.fbb_.push_slot::<f64>(RectennaReceiver::VT_OPERATING_FREQ_GHZ, OPERATING_FREQ_GHZ, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PILOT_BEACON_FREQ_GHZ(&mut self, PILOT_BEACON_FREQ_GHZ: f64) {
+        self.fbb_.push_slot::<f64>(RectennaReceiver::VT_PILOT_BEACON_FREQ_GHZ, PILOT_BEACON_FREQ_GHZ, f64::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> RectennaReceiverBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        RectennaReceiverBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<RectennaReceiver<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for RectennaReceiver<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("RectennaReceiver");
+        ds.field("APERTURE_AREA_M2", &self.APERTURE_AREA_M2());
+        ds.field("ELEMENT_COUNT", &self.ELEMENT_COUNT());
+        ds.field("RECOVERED_DC_POWER_W", &self.RECOVERED_DC_POWER_W());
+        ds.field("CONVERSION_EFFICIENCY", &self.CONVERSION_EFFICIENCY());
+        ds.field("OPERATING_FREQ_GHZ", &self.OPERATING_FREQ_GHZ());
+        ds.field("PILOT_BEACON_FREQ_GHZ", &self.PILOT_BEACON_FREQ_GHZ());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct RectennaReceiverT {
+    pub APERTURE_AREA_M2: f64,
+    pub ELEMENT_COUNT: u32,
+    pub RECOVERED_DC_POWER_W: f64,
+    pub CONVERSION_EFFICIENCY: f32,
+    pub OPERATING_FREQ_GHZ: f64,
+    pub PILOT_BEACON_FREQ_GHZ: f64,
+}
+
+impl Default for RectennaReceiverT {
+    fn default() -> Self {
+        Self {
+            APERTURE_AREA_M2: f64::NAN,
+            ELEMENT_COUNT: 0,
+            RECOVERED_DC_POWER_W: f64::NAN,
+            CONVERSION_EFFICIENCY: f32::NAN,
+            OPERATING_FREQ_GHZ: f64::NAN,
+            PILOT_BEACON_FREQ_GHZ: f64::NAN,
+        }
+    }
+}
+
+impl RectennaReceiverT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<RectennaReceiver<'b>> {
+        let APERTURE_AREA_M2 = self.APERTURE_AREA_M2;
+        let ELEMENT_COUNT = self.ELEMENT_COUNT;
+        let RECOVERED_DC_POWER_W = self.RECOVERED_DC_POWER_W;
+        let CONVERSION_EFFICIENCY = self.CONVERSION_EFFICIENCY;
+        let OPERATING_FREQ_GHZ = self.OPERATING_FREQ_GHZ;
+        let PILOT_BEACON_FREQ_GHZ = self.PILOT_BEACON_FREQ_GHZ;
+        RectennaReceiver::create(_fbb, &RectennaReceiverArgs{
+            APERTURE_AREA_M2,
+            ELEMENT_COUNT,
+            RECOVERED_DC_POWER_W,
+            CONVERSION_EFFICIENCY,
+            OPERATING_FREQ_GHZ,
+            PILOT_BEACON_FREQ_GHZ,
+        })
+    }
+}
+
+pub enum OffshoreConstraintsOffset {}
+
+/// The vessel under an offshore site and the weather it can launch in. NaN, and 0
+/// in MAX_SEA_STATE, mean not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct OffshoreConstraints<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for OffshoreConstraints<'a> {
+    type Inner = OffshoreConstraints<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> OffshoreConstraints<'a> {
+    pub const VT_HOME_PORT_LAT_DEG: ::flatbuffers::VOffsetT = 4;
+    pub const VT_HOME_PORT_LON_DEG: ::flatbuffers::VOffsetT = 6;
+    pub const VT_VESSEL_MMSI: ::flatbuffers::VOffsetT = 8;
+    pub const VT_VESSEL_IMO: ::flatbuffers::VOffsetT = 10;
+    pub const VT_AIS_ENTITY_ID: ::flatbuffers::VOffsetT = 12;
+    pub const VT_MAX_SEA_STATE: ::flatbuffers::VOffsetT = 14;
+    pub const VT_MAX_SIG_WAVE_HEIGHT_M: ::flatbuffers::VOffsetT = 16;
+    pub const VT_MAX_WIND_SWELL_MS: ::flatbuffers::VOffsetT = 18;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        OffshoreConstraints { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args OffshoreConstraintsArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<OffshoreConstraints<'bldr>> {
+        let mut builder = OffshoreConstraintsBuilder::new(_fbb);
+        builder.add_HOME_PORT_LON_DEG(args.HOME_PORT_LON_DEG);
+        builder.add_HOME_PORT_LAT_DEG(args.HOME_PORT_LAT_DEG);
+        builder.add_MAX_WIND_SWELL_MS(args.MAX_WIND_SWELL_MS);
+        builder.add_MAX_SIG_WAVE_HEIGHT_M(args.MAX_SIG_WAVE_HEIGHT_M);
+        if let Some(x) = args.AIS_ENTITY_ID { builder.add_AIS_ENTITY_ID(x); }
+        if let Some(x) = args.VESSEL_IMO { builder.add_VESSEL_IMO(x); }
+        if let Some(x) = args.VESSEL_MMSI { builder.add_VESSEL_MMSI(x); }
+        builder.add_MAX_SEA_STATE(args.MAX_SEA_STATE);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> OffshoreConstraintsT {
+        let HOME_PORT_LAT_DEG = self.HOME_PORT_LAT_DEG();
+        let HOME_PORT_LON_DEG = self.HOME_PORT_LON_DEG();
+        let VESSEL_MMSI = self.VESSEL_MMSI().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let VESSEL_IMO = self.VESSEL_IMO().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let AIS_ENTITY_ID = self.AIS_ENTITY_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let MAX_SEA_STATE = self.MAX_SEA_STATE();
+        let MAX_SIG_WAVE_HEIGHT_M = self.MAX_SIG_WAVE_HEIGHT_M();
+        let MAX_WIND_SWELL_MS = self.MAX_WIND_SWELL_MS();
+        OffshoreConstraintsT {
+            HOME_PORT_LAT_DEG,
+            HOME_PORT_LON_DEG,
+            VESSEL_MMSI,
+            VESSEL_IMO,
+            AIS_ENTITY_ID,
+            MAX_SEA_STATE,
+            MAX_SIG_WAVE_HEIGHT_M,
+            MAX_WIND_SWELL_MS,
+        }
+    }
+
+    /// Where the platform is based, WGS-84 degrees north and east. SIT.LATITUDE and
+    /// LONGITUDE stay the place it operates at
+    #[inline]
+    pub fn HOME_PORT_LAT_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OffshoreConstraints::VT_HOME_PORT_LAT_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn HOME_PORT_LON_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OffshoreConstraints::VT_HOME_PORT_LON_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Maritime Mobile Service Identity, nine digits; joins to $AIS
+    #[inline]
+    pub fn VESSEL_MMSI(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OffshoreConstraints::VT_VESSEL_MMSI, None)}
+    }
+
+    /// IMO ship number, seven digits
+    #[inline]
+    pub fn VESSEL_IMO(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OffshoreConstraints::VT_VESSEL_IMO, None)}
+    }
+
+    /// Entity key of the vessel's $AIS track
+    #[inline]
+    pub fn AIS_ENTITY_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OffshoreConstraints::VT_AIS_ENTITY_ID, None)}
+    }
+
+    /// Highest sea state for a launch, WMO code 1 to 9
+    #[inline]
+    pub fn MAX_SEA_STATE(&self) -> u8 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u8>(OffshoreConstraints::VT_MAX_SEA_STATE, Some(0)).unwrap()}
+    }
+
+    /// Highest significant wave height for a launch, m
+    #[inline]
+    pub fn MAX_SIG_WAVE_HEIGHT_M(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(OffshoreConstraints::VT_MAX_SIG_WAVE_HEIGHT_M, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Highest wind for a launch, m/s
+    #[inline]
+    pub fn MAX_WIND_SWELL_MS(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(OffshoreConstraints::VT_MAX_WIND_SWELL_MS, Some(f32::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for OffshoreConstraints<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<f64>("HOME_PORT_LAT_DEG", Self::VT_HOME_PORT_LAT_DEG, false)?
+            .visit_field::<f64>("HOME_PORT_LON_DEG", Self::VT_HOME_PORT_LON_DEG, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("VESSEL_MMSI", Self::VT_VESSEL_MMSI, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("VESSEL_IMO", Self::VT_VESSEL_IMO, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("AIS_ENTITY_ID", Self::VT_AIS_ENTITY_ID, false)?
+            .visit_field::<u8>("MAX_SEA_STATE", Self::VT_MAX_SEA_STATE, false)?
+            .visit_field::<f32>("MAX_SIG_WAVE_HEIGHT_M", Self::VT_MAX_SIG_WAVE_HEIGHT_M, false)?
+            .visit_field::<f32>("MAX_WIND_SWELL_MS", Self::VT_MAX_WIND_SWELL_MS, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct OffshoreConstraintsArgs<'a> {
+    pub HOME_PORT_LAT_DEG: f64,
+    pub HOME_PORT_LON_DEG: f64,
+    pub VESSEL_MMSI: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub VESSEL_IMO: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub AIS_ENTITY_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub MAX_SEA_STATE: u8,
+    pub MAX_SIG_WAVE_HEIGHT_M: f32,
+    pub MAX_WIND_SWELL_MS: f32,
+}
+
+impl<'a> Default for OffshoreConstraintsArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        OffshoreConstraintsArgs {
+            HOME_PORT_LAT_DEG: f64::NAN,
+            HOME_PORT_LON_DEG: f64::NAN,
+            VESSEL_MMSI: None,
+            VESSEL_IMO: None,
+            AIS_ENTITY_ID: None,
+            MAX_SEA_STATE: 0,
+            MAX_SIG_WAVE_HEIGHT_M: f32::NAN,
+            MAX_WIND_SWELL_MS: f32::NAN,
+        }
+    }
+}
+
+pub struct OffshoreConstraintsBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> OffshoreConstraintsBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_HOME_PORT_LAT_DEG(&mut self, HOME_PORT_LAT_DEG: f64) {
+        self.fbb_.push_slot::<f64>(OffshoreConstraints::VT_HOME_PORT_LAT_DEG, HOME_PORT_LAT_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_HOME_PORT_LON_DEG(&mut self, HOME_PORT_LON_DEG: f64) {
+        self.fbb_.push_slot::<f64>(OffshoreConstraints::VT_HOME_PORT_LON_DEG, HOME_PORT_LON_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_VESSEL_MMSI(&mut self, VESSEL_MMSI: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OffshoreConstraints::VT_VESSEL_MMSI, VESSEL_MMSI);
+    }
+
+    #[inline]
+    pub fn add_VESSEL_IMO(&mut self, VESSEL_IMO: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OffshoreConstraints::VT_VESSEL_IMO, VESSEL_IMO);
+    }
+
+    #[inline]
+    pub fn add_AIS_ENTITY_ID(&mut self, AIS_ENTITY_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OffshoreConstraints::VT_AIS_ENTITY_ID, AIS_ENTITY_ID);
+    }
+
+    #[inline]
+    pub fn add_MAX_SEA_STATE(&mut self, MAX_SEA_STATE: u8) {
+        self.fbb_.push_slot::<u8>(OffshoreConstraints::VT_MAX_SEA_STATE, MAX_SEA_STATE, 0);
+    }
+
+    #[inline]
+    pub fn add_MAX_SIG_WAVE_HEIGHT_M(&mut self, MAX_SIG_WAVE_HEIGHT_M: f32) {
+        self.fbb_.push_slot::<f32>(OffshoreConstraints::VT_MAX_SIG_WAVE_HEIGHT_M, MAX_SIG_WAVE_HEIGHT_M, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_MAX_WIND_SWELL_MS(&mut self, MAX_WIND_SWELL_MS: f32) {
+        self.fbb_.push_slot::<f32>(OffshoreConstraints::VT_MAX_WIND_SWELL_MS, MAX_WIND_SWELL_MS, f32::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> OffshoreConstraintsBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        OffshoreConstraintsBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<OffshoreConstraints<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for OffshoreConstraints<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("OffshoreConstraints");
+        ds.field("HOME_PORT_LAT_DEG", &self.HOME_PORT_LAT_DEG());
+        ds.field("HOME_PORT_LON_DEG", &self.HOME_PORT_LON_DEG());
+        ds.field("VESSEL_MMSI", &self.VESSEL_MMSI());
+        ds.field("VESSEL_IMO", &self.VESSEL_IMO());
+        ds.field("AIS_ENTITY_ID", &self.AIS_ENTITY_ID());
+        ds.field("MAX_SEA_STATE", &self.MAX_SEA_STATE());
+        ds.field("MAX_SIG_WAVE_HEIGHT_M", &self.MAX_SIG_WAVE_HEIGHT_M());
+        ds.field("MAX_WIND_SWELL_MS", &self.MAX_WIND_SWELL_MS());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct OffshoreConstraintsT {
+    pub HOME_PORT_LAT_DEG: f64,
+    pub HOME_PORT_LON_DEG: f64,
+    pub VESSEL_MMSI: Option<alloc::string::String>,
+    pub VESSEL_IMO: Option<alloc::string::String>,
+    pub AIS_ENTITY_ID: Option<alloc::string::String>,
+    pub MAX_SEA_STATE: u8,
+    pub MAX_SIG_WAVE_HEIGHT_M: f32,
+    pub MAX_WIND_SWELL_MS: f32,
+}
+
+impl Default for OffshoreConstraintsT {
+    fn default() -> Self {
+        Self {
+            HOME_PORT_LAT_DEG: f64::NAN,
+            HOME_PORT_LON_DEG: f64::NAN,
+            VESSEL_MMSI: None,
+            VESSEL_IMO: None,
+            AIS_ENTITY_ID: None,
+            MAX_SEA_STATE: 0,
+            MAX_SIG_WAVE_HEIGHT_M: f32::NAN,
+            MAX_WIND_SWELL_MS: f32::NAN,
+        }
+    }
+}
+
+impl OffshoreConstraintsT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<OffshoreConstraints<'b>> {
+        let HOME_PORT_LAT_DEG = self.HOME_PORT_LAT_DEG;
+        let HOME_PORT_LON_DEG = self.HOME_PORT_LON_DEG;
+        let VESSEL_MMSI = self.VESSEL_MMSI.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let VESSEL_IMO = self.VESSEL_IMO.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let AIS_ENTITY_ID = self.AIS_ENTITY_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let MAX_SEA_STATE = self.MAX_SEA_STATE;
+        let MAX_SIG_WAVE_HEIGHT_M = self.MAX_SIG_WAVE_HEIGHT_M;
+        let MAX_WIND_SWELL_MS = self.MAX_WIND_SWELL_MS;
+        OffshoreConstraints::create(_fbb, &OffshoreConstraintsArgs{
+            HOME_PORT_LAT_DEG,
+            HOME_PORT_LON_DEG,
+            VESSEL_MMSI,
+            VESSEL_IMO,
+            AIS_ENTITY_ID,
+            MAX_SEA_STATE,
+            MAX_SIG_WAVE_HEIGHT_M,
+            MAX_WIND_SWELL_MS,
+        })
+    }
+}
+
 pub enum SITOffset {}
 
 /// Site Information Message
@@ -2635,6 +3345,11 @@ impl<'a> SIT<'a> {
     pub const VT_EVENT_EPOCH: ::flatbuffers::VOffsetT = 82;
     pub const VT_DRY_DOCK_SPEC: ::flatbuffers::VOffsetT = 84;
     pub const VT_INTEGRATION_BAY_COUNT: ::flatbuffers::VOffsetT = 86;
+    pub const VT_RECTENNA_RECEIVER: ::flatbuffers::VOffsetT = 88;
+    pub const VT_MOBILITY_TYPE: ::flatbuffers::VOffsetT = 90;
+    pub const VT_OFFSHORE_CONSTRAINTS: ::flatbuffers::VOffsetT = 92;
+    pub const VT_ARRAY_ELEMENT_COUNT: ::flatbuffers::VOffsetT = 94;
+    pub const VT_MAX_SUBARRAY_COUNT: ::flatbuffers::VOffsetT = 96;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -2647,6 +3362,9 @@ impl<'a> SIT<'a> {
         args: &'args SITArgs<'args>
     ) -> ::flatbuffers::WIPOffset<SIT<'bldr>> {
         let mut builder = SITBuilder::new(_fbb);
+        builder.add_ARRAY_ELEMENT_COUNT(args.ARRAY_ELEMENT_COUNT);
+        if let Some(x) = args.OFFSHORE_CONSTRAINTS { builder.add_OFFSHORE_CONSTRAINTS(x); }
+        if let Some(x) = args.RECTENNA_RECEIVER { builder.add_RECTENNA_RECEIVER(x); }
         builder.add_INTEGRATION_BAY_COUNT(args.INTEGRATION_BAY_COUNT);
         if let Some(x) = args.DRY_DOCK_SPEC { builder.add_DRY_DOCK_SPEC(x); }
         if let Some(x) = args.EVENT_EPOCH { builder.add_EVENT_EPOCH(x); }
@@ -2686,6 +3404,8 @@ impl<'a> SIT<'a> {
         if let Some(x) = args.ABBREVIATION { builder.add_ABBREVIATION(x); }
         if let Some(x) = args.NAME { builder.add_NAME(x); }
         if let Some(x) = args.ID { builder.add_ID(x); }
+        builder.add_MAX_SUBARRAY_COUNT(args.MAX_SUBARRAY_COUNT);
+        builder.add_MOBILITY_TYPE(args.MOBILITY_TYPE);
         builder.add_LIFECYCLE_STATUS(args.LIFECYCLE_STATUS);
         builder.add_TASKABLE(args.TASKABLE);
         builder.add_SITE_TYPE(args.SITE_TYPE);
@@ -2805,6 +3525,15 @@ impl<'a> SIT<'a> {
             alloc::boxed::Box::new(x.unpack())
         });
         let INTEGRATION_BAY_COUNT = self.INTEGRATION_BAY_COUNT();
+        let RECTENNA_RECEIVER = self.RECTENNA_RECEIVER().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let MOBILITY_TYPE = self.MOBILITY_TYPE();
+        let OFFSHORE_CONSTRAINTS = self.OFFSHORE_CONSTRAINTS().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let ARRAY_ELEMENT_COUNT = self.ARRAY_ELEMENT_COUNT();
+        let MAX_SUBARRAY_COUNT = self.MAX_SUBARRAY_COUNT();
         SITT {
             ID,
             NAME,
@@ -2848,6 +3577,11 @@ impl<'a> SIT<'a> {
             EVENT_EPOCH,
             DRY_DOCK_SPEC,
             INTEGRATION_BAY_COUNT,
+            RECTENNA_RECEIVER,
+            MOBILITY_TYPE,
+            OFFSHORE_CONSTRAINTS,
+            ARRAY_ELEMENT_COUNT,
+            MAX_SUBARRAY_COUNT,
         }
     }
 
@@ -3244,6 +3978,55 @@ impl<'a> SIT<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<i32>(SIT::VT_INTEGRATION_BAY_COUNT, Some(-1)).unwrap()}
     }
+
+    /// The receiver of a microwave power beam at the site. Absent when it has none, or
+    /// not stated.
+    #[inline]
+    pub fn RECTENNA_RECEIVER(&self) -> Option<RectennaReceiver<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<RectennaReceiver>>(SIT::VT_RECTENNA_RECEIVER, None)}
+    }
+
+    /// Whether the site stays where it is.
+    #[inline]
+    pub fn MOBILITY_TYPE(&self) -> SiteMobilityType {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<SiteMobilityType>(SIT::VT_MOBILITY_TYPE, Some(SiteMobilityType::FIXED)).unwrap()}
+    }
+
+    /// Vessel and launch weather limits of an OFFSHORE_PLATFORM. $LDM says where it
+    /// stood for one launch.
+    #[inline]
+    pub fn OFFSHORE_CONSTRAINTS(&self) -> Option<OffshoreConstraints<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<OffshoreConstraints>>(SIT::VT_OFFSHORE_CONSTRAINTS, None)}
+    }
+
+    /// Number of antennas of an array at the site. 0 means none, or not stated. $SEN
+    /// describes each.
+    #[inline]
+    pub fn ARRAY_ELEMENT_COUNT(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(SIT::VT_ARRAY_ELEMENT_COUNT, Some(0)).unwrap()}
+    }
+
+    /// Highest number of independent subarrays the antennas can be split into. 0 means
+    /// not stated.
+    #[inline]
+    pub fn MAX_SUBARRAY_COUNT(&self) -> u16 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u16>(SIT::VT_MAX_SUBARRAY_COUNT, Some(0)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SIT<'_> {
@@ -3294,6 +4077,11 @@ impl ::flatbuffers::Verifiable for SIT<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("EVENT_EPOCH", Self::VT_EVENT_EPOCH, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<SITDryDockSpec>>("DRY_DOCK_SPEC", Self::VT_DRY_DOCK_SPEC, false)?
             .visit_field::<i32>("INTEGRATION_BAY_COUNT", Self::VT_INTEGRATION_BAY_COUNT, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<RectennaReceiver>>("RECTENNA_RECEIVER", Self::VT_RECTENNA_RECEIVER, false)?
+            .visit_field::<SiteMobilityType>("MOBILITY_TYPE", Self::VT_MOBILITY_TYPE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<OffshoreConstraints>>("OFFSHORE_CONSTRAINTS", Self::VT_OFFSHORE_CONSTRAINTS, false)?
+            .visit_field::<u32>("ARRAY_ELEMENT_COUNT", Self::VT_ARRAY_ELEMENT_COUNT, false)?
+            .visit_field::<u16>("MAX_SUBARRAY_COUNT", Self::VT_MAX_SUBARRAY_COUNT, false)?
             .finish();
         Ok(())
     }
@@ -3342,6 +4130,11 @@ pub struct SITArgs<'a> {
     pub EVENT_EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub DRY_DOCK_SPEC: Option<::flatbuffers::WIPOffset<SITDryDockSpec<'a>>>,
     pub INTEGRATION_BAY_COUNT: i32,
+    pub RECTENNA_RECEIVER: Option<::flatbuffers::WIPOffset<RectennaReceiver<'a>>>,
+    pub MOBILITY_TYPE: SiteMobilityType,
+    pub OFFSHORE_CONSTRAINTS: Option<::flatbuffers::WIPOffset<OffshoreConstraints<'a>>>,
+    pub ARRAY_ELEMENT_COUNT: u32,
+    pub MAX_SUBARRAY_COUNT: u16,
 }
 
 impl<'a> Default for SITArgs<'a> {
@@ -3390,6 +4183,11 @@ impl<'a> Default for SITArgs<'a> {
             EVENT_EPOCH: None,
             DRY_DOCK_SPEC: None,
             INTEGRATION_BAY_COUNT: -1,
+            RECTENNA_RECEIVER: None,
+            MOBILITY_TYPE: SiteMobilityType::FIXED,
+            OFFSHORE_CONSTRAINTS: None,
+            ARRAY_ELEMENT_COUNT: 0,
+            MAX_SUBARRAY_COUNT: 0,
         }
     }
 }
@@ -3611,6 +4409,31 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SITBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_RECTENNA_RECEIVER(&mut self, RECTENNA_RECEIVER: ::flatbuffers::WIPOffset<RectennaReceiver<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<RectennaReceiver>>(SIT::VT_RECTENNA_RECEIVER, RECTENNA_RECEIVER);
+    }
+
+    #[inline]
+    pub fn add_MOBILITY_TYPE(&mut self, MOBILITY_TYPE: SiteMobilityType) {
+        self.fbb_.push_slot::<SiteMobilityType>(SIT::VT_MOBILITY_TYPE, MOBILITY_TYPE, SiteMobilityType::FIXED);
+    }
+
+    #[inline]
+    pub fn add_OFFSHORE_CONSTRAINTS(&mut self, OFFSHORE_CONSTRAINTS: ::flatbuffers::WIPOffset<OffshoreConstraints<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<OffshoreConstraints>>(SIT::VT_OFFSHORE_CONSTRAINTS, OFFSHORE_CONSTRAINTS);
+    }
+
+    #[inline]
+    pub fn add_ARRAY_ELEMENT_COUNT(&mut self, ARRAY_ELEMENT_COUNT: u32) {
+        self.fbb_.push_slot::<u32>(SIT::VT_ARRAY_ELEMENT_COUNT, ARRAY_ELEMENT_COUNT, 0);
+    }
+
+    #[inline]
+    pub fn add_MAX_SUBARRAY_COUNT(&mut self, MAX_SUBARRAY_COUNT: u16) {
+        self.fbb_.push_slot::<u16>(SIT::VT_MAX_SUBARRAY_COUNT, MAX_SUBARRAY_COUNT, 0);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SITBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SITBuilder {
@@ -3671,6 +4494,11 @@ impl ::core::fmt::Debug for SIT<'_> {
         ds.field("EVENT_EPOCH", &self.EVENT_EPOCH());
         ds.field("DRY_DOCK_SPEC", &self.DRY_DOCK_SPEC());
         ds.field("INTEGRATION_BAY_COUNT", &self.INTEGRATION_BAY_COUNT());
+        ds.field("RECTENNA_RECEIVER", &self.RECTENNA_RECEIVER());
+        ds.field("MOBILITY_TYPE", &self.MOBILITY_TYPE());
+        ds.field("OFFSHORE_CONSTRAINTS", &self.OFFSHORE_CONSTRAINTS());
+        ds.field("ARRAY_ELEMENT_COUNT", &self.ARRAY_ELEMENT_COUNT());
+        ds.field("MAX_SUBARRAY_COUNT", &self.MAX_SUBARRAY_COUNT());
         ds.finish()
     }
 }
@@ -3720,6 +4548,11 @@ pub struct SITT {
     pub EVENT_EPOCH: Option<alloc::string::String>,
     pub DRY_DOCK_SPEC: Option<alloc::boxed::Box<SITDryDockSpecT>>,
     pub INTEGRATION_BAY_COUNT: i32,
+    pub RECTENNA_RECEIVER: Option<alloc::boxed::Box<RectennaReceiverT>>,
+    pub MOBILITY_TYPE: SiteMobilityType,
+    pub OFFSHORE_CONSTRAINTS: Option<alloc::boxed::Box<OffshoreConstraintsT>>,
+    pub ARRAY_ELEMENT_COUNT: u32,
+    pub MAX_SUBARRAY_COUNT: u16,
 }
 
 impl Default for SITT {
@@ -3767,6 +4600,11 @@ impl Default for SITT {
             EVENT_EPOCH: None,
             DRY_DOCK_SPEC: None,
             INTEGRATION_BAY_COUNT: -1,
+            RECTENNA_RECEIVER: None,
+            MOBILITY_TYPE: SiteMobilityType::FIXED,
+            OFFSHORE_CONSTRAINTS: None,
+            ARRAY_ELEMENT_COUNT: 0,
+            MAX_SUBARRAY_COUNT: 0,
         }
     }
 }
@@ -3888,6 +4726,15 @@ impl SITT {
             x.pack(_fbb)
         });
         let INTEGRATION_BAY_COUNT = self.INTEGRATION_BAY_COUNT;
+        let RECTENNA_RECEIVER = self.RECTENNA_RECEIVER.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let MOBILITY_TYPE = self.MOBILITY_TYPE;
+        let OFFSHORE_CONSTRAINTS = self.OFFSHORE_CONSTRAINTS.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let ARRAY_ELEMENT_COUNT = self.ARRAY_ELEMENT_COUNT;
+        let MAX_SUBARRAY_COUNT = self.MAX_SUBARRAY_COUNT;
         SIT::create(_fbb, &SITArgs{
             ID,
             NAME,
@@ -3931,6 +4778,11 @@ impl SITT {
             EVENT_EPOCH,
             DRY_DOCK_SPEC,
             INTEGRATION_BAY_COUNT,
+            RECTENNA_RECEIVER,
+            MOBILITY_TYPE,
+            OFFSHORE_CONSTRAINTS,
+            ARRAY_ELEMENT_COUNT,
+            MAX_SUBARRAY_COUNT,
         })
     }
 }

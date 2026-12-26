@@ -230,6 +230,8 @@ impl<'a> ::flatbuffers::Follow<'a> for ATM<'a> {
 impl<'a> ATM<'a> {
     pub const VT_MODEL: ::flatbuffers::VOffsetT = 4;
     pub const VT_YEAR: ::flatbuffers::VOffsetT = 6;
+    pub const VT_TRACE_GASES: ::flatbuffers::VOffsetT = 8;
+    pub const VT_RETRIEVAL_PRODUCT_ID: ::flatbuffers::VOffsetT = 10;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -239,9 +241,11 @@ impl<'a> ATM<'a> {
     #[allow(unused_mut)]
     pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
         _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
-        args: &'args ATMArgs
+        args: &'args ATMArgs<'args>
     ) -> ::flatbuffers::WIPOffset<ATM<'bldr>> {
         let mut builder = ATMBuilder::new(_fbb);
+        if let Some(x) = args.RETRIEVAL_PRODUCT_ID { builder.add_RETRIEVAL_PRODUCT_ID(x); }
+        if let Some(x) = args.TRACE_GASES { builder.add_TRACE_GASES(x); }
         builder.add_YEAR(args.YEAR);
         builder.add_MODEL(args.MODEL);
         builder.finish()
@@ -250,9 +254,17 @@ impl<'a> ATM<'a> {
     pub fn unpack(&self) -> ATMT {
         let MODEL = self.MODEL();
         let YEAR = self.YEAR();
+        let TRACE_GASES = self.TRACE_GASES().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
+        let RETRIEVAL_PRODUCT_ID = self.RETRIEVAL_PRODUCT_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         ATMT {
             MODEL,
             YEAR,
+            TRACE_GASES,
+            RETRIEVAL_PRODUCT_ID,
         }
     }
 
@@ -273,6 +285,26 @@ impl<'a> ATM<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<i32>(ATM::VT_YEAR, Some(0)).unwrap()}
     }
+
+    /// Trace gases the model gives profiles of, spelled as the members of $ENV
+    /// TraceGasSpecies ("NO2"). Empty: none, or not stated. The measured columns are $ENV.
+    #[inline]
+    pub fn TRACE_GASES(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(ATM::VT_TRACE_GASES, None)}
+    }
+
+    /// Trace-gas product whose retrieval took its prior profiles from this model, e.g.
+    /// "TEMPO_NO2_L2_V03". Empty: none, or not stated.
+    #[inline]
+    pub fn RETRIEVAL_PRODUCT_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ATM::VT_RETRIEVAL_PRODUCT_ID, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for ATM<'_> {
@@ -283,22 +315,28 @@ impl ::flatbuffers::Verifiable for ATM<'_> {
         v.visit_table(pos)?
             .visit_field::<AtmosphericModelFamily>("MODEL", Self::VT_MODEL, false)?
             .visit_field::<i32>("YEAR", Self::VT_YEAR, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("TRACE_GASES", Self::VT_TRACE_GASES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("RETRIEVAL_PRODUCT_ID", Self::VT_RETRIEVAL_PRODUCT_ID, false)?
             .finish();
         Ok(())
     }
 }
 
-pub struct ATMArgs {
+pub struct ATMArgs<'a> {
     pub MODEL: AtmosphericModelFamily,
     pub YEAR: i32,
+    pub TRACE_GASES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub RETRIEVAL_PRODUCT_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
-impl<'a> Default for ATMArgs {
+impl<'a> Default for ATMArgs<'a> {
     #[inline]
     fn default() -> Self {
         ATMArgs {
             MODEL: AtmosphericModelFamily::CIRA_XX,
             YEAR: 0,
+            TRACE_GASES: None,
+            RETRIEVAL_PRODUCT_ID: None,
         }
     }
 }
@@ -317,6 +355,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ATMBuilder<'a, 'b, A> {
     #[inline]
     pub fn add_YEAR(&mut self, YEAR: i32) {
         self.fbb_.push_slot::<i32>(ATM::VT_YEAR, YEAR, 0);
+    }
+
+    #[inline]
+    pub fn add_TRACE_GASES(&mut self, TRACE_GASES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ATM::VT_TRACE_GASES, TRACE_GASES);
+    }
+
+    #[inline]
+    pub fn add_RETRIEVAL_PRODUCT_ID(&mut self, RETRIEVAL_PRODUCT_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ATM::VT_RETRIEVAL_PRODUCT_ID, RETRIEVAL_PRODUCT_ID);
     }
 
     #[inline]
@@ -340,6 +388,8 @@ impl ::core::fmt::Debug for ATM<'_> {
         let mut ds = f.debug_struct("ATM");
         ds.field("MODEL", &self.MODEL());
         ds.field("YEAR", &self.YEAR());
+        ds.field("TRACE_GASES", &self.TRACE_GASES());
+        ds.field("RETRIEVAL_PRODUCT_ID", &self.RETRIEVAL_PRODUCT_ID());
         ds.finish()
     }
 }
@@ -349,6 +399,8 @@ impl ::core::fmt::Debug for ATM<'_> {
 pub struct ATMT {
     pub MODEL: AtmosphericModelFamily,
     pub YEAR: i32,
+    pub TRACE_GASES: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub RETRIEVAL_PRODUCT_ID: Option<alloc::string::String>,
 }
 
 impl Default for ATMT {
@@ -356,6 +408,8 @@ impl Default for ATMT {
         Self {
             MODEL: AtmosphericModelFamily::CIRA_XX,
             YEAR: 0,
+            TRACE_GASES: None,
+            RETRIEVAL_PRODUCT_ID: None,
         }
     }
 }
@@ -367,9 +421,17 @@ impl ATMT {
     ) -> ::flatbuffers::WIPOffset<ATM<'b>> {
         let MODEL = self.MODEL;
         let YEAR = self.YEAR;
+        let TRACE_GASES = self.TRACE_GASES.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
+        let RETRIEVAL_PRODUCT_ID = self.RETRIEVAL_PRODUCT_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         ATM::create(_fbb, &ATMArgs{
             MODEL,
             YEAR,
+            TRACE_GASES,
+            RETRIEVAL_PRODUCT_ID,
         })
     }
 }

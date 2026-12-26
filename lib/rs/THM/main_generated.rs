@@ -1363,6 +1363,10 @@ impl<'a> THM<'a> {
     pub const VT_AGGREGATE_TEMPERATURE_K: ::flatbuffers::VOffsetT = 50;
     pub const VT_BALANCE_RESIDUAL_W: ::flatbuffers::VOffsetT = 52;
     pub const VT_NODE_SERIES: ::flatbuffers::VOffsetT = 54;
+    pub const VT_DEPLOYABLE_RADIATOR_AREA_M2: ::flatbuffers::VOffsetT = 56;
+    pub const VT_PEAK_REJECTION_TEMP_K: ::flatbuffers::VOffsetT = 58;
+    pub const VT_ACTIVE_DUTY_CYCLE_S: ::flatbuffers::VOffsetT = 60;
+    pub const VT_COOLDOWN_CYCLE_S: ::flatbuffers::VOffsetT = 62;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -1375,6 +1379,10 @@ impl<'a> THM<'a> {
         args: &'args THMArgs<'args>
     ) -> ::flatbuffers::WIPOffset<THM<'bldr>> {
         let mut builder = THMBuilder::new(_fbb);
+        builder.add_COOLDOWN_CYCLE_S(args.COOLDOWN_CYCLE_S);
+        builder.add_ACTIVE_DUTY_CYCLE_S(args.ACTIVE_DUTY_CYCLE_S);
+        builder.add_PEAK_REJECTION_TEMP_K(args.PEAK_REJECTION_TEMP_K);
+        builder.add_DEPLOYABLE_RADIATOR_AREA_M2(args.DEPLOYABLE_RADIATOR_AREA_M2);
         builder.add_MAX_ENERGY_RESIDUAL_W(args.MAX_ENERGY_RESIDUAL_W);
         builder.add_AGGREGATE_MAX_TEMP_K(args.AGGREGATE_MAX_TEMP_K);
         builder.add_AGGREGATE_MIN_TEMP_K(args.AGGREGATE_MIN_TEMP_K);
@@ -1457,6 +1465,10 @@ impl<'a> THM<'a> {
         let NODE_SERIES = self.NODE_SERIES().map(|x| {
             x.iter().map(|t| t.unpack()).collect()
         });
+        let DEPLOYABLE_RADIATOR_AREA_M2 = self.DEPLOYABLE_RADIATOR_AREA_M2();
+        let PEAK_REJECTION_TEMP_K = self.PEAK_REJECTION_TEMP_K();
+        let ACTIVE_DUTY_CYCLE_S = self.ACTIVE_DUTY_CYCLE_S();
+        let COOLDOWN_CYCLE_S = self.COOLDOWN_CYCLE_S();
         THMT {
             NETWORK_ID,
             OBJECT_ID,
@@ -1484,6 +1496,10 @@ impl<'a> THM<'a> {
             AGGREGATE_TEMPERATURE_K,
             BALANCE_RESIDUAL_W,
             NODE_SERIES,
+            DEPLOYABLE_RADIATOR_AREA_M2,
+            PEAK_REJECTION_TEMP_K,
+            ACTIVE_DUTY_CYCLE_S,
+            COOLDOWN_CYCLE_S,
         }
     }
 
@@ -1694,6 +1710,42 @@ impl<'a> THM<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<THMNodeSeries>>>>(THM::VT_NODE_SERIES, None)}
     }
+
+    /// Area of the radiators once deployed, m^2.
+    #[inline]
+    pub fn DEPLOYABLE_RADIATOR_AREA_M2(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(THM::VT_DEPLOYABLE_RADIATOR_AREA_M2, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Highest temperature at which the radiators reject heat, K.
+    #[inline]
+    pub fn PEAK_REJECTION_TEMP_K(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(THM::VT_PEAK_REJECTION_TEMP_K, Some(f64::NAN)).unwrap()}
+    }
+
+    /// How long the load runs in each duty cycle, s.
+    #[inline]
+    pub fn ACTIVE_DUTY_CYCLE_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(THM::VT_ACTIVE_DUTY_CYCLE_S, Some(f64::NAN)).unwrap()}
+    }
+
+    /// How long the network cools in each duty cycle, s.
+    #[inline]
+    pub fn COOLDOWN_CYCLE_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(THM::VT_COOLDOWN_CYCLE_S, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for THM<'_> {
@@ -1728,6 +1780,10 @@ impl ::flatbuffers::Verifiable for THM<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("AGGREGATE_TEMPERATURE_K", Self::VT_AGGREGATE_TEMPERATURE_K, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("BALANCE_RESIDUAL_W", Self::VT_BALANCE_RESIDUAL_W, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<THMNodeSeries>>>>("NODE_SERIES", Self::VT_NODE_SERIES, false)?
+            .visit_field::<f64>("DEPLOYABLE_RADIATOR_AREA_M2", Self::VT_DEPLOYABLE_RADIATOR_AREA_M2, false)?
+            .visit_field::<f64>("PEAK_REJECTION_TEMP_K", Self::VT_PEAK_REJECTION_TEMP_K, false)?
+            .visit_field::<f64>("ACTIVE_DUTY_CYCLE_S", Self::VT_ACTIVE_DUTY_CYCLE_S, false)?
+            .visit_field::<f64>("COOLDOWN_CYCLE_S", Self::VT_COOLDOWN_CYCLE_S, false)?
             .finish();
         Ok(())
     }
@@ -1760,6 +1816,10 @@ pub struct THMArgs<'a> {
     pub AGGREGATE_TEMPERATURE_K: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
     pub BALANCE_RESIDUAL_W: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
     pub NODE_SERIES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<THMNodeSeries<'a>>>>>,
+    pub DEPLOYABLE_RADIATOR_AREA_M2: f64,
+    pub PEAK_REJECTION_TEMP_K: f64,
+    pub ACTIVE_DUTY_CYCLE_S: f64,
+    pub COOLDOWN_CYCLE_S: f64,
 }
 
 impl<'a> Default for THMArgs<'a> {
@@ -1792,6 +1852,10 @@ impl<'a> Default for THMArgs<'a> {
             AGGREGATE_TEMPERATURE_K: None,
             BALANCE_RESIDUAL_W: None,
             NODE_SERIES: None,
+            DEPLOYABLE_RADIATOR_AREA_M2: f64::NAN,
+            PEAK_REJECTION_TEMP_K: f64::NAN,
+            ACTIVE_DUTY_CYCLE_S: f64::NAN,
+            COOLDOWN_CYCLE_S: f64::NAN,
         }
     }
 }
@@ -1933,6 +1997,26 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> THMBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_DEPLOYABLE_RADIATOR_AREA_M2(&mut self, DEPLOYABLE_RADIATOR_AREA_M2: f64) {
+        self.fbb_.push_slot::<f64>(THM::VT_DEPLOYABLE_RADIATOR_AREA_M2, DEPLOYABLE_RADIATOR_AREA_M2, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PEAK_REJECTION_TEMP_K(&mut self, PEAK_REJECTION_TEMP_K: f64) {
+        self.fbb_.push_slot::<f64>(THM::VT_PEAK_REJECTION_TEMP_K, PEAK_REJECTION_TEMP_K, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ACTIVE_DUTY_CYCLE_S(&mut self, ACTIVE_DUTY_CYCLE_S: f64) {
+        self.fbb_.push_slot::<f64>(THM::VT_ACTIVE_DUTY_CYCLE_S, ACTIVE_DUTY_CYCLE_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_COOLDOWN_CYCLE_S(&mut self, COOLDOWN_CYCLE_S: f64) {
+        self.fbb_.push_slot::<f64>(THM::VT_COOLDOWN_CYCLE_S, COOLDOWN_CYCLE_S, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> THMBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         THMBuilder {
@@ -1977,6 +2061,10 @@ impl ::core::fmt::Debug for THM<'_> {
         ds.field("AGGREGATE_TEMPERATURE_K", &self.AGGREGATE_TEMPERATURE_K());
         ds.field("BALANCE_RESIDUAL_W", &self.BALANCE_RESIDUAL_W());
         ds.field("NODE_SERIES", &self.NODE_SERIES());
+        ds.field("DEPLOYABLE_RADIATOR_AREA_M2", &self.DEPLOYABLE_RADIATOR_AREA_M2());
+        ds.field("PEAK_REJECTION_TEMP_K", &self.PEAK_REJECTION_TEMP_K());
+        ds.field("ACTIVE_DUTY_CYCLE_S", &self.ACTIVE_DUTY_CYCLE_S());
+        ds.field("COOLDOWN_CYCLE_S", &self.COOLDOWN_CYCLE_S());
         ds.finish()
     }
 }
@@ -2010,6 +2098,10 @@ pub struct THMT {
     pub AGGREGATE_TEMPERATURE_K: Option<alloc::vec::Vec<f64>>,
     pub BALANCE_RESIDUAL_W: Option<alloc::vec::Vec<f64>>,
     pub NODE_SERIES: Option<alloc::vec::Vec<THMNodeSeriesT>>,
+    pub DEPLOYABLE_RADIATOR_AREA_M2: f64,
+    pub PEAK_REJECTION_TEMP_K: f64,
+    pub ACTIVE_DUTY_CYCLE_S: f64,
+    pub COOLDOWN_CYCLE_S: f64,
 }
 
 impl Default for THMT {
@@ -2041,6 +2133,10 @@ impl Default for THMT {
             AGGREGATE_TEMPERATURE_K: None,
             BALANCE_RESIDUAL_W: None,
             NODE_SERIES: None,
+            DEPLOYABLE_RADIATOR_AREA_M2: f64::NAN,
+            PEAK_REJECTION_TEMP_K: f64::NAN,
+            ACTIVE_DUTY_CYCLE_S: f64::NAN,
+            COOLDOWN_CYCLE_S: f64::NAN,
         }
     }
 }
@@ -2102,6 +2198,10 @@ impl THMT {
         let NODE_SERIES = self.NODE_SERIES.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
+        let DEPLOYABLE_RADIATOR_AREA_M2 = self.DEPLOYABLE_RADIATOR_AREA_M2;
+        let PEAK_REJECTION_TEMP_K = self.PEAK_REJECTION_TEMP_K;
+        let ACTIVE_DUTY_CYCLE_S = self.ACTIVE_DUTY_CYCLE_S;
+        let COOLDOWN_CYCLE_S = self.COOLDOWN_CYCLE_S;
         THM::create(_fbb, &THMArgs{
             NETWORK_ID,
             OBJECT_ID,
@@ -2129,6 +2229,10 @@ impl THMT {
             AGGREGATE_TEMPERATURE_K,
             BALANCE_RESIDUAL_W,
             NODE_SERIES,
+            DEPLOYABLE_RADIATOR_AREA_M2,
+            PEAK_REJECTION_TEMP_K,
+            ACTIVE_DUTY_CYCLE_S,
+            COOLDOWN_CYCLE_S,
         })
     }
 }

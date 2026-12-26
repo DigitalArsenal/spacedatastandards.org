@@ -10,6 +10,8 @@ enum TerrainDataSource:
     TerrainDataSource_NED = 5
     TerrainDataSource_LIDAR = 6
     TerrainDataSource_CUSTOM = 7
+    TerrainDataSource_SATELLITE_STEREO_OPTICAL = 8
+    TerrainDataSource_SATELLITE_MULTI_VIEW_3DSM = 9
 
 enum LandCoverType:
     LandCoverType_WATER = 0
@@ -36,7 +38,115 @@ enum TerrainInterpolation:
     TerrainInterpolation_BICUBIC = 2
     TerrainInterpolation_KRIGING = 3
 
+/// What a terrain product is. Append new values only.
+enum TerrainProductKind:
+    TerrainProductKind_DTM = 0
+    TerrainProductKind_DEM = 1
+    TerrainProductKind_DSM = 2
+    TerrainProductKind_TRUE_ORTHO = 3
+    TerrainProductKind_MESH_3DSM = 4
+    TerrainProductKind_TILESET_3D_TILES_1_0 = 5
+    TerrainProductKind_TILESET_3D_TILES_1_1 = 6
+    TerrainProductKind_TILESET_3D_TILES_2_0 = 7
+
+class TRNMeshAsset
+
 class TRN
+
+/// One surface model or tileset, how accurate it is and when it was collected. NaN means not stated.
+class TRNMeshAsset : flatbuffers.handle
+    def PRODUCT_KIND() -> TerrainProductKind:
+        return TerrainProductKind(flatbuffers.field_int8(buf_, pos_, 4, 4))
+    /// Ground sample distance, m
+    def GSD_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, nan)
+    /// Horizontal error that 90 % of points stay within, m
+    def CE90_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    /// Vertical error that 90 % of points stay within, m
+    def LE90_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    /// Error in three dimensions that 90 % of points stay within, m
+    def SE90_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+    /// True when ground control points were used
+    def GCP_CONSTRAINED() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 14, 0))
+    /// Satellites the images came from, as the source names them
+    def SOURCE_CONSTELLATION() -> string:
+        return flatbuffers.field_string(buf_, pos_, 16)
+    /// $SEN.ID or $SNR.SENSOR_ID of the imager
+    def SENSOR_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 18)
+    /// First and last image used, ISO 8601 UTC. Equal for a product of one date
+    def COLLECTION_START_EPOCH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 20)
+    def COLLECTION_END_EPOCH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 22)
+    /// Address of the root tileset.json, or of the mesh
+    def TILESET_URI() -> string:
+        return flatbuffers.field_string(buf_, pos_, 24)
+    /// Texture format, e.g. "KTX2", "WEBP", "JPEG"
+    def TEXTURE_FORMAT() -> string:
+        return flatbuffers.field_string(buf_, pos_, 26)
+    /// License class, as the source names it. Empty means terms unknown, not a grant
+    def LICENSE_CLASS() -> string:
+        return flatbuffers.field_string(buf_, pos_, 28)
+    /// Credit the license asks for
+    def ATTRIBUTION() -> string:
+        return flatbuffers.field_string(buf_, pos_, 30)
+
+def GetRootAsTRNMeshAsset(buf:string): return TRNMeshAsset { buf, flatbuffers.indirect(buf, 0) }
+
+struct TRNMeshAssetBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(14)
+        return this
+    def add_PRODUCT_KIND(PRODUCT_KIND:TerrainProductKind):
+        b_.PrependInt8Slot(0, PRODUCT_KIND, 4)
+        return this
+    def add_GSD_M(GSD_M:float):
+        b_.PrependFloat64Slot(1, GSD_M, nan)
+        return this
+    def add_CE90_M(CE90_M:float):
+        b_.PrependFloat64Slot(2, CE90_M, nan)
+        return this
+    def add_LE90_M(LE90_M:float):
+        b_.PrependFloat64Slot(3, LE90_M, nan)
+        return this
+    def add_SE90_M(SE90_M:float):
+        b_.PrependFloat64Slot(4, SE90_M, nan)
+        return this
+    def add_GCP_CONSTRAINED(GCP_CONSTRAINED:bool):
+        b_.PrependBoolSlot(5, GCP_CONSTRAINED, 0)
+        return this
+    def add_SOURCE_CONSTELLATION(SOURCE_CONSTELLATION:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, SOURCE_CONSTELLATION)
+        return this
+    def add_SENSOR_ID(SENSOR_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(7, SENSOR_ID)
+        return this
+    def add_COLLECTION_START_EPOCH(COLLECTION_START_EPOCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(8, COLLECTION_START_EPOCH)
+        return this
+    def add_COLLECTION_END_EPOCH(COLLECTION_END_EPOCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(9, COLLECTION_END_EPOCH)
+        return this
+    def add_TILESET_URI(TILESET_URI:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(10, TILESET_URI)
+        return this
+    def add_TEXTURE_FORMAT(TEXTURE_FORMAT:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(11, TEXTURE_FORMAT)
+        return this
+    def add_LICENSE_CLASS(LICENSE_CLASS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(12, LICENSE_CLASS)
+        return this
+    def add_ATTRIBUTION(ATTRIBUTION:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(13, ATTRIBUTION)
+        return this
+    def end():
+        return b_.EndObject()
 
 /// Terrain Models
 class TRN : flatbuffers.handle
@@ -52,13 +162,21 @@ class TRN : flatbuffers.handle
         return flatbuffers.field_uint16(buf_, pos_, 10, 100)
     def VERTICAL_EXAGGERATION() -> float:
         return flatbuffers.field_float64(buf_, pos_, 12, 1.0)
+    /// What the terrain is
+    def PRODUCT_KIND() -> TerrainProductKind:
+        return TerrainProductKind(flatbuffers.field_int8(buf_, pos_, 14, 0))
+    /// Surface models and tilesets, one entry per product and collection
+    def MESH_ASSETS(i:int) -> TRNMeshAsset:
+        return TRNMeshAsset { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 16) + i * 4) }
+    def MESH_ASSETS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 16)
 
 def GetRootAsTRN(buf:string): return TRN { buf, flatbuffers.indirect(buf, 0) }
 
 struct TRNBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(5)
+        b_.StartObject(7)
         return this
     def add_SOURCES(SOURCES:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, SOURCES)
@@ -75,6 +193,12 @@ struct TRNBuilder:
     def add_VERTICAL_EXAGGERATION(VERTICAL_EXAGGERATION:float):
         b_.PrependFloat64Slot(4, VERTICAL_EXAGGERATION, 1.0)
         return this
+    def add_PRODUCT_KIND(PRODUCT_KIND:TerrainProductKind):
+        b_.PrependInt8Slot(5, PRODUCT_KIND, 0)
+        return this
+    def add_MESH_ASSETS(MESH_ASSETS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(6, MESH_ASSETS)
+        return this
     def end():
         return b_.EndObject()
 
@@ -83,4 +207,11 @@ def TRNStartSOURCESVector(b_:flatbuffers.builder, n_:int):
 def TRNCreateSOURCESVector(b_:flatbuffers.builder, v_:[TerrainDataSource]):
     b_.StartVector(1, v_.length, 1)
     reverse(v_) e_: b_.PrependInt8(e_)
+    return b_.EndVector(v_.length)
+
+def TRNStartMESHASSETSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def TRNCreateMESHASSETSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

@@ -1,6 +1,51 @@
 {
   "$schema": "https://json-schema.org/draft/2019-09/schema",
   "definitions": {
+    "SoundingControlMode" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "ASCENDING", "DESCENDING", "FLOAT", "CONTROLLED_ALTITUDE"]
+    },
+    "SoundingProfileSample" : {
+      "type" : "object",
+      "description" : "One point of a sounding: where the platform was and what it measured there. NaN means not stated.",
+      "properties" : {
+        "EPOCH" : {
+                "type" : "string",
+                "description" : "Time of the sample (ISO 8601 UTC)"
+              },
+        "LAT_DEG" : {
+                "type" : "number",
+                "description" : "Position, WGS-84 degrees north and east"
+              },
+        "LON_DEG" : {
+                "type" : "number"
+              },
+        "ALT_KM" : {
+                "type" : "number",
+                "description" : "Altitude above mean sea level (km)"
+              },
+        "PRESSURE_HPA" : {
+                "type" : "number",
+                "description" : "Pressure (hPa)"
+              },
+        "TEMPERATURE_K" : {
+                "type" : "number",
+                "description" : "Temperature (K)"
+              },
+        "RELATIVE_HUMIDITY_PCT" : {
+                "type" : "number",
+                "description" : "Relative humidity (percent)"
+              },
+        "WIND_U_MS" : {
+                "type" : "number",
+                "description" : "Wind toward the east and toward the north (m/s)"
+              },
+        "WIND_V_MS" : {
+                "type" : "number"
+              }
+      },
+      "additionalProperties" : false
+    },
     "WTH" : {
       "type" : "object",
       "description" : "Weather Data",
@@ -132,6 +177,18 @@
         "SRC_IDS" : {
                 "type" : "array", "items" : {"type" : "string"},
                 "description" : "Source identifiers"
+              },
+        "PLATFORM_CLASS" : {
+                "type" : "string",
+                "description" : "What carried the sensor, spelled as a member of $SEN senMountingClass where one fits, e.g.\n\"STRATOSPHERIC_BALLOON\""
+              },
+        "ALTITUDE_CONTROL_MODE" : {
+                "$ref" : "#/definitions/SoundingControlMode",
+                "description" : "What the platform did with its altitude at OB_TIME"
+              },
+        "SOUNDING_PROFILE" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/SoundingProfileSample"},
+                "description" : "The sounding, in order of time"
               }
       },
       "additionalProperties" : false

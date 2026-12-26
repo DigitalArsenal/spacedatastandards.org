@@ -4,6 +4,8 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { SoundingControlMode } from './SoundingControlMode.js';
+import { SoundingProfileSample, SoundingProfileSampleT } from './SoundingProfileSample.js';
 
 
 /**
@@ -428,8 +430,40 @@ srcIdsLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * What carried the sensor, spelled as a member of $SEN senMountingClass where one fits, e.g.
+ * "STRATOSPHERIC_BALLOON"
+ */
+PLATFORM_CLASS():string|null
+PLATFORM_CLASS(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+PLATFORM_CLASS(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 68);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * What the platform did with its altitude at OB_TIME
+ */
+ALTITUDE_CONTROL_MODE():SoundingControlMode {
+  const offset = this.bb!.__offset(this.bb_pos, 70);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : SoundingControlMode.UNSPECIFIED;
+}
+
+/**
+ * The sounding, in order of time
+ */
+SOUNDING_PROFILE(index: number, obj?:SoundingProfileSample):SoundingProfileSample|null {
+  const offset = this.bb!.__offset(this.bb_pos, 72);
+  return offset ? (obj || new SoundingProfileSample()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+soundingProfileLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 72);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startWTH(builder:flatbuffers.Builder) {
-  builder.startObject(32);
+  builder.startObject(35);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -783,6 +817,30 @@ static startSrcIdsVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addPlatformClass(builder:flatbuffers.Builder, PLATFORM_CLASSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(32, PLATFORM_CLASSOffset, 0);
+}
+
+static addAltitudeControlMode(builder:flatbuffers.Builder, ALTITUDE_CONTROL_MODE:SoundingControlMode) {
+  builder.addFieldInt8(33, ALTITUDE_CONTROL_MODE, SoundingControlMode.UNSPECIFIED);
+}
+
+static addSoundingProfile(builder:flatbuffers.Builder, SOUNDING_PROFILEOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(34, SOUNDING_PROFILEOffset, 0);
+}
+
+static createSoundingProfileVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startSoundingProfileVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endWTH(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -796,7 +854,7 @@ static finishSizePrefixedWTHBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$WTH', true);
 }
 
-static createWTH(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, ID_SENSOROffset:flatbuffers.Offset, ORIG_SENSOR_IDOffset:flatbuffers.Offset, OB_TIMEOffset:flatbuffers.Offset, FILE_CREATIONOffset:flatbuffers.Offset, QC_VALUE:number, TERM_ALT:number, AVG_TX_PWR:number, AVG_REF_PWR:number, SECTOR_NUM:number, NUM_ELEMENTS:number, CHECKSUM:number, SIG_PWRSOffset:flatbuffers.Offset, NOISE_LVLSOffset:flatbuffers.Offset, SPEC_WIDTHSOffset:flatbuffers.Offset, FIRST_GUESS_AVGSOffset:flatbuffers.Offset, TD_AVG_SAMPLE_NUMSOffset:flatbuffers.Offset, CO_INTEGSOffset:flatbuffers.Offset, SPEC_AVGSOffset:flatbuffers.Offset, INTERPULSE_PERIODSOffset:flatbuffers.Offset, DOPP_VELSOffset:flatbuffers.Offset, CONS_RECSOffset:flatbuffers.Offset, SNRSOffset:flatbuffers.Offset, SIG_STRENGTH:number, SEMI_MAJOR_AXIS:number, SEMI_MINOR_AXIS:number, ANGLE_ORIENTATION:number, LIGHT_EVENT_NUM:number, LIGHT_DET_SENSORSOffset:flatbuffers.Offset, POS_CONFIDENCE:number, SRC_TYPSOffset:flatbuffers.Offset, SRC_IDSOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createWTH(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, ID_SENSOROffset:flatbuffers.Offset, ORIG_SENSOR_IDOffset:flatbuffers.Offset, OB_TIMEOffset:flatbuffers.Offset, FILE_CREATIONOffset:flatbuffers.Offset, QC_VALUE:number, TERM_ALT:number, AVG_TX_PWR:number, AVG_REF_PWR:number, SECTOR_NUM:number, NUM_ELEMENTS:number, CHECKSUM:number, SIG_PWRSOffset:flatbuffers.Offset, NOISE_LVLSOffset:flatbuffers.Offset, SPEC_WIDTHSOffset:flatbuffers.Offset, FIRST_GUESS_AVGSOffset:flatbuffers.Offset, TD_AVG_SAMPLE_NUMSOffset:flatbuffers.Offset, CO_INTEGSOffset:flatbuffers.Offset, SPEC_AVGSOffset:flatbuffers.Offset, INTERPULSE_PERIODSOffset:flatbuffers.Offset, DOPP_VELSOffset:flatbuffers.Offset, CONS_RECSOffset:flatbuffers.Offset, SNRSOffset:flatbuffers.Offset, SIG_STRENGTH:number, SEMI_MAJOR_AXIS:number, SEMI_MINOR_AXIS:number, ANGLE_ORIENTATION:number, LIGHT_EVENT_NUM:number, LIGHT_DET_SENSORSOffset:flatbuffers.Offset, POS_CONFIDENCE:number, SRC_TYPSOffset:flatbuffers.Offset, SRC_IDSOffset:flatbuffers.Offset, PLATFORM_CLASSOffset:flatbuffers.Offset, ALTITUDE_CONTROL_MODE:SoundingControlMode, SOUNDING_PROFILEOffset:flatbuffers.Offset):flatbuffers.Offset {
   WTH.startWTH(builder);
   WTH.addId(builder, IDOffset);
   WTH.addIdSensor(builder, ID_SENSOROffset);
@@ -830,6 +888,9 @@ static createWTH(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, ID_SE
   WTH.addPosConfidence(builder, POS_CONFIDENCE);
   WTH.addSrcTyps(builder, SRC_TYPSOffset);
   WTH.addSrcIds(builder, SRC_IDSOffset);
+  WTH.addPlatformClass(builder, PLATFORM_CLASSOffset);
+  WTH.addAltitudeControlMode(builder, ALTITUDE_CONTROL_MODE);
+  WTH.addSoundingProfile(builder, SOUNDING_PROFILEOffset);
   return WTH.endWTH(builder);
 }
 
@@ -866,7 +927,10 @@ unpack(): WTHT {
     this.bb!.createScalarList<string>(this.LIGHT_DET_SENSORS.bind(this), this.lightDetSensorsLength()),
     this.POS_CONFIDENCE(),
     this.bb!.createScalarList<string>(this.SRC_TYPS.bind(this), this.srcTypsLength()),
-    this.bb!.createScalarList<string>(this.SRC_IDS.bind(this), this.srcIdsLength())
+    this.bb!.createScalarList<string>(this.SRC_IDS.bind(this), this.srcIdsLength()),
+    this.PLATFORM_CLASS(),
+    this.ALTITUDE_CONTROL_MODE(),
+    this.bb!.createObjList<SoundingProfileSample, SoundingProfileSampleT>(this.SOUNDING_PROFILE.bind(this), this.soundingProfileLength())
   );
 }
 
@@ -904,6 +968,9 @@ unpackTo(_o: WTHT): void {
   _o.POS_CONFIDENCE = this.POS_CONFIDENCE();
   _o.SRC_TYPS = this.bb!.createScalarList<string>(this.SRC_TYPS.bind(this), this.srcTypsLength());
   _o.SRC_IDS = this.bb!.createScalarList<string>(this.SRC_IDS.bind(this), this.srcIdsLength());
+  _o.PLATFORM_CLASS = this.PLATFORM_CLASS();
+  _o.ALTITUDE_CONTROL_MODE = this.ALTITUDE_CONTROL_MODE();
+  _o.SOUNDING_PROFILE = this.bb!.createObjList<SoundingProfileSample, SoundingProfileSampleT>(this.SOUNDING_PROFILE.bind(this), this.soundingProfileLength());
 }
 }
 
@@ -940,7 +1007,10 @@ constructor(
   public LIGHT_DET_SENSORS: (string)[] = [],
   public POS_CONFIDENCE: number = 0.0,
   public SRC_TYPS: (string)[] = [],
-  public SRC_IDS: (string)[] = []
+  public SRC_IDS: (string)[] = [],
+  public PLATFORM_CLASS: string|Uint8Array|null = null,
+  public ALTITUDE_CONTROL_MODE: SoundingControlMode = SoundingControlMode.UNSPECIFIED,
+  public SOUNDING_PROFILE: (SoundingProfileSampleT)[] = []
 ){}
 
 
@@ -964,6 +1034,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const LIGHT_DET_SENSORS = WTH.createLightDetSensorsVector(builder, builder.createObjectOffsetList(this.LIGHT_DET_SENSORS));
   const SRC_TYPS = WTH.createSrcTypsVector(builder, builder.createObjectOffsetList(this.SRC_TYPS));
   const SRC_IDS = WTH.createSrcIdsVector(builder, builder.createObjectOffsetList(this.SRC_IDS));
+  const PLATFORM_CLASS = (this.PLATFORM_CLASS !== null ? builder.createString(this.PLATFORM_CLASS!) : 0);
+  const SOUNDING_PROFILE = WTH.createSoundingProfileVector(builder, builder.createObjectOffsetList(this.SOUNDING_PROFILE));
 
   return WTH.createWTH(builder,
     ID,
@@ -997,7 +1069,10 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     LIGHT_DET_SENSORS,
     this.POS_CONFIDENCE,
     SRC_TYPS,
-    SRC_IDS
+    SRC_IDS,
+    PLATFORM_CLASS,
+    this.ALTITUDE_CONTROL_MODE,
+    SOUNDING_PROFILE
   );
 }
 }

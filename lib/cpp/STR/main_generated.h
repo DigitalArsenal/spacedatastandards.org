@@ -135,7 +135,10 @@ struct STR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_DISTANCE_LO_PC = 124,
     VT_DISTANCE_HI_PC = 126,
     VT_DISTANCE_METHOD = 128,
-    VT_DISTANCE_REF = 130
+    VT_DISTANCE_REF = 130,
+    VT_RADIUS_RSUN = 132,
+    VT_MASS_MSUN = 134,
+    VT_CONTAMINATION_RATIO = 136
   };
   /// Unique internal identifier
   const ::flatbuffers::String *ID() const {
@@ -400,6 +403,19 @@ struct STR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *DISTANCE_REF() const {
     return GetPointer<const ::flatbuffers::String *>(VT_DISTANCE_REF);
   }
+  /// Stellar radius (solar radii)
+  double RADIUS_RSUN() const {
+    return GetField<double>(VT_RADIUS_RSUN, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Stellar mass (solar masses)
+  double MASS_MSUN() const {
+    return GetField<double>(VT_MASS_MSUN, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Flux of neighboring stars in the photometric aperture divided by the flux of this
+  /// star (TESS Input Catalog `contratio`); 0 means no contaminating flux
+  double CONTAMINATION_RATIO() const {
+    return GetField<double>(VT_CONTAMINATION_RATIO, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -480,6 +496,9 @@ struct STR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<uint8_t>(verifier, VT_DISTANCE_METHOD, 1) &&
            VerifyOffset(verifier, VT_DISTANCE_REF) &&
            verifier.VerifyString(DISTANCE_REF()) &&
+           VerifyField<double>(verifier, VT_RADIUS_RSUN, 8) &&
+           VerifyField<double>(verifier, VT_MASS_MSUN, 8) &&
+           VerifyField<double>(verifier, VT_CONTAMINATION_RATIO, 8) &&
            verifier.EndTable();
   }
 };
@@ -680,6 +699,15 @@ struct STRBuilder {
   void add_DISTANCE_REF(::flatbuffers::Offset<::flatbuffers::String> DISTANCE_REF) {
     fbb_.AddOffset(STR::VT_DISTANCE_REF, DISTANCE_REF);
   }
+  void add_RADIUS_RSUN(double RADIUS_RSUN) {
+    fbb_.AddElement<double>(STR::VT_RADIUS_RSUN, RADIUS_RSUN, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_MASS_MSUN(double MASS_MSUN) {
+    fbb_.AddElement<double>(STR::VT_MASS_MSUN, MASS_MSUN, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_CONTAMINATION_RATIO(double CONTAMINATION_RATIO) {
+    fbb_.AddElement<double>(STR::VT_CONTAMINATION_RATIO, CONTAMINATION_RATIO, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit STRBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -756,8 +784,14 @@ inline ::flatbuffers::Offset<STR> CreateSTR(
     double DISTANCE_LO_PC = std::numeric_limits<double>::quiet_NaN(),
     double DISTANCE_HI_PC = std::numeric_limits<double>::quiet_NaN(),
     strDistanceEstimator DISTANCE_METHOD = strDistanceEstimator_UNSPECIFIED,
-    ::flatbuffers::Offset<::flatbuffers::String> DISTANCE_REF = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> DISTANCE_REF = 0,
+    double RADIUS_RSUN = std::numeric_limits<double>::quiet_NaN(),
+    double MASS_MSUN = std::numeric_limits<double>::quiet_NaN(),
+    double CONTAMINATION_RATIO = std::numeric_limits<double>::quiet_NaN()) {
   STRBuilder builder_(_fbb);
+  builder_.add_CONTAMINATION_RATIO(CONTAMINATION_RATIO);
+  builder_.add_MASS_MSUN(MASS_MSUN);
+  builder_.add_RADIUS_RSUN(RADIUS_RSUN);
   builder_.add_DISTANCE_HI_PC(DISTANCE_HI_PC);
   builder_.add_DISTANCE_LO_PC(DISTANCE_LO_PC);
   builder_.add_DISTANCE_PC(DISTANCE_PC);
@@ -890,7 +924,10 @@ inline ::flatbuffers::Offset<STR> CreateSTRDirect(
     double DISTANCE_LO_PC = std::numeric_limits<double>::quiet_NaN(),
     double DISTANCE_HI_PC = std::numeric_limits<double>::quiet_NaN(),
     strDistanceEstimator DISTANCE_METHOD = strDistanceEstimator_UNSPECIFIED,
-    const char *DISTANCE_REF = nullptr) {
+    const char *DISTANCE_REF = nullptr,
+    double RADIUS_RSUN = std::numeric_limits<double>::quiet_NaN(),
+    double MASS_MSUN = std::numeric_limits<double>::quiet_NaN(),
+    double CONTAMINATION_RATIO = std::numeric_limits<double>::quiet_NaN()) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto CAT_VERSION__ = CAT_VERSION ? _fbb.CreateString(CAT_VERSION) : 0;
   auto ASTROMETRY_ORIGIN__ = ASTROMETRY_ORIGIN ? _fbb.CreateString(ASTROMETRY_ORIGIN) : 0;
@@ -967,7 +1004,10 @@ inline ::flatbuffers::Offset<STR> CreateSTRDirect(
       DISTANCE_LO_PC,
       DISTANCE_HI_PC,
       DISTANCE_METHOD,
-      DISTANCE_REF__);
+      DISTANCE_REF__,
+      RADIUS_RSUN,
+      MASS_MSUN,
+      CONTAMINATION_RATIO);
 }
 
 inline const STR *GetSTR(const void *buf) {

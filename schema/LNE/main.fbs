@@ -1,5 +1,5 @@
-// Hash: 62c5e8c07a1f013a4dd992f1e288fef566407101e9d740b4450df741acf8134c
-// Version: 0.0.3
+// Hash: 15d66fd8d9e9c06cf088a7a13c12f280ef8cea9e08d7a125da4fa055973b99c9
+// Version: 0.0.4
 // -----------------------------------END_HEADER
 enum launchOutcome : byte {
   SUCCESS,
@@ -7,6 +7,25 @@ enum launchOutcome : byte {
   FAILURE,
   IN_PROGRESS,
   UNKNOWN
+}
+
+/// Where a launch stood when the event took place. How a flight ended is
+/// launchOutcome. Append new values only.
+enum lneCountdownState : byte {
+  /// Not stated
+  UNSPECIFIED = 0,
+  /// A launch time is set and the countdown has not begun
+  SCHEDULED = 1,
+  /// The countdown runs
+  COUNTDOWN = 2,
+  /// The countdown is stopped and can go on
+  COUNTDOWN_HOLD = 3,
+  /// This launch attempt is over without a liftoff
+  SCRUBBED = 4,
+  /// A new launch time is set after a scrub or delay
+  RESCHEDULED = 5,
+  /// The vehicle has left the pad
+  LIFTOFF = 6
 }
 
 /// Launch Event
@@ -55,6 +74,18 @@ table LNE {
   MISSION_NAME:string;
   /// Additional remarks
   REMARKS:string;
+  /// Where the launch stood. Before liftoff OUTCOME is UNKNOWN and a writer sets it so,
+  /// because an unset OUTCOME reads as SUCCESS
+  COUNTDOWN_STATE:lneCountdownState = UNSPECIFIED;
+  /// When the attempt was scrubbed (ISO 8601). $LDM.PREVIOUS_NET is the time it had aimed at
+  SCRUB_TIME:string;
+  /// Why it was scrubbed or held, in the source's words
+  SCRUB_CAUSE:string;
+  /// New no-earlier-than launch time (ISO 8601). Empty until one is announced
+  NEW_NET_EPOCH:string;
+  /// VAMPart.ID of each vehicle part the event is about, in the $VAM of the vehicle, such as
+  /// the stage that separates
+  VAM_PART_IDS:[string];
 }
 
 root_type LNE;

@@ -117,8 +117,16 @@ describe("DTT and SIT for any body", () => {
       assert.equal(site.EVENT_EPOCH(), null);
       assert.equal(site.DRY_DOCK_SPEC(), null);
       assert.equal(site.INTEGRATION_BAY_COUNT(), -1);
+      assert.equal(site.RECTENNA_RECEIVER(), null);
+      assert.equal(site.MOBILITY_TYPE(), 0);
+      assert.equal(site.OFFSHORE_CONSTRAINTS(), null);
+      assert.equal(site.ARRAY_ELEMENT_COUNT(), 0);
+      assert.equal(site.MAX_SUBARRAY_COUNT(), 0);
       assert.deepEqual(
-        withoutNew(asJson(site.unpack()), ["CENTER_NAME", "REFERENCE_FRAME", "MISSION", "EVENT_EPOCH", "DRY_DOCK_SPEC", "INTEGRATION_BAY_COUNT"]),
+        withoutNew(asJson(site.unpack()), [
+          "CENTER_NAME", "REFERENCE_FRAME", "MISSION", "EVENT_EPOCH", "DRY_DOCK_SPEC", "INTEGRATION_BAY_COUNT",
+          "RECTENNA_RECEIVER", "MOBILITY_TYPE", "OFFSHORE_CONSTRAINTS", "ARRAY_ELEMENT_COUNT", "MAX_SUBARRAY_COUNT",
+        ]),
         expected[i],
       );
     });

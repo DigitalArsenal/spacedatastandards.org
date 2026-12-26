@@ -2,7 +2,113 @@
 import flatbuffers
 import IDM.main_generated
 
+/// What a payload is for. Append new values only.
+enum pldMissionRole:
+    /// Not stated
+    pldMissionRole_UNSPECIFIED = 0
+    pldMissionRole_COMMUNICATIONS = 1
+    pldMissionRole_EARTH_OBSERVATION = 2
+    pldMissionRole_NAVIGATION = 3
+    pldMissionRole_SCIENCE = 4
+    /// Computing in orbit; COMPUTE_PAYLOAD describes it
+    pldMissionRole_COMPUTE = 5
+    /// Sends power by microwaves
+    pldMissionRole_WPT_MICROWAVE = 6
+    /// Sends power by light
+    pldMissionRole_WPT_OPTICAL = 7
+    /// Relays other spacecraft's data
+    pldMissionRole_RELAY = 8
+    /// A stated role that no other member names
+    pldMissionRole_OTHER = 9
+
+class ComputePayload
+
 class PLD
+
+/// A computer flown to do work in orbit. NaN, and 0 in the count, mean not stated.
+class ComputePayload : flatbuffers.handle
+    /// Model of the accelerator, as the source names it
+    def ACCELERATOR_MODEL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Number of accelerators
+    def ACCELERATOR_COUNT() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 6, 0)
+    /// Highest computing rate of all accelerators, 10^12 operations per second
+    def PEAK_COMPUTE_TOPS() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    /// Computing rate it can hold through a duty cycle, 10^12 operations per second
+    def SUSTAINED_COMPUTE_TOPS() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    /// Accelerator memory, gigabytes
+    def MEMORY_GB() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+    /// Radiation-hardening tier, as the source names it
+    def RAD_HARDENING_TIER() -> string:
+        return flatbuffers.field_string(buf_, pos_, 14)
+    /// Highest electrical power, W
+    def PEAK_POWER_W() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, nan)
+    /// Electrical power through a duty cycle, W
+    def SUSTAINED_POWER_W() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, nan)
+    /// Heat to reject while computing, W
+    def THERMAL_DISSIPATION_W() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 20, nan)
+    /// How long it computes before it must cool, s
+    def ACTIVE_DUTY_DURATION_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 22, nan)
+    /// How long it cools before it can compute again, s
+    def COOLDOWN_DURATION_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 24, nan)
+    /// Operating system or runtime on board
+    def ONBOARD_RUNTIME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 26)
+
+def GetRootAsComputePayload(buf:string): return ComputePayload { buf, flatbuffers.indirect(buf, 0) }
+
+struct ComputePayloadBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(12)
+        return this
+    def add_ACCELERATOR_MODEL(ACCELERATOR_MODEL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, ACCELERATOR_MODEL)
+        return this
+    def add_ACCELERATOR_COUNT(ACCELERATOR_COUNT:int):
+        b_.PrependUint32Slot(1, ACCELERATOR_COUNT, 0)
+        return this
+    def add_PEAK_COMPUTE_TOPS(PEAK_COMPUTE_TOPS:float):
+        b_.PrependFloat64Slot(2, PEAK_COMPUTE_TOPS, nan)
+        return this
+    def add_SUSTAINED_COMPUTE_TOPS(SUSTAINED_COMPUTE_TOPS:float):
+        b_.PrependFloat64Slot(3, SUSTAINED_COMPUTE_TOPS, nan)
+        return this
+    def add_MEMORY_GB(MEMORY_GB:float):
+        b_.PrependFloat64Slot(4, MEMORY_GB, nan)
+        return this
+    def add_RAD_HARDENING_TIER(RAD_HARDENING_TIER:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(5, RAD_HARDENING_TIER)
+        return this
+    def add_PEAK_POWER_W(PEAK_POWER_W:float):
+        b_.PrependFloat64Slot(6, PEAK_POWER_W, nan)
+        return this
+    def add_SUSTAINED_POWER_W(SUSTAINED_POWER_W:float):
+        b_.PrependFloat64Slot(7, SUSTAINED_POWER_W, nan)
+        return this
+    def add_THERMAL_DISSIPATION_W(THERMAL_DISSIPATION_W:float):
+        b_.PrependFloat64Slot(8, THERMAL_DISSIPATION_W, nan)
+        return this
+    def add_ACTIVE_DUTY_DURATION_S(ACTIVE_DUTY_DURATION_S:float):
+        b_.PrependFloat64Slot(9, ACTIVE_DUTY_DURATION_S, nan)
+        return this
+    def add_COOLDOWN_DURATION_S(COOLDOWN_DURATION_S:float):
+        b_.PrependFloat64Slot(10, COOLDOWN_DURATION_S, nan)
+        return this
+    def add_ONBOARD_RUNTIME(ONBOARD_RUNTIME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(11, ONBOARD_RUNTIME)
+        return this
+    def end():
+        return b_.EndObject()
 
 /// Payload Information
 class PLD : flatbuffers.handle
@@ -22,13 +128,20 @@ class PLD : flatbuffers.handle
         return IDM { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 16) + i * 4) }
     def INSTRUMENTS_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 16)
+    /// The computer, for a payload that computes in orbit
+    def COMPUTE_PAYLOAD() -> ComputePayload?:
+        let o = flatbuffers.field_table(buf_, pos_, 18)
+        return if o: ComputePayload { buf_, o } else: nil
+    /// What the payload is for
+    def PAYLOAD_ROLE() -> pldMissionRole:
+        return pldMissionRole(flatbuffers.field_int8(buf_, pos_, 20, 0))
 
 def GetRootAsPLD(buf:string): return PLD { buf, flatbuffers.indirect(buf, 0) }
 
 struct PLDBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(7)
+        b_.StartObject(9)
         return this
     def add_PAYLOAD_DURATION(PAYLOAD_DURATION:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, PAYLOAD_DURATION)
@@ -50,6 +163,12 @@ struct PLDBuilder:
         return this
     def add_INSTRUMENTS(INSTRUMENTS:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(6, INSTRUMENTS)
+        return this
+    def add_COMPUTE_PAYLOAD(COMPUTE_PAYLOAD:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(7, COMPUTE_PAYLOAD)
+        return this
+    def add_PAYLOAD_ROLE(PAYLOAD_ROLE:pldMissionRole):
+        b_.PrependInt8Slot(8, PAYLOAD_ROLE, 0)
         return this
     def end():
         return b_.EndObject()

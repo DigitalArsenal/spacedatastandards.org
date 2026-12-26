@@ -1288,8 +1288,42 @@ class EOO(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return float('nan')
 
+    # What lights the object.
+    # EOO
+    def ILLUMINATION_REGIME(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(312))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Image measurement: frame of the instrument whose pixels PIXEL_X and PIXEL_Y count, e.g. "LASCO-C3".
+    # Empty: not stated.
+    # EOO
+    def INSTRUMENT_FRAME(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(314))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Radius of a coronagraph's occulting mask in pixels of the same frame. NaN: no mask, or not stated.
+    # EOO
+    def OCCULTER_MASK_RADIUS_PX(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(316))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Spacecraft that carries the instrument: its catalog number, or its name when it has none. Empty: the
+    # observer is no spacecraft, or not stated. OBSERVER_* is its state.
+    # EOO
+    def OBSERVER_SPACECRAFT_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(318))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def EOOStart(builder):
-    builder.StartObject(154)
+    builder.StartObject(158)
 
 def Start(builder):
     EOOStart(builder)
@@ -2218,6 +2252,30 @@ def EOOAddOBSERVER_VZ_M_PER_S(builder, OBSERVER_VZ_M_PER_S):
 def AddOBSERVER_VZ_M_PER_S(builder, OBSERVER_VZ_M_PER_S):
     EOOAddOBSERVER_VZ_M_PER_S(builder, OBSERVER_VZ_M_PER_S)
 
+def EOOAddILLUMINATION_REGIME(builder, ILLUMINATION_REGIME):
+    builder.PrependInt8Slot(154, ILLUMINATION_REGIME, 0)
+
+def AddILLUMINATION_REGIME(builder, ILLUMINATION_REGIME):
+    EOOAddILLUMINATION_REGIME(builder, ILLUMINATION_REGIME)
+
+def EOOAddINSTRUMENT_FRAME(builder, INSTRUMENT_FRAME):
+    builder.PrependUOffsetTRelativeSlot(155, flatbuffers.number_types.UOffsetTFlags.py_type(INSTRUMENT_FRAME), 0)
+
+def AddINSTRUMENT_FRAME(builder, INSTRUMENT_FRAME):
+    EOOAddINSTRUMENT_FRAME(builder, INSTRUMENT_FRAME)
+
+def EOOAddOCCULTER_MASK_RADIUS_PX(builder, OCCULTER_MASK_RADIUS_PX):
+    builder.PrependFloat64Slot(156, OCCULTER_MASK_RADIUS_PX, float('nan'))
+
+def AddOCCULTER_MASK_RADIUS_PX(builder, OCCULTER_MASK_RADIUS_PX):
+    EOOAddOCCULTER_MASK_RADIUS_PX(builder, OCCULTER_MASK_RADIUS_PX)
+
+def EOOAddOBSERVER_SPACECRAFT_ID(builder, OBSERVER_SPACECRAFT_ID):
+    builder.PrependUOffsetTRelativeSlot(157, flatbuffers.number_types.UOffsetTFlags.py_type(OBSERVER_SPACECRAFT_ID), 0)
+
+def AddOBSERVER_SPACECRAFT_ID(builder, OBSERVER_SPACECRAFT_ID):
+    EOOAddOBSERVER_SPACECRAFT_ID(builder, OBSERVER_SPACECRAFT_ID)
+
 def EOOEnd(builder):
     return builder.EndObject()
 
@@ -2389,6 +2447,10 @@ class EOOT(object):
         OBSERVER_VX_M_PER_S = float('nan'),
         OBSERVER_VY_M_PER_S = float('nan'),
         OBSERVER_VZ_M_PER_S = float('nan'),
+        ILLUMINATION_REGIME = 0,
+        INSTRUMENT_FRAME = None,
+        OCCULTER_MASK_RADIUS_PX = float('nan'),
+        OBSERVER_SPACECRAFT_ID = None,
     ):
         self.ID = ID  # type: Optional[str]
         self.CLASSIFICATION = CLASSIFICATION  # type: Optional[str]
@@ -2544,6 +2606,10 @@ class EOOT(object):
         self.OBSERVER_VX_M_PER_S = OBSERVER_VX_M_PER_S  # type: float
         self.OBSERVER_VY_M_PER_S = OBSERVER_VY_M_PER_S  # type: float
         self.OBSERVER_VZ_M_PER_S = OBSERVER_VZ_M_PER_S  # type: float
+        self.ILLUMINATION_REGIME = ILLUMINATION_REGIME  # type: int
+        self.INSTRUMENT_FRAME = INSTRUMENT_FRAME  # type: Optional[str]
+        self.OCCULTER_MASK_RADIUS_PX = OCCULTER_MASK_RADIUS_PX  # type: float
+        self.OBSERVER_SPACECRAFT_ID = OBSERVER_SPACECRAFT_ID  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -2722,6 +2788,10 @@ class EOOT(object):
         self.OBSERVER_VX_M_PER_S = EOO.OBSERVER_VX_M_PER_S()
         self.OBSERVER_VY_M_PER_S = EOO.OBSERVER_VY_M_PER_S()
         self.OBSERVER_VZ_M_PER_S = EOO.OBSERVER_VZ_M_PER_S()
+        self.ILLUMINATION_REGIME = EOO.ILLUMINATION_REGIME()
+        self.INSTRUMENT_FRAME = EOO.INSTRUMENT_FRAME()
+        self.OCCULTER_MASK_RADIUS_PX = EOO.OCCULTER_MASK_RADIUS_PX()
+        self.OBSERVER_SPACECRAFT_ID = EOO.OBSERVER_SPACECRAFT_ID()
 
     # EOOT
     def Pack(self, builder):
@@ -2777,6 +2847,10 @@ class EOOT(object):
             OBSERVER_CENTER_NAME = builder.CreateString(self.OBSERVER_CENTER_NAME)
         if self.OBSERVER_REF_FRAME is not None:
             OBSERVER_REF_FRAME = builder.CreateString(self.OBSERVER_REF_FRAME)
+        if self.INSTRUMENT_FRAME is not None:
+            INSTRUMENT_FRAME = builder.CreateString(self.INSTRUMENT_FRAME)
+        if self.OBSERVER_SPACECRAFT_ID is not None:
+            OBSERVER_SPACECRAFT_ID = builder.CreateString(self.OBSERVER_SPACECRAFT_ID)
         EOOStart(builder)
         if self.ID is not None:
             EOOAddID(builder, ID)
@@ -2958,5 +3032,11 @@ class EOOT(object):
         EOOAddOBSERVER_VX_M_PER_S(builder, self.OBSERVER_VX_M_PER_S)
         EOOAddOBSERVER_VY_M_PER_S(builder, self.OBSERVER_VY_M_PER_S)
         EOOAddOBSERVER_VZ_M_PER_S(builder, self.OBSERVER_VZ_M_PER_S)
+        EOOAddILLUMINATION_REGIME(builder, self.ILLUMINATION_REGIME)
+        if self.INSTRUMENT_FRAME is not None:
+            EOOAddINSTRUMENT_FRAME(builder, INSTRUMENT_FRAME)
+        EOOAddOCCULTER_MASK_RADIUS_PX(builder, self.OCCULTER_MASK_RADIUS_PX)
+        if self.OBSERVER_SPACECRAFT_ID is not None:
+            EOOAddOBSERVER_SPACECRAFT_ID(builder, OBSERVER_SPACECRAFT_ID)
         EOO = EOOEnd(builder)
         return EOO

@@ -12,12 +12,21 @@ class linkSignalContent
     const CARRIER = 2;
     /// Carrier modulated with data (DSN Now signalType "data").
     const DATA = 3;
+    /// Single photons that carry a quantum key. Appended 1.389.0
+    const QUANTUM_SINGLE_PHOTON = 4;
+    /// Photons of entangled pairs
+    const QUANTUM_ENTANGLEMENT = 5;
+    /// Photons measured jointly to entangle two distant nodes (entanglement swapping)
+    const QUANTUM_ENTANGLEMENT_SWAP = 6;
 
     private static $names = array(
         linkSignalContent::UNSPECIFIED=>"UNSPECIFIED",
         linkSignalContent::NONE=>"NONE",
         linkSignalContent::CARRIER=>"CARRIER",
         linkSignalContent::DATA=>"DATA",
+        linkSignalContent::QUANTUM_SINGLE_PHOTON=>"QUANTUM_SINGLE_PHOTON",
+        linkSignalContent::QUANTUM_ENTANGLEMENT=>"QUANTUM_ENTANGLEMENT",
+        linkSignalContent::QUANTUM_ENTANGLEMENT_SWAP=>"QUANTUM_ENTANGLEMENT_SWAP",
     );
 
     public static function Name($e)

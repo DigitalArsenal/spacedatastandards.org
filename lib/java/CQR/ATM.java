@@ -36,19 +36,42 @@ public final class ATM extends com.google.flatbuffers.Table {
    * Four-digit year identifying the model version (e.g., 1970, 2008, 2020)
    */
   public int YEAR() { int o = __offset(6); return o != 0 ? bb.getInt(o + bb_pos) : 0; }
+  /**
+   * Trace gases the model gives profiles of, spelled as the members of $ENV
+   * TraceGasSpecies ("NO2"). Empty: none, or not stated. The measured columns are $ENV.
+   */
+  public String TRACE_GASES(int j) { int o = __offset(8); return o != 0 ? __string(__vector(o) + j * 4) : null; }
+  public int TRACE_GASESLength() { int o = __offset(8); return o != 0 ? __vector_len(o) : 0; }
+  public StringVector traceGasesVector() { return traceGasesVector(new StringVector()); }
+  public StringVector traceGasesVector(StringVector obj) { int o = __offset(8); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Trace-gas product whose retrieval took its prior profiles from this model, e.g.
+   * "TEMPO_NO2_L2_V03". Empty: none, or not stated.
+   */
+  public String RETRIEVAL_PRODUCT_ID() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer RETRIEVAL_PRODUCT_IDAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
+  public ByteBuffer RETRIEVAL_PRODUCT_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
 
   public static int createATM(FlatBufferBuilder builder,
       byte MODEL,
-      int YEAR) {
-    builder.startTable(2);
+      int YEAR,
+      int TRACE_GASESOffset,
+      int RETRIEVAL_PRODUCT_IDOffset) {
+    builder.startTable(4);
+    ATM.addRetrievalProductId(builder, RETRIEVAL_PRODUCT_IDOffset);
+    ATM.addTraceGases(builder, TRACE_GASESOffset);
     ATM.addYear(builder, YEAR);
     ATM.addModel(builder, MODEL);
     return ATM.endATM(builder);
   }
 
-  public static void startATM(FlatBufferBuilder builder) { builder.startTable(2); }
+  public static void startATM(FlatBufferBuilder builder) { builder.startTable(4); }
   public static void addModel(FlatBufferBuilder builder, byte MODEL) { builder.addByte(0, MODEL, 0); }
   public static void addYear(FlatBufferBuilder builder, int YEAR) { builder.addInt(1, YEAR, 0); }
+  public static void addTraceGases(FlatBufferBuilder builder, int TRACE_GASESOffset) { builder.addOffset(2, TRACE_GASESOffset, 0); }
+  public static int createTraceGasesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startTraceGasesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addRetrievalProductId(FlatBufferBuilder builder, int RETRIEVAL_PRODUCT_IDOffset) { builder.addOffset(3, RETRIEVAL_PRODUCT_IDOffset, 0); }
   public static int endATM(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

@@ -1,5 +1,5 @@
-// Hash: e8cc4552e6a106ac6f34eb6e0c1f1b9cc7c7574906cbde6c4cac8c6febd54ed0
-// Version: 1.2.3
+// Hash: 2b669e55b7f12438fd936af712e779452f52e71cae9870c2b2f907e3b026d2ee
+// Version: 1.2.4
 // -----------------------------------END_HEADER
 include "../IDM/main.fbs";
 include "../PVN/main.fbs";
@@ -255,6 +255,56 @@ table SITDryDockSpec {
   CRANE_CAPACITY_TONNES: double = nan;
 }
 
+/// An antenna that turns a microwave power beam into direct current. NaN, and 0 in
+/// the count, mean not stated.
+table RectennaReceiver {
+  /// Area that collects the beam, m^2
+  APERTURE_AREA_M2: double = nan;
+  /// Number of rectifying elements
+  ELEMENT_COUNT: uint32;
+  /// Direct-current power recovered, W
+  RECOVERED_DC_POWER_W: double = nan;
+  /// Share of the received power that becomes direct current, from 0 to 1
+  CONVERSION_EFFICIENCY: float = nan;
+  /// Frequency of the power beam, GHz
+  OPERATING_FREQ_GHZ: double = nan;
+  /// Frequency of the pilot beacon that steers the beam, GHz
+  PILOT_BEACON_FREQ_GHZ: double = nan;
+}
+
+/// Whether a site stays where it is. Ordinals are wire values: append only.
+enum SiteMobilityType : byte {
+  /// Fixed to the ground, or not stated
+  FIXED = 0,
+  /// Moves on land
+  MOBILE_LAND = 1,
+  /// A ship, barge or platform at sea
+  OFFSHORE_PLATFORM = 2,
+  /// An aircraft
+  AIR_LAUNCH = 3
+}
+
+/// The vessel under an offshore site and the weather it can launch in. NaN, and 0
+/// in MAX_SEA_STATE, mean not stated.
+table OffshoreConstraints {
+  /// Where the platform is based, WGS-84 degrees north and east. SIT.LATITUDE and
+  /// LONGITUDE stay the place it operates at
+  HOME_PORT_LAT_DEG: double = nan;
+  HOME_PORT_LON_DEG: double = nan;
+  /// Maritime Mobile Service Identity, nine digits; joins to $AIS
+  VESSEL_MMSI: string;
+  /// IMO ship number, seven digits
+  VESSEL_IMO: string;
+  /// Entity key of the vessel's $AIS track
+  AIS_ENTITY_ID: string;
+  /// Highest sea state for a launch, WMO code 1 to 9
+  MAX_SEA_STATE: uint8;
+  /// Highest significant wave height for a launch, m
+  MAX_SIG_WAVE_HEIGHT_M: float = nan;
+  /// Highest wind for a launch, m/s
+  MAX_WIND_SWELL_MS: float = nan;
+}
+
 /// Site Information Message
 table SIT {
   /// Unique identifier for the site, BE_NUMBER
@@ -357,6 +407,20 @@ table SIT {
   /// INTEGRATION_FACILITY. -1 means not stated. $LDM says which launch holds a
   /// bay and when.
   INTEGRATION_BAY_COUNT: int32 = -1;
+  /// The receiver of a microwave power beam at the site. Absent when it has none, or
+  /// not stated.
+  RECTENNA_RECEIVER: RectennaReceiver;
+  /// Whether the site stays where it is.
+  MOBILITY_TYPE: SiteMobilityType = FIXED;
+  /// Vessel and launch weather limits of an OFFSHORE_PLATFORM. $LDM says where it
+  /// stood for one launch.
+  OFFSHORE_CONSTRAINTS: OffshoreConstraints;
+  /// Number of antennas of an array at the site. 0 means none, or not stated. $SEN
+  /// describes each.
+  ARRAY_ELEMENT_COUNT: uint32;
+  /// Highest number of independent subarrays the antennas can be split into. 0 means
+  /// not stated.
+  MAX_SUBARRAY_COUNT: uint16;
 }
 
 root_type SIT;

@@ -57,6 +57,22 @@ export declare class THM implements flatbuffers.IUnpackableObject<THMT> {
     balanceResidualWArray(): Float64Array | null;
     NODE_SERIES(index: number, obj?: THMNodeSeries): THMNodeSeries | null;
     nodeSeriesLength(): number;
+    /**
+     * Area of the radiators once deployed, m^2.
+     */
+    DEPLOYABLE_RADIATOR_AREA_M2(): number;
+    /**
+     * Highest temperature at which the radiators reject heat, K.
+     */
+    PEAK_REJECTION_TEMP_K(): number;
+    /**
+     * How long the load runs in each duty cycle, s.
+     */
+    ACTIVE_DUTY_CYCLE_S(): number;
+    /**
+     * How long the network cools in each duty cycle, s.
+     */
+    COOLDOWN_CYCLE_S(): number;
     static startTHM(builder: flatbuffers.Builder): void;
     static addNetworkId(builder: flatbuffers.Builder, NETWORK_IDOffset: flatbuffers.Offset): void;
     static addObjectId(builder: flatbuffers.Builder, OBJECT_IDOffset: flatbuffers.Offset): void;
@@ -110,10 +126,14 @@ export declare class THM implements flatbuffers.IUnpackableObject<THMT> {
     static addNodeSeries(builder: flatbuffers.Builder, NODE_SERIESOffset: flatbuffers.Offset): void;
     static createNodeSeriesVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startNodeSeriesVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addDeployableRadiatorAreaM2(builder: flatbuffers.Builder, DEPLOYABLE_RADIATOR_AREA_M2: number): void;
+    static addPeakRejectionTempK(builder: flatbuffers.Builder, PEAK_REJECTION_TEMP_K: number): void;
+    static addActiveDutyCycleS(builder: flatbuffers.Builder, ACTIVE_DUTY_CYCLE_S: number): void;
+    static addCooldownCycleS(builder: flatbuffers.Builder, COOLDOWN_CYCLE_S: number): void;
     static endTHM(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishTHMBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedTHMBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createTHM(builder: flatbuffers.Builder, NETWORK_IDOffset: flatbuffers.Offset, OBJECT_IDOffset: flatbuffers.Offset, ENVELOPE_KIND: thmEnvelopeKind, RESULT_STATE: thmResultState, CENTRAL_BODY_NAIF_ID: number, LOAD_NODE_IDOffset: flatbuffers.Offset, LOSS_NODE_IDOffset: flatbuffers.Offset, SOLAR_IRRADIANCE_W_M2: number, PLANET_ALBEDO: number, PLANET_IR_W_M2: number, EARTH_QUADRATURE_ORDER: number, MAX_STEP_S: number, NODE_COUNT: number, SAMPLE_COUNT: number, AGGREGATE_MIN_TEMP_K: number, AGGREGATE_MAX_TEMP_K: number, MAX_ENERGY_RESIDUAL_W: number, ERROR_CODEOffset: flatbuffers.Offset, ERROR_MESSAGEOffset: flatbuffers.Offset, NODESOffset: flatbuffers.Offset, LINKSOffset: flatbuffers.Offset, SURFACESOffset: flatbuffers.Offset, ELAPSED_SOffset: flatbuffers.Offset, AGGREGATE_TEMPERATURE_KOffset: flatbuffers.Offset, BALANCE_RESIDUAL_WOffset: flatbuffers.Offset, NODE_SERIESOffset: flatbuffers.Offset): flatbuffers.Offset;
+    static createTHM(builder: flatbuffers.Builder, NETWORK_IDOffset: flatbuffers.Offset, OBJECT_IDOffset: flatbuffers.Offset, ENVELOPE_KIND: thmEnvelopeKind, RESULT_STATE: thmResultState, CENTRAL_BODY_NAIF_ID: number, LOAD_NODE_IDOffset: flatbuffers.Offset, LOSS_NODE_IDOffset: flatbuffers.Offset, SOLAR_IRRADIANCE_W_M2: number, PLANET_ALBEDO: number, PLANET_IR_W_M2: number, EARTH_QUADRATURE_ORDER: number, MAX_STEP_S: number, NODE_COUNT: number, SAMPLE_COUNT: number, AGGREGATE_MIN_TEMP_K: number, AGGREGATE_MAX_TEMP_K: number, MAX_ENERGY_RESIDUAL_W: number, ERROR_CODEOffset: flatbuffers.Offset, ERROR_MESSAGEOffset: flatbuffers.Offset, NODESOffset: flatbuffers.Offset, LINKSOffset: flatbuffers.Offset, SURFACESOffset: flatbuffers.Offset, ELAPSED_SOffset: flatbuffers.Offset, AGGREGATE_TEMPERATURE_KOffset: flatbuffers.Offset, BALANCE_RESIDUAL_WOffset: flatbuffers.Offset, NODE_SERIESOffset: flatbuffers.Offset, DEPLOYABLE_RADIATOR_AREA_M2: number, PEAK_REJECTION_TEMP_K: number, ACTIVE_DUTY_CYCLE_S: number, COOLDOWN_CYCLE_S: number): flatbuffers.Offset;
     unpack(): THMT;
     unpackTo(_o: THMT): void;
 }
@@ -144,7 +164,11 @@ export declare class THMT implements flatbuffers.IGeneratedObject {
     AGGREGATE_TEMPERATURE_K: (number)[];
     BALANCE_RESIDUAL_W: (number)[];
     NODE_SERIES: (THMNodeSeriesT)[];
-    constructor(NETWORK_ID?: string | Uint8Array | null, OBJECT_ID?: string | Uint8Array | null, ENVELOPE_KIND?: thmEnvelopeKind, RESULT_STATE?: thmResultState, CENTRAL_BODY_NAIF_ID?: number, LOAD_NODE_ID?: string | Uint8Array | null, LOSS_NODE_ID?: string | Uint8Array | null, SOLAR_IRRADIANCE_W_M2?: number, PLANET_ALBEDO?: number, PLANET_IR_W_M2?: number, EARTH_QUADRATURE_ORDER?: number, MAX_STEP_S?: number, NODE_COUNT?: number, SAMPLE_COUNT?: number, AGGREGATE_MIN_TEMP_K?: number, AGGREGATE_MAX_TEMP_K?: number, MAX_ENERGY_RESIDUAL_W?: number, ERROR_CODE?: string | Uint8Array | null, ERROR_MESSAGE?: string | Uint8Array | null, NODES?: (THMNodeSpecT)[], LINKS?: (THMConductiveLinkT)[], SURFACES?: (THMSurfaceFaceT)[], ELAPSED_S?: (number)[], AGGREGATE_TEMPERATURE_K?: (number)[], BALANCE_RESIDUAL_W?: (number)[], NODE_SERIES?: (THMNodeSeriesT)[]);
+    DEPLOYABLE_RADIATOR_AREA_M2: number;
+    PEAK_REJECTION_TEMP_K: number;
+    ACTIVE_DUTY_CYCLE_S: number;
+    COOLDOWN_CYCLE_S: number;
+    constructor(NETWORK_ID?: string | Uint8Array | null, OBJECT_ID?: string | Uint8Array | null, ENVELOPE_KIND?: thmEnvelopeKind, RESULT_STATE?: thmResultState, CENTRAL_BODY_NAIF_ID?: number, LOAD_NODE_ID?: string | Uint8Array | null, LOSS_NODE_ID?: string | Uint8Array | null, SOLAR_IRRADIANCE_W_M2?: number, PLANET_ALBEDO?: number, PLANET_IR_W_M2?: number, EARTH_QUADRATURE_ORDER?: number, MAX_STEP_S?: number, NODE_COUNT?: number, SAMPLE_COUNT?: number, AGGREGATE_MIN_TEMP_K?: number, AGGREGATE_MAX_TEMP_K?: number, MAX_ENERGY_RESIDUAL_W?: number, ERROR_CODE?: string | Uint8Array | null, ERROR_MESSAGE?: string | Uint8Array | null, NODES?: (THMNodeSpecT)[], LINKS?: (THMConductiveLinkT)[], SURFACES?: (THMSurfaceFaceT)[], ELAPSED_S?: (number)[], AGGREGATE_TEMPERATURE_K?: (number)[], BALANCE_RESIDUAL_W?: (number)[], NODE_SERIES?: (THMNodeSeriesT)[], DEPLOYABLE_RADIATOR_AREA_M2?: number, PEAK_REJECTION_TEMP_K?: number, ACTIVE_DUTY_CYCLE_S?: number, COOLDOWN_CYCLE_S?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=THM.d.ts.map

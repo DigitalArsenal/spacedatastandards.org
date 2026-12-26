@@ -16,8 +16,10 @@ public final class BandType {
   public static final byte V_BAND = 10;
   public static final byte W_BAND = 11;
   public static final byte MM_WAVE = 12;
+  public static final byte OPTICAL_FSO = 13;
+  public static final byte OPTICAL_QUANTUM = 14;
 
-  public static final String[] names = { "HF", "VHF", "UHF", "L_BAND", "S_BAND", "C_BAND", "X_BAND", "KU_BAND", "K_BAND", "KA_BAND", "V_BAND", "W_BAND", "MM_WAVE", };
+  public static final String[] names = { "HF", "VHF", "UHF", "L_BAND", "S_BAND", "C_BAND", "X_BAND", "KU_BAND", "K_BAND", "KA_BAND", "V_BAND", "W_BAND", "MM_WAVE", "OPTICAL_FSO", "OPTICAL_QUANTUM", };
 
   public static String name(int e) { return names[e]; }
 }

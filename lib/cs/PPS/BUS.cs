@@ -104,6 +104,22 @@ public struct BUS : IFlatbufferObject
   public byte[] GetMANUFACTURER_ORGANIZATION_IDArray() { return __p.__vector_as_array<byte>(54); }
   /// How the spacecraft comes down and is recovered. Absent when it does not return, or not stated
   public BUSRecoverySystem? RECOVERY_SYSTEM { get { int o = __p.__offset(56); return o != 0 ? (BUSRecoverySystem?)(new BUSRecoverySystem()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Area of the radiators once deployed, m^2. NaN means not stated
+  public double DEPLOYABLE_RADIATOR_AREA_M2 { get { int o = __p.__offset(58); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Cross-section the deployed radiators add for collisions with debris, m^2. NaN means not stated
+  public double RADIATOR_DEBRIS_CROSS_SECTION_M2 { get { int o = __p.__offset(60); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Drag coefficient, referred to FRONTAL_AREA_M2. NaN means not stated
+  public double DRAG_COEFFICIENT { get { int o = __p.__offset(62); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Area facing the direction of flight, m^2. NaN means not stated
+  public double FRONTAL_AREA_M2 { get { int o = __p.__offset(64); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Coating that resists atomic oxygen, as the source names it
+  public string AO_RESISTANT_COATING { get { int o = __p.__offset(66); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetAO_RESISTANT_COATINGBytes() { return __p.__vector_as_span<byte>(66, 1); }
+#else
+  public ArraySegment<byte>? GetAO_RESISTANT_COATINGBytes() { return __p.__vector_as_arraysegment(66); }
+#endif
+  public byte[] GetAO_RESISTANT_COATINGArray() { return __p.__vector_as_array<byte>(66); }
 
   public static Offset<BUS> CreateBUS(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -132,8 +148,17 @@ public struct BUS : IFlatbufferObject
       uint HERITAGE_COUNT = 0,
       StringOffset NOTESOffset = default(StringOffset),
       StringOffset MANUFACTURER_ORGANIZATION_IDOffset = default(StringOffset),
-      Offset<BUSRecoverySystem> RECOVERY_SYSTEMOffset = default(Offset<BUSRecoverySystem>)) {
-    builder.StartTable(27);
+      Offset<BUSRecoverySystem> RECOVERY_SYSTEMOffset = default(Offset<BUSRecoverySystem>),
+      double DEPLOYABLE_RADIATOR_AREA_M2 = Double.NaN,
+      double RADIATOR_DEBRIS_CROSS_SECTION_M2 = Double.NaN,
+      double DRAG_COEFFICIENT = Double.NaN,
+      double FRONTAL_AREA_M2 = Double.NaN,
+      StringOffset AO_RESISTANT_COATINGOffset = default(StringOffset)) {
+    builder.StartTable(32);
+    BUS.AddFRONTAL_AREA_M2(builder, FRONTAL_AREA_M2);
+    BUS.AddDRAG_COEFFICIENT(builder, DRAG_COEFFICIENT);
+    BUS.AddRADIATOR_DEBRIS_CROSS_SECTION_M2(builder, RADIATOR_DEBRIS_CROSS_SECTION_M2);
+    BUS.AddDEPLOYABLE_RADIATOR_AREA_M2(builder, DEPLOYABLE_RADIATOR_AREA_M2);
     BUS.AddDOWNLINK_RATE(builder, DOWNLINK_RATE);
     BUS.AddDATA_STORAGE(builder, DATA_STORAGE);
     BUS.AddDESIGN_LIFE(builder, DESIGN_LIFE);
@@ -151,6 +176,7 @@ public struct BUS : IFlatbufferObject
     BUS.AddPAYLOAD_MASS(builder, PAYLOAD_MASS);
     BUS.AddWET_MASS(builder, WET_MASS);
     BUS.AddDRY_MASS(builder, DRY_MASS);
+    BUS.AddAO_RESISTANT_COATING(builder, AO_RESISTANT_COATINGOffset);
     BUS.AddRECOVERY_SYSTEM(builder, RECOVERY_SYSTEMOffset);
     BUS.AddMANUFACTURER_ORGANIZATION_ID(builder, MANUFACTURER_ORGANIZATION_IDOffset);
     BUS.AddNOTES(builder, NOTESOffset);
@@ -164,7 +190,7 @@ public struct BUS : IFlatbufferObject
     return BUS.EndBUS(builder);
   }
 
-  public static void StartBUS(FlatBufferBuilder builder) { builder.StartTable(27); }
+  public static void StartBUS(FlatBufferBuilder builder) { builder.StartTable(32); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(1, NAMEOffset.Value, 0); }
   public static void AddMANUFACTURER(FlatBufferBuilder builder, StringOffset MANUFACTUREROffset) { builder.AddOffset(2, MANUFACTUREROffset.Value, 0); }
@@ -192,6 +218,11 @@ public struct BUS : IFlatbufferObject
   public static void AddNOTES(FlatBufferBuilder builder, StringOffset NOTESOffset) { builder.AddOffset(24, NOTESOffset.Value, 0); }
   public static void AddMANUFACTURER_ORGANIZATION_ID(FlatBufferBuilder builder, StringOffset MANUFACTURER_ORGANIZATION_IDOffset) { builder.AddOffset(25, MANUFACTURER_ORGANIZATION_IDOffset.Value, 0); }
   public static void AddRECOVERY_SYSTEM(FlatBufferBuilder builder, Offset<BUSRecoverySystem> RECOVERY_SYSTEMOffset) { builder.AddOffset(26, RECOVERY_SYSTEMOffset.Value, 0); }
+  public static void AddDEPLOYABLE_RADIATOR_AREA_M2(FlatBufferBuilder builder, double DEPLOYABLE_RADIATOR_AREA_M2) { builder.AddDouble(27, DEPLOYABLE_RADIATOR_AREA_M2, Double.NaN); }
+  public static void AddRADIATOR_DEBRIS_CROSS_SECTION_M2(FlatBufferBuilder builder, double RADIATOR_DEBRIS_CROSS_SECTION_M2) { builder.AddDouble(28, RADIATOR_DEBRIS_CROSS_SECTION_M2, Double.NaN); }
+  public static void AddDRAG_COEFFICIENT(FlatBufferBuilder builder, double DRAG_COEFFICIENT) { builder.AddDouble(29, DRAG_COEFFICIENT, Double.NaN); }
+  public static void AddFRONTAL_AREA_M2(FlatBufferBuilder builder, double FRONTAL_AREA_M2) { builder.AddDouble(30, FRONTAL_AREA_M2, Double.NaN); }
+  public static void AddAO_RESISTANT_COATING(FlatBufferBuilder builder, StringOffset AO_RESISTANT_COATINGOffset) { builder.AddOffset(31, AO_RESISTANT_COATINGOffset.Value, 0); }
   public static Offset<BUS> EndBUS(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<BUS>(o);
@@ -231,6 +262,11 @@ public struct BUS : IFlatbufferObject
     _o.NOTES = this.NOTES;
     _o.MANUFACTURER_ORGANIZATION_ID = this.MANUFACTURER_ORGANIZATION_ID;
     _o.RECOVERY_SYSTEM = this.RECOVERY_SYSTEM.HasValue ? this.RECOVERY_SYSTEM.Value.UnPack() : null;
+    _o.DEPLOYABLE_RADIATOR_AREA_M2 = this.DEPLOYABLE_RADIATOR_AREA_M2;
+    _o.RADIATOR_DEBRIS_CROSS_SECTION_M2 = this.RADIATOR_DEBRIS_CROSS_SECTION_M2;
+    _o.DRAG_COEFFICIENT = this.DRAG_COEFFICIENT;
+    _o.FRONTAL_AREA_M2 = this.FRONTAL_AREA_M2;
+    _o.AO_RESISTANT_COATING = this.AO_RESISTANT_COATING;
   }
   public static Offset<BUS> Pack(FlatBufferBuilder builder, BUST _o) {
     if (_o == null) return default(Offset<BUS>);
@@ -240,6 +276,7 @@ public struct BUS : IFlatbufferObject
     var _NOTES = _o.NOTES == null ? default(StringOffset) : builder.CreateString(_o.NOTES);
     var _MANUFACTURER_ORGANIZATION_ID = _o.MANUFACTURER_ORGANIZATION_ID == null ? default(StringOffset) : builder.CreateString(_o.MANUFACTURER_ORGANIZATION_ID);
     var _RECOVERY_SYSTEM = _o.RECOVERY_SYSTEM == null ? default(Offset<BUSRecoverySystem>) : BUSRecoverySystem.Pack(builder, _o.RECOVERY_SYSTEM);
+    var _AO_RESISTANT_COATING = _o.AO_RESISTANT_COATING == null ? default(StringOffset) : builder.CreateString(_o.AO_RESISTANT_COATING);
     return CreateBUS(
       builder,
       _ID,
@@ -268,7 +305,12 @@ public struct BUS : IFlatbufferObject
       _o.HERITAGE_COUNT,
       _NOTES,
       _MANUFACTURER_ORGANIZATION_ID,
-      _RECOVERY_SYSTEM);
+      _RECOVERY_SYSTEM,
+      _o.DEPLOYABLE_RADIATOR_AREA_M2,
+      _o.RADIATOR_DEBRIS_CROSS_SECTION_M2,
+      _o.DRAG_COEFFICIENT,
+      _o.FRONTAL_AREA_M2,
+      _AO_RESISTANT_COATING);
   }
 }
 
@@ -301,6 +343,11 @@ public class BUST
   public string NOTES { get; set; }
   public string MANUFACTURER_ORGANIZATION_ID { get; set; }
   public BUSRecoverySystemT RECOVERY_SYSTEM { get; set; }
+  public double DEPLOYABLE_RADIATOR_AREA_M2 { get; set; }
+  public double RADIATOR_DEBRIS_CROSS_SECTION_M2 { get; set; }
+  public double DRAG_COEFFICIENT { get; set; }
+  public double FRONTAL_AREA_M2 { get; set; }
+  public string AO_RESISTANT_COATING { get; set; }
 
   public BUST() {
     this.ID = null;
@@ -330,6 +377,11 @@ public class BUST
     this.NOTES = null;
     this.MANUFACTURER_ORGANIZATION_ID = null;
     this.RECOVERY_SYSTEM = null;
+    this.DEPLOYABLE_RADIATOR_AREA_M2 = Double.NaN;
+    this.RADIATOR_DEBRIS_CROSS_SECTION_M2 = Double.NaN;
+    this.DRAG_COEFFICIENT = Double.NaN;
+    this.FRONTAL_AREA_M2 = Double.NaN;
+    this.AO_RESISTANT_COATING = null;
   }
   public static BUST DeserializeFromBinary(byte[] fbBuffer) {
     return BUS.GetRootAsBUS(new ByteBuffer(fbBuffer)).UnPack();
@@ -374,6 +426,11 @@ static public class BUSVerify
       && verifier.VerifyString(tablePos, 52 /*NOTES*/, false)
       && verifier.VerifyString(tablePos, 54 /*MANUFACTURER_ORGANIZATION_ID*/, false)
       && verifier.VerifyTable(tablePos, 56 /*RECOVERY_SYSTEM*/, BUSRecoverySystemVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 58 /*DEPLOYABLE_RADIATOR_AREA_M2*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 60 /*RADIATOR_DEBRIS_CROSS_SECTION_M2*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 62 /*DRAG_COEFFICIENT*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 64 /*FRONTAL_AREA_M2*/, 8 /*double*/, 8, false)
+      && verifier.VerifyString(tablePos, 66 /*AO_RESISTANT_COATING*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

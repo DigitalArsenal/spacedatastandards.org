@@ -4,6 +4,7 @@ package OOT
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// On-Orbit Thruster
@@ -372,8 +373,130 @@ func (rcv *OOT) Notes() []byte {
 }
 
 /// Additional notes
+/// Area of the inlet that collects air, m^2. NaN means not stated
+func (rcv *OOT) INLET_AREA_M2() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(38))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *OOT) InletAreaM2() float64 {
+	return rcv.INLET_AREA_M2()
+}
+
+/// Area of the inlet that collects air, m^2. NaN means not stated
+func (rcv *OOT) MutateINLET_AREA_M2(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(38, n)
+}
+
+func (rcv *OOT) MutateInletAreaM2(n float64) bool {
+	return rcv.MutateINLET_AREA_M2(n)
+}
+
+/// Share of the air entering the inlet that reaches the thruster, from 0 to 1. NaN means not stated
+func (rcv *OOT) COLLECTION_EFFICIENCY() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(40))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *OOT) CollectionEfficiency() float64 {
+	return rcv.COLLECTION_EFFICIENCY()
+}
+
+/// Share of the air entering the inlet that reaches the thruster, from 0 to 1. NaN means not stated
+func (rcv *OOT) MutateCOLLECTION_EFFICIENCY(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(40, n)
+}
+
+func (rcv *OOT) MutateCollectionEfficiency(n float64) bool {
+	return rcv.MutateCOLLECTION_EFFICIENCY(n)
+}
+
+/// Lowest and highest altitude it can run at, km. NaN means not stated
+func (rcv *OOT) OPERATING_ALTITUDE_MIN_KM() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(42))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *OOT) OperatingAltitudeMinKm() float64 {
+	return rcv.OPERATING_ALTITUDE_MIN_KM()
+}
+
+/// Lowest and highest altitude it can run at, km. NaN means not stated
+func (rcv *OOT) MutateOPERATING_ALTITUDE_MIN_KM(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(42, n)
+}
+
+func (rcv *OOT) MutateOperatingAltitudeMinKm(n float64) bool {
+	return rcv.MutateOPERATING_ALTITUDE_MIN_KM(n)
+}
+
+func (rcv *OOT) OPERATING_ALTITUDE_MAX_KM() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(44))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *OOT) OperatingAltitudeMaxKm() float64 {
+	return rcv.OPERATING_ALTITUDE_MAX_KM()
+}
+
+func (rcv *OOT) MutateOPERATING_ALTITUDE_MAX_KM(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(44, n)
+}
+
+func (rcv *OOT) MutateOperatingAltitudeMaxKm(n float64) bool {
+	return rcv.MutateOPERATING_ALTITUDE_MAX_KM(n)
+}
+
+/// Gases it collects, e.g. "N2,O". PROPELLANT stays what it carries on board
+func (rcv *OOT) AMBIENT_PROPELLANT_SPECIES() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(46))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *OOT) AmbientPropellantSpecies() []byte {
+	return rcv.AMBIENT_PROPELLANT_SPECIES()
+}
+
+/// Gases it collects, e.g. "N2,O". PROPELLANT stays what it carries on board
+/// True when the propellant is collected in flight, so that PROPELLANT_MASS does not limit it
+func (rcv *OOT) PROPELLANT_HARVESTED() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(48))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *OOT) PropellantHarvested() bool {
+	return rcv.PROPELLANT_HARVESTED()
+}
+
+/// True when the propellant is collected in flight, so that PROPELLANT_MASS does not limit it
+func (rcv *OOT) MutatePROPELLANT_HARVESTED(n bool) bool {
+	return rcv._tab.MutateBoolSlot(48, n)
+}
+
+func (rcv *OOT) MutatePropellantHarvested(n bool) bool {
+	return rcv.MutatePROPELLANT_HARVESTED(n)
+}
+
 func OOTStart(builder *flatbuffers.Builder) {
-	builder.StartObject(17)
+	builder.StartObject(23)
 }
 func OOTAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -476,6 +599,42 @@ func OOTAddNOTES(builder *flatbuffers.Builder, NOTES flatbuffers.UOffsetT) {
 }
 func OOTAddNotes(builder *flatbuffers.Builder, NOTES flatbuffers.UOffsetT) {
 	OOTAddNOTES(builder, NOTES)
+}
+func OOTAddINLET_AREA_M2(builder *flatbuffers.Builder, INLET_AREA_M2 float64) {
+	builder.PrependFloat64Slot(17, INLET_AREA_M2, float64(math.NaN()))
+}
+func OOTAddInletAreaM2(builder *flatbuffers.Builder, INLET_AREA_M2 float64) {
+	OOTAddINLET_AREA_M2(builder, INLET_AREA_M2)
+}
+func OOTAddCOLLECTION_EFFICIENCY(builder *flatbuffers.Builder, COLLECTION_EFFICIENCY float64) {
+	builder.PrependFloat64Slot(18, COLLECTION_EFFICIENCY, float64(math.NaN()))
+}
+func OOTAddCollectionEfficiency(builder *flatbuffers.Builder, COLLECTION_EFFICIENCY float64) {
+	OOTAddCOLLECTION_EFFICIENCY(builder, COLLECTION_EFFICIENCY)
+}
+func OOTAddOPERATING_ALTITUDE_MIN_KM(builder *flatbuffers.Builder, OPERATING_ALTITUDE_MIN_KM float64) {
+	builder.PrependFloat64Slot(19, OPERATING_ALTITUDE_MIN_KM, float64(math.NaN()))
+}
+func OOTAddOperatingAltitudeMinKm(builder *flatbuffers.Builder, OPERATING_ALTITUDE_MIN_KM float64) {
+	OOTAddOPERATING_ALTITUDE_MIN_KM(builder, OPERATING_ALTITUDE_MIN_KM)
+}
+func OOTAddOPERATING_ALTITUDE_MAX_KM(builder *flatbuffers.Builder, OPERATING_ALTITUDE_MAX_KM float64) {
+	builder.PrependFloat64Slot(20, OPERATING_ALTITUDE_MAX_KM, float64(math.NaN()))
+}
+func OOTAddOperatingAltitudeMaxKm(builder *flatbuffers.Builder, OPERATING_ALTITUDE_MAX_KM float64) {
+	OOTAddOPERATING_ALTITUDE_MAX_KM(builder, OPERATING_ALTITUDE_MAX_KM)
+}
+func OOTAddAMBIENT_PROPELLANT_SPECIES(builder *flatbuffers.Builder, AMBIENT_PROPELLANT_SPECIES flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(21, flatbuffers.UOffsetT(AMBIENT_PROPELLANT_SPECIES), 0)
+}
+func OOTAddAmbientPropellantSpecies(builder *flatbuffers.Builder, AMBIENT_PROPELLANT_SPECIES flatbuffers.UOffsetT) {
+	OOTAddAMBIENT_PROPELLANT_SPECIES(builder, AMBIENT_PROPELLANT_SPECIES)
+}
+func OOTAddPROPELLANT_HARVESTED(builder *flatbuffers.Builder, PROPELLANT_HARVESTED bool) {
+	builder.PrependBoolSlot(22, PROPELLANT_HARVESTED, false)
+}
+func OOTAddPropellantHarvested(builder *flatbuffers.Builder, PROPELLANT_HARVESTED bool) {
+	OOTAddPROPELLANT_HARVESTED(builder, PROPELLANT_HARVESTED)
 }
 func OOTEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -269,8 +269,115 @@ SOURCE_QUERY(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Share of the starlight blocked at mid-transit, parts per million.
+ */
+TRANSIT_DEPTH_PPM():number {
+  const offset = this.bb!.__offset(this.bb_pos, 68);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * First to fourth contact, hours.
+ */
+TRANSIT_DURATION_HR():number {
+  const offset = this.bb!.__offset(this.bb_pos, 70);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * First to second contact, hours.
+ */
+INGRESS_DURATION_HR():number {
+  const offset = this.bb!.__offset(this.bb_pos, 72);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Distance of the planet from the star's center at mid-transit, seen on the sky,
+ * stellar radii.
+ */
+IMPACT_PARAMETER():number {
+  const offset = this.bb!.__offset(this.bb_pos, 74);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Signal-to-noise ratio of all transits together.
+ */
+TRANSIT_SNR():number {
+  const offset = this.bb!.__offset(this.bb_pos, 76);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Middle of one transit, full Barycentric Julian Date in TDB (days), no offset removed.
+ */
+EPOCH_BJD_TDB():number {
+  const offset = this.bb!.__offset(this.bb_pos, 78);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * The host star as the fit took it: radius and mass in solar units, effective
+ * temperature in kelvin, mean density in kg/m^3.
+ */
+STELLAR_RADIUS_RSUN():number {
+  const offset = this.bb!.__offset(this.bb_pos, 80);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+STELLAR_MASS_MSUN():number {
+  const offset = this.bb!.__offset(this.bb_pos, 82);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+STELLAR_TEFF_K():number {
+  const offset = this.bb!.__offset(this.bb_pos, 84);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+STELLAR_DENSITY_KG_M3():number {
+  const offset = this.bb!.__offset(this.bb_pos, 86);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Flux of neighboring stars in the aperture divided by the host's, as $STR.CONTAMINATION_RATIO.
+ */
+CONTAMINATION_RATIO():number {
+  const offset = this.bb!.__offset(this.bb_pos, 88);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Score of the publisher's vetting, from 0 (planet-like) to 1 (false positive).
+ */
+FALSE_POSITIVE_SCORE():number {
+  const offset = this.bb!.__offset(this.bb_pos, 90);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Difference of the depths of odd and even transits, in standard deviations. A large
+ * one points to an eclipsing binary of twice the period.
+ */
+ODD_EVEN_SIGMA():number {
+  const offset = this.bb!.__offset(this.bb_pos, 92);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Signal-to-noise ratio of an eclipse half an orbit from the transit, or wherever the
+ * fit found the strongest one.
+ */
+SECONDARY_ECLIPSE_SNR():number {
+  const offset = this.bb!.__offset(this.bb_pos, 94);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
 static startEXO(builder:flatbuffers.Builder) {
-  builder.startObject(32);
+  builder.startObject(46);
 }
 
 static addPlName(builder:flatbuffers.Builder, PL_NAMEOffset:flatbuffers.Offset) {
@@ -401,6 +508,62 @@ static addSourceQuery(builder:flatbuffers.Builder, SOURCE_QUERYOffset:flatbuffer
   builder.addFieldOffset(31, SOURCE_QUERYOffset, 0);
 }
 
+static addTransitDepthPpm(builder:flatbuffers.Builder, TRANSIT_DEPTH_PPM:number) {
+  builder.addFieldFloat64(32, TRANSIT_DEPTH_PPM, NaN);
+}
+
+static addTransitDurationHr(builder:flatbuffers.Builder, TRANSIT_DURATION_HR:number) {
+  builder.addFieldFloat64(33, TRANSIT_DURATION_HR, NaN);
+}
+
+static addIngressDurationHr(builder:flatbuffers.Builder, INGRESS_DURATION_HR:number) {
+  builder.addFieldFloat64(34, INGRESS_DURATION_HR, NaN);
+}
+
+static addImpactParameter(builder:flatbuffers.Builder, IMPACT_PARAMETER:number) {
+  builder.addFieldFloat64(35, IMPACT_PARAMETER, NaN);
+}
+
+static addTransitSnr(builder:flatbuffers.Builder, TRANSIT_SNR:number) {
+  builder.addFieldFloat64(36, TRANSIT_SNR, NaN);
+}
+
+static addEpochBjdTdb(builder:flatbuffers.Builder, EPOCH_BJD_TDB:number) {
+  builder.addFieldFloat64(37, EPOCH_BJD_TDB, NaN);
+}
+
+static addStellarRadiusRsun(builder:flatbuffers.Builder, STELLAR_RADIUS_RSUN:number) {
+  builder.addFieldFloat64(38, STELLAR_RADIUS_RSUN, NaN);
+}
+
+static addStellarMassMsun(builder:flatbuffers.Builder, STELLAR_MASS_MSUN:number) {
+  builder.addFieldFloat64(39, STELLAR_MASS_MSUN, NaN);
+}
+
+static addStellarTeffK(builder:flatbuffers.Builder, STELLAR_TEFF_K:number) {
+  builder.addFieldFloat64(40, STELLAR_TEFF_K, NaN);
+}
+
+static addStellarDensityKgM3(builder:flatbuffers.Builder, STELLAR_DENSITY_KG_M3:number) {
+  builder.addFieldFloat64(41, STELLAR_DENSITY_KG_M3, NaN);
+}
+
+static addContaminationRatio(builder:flatbuffers.Builder, CONTAMINATION_RATIO:number) {
+  builder.addFieldFloat64(42, CONTAMINATION_RATIO, NaN);
+}
+
+static addFalsePositiveScore(builder:flatbuffers.Builder, FALSE_POSITIVE_SCORE:number) {
+  builder.addFieldFloat64(43, FALSE_POSITIVE_SCORE, NaN);
+}
+
+static addOddEvenSigma(builder:flatbuffers.Builder, ODD_EVEN_SIGMA:number) {
+  builder.addFieldFloat64(44, ODD_EVEN_SIGMA, NaN);
+}
+
+static addSecondaryEclipseSnr(builder:flatbuffers.Builder, SECONDARY_ECLIPSE_SNR:number) {
+  builder.addFieldFloat64(45, SECONDARY_ECLIPSE_SNR, NaN);
+}
+
 static endEXO(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // PL_NAME
@@ -450,7 +613,21 @@ unpack(): EXOT {
     this.STATUS_REFERENCE(),
     this.RETRIEVED_AT(),
     this.SOURCE_CATALOG(),
-    this.SOURCE_QUERY()
+    this.SOURCE_QUERY(),
+    this.TRANSIT_DEPTH_PPM(),
+    this.TRANSIT_DURATION_HR(),
+    this.INGRESS_DURATION_HR(),
+    this.IMPACT_PARAMETER(),
+    this.TRANSIT_SNR(),
+    this.EPOCH_BJD_TDB(),
+    this.STELLAR_RADIUS_RSUN(),
+    this.STELLAR_MASS_MSUN(),
+    this.STELLAR_TEFF_K(),
+    this.STELLAR_DENSITY_KG_M3(),
+    this.CONTAMINATION_RATIO(),
+    this.FALSE_POSITIVE_SCORE(),
+    this.ODD_EVEN_SIGMA(),
+    this.SECONDARY_ECLIPSE_SNR()
   );
 }
 
@@ -488,6 +665,20 @@ unpackTo(_o: EXOT): void {
   _o.RETRIEVED_AT = this.RETRIEVED_AT();
   _o.SOURCE_CATALOG = this.SOURCE_CATALOG();
   _o.SOURCE_QUERY = this.SOURCE_QUERY();
+  _o.TRANSIT_DEPTH_PPM = this.TRANSIT_DEPTH_PPM();
+  _o.TRANSIT_DURATION_HR = this.TRANSIT_DURATION_HR();
+  _o.INGRESS_DURATION_HR = this.INGRESS_DURATION_HR();
+  _o.IMPACT_PARAMETER = this.IMPACT_PARAMETER();
+  _o.TRANSIT_SNR = this.TRANSIT_SNR();
+  _o.EPOCH_BJD_TDB = this.EPOCH_BJD_TDB();
+  _o.STELLAR_RADIUS_RSUN = this.STELLAR_RADIUS_RSUN();
+  _o.STELLAR_MASS_MSUN = this.STELLAR_MASS_MSUN();
+  _o.STELLAR_TEFF_K = this.STELLAR_TEFF_K();
+  _o.STELLAR_DENSITY_KG_M3 = this.STELLAR_DENSITY_KG_M3();
+  _o.CONTAMINATION_RATIO = this.CONTAMINATION_RATIO();
+  _o.FALSE_POSITIVE_SCORE = this.FALSE_POSITIVE_SCORE();
+  _o.ODD_EVEN_SIGMA = this.ODD_EVEN_SIGMA();
+  _o.SECONDARY_ECLIPSE_SNR = this.SECONDARY_ECLIPSE_SNR();
 }
 }
 
@@ -524,7 +715,21 @@ constructor(
   public STATUS_REFERENCE: string|Uint8Array|null = null,
   public RETRIEVED_AT: string|Uint8Array|null = null,
   public SOURCE_CATALOG: string|Uint8Array|null = null,
-  public SOURCE_QUERY: string|Uint8Array|null = null
+  public SOURCE_QUERY: string|Uint8Array|null = null,
+  public TRANSIT_DEPTH_PPM: number = NaN,
+  public TRANSIT_DURATION_HR: number = NaN,
+  public INGRESS_DURATION_HR: number = NaN,
+  public IMPACT_PARAMETER: number = NaN,
+  public TRANSIT_SNR: number = NaN,
+  public EPOCH_BJD_TDB: number = NaN,
+  public STELLAR_RADIUS_RSUN: number = NaN,
+  public STELLAR_MASS_MSUN: number = NaN,
+  public STELLAR_TEFF_K: number = NaN,
+  public STELLAR_DENSITY_KG_M3: number = NaN,
+  public CONTAMINATION_RATIO: number = NaN,
+  public FALSE_POSITIVE_SCORE: number = NaN,
+  public ODD_EVEN_SIGMA: number = NaN,
+  public SECONDARY_ECLIPSE_SNR: number = NaN
 ){}
 
 
@@ -591,6 +796,20 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   EXO.addRetrievedAt(builder, RETRIEVED_AT);
   EXO.addSourceCatalog(builder, SOURCE_CATALOG);
   EXO.addSourceQuery(builder, SOURCE_QUERY);
+  EXO.addTransitDepthPpm(builder, this.TRANSIT_DEPTH_PPM);
+  EXO.addTransitDurationHr(builder, this.TRANSIT_DURATION_HR);
+  EXO.addIngressDurationHr(builder, this.INGRESS_DURATION_HR);
+  EXO.addImpactParameter(builder, this.IMPACT_PARAMETER);
+  EXO.addTransitSnr(builder, this.TRANSIT_SNR);
+  EXO.addEpochBjdTdb(builder, this.EPOCH_BJD_TDB);
+  EXO.addStellarRadiusRsun(builder, this.STELLAR_RADIUS_RSUN);
+  EXO.addStellarMassMsun(builder, this.STELLAR_MASS_MSUN);
+  EXO.addStellarTeffK(builder, this.STELLAR_TEFF_K);
+  EXO.addStellarDensityKgM3(builder, this.STELLAR_DENSITY_KG_M3);
+  EXO.addContaminationRatio(builder, this.CONTAMINATION_RATIO);
+  EXO.addFalsePositiveScore(builder, this.FALSE_POSITIVE_SCORE);
+  EXO.addOddEvenSigma(builder, this.ODD_EVEN_SIGMA);
+  EXO.addSecondaryEclipseSnr(builder, this.SECONDARY_ECLIPSE_SNR);
 
   return EXO.endEXO(builder);
 }

@@ -13,8 +13,212 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
               FLATBUFFERS_VERSION_REVISION == 19,
              "Non-compatible flatbuffers version included");
 
+struct SoundingProfileSample;
+struct SoundingProfileSampleBuilder;
+
 struct WTH;
 struct WTHBuilder;
+
+/// What a sounding platform does with its altitude. Append new values only.
+enum SoundingControlMode : int8_t {
+  /// Not stated
+  SoundingControlMode_UNSPECIFIED = 0,
+  /// Rising
+  SoundingControlMode_ASCENDING = 1,
+  /// Sinking
+  SoundingControlMode_DESCENDING = 2,
+  /// Drifting at the altitude it is in balance at
+  SoundingControlMode_FLOAT = 3,
+  /// Steering to an altitude chosen for its wind
+  SoundingControlMode_CONTROLLED_ALTITUDE = 4,
+  SoundingControlMode_MIN = SoundingControlMode_UNSPECIFIED,
+  SoundingControlMode_MAX = SoundingControlMode_CONTROLLED_ALTITUDE
+};
+
+inline const SoundingControlMode (&EnumValuesSoundingControlMode())[5] {
+  static const SoundingControlMode values[] = {
+    SoundingControlMode_UNSPECIFIED,
+    SoundingControlMode_ASCENDING,
+    SoundingControlMode_DESCENDING,
+    SoundingControlMode_FLOAT,
+    SoundingControlMode_CONTROLLED_ALTITUDE
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesSoundingControlMode() {
+  static const char * const names[6] = {
+    "UNSPECIFIED",
+    "ASCENDING",
+    "DESCENDING",
+    "FLOAT",
+    "CONTROLLED_ALTITUDE",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameSoundingControlMode(SoundingControlMode e) {
+  if (::flatbuffers::IsOutRange(e, SoundingControlMode_UNSPECIFIED, SoundingControlMode_CONTROLLED_ALTITUDE)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesSoundingControlMode()[index];
+}
+
+/// One point of a sounding: where the platform was and what it measured there. NaN means not stated.
+struct SoundingProfileSample FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef SoundingProfileSampleBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_EPOCH = 4,
+    VT_LAT_DEG = 6,
+    VT_LON_DEG = 8,
+    VT_ALT_KM = 10,
+    VT_PRESSURE_HPA = 12,
+    VT_TEMPERATURE_K = 14,
+    VT_RELATIVE_HUMIDITY_PCT = 16,
+    VT_WIND_U_MS = 18,
+    VT_WIND_V_MS = 20
+  };
+  /// Time of the sample (ISO 8601 UTC)
+  const ::flatbuffers::String *EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_EPOCH);
+  }
+  /// Position, WGS-84 degrees north and east
+  double LAT_DEG() const {
+    return GetField<double>(VT_LAT_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  double LON_DEG() const {
+    return GetField<double>(VT_LON_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Altitude above mean sea level (km)
+  double ALT_KM() const {
+    return GetField<double>(VT_ALT_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Pressure (hPa)
+  double PRESSURE_HPA() const {
+    return GetField<double>(VT_PRESSURE_HPA, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Temperature (K)
+  double TEMPERATURE_K() const {
+    return GetField<double>(VT_TEMPERATURE_K, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Relative humidity (percent)
+  float RELATIVE_HUMIDITY_PCT() const {
+    return GetField<float>(VT_RELATIVE_HUMIDITY_PCT, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Wind toward the east and toward the north (m/s)
+  float WIND_U_MS() const {
+    return GetField<float>(VT_WIND_U_MS, std::numeric_limits<float>::quiet_NaN());
+  }
+  float WIND_V_MS() const {
+    return GetField<float>(VT_WIND_V_MS, std::numeric_limits<float>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_EPOCH) &&
+           verifier.VerifyString(EPOCH()) &&
+           VerifyField<double>(verifier, VT_LAT_DEG, 8) &&
+           VerifyField<double>(verifier, VT_LON_DEG, 8) &&
+           VerifyField<double>(verifier, VT_ALT_KM, 8) &&
+           VerifyField<double>(verifier, VT_PRESSURE_HPA, 8) &&
+           VerifyField<double>(verifier, VT_TEMPERATURE_K, 8) &&
+           VerifyField<float>(verifier, VT_RELATIVE_HUMIDITY_PCT, 4) &&
+           VerifyField<float>(verifier, VT_WIND_U_MS, 4) &&
+           VerifyField<float>(verifier, VT_WIND_V_MS, 4) &&
+           verifier.EndTable();
+  }
+};
+
+struct SoundingProfileSampleBuilder {
+  typedef SoundingProfileSample Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_EPOCH(::flatbuffers::Offset<::flatbuffers::String> EPOCH) {
+    fbb_.AddOffset(SoundingProfileSample::VT_EPOCH, EPOCH);
+  }
+  void add_LAT_DEG(double LAT_DEG) {
+    fbb_.AddElement<double>(SoundingProfileSample::VT_LAT_DEG, LAT_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_LON_DEG(double LON_DEG) {
+    fbb_.AddElement<double>(SoundingProfileSample::VT_LON_DEG, LON_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_ALT_KM(double ALT_KM) {
+    fbb_.AddElement<double>(SoundingProfileSample::VT_ALT_KM, ALT_KM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PRESSURE_HPA(double PRESSURE_HPA) {
+    fbb_.AddElement<double>(SoundingProfileSample::VT_PRESSURE_HPA, PRESSURE_HPA, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_TEMPERATURE_K(double TEMPERATURE_K) {
+    fbb_.AddElement<double>(SoundingProfileSample::VT_TEMPERATURE_K, TEMPERATURE_K, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_RELATIVE_HUMIDITY_PCT(float RELATIVE_HUMIDITY_PCT) {
+    fbb_.AddElement<float>(SoundingProfileSample::VT_RELATIVE_HUMIDITY_PCT, RELATIVE_HUMIDITY_PCT, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_WIND_U_MS(float WIND_U_MS) {
+    fbb_.AddElement<float>(SoundingProfileSample::VT_WIND_U_MS, WIND_U_MS, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_WIND_V_MS(float WIND_V_MS) {
+    fbb_.AddElement<float>(SoundingProfileSample::VT_WIND_V_MS, WIND_V_MS, std::numeric_limits<float>::quiet_NaN());
+  }
+  explicit SoundingProfileSampleBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<SoundingProfileSample> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<SoundingProfileSample>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<SoundingProfileSample> CreateSoundingProfileSample(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> EPOCH = 0,
+    double LAT_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double LON_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double ALT_KM = std::numeric_limits<double>::quiet_NaN(),
+    double PRESSURE_HPA = std::numeric_limits<double>::quiet_NaN(),
+    double TEMPERATURE_K = std::numeric_limits<double>::quiet_NaN(),
+    float RELATIVE_HUMIDITY_PCT = std::numeric_limits<float>::quiet_NaN(),
+    float WIND_U_MS = std::numeric_limits<float>::quiet_NaN(),
+    float WIND_V_MS = std::numeric_limits<float>::quiet_NaN()) {
+  SoundingProfileSampleBuilder builder_(_fbb);
+  builder_.add_TEMPERATURE_K(TEMPERATURE_K);
+  builder_.add_PRESSURE_HPA(PRESSURE_HPA);
+  builder_.add_ALT_KM(ALT_KM);
+  builder_.add_LON_DEG(LON_DEG);
+  builder_.add_LAT_DEG(LAT_DEG);
+  builder_.add_WIND_V_MS(WIND_V_MS);
+  builder_.add_WIND_U_MS(WIND_U_MS);
+  builder_.add_RELATIVE_HUMIDITY_PCT(RELATIVE_HUMIDITY_PCT);
+  builder_.add_EPOCH(EPOCH);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<SoundingProfileSample> CreateSoundingProfileSampleDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *EPOCH = nullptr,
+    double LAT_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double LON_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double ALT_KM = std::numeric_limits<double>::quiet_NaN(),
+    double PRESSURE_HPA = std::numeric_limits<double>::quiet_NaN(),
+    double TEMPERATURE_K = std::numeric_limits<double>::quiet_NaN(),
+    float RELATIVE_HUMIDITY_PCT = std::numeric_limits<float>::quiet_NaN(),
+    float WIND_U_MS = std::numeric_limits<float>::quiet_NaN(),
+    float WIND_V_MS = std::numeric_limits<float>::quiet_NaN()) {
+  auto EPOCH__ = EPOCH ? _fbb.CreateString(EPOCH) : 0;
+  return CreateSoundingProfileSample(
+      _fbb,
+      EPOCH__,
+      LAT_DEG,
+      LON_DEG,
+      ALT_KM,
+      PRESSURE_HPA,
+      TEMPERATURE_K,
+      RELATIVE_HUMIDITY_PCT,
+      WIND_U_MS,
+      WIND_V_MS);
+}
 
 /// Weather Data
 struct WTH FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
@@ -51,7 +255,10 @@ struct WTH FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_LIGHT_DET_SENSORS = 60,
     VT_POS_CONFIDENCE = 62,
     VT_SRC_TYPS = 64,
-    VT_SRC_IDS = 66
+    VT_SRC_IDS = 66,
+    VT_PLATFORM_CLASS = 68,
+    VT_ALTITUDE_CONTROL_MODE = 70,
+    VT_SOUNDING_PROFILE = 72
   };
   /// Unique identifier
   const ::flatbuffers::String *ID() const {
@@ -181,6 +388,19 @@ struct WTH FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *SRC_IDS() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_SRC_IDS);
   }
+  /// What carried the sensor, spelled as a member of $SEN senMountingClass where one fits, e.g.
+  /// "STRATOSPHERIC_BALLOON"
+  const ::flatbuffers::String *PLATFORM_CLASS() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PLATFORM_CLASS);
+  }
+  /// What the platform did with its altitude at OB_TIME
+  SoundingControlMode ALTITUDE_CONTROL_MODE() const {
+    return static_cast<SoundingControlMode>(GetField<int8_t>(VT_ALTITUDE_CONTROL_MODE, 0));
+  }
+  /// The sounding, in order of time
+  const ::flatbuffers::Vector<::flatbuffers::Offset<SoundingProfileSample>> *SOUNDING_PROFILE() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<SoundingProfileSample>> *>(VT_SOUNDING_PROFILE);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -238,6 +458,12 @@ struct WTH FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_SRC_IDS) &&
            verifier.VerifyVector(SRC_IDS()) &&
            verifier.VerifyVectorOfStrings(SRC_IDS()) &&
+           VerifyOffset(verifier, VT_PLATFORM_CLASS) &&
+           verifier.VerifyString(PLATFORM_CLASS()) &&
+           VerifyField<int8_t>(verifier, VT_ALTITUDE_CONTROL_MODE, 1) &&
+           VerifyOffset(verifier, VT_SOUNDING_PROFILE) &&
+           verifier.VerifyVector(SOUNDING_PROFILE()) &&
+           verifier.VerifyVectorOfTables(SOUNDING_PROFILE()) &&
            verifier.EndTable();
   }
 };
@@ -342,6 +568,15 @@ struct WTHBuilder {
   void add_SRC_IDS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> SRC_IDS) {
     fbb_.AddOffset(WTH::VT_SRC_IDS, SRC_IDS);
   }
+  void add_PLATFORM_CLASS(::flatbuffers::Offset<::flatbuffers::String> PLATFORM_CLASS) {
+    fbb_.AddOffset(WTH::VT_PLATFORM_CLASS, PLATFORM_CLASS);
+  }
+  void add_ALTITUDE_CONTROL_MODE(SoundingControlMode ALTITUDE_CONTROL_MODE) {
+    fbb_.AddElement<int8_t>(WTH::VT_ALTITUDE_CONTROL_MODE, static_cast<int8_t>(ALTITUDE_CONTROL_MODE), 0);
+  }
+  void add_SOUNDING_PROFILE(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SoundingProfileSample>>> SOUNDING_PROFILE) {
+    fbb_.AddOffset(WTH::VT_SOUNDING_PROFILE, SOUNDING_PROFILE);
+  }
   explicit WTHBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -386,7 +621,10 @@ inline ::flatbuffers::Offset<WTH> CreateWTH(
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> LIGHT_DET_SENSORS = 0,
     double POS_CONFIDENCE = 0.0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> SRC_TYPS = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> SRC_IDS = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> SRC_IDS = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PLATFORM_CLASS = 0,
+    SoundingControlMode ALTITUDE_CONTROL_MODE = SoundingControlMode_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SoundingProfileSample>>> SOUNDING_PROFILE = 0) {
   WTHBuilder builder_(_fbb);
   builder_.add_POS_CONFIDENCE(POS_CONFIDENCE);
   builder_.add_ANGLE_ORIENTATION(ANGLE_ORIENTATION);
@@ -396,6 +634,8 @@ inline ::flatbuffers::Offset<WTH> CreateWTH(
   builder_.add_AVG_REF_PWR(AVG_REF_PWR);
   builder_.add_AVG_TX_PWR(AVG_TX_PWR);
   builder_.add_TERM_ALT(TERM_ALT);
+  builder_.add_SOUNDING_PROFILE(SOUNDING_PROFILE);
+  builder_.add_PLATFORM_CLASS(PLATFORM_CLASS);
   builder_.add_SRC_IDS(SRC_IDS);
   builder_.add_SRC_TYPS(SRC_TYPS);
   builder_.add_LIGHT_DET_SENSORS(LIGHT_DET_SENSORS);
@@ -419,6 +659,7 @@ inline ::flatbuffers::Offset<WTH> CreateWTH(
   builder_.add_ID(ID);
   builder_.add_NUM_ELEMENTS(NUM_ELEMENTS);
   builder_.add_SECTOR_NUM(SECTOR_NUM);
+  builder_.add_ALTITUDE_CONTROL_MODE(ALTITUDE_CONTROL_MODE);
   builder_.add_QC_VALUE(QC_VALUE);
   return builder_.Finish();
 }
@@ -456,7 +697,10 @@ inline ::flatbuffers::Offset<WTH> CreateWTHDirect(
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *LIGHT_DET_SENSORS = nullptr,
     double POS_CONFIDENCE = 0.0,
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *SRC_TYPS = nullptr,
-    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *SRC_IDS = nullptr) {
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *SRC_IDS = nullptr,
+    const char *PLATFORM_CLASS = nullptr,
+    SoundingControlMode ALTITUDE_CONTROL_MODE = SoundingControlMode_UNSPECIFIED,
+    const std::vector<::flatbuffers::Offset<SoundingProfileSample>> *SOUNDING_PROFILE = nullptr) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto ID_SENSOR__ = ID_SENSOR ? _fbb.CreateString(ID_SENSOR) : 0;
   auto ORIG_SENSOR_ID__ = ORIG_SENSOR_ID ? _fbb.CreateString(ORIG_SENSOR_ID) : 0;
@@ -476,6 +720,8 @@ inline ::flatbuffers::Offset<WTH> CreateWTHDirect(
   auto LIGHT_DET_SENSORS__ = LIGHT_DET_SENSORS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*LIGHT_DET_SENSORS) : 0;
   auto SRC_TYPS__ = SRC_TYPS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*SRC_TYPS) : 0;
   auto SRC_IDS__ = SRC_IDS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*SRC_IDS) : 0;
+  auto PLATFORM_CLASS__ = PLATFORM_CLASS ? _fbb.CreateString(PLATFORM_CLASS) : 0;
+  auto SOUNDING_PROFILE__ = SOUNDING_PROFILE ? _fbb.CreateVector<::flatbuffers::Offset<SoundingProfileSample>>(*SOUNDING_PROFILE) : 0;
   return CreateWTH(
       _fbb,
       ID__,
@@ -509,7 +755,10 @@ inline ::flatbuffers::Offset<WTH> CreateWTHDirect(
       LIGHT_DET_SENSORS__,
       POS_CONFIDENCE,
       SRC_TYPS__,
-      SRC_IDS__);
+      SRC_IDS__,
+      PLATFORM_CLASS__,
+      ALTITUDE_CONTROL_MODE,
+      SOUNDING_PROFILE__);
 }
 
 inline const WTH *GetWTH(const void *buf) {

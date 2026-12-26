@@ -582,8 +582,33 @@ DISTANCE_REF(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Stellar radius (solar radii)
+ */
+RADIUS_RSUN():number {
+  const offset = this.bb!.__offset(this.bb_pos, 132);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Stellar mass (solar masses)
+ */
+MASS_MSUN():number {
+  const offset = this.bb!.__offset(this.bb_pos, 134);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Flux of neighboring stars in the photometric aperture divided by the flux of this
+ * star (TESS Input Catalog `contratio`); 0 means no contaminating flux
+ */
+CONTAMINATION_RATIO():number {
+  const offset = this.bb!.__offset(this.bb_pos, 136);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
 static startSTR(builder:flatbuffers.Builder) {
-  builder.startObject(64);
+  builder.startObject(67);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -866,6 +891,18 @@ static addDistanceRef(builder:flatbuffers.Builder, DISTANCE_REFOffset:flatbuffer
   builder.addFieldOffset(63, DISTANCE_REFOffset, 0);
 }
 
+static addRadiusRsun(builder:flatbuffers.Builder, RADIUS_RSUN:number) {
+  builder.addFieldFloat64(64, RADIUS_RSUN, NaN);
+}
+
+static addMassMsun(builder:flatbuffers.Builder, MASS_MSUN:number) {
+  builder.addFieldFloat64(65, MASS_MSUN, NaN);
+}
+
+static addContaminationRatio(builder:flatbuffers.Builder, CONTAMINATION_RATIO:number) {
+  builder.addFieldFloat64(66, CONTAMINATION_RATIO, NaN);
+}
+
 static endSTR(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -879,7 +916,7 @@ static finishSizePrefixedSTRBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$STR', true);
 }
 
-static createSTR(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, CS_ID:bigint, GNC_CAT_ID:number, GAIA_DR3_SOURCE_ID:bigint, HIP_CAT_ID:number, CAT_VERSIONOffset:flatbuffers.Offset, ASTROMETRY_ORIGINOffset:flatbuffers.Offset, STAR_EPOCH:number, RA:number, RA_UNC:number, DEC:number, DEC_UNC:number, POS_UNC_FLAG:boolean, PARALLAX:number, PARALLAX_UNC:number, PMRA:number, PMRA_UNC:number, PMDEC:number, PMDEC_UNC:number, PM_UNC_FLAG:boolean, GMAG:number, GMAG_UNC:number, BPMAG:number, BPMAG_UNC:number, RPMAG:number, RPMAG_UNC:number, JMAG:number, JMAG_UNC:number, KMAG:number, KMAG_UNC:number, HMAG:number, HMAG_UNC:number, VAR_FLAG:boolean, MULT_FLAG:boolean, NEIGHBOR_ID:number, NEIGHBOR_FLAG:boolean, NEIGHBOR_DISTANCE:number, SHIFT_FLAG:boolean, SHIFT:number, TEFF:number, TEFF_UNC:number, LOGG:number, LOGG_UNC:number, METALLICITY:number, EXTINCTION_A0:number, RADIAL_VELOCITY:number, RADIAL_VELOCITY_UNC:number, SPECTRAL_TYPEOffset:flatbuffers.Offset, PROPER_NAMEOffset:flatbuffers.Offset, BAYER_FLAMSTEEDOffset:flatbuffers.Offset, CONSTELLATIONOffset:flatbuffers.Offset, HR_CAT_ID:number, HD_CAT_ID:number, DESIGNATIONSOffset:flatbuffers.Offset, VARIABILITY_CLASSOffset:flatbuffers.Offset, VARIABILITY_PERIOD:number, VARIABILITY_AMPLITUDE:number, VARIABILITY_EPOCH:number, PHOTOMETRYOffset:flatbuffers.Offset, DISTANCE_PC:number, DISTANCE_LO_PC:number, DISTANCE_HI_PC:number, DISTANCE_METHOD:strDistanceEstimator, DISTANCE_REFOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createSTR(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, CS_ID:bigint, GNC_CAT_ID:number, GAIA_DR3_SOURCE_ID:bigint, HIP_CAT_ID:number, CAT_VERSIONOffset:flatbuffers.Offset, ASTROMETRY_ORIGINOffset:flatbuffers.Offset, STAR_EPOCH:number, RA:number, RA_UNC:number, DEC:number, DEC_UNC:number, POS_UNC_FLAG:boolean, PARALLAX:number, PARALLAX_UNC:number, PMRA:number, PMRA_UNC:number, PMDEC:number, PMDEC_UNC:number, PM_UNC_FLAG:boolean, GMAG:number, GMAG_UNC:number, BPMAG:number, BPMAG_UNC:number, RPMAG:number, RPMAG_UNC:number, JMAG:number, JMAG_UNC:number, KMAG:number, KMAG_UNC:number, HMAG:number, HMAG_UNC:number, VAR_FLAG:boolean, MULT_FLAG:boolean, NEIGHBOR_ID:number, NEIGHBOR_FLAG:boolean, NEIGHBOR_DISTANCE:number, SHIFT_FLAG:boolean, SHIFT:number, TEFF:number, TEFF_UNC:number, LOGG:number, LOGG_UNC:number, METALLICITY:number, EXTINCTION_A0:number, RADIAL_VELOCITY:number, RADIAL_VELOCITY_UNC:number, SPECTRAL_TYPEOffset:flatbuffers.Offset, PROPER_NAMEOffset:flatbuffers.Offset, BAYER_FLAMSTEEDOffset:flatbuffers.Offset, CONSTELLATIONOffset:flatbuffers.Offset, HR_CAT_ID:number, HD_CAT_ID:number, DESIGNATIONSOffset:flatbuffers.Offset, VARIABILITY_CLASSOffset:flatbuffers.Offset, VARIABILITY_PERIOD:number, VARIABILITY_AMPLITUDE:number, VARIABILITY_EPOCH:number, PHOTOMETRYOffset:flatbuffers.Offset, DISTANCE_PC:number, DISTANCE_LO_PC:number, DISTANCE_HI_PC:number, DISTANCE_METHOD:strDistanceEstimator, DISTANCE_REFOffset:flatbuffers.Offset, RADIUS_RSUN:number, MASS_MSUN:number, CONTAMINATION_RATIO:number):flatbuffers.Offset {
   STR.startSTR(builder);
   STR.addId(builder, IDOffset);
   STR.addCsId(builder, CS_ID);
@@ -945,6 +982,9 @@ static createSTR(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, CS_ID
   STR.addDistanceHiPc(builder, DISTANCE_HI_PC);
   STR.addDistanceMethod(builder, DISTANCE_METHOD);
   STR.addDistanceRef(builder, DISTANCE_REFOffset);
+  STR.addRadiusRsun(builder, RADIUS_RSUN);
+  STR.addMassMsun(builder, MASS_MSUN);
+  STR.addContaminationRatio(builder, CONTAMINATION_RATIO);
   return STR.endSTR(builder);
 }
 
@@ -1013,7 +1053,10 @@ unpack(): STRT {
     this.DISTANCE_LO_PC(),
     this.DISTANCE_HI_PC(),
     this.DISTANCE_METHOD(),
-    this.DISTANCE_REF()
+    this.DISTANCE_REF(),
+    this.RADIUS_RSUN(),
+    this.MASS_MSUN(),
+    this.CONTAMINATION_RATIO()
   );
 }
 
@@ -1083,6 +1126,9 @@ unpackTo(_o: STRT): void {
   _o.DISTANCE_HI_PC = this.DISTANCE_HI_PC();
   _o.DISTANCE_METHOD = this.DISTANCE_METHOD();
   _o.DISTANCE_REF = this.DISTANCE_REF();
+  _o.RADIUS_RSUN = this.RADIUS_RSUN();
+  _o.MASS_MSUN = this.MASS_MSUN();
+  _o.CONTAMINATION_RATIO = this.CONTAMINATION_RATIO();
 }
 }
 
@@ -1151,7 +1197,10 @@ constructor(
   public DISTANCE_LO_PC: number = NaN,
   public DISTANCE_HI_PC: number = NaN,
   public DISTANCE_METHOD: strDistanceEstimator = strDistanceEstimator.UNSPECIFIED,
-  public DISTANCE_REF: string|Uint8Array|null = null
+  public DISTANCE_REF: string|Uint8Array|null = null,
+  public RADIUS_RSUN: number = NaN,
+  public MASS_MSUN: number = NaN,
+  public CONTAMINATION_RATIO: number = NaN
 ){}
 
 
@@ -1232,7 +1281,10 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.DISTANCE_LO_PC,
     this.DISTANCE_HI_PC,
     this.DISTANCE_METHOD,
-    DISTANCE_REF
+    DISTANCE_REF,
+    this.RADIUS_RSUN,
+    this.MASS_MSUN,
+    this.CONTAMINATION_RATIO
   );
 }
 }

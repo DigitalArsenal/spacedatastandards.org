@@ -1,5 +1,5 @@
-// Hash: 0385be13c4ec5c925f5a0c2f0fd6a162cdeb96b602525a8ee0bdfbecdb5f53a8
-// Version: 1.385.0
+// Hash: bfc35f2dc0ad1df1be087d1c80b3603e424277ed76cd6ad94f229acb62edb8d8
+// Version: 1.385.1
 // -----------------------------------END_HEADER
 include "../TIM/main.fbs";
 include "../PVN/main.fbs";
@@ -82,6 +82,12 @@ table LCVSeries {
   EMISSION_TIME_JD: [double];
   /// True when the row passes the source's own rule for recommended rows.
   RECOMMENDED: [bool];
+  /// Brightness divided by the curve's own normal level, near 1.0 outside events (QLP
+  /// KSPSAP, or SPOC PDCSAP divided by its median). It implies no zero point: a
+  /// calibrated brightness is MAG or FLUX_DENSITY_JY.
+  RELATIVE_FLUX: [double];
+  /// One-sigma uncertainty of RELATIVE_FLUX.
+  RELATIVE_FLUX_UNC: [double];
 }
 
 /// Light Curve: brightness over time of one target from one source.

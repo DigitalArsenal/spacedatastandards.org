@@ -151,6 +151,13 @@ public struct OBD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let ACCEPTED_OB_IDS: VOffset = 74
     static let REJECTED_OB_TYPS: VOffset = 76
     static let REJECTED_OB_IDS: VOffset = 78
+    static let PARENT_OBJECT_ID: VOffset = 80
+    static let ESTIMATED_DETACHMENT_EPOCH: VOffset = 82
+    static let SEPARATION_DV_MS: VOffset = 84
+    static let FITTED_CR_AM_M2_KG: VOffset = 86
+    static let FITTED_CR_AM_SIGMA: VOffset = 88
+    static let BASELINE_NO_SRP_RMS: VOffset = 90
+    static let FITTED_SRP_RMS: VOffset = 92
   }
 
   ///  Unique identifier
@@ -245,7 +252,27 @@ public struct OBD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var REJECTED_OB_TYPS: FlatbufferVector<String?> { return _accessor.vector(at: VT.REJECTED_OB_TYPS, byteSize: 4) }
   ///  Rejected observation identifiers
   public var REJECTED_OB_IDS: FlatbufferVector<String?> { return _accessor.vector(at: VT.REJECTED_OB_IDS, byteSize: 4) }
-  public static func startOBD(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 38) }
+  ///  Object this one came off: its catalog number, or its name when it has none. Empty when
+  ///  it is no fragment, or not stated
+  public var PARENT_OBJECT_ID: String? { let o = _accessor.offset(VT.PARENT_OBJECT_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PARENT_OBJECT_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PARENT_OBJECT_ID) }
+  ///  Estimated time it came off (ISO 8601 UTC)
+  public var ESTIMATED_DETACHMENT_EPOCH: String? { let o = _accessor.offset(VT.ESTIMATED_DETACHMENT_EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ESTIMATED_DETACHMENT_EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ESTIMATED_DETACHMENT_EPOCH) }
+  ///  Velocity relative to the parent at that time, m/s, as [radial, transverse, normal] in the
+  ///  parent's RTN frame. Empty when not stated
+  public var SEPARATION_DV_MS: FlatbufferVector<Double> { return _accessor.vector(at: VT.SEPARATION_DV_MS, byteSize: 8) }
+  public func withUnsafePointerToSeparationDvMs<T>(_ body: (UnsafeRawBufferPointer, Int) throws -> T) rethrows -> T? { return try _accessor.withUnsafePointerToSlice(at: VT.SEPARATION_DV_MS, body: body) }
+  ///  Fitted solar radiation pressure parameter: reflectivity coefficient times area over mass,
+  ///  Cr*A/m, m^2/kg. NaN when not fitted
+  public var FITTED_CR_AM_M2_KG: Double { let o = _accessor.offset(VT.FITTED_CR_AM_M2_KG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  One-sigma uncertainty of FITTED_CR_AM_M2_KG, m^2/kg. NaN when not stated
+  public var FITTED_CR_AM_SIGMA: Double { let o = _accessor.offset(VT.FITTED_CR_AM_SIGMA); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Unweighted RMS of the residuals of the fit without solar radiation pressure, and of the fit
+  ///  with it, both in the unit of the observations (pixels for image positions). NaN when not stated
+  public var BASELINE_NO_SRP_RMS: Double { let o = _accessor.offset(VT.BASELINE_NO_SRP_RMS); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var FITTED_SRP_RMS: Double { let o = _accessor.offset(VT.FITTED_SRP_RMS); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startOBD(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 45) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(SAT_NO: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SAT_NO, def: 0, at: VT.SAT_NO) }
   public static func add(ORIG_OBJECT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ORIG_OBJECT_ID, at: VT.ORIG_OBJECT_ID) }
@@ -287,6 +314,13 @@ public struct OBD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func addVectorOf(ACCEPTED_OB_IDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ACCEPTED_OB_IDS, at: VT.ACCEPTED_OB_IDS) }
   public static func addVectorOf(REJECTED_OB_TYPS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REJECTED_OB_TYPS, at: VT.REJECTED_OB_TYPS) }
   public static func addVectorOf(REJECTED_OB_IDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REJECTED_OB_IDS, at: VT.REJECTED_OB_IDS) }
+  public static func add(PARENT_OBJECT_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PARENT_OBJECT_ID, at: VT.PARENT_OBJECT_ID) }
+  public static func add(ESTIMATED_DETACHMENT_EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ESTIMATED_DETACHMENT_EPOCH, at: VT.ESTIMATED_DETACHMENT_EPOCH) }
+  public static func addVectorOf(SEPARATION_DV_MS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SEPARATION_DV_MS, at: VT.SEPARATION_DV_MS) }
+  public static func add(FITTED_CR_AM_M2_KG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FITTED_CR_AM_M2_KG, def: .nan, at: VT.FITTED_CR_AM_M2_KG) }
+  public static func add(FITTED_CR_AM_SIGMA: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FITTED_CR_AM_SIGMA, def: .nan, at: VT.FITTED_CR_AM_SIGMA) }
+  public static func add(BASELINE_NO_SRP_RMS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: BASELINE_NO_SRP_RMS, def: .nan, at: VT.BASELINE_NO_SRP_RMS) }
+  public static func add(FITTED_SRP_RMS: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: FITTED_SRP_RMS, def: .nan, at: VT.FITTED_SRP_RMS) }
   public static func endOBD(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createOBD(
     _ fbb: inout FlatBufferBuilder,
@@ -327,7 +361,14 @@ public struct OBD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     ACCEPTED_OB_TYPSVectorOffset ACCEPTED_OB_TYPS: Offset = Offset(),
     ACCEPTED_OB_IDSVectorOffset ACCEPTED_OB_IDS: Offset = Offset(),
     REJECTED_OB_TYPSVectorOffset REJECTED_OB_TYPS: Offset = Offset(),
-    REJECTED_OB_IDSVectorOffset REJECTED_OB_IDS: Offset = Offset()
+    REJECTED_OB_IDSVectorOffset REJECTED_OB_IDS: Offset = Offset(),
+    PARENT_OBJECT_IDOffset PARENT_OBJECT_ID: Offset = Offset(),
+    ESTIMATED_DETACHMENT_EPOCHOffset ESTIMATED_DETACHMENT_EPOCH: Offset = Offset(),
+    SEPARATION_DV_MSVectorOffset SEPARATION_DV_MS: Offset = Offset(),
+    FITTED_CR_AM_M2_KG: Double = .nan,
+    FITTED_CR_AM_SIGMA: Double = .nan,
+    BASELINE_NO_SRP_RMS: Double = .nan,
+    FITTED_SRP_RMS: Double = .nan
   ) -> Offset {
     let __start = OBD.startOBD(&fbb)
     OBD.add(ID: ID, &fbb)
@@ -368,6 +409,13 @@ public struct OBD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     OBD.addVectorOf(ACCEPTED_OB_IDS: ACCEPTED_OB_IDS, &fbb)
     OBD.addVectorOf(REJECTED_OB_TYPS: REJECTED_OB_TYPS, &fbb)
     OBD.addVectorOf(REJECTED_OB_IDS: REJECTED_OB_IDS, &fbb)
+    OBD.add(PARENT_OBJECT_ID: PARENT_OBJECT_ID, &fbb)
+    OBD.add(ESTIMATED_DETACHMENT_EPOCH: ESTIMATED_DETACHMENT_EPOCH, &fbb)
+    OBD.addVectorOf(SEPARATION_DV_MS: SEPARATION_DV_MS, &fbb)
+    OBD.add(FITTED_CR_AM_M2_KG: FITTED_CR_AM_M2_KG, &fbb)
+    OBD.add(FITTED_CR_AM_SIGMA: FITTED_CR_AM_SIGMA, &fbb)
+    OBD.add(BASELINE_NO_SRP_RMS: BASELINE_NO_SRP_RMS, &fbb)
+    OBD.add(FITTED_SRP_RMS: FITTED_SRP_RMS, &fbb)
     return OBD.endOBD(&fbb, start: __start)
   }
 
@@ -411,6 +459,13 @@ public struct OBD: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.ACCEPTED_OB_IDS, fieldName: "ACCEPTED_OB_IDS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
     try _v.visit(field: VT.REJECTED_OB_TYPS, fieldName: "REJECTED_OB_TYPS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
     try _v.visit(field: VT.REJECTED_OB_IDS, fieldName: "REJECTED_OB_IDS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.PARENT_OBJECT_ID, fieldName: "PARENT_OBJECT_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ESTIMATED_DETACHMENT_EPOCH, fieldName: "ESTIMATED_DETACHMENT_EPOCH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SEPARATION_DV_MS, fieldName: "SEPARATION_DV_MS", required: false, type: ForwardOffset<Vector<Double, Double>>.self)
+    try _v.visit(field: VT.FITTED_CR_AM_M2_KG, fieldName: "FITTED_CR_AM_M2_KG", required: false, type: Double.self)
+    try _v.visit(field: VT.FITTED_CR_AM_SIGMA, fieldName: "FITTED_CR_AM_SIGMA", required: false, type: Double.self)
+    try _v.visit(field: VT.BASELINE_NO_SRP_RMS, fieldName: "BASELINE_NO_SRP_RMS", required: false, type: Double.self)
+    try _v.visit(field: VT.FITTED_SRP_RMS, fieldName: "FITTED_SRP_RMS", required: false, type: Double.self)
     _v.finish()
   }
 }

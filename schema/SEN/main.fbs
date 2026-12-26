@@ -1,5 +1,5 @@
-// Hash: d9b202120d73e2b7b71cfc5947db24dbc9fc7087673fe636266903b6c6f5ef0e
-// Version: 0.0.4
+// Hash: b759b2af16659fe0fcce4e04927c8cfd44173417475790c5d903ecd45bd2e6b6
+// Version: 0.0.5
 // -----------------------------------END_HEADER
 enum sensorStatus : byte {
   OPERATIONAL,
@@ -158,7 +158,11 @@ enum senMountingClass : byte {
   /// An uncrewed aircraft
   UAS,
   /// A spacecraft
-  SPACECRAFT
+  SPACECRAFT,
+  /// A free balloon that controls its altitude in the stratosphere. Appended 1.389.0
+  STRATOSPHERIC_BALLOON = 8,
+  /// A tethered balloon or an airship
+  AEROSTAT = 9
 }
 
 /// Layout and performance of an antenna array. NaN, and 0 in a count, mean not stated.
@@ -203,6 +207,102 @@ table SENIlluminatorRef {
   EIRP_DBW:double = nan;
   /// Catalog number of the satellite that transmits. 0 means not a satellite, or not stated
   NORAD_CAT_ID:uint32;
+}
+
+/// A lamp or laser that lights what an optical sensor looks at, such as a target in Earth's
+/// shadow. NaN means not stated.
+table senActiveOpticalIlluminator {
+  /// Band as the source names it, e.g. "NIR" or "visible, broadband"
+  WAVELENGTH_BAND:string;
+  /// Center wavelength, nm
+  CENTER_WAVELENGTH_NM:double = nan;
+  /// Radiant intensity on the beam's axis, W/sr
+  RADIANT_INTENSITY_W_SR:double = nan;
+  /// Luminous flux, lm
+  LUMINOUS_FLUX_LM:double = nan;
+  /// Half of the beam's full angle, degrees
+  BEAM_HALF_ANGLE_DEG:double = nan;
+  /// Direction of the beam from the sensor's boresight, degrees in azimuth and elevation
+  BORESIGHT_OFFSET_AZ_DEG:double = nan;
+  BORESIGHT_OFFSET_EL_DEG:double = nan;
+  /// Highest optical power, W
+  PEAK_POWER_W:double = nan;
+  /// Mean optical power, W
+  AVG_POWER_W:double = nan;
+  /// Share of the time it is on, from 0 to 1
+  DUTY_CYCLE:float = nan;
+  /// True when the illuminator is inferred, not stated by its owner or seen
+  HYPOTHESIZED:bool = false;
+}
+
+/// What one antenna of an array is doing. Append new values only.
+enum ArrayElementStatus : byte {
+  /// Not stated
+  UNKNOWN = 0,
+  TRACKING = 1,
+  /// On its way to a new direction
+  SLEWING = 2,
+  /// Parked
+  STOWED = 3,
+  CALIBRATING = 4,
+  /// Out of service
+  FAULTED = 5
+}
+
+/// What the array's signal processor makes of the antennas' signals. Append new values only.
+enum BeamformerMode : byte {
+  /// Nothing, or not stated
+  NONE = 0,
+  /// Adds the signals in phase to one or more beams
+  COHERENT_BEAMFORMING = 1,
+  /// Multiplies the signals pair by pair to make images
+  INTERFEROMETRIC_CORRELATION = 2,
+  /// Folds the spectrum at a pulsar's period
+  PULSAR_SPECTROMETER = 3,
+  /// Searches a wide band for unknown signals
+  WIDEBAND_SEARCH = 4
+}
+
+/// One antenna of an array at STATUS_TIME. NaN means not stated.
+table ArrayElementState {
+  /// Name of the antenna, unique in the array
+  ELEMENT_ID:string;
+  /// Place of the antenna from LATITUDE, LONGITUDE and ALTITUDE: meters east, north and up
+  ENU_EAST_M:double = nan;
+  ENU_NORTH_M:double = nan;
+  ENU_UP_M:double = nan;
+  /// SUBARRAY_ID of the subarray it works in now. Empty when it works in none
+  SUBARRAY_ID:string;
+  STATUS:ArrayElementStatus = UNKNOWN;
+  /// Direction it points, degrees: azimuth clockwise from north, and elevation
+  AZ_DEG:double = nan;
+  EL_DEG:double = nan;
+}
+
+/// Antennas that work together on one target. NaN means not stated.
+table SubarrayConfig {
+  SUBARRAY_ID:string;
+  /// What it looks at: a catalog number, or a name of the sky
+  TARGET_ID:string;
+  /// ELEMENT_ID of each antenna in it
+  ELEMENT_IDS:[string];
+  /// Center frequency, MHz
+  CENTER_FREQ_MHZ:double = nan;
+  /// Bandwidth, MHz
+  BANDWIDTH_MHZ:double = nan;
+}
+
+/// The array's signal processor at STATUS_TIME. NaN, and 0 in a count, mean not stated.
+table BeamformerState {
+  MODE:BeamformerMode = NONE;
+  /// Number of beams formed
+  ACTIVE_BEAM_COUNT:uint32;
+  /// Share of the computing capacity in use, percent
+  COMPUTE_LOAD_PCT:float = nan;
+  /// Electrical power it draws, kW
+  POWER_LOAD_KW:float = nan;
+  /// Number of GPU nodes
+  GPU_NODE_COUNT:uint32;
 }
 
 /// Sensor Management
@@ -259,6 +359,22 @@ table SEN {
   MOUNTING_CLASS:senMountingClass = UNSPECIFIED;
   /// True when the source states that the sensor never transmits. False means it transmits, or not stated
   PASSIVE_EMCON_ONLY:bool = false;
+  /// Lamp or laser that lights what the sensor looks at. ILLUMINATORS are the radio
+  /// transmitters of a passive radar
+  ACTIVE_ILLUMINATOR:senActiveOpticalIlluminator;
+  /// True when the platform can choose its altitude, such as a sounding balloon. False means
+  /// it cannot, or not stated
+  ALTITUDE_CONTROL_CAPABLE:bool = false;
+  /// Lowest altitude the platform works at, km. NaN means not stated
+  OPERATING_ALT_MIN_KM:float = nan;
+  /// Highest altitude the platform works at, km. NaN means not stated
+  OPERATING_ALT_MAX_KM:float = nan;
+  /// The antennas of an array, one by one. ARRAY_GEOMETRY describes the layout as a whole
+  ARRAY_ELEMENTS:[ArrayElementState];
+  /// The subarrays the antennas are split into
+  SUBARRAY_CONFIGS:[SubarrayConfig];
+  /// The array's signal processor
+  BEAMFORMER_STATE:BeamformerState;
 }
 
 root_type SEN;

@@ -148,6 +148,28 @@ public final class BUS extends com.google.flatbuffers.Table {
    */
   public BUSRecoverySystem RECOVERY_SYSTEM() { return RECOVERY_SYSTEM(new BUSRecoverySystem()); }
   public BUSRecoverySystem RECOVERY_SYSTEM(BUSRecoverySystem obj) { int o = __offset(56); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Area of the radiators once deployed, m^2. NaN means not stated
+   */
+  public double DEPLOYABLE_RADIATOR_AREA_M2() { int o = __offset(58); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Cross-section the deployed radiators add for collisions with debris, m^2. NaN means not stated
+   */
+  public double RADIATOR_DEBRIS_CROSS_SECTION_M2() { int o = __offset(60); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Drag coefficient, referred to FRONTAL_AREA_M2. NaN means not stated
+   */
+  public double DRAG_COEFFICIENT() { int o = __offset(62); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Area facing the direction of flight, m^2. NaN means not stated
+   */
+  public double FRONTAL_AREA_M2() { int o = __offset(64); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Coating that resists atomic oxygen, as the source names it
+   */
+  public String AO_RESISTANT_COATING() { int o = __offset(66); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer AO_RESISTANT_COATINGAsByteBuffer() { return __vector_as_bytebuffer(66, 1); }
+  public ByteBuffer AO_RESISTANT_COATINGInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 66, 1); }
 
   public static int createBUS(FlatBufferBuilder builder,
       int IDOffset,
@@ -176,8 +198,17 @@ public final class BUS extends com.google.flatbuffers.Table {
       long HERITAGE_COUNT,
       int NOTESOffset,
       int MANUFACTURER_ORGANIZATION_IDOffset,
-      int RECOVERY_SYSTEMOffset) {
-    builder.startTable(27);
+      int RECOVERY_SYSTEMOffset,
+      double DEPLOYABLE_RADIATOR_AREA_M2,
+      double RADIATOR_DEBRIS_CROSS_SECTION_M2,
+      double DRAG_COEFFICIENT,
+      double FRONTAL_AREA_M2,
+      int AO_RESISTANT_COATINGOffset) {
+    builder.startTable(32);
+    BUS.addFrontalAreaM2(builder, FRONTAL_AREA_M2);
+    BUS.addDragCoefficient(builder, DRAG_COEFFICIENT);
+    BUS.addRadiatorDebrisCrossSectionM2(builder, RADIATOR_DEBRIS_CROSS_SECTION_M2);
+    BUS.addDeployableRadiatorAreaM2(builder, DEPLOYABLE_RADIATOR_AREA_M2);
     BUS.addDownlinkRate(builder, DOWNLINK_RATE);
     BUS.addDataStorage(builder, DATA_STORAGE);
     BUS.addDesignLife(builder, DESIGN_LIFE);
@@ -195,6 +226,7 @@ public final class BUS extends com.google.flatbuffers.Table {
     BUS.addPayloadMass(builder, PAYLOAD_MASS);
     BUS.addWetMass(builder, WET_MASS);
     BUS.addDryMass(builder, DRY_MASS);
+    BUS.addAoResistantCoating(builder, AO_RESISTANT_COATINGOffset);
     BUS.addRecoverySystem(builder, RECOVERY_SYSTEMOffset);
     BUS.addManufacturerOrganizationId(builder, MANUFACTURER_ORGANIZATION_IDOffset);
     BUS.addNotes(builder, NOTESOffset);
@@ -208,7 +240,7 @@ public final class BUS extends com.google.flatbuffers.Table {
     return BUS.endBUS(builder);
   }
 
-  public static void startBUS(FlatBufferBuilder builder) { builder.startTable(27); }
+  public static void startBUS(FlatBufferBuilder builder) { builder.startTable(32); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(1, NAMEOffset, 0); }
   public static void addManufacturer(FlatBufferBuilder builder, int MANUFACTUREROffset) { builder.addOffset(2, MANUFACTUREROffset, 0); }
@@ -236,6 +268,11 @@ public final class BUS extends com.google.flatbuffers.Table {
   public static void addNotes(FlatBufferBuilder builder, int NOTESOffset) { builder.addOffset(24, NOTESOffset, 0); }
   public static void addManufacturerOrganizationId(FlatBufferBuilder builder, int MANUFACTURER_ORGANIZATION_IDOffset) { builder.addOffset(25, MANUFACTURER_ORGANIZATION_IDOffset, 0); }
   public static void addRecoverySystem(FlatBufferBuilder builder, int RECOVERY_SYSTEMOffset) { builder.addOffset(26, RECOVERY_SYSTEMOffset, 0); }
+  public static void addDeployableRadiatorAreaM2(FlatBufferBuilder builder, double DEPLOYABLE_RADIATOR_AREA_M2) { builder.addDouble(27, DEPLOYABLE_RADIATOR_AREA_M2, Double.NaN); }
+  public static void addRadiatorDebrisCrossSectionM2(FlatBufferBuilder builder, double RADIATOR_DEBRIS_CROSS_SECTION_M2) { builder.addDouble(28, RADIATOR_DEBRIS_CROSS_SECTION_M2, Double.NaN); }
+  public static void addDragCoefficient(FlatBufferBuilder builder, double DRAG_COEFFICIENT) { builder.addDouble(29, DRAG_COEFFICIENT, Double.NaN); }
+  public static void addFrontalAreaM2(FlatBufferBuilder builder, double FRONTAL_AREA_M2) { builder.addDouble(30, FRONTAL_AREA_M2, Double.NaN); }
+  public static void addAoResistantCoating(FlatBufferBuilder builder, int AO_RESISTANT_COATINGOffset) { builder.addOffset(31, AO_RESISTANT_COATINGOffset, 0); }
   public static int endBUS(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

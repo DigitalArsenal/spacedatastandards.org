@@ -3,7 +3,7 @@
   "definitions": {
     "exoDisposition" : {
       "type" : "string",
-      "enum": ["UNSPECIFIED", "CONFIRMED", "CANDIDATE", "DISPUTED", "RETRACTED"]
+      "enum": ["UNSPECIFIED", "CONFIRMED", "CANDIDATE", "DISPUTED", "RETRACTED", "FALSE_POSITIVE"]
     },
     "EXOParameter" : {
       "type" : "object",
@@ -163,6 +163,59 @@
               },
         "SOURCE_QUERY" : {
                 "type" : "string"
+              },
+        "TRANSIT_DEPTH_PPM" : {
+                "type" : "number",
+                "description" : "Share of the starlight blocked at mid-transit, parts per million."
+              },
+        "TRANSIT_DURATION_HR" : {
+                "type" : "number",
+                "description" : "First to fourth contact, hours."
+              },
+        "INGRESS_DURATION_HR" : {
+                "type" : "number",
+                "description" : "First to second contact, hours."
+              },
+        "IMPACT_PARAMETER" : {
+                "type" : "number",
+                "description" : "Distance of the planet from the star's center at mid-transit, seen on the sky,\nstellar radii."
+              },
+        "TRANSIT_SNR" : {
+                "type" : "number",
+                "description" : "Signal-to-noise ratio of all transits together."
+              },
+        "EPOCH_BJD_TDB" : {
+                "type" : "number",
+                "description" : "Middle of one transit, full Barycentric Julian Date in TDB (days), no offset removed."
+              },
+        "STELLAR_RADIUS_RSUN" : {
+                "type" : "number",
+                "description" : "The host star as the fit took it: radius and mass in solar units, effective\ntemperature in kelvin, mean density in kg/m^3."
+              },
+        "STELLAR_MASS_MSUN" : {
+                "type" : "number"
+              },
+        "STELLAR_TEFF_K" : {
+                "type" : "number"
+              },
+        "STELLAR_DENSITY_KG_M3" : {
+                "type" : "number"
+              },
+        "CONTAMINATION_RATIO" : {
+                "type" : "number",
+                "description" : "Flux of neighboring stars in the aperture divided by the host's, as $STR.CONTAMINATION_RATIO."
+              },
+        "FALSE_POSITIVE_SCORE" : {
+                "type" : "number",
+                "description" : "Score of the publisher's vetting, from 0 (planet-like) to 1 (false positive)."
+              },
+        "ODD_EVEN_SIGMA" : {
+                "type" : "number",
+                "description" : "Difference of the depths of odd and even transits, in standard deviations. A large\none points to an eclipsing binary of twice the period."
+              },
+        "SECONDARY_ECLIPSE_SNR" : {
+                "type" : "number",
+                "description" : "Signal-to-noise ratio of an eclipse half an orbit from the transit, or wherever the\nfit found the strongest one."
               }
       },
       "required" : ["PL_NAME", "RETRIEVED_AT"],

@@ -18,3 +18,4 @@ class DataLinkType(object):
     HAVEQUICK = 12
     SINCGARS = 13
     CUSTOM = 14
+    MANET_MESH = 15

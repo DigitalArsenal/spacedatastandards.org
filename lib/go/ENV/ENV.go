@@ -308,8 +308,74 @@ func (rcv *ENV) MutateReserved(j int, n byte) bool {
 	return rcv.MutateRESERVED(j, n)
 }
 
+/// Trace-gas columns, one entry per pixel and species.
+func (rcv *ENV) TRACE_GAS_RETRIEVALS(obj *TraceGasRetrieval, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(28))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(TraceGasRetrieval)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *ENV) TraceGasRetrievals(obj *TraceGasRetrieval, j int) bool {
+	return rcv.TRACE_GAS_RETRIEVALS(obj, j)
+}
+
+func (rcv *ENV) TRACE_GAS_RETRIEVALSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(28))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *ENV) TraceGasRetrievalsLength() int {
+	return rcv.TRACE_GAS_RETRIEVALSLength()
+}
+
+/// Trace-gas columns, one entry per pixel and species.
+/// Emission rates of single facilities.
+func (rcv *ENV) POINT_SOURCE_EMISSIONS(obj *PointSourceEmission, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(30))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(PointSourceEmission)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *ENV) PointSourceEmissions(obj *PointSourceEmission, j int) bool {
+	return rcv.POINT_SOURCE_EMISSIONS(obj, j)
+}
+
+func (rcv *ENV) POINT_SOURCE_EMISSIONSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(30))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *ENV) PointSourceEmissionsLength() int {
+	return rcv.POINT_SOURCE_EMISSIONSLength()
+}
+
+/// Emission rates of single facilities.
 func ENVStart(builder *flatbuffers.Builder) {
-	builder.StartObject(12)
+	builder.StartObject(14)
 }
 func ENVAddATMOSPHERE(builder *flatbuffers.Builder, ATMOSPHERE flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ATMOSPHERE), 0)
@@ -388,6 +454,30 @@ func ENVStartRESERVEDVector(builder *flatbuffers.Builder, numElems int) flatbuff
 }
 func ENVStartReservedVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return ENVStartRESERVEDVector(builder, numElems)
+}
+func ENVAddTRACE_GAS_RETRIEVALS(builder *flatbuffers.Builder, TRACE_GAS_RETRIEVALS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(12, flatbuffers.UOffsetT(TRACE_GAS_RETRIEVALS), 0)
+}
+func ENVAddTraceGasRetrievals(builder *flatbuffers.Builder, TRACE_GAS_RETRIEVALS flatbuffers.UOffsetT) {
+	ENVAddTRACE_GAS_RETRIEVALS(builder, TRACE_GAS_RETRIEVALS)
+}
+func ENVStartTRACE_GAS_RETRIEVALSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func ENVStartTraceGasRetrievalsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return ENVStartTRACE_GAS_RETRIEVALSVector(builder, numElems)
+}
+func ENVAddPOINT_SOURCE_EMISSIONS(builder *flatbuffers.Builder, POINT_SOURCE_EMISSIONS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(13, flatbuffers.UOffsetT(POINT_SOURCE_EMISSIONS), 0)
+}
+func ENVAddPointSourceEmissions(builder *flatbuffers.Builder, POINT_SOURCE_EMISSIONS flatbuffers.UOffsetT) {
+	ENVAddPOINT_SOURCE_EMISSIONS(builder, POINT_SOURCE_EMISSIONS)
+}
+func ENVStartPOINT_SOURCE_EMISSIONSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func ENVStartPointSourceEmissionsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return ENVStartPOINT_SOURCE_EMISSIONSVector(builder, numElems)
 }
 func ENVEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

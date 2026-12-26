@@ -47,6 +47,15 @@ public final class PLD extends com.google.flatbuffers.Table {
   public int INSTRUMENTSLength() { int o = __offset(16); return o != 0 ? __vector_len(o) : 0; }
   public IDM.Vector instrumentsVector() { return instrumentsVector(new IDM.Vector()); }
   public IDM.Vector instrumentsVector(IDM.Vector obj) { int o = __offset(16); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * The computer, for a payload that computes in orbit
+   */
+  public ComputePayload COMPUTE_PAYLOAD() { return COMPUTE_PAYLOAD(new ComputePayload()); }
+  public ComputePayload COMPUTE_PAYLOAD(ComputePayload obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * What the payload is for
+   */
+  public byte PAYLOAD_ROLE() { int o = __offset(20); return o != 0 ? bb.get(o + bb_pos) : 0; }
 
   public static int createPLD(FlatBufferBuilder builder,
       int PAYLOAD_DURATIONOffset,
@@ -55,8 +64,11 @@ public final class PLD extends com.google.flatbuffers.Table {
       float SOLAR_ARRAY_AREA,
       int SOLAR_ARRAY_DIMENSIONSOffset,
       int NOMINAL_OPERATIONAL_LIFETIMEOffset,
-      int INSTRUMENTSOffset) {
-    builder.startTable(7);
+      int INSTRUMENTSOffset,
+      int COMPUTE_PAYLOADOffset,
+      byte PAYLOAD_ROLE) {
+    builder.startTable(9);
+    PLD.addComputePayload(builder, COMPUTE_PAYLOADOffset);
     PLD.addInstruments(builder, INSTRUMENTSOffset);
     PLD.addNominalOperationalLifetime(builder, NOMINAL_OPERATIONAL_LIFETIMEOffset);
     PLD.addSolarArrayDimensions(builder, SOLAR_ARRAY_DIMENSIONSOffset);
@@ -64,10 +76,11 @@ public final class PLD extends com.google.flatbuffers.Table {
     PLD.addDimensions(builder, DIMENSIONSOffset);
     PLD.addMassAtLaunch(builder, MASS_AT_LAUNCH);
     PLD.addPayloadDuration(builder, PAYLOAD_DURATIONOffset);
+    PLD.addPayloadRole(builder, PAYLOAD_ROLE);
     return PLD.endPLD(builder);
   }
 
-  public static void startPLD(FlatBufferBuilder builder) { builder.startTable(7); }
+  public static void startPLD(FlatBufferBuilder builder) { builder.startTable(9); }
   public static void addPayloadDuration(FlatBufferBuilder builder, int PAYLOAD_DURATIONOffset) { builder.addOffset(0, PAYLOAD_DURATIONOffset, 0); }
   public static void addMassAtLaunch(FlatBufferBuilder builder, float MASS_AT_LAUNCH) { builder.addFloat(1, MASS_AT_LAUNCH, 0.0f); }
   public static void addDimensions(FlatBufferBuilder builder, int DIMENSIONSOffset) { builder.addOffset(2, DIMENSIONSOffset, 0); }
@@ -77,6 +90,8 @@ public final class PLD extends com.google.flatbuffers.Table {
   public static void addInstruments(FlatBufferBuilder builder, int INSTRUMENTSOffset) { builder.addOffset(6, INSTRUMENTSOffset, 0); }
   public static int createInstrumentsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startInstrumentsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addComputePayload(FlatBufferBuilder builder, int COMPUTE_PAYLOADOffset) { builder.addOffset(7, COMPUTE_PAYLOADOffset, 0); }
+  public static void addPayloadRole(FlatBufferBuilder builder, byte PAYLOAD_ROLE) { builder.addByte(8, PAYLOAD_ROLE, 0); }
   public static int endPLD(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

@@ -176,6 +176,56 @@ public struct LKS : IFlatbufferObject
   public ArraySegment<byte>? GetSTATUS_TIMEBytes() { return __p.__vector_as_arraysegment(64); }
 #endif
   public byte[] GetSTATUS_TIMEArray() { return __p.__vector_as_array<byte>(64); }
+  /// Service whose traffic the link carries
+  public linkServiceClass SERVICE_CLASS { get { int o = __p.__offset(66); return o != 0 ? (linkServiceClass)__p.bb.GetSbyte(o + __p.bb_pos) : linkServiceClass.UNSPECIFIED; } }
+  /// Catalog number of the satellite whose backhaul traffic this link takes over.
+  /// 0 means none, or not stated
+  public uint OFFLOAD_SOURCE_NORAD_ID { get { int o = __p.__offset(68); return o != 0 ? __p.bb.GetUint(o + __p.bb_pos) : (uint)0; } }
+  /// Number of satellites that relay the traffic between its source and the gateway.
+  /// 0 means none, or not stated
+  public byte RELAY_HOP_COUNT { get { int o = __p.__offset(70); return o != 0 ? __p.bb.Get(o + __p.bb_pos) : (byte)0; } }
+  /// Capacity of this link set aside for SERVICE_CLASS (bits per second); NaN when not stated
+  public double ALLOCATED_CAPACITY_BPS { get { int o = __p.__offset(72); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Capacity of this link that nothing uses (bits per second); NaN when not stated
+  public double SPARE_CAPACITY_BPS { get { int o = __p.__offset(74); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Which traffic yields first when capacity runs short: 1 is the highest priority and
+  /// yields last. 0 means not stated
+  public byte PREEMPTION_PRIORITY { get { int o = __p.__offset(76); return o != 0 ? __p.bb.Get(o + __p.bb_pos) : (byte)0; } }
+  /// Power that a WPT_ENERGY_TRANSFER link transmits (W); NaN when not stated
+  public double WPT_BEAM_POWER_W { get { int o = __p.__offset(78); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Direct-current power recovered at the receiver (W); NaN when not stated
+  public double WPT_RECOVERED_DC_W { get { int o = __p.__offset(80); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// True when the beam is locked onto the receiver's pilot signal. False means it is not,
+  /// or not stated
+  public bool WPT_RETRODIRECTIVE_LOCKED { get { int o = __p.__offset(82); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// Stable entity key of the first endpoint when it is no spacecraft: an aircraft, ship or
+  /// vehicle. ID_ON_ORBIT1 and SAT_NO1 are then unset
+  public string ENTITY_ID1 { get { int o = __p.__offset(84); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetENTITY_ID1Bytes() { return __p.__vector_as_span<byte>(84, 1); }
+#else
+  public ArraySegment<byte>? GetENTITY_ID1Bytes() { return __p.__vector_as_arraysegment(84); }
+#endif
+  public byte[] GetENTITY_ID1Array() { return __p.__vector_as_array<byte>(84); }
+  /// Stable entity key of the second endpoint when it is no spacecraft
+  public string ENTITY_ID2 { get { int o = __p.__offset(86); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetENTITY_ID2Bytes() { return __p.__vector_as_span<byte>(86, 1); }
+#else
+  public ArraySegment<byte>? GetENTITY_ID2Bytes() { return __p.__vector_as_arraysegment(86); }
+#endif
+  public byte[] GetENTITY_ID2Array() { return __p.__vector_as_array<byte>(86); }
+  /// Wavelength of an optical link (nm); NaN when not stated
+  public float OPTICAL_WAVELENGTH_NM { get { int o = __p.__offset(88); return o != 0 ? __p.bb.GetFloat(o + __p.bb_pos) : (float)Single.NaN; } }
+  /// Photons detected per second at the receiver; NaN when not stated
+  public double PHOTON_RATE_CPS { get { int o = __p.__offset(90); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Quantum bit error rate, a fraction from 0 to 1; NaN when not stated
+  public float QBER { get { int o = __p.__offset(92); return o != 0 ? __p.bb.GetFloat(o + __p.bb_pos) : (float)Single.NaN; } }
+  /// Rate of secret key after error correction and privacy amplification (bits per second);
+  /// NaN when not stated
+  public double SECRET_KEY_RATE_BPS { get { int o = __p.__offset(94); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Diameter of the receiving telescope (m); NaN when not stated
+  public float OPTICAL_APERTURE_M { get { int o = __p.__offset(96); return o != 0 ? __p.bb.GetFloat(o + __p.bb_pos) : (float)Single.NaN; } }
 
   public static Offset<LKS> CreateLKS(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -208,8 +258,30 @@ public struct LKS : IFlatbufferObject
       double FREQUENCY2_TO1_HZ = Double.NaN,
       double TRANSMIT_POWER1_TO2_KW = Double.NaN,
       double RECEIVED_POWER2_TO1_DBM = Double.NaN,
-      StringOffset STATUS_TIMEOffset = default(StringOffset)) {
-    builder.StartTable(31);
+      StringOffset STATUS_TIMEOffset = default(StringOffset),
+      linkServiceClass SERVICE_CLASS = linkServiceClass.UNSPECIFIED,
+      uint OFFLOAD_SOURCE_NORAD_ID = 0,
+      byte RELAY_HOP_COUNT = 0,
+      double ALLOCATED_CAPACITY_BPS = Double.NaN,
+      double SPARE_CAPACITY_BPS = Double.NaN,
+      byte PREEMPTION_PRIORITY = 0,
+      double WPT_BEAM_POWER_W = Double.NaN,
+      double WPT_RECOVERED_DC_W = Double.NaN,
+      bool WPT_RETRODIRECTIVE_LOCKED = false,
+      StringOffset ENTITY_ID1Offset = default(StringOffset),
+      StringOffset ENTITY_ID2Offset = default(StringOffset),
+      float OPTICAL_WAVELENGTH_NM = Single.NaN,
+      double PHOTON_RATE_CPS = Double.NaN,
+      float QBER = Single.NaN,
+      double SECRET_KEY_RATE_BPS = Double.NaN,
+      float OPTICAL_APERTURE_M = Single.NaN) {
+    builder.StartTable(47);
+    LKS.AddSECRET_KEY_RATE_BPS(builder, SECRET_KEY_RATE_BPS);
+    LKS.AddPHOTON_RATE_CPS(builder, PHOTON_RATE_CPS);
+    LKS.AddWPT_RECOVERED_DC_W(builder, WPT_RECOVERED_DC_W);
+    LKS.AddWPT_BEAM_POWER_W(builder, WPT_BEAM_POWER_W);
+    LKS.AddSPARE_CAPACITY_BPS(builder, SPARE_CAPACITY_BPS);
+    LKS.AddALLOCATED_CAPACITY_BPS(builder, ALLOCATED_CAPACITY_BPS);
     LKS.AddRECEIVED_POWER2_TO1_DBM(builder, RECEIVED_POWER2_TO1_DBM);
     LKS.AddTRANSMIT_POWER1_TO2_KW(builder, TRANSMIT_POWER1_TO2_KW);
     LKS.AddFREQUENCY2_TO1_HZ(builder, FREQUENCY2_TO1_HZ);
@@ -220,6 +292,12 @@ public struct LKS : IFlatbufferObject
     LKS.AddEND_POINT2_LAT(builder, END_POINT2_LAT);
     LKS.AddEND_POINT1_LON(builder, END_POINT1_LON);
     LKS.AddEND_POINT1_LAT(builder, END_POINT1_LAT);
+    LKS.AddOPTICAL_APERTURE_M(builder, OPTICAL_APERTURE_M);
+    LKS.AddQBER(builder, QBER);
+    LKS.AddOPTICAL_WAVELENGTH_NM(builder, OPTICAL_WAVELENGTH_NM);
+    LKS.AddENTITY_ID2(builder, ENTITY_ID2Offset);
+    LKS.AddENTITY_ID1(builder, ENTITY_ID1Offset);
+    LKS.AddOFFLOAD_SOURCE_NORAD_ID(builder, OFFLOAD_SOURCE_NORAD_ID);
     LKS.AddSTATUS_TIME(builder, STATUS_TIMEOffset);
     LKS.AddOPS_CAP(builder, OPS_CAPOffset);
     LKS.AddSYS_CAP(builder, SYS_CAPOffset);
@@ -237,6 +315,10 @@ public struct LKS : IFlatbufferObject
     LKS.AddSAT_NO1(builder, SAT_NO1);
     LKS.AddID_ON_ORBIT1(builder, ID_ON_ORBIT1Offset);
     LKS.AddID(builder, IDOffset);
+    LKS.AddWPT_RETRODIRECTIVE_LOCKED(builder, WPT_RETRODIRECTIVE_LOCKED);
+    LKS.AddPREEMPTION_PRIORITY(builder, PREEMPTION_PRIORITY);
+    LKS.AddRELAY_HOP_COUNT(builder, RELAY_HOP_COUNT);
+    LKS.AddSERVICE_CLASS(builder, SERVICE_CLASS);
     LKS.AddSIGNAL_TYPE2_TO1(builder, SIGNAL_TYPE2_TO1);
     LKS.AddSIGNAL_TYPE1_TO2(builder, SIGNAL_TYPE1_TO2);
     LKS.AddLINK_STATE(builder, LINK_STATE);
@@ -244,7 +326,7 @@ public struct LKS : IFlatbufferObject
     return LKS.EndLKS(builder);
   }
 
-  public static void StartLKS(FlatBufferBuilder builder) { builder.StartTable(31); }
+  public static void StartLKS(FlatBufferBuilder builder) { builder.StartTable(47); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddID_ON_ORBIT1(FlatBufferBuilder builder, StringOffset ID_ON_ORBIT1Offset) { builder.AddOffset(1, ID_ON_ORBIT1Offset.Value, 0); }
   public static void AddSAT_NO1(FlatBufferBuilder builder, uint SAT_NO1) { builder.AddUint(2, SAT_NO1, 0); }
@@ -276,6 +358,22 @@ public struct LKS : IFlatbufferObject
   public static void AddTRANSMIT_POWER1_TO2_KW(FlatBufferBuilder builder, double TRANSMIT_POWER1_TO2_KW) { builder.AddDouble(28, TRANSMIT_POWER1_TO2_KW, Double.NaN); }
   public static void AddRECEIVED_POWER2_TO1_DBM(FlatBufferBuilder builder, double RECEIVED_POWER2_TO1_DBM) { builder.AddDouble(29, RECEIVED_POWER2_TO1_DBM, Double.NaN); }
   public static void AddSTATUS_TIME(FlatBufferBuilder builder, StringOffset STATUS_TIMEOffset) { builder.AddOffset(30, STATUS_TIMEOffset.Value, 0); }
+  public static void AddSERVICE_CLASS(FlatBufferBuilder builder, linkServiceClass SERVICE_CLASS) { builder.AddSbyte(31, (sbyte)SERVICE_CLASS, 0); }
+  public static void AddOFFLOAD_SOURCE_NORAD_ID(FlatBufferBuilder builder, uint OFFLOAD_SOURCE_NORAD_ID) { builder.AddUint(32, OFFLOAD_SOURCE_NORAD_ID, 0); }
+  public static void AddRELAY_HOP_COUNT(FlatBufferBuilder builder, byte RELAY_HOP_COUNT) { builder.AddByte(33, RELAY_HOP_COUNT, 0); }
+  public static void AddALLOCATED_CAPACITY_BPS(FlatBufferBuilder builder, double ALLOCATED_CAPACITY_BPS) { builder.AddDouble(34, ALLOCATED_CAPACITY_BPS, Double.NaN); }
+  public static void AddSPARE_CAPACITY_BPS(FlatBufferBuilder builder, double SPARE_CAPACITY_BPS) { builder.AddDouble(35, SPARE_CAPACITY_BPS, Double.NaN); }
+  public static void AddPREEMPTION_PRIORITY(FlatBufferBuilder builder, byte PREEMPTION_PRIORITY) { builder.AddByte(36, PREEMPTION_PRIORITY, 0); }
+  public static void AddWPT_BEAM_POWER_W(FlatBufferBuilder builder, double WPT_BEAM_POWER_W) { builder.AddDouble(37, WPT_BEAM_POWER_W, Double.NaN); }
+  public static void AddWPT_RECOVERED_DC_W(FlatBufferBuilder builder, double WPT_RECOVERED_DC_W) { builder.AddDouble(38, WPT_RECOVERED_DC_W, Double.NaN); }
+  public static void AddWPT_RETRODIRECTIVE_LOCKED(FlatBufferBuilder builder, bool WPT_RETRODIRECTIVE_LOCKED) { builder.AddBool(39, WPT_RETRODIRECTIVE_LOCKED, false); }
+  public static void AddENTITY_ID1(FlatBufferBuilder builder, StringOffset ENTITY_ID1Offset) { builder.AddOffset(40, ENTITY_ID1Offset.Value, 0); }
+  public static void AddENTITY_ID2(FlatBufferBuilder builder, StringOffset ENTITY_ID2Offset) { builder.AddOffset(41, ENTITY_ID2Offset.Value, 0); }
+  public static void AddOPTICAL_WAVELENGTH_NM(FlatBufferBuilder builder, float OPTICAL_WAVELENGTH_NM) { builder.AddFloat(42, OPTICAL_WAVELENGTH_NM, Single.NaN); }
+  public static void AddPHOTON_RATE_CPS(FlatBufferBuilder builder, double PHOTON_RATE_CPS) { builder.AddDouble(43, PHOTON_RATE_CPS, Double.NaN); }
+  public static void AddQBER(FlatBufferBuilder builder, float QBER) { builder.AddFloat(44, QBER, Single.NaN); }
+  public static void AddSECRET_KEY_RATE_BPS(FlatBufferBuilder builder, double SECRET_KEY_RATE_BPS) { builder.AddDouble(45, SECRET_KEY_RATE_BPS, Double.NaN); }
+  public static void AddOPTICAL_APERTURE_M(FlatBufferBuilder builder, float OPTICAL_APERTURE_M) { builder.AddFloat(46, OPTICAL_APERTURE_M, Single.NaN); }
   public static Offset<LKS> EndLKS(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<LKS>(o);
@@ -319,6 +417,22 @@ public struct LKS : IFlatbufferObject
     _o.TRANSMIT_POWER1_TO2_KW = this.TRANSMIT_POWER1_TO2_KW;
     _o.RECEIVED_POWER2_TO1_DBM = this.RECEIVED_POWER2_TO1_DBM;
     _o.STATUS_TIME = this.STATUS_TIME;
+    _o.SERVICE_CLASS = this.SERVICE_CLASS;
+    _o.OFFLOAD_SOURCE_NORAD_ID = this.OFFLOAD_SOURCE_NORAD_ID;
+    _o.RELAY_HOP_COUNT = this.RELAY_HOP_COUNT;
+    _o.ALLOCATED_CAPACITY_BPS = this.ALLOCATED_CAPACITY_BPS;
+    _o.SPARE_CAPACITY_BPS = this.SPARE_CAPACITY_BPS;
+    _o.PREEMPTION_PRIORITY = this.PREEMPTION_PRIORITY;
+    _o.WPT_BEAM_POWER_W = this.WPT_BEAM_POWER_W;
+    _o.WPT_RECOVERED_DC_W = this.WPT_RECOVERED_DC_W;
+    _o.WPT_RETRODIRECTIVE_LOCKED = this.WPT_RETRODIRECTIVE_LOCKED;
+    _o.ENTITY_ID1 = this.ENTITY_ID1;
+    _o.ENTITY_ID2 = this.ENTITY_ID2;
+    _o.OPTICAL_WAVELENGTH_NM = this.OPTICAL_WAVELENGTH_NM;
+    _o.PHOTON_RATE_CPS = this.PHOTON_RATE_CPS;
+    _o.QBER = this.QBER;
+    _o.SECRET_KEY_RATE_BPS = this.SECRET_KEY_RATE_BPS;
+    _o.OPTICAL_APERTURE_M = this.OPTICAL_APERTURE_M;
   }
   public static Offset<LKS> Pack(FlatBufferBuilder builder, LKST _o) {
     if (_o == null) return default(Offset<LKS>);
@@ -337,6 +451,8 @@ public struct LKS : IFlatbufferObject
     var _SYS_CAP = _o.SYS_CAP == null ? default(StringOffset) : builder.CreateString(_o.SYS_CAP);
     var _OPS_CAP = _o.OPS_CAP == null ? default(StringOffset) : builder.CreateString(_o.OPS_CAP);
     var _STATUS_TIME = _o.STATUS_TIME == null ? default(StringOffset) : builder.CreateString(_o.STATUS_TIME);
+    var _ENTITY_ID1 = _o.ENTITY_ID1 == null ? default(StringOffset) : builder.CreateString(_o.ENTITY_ID1);
+    var _ENTITY_ID2 = _o.ENTITY_ID2 == null ? default(StringOffset) : builder.CreateString(_o.ENTITY_ID2);
     return CreateLKS(
       builder,
       _ID,
@@ -369,7 +485,23 @@ public struct LKS : IFlatbufferObject
       _o.FREQUENCY2_TO1_HZ,
       _o.TRANSMIT_POWER1_TO2_KW,
       _o.RECEIVED_POWER2_TO1_DBM,
-      _STATUS_TIME);
+      _STATUS_TIME,
+      _o.SERVICE_CLASS,
+      _o.OFFLOAD_SOURCE_NORAD_ID,
+      _o.RELAY_HOP_COUNT,
+      _o.ALLOCATED_CAPACITY_BPS,
+      _o.SPARE_CAPACITY_BPS,
+      _o.PREEMPTION_PRIORITY,
+      _o.WPT_BEAM_POWER_W,
+      _o.WPT_RECOVERED_DC_W,
+      _o.WPT_RETRODIRECTIVE_LOCKED,
+      _ENTITY_ID1,
+      _ENTITY_ID2,
+      _o.OPTICAL_WAVELENGTH_NM,
+      _o.PHOTON_RATE_CPS,
+      _o.QBER,
+      _o.SECRET_KEY_RATE_BPS,
+      _o.OPTICAL_APERTURE_M);
   }
 }
 
@@ -406,6 +538,22 @@ public class LKST
   public double TRANSMIT_POWER1_TO2_KW { get; set; }
   public double RECEIVED_POWER2_TO1_DBM { get; set; }
   public string STATUS_TIME { get; set; }
+  public linkServiceClass SERVICE_CLASS { get; set; }
+  public uint OFFLOAD_SOURCE_NORAD_ID { get; set; }
+  public byte RELAY_HOP_COUNT { get; set; }
+  public double ALLOCATED_CAPACITY_BPS { get; set; }
+  public double SPARE_CAPACITY_BPS { get; set; }
+  public byte PREEMPTION_PRIORITY { get; set; }
+  public double WPT_BEAM_POWER_W { get; set; }
+  public double WPT_RECOVERED_DC_W { get; set; }
+  public bool WPT_RETRODIRECTIVE_LOCKED { get; set; }
+  public string ENTITY_ID1 { get; set; }
+  public string ENTITY_ID2 { get; set; }
+  public float OPTICAL_WAVELENGTH_NM { get; set; }
+  public double PHOTON_RATE_CPS { get; set; }
+  public float QBER { get; set; }
+  public double SECRET_KEY_RATE_BPS { get; set; }
+  public float OPTICAL_APERTURE_M { get; set; }
 
   public LKST() {
     this.ID = null;
@@ -439,6 +587,22 @@ public class LKST
     this.TRANSMIT_POWER1_TO2_KW = Double.NaN;
     this.RECEIVED_POWER2_TO1_DBM = Double.NaN;
     this.STATUS_TIME = null;
+    this.SERVICE_CLASS = linkServiceClass.UNSPECIFIED;
+    this.OFFLOAD_SOURCE_NORAD_ID = 0;
+    this.RELAY_HOP_COUNT = 0;
+    this.ALLOCATED_CAPACITY_BPS = Double.NaN;
+    this.SPARE_CAPACITY_BPS = Double.NaN;
+    this.PREEMPTION_PRIORITY = 0;
+    this.WPT_BEAM_POWER_W = Double.NaN;
+    this.WPT_RECOVERED_DC_W = Double.NaN;
+    this.WPT_RETRODIRECTIVE_LOCKED = false;
+    this.ENTITY_ID1 = null;
+    this.ENTITY_ID2 = null;
+    this.OPTICAL_WAVELENGTH_NM = Single.NaN;
+    this.PHOTON_RATE_CPS = Double.NaN;
+    this.QBER = Single.NaN;
+    this.SECRET_KEY_RATE_BPS = Double.NaN;
+    this.OPTICAL_APERTURE_M = Single.NaN;
   }
   public static LKST DeserializeFromBinary(byte[] fbBuffer) {
     return LKS.GetRootAsLKS(new ByteBuffer(fbBuffer)).UnPack();
@@ -487,6 +651,22 @@ static public class LKSVerify
       && verifier.VerifyField(tablePos, 60 /*TRANSMIT_POWER1_TO2_KW*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 62 /*RECEIVED_POWER2_TO1_DBM*/, 8 /*double*/, 8, false)
       && verifier.VerifyString(tablePos, 64 /*STATUS_TIME*/, false)
+      && verifier.VerifyField(tablePos, 66 /*SERVICE_CLASS*/, 1 /*linkServiceClass*/, 1, false)
+      && verifier.VerifyField(tablePos, 68 /*OFFLOAD_SOURCE_NORAD_ID*/, 4 /*uint*/, 4, false)
+      && verifier.VerifyField(tablePos, 70 /*RELAY_HOP_COUNT*/, 1 /*byte*/, 1, false)
+      && verifier.VerifyField(tablePos, 72 /*ALLOCATED_CAPACITY_BPS*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 74 /*SPARE_CAPACITY_BPS*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 76 /*PREEMPTION_PRIORITY*/, 1 /*byte*/, 1, false)
+      && verifier.VerifyField(tablePos, 78 /*WPT_BEAM_POWER_W*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 80 /*WPT_RECOVERED_DC_W*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 82 /*WPT_RETRODIRECTIVE_LOCKED*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyString(tablePos, 84 /*ENTITY_ID1*/, false)
+      && verifier.VerifyString(tablePos, 86 /*ENTITY_ID2*/, false)
+      && verifier.VerifyField(tablePos, 88 /*OPTICAL_WAVELENGTH_NM*/, 4 /*float*/, 4, false)
+      && verifier.VerifyField(tablePos, 90 /*PHOTON_RATE_CPS*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 92 /*QBER*/, 4 /*float*/, 4, false)
+      && verifier.VerifyField(tablePos, 94 /*SECRET_KEY_RATE_BPS*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 96 /*OPTICAL_APERTURE_M*/, 4 /*float*/, 4, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

@@ -63,7 +63,163 @@ enum rfTransmitterState:
     rfTransmitterState_INACTIVE = 2
     rfTransmitterState_INVALID = 3
 
+/// Under which rules a band is used. Append new values only.
+enum rfSpectrumRegime:
+    /// Not stated
+    rfSpectrumRegime_UNSPECIFIED = 0
+    /// Licensed to the mobile-satellite service
+    rfSpectrumRegime_LICENSED_MSS = 1
+    /// Licensed to the fixed-satellite service
+    rfSpectrumRegime_LICENSED_FSS = 2
+    /// Cellular spectrum used from space (supplemental coverage from space)
+    rfSpectrumRegime_SCS_CELLULAR = 3
+    /// Unlicensed or shared, such as the lower 6 GHz band
+    rfSpectrumRegime_UNLICENSED_SHARED = 4
+    /// Reserved for governments
+    rfSpectrumRegime_GOVERNMENT_PUBLIC = 5
+
+class MicrowaveWptBeam
+
+class TunablePassband
+
 class RFB
+
+/// A microwave beam that carries power to the ground (wireless power
+/// transmission). Its frequencies are GHz, as their names say, unlike the MHz
+/// fields of table RFB. NaN means not stated.
+class MicrowaveWptBeam : flatbuffers.handle
+    /// Radio-frequency power transmitted (W)
+    def TX_POWER_W() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 4, nan)
+    /// Frequency of the power beam (GHz)
+    def CARRIER_FREQ_GHZ() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, nan)
+    /// Diameter of the transmitting array (m)
+    def ARRAY_APERTURE_DIAMETER_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    /// Frequency of the pilot signal the receiver sends up (GHz)
+    def PILOT_SIGNAL_FREQ_GHZ() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    /// True when the beam is locked onto the pilot signal
+    def RETRODIRECTIVE_LOCKED() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 12, 0))
+    /// Error of the beam's direction, one sigma (mrad)
+    def POINTING_ACCURACY_MRAD() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, nan)
+    /// Highest power flux density on the ground (W/m^2)
+    def PEAK_GROUND_FLUX_W_M2() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, nan)
+    /// Mean power flux density over the receiver (W/m^2)
+    def AVG_GROUND_FLUX_W_M2() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, nan)
+    /// Share of the received power that becomes direct current, from 0 to 1
+    def RF_TO_DC_EFFICIENCY() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 20, nan)
+    /// Power flux density above which people are kept out (W/m^2)
+    def SAFETY_ZONE_THRESHOLD_W_M2() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 22, nan)
+
+def GetRootAsMicrowaveWptBeam(buf:string): return MicrowaveWptBeam { buf, flatbuffers.indirect(buf, 0) }
+
+struct MicrowaveWptBeamBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(10)
+        return this
+    def add_TX_POWER_W(TX_POWER_W:float):
+        b_.PrependFloat64Slot(0, TX_POWER_W, nan)
+        return this
+    def add_CARRIER_FREQ_GHZ(CARRIER_FREQ_GHZ:float):
+        b_.PrependFloat64Slot(1, CARRIER_FREQ_GHZ, nan)
+        return this
+    def add_ARRAY_APERTURE_DIAMETER_M(ARRAY_APERTURE_DIAMETER_M:float):
+        b_.PrependFloat64Slot(2, ARRAY_APERTURE_DIAMETER_M, nan)
+        return this
+    def add_PILOT_SIGNAL_FREQ_GHZ(PILOT_SIGNAL_FREQ_GHZ:float):
+        b_.PrependFloat64Slot(3, PILOT_SIGNAL_FREQ_GHZ, nan)
+        return this
+    def add_RETRODIRECTIVE_LOCKED(RETRODIRECTIVE_LOCKED:bool):
+        b_.PrependBoolSlot(4, RETRODIRECTIVE_LOCKED, 0)
+        return this
+    def add_POINTING_ACCURACY_MRAD(POINTING_ACCURACY_MRAD:float):
+        b_.PrependFloat64Slot(5, POINTING_ACCURACY_MRAD, nan)
+        return this
+    def add_PEAK_GROUND_FLUX_W_M2(PEAK_GROUND_FLUX_W_M2:float):
+        b_.PrependFloat64Slot(6, PEAK_GROUND_FLUX_W_M2, nan)
+        return this
+    def add_AVG_GROUND_FLUX_W_M2(AVG_GROUND_FLUX_W_M2:float):
+        b_.PrependFloat64Slot(7, AVG_GROUND_FLUX_W_M2, nan)
+        return this
+    def add_RF_TO_DC_EFFICIENCY(RF_TO_DC_EFFICIENCY:float):
+        b_.PrependFloat32Slot(8, RF_TO_DC_EFFICIENCY, nan)
+        return this
+    def add_SAFETY_ZONE_THRESHOLD_W_M2(SAFETY_ZONE_THRESHOLD_W_M2:float):
+        b_.PrependFloat64Slot(9, SAFETY_ZONE_THRESHOLD_W_M2, nan)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// The range a receiver can be tuned over and the part it takes in at once.
+/// FREQ_MIN, FREQ_MAX and BANDWIDTH stay the band in use. NaN means not stated.
+class TunablePassband : flatbuffers.handle
+    /// Lowest frequency it can be tuned to (MHz)
+    def TUNABLE_MIN_MHZ() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 4, nan)
+    /// Highest frequency it can be tuned to (MHz)
+    def TUNABLE_MAX_MHZ() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, nan)
+    /// Bandwidth digitized at once, over all tunings (MHz)
+    def INSTANTANEOUS_BW_MHZ() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    /// Center frequency of each tuning now set (MHz)
+    def LO_CENTER_FREQS_MHZ(i:int) -> float:
+        return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 10) + i * 8)
+    def LO_CENTER_FREQS_MHZ_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 10)
+    /// Polarization channels, e.g. "X" and "Y"
+    def POLARIZATION_CHANNELS(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 12) + i * 4)
+    def POLARIZATION_CHANNELS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 12)
+
+def GetRootAsTunablePassband(buf:string): return TunablePassband { buf, flatbuffers.indirect(buf, 0) }
+
+struct TunablePassbandBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(5)
+        return this
+    def add_TUNABLE_MIN_MHZ(TUNABLE_MIN_MHZ:float):
+        b_.PrependFloat64Slot(0, TUNABLE_MIN_MHZ, nan)
+        return this
+    def add_TUNABLE_MAX_MHZ(TUNABLE_MAX_MHZ:float):
+        b_.PrependFloat64Slot(1, TUNABLE_MAX_MHZ, nan)
+        return this
+    def add_INSTANTANEOUS_BW_MHZ(INSTANTANEOUS_BW_MHZ:float):
+        b_.PrependFloat64Slot(2, INSTANTANEOUS_BW_MHZ, nan)
+        return this
+    def add_LO_CENTER_FREQS_MHZ(LO_CENTER_FREQS_MHZ:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, LO_CENTER_FREQS_MHZ)
+        return this
+    def add_POLARIZATION_CHANNELS(POLARIZATION_CHANNELS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, POLARIZATION_CHANNELS)
+        return this
+    def end():
+        return b_.EndObject()
+
+def TunablePassbandStartLOCENTERFREQSMHZVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(8, n_, 8)
+def TunablePassbandCreateLOCENTERFREQSMHZVector(b_:flatbuffers.builder, v_:[float]):
+    b_.StartVector(8, v_.length, 8)
+    reverse(v_) e_: b_.PrependFloat64(e_)
+    return b_.EndVector(v_.length)
+
+def TunablePassbandStartPOLARIZATIONCHANNELSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def TunablePassbandCreatePOLARIZATIONCHANNELSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
 
 /// RF Band Specification
 ///
@@ -199,13 +355,34 @@ class RFB : flatbuffers.handle
     /// document and section.
     def RX_REF_CONDITIONS() -> string:
         return flatbuffers.field_string(buf_, pos_, 66)
+    /// The power beam, for an emitter that sends power rather than data. Appended 1.389.0.
+    def WPT_BEAM() -> MicrowaveWptBeam?:
+        let o = flatbuffers.field_table(buf_, pos_, 68)
+        return if o: MicrowaveWptBeam { buf_, o } else: nil
+    /// Tuning range of a receiver whose band can be moved.
+    def TUNABLE_PASSBAND() -> TunablePassband?:
+        let o = flatbuffers.field_table(buf_, pos_, 70)
+        return if o: TunablePassband { buf_, o } else: nil
+    /// Under which rules the band is used.
+    def SPECTRUM_REGIME() -> rfSpectrumRegime:
+        return rfSpectrumRegime(flatbuffers.field_int8(buf_, pos_, 72, 0))
+    /// Widest single channel (MHz). NaN when not stated.
+    def MAX_CHANNEL_BANDWIDTH_MHZ() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 74, nan)
+    /// Area one spot beam covers on the ground (km^2). NaN when not stated.
+    def SPOT_BEAM_FOOTPRINT_AREA_KM2() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 76, nan)
+    /// Protocol by which ordinary, unmodified devices use the band, e.g.
+    /// "IEEE 802.11ax" or "3GPP NTN". Empty when none, or not stated.
+    def UNMODIFIED_DEVICE_PROTOCOL() -> string:
+        return flatbuffers.field_string(buf_, pos_, 78)
 
 def GetRootAsRFB(buf:string): return RFB { buf, flatbuffers.indirect(buf, 0) }
 
 struct RFBBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(32)
+        b_.StartObject(38)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -302,6 +479,24 @@ struct RFBBuilder:
         return this
     def add_RX_REF_CONDITIONS(RX_REF_CONDITIONS:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(31, RX_REF_CONDITIONS)
+        return this
+    def add_WPT_BEAM(WPT_BEAM:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(32, WPT_BEAM)
+        return this
+    def add_TUNABLE_PASSBAND(TUNABLE_PASSBAND:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(33, TUNABLE_PASSBAND)
+        return this
+    def add_SPECTRUM_REGIME(SPECTRUM_REGIME:rfSpectrumRegime):
+        b_.PrependInt8Slot(34, SPECTRUM_REGIME, 0)
+        return this
+    def add_MAX_CHANNEL_BANDWIDTH_MHZ(MAX_CHANNEL_BANDWIDTH_MHZ:float):
+        b_.PrependFloat32Slot(35, MAX_CHANNEL_BANDWIDTH_MHZ, nan)
+        return this
+    def add_SPOT_BEAM_FOOTPRINT_AREA_KM2(SPOT_BEAM_FOOTPRINT_AREA_KM2:float):
+        b_.PrependFloat32Slot(36, SPOT_BEAM_FOOTPRINT_AREA_KM2, nan)
+        return this
+    def add_UNMODIFIED_DEVICE_PROTOCOL(UNMODIFIED_DEVICE_PROTOCOL:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(37, UNMODIFIED_DEVICE_PROTOCOL)
         return this
     def end():
         return b_.EndObject()

@@ -45,8 +45,39 @@ class ATM(object):
             return self._tab.Get(flatbuffers.number_types.Int32Flags, o + self._tab.Pos)
         return 0
 
+    # Trace gases the model gives profiles of, spelled as the members of $ENV
+    # TraceGasSpecies ("NO2"). Empty: none, or not stated. The measured columns are $ENV.
+    # ATM
+    def TRACE_GASES(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(8))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.String(a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 4))
+        return ""
+
+    # ATM
+    def TRACE_GASESLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(8))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # ATM
+    def TRACE_GASESIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(8))
+        return o == 0
+
+    # Trace-gas product whose retrieval took its prior profiles from this model, e.g.
+    # "TEMPO_NO2_L2_V03". Empty: none, or not stated.
+    # ATM
+    def RETRIEVAL_PRODUCT_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(10))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
 def ATMStart(builder):
-    builder.StartObject(2)
+    builder.StartObject(4)
 
 def Start(builder):
     ATMStart(builder)
@@ -63,12 +94,40 @@ def ATMAddYEAR(builder, YEAR):
 def AddYEAR(builder, YEAR):
     ATMAddYEAR(builder, YEAR)
 
+def ATMAddTRACE_GASES(builder, TRACE_GASES):
+    builder.PrependUOffsetTRelativeSlot(2, flatbuffers.number_types.UOffsetTFlags.py_type(TRACE_GASES), 0)
+
+def AddTRACE_GASES(builder, TRACE_GASES):
+    ATMAddTRACE_GASES(builder, TRACE_GASES)
+
+def ATMStartTRACE_GASESVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartTRACE_GASESVector(builder, numElems):
+    return ATMStartTRACE_GASESVector(builder, numElems)
+
+def ATMCreateTRACE_GASESVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateTRACE_GASESVector(builder, data):
+    return ATMCreateTRACE_GASESVector(builder, data)
+
+def ATMAddRETRIEVAL_PRODUCT_ID(builder, RETRIEVAL_PRODUCT_ID):
+    builder.PrependUOffsetTRelativeSlot(3, flatbuffers.number_types.UOffsetTFlags.py_type(RETRIEVAL_PRODUCT_ID), 0)
+
+def AddRETRIEVAL_PRODUCT_ID(builder, RETRIEVAL_PRODUCT_ID):
+    ATMAddRETRIEVAL_PRODUCT_ID(builder, RETRIEVAL_PRODUCT_ID)
+
 def ATMEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return ATMEnd(builder)
 
+try:
+    from typing import List
+except:
+    pass
 
 class ATMT(object):
 
@@ -77,9 +136,13 @@ class ATMT(object):
         self,
         MODEL = 0,
         YEAR = 0,
+        TRACE_GASES = None,
+        RETRIEVAL_PRODUCT_ID = None,
     ):
         self.MODEL = MODEL  # type: int
         self.YEAR = YEAR  # type: int
+        self.TRACE_GASES = TRACE_GASES  # type: Optional[List[Optional[str]]]
+        self.RETRIEVAL_PRODUCT_ID = RETRIEVAL_PRODUCT_ID  # type: Optional[str]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -104,11 +167,30 @@ class ATMT(object):
             return
         self.MODEL = ATM.MODEL()
         self.YEAR = ATM.YEAR()
+        if not ATM.TRACE_GASESIsNone():
+            self.TRACE_GASES = []
+            for i in range(ATM.TRACE_GASESLength()):
+                self.TRACE_GASES.append(ATM.TRACE_GASES(i))
+        self.RETRIEVAL_PRODUCT_ID = ATM.RETRIEVAL_PRODUCT_ID()
 
     # ATMT
     def Pack(self, builder):
+        if self.TRACE_GASES is not None:
+            TRACE_GASESlist = []
+            for i in range(len(self.TRACE_GASES)):
+                TRACE_GASESlist.append(builder.CreateString(self.TRACE_GASES[i]))
+            ATMStartTRACE_GASESVector(builder, len(self.TRACE_GASES))
+            for i in reversed(range(len(self.TRACE_GASES))):
+                builder.PrependUOffsetTRelative(TRACE_GASESlist[i])
+            TRACE_GASES = builder.EndVector()
+        if self.RETRIEVAL_PRODUCT_ID is not None:
+            RETRIEVAL_PRODUCT_ID = builder.CreateString(self.RETRIEVAL_PRODUCT_ID)
         ATMStart(builder)
         ATMAddMODEL(builder, self.MODEL)
         ATMAddYEAR(builder, self.YEAR)
+        if self.TRACE_GASES is not None:
+            ATMAddTRACE_GASES(builder, TRACE_GASES)
+        if self.RETRIEVAL_PRODUCT_ID is not None:
+            ATMAddRETRIEVAL_PRODUCT_ID(builder, RETRIEVAL_PRODUCT_ID)
         ATM = ATMEnd(builder)
         return ATM

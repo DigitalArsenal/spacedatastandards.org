@@ -210,6 +210,13 @@ public struct STR : IFlatbufferObject
   public ArraySegment<byte>? GetDISTANCE_REFBytes() { return __p.__vector_as_arraysegment(130); }
 #endif
   public byte[] GetDISTANCE_REFArray() { return __p.__vector_as_array<byte>(130); }
+  /// Stellar radius (solar radii)
+  public double RADIUS_RSUN { get { int o = __p.__offset(132); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Stellar mass (solar masses)
+  public double MASS_MSUN { get { int o = __p.__offset(134); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Flux of neighboring stars in the photometric aperture divided by the flux of this
+  /// star (TESS Input Catalog `contratio`); 0 means no contaminating flux
+  public double CONTAMINATION_RATIO { get { int o = __p.__offset(136); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<STR> CreateSTR(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -275,8 +282,14 @@ public struct STR : IFlatbufferObject
       double DISTANCE_LO_PC = Double.NaN,
       double DISTANCE_HI_PC = Double.NaN,
       strDistanceEstimator DISTANCE_METHOD = strDistanceEstimator.UNSPECIFIED,
-      StringOffset DISTANCE_REFOffset = default(StringOffset)) {
-    builder.StartTable(64);
+      StringOffset DISTANCE_REFOffset = default(StringOffset),
+      double RADIUS_RSUN = Double.NaN,
+      double MASS_MSUN = Double.NaN,
+      double CONTAMINATION_RATIO = Double.NaN) {
+    builder.StartTable(67);
+    STR.AddCONTAMINATION_RATIO(builder, CONTAMINATION_RATIO);
+    STR.AddMASS_MSUN(builder, MASS_MSUN);
+    STR.AddRADIUS_RSUN(builder, RADIUS_RSUN);
     STR.AddDISTANCE_HI_PC(builder, DISTANCE_HI_PC);
     STR.AddDISTANCE_LO_PC(builder, DISTANCE_LO_PC);
     STR.AddDISTANCE_PC(builder, DISTANCE_PC);
@@ -344,7 +357,7 @@ public struct STR : IFlatbufferObject
     return STR.EndSTR(builder);
   }
 
-  public static void StartSTR(FlatBufferBuilder builder) { builder.StartTable(64); }
+  public static void StartSTR(FlatBufferBuilder builder) { builder.StartTable(67); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddCS_ID(FlatBufferBuilder builder, long CS_ID) { builder.AddLong(1, CS_ID, 0); }
   public static void AddGNC_CAT_ID(FlatBufferBuilder builder, uint GNC_CAT_ID) { builder.AddUint(2, GNC_CAT_ID, 0); }
@@ -419,6 +432,9 @@ public struct STR : IFlatbufferObject
   public static void AddDISTANCE_HI_PC(FlatBufferBuilder builder, double DISTANCE_HI_PC) { builder.AddDouble(61, DISTANCE_HI_PC, Double.NaN); }
   public static void AddDISTANCE_METHOD(FlatBufferBuilder builder, strDistanceEstimator DISTANCE_METHOD) { builder.AddByte(62, (byte)DISTANCE_METHOD, 0); }
   public static void AddDISTANCE_REF(FlatBufferBuilder builder, StringOffset DISTANCE_REFOffset) { builder.AddOffset(63, DISTANCE_REFOffset.Value, 0); }
+  public static void AddRADIUS_RSUN(FlatBufferBuilder builder, double RADIUS_RSUN) { builder.AddDouble(64, RADIUS_RSUN, Double.NaN); }
+  public static void AddMASS_MSUN(FlatBufferBuilder builder, double MASS_MSUN) { builder.AddDouble(65, MASS_MSUN, Double.NaN); }
+  public static void AddCONTAMINATION_RATIO(FlatBufferBuilder builder, double CONTAMINATION_RATIO) { builder.AddDouble(66, CONTAMINATION_RATIO, Double.NaN); }
   public static Offset<STR> EndSTR(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<STR>(o);
@@ -497,6 +513,9 @@ public struct STR : IFlatbufferObject
     _o.DISTANCE_HI_PC = this.DISTANCE_HI_PC;
     _o.DISTANCE_METHOD = this.DISTANCE_METHOD;
     _o.DISTANCE_REF = this.DISTANCE_REF;
+    _o.RADIUS_RSUN = this.RADIUS_RSUN;
+    _o.MASS_MSUN = this.MASS_MSUN;
+    _o.CONTAMINATION_RATIO = this.CONTAMINATION_RATIO;
   }
   public static Offset<STR> Pack(FlatBufferBuilder builder, STRT _o) {
     if (_o == null) return default(Offset<STR>);
@@ -586,7 +605,10 @@ public struct STR : IFlatbufferObject
       _o.DISTANCE_LO_PC,
       _o.DISTANCE_HI_PC,
       _o.DISTANCE_METHOD,
-      _DISTANCE_REF);
+      _DISTANCE_REF,
+      _o.RADIUS_RSUN,
+      _o.MASS_MSUN,
+      _o.CONTAMINATION_RATIO);
   }
 }
 
@@ -656,6 +678,9 @@ public class STRT
   public double DISTANCE_HI_PC { get; set; }
   public strDistanceEstimator DISTANCE_METHOD { get; set; }
   public string DISTANCE_REF { get; set; }
+  public double RADIUS_RSUN { get; set; }
+  public double MASS_MSUN { get; set; }
+  public double CONTAMINATION_RATIO { get; set; }
 
   public STRT() {
     this.ID = null;
@@ -722,6 +747,9 @@ public class STRT
     this.DISTANCE_HI_PC = Double.NaN;
     this.DISTANCE_METHOD = strDistanceEstimator.UNSPECIFIED;
     this.DISTANCE_REF = null;
+    this.RADIUS_RSUN = Double.NaN;
+    this.MASS_MSUN = Double.NaN;
+    this.CONTAMINATION_RATIO = Double.NaN;
   }
   public static STRT DeserializeFromBinary(byte[] fbBuffer) {
     return STR.GetRootAsSTR(new ByteBuffer(fbBuffer)).UnPack();
@@ -803,6 +831,9 @@ static public class STRVerify
       && verifier.VerifyField(tablePos, 126 /*DISTANCE_HI_PC*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 128 /*DISTANCE_METHOD*/, 1 /*strDistanceEstimator*/, 1, false)
       && verifier.VerifyString(tablePos, 130 /*DISTANCE_REF*/, false)
+      && verifier.VerifyField(tablePos, 132 /*RADIUS_RSUN*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 134 /*MASS_MSUN*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 136 /*CONTAMINATION_RATIO*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

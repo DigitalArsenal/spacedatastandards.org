@@ -1421,8 +1421,76 @@ func (rcv *STR) DistanceRef() []byte {
 }
 
 /// Bibliographic code of the distance catalog or method, e.g. "2021AJ....161..147B"
+/// Stellar radius (solar radii)
+func (rcv *STR) RADIUS_RSUN() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(132))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *STR) RadiusRsun() float64 {
+	return rcv.RADIUS_RSUN()
+}
+
+/// Stellar radius (solar radii)
+func (rcv *STR) MutateRADIUS_RSUN(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(132, n)
+}
+
+func (rcv *STR) MutateRadiusRsun(n float64) bool {
+	return rcv.MutateRADIUS_RSUN(n)
+}
+
+/// Stellar mass (solar masses)
+func (rcv *STR) MASS_MSUN() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(134))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *STR) MassMsun() float64 {
+	return rcv.MASS_MSUN()
+}
+
+/// Stellar mass (solar masses)
+func (rcv *STR) MutateMASS_MSUN(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(134, n)
+}
+
+func (rcv *STR) MutateMassMsun(n float64) bool {
+	return rcv.MutateMASS_MSUN(n)
+}
+
+/// Flux of neighboring stars in the photometric aperture divided by the flux of this
+/// star (TESS Input Catalog `contratio`); 0 means no contaminating flux
+func (rcv *STR) CONTAMINATION_RATIO() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(136))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *STR) ContaminationRatio() float64 {
+	return rcv.CONTAMINATION_RATIO()
+}
+
+/// Flux of neighboring stars in the photometric aperture divided by the flux of this
+/// star (TESS Input Catalog `contratio`); 0 means no contaminating flux
+func (rcv *STR) MutateCONTAMINATION_RATIO(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(136, n)
+}
+
+func (rcv *STR) MutateContaminationRatio(n float64) bool {
+	return rcv.MutateCONTAMINATION_RATIO(n)
+}
+
 func STRStart(builder *flatbuffers.Builder) {
-	builder.StartObject(64)
+	builder.StartObject(67)
 }
 func STRAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -1819,6 +1887,24 @@ func STRAddDISTANCE_REF(builder *flatbuffers.Builder, DISTANCE_REF flatbuffers.U
 }
 func STRAddDistanceRef(builder *flatbuffers.Builder, DISTANCE_REF flatbuffers.UOffsetT) {
 	STRAddDISTANCE_REF(builder, DISTANCE_REF)
+}
+func STRAddRADIUS_RSUN(builder *flatbuffers.Builder, RADIUS_RSUN float64) {
+	builder.PrependFloat64Slot(64, RADIUS_RSUN, float64(math.NaN()))
+}
+func STRAddRadiusRsun(builder *flatbuffers.Builder, RADIUS_RSUN float64) {
+	STRAddRADIUS_RSUN(builder, RADIUS_RSUN)
+}
+func STRAddMASS_MSUN(builder *flatbuffers.Builder, MASS_MSUN float64) {
+	builder.PrependFloat64Slot(65, MASS_MSUN, float64(math.NaN()))
+}
+func STRAddMassMsun(builder *flatbuffers.Builder, MASS_MSUN float64) {
+	STRAddMASS_MSUN(builder, MASS_MSUN)
+}
+func STRAddCONTAMINATION_RATIO(builder *flatbuffers.Builder, CONTAMINATION_RATIO float64) {
+	builder.PrependFloat64Slot(66, CONTAMINATION_RATIO, float64(math.NaN()))
+}
+func STRAddContaminationRatio(builder *flatbuffers.Builder, CONTAMINATION_RATIO float64) {
+	STRAddCONTAMINATION_RATIO(builder, CONTAMINATION_RATIO)
 }
 func STREnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

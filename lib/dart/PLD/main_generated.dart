@@ -7,6 +7,270 @@ import 'package:flat_buffers/flat_buffers.dart' as fb;
 
 import '../IDM/main_generated.dart';
 
+///  What a payload is for. Append new values only.
+enum pldMissionRole {
+  UNSPECIFIED(0),
+  COMMUNICATIONS(1),
+  EARTH_OBSERVATION(2),
+  NAVIGATION(3),
+  SCIENCE(4),
+  COMPUTE(5),
+  WPT_MICROWAVE(6),
+  WPT_OPTICAL(7),
+  RELAY(8),
+  OTHER(9);
+
+  final int value;
+  const pldMissionRole(this.value);
+
+  factory pldMissionRole.fromValue(int value) {
+    switch (value) {
+      case 0: return pldMissionRole.UNSPECIFIED;
+      case 1: return pldMissionRole.COMMUNICATIONS;
+      case 2: return pldMissionRole.EARTH_OBSERVATION;
+      case 3: return pldMissionRole.NAVIGATION;
+      case 4: return pldMissionRole.SCIENCE;
+      case 5: return pldMissionRole.COMPUTE;
+      case 6: return pldMissionRole.WPT_MICROWAVE;
+      case 7: return pldMissionRole.WPT_OPTICAL;
+      case 8: return pldMissionRole.RELAY;
+      case 9: return pldMissionRole.OTHER;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static pldMissionRole? _createOrNull(int? value) =>
+      value == null ? null : pldMissionRole.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 9;
+  static const fb.Reader<pldMissionRole> reader = _pldMissionRoleReader();
+}
+
+class _pldMissionRoleReader extends fb.Reader<pldMissionRole> {
+  const _pldMissionRoleReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  pldMissionRole read(fb.BufferContext bc, int offset) =>
+      pldMissionRole.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  A computer flown to do work in orbit. NaN, and 0 in the count, mean not stated.
+class ComputePayload {
+  ComputePayload._(this._bc, this._bcOffset);
+  factory ComputePayload(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<ComputePayload> reader = _ComputePayloadReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Model of the accelerator, as the source names it
+  String? get ACCELERATOR_MODEL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get acceleratorModel => ACCELERATOR_MODEL;
+  ///  Number of accelerators
+  int get ACCELERATOR_COUNT => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 6, 0);
+  int get acceleratorCount => ACCELERATOR_COUNT;
+  ///  Highest computing rate of all accelerators, 10^12 operations per second
+  double get PEAK_COMPUTE_TOPS => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get peakComputeTops => PEAK_COMPUTE_TOPS;
+  ///  Computing rate it can hold through a duty cycle, 10^12 operations per second
+  double get SUSTAINED_COMPUTE_TOPS => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get sustainedComputeTops => SUSTAINED_COMPUTE_TOPS;
+  ///  Accelerator memory, gigabytes
+  double get MEMORY_GB => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get memoryGb => MEMORY_GB;
+  ///  Radiation-hardening tier, as the source names it
+  String? get RAD_HARDENING_TIER => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 14);
+  String? get radHardeningTier => RAD_HARDENING_TIER;
+  ///  Highest electrical power, W
+  double get PEAK_POWER_W => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+  double get peakPowerW => PEAK_POWER_W;
+  ///  Electrical power through a duty cycle, W
+  double get SUSTAINED_POWER_W => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get sustainedPowerW => SUSTAINED_POWER_W;
+  ///  Heat to reject while computing, W
+  double get THERMAL_DISSIPATION_W => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
+  double get thermalDissipationW => THERMAL_DISSIPATION_W;
+  ///  How long it computes before it must cool, s
+  double get ACTIVE_DUTY_DURATION_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 22, double.nan);
+  double get activeDutyDurationS => ACTIVE_DUTY_DURATION_S;
+  ///  How long it cools before it can compute again, s
+  double get COOLDOWN_DURATION_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 24, double.nan);
+  double get cooldownDurationS => COOLDOWN_DURATION_S;
+  ///  Operating system or runtime on board
+  String? get ONBOARD_RUNTIME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 26);
+  String? get onboardRuntime => ONBOARD_RUNTIME;
+
+  @override
+  String toString() {
+    return 'ComputePayload{acceleratorModel: ${acceleratorModel}, acceleratorCount: ${acceleratorCount}, peakComputeTops: ${peakComputeTops}, sustainedComputeTops: ${sustainedComputeTops}, memoryGb: ${memoryGb}, radHardeningTier: ${radHardeningTier}, peakPowerW: ${peakPowerW}, sustainedPowerW: ${sustainedPowerW}, thermalDissipationW: ${thermalDissipationW}, activeDutyDurationS: ${activeDutyDurationS}, cooldownDurationS: ${cooldownDurationS}, onboardRuntime: ${onboardRuntime}}';
+  }
+}
+
+class _ComputePayloadReader extends fb.TableReader<ComputePayload> {
+  const _ComputePayloadReader();
+
+  @override
+  ComputePayload createObject(fb.BufferContext bc, int offset) =>
+    ComputePayload._(bc, offset);
+}
+
+class ComputePayloadBuilder {
+  ComputePayloadBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(12);
+  }
+
+  int addAcceleratorModelOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addAcceleratorCount(int? ACCELERATOR_COUNT) {
+    fbBuilder.addUint32(1, ACCELERATOR_COUNT);
+    return fbBuilder.offset;
+  }
+  int addPeakComputeTops(double? PEAK_COMPUTE_TOPS) {
+    fbBuilder.addFloat64(2, PEAK_COMPUTE_TOPS);
+    return fbBuilder.offset;
+  }
+  int addSustainedComputeTops(double? SUSTAINED_COMPUTE_TOPS) {
+    fbBuilder.addFloat64(3, SUSTAINED_COMPUTE_TOPS);
+    return fbBuilder.offset;
+  }
+  int addMemoryGb(double? MEMORY_GB) {
+    fbBuilder.addFloat64(4, MEMORY_GB);
+    return fbBuilder.offset;
+  }
+  int addRadHardeningTierOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+  int addPeakPowerW(double? PEAK_POWER_W) {
+    fbBuilder.addFloat64(6, PEAK_POWER_W);
+    return fbBuilder.offset;
+  }
+  int addSustainedPowerW(double? SUSTAINED_POWER_W) {
+    fbBuilder.addFloat64(7, SUSTAINED_POWER_W);
+    return fbBuilder.offset;
+  }
+  int addThermalDissipationW(double? THERMAL_DISSIPATION_W) {
+    fbBuilder.addFloat64(8, THERMAL_DISSIPATION_W);
+    return fbBuilder.offset;
+  }
+  int addActiveDutyDurationS(double? ACTIVE_DUTY_DURATION_S) {
+    fbBuilder.addFloat64(9, ACTIVE_DUTY_DURATION_S);
+    return fbBuilder.offset;
+  }
+  int addCooldownDurationS(double? COOLDOWN_DURATION_S) {
+    fbBuilder.addFloat64(10, COOLDOWN_DURATION_S);
+    return fbBuilder.offset;
+  }
+  int addOnboardRuntimeOffset(int? offset) {
+    fbBuilder.addOffset(11, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class ComputePayloadObjectBuilder extends fb.ObjectBuilder {
+  final String? _ACCELERATOR_MODEL;
+  final int? _ACCELERATOR_COUNT;
+  final double? _PEAK_COMPUTE_TOPS;
+  final double? _SUSTAINED_COMPUTE_TOPS;
+  final double? _MEMORY_GB;
+  final String? _RAD_HARDENING_TIER;
+  final double? _PEAK_POWER_W;
+  final double? _SUSTAINED_POWER_W;
+  final double? _THERMAL_DISSIPATION_W;
+  final double? _ACTIVE_DUTY_DURATION_S;
+  final double? _COOLDOWN_DURATION_S;
+  final String? _ONBOARD_RUNTIME;
+
+  ComputePayloadObjectBuilder({
+    String? ACCELERATOR_MODEL,
+    String? acceleratorModel,
+    int? ACCELERATOR_COUNT,
+    int? acceleratorCount,
+    double? PEAK_COMPUTE_TOPS,
+    double? peakComputeTops,
+    double? SUSTAINED_COMPUTE_TOPS,
+    double? sustainedComputeTops,
+    double? MEMORY_GB,
+    double? memoryGb,
+    String? RAD_HARDENING_TIER,
+    String? radHardeningTier,
+    double? PEAK_POWER_W,
+    double? peakPowerW,
+    double? SUSTAINED_POWER_W,
+    double? sustainedPowerW,
+    double? THERMAL_DISSIPATION_W,
+    double? thermalDissipationW,
+    double? ACTIVE_DUTY_DURATION_S,
+    double? activeDutyDurationS,
+    double? COOLDOWN_DURATION_S,
+    double? cooldownDurationS,
+    String? ONBOARD_RUNTIME,
+    String? onboardRuntime,
+  })
+      : _ACCELERATOR_MODEL = acceleratorModel ?? ACCELERATOR_MODEL,
+        _ACCELERATOR_COUNT = acceleratorCount ?? ACCELERATOR_COUNT,
+        _PEAK_COMPUTE_TOPS = peakComputeTops ?? PEAK_COMPUTE_TOPS,
+        _SUSTAINED_COMPUTE_TOPS = sustainedComputeTops ?? SUSTAINED_COMPUTE_TOPS,
+        _MEMORY_GB = memoryGb ?? MEMORY_GB,
+        _RAD_HARDENING_TIER = radHardeningTier ?? RAD_HARDENING_TIER,
+        _PEAK_POWER_W = peakPowerW ?? PEAK_POWER_W,
+        _SUSTAINED_POWER_W = sustainedPowerW ?? SUSTAINED_POWER_W,
+        _THERMAL_DISSIPATION_W = thermalDissipationW ?? THERMAL_DISSIPATION_W,
+        _ACTIVE_DUTY_DURATION_S = activeDutyDurationS ?? ACTIVE_DUTY_DURATION_S,
+        _COOLDOWN_DURATION_S = cooldownDurationS ?? COOLDOWN_DURATION_S,
+        _ONBOARD_RUNTIME = onboardRuntime ?? ONBOARD_RUNTIME;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? ACCELERATOR_MODELOffset = _ACCELERATOR_MODEL == null ? null
+        : fbBuilder.writeString(_ACCELERATOR_MODEL!);
+    final int? RAD_HARDENING_TIEROffset = _RAD_HARDENING_TIER == null ? null
+        : fbBuilder.writeString(_RAD_HARDENING_TIER!);
+    final int? ONBOARD_RUNTIMEOffset = _ONBOARD_RUNTIME == null ? null
+        : fbBuilder.writeString(_ONBOARD_RUNTIME!);
+    fbBuilder.startTable(12);
+    fbBuilder.addOffset(0, ACCELERATOR_MODELOffset);
+    fbBuilder.addUint32(1, _ACCELERATOR_COUNT);
+    fbBuilder.addFloat64(2, _PEAK_COMPUTE_TOPS);
+    fbBuilder.addFloat64(3, _SUSTAINED_COMPUTE_TOPS);
+    fbBuilder.addFloat64(4, _MEMORY_GB);
+    fbBuilder.addOffset(5, RAD_HARDENING_TIEROffset);
+    fbBuilder.addFloat64(6, _PEAK_POWER_W);
+    fbBuilder.addFloat64(7, _SUSTAINED_POWER_W);
+    fbBuilder.addFloat64(8, _THERMAL_DISSIPATION_W);
+    fbBuilder.addFloat64(9, _ACTIVE_DUTY_DURATION_S);
+    fbBuilder.addFloat64(10, _COOLDOWN_DURATION_S);
+    fbBuilder.addOffset(11, ONBOARD_RUNTIMEOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Payload Information
 class PLD {
   PLD._(this._bc, this._bcOffset);
@@ -32,10 +296,16 @@ class PLD {
   String? get NOMINAL_OPERATIONAL_LIFETIME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 14);
   String? get nominalOperationalLifetime => NOMINAL_OPERATIONAL_LIFETIME;
   List<IDM>? get INSTRUMENTS => const fb.ListReader<IDM>(IDM.reader).vTableGetNullable(_bc, _bcOffset, 16);
+  ///  The computer, for a payload that computes in orbit
+  ComputePayload? get COMPUTE_PAYLOAD => ComputePayload.reader.vTableGetNullable(_bc, _bcOffset, 18);
+  ComputePayload? get computePayload => COMPUTE_PAYLOAD;
+  ///  What the payload is for
+  pldMissionRole get PAYLOAD_ROLE => pldMissionRole.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 20, 0));
+  pldMissionRole get payloadRole => PAYLOAD_ROLE;
 
   @override
   String toString() {
-    return 'PLD{payloadDuration: ${payloadDuration}, massAtLaunch: ${massAtLaunch}, DIMENSIONS: ${DIMENSIONS}, solarArrayArea: ${solarArrayArea}, solarArrayDimensions: ${solarArrayDimensions}, nominalOperationalLifetime: ${nominalOperationalLifetime}, INSTRUMENTS: ${INSTRUMENTS}}';
+    return 'PLD{payloadDuration: ${payloadDuration}, massAtLaunch: ${massAtLaunch}, DIMENSIONS: ${DIMENSIONS}, solarArrayArea: ${solarArrayArea}, solarArrayDimensions: ${solarArrayDimensions}, nominalOperationalLifetime: ${nominalOperationalLifetime}, INSTRUMENTS: ${INSTRUMENTS}, computePayload: ${computePayload}, payloadRole: ${payloadRole}}';
   }
 }
 
@@ -53,7 +323,7 @@ class PLDBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(7);
+    fbBuilder.startTable(9);
   }
 
   int addPayloadDurationOffset(int? offset) {
@@ -84,6 +354,14 @@ class PLDBuilder {
     fbBuilder.addOffset(6, offset);
     return fbBuilder.offset;
   }
+  int addComputePayloadOffset(int? offset) {
+    fbBuilder.addOffset(7, offset);
+    return fbBuilder.offset;
+  }
+  int addPayloadRole(pldMissionRole? PAYLOAD_ROLE) {
+    fbBuilder.addInt8(8, PAYLOAD_ROLE?.value);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -98,6 +376,8 @@ class PLDObjectBuilder extends fb.ObjectBuilder {
   final String? _SOLAR_ARRAY_DIMENSIONS;
   final String? _NOMINAL_OPERATIONAL_LIFETIME;
   final List<IDMObjectBuilder>? _INSTRUMENTS;
+  final ComputePayloadObjectBuilder? _COMPUTE_PAYLOAD;
+  final pldMissionRole? _PAYLOAD_ROLE;
 
   PLDObjectBuilder({
     String? PAYLOAD_DURATION,
@@ -112,6 +392,10 @@ class PLDObjectBuilder extends fb.ObjectBuilder {
     String? NOMINAL_OPERATIONAL_LIFETIME,
     String? nominalOperationalLifetime,
     List<IDMObjectBuilder>? INSTRUMENTS,
+    ComputePayloadObjectBuilder? COMPUTE_PAYLOAD,
+    ComputePayloadObjectBuilder? computePayload,
+    pldMissionRole? PAYLOAD_ROLE,
+    pldMissionRole? payloadRole,
   })
       : _PAYLOAD_DURATION = payloadDuration ?? PAYLOAD_DURATION,
         _MASS_AT_LAUNCH = massAtLaunch ?? MASS_AT_LAUNCH,
@@ -119,7 +403,9 @@ class PLDObjectBuilder extends fb.ObjectBuilder {
         _SOLAR_ARRAY_AREA = solarArrayArea ?? SOLAR_ARRAY_AREA,
         _SOLAR_ARRAY_DIMENSIONS = solarArrayDimensions ?? SOLAR_ARRAY_DIMENSIONS,
         _NOMINAL_OPERATIONAL_LIFETIME = nominalOperationalLifetime ?? NOMINAL_OPERATIONAL_LIFETIME,
-        _INSTRUMENTS = INSTRUMENTS;
+        _INSTRUMENTS = INSTRUMENTS,
+        _COMPUTE_PAYLOAD = computePayload ?? COMPUTE_PAYLOAD,
+        _PAYLOAD_ROLE = payloadRole ?? PAYLOAD_ROLE;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -134,7 +420,8 @@ class PLDObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_NOMINAL_OPERATIONAL_LIFETIME!);
     final int? INSTRUMENTSOffset = _INSTRUMENTS == null ? null
         : fbBuilder.writeList(_INSTRUMENTS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
-    fbBuilder.startTable(7);
+    final int? COMPUTE_PAYLOADOffset = _COMPUTE_PAYLOAD?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(9);
     fbBuilder.addOffset(0, PAYLOAD_DURATIONOffset);
     fbBuilder.addFloat32(1, _MASS_AT_LAUNCH);
     fbBuilder.addOffset(2, DIMENSIONSOffset);
@@ -142,6 +429,8 @@ class PLDObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(4, SOLAR_ARRAY_DIMENSIONSOffset);
     fbBuilder.addOffset(5, NOMINAL_OPERATIONAL_LIFETIMEOffset);
     fbBuilder.addOffset(6, INSTRUMENTSOffset);
+    fbBuilder.addOffset(7, COMPUTE_PAYLOADOffset);
+    fbBuilder.addInt8(8, _PAYLOAD_ROLE?.value);
     return fbBuilder.endTable();
   }
 

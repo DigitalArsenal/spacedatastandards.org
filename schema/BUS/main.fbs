@@ -1,5 +1,5 @@
-// Hash: 44cd46d4e7f72622164c174d5bc296f8efb8b01d572d9ae5af697e5de44736df
-// Version: 0.0.5
+// Hash: f7c7aa12a63fd198ef6f916d014ceec60a6747c5acfff37a6d98ad1e8ef6fdc9
+// Version: 0.0.6
 // -----------------------------------END_HEADER
 enum busSize : byte {
   FEMTO,
@@ -111,6 +111,16 @@ table BUS {
   MANUFACTURER_ORGANIZATION_ID:string;
   /// How the spacecraft comes down and is recovered. Absent when it does not return, or not stated
   RECOVERY_SYSTEM:BUSRecoverySystem;
+  /// Area of the radiators once deployed, m^2. NaN means not stated
+  DEPLOYABLE_RADIATOR_AREA_M2:double = nan;
+  /// Cross-section the deployed radiators add for collisions with debris, m^2. NaN means not stated
+  RADIATOR_DEBRIS_CROSS_SECTION_M2:double = nan;
+  /// Drag coefficient, referred to FRONTAL_AREA_M2. NaN means not stated
+  DRAG_COEFFICIENT:double = nan;
+  /// Area facing the direction of flight, m^2. NaN means not stated
+  FRONTAL_AREA_M2:double = nan;
+  /// Coating that resists atomic oxygen, as the source names it
+  AO_RESISTANT_COATING:string;
 }
 
 root_type BUS;

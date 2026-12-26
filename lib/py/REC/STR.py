@@ -579,8 +579,33 @@ class STR(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Stellar radius (solar radii)
+    # STR
+    def RADIUS_RSUN(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(132))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Stellar mass (solar masses)
+    # STR
+    def MASS_MSUN(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(134))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Flux of neighboring stars in the photometric aperture divided by the flux of this
+    # star (TESS Input Catalog `contratio`); 0 means no contaminating flux
+    # STR
+    def CONTAMINATION_RATIO(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(136))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
 def STRStart(builder):
-    builder.StartObject(64)
+    builder.StartObject(67)
 
 def Start(builder):
     STRStart(builder)
@@ -993,6 +1018,24 @@ def STRAddDISTANCE_REF(builder, DISTANCE_REF):
 def AddDISTANCE_REF(builder, DISTANCE_REF):
     STRAddDISTANCE_REF(builder, DISTANCE_REF)
 
+def STRAddRADIUS_RSUN(builder, RADIUS_RSUN):
+    builder.PrependFloat64Slot(64, RADIUS_RSUN, float('nan'))
+
+def AddRADIUS_RSUN(builder, RADIUS_RSUN):
+    STRAddRADIUS_RSUN(builder, RADIUS_RSUN)
+
+def STRAddMASS_MSUN(builder, MASS_MSUN):
+    builder.PrependFloat64Slot(65, MASS_MSUN, float('nan'))
+
+def AddMASS_MSUN(builder, MASS_MSUN):
+    STRAddMASS_MSUN(builder, MASS_MSUN)
+
+def STRAddCONTAMINATION_RATIO(builder, CONTAMINATION_RATIO):
+    builder.PrependFloat64Slot(66, CONTAMINATION_RATIO, float('nan'))
+
+def AddCONTAMINATION_RATIO(builder, CONTAMINATION_RATIO):
+    STRAddCONTAMINATION_RATIO(builder, CONTAMINATION_RATIO)
+
 def STREnd(builder):
     return builder.EndObject()
 
@@ -1074,6 +1117,9 @@ class STRT(object):
         DISTANCE_HI_PC = float('nan'),
         DISTANCE_METHOD = 0,
         DISTANCE_REF = None,
+        RADIUS_RSUN = float('nan'),
+        MASS_MSUN = float('nan'),
+        CONTAMINATION_RATIO = float('nan'),
     ):
         self.ID = ID  # type: Optional[str]
         self.CS_ID = CS_ID  # type: int
@@ -1139,6 +1185,9 @@ class STRT(object):
         self.DISTANCE_HI_PC = DISTANCE_HI_PC  # type: float
         self.DISTANCE_METHOD = DISTANCE_METHOD  # type: int
         self.DISTANCE_REF = DISTANCE_REF  # type: Optional[str]
+        self.RADIUS_RSUN = RADIUS_RSUN  # type: float
+        self.MASS_MSUN = MASS_MSUN  # type: float
+        self.CONTAMINATION_RATIO = CONTAMINATION_RATIO  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -1235,6 +1284,9 @@ class STRT(object):
         self.DISTANCE_HI_PC = STR.DISTANCE_HI_PC()
         self.DISTANCE_METHOD = STR.DISTANCE_METHOD()
         self.DISTANCE_REF = STR.DISTANCE_REF()
+        self.RADIUS_RSUN = STR.RADIUS_RSUN()
+        self.MASS_MSUN = STR.MASS_MSUN()
+        self.CONTAMINATION_RATIO = STR.CONTAMINATION_RATIO()
 
     # STRT
     def Pack(self, builder):
@@ -1348,5 +1400,8 @@ class STRT(object):
         STRAddDISTANCE_METHOD(builder, self.DISTANCE_METHOD)
         if self.DISTANCE_REF is not None:
             STRAddDISTANCE_REF(builder, DISTANCE_REF)
+        STRAddRADIUS_RSUN(builder, self.RADIUS_RSUN)
+        STRAddMASS_MSUN(builder, self.MASS_MSUN)
+        STRAddCONTAMINATION_RATIO(builder, self.CONTAMINATION_RATIO)
         STR = STREnd(builder)
         return STR

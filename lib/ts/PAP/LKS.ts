@@ -6,6 +6,7 @@ import * as flatbuffers from 'flatbuffers';
 
 import { linkCategory } from './linkCategory.js';
 import { linkCondition } from './linkCondition.js';
+import { linkServiceClass } from './linkServiceClass.js';
 import { linkSignalContent } from './linkSignalContent.js';
 
 
@@ -317,8 +318,146 @@ STATUS_TIME(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Service whose traffic the link carries
+ */
+SERVICE_CLASS():linkServiceClass {
+  const offset = this.bb!.__offset(this.bb_pos, 66);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : linkServiceClass.UNSPECIFIED;
+}
+
+/**
+ * Catalog number of the satellite whose backhaul traffic this link takes over.
+ * 0 means none, or not stated
+ */
+OFFLOAD_SOURCE_NORAD_ID():number {
+  const offset = this.bb!.__offset(this.bb_pos, 68);
+  return offset ? this.bb!.readUint32(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Number of satellites that relay the traffic between its source and the gateway.
+ * 0 means none, or not stated
+ */
+RELAY_HOP_COUNT():number {
+  const offset = this.bb!.__offset(this.bb_pos, 70);
+  return offset ? this.bb!.readUint8(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Capacity of this link set aside for SERVICE_CLASS (bits per second); NaN when not stated
+ */
+ALLOCATED_CAPACITY_BPS():number {
+  const offset = this.bb!.__offset(this.bb_pos, 72);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Capacity of this link that nothing uses (bits per second); NaN when not stated
+ */
+SPARE_CAPACITY_BPS():number {
+  const offset = this.bb!.__offset(this.bb_pos, 74);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Which traffic yields first when capacity runs short: 1 is the highest priority and
+ * yields last. 0 means not stated
+ */
+PREEMPTION_PRIORITY():number {
+  const offset = this.bb!.__offset(this.bb_pos, 76);
+  return offset ? this.bb!.readUint8(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Power that a WPT_ENERGY_TRANSFER link transmits (W); NaN when not stated
+ */
+WPT_BEAM_POWER_W():number {
+  const offset = this.bb!.__offset(this.bb_pos, 78);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Direct-current power recovered at the receiver (W); NaN when not stated
+ */
+WPT_RECOVERED_DC_W():number {
+  const offset = this.bb!.__offset(this.bb_pos, 80);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * True when the beam is locked onto the receiver's pilot signal. False means it is not,
+ * or not stated
+ */
+WPT_RETRODIRECTIVE_LOCKED():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 82);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
+/**
+ * Stable entity key of the first endpoint when it is no spacecraft: an aircraft, ship or
+ * vehicle. ID_ON_ORBIT1 and SAT_NO1 are then unset
+ */
+ENTITY_ID1():string|null
+ENTITY_ID1(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+ENTITY_ID1(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 84);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Stable entity key of the second endpoint when it is no spacecraft
+ */
+ENTITY_ID2():string|null
+ENTITY_ID2(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+ENTITY_ID2(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 86);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Wavelength of an optical link (nm); NaN when not stated
+ */
+OPTICAL_WAVELENGTH_NM():number {
+  const offset = this.bb!.__offset(this.bb_pos, 88);
+  return offset ? this.bb!.readFloat32(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Photons detected per second at the receiver; NaN when not stated
+ */
+PHOTON_RATE_CPS():number {
+  const offset = this.bb!.__offset(this.bb_pos, 90);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Quantum bit error rate, a fraction from 0 to 1; NaN when not stated
+ */
+QBER():number {
+  const offset = this.bb!.__offset(this.bb_pos, 92);
+  return offset ? this.bb!.readFloat32(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Rate of secret key after error correction and privacy amplification (bits per second);
+ * NaN when not stated
+ */
+SECRET_KEY_RATE_BPS():number {
+  const offset = this.bb!.__offset(this.bb_pos, 94);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Diameter of the receiving telescope (m); NaN when not stated
+ */
+OPTICAL_APERTURE_M():number {
+  const offset = this.bb!.__offset(this.bb_pos, 96);
+  return offset ? this.bb!.readFloat32(this.bb_pos + offset) : NaN;
+}
+
 static startLKS(builder:flatbuffers.Builder) {
-  builder.startObject(31);
+  builder.startObject(47);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -445,6 +584,70 @@ static addStatusTime(builder:flatbuffers.Builder, STATUS_TIMEOffset:flatbuffers.
   builder.addFieldOffset(30, STATUS_TIMEOffset, 0);
 }
 
+static addServiceClass(builder:flatbuffers.Builder, SERVICE_CLASS:linkServiceClass) {
+  builder.addFieldInt8(31, SERVICE_CLASS, linkServiceClass.UNSPECIFIED);
+}
+
+static addOffloadSourceNoradId(builder:flatbuffers.Builder, OFFLOAD_SOURCE_NORAD_ID:number) {
+  builder.addFieldInt32(32, OFFLOAD_SOURCE_NORAD_ID, 0);
+}
+
+static addRelayHopCount(builder:flatbuffers.Builder, RELAY_HOP_COUNT:number) {
+  builder.addFieldInt8(33, RELAY_HOP_COUNT, 0);
+}
+
+static addAllocatedCapacityBps(builder:flatbuffers.Builder, ALLOCATED_CAPACITY_BPS:number) {
+  builder.addFieldFloat64(34, ALLOCATED_CAPACITY_BPS, NaN);
+}
+
+static addSpareCapacityBps(builder:flatbuffers.Builder, SPARE_CAPACITY_BPS:number) {
+  builder.addFieldFloat64(35, SPARE_CAPACITY_BPS, NaN);
+}
+
+static addPreemptionPriority(builder:flatbuffers.Builder, PREEMPTION_PRIORITY:number) {
+  builder.addFieldInt8(36, PREEMPTION_PRIORITY, 0);
+}
+
+static addWptBeamPowerW(builder:flatbuffers.Builder, WPT_BEAM_POWER_W:number) {
+  builder.addFieldFloat64(37, WPT_BEAM_POWER_W, NaN);
+}
+
+static addWptRecoveredDcW(builder:flatbuffers.Builder, WPT_RECOVERED_DC_W:number) {
+  builder.addFieldFloat64(38, WPT_RECOVERED_DC_W, NaN);
+}
+
+static addWptRetrodirectiveLocked(builder:flatbuffers.Builder, WPT_RETRODIRECTIVE_LOCKED:boolean) {
+  builder.addFieldInt8(39, +WPT_RETRODIRECTIVE_LOCKED, +false);
+}
+
+static addEntityId1(builder:flatbuffers.Builder, ENTITY_ID1Offset:flatbuffers.Offset) {
+  builder.addFieldOffset(40, ENTITY_ID1Offset, 0);
+}
+
+static addEntityId2(builder:flatbuffers.Builder, ENTITY_ID2Offset:flatbuffers.Offset) {
+  builder.addFieldOffset(41, ENTITY_ID2Offset, 0);
+}
+
+static addOpticalWavelengthNm(builder:flatbuffers.Builder, OPTICAL_WAVELENGTH_NM:number) {
+  builder.addFieldFloat32(42, OPTICAL_WAVELENGTH_NM, NaN);
+}
+
+static addPhotonRateCps(builder:flatbuffers.Builder, PHOTON_RATE_CPS:number) {
+  builder.addFieldFloat64(43, PHOTON_RATE_CPS, NaN);
+}
+
+static addQber(builder:flatbuffers.Builder, QBER:number) {
+  builder.addFieldFloat32(44, QBER, NaN);
+}
+
+static addSecretKeyRateBps(builder:flatbuffers.Builder, SECRET_KEY_RATE_BPS:number) {
+  builder.addFieldFloat64(45, SECRET_KEY_RATE_BPS, NaN);
+}
+
+static addOpticalApertureM(builder:flatbuffers.Builder, OPTICAL_APERTURE_M:number) {
+  builder.addFieldFloat32(46, OPTICAL_APERTURE_M, NaN);
+}
+
 static endLKS(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -458,7 +661,7 @@ static finishSizePrefixedLKSBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$LKS', true);
 }
 
-static createLKS(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, ID_ON_ORBIT1Offset:flatbuffers.Offset, SAT_NO1:number, ID_ON_ORBIT2Offset:flatbuffers.Offset, SAT_NO2:number, CONSTELLATIONOffset:flatbuffers.Offset, LINK_NAMEOffset:flatbuffers.Offset, LINK_TYPE:linkCategory, LINK_STATE:linkCondition, BANDOffset:flatbuffers.Offset, LINK_START_TIMEOffset:flatbuffers.Offset, LINK_STOP_TIMEOffset:flatbuffers.Offset, ID_BEAM1Offset:flatbuffers.Offset, END_POINT1_NAMEOffset:flatbuffers.Offset, END_POINT1_LAT:number, END_POINT1_LON:number, ID_BEAM2Offset:flatbuffers.Offset, END_POINT2_NAMEOffset:flatbuffers.Offset, END_POINT2_LAT:number, END_POINT2_LON:number, DATA_RATE1_TO2:number, DATA_RATE2_TO1:number, SYS_CAPOffset:flatbuffers.Offset, OPS_CAPOffset:flatbuffers.Offset, SIGNAL_TYPE1_TO2:linkSignalContent, SIGNAL_TYPE2_TO1:linkSignalContent, FREQUENCY1_TO2_HZ:number, FREQUENCY2_TO1_HZ:number, TRANSMIT_POWER1_TO2_KW:number, RECEIVED_POWER2_TO1_DBM:number, STATUS_TIMEOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createLKS(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, ID_ON_ORBIT1Offset:flatbuffers.Offset, SAT_NO1:number, ID_ON_ORBIT2Offset:flatbuffers.Offset, SAT_NO2:number, CONSTELLATIONOffset:flatbuffers.Offset, LINK_NAMEOffset:flatbuffers.Offset, LINK_TYPE:linkCategory, LINK_STATE:linkCondition, BANDOffset:flatbuffers.Offset, LINK_START_TIMEOffset:flatbuffers.Offset, LINK_STOP_TIMEOffset:flatbuffers.Offset, ID_BEAM1Offset:flatbuffers.Offset, END_POINT1_NAMEOffset:flatbuffers.Offset, END_POINT1_LAT:number, END_POINT1_LON:number, ID_BEAM2Offset:flatbuffers.Offset, END_POINT2_NAMEOffset:flatbuffers.Offset, END_POINT2_LAT:number, END_POINT2_LON:number, DATA_RATE1_TO2:number, DATA_RATE2_TO1:number, SYS_CAPOffset:flatbuffers.Offset, OPS_CAPOffset:flatbuffers.Offset, SIGNAL_TYPE1_TO2:linkSignalContent, SIGNAL_TYPE2_TO1:linkSignalContent, FREQUENCY1_TO2_HZ:number, FREQUENCY2_TO1_HZ:number, TRANSMIT_POWER1_TO2_KW:number, RECEIVED_POWER2_TO1_DBM:number, STATUS_TIMEOffset:flatbuffers.Offset, SERVICE_CLASS:linkServiceClass, OFFLOAD_SOURCE_NORAD_ID:number, RELAY_HOP_COUNT:number, ALLOCATED_CAPACITY_BPS:number, SPARE_CAPACITY_BPS:number, PREEMPTION_PRIORITY:number, WPT_BEAM_POWER_W:number, WPT_RECOVERED_DC_W:number, WPT_RETRODIRECTIVE_LOCKED:boolean, ENTITY_ID1Offset:flatbuffers.Offset, ENTITY_ID2Offset:flatbuffers.Offset, OPTICAL_WAVELENGTH_NM:number, PHOTON_RATE_CPS:number, QBER:number, SECRET_KEY_RATE_BPS:number, OPTICAL_APERTURE_M:number):flatbuffers.Offset {
   LKS.startLKS(builder);
   LKS.addId(builder, IDOffset);
   LKS.addIdOnOrbit1(builder, ID_ON_ORBIT1Offset);
@@ -491,6 +694,22 @@ static createLKS(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, ID_ON
   LKS.addTransmitPower1To2Kw(builder, TRANSMIT_POWER1_TO2_KW);
   LKS.addReceivedPower2To1Dbm(builder, RECEIVED_POWER2_TO1_DBM);
   LKS.addStatusTime(builder, STATUS_TIMEOffset);
+  LKS.addServiceClass(builder, SERVICE_CLASS);
+  LKS.addOffloadSourceNoradId(builder, OFFLOAD_SOURCE_NORAD_ID);
+  LKS.addRelayHopCount(builder, RELAY_HOP_COUNT);
+  LKS.addAllocatedCapacityBps(builder, ALLOCATED_CAPACITY_BPS);
+  LKS.addSpareCapacityBps(builder, SPARE_CAPACITY_BPS);
+  LKS.addPreemptionPriority(builder, PREEMPTION_PRIORITY);
+  LKS.addWptBeamPowerW(builder, WPT_BEAM_POWER_W);
+  LKS.addWptRecoveredDcW(builder, WPT_RECOVERED_DC_W);
+  LKS.addWptRetrodirectiveLocked(builder, WPT_RETRODIRECTIVE_LOCKED);
+  LKS.addEntityId1(builder, ENTITY_ID1Offset);
+  LKS.addEntityId2(builder, ENTITY_ID2Offset);
+  LKS.addOpticalWavelengthNm(builder, OPTICAL_WAVELENGTH_NM);
+  LKS.addPhotonRateCps(builder, PHOTON_RATE_CPS);
+  LKS.addQber(builder, QBER);
+  LKS.addSecretKeyRateBps(builder, SECRET_KEY_RATE_BPS);
+  LKS.addOpticalApertureM(builder, OPTICAL_APERTURE_M);
   return LKS.endLKS(builder);
 }
 
@@ -526,7 +745,23 @@ unpack(): LKST {
     this.FREQUENCY2_TO1_HZ(),
     this.TRANSMIT_POWER1_TO2_KW(),
     this.RECEIVED_POWER2_TO1_DBM(),
-    this.STATUS_TIME()
+    this.STATUS_TIME(),
+    this.SERVICE_CLASS(),
+    this.OFFLOAD_SOURCE_NORAD_ID(),
+    this.RELAY_HOP_COUNT(),
+    this.ALLOCATED_CAPACITY_BPS(),
+    this.SPARE_CAPACITY_BPS(),
+    this.PREEMPTION_PRIORITY(),
+    this.WPT_BEAM_POWER_W(),
+    this.WPT_RECOVERED_DC_W(),
+    this.WPT_RETRODIRECTIVE_LOCKED(),
+    this.ENTITY_ID1(),
+    this.ENTITY_ID2(),
+    this.OPTICAL_WAVELENGTH_NM(),
+    this.PHOTON_RATE_CPS(),
+    this.QBER(),
+    this.SECRET_KEY_RATE_BPS(),
+    this.OPTICAL_APERTURE_M()
   );
 }
 
@@ -563,6 +798,22 @@ unpackTo(_o: LKST): void {
   _o.TRANSMIT_POWER1_TO2_KW = this.TRANSMIT_POWER1_TO2_KW();
   _o.RECEIVED_POWER2_TO1_DBM = this.RECEIVED_POWER2_TO1_DBM();
   _o.STATUS_TIME = this.STATUS_TIME();
+  _o.SERVICE_CLASS = this.SERVICE_CLASS();
+  _o.OFFLOAD_SOURCE_NORAD_ID = this.OFFLOAD_SOURCE_NORAD_ID();
+  _o.RELAY_HOP_COUNT = this.RELAY_HOP_COUNT();
+  _o.ALLOCATED_CAPACITY_BPS = this.ALLOCATED_CAPACITY_BPS();
+  _o.SPARE_CAPACITY_BPS = this.SPARE_CAPACITY_BPS();
+  _o.PREEMPTION_PRIORITY = this.PREEMPTION_PRIORITY();
+  _o.WPT_BEAM_POWER_W = this.WPT_BEAM_POWER_W();
+  _o.WPT_RECOVERED_DC_W = this.WPT_RECOVERED_DC_W();
+  _o.WPT_RETRODIRECTIVE_LOCKED = this.WPT_RETRODIRECTIVE_LOCKED();
+  _o.ENTITY_ID1 = this.ENTITY_ID1();
+  _o.ENTITY_ID2 = this.ENTITY_ID2();
+  _o.OPTICAL_WAVELENGTH_NM = this.OPTICAL_WAVELENGTH_NM();
+  _o.PHOTON_RATE_CPS = this.PHOTON_RATE_CPS();
+  _o.QBER = this.QBER();
+  _o.SECRET_KEY_RATE_BPS = this.SECRET_KEY_RATE_BPS();
+  _o.OPTICAL_APERTURE_M = this.OPTICAL_APERTURE_M();
 }
 }
 
@@ -598,7 +849,23 @@ constructor(
   public FREQUENCY2_TO1_HZ: number = NaN,
   public TRANSMIT_POWER1_TO2_KW: number = NaN,
   public RECEIVED_POWER2_TO1_DBM: number = NaN,
-  public STATUS_TIME: string|Uint8Array|null = null
+  public STATUS_TIME: string|Uint8Array|null = null,
+  public SERVICE_CLASS: linkServiceClass = linkServiceClass.UNSPECIFIED,
+  public OFFLOAD_SOURCE_NORAD_ID: number = 0,
+  public RELAY_HOP_COUNT: number = 0,
+  public ALLOCATED_CAPACITY_BPS: number = NaN,
+  public SPARE_CAPACITY_BPS: number = NaN,
+  public PREEMPTION_PRIORITY: number = 0,
+  public WPT_BEAM_POWER_W: number = NaN,
+  public WPT_RECOVERED_DC_W: number = NaN,
+  public WPT_RETRODIRECTIVE_LOCKED: boolean = false,
+  public ENTITY_ID1: string|Uint8Array|null = null,
+  public ENTITY_ID2: string|Uint8Array|null = null,
+  public OPTICAL_WAVELENGTH_NM: number = NaN,
+  public PHOTON_RATE_CPS: number = NaN,
+  public QBER: number = NaN,
+  public SECRET_KEY_RATE_BPS: number = NaN,
+  public OPTICAL_APERTURE_M: number = NaN
 ){}
 
 
@@ -618,6 +885,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const SYS_CAP = (this.SYS_CAP !== null ? builder.createString(this.SYS_CAP!) : 0);
   const OPS_CAP = (this.OPS_CAP !== null ? builder.createString(this.OPS_CAP!) : 0);
   const STATUS_TIME = (this.STATUS_TIME !== null ? builder.createString(this.STATUS_TIME!) : 0);
+  const ENTITY_ID1 = (this.ENTITY_ID1 !== null ? builder.createString(this.ENTITY_ID1!) : 0);
+  const ENTITY_ID2 = (this.ENTITY_ID2 !== null ? builder.createString(this.ENTITY_ID2!) : 0);
 
   return LKS.createLKS(builder,
     ID,
@@ -650,7 +919,23 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.FREQUENCY2_TO1_HZ,
     this.TRANSMIT_POWER1_TO2_KW,
     this.RECEIVED_POWER2_TO1_DBM,
-    STATUS_TIME
+    STATUS_TIME,
+    this.SERVICE_CLASS,
+    this.OFFLOAD_SOURCE_NORAD_ID,
+    this.RELAY_HOP_COUNT,
+    this.ALLOCATED_CAPACITY_BPS,
+    this.SPARE_CAPACITY_BPS,
+    this.PREEMPTION_PRIORITY,
+    this.WPT_BEAM_POWER_W,
+    this.WPT_RECOVERED_DC_W,
+    this.WPT_RETRODIRECTIVE_LOCKED,
+    ENTITY_ID1,
+    ENTITY_ID2,
+    this.OPTICAL_WAVELENGTH_NM,
+    this.PHOTON_RATE_CPS,
+    this.QBER,
+    this.SECRET_KEY_RATE_BPS,
+    this.OPTICAL_APERTURE_M
   );
 }
 }

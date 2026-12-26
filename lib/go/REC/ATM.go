@@ -98,8 +98,53 @@ func (rcv *ATM) MutateYear(n int32) bool {
 	return rcv.MutateYEAR(n)
 }
 
+/// Trace gases the model gives profiles of, spelled as the members of $ENV
+/// TraceGasSpecies ("NO2"). Empty: none, or not stated. The measured columns are $ENV.
+func (rcv *ATM) TRACE_GASES(j int) []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(8))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.ByteVector(a + flatbuffers.UOffsetT(j*4))
+	}
+	return nil
+}
+
+func (rcv *ATM) TraceGases(j int) []byte {
+	return rcv.TRACE_GASES(j)
+}
+
+func (rcv *ATM) TRACE_GASESLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(8))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *ATM) TraceGasesLength() int {
+	return rcv.TRACE_GASESLength()
+}
+
+/// Trace gases the model gives profiles of, spelled as the members of $ENV
+/// TraceGasSpecies ("NO2"). Empty: none, or not stated. The measured columns are $ENV.
+/// Trace-gas product whose retrieval took its prior profiles from this model, e.g.
+/// "TEMPO_NO2_L2_V03". Empty: none, or not stated.
+func (rcv *ATM) RETRIEVAL_PRODUCT_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(10))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *ATM) RetrievalProductId() []byte {
+	return rcv.RETRIEVAL_PRODUCT_ID()
+}
+
+/// Trace-gas product whose retrieval took its prior profiles from this model, e.g.
+/// "TEMPO_NO2_L2_V03". Empty: none, or not stated.
 func ATMStart(builder *flatbuffers.Builder) {
-	builder.StartObject(2)
+	builder.StartObject(4)
 }
 func ATMAddMODEL(builder *flatbuffers.Builder, MODEL AtmosphericModelFamily) {
 	builder.PrependInt8Slot(0, int8(MODEL), 0)
@@ -112,6 +157,24 @@ func ATMAddYEAR(builder *flatbuffers.Builder, YEAR int32) {
 }
 func ATMAddYear(builder *flatbuffers.Builder, YEAR int32) {
 	ATMAddYEAR(builder, YEAR)
+}
+func ATMAddTRACE_GASES(builder *flatbuffers.Builder, TRACE_GASES flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(2, flatbuffers.UOffsetT(TRACE_GASES), 0)
+}
+func ATMAddTraceGases(builder *flatbuffers.Builder, TRACE_GASES flatbuffers.UOffsetT) {
+	ATMAddTRACE_GASES(builder, TRACE_GASES)
+}
+func ATMStartTRACE_GASESVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func ATMStartTraceGasesVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return ATMStartTRACE_GASESVector(builder, numElems)
+}
+func ATMAddRETRIEVAL_PRODUCT_ID(builder *flatbuffers.Builder, RETRIEVAL_PRODUCT_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(3, flatbuffers.UOffsetT(RETRIEVAL_PRODUCT_ID), 0)
+}
+func ATMAddRetrievalProductId(builder *flatbuffers.Builder, RETRIEVAL_PRODUCT_ID flatbuffers.UOffsetT) {
+	ATMAddRETRIEVAL_PRODUCT_ID(builder, RETRIEVAL_PRODUCT_ID)
 }
 func ATMEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

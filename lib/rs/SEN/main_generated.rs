@@ -713,11 +713,11 @@ impl ::flatbuffers::SimpleToVerifyInSlice for senIlluminatorKind {}
 pub const ENUM_MIN_SEN_MOUNTING_CLASS: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_SEN_MOUNTING_CLASS: i8 = 7;
+pub const ENUM_MAX_SEN_MOUNTING_CLASS: i8 = 9;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_SEN_MOUNTING_CLASS: [senMountingClass; 8] = [
+pub const ENUM_VALUES_SEN_MOUNTING_CLASS: [senMountingClass; 10] = [
     senMountingClass::UNSPECIFIED,
     senMountingClass::FIXED_GROUND,
     senMountingClass::MAST_TOWER,
@@ -726,6 +726,8 @@ pub const ENUM_VALUES_SEN_MOUNTING_CLASS: [senMountingClass; 8] = [
     senMountingClass::AIRCRAFT,
     senMountingClass::UAS,
     senMountingClass::SPACECRAFT,
+    senMountingClass::STRATOSPHERIC_BALLOON,
+    senMountingClass::AEROSTAT,
 ];
 
 /// What carries the sensor. Append new values only.
@@ -751,9 +753,13 @@ impl senMountingClass {
     pub const UAS: Self = Self(6);
     /// A spacecraft
     pub const SPACECRAFT: Self = Self(7);
+    /// A free balloon that controls its altitude in the stratosphere. Appended 1.389.0
+    pub const STRATOSPHERIC_BALLOON: Self = Self(8);
+    /// A tethered balloon or an airship
+    pub const AEROSTAT: Self = Self(9);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 7;
+    pub const ENUM_MAX: i8 = 9;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::FIXED_GROUND,
@@ -763,6 +769,8 @@ impl senMountingClass {
         Self::AIRCRAFT,
         Self::UAS,
         Self::SPACECRAFT,
+        Self::STRATOSPHERIC_BALLOON,
+        Self::AEROSTAT,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -776,6 +784,8 @@ impl senMountingClass {
             Self::AIRCRAFT => Some("AIRCRAFT"),
             Self::UAS => Some("UAS"),
             Self::SPACECRAFT => Some("SPACECRAFT"),
+            Self::STRATOSPHERIC_BALLOON => Some("STRATOSPHERIC_BALLOON"),
+            Self::AEROSTAT => Some("AEROSTAT"),
             _ => None,
         }
     }
@@ -836,6 +846,235 @@ impl<'a> ::flatbuffers::Verifiable for senMountingClass {
 }
 
 impl ::flatbuffers::SimpleToVerifyInSlice for senMountingClass {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_ARRAY_ELEMENT_STATUS: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_ARRAY_ELEMENT_STATUS: i8 = 5;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_ARRAY_ELEMENT_STATUS: [ArrayElementStatus; 6] = [
+    ArrayElementStatus::UNKNOWN,
+    ArrayElementStatus::TRACKING,
+    ArrayElementStatus::SLEWING,
+    ArrayElementStatus::STOWED,
+    ArrayElementStatus::CALIBRATING,
+    ArrayElementStatus::FAULTED,
+];
+
+/// What one antenna of an array is doing. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct ArrayElementStatus(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl ArrayElementStatus {
+    /// Not stated
+    pub const UNKNOWN: Self = Self(0);
+    pub const TRACKING: Self = Self(1);
+    /// On its way to a new direction
+    pub const SLEWING: Self = Self(2);
+    /// Parked
+    pub const STOWED: Self = Self(3);
+    pub const CALIBRATING: Self = Self(4);
+    /// Out of service
+    pub const FAULTED: Self = Self(5);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 5;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNKNOWN,
+        Self::TRACKING,
+        Self::SLEWING,
+        Self::STOWED,
+        Self::CALIBRATING,
+        Self::FAULTED,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNKNOWN => Some("UNKNOWN"),
+            Self::TRACKING => Some("TRACKING"),
+            Self::SLEWING => Some("SLEWING"),
+            Self::STOWED => Some("STOWED"),
+            Self::CALIBRATING => Some("CALIBRATING"),
+            Self::FAULTED => Some("FAULTED"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for ArrayElementStatus {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ArrayElementStatus {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for ArrayElementStatus {
+    type Output = ArrayElementStatus;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for ArrayElementStatus {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for ArrayElementStatus {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for ArrayElementStatus {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_BEAMFORMER_MODE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_BEAMFORMER_MODE: i8 = 4;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_BEAMFORMER_MODE: [BeamformerMode; 5] = [
+    BeamformerMode::NONE,
+    BeamformerMode::COHERENT_BEAMFORMING,
+    BeamformerMode::INTERFEROMETRIC_CORRELATION,
+    BeamformerMode::PULSAR_SPECTROMETER,
+    BeamformerMode::WIDEBAND_SEARCH,
+];
+
+/// What the array's signal processor makes of the antennas' signals. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct BeamformerMode(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl BeamformerMode {
+    /// Nothing, or not stated
+    pub const NONE: Self = Self(0);
+    /// Adds the signals in phase to one or more beams
+    pub const COHERENT_BEAMFORMING: Self = Self(1);
+    /// Multiplies the signals pair by pair to make images
+    pub const INTERFEROMETRIC_CORRELATION: Self = Self(2);
+    /// Folds the spectrum at a pulsar's period
+    pub const PULSAR_SPECTROMETER: Self = Self(3);
+    /// Searches a wide band for unknown signals
+    pub const WIDEBAND_SEARCH: Self = Self(4);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 4;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::NONE,
+        Self::COHERENT_BEAMFORMING,
+        Self::INTERFEROMETRIC_CORRELATION,
+        Self::PULSAR_SPECTROMETER,
+        Self::WIDEBAND_SEARCH,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::NONE => Some("NONE"),
+            Self::COHERENT_BEAMFORMING => Some("COHERENT_BEAMFORMING"),
+            Self::INTERFEROMETRIC_CORRELATION => Some("INTERFEROMETRIC_CORRELATION"),
+            Self::PULSAR_SPECTROMETER => Some("PULSAR_SPECTROMETER"),
+            Self::WIDEBAND_SEARCH => Some("WIDEBAND_SEARCH"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for BeamformerMode {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for BeamformerMode {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for BeamformerMode {
+    type Output = BeamformerMode;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for BeamformerMode {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for BeamformerMode {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for BeamformerMode {}
 
 pub enum sensorMaintenanceEventOffset {}
 
@@ -2459,6 +2698,1226 @@ impl SENIlluminatorRefT {
     }
 }
 
+pub enum senActiveOpticalIlluminatorOffset {}
+
+/// A lamp or laser that lights what an optical sensor looks at, such as a target in Earth's
+/// shadow. NaN means not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct senActiveOpticalIlluminator<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for senActiveOpticalIlluminator<'a> {
+    type Inner = senActiveOpticalIlluminator<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> senActiveOpticalIlluminator<'a> {
+    pub const VT_WAVELENGTH_BAND: ::flatbuffers::VOffsetT = 4;
+    pub const VT_CENTER_WAVELENGTH_NM: ::flatbuffers::VOffsetT = 6;
+    pub const VT_RADIANT_INTENSITY_W_SR: ::flatbuffers::VOffsetT = 8;
+    pub const VT_LUMINOUS_FLUX_LM: ::flatbuffers::VOffsetT = 10;
+    pub const VT_BEAM_HALF_ANGLE_DEG: ::flatbuffers::VOffsetT = 12;
+    pub const VT_BORESIGHT_OFFSET_AZ_DEG: ::flatbuffers::VOffsetT = 14;
+    pub const VT_BORESIGHT_OFFSET_EL_DEG: ::flatbuffers::VOffsetT = 16;
+    pub const VT_PEAK_POWER_W: ::flatbuffers::VOffsetT = 18;
+    pub const VT_AVG_POWER_W: ::flatbuffers::VOffsetT = 20;
+    pub const VT_DUTY_CYCLE: ::flatbuffers::VOffsetT = 22;
+    pub const VT_HYPOTHESIZED: ::flatbuffers::VOffsetT = 24;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        senActiveOpticalIlluminator { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args senActiveOpticalIlluminatorArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<senActiveOpticalIlluminator<'bldr>> {
+        let mut builder = senActiveOpticalIlluminatorBuilder::new(_fbb);
+        builder.add_AVG_POWER_W(args.AVG_POWER_W);
+        builder.add_PEAK_POWER_W(args.PEAK_POWER_W);
+        builder.add_BORESIGHT_OFFSET_EL_DEG(args.BORESIGHT_OFFSET_EL_DEG);
+        builder.add_BORESIGHT_OFFSET_AZ_DEG(args.BORESIGHT_OFFSET_AZ_DEG);
+        builder.add_BEAM_HALF_ANGLE_DEG(args.BEAM_HALF_ANGLE_DEG);
+        builder.add_LUMINOUS_FLUX_LM(args.LUMINOUS_FLUX_LM);
+        builder.add_RADIANT_INTENSITY_W_SR(args.RADIANT_INTENSITY_W_SR);
+        builder.add_CENTER_WAVELENGTH_NM(args.CENTER_WAVELENGTH_NM);
+        builder.add_DUTY_CYCLE(args.DUTY_CYCLE);
+        if let Some(x) = args.WAVELENGTH_BAND { builder.add_WAVELENGTH_BAND(x); }
+        builder.add_HYPOTHESIZED(args.HYPOTHESIZED);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> senActiveOpticalIlluminatorT {
+        let WAVELENGTH_BAND = self.WAVELENGTH_BAND().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let CENTER_WAVELENGTH_NM = self.CENTER_WAVELENGTH_NM();
+        let RADIANT_INTENSITY_W_SR = self.RADIANT_INTENSITY_W_SR();
+        let LUMINOUS_FLUX_LM = self.LUMINOUS_FLUX_LM();
+        let BEAM_HALF_ANGLE_DEG = self.BEAM_HALF_ANGLE_DEG();
+        let BORESIGHT_OFFSET_AZ_DEG = self.BORESIGHT_OFFSET_AZ_DEG();
+        let BORESIGHT_OFFSET_EL_DEG = self.BORESIGHT_OFFSET_EL_DEG();
+        let PEAK_POWER_W = self.PEAK_POWER_W();
+        let AVG_POWER_W = self.AVG_POWER_W();
+        let DUTY_CYCLE = self.DUTY_CYCLE();
+        let HYPOTHESIZED = self.HYPOTHESIZED();
+        senActiveOpticalIlluminatorT {
+            WAVELENGTH_BAND,
+            CENTER_WAVELENGTH_NM,
+            RADIANT_INTENSITY_W_SR,
+            LUMINOUS_FLUX_LM,
+            BEAM_HALF_ANGLE_DEG,
+            BORESIGHT_OFFSET_AZ_DEG,
+            BORESIGHT_OFFSET_EL_DEG,
+            PEAK_POWER_W,
+            AVG_POWER_W,
+            DUTY_CYCLE,
+            HYPOTHESIZED,
+        }
+    }
+
+    /// Band as the source names it, e.g. "NIR" or "visible, broadband"
+    #[inline]
+    pub fn WAVELENGTH_BAND(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(senActiveOpticalIlluminator::VT_WAVELENGTH_BAND, None)}
+    }
+
+    /// Center wavelength, nm
+    #[inline]
+    pub fn CENTER_WAVELENGTH_NM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(senActiveOpticalIlluminator::VT_CENTER_WAVELENGTH_NM, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Radiant intensity on the beam's axis, W/sr
+    #[inline]
+    pub fn RADIANT_INTENSITY_W_SR(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(senActiveOpticalIlluminator::VT_RADIANT_INTENSITY_W_SR, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Luminous flux, lm
+    #[inline]
+    pub fn LUMINOUS_FLUX_LM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(senActiveOpticalIlluminator::VT_LUMINOUS_FLUX_LM, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Half of the beam's full angle, degrees
+    #[inline]
+    pub fn BEAM_HALF_ANGLE_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(senActiveOpticalIlluminator::VT_BEAM_HALF_ANGLE_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Direction of the beam from the sensor's boresight, degrees in azimuth and elevation
+    #[inline]
+    pub fn BORESIGHT_OFFSET_AZ_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(senActiveOpticalIlluminator::VT_BORESIGHT_OFFSET_AZ_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn BORESIGHT_OFFSET_EL_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(senActiveOpticalIlluminator::VT_BORESIGHT_OFFSET_EL_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Highest optical power, W
+    #[inline]
+    pub fn PEAK_POWER_W(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(senActiveOpticalIlluminator::VT_PEAK_POWER_W, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Mean optical power, W
+    #[inline]
+    pub fn AVG_POWER_W(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(senActiveOpticalIlluminator::VT_AVG_POWER_W, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Share of the time it is on, from 0 to 1
+    #[inline]
+    pub fn DUTY_CYCLE(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(senActiveOpticalIlluminator::VT_DUTY_CYCLE, Some(f32::NAN)).unwrap()}
+    }
+
+    /// True when the illuminator is inferred, not stated by its owner or seen
+    #[inline]
+    pub fn HYPOTHESIZED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(senActiveOpticalIlluminator::VT_HYPOTHESIZED, Some(false)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for senActiveOpticalIlluminator<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("WAVELENGTH_BAND", Self::VT_WAVELENGTH_BAND, false)?
+            .visit_field::<f64>("CENTER_WAVELENGTH_NM", Self::VT_CENTER_WAVELENGTH_NM, false)?
+            .visit_field::<f64>("RADIANT_INTENSITY_W_SR", Self::VT_RADIANT_INTENSITY_W_SR, false)?
+            .visit_field::<f64>("LUMINOUS_FLUX_LM", Self::VT_LUMINOUS_FLUX_LM, false)?
+            .visit_field::<f64>("BEAM_HALF_ANGLE_DEG", Self::VT_BEAM_HALF_ANGLE_DEG, false)?
+            .visit_field::<f64>("BORESIGHT_OFFSET_AZ_DEG", Self::VT_BORESIGHT_OFFSET_AZ_DEG, false)?
+            .visit_field::<f64>("BORESIGHT_OFFSET_EL_DEG", Self::VT_BORESIGHT_OFFSET_EL_DEG, false)?
+            .visit_field::<f64>("PEAK_POWER_W", Self::VT_PEAK_POWER_W, false)?
+            .visit_field::<f64>("AVG_POWER_W", Self::VT_AVG_POWER_W, false)?
+            .visit_field::<f32>("DUTY_CYCLE", Self::VT_DUTY_CYCLE, false)?
+            .visit_field::<bool>("HYPOTHESIZED", Self::VT_HYPOTHESIZED, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct senActiveOpticalIlluminatorArgs<'a> {
+    pub WAVELENGTH_BAND: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub CENTER_WAVELENGTH_NM: f64,
+    pub RADIANT_INTENSITY_W_SR: f64,
+    pub LUMINOUS_FLUX_LM: f64,
+    pub BEAM_HALF_ANGLE_DEG: f64,
+    pub BORESIGHT_OFFSET_AZ_DEG: f64,
+    pub BORESIGHT_OFFSET_EL_DEG: f64,
+    pub PEAK_POWER_W: f64,
+    pub AVG_POWER_W: f64,
+    pub DUTY_CYCLE: f32,
+    pub HYPOTHESIZED: bool,
+}
+
+impl<'a> Default for senActiveOpticalIlluminatorArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        senActiveOpticalIlluminatorArgs {
+            WAVELENGTH_BAND: None,
+            CENTER_WAVELENGTH_NM: f64::NAN,
+            RADIANT_INTENSITY_W_SR: f64::NAN,
+            LUMINOUS_FLUX_LM: f64::NAN,
+            BEAM_HALF_ANGLE_DEG: f64::NAN,
+            BORESIGHT_OFFSET_AZ_DEG: f64::NAN,
+            BORESIGHT_OFFSET_EL_DEG: f64::NAN,
+            PEAK_POWER_W: f64::NAN,
+            AVG_POWER_W: f64::NAN,
+            DUTY_CYCLE: f32::NAN,
+            HYPOTHESIZED: false,
+        }
+    }
+}
+
+pub struct senActiveOpticalIlluminatorBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> senActiveOpticalIlluminatorBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_WAVELENGTH_BAND(&mut self, WAVELENGTH_BAND: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(senActiveOpticalIlluminator::VT_WAVELENGTH_BAND, WAVELENGTH_BAND);
+    }
+
+    #[inline]
+    pub fn add_CENTER_WAVELENGTH_NM(&mut self, CENTER_WAVELENGTH_NM: f64) {
+        self.fbb_.push_slot::<f64>(senActiveOpticalIlluminator::VT_CENTER_WAVELENGTH_NM, CENTER_WAVELENGTH_NM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_RADIANT_INTENSITY_W_SR(&mut self, RADIANT_INTENSITY_W_SR: f64) {
+        self.fbb_.push_slot::<f64>(senActiveOpticalIlluminator::VT_RADIANT_INTENSITY_W_SR, RADIANT_INTENSITY_W_SR, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_LUMINOUS_FLUX_LM(&mut self, LUMINOUS_FLUX_LM: f64) {
+        self.fbb_.push_slot::<f64>(senActiveOpticalIlluminator::VT_LUMINOUS_FLUX_LM, LUMINOUS_FLUX_LM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_BEAM_HALF_ANGLE_DEG(&mut self, BEAM_HALF_ANGLE_DEG: f64) {
+        self.fbb_.push_slot::<f64>(senActiveOpticalIlluminator::VT_BEAM_HALF_ANGLE_DEG, BEAM_HALF_ANGLE_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_BORESIGHT_OFFSET_AZ_DEG(&mut self, BORESIGHT_OFFSET_AZ_DEG: f64) {
+        self.fbb_.push_slot::<f64>(senActiveOpticalIlluminator::VT_BORESIGHT_OFFSET_AZ_DEG, BORESIGHT_OFFSET_AZ_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_BORESIGHT_OFFSET_EL_DEG(&mut self, BORESIGHT_OFFSET_EL_DEG: f64) {
+        self.fbb_.push_slot::<f64>(senActiveOpticalIlluminator::VT_BORESIGHT_OFFSET_EL_DEG, BORESIGHT_OFFSET_EL_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PEAK_POWER_W(&mut self, PEAK_POWER_W: f64) {
+        self.fbb_.push_slot::<f64>(senActiveOpticalIlluminator::VT_PEAK_POWER_W, PEAK_POWER_W, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_AVG_POWER_W(&mut self, AVG_POWER_W: f64) {
+        self.fbb_.push_slot::<f64>(senActiveOpticalIlluminator::VT_AVG_POWER_W, AVG_POWER_W, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_DUTY_CYCLE(&mut self, DUTY_CYCLE: f32) {
+        self.fbb_.push_slot::<f32>(senActiveOpticalIlluminator::VT_DUTY_CYCLE, DUTY_CYCLE, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_HYPOTHESIZED(&mut self, HYPOTHESIZED: bool) {
+        self.fbb_.push_slot::<bool>(senActiveOpticalIlluminator::VT_HYPOTHESIZED, HYPOTHESIZED, false);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> senActiveOpticalIlluminatorBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        senActiveOpticalIlluminatorBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<senActiveOpticalIlluminator<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for senActiveOpticalIlluminator<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("senActiveOpticalIlluminator");
+        ds.field("WAVELENGTH_BAND", &self.WAVELENGTH_BAND());
+        ds.field("CENTER_WAVELENGTH_NM", &self.CENTER_WAVELENGTH_NM());
+        ds.field("RADIANT_INTENSITY_W_SR", &self.RADIANT_INTENSITY_W_SR());
+        ds.field("LUMINOUS_FLUX_LM", &self.LUMINOUS_FLUX_LM());
+        ds.field("BEAM_HALF_ANGLE_DEG", &self.BEAM_HALF_ANGLE_DEG());
+        ds.field("BORESIGHT_OFFSET_AZ_DEG", &self.BORESIGHT_OFFSET_AZ_DEG());
+        ds.field("BORESIGHT_OFFSET_EL_DEG", &self.BORESIGHT_OFFSET_EL_DEG());
+        ds.field("PEAK_POWER_W", &self.PEAK_POWER_W());
+        ds.field("AVG_POWER_W", &self.AVG_POWER_W());
+        ds.field("DUTY_CYCLE", &self.DUTY_CYCLE());
+        ds.field("HYPOTHESIZED", &self.HYPOTHESIZED());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct senActiveOpticalIlluminatorT {
+    pub WAVELENGTH_BAND: Option<alloc::string::String>,
+    pub CENTER_WAVELENGTH_NM: f64,
+    pub RADIANT_INTENSITY_W_SR: f64,
+    pub LUMINOUS_FLUX_LM: f64,
+    pub BEAM_HALF_ANGLE_DEG: f64,
+    pub BORESIGHT_OFFSET_AZ_DEG: f64,
+    pub BORESIGHT_OFFSET_EL_DEG: f64,
+    pub PEAK_POWER_W: f64,
+    pub AVG_POWER_W: f64,
+    pub DUTY_CYCLE: f32,
+    pub HYPOTHESIZED: bool,
+}
+
+impl Default for senActiveOpticalIlluminatorT {
+    fn default() -> Self {
+        Self {
+            WAVELENGTH_BAND: None,
+            CENTER_WAVELENGTH_NM: f64::NAN,
+            RADIANT_INTENSITY_W_SR: f64::NAN,
+            LUMINOUS_FLUX_LM: f64::NAN,
+            BEAM_HALF_ANGLE_DEG: f64::NAN,
+            BORESIGHT_OFFSET_AZ_DEG: f64::NAN,
+            BORESIGHT_OFFSET_EL_DEG: f64::NAN,
+            PEAK_POWER_W: f64::NAN,
+            AVG_POWER_W: f64::NAN,
+            DUTY_CYCLE: f32::NAN,
+            HYPOTHESIZED: false,
+        }
+    }
+}
+
+impl senActiveOpticalIlluminatorT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<senActiveOpticalIlluminator<'b>> {
+        let WAVELENGTH_BAND = self.WAVELENGTH_BAND.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let CENTER_WAVELENGTH_NM = self.CENTER_WAVELENGTH_NM;
+        let RADIANT_INTENSITY_W_SR = self.RADIANT_INTENSITY_W_SR;
+        let LUMINOUS_FLUX_LM = self.LUMINOUS_FLUX_LM;
+        let BEAM_HALF_ANGLE_DEG = self.BEAM_HALF_ANGLE_DEG;
+        let BORESIGHT_OFFSET_AZ_DEG = self.BORESIGHT_OFFSET_AZ_DEG;
+        let BORESIGHT_OFFSET_EL_DEG = self.BORESIGHT_OFFSET_EL_DEG;
+        let PEAK_POWER_W = self.PEAK_POWER_W;
+        let AVG_POWER_W = self.AVG_POWER_W;
+        let DUTY_CYCLE = self.DUTY_CYCLE;
+        let HYPOTHESIZED = self.HYPOTHESIZED;
+        senActiveOpticalIlluminator::create(_fbb, &senActiveOpticalIlluminatorArgs{
+            WAVELENGTH_BAND,
+            CENTER_WAVELENGTH_NM,
+            RADIANT_INTENSITY_W_SR,
+            LUMINOUS_FLUX_LM,
+            BEAM_HALF_ANGLE_DEG,
+            BORESIGHT_OFFSET_AZ_DEG,
+            BORESIGHT_OFFSET_EL_DEG,
+            PEAK_POWER_W,
+            AVG_POWER_W,
+            DUTY_CYCLE,
+            HYPOTHESIZED,
+        })
+    }
+}
+
+pub enum ArrayElementStateOffset {}
+
+/// One antenna of an array at STATUS_TIME. NaN means not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct ArrayElementState<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ArrayElementState<'a> {
+    type Inner = ArrayElementState<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> ArrayElementState<'a> {
+    pub const VT_ELEMENT_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_ENU_EAST_M: ::flatbuffers::VOffsetT = 6;
+    pub const VT_ENU_NORTH_M: ::flatbuffers::VOffsetT = 8;
+    pub const VT_ENU_UP_M: ::flatbuffers::VOffsetT = 10;
+    pub const VT_SUBARRAY_ID: ::flatbuffers::VOffsetT = 12;
+    pub const VT_STATUS: ::flatbuffers::VOffsetT = 14;
+    pub const VT_AZ_DEG: ::flatbuffers::VOffsetT = 16;
+    pub const VT_EL_DEG: ::flatbuffers::VOffsetT = 18;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        ArrayElementState { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args ArrayElementStateArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<ArrayElementState<'bldr>> {
+        let mut builder = ArrayElementStateBuilder::new(_fbb);
+        builder.add_EL_DEG(args.EL_DEG);
+        builder.add_AZ_DEG(args.AZ_DEG);
+        builder.add_ENU_UP_M(args.ENU_UP_M);
+        builder.add_ENU_NORTH_M(args.ENU_NORTH_M);
+        builder.add_ENU_EAST_M(args.ENU_EAST_M);
+        if let Some(x) = args.SUBARRAY_ID { builder.add_SUBARRAY_ID(x); }
+        if let Some(x) = args.ELEMENT_ID { builder.add_ELEMENT_ID(x); }
+        builder.add_STATUS(args.STATUS);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> ArrayElementStateT {
+        let ELEMENT_ID = self.ELEMENT_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ENU_EAST_M = self.ENU_EAST_M();
+        let ENU_NORTH_M = self.ENU_NORTH_M();
+        let ENU_UP_M = self.ENU_UP_M();
+        let SUBARRAY_ID = self.SUBARRAY_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let STATUS = self.STATUS();
+        let AZ_DEG = self.AZ_DEG();
+        let EL_DEG = self.EL_DEG();
+        ArrayElementStateT {
+            ELEMENT_ID,
+            ENU_EAST_M,
+            ENU_NORTH_M,
+            ENU_UP_M,
+            SUBARRAY_ID,
+            STATUS,
+            AZ_DEG,
+            EL_DEG,
+        }
+    }
+
+    /// Name of the antenna, unique in the array
+    #[inline]
+    pub fn ELEMENT_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ArrayElementState::VT_ELEMENT_ID, None)}
+    }
+
+    /// Place of the antenna from LATITUDE, LONGITUDE and ALTITUDE: meters east, north and up
+    #[inline]
+    pub fn ENU_EAST_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ArrayElementState::VT_ENU_EAST_M, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn ENU_NORTH_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ArrayElementState::VT_ENU_NORTH_M, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn ENU_UP_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ArrayElementState::VT_ENU_UP_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// SUBARRAY_ID of the subarray it works in now. Empty when it works in none
+    #[inline]
+    pub fn SUBARRAY_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ArrayElementState::VT_SUBARRAY_ID, None)}
+    }
+
+    #[inline]
+    pub fn STATUS(&self) -> ArrayElementStatus {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<ArrayElementStatus>(ArrayElementState::VT_STATUS, Some(ArrayElementStatus::UNKNOWN)).unwrap()}
+    }
+
+    /// Direction it points, degrees: azimuth clockwise from north, and elevation
+    #[inline]
+    pub fn AZ_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ArrayElementState::VT_AZ_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn EL_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ArrayElementState::VT_EL_DEG, Some(f64::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for ArrayElementState<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ELEMENT_ID", Self::VT_ELEMENT_ID, false)?
+            .visit_field::<f64>("ENU_EAST_M", Self::VT_ENU_EAST_M, false)?
+            .visit_field::<f64>("ENU_NORTH_M", Self::VT_ENU_NORTH_M, false)?
+            .visit_field::<f64>("ENU_UP_M", Self::VT_ENU_UP_M, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SUBARRAY_ID", Self::VT_SUBARRAY_ID, false)?
+            .visit_field::<ArrayElementStatus>("STATUS", Self::VT_STATUS, false)?
+            .visit_field::<f64>("AZ_DEG", Self::VT_AZ_DEG, false)?
+            .visit_field::<f64>("EL_DEG", Self::VT_EL_DEG, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct ArrayElementStateArgs<'a> {
+    pub ELEMENT_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ENU_EAST_M: f64,
+    pub ENU_NORTH_M: f64,
+    pub ENU_UP_M: f64,
+    pub SUBARRAY_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub STATUS: ArrayElementStatus,
+    pub AZ_DEG: f64,
+    pub EL_DEG: f64,
+}
+
+impl<'a> Default for ArrayElementStateArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        ArrayElementStateArgs {
+            ELEMENT_ID: None,
+            ENU_EAST_M: f64::NAN,
+            ENU_NORTH_M: f64::NAN,
+            ENU_UP_M: f64::NAN,
+            SUBARRAY_ID: None,
+            STATUS: ArrayElementStatus::UNKNOWN,
+            AZ_DEG: f64::NAN,
+            EL_DEG: f64::NAN,
+        }
+    }
+}
+
+pub struct ArrayElementStateBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ArrayElementStateBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_ELEMENT_ID(&mut self, ELEMENT_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ArrayElementState::VT_ELEMENT_ID, ELEMENT_ID);
+    }
+
+    #[inline]
+    pub fn add_ENU_EAST_M(&mut self, ENU_EAST_M: f64) {
+        self.fbb_.push_slot::<f64>(ArrayElementState::VT_ENU_EAST_M, ENU_EAST_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ENU_NORTH_M(&mut self, ENU_NORTH_M: f64) {
+        self.fbb_.push_slot::<f64>(ArrayElementState::VT_ENU_NORTH_M, ENU_NORTH_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ENU_UP_M(&mut self, ENU_UP_M: f64) {
+        self.fbb_.push_slot::<f64>(ArrayElementState::VT_ENU_UP_M, ENU_UP_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SUBARRAY_ID(&mut self, SUBARRAY_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ArrayElementState::VT_SUBARRAY_ID, SUBARRAY_ID);
+    }
+
+    #[inline]
+    pub fn add_STATUS(&mut self, STATUS: ArrayElementStatus) {
+        self.fbb_.push_slot::<ArrayElementStatus>(ArrayElementState::VT_STATUS, STATUS, ArrayElementStatus::UNKNOWN);
+    }
+
+    #[inline]
+    pub fn add_AZ_DEG(&mut self, AZ_DEG: f64) {
+        self.fbb_.push_slot::<f64>(ArrayElementState::VT_AZ_DEG, AZ_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_EL_DEG(&mut self, EL_DEG: f64) {
+        self.fbb_.push_slot::<f64>(ArrayElementState::VT_EL_DEG, EL_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ArrayElementStateBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        ArrayElementStateBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<ArrayElementState<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for ArrayElementState<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("ArrayElementState");
+        ds.field("ELEMENT_ID", &self.ELEMENT_ID());
+        ds.field("ENU_EAST_M", &self.ENU_EAST_M());
+        ds.field("ENU_NORTH_M", &self.ENU_NORTH_M());
+        ds.field("ENU_UP_M", &self.ENU_UP_M());
+        ds.field("SUBARRAY_ID", &self.SUBARRAY_ID());
+        ds.field("STATUS", &self.STATUS());
+        ds.field("AZ_DEG", &self.AZ_DEG());
+        ds.field("EL_DEG", &self.EL_DEG());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct ArrayElementStateT {
+    pub ELEMENT_ID: Option<alloc::string::String>,
+    pub ENU_EAST_M: f64,
+    pub ENU_NORTH_M: f64,
+    pub ENU_UP_M: f64,
+    pub SUBARRAY_ID: Option<alloc::string::String>,
+    pub STATUS: ArrayElementStatus,
+    pub AZ_DEG: f64,
+    pub EL_DEG: f64,
+}
+
+impl Default for ArrayElementStateT {
+    fn default() -> Self {
+        Self {
+            ELEMENT_ID: None,
+            ENU_EAST_M: f64::NAN,
+            ENU_NORTH_M: f64::NAN,
+            ENU_UP_M: f64::NAN,
+            SUBARRAY_ID: None,
+            STATUS: ArrayElementStatus::UNKNOWN,
+            AZ_DEG: f64::NAN,
+            EL_DEG: f64::NAN,
+        }
+    }
+}
+
+impl ArrayElementStateT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<ArrayElementState<'b>> {
+        let ELEMENT_ID = self.ELEMENT_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ENU_EAST_M = self.ENU_EAST_M;
+        let ENU_NORTH_M = self.ENU_NORTH_M;
+        let ENU_UP_M = self.ENU_UP_M;
+        let SUBARRAY_ID = self.SUBARRAY_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let STATUS = self.STATUS;
+        let AZ_DEG = self.AZ_DEG;
+        let EL_DEG = self.EL_DEG;
+        ArrayElementState::create(_fbb, &ArrayElementStateArgs{
+            ELEMENT_ID,
+            ENU_EAST_M,
+            ENU_NORTH_M,
+            ENU_UP_M,
+            SUBARRAY_ID,
+            STATUS,
+            AZ_DEG,
+            EL_DEG,
+        })
+    }
+}
+
+pub enum SubarrayConfigOffset {}
+
+/// Antennas that work together on one target. NaN means not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct SubarrayConfig<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for SubarrayConfig<'a> {
+    type Inner = SubarrayConfig<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> SubarrayConfig<'a> {
+    pub const VT_SUBARRAY_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_TARGET_ID: ::flatbuffers::VOffsetT = 6;
+    pub const VT_ELEMENT_IDS: ::flatbuffers::VOffsetT = 8;
+    pub const VT_CENTER_FREQ_MHZ: ::flatbuffers::VOffsetT = 10;
+    pub const VT_BANDWIDTH_MHZ: ::flatbuffers::VOffsetT = 12;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        SubarrayConfig { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args SubarrayConfigArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<SubarrayConfig<'bldr>> {
+        let mut builder = SubarrayConfigBuilder::new(_fbb);
+        builder.add_BANDWIDTH_MHZ(args.BANDWIDTH_MHZ);
+        builder.add_CENTER_FREQ_MHZ(args.CENTER_FREQ_MHZ);
+        if let Some(x) = args.ELEMENT_IDS { builder.add_ELEMENT_IDS(x); }
+        if let Some(x) = args.TARGET_ID { builder.add_TARGET_ID(x); }
+        if let Some(x) = args.SUBARRAY_ID { builder.add_SUBARRAY_ID(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> SubarrayConfigT {
+        let SUBARRAY_ID = self.SUBARRAY_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let TARGET_ID = self.TARGET_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ELEMENT_IDS = self.ELEMENT_IDS().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
+        let CENTER_FREQ_MHZ = self.CENTER_FREQ_MHZ();
+        let BANDWIDTH_MHZ = self.BANDWIDTH_MHZ();
+        SubarrayConfigT {
+            SUBARRAY_ID,
+            TARGET_ID,
+            ELEMENT_IDS,
+            CENTER_FREQ_MHZ,
+            BANDWIDTH_MHZ,
+        }
+    }
+
+    #[inline]
+    pub fn SUBARRAY_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SubarrayConfig::VT_SUBARRAY_ID, None)}
+    }
+
+    /// What it looks at: a catalog number, or a name of the sky
+    #[inline]
+    pub fn TARGET_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(SubarrayConfig::VT_TARGET_ID, None)}
+    }
+
+    /// ELEMENT_ID of each antenna in it
+    #[inline]
+    pub fn ELEMENT_IDS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(SubarrayConfig::VT_ELEMENT_IDS, None)}
+    }
+
+    /// Center frequency, MHz
+    #[inline]
+    pub fn CENTER_FREQ_MHZ(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SubarrayConfig::VT_CENTER_FREQ_MHZ, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Bandwidth, MHz
+    #[inline]
+    pub fn BANDWIDTH_MHZ(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(SubarrayConfig::VT_BANDWIDTH_MHZ, Some(f64::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for SubarrayConfig<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SUBARRAY_ID", Self::VT_SUBARRAY_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TARGET_ID", Self::VT_TARGET_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("ELEMENT_IDS", Self::VT_ELEMENT_IDS, false)?
+            .visit_field::<f64>("CENTER_FREQ_MHZ", Self::VT_CENTER_FREQ_MHZ, false)?
+            .visit_field::<f64>("BANDWIDTH_MHZ", Self::VT_BANDWIDTH_MHZ, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct SubarrayConfigArgs<'a> {
+    pub SUBARRAY_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub TARGET_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ELEMENT_IDS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+    pub CENTER_FREQ_MHZ: f64,
+    pub BANDWIDTH_MHZ: f64,
+}
+
+impl<'a> Default for SubarrayConfigArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        SubarrayConfigArgs {
+            SUBARRAY_ID: None,
+            TARGET_ID: None,
+            ELEMENT_IDS: None,
+            CENTER_FREQ_MHZ: f64::NAN,
+            BANDWIDTH_MHZ: f64::NAN,
+        }
+    }
+}
+
+pub struct SubarrayConfigBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SubarrayConfigBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_SUBARRAY_ID(&mut self, SUBARRAY_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SubarrayConfig::VT_SUBARRAY_ID, SUBARRAY_ID);
+    }
+
+    #[inline]
+    pub fn add_TARGET_ID(&mut self, TARGET_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SubarrayConfig::VT_TARGET_ID, TARGET_ID);
+    }
+
+    #[inline]
+    pub fn add_ELEMENT_IDS(&mut self, ELEMENT_IDS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SubarrayConfig::VT_ELEMENT_IDS, ELEMENT_IDS);
+    }
+
+    #[inline]
+    pub fn add_CENTER_FREQ_MHZ(&mut self, CENTER_FREQ_MHZ: f64) {
+        self.fbb_.push_slot::<f64>(SubarrayConfig::VT_CENTER_FREQ_MHZ, CENTER_FREQ_MHZ, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_BANDWIDTH_MHZ(&mut self, BANDWIDTH_MHZ: f64) {
+        self.fbb_.push_slot::<f64>(SubarrayConfig::VT_BANDWIDTH_MHZ, BANDWIDTH_MHZ, f64::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SubarrayConfigBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        SubarrayConfigBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<SubarrayConfig<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for SubarrayConfig<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("SubarrayConfig");
+        ds.field("SUBARRAY_ID", &self.SUBARRAY_ID());
+        ds.field("TARGET_ID", &self.TARGET_ID());
+        ds.field("ELEMENT_IDS", &self.ELEMENT_IDS());
+        ds.field("CENTER_FREQ_MHZ", &self.CENTER_FREQ_MHZ());
+        ds.field("BANDWIDTH_MHZ", &self.BANDWIDTH_MHZ());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct SubarrayConfigT {
+    pub SUBARRAY_ID: Option<alloc::string::String>,
+    pub TARGET_ID: Option<alloc::string::String>,
+    pub ELEMENT_IDS: Option<alloc::vec::Vec<alloc::string::String>>,
+    pub CENTER_FREQ_MHZ: f64,
+    pub BANDWIDTH_MHZ: f64,
+}
+
+impl Default for SubarrayConfigT {
+    fn default() -> Self {
+        Self {
+            SUBARRAY_ID: None,
+            TARGET_ID: None,
+            ELEMENT_IDS: None,
+            CENTER_FREQ_MHZ: f64::NAN,
+            BANDWIDTH_MHZ: f64::NAN,
+        }
+    }
+}
+
+impl SubarrayConfigT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<SubarrayConfig<'b>> {
+        let SUBARRAY_ID = self.SUBARRAY_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let TARGET_ID = self.TARGET_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ELEMENT_IDS = self.ELEMENT_IDS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
+        let CENTER_FREQ_MHZ = self.CENTER_FREQ_MHZ;
+        let BANDWIDTH_MHZ = self.BANDWIDTH_MHZ;
+        SubarrayConfig::create(_fbb, &SubarrayConfigArgs{
+            SUBARRAY_ID,
+            TARGET_ID,
+            ELEMENT_IDS,
+            CENTER_FREQ_MHZ,
+            BANDWIDTH_MHZ,
+        })
+    }
+}
+
+pub enum BeamformerStateOffset {}
+
+/// The array's signal processor at STATUS_TIME. NaN, and 0 in a count, mean not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct BeamformerState<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for BeamformerState<'a> {
+    type Inner = BeamformerState<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> BeamformerState<'a> {
+    pub const VT_MODE: ::flatbuffers::VOffsetT = 4;
+    pub const VT_ACTIVE_BEAM_COUNT: ::flatbuffers::VOffsetT = 6;
+    pub const VT_COMPUTE_LOAD_PCT: ::flatbuffers::VOffsetT = 8;
+    pub const VT_POWER_LOAD_KW: ::flatbuffers::VOffsetT = 10;
+    pub const VT_GPU_NODE_COUNT: ::flatbuffers::VOffsetT = 12;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        BeamformerState { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args BeamformerStateArgs
+    ) -> ::flatbuffers::WIPOffset<BeamformerState<'bldr>> {
+        let mut builder = BeamformerStateBuilder::new(_fbb);
+        builder.add_GPU_NODE_COUNT(args.GPU_NODE_COUNT);
+        builder.add_POWER_LOAD_KW(args.POWER_LOAD_KW);
+        builder.add_COMPUTE_LOAD_PCT(args.COMPUTE_LOAD_PCT);
+        builder.add_ACTIVE_BEAM_COUNT(args.ACTIVE_BEAM_COUNT);
+        builder.add_MODE(args.MODE);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> BeamformerStateT {
+        let MODE = self.MODE();
+        let ACTIVE_BEAM_COUNT = self.ACTIVE_BEAM_COUNT();
+        let COMPUTE_LOAD_PCT = self.COMPUTE_LOAD_PCT();
+        let POWER_LOAD_KW = self.POWER_LOAD_KW();
+        let GPU_NODE_COUNT = self.GPU_NODE_COUNT();
+        BeamformerStateT {
+            MODE,
+            ACTIVE_BEAM_COUNT,
+            COMPUTE_LOAD_PCT,
+            POWER_LOAD_KW,
+            GPU_NODE_COUNT,
+        }
+    }
+
+    #[inline]
+    pub fn MODE(&self) -> BeamformerMode {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<BeamformerMode>(BeamformerState::VT_MODE, Some(BeamformerMode::NONE)).unwrap()}
+    }
+
+    /// Number of beams formed
+    #[inline]
+    pub fn ACTIVE_BEAM_COUNT(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(BeamformerState::VT_ACTIVE_BEAM_COUNT, Some(0)).unwrap()}
+    }
+
+    /// Share of the computing capacity in use, percent
+    #[inline]
+    pub fn COMPUTE_LOAD_PCT(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(BeamformerState::VT_COMPUTE_LOAD_PCT, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Electrical power it draws, kW
+    #[inline]
+    pub fn POWER_LOAD_KW(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(BeamformerState::VT_POWER_LOAD_KW, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Number of GPU nodes
+    #[inline]
+    pub fn GPU_NODE_COUNT(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(BeamformerState::VT_GPU_NODE_COUNT, Some(0)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for BeamformerState<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<BeamformerMode>("MODE", Self::VT_MODE, false)?
+            .visit_field::<u32>("ACTIVE_BEAM_COUNT", Self::VT_ACTIVE_BEAM_COUNT, false)?
+            .visit_field::<f32>("COMPUTE_LOAD_PCT", Self::VT_COMPUTE_LOAD_PCT, false)?
+            .visit_field::<f32>("POWER_LOAD_KW", Self::VT_POWER_LOAD_KW, false)?
+            .visit_field::<u32>("GPU_NODE_COUNT", Self::VT_GPU_NODE_COUNT, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct BeamformerStateArgs {
+    pub MODE: BeamformerMode,
+    pub ACTIVE_BEAM_COUNT: u32,
+    pub COMPUTE_LOAD_PCT: f32,
+    pub POWER_LOAD_KW: f32,
+    pub GPU_NODE_COUNT: u32,
+}
+
+impl<'a> Default for BeamformerStateArgs {
+    #[inline]
+    fn default() -> Self {
+        BeamformerStateArgs {
+            MODE: BeamformerMode::NONE,
+            ACTIVE_BEAM_COUNT: 0,
+            COMPUTE_LOAD_PCT: f32::NAN,
+            POWER_LOAD_KW: f32::NAN,
+            GPU_NODE_COUNT: 0,
+        }
+    }
+}
+
+pub struct BeamformerStateBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> BeamformerStateBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_MODE(&mut self, MODE: BeamformerMode) {
+        self.fbb_.push_slot::<BeamformerMode>(BeamformerState::VT_MODE, MODE, BeamformerMode::NONE);
+    }
+
+    #[inline]
+    pub fn add_ACTIVE_BEAM_COUNT(&mut self, ACTIVE_BEAM_COUNT: u32) {
+        self.fbb_.push_slot::<u32>(BeamformerState::VT_ACTIVE_BEAM_COUNT, ACTIVE_BEAM_COUNT, 0);
+    }
+
+    #[inline]
+    pub fn add_COMPUTE_LOAD_PCT(&mut self, COMPUTE_LOAD_PCT: f32) {
+        self.fbb_.push_slot::<f32>(BeamformerState::VT_COMPUTE_LOAD_PCT, COMPUTE_LOAD_PCT, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_POWER_LOAD_KW(&mut self, POWER_LOAD_KW: f32) {
+        self.fbb_.push_slot::<f32>(BeamformerState::VT_POWER_LOAD_KW, POWER_LOAD_KW, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_GPU_NODE_COUNT(&mut self, GPU_NODE_COUNT: u32) {
+        self.fbb_.push_slot::<u32>(BeamformerState::VT_GPU_NODE_COUNT, GPU_NODE_COUNT, 0);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> BeamformerStateBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        BeamformerStateBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<BeamformerState<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for BeamformerState<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("BeamformerState");
+        ds.field("MODE", &self.MODE());
+        ds.field("ACTIVE_BEAM_COUNT", &self.ACTIVE_BEAM_COUNT());
+        ds.field("COMPUTE_LOAD_PCT", &self.COMPUTE_LOAD_PCT());
+        ds.field("POWER_LOAD_KW", &self.POWER_LOAD_KW());
+        ds.field("GPU_NODE_COUNT", &self.GPU_NODE_COUNT());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct BeamformerStateT {
+    pub MODE: BeamformerMode,
+    pub ACTIVE_BEAM_COUNT: u32,
+    pub COMPUTE_LOAD_PCT: f32,
+    pub POWER_LOAD_KW: f32,
+    pub GPU_NODE_COUNT: u32,
+}
+
+impl Default for BeamformerStateT {
+    fn default() -> Self {
+        Self {
+            MODE: BeamformerMode::NONE,
+            ACTIVE_BEAM_COUNT: 0,
+            COMPUTE_LOAD_PCT: f32::NAN,
+            POWER_LOAD_KW: f32::NAN,
+            GPU_NODE_COUNT: 0,
+        }
+    }
+}
+
+impl BeamformerStateT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<BeamformerState<'b>> {
+        let MODE = self.MODE;
+        let ACTIVE_BEAM_COUNT = self.ACTIVE_BEAM_COUNT;
+        let COMPUTE_LOAD_PCT = self.COMPUTE_LOAD_PCT;
+        let POWER_LOAD_KW = self.POWER_LOAD_KW;
+        let GPU_NODE_COUNT = self.GPU_NODE_COUNT;
+        BeamformerState::create(_fbb, &BeamformerStateArgs{
+            MODE,
+            ACTIVE_BEAM_COUNT,
+            COMPUTE_LOAD_PCT,
+            POWER_LOAD_KW,
+            GPU_NODE_COUNT,
+        })
+    }
+}
+
 pub enum SENOffset {}
 
 /// Sensor Management
@@ -2502,6 +3961,13 @@ impl<'a> SEN<'a> {
     pub const VT_ILLUMINATORS: ::flatbuffers::VOffsetT = 48;
     pub const VT_MOUNTING_CLASS: ::flatbuffers::VOffsetT = 50;
     pub const VT_PASSIVE_EMCON_ONLY: ::flatbuffers::VOffsetT = 52;
+    pub const VT_ACTIVE_ILLUMINATOR: ::flatbuffers::VOffsetT = 54;
+    pub const VT_ALTITUDE_CONTROL_CAPABLE: ::flatbuffers::VOffsetT = 56;
+    pub const VT_OPERATING_ALT_MIN_KM: ::flatbuffers::VOffsetT = 58;
+    pub const VT_OPERATING_ALT_MAX_KM: ::flatbuffers::VOffsetT = 60;
+    pub const VT_ARRAY_ELEMENTS: ::flatbuffers::VOffsetT = 62;
+    pub const VT_SUBARRAY_CONFIGS: ::flatbuffers::VOffsetT = 64;
+    pub const VT_BEAMFORMER_STATE: ::flatbuffers::VOffsetT = 66;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -2520,6 +3986,12 @@ impl<'a> SEN<'a> {
         builder.add_ALTITUDE(args.ALTITUDE);
         builder.add_LONGITUDE(args.LONGITUDE);
         builder.add_LATITUDE(args.LATITUDE);
+        if let Some(x) = args.BEAMFORMER_STATE { builder.add_BEAMFORMER_STATE(x); }
+        if let Some(x) = args.SUBARRAY_CONFIGS { builder.add_SUBARRAY_CONFIGS(x); }
+        if let Some(x) = args.ARRAY_ELEMENTS { builder.add_ARRAY_ELEMENTS(x); }
+        builder.add_OPERATING_ALT_MAX_KM(args.OPERATING_ALT_MAX_KM);
+        builder.add_OPERATING_ALT_MIN_KM(args.OPERATING_ALT_MIN_KM);
+        if let Some(x) = args.ACTIVE_ILLUMINATOR { builder.add_ACTIVE_ILLUMINATOR(x); }
         if let Some(x) = args.ILLUMINATORS { builder.add_ILLUMINATORS(x); }
         if let Some(x) = args.ARRAY_GEOMETRY { builder.add_ARRAY_GEOMETRY(x); }
         if let Some(x) = args.ACTIVITY { builder.add_ACTIVITY(x); }
@@ -2532,6 +4004,7 @@ impl<'a> SEN<'a> {
         if let Some(x) = args.TYPE { builder.add_TYPE(x); }
         if let Some(x) = args.NAME { builder.add_NAME(x); }
         if let Some(x) = args.ID { builder.add_ID(x); }
+        builder.add_ALTITUDE_CONTROL_CAPABLE(args.ALTITUDE_CONTROL_CAPABLE);
         builder.add_PASSIVE_EMCON_ONLY(args.PASSIVE_EMCON_ONLY);
         builder.add_MOUNTING_CLASS(args.MOUNTING_CLASS);
         builder.add_RADAR_MODE(args.RADAR_MODE);
@@ -2592,6 +4065,21 @@ impl<'a> SEN<'a> {
         });
         let MOUNTING_CLASS = self.MOUNTING_CLASS();
         let PASSIVE_EMCON_ONLY = self.PASSIVE_EMCON_ONLY();
+        let ACTIVE_ILLUMINATOR = self.ACTIVE_ILLUMINATOR().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let ALTITUDE_CONTROL_CAPABLE = self.ALTITUDE_CONTROL_CAPABLE();
+        let OPERATING_ALT_MIN_KM = self.OPERATING_ALT_MIN_KM();
+        let OPERATING_ALT_MAX_KM = self.OPERATING_ALT_MAX_KM();
+        let ARRAY_ELEMENTS = self.ARRAY_ELEMENTS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let SUBARRAY_CONFIGS = self.SUBARRAY_CONFIGS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let BEAMFORMER_STATE = self.BEAMFORMER_STATE().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         SENT {
             ID,
             NAME,
@@ -2618,6 +4106,13 @@ impl<'a> SEN<'a> {
             ILLUMINATORS,
             MOUNTING_CLASS,
             PASSIVE_EMCON_ONLY,
+            ACTIVE_ILLUMINATOR,
+            ALTITUDE_CONTROL_CAPABLE,
+            OPERATING_ALT_MIN_KM,
+            OPERATING_ALT_MAX_KM,
+            ARRAY_ELEMENTS,
+            SUBARRAY_CONFIGS,
+            BEAMFORMER_STATE,
         }
     }
 
@@ -2847,6 +4342,71 @@ impl<'a> SEN<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<bool>(SEN::VT_PASSIVE_EMCON_ONLY, Some(false)).unwrap()}
     }
+
+    /// Lamp or laser that lights what the sensor looks at. ILLUMINATORS are the radio
+    /// transmitters of a passive radar
+    #[inline]
+    pub fn ACTIVE_ILLUMINATOR(&self) -> Option<senActiveOpticalIlluminator<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<senActiveOpticalIlluminator>>(SEN::VT_ACTIVE_ILLUMINATOR, None)}
+    }
+
+    /// True when the platform can choose its altitude, such as a sounding balloon. False means
+    /// it cannot, or not stated
+    #[inline]
+    pub fn ALTITUDE_CONTROL_CAPABLE(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(SEN::VT_ALTITUDE_CONTROL_CAPABLE, Some(false)).unwrap()}
+    }
+
+    /// Lowest altitude the platform works at, km. NaN means not stated
+    #[inline]
+    pub fn OPERATING_ALT_MIN_KM(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(SEN::VT_OPERATING_ALT_MIN_KM, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Highest altitude the platform works at, km. NaN means not stated
+    #[inline]
+    pub fn OPERATING_ALT_MAX_KM(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(SEN::VT_OPERATING_ALT_MAX_KM, Some(f32::NAN)).unwrap()}
+    }
+
+    /// The antennas of an array, one by one. ARRAY_GEOMETRY describes the layout as a whole
+    #[inline]
+    pub fn ARRAY_ELEMENTS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ArrayElementState<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ArrayElementState>>>>(SEN::VT_ARRAY_ELEMENTS, None)}
+    }
+
+    /// The subarrays the antennas are split into
+    #[inline]
+    pub fn SUBARRAY_CONFIGS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SubarrayConfig<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SubarrayConfig>>>>(SEN::VT_SUBARRAY_CONFIGS, None)}
+    }
+
+    /// The array's signal processor
+    #[inline]
+    pub fn BEAMFORMER_STATE(&self) -> Option<BeamformerState<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<BeamformerState>>(SEN::VT_BEAMFORMER_STATE, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SEN<'_> {
@@ -2880,6 +4440,13 @@ impl ::flatbuffers::Verifiable for SEN<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<SENIlluminatorRef>>>>("ILLUMINATORS", Self::VT_ILLUMINATORS, false)?
             .visit_field::<senMountingClass>("MOUNTING_CLASS", Self::VT_MOUNTING_CLASS, false)?
             .visit_field::<bool>("PASSIVE_EMCON_ONLY", Self::VT_PASSIVE_EMCON_ONLY, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<senActiveOpticalIlluminator>>("ACTIVE_ILLUMINATOR", Self::VT_ACTIVE_ILLUMINATOR, false)?
+            .visit_field::<bool>("ALTITUDE_CONTROL_CAPABLE", Self::VT_ALTITUDE_CONTROL_CAPABLE, false)?
+            .visit_field::<f32>("OPERATING_ALT_MIN_KM", Self::VT_OPERATING_ALT_MIN_KM, false)?
+            .visit_field::<f32>("OPERATING_ALT_MAX_KM", Self::VT_OPERATING_ALT_MAX_KM, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ArrayElementState>>>>("ARRAY_ELEMENTS", Self::VT_ARRAY_ELEMENTS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<SubarrayConfig>>>>("SUBARRAY_CONFIGS", Self::VT_SUBARRAY_CONFIGS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<BeamformerState>>("BEAMFORMER_STATE", Self::VT_BEAMFORMER_STATE, false)?
             .finish();
         Ok(())
     }
@@ -2911,6 +4478,13 @@ pub struct SENArgs<'a> {
     pub ILLUMINATORS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SENIlluminatorRef<'a>>>>>,
     pub MOUNTING_CLASS: senMountingClass,
     pub PASSIVE_EMCON_ONLY: bool,
+    pub ACTIVE_ILLUMINATOR: Option<::flatbuffers::WIPOffset<senActiveOpticalIlluminator<'a>>>,
+    pub ALTITUDE_CONTROL_CAPABLE: bool,
+    pub OPERATING_ALT_MIN_KM: f32,
+    pub OPERATING_ALT_MAX_KM: f32,
+    pub ARRAY_ELEMENTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ArrayElementState<'a>>>>>,
+    pub SUBARRAY_CONFIGS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<SubarrayConfig<'a>>>>>,
+    pub BEAMFORMER_STATE: Option<::flatbuffers::WIPOffset<BeamformerState<'a>>>,
 }
 
 impl<'a> Default for SENArgs<'a> {
@@ -2942,6 +4516,13 @@ impl<'a> Default for SENArgs<'a> {
             ILLUMINATORS: None,
             MOUNTING_CLASS: senMountingClass::UNSPECIFIED,
             PASSIVE_EMCON_ONLY: false,
+            ACTIVE_ILLUMINATOR: None,
+            ALTITUDE_CONTROL_CAPABLE: false,
+            OPERATING_ALT_MIN_KM: f32::NAN,
+            OPERATING_ALT_MAX_KM: f32::NAN,
+            ARRAY_ELEMENTS: None,
+            SUBARRAY_CONFIGS: None,
+            BEAMFORMER_STATE: None,
         }
     }
 }
@@ -3078,6 +4659,41 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SENBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_ACTIVE_ILLUMINATOR(&mut self, ACTIVE_ILLUMINATOR: ::flatbuffers::WIPOffset<senActiveOpticalIlluminator<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<senActiveOpticalIlluminator>>(SEN::VT_ACTIVE_ILLUMINATOR, ACTIVE_ILLUMINATOR);
+    }
+
+    #[inline]
+    pub fn add_ALTITUDE_CONTROL_CAPABLE(&mut self, ALTITUDE_CONTROL_CAPABLE: bool) {
+        self.fbb_.push_slot::<bool>(SEN::VT_ALTITUDE_CONTROL_CAPABLE, ALTITUDE_CONTROL_CAPABLE, false);
+    }
+
+    #[inline]
+    pub fn add_OPERATING_ALT_MIN_KM(&mut self, OPERATING_ALT_MIN_KM: f32) {
+        self.fbb_.push_slot::<f32>(SEN::VT_OPERATING_ALT_MIN_KM, OPERATING_ALT_MIN_KM, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_OPERATING_ALT_MAX_KM(&mut self, OPERATING_ALT_MAX_KM: f32) {
+        self.fbb_.push_slot::<f32>(SEN::VT_OPERATING_ALT_MAX_KM, OPERATING_ALT_MAX_KM, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_ARRAY_ELEMENTS(&mut self, ARRAY_ELEMENTS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<ArrayElementState<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SEN::VT_ARRAY_ELEMENTS, ARRAY_ELEMENTS);
+    }
+
+    #[inline]
+    pub fn add_SUBARRAY_CONFIGS(&mut self, SUBARRAY_CONFIGS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<SubarrayConfig<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(SEN::VT_SUBARRAY_CONFIGS, SUBARRAY_CONFIGS);
+    }
+
+    #[inline]
+    pub fn add_BEAMFORMER_STATE(&mut self, BEAMFORMER_STATE: ::flatbuffers::WIPOffset<BeamformerState<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<BeamformerState>>(SEN::VT_BEAMFORMER_STATE, BEAMFORMER_STATE);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> SENBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         SENBuilder {
@@ -3121,6 +4737,13 @@ impl ::core::fmt::Debug for SEN<'_> {
         ds.field("ILLUMINATORS", &self.ILLUMINATORS());
         ds.field("MOUNTING_CLASS", &self.MOUNTING_CLASS());
         ds.field("PASSIVE_EMCON_ONLY", &self.PASSIVE_EMCON_ONLY());
+        ds.field("ACTIVE_ILLUMINATOR", &self.ACTIVE_ILLUMINATOR());
+        ds.field("ALTITUDE_CONTROL_CAPABLE", &self.ALTITUDE_CONTROL_CAPABLE());
+        ds.field("OPERATING_ALT_MIN_KM", &self.OPERATING_ALT_MIN_KM());
+        ds.field("OPERATING_ALT_MAX_KM", &self.OPERATING_ALT_MAX_KM());
+        ds.field("ARRAY_ELEMENTS", &self.ARRAY_ELEMENTS());
+        ds.field("SUBARRAY_CONFIGS", &self.SUBARRAY_CONFIGS());
+        ds.field("BEAMFORMER_STATE", &self.BEAMFORMER_STATE());
         ds.finish()
     }
 }
@@ -3153,6 +4776,13 @@ pub struct SENT {
     pub ILLUMINATORS: Option<alloc::vec::Vec<SENIlluminatorRefT>>,
     pub MOUNTING_CLASS: senMountingClass,
     pub PASSIVE_EMCON_ONLY: bool,
+    pub ACTIVE_ILLUMINATOR: Option<alloc::boxed::Box<senActiveOpticalIlluminatorT>>,
+    pub ALTITUDE_CONTROL_CAPABLE: bool,
+    pub OPERATING_ALT_MIN_KM: f32,
+    pub OPERATING_ALT_MAX_KM: f32,
+    pub ARRAY_ELEMENTS: Option<alloc::vec::Vec<ArrayElementStateT>>,
+    pub SUBARRAY_CONFIGS: Option<alloc::vec::Vec<SubarrayConfigT>>,
+    pub BEAMFORMER_STATE: Option<alloc::boxed::Box<BeamformerStateT>>,
 }
 
 impl Default for SENT {
@@ -3183,6 +4813,13 @@ impl Default for SENT {
             ILLUMINATORS: None,
             MOUNTING_CLASS: senMountingClass::UNSPECIFIED,
             PASSIVE_EMCON_ONLY: false,
+            ACTIVE_ILLUMINATOR: None,
+            ALTITUDE_CONTROL_CAPABLE: false,
+            OPERATING_ALT_MIN_KM: f32::NAN,
+            OPERATING_ALT_MAX_KM: f32::NAN,
+            ARRAY_ELEMENTS: None,
+            SUBARRAY_CONFIGS: None,
+            BEAMFORMER_STATE: None,
         }
     }
 }
@@ -3241,6 +4878,21 @@ impl SENT {
         });
         let MOUNTING_CLASS = self.MOUNTING_CLASS;
         let PASSIVE_EMCON_ONLY = self.PASSIVE_EMCON_ONLY;
+        let ACTIVE_ILLUMINATOR = self.ACTIVE_ILLUMINATOR.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let ALTITUDE_CONTROL_CAPABLE = self.ALTITUDE_CONTROL_CAPABLE;
+        let OPERATING_ALT_MIN_KM = self.OPERATING_ALT_MIN_KM;
+        let OPERATING_ALT_MAX_KM = self.OPERATING_ALT_MAX_KM;
+        let ARRAY_ELEMENTS = self.ARRAY_ELEMENTS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let SUBARRAY_CONFIGS = self.SUBARRAY_CONFIGS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let BEAMFORMER_STATE = self.BEAMFORMER_STATE.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         SEN::create(_fbb, &SENArgs{
             ID,
             NAME,
@@ -3267,6 +4919,13 @@ impl SENT {
             ILLUMINATORS,
             MOUNTING_CLASS,
             PASSIVE_EMCON_ONLY,
+            ACTIVE_ILLUMINATOR,
+            ALTITUDE_CONTROL_CAPABLE,
+            OPERATING_ALT_MIN_KM,
+            OPERATING_ALT_MAX_KM,
+            ARRAY_ELEMENTS,
+            SUBARRAY_CONFIGS,
+            BEAMFORMER_STATE,
         })
     }
 }

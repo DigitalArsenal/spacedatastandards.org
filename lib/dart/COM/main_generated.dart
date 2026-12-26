@@ -79,7 +79,9 @@ enum BandType {
   KA_BAND(9),
   V_BAND(10),
   W_BAND(11),
-  MM_WAVE(12);
+  MM_WAVE(12),
+  OPTICAL_FSO(13),
+  OPTICAL_QUANTUM(14);
 
   final int value;
   const BandType(this.value);
@@ -99,6 +101,8 @@ enum BandType {
       case 10: return BandType.V_BAND;
       case 11: return BandType.W_BAND;
       case 12: return BandType.MM_WAVE;
+      case 13: return BandType.OPTICAL_FSO;
+      case 14: return BandType.OPTICAL_QUANTUM;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -107,7 +111,7 @@ enum BandType {
       value == null ? null : BandType.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 12;
+  static const int maxValue = 14;
   static const fb.Reader<BandType> reader = _BandTypeReader();
 }
 
@@ -193,7 +197,8 @@ enum DataLinkType {
   AIS(11),
   HAVEQUICK(12),
   SINCGARS(13),
-  CUSTOM(14);
+  CUSTOM(14),
+  MANET_MESH(15);
 
   final int value;
   const DataLinkType(this.value);
@@ -215,6 +220,7 @@ enum DataLinkType {
       case 12: return DataLinkType.HAVEQUICK;
       case 13: return DataLinkType.SINCGARS;
       case 14: return DataLinkType.CUSTOM;
+      case 15: return DataLinkType.MANET_MESH;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -223,7 +229,7 @@ enum DataLinkType {
       value == null ? null : DataLinkType.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 14;
+  static const int maxValue = 15;
   static const fb.Reader<DataLinkType> reader = _DataLinkTypeReader();
 }
 
@@ -292,6 +298,541 @@ class _AntennaPatternReader extends fb.Reader<AntennaPattern> {
       AntennaPattern.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  What a communications payload does in its network. Append new values only.
+enum ComServiceRole {
+  UNSPECIFIED(0),
+  BROADBAND_ACCESS(1),
+  DIRECT_TO_CELL(2),
+  OPTICAL_ISL_RELAY(3),
+  GATEWAY_BACKHAUL(4),
+  HYBRID_D2C_BROADBAND(5);
+
+  final int value;
+  const ComServiceRole(this.value);
+
+  factory ComServiceRole.fromValue(int value) {
+    switch (value) {
+      case 0: return ComServiceRole.UNSPECIFIED;
+      case 1: return ComServiceRole.BROADBAND_ACCESS;
+      case 2: return ComServiceRole.DIRECT_TO_CELL;
+      case 3: return ComServiceRole.OPTICAL_ISL_RELAY;
+      case 4: return ComServiceRole.GATEWAY_BACKHAUL;
+      case 5: return ComServiceRole.HYBRID_D2C_BROADBAND;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static ComServiceRole? _createOrNull(int? value) =>
+      value == null ? null : ComServiceRole.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 5;
+  static const fb.Reader<ComServiceRole> reader = _ComServiceRoleReader();
+}
+
+class _ComServiceRoleReader extends fb.Reader<ComServiceRole> {
+  const _ComServiceRoleReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  ComServiceRole read(fb.BufferContext bc, int offset) =>
+      ComServiceRole.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  What kind of user terminal a system serves. Append new values only.
+enum ComUserTerminalClass {
+  UNSPECIFIED(0),
+  DEDICATED_SATCOM(1),
+  UNMODIFIED_CELLULAR(2),
+  UNMODIFIED_WIFI(3),
+  IOT_SENSOR(4),
+  UAS_ROBOTICS(5),
+  MARITIME_AERO(6);
+
+  final int value;
+  const ComUserTerminalClass(this.value);
+
+  factory ComUserTerminalClass.fromValue(int value) {
+    switch (value) {
+      case 0: return ComUserTerminalClass.UNSPECIFIED;
+      case 1: return ComUserTerminalClass.DEDICATED_SATCOM;
+      case 2: return ComUserTerminalClass.UNMODIFIED_CELLULAR;
+      case 3: return ComUserTerminalClass.UNMODIFIED_WIFI;
+      case 4: return ComUserTerminalClass.IOT_SENSOR;
+      case 5: return ComUserTerminalClass.UAS_ROBOTICS;
+      case 6: return ComUserTerminalClass.MARITIME_AERO;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static ComUserTerminalClass? _createOrNull(int? value) =>
+      value == null ? null : ComUserTerminalClass.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 6;
+  static const fb.Reader<ComUserTerminalClass> reader = _ComUserTerminalClassReader();
+}
+
+class _ComUserTerminalClassReader extends fb.Reader<ComUserTerminalClass> {
+  const _ComUserTerminalClassReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  ComUserTerminalClass read(fb.BufferContext bc, int offset) =>
+      ComUserTerminalClass.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  One move of a computing workload from one spacecraft to another.
+class WorkloadMigrationHop {
+  WorkloadMigrationHop._(this._bc, this._bcOffset);
+  factory WorkloadMigrationHop(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<WorkloadMigrationHop> reader = _WorkloadMigrationHopReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Entity the workload left.
+  String? get SOURCE_ENTITY_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get sourceEntityId => SOURCE_ENTITY_ID;
+  ///  Entity the workload went to.
+  String? get TARGET_ENTITY_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get targetEntityId => TARGET_ENTITY_ID;
+  ///  When the move was complete, ISO 8601 UTC.
+  String? get EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  ///  Identifier of the workload; the same on every hop.
+  String? get WORKLOAD_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
+  String? get workloadId => WORKLOAD_ID;
+  ///  Bytes moved. 0 means not stated.
+  int get BYTES_TRANSFERRED => const fb.Uint64Reader().vTableGet(_bc, _bcOffset, 12, 0);
+  int get bytesTransferred => BYTES_TRANSFERRED;
+  ///  True when the data went by inter-satellite links alone, false when it passed a
+  ///  ground station.
+  bool get GROUND_FREE_ISL => const fb.BoolReader().vTableGet(_bc, _bcOffset, 14, true);
+  bool get groundFreeIsl => GROUND_FREE_ISL;
+
+  @override
+  String toString() {
+    return 'WorkloadMigrationHop{sourceEntityId: ${sourceEntityId}, targetEntityId: ${targetEntityId}, EPOCH: ${EPOCH}, workloadId: ${workloadId}, bytesTransferred: ${bytesTransferred}, groundFreeIsl: ${groundFreeIsl}}';
+  }
+}
+
+class _WorkloadMigrationHopReader extends fb.TableReader<WorkloadMigrationHop> {
+  const _WorkloadMigrationHopReader();
+
+  @override
+  WorkloadMigrationHop createObject(fb.BufferContext bc, int offset) =>
+    WorkloadMigrationHop._(bc, offset);
+}
+
+class WorkloadMigrationHopBuilder {
+  WorkloadMigrationHopBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(6);
+  }
+
+  int addSourceEntityIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addTargetEntityIdOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addEpochOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addWorkloadIdOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addBytesTransferred(int? BYTES_TRANSFERRED) {
+    fbBuilder.addUint64(4, BYTES_TRANSFERRED);
+    return fbBuilder.offset;
+  }
+  int addGroundFreeIsl(bool? GROUND_FREE_ISL) {
+    fbBuilder.addBool(5, GROUND_FREE_ISL);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class WorkloadMigrationHopObjectBuilder extends fb.ObjectBuilder {
+  final String? _SOURCE_ENTITY_ID;
+  final String? _TARGET_ENTITY_ID;
+  final String? _EPOCH;
+  final String? _WORKLOAD_ID;
+  final int? _BYTES_TRANSFERRED;
+  final bool? _GROUND_FREE_ISL;
+
+  WorkloadMigrationHopObjectBuilder({
+    String? SOURCE_ENTITY_ID,
+    String? sourceEntityId,
+    String? TARGET_ENTITY_ID,
+    String? targetEntityId,
+    String? EPOCH,
+    String? WORKLOAD_ID,
+    String? workloadId,
+    int? BYTES_TRANSFERRED,
+    int? bytesTransferred,
+    bool? GROUND_FREE_ISL,
+    bool? groundFreeIsl,
+  })
+      : _SOURCE_ENTITY_ID = sourceEntityId ?? SOURCE_ENTITY_ID,
+        _TARGET_ENTITY_ID = targetEntityId ?? TARGET_ENTITY_ID,
+        _EPOCH = EPOCH,
+        _WORKLOAD_ID = workloadId ?? WORKLOAD_ID,
+        _BYTES_TRANSFERRED = bytesTransferred ?? BYTES_TRANSFERRED,
+        _GROUND_FREE_ISL = groundFreeIsl ?? GROUND_FREE_ISL;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? SOURCE_ENTITY_IDOffset = _SOURCE_ENTITY_ID == null ? null
+        : fbBuilder.writeString(_SOURCE_ENTITY_ID!);
+    final int? TARGET_ENTITY_IDOffset = _TARGET_ENTITY_ID == null ? null
+        : fbBuilder.writeString(_TARGET_ENTITY_ID!);
+    final int? EPOCHOffset = _EPOCH == null ? null
+        : fbBuilder.writeString(_EPOCH!);
+    final int? WORKLOAD_IDOffset = _WORKLOAD_ID == null ? null
+        : fbBuilder.writeString(_WORKLOAD_ID!);
+    fbBuilder.startTable(6);
+    fbBuilder.addOffset(0, SOURCE_ENTITY_IDOffset);
+    fbBuilder.addOffset(1, TARGET_ENTITY_IDOffset);
+    fbBuilder.addOffset(2, EPOCHOffset);
+    fbBuilder.addOffset(3, WORKLOAD_IDOffset);
+    fbBuilder.addUint64(4, _BYTES_TRANSFERRED);
+    fbBuilder.addBool(5, _GROUND_FREE_ISL);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  One observation or action that a spacecraft ordered without the ground.
+class AutonomousTaskingProvenance {
+  AutonomousTaskingProvenance._(this._bc, this._bcOffset);
+  factory AutonomousTaskingProvenance(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<AutonomousTaskingProvenance> reader = _AutonomousTaskingProvenanceReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Identifier of the detection that caused the order.
+  String? get TRIGGER_EVENT_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get triggerEventId => TRIGGER_EVENT_ID;
+  ///  Entity that detected and ordered.
+  String? get ORIGIN_ENTITY_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 6);
+  String? get originEntityId => ORIGIN_ENTITY_ID;
+  ///  Entity that carries the order out; the same as ORIGIN_ENTITY_ID when it tasks itself.
+  String? get TASKED_ENTITY_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 8);
+  String? get taskedEntityId => TASKED_ENTITY_ID;
+  ///  Name and version of the algorithm that decided.
+  String? get ALGORITHM_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 10);
+  String? get algorithmId => ALGORITHM_ID;
+  ///  When it decided, ISO 8601 UTC.
+  String? get EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 12);
+  ///  Confidence of the detection, from 0 to 1. NaN means not stated.
+  double get CONFIDENCE => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+
+  @override
+  String toString() {
+    return 'AutonomousTaskingProvenance{triggerEventId: ${triggerEventId}, originEntityId: ${originEntityId}, taskedEntityId: ${taskedEntityId}, algorithmId: ${algorithmId}, EPOCH: ${EPOCH}, CONFIDENCE: ${CONFIDENCE}}';
+  }
+}
+
+class _AutonomousTaskingProvenanceReader extends fb.TableReader<AutonomousTaskingProvenance> {
+  const _AutonomousTaskingProvenanceReader();
+
+  @override
+  AutonomousTaskingProvenance createObject(fb.BufferContext bc, int offset) =>
+    AutonomousTaskingProvenance._(bc, offset);
+}
+
+class AutonomousTaskingProvenanceBuilder {
+  AutonomousTaskingProvenanceBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(6);
+  }
+
+  int addTriggerEventIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addOriginEntityIdOffset(int? offset) {
+    fbBuilder.addOffset(1, offset);
+    return fbBuilder.offset;
+  }
+  int addTaskedEntityIdOffset(int? offset) {
+    fbBuilder.addOffset(2, offset);
+    return fbBuilder.offset;
+  }
+  int addAlgorithmIdOffset(int? offset) {
+    fbBuilder.addOffset(3, offset);
+    return fbBuilder.offset;
+  }
+  int addEpochOffset(int? offset) {
+    fbBuilder.addOffset(4, offset);
+    return fbBuilder.offset;
+  }
+  int addConfidence(double? CONFIDENCE) {
+    fbBuilder.addFloat32(5, CONFIDENCE);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class AutonomousTaskingProvenanceObjectBuilder extends fb.ObjectBuilder {
+  final String? _TRIGGER_EVENT_ID;
+  final String? _ORIGIN_ENTITY_ID;
+  final String? _TASKED_ENTITY_ID;
+  final String? _ALGORITHM_ID;
+  final String? _EPOCH;
+  final double? _CONFIDENCE;
+
+  AutonomousTaskingProvenanceObjectBuilder({
+    String? TRIGGER_EVENT_ID,
+    String? triggerEventId,
+    String? ORIGIN_ENTITY_ID,
+    String? originEntityId,
+    String? TASKED_ENTITY_ID,
+    String? taskedEntityId,
+    String? ALGORITHM_ID,
+    String? algorithmId,
+    String? EPOCH,
+    double? CONFIDENCE,
+  })
+      : _TRIGGER_EVENT_ID = triggerEventId ?? TRIGGER_EVENT_ID,
+        _ORIGIN_ENTITY_ID = originEntityId ?? ORIGIN_ENTITY_ID,
+        _TASKED_ENTITY_ID = taskedEntityId ?? TASKED_ENTITY_ID,
+        _ALGORITHM_ID = algorithmId ?? ALGORITHM_ID,
+        _EPOCH = EPOCH,
+        _CONFIDENCE = CONFIDENCE;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? TRIGGER_EVENT_IDOffset = _TRIGGER_EVENT_ID == null ? null
+        : fbBuilder.writeString(_TRIGGER_EVENT_ID!);
+    final int? ORIGIN_ENTITY_IDOffset = _ORIGIN_ENTITY_ID == null ? null
+        : fbBuilder.writeString(_ORIGIN_ENTITY_ID!);
+    final int? TASKED_ENTITY_IDOffset = _TASKED_ENTITY_ID == null ? null
+        : fbBuilder.writeString(_TASKED_ENTITY_ID!);
+    final int? ALGORITHM_IDOffset = _ALGORITHM_ID == null ? null
+        : fbBuilder.writeString(_ALGORITHM_ID!);
+    final int? EPOCHOffset = _EPOCH == null ? null
+        : fbBuilder.writeString(_EPOCH!);
+    fbBuilder.startTable(6);
+    fbBuilder.addOffset(0, TRIGGER_EVENT_IDOffset);
+    fbBuilder.addOffset(1, ORIGIN_ENTITY_IDOffset);
+    fbBuilder.addOffset(2, TASKED_ENTITY_IDOffset);
+    fbBuilder.addOffset(3, ALGORITHM_IDOffset);
+    fbBuilder.addOffset(4, EPOCHOffset);
+    fbBuilder.addFloat32(5, _CONFIDENCE);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  One link of a mesh network, as the node that reports it sees it.
+class MeshPeerLink {
+  MeshPeerLink._(this._bc, this._bcOffset);
+  factory MeshPeerLink(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<MeshPeerLink> reader = _MeshPeerLinkReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Entity at the other end.
+  String? get PEER_ENTITY_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get peerEntityId => PEER_ENTITY_ID;
+  ///  Radio hops to the peer: 1 is a direct link. 0 means not stated.
+  int get HOP_COUNT => const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 6, 0);
+  int get hopCount => HOP_COUNT;
+  ///  Signal-to-noise ratio of the link, dB. NaN means not stated.
+  double get LINK_QUALITY_DB => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get linkQualityDb => LINK_QUALITY_DB;
+  ///  Data rate of the link, bits per second. NaN means not stated.
+  double get DATA_RATE_BPS => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get dataRateBps => DATA_RATE_BPS;
+  ///  Cost of the route in the protocol's own units; the lower one is taken. NaN means
+  ///  not stated.
+  double get ROUTE_METRIC => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get routeMetric => ROUTE_METRIC;
+  ///  Frequency of the link, Hz. NaN means not stated.
+  double get FREQUENCY_HZ => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get frequencyHz => FREQUENCY_HZ;
+  ///  True while the link stands in for one that failed.
+  bool get FAILOVER_ACTIVE => const fb.BoolReader().vTableGet(_bc, _bcOffset, 16, false);
+  bool get failoverActive => FAILOVER_ACTIVE;
+  ///  Name of the mesh protocol, e.g. "InstaMesh".
+  String? get PROTOCOL_NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 18);
+  String? get protocolName => PROTOCOL_NAME;
+
+  @override
+  String toString() {
+    return 'MeshPeerLink{peerEntityId: ${peerEntityId}, hopCount: ${hopCount}, linkQualityDb: ${linkQualityDb}, dataRateBps: ${dataRateBps}, routeMetric: ${routeMetric}, frequencyHz: ${frequencyHz}, failoverActive: ${failoverActive}, protocolName: ${protocolName}}';
+  }
+}
+
+class _MeshPeerLinkReader extends fb.TableReader<MeshPeerLink> {
+  const _MeshPeerLinkReader();
+
+  @override
+  MeshPeerLink createObject(fb.BufferContext bc, int offset) =>
+    MeshPeerLink._(bc, offset);
+}
+
+class MeshPeerLinkBuilder {
+  MeshPeerLinkBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(8);
+  }
+
+  int addPeerEntityIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addHopCount(int? HOP_COUNT) {
+    fbBuilder.addUint8(1, HOP_COUNT);
+    return fbBuilder.offset;
+  }
+  int addLinkQualityDb(double? LINK_QUALITY_DB) {
+    fbBuilder.addFloat32(2, LINK_QUALITY_DB);
+    return fbBuilder.offset;
+  }
+  int addDataRateBps(double? DATA_RATE_BPS) {
+    fbBuilder.addFloat64(3, DATA_RATE_BPS);
+    return fbBuilder.offset;
+  }
+  int addRouteMetric(double? ROUTE_METRIC) {
+    fbBuilder.addFloat32(4, ROUTE_METRIC);
+    return fbBuilder.offset;
+  }
+  int addFrequencyHz(double? FREQUENCY_HZ) {
+    fbBuilder.addFloat64(5, FREQUENCY_HZ);
+    return fbBuilder.offset;
+  }
+  int addFailoverActive(bool? FAILOVER_ACTIVE) {
+    fbBuilder.addBool(6, FAILOVER_ACTIVE);
+    return fbBuilder.offset;
+  }
+  int addProtocolNameOffset(int? offset) {
+    fbBuilder.addOffset(7, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class MeshPeerLinkObjectBuilder extends fb.ObjectBuilder {
+  final String? _PEER_ENTITY_ID;
+  final int? _HOP_COUNT;
+  final double? _LINK_QUALITY_DB;
+  final double? _DATA_RATE_BPS;
+  final double? _ROUTE_METRIC;
+  final double? _FREQUENCY_HZ;
+  final bool? _FAILOVER_ACTIVE;
+  final String? _PROTOCOL_NAME;
+
+  MeshPeerLinkObjectBuilder({
+    String? PEER_ENTITY_ID,
+    String? peerEntityId,
+    int? HOP_COUNT,
+    int? hopCount,
+    double? LINK_QUALITY_DB,
+    double? linkQualityDb,
+    double? DATA_RATE_BPS,
+    double? dataRateBps,
+    double? ROUTE_METRIC,
+    double? routeMetric,
+    double? FREQUENCY_HZ,
+    double? frequencyHz,
+    bool? FAILOVER_ACTIVE,
+    bool? failoverActive,
+    String? PROTOCOL_NAME,
+    String? protocolName,
+  })
+      : _PEER_ENTITY_ID = peerEntityId ?? PEER_ENTITY_ID,
+        _HOP_COUNT = hopCount ?? HOP_COUNT,
+        _LINK_QUALITY_DB = linkQualityDb ?? LINK_QUALITY_DB,
+        _DATA_RATE_BPS = dataRateBps ?? DATA_RATE_BPS,
+        _ROUTE_METRIC = routeMetric ?? ROUTE_METRIC,
+        _FREQUENCY_HZ = frequencyHz ?? FREQUENCY_HZ,
+        _FAILOVER_ACTIVE = failoverActive ?? FAILOVER_ACTIVE,
+        _PROTOCOL_NAME = protocolName ?? PROTOCOL_NAME;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? PEER_ENTITY_IDOffset = _PEER_ENTITY_ID == null ? null
+        : fbBuilder.writeString(_PEER_ENTITY_ID!);
+    final int? PROTOCOL_NAMEOffset = _PROTOCOL_NAME == null ? null
+        : fbBuilder.writeString(_PROTOCOL_NAME!);
+    fbBuilder.startTable(8);
+    fbBuilder.addOffset(0, PEER_ENTITY_IDOffset);
+    fbBuilder.addUint8(1, _HOP_COUNT);
+    fbBuilder.addFloat32(2, _LINK_QUALITY_DB);
+    fbBuilder.addFloat64(3, _DATA_RATE_BPS);
+    fbBuilder.addFloat32(4, _ROUTE_METRIC);
+    fbBuilder.addFloat64(5, _FREQUENCY_HZ);
+    fbBuilder.addBool(6, _FAILOVER_ACTIVE);
+    fbBuilder.addOffset(7, PROTOCOL_NAMEOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Communications Systems
 class COM {
   COM._(this._bc, this._bcOffset);
@@ -333,10 +874,41 @@ class COM {
   List<DataLinkType>? get activeLinks => ACTIVE_LINKS;
   int get LAST_UPDATE_MS => const fb.Int64Reader().vTableGet(_bc, _bcOffset, 30, 0);
   int get lastUpdateMs => LAST_UPDATE_MS;
+  ///  What the payload does in its network. Empty means not stated.
+  List<ComServiceRole>? get SERVICE_ROLES => const fb.ListReader<ComServiceRole>(ComServiceRole.reader).vTableGetNullable(_bc, _bcOffset, 32);
+  List<ComServiceRole>? get serviceRoles => SERVICE_ROLES;
+  ///  True when other satellites may relay traffic through it by laser. False means they
+  ///  may not, or not stated.
+  bool get OPTICAL_ISL_RELAY_ELIGIBLE => const fb.BoolReader().vTableGet(_bc, _bcOffset, 34, false);
+  bool get opticalIslRelayEligible => OPTICAL_ISL_RELAY_ELIGIBLE;
+  ///  Capacity of its own link to gateways, bits per second. NaN means not stated.
+  double get GATEWAY_BACKHAUL_CAPACITY_BPS => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 36, double.nan);
+  double get gatewayBackhaulCapacityBps => GATEWAY_BACKHAUL_CAPACITY_BPS;
+  ///  Gateway through which its traffic enters the terrestrial cellular core.
+  String? get CELLULAR_CORE_GATEWAY_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 38);
+  String? get cellularCoreGatewayId => CELLULAR_CORE_GATEWAY_ID;
+  ///  Moves of computing workloads to or from this system.
+  List<WorkloadMigrationHop>? get WORKLOAD_MIGRATION_HOPS => const fb.ListReader<WorkloadMigrationHop>(WorkloadMigrationHop.reader).vTableGetNullable(_bc, _bcOffset, 40);
+  List<WorkloadMigrationHop>? get workloadMigrationHops => WORKLOAD_MIGRATION_HOPS;
+  ///  Orders this system gave or received without the ground.
+  List<AutonomousTaskingProvenance>? get AUTONOMOUS_TASKING_LINKS => const fb.ListReader<AutonomousTaskingProvenance>(AutonomousTaskingProvenance.reader).vTableGetNullable(_bc, _bcOffset, 42);
+  List<AutonomousTaskingProvenance>? get autonomousTaskingLinks => AUTONOMOUS_TASKING_LINKS;
+  ///  Links of the mesh network this system is a node of.
+  List<MeshPeerLink>? get MESH_PEER_LINKS => const fb.ListReader<MeshPeerLink>(MeshPeerLink.reader).vTableGetNullable(_bc, _bcOffset, 44);
+  List<MeshPeerLink>? get meshPeerLinks => MESH_PEER_LINKS;
+  ///  Mission or sub-swarm this node belongs to within the mesh.
+  String? get MESH_PARTITION_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 46);
+  String? get meshPartitionId => MESH_PARTITION_ID;
+  ///  Operator, or operator station, that commands this node.
+  String? get OPERATOR_C2_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 48);
+  String? get operatorC2Id => OPERATOR_C2_ID;
+  ///  Kind of user terminal it serves.
+  ComUserTerminalClass get USER_TERMINAL_CLASS => ComUserTerminalClass.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 50, 0));
+  ComUserTerminalClass get userTerminalClass => USER_TERMINAL_CLASS;
 
   @override
   String toString() {
-    return 'COM{systemId: ${systemId}, entityId: ${entityId}, isTransmitting: ${isTransmitting}, isReceiving: ${isReceiving}, currentFrequencyHz: ${currentFrequencyHz}, currentPowerWatts: ${currentPowerWatts}, currentDataRateBps: ${currentDataRateBps}, messagesSent: ${messagesSent}, messagesReceived: ${messagesReceived}, bytesSent: ${bytesSent}, bytesReceived: ${bytesReceived}, connectedNodes: ${connectedNodes}, activeLinks: ${activeLinks}, lastUpdateMs: ${lastUpdateMs}}';
+    return 'COM{systemId: ${systemId}, entityId: ${entityId}, isTransmitting: ${isTransmitting}, isReceiving: ${isReceiving}, currentFrequencyHz: ${currentFrequencyHz}, currentPowerWatts: ${currentPowerWatts}, currentDataRateBps: ${currentDataRateBps}, messagesSent: ${messagesSent}, messagesReceived: ${messagesReceived}, bytesSent: ${bytesSent}, bytesReceived: ${bytesReceived}, connectedNodes: ${connectedNodes}, activeLinks: ${activeLinks}, lastUpdateMs: ${lastUpdateMs}, serviceRoles: ${serviceRoles}, opticalIslRelayEligible: ${opticalIslRelayEligible}, gatewayBackhaulCapacityBps: ${gatewayBackhaulCapacityBps}, cellularCoreGatewayId: ${cellularCoreGatewayId}, workloadMigrationHops: ${workloadMigrationHops}, autonomousTaskingLinks: ${autonomousTaskingLinks}, meshPeerLinks: ${meshPeerLinks}, meshPartitionId: ${meshPartitionId}, operatorC2Id: ${operatorC2Id}, userTerminalClass: ${userTerminalClass}}';
   }
 }
 
@@ -354,7 +926,7 @@ class COMBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(14);
+    fbBuilder.startTable(24);
   }
 
   int addSystemId(int? SYSTEM_ID) {
@@ -413,6 +985,46 @@ class COMBuilder {
     fbBuilder.addInt64(13, LAST_UPDATE_MS);
     return fbBuilder.offset;
   }
+  int addServiceRolesOffset(int? offset) {
+    fbBuilder.addOffset(14, offset);
+    return fbBuilder.offset;
+  }
+  int addOpticalIslRelayEligible(bool? OPTICAL_ISL_RELAY_ELIGIBLE) {
+    fbBuilder.addBool(15, OPTICAL_ISL_RELAY_ELIGIBLE);
+    return fbBuilder.offset;
+  }
+  int addGatewayBackhaulCapacityBps(double? GATEWAY_BACKHAUL_CAPACITY_BPS) {
+    fbBuilder.addFloat64(16, GATEWAY_BACKHAUL_CAPACITY_BPS);
+    return fbBuilder.offset;
+  }
+  int addCellularCoreGatewayIdOffset(int? offset) {
+    fbBuilder.addOffset(17, offset);
+    return fbBuilder.offset;
+  }
+  int addWorkloadMigrationHopsOffset(int? offset) {
+    fbBuilder.addOffset(18, offset);
+    return fbBuilder.offset;
+  }
+  int addAutonomousTaskingLinksOffset(int? offset) {
+    fbBuilder.addOffset(19, offset);
+    return fbBuilder.offset;
+  }
+  int addMeshPeerLinksOffset(int? offset) {
+    fbBuilder.addOffset(20, offset);
+    return fbBuilder.offset;
+  }
+  int addMeshPartitionIdOffset(int? offset) {
+    fbBuilder.addOffset(21, offset);
+    return fbBuilder.offset;
+  }
+  int addOperatorC2IdOffset(int? offset) {
+    fbBuilder.addOffset(22, offset);
+    return fbBuilder.offset;
+  }
+  int addUserTerminalClass(ComUserTerminalClass? USER_TERMINAL_CLASS) {
+    fbBuilder.addInt8(23, USER_TERMINAL_CLASS?.value);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -434,6 +1046,16 @@ class COMObjectBuilder extends fb.ObjectBuilder {
   final List<int>? _CONNECTED_NODES;
   final List<DataLinkType>? _ACTIVE_LINKS;
   final int? _LAST_UPDATE_MS;
+  final List<ComServiceRole>? _SERVICE_ROLES;
+  final bool? _OPTICAL_ISL_RELAY_ELIGIBLE;
+  final double? _GATEWAY_BACKHAUL_CAPACITY_BPS;
+  final String? _CELLULAR_CORE_GATEWAY_ID;
+  final List<WorkloadMigrationHopObjectBuilder>? _WORKLOAD_MIGRATION_HOPS;
+  final List<AutonomousTaskingProvenanceObjectBuilder>? _AUTONOMOUS_TASKING_LINKS;
+  final List<MeshPeerLinkObjectBuilder>? _MESH_PEER_LINKS;
+  final String? _MESH_PARTITION_ID;
+  final String? _OPERATOR_C2_ID;
+  final ComUserTerminalClass? _USER_TERMINAL_CLASS;
 
   COMObjectBuilder({
     int? SYSTEM_ID,
@@ -464,6 +1086,26 @@ class COMObjectBuilder extends fb.ObjectBuilder {
     List<DataLinkType>? activeLinks,
     int? LAST_UPDATE_MS,
     int? lastUpdateMs,
+    List<ComServiceRole>? SERVICE_ROLES,
+    List<ComServiceRole>? serviceRoles,
+    bool? OPTICAL_ISL_RELAY_ELIGIBLE,
+    bool? opticalIslRelayEligible,
+    double? GATEWAY_BACKHAUL_CAPACITY_BPS,
+    double? gatewayBackhaulCapacityBps,
+    String? CELLULAR_CORE_GATEWAY_ID,
+    String? cellularCoreGatewayId,
+    List<WorkloadMigrationHopObjectBuilder>? WORKLOAD_MIGRATION_HOPS,
+    List<WorkloadMigrationHopObjectBuilder>? workloadMigrationHops,
+    List<AutonomousTaskingProvenanceObjectBuilder>? AUTONOMOUS_TASKING_LINKS,
+    List<AutonomousTaskingProvenanceObjectBuilder>? autonomousTaskingLinks,
+    List<MeshPeerLinkObjectBuilder>? MESH_PEER_LINKS,
+    List<MeshPeerLinkObjectBuilder>? meshPeerLinks,
+    String? MESH_PARTITION_ID,
+    String? meshPartitionId,
+    String? OPERATOR_C2_ID,
+    String? operatorC2Id,
+    ComUserTerminalClass? USER_TERMINAL_CLASS,
+    ComUserTerminalClass? userTerminalClass,
   })
       : _SYSTEM_ID = systemId ?? SYSTEM_ID,
         _ENTITY_ID = entityId ?? ENTITY_ID,
@@ -478,7 +1120,17 @@ class COMObjectBuilder extends fb.ObjectBuilder {
         _BYTES_RECEIVED = bytesReceived ?? BYTES_RECEIVED,
         _CONNECTED_NODES = connectedNodes ?? CONNECTED_NODES,
         _ACTIVE_LINKS = activeLinks ?? ACTIVE_LINKS,
-        _LAST_UPDATE_MS = lastUpdateMs ?? LAST_UPDATE_MS;
+        _LAST_UPDATE_MS = lastUpdateMs ?? LAST_UPDATE_MS,
+        _SERVICE_ROLES = serviceRoles ?? SERVICE_ROLES,
+        _OPTICAL_ISL_RELAY_ELIGIBLE = opticalIslRelayEligible ?? OPTICAL_ISL_RELAY_ELIGIBLE,
+        _GATEWAY_BACKHAUL_CAPACITY_BPS = gatewayBackhaulCapacityBps ?? GATEWAY_BACKHAUL_CAPACITY_BPS,
+        _CELLULAR_CORE_GATEWAY_ID = cellularCoreGatewayId ?? CELLULAR_CORE_GATEWAY_ID,
+        _WORKLOAD_MIGRATION_HOPS = workloadMigrationHops ?? WORKLOAD_MIGRATION_HOPS,
+        _AUTONOMOUS_TASKING_LINKS = autonomousTaskingLinks ?? AUTONOMOUS_TASKING_LINKS,
+        _MESH_PEER_LINKS = meshPeerLinks ?? MESH_PEER_LINKS,
+        _MESH_PARTITION_ID = meshPartitionId ?? MESH_PARTITION_ID,
+        _OPERATOR_C2_ID = operatorC2Id ?? OPERATOR_C2_ID,
+        _USER_TERMINAL_CLASS = userTerminalClass ?? USER_TERMINAL_CLASS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -487,7 +1139,21 @@ class COMObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeListUint32(_CONNECTED_NODES!);
     final int? ACTIVE_LINKSOffset = _ACTIVE_LINKS == null ? null
         : fbBuilder.writeListInt8(_ACTIVE_LINKS!.map((f) => f.value).toList());
-    fbBuilder.startTable(14);
+    final int? SERVICE_ROLESOffset = _SERVICE_ROLES == null ? null
+        : fbBuilder.writeListInt8(_SERVICE_ROLES!.map((f) => f.value).toList());
+    final int? CELLULAR_CORE_GATEWAY_IDOffset = _CELLULAR_CORE_GATEWAY_ID == null ? null
+        : fbBuilder.writeString(_CELLULAR_CORE_GATEWAY_ID!);
+    final int? WORKLOAD_MIGRATION_HOPSOffset = _WORKLOAD_MIGRATION_HOPS == null ? null
+        : fbBuilder.writeList(_WORKLOAD_MIGRATION_HOPS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? AUTONOMOUS_TASKING_LINKSOffset = _AUTONOMOUS_TASKING_LINKS == null ? null
+        : fbBuilder.writeList(_AUTONOMOUS_TASKING_LINKS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? MESH_PEER_LINKSOffset = _MESH_PEER_LINKS == null ? null
+        : fbBuilder.writeList(_MESH_PEER_LINKS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? MESH_PARTITION_IDOffset = _MESH_PARTITION_ID == null ? null
+        : fbBuilder.writeString(_MESH_PARTITION_ID!);
+    final int? OPERATOR_C2_IDOffset = _OPERATOR_C2_ID == null ? null
+        : fbBuilder.writeString(_OPERATOR_C2_ID!);
+    fbBuilder.startTable(24);
     fbBuilder.addUint32(0, _SYSTEM_ID);
     fbBuilder.addUint32(1, _ENTITY_ID);
     fbBuilder.addBool(2, _IS_TRANSMITTING);
@@ -502,6 +1168,16 @@ class COMObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(11, CONNECTED_NODESOffset);
     fbBuilder.addOffset(12, ACTIVE_LINKSOffset);
     fbBuilder.addInt64(13, _LAST_UPDATE_MS);
+    fbBuilder.addOffset(14, SERVICE_ROLESOffset);
+    fbBuilder.addBool(15, _OPTICAL_ISL_RELAY_ELIGIBLE);
+    fbBuilder.addFloat64(16, _GATEWAY_BACKHAUL_CAPACITY_BPS);
+    fbBuilder.addOffset(17, CELLULAR_CORE_GATEWAY_IDOffset);
+    fbBuilder.addOffset(18, WORKLOAD_MIGRATION_HOPSOffset);
+    fbBuilder.addOffset(19, AUTONOMOUS_TASKING_LINKSOffset);
+    fbBuilder.addOffset(20, MESH_PEER_LINKSOffset);
+    fbBuilder.addOffset(21, MESH_PARTITION_IDOffset);
+    fbBuilder.addOffset(22, OPERATOR_C2_IDOffset);
+    fbBuilder.addInt8(23, _USER_TERMINAL_CLASS?.value);
     return fbBuilder.endTable();
   }
 

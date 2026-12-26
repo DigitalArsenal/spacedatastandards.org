@@ -881,8 +881,120 @@ func (rcv *SIT) MutateIntegrationBayCount(n int32) bool {
 	return rcv.MutateINTEGRATION_BAY_COUNT(n)
 }
 
+/// The receiver of a microwave power beam at the site. Absent when it has none, or
+/// not stated.
+func (rcv *SIT) RECTENNA_RECEIVER(obj *RectennaReceiver) *RectennaReceiver {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(88))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(RectennaReceiver)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *SIT) RectennaReceiver(obj *RectennaReceiver) *RectennaReceiver {
+	return rcv.RECTENNA_RECEIVER(obj)
+}
+
+/// The receiver of a microwave power beam at the site. Absent when it has none, or
+/// not stated.
+/// Whether the site stays where it is.
+func (rcv *SIT) MOBILITY_TYPE() SiteMobilityType {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(90))
+	if o != 0 {
+		return SiteMobilityType(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *SIT) MobilityType() SiteMobilityType {
+	return rcv.MOBILITY_TYPE()
+}
+
+/// Whether the site stays where it is.
+func (rcv *SIT) MutateMOBILITY_TYPE(n SiteMobilityType) bool {
+	return rcv._tab.MutateInt8Slot(90, int8(n))
+}
+
+func (rcv *SIT) MutateMobilityType(n SiteMobilityType) bool {
+	return rcv.MutateMOBILITY_TYPE(n)
+}
+
+/// Vessel and launch weather limits of an OFFSHORE_PLATFORM. $LDM says where it
+/// stood for one launch.
+func (rcv *SIT) OFFSHORE_CONSTRAINTS(obj *OffshoreConstraints) *OffshoreConstraints {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(92))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(OffshoreConstraints)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *SIT) OffshoreConstraints(obj *OffshoreConstraints) *OffshoreConstraints {
+	return rcv.OFFSHORE_CONSTRAINTS(obj)
+}
+
+/// Vessel and launch weather limits of an OFFSHORE_PLATFORM. $LDM says where it
+/// stood for one launch.
+/// Number of antennas of an array at the site. 0 means none, or not stated. $SEN
+/// describes each.
+func (rcv *SIT) ARRAY_ELEMENT_COUNT() uint32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(94))
+	if o != 0 {
+		return rcv._tab.GetUint32(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *SIT) ArrayElementCount() uint32 {
+	return rcv.ARRAY_ELEMENT_COUNT()
+}
+
+/// Number of antennas of an array at the site. 0 means none, or not stated. $SEN
+/// describes each.
+func (rcv *SIT) MutateARRAY_ELEMENT_COUNT(n uint32) bool {
+	return rcv._tab.MutateUint32Slot(94, n)
+}
+
+func (rcv *SIT) MutateArrayElementCount(n uint32) bool {
+	return rcv.MutateARRAY_ELEMENT_COUNT(n)
+}
+
+/// Highest number of independent subarrays the antennas can be split into. 0 means
+/// not stated.
+func (rcv *SIT) MAX_SUBARRAY_COUNT() uint16 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(96))
+	if o != 0 {
+		return rcv._tab.GetUint16(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *SIT) MaxSubarrayCount() uint16 {
+	return rcv.MAX_SUBARRAY_COUNT()
+}
+
+/// Highest number of independent subarrays the antennas can be split into. 0 means
+/// not stated.
+func (rcv *SIT) MutateMAX_SUBARRAY_COUNT(n uint16) bool {
+	return rcv._tab.MutateUint16Slot(96, n)
+}
+
+func (rcv *SIT) MutateMaxSubarrayCount(n uint16) bool {
+	return rcv.MutateMAX_SUBARRAY_COUNT(n)
+}
+
 func SITStart(builder *flatbuffers.Builder) {
-	builder.StartObject(42)
+	builder.StartObject(47)
 }
 func SITAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -1171,6 +1283,36 @@ func SITAddINTEGRATION_BAY_COUNT(builder *flatbuffers.Builder, INTEGRATION_BAY_C
 }
 func SITAddIntegrationBayCount(builder *flatbuffers.Builder, INTEGRATION_BAY_COUNT int32) {
 	SITAddINTEGRATION_BAY_COUNT(builder, INTEGRATION_BAY_COUNT)
+}
+func SITAddRECTENNA_RECEIVER(builder *flatbuffers.Builder, RECTENNA_RECEIVER flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(42, flatbuffers.UOffsetT(RECTENNA_RECEIVER), 0)
+}
+func SITAddRectennaReceiver(builder *flatbuffers.Builder, RECTENNA_RECEIVER flatbuffers.UOffsetT) {
+	SITAddRECTENNA_RECEIVER(builder, RECTENNA_RECEIVER)
+}
+func SITAddMOBILITY_TYPE(builder *flatbuffers.Builder, MOBILITY_TYPE SiteMobilityType) {
+	builder.PrependInt8Slot(43, int8(MOBILITY_TYPE), 0)
+}
+func SITAddMobilityType(builder *flatbuffers.Builder, MOBILITY_TYPE SiteMobilityType) {
+	SITAddMOBILITY_TYPE(builder, MOBILITY_TYPE)
+}
+func SITAddOFFSHORE_CONSTRAINTS(builder *flatbuffers.Builder, OFFSHORE_CONSTRAINTS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(44, flatbuffers.UOffsetT(OFFSHORE_CONSTRAINTS), 0)
+}
+func SITAddOffshoreConstraints(builder *flatbuffers.Builder, OFFSHORE_CONSTRAINTS flatbuffers.UOffsetT) {
+	SITAddOFFSHORE_CONSTRAINTS(builder, OFFSHORE_CONSTRAINTS)
+}
+func SITAddARRAY_ELEMENT_COUNT(builder *flatbuffers.Builder, ARRAY_ELEMENT_COUNT uint32) {
+	builder.PrependUint32Slot(45, ARRAY_ELEMENT_COUNT, 0)
+}
+func SITAddArrayElementCount(builder *flatbuffers.Builder, ARRAY_ELEMENT_COUNT uint32) {
+	SITAddARRAY_ELEMENT_COUNT(builder, ARRAY_ELEMENT_COUNT)
+}
+func SITAddMAX_SUBARRAY_COUNT(builder *flatbuffers.Builder, MAX_SUBARRAY_COUNT uint16) {
+	builder.PrependUint16Slot(46, MAX_SUBARRAY_COUNT, 0)
+}
+func SITAddMaxSubarrayCount(builder *flatbuffers.Builder, MAX_SUBARRAY_COUNT uint16) {
+	SITAddMAX_SUBARRAY_COUNT(builder, MAX_SUBARRAY_COUNT)
 }
 func SITEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

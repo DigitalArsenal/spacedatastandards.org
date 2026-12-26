@@ -25,6 +25,14 @@ class ssyDistanceTechnique
     const KINEMATIC = 14;
     /// Stated verbatim in DISTANCE_METHOD_TEXT.
     const OTHER = 15;
+    /// Redshift alone, through the expansion law of COSMOLOGY. Appended 1.389.0.
+    const REDSHIFT_HUBBLE_FLOW = 16;
+    /// Redshift corrected by a reconstructed velocity field (Cosmicflows).
+    const COSMICFLOWS_RECONSTRUCTION = 17;
+    /// Fundamental plane of early-type galaxies.
+    const FUNDAMENTAL_PLANE = 18;
+    /// Type Ia supernova; SUPERNOVA is any other type, or a type not stated.
+    const SN_IA = 19;
 
     private static $names = array(
         ssyDistanceTechnique::UNSPECIFIED=>"UNSPECIFIED",
@@ -43,6 +51,10 @@ class ssyDistanceTechnique
         ssyDistanceTechnique::PARALLAX=>"PARALLAX",
         ssyDistanceTechnique::KINEMATIC=>"KINEMATIC",
         ssyDistanceTechnique::OTHER=>"OTHER",
+        ssyDistanceTechnique::REDSHIFT_HUBBLE_FLOW=>"REDSHIFT_HUBBLE_FLOW",
+        ssyDistanceTechnique::COSMICFLOWS_RECONSTRUCTION=>"COSMICFLOWS_RECONSTRUCTION",
+        ssyDistanceTechnique::FUNDAMENTAL_PLANE=>"FUNDAMENTAL_PLANE",
+        ssyDistanceTechnique::SN_IA=>"SN_IA",
     );
 
     public static function Name($e)

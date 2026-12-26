@@ -246,7 +246,9 @@
         "MARITIME_VESSEL",
         "AIRCRAFT",
         "UAS",
-        "SPACECRAFT"
+        "SPACECRAFT",
+        "STRATOSPHERIC_BALLOON",
+        "AEROSTAT"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -282,6 +284,85 @@
         "SPACECRAFT": {
           "value": 7,
           "description": "A spacecraft"
+        },
+        "STRATOSPHERIC_BALLOON": {
+          "value": 8,
+          "description": "A free balloon that controls its altitude in the stratosphere. Appended 1.389.0"
+        },
+        "AEROSTAT": {
+          "value": 9,
+          "description": "A tethered balloon or an airship"
+        }
+      }
+    },
+    "ArrayElementStatus": {
+      "type": "string",
+      "enum": [
+        "UNKNOWN",
+        "TRACKING",
+        "SLEWING",
+        "STOWED",
+        "CALIBRATING",
+        "FAULTED"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNKNOWN": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "TRACKING": {
+          "value": 1
+        },
+        "SLEWING": {
+          "value": 2,
+          "description": "On its way to a new direction"
+        },
+        "STOWED": {
+          "value": 3,
+          "description": "Parked"
+        },
+        "CALIBRATING": {
+          "value": 4
+        },
+        "FAULTED": {
+          "value": 5,
+          "description": "Out of service"
+        }
+      }
+    },
+    "BeamformerMode": {
+      "type": "string",
+      "enum": [
+        "NONE",
+        "COHERENT_BEAMFORMING",
+        "INTERFEROMETRIC_CORRELATION",
+        "PULSAR_SPECTROMETER",
+        "WIDEBAND_SEARCH"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "NONE": {
+          "value": 0,
+          "description": "Nothing, or not stated"
+        },
+        "COHERENT_BEAMFORMING": {
+          "value": 1,
+          "description": "Adds the signals in phase to one or more beams"
+        },
+        "INTERFEROMETRIC_CORRELATION": {
+          "value": 2,
+          "description": "Multiplies the signals pair by pair to make images"
+        },
+        "PULSAR_SPECTROMETER": {
+          "value": 3,
+          "description": "Folds the spectrum at a pulsar's period"
+        },
+        "WIDEBAND_SEARCH": {
+          "value": 4,
+          "description": "Searches a wide band for unknown signals"
         }
       }
     },
@@ -642,6 +723,248 @@
       },
       "additionalProperties": false
     },
+    "senActiveOpticalIlluminator": {
+      "type": "object",
+      "description": "A lamp or laser that lights what an optical sensor looks at, such as a target in Earth's\nshadow. NaN means not stated.",
+      "properties": {
+        "WAVELENGTH_BAND": {
+          "type": "string",
+          "description": "Band as the source names it, e.g. \"NIR\" or \"visible, broadband\"",
+          "x-flatbuffer-type": "string"
+        },
+        "CENTER_WAVELENGTH_NM": {
+          "type": "number",
+          "description": "Center wavelength, nm",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "RADIANT_INTENSITY_W_SR": {
+          "type": "number",
+          "description": "Radiant intensity on the beam's axis, W/sr",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LUMINOUS_FLUX_LM": {
+          "type": "number",
+          "description": "Luminous flux, lm",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "BEAM_HALF_ANGLE_DEG": {
+          "type": "number",
+          "description": "Half of the beam's full angle, degrees",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "BORESIGHT_OFFSET_AZ_DEG": {
+          "type": "number",
+          "description": "Direction of the beam from the sensor's boresight, degrees in azimuth and elevation",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "BORESIGHT_OFFSET_EL_DEG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "PEAK_POWER_W": {
+          "type": "number",
+          "description": "Highest optical power, W",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "AVG_POWER_W": {
+          "type": "number",
+          "description": "Mean optical power, W",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DUTY_CYCLE": {
+          "type": "number",
+          "description": "Share of the time it is on, from 0 to 1",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "HYPOTHESIZED": {
+          "type": "boolean",
+          "description": "True when the illuminator is inferred, not stated by its owner or seen",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ArrayElementState": {
+      "type": "object",
+      "description": "One antenna of an array at STATUS_TIME. NaN means not stated.",
+      "properties": {
+        "ELEMENT_ID": {
+          "type": "string",
+          "description": "Name of the antenna, unique in the array",
+          "x-flatbuffer-type": "string"
+        },
+        "ENU_EAST_M": {
+          "type": "number",
+          "description": "Place of the antenna from LATITUDE, LONGITUDE and ALTITUDE: meters east, north and up",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ENU_NORTH_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "ENU_UP_M": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SUBARRAY_ID": {
+          "type": "string",
+          "description": "SUBARRAY_ID of the subarray it works in now. Empty when it works in none",
+          "x-flatbuffer-type": "string"
+        },
+        "STATUS": {
+          "$ref": "#/definitions/ArrayElementStatus",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNKNOWN": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "TRACKING": {
+              "value": 1
+            },
+            "SLEWING": {
+              "value": 2,
+              "description": "On its way to a new direction"
+            },
+            "STOWED": {
+              "value": 3,
+              "description": "Parked"
+            },
+            "CALIBRATING": {
+              "value": 4
+            },
+            "FAULTED": {
+              "value": 5,
+              "description": "Out of service"
+            }
+          },
+          "x-flatbuffer-default": "UNKNOWN"
+        },
+        "AZ_DEG": {
+          "type": "number",
+          "description": "Direction it points, degrees: azimuth clockwise from north, and elevation",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "EL_DEG": {
+          "type": "number",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "SubarrayConfig": {
+      "type": "object",
+      "description": "Antennas that work together on one target. NaN means not stated.",
+      "properties": {
+        "SUBARRAY_ID": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "TARGET_ID": {
+          "type": "string",
+          "description": "What it looks at: a catalog number, or a name of the sky",
+          "x-flatbuffer-type": "string"
+        },
+        "ELEMENT_IDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "ELEMENT_ID of each antenna in it",
+          "x-flatbuffer-type": "[string]"
+        },
+        "CENTER_FREQ_MHZ": {
+          "type": "number",
+          "description": "Center frequency, MHz",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "BANDWIDTH_MHZ": {
+          "type": "number",
+          "description": "Bandwidth, MHz",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        }
+      },
+      "additionalProperties": false
+    },
+    "BeamformerState": {
+      "type": "object",
+      "description": "The array's signal processor at STATUS_TIME. NaN, and 0 in a count, mean not stated.",
+      "properties": {
+        "MODE": {
+          "$ref": "#/definitions/BeamformerMode",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "NONE": {
+              "value": 0,
+              "description": "Nothing, or not stated"
+            },
+            "COHERENT_BEAMFORMING": {
+              "value": 1,
+              "description": "Adds the signals in phase to one or more beams"
+            },
+            "INTERFEROMETRIC_CORRELATION": {
+              "value": 2,
+              "description": "Multiplies the signals pair by pair to make images"
+            },
+            "PULSAR_SPECTROMETER": {
+              "value": 3,
+              "description": "Folds the spectrum at a pulsar's period"
+            },
+            "WIDEBAND_SEARCH": {
+              "value": 4,
+              "description": "Searches a wide band for unknown signals"
+            }
+          },
+          "x-flatbuffer-default": "NONE"
+        },
+        "ACTIVE_BEAM_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Number of beams formed",
+          "x-flatbuffer-type": "uint32"
+        },
+        "COMPUTE_LOAD_PCT": {
+          "type": "number",
+          "description": "Share of the computing capacity in use, percent",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "POWER_LOAD_KW": {
+          "type": "number",
+          "description": "Electrical power it draws, kW",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "GPU_NODE_COUNT": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295,
+          "description": "Number of GPU nodes",
+          "x-flatbuffer-type": "uint32"
+        }
+      },
+      "additionalProperties": false
+    },
     "SEN": {
       "type": "object",
       "description": "Sensor Management",
@@ -864,6 +1187,14 @@
             "SPACECRAFT": {
               "value": 7,
               "description": "A spacecraft"
+            },
+            "STRATOSPHERIC_BALLOON": {
+              "value": 8,
+              "description": "A free balloon that controls its altitude in the stratosphere. Appended 1.389.0"
+            },
+            "AEROSTAT": {
+              "value": 9,
+              "description": "A tethered balloon or an airship"
             }
           },
           "x-flatbuffer-default": "UNSPECIFIED"
@@ -873,6 +1204,50 @@
           "description": "True when the source states that the sensor never transmits. False means it transmits, or not stated",
           "x-flatbuffer-type": "bool",
           "x-flatbuffer-default": "false"
+        },
+        "ACTIVE_ILLUMINATOR": {
+          "$ref": "#/definitions/senActiveOpticalIlluminator",
+          "description": "Lamp or laser that lights what the sensor looks at. ILLUMINATORS are the radio\ntransmitters of a passive radar",
+          "x-flatbuffer-type": "senActiveOpticalIlluminator"
+        },
+        "ALTITUDE_CONTROL_CAPABLE": {
+          "type": "boolean",
+          "description": "True when the platform can choose its altitude, such as a sounding balloon. False means\nit cannot, or not stated",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "OPERATING_ALT_MIN_KM": {
+          "type": "number",
+          "description": "Lowest altitude the platform works at, km. NaN means not stated",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "OPERATING_ALT_MAX_KM": {
+          "type": "number",
+          "description": "Highest altitude the platform works at, km. NaN means not stated",
+          "x-flatbuffer-type": "float",
+          "x-flatbuffer-default": "nan"
+        },
+        "ARRAY_ELEMENTS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ArrayElementState"
+          },
+          "description": "The antennas of an array, one by one. ARRAY_GEOMETRY describes the layout as a whole",
+          "x-flatbuffer-type": "[ArrayElementState]"
+        },
+        "SUBARRAY_CONFIGS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SubarrayConfig"
+          },
+          "description": "The subarrays the antennas are split into",
+          "x-flatbuffer-type": "[SubarrayConfig]"
+        },
+        "BEAMFORMER_STATE": {
+          "$ref": "#/definitions/BeamformerState",
+          "description": "The array's signal processor",
+          "x-flatbuffer-type": "BeamformerState"
         }
       },
       "additionalProperties": false

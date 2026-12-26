@@ -1,5 +1,7 @@
 import * as flatbuffers from 'flatbuffers';
+import { gnssConstellation } from './gnssConstellation.js';
 import { gnssSatObs, gnssSatObsT } from './gnssSatObs.js';
+import { leoPntCorrectionType } from './leoPntCorrectionType.js';
 /**
  * GNSS Observation
  */
@@ -179,6 +181,36 @@ export declare class GNO implements flatbuffers.IUnpackableObject<GNOT> {
      * True when LEAP_SECONDS carries a value; false (the default) means absent.
      */
     HAS_LEAP_SECONDS(): boolean;
+    /**
+     * Provider of the LEO navigation satellites observed, e.g. "CENTISPACE". Default
+     * empty (none, or not stated).
+     */
+    LEO_PNT_PROVIDER(): string | null;
+    LEO_PNT_PROVIDER(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Constellations the LEO satellites augment. Default empty.
+     */
+    AUGMENTED_CONSTELLATIONS(index: number): gnssConstellation | null;
+    augmentedConstellationsLength(): number;
+    augmentedConstellationsArray(): Int8Array | null;
+    /**
+     * What the LEO signal corrects or adds.
+     */
+    CORRECTION_TYPE(): leoPntCorrectionType;
+    /**
+     * Orbit regime of the augmenting satellites, e.g. "LEO". Default empty.
+     */
+    ORBIT_REGIME(): string | null;
+    ORBIT_REGIME(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * True when the Doppler shift of LEO satellites is used for ranging.
+     */
+    DOPPLER_RANGING_ENABLED(): boolean;
+    /**
+     * Interval between updates of the broadcast clocks and ephemerides, seconds. NaN
+     * means not stated.
+     */
+    CLOCK_EPHEMERIS_CADENCE_S(): number;
     static startGNO(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addReceiverId(builder: flatbuffers.Builder, RECEIVER_IDOffset: flatbuffers.Offset): void;
@@ -227,10 +259,18 @@ export declare class GNO implements flatbuffers.IUnpackableObject<GNOT> {
     static addSignalStrengthUnit(builder: flatbuffers.Builder, SIGNAL_STRENGTH_UNITOffset: flatbuffers.Offset): void;
     static addLeapSeconds(builder: flatbuffers.Builder, LEAP_SECONDS: number): void;
     static addHasLeapSeconds(builder: flatbuffers.Builder, HAS_LEAP_SECONDS: boolean): void;
+    static addLeoPntProvider(builder: flatbuffers.Builder, LEO_PNT_PROVIDEROffset: flatbuffers.Offset): void;
+    static addAugmentedConstellations(builder: flatbuffers.Builder, AUGMENTED_CONSTELLATIONSOffset: flatbuffers.Offset): void;
+    static createAugmentedConstellationsVector(builder: flatbuffers.Builder, data: gnssConstellation[]): flatbuffers.Offset;
+    static startAugmentedConstellationsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addCorrectionType(builder: flatbuffers.Builder, CORRECTION_TYPE: leoPntCorrectionType): void;
+    static addOrbitRegime(builder: flatbuffers.Builder, ORBIT_REGIMEOffset: flatbuffers.Offset): void;
+    static addDopplerRangingEnabled(builder: flatbuffers.Builder, DOPPLER_RANGING_ENABLED: boolean): void;
+    static addClockEphemerisCadenceS(builder: flatbuffers.Builder, CLOCK_EPHEMERIS_CADENCE_S: number): void;
     static endGNO(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishGNOBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedGNOBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
-    static createGNO(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, RECEIVER_IDOffset: flatbuffers.Offset, RECEIVER_TYPEOffset: flatbuffers.Offset, ANTENNA_IDOffset: flatbuffers.Offset, ANTENNA_TYPEOffset: flatbuffers.Offset, FIRMWARE_VERSIONOffset: flatbuffers.Offset, EPOCHOffset: flatbuffers.Offset, CLOCK_OFFSET: number, CLOCK_DRIFT: number, LATITUDE: number, LONGITUDE: number, ALTITUDE: number, APPROX_X: number, APPROX_Y: number, APPROX_Z: number, INTERVAL: number, NUM_SATS: number, PDOP: number, HDOP: number, VDOP: number, SAT_OBSOffset: flatbuffers.Offset, OBS_CODE_SETOffset: flatbuffers.Offset, NOTESOffset: flatbuffers.Offset, TIME_SYSTEMOffset: flatbuffers.Offset, EPOCH_FLAG: number, MARKER_NAMEOffset: flatbuffers.Offset, MARKER_NUMBEROffset: flatbuffers.Offset, MARKER_TYPEOffset: flatbuffers.Offset, OBSERVEROffset: flatbuffers.Offset, AGENCYOffset: flatbuffers.Offset, ANTENNA_DELTA_HENOffset: flatbuffers.Offset, PHASE_SHIFTSOffset: flatbuffers.Offset, SIGNAL_STRENGTH_UNITOffset: flatbuffers.Offset, LEAP_SECONDS: number, HAS_LEAP_SECONDS: boolean): flatbuffers.Offset;
+    static createGNO(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset, RECEIVER_IDOffset: flatbuffers.Offset, RECEIVER_TYPEOffset: flatbuffers.Offset, ANTENNA_IDOffset: flatbuffers.Offset, ANTENNA_TYPEOffset: flatbuffers.Offset, FIRMWARE_VERSIONOffset: flatbuffers.Offset, EPOCHOffset: flatbuffers.Offset, CLOCK_OFFSET: number, CLOCK_DRIFT: number, LATITUDE: number, LONGITUDE: number, ALTITUDE: number, APPROX_X: number, APPROX_Y: number, APPROX_Z: number, INTERVAL: number, NUM_SATS: number, PDOP: number, HDOP: number, VDOP: number, SAT_OBSOffset: flatbuffers.Offset, OBS_CODE_SETOffset: flatbuffers.Offset, NOTESOffset: flatbuffers.Offset, TIME_SYSTEMOffset: flatbuffers.Offset, EPOCH_FLAG: number, MARKER_NAMEOffset: flatbuffers.Offset, MARKER_NUMBEROffset: flatbuffers.Offset, MARKER_TYPEOffset: flatbuffers.Offset, OBSERVEROffset: flatbuffers.Offset, AGENCYOffset: flatbuffers.Offset, ANTENNA_DELTA_HENOffset: flatbuffers.Offset, PHASE_SHIFTSOffset: flatbuffers.Offset, SIGNAL_STRENGTH_UNITOffset: flatbuffers.Offset, LEAP_SECONDS: number, HAS_LEAP_SECONDS: boolean, LEO_PNT_PROVIDEROffset: flatbuffers.Offset, AUGMENTED_CONSTELLATIONSOffset: flatbuffers.Offset, CORRECTION_TYPE: leoPntCorrectionType, ORBIT_REGIMEOffset: flatbuffers.Offset, DOPPLER_RANGING_ENABLED: boolean, CLOCK_EPHEMERIS_CADENCE_S: number): flatbuffers.Offset;
     unpack(): GNOT;
     unpackTo(_o: GNOT): void;
 }
@@ -270,7 +310,13 @@ export declare class GNOT implements flatbuffers.IGeneratedObject {
     SIGNAL_STRENGTH_UNIT: string | Uint8Array | null;
     LEAP_SECONDS: number;
     HAS_LEAP_SECONDS: boolean;
-    constructor(ID?: string | Uint8Array | null, RECEIVER_ID?: string | Uint8Array | null, RECEIVER_TYPE?: string | Uint8Array | null, ANTENNA_ID?: string | Uint8Array | null, ANTENNA_TYPE?: string | Uint8Array | null, FIRMWARE_VERSION?: string | Uint8Array | null, EPOCH?: string | Uint8Array | null, CLOCK_OFFSET?: number, CLOCK_DRIFT?: number, LATITUDE?: number, LONGITUDE?: number, ALTITUDE?: number, APPROX_X?: number, APPROX_Y?: number, APPROX_Z?: number, INTERVAL?: number, NUM_SATS?: number, PDOP?: number, HDOP?: number, VDOP?: number, SAT_OBS?: (gnssSatObsT)[], OBS_CODE_SET?: (string)[], NOTES?: string | Uint8Array | null, TIME_SYSTEM?: string | Uint8Array | null, EPOCH_FLAG?: number, MARKER_NAME?: string | Uint8Array | null, MARKER_NUMBER?: string | Uint8Array | null, MARKER_TYPE?: string | Uint8Array | null, OBSERVER?: string | Uint8Array | null, AGENCY?: string | Uint8Array | null, ANTENNA_DELTA_HEN?: (number)[], PHASE_SHIFTS?: (string)[], SIGNAL_STRENGTH_UNIT?: string | Uint8Array | null, LEAP_SECONDS?: number, HAS_LEAP_SECONDS?: boolean);
+    LEO_PNT_PROVIDER: string | Uint8Array | null;
+    AUGMENTED_CONSTELLATIONS: (gnssConstellation)[];
+    CORRECTION_TYPE: leoPntCorrectionType;
+    ORBIT_REGIME: string | Uint8Array | null;
+    DOPPLER_RANGING_ENABLED: boolean;
+    CLOCK_EPHEMERIS_CADENCE_S: number;
+    constructor(ID?: string | Uint8Array | null, RECEIVER_ID?: string | Uint8Array | null, RECEIVER_TYPE?: string | Uint8Array | null, ANTENNA_ID?: string | Uint8Array | null, ANTENNA_TYPE?: string | Uint8Array | null, FIRMWARE_VERSION?: string | Uint8Array | null, EPOCH?: string | Uint8Array | null, CLOCK_OFFSET?: number, CLOCK_DRIFT?: number, LATITUDE?: number, LONGITUDE?: number, ALTITUDE?: number, APPROX_X?: number, APPROX_Y?: number, APPROX_Z?: number, INTERVAL?: number, NUM_SATS?: number, PDOP?: number, HDOP?: number, VDOP?: number, SAT_OBS?: (gnssSatObsT)[], OBS_CODE_SET?: (string)[], NOTES?: string | Uint8Array | null, TIME_SYSTEM?: string | Uint8Array | null, EPOCH_FLAG?: number, MARKER_NAME?: string | Uint8Array | null, MARKER_NUMBER?: string | Uint8Array | null, MARKER_TYPE?: string | Uint8Array | null, OBSERVER?: string | Uint8Array | null, AGENCY?: string | Uint8Array | null, ANTENNA_DELTA_HEN?: (number)[], PHASE_SHIFTS?: (string)[], SIGNAL_STRENGTH_UNIT?: string | Uint8Array | null, LEAP_SECONDS?: number, HAS_LEAP_SECONDS?: boolean, LEO_PNT_PROVIDER?: string | Uint8Array | null, AUGMENTED_CONSTELLATIONS?: (gnssConstellation)[], CORRECTION_TYPE?: leoPntCorrectionType, ORBIT_REGIME?: string | Uint8Array | null, DOPPLER_RANGING_ENABLED?: boolean, CLOCK_EPHEMERIS_CADENCE_S?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=GNO.d.ts.map

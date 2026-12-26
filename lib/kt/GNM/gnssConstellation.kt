@@ -11,5 +11,9 @@ class gnssConstellation private constructor() {
         const val IRNSS: Byte = 5
         const val SBAS: Byte = 6
         const val MIXED: Byte = 7
+        /**
+         * Navigation satellites in low Earth orbit; LEO_PNT_PROVIDER names whose. Appended 1.389.0.
+         */
+        const val LEO_PNT: Byte = 8
     }
 }

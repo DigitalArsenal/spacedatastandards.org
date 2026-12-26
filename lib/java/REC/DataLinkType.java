@@ -18,8 +18,9 @@ public final class DataLinkType {
   public static final byte HAVEQUICK = 12;
   public static final byte SINCGARS = 13;
   public static final byte CUSTOM = 14;
+  public static final byte MANET_MESH = 15;
 
-  public static final String[] names = { "LINK_16", "LINK_11", "LINK_22", "CDL", "TCDL", "SADL", "IFDL", "VMF", "JREAP", "SATCOM", "ADS_B", "AIS", "HAVEQUICK", "SINCGARS", "CUSTOM", };
+  public static final String[] names = { "LINK_16", "LINK_11", "LINK_22", "CDL", "TCDL", "SADL", "IFDL", "VMF", "JREAP", "SATCOM", "ADS_B", "AIS", "HAVEQUICK", "SINCGARS", "CUSTOM", "MANET_MESH", };
 
   public static String name(int e) { return names[e]; }
 }

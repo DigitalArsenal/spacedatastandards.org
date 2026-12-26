@@ -7,36 +7,42 @@ import "strconv"
 type TerrainDataSource int8
 
 const (
-	TerrainDataSourceSRTM   TerrainDataSource = 0
-	TerrainDataSourceASTER  TerrainDataSource = 1
-	TerrainDataSourceDTED_0 TerrainDataSource = 2
-	TerrainDataSourceDTED_1 TerrainDataSource = 3
-	TerrainDataSourceDTED_2 TerrainDataSource = 4
-	TerrainDataSourceNED    TerrainDataSource = 5
-	TerrainDataSourceLIDAR  TerrainDataSource = 6
-	TerrainDataSourceCUSTOM TerrainDataSource = 7
+	TerrainDataSourceSRTM                      TerrainDataSource = 0
+	TerrainDataSourceASTER                     TerrainDataSource = 1
+	TerrainDataSourceDTED_0                    TerrainDataSource = 2
+	TerrainDataSourceDTED_1                    TerrainDataSource = 3
+	TerrainDataSourceDTED_2                    TerrainDataSource = 4
+	TerrainDataSourceNED                       TerrainDataSource = 5
+	TerrainDataSourceLIDAR                     TerrainDataSource = 6
+	TerrainDataSourceCUSTOM                    TerrainDataSource = 7
+	TerrainDataSourceSATELLITE_STEREO_OPTICAL  TerrainDataSource = 8
+	TerrainDataSourceSATELLITE_MULTI_VIEW_3DSM TerrainDataSource = 9
 )
 
 var EnumNamesTerrainDataSource = map[TerrainDataSource]string{
-	TerrainDataSourceSRTM:   "SRTM",
-	TerrainDataSourceASTER:  "ASTER",
-	TerrainDataSourceDTED_0: "DTED_0",
-	TerrainDataSourceDTED_1: "DTED_1",
-	TerrainDataSourceDTED_2: "DTED_2",
-	TerrainDataSourceNED:    "NED",
-	TerrainDataSourceLIDAR:  "LIDAR",
-	TerrainDataSourceCUSTOM: "CUSTOM",
+	TerrainDataSourceSRTM:                      "SRTM",
+	TerrainDataSourceASTER:                     "ASTER",
+	TerrainDataSourceDTED_0:                    "DTED_0",
+	TerrainDataSourceDTED_1:                    "DTED_1",
+	TerrainDataSourceDTED_2:                    "DTED_2",
+	TerrainDataSourceNED:                       "NED",
+	TerrainDataSourceLIDAR:                     "LIDAR",
+	TerrainDataSourceCUSTOM:                    "CUSTOM",
+	TerrainDataSourceSATELLITE_STEREO_OPTICAL:  "SATELLITE_STEREO_OPTICAL",
+	TerrainDataSourceSATELLITE_MULTI_VIEW_3DSM: "SATELLITE_MULTI_VIEW_3DSM",
 }
 
 var EnumValuesTerrainDataSource = map[string]TerrainDataSource{
-	"SRTM":   TerrainDataSourceSRTM,
-	"ASTER":  TerrainDataSourceASTER,
-	"DTED_0": TerrainDataSourceDTED_0,
-	"DTED_1": TerrainDataSourceDTED_1,
-	"DTED_2": TerrainDataSourceDTED_2,
-	"NED":    TerrainDataSourceNED,
-	"LIDAR":  TerrainDataSourceLIDAR,
-	"CUSTOM": TerrainDataSourceCUSTOM,
+	"SRTM":                      TerrainDataSourceSRTM,
+	"ASTER":                     TerrainDataSourceASTER,
+	"DTED_0":                    TerrainDataSourceDTED_0,
+	"DTED_1":                    TerrainDataSourceDTED_1,
+	"DTED_2":                    TerrainDataSourceDTED_2,
+	"NED":                       TerrainDataSourceNED,
+	"LIDAR":                     TerrainDataSourceLIDAR,
+	"CUSTOM":                    TerrainDataSourceCUSTOM,
+	"SATELLITE_STEREO_OPTICAL":  TerrainDataSourceSATELLITE_STEREO_OPTICAL,
+	"SATELLITE_MULTI_VIEW_3DSM": TerrainDataSourceSATELLITE_MULTI_VIEW_3DSM,
 }
 
 func (v TerrainDataSource) String() string {

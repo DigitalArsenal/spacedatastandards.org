@@ -153,11 +153,11 @@ impl ::flatbuffers::SimpleToVerifyInSlice for ComModulationType {}
 pub const ENUM_MIN_BAND_TYPE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_BAND_TYPE: i8 = 12;
+pub const ENUM_MAX_BAND_TYPE: i8 = 14;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_BAND_TYPE: [BandType; 13] = [
+pub const ENUM_VALUES_BAND_TYPE: [BandType; 15] = [
     BandType::HF,
     BandType::VHF,
     BandType::UHF,
@@ -171,6 +171,8 @@ pub const ENUM_VALUES_BAND_TYPE: [BandType; 13] = [
     BandType::V_BAND,
     BandType::W_BAND,
     BandType::MM_WAVE,
+    BandType::OPTICAL_FSO,
+    BandType::OPTICAL_QUANTUM,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -192,9 +194,11 @@ impl BandType {
     pub const V_BAND: Self = Self(10);
     pub const W_BAND: Self = Self(11);
     pub const MM_WAVE: Self = Self(12);
+    pub const OPTICAL_FSO: Self = Self(13);
+    pub const OPTICAL_QUANTUM: Self = Self(14);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 12;
+    pub const ENUM_MAX: i8 = 14;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::HF,
         Self::VHF,
@@ -209,6 +213,8 @@ impl BandType {
         Self::V_BAND,
         Self::W_BAND,
         Self::MM_WAVE,
+        Self::OPTICAL_FSO,
+        Self::OPTICAL_QUANTUM,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -227,6 +233,8 @@ impl BandType {
             Self::V_BAND => Some("V_BAND"),
             Self::W_BAND => Some("W_BAND"),
             Self::MM_WAVE => Some("MM_WAVE"),
+            Self::OPTICAL_FSO => Some("OPTICAL_FSO"),
+            Self::OPTICAL_QUANTUM => Some("OPTICAL_QUANTUM"),
             _ => None,
         }
     }
@@ -431,11 +439,11 @@ impl ::flatbuffers::SimpleToVerifyInSlice for PropagationModel {}
 pub const ENUM_MIN_DATA_LINK_TYPE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_DATA_LINK_TYPE: i8 = 14;
+pub const ENUM_MAX_DATA_LINK_TYPE: i8 = 15;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_DATA_LINK_TYPE: [DataLinkType; 15] = [
+pub const ENUM_VALUES_DATA_LINK_TYPE: [DataLinkType; 16] = [
     DataLinkType::LINK_16,
     DataLinkType::LINK_11,
     DataLinkType::LINK_22,
@@ -451,6 +459,7 @@ pub const ENUM_VALUES_DATA_LINK_TYPE: [DataLinkType; 15] = [
     DataLinkType::HAVEQUICK,
     DataLinkType::SINCGARS,
     DataLinkType::CUSTOM,
+    DataLinkType::MANET_MESH,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -474,9 +483,10 @@ impl DataLinkType {
     pub const HAVEQUICK: Self = Self(12);
     pub const SINCGARS: Self = Self(13);
     pub const CUSTOM: Self = Self(14);
+    pub const MANET_MESH: Self = Self(15);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 14;
+    pub const ENUM_MAX: i8 = 15;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::LINK_16,
         Self::LINK_11,
@@ -493,6 +503,7 @@ impl DataLinkType {
         Self::HAVEQUICK,
         Self::SINCGARS,
         Self::CUSTOM,
+        Self::MANET_MESH,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -513,6 +524,7 @@ impl DataLinkType {
             Self::HAVEQUICK => Some("HAVEQUICK"),
             Self::SINCGARS => Some("SINCGARS"),
             Self::CUSTOM => Some("CUSTOM"),
+            Self::MANET_MESH => Some("MANET_MESH"),
             _ => None,
         }
     }
@@ -709,6 +721,1136 @@ impl<'a> ::flatbuffers::Verifiable for AntennaPattern {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for AntennaPattern {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_COM_SERVICE_ROLE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_COM_SERVICE_ROLE: i8 = 5;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_COM_SERVICE_ROLE: [ComServiceRole; 6] = [
+    ComServiceRole::UNSPECIFIED,
+    ComServiceRole::BROADBAND_ACCESS,
+    ComServiceRole::DIRECT_TO_CELL,
+    ComServiceRole::OPTICAL_ISL_RELAY,
+    ComServiceRole::GATEWAY_BACKHAUL,
+    ComServiceRole::HYBRID_D2C_BROADBAND,
+];
+
+/// What a communications payload does in its network. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct ComServiceRole(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl ComServiceRole {
+    pub const UNSPECIFIED: Self = Self(0);
+    pub const BROADBAND_ACCESS: Self = Self(1);
+    pub const DIRECT_TO_CELL: Self = Self(2);
+    pub const OPTICAL_ISL_RELAY: Self = Self(3);
+    pub const GATEWAY_BACKHAUL: Self = Self(4);
+    pub const HYBRID_D2C_BROADBAND: Self = Self(5);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 5;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::BROADBAND_ACCESS,
+        Self::DIRECT_TO_CELL,
+        Self::OPTICAL_ISL_RELAY,
+        Self::GATEWAY_BACKHAUL,
+        Self::HYBRID_D2C_BROADBAND,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::BROADBAND_ACCESS => Some("BROADBAND_ACCESS"),
+            Self::DIRECT_TO_CELL => Some("DIRECT_TO_CELL"),
+            Self::OPTICAL_ISL_RELAY => Some("OPTICAL_ISL_RELAY"),
+            Self::GATEWAY_BACKHAUL => Some("GATEWAY_BACKHAUL"),
+            Self::HYBRID_D2C_BROADBAND => Some("HYBRID_D2C_BROADBAND"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for ComServiceRole {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ComServiceRole {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for ComServiceRole {
+    type Output = ComServiceRole;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for ComServiceRole {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for ComServiceRole {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for ComServiceRole {}
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_COM_USER_TERMINAL_CLASS: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_COM_USER_TERMINAL_CLASS: i8 = 6;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_COM_USER_TERMINAL_CLASS: [ComUserTerminalClass; 7] = [
+    ComUserTerminalClass::UNSPECIFIED,
+    ComUserTerminalClass::DEDICATED_SATCOM,
+    ComUserTerminalClass::UNMODIFIED_CELLULAR,
+    ComUserTerminalClass::UNMODIFIED_WIFI,
+    ComUserTerminalClass::IOT_SENSOR,
+    ComUserTerminalClass::UAS_ROBOTICS,
+    ComUserTerminalClass::MARITIME_AERO,
+];
+
+/// What kind of user terminal a system serves. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct ComUserTerminalClass(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl ComUserTerminalClass {
+    pub const UNSPECIFIED: Self = Self(0);
+    pub const DEDICATED_SATCOM: Self = Self(1);
+    pub const UNMODIFIED_CELLULAR: Self = Self(2);
+    pub const UNMODIFIED_WIFI: Self = Self(3);
+    pub const IOT_SENSOR: Self = Self(4);
+    pub const UAS_ROBOTICS: Self = Self(5);
+    pub const MARITIME_AERO: Self = Self(6);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 6;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::DEDICATED_SATCOM,
+        Self::UNMODIFIED_CELLULAR,
+        Self::UNMODIFIED_WIFI,
+        Self::IOT_SENSOR,
+        Self::UAS_ROBOTICS,
+        Self::MARITIME_AERO,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::DEDICATED_SATCOM => Some("DEDICATED_SATCOM"),
+            Self::UNMODIFIED_CELLULAR => Some("UNMODIFIED_CELLULAR"),
+            Self::UNMODIFIED_WIFI => Some("UNMODIFIED_WIFI"),
+            Self::IOT_SENSOR => Some("IOT_SENSOR"),
+            Self::UAS_ROBOTICS => Some("UAS_ROBOTICS"),
+            Self::MARITIME_AERO => Some("MARITIME_AERO"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for ComUserTerminalClass {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ComUserTerminalClass {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for ComUserTerminalClass {
+    type Output = ComUserTerminalClass;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for ComUserTerminalClass {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for ComUserTerminalClass {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for ComUserTerminalClass {}
+
+pub enum WorkloadMigrationHopOffset {}
+
+/// One move of a computing workload from one spacecraft to another.
+#[derive(Copy, Clone, PartialEq)]
+pub struct WorkloadMigrationHop<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for WorkloadMigrationHop<'a> {
+    type Inner = WorkloadMigrationHop<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> WorkloadMigrationHop<'a> {
+    pub const VT_SOURCE_ENTITY_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_TARGET_ENTITY_ID: ::flatbuffers::VOffsetT = 6;
+    pub const VT_EPOCH: ::flatbuffers::VOffsetT = 8;
+    pub const VT_WORKLOAD_ID: ::flatbuffers::VOffsetT = 10;
+    pub const VT_BYTES_TRANSFERRED: ::flatbuffers::VOffsetT = 12;
+    pub const VT_GROUND_FREE_ISL: ::flatbuffers::VOffsetT = 14;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        WorkloadMigrationHop { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args WorkloadMigrationHopArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<WorkloadMigrationHop<'bldr>> {
+        let mut builder = WorkloadMigrationHopBuilder::new(_fbb);
+        builder.add_BYTES_TRANSFERRED(args.BYTES_TRANSFERRED);
+        if let Some(x) = args.WORKLOAD_ID { builder.add_WORKLOAD_ID(x); }
+        if let Some(x) = args.EPOCH { builder.add_EPOCH(x); }
+        if let Some(x) = args.TARGET_ENTITY_ID { builder.add_TARGET_ENTITY_ID(x); }
+        if let Some(x) = args.SOURCE_ENTITY_ID { builder.add_SOURCE_ENTITY_ID(x); }
+        builder.add_GROUND_FREE_ISL(args.GROUND_FREE_ISL);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> WorkloadMigrationHopT {
+        let SOURCE_ENTITY_ID = self.SOURCE_ENTITY_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let TARGET_ENTITY_ID = self.TARGET_ENTITY_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let EPOCH = self.EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let WORKLOAD_ID = self.WORKLOAD_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let BYTES_TRANSFERRED = self.BYTES_TRANSFERRED();
+        let GROUND_FREE_ISL = self.GROUND_FREE_ISL();
+        WorkloadMigrationHopT {
+            SOURCE_ENTITY_ID,
+            TARGET_ENTITY_ID,
+            EPOCH,
+            WORKLOAD_ID,
+            BYTES_TRANSFERRED,
+            GROUND_FREE_ISL,
+        }
+    }
+
+    /// Entity the workload left.
+    #[inline]
+    pub fn SOURCE_ENTITY_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(WorkloadMigrationHop::VT_SOURCE_ENTITY_ID, None)}
+    }
+
+    /// Entity the workload went to.
+    #[inline]
+    pub fn TARGET_ENTITY_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(WorkloadMigrationHop::VT_TARGET_ENTITY_ID, None)}
+    }
+
+    /// When the move was complete, ISO 8601 UTC.
+    #[inline]
+    pub fn EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(WorkloadMigrationHop::VT_EPOCH, None)}
+    }
+
+    /// Identifier of the workload; the same on every hop.
+    #[inline]
+    pub fn WORKLOAD_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(WorkloadMigrationHop::VT_WORKLOAD_ID, None)}
+    }
+
+    /// Bytes moved. 0 means not stated.
+    #[inline]
+    pub fn BYTES_TRANSFERRED(&self) -> u64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u64>(WorkloadMigrationHop::VT_BYTES_TRANSFERRED, Some(0)).unwrap()}
+    }
+
+    /// True when the data went by inter-satellite links alone, false when it passed a
+    /// ground station.
+    #[inline]
+    pub fn GROUND_FREE_ISL(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(WorkloadMigrationHop::VT_GROUND_FREE_ISL, Some(true)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for WorkloadMigrationHop<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SOURCE_ENTITY_ID", Self::VT_SOURCE_ENTITY_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TARGET_ENTITY_ID", Self::VT_TARGET_ENTITY_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("EPOCH", Self::VT_EPOCH, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("WORKLOAD_ID", Self::VT_WORKLOAD_ID, false)?
+            .visit_field::<u64>("BYTES_TRANSFERRED", Self::VT_BYTES_TRANSFERRED, false)?
+            .visit_field::<bool>("GROUND_FREE_ISL", Self::VT_GROUND_FREE_ISL, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct WorkloadMigrationHopArgs<'a> {
+    pub SOURCE_ENTITY_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub TARGET_ENTITY_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub WORKLOAD_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub BYTES_TRANSFERRED: u64,
+    pub GROUND_FREE_ISL: bool,
+}
+
+impl<'a> Default for WorkloadMigrationHopArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        WorkloadMigrationHopArgs {
+            SOURCE_ENTITY_ID: None,
+            TARGET_ENTITY_ID: None,
+            EPOCH: None,
+            WORKLOAD_ID: None,
+            BYTES_TRANSFERRED: 0,
+            GROUND_FREE_ISL: true,
+        }
+    }
+}
+
+pub struct WorkloadMigrationHopBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> WorkloadMigrationHopBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_SOURCE_ENTITY_ID(&mut self, SOURCE_ENTITY_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(WorkloadMigrationHop::VT_SOURCE_ENTITY_ID, SOURCE_ENTITY_ID);
+    }
+
+    #[inline]
+    pub fn add_TARGET_ENTITY_ID(&mut self, TARGET_ENTITY_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(WorkloadMigrationHop::VT_TARGET_ENTITY_ID, TARGET_ENTITY_ID);
+    }
+
+    #[inline]
+    pub fn add_EPOCH(&mut self, EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(WorkloadMigrationHop::VT_EPOCH, EPOCH);
+    }
+
+    #[inline]
+    pub fn add_WORKLOAD_ID(&mut self, WORKLOAD_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(WorkloadMigrationHop::VT_WORKLOAD_ID, WORKLOAD_ID);
+    }
+
+    #[inline]
+    pub fn add_BYTES_TRANSFERRED(&mut self, BYTES_TRANSFERRED: u64) {
+        self.fbb_.push_slot::<u64>(WorkloadMigrationHop::VT_BYTES_TRANSFERRED, BYTES_TRANSFERRED, 0);
+    }
+
+    #[inline]
+    pub fn add_GROUND_FREE_ISL(&mut self, GROUND_FREE_ISL: bool) {
+        self.fbb_.push_slot::<bool>(WorkloadMigrationHop::VT_GROUND_FREE_ISL, GROUND_FREE_ISL, true);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> WorkloadMigrationHopBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        WorkloadMigrationHopBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<WorkloadMigrationHop<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for WorkloadMigrationHop<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("WorkloadMigrationHop");
+        ds.field("SOURCE_ENTITY_ID", &self.SOURCE_ENTITY_ID());
+        ds.field("TARGET_ENTITY_ID", &self.TARGET_ENTITY_ID());
+        ds.field("EPOCH", &self.EPOCH());
+        ds.field("WORKLOAD_ID", &self.WORKLOAD_ID());
+        ds.field("BYTES_TRANSFERRED", &self.BYTES_TRANSFERRED());
+        ds.field("GROUND_FREE_ISL", &self.GROUND_FREE_ISL());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct WorkloadMigrationHopT {
+    pub SOURCE_ENTITY_ID: Option<alloc::string::String>,
+    pub TARGET_ENTITY_ID: Option<alloc::string::String>,
+    pub EPOCH: Option<alloc::string::String>,
+    pub WORKLOAD_ID: Option<alloc::string::String>,
+    pub BYTES_TRANSFERRED: u64,
+    pub GROUND_FREE_ISL: bool,
+}
+
+impl Default for WorkloadMigrationHopT {
+    fn default() -> Self {
+        Self {
+            SOURCE_ENTITY_ID: None,
+            TARGET_ENTITY_ID: None,
+            EPOCH: None,
+            WORKLOAD_ID: None,
+            BYTES_TRANSFERRED: 0,
+            GROUND_FREE_ISL: true,
+        }
+    }
+}
+
+impl WorkloadMigrationHopT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<WorkloadMigrationHop<'b>> {
+        let SOURCE_ENTITY_ID = self.SOURCE_ENTITY_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let TARGET_ENTITY_ID = self.TARGET_ENTITY_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let EPOCH = self.EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let WORKLOAD_ID = self.WORKLOAD_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let BYTES_TRANSFERRED = self.BYTES_TRANSFERRED;
+        let GROUND_FREE_ISL = self.GROUND_FREE_ISL;
+        WorkloadMigrationHop::create(_fbb, &WorkloadMigrationHopArgs{
+            SOURCE_ENTITY_ID,
+            TARGET_ENTITY_ID,
+            EPOCH,
+            WORKLOAD_ID,
+            BYTES_TRANSFERRED,
+            GROUND_FREE_ISL,
+        })
+    }
+}
+
+pub enum AutonomousTaskingProvenanceOffset {}
+
+/// One observation or action that a spacecraft ordered without the ground.
+#[derive(Copy, Clone, PartialEq)]
+pub struct AutonomousTaskingProvenance<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for AutonomousTaskingProvenance<'a> {
+    type Inner = AutonomousTaskingProvenance<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> AutonomousTaskingProvenance<'a> {
+    pub const VT_TRIGGER_EVENT_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_ORIGIN_ENTITY_ID: ::flatbuffers::VOffsetT = 6;
+    pub const VT_TASKED_ENTITY_ID: ::flatbuffers::VOffsetT = 8;
+    pub const VT_ALGORITHM_ID: ::flatbuffers::VOffsetT = 10;
+    pub const VT_EPOCH: ::flatbuffers::VOffsetT = 12;
+    pub const VT_CONFIDENCE: ::flatbuffers::VOffsetT = 14;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        AutonomousTaskingProvenance { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args AutonomousTaskingProvenanceArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<AutonomousTaskingProvenance<'bldr>> {
+        let mut builder = AutonomousTaskingProvenanceBuilder::new(_fbb);
+        builder.add_CONFIDENCE(args.CONFIDENCE);
+        if let Some(x) = args.EPOCH { builder.add_EPOCH(x); }
+        if let Some(x) = args.ALGORITHM_ID { builder.add_ALGORITHM_ID(x); }
+        if let Some(x) = args.TASKED_ENTITY_ID { builder.add_TASKED_ENTITY_ID(x); }
+        if let Some(x) = args.ORIGIN_ENTITY_ID { builder.add_ORIGIN_ENTITY_ID(x); }
+        if let Some(x) = args.TRIGGER_EVENT_ID { builder.add_TRIGGER_EVENT_ID(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> AutonomousTaskingProvenanceT {
+        let TRIGGER_EVENT_ID = self.TRIGGER_EVENT_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ORIGIN_ENTITY_ID = self.ORIGIN_ENTITY_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let TASKED_ENTITY_ID = self.TASKED_ENTITY_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ALGORITHM_ID = self.ALGORITHM_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let EPOCH = self.EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let CONFIDENCE = self.CONFIDENCE();
+        AutonomousTaskingProvenanceT {
+            TRIGGER_EVENT_ID,
+            ORIGIN_ENTITY_ID,
+            TASKED_ENTITY_ID,
+            ALGORITHM_ID,
+            EPOCH,
+            CONFIDENCE,
+        }
+    }
+
+    /// Identifier of the detection that caused the order.
+    #[inline]
+    pub fn TRIGGER_EVENT_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(AutonomousTaskingProvenance::VT_TRIGGER_EVENT_ID, None)}
+    }
+
+    /// Entity that detected and ordered.
+    #[inline]
+    pub fn ORIGIN_ENTITY_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(AutonomousTaskingProvenance::VT_ORIGIN_ENTITY_ID, None)}
+    }
+
+    /// Entity that carries the order out; the same as ORIGIN_ENTITY_ID when it tasks itself.
+    #[inline]
+    pub fn TASKED_ENTITY_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(AutonomousTaskingProvenance::VT_TASKED_ENTITY_ID, None)}
+    }
+
+    /// Name and version of the algorithm that decided.
+    #[inline]
+    pub fn ALGORITHM_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(AutonomousTaskingProvenance::VT_ALGORITHM_ID, None)}
+    }
+
+    /// When it decided, ISO 8601 UTC.
+    #[inline]
+    pub fn EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(AutonomousTaskingProvenance::VT_EPOCH, None)}
+    }
+
+    /// Confidence of the detection, from 0 to 1. NaN means not stated.
+    #[inline]
+    pub fn CONFIDENCE(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(AutonomousTaskingProvenance::VT_CONFIDENCE, Some(f32::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for AutonomousTaskingProvenance<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TRIGGER_EVENT_ID", Self::VT_TRIGGER_EVENT_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ORIGIN_ENTITY_ID", Self::VT_ORIGIN_ENTITY_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("TASKED_ENTITY_ID", Self::VT_TASKED_ENTITY_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ALGORITHM_ID", Self::VT_ALGORITHM_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("EPOCH", Self::VT_EPOCH, false)?
+            .visit_field::<f32>("CONFIDENCE", Self::VT_CONFIDENCE, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct AutonomousTaskingProvenanceArgs<'a> {
+    pub TRIGGER_EVENT_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ORIGIN_ENTITY_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub TASKED_ENTITY_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ALGORITHM_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub CONFIDENCE: f32,
+}
+
+impl<'a> Default for AutonomousTaskingProvenanceArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        AutonomousTaskingProvenanceArgs {
+            TRIGGER_EVENT_ID: None,
+            ORIGIN_ENTITY_ID: None,
+            TASKED_ENTITY_ID: None,
+            ALGORITHM_ID: None,
+            EPOCH: None,
+            CONFIDENCE: f32::NAN,
+        }
+    }
+}
+
+pub struct AutonomousTaskingProvenanceBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> AutonomousTaskingProvenanceBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_TRIGGER_EVENT_ID(&mut self, TRIGGER_EVENT_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(AutonomousTaskingProvenance::VT_TRIGGER_EVENT_ID, TRIGGER_EVENT_ID);
+    }
+
+    #[inline]
+    pub fn add_ORIGIN_ENTITY_ID(&mut self, ORIGIN_ENTITY_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(AutonomousTaskingProvenance::VT_ORIGIN_ENTITY_ID, ORIGIN_ENTITY_ID);
+    }
+
+    #[inline]
+    pub fn add_TASKED_ENTITY_ID(&mut self, TASKED_ENTITY_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(AutonomousTaskingProvenance::VT_TASKED_ENTITY_ID, TASKED_ENTITY_ID);
+    }
+
+    #[inline]
+    pub fn add_ALGORITHM_ID(&mut self, ALGORITHM_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(AutonomousTaskingProvenance::VT_ALGORITHM_ID, ALGORITHM_ID);
+    }
+
+    #[inline]
+    pub fn add_EPOCH(&mut self, EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(AutonomousTaskingProvenance::VT_EPOCH, EPOCH);
+    }
+
+    #[inline]
+    pub fn add_CONFIDENCE(&mut self, CONFIDENCE: f32) {
+        self.fbb_.push_slot::<f32>(AutonomousTaskingProvenance::VT_CONFIDENCE, CONFIDENCE, f32::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> AutonomousTaskingProvenanceBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        AutonomousTaskingProvenanceBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<AutonomousTaskingProvenance<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for AutonomousTaskingProvenance<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("AutonomousTaskingProvenance");
+        ds.field("TRIGGER_EVENT_ID", &self.TRIGGER_EVENT_ID());
+        ds.field("ORIGIN_ENTITY_ID", &self.ORIGIN_ENTITY_ID());
+        ds.field("TASKED_ENTITY_ID", &self.TASKED_ENTITY_ID());
+        ds.field("ALGORITHM_ID", &self.ALGORITHM_ID());
+        ds.field("EPOCH", &self.EPOCH());
+        ds.field("CONFIDENCE", &self.CONFIDENCE());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct AutonomousTaskingProvenanceT {
+    pub TRIGGER_EVENT_ID: Option<alloc::string::String>,
+    pub ORIGIN_ENTITY_ID: Option<alloc::string::String>,
+    pub TASKED_ENTITY_ID: Option<alloc::string::String>,
+    pub ALGORITHM_ID: Option<alloc::string::String>,
+    pub EPOCH: Option<alloc::string::String>,
+    pub CONFIDENCE: f32,
+}
+
+impl Default for AutonomousTaskingProvenanceT {
+    fn default() -> Self {
+        Self {
+            TRIGGER_EVENT_ID: None,
+            ORIGIN_ENTITY_ID: None,
+            TASKED_ENTITY_ID: None,
+            ALGORITHM_ID: None,
+            EPOCH: None,
+            CONFIDENCE: f32::NAN,
+        }
+    }
+}
+
+impl AutonomousTaskingProvenanceT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<AutonomousTaskingProvenance<'b>> {
+        let TRIGGER_EVENT_ID = self.TRIGGER_EVENT_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ORIGIN_ENTITY_ID = self.ORIGIN_ENTITY_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let TASKED_ENTITY_ID = self.TASKED_ENTITY_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ALGORITHM_ID = self.ALGORITHM_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let EPOCH = self.EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let CONFIDENCE = self.CONFIDENCE;
+        AutonomousTaskingProvenance::create(_fbb, &AutonomousTaskingProvenanceArgs{
+            TRIGGER_EVENT_ID,
+            ORIGIN_ENTITY_ID,
+            TASKED_ENTITY_ID,
+            ALGORITHM_ID,
+            EPOCH,
+            CONFIDENCE,
+        })
+    }
+}
+
+pub enum MeshPeerLinkOffset {}
+
+/// One link of a mesh network, as the node that reports it sees it.
+#[derive(Copy, Clone, PartialEq)]
+pub struct MeshPeerLink<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for MeshPeerLink<'a> {
+    type Inner = MeshPeerLink<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> MeshPeerLink<'a> {
+    pub const VT_PEER_ENTITY_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_HOP_COUNT: ::flatbuffers::VOffsetT = 6;
+    pub const VT_LINK_QUALITY_DB: ::flatbuffers::VOffsetT = 8;
+    pub const VT_DATA_RATE_BPS: ::flatbuffers::VOffsetT = 10;
+    pub const VT_ROUTE_METRIC: ::flatbuffers::VOffsetT = 12;
+    pub const VT_FREQUENCY_HZ: ::flatbuffers::VOffsetT = 14;
+    pub const VT_FAILOVER_ACTIVE: ::flatbuffers::VOffsetT = 16;
+    pub const VT_PROTOCOL_NAME: ::flatbuffers::VOffsetT = 18;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        MeshPeerLink { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args MeshPeerLinkArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<MeshPeerLink<'bldr>> {
+        let mut builder = MeshPeerLinkBuilder::new(_fbb);
+        builder.add_FREQUENCY_HZ(args.FREQUENCY_HZ);
+        builder.add_DATA_RATE_BPS(args.DATA_RATE_BPS);
+        if let Some(x) = args.PROTOCOL_NAME { builder.add_PROTOCOL_NAME(x); }
+        builder.add_ROUTE_METRIC(args.ROUTE_METRIC);
+        builder.add_LINK_QUALITY_DB(args.LINK_QUALITY_DB);
+        if let Some(x) = args.PEER_ENTITY_ID { builder.add_PEER_ENTITY_ID(x); }
+        builder.add_FAILOVER_ACTIVE(args.FAILOVER_ACTIVE);
+        builder.add_HOP_COUNT(args.HOP_COUNT);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> MeshPeerLinkT {
+        let PEER_ENTITY_ID = self.PEER_ENTITY_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let HOP_COUNT = self.HOP_COUNT();
+        let LINK_QUALITY_DB = self.LINK_QUALITY_DB();
+        let DATA_RATE_BPS = self.DATA_RATE_BPS();
+        let ROUTE_METRIC = self.ROUTE_METRIC();
+        let FREQUENCY_HZ = self.FREQUENCY_HZ();
+        let FAILOVER_ACTIVE = self.FAILOVER_ACTIVE();
+        let PROTOCOL_NAME = self.PROTOCOL_NAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        MeshPeerLinkT {
+            PEER_ENTITY_ID,
+            HOP_COUNT,
+            LINK_QUALITY_DB,
+            DATA_RATE_BPS,
+            ROUTE_METRIC,
+            FREQUENCY_HZ,
+            FAILOVER_ACTIVE,
+            PROTOCOL_NAME,
+        }
+    }
+
+    /// Entity at the other end.
+    #[inline]
+    pub fn PEER_ENTITY_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MeshPeerLink::VT_PEER_ENTITY_ID, None)}
+    }
+
+    /// Radio hops to the peer: 1 is a direct link. 0 means not stated.
+    #[inline]
+    pub fn HOP_COUNT(&self) -> u8 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u8>(MeshPeerLink::VT_HOP_COUNT, Some(0)).unwrap()}
+    }
+
+    /// Signal-to-noise ratio of the link, dB. NaN means not stated.
+    #[inline]
+    pub fn LINK_QUALITY_DB(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(MeshPeerLink::VT_LINK_QUALITY_DB, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Data rate of the link, bits per second. NaN means not stated.
+    #[inline]
+    pub fn DATA_RATE_BPS(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MeshPeerLink::VT_DATA_RATE_BPS, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Cost of the route in the protocol's own units; the lower one is taken. NaN means
+    /// not stated.
+    #[inline]
+    pub fn ROUTE_METRIC(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(MeshPeerLink::VT_ROUTE_METRIC, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Frequency of the link, Hz. NaN means not stated.
+    #[inline]
+    pub fn FREQUENCY_HZ(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MeshPeerLink::VT_FREQUENCY_HZ, Some(f64::NAN)).unwrap()}
+    }
+
+    /// True while the link stands in for one that failed.
+    #[inline]
+    pub fn FAILOVER_ACTIVE(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(MeshPeerLink::VT_FAILOVER_ACTIVE, Some(false)).unwrap()}
+    }
+
+    /// Name of the mesh protocol, e.g. "InstaMesh".
+    #[inline]
+    pub fn PROTOCOL_NAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(MeshPeerLink::VT_PROTOCOL_NAME, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for MeshPeerLink<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PEER_ENTITY_ID", Self::VT_PEER_ENTITY_ID, false)?
+            .visit_field::<u8>("HOP_COUNT", Self::VT_HOP_COUNT, false)?
+            .visit_field::<f32>("LINK_QUALITY_DB", Self::VT_LINK_QUALITY_DB, false)?
+            .visit_field::<f64>("DATA_RATE_BPS", Self::VT_DATA_RATE_BPS, false)?
+            .visit_field::<f32>("ROUTE_METRIC", Self::VT_ROUTE_METRIC, false)?
+            .visit_field::<f64>("FREQUENCY_HZ", Self::VT_FREQUENCY_HZ, false)?
+            .visit_field::<bool>("FAILOVER_ACTIVE", Self::VT_FAILOVER_ACTIVE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PROTOCOL_NAME", Self::VT_PROTOCOL_NAME, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct MeshPeerLinkArgs<'a> {
+    pub PEER_ENTITY_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub HOP_COUNT: u8,
+    pub LINK_QUALITY_DB: f32,
+    pub DATA_RATE_BPS: f64,
+    pub ROUTE_METRIC: f32,
+    pub FREQUENCY_HZ: f64,
+    pub FAILOVER_ACTIVE: bool,
+    pub PROTOCOL_NAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for MeshPeerLinkArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        MeshPeerLinkArgs {
+            PEER_ENTITY_ID: None,
+            HOP_COUNT: 0,
+            LINK_QUALITY_DB: f32::NAN,
+            DATA_RATE_BPS: f64::NAN,
+            ROUTE_METRIC: f32::NAN,
+            FREQUENCY_HZ: f64::NAN,
+            FAILOVER_ACTIVE: false,
+            PROTOCOL_NAME: None,
+        }
+    }
+}
+
+pub struct MeshPeerLinkBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> MeshPeerLinkBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_PEER_ENTITY_ID(&mut self, PEER_ENTITY_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MeshPeerLink::VT_PEER_ENTITY_ID, PEER_ENTITY_ID);
+    }
+
+    #[inline]
+    pub fn add_HOP_COUNT(&mut self, HOP_COUNT: u8) {
+        self.fbb_.push_slot::<u8>(MeshPeerLink::VT_HOP_COUNT, HOP_COUNT, 0);
+    }
+
+    #[inline]
+    pub fn add_LINK_QUALITY_DB(&mut self, LINK_QUALITY_DB: f32) {
+        self.fbb_.push_slot::<f32>(MeshPeerLink::VT_LINK_QUALITY_DB, LINK_QUALITY_DB, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_DATA_RATE_BPS(&mut self, DATA_RATE_BPS: f64) {
+        self.fbb_.push_slot::<f64>(MeshPeerLink::VT_DATA_RATE_BPS, DATA_RATE_BPS, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ROUTE_METRIC(&mut self, ROUTE_METRIC: f32) {
+        self.fbb_.push_slot::<f32>(MeshPeerLink::VT_ROUTE_METRIC, ROUTE_METRIC, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_FREQUENCY_HZ(&mut self, FREQUENCY_HZ: f64) {
+        self.fbb_.push_slot::<f64>(MeshPeerLink::VT_FREQUENCY_HZ, FREQUENCY_HZ, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_FAILOVER_ACTIVE(&mut self, FAILOVER_ACTIVE: bool) {
+        self.fbb_.push_slot::<bool>(MeshPeerLink::VT_FAILOVER_ACTIVE, FAILOVER_ACTIVE, false);
+    }
+
+    #[inline]
+    pub fn add_PROTOCOL_NAME(&mut self, PROTOCOL_NAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(MeshPeerLink::VT_PROTOCOL_NAME, PROTOCOL_NAME);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> MeshPeerLinkBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        MeshPeerLinkBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<MeshPeerLink<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for MeshPeerLink<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("MeshPeerLink");
+        ds.field("PEER_ENTITY_ID", &self.PEER_ENTITY_ID());
+        ds.field("HOP_COUNT", &self.HOP_COUNT());
+        ds.field("LINK_QUALITY_DB", &self.LINK_QUALITY_DB());
+        ds.field("DATA_RATE_BPS", &self.DATA_RATE_BPS());
+        ds.field("ROUTE_METRIC", &self.ROUTE_METRIC());
+        ds.field("FREQUENCY_HZ", &self.FREQUENCY_HZ());
+        ds.field("FAILOVER_ACTIVE", &self.FAILOVER_ACTIVE());
+        ds.field("PROTOCOL_NAME", &self.PROTOCOL_NAME());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct MeshPeerLinkT {
+    pub PEER_ENTITY_ID: Option<alloc::string::String>,
+    pub HOP_COUNT: u8,
+    pub LINK_QUALITY_DB: f32,
+    pub DATA_RATE_BPS: f64,
+    pub ROUTE_METRIC: f32,
+    pub FREQUENCY_HZ: f64,
+    pub FAILOVER_ACTIVE: bool,
+    pub PROTOCOL_NAME: Option<alloc::string::String>,
+}
+
+impl Default for MeshPeerLinkT {
+    fn default() -> Self {
+        Self {
+            PEER_ENTITY_ID: None,
+            HOP_COUNT: 0,
+            LINK_QUALITY_DB: f32::NAN,
+            DATA_RATE_BPS: f64::NAN,
+            ROUTE_METRIC: f32::NAN,
+            FREQUENCY_HZ: f64::NAN,
+            FAILOVER_ACTIVE: false,
+            PROTOCOL_NAME: None,
+        }
+    }
+}
+
+impl MeshPeerLinkT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<MeshPeerLink<'b>> {
+        let PEER_ENTITY_ID = self.PEER_ENTITY_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let HOP_COUNT = self.HOP_COUNT;
+        let LINK_QUALITY_DB = self.LINK_QUALITY_DB;
+        let DATA_RATE_BPS = self.DATA_RATE_BPS;
+        let ROUTE_METRIC = self.ROUTE_METRIC;
+        let FREQUENCY_HZ = self.FREQUENCY_HZ;
+        let FAILOVER_ACTIVE = self.FAILOVER_ACTIVE;
+        let PROTOCOL_NAME = self.PROTOCOL_NAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        MeshPeerLink::create(_fbb, &MeshPeerLinkArgs{
+            PEER_ENTITY_ID,
+            HOP_COUNT,
+            LINK_QUALITY_DB,
+            DATA_RATE_BPS,
+            ROUTE_METRIC,
+            FREQUENCY_HZ,
+            FAILOVER_ACTIVE,
+            PROTOCOL_NAME,
+        })
+    }
+}
+
 pub enum COMOffset {}
 
 /// Communications Systems
@@ -741,6 +1883,16 @@ impl<'a> COM<'a> {
     pub const VT_CONNECTED_NODES: ::flatbuffers::VOffsetT = 26;
     pub const VT_ACTIVE_LINKS: ::flatbuffers::VOffsetT = 28;
     pub const VT_LAST_UPDATE_MS: ::flatbuffers::VOffsetT = 30;
+    pub const VT_SERVICE_ROLES: ::flatbuffers::VOffsetT = 32;
+    pub const VT_OPTICAL_ISL_RELAY_ELIGIBLE: ::flatbuffers::VOffsetT = 34;
+    pub const VT_GATEWAY_BACKHAUL_CAPACITY_BPS: ::flatbuffers::VOffsetT = 36;
+    pub const VT_CELLULAR_CORE_GATEWAY_ID: ::flatbuffers::VOffsetT = 38;
+    pub const VT_WORKLOAD_MIGRATION_HOPS: ::flatbuffers::VOffsetT = 40;
+    pub const VT_AUTONOMOUS_TASKING_LINKS: ::flatbuffers::VOffsetT = 42;
+    pub const VT_MESH_PEER_LINKS: ::flatbuffers::VOffsetT = 44;
+    pub const VT_MESH_PARTITION_ID: ::flatbuffers::VOffsetT = 46;
+    pub const VT_OPERATOR_C2_ID: ::flatbuffers::VOffsetT = 48;
+    pub const VT_USER_TERMINAL_CLASS: ::flatbuffers::VOffsetT = 50;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -753,6 +1905,7 @@ impl<'a> COM<'a> {
         args: &'args COMArgs<'args>
     ) -> ::flatbuffers::WIPOffset<COM<'bldr>> {
         let mut builder = COMBuilder::new(_fbb);
+        builder.add_GATEWAY_BACKHAUL_CAPACITY_BPS(args.GATEWAY_BACKHAUL_CAPACITY_BPS);
         builder.add_LAST_UPDATE_MS(args.LAST_UPDATE_MS);
         builder.add_BYTES_RECEIVED(args.BYTES_RECEIVED);
         builder.add_BYTES_SENT(args.BYTES_SENT);
@@ -761,10 +1914,19 @@ impl<'a> COM<'a> {
         builder.add_CURRENT_DATA_RATE_BPS(args.CURRENT_DATA_RATE_BPS);
         builder.add_CURRENT_POWER_WATTS(args.CURRENT_POWER_WATTS);
         builder.add_CURRENT_FREQUENCY_HZ(args.CURRENT_FREQUENCY_HZ);
+        if let Some(x) = args.OPERATOR_C2_ID { builder.add_OPERATOR_C2_ID(x); }
+        if let Some(x) = args.MESH_PARTITION_ID { builder.add_MESH_PARTITION_ID(x); }
+        if let Some(x) = args.MESH_PEER_LINKS { builder.add_MESH_PEER_LINKS(x); }
+        if let Some(x) = args.AUTONOMOUS_TASKING_LINKS { builder.add_AUTONOMOUS_TASKING_LINKS(x); }
+        if let Some(x) = args.WORKLOAD_MIGRATION_HOPS { builder.add_WORKLOAD_MIGRATION_HOPS(x); }
+        if let Some(x) = args.CELLULAR_CORE_GATEWAY_ID { builder.add_CELLULAR_CORE_GATEWAY_ID(x); }
+        if let Some(x) = args.SERVICE_ROLES { builder.add_SERVICE_ROLES(x); }
         if let Some(x) = args.ACTIVE_LINKS { builder.add_ACTIVE_LINKS(x); }
         if let Some(x) = args.CONNECTED_NODES { builder.add_CONNECTED_NODES(x); }
         builder.add_ENTITY_ID(args.ENTITY_ID);
         builder.add_SYSTEM_ID(args.SYSTEM_ID);
+        builder.add_USER_TERMINAL_CLASS(args.USER_TERMINAL_CLASS);
+        builder.add_OPTICAL_ISL_RELAY_ELIGIBLE(args.OPTICAL_ISL_RELAY_ELIGIBLE);
         builder.add_IS_RECEIVING(args.IS_RECEIVING);
         builder.add_IS_TRANSMITTING(args.IS_TRANSMITTING);
         builder.finish()
@@ -789,6 +1951,30 @@ impl<'a> COM<'a> {
             x.into_iter().collect()
         });
         let LAST_UPDATE_MS = self.LAST_UPDATE_MS();
+        let SERVICE_ROLES = self.SERVICE_ROLES().map(|x| {
+            x.into_iter().collect()
+        });
+        let OPTICAL_ISL_RELAY_ELIGIBLE = self.OPTICAL_ISL_RELAY_ELIGIBLE();
+        let GATEWAY_BACKHAUL_CAPACITY_BPS = self.GATEWAY_BACKHAUL_CAPACITY_BPS();
+        let CELLULAR_CORE_GATEWAY_ID = self.CELLULAR_CORE_GATEWAY_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let WORKLOAD_MIGRATION_HOPS = self.WORKLOAD_MIGRATION_HOPS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let AUTONOMOUS_TASKING_LINKS = self.AUTONOMOUS_TASKING_LINKS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let MESH_PEER_LINKS = self.MESH_PEER_LINKS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let MESH_PARTITION_ID = self.MESH_PARTITION_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let OPERATOR_C2_ID = self.OPERATOR_C2_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let USER_TERMINAL_CLASS = self.USER_TERMINAL_CLASS();
         COMT {
             SYSTEM_ID,
             ENTITY_ID,
@@ -804,6 +1990,16 @@ impl<'a> COM<'a> {
             CONNECTED_NODES,
             ACTIVE_LINKS,
             LAST_UPDATE_MS,
+            SERVICE_ROLES,
+            OPTICAL_ISL_RELAY_ELIGIBLE,
+            GATEWAY_BACKHAUL_CAPACITY_BPS,
+            CELLULAR_CORE_GATEWAY_ID,
+            WORKLOAD_MIGRATION_HOPS,
+            AUTONOMOUS_TASKING_LINKS,
+            MESH_PEER_LINKS,
+            MESH_PARTITION_ID,
+            OPERATOR_C2_ID,
+            USER_TERMINAL_CLASS,
         }
     }
 
@@ -918,6 +2114,97 @@ impl<'a> COM<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<i64>(COM::VT_LAST_UPDATE_MS, Some(0)).unwrap()}
     }
+
+    /// What the payload does in its network. Empty means not stated.
+    #[inline]
+    pub fn SERVICE_ROLES(&self) -> Option<::flatbuffers::Vector<'a, ComServiceRole>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ComServiceRole>>>(COM::VT_SERVICE_ROLES, None)}
+    }
+
+    /// True when other satellites may relay traffic through it by laser. False means they
+    /// may not, or not stated.
+    #[inline]
+    pub fn OPTICAL_ISL_RELAY_ELIGIBLE(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(COM::VT_OPTICAL_ISL_RELAY_ELIGIBLE, Some(false)).unwrap()}
+    }
+
+    /// Capacity of its own link to gateways, bits per second. NaN means not stated.
+    #[inline]
+    pub fn GATEWAY_BACKHAUL_CAPACITY_BPS(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(COM::VT_GATEWAY_BACKHAUL_CAPACITY_BPS, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Gateway through which its traffic enters the terrestrial cellular core.
+    #[inline]
+    pub fn CELLULAR_CORE_GATEWAY_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(COM::VT_CELLULAR_CORE_GATEWAY_ID, None)}
+    }
+
+    /// Moves of computing workloads to or from this system.
+    #[inline]
+    pub fn WORKLOAD_MIGRATION_HOPS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<WorkloadMigrationHop<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<WorkloadMigrationHop>>>>(COM::VT_WORKLOAD_MIGRATION_HOPS, None)}
+    }
+
+    /// Orders this system gave or received without the ground.
+    #[inline]
+    pub fn AUTONOMOUS_TASKING_LINKS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<AutonomousTaskingProvenance<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<AutonomousTaskingProvenance>>>>(COM::VT_AUTONOMOUS_TASKING_LINKS, None)}
+    }
+
+    /// Links of the mesh network this system is a node of.
+    #[inline]
+    pub fn MESH_PEER_LINKS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<MeshPeerLink<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<MeshPeerLink>>>>(COM::VT_MESH_PEER_LINKS, None)}
+    }
+
+    /// Mission or sub-swarm this node belongs to within the mesh.
+    #[inline]
+    pub fn MESH_PARTITION_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(COM::VT_MESH_PARTITION_ID, None)}
+    }
+
+    /// Operator, or operator station, that commands this node.
+    #[inline]
+    pub fn OPERATOR_C2_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(COM::VT_OPERATOR_C2_ID, None)}
+    }
+
+    /// Kind of user terminal it serves.
+    #[inline]
+    pub fn USER_TERMINAL_CLASS(&self) -> ComUserTerminalClass {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<ComUserTerminalClass>(COM::VT_USER_TERMINAL_CLASS, Some(ComUserTerminalClass::UNSPECIFIED)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for COM<'_> {
@@ -940,6 +2227,16 @@ impl ::flatbuffers::Verifiable for COM<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u32>>>("CONNECTED_NODES", Self::VT_CONNECTED_NODES, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, DataLinkType>>>("ACTIVE_LINKS", Self::VT_ACTIVE_LINKS, false)?
             .visit_field::<i64>("LAST_UPDATE_MS", Self::VT_LAST_UPDATE_MS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ComServiceRole>>>("SERVICE_ROLES", Self::VT_SERVICE_ROLES, false)?
+            .visit_field::<bool>("OPTICAL_ISL_RELAY_ELIGIBLE", Self::VT_OPTICAL_ISL_RELAY_ELIGIBLE, false)?
+            .visit_field::<f64>("GATEWAY_BACKHAUL_CAPACITY_BPS", Self::VT_GATEWAY_BACKHAUL_CAPACITY_BPS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("CELLULAR_CORE_GATEWAY_ID", Self::VT_CELLULAR_CORE_GATEWAY_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<WorkloadMigrationHop>>>>("WORKLOAD_MIGRATION_HOPS", Self::VT_WORKLOAD_MIGRATION_HOPS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<AutonomousTaskingProvenance>>>>("AUTONOMOUS_TASKING_LINKS", Self::VT_AUTONOMOUS_TASKING_LINKS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<MeshPeerLink>>>>("MESH_PEER_LINKS", Self::VT_MESH_PEER_LINKS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("MESH_PARTITION_ID", Self::VT_MESH_PARTITION_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("OPERATOR_C2_ID", Self::VT_OPERATOR_C2_ID, false)?
+            .visit_field::<ComUserTerminalClass>("USER_TERMINAL_CLASS", Self::VT_USER_TERMINAL_CLASS, false)?
             .finish();
         Ok(())
     }
@@ -960,6 +2257,16 @@ pub struct COMArgs<'a> {
     pub CONNECTED_NODES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u32>>>,
     pub ACTIVE_LINKS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, DataLinkType>>>,
     pub LAST_UPDATE_MS: i64,
+    pub SERVICE_ROLES: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ComServiceRole>>>,
+    pub OPTICAL_ISL_RELAY_ELIGIBLE: bool,
+    pub GATEWAY_BACKHAUL_CAPACITY_BPS: f64,
+    pub CELLULAR_CORE_GATEWAY_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub WORKLOAD_MIGRATION_HOPS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<WorkloadMigrationHop<'a>>>>>,
+    pub AUTONOMOUS_TASKING_LINKS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<AutonomousTaskingProvenance<'a>>>>>,
+    pub MESH_PEER_LINKS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<MeshPeerLink<'a>>>>>,
+    pub MESH_PARTITION_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub OPERATOR_C2_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub USER_TERMINAL_CLASS: ComUserTerminalClass,
 }
 
 impl<'a> Default for COMArgs<'a> {
@@ -980,6 +2287,16 @@ impl<'a> Default for COMArgs<'a> {
             CONNECTED_NODES: None,
             ACTIVE_LINKS: None,
             LAST_UPDATE_MS: 0,
+            SERVICE_ROLES: None,
+            OPTICAL_ISL_RELAY_ELIGIBLE: false,
+            GATEWAY_BACKHAUL_CAPACITY_BPS: f64::NAN,
+            CELLULAR_CORE_GATEWAY_ID: None,
+            WORKLOAD_MIGRATION_HOPS: None,
+            AUTONOMOUS_TASKING_LINKS: None,
+            MESH_PEER_LINKS: None,
+            MESH_PARTITION_ID: None,
+            OPERATOR_C2_ID: None,
+            USER_TERMINAL_CLASS: ComUserTerminalClass::UNSPECIFIED,
         }
     }
 }
@@ -1061,6 +2378,56 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> COMBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_SERVICE_ROLES(&mut self, SERVICE_ROLES: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ComServiceRole>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(COM::VT_SERVICE_ROLES, SERVICE_ROLES);
+    }
+
+    #[inline]
+    pub fn add_OPTICAL_ISL_RELAY_ELIGIBLE(&mut self, OPTICAL_ISL_RELAY_ELIGIBLE: bool) {
+        self.fbb_.push_slot::<bool>(COM::VT_OPTICAL_ISL_RELAY_ELIGIBLE, OPTICAL_ISL_RELAY_ELIGIBLE, false);
+    }
+
+    #[inline]
+    pub fn add_GATEWAY_BACKHAUL_CAPACITY_BPS(&mut self, GATEWAY_BACKHAUL_CAPACITY_BPS: f64) {
+        self.fbb_.push_slot::<f64>(COM::VT_GATEWAY_BACKHAUL_CAPACITY_BPS, GATEWAY_BACKHAUL_CAPACITY_BPS, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_CELLULAR_CORE_GATEWAY_ID(&mut self, CELLULAR_CORE_GATEWAY_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(COM::VT_CELLULAR_CORE_GATEWAY_ID, CELLULAR_CORE_GATEWAY_ID);
+    }
+
+    #[inline]
+    pub fn add_WORKLOAD_MIGRATION_HOPS(&mut self, WORKLOAD_MIGRATION_HOPS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<WorkloadMigrationHop<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(COM::VT_WORKLOAD_MIGRATION_HOPS, WORKLOAD_MIGRATION_HOPS);
+    }
+
+    #[inline]
+    pub fn add_AUTONOMOUS_TASKING_LINKS(&mut self, AUTONOMOUS_TASKING_LINKS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<AutonomousTaskingProvenance<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(COM::VT_AUTONOMOUS_TASKING_LINKS, AUTONOMOUS_TASKING_LINKS);
+    }
+
+    #[inline]
+    pub fn add_MESH_PEER_LINKS(&mut self, MESH_PEER_LINKS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<MeshPeerLink<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(COM::VT_MESH_PEER_LINKS, MESH_PEER_LINKS);
+    }
+
+    #[inline]
+    pub fn add_MESH_PARTITION_ID(&mut self, MESH_PARTITION_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(COM::VT_MESH_PARTITION_ID, MESH_PARTITION_ID);
+    }
+
+    #[inline]
+    pub fn add_OPERATOR_C2_ID(&mut self, OPERATOR_C2_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(COM::VT_OPERATOR_C2_ID, OPERATOR_C2_ID);
+    }
+
+    #[inline]
+    pub fn add_USER_TERMINAL_CLASS(&mut self, USER_TERMINAL_CLASS: ComUserTerminalClass) {
+        self.fbb_.push_slot::<ComUserTerminalClass>(COM::VT_USER_TERMINAL_CLASS, USER_TERMINAL_CLASS, ComUserTerminalClass::UNSPECIFIED);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> COMBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         COMBuilder {
@@ -1093,6 +2460,16 @@ impl ::core::fmt::Debug for COM<'_> {
         ds.field("CONNECTED_NODES", &self.CONNECTED_NODES());
         ds.field("ACTIVE_LINKS", &self.ACTIVE_LINKS());
         ds.field("LAST_UPDATE_MS", &self.LAST_UPDATE_MS());
+        ds.field("SERVICE_ROLES", &self.SERVICE_ROLES());
+        ds.field("OPTICAL_ISL_RELAY_ELIGIBLE", &self.OPTICAL_ISL_RELAY_ELIGIBLE());
+        ds.field("GATEWAY_BACKHAUL_CAPACITY_BPS", &self.GATEWAY_BACKHAUL_CAPACITY_BPS());
+        ds.field("CELLULAR_CORE_GATEWAY_ID", &self.CELLULAR_CORE_GATEWAY_ID());
+        ds.field("WORKLOAD_MIGRATION_HOPS", &self.WORKLOAD_MIGRATION_HOPS());
+        ds.field("AUTONOMOUS_TASKING_LINKS", &self.AUTONOMOUS_TASKING_LINKS());
+        ds.field("MESH_PEER_LINKS", &self.MESH_PEER_LINKS());
+        ds.field("MESH_PARTITION_ID", &self.MESH_PARTITION_ID());
+        ds.field("OPERATOR_C2_ID", &self.OPERATOR_C2_ID());
+        ds.field("USER_TERMINAL_CLASS", &self.USER_TERMINAL_CLASS());
         ds.finish()
     }
 }
@@ -1114,6 +2491,16 @@ pub struct COMT {
     pub CONNECTED_NODES: Option<alloc::vec::Vec<u32>>,
     pub ACTIVE_LINKS: Option<alloc::vec::Vec<DataLinkType>>,
     pub LAST_UPDATE_MS: i64,
+    pub SERVICE_ROLES: Option<alloc::vec::Vec<ComServiceRole>>,
+    pub OPTICAL_ISL_RELAY_ELIGIBLE: bool,
+    pub GATEWAY_BACKHAUL_CAPACITY_BPS: f64,
+    pub CELLULAR_CORE_GATEWAY_ID: Option<alloc::string::String>,
+    pub WORKLOAD_MIGRATION_HOPS: Option<alloc::vec::Vec<WorkloadMigrationHopT>>,
+    pub AUTONOMOUS_TASKING_LINKS: Option<alloc::vec::Vec<AutonomousTaskingProvenanceT>>,
+    pub MESH_PEER_LINKS: Option<alloc::vec::Vec<MeshPeerLinkT>>,
+    pub MESH_PARTITION_ID: Option<alloc::string::String>,
+    pub OPERATOR_C2_ID: Option<alloc::string::String>,
+    pub USER_TERMINAL_CLASS: ComUserTerminalClass,
 }
 
 impl Default for COMT {
@@ -1133,6 +2520,16 @@ impl Default for COMT {
             CONNECTED_NODES: None,
             ACTIVE_LINKS: None,
             LAST_UPDATE_MS: 0,
+            SERVICE_ROLES: None,
+            OPTICAL_ISL_RELAY_ELIGIBLE: false,
+            GATEWAY_BACKHAUL_CAPACITY_BPS: f64::NAN,
+            CELLULAR_CORE_GATEWAY_ID: None,
+            WORKLOAD_MIGRATION_HOPS: None,
+            AUTONOMOUS_TASKING_LINKS: None,
+            MESH_PEER_LINKS: None,
+            MESH_PARTITION_ID: None,
+            OPERATOR_C2_ID: None,
+            USER_TERMINAL_CLASS: ComUserTerminalClass::UNSPECIFIED,
         }
     }
 }
@@ -1160,6 +2557,30 @@ impl COMT {
             _fbb.create_vector(x)
         });
         let LAST_UPDATE_MS = self.LAST_UPDATE_MS;
+        let SERVICE_ROLES = self.SERVICE_ROLES.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let OPTICAL_ISL_RELAY_ELIGIBLE = self.OPTICAL_ISL_RELAY_ELIGIBLE;
+        let GATEWAY_BACKHAUL_CAPACITY_BPS = self.GATEWAY_BACKHAUL_CAPACITY_BPS;
+        let CELLULAR_CORE_GATEWAY_ID = self.CELLULAR_CORE_GATEWAY_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let WORKLOAD_MIGRATION_HOPS = self.WORKLOAD_MIGRATION_HOPS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let AUTONOMOUS_TASKING_LINKS = self.AUTONOMOUS_TASKING_LINKS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let MESH_PEER_LINKS = self.MESH_PEER_LINKS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let MESH_PARTITION_ID = self.MESH_PARTITION_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let OPERATOR_C2_ID = self.OPERATOR_C2_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let USER_TERMINAL_CLASS = self.USER_TERMINAL_CLASS;
         COM::create(_fbb, &COMArgs{
             SYSTEM_ID,
             ENTITY_ID,
@@ -1175,6 +2596,16 @@ impl COMT {
             CONNECTED_NODES,
             ACTIVE_LINKS,
             LAST_UPDATE_MS,
+            SERVICE_ROLES,
+            OPTICAL_ISL_RELAY_ELIGIBLE,
+            GATEWAY_BACKHAUL_CAPACITY_BPS,
+            CELLULAR_CORE_GATEWAY_ID,
+            WORKLOAD_MIGRATION_HOPS,
+            AUTONOMOUS_TASKING_LINKS,
+            MESH_PEER_LINKS,
+            MESH_PARTITION_ID,
+            OPERATOR_C2_ID,
+            USER_TERMINAL_CLASS,
         })
     }
 }

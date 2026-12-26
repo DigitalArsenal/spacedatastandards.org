@@ -11,6 +11,8 @@ class TerrainDataSource
     const NED = 5;
     const LIDAR = 6;
     const CUSTOM = 7;
+    const SATELLITE_STEREO_OPTICAL = 8;
+    const SATELLITE_MULTI_VIEW_3DSM = 9;
 
     private static $names = array(
         TerrainDataSource::SRTM=>"SRTM",
@@ -21,6 +23,8 @@ class TerrainDataSource
         TerrainDataSource::NED=>"NED",
         TerrainDataSource::LIDAR=>"LIDAR",
         TerrainDataSource::CUSTOM=>"CUSTOM",
+        TerrainDataSource::SATELLITE_STEREO_OPTICAL=>"SATELLITE_STEREO_OPTICAL",
+        TerrainDataSource::SATELLITE_MULTI_VIEW_3DSM=>"SATELLITE_MULTI_VIEW_3DSM",
     );
 
     public static function Name($e)

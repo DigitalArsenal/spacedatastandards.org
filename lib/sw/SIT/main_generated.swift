@@ -194,6 +194,25 @@ public enum sitDryDockKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiab
 }
 
 
+///  Whether a site stays where it is. Ordinals are wire values: append only.
+public enum SiteMobilityType: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  ///  Fixed to the ground, or not stated
+  case fixed = 0
+  ///  Moves on land
+  case mobileLand = 1
+  ///  A ship, barge or platform at sea
+  case offshorePlatform = 2
+  ///  An aircraft
+  case airLaunch = 3
+
+  public static var max: SiteMobilityType { return .airLaunch }
+  public static var min: SiteMobilityType { return .fixed }
+}
+
+
 ///  Where one statement about a site was read: the source, the record, the
 ///  version of the record and the field the statement came from.
 public struct SITCitation: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
@@ -659,6 +678,169 @@ public struct SITDryDockSpec: FlatBufferVerifiableTable, FlatbuffersVectorInitia
   }
 }
 
+///  An antenna that turns a microwave power beam into direct current. NaN, and 0 in
+///  the count, mean not stated.
+public struct RectennaReceiver: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$SIT" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: RectennaReceiver.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let APERTURE_AREA_M2: VOffset = 4
+    static let ELEMENT_COUNT: VOffset = 6
+    static let RECOVERED_DC_POWER_W: VOffset = 8
+    static let CONVERSION_EFFICIENCY: VOffset = 10
+    static let OPERATING_FREQ_GHZ: VOffset = 12
+    static let PILOT_BEACON_FREQ_GHZ: VOffset = 14
+  }
+
+  ///  Area that collects the beam, m^2
+  public var APERTURE_AREA_M2: Double { let o = _accessor.offset(VT.APERTURE_AREA_M2); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Number of rectifying elements
+  public var ELEMENT_COUNT: UInt32 { let o = _accessor.offset(VT.ELEMENT_COUNT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  Direct-current power recovered, W
+  public var RECOVERED_DC_POWER_W: Double { let o = _accessor.offset(VT.RECOVERED_DC_POWER_W); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Share of the received power that becomes direct current, from 0 to 1
+  public var CONVERSION_EFFICIENCY: Float32 { let o = _accessor.offset(VT.CONVERSION_EFFICIENCY); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Frequency of the power beam, GHz
+  public var OPERATING_FREQ_GHZ: Double { let o = _accessor.offset(VT.OPERATING_FREQ_GHZ); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Frequency of the pilot beacon that steers the beam, GHz
+  public var PILOT_BEACON_FREQ_GHZ: Double { let o = _accessor.offset(VT.PILOT_BEACON_FREQ_GHZ); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startRectennaReceiver(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 6) }
+  public static func add(APERTURE_AREA_M2: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: APERTURE_AREA_M2, def: .nan, at: VT.APERTURE_AREA_M2) }
+  public static func add(ELEMENT_COUNT: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ELEMENT_COUNT, def: 0, at: VT.ELEMENT_COUNT) }
+  public static func add(RECOVERED_DC_POWER_W: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RECOVERED_DC_POWER_W, def: .nan, at: VT.RECOVERED_DC_POWER_W) }
+  public static func add(CONVERSION_EFFICIENCY: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CONVERSION_EFFICIENCY, def: .nan, at: VT.CONVERSION_EFFICIENCY) }
+  public static func add(OPERATING_FREQ_GHZ: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: OPERATING_FREQ_GHZ, def: .nan, at: VT.OPERATING_FREQ_GHZ) }
+  public static func add(PILOT_BEACON_FREQ_GHZ: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PILOT_BEACON_FREQ_GHZ, def: .nan, at: VT.PILOT_BEACON_FREQ_GHZ) }
+  public static func endRectennaReceiver(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createRectennaReceiver(
+    _ fbb: inout FlatBufferBuilder,
+    APERTURE_AREA_M2: Double = .nan,
+    ELEMENT_COUNT: UInt32 = 0,
+    RECOVERED_DC_POWER_W: Double = .nan,
+    CONVERSION_EFFICIENCY: Float32 = .nan,
+    OPERATING_FREQ_GHZ: Double = .nan,
+    PILOT_BEACON_FREQ_GHZ: Double = .nan
+  ) -> Offset {
+    let __start = RectennaReceiver.startRectennaReceiver(&fbb)
+    RectennaReceiver.add(APERTURE_AREA_M2: APERTURE_AREA_M2, &fbb)
+    RectennaReceiver.add(ELEMENT_COUNT: ELEMENT_COUNT, &fbb)
+    RectennaReceiver.add(RECOVERED_DC_POWER_W: RECOVERED_DC_POWER_W, &fbb)
+    RectennaReceiver.add(CONVERSION_EFFICIENCY: CONVERSION_EFFICIENCY, &fbb)
+    RectennaReceiver.add(OPERATING_FREQ_GHZ: OPERATING_FREQ_GHZ, &fbb)
+    RectennaReceiver.add(PILOT_BEACON_FREQ_GHZ: PILOT_BEACON_FREQ_GHZ, &fbb)
+    return RectennaReceiver.endRectennaReceiver(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.APERTURE_AREA_M2, fieldName: "APERTURE_AREA_M2", required: false, type: Double.self)
+    try _v.visit(field: VT.ELEMENT_COUNT, fieldName: "ELEMENT_COUNT", required: false, type: UInt32.self)
+    try _v.visit(field: VT.RECOVERED_DC_POWER_W, fieldName: "RECOVERED_DC_POWER_W", required: false, type: Double.self)
+    try _v.visit(field: VT.CONVERSION_EFFICIENCY, fieldName: "CONVERSION_EFFICIENCY", required: false, type: Float32.self)
+    try _v.visit(field: VT.OPERATING_FREQ_GHZ, fieldName: "OPERATING_FREQ_GHZ", required: false, type: Double.self)
+    try _v.visit(field: VT.PILOT_BEACON_FREQ_GHZ, fieldName: "PILOT_BEACON_FREQ_GHZ", required: false, type: Double.self)
+    _v.finish()
+  }
+}
+
+///  The vessel under an offshore site and the weather it can launch in. NaN, and 0
+///  in MAX_SEA_STATE, mean not stated.
+public struct OffshoreConstraints: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$SIT" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: OffshoreConstraints.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let HOME_PORT_LAT_DEG: VOffset = 4
+    static let HOME_PORT_LON_DEG: VOffset = 6
+    static let VESSEL_MMSI: VOffset = 8
+    static let VESSEL_IMO: VOffset = 10
+    static let AIS_ENTITY_ID: VOffset = 12
+    static let MAX_SEA_STATE: VOffset = 14
+    static let MAX_SIG_WAVE_HEIGHT_M: VOffset = 16
+    static let MAX_WIND_SWELL_MS: VOffset = 18
+  }
+
+  ///  Where the platform is based, WGS-84 degrees north and east. SIT.LATITUDE and
+  ///  LONGITUDE stay the place it operates at
+  public var HOME_PORT_LAT_DEG: Double { let o = _accessor.offset(VT.HOME_PORT_LAT_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var HOME_PORT_LON_DEG: Double { let o = _accessor.offset(VT.HOME_PORT_LON_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Maritime Mobile Service Identity, nine digits; joins to $AIS
+  public var VESSEL_MMSI: String? { let o = _accessor.offset(VT.VESSEL_MMSI); return o == 0 ? nil : _accessor.string(at: o) }
+  public var VESSEL_MMSISegmentArray: [UInt8]? { return _accessor.getVector(at: VT.VESSEL_MMSI) }
+  ///  IMO ship number, seven digits
+  public var VESSEL_IMO: String? { let o = _accessor.offset(VT.VESSEL_IMO); return o == 0 ? nil : _accessor.string(at: o) }
+  public var VESSEL_IMOSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.VESSEL_IMO) }
+  ///  Entity key of the vessel's $AIS track
+  public var AIS_ENTITY_ID: String? { let o = _accessor.offset(VT.AIS_ENTITY_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var AIS_ENTITY_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.AIS_ENTITY_ID) }
+  ///  Highest sea state for a launch, WMO code 1 to 9
+  public var MAX_SEA_STATE: UInt8 { let o = _accessor.offset(VT.MAX_SEA_STATE); return o == 0 ? 0 : _accessor.readBuffer(of: UInt8.self, at: o) }
+  ///  Highest significant wave height for a launch, m
+  public var MAX_SIG_WAVE_HEIGHT_M: Float32 { let o = _accessor.offset(VT.MAX_SIG_WAVE_HEIGHT_M); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  ///  Highest wind for a launch, m/s
+  public var MAX_WIND_SWELL_MS: Float32 { let o = _accessor.offset(VT.MAX_WIND_SWELL_MS); return o == 0 ? .nan : _accessor.readBuffer(of: Float32.self, at: o) }
+  public static func startOffshoreConstraints(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 8) }
+  public static func add(HOME_PORT_LAT_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HOME_PORT_LAT_DEG, def: .nan, at: VT.HOME_PORT_LAT_DEG) }
+  public static func add(HOME_PORT_LON_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HOME_PORT_LON_DEG, def: .nan, at: VT.HOME_PORT_LON_DEG) }
+  public static func add(VESSEL_MMSI: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VESSEL_MMSI, at: VT.VESSEL_MMSI) }
+  public static func add(VESSEL_IMO: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VESSEL_IMO, at: VT.VESSEL_IMO) }
+  public static func add(AIS_ENTITY_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: AIS_ENTITY_ID, at: VT.AIS_ENTITY_ID) }
+  public static func add(MAX_SEA_STATE: UInt8, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_SEA_STATE, def: 0, at: VT.MAX_SEA_STATE) }
+  public static func add(MAX_SIG_WAVE_HEIGHT_M: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_SIG_WAVE_HEIGHT_M, def: .nan, at: VT.MAX_SIG_WAVE_HEIGHT_M) }
+  public static func add(MAX_WIND_SWELL_MS: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_WIND_SWELL_MS, def: .nan, at: VT.MAX_WIND_SWELL_MS) }
+  public static func endOffshoreConstraints(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createOffshoreConstraints(
+    _ fbb: inout FlatBufferBuilder,
+    HOME_PORT_LAT_DEG: Double = .nan,
+    HOME_PORT_LON_DEG: Double = .nan,
+    VESSEL_MMSIOffset VESSEL_MMSI: Offset = Offset(),
+    VESSEL_IMOOffset VESSEL_IMO: Offset = Offset(),
+    AIS_ENTITY_IDOffset AIS_ENTITY_ID: Offset = Offset(),
+    MAX_SEA_STATE: UInt8 = 0,
+    MAX_SIG_WAVE_HEIGHT_M: Float32 = .nan,
+    MAX_WIND_SWELL_MS: Float32 = .nan
+  ) -> Offset {
+    let __start = OffshoreConstraints.startOffshoreConstraints(&fbb)
+    OffshoreConstraints.add(HOME_PORT_LAT_DEG: HOME_PORT_LAT_DEG, &fbb)
+    OffshoreConstraints.add(HOME_PORT_LON_DEG: HOME_PORT_LON_DEG, &fbb)
+    OffshoreConstraints.add(VESSEL_MMSI: VESSEL_MMSI, &fbb)
+    OffshoreConstraints.add(VESSEL_IMO: VESSEL_IMO, &fbb)
+    OffshoreConstraints.add(AIS_ENTITY_ID: AIS_ENTITY_ID, &fbb)
+    OffshoreConstraints.add(MAX_SEA_STATE: MAX_SEA_STATE, &fbb)
+    OffshoreConstraints.add(MAX_SIG_WAVE_HEIGHT_M: MAX_SIG_WAVE_HEIGHT_M, &fbb)
+    OffshoreConstraints.add(MAX_WIND_SWELL_MS: MAX_WIND_SWELL_MS, &fbb)
+    return OffshoreConstraints.endOffshoreConstraints(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.HOME_PORT_LAT_DEG, fieldName: "HOME_PORT_LAT_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.HOME_PORT_LON_DEG, fieldName: "HOME_PORT_LON_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.VESSEL_MMSI, fieldName: "VESSEL_MMSI", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.VESSEL_IMO, fieldName: "VESSEL_IMO", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.AIS_ENTITY_ID, fieldName: "AIS_ENTITY_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.MAX_SEA_STATE, fieldName: "MAX_SEA_STATE", required: false, type: UInt8.self)
+    try _v.visit(field: VT.MAX_SIG_WAVE_HEIGHT_M, fieldName: "MAX_SIG_WAVE_HEIGHT_M", required: false, type: Float32.self)
+    try _v.visit(field: VT.MAX_WIND_SWELL_MS, fieldName: "MAX_WIND_SWELL_MS", required: false, type: Float32.self)
+    _v.finish()
+  }
+}
+
 ///  Site Information Message
 public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -714,6 +896,11 @@ public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let EVENT_EPOCH: VOffset = 82
     static let DRY_DOCK_SPEC: VOffset = 84
     static let INTEGRATION_BAY_COUNT: VOffset = 86
+    static let RECTENNA_RECEIVER: VOffset = 88
+    static let MOBILITY_TYPE: VOffset = 90
+    static let OFFSHORE_CONSTRAINTS: VOffset = 92
+    static let ARRAY_ELEMENT_COUNT: VOffset = 94
+    static let MAX_SUBARRAY_COUNT: VOffset = 96
   }
 
   ///  Unique identifier for the site, BE_NUMBER
@@ -840,7 +1027,21 @@ public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  INTEGRATION_FACILITY. -1 means not stated. $LDM says which launch holds a
   ///  bay and when.
   public var INTEGRATION_BAY_COUNT: Int32 { let o = _accessor.offset(VT.INTEGRATION_BAY_COUNT); return o == 0 ? -1 : _accessor.readBuffer(of: Int32.self, at: o) }
-  public static func startSIT(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 42) }
+  ///  The receiver of a microwave power beam at the site. Absent when it has none, or
+  ///  not stated.
+  public var RECTENNA_RECEIVER: RectennaReceiver? { let o = _accessor.offset(VT.RECTENNA_RECEIVER); return o == 0 ? nil : RectennaReceiver(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  Whether the site stays where it is.
+  public var MOBILITY_TYPE: SiteMobilityType { let o = _accessor.offset(VT.MOBILITY_TYPE); return o == 0 ? .fixed : SiteMobilityType(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .fixed }
+  ///  Vessel and launch weather limits of an OFFSHORE_PLATFORM. $LDM says where it
+  ///  stood for one launch.
+  public var OFFSHORE_CONSTRAINTS: OffshoreConstraints? { let o = _accessor.offset(VT.OFFSHORE_CONSTRAINTS); return o == 0 ? nil : OffshoreConstraints(_accessor.bb, o: _accessor.indirect(o + _accessor.position)) }
+  ///  Number of antennas of an array at the site. 0 means none, or not stated. $SEN
+  ///  describes each.
+  public var ARRAY_ELEMENT_COUNT: UInt32 { let o = _accessor.offset(VT.ARRAY_ELEMENT_COUNT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt32.self, at: o) }
+  ///  Highest number of independent subarrays the antennas can be split into. 0 means
+  ///  not stated.
+  public var MAX_SUBARRAY_COUNT: UInt16 { let o = _accessor.offset(VT.MAX_SUBARRAY_COUNT); return o == 0 ? 0 : _accessor.readBuffer(of: UInt16.self, at: o) }
+  public static func startSIT(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 47) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: NAME, at: VT.NAME) }
   public static func add(ABBREVIATION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ABBREVIATION, at: VT.ABBREVIATION) }
@@ -884,6 +1085,11 @@ public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(EVENT_EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EVENT_EPOCH, at: VT.EVENT_EPOCH) }
   public static func add(DRY_DOCK_SPEC: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DRY_DOCK_SPEC, at: VT.DRY_DOCK_SPEC) }
   public static func add(INTEGRATION_BAY_COUNT: Int32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INTEGRATION_BAY_COUNT, def: -1, at: VT.INTEGRATION_BAY_COUNT) }
+  public static func add(RECTENNA_RECEIVER: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: RECTENNA_RECEIVER, at: VT.RECTENNA_RECEIVER) }
+  public static func add(MOBILITY_TYPE: SiteMobilityType, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MOBILITY_TYPE.rawValue, def: 0, at: VT.MOBILITY_TYPE) }
+  public static func add(OFFSHORE_CONSTRAINTS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: OFFSHORE_CONSTRAINTS, at: VT.OFFSHORE_CONSTRAINTS) }
+  public static func add(ARRAY_ELEMENT_COUNT: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: ARRAY_ELEMENT_COUNT, def: 0, at: VT.ARRAY_ELEMENT_COUNT) }
+  public static func add(MAX_SUBARRAY_COUNT: UInt16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_SUBARRAY_COUNT, def: 0, at: VT.MAX_SUBARRAY_COUNT) }
   public static func endSIT(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSIT(
     _ fbb: inout FlatBufferBuilder,
@@ -928,7 +1134,12 @@ public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     MISSIONOffset MISSION: Offset = Offset(),
     EVENT_EPOCHOffset EVENT_EPOCH: Offset = Offset(),
     DRY_DOCK_SPECOffset DRY_DOCK_SPEC: Offset = Offset(),
-    INTEGRATION_BAY_COUNT: Int32 = -1
+    INTEGRATION_BAY_COUNT: Int32 = -1,
+    RECTENNA_RECEIVEROffset RECTENNA_RECEIVER: Offset = Offset(),
+    MOBILITY_TYPE: SiteMobilityType = .fixed,
+    OFFSHORE_CONSTRAINTSOffset OFFSHORE_CONSTRAINTS: Offset = Offset(),
+    ARRAY_ELEMENT_COUNT: UInt32 = 0,
+    MAX_SUBARRAY_COUNT: UInt16 = 0
   ) -> Offset {
     let __start = SIT.startSIT(&fbb)
     SIT.add(ID: ID, &fbb)
@@ -973,6 +1184,11 @@ public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     SIT.add(EVENT_EPOCH: EVENT_EPOCH, &fbb)
     SIT.add(DRY_DOCK_SPEC: DRY_DOCK_SPEC, &fbb)
     SIT.add(INTEGRATION_BAY_COUNT: INTEGRATION_BAY_COUNT, &fbb)
+    SIT.add(RECTENNA_RECEIVER: RECTENNA_RECEIVER, &fbb)
+    SIT.add(MOBILITY_TYPE: MOBILITY_TYPE, &fbb)
+    SIT.add(OFFSHORE_CONSTRAINTS: OFFSHORE_CONSTRAINTS, &fbb)
+    SIT.add(ARRAY_ELEMENT_COUNT: ARRAY_ELEMENT_COUNT, &fbb)
+    SIT.add(MAX_SUBARRAY_COUNT: MAX_SUBARRAY_COUNT, &fbb)
     return SIT.endSIT(&fbb, start: __start)
   }
 
@@ -1020,6 +1236,11 @@ public struct SIT: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.EVENT_EPOCH, fieldName: "EVENT_EPOCH", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.DRY_DOCK_SPEC, fieldName: "DRY_DOCK_SPEC", required: false, type: ForwardOffset<SITDryDockSpec>.self)
     try _v.visit(field: VT.INTEGRATION_BAY_COUNT, fieldName: "INTEGRATION_BAY_COUNT", required: false, type: Int32.self)
+    try _v.visit(field: VT.RECTENNA_RECEIVER, fieldName: "RECTENNA_RECEIVER", required: false, type: ForwardOffset<RectennaReceiver>.self)
+    try _v.visit(field: VT.MOBILITY_TYPE, fieldName: "MOBILITY_TYPE", required: false, type: SiteMobilityType.self)
+    try _v.visit(field: VT.OFFSHORE_CONSTRAINTS, fieldName: "OFFSHORE_CONSTRAINTS", required: false, type: ForwardOffset<OffshoreConstraints>.self)
+    try _v.visit(field: VT.ARRAY_ELEMENT_COUNT, fieldName: "ARRAY_ELEMENT_COUNT", required: false, type: UInt32.self)
+    try _v.visit(field: VT.MAX_SUBARRAY_COUNT, fieldName: "MAX_SUBARRAY_COUNT", required: false, type: UInt16.self)
     _v.finish()
   }
 }

@@ -20,8 +20,10 @@ public enum TerrainDataSource: Int8, FlatbuffersVectorInitializable, Enum, Verif
   case ned = 5
   case lidar = 6
   case custom = 7
+  case satelliteStereoOptical = 8
+  case satelliteMultiView3dsm = 9
 
-  public static var max: TerrainDataSource { return .custom }
+  public static var max: TerrainDataSource { return .satelliteMultiView3dsm }
   public static var min: TerrainDataSource { return .srtm }
 }
 
@@ -67,6 +69,160 @@ public enum TerrainInterpolation: Int8, FlatbuffersVectorInitializable, Enum, Ve
 }
 
 
+///  What a terrain product is. Append new values only.
+public enum TerrainProductKind: Int8, FlatbuffersVectorInitializable, Enum, Verifiable {
+  public typealias T = Int8
+  public static var byteSize: Int { return MemoryLayout<Int8>.size }
+  public var value: Int8 { return self.rawValue }
+  case dtm = 0
+  case dem = 1
+  case dsm = 2
+  case trueOrtho = 3
+  case mesh3dsm = 4
+  case tileset3dTiles10 = 5
+  case tileset3dTiles11 = 6
+  case tileset3dTiles20 = 7
+
+  public static var max: TerrainProductKind { return .tileset3dTiles20 }
+  public static var min: TerrainProductKind { return .dtm }
+}
+
+
+///  One surface model or tileset, how accurate it is and when it was collected. NaN means not stated.
+public struct TRNMeshAsset: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$TRN" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: TRNMeshAsset.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let PRODUCT_KIND: VOffset = 4
+    static let GSD_M: VOffset = 6
+    static let CE90_M: VOffset = 8
+    static let LE90_M: VOffset = 10
+    static let SE90_M: VOffset = 12
+    static let GCP_CONSTRAINED: VOffset = 14
+    static let SOURCE_CONSTELLATION: VOffset = 16
+    static let SENSOR_ID: VOffset = 18
+    static let COLLECTION_START_EPOCH: VOffset = 20
+    static let COLLECTION_END_EPOCH: VOffset = 22
+    static let TILESET_URI: VOffset = 24
+    static let TEXTURE_FORMAT: VOffset = 26
+    static let LICENSE_CLASS: VOffset = 28
+    static let ATTRIBUTION: VOffset = 30
+  }
+
+  public var PRODUCT_KIND: TerrainProductKind { let o = _accessor.offset(VT.PRODUCT_KIND); return o == 0 ? .mesh3dsm : TerrainProductKind(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .mesh3dsm }
+  ///  Ground sample distance, m
+  public var GSD_M: Double { let o = _accessor.offset(VT.GSD_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Horizontal error that 90 % of points stay within, m
+  public var CE90_M: Double { let o = _accessor.offset(VT.CE90_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Vertical error that 90 % of points stay within, m
+  public var LE90_M: Double { let o = _accessor.offset(VT.LE90_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Error in three dimensions that 90 % of points stay within, m
+  public var SE90_M: Double { let o = _accessor.offset(VT.SE90_M); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  True when ground control points were used
+  public var GCP_CONSTRAINED: Bool { let o = _accessor.offset(VT.GCP_CONSTRAINED); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Satellites the images came from, as the source names them
+  public var SOURCE_CONSTELLATION: String? { let o = _accessor.offset(VT.SOURCE_CONSTELLATION); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SOURCE_CONSTELLATIONSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SOURCE_CONSTELLATION) }
+  ///  $SEN.ID or $SNR.SENSOR_ID of the imager
+  public var SENSOR_ID: String? { let o = _accessor.offset(VT.SENSOR_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SENSOR_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SENSOR_ID) }
+  ///  First and last image used, ISO 8601 UTC. Equal for a product of one date
+  public var COLLECTION_START_EPOCH: String? { let o = _accessor.offset(VT.COLLECTION_START_EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var COLLECTION_START_EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.COLLECTION_START_EPOCH) }
+  public var COLLECTION_END_EPOCH: String? { let o = _accessor.offset(VT.COLLECTION_END_EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var COLLECTION_END_EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.COLLECTION_END_EPOCH) }
+  ///  Address of the root tileset.json, or of the mesh
+  public var TILESET_URI: String? { let o = _accessor.offset(VT.TILESET_URI); return o == 0 ? nil : _accessor.string(at: o) }
+  public var TILESET_URISegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TILESET_URI) }
+  ///  Texture format, e.g. "KTX2", "WEBP", "JPEG"
+  public var TEXTURE_FORMAT: String? { let o = _accessor.offset(VT.TEXTURE_FORMAT); return o == 0 ? nil : _accessor.string(at: o) }
+  public var TEXTURE_FORMATSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.TEXTURE_FORMAT) }
+  ///  License class, as the source names it. Empty means terms unknown, not a grant
+  public var LICENSE_CLASS: String? { let o = _accessor.offset(VT.LICENSE_CLASS); return o == 0 ? nil : _accessor.string(at: o) }
+  public var LICENSE_CLASSSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.LICENSE_CLASS) }
+  ///  Credit the license asks for
+  public var ATTRIBUTION: String? { let o = _accessor.offset(VT.ATTRIBUTION); return o == 0 ? nil : _accessor.string(at: o) }
+  public var ATTRIBUTIONSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.ATTRIBUTION) }
+  public static func startTRNMeshAsset(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 14) }
+  public static func add(PRODUCT_KIND: TerrainProductKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PRODUCT_KIND.rawValue, def: 4, at: VT.PRODUCT_KIND) }
+  public static func add(GSD_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GSD_M, def: .nan, at: VT.GSD_M) }
+  public static func add(CE90_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CE90_M, def: .nan, at: VT.CE90_M) }
+  public static func add(LE90_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: LE90_M, def: .nan, at: VT.LE90_M) }
+  public static func add(SE90_M: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: SE90_M, def: .nan, at: VT.SE90_M) }
+  public static func add(GCP_CONSTRAINED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GCP_CONSTRAINED, def: false,
+   at: VT.GCP_CONSTRAINED) }
+  public static func add(SOURCE_CONSTELLATION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCE_CONSTELLATION, at: VT.SOURCE_CONSTELLATION) }
+  public static func add(SENSOR_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SENSOR_ID, at: VT.SENSOR_ID) }
+  public static func add(COLLECTION_START_EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COLLECTION_START_EPOCH, at: VT.COLLECTION_START_EPOCH) }
+  public static func add(COLLECTION_END_EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: COLLECTION_END_EPOCH, at: VT.COLLECTION_END_EPOCH) }
+  public static func add(TILESET_URI: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TILESET_URI, at: VT.TILESET_URI) }
+  public static func add(TEXTURE_FORMAT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: TEXTURE_FORMAT, at: VT.TEXTURE_FORMAT) }
+  public static func add(LICENSE_CLASS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: LICENSE_CLASS, at: VT.LICENSE_CLASS) }
+  public static func add(ATTRIBUTION: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ATTRIBUTION, at: VT.ATTRIBUTION) }
+  public static func endTRNMeshAsset(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createTRNMeshAsset(
+    _ fbb: inout FlatBufferBuilder,
+    PRODUCT_KIND: TerrainProductKind = .mesh3dsm,
+    GSD_M: Double = .nan,
+    CE90_M: Double = .nan,
+    LE90_M: Double = .nan,
+    SE90_M: Double = .nan,
+    GCP_CONSTRAINED: Bool = false,
+    SOURCE_CONSTELLATIONOffset SOURCE_CONSTELLATION: Offset = Offset(),
+    SENSOR_IDOffset SENSOR_ID: Offset = Offset(),
+    COLLECTION_START_EPOCHOffset COLLECTION_START_EPOCH: Offset = Offset(),
+    COLLECTION_END_EPOCHOffset COLLECTION_END_EPOCH: Offset = Offset(),
+    TILESET_URIOffset TILESET_URI: Offset = Offset(),
+    TEXTURE_FORMATOffset TEXTURE_FORMAT: Offset = Offset(),
+    LICENSE_CLASSOffset LICENSE_CLASS: Offset = Offset(),
+    ATTRIBUTIONOffset ATTRIBUTION: Offset = Offset()
+  ) -> Offset {
+    let __start = TRNMeshAsset.startTRNMeshAsset(&fbb)
+    TRNMeshAsset.add(PRODUCT_KIND: PRODUCT_KIND, &fbb)
+    TRNMeshAsset.add(GSD_M: GSD_M, &fbb)
+    TRNMeshAsset.add(CE90_M: CE90_M, &fbb)
+    TRNMeshAsset.add(LE90_M: LE90_M, &fbb)
+    TRNMeshAsset.add(SE90_M: SE90_M, &fbb)
+    TRNMeshAsset.add(GCP_CONSTRAINED: GCP_CONSTRAINED, &fbb)
+    TRNMeshAsset.add(SOURCE_CONSTELLATION: SOURCE_CONSTELLATION, &fbb)
+    TRNMeshAsset.add(SENSOR_ID: SENSOR_ID, &fbb)
+    TRNMeshAsset.add(COLLECTION_START_EPOCH: COLLECTION_START_EPOCH, &fbb)
+    TRNMeshAsset.add(COLLECTION_END_EPOCH: COLLECTION_END_EPOCH, &fbb)
+    TRNMeshAsset.add(TILESET_URI: TILESET_URI, &fbb)
+    TRNMeshAsset.add(TEXTURE_FORMAT: TEXTURE_FORMAT, &fbb)
+    TRNMeshAsset.add(LICENSE_CLASS: LICENSE_CLASS, &fbb)
+    TRNMeshAsset.add(ATTRIBUTION: ATTRIBUTION, &fbb)
+    return TRNMeshAsset.endTRNMeshAsset(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.PRODUCT_KIND, fieldName: "PRODUCT_KIND", required: false, type: TerrainProductKind.self)
+    try _v.visit(field: VT.GSD_M, fieldName: "GSD_M", required: false, type: Double.self)
+    try _v.visit(field: VT.CE90_M, fieldName: "CE90_M", required: false, type: Double.self)
+    try _v.visit(field: VT.LE90_M, fieldName: "LE90_M", required: false, type: Double.self)
+    try _v.visit(field: VT.SE90_M, fieldName: "SE90_M", required: false, type: Double.self)
+    try _v.visit(field: VT.GCP_CONSTRAINED, fieldName: "GCP_CONSTRAINED", required: false, type: Bool.self)
+    try _v.visit(field: VT.SOURCE_CONSTELLATION, fieldName: "SOURCE_CONSTELLATION", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SENSOR_ID, fieldName: "SENSOR_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.COLLECTION_START_EPOCH, fieldName: "COLLECTION_START_EPOCH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.COLLECTION_END_EPOCH, fieldName: "COLLECTION_END_EPOCH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.TILESET_URI, fieldName: "TILESET_URI", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.TEXTURE_FORMAT, fieldName: "TEXTURE_FORMAT", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.LICENSE_CLASS, fieldName: "LICENSE_CLASS", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.ATTRIBUTION, fieldName: "ATTRIBUTION", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
 ///  Terrain Models
 public struct TRN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -85,6 +241,8 @@ public struct TRN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let CACHE_ENABLED: VOffset = 8
     static let MAX_CACHE_TILES: VOffset = 10
     static let VERTICAL_EXAGGERATION: VOffset = 12
+    static let PRODUCT_KIND: VOffset = 14
+    static let MESH_ASSETS: VOffset = 16
   }
 
   public var SOURCES: FlatbufferVector<TerrainDataSource> { return _accessor.vector(at: VT.SOURCES, byteSize: 1) }
@@ -92,13 +250,19 @@ public struct TRN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var CACHE_ENABLED: Bool { let o = _accessor.offset(VT.CACHE_ENABLED); return o == 0 ? true : _accessor.readBuffer(of: Bool.self, at: o) }
   public var MAX_CACHE_TILES: UInt16 { let o = _accessor.offset(VT.MAX_CACHE_TILES); return o == 0 ? 100 : _accessor.readBuffer(of: UInt16.self, at: o) }
   public var VERTICAL_EXAGGERATION: Double { let o = _accessor.offset(VT.VERTICAL_EXAGGERATION); return o == 0 ? 1.0 : _accessor.readBuffer(of: Double.self, at: o) }
-  public static func startTRN(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 5) }
+  ///  What the terrain is
+  public var PRODUCT_KIND: TerrainProductKind { let o = _accessor.offset(VT.PRODUCT_KIND); return o == 0 ? .dtm : TerrainProductKind(rawValue: _accessor.readBuffer(of: Int8.self, at: o)) ?? .dtm }
+  ///  Surface models and tilesets, one entry per product and collection
+  public var MESH_ASSETS: FlatbufferVector<TRNMeshAsset> { return _accessor.vector(at: VT.MESH_ASSETS, byteSize: 4) }
+  public static func startTRN(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 7) }
   public static func addVectorOf(SOURCES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SOURCES, at: VT.SOURCES) }
   public static func add(INTERPOLATION: TerrainInterpolation, _ fbb: inout FlatBufferBuilder) { fbb.add(element: INTERPOLATION.rawValue, def: 1, at: VT.INTERPOLATION) }
   public static func add(CACHE_ENABLED: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CACHE_ENABLED, def: true,
    at: VT.CACHE_ENABLED) }
   public static func add(MAX_CACHE_TILES: UInt16, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MAX_CACHE_TILES, def: 100, at: VT.MAX_CACHE_TILES) }
   public static func add(VERTICAL_EXAGGERATION: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: VERTICAL_EXAGGERATION, def: 1.0, at: VT.VERTICAL_EXAGGERATION) }
+  public static func add(PRODUCT_KIND: TerrainProductKind, _ fbb: inout FlatBufferBuilder) { fbb.add(element: PRODUCT_KIND.rawValue, def: 0, at: VT.PRODUCT_KIND) }
+  public static func addVectorOf(MESH_ASSETS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: MESH_ASSETS, at: VT.MESH_ASSETS) }
   public static func endTRN(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createTRN(
     _ fbb: inout FlatBufferBuilder,
@@ -106,7 +270,9 @@ public struct TRN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     INTERPOLATION: TerrainInterpolation = .bilinear,
     CACHE_ENABLED: Bool = true,
     MAX_CACHE_TILES: UInt16 = 100,
-    VERTICAL_EXAGGERATION: Double = 1.0
+    VERTICAL_EXAGGERATION: Double = 1.0,
+    PRODUCT_KIND: TerrainProductKind = .dtm,
+    MESH_ASSETSVectorOffset MESH_ASSETS: Offset = Offset()
   ) -> Offset {
     let __start = TRN.startTRN(&fbb)
     TRN.addVectorOf(SOURCES: SOURCES, &fbb)
@@ -114,6 +280,8 @@ public struct TRN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     TRN.add(CACHE_ENABLED: CACHE_ENABLED, &fbb)
     TRN.add(MAX_CACHE_TILES: MAX_CACHE_TILES, &fbb)
     TRN.add(VERTICAL_EXAGGERATION: VERTICAL_EXAGGERATION, &fbb)
+    TRN.add(PRODUCT_KIND: PRODUCT_KIND, &fbb)
+    TRN.addVectorOf(MESH_ASSETS: MESH_ASSETS, &fbb)
     return TRN.endTRN(&fbb, start: __start)
   }
 
@@ -124,6 +292,8 @@ public struct TRN: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.CACHE_ENABLED, fieldName: "CACHE_ENABLED", required: false, type: Bool.self)
     try _v.visit(field: VT.MAX_CACHE_TILES, fieldName: "MAX_CACHE_TILES", required: false, type: UInt16.self)
     try _v.visit(field: VT.VERTICAL_EXAGGERATION, fieldName: "VERTICAL_EXAGGERATION", required: false, type: Double.self)
+    try _v.visit(field: VT.PRODUCT_KIND, fieldName: "PRODUCT_KIND", required: false, type: TerrainProductKind.self)
+    try _v.visit(field: VT.MESH_ASSETS, fieldName: "MESH_ASSETS", required: false, type: ForwardOffset<Vector<ForwardOffset<TRNMeshAsset>, TRNMeshAsset>>.self)
     _v.finish()
   }
 }

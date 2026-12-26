@@ -226,6 +226,19 @@ class SNR : Table() {
         }
     val notesAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(34, 1)
     fun notesInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 34, 1)
+    /**
+     * Lamp or laser that is part of the sensor and lights what it looks at. $SEN carries
+     * the same for one sensor in operation.
+     */
+    val activeIlluminator : snrActiveOpticalIlluminator? get() = activeIlluminator(snrActiveOpticalIlluminator())
+    fun activeIlluminator(obj: snrActiveOpticalIlluminator) : snrActiveOpticalIlluminator? {
+        val o = __offset(36)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSNR(_bb: ByteBuffer): SNR = getRootAsSNR(_bb, SNR())
@@ -234,8 +247,9 @@ class SNR : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun SNRBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$SNR")
-        fun createSNR(builder: FlatBufferBuilder, sensorIdOffset: Int, nameOffset: Int, noradCatId: UInt, objectIdOffset: Int, siteIdOffset: Int, entityIdOffset: Int, type: Byte, emission: Byte, spectralBandsOffset: Int, fieldOfViewOffset: Int, fieldOfViewProvenanceOffset: Int, mountingOffset: Int, rfOffset: Int, opticalOffset: Int, provenanceOffset: Int, notesOffset: Int) : Int {
-            builder.startTable(16)
+        fun createSNR(builder: FlatBufferBuilder, sensorIdOffset: Int, nameOffset: Int, noradCatId: UInt, objectIdOffset: Int, siteIdOffset: Int, entityIdOffset: Int, type: Byte, emission: Byte, spectralBandsOffset: Int, fieldOfViewOffset: Int, fieldOfViewProvenanceOffset: Int, mountingOffset: Int, rfOffset: Int, opticalOffset: Int, provenanceOffset: Int, notesOffset: Int, activeIlluminatorOffset: Int) : Int {
+            builder.startTable(17)
+            addACTIVEILLUMINATOR(builder, activeIlluminatorOffset)
             addNOTES(builder, notesOffset)
             addPROVENANCE(builder, provenanceOffset)
             addOPTICAL(builder, opticalOffset)
@@ -254,7 +268,7 @@ class SNR : Table() {
             addTYPE(builder, type)
             return endSNR(builder)
         }
-        fun startSNR(builder: FlatBufferBuilder) = builder.startTable(16)
+        fun startSNR(builder: FlatBufferBuilder) = builder.startTable(17)
         fun addSENSORID(builder: FlatBufferBuilder, sensorId: Int) = builder.addOffset(0, sensorId, 0)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(1, name, 0)
         fun addNORADCATID(builder: FlatBufferBuilder, noradCatId: UInt) = builder.addInt(2, noradCatId.toInt(), 0)
@@ -279,6 +293,7 @@ class SNR : Table() {
         fun addOPTICAL(builder: FlatBufferBuilder, optical: Int) = builder.addOffset(13, optical, 0)
         fun addPROVENANCE(builder: FlatBufferBuilder, provenance: Int) = builder.addOffset(14, provenance, 0)
         fun addNOTES(builder: FlatBufferBuilder, notes: Int) = builder.addOffset(15, notes, 0)
+        fun addACTIVEILLUMINATOR(builder: FlatBufferBuilder, activeIlluminator: Int) = builder.addOffset(16, activeIlluminator, 0)
         fun endSNR(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

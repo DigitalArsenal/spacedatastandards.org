@@ -3,7 +3,7 @@
   "definitions": {
     "TerrainDataSource" : {
       "type" : "string",
-      "enum": ["SRTM", "ASTER", "DTED_0", "DTED_1", "DTED_2", "NED", "LIDAR", "CUSTOM"]
+      "enum": ["SRTM", "ASTER", "DTED_0", "DTED_1", "DTED_2", "NED", "LIDAR", "CUSTOM", "SATELLITE_STEREO_OPTICAL", "SATELLITE_MULTI_VIEW_3DSM"]
     },
     "LandCoverType" : {
       "type" : "string",
@@ -12,6 +12,71 @@
     "TerrainInterpolation" : {
       "type" : "string",
       "enum": ["NEAREST", "BILINEAR", "BICUBIC", "KRIGING"]
+    },
+    "TerrainProductKind" : {
+      "type" : "string",
+      "enum": ["DTM", "DEM", "DSM", "TRUE_ORTHO", "MESH_3DSM", "TILESET_3D_TILES_1_0", "TILESET_3D_TILES_1_1", "TILESET_3D_TILES_2_0"]
+    },
+    "TRNMeshAsset" : {
+      "type" : "object",
+      "description" : "One surface model or tileset, how accurate it is and when it was collected. NaN means not stated.",
+      "properties" : {
+        "PRODUCT_KIND" : {
+                "$ref" : "#/definitions/TerrainProductKind"
+              },
+        "GSD_M" : {
+                "type" : "number",
+                "description" : "Ground sample distance, m"
+              },
+        "CE90_M" : {
+                "type" : "number",
+                "description" : "Horizontal error that 90 % of points stay within, m"
+              },
+        "LE90_M" : {
+                "type" : "number",
+                "description" : "Vertical error that 90 % of points stay within, m"
+              },
+        "SE90_M" : {
+                "type" : "number",
+                "description" : "Error in three dimensions that 90 % of points stay within, m"
+              },
+        "GCP_CONSTRAINED" : {
+                "type" : "boolean",
+                "description" : "True when ground control points were used"
+              },
+        "SOURCE_CONSTELLATION" : {
+                "type" : "string",
+                "description" : "Satellites the images came from, as the source names them"
+              },
+        "SENSOR_ID" : {
+                "type" : "string",
+                "description" : "$SEN.ID or $SNR.SENSOR_ID of the imager"
+              },
+        "COLLECTION_START_EPOCH" : {
+                "type" : "string",
+                "description" : "First and last image used, ISO 8601 UTC. Equal for a product of one date"
+              },
+        "COLLECTION_END_EPOCH" : {
+                "type" : "string"
+              },
+        "TILESET_URI" : {
+                "type" : "string",
+                "description" : "Address of the root tileset.json, or of the mesh"
+              },
+        "TEXTURE_FORMAT" : {
+                "type" : "string",
+                "description" : "Texture format, e.g. \"KTX2\", \"WEBP\", \"JPEG\""
+              },
+        "LICENSE_CLASS" : {
+                "type" : "string",
+                "description" : "License class, as the source names it. Empty means terms unknown, not a grant"
+              },
+        "ATTRIBUTION" : {
+                "type" : "string",
+                "description" : "Credit the license asks for"
+              }
+      },
+      "additionalProperties" : false
     },
     "TRN" : {
       "type" : "object",
@@ -31,6 +96,14 @@
               },
         "VERTICAL_EXAGGERATION" : {
                 "type" : "number"
+              },
+        "PRODUCT_KIND" : {
+                "$ref" : "#/definitions/TerrainProductKind",
+                "description" : "What the terrain is"
+              },
+        "MESH_ASSETS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/TRNMeshAsset"},
+                "description" : "Surface models and tilesets, one entry per product and collection"
               }
       },
       "additionalProperties" : false

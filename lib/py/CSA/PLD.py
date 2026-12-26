@@ -96,8 +96,28 @@ class PLD(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(16))
         return o == 0
 
+    # The computer, for a payload that computes in orbit
+    # PLD
+    def COMPUTE_PAYLOAD(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(18))
+        if o != 0:
+            x = self._tab.Indirect(o + self._tab.Pos)
+            from ComputePayload import ComputePayload
+            obj = ComputePayload()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # What the payload is for
+    # PLD
+    def PAYLOAD_ROLE(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(20))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
 def PLDStart(builder):
-    builder.StartObject(7)
+    builder.StartObject(9)
 
 def Start(builder):
     PLDStart(builder)
@@ -156,15 +176,28 @@ def PLDCreateINSTRUMENTSVector(builder, data):
 def CreateINSTRUMENTSVector(builder, data):
     return PLDCreateINSTRUMENTSVector(builder, data)
 
+def PLDAddCOMPUTE_PAYLOAD(builder, COMPUTE_PAYLOAD):
+    builder.PrependUOffsetTRelativeSlot(7, flatbuffers.number_types.UOffsetTFlags.py_type(COMPUTE_PAYLOAD), 0)
+
+def AddCOMPUTE_PAYLOAD(builder, COMPUTE_PAYLOAD):
+    PLDAddCOMPUTE_PAYLOAD(builder, COMPUTE_PAYLOAD)
+
+def PLDAddPAYLOAD_ROLE(builder, PAYLOAD_ROLE):
+    builder.PrependInt8Slot(8, PAYLOAD_ROLE, 0)
+
+def AddPAYLOAD_ROLE(builder, PAYLOAD_ROLE):
+    PLDAddPAYLOAD_ROLE(builder, PAYLOAD_ROLE)
+
 def PLDEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return PLDEnd(builder)
 
+import ComputePayload
 import IDM
 try:
-    from typing import List
+    from typing import List, Optional
 except:
     pass
 
@@ -180,6 +213,8 @@ class PLDT(object):
         SOLAR_ARRAY_DIMENSIONS = None,
         NOMINAL_OPERATIONAL_LIFETIME = None,
         INSTRUMENTS = None,
+        COMPUTE_PAYLOAD = None,
+        PAYLOAD_ROLE = 0,
     ):
         self.PAYLOAD_DURATION = PAYLOAD_DURATION  # type: Optional[str]
         self.MASS_AT_LAUNCH = MASS_AT_LAUNCH  # type: float
@@ -188,6 +223,8 @@ class PLDT(object):
         self.SOLAR_ARRAY_DIMENSIONS = SOLAR_ARRAY_DIMENSIONS  # type: Optional[str]
         self.NOMINAL_OPERATIONAL_LIFETIME = NOMINAL_OPERATIONAL_LIFETIME  # type: Optional[str]
         self.INSTRUMENTS = INSTRUMENTS  # type: Optional[List[IDM.IDMT]]
+        self.COMPUTE_PAYLOAD = COMPUTE_PAYLOAD  # type: Optional[ComputePayload.ComputePayloadT]
+        self.PAYLOAD_ROLE = PAYLOAD_ROLE  # type: int
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -224,6 +261,9 @@ class PLDT(object):
                 else:
                     iDM_ = IDM.IDMT.InitFromObj(PLD.INSTRUMENTS(i))
                     self.INSTRUMENTS.append(iDM_)
+        if PLD.COMPUTE_PAYLOAD() is not None:
+            self.COMPUTE_PAYLOAD = ComputePayload.ComputePayloadT.InitFromObj(PLD.COMPUTE_PAYLOAD())
+        self.PAYLOAD_ROLE = PLD.PAYLOAD_ROLE()
 
     # PLDT
     def Pack(self, builder):
@@ -243,6 +283,8 @@ class PLDT(object):
             for i in reversed(range(len(self.INSTRUMENTS))):
                 builder.PrependUOffsetTRelative(INSTRUMENTSlist[i])
             INSTRUMENTS = builder.EndVector()
+        if self.COMPUTE_PAYLOAD is not None:
+            COMPUTE_PAYLOAD = self.COMPUTE_PAYLOAD.Pack(builder)
         PLDStart(builder)
         if self.PAYLOAD_DURATION is not None:
             PLDAddPAYLOAD_DURATION(builder, PAYLOAD_DURATION)
@@ -256,5 +298,8 @@ class PLDT(object):
             PLDAddNOMINAL_OPERATIONAL_LIFETIME(builder, NOMINAL_OPERATIONAL_LIFETIME)
         if self.INSTRUMENTS is not None:
             PLDAddINSTRUMENTS(builder, INSTRUMENTS)
+        if self.COMPUTE_PAYLOAD is not None:
+            PLDAddCOMPUTE_PAYLOAD(builder, COMPUTE_PAYLOAD)
+        PLDAddPAYLOAD_ROLE(builder, self.PAYLOAD_ROLE)
         PLD = PLDEnd(builder)
         return PLD

@@ -13,6 +13,120 @@
       "type" : "string",
       "enum": ["OCEAN", "WATER_FRESH", "SAND", "GRASS", "FOREST", "CONCRETE", "ASPHALT", "SNOW", "ICE", "ROCK", "MARSH", "URBAN"]
     },
+    "TraceGasSpecies" : {
+      "type" : "string",
+      "enum": ["UNKNOWN", "NO2", "O3", "HCHO", "SO2", "CH4", "CO", "CO2", "NH3"]
+    },
+    "TraceGasRetrieval" : {
+      "type" : "object",
+      "description" : "Amount of one trace gas in one pixel of a satellite instrument. NaN means not stated.",
+      "properties" : {
+        "SPECIES" : {
+                "$ref" : "#/definitions/TraceGasSpecies"
+              },
+        "TROPOSPHERIC_VCD_MOLEC_CM2" : {
+                "type" : "number",
+                "description" : "Tropospheric vertical column density, molecules per cm^2. Noise can make it negative."
+              },
+        "VCD_UNCERTAINTY_MOLEC_CM2" : {
+                "type" : "number",
+                "description" : "One-sigma uncertainty of the column, molecules per cm^2."
+              },
+        "CLOUD_FRACTION" : {
+                "type" : "number",
+                "description" : "Effective cloud fraction, from 0 to 1."
+              },
+        "QUALITY_FLAG" : {
+                "type" : "integer", "minimum" : 0, "maximum" :255,
+                "description" : "Quality flag as the product defines it; in many products 0 is the best. 255 means not stated."
+              },
+        "SOLAR_ZENITH_DEG" : {
+                "type" : "number",
+                "description" : "Angle of the Sun from the zenith at the pixel, degrees."
+              },
+        "VIEWING_ZENITH_DEG" : {
+                "type" : "number",
+                "description" : "Angle of the satellite from the zenith at the pixel, degrees."
+              },
+        "PIXEL_LAT_DEG" : {
+                "type" : "number",
+                "description" : "Center of the pixel, WGS-84 degrees north and east."
+              },
+        "PIXEL_LON_DEG" : {
+                "type" : "number"
+              },
+        "PIXEL_FOOTPRINT_KM2" : {
+                "type" : "number",
+                "description" : "Area of the pixel on the ground, km^2."
+              },
+        "INSTRUMENT_ID" : {
+                "type" : "string",
+                "description" : "Instrument, e.g. \"TEMPO\"."
+              },
+        "RETRIEVAL_EPOCH" : {
+                "type" : "string",
+                "description" : "When the pixel was observed, ISO 8601 UTC."
+              },
+        "PRODUCT_LEVEL" : {
+                "type" : "string",
+                "description" : "Processing level of the product, e.g. \"L2\"."
+              }
+      },
+      "additionalProperties" : false
+    },
+    "PointSourceEmission" : {
+      "type" : "object",
+      "description" : "Emission rate of one facility, worked out from trace-gas columns and wind. NaN means not stated.",
+      "properties" : {
+        "SITE_ID" : {
+                "type" : "string",
+                "description" : "$SIT.ID of the facility."
+              },
+        "SPECIES" : {
+                "$ref" : "#/definitions/TraceGasSpecies"
+              },
+        "EMISSION_RATE_KG_HR" : {
+                "type" : "number",
+                "description" : "Mean emission rate over the window, kg per hour of SPECIES."
+              },
+        "EMISSION_UNCERTAINTY_KG_HR" : {
+                "type" : "number",
+                "description" : "One-sigma uncertainty of the rate, kg per hour."
+              },
+        "BASELINE_RATE_KG_HR" : {
+                "type" : "number",
+                "description" : "Rate of the same place before the facility ran, kg per hour."
+              },
+        "WINDOW_START_EPOCH" : {
+                "type" : "string",
+                "description" : "First and last observation used, ISO 8601 UTC."
+              },
+        "WINDOW_END_EPOCH" : {
+                "type" : "string"
+              },
+        "WIND_SPEED_MS" : {
+                "type" : "number",
+                "description" : "Mean wind speed, m/s."
+              },
+        "WIND_DIR_DEG" : {
+                "type" : "number",
+                "description" : "Direction the wind comes from, degrees clockwise from true north."
+              },
+        "WIND_SOURCE" : {
+                "type" : "string",
+                "description" : "Where the wind was read, e.g. \"ERA5\"."
+              },
+        "INSTRUMENT_ID" : {
+                "type" : "string",
+                "description" : "Instrument the columns came from, e.g. \"TEMPO\"."
+              },
+        "INVERSION_METHOD" : {
+                "type" : "string",
+                "description" : "How the rate was worked out, e.g. \"wind-rotated plume, exponentially modified Gaussian\"."
+              }
+      },
+      "additionalProperties" : false
+    },
     "ENV" : {
       "type" : "object",
       "description" : "Atmosphere and Environment",
@@ -52,6 +166,14 @@
               },
         "RESERVED" : {
                 "type" : "array", "items" : {"type" : "integer", "minimum" : 0, "maximum" :255}
+              },
+        "TRACE_GAS_RETRIEVALS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/TraceGasRetrieval"},
+                "description" : "Trace-gas columns, one entry per pixel and species."
+              },
+        "POINT_SOURCE_EMISSIONS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/PointSourceEmission"},
+                "description" : "Emission rates of single facilities."
               }
       },
       "additionalProperties" : false

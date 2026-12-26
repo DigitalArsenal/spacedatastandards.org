@@ -3,6 +3,576 @@
 use crate::main_generated::*;
 extern crate alloc;
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_PLD_MISSION_ROLE: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_PLD_MISSION_ROLE: i8 = 9;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_PLD_MISSION_ROLE: [pldMissionRole; 10] = [
+    pldMissionRole::UNSPECIFIED,
+    pldMissionRole::COMMUNICATIONS,
+    pldMissionRole::EARTH_OBSERVATION,
+    pldMissionRole::NAVIGATION,
+    pldMissionRole::SCIENCE,
+    pldMissionRole::COMPUTE,
+    pldMissionRole::WPT_MICROWAVE,
+    pldMissionRole::WPT_OPTICAL,
+    pldMissionRole::RELAY,
+    pldMissionRole::OTHER,
+];
+
+/// What a payload is for. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct pldMissionRole(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl pldMissionRole {
+    /// Not stated
+    pub const UNSPECIFIED: Self = Self(0);
+    pub const COMMUNICATIONS: Self = Self(1);
+    pub const EARTH_OBSERVATION: Self = Self(2);
+    pub const NAVIGATION: Self = Self(3);
+    pub const SCIENCE: Self = Self(4);
+    /// Computing in orbit; COMPUTE_PAYLOAD describes it
+    pub const COMPUTE: Self = Self(5);
+    /// Sends power by microwaves
+    pub const WPT_MICROWAVE: Self = Self(6);
+    /// Sends power by light
+    pub const WPT_OPTICAL: Self = Self(7);
+    /// Relays other spacecraft's data
+    pub const RELAY: Self = Self(8);
+    /// A stated role that no other member names
+    pub const OTHER: Self = Self(9);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 9;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::COMMUNICATIONS,
+        Self::EARTH_OBSERVATION,
+        Self::NAVIGATION,
+        Self::SCIENCE,
+        Self::COMPUTE,
+        Self::WPT_MICROWAVE,
+        Self::WPT_OPTICAL,
+        Self::RELAY,
+        Self::OTHER,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::COMMUNICATIONS => Some("COMMUNICATIONS"),
+            Self::EARTH_OBSERVATION => Some("EARTH_OBSERVATION"),
+            Self::NAVIGATION => Some("NAVIGATION"),
+            Self::SCIENCE => Some("SCIENCE"),
+            Self::COMPUTE => Some("COMPUTE"),
+            Self::WPT_MICROWAVE => Some("WPT_MICROWAVE"),
+            Self::WPT_OPTICAL => Some("WPT_OPTICAL"),
+            Self::RELAY => Some("RELAY"),
+            Self::OTHER => Some("OTHER"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for pldMissionRole {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for pldMissionRole {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for pldMissionRole {
+    type Output = pldMissionRole;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for pldMissionRole {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for pldMissionRole {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for pldMissionRole {}
+
+pub enum ComputePayloadOffset {}
+
+/// A computer flown to do work in orbit. NaN, and 0 in the count, mean not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct ComputePayload<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for ComputePayload<'a> {
+    type Inner = ComputePayload<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> ComputePayload<'a> {
+    pub const VT_ACCELERATOR_MODEL: ::flatbuffers::VOffsetT = 4;
+    pub const VT_ACCELERATOR_COUNT: ::flatbuffers::VOffsetT = 6;
+    pub const VT_PEAK_COMPUTE_TOPS: ::flatbuffers::VOffsetT = 8;
+    pub const VT_SUSTAINED_COMPUTE_TOPS: ::flatbuffers::VOffsetT = 10;
+    pub const VT_MEMORY_GB: ::flatbuffers::VOffsetT = 12;
+    pub const VT_RAD_HARDENING_TIER: ::flatbuffers::VOffsetT = 14;
+    pub const VT_PEAK_POWER_W: ::flatbuffers::VOffsetT = 16;
+    pub const VT_SUSTAINED_POWER_W: ::flatbuffers::VOffsetT = 18;
+    pub const VT_THERMAL_DISSIPATION_W: ::flatbuffers::VOffsetT = 20;
+    pub const VT_ACTIVE_DUTY_DURATION_S: ::flatbuffers::VOffsetT = 22;
+    pub const VT_COOLDOWN_DURATION_S: ::flatbuffers::VOffsetT = 24;
+    pub const VT_ONBOARD_RUNTIME: ::flatbuffers::VOffsetT = 26;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        ComputePayload { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args ComputePayloadArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<ComputePayload<'bldr>> {
+        let mut builder = ComputePayloadBuilder::new(_fbb);
+        builder.add_COOLDOWN_DURATION_S(args.COOLDOWN_DURATION_S);
+        builder.add_ACTIVE_DUTY_DURATION_S(args.ACTIVE_DUTY_DURATION_S);
+        builder.add_THERMAL_DISSIPATION_W(args.THERMAL_DISSIPATION_W);
+        builder.add_SUSTAINED_POWER_W(args.SUSTAINED_POWER_W);
+        builder.add_PEAK_POWER_W(args.PEAK_POWER_W);
+        builder.add_MEMORY_GB(args.MEMORY_GB);
+        builder.add_SUSTAINED_COMPUTE_TOPS(args.SUSTAINED_COMPUTE_TOPS);
+        builder.add_PEAK_COMPUTE_TOPS(args.PEAK_COMPUTE_TOPS);
+        if let Some(x) = args.ONBOARD_RUNTIME { builder.add_ONBOARD_RUNTIME(x); }
+        if let Some(x) = args.RAD_HARDENING_TIER { builder.add_RAD_HARDENING_TIER(x); }
+        builder.add_ACCELERATOR_COUNT(args.ACCELERATOR_COUNT);
+        if let Some(x) = args.ACCELERATOR_MODEL { builder.add_ACCELERATOR_MODEL(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> ComputePayloadT {
+        let ACCELERATOR_MODEL = self.ACCELERATOR_MODEL().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let ACCELERATOR_COUNT = self.ACCELERATOR_COUNT();
+        let PEAK_COMPUTE_TOPS = self.PEAK_COMPUTE_TOPS();
+        let SUSTAINED_COMPUTE_TOPS = self.SUSTAINED_COMPUTE_TOPS();
+        let MEMORY_GB = self.MEMORY_GB();
+        let RAD_HARDENING_TIER = self.RAD_HARDENING_TIER().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let PEAK_POWER_W = self.PEAK_POWER_W();
+        let SUSTAINED_POWER_W = self.SUSTAINED_POWER_W();
+        let THERMAL_DISSIPATION_W = self.THERMAL_DISSIPATION_W();
+        let ACTIVE_DUTY_DURATION_S = self.ACTIVE_DUTY_DURATION_S();
+        let COOLDOWN_DURATION_S = self.COOLDOWN_DURATION_S();
+        let ONBOARD_RUNTIME = self.ONBOARD_RUNTIME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        ComputePayloadT {
+            ACCELERATOR_MODEL,
+            ACCELERATOR_COUNT,
+            PEAK_COMPUTE_TOPS,
+            SUSTAINED_COMPUTE_TOPS,
+            MEMORY_GB,
+            RAD_HARDENING_TIER,
+            PEAK_POWER_W,
+            SUSTAINED_POWER_W,
+            THERMAL_DISSIPATION_W,
+            ACTIVE_DUTY_DURATION_S,
+            COOLDOWN_DURATION_S,
+            ONBOARD_RUNTIME,
+        }
+    }
+
+    /// Model of the accelerator, as the source names it
+    #[inline]
+    pub fn ACCELERATOR_MODEL(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ComputePayload::VT_ACCELERATOR_MODEL, None)}
+    }
+
+    /// Number of accelerators
+    #[inline]
+    pub fn ACCELERATOR_COUNT(&self) -> u32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u32>(ComputePayload::VT_ACCELERATOR_COUNT, Some(0)).unwrap()}
+    }
+
+    /// Highest computing rate of all accelerators, 10^12 operations per second
+    #[inline]
+    pub fn PEAK_COMPUTE_TOPS(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ComputePayload::VT_PEAK_COMPUTE_TOPS, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Computing rate it can hold through a duty cycle, 10^12 operations per second
+    #[inline]
+    pub fn SUSTAINED_COMPUTE_TOPS(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ComputePayload::VT_SUSTAINED_COMPUTE_TOPS, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Accelerator memory, gigabytes
+    #[inline]
+    pub fn MEMORY_GB(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ComputePayload::VT_MEMORY_GB, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Radiation-hardening tier, as the source names it
+    #[inline]
+    pub fn RAD_HARDENING_TIER(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ComputePayload::VT_RAD_HARDENING_TIER, None)}
+    }
+
+    /// Highest electrical power, W
+    #[inline]
+    pub fn PEAK_POWER_W(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ComputePayload::VT_PEAK_POWER_W, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Electrical power through a duty cycle, W
+    #[inline]
+    pub fn SUSTAINED_POWER_W(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ComputePayload::VT_SUSTAINED_POWER_W, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Heat to reject while computing, W
+    #[inline]
+    pub fn THERMAL_DISSIPATION_W(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ComputePayload::VT_THERMAL_DISSIPATION_W, Some(f64::NAN)).unwrap()}
+    }
+
+    /// How long it computes before it must cool, s
+    #[inline]
+    pub fn ACTIVE_DUTY_DURATION_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ComputePayload::VT_ACTIVE_DUTY_DURATION_S, Some(f64::NAN)).unwrap()}
+    }
+
+    /// How long it cools before it can compute again, s
+    #[inline]
+    pub fn COOLDOWN_DURATION_S(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(ComputePayload::VT_COOLDOWN_DURATION_S, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Operating system or runtime on board
+    #[inline]
+    pub fn ONBOARD_RUNTIME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ComputePayload::VT_ONBOARD_RUNTIME, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for ComputePayload<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ACCELERATOR_MODEL", Self::VT_ACCELERATOR_MODEL, false)?
+            .visit_field::<u32>("ACCELERATOR_COUNT", Self::VT_ACCELERATOR_COUNT, false)?
+            .visit_field::<f64>("PEAK_COMPUTE_TOPS", Self::VT_PEAK_COMPUTE_TOPS, false)?
+            .visit_field::<f64>("SUSTAINED_COMPUTE_TOPS", Self::VT_SUSTAINED_COMPUTE_TOPS, false)?
+            .visit_field::<f64>("MEMORY_GB", Self::VT_MEMORY_GB, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("RAD_HARDENING_TIER", Self::VT_RAD_HARDENING_TIER, false)?
+            .visit_field::<f64>("PEAK_POWER_W", Self::VT_PEAK_POWER_W, false)?
+            .visit_field::<f64>("SUSTAINED_POWER_W", Self::VT_SUSTAINED_POWER_W, false)?
+            .visit_field::<f64>("THERMAL_DISSIPATION_W", Self::VT_THERMAL_DISSIPATION_W, false)?
+            .visit_field::<f64>("ACTIVE_DUTY_DURATION_S", Self::VT_ACTIVE_DUTY_DURATION_S, false)?
+            .visit_field::<f64>("COOLDOWN_DURATION_S", Self::VT_COOLDOWN_DURATION_S, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("ONBOARD_RUNTIME", Self::VT_ONBOARD_RUNTIME, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct ComputePayloadArgs<'a> {
+    pub ACCELERATOR_MODEL: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub ACCELERATOR_COUNT: u32,
+    pub PEAK_COMPUTE_TOPS: f64,
+    pub SUSTAINED_COMPUTE_TOPS: f64,
+    pub MEMORY_GB: f64,
+    pub RAD_HARDENING_TIER: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PEAK_POWER_W: f64,
+    pub SUSTAINED_POWER_W: f64,
+    pub THERMAL_DISSIPATION_W: f64,
+    pub ACTIVE_DUTY_DURATION_S: f64,
+    pub COOLDOWN_DURATION_S: f64,
+    pub ONBOARD_RUNTIME: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for ComputePayloadArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        ComputePayloadArgs {
+            ACCELERATOR_MODEL: None,
+            ACCELERATOR_COUNT: 0,
+            PEAK_COMPUTE_TOPS: f64::NAN,
+            SUSTAINED_COMPUTE_TOPS: f64::NAN,
+            MEMORY_GB: f64::NAN,
+            RAD_HARDENING_TIER: None,
+            PEAK_POWER_W: f64::NAN,
+            SUSTAINED_POWER_W: f64::NAN,
+            THERMAL_DISSIPATION_W: f64::NAN,
+            ACTIVE_DUTY_DURATION_S: f64::NAN,
+            COOLDOWN_DURATION_S: f64::NAN,
+            ONBOARD_RUNTIME: None,
+        }
+    }
+}
+
+pub struct ComputePayloadBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ComputePayloadBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_ACCELERATOR_MODEL(&mut self, ACCELERATOR_MODEL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ComputePayload::VT_ACCELERATOR_MODEL, ACCELERATOR_MODEL);
+    }
+
+    #[inline]
+    pub fn add_ACCELERATOR_COUNT(&mut self, ACCELERATOR_COUNT: u32) {
+        self.fbb_.push_slot::<u32>(ComputePayload::VT_ACCELERATOR_COUNT, ACCELERATOR_COUNT, 0);
+    }
+
+    #[inline]
+    pub fn add_PEAK_COMPUTE_TOPS(&mut self, PEAK_COMPUTE_TOPS: f64) {
+        self.fbb_.push_slot::<f64>(ComputePayload::VT_PEAK_COMPUTE_TOPS, PEAK_COMPUTE_TOPS, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SUSTAINED_COMPUTE_TOPS(&mut self, SUSTAINED_COMPUTE_TOPS: f64) {
+        self.fbb_.push_slot::<f64>(ComputePayload::VT_SUSTAINED_COMPUTE_TOPS, SUSTAINED_COMPUTE_TOPS, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_MEMORY_GB(&mut self, MEMORY_GB: f64) {
+        self.fbb_.push_slot::<f64>(ComputePayload::VT_MEMORY_GB, MEMORY_GB, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_RAD_HARDENING_TIER(&mut self, RAD_HARDENING_TIER: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ComputePayload::VT_RAD_HARDENING_TIER, RAD_HARDENING_TIER);
+    }
+
+    #[inline]
+    pub fn add_PEAK_POWER_W(&mut self, PEAK_POWER_W: f64) {
+        self.fbb_.push_slot::<f64>(ComputePayload::VT_PEAK_POWER_W, PEAK_POWER_W, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SUSTAINED_POWER_W(&mut self, SUSTAINED_POWER_W: f64) {
+        self.fbb_.push_slot::<f64>(ComputePayload::VT_SUSTAINED_POWER_W, SUSTAINED_POWER_W, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_THERMAL_DISSIPATION_W(&mut self, THERMAL_DISSIPATION_W: f64) {
+        self.fbb_.push_slot::<f64>(ComputePayload::VT_THERMAL_DISSIPATION_W, THERMAL_DISSIPATION_W, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ACTIVE_DUTY_DURATION_S(&mut self, ACTIVE_DUTY_DURATION_S: f64) {
+        self.fbb_.push_slot::<f64>(ComputePayload::VT_ACTIVE_DUTY_DURATION_S, ACTIVE_DUTY_DURATION_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_COOLDOWN_DURATION_S(&mut self, COOLDOWN_DURATION_S: f64) {
+        self.fbb_.push_slot::<f64>(ComputePayload::VT_COOLDOWN_DURATION_S, COOLDOWN_DURATION_S, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ONBOARD_RUNTIME(&mut self, ONBOARD_RUNTIME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ComputePayload::VT_ONBOARD_RUNTIME, ONBOARD_RUNTIME);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ComputePayloadBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        ComputePayloadBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<ComputePayload<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for ComputePayload<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("ComputePayload");
+        ds.field("ACCELERATOR_MODEL", &self.ACCELERATOR_MODEL());
+        ds.field("ACCELERATOR_COUNT", &self.ACCELERATOR_COUNT());
+        ds.field("PEAK_COMPUTE_TOPS", &self.PEAK_COMPUTE_TOPS());
+        ds.field("SUSTAINED_COMPUTE_TOPS", &self.SUSTAINED_COMPUTE_TOPS());
+        ds.field("MEMORY_GB", &self.MEMORY_GB());
+        ds.field("RAD_HARDENING_TIER", &self.RAD_HARDENING_TIER());
+        ds.field("PEAK_POWER_W", &self.PEAK_POWER_W());
+        ds.field("SUSTAINED_POWER_W", &self.SUSTAINED_POWER_W());
+        ds.field("THERMAL_DISSIPATION_W", &self.THERMAL_DISSIPATION_W());
+        ds.field("ACTIVE_DUTY_DURATION_S", &self.ACTIVE_DUTY_DURATION_S());
+        ds.field("COOLDOWN_DURATION_S", &self.COOLDOWN_DURATION_S());
+        ds.field("ONBOARD_RUNTIME", &self.ONBOARD_RUNTIME());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct ComputePayloadT {
+    pub ACCELERATOR_MODEL: Option<alloc::string::String>,
+    pub ACCELERATOR_COUNT: u32,
+    pub PEAK_COMPUTE_TOPS: f64,
+    pub SUSTAINED_COMPUTE_TOPS: f64,
+    pub MEMORY_GB: f64,
+    pub RAD_HARDENING_TIER: Option<alloc::string::String>,
+    pub PEAK_POWER_W: f64,
+    pub SUSTAINED_POWER_W: f64,
+    pub THERMAL_DISSIPATION_W: f64,
+    pub ACTIVE_DUTY_DURATION_S: f64,
+    pub COOLDOWN_DURATION_S: f64,
+    pub ONBOARD_RUNTIME: Option<alloc::string::String>,
+}
+
+impl Default for ComputePayloadT {
+    fn default() -> Self {
+        Self {
+            ACCELERATOR_MODEL: None,
+            ACCELERATOR_COUNT: 0,
+            PEAK_COMPUTE_TOPS: f64::NAN,
+            SUSTAINED_COMPUTE_TOPS: f64::NAN,
+            MEMORY_GB: f64::NAN,
+            RAD_HARDENING_TIER: None,
+            PEAK_POWER_W: f64::NAN,
+            SUSTAINED_POWER_W: f64::NAN,
+            THERMAL_DISSIPATION_W: f64::NAN,
+            ACTIVE_DUTY_DURATION_S: f64::NAN,
+            COOLDOWN_DURATION_S: f64::NAN,
+            ONBOARD_RUNTIME: None,
+        }
+    }
+}
+
+impl ComputePayloadT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<ComputePayload<'b>> {
+        let ACCELERATOR_MODEL = self.ACCELERATOR_MODEL.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let ACCELERATOR_COUNT = self.ACCELERATOR_COUNT;
+        let PEAK_COMPUTE_TOPS = self.PEAK_COMPUTE_TOPS;
+        let SUSTAINED_COMPUTE_TOPS = self.SUSTAINED_COMPUTE_TOPS;
+        let MEMORY_GB = self.MEMORY_GB;
+        let RAD_HARDENING_TIER = self.RAD_HARDENING_TIER.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let PEAK_POWER_W = self.PEAK_POWER_W;
+        let SUSTAINED_POWER_W = self.SUSTAINED_POWER_W;
+        let THERMAL_DISSIPATION_W = self.THERMAL_DISSIPATION_W;
+        let ACTIVE_DUTY_DURATION_S = self.ACTIVE_DUTY_DURATION_S;
+        let COOLDOWN_DURATION_S = self.COOLDOWN_DURATION_S;
+        let ONBOARD_RUNTIME = self.ONBOARD_RUNTIME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        ComputePayload::create(_fbb, &ComputePayloadArgs{
+            ACCELERATOR_MODEL,
+            ACCELERATOR_COUNT,
+            PEAK_COMPUTE_TOPS,
+            SUSTAINED_COMPUTE_TOPS,
+            MEMORY_GB,
+            RAD_HARDENING_TIER,
+            PEAK_POWER_W,
+            SUSTAINED_POWER_W,
+            THERMAL_DISSIPATION_W,
+            ACTIVE_DUTY_DURATION_S,
+            COOLDOWN_DURATION_S,
+            ONBOARD_RUNTIME,
+        })
+    }
+}
+
 pub enum PLDOffset {}
 
 /// Payload Information
@@ -28,6 +598,8 @@ impl<'a> PLD<'a> {
     pub const VT_SOLAR_ARRAY_DIMENSIONS: ::flatbuffers::VOffsetT = 12;
     pub const VT_NOMINAL_OPERATIONAL_LIFETIME: ::flatbuffers::VOffsetT = 14;
     pub const VT_INSTRUMENTS: ::flatbuffers::VOffsetT = 16;
+    pub const VT_COMPUTE_PAYLOAD: ::flatbuffers::VOffsetT = 18;
+    pub const VT_PAYLOAD_ROLE: ::flatbuffers::VOffsetT = 20;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -40,6 +612,7 @@ impl<'a> PLD<'a> {
         args: &'args PLDArgs<'args>
     ) -> ::flatbuffers::WIPOffset<PLD<'bldr>> {
         let mut builder = PLDBuilder::new(_fbb);
+        if let Some(x) = args.COMPUTE_PAYLOAD { builder.add_COMPUTE_PAYLOAD(x); }
         if let Some(x) = args.INSTRUMENTS { builder.add_INSTRUMENTS(x); }
         if let Some(x) = args.NOMINAL_OPERATIONAL_LIFETIME { builder.add_NOMINAL_OPERATIONAL_LIFETIME(x); }
         if let Some(x) = args.SOLAR_ARRAY_DIMENSIONS { builder.add_SOLAR_ARRAY_DIMENSIONS(x); }
@@ -47,6 +620,7 @@ impl<'a> PLD<'a> {
         if let Some(x) = args.DIMENSIONS { builder.add_DIMENSIONS(x); }
         builder.add_MASS_AT_LAUNCH(args.MASS_AT_LAUNCH);
         if let Some(x) = args.PAYLOAD_DURATION { builder.add_PAYLOAD_DURATION(x); }
+        builder.add_PAYLOAD_ROLE(args.PAYLOAD_ROLE);
         builder.finish()
     }
 
@@ -68,6 +642,10 @@ impl<'a> PLD<'a> {
         let INSTRUMENTS = self.INSTRUMENTS().map(|x| {
             x.iter().map(|t| t.unpack()).collect()
         });
+        let COMPUTE_PAYLOAD = self.COMPUTE_PAYLOAD().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let PAYLOAD_ROLE = self.PAYLOAD_ROLE();
         PLDT {
             PAYLOAD_DURATION,
             MASS_AT_LAUNCH,
@@ -76,6 +654,8 @@ impl<'a> PLD<'a> {
             SOLAR_ARRAY_DIMENSIONS,
             NOMINAL_OPERATIONAL_LIFETIME,
             INSTRUMENTS,
+            COMPUTE_PAYLOAD,
+            PAYLOAD_ROLE,
         }
     }
 
@@ -134,6 +714,24 @@ impl<'a> PLD<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<IDM>>>>(PLD::VT_INSTRUMENTS, None)}
     }
+
+    /// The computer, for a payload that computes in orbit
+    #[inline]
+    pub fn COMPUTE_PAYLOAD(&self) -> Option<ComputePayload<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<ComputePayload>>(PLD::VT_COMPUTE_PAYLOAD, None)}
+    }
+
+    /// What the payload is for
+    #[inline]
+    pub fn PAYLOAD_ROLE(&self) -> pldMissionRole {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<pldMissionRole>(PLD::VT_PAYLOAD_ROLE, Some(pldMissionRole::UNSPECIFIED)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for PLD<'_> {
@@ -149,6 +747,8 @@ impl ::flatbuffers::Verifiable for PLD<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SOLAR_ARRAY_DIMENSIONS", Self::VT_SOLAR_ARRAY_DIMENSIONS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NOMINAL_OPERATIONAL_LIFETIME", Self::VT_NOMINAL_OPERATIONAL_LIFETIME, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<IDM>>>>("INSTRUMENTS", Self::VT_INSTRUMENTS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<ComputePayload>>("COMPUTE_PAYLOAD", Self::VT_COMPUTE_PAYLOAD, false)?
+            .visit_field::<pldMissionRole>("PAYLOAD_ROLE", Self::VT_PAYLOAD_ROLE, false)?
             .finish();
         Ok(())
     }
@@ -162,6 +762,8 @@ pub struct PLDArgs<'a> {
     pub SOLAR_ARRAY_DIMENSIONS: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub NOMINAL_OPERATIONAL_LIFETIME: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub INSTRUMENTS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<IDM<'a>>>>>,
+    pub COMPUTE_PAYLOAD: Option<::flatbuffers::WIPOffset<ComputePayload<'a>>>,
+    pub PAYLOAD_ROLE: pldMissionRole,
 }
 
 impl<'a> Default for PLDArgs<'a> {
@@ -175,6 +777,8 @@ impl<'a> Default for PLDArgs<'a> {
             SOLAR_ARRAY_DIMENSIONS: None,
             NOMINAL_OPERATIONAL_LIFETIME: None,
             INSTRUMENTS: None,
+            COMPUTE_PAYLOAD: None,
+            PAYLOAD_ROLE: pldMissionRole::UNSPECIFIED,
         }
     }
 }
@@ -221,6 +825,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PLDBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_COMPUTE_PAYLOAD(&mut self, COMPUTE_PAYLOAD: ::flatbuffers::WIPOffset<ComputePayload<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<ComputePayload>>(PLD::VT_COMPUTE_PAYLOAD, COMPUTE_PAYLOAD);
+    }
+
+    #[inline]
+    pub fn add_PAYLOAD_ROLE(&mut self, PAYLOAD_ROLE: pldMissionRole) {
+        self.fbb_.push_slot::<pldMissionRole>(PLD::VT_PAYLOAD_ROLE, PAYLOAD_ROLE, pldMissionRole::UNSPECIFIED);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PLDBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PLDBuilder {
@@ -246,6 +860,8 @@ impl ::core::fmt::Debug for PLD<'_> {
         ds.field("SOLAR_ARRAY_DIMENSIONS", &self.SOLAR_ARRAY_DIMENSIONS());
         ds.field("NOMINAL_OPERATIONAL_LIFETIME", &self.NOMINAL_OPERATIONAL_LIFETIME());
         ds.field("INSTRUMENTS", &self.INSTRUMENTS());
+        ds.field("COMPUTE_PAYLOAD", &self.COMPUTE_PAYLOAD());
+        ds.field("PAYLOAD_ROLE", &self.PAYLOAD_ROLE());
         ds.finish()
     }
 }
@@ -260,6 +876,8 @@ pub struct PLDT {
     pub SOLAR_ARRAY_DIMENSIONS: Option<alloc::string::String>,
     pub NOMINAL_OPERATIONAL_LIFETIME: Option<alloc::string::String>,
     pub INSTRUMENTS: Option<alloc::vec::Vec<IDMT>>,
+    pub COMPUTE_PAYLOAD: Option<alloc::boxed::Box<ComputePayloadT>>,
+    pub PAYLOAD_ROLE: pldMissionRole,
 }
 
 impl Default for PLDT {
@@ -272,6 +890,8 @@ impl Default for PLDT {
             SOLAR_ARRAY_DIMENSIONS: None,
             NOMINAL_OPERATIONAL_LIFETIME: None,
             INSTRUMENTS: None,
+            COMPUTE_PAYLOAD: None,
+            PAYLOAD_ROLE: pldMissionRole::UNSPECIFIED,
         }
     }
 }
@@ -298,6 +918,10 @@ impl PLDT {
         let INSTRUMENTS = self.INSTRUMENTS.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
+        let COMPUTE_PAYLOAD = self.COMPUTE_PAYLOAD.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let PAYLOAD_ROLE = self.PAYLOAD_ROLE;
         PLD::create(_fbb, &PLDArgs{
             PAYLOAD_DURATION,
             MASS_AT_LAUNCH,
@@ -306,6 +930,8 @@ impl PLDT {
             SOLAR_ARRAY_DIMENSIONS,
             NOMINAL_OPERATIONAL_LIFETIME,
             INSTRUMENTS,
+            COMPUTE_PAYLOAD,
+            PAYLOAD_ROLE,
         })
     }
 }

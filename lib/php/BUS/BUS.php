@@ -295,22 +295,69 @@ class BUS extends Table
         return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
     }
 
+    /// Area of the radiators once deployed, m^2. NaN means not stated
+    /**
+     * @return double
+     */
+    public function getDEPLOYABLE_RADIATOR_AREA_M2()
+    {
+        $o = $this->__offset(58);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Cross-section the deployed radiators add for collisions with debris, m^2. NaN means not stated
+    /**
+     * @return double
+     */
+    public function getRADIATOR_DEBRIS_CROSS_SECTION_M2()
+    {
+        $o = $this->__offset(60);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Drag coefficient, referred to FRONTAL_AREA_M2. NaN means not stated
+    /**
+     * @return double
+     */
+    public function getDRAG_COEFFICIENT()
+    {
+        $o = $this->__offset(62);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Area facing the direction of flight, m^2. NaN means not stated
+    /**
+     * @return double
+     */
+    public function getFRONTAL_AREA_M2()
+    {
+        $o = $this->__offset(64);
+        return $o != 0 ? $this->bb->getDouble($o + $this->bb_pos) : NAN;
+    }
+
+    /// Coating that resists atomic oxygen, as the source names it
+    public function getAO_RESISTANT_COATING()
+    {
+        $o = $this->__offset(66);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startBUS(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(27);
+        $builder->StartObject(32);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return BUS
      */
-    public static function createBUS(FlatBufferBuilder $builder, $ID, $NAME, $MANUFACTURER, $SIZE, $DRY_MASS, $WET_MASS, $PAYLOAD_MASS, $DIM_X, $DIM_Y, $DIM_Z, $STOWED_X, $STOWED_Y, $STOWED_Z, $POWER_GENERATION, $PAYLOAD_POWER, $BATTERY_CAPACITY, $STABILIZATION, $POINTING_ACCURACY, $POINTING_KNOWLEDGE, $DESIGN_LIFE, $DATA_STORAGE, $DOWNLINK_RATE, $PAYLOAD_SLOTS, $HERITAGE_COUNT, $NOTES, $MANUFACTURER_ORGANIZATION_ID, $RECOVERY_SYSTEM)
+    public static function createBUS(FlatBufferBuilder $builder, $ID, $NAME, $MANUFACTURER, $SIZE, $DRY_MASS, $WET_MASS, $PAYLOAD_MASS, $DIM_X, $DIM_Y, $DIM_Z, $STOWED_X, $STOWED_Y, $STOWED_Z, $POWER_GENERATION, $PAYLOAD_POWER, $BATTERY_CAPACITY, $STABILIZATION, $POINTING_ACCURACY, $POINTING_KNOWLEDGE, $DESIGN_LIFE, $DATA_STORAGE, $DOWNLINK_RATE, $PAYLOAD_SLOTS, $HERITAGE_COUNT, $NOTES, $MANUFACTURER_ORGANIZATION_ID, $RECOVERY_SYSTEM, $DEPLOYABLE_RADIATOR_AREA_M2, $RADIATOR_DEBRIS_CROSS_SECTION_M2, $DRAG_COEFFICIENT, $FRONTAL_AREA_M2, $AO_RESISTANT_COATING)
     {
-        $builder->startObject(27);
+        $builder->startObject(32);
         self::addID($builder, $ID);
         self::addNAME($builder, $NAME);
         self::addMANUFACTURER($builder, $MANUFACTURER);
@@ -338,6 +385,11 @@ class BUS extends Table
         self::addNOTES($builder, $NOTES);
         self::addMANUFACTURER_ORGANIZATION_ID($builder, $MANUFACTURER_ORGANIZATION_ID);
         self::addRECOVERY_SYSTEM($builder, $RECOVERY_SYSTEM);
+        self::addDEPLOYABLE_RADIATOR_AREA_M2($builder, $DEPLOYABLE_RADIATOR_AREA_M2);
+        self::addRADIATOR_DEBRIS_CROSS_SECTION_M2($builder, $RADIATOR_DEBRIS_CROSS_SECTION_M2);
+        self::addDRAG_COEFFICIENT($builder, $DRAG_COEFFICIENT);
+        self::addFRONTAL_AREA_M2($builder, $FRONTAL_AREA_M2);
+        self::addAO_RESISTANT_COATING($builder, $AO_RESISTANT_COATING);
         $o = $builder->endObject();
         return $o;
     }
@@ -610,6 +662,56 @@ class BUS extends Table
     public static function addRECOVERY_SYSTEM(FlatBufferBuilder $builder, $RECOVERY_SYSTEM)
     {
         $builder->addOffsetX(26, $RECOVERY_SYSTEM, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addDEPLOYABLE_RADIATOR_AREA_M2(FlatBufferBuilder $builder, $DEPLOYABLE_RADIATOR_AREA_M2)
+    {
+        $builder->addDoubleX(27, $DEPLOYABLE_RADIATOR_AREA_M2, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addRADIATOR_DEBRIS_CROSS_SECTION_M2(FlatBufferBuilder $builder, $RADIATOR_DEBRIS_CROSS_SECTION_M2)
+    {
+        $builder->addDoubleX(28, $RADIATOR_DEBRIS_CROSS_SECTION_M2, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addDRAG_COEFFICIENT(FlatBufferBuilder $builder, $DRAG_COEFFICIENT)
+    {
+        $builder->addDoubleX(29, $DRAG_COEFFICIENT, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param double
+     * @return void
+     */
+    public static function addFRONTAL_AREA_M2(FlatBufferBuilder $builder, $FRONTAL_AREA_M2)
+    {
+        $builder->addDoubleX(30, $FRONTAL_AREA_M2, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addAO_RESISTANT_COATING(FlatBufferBuilder $builder, $AO_RESISTANT_COATING)
+    {
+        $builder->addOffsetX(31, $AO_RESISTANT_COATING, 0);
     }
 
     /**

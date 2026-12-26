@@ -179,6 +179,25 @@ public struct RFB : IFlatbufferObject
   public ArraySegment<byte>? GetRX_REF_CONDITIONSBytes() { return __p.__vector_as_arraysegment(66); }
 #endif
   public byte[] GetRX_REF_CONDITIONSArray() { return __p.__vector_as_array<byte>(66); }
+  /// The power beam, for an emitter that sends power rather than data. Appended 1.389.0.
+  public MicrowaveWptBeam? WPT_BEAM { get { int o = __p.__offset(68); return o != 0 ? (MicrowaveWptBeam?)(new MicrowaveWptBeam()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Tuning range of a receiver whose band can be moved.
+  public TunablePassband? TUNABLE_PASSBAND { get { int o = __p.__offset(70); return o != 0 ? (TunablePassband?)(new TunablePassband()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// Under which rules the band is used.
+  public rfSpectrumRegime SPECTRUM_REGIME { get { int o = __p.__offset(72); return o != 0 ? (rfSpectrumRegime)__p.bb.GetSbyte(o + __p.bb_pos) : rfSpectrumRegime.UNSPECIFIED; } }
+  /// Widest single channel (MHz). NaN when not stated.
+  public float MAX_CHANNEL_BANDWIDTH_MHZ { get { int o = __p.__offset(74); return o != 0 ? __p.bb.GetFloat(o + __p.bb_pos) : (float)Single.NaN; } }
+  /// Area one spot beam covers on the ground (km^2). NaN when not stated.
+  public float SPOT_BEAM_FOOTPRINT_AREA_KM2 { get { int o = __p.__offset(76); return o != 0 ? __p.bb.GetFloat(o + __p.bb_pos) : (float)Single.NaN; } }
+  /// Protocol by which ordinary, unmodified devices use the band, e.g.
+  /// "IEEE 802.11ax" or "3GPP NTN". Empty when none, or not stated.
+  public string UNMODIFIED_DEVICE_PROTOCOL { get { int o = __p.__offset(78); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetUNMODIFIED_DEVICE_PROTOCOLBytes() { return __p.__vector_as_span<byte>(78, 1); }
+#else
+  public ArraySegment<byte>? GetUNMODIFIED_DEVICE_PROTOCOLBytes() { return __p.__vector_as_arraysegment(78); }
+#endif
+  public byte[] GetUNMODIFIED_DEVICE_PROTOCOLArray() { return __p.__vector_as_array<byte>(78); }
 
   public static Offset<RFB> CreateRFB(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -212,8 +231,14 @@ public struct RFB : IFlatbufferObject
       rfPolarization RX_REF_POLARIZATION = rfPolarization.UNKNOWN,
       double RX_MIN_ELEVATION = 0.0,
       double RX_REF_BANDWIDTH = 0.0,
-      StringOffset RX_REF_CONDITIONSOffset = default(StringOffset)) {
-    builder.StartTable(32);
+      StringOffset RX_REF_CONDITIONSOffset = default(StringOffset),
+      Offset<MicrowaveWptBeam> WPT_BEAMOffset = default(Offset<MicrowaveWptBeam>),
+      Offset<TunablePassband> TUNABLE_PASSBANDOffset = default(Offset<TunablePassband>),
+      rfSpectrumRegime SPECTRUM_REGIME = rfSpectrumRegime.UNSPECIFIED,
+      float MAX_CHANNEL_BANDWIDTH_MHZ = Single.NaN,
+      float SPOT_BEAM_FOOTPRINT_AREA_KM2 = Single.NaN,
+      StringOffset UNMODIFIED_DEVICE_PROTOCOLOffset = default(StringOffset)) {
+    builder.StartTable(38);
     RFB.AddRX_REF_BANDWIDTH(builder, RX_REF_BANDWIDTH);
     RFB.AddRX_MIN_ELEVATION(builder, RX_MIN_ELEVATION);
     RFB.AddRX_REF_ANTENNA_GAIN(builder, RX_REF_ANTENNA_GAIN);
@@ -229,6 +254,11 @@ public struct RFB : IFlatbufferObject
     RFB.AddCENTER_FREQ(builder, CENTER_FREQ);
     RFB.AddFREQ_MAX(builder, FREQ_MAX);
     RFB.AddFREQ_MIN(builder, FREQ_MIN);
+    RFB.AddUNMODIFIED_DEVICE_PROTOCOL(builder, UNMODIFIED_DEVICE_PROTOCOLOffset);
+    RFB.AddSPOT_BEAM_FOOTPRINT_AREA_KM2(builder, SPOT_BEAM_FOOTPRINT_AREA_KM2);
+    RFB.AddMAX_CHANNEL_BANDWIDTH_MHZ(builder, MAX_CHANNEL_BANDWIDTH_MHZ);
+    RFB.AddTUNABLE_PASSBAND(builder, TUNABLE_PASSBANDOffset);
+    RFB.AddWPT_BEAM(builder, WPT_BEAMOffset);
     RFB.AddRX_REF_CONDITIONS(builder, RX_REF_CONDITIONSOffset);
     RFB.AddCITATION(builder, CITATIONOffset);
     RFB.AddIARU_COORDINATION(builder, IARU_COORDINATIONOffset);
@@ -240,6 +270,7 @@ public struct RFB : IFlatbufferObject
     RFB.AddNAME(builder, NAMEOffset);
     RFB.AddID_ENTITY(builder, ID_ENTITYOffset);
     RFB.AddID(builder, IDOffset);
+    RFB.AddSPECTRUM_REGIME(builder, SPECTRUM_REGIME);
     RFB.AddRX_REF_POLARIZATION(builder, RX_REF_POLARIZATION);
     RFB.AddINVERT(builder, INVERT);
     RFB.AddXMT_STATUS(builder, XMT_STATUS);
@@ -249,7 +280,7 @@ public struct RFB : IFlatbufferObject
     return RFB.EndRFB(builder);
   }
 
-  public static void StartRFB(FlatBufferBuilder builder) { builder.StartTable(32); }
+  public static void StartRFB(FlatBufferBuilder builder) { builder.StartTable(38); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddID_ENTITY(FlatBufferBuilder builder, StringOffset ID_ENTITYOffset) { builder.AddOffset(1, ID_ENTITYOffset.Value, 0); }
   public static void AddNAME(FlatBufferBuilder builder, StringOffset NAMEOffset) { builder.AddOffset(2, NAMEOffset.Value, 0); }
@@ -282,6 +313,12 @@ public struct RFB : IFlatbufferObject
   public static void AddRX_MIN_ELEVATION(FlatBufferBuilder builder, double RX_MIN_ELEVATION) { builder.AddDouble(29, RX_MIN_ELEVATION, 0.0); }
   public static void AddRX_REF_BANDWIDTH(FlatBufferBuilder builder, double RX_REF_BANDWIDTH) { builder.AddDouble(30, RX_REF_BANDWIDTH, 0.0); }
   public static void AddRX_REF_CONDITIONS(FlatBufferBuilder builder, StringOffset RX_REF_CONDITIONSOffset) { builder.AddOffset(31, RX_REF_CONDITIONSOffset.Value, 0); }
+  public static void AddWPT_BEAM(FlatBufferBuilder builder, Offset<MicrowaveWptBeam> WPT_BEAMOffset) { builder.AddOffset(32, WPT_BEAMOffset.Value, 0); }
+  public static void AddTUNABLE_PASSBAND(FlatBufferBuilder builder, Offset<TunablePassband> TUNABLE_PASSBANDOffset) { builder.AddOffset(33, TUNABLE_PASSBANDOffset.Value, 0); }
+  public static void AddSPECTRUM_REGIME(FlatBufferBuilder builder, rfSpectrumRegime SPECTRUM_REGIME) { builder.AddSbyte(34, (sbyte)SPECTRUM_REGIME, 0); }
+  public static void AddMAX_CHANNEL_BANDWIDTH_MHZ(FlatBufferBuilder builder, float MAX_CHANNEL_BANDWIDTH_MHZ) { builder.AddFloat(35, MAX_CHANNEL_BANDWIDTH_MHZ, Single.NaN); }
+  public static void AddSPOT_BEAM_FOOTPRINT_AREA_KM2(FlatBufferBuilder builder, float SPOT_BEAM_FOOTPRINT_AREA_KM2) { builder.AddFloat(36, SPOT_BEAM_FOOTPRINT_AREA_KM2, Single.NaN); }
+  public static void AddUNMODIFIED_DEVICE_PROTOCOL(FlatBufferBuilder builder, StringOffset UNMODIFIED_DEVICE_PROTOCOLOffset) { builder.AddOffset(37, UNMODIFIED_DEVICE_PROTOCOLOffset.Value, 0); }
   public static Offset<RFB> EndRFB(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<RFB>(o);
@@ -326,6 +363,12 @@ public struct RFB : IFlatbufferObject
     _o.RX_MIN_ELEVATION = this.RX_MIN_ELEVATION;
     _o.RX_REF_BANDWIDTH = this.RX_REF_BANDWIDTH;
     _o.RX_REF_CONDITIONS = this.RX_REF_CONDITIONS;
+    _o.WPT_BEAM = this.WPT_BEAM.HasValue ? this.WPT_BEAM.Value.UnPack() : null;
+    _o.TUNABLE_PASSBAND = this.TUNABLE_PASSBAND.HasValue ? this.TUNABLE_PASSBAND.Value.UnPack() : null;
+    _o.SPECTRUM_REGIME = this.SPECTRUM_REGIME;
+    _o.MAX_CHANNEL_BANDWIDTH_MHZ = this.MAX_CHANNEL_BANDWIDTH_MHZ;
+    _o.SPOT_BEAM_FOOTPRINT_AREA_KM2 = this.SPOT_BEAM_FOOTPRINT_AREA_KM2;
+    _o.UNMODIFIED_DEVICE_PROTOCOL = this.UNMODIFIED_DEVICE_PROTOCOL;
   }
   public static Offset<RFB> Pack(FlatBufferBuilder builder, RFBT _o) {
     if (_o == null) return default(Offset<RFB>);
@@ -339,6 +382,9 @@ public struct RFB : IFlatbufferObject
     var _IARU_COORDINATION = _o.IARU_COORDINATION == null ? default(StringOffset) : builder.CreateString(_o.IARU_COORDINATION);
     var _CITATION = _o.CITATION == null ? default(StringOffset) : builder.CreateString(_o.CITATION);
     var _RX_REF_CONDITIONS = _o.RX_REF_CONDITIONS == null ? default(StringOffset) : builder.CreateString(_o.RX_REF_CONDITIONS);
+    var _WPT_BEAM = _o.WPT_BEAM == null ? default(Offset<MicrowaveWptBeam>) : MicrowaveWptBeam.Pack(builder, _o.WPT_BEAM);
+    var _TUNABLE_PASSBAND = _o.TUNABLE_PASSBAND == null ? default(Offset<TunablePassband>) : TunablePassband.Pack(builder, _o.TUNABLE_PASSBAND);
+    var _UNMODIFIED_DEVICE_PROTOCOL = _o.UNMODIFIED_DEVICE_PROTOCOL == null ? default(StringOffset) : builder.CreateString(_o.UNMODIFIED_DEVICE_PROTOCOL);
     return CreateRFB(
       builder,
       _ID,
@@ -372,7 +418,13 @@ public struct RFB : IFlatbufferObject
       _o.RX_REF_POLARIZATION,
       _o.RX_MIN_ELEVATION,
       _o.RX_REF_BANDWIDTH,
-      _RX_REF_CONDITIONS);
+      _RX_REF_CONDITIONS,
+      _WPT_BEAM,
+      _TUNABLE_PASSBAND,
+      _o.SPECTRUM_REGIME,
+      _o.MAX_CHANNEL_BANDWIDTH_MHZ,
+      _o.SPOT_BEAM_FOOTPRINT_AREA_KM2,
+      _UNMODIFIED_DEVICE_PROTOCOL);
   }
 }
 
@@ -410,6 +462,12 @@ public class RFBT
   public double RX_MIN_ELEVATION { get; set; }
   public double RX_REF_BANDWIDTH { get; set; }
   public string RX_REF_CONDITIONS { get; set; }
+  public MicrowaveWptBeamT WPT_BEAM { get; set; }
+  public TunablePassbandT TUNABLE_PASSBAND { get; set; }
+  public rfSpectrumRegime SPECTRUM_REGIME { get; set; }
+  public float MAX_CHANNEL_BANDWIDTH_MHZ { get; set; }
+  public float SPOT_BEAM_FOOTPRINT_AREA_KM2 { get; set; }
+  public string UNMODIFIED_DEVICE_PROTOCOL { get; set; }
 
   public RFBT() {
     this.ID = null;
@@ -444,6 +502,12 @@ public class RFBT
     this.RX_MIN_ELEVATION = 0.0;
     this.RX_REF_BANDWIDTH = 0.0;
     this.RX_REF_CONDITIONS = null;
+    this.WPT_BEAM = null;
+    this.TUNABLE_PASSBAND = null;
+    this.SPECTRUM_REGIME = rfSpectrumRegime.UNSPECIFIED;
+    this.MAX_CHANNEL_BANDWIDTH_MHZ = Single.NaN;
+    this.SPOT_BEAM_FOOTPRINT_AREA_KM2 = Single.NaN;
+    this.UNMODIFIED_DEVICE_PROTOCOL = null;
   }
   public static RFBT DeserializeFromBinary(byte[] fbBuffer) {
     return RFB.GetRootAsRFB(new ByteBuffer(fbBuffer)).UnPack();
@@ -493,6 +557,12 @@ static public class RFBVerify
       && verifier.VerifyField(tablePos, 62 /*RX_MIN_ELEVATION*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 64 /*RX_REF_BANDWIDTH*/, 8 /*double*/, 8, false)
       && verifier.VerifyString(tablePos, 66 /*RX_REF_CONDITIONS*/, false)
+      && verifier.VerifyTable(tablePos, 68 /*WPT_BEAM*/, MicrowaveWptBeamVerify.Verify, false)
+      && verifier.VerifyTable(tablePos, 70 /*TUNABLE_PASSBAND*/, TunablePassbandVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 72 /*SPECTRUM_REGIME*/, 1 /*rfSpectrumRegime*/, 1, false)
+      && verifier.VerifyField(tablePos, 74 /*MAX_CHANNEL_BANDWIDTH_MHZ*/, 4 /*float*/, 4, false)
+      && verifier.VerifyField(tablePos, 76 /*SPOT_BEAM_FOOTPRINT_AREA_KM2*/, 4 /*float*/, 4, false)
+      && verifier.VerifyString(tablePos, 78 /*UNMODIFIED_DEVICE_PROTOCOL*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

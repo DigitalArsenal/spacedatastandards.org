@@ -11,6 +11,7 @@ export * from './CustomFrameWrapper.js';
 export * from './DataMode.js';
 export * from './DeviceType.js';
 export * from './EOO.js';
+export * from './eooIlluminationRegime.js';
 export * from './FrequencyRange.js';
 export * from './IDM.js';
 export * from './ObservationPosition.js';

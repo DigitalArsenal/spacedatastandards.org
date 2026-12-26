@@ -172,8 +172,63 @@ func (rcv *TRN) MutateVerticalExaggeration(n float64) bool {
 	return rcv.MutateVERTICAL_EXAGGERATION(n)
 }
 
+/// What the terrain is
+func (rcv *TRN) PRODUCT_KIND() TerrainProductKind {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(14))
+	if o != 0 {
+		return TerrainProductKind(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *TRN) ProductKind() TerrainProductKind {
+	return rcv.PRODUCT_KIND()
+}
+
+/// What the terrain is
+func (rcv *TRN) MutatePRODUCT_KIND(n TerrainProductKind) bool {
+	return rcv._tab.MutateInt8Slot(14, int8(n))
+}
+
+func (rcv *TRN) MutateProductKind(n TerrainProductKind) bool {
+	return rcv.MutatePRODUCT_KIND(n)
+}
+
+/// Surface models and tilesets, one entry per product and collection
+func (rcv *TRN) MESH_ASSETS(obj *TRNMeshAsset, j int) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(16))
+	if o != 0 {
+		x := rcv._tab.Vector(o)
+		x += flatbuffers.UOffsetT(j) * 4
+		x = rcv._tab.Indirect(x)
+		if obj == nil {
+			obj = new(TRNMeshAsset)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return true
+	}
+	return false
+}
+
+func (rcv *TRN) MeshAssets(obj *TRNMeshAsset, j int) bool {
+	return rcv.MESH_ASSETS(obj, j)
+}
+
+func (rcv *TRN) MESH_ASSETSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(16))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *TRN) MeshAssetsLength() int {
+	return rcv.MESH_ASSETSLength()
+}
+
+/// Surface models and tilesets, one entry per product and collection
 func TRNStart(builder *flatbuffers.Builder) {
-	builder.StartObject(5)
+	builder.StartObject(7)
 }
 func TRNAddSOURCES(builder *flatbuffers.Builder, SOURCES flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(SOURCES), 0)
@@ -210,6 +265,24 @@ func TRNAddVERTICAL_EXAGGERATION(builder *flatbuffers.Builder, VERTICAL_EXAGGERA
 }
 func TRNAddVerticalExaggeration(builder *flatbuffers.Builder, VERTICAL_EXAGGERATION float64) {
 	TRNAddVERTICAL_EXAGGERATION(builder, VERTICAL_EXAGGERATION)
+}
+func TRNAddPRODUCT_KIND(builder *flatbuffers.Builder, PRODUCT_KIND TerrainProductKind) {
+	builder.PrependInt8Slot(5, int8(PRODUCT_KIND), 0)
+}
+func TRNAddProductKind(builder *flatbuffers.Builder, PRODUCT_KIND TerrainProductKind) {
+	TRNAddPRODUCT_KIND(builder, PRODUCT_KIND)
+}
+func TRNAddMESH_ASSETS(builder *flatbuffers.Builder, MESH_ASSETS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(6, flatbuffers.UOffsetT(MESH_ASSETS), 0)
+}
+func TRNAddMeshAssets(builder *flatbuffers.Builder, MESH_ASSETS flatbuffers.UOffsetT) {
+	TRNAddMESH_ASSETS(builder, MESH_ASSETS)
+}
+func TRNStartMESH_ASSETSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(4, numElems, 4)
+}
+func TRNStartMeshAssetsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return TRNStartMESH_ASSETSVector(builder, numElems)
 }
 func TRNEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

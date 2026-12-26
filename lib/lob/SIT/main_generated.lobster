@@ -142,6 +142,17 @@ enum sitDryDockKind:
     /// A stated kind that no other member names
     sitDryDockKind_OTHER = 5
 
+/// Whether a site stays where it is. Ordinals are wire values: append only.
+enum SiteMobilityType:
+    /// Fixed to the ground, or not stated
+    SiteMobilityType_FIXED = 0
+    /// Moves on land
+    SiteMobilityType_MOBILE_LAND = 1
+    /// A ship, barge or platform at sea
+    SiteMobilityType_OFFSHORE_PLATFORM = 2
+    /// An aircraft
+    SiteMobilityType_AIR_LAUNCH = 3
+
 class SITCitation
 
 class SITStatusEvidence
@@ -155,6 +166,10 @@ class SITQuantity
 class Geometry
 
 class SITDryDockSpec
+
+class RectennaReceiver
+
+class OffshoreConstraints
 
 class SIT
 
@@ -477,6 +492,118 @@ struct SITDryDockSpecBuilder:
     def end():
         return b_.EndObject()
 
+/// An antenna that turns a microwave power beam into direct current. NaN, and 0 in
+/// the count, mean not stated.
+class RectennaReceiver : flatbuffers.handle
+    /// Area that collects the beam, m^2
+    def APERTURE_AREA_M2() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 4, nan)
+    /// Number of rectifying elements
+    def ELEMENT_COUNT() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 6, 0)
+    /// Direct-current power recovered, W
+    def RECOVERED_DC_POWER_W() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    /// Share of the received power that becomes direct current, from 0 to 1
+    def CONVERSION_EFFICIENCY() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 10, nan)
+    /// Frequency of the power beam, GHz
+    def OPERATING_FREQ_GHZ() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+    /// Frequency of the pilot beacon that steers the beam, GHz
+    def PILOT_BEACON_FREQ_GHZ() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, nan)
+
+def GetRootAsRectennaReceiver(buf:string): return RectennaReceiver { buf, flatbuffers.indirect(buf, 0) }
+
+struct RectennaReceiverBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(6)
+        return this
+    def add_APERTURE_AREA_M2(APERTURE_AREA_M2:float):
+        b_.PrependFloat64Slot(0, APERTURE_AREA_M2, nan)
+        return this
+    def add_ELEMENT_COUNT(ELEMENT_COUNT:int):
+        b_.PrependUint32Slot(1, ELEMENT_COUNT, 0)
+        return this
+    def add_RECOVERED_DC_POWER_W(RECOVERED_DC_POWER_W:float):
+        b_.PrependFloat64Slot(2, RECOVERED_DC_POWER_W, nan)
+        return this
+    def add_CONVERSION_EFFICIENCY(CONVERSION_EFFICIENCY:float):
+        b_.PrependFloat32Slot(3, CONVERSION_EFFICIENCY, nan)
+        return this
+    def add_OPERATING_FREQ_GHZ(OPERATING_FREQ_GHZ:float):
+        b_.PrependFloat64Slot(4, OPERATING_FREQ_GHZ, nan)
+        return this
+    def add_PILOT_BEACON_FREQ_GHZ(PILOT_BEACON_FREQ_GHZ:float):
+        b_.PrependFloat64Slot(5, PILOT_BEACON_FREQ_GHZ, nan)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// The vessel under an offshore site and the weather it can launch in. NaN, and 0
+/// in MAX_SEA_STATE, mean not stated.
+class OffshoreConstraints : flatbuffers.handle
+    /// Where the platform is based, WGS-84 degrees north and east. SIT.LATITUDE and
+    /// LONGITUDE stay the place it operates at
+    def HOME_PORT_LAT_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 4, nan)
+    def HOME_PORT_LON_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, nan)
+    /// Maritime Mobile Service Identity, nine digits; joins to $AIS
+    def VESSEL_MMSI() -> string:
+        return flatbuffers.field_string(buf_, pos_, 8)
+    /// IMO ship number, seven digits
+    def VESSEL_IMO() -> string:
+        return flatbuffers.field_string(buf_, pos_, 10)
+    /// Entity key of the vessel's $AIS track
+    def AIS_ENTITY_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 12)
+    /// Highest sea state for a launch, WMO code 1 to 9
+    def MAX_SEA_STATE() -> int:
+        return flatbuffers.field_uint8(buf_, pos_, 14, 0)
+    /// Highest significant wave height for a launch, m
+    def MAX_SIG_WAVE_HEIGHT_M() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 16, nan)
+    /// Highest wind for a launch, m/s
+    def MAX_WIND_SWELL_MS() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 18, nan)
+
+def GetRootAsOffshoreConstraints(buf:string): return OffshoreConstraints { buf, flatbuffers.indirect(buf, 0) }
+
+struct OffshoreConstraintsBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(8)
+        return this
+    def add_HOME_PORT_LAT_DEG(HOME_PORT_LAT_DEG:float):
+        b_.PrependFloat64Slot(0, HOME_PORT_LAT_DEG, nan)
+        return this
+    def add_HOME_PORT_LON_DEG(HOME_PORT_LON_DEG:float):
+        b_.PrependFloat64Slot(1, HOME_PORT_LON_DEG, nan)
+        return this
+    def add_VESSEL_MMSI(VESSEL_MMSI:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, VESSEL_MMSI)
+        return this
+    def add_VESSEL_IMO(VESSEL_IMO:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(3, VESSEL_IMO)
+        return this
+    def add_AIS_ENTITY_ID(AIS_ENTITY_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, AIS_ENTITY_ID)
+        return this
+    def add_MAX_SEA_STATE(MAX_SEA_STATE:int):
+        b_.PrependUint8Slot(5, MAX_SEA_STATE, 0)
+        return this
+    def add_MAX_SIG_WAVE_HEIGHT_M(MAX_SIG_WAVE_HEIGHT_M:float):
+        b_.PrependFloat32Slot(6, MAX_SIG_WAVE_HEIGHT_M, nan)
+        return this
+    def add_MAX_WIND_SWELL_MS(MAX_WIND_SWELL_MS:float):
+        b_.PrependFloat32Slot(7, MAX_WIND_SWELL_MS, nan)
+        return this
+    def end():
+        return b_.EndObject()
+
 /// Site Information Message
 class SIT : flatbuffers.handle
     /// Unique identifier for the site, BE_NUMBER
@@ -639,13 +766,34 @@ class SIT : flatbuffers.handle
     /// bay and when.
     def INTEGRATION_BAY_COUNT() -> int:
         return flatbuffers.field_int32(buf_, pos_, 86, -1)
+    /// The receiver of a microwave power beam at the site. Absent when it has none, or
+    /// not stated.
+    def RECTENNA_RECEIVER() -> RectennaReceiver?:
+        let o = flatbuffers.field_table(buf_, pos_, 88)
+        return if o: RectennaReceiver { buf_, o } else: nil
+    /// Whether the site stays where it is.
+    def MOBILITY_TYPE() -> SiteMobilityType:
+        return SiteMobilityType(flatbuffers.field_int8(buf_, pos_, 90, 0))
+    /// Vessel and launch weather limits of an OFFSHORE_PLATFORM. $LDM says where it
+    /// stood for one launch.
+    def OFFSHORE_CONSTRAINTS() -> OffshoreConstraints?:
+        let o = flatbuffers.field_table(buf_, pos_, 92)
+        return if o: OffshoreConstraints { buf_, o } else: nil
+    /// Number of antennas of an array at the site. 0 means none, or not stated. $SEN
+    /// describes each.
+    def ARRAY_ELEMENT_COUNT() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 94, 0)
+    /// Highest number of independent subarrays the antennas can be split into. 0 means
+    /// not stated.
+    def MAX_SUBARRAY_COUNT() -> int:
+        return flatbuffers.field_uint16(buf_, pos_, 96, 0)
 
 def GetRootAsSIT(buf:string): return SIT { buf, flatbuffers.indirect(buf, 0) }
 
 struct SITBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(42)
+        b_.StartObject(47)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -772,6 +920,21 @@ struct SITBuilder:
         return this
     def add_INTEGRATION_BAY_COUNT(INTEGRATION_BAY_COUNT:int):
         b_.PrependInt32Slot(41, INTEGRATION_BAY_COUNT, -1)
+        return this
+    def add_RECTENNA_RECEIVER(RECTENNA_RECEIVER:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(42, RECTENNA_RECEIVER)
+        return this
+    def add_MOBILITY_TYPE(MOBILITY_TYPE:SiteMobilityType):
+        b_.PrependInt8Slot(43, MOBILITY_TYPE, 0)
+        return this
+    def add_OFFSHORE_CONSTRAINTS(OFFSHORE_CONSTRAINTS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(44, OFFSHORE_CONSTRAINTS)
+        return this
+    def add_ARRAY_ELEMENT_COUNT(ARRAY_ELEMENT_COUNT:int):
+        b_.PrependUint32Slot(45, ARRAY_ELEMENT_COUNT, 0)
+        return this
+    def add_MAX_SUBARRAY_COUNT(MAX_SUBARRAY_COUNT:int):
+        b_.PrependUint16Slot(46, MAX_SUBARRAY_COUNT, 0)
         return this
     def end():
         return b_.EndObject()

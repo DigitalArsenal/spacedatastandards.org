@@ -282,8 +282,142 @@ class LKS(object):
             return self._tab.String(o + self._tab.Pos)
         return None
 
+    # Service whose traffic the link carries
+    # LKS
+    def SERVICE_CLASS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(66))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Catalog number of the satellite whose backhaul traffic this link takes over.
+    # 0 means none, or not stated
+    # LKS
+    def OFFLOAD_SOURCE_NORAD_ID(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(68))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint32Flags, o + self._tab.Pos)
+        return 0
+
+    # Number of satellites that relay the traffic between its source and the gateway.
+    # 0 means none, or not stated
+    # LKS
+    def RELAY_HOP_COUNT(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(70))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint8Flags, o + self._tab.Pos)
+        return 0
+
+    # Capacity of this link set aside for SERVICE_CLASS (bits per second); NaN when not stated
+    # LKS
+    def ALLOCATED_CAPACITY_BPS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(72))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Capacity of this link that nothing uses (bits per second); NaN when not stated
+    # LKS
+    def SPARE_CAPACITY_BPS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(74))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Which traffic yields first when capacity runs short: 1 is the highest priority and
+    # yields last. 0 means not stated
+    # LKS
+    def PREEMPTION_PRIORITY(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(76))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Uint8Flags, o + self._tab.Pos)
+        return 0
+
+    # Power that a WPT_ENERGY_TRANSFER link transmits (W); NaN when not stated
+    # LKS
+    def WPT_BEAM_POWER_W(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(78))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Direct-current power recovered at the receiver (W); NaN when not stated
+    # LKS
+    def WPT_RECOVERED_DC_W(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(80))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # True when the beam is locked onto the receiver's pilot signal. False means it is not,
+    # or not stated
+    # LKS
+    def WPT_RETRODIRECTIVE_LOCKED(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(82))
+        if o != 0:
+            return bool(self._tab.Get(flatbuffers.number_types.BoolFlags, o + self._tab.Pos))
+        return False
+
+    # Stable entity key of the first endpoint when it is no spacecraft: an aircraft, ship or
+    # vehicle. ID_ON_ORBIT1 and SAT_NO1 are then unset
+    # LKS
+    def ENTITY_ID1(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(84))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Stable entity key of the second endpoint when it is no spacecraft
+    # LKS
+    def ENTITY_ID2(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(86))
+        if o != 0:
+            return self._tab.String(o + self._tab.Pos)
+        return None
+
+    # Wavelength of an optical link (nm); NaN when not stated
+    # LKS
+    def OPTICAL_WAVELENGTH_NM(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(88))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float32Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Photons detected per second at the receiver; NaN when not stated
+    # LKS
+    def PHOTON_RATE_CPS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(90))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Quantum bit error rate, a fraction from 0 to 1; NaN when not stated
+    # LKS
+    def QBER(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(92))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float32Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Rate of secret key after error correction and privacy amplification (bits per second);
+    # NaN when not stated
+    # LKS
+    def SECRET_KEY_RATE_BPS(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(94))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
+        return float('nan')
+
+    # Diameter of the receiving telescope (m); NaN when not stated
+    # LKS
+    def OPTICAL_APERTURE_M(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(96))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Float32Flags, o + self._tab.Pos)
+        return float('nan')
+
 def LKSStart(builder):
-    builder.StartObject(31)
+    builder.StartObject(47)
 
 def Start(builder):
     LKSStart(builder)
@@ -474,6 +608,102 @@ def LKSAddSTATUS_TIME(builder, STATUS_TIME):
 def AddSTATUS_TIME(builder, STATUS_TIME):
     LKSAddSTATUS_TIME(builder, STATUS_TIME)
 
+def LKSAddSERVICE_CLASS(builder, SERVICE_CLASS):
+    builder.PrependInt8Slot(31, SERVICE_CLASS, 0)
+
+def AddSERVICE_CLASS(builder, SERVICE_CLASS):
+    LKSAddSERVICE_CLASS(builder, SERVICE_CLASS)
+
+def LKSAddOFFLOAD_SOURCE_NORAD_ID(builder, OFFLOAD_SOURCE_NORAD_ID):
+    builder.PrependUint32Slot(32, OFFLOAD_SOURCE_NORAD_ID, 0)
+
+def AddOFFLOAD_SOURCE_NORAD_ID(builder, OFFLOAD_SOURCE_NORAD_ID):
+    LKSAddOFFLOAD_SOURCE_NORAD_ID(builder, OFFLOAD_SOURCE_NORAD_ID)
+
+def LKSAddRELAY_HOP_COUNT(builder, RELAY_HOP_COUNT):
+    builder.PrependUint8Slot(33, RELAY_HOP_COUNT, 0)
+
+def AddRELAY_HOP_COUNT(builder, RELAY_HOP_COUNT):
+    LKSAddRELAY_HOP_COUNT(builder, RELAY_HOP_COUNT)
+
+def LKSAddALLOCATED_CAPACITY_BPS(builder, ALLOCATED_CAPACITY_BPS):
+    builder.PrependFloat64Slot(34, ALLOCATED_CAPACITY_BPS, float('nan'))
+
+def AddALLOCATED_CAPACITY_BPS(builder, ALLOCATED_CAPACITY_BPS):
+    LKSAddALLOCATED_CAPACITY_BPS(builder, ALLOCATED_CAPACITY_BPS)
+
+def LKSAddSPARE_CAPACITY_BPS(builder, SPARE_CAPACITY_BPS):
+    builder.PrependFloat64Slot(35, SPARE_CAPACITY_BPS, float('nan'))
+
+def AddSPARE_CAPACITY_BPS(builder, SPARE_CAPACITY_BPS):
+    LKSAddSPARE_CAPACITY_BPS(builder, SPARE_CAPACITY_BPS)
+
+def LKSAddPREEMPTION_PRIORITY(builder, PREEMPTION_PRIORITY):
+    builder.PrependUint8Slot(36, PREEMPTION_PRIORITY, 0)
+
+def AddPREEMPTION_PRIORITY(builder, PREEMPTION_PRIORITY):
+    LKSAddPREEMPTION_PRIORITY(builder, PREEMPTION_PRIORITY)
+
+def LKSAddWPT_BEAM_POWER_W(builder, WPT_BEAM_POWER_W):
+    builder.PrependFloat64Slot(37, WPT_BEAM_POWER_W, float('nan'))
+
+def AddWPT_BEAM_POWER_W(builder, WPT_BEAM_POWER_W):
+    LKSAddWPT_BEAM_POWER_W(builder, WPT_BEAM_POWER_W)
+
+def LKSAddWPT_RECOVERED_DC_W(builder, WPT_RECOVERED_DC_W):
+    builder.PrependFloat64Slot(38, WPT_RECOVERED_DC_W, float('nan'))
+
+def AddWPT_RECOVERED_DC_W(builder, WPT_RECOVERED_DC_W):
+    LKSAddWPT_RECOVERED_DC_W(builder, WPT_RECOVERED_DC_W)
+
+def LKSAddWPT_RETRODIRECTIVE_LOCKED(builder, WPT_RETRODIRECTIVE_LOCKED):
+    builder.PrependBoolSlot(39, WPT_RETRODIRECTIVE_LOCKED, 0)
+
+def AddWPT_RETRODIRECTIVE_LOCKED(builder, WPT_RETRODIRECTIVE_LOCKED):
+    LKSAddWPT_RETRODIRECTIVE_LOCKED(builder, WPT_RETRODIRECTIVE_LOCKED)
+
+def LKSAddENTITY_ID1(builder, ENTITY_ID1):
+    builder.PrependUOffsetTRelativeSlot(40, flatbuffers.number_types.UOffsetTFlags.py_type(ENTITY_ID1), 0)
+
+def AddENTITY_ID1(builder, ENTITY_ID1):
+    LKSAddENTITY_ID1(builder, ENTITY_ID1)
+
+def LKSAddENTITY_ID2(builder, ENTITY_ID2):
+    builder.PrependUOffsetTRelativeSlot(41, flatbuffers.number_types.UOffsetTFlags.py_type(ENTITY_ID2), 0)
+
+def AddENTITY_ID2(builder, ENTITY_ID2):
+    LKSAddENTITY_ID2(builder, ENTITY_ID2)
+
+def LKSAddOPTICAL_WAVELENGTH_NM(builder, OPTICAL_WAVELENGTH_NM):
+    builder.PrependFloat32Slot(42, OPTICAL_WAVELENGTH_NM, float('nan'))
+
+def AddOPTICAL_WAVELENGTH_NM(builder, OPTICAL_WAVELENGTH_NM):
+    LKSAddOPTICAL_WAVELENGTH_NM(builder, OPTICAL_WAVELENGTH_NM)
+
+def LKSAddPHOTON_RATE_CPS(builder, PHOTON_RATE_CPS):
+    builder.PrependFloat64Slot(43, PHOTON_RATE_CPS, float('nan'))
+
+def AddPHOTON_RATE_CPS(builder, PHOTON_RATE_CPS):
+    LKSAddPHOTON_RATE_CPS(builder, PHOTON_RATE_CPS)
+
+def LKSAddQBER(builder, QBER):
+    builder.PrependFloat32Slot(44, QBER, float('nan'))
+
+def AddQBER(builder, QBER):
+    LKSAddQBER(builder, QBER)
+
+def LKSAddSECRET_KEY_RATE_BPS(builder, SECRET_KEY_RATE_BPS):
+    builder.PrependFloat64Slot(45, SECRET_KEY_RATE_BPS, float('nan'))
+
+def AddSECRET_KEY_RATE_BPS(builder, SECRET_KEY_RATE_BPS):
+    LKSAddSECRET_KEY_RATE_BPS(builder, SECRET_KEY_RATE_BPS)
+
+def LKSAddOPTICAL_APERTURE_M(builder, OPTICAL_APERTURE_M):
+    builder.PrependFloat32Slot(46, OPTICAL_APERTURE_M, float('nan'))
+
+def AddOPTICAL_APERTURE_M(builder, OPTICAL_APERTURE_M):
+    LKSAddOPTICAL_APERTURE_M(builder, OPTICAL_APERTURE_M)
+
 def LKSEnd(builder):
     return builder.EndObject()
 
@@ -517,6 +747,22 @@ class LKST(object):
         TRANSMIT_POWER1_TO2_KW = float('nan'),
         RECEIVED_POWER2_TO1_DBM = float('nan'),
         STATUS_TIME = None,
+        SERVICE_CLASS = 0,
+        OFFLOAD_SOURCE_NORAD_ID = 0,
+        RELAY_HOP_COUNT = 0,
+        ALLOCATED_CAPACITY_BPS = float('nan'),
+        SPARE_CAPACITY_BPS = float('nan'),
+        PREEMPTION_PRIORITY = 0,
+        WPT_BEAM_POWER_W = float('nan'),
+        WPT_RECOVERED_DC_W = float('nan'),
+        WPT_RETRODIRECTIVE_LOCKED = False,
+        ENTITY_ID1 = None,
+        ENTITY_ID2 = None,
+        OPTICAL_WAVELENGTH_NM = float('nan'),
+        PHOTON_RATE_CPS = float('nan'),
+        QBER = float('nan'),
+        SECRET_KEY_RATE_BPS = float('nan'),
+        OPTICAL_APERTURE_M = float('nan'),
     ):
         self.ID = ID  # type: Optional[str]
         self.ID_ON_ORBIT1 = ID_ON_ORBIT1  # type: Optional[str]
@@ -549,6 +795,22 @@ class LKST(object):
         self.TRANSMIT_POWER1_TO2_KW = TRANSMIT_POWER1_TO2_KW  # type: float
         self.RECEIVED_POWER2_TO1_DBM = RECEIVED_POWER2_TO1_DBM  # type: float
         self.STATUS_TIME = STATUS_TIME  # type: Optional[str]
+        self.SERVICE_CLASS = SERVICE_CLASS  # type: int
+        self.OFFLOAD_SOURCE_NORAD_ID = OFFLOAD_SOURCE_NORAD_ID  # type: int
+        self.RELAY_HOP_COUNT = RELAY_HOP_COUNT  # type: int
+        self.ALLOCATED_CAPACITY_BPS = ALLOCATED_CAPACITY_BPS  # type: float
+        self.SPARE_CAPACITY_BPS = SPARE_CAPACITY_BPS  # type: float
+        self.PREEMPTION_PRIORITY = PREEMPTION_PRIORITY  # type: int
+        self.WPT_BEAM_POWER_W = WPT_BEAM_POWER_W  # type: float
+        self.WPT_RECOVERED_DC_W = WPT_RECOVERED_DC_W  # type: float
+        self.WPT_RETRODIRECTIVE_LOCKED = WPT_RETRODIRECTIVE_LOCKED  # type: bool
+        self.ENTITY_ID1 = ENTITY_ID1  # type: Optional[str]
+        self.ENTITY_ID2 = ENTITY_ID2  # type: Optional[str]
+        self.OPTICAL_WAVELENGTH_NM = OPTICAL_WAVELENGTH_NM  # type: float
+        self.PHOTON_RATE_CPS = PHOTON_RATE_CPS  # type: float
+        self.QBER = QBER  # type: float
+        self.SECRET_KEY_RATE_BPS = SECRET_KEY_RATE_BPS  # type: float
+        self.OPTICAL_APERTURE_M = OPTICAL_APERTURE_M  # type: float
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -602,6 +864,22 @@ class LKST(object):
         self.TRANSMIT_POWER1_TO2_KW = LKS.TRANSMIT_POWER1_TO2_KW()
         self.RECEIVED_POWER2_TO1_DBM = LKS.RECEIVED_POWER2_TO1_DBM()
         self.STATUS_TIME = LKS.STATUS_TIME()
+        self.SERVICE_CLASS = LKS.SERVICE_CLASS()
+        self.OFFLOAD_SOURCE_NORAD_ID = LKS.OFFLOAD_SOURCE_NORAD_ID()
+        self.RELAY_HOP_COUNT = LKS.RELAY_HOP_COUNT()
+        self.ALLOCATED_CAPACITY_BPS = LKS.ALLOCATED_CAPACITY_BPS()
+        self.SPARE_CAPACITY_BPS = LKS.SPARE_CAPACITY_BPS()
+        self.PREEMPTION_PRIORITY = LKS.PREEMPTION_PRIORITY()
+        self.WPT_BEAM_POWER_W = LKS.WPT_BEAM_POWER_W()
+        self.WPT_RECOVERED_DC_W = LKS.WPT_RECOVERED_DC_W()
+        self.WPT_RETRODIRECTIVE_LOCKED = LKS.WPT_RETRODIRECTIVE_LOCKED()
+        self.ENTITY_ID1 = LKS.ENTITY_ID1()
+        self.ENTITY_ID2 = LKS.ENTITY_ID2()
+        self.OPTICAL_WAVELENGTH_NM = LKS.OPTICAL_WAVELENGTH_NM()
+        self.PHOTON_RATE_CPS = LKS.PHOTON_RATE_CPS()
+        self.QBER = LKS.QBER()
+        self.SECRET_KEY_RATE_BPS = LKS.SECRET_KEY_RATE_BPS()
+        self.OPTICAL_APERTURE_M = LKS.OPTICAL_APERTURE_M()
 
     # LKST
     def Pack(self, builder):
@@ -635,6 +913,10 @@ class LKST(object):
             OPS_CAP = builder.CreateString(self.OPS_CAP)
         if self.STATUS_TIME is not None:
             STATUS_TIME = builder.CreateString(self.STATUS_TIME)
+        if self.ENTITY_ID1 is not None:
+            ENTITY_ID1 = builder.CreateString(self.ENTITY_ID1)
+        if self.ENTITY_ID2 is not None:
+            ENTITY_ID2 = builder.CreateString(self.ENTITY_ID2)
         LKSStart(builder)
         if self.ID is not None:
             LKSAddID(builder, ID)
@@ -682,5 +964,23 @@ class LKST(object):
         LKSAddRECEIVED_POWER2_TO1_DBM(builder, self.RECEIVED_POWER2_TO1_DBM)
         if self.STATUS_TIME is not None:
             LKSAddSTATUS_TIME(builder, STATUS_TIME)
+        LKSAddSERVICE_CLASS(builder, self.SERVICE_CLASS)
+        LKSAddOFFLOAD_SOURCE_NORAD_ID(builder, self.OFFLOAD_SOURCE_NORAD_ID)
+        LKSAddRELAY_HOP_COUNT(builder, self.RELAY_HOP_COUNT)
+        LKSAddALLOCATED_CAPACITY_BPS(builder, self.ALLOCATED_CAPACITY_BPS)
+        LKSAddSPARE_CAPACITY_BPS(builder, self.SPARE_CAPACITY_BPS)
+        LKSAddPREEMPTION_PRIORITY(builder, self.PREEMPTION_PRIORITY)
+        LKSAddWPT_BEAM_POWER_W(builder, self.WPT_BEAM_POWER_W)
+        LKSAddWPT_RECOVERED_DC_W(builder, self.WPT_RECOVERED_DC_W)
+        LKSAddWPT_RETRODIRECTIVE_LOCKED(builder, self.WPT_RETRODIRECTIVE_LOCKED)
+        if self.ENTITY_ID1 is not None:
+            LKSAddENTITY_ID1(builder, ENTITY_ID1)
+        if self.ENTITY_ID2 is not None:
+            LKSAddENTITY_ID2(builder, ENTITY_ID2)
+        LKSAddOPTICAL_WAVELENGTH_NM(builder, self.OPTICAL_WAVELENGTH_NM)
+        LKSAddPHOTON_RATE_CPS(builder, self.PHOTON_RATE_CPS)
+        LKSAddQBER(builder, self.QBER)
+        LKSAddSECRET_KEY_RATE_BPS(builder, self.SECRET_KEY_RATE_BPS)
+        LKSAddOPTICAL_APERTURE_M(builder, self.OPTICAL_APERTURE_M)
         LKS = LKSEnd(builder)
         return LKS

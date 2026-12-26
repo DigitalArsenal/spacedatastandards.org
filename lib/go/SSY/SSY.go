@@ -1699,8 +1699,217 @@ func (rcv *SSY) RetrievedAt() []byte {
 	return rcv.RETRIEVED_AT()
 }
 
+/// Measured redshift, dimensionless, relative to the Sun and to the cosmic microwave
+/// background. A blueshift is negative.
+func (rcv *SSY) REDSHIFT_HELIO() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(186))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SSY) RedshiftHelio() float64 {
+	return rcv.REDSHIFT_HELIO()
+}
+
+/// Measured redshift, dimensionless, relative to the Sun and to the cosmic microwave
+/// background. A blueshift is negative.
+func (rcv *SSY) MutateREDSHIFT_HELIO(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(186, n)
+}
+
+func (rcv *SSY) MutateRedshiftHelio(n float64) bool {
+	return rcv.MutateREDSHIFT_HELIO(n)
+}
+
+func (rcv *SSY) REDSHIFT_CMB() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(188))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SSY) RedshiftCmb() float64 {
+	return rcv.REDSHIFT_CMB()
+}
+
+func (rcv *SSY) MutateREDSHIFT_CMB(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(188, n)
+}
+
+func (rcv *SSY) MutateRedshiftCmb(n float64) bool {
+	return rcv.MutateREDSHIFT_CMB(n)
+}
+
+/// One-sigma uncertainty of the measured redshift.
+func (rcv *SSY) REDSHIFT_SIGMA() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(190))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SSY) RedshiftSigma() float64 {
+	return rcv.REDSHIFT_SIGMA()
+}
+
+/// One-sigma uncertainty of the measured redshift.
+func (rcv *SSY) MutateREDSHIFT_SIGMA(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(190, n)
+}
+
+func (rcv *SSY) MutateRedshiftSigma(n float64) bool {
+	return rcv.MutateREDSHIFT_SIGMA(n)
+}
+
+func (rcv *SSY) REDSHIFT_TYPE() ssyRedshiftType {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(192))
+	if o != 0 {
+		return ssyRedshiftType(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *SSY) RedshiftType() ssyRedshiftType {
+	return rcv.REDSHIFT_TYPE()
+}
+
+func (rcv *SSY) MutateREDSHIFT_TYPE(n ssyRedshiftType) bool {
+	return rcv._tab.MutateInt8Slot(192, int8(n))
+}
+
+func (rcv *SSY) MutateRedshiftType(n ssyRedshiftType) bool {
+	return rcv.MutateREDSHIFT_TYPE(n)
+}
+
+/// Line-of-sight comoving distance, Mpc, derived with COSMOLOGY.
+func (rcv *SSY) COMOVING_DISTANCE_MPC() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(194))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SSY) ComovingDistanceMpc() float64 {
+	return rcv.COMOVING_DISTANCE_MPC()
+}
+
+/// Line-of-sight comoving distance, Mpc, derived with COSMOLOGY.
+func (rcv *SSY) MutateCOMOVING_DISTANCE_MPC(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(194, n)
+}
+
+func (rcv *SSY) MutateComovingDistanceMpc(n float64) bool {
+	return rcv.MutateCOMOVING_DISTANCE_MPC(n)
+}
+
+/// Luminosity distance, Mpc, derived with COSMOLOGY.
+func (rcv *SSY) LUMINOSITY_DISTANCE_MPC() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(196))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SSY) LuminosityDistanceMpc() float64 {
+	return rcv.LUMINOSITY_DISTANCE_MPC()
+}
+
+/// Luminosity distance, Mpc, derived with COSMOLOGY.
+func (rcv *SSY) MutateLUMINOSITY_DISTANCE_MPC(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(196, n)
+}
+
+func (rcv *SSY) MutateLuminosityDistanceMpc(n float64) bool {
+	return rcv.MutateLUMINOSITY_DISTANCE_MPC(n)
+}
+
+/// Time the observed light traveled, Gyr, derived with COSMOLOGY.
+func (rcv *SSY) LIGHT_TRAVEL_TIME_GYR() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(198))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SSY) LightTravelTimeGyr() float64 {
+	return rcv.LIGHT_TRAVEL_TIME_GYR()
+}
+
+/// Time the observed light traveled, Gyr, derived with COSMOLOGY.
+func (rcv *SSY) MutateLIGHT_TRAVEL_TIME_GYR(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(198, n)
+}
+
+func (rcv *SSY) MutateLightTravelTimeGyr(n float64) bool {
+	return rcv.MutateLIGHT_TRAVEL_TIME_GYR(n)
+}
+
+/// When the observed light left the system, in words, e.g. "2.02 Gyr before present".
+/// Not ISO 8601: no calendar reaches it.
+func (rcv *SSY) LOOKBACK_EPOCH() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(200))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *SSY) LookbackEpoch() []byte {
+	return rcv.LOOKBACK_EPOCH()
+}
+
+/// When the observed light left the system, in words, e.g. "2.02 Gyr before present".
+/// Not ISO 8601: no calendar reaches it.
+/// Line-of-sight velocity relative to the expansion, km/s, positive receding.
+func (rcv *SSY) PECULIAR_VELOCITY_KM_S() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(202))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *SSY) PeculiarVelocityKmS() float64 {
+	return rcv.PECULIAR_VELOCITY_KM_S()
+}
+
+/// Line-of-sight velocity relative to the expansion, km/s, positive receding.
+func (rcv *SSY) MutatePECULIAR_VELOCITY_KM_S(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(202, n)
+}
+
+func (rcv *SSY) MutatePeculiarVelocityKmS(n float64) bool {
+	return rcv.MutatePECULIAR_VELOCITY_KM_S(n)
+}
+
+/// Model the derived distances and times were computed with.
+func (rcv *SSY) COSMOLOGY(obj *ssyCosmology) *ssyCosmology {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(204))
+	if o != 0 {
+		x := rcv._tab.Indirect(o + rcv._tab.Pos)
+		if obj == nil {
+			obj = new(ssyCosmology)
+		}
+		obj.Init(rcv._tab.Bytes, x)
+		return obj
+	}
+	return nil
+}
+
+func (rcv *SSY) Cosmology(obj *ssyCosmology) *ssyCosmology {
+	return rcv.COSMOLOGY(obj)
+}
+
+/// Model the derived distances and times were computed with.
 func SSYStart(builder *flatbuffers.Builder) {
-	builder.StartObject(91)
+	builder.StartObject(101)
 }
 func SSYAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -2307,6 +2516,66 @@ func SSYAddRETRIEVED_AT(builder *flatbuffers.Builder, RETRIEVED_AT flatbuffers.U
 }
 func SSYAddRetrievedAt(builder *flatbuffers.Builder, RETRIEVED_AT flatbuffers.UOffsetT) {
 	SSYAddRETRIEVED_AT(builder, RETRIEVED_AT)
+}
+func SSYAddREDSHIFT_HELIO(builder *flatbuffers.Builder, REDSHIFT_HELIO float64) {
+	builder.PrependFloat64Slot(91, REDSHIFT_HELIO, float64(math.NaN()))
+}
+func SSYAddRedshiftHelio(builder *flatbuffers.Builder, REDSHIFT_HELIO float64) {
+	SSYAddREDSHIFT_HELIO(builder, REDSHIFT_HELIO)
+}
+func SSYAddREDSHIFT_CMB(builder *flatbuffers.Builder, REDSHIFT_CMB float64) {
+	builder.PrependFloat64Slot(92, REDSHIFT_CMB, float64(math.NaN()))
+}
+func SSYAddRedshiftCmb(builder *flatbuffers.Builder, REDSHIFT_CMB float64) {
+	SSYAddREDSHIFT_CMB(builder, REDSHIFT_CMB)
+}
+func SSYAddREDSHIFT_SIGMA(builder *flatbuffers.Builder, REDSHIFT_SIGMA float64) {
+	builder.PrependFloat64Slot(93, REDSHIFT_SIGMA, float64(math.NaN()))
+}
+func SSYAddRedshiftSigma(builder *flatbuffers.Builder, REDSHIFT_SIGMA float64) {
+	SSYAddREDSHIFT_SIGMA(builder, REDSHIFT_SIGMA)
+}
+func SSYAddREDSHIFT_TYPE(builder *flatbuffers.Builder, REDSHIFT_TYPE ssyRedshiftType) {
+	builder.PrependInt8Slot(94, int8(REDSHIFT_TYPE), 0)
+}
+func SSYAddRedshiftType(builder *flatbuffers.Builder, REDSHIFT_TYPE ssyRedshiftType) {
+	SSYAddREDSHIFT_TYPE(builder, REDSHIFT_TYPE)
+}
+func SSYAddCOMOVING_DISTANCE_MPC(builder *flatbuffers.Builder, COMOVING_DISTANCE_MPC float64) {
+	builder.PrependFloat64Slot(95, COMOVING_DISTANCE_MPC, float64(math.NaN()))
+}
+func SSYAddComovingDistanceMpc(builder *flatbuffers.Builder, COMOVING_DISTANCE_MPC float64) {
+	SSYAddCOMOVING_DISTANCE_MPC(builder, COMOVING_DISTANCE_MPC)
+}
+func SSYAddLUMINOSITY_DISTANCE_MPC(builder *flatbuffers.Builder, LUMINOSITY_DISTANCE_MPC float64) {
+	builder.PrependFloat64Slot(96, LUMINOSITY_DISTANCE_MPC, float64(math.NaN()))
+}
+func SSYAddLuminosityDistanceMpc(builder *flatbuffers.Builder, LUMINOSITY_DISTANCE_MPC float64) {
+	SSYAddLUMINOSITY_DISTANCE_MPC(builder, LUMINOSITY_DISTANCE_MPC)
+}
+func SSYAddLIGHT_TRAVEL_TIME_GYR(builder *flatbuffers.Builder, LIGHT_TRAVEL_TIME_GYR float64) {
+	builder.PrependFloat64Slot(97, LIGHT_TRAVEL_TIME_GYR, float64(math.NaN()))
+}
+func SSYAddLightTravelTimeGyr(builder *flatbuffers.Builder, LIGHT_TRAVEL_TIME_GYR float64) {
+	SSYAddLIGHT_TRAVEL_TIME_GYR(builder, LIGHT_TRAVEL_TIME_GYR)
+}
+func SSYAddLOOKBACK_EPOCH(builder *flatbuffers.Builder, LOOKBACK_EPOCH flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(98, flatbuffers.UOffsetT(LOOKBACK_EPOCH), 0)
+}
+func SSYAddLookbackEpoch(builder *flatbuffers.Builder, LOOKBACK_EPOCH flatbuffers.UOffsetT) {
+	SSYAddLOOKBACK_EPOCH(builder, LOOKBACK_EPOCH)
+}
+func SSYAddPECULIAR_VELOCITY_KM_S(builder *flatbuffers.Builder, PECULIAR_VELOCITY_KM_S float64) {
+	builder.PrependFloat64Slot(99, PECULIAR_VELOCITY_KM_S, float64(math.NaN()))
+}
+func SSYAddPeculiarVelocityKmS(builder *flatbuffers.Builder, PECULIAR_VELOCITY_KM_S float64) {
+	SSYAddPECULIAR_VELOCITY_KM_S(builder, PECULIAR_VELOCITY_KM_S)
+}
+func SSYAddCOSMOLOGY(builder *flatbuffers.Builder, COSMOLOGY flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(100, flatbuffers.UOffsetT(COSMOLOGY), 0)
+}
+func SSYAddCosmology(builder *flatbuffers.Builder, COSMOLOGY flatbuffers.UOffsetT) {
+	SSYAddCOSMOLOGY(builder, COSMOLOGY)
 }
 func SSYEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

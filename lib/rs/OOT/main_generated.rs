@@ -6,11 +6,11 @@ extern crate alloc;
 pub const ENUM_MIN_THRUSTER_TYPE: i8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_THRUSTER_TYPE: i8 = 12;
+pub const ENUM_MAX_THRUSTER_TYPE: i8 = 13;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_THRUSTER_TYPE: [thrusterType; 13] = [
+pub const ENUM_VALUES_THRUSTER_TYPE: [thrusterType; 14] = [
     thrusterType::CHEMICAL_MONO,
     thrusterType::CHEMICAL_BI,
     thrusterType::COLD_GAS,
@@ -24,6 +24,7 @@ pub const ENUM_VALUES_THRUSTER_TYPE: [thrusterType; 13] = [
     thrusterType::HYBRID,
     thrusterType::NUCLEAR_THERMAL,
     thrusterType::SOLAR_THERMAL,
+    thrusterType::ELECTRIC_ABEP,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -45,9 +46,12 @@ impl thrusterType {
     pub const HYBRID: Self = Self(10);
     pub const NUCLEAR_THERMAL: Self = Self(11);
     pub const SOLAR_THERMAL: Self = Self(12);
+    /// Air-breathing electric propulsion: the propellant is the thin air it flies through.
+    /// Appended 1.389.0
+    pub const ELECTRIC_ABEP: Self = Self(13);
 
     pub const ENUM_MIN: i8 = 0;
-    pub const ENUM_MAX: i8 = 12;
+    pub const ENUM_MAX: i8 = 13;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::CHEMICAL_MONO,
         Self::CHEMICAL_BI,
@@ -62,6 +66,7 @@ impl thrusterType {
         Self::HYBRID,
         Self::NUCLEAR_THERMAL,
         Self::SOLAR_THERMAL,
+        Self::ELECTRIC_ABEP,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -80,6 +85,7 @@ impl thrusterType {
             Self::HYBRID => Some("HYBRID"),
             Self::NUCLEAR_THERMAL => Some("NUCLEAR_THERMAL"),
             Self::SOLAR_THERMAL => Some("SOLAR_THERMAL"),
+            Self::ELECTRIC_ABEP => Some("ELECTRIC_ABEP"),
             _ => None,
         }
     }
@@ -176,6 +182,12 @@ impl<'a> OOT<'a> {
     pub const VT_MASS: ::flatbuffers::VOffsetT = 32;
     pub const VT_PURPOSE: ::flatbuffers::VOffsetT = 34;
     pub const VT_NOTES: ::flatbuffers::VOffsetT = 36;
+    pub const VT_INLET_AREA_M2: ::flatbuffers::VOffsetT = 38;
+    pub const VT_COLLECTION_EFFICIENCY: ::flatbuffers::VOffsetT = 40;
+    pub const VT_OPERATING_ALTITUDE_MIN_KM: ::flatbuffers::VOffsetT = 42;
+    pub const VT_OPERATING_ALTITUDE_MAX_KM: ::flatbuffers::VOffsetT = 44;
+    pub const VT_AMBIENT_PROPELLANT_SPECIES: ::flatbuffers::VOffsetT = 46;
+    pub const VT_PROPELLANT_HARVESTED: ::flatbuffers::VOffsetT = 48;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -188,6 +200,10 @@ impl<'a> OOT<'a> {
         args: &'args OOTArgs<'args>
     ) -> ::flatbuffers::WIPOffset<OOT<'bldr>> {
         let mut builder = OOTBuilder::new(_fbb);
+        builder.add_OPERATING_ALTITUDE_MAX_KM(args.OPERATING_ALTITUDE_MAX_KM);
+        builder.add_OPERATING_ALTITUDE_MIN_KM(args.OPERATING_ALTITUDE_MIN_KM);
+        builder.add_COLLECTION_EFFICIENCY(args.COLLECTION_EFFICIENCY);
+        builder.add_INLET_AREA_M2(args.INLET_AREA_M2);
         builder.add_MASS(args.MASS);
         builder.add_TOTAL_IMPULSE(args.TOTAL_IMPULSE);
         builder.add_DELTA_V_REMAINING(args.DELTA_V_REMAINING);
@@ -196,6 +212,7 @@ impl<'a> OOT<'a> {
         builder.add_PROPELLANT_MASS(args.PROPELLANT_MASS);
         builder.add_ISP(args.ISP);
         builder.add_THRUST(args.THRUST);
+        if let Some(x) = args.AMBIENT_PROPELLANT_SPECIES { builder.add_AMBIENT_PROPELLANT_SPECIES(x); }
         if let Some(x) = args.NOTES { builder.add_NOTES(x); }
         if let Some(x) = args.PURPOSE { builder.add_PURPOSE(x); }
         if let Some(x) = args.PROPELLANT { builder.add_PROPELLANT(x); }
@@ -204,6 +221,7 @@ impl<'a> OOT<'a> {
         if let Some(x) = args.ID_THRUSTER { builder.add_ID_THRUSTER(x); }
         if let Some(x) = args.ID_ON_ORBIT { builder.add_ID_ON_ORBIT(x); }
         if let Some(x) = args.ID { builder.add_ID(x); }
+        builder.add_PROPELLANT_HARVESTED(args.PROPELLANT_HARVESTED);
         builder.add_TYPE(args.TYPE);
         builder.finish()
     }
@@ -240,6 +258,14 @@ impl<'a> OOT<'a> {
         let NOTES = self.NOTES().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let INLET_AREA_M2 = self.INLET_AREA_M2();
+        let COLLECTION_EFFICIENCY = self.COLLECTION_EFFICIENCY();
+        let OPERATING_ALTITUDE_MIN_KM = self.OPERATING_ALTITUDE_MIN_KM();
+        let OPERATING_ALTITUDE_MAX_KM = self.OPERATING_ALTITUDE_MAX_KM();
+        let AMBIENT_PROPELLANT_SPECIES = self.AMBIENT_PROPELLANT_SPECIES().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let PROPELLANT_HARVESTED = self.PROPELLANT_HARVESTED();
         OOTT {
             ID,
             ID_ON_ORBIT,
@@ -258,6 +284,12 @@ impl<'a> OOT<'a> {
             MASS,
             PURPOSE,
             NOTES,
+            INLET_AREA_M2,
+            COLLECTION_EFFICIENCY,
+            OPERATING_ALTITUDE_MIN_KM,
+            OPERATING_ALTITUDE_MAX_KM,
+            AMBIENT_PROPELLANT_SPECIES,
+            PROPELLANT_HARVESTED,
         }
     }
 
@@ -413,6 +445,59 @@ impl<'a> OOT<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OOT::VT_NOTES, None)}
     }
+
+    /// Area of the inlet that collects air, m^2. NaN means not stated
+    #[inline]
+    pub fn INLET_AREA_M2(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OOT::VT_INLET_AREA_M2, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Share of the air entering the inlet that reaches the thruster, from 0 to 1. NaN means not stated
+    #[inline]
+    pub fn COLLECTION_EFFICIENCY(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OOT::VT_COLLECTION_EFFICIENCY, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Lowest and highest altitude it can run at, km. NaN means not stated
+    #[inline]
+    pub fn OPERATING_ALTITUDE_MIN_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OOT::VT_OPERATING_ALTITUDE_MIN_KM, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn OPERATING_ALTITUDE_MAX_KM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(OOT::VT_OPERATING_ALTITUDE_MAX_KM, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Gases it collects, e.g. "N2,O". PROPELLANT stays what it carries on board
+    #[inline]
+    pub fn AMBIENT_PROPELLANT_SPECIES(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(OOT::VT_AMBIENT_PROPELLANT_SPECIES, None)}
+    }
+
+    /// True when the propellant is collected in flight, so that PROPELLANT_MASS does not limit it
+    #[inline]
+    pub fn PROPELLANT_HARVESTED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(OOT::VT_PROPELLANT_HARVESTED, Some(false)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for OOT<'_> {
@@ -438,6 +523,12 @@ impl ::flatbuffers::Verifiable for OOT<'_> {
             .visit_field::<f64>("MASS", Self::VT_MASS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PURPOSE", Self::VT_PURPOSE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("NOTES", Self::VT_NOTES, false)?
+            .visit_field::<f64>("INLET_AREA_M2", Self::VT_INLET_AREA_M2, false)?
+            .visit_field::<f64>("COLLECTION_EFFICIENCY", Self::VT_COLLECTION_EFFICIENCY, false)?
+            .visit_field::<f64>("OPERATING_ALTITUDE_MIN_KM", Self::VT_OPERATING_ALTITUDE_MIN_KM, false)?
+            .visit_field::<f64>("OPERATING_ALTITUDE_MAX_KM", Self::VT_OPERATING_ALTITUDE_MAX_KM, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("AMBIENT_PROPELLANT_SPECIES", Self::VT_AMBIENT_PROPELLANT_SPECIES, false)?
+            .visit_field::<bool>("PROPELLANT_HARVESTED", Self::VT_PROPELLANT_HARVESTED, false)?
             .finish();
         Ok(())
     }
@@ -461,6 +552,12 @@ pub struct OOTArgs<'a> {
     pub MASS: f64,
     pub PURPOSE: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub NOTES: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub INLET_AREA_M2: f64,
+    pub COLLECTION_EFFICIENCY: f64,
+    pub OPERATING_ALTITUDE_MIN_KM: f64,
+    pub OPERATING_ALTITUDE_MAX_KM: f64,
+    pub AMBIENT_PROPELLANT_SPECIES: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PROPELLANT_HARVESTED: bool,
 }
 
 impl<'a> Default for OOTArgs<'a> {
@@ -484,6 +581,12 @@ impl<'a> Default for OOTArgs<'a> {
             MASS: 0.0,
             PURPOSE: None,
             NOTES: None,
+            INLET_AREA_M2: f64::NAN,
+            COLLECTION_EFFICIENCY: f64::NAN,
+            OPERATING_ALTITUDE_MIN_KM: f64::NAN,
+            OPERATING_ALTITUDE_MAX_KM: f64::NAN,
+            AMBIENT_PROPELLANT_SPECIES: None,
+            PROPELLANT_HARVESTED: false,
         }
     }
 }
@@ -580,6 +683,36 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> OOTBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_INLET_AREA_M2(&mut self, INLET_AREA_M2: f64) {
+        self.fbb_.push_slot::<f64>(OOT::VT_INLET_AREA_M2, INLET_AREA_M2, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_COLLECTION_EFFICIENCY(&mut self, COLLECTION_EFFICIENCY: f64) {
+        self.fbb_.push_slot::<f64>(OOT::VT_COLLECTION_EFFICIENCY, COLLECTION_EFFICIENCY, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_OPERATING_ALTITUDE_MIN_KM(&mut self, OPERATING_ALTITUDE_MIN_KM: f64) {
+        self.fbb_.push_slot::<f64>(OOT::VT_OPERATING_ALTITUDE_MIN_KM, OPERATING_ALTITUDE_MIN_KM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_OPERATING_ALTITUDE_MAX_KM(&mut self, OPERATING_ALTITUDE_MAX_KM: f64) {
+        self.fbb_.push_slot::<f64>(OOT::VT_OPERATING_ALTITUDE_MAX_KM, OPERATING_ALTITUDE_MAX_KM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_AMBIENT_PROPELLANT_SPECIES(&mut self, AMBIENT_PROPELLANT_SPECIES: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(OOT::VT_AMBIENT_PROPELLANT_SPECIES, AMBIENT_PROPELLANT_SPECIES);
+    }
+
+    #[inline]
+    pub fn add_PROPELLANT_HARVESTED(&mut self, PROPELLANT_HARVESTED: bool) {
+        self.fbb_.push_slot::<bool>(OOT::VT_PROPELLANT_HARVESTED, PROPELLANT_HARVESTED, false);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> OOTBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         OOTBuilder {
@@ -615,6 +748,12 @@ impl ::core::fmt::Debug for OOT<'_> {
         ds.field("MASS", &self.MASS());
         ds.field("PURPOSE", &self.PURPOSE());
         ds.field("NOTES", &self.NOTES());
+        ds.field("INLET_AREA_M2", &self.INLET_AREA_M2());
+        ds.field("COLLECTION_EFFICIENCY", &self.COLLECTION_EFFICIENCY());
+        ds.field("OPERATING_ALTITUDE_MIN_KM", &self.OPERATING_ALTITUDE_MIN_KM());
+        ds.field("OPERATING_ALTITUDE_MAX_KM", &self.OPERATING_ALTITUDE_MAX_KM());
+        ds.field("AMBIENT_PROPELLANT_SPECIES", &self.AMBIENT_PROPELLANT_SPECIES());
+        ds.field("PROPELLANT_HARVESTED", &self.PROPELLANT_HARVESTED());
         ds.finish()
     }
 }
@@ -639,6 +778,12 @@ pub struct OOTT {
     pub MASS: f64,
     pub PURPOSE: Option<alloc::string::String>,
     pub NOTES: Option<alloc::string::String>,
+    pub INLET_AREA_M2: f64,
+    pub COLLECTION_EFFICIENCY: f64,
+    pub OPERATING_ALTITUDE_MIN_KM: f64,
+    pub OPERATING_ALTITUDE_MAX_KM: f64,
+    pub AMBIENT_PROPELLANT_SPECIES: Option<alloc::string::String>,
+    pub PROPELLANT_HARVESTED: bool,
 }
 
 impl Default for OOTT {
@@ -661,6 +806,12 @@ impl Default for OOTT {
             MASS: 0.0,
             PURPOSE: None,
             NOTES: None,
+            INLET_AREA_M2: f64::NAN,
+            COLLECTION_EFFICIENCY: f64::NAN,
+            OPERATING_ALTITUDE_MIN_KM: f64::NAN,
+            OPERATING_ALTITUDE_MAX_KM: f64::NAN,
+            AMBIENT_PROPELLANT_SPECIES: None,
+            PROPELLANT_HARVESTED: false,
         }
     }
 }
@@ -701,6 +852,14 @@ impl OOTT {
         let NOTES = self.NOTES.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let INLET_AREA_M2 = self.INLET_AREA_M2;
+        let COLLECTION_EFFICIENCY = self.COLLECTION_EFFICIENCY;
+        let OPERATING_ALTITUDE_MIN_KM = self.OPERATING_ALTITUDE_MIN_KM;
+        let OPERATING_ALTITUDE_MAX_KM = self.OPERATING_ALTITUDE_MAX_KM;
+        let AMBIENT_PROPELLANT_SPECIES = self.AMBIENT_PROPELLANT_SPECIES.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let PROPELLANT_HARVESTED = self.PROPELLANT_HARVESTED;
         OOT::create(_fbb, &OOTArgs{
             ID,
             ID_ON_ORBIT,
@@ -719,6 +878,12 @@ impl OOTT {
             MASS,
             PURPOSE,
             NOTES,
+            INLET_AREA_M2,
+            COLLECTION_EFFICIENCY,
+            OPERATING_ALTITUDE_MIN_KM,
+            OPERATING_ALTITUDE_MAX_KM,
+            AMBIENT_PROPELLANT_SPECIES,
+            PROPELLANT_HARVESTED,
         })
     }
 }

@@ -16,6 +16,8 @@ class BandType
     const V_BAND = 10;
     const W_BAND = 11;
     const MM_WAVE = 12;
+    const OPTICAL_FSO = 13;
+    const OPTICAL_QUANTUM = 14;
 
     private static $names = array(
         BandType::HF=>"HF",
@@ -31,6 +33,8 @@ class BandType
         BandType::V_BAND=>"V_BAND",
         BandType::W_BAND=>"W_BAND",
         BandType::MM_WAVE=>"MM_WAVE",
+        BandType::OPTICAL_FSO=>"OPTICAL_FSO",
+        BandType::OPTICAL_QUANTUM=>"OPTICAL_QUANTUM",
     );
 
     public static function Name($e)

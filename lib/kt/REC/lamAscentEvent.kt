@@ -125,6 +125,22 @@ class lamAscentEvent : Table() {
         }
     val descriptionAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(20, 1)
     fun descriptionInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 20, 1)
+    /**
+     * VAMPart.ID of each vehicle part the event moves, in the $VAM of the
+     * vehicle, such as the stage or fairing that separates.
+     */
+    fun vamPartIds(j: Int) : String? {
+        val o = __offset(22)
+        return if (o != 0) {
+            __string(__vector(o) + j * 4)
+        } else {
+            null
+        }
+    }
+    val vamPartIdsLength : Int
+        get() {
+            val o = __offset(22); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAslamAscentEvent(_bb: ByteBuffer): lamAscentEvent = getRootAslamAscentEvent(_bb, lamAscentEvent())
@@ -132,12 +148,13 @@ class lamAscentEvent : Table() {
             _bb.order(ByteOrder.LITTLE_ENDIAN)
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
-        fun createlamAscentEvent(builder: FlatBufferBuilder, eventIdOffset: Int, eventTypeOffset: Int, epochOffset: Int, timeFromLaunchS: Double, phase: Byte, altitudeM: Double, speedMPerS: Double, massKg: Double, descriptionOffset: Int) : Int {
-            builder.startTable(9)
+        fun createlamAscentEvent(builder: FlatBufferBuilder, eventIdOffset: Int, eventTypeOffset: Int, epochOffset: Int, timeFromLaunchS: Double, phase: Byte, altitudeM: Double, speedMPerS: Double, massKg: Double, descriptionOffset: Int, vamPartIdsOffset: Int) : Int {
+            builder.startTable(10)
             addMASSKG(builder, massKg)
             addSPEEDMPERS(builder, speedMPerS)
             addALTITUDEM(builder, altitudeM)
             addTIMEFROMLAUNCHS(builder, timeFromLaunchS)
+            addVAMPARTIDS(builder, vamPartIdsOffset)
             addDESCRIPTION(builder, descriptionOffset)
             addEPOCH(builder, epochOffset)
             addEVENTTYPE(builder, eventTypeOffset)
@@ -145,7 +162,7 @@ class lamAscentEvent : Table() {
             addPHASE(builder, phase)
             return endlamAscentEvent(builder)
         }
-        fun startlamAscentEvent(builder: FlatBufferBuilder) = builder.startTable(9)
+        fun startlamAscentEvent(builder: FlatBufferBuilder) = builder.startTable(10)
         fun addEVENTID(builder: FlatBufferBuilder, eventId: Int) = builder.addOffset(0, eventId, 0)
         fun addEVENTTYPE(builder: FlatBufferBuilder, eventType: Int) = builder.addOffset(1, eventType, 0)
         fun addEPOCH(builder: FlatBufferBuilder, epoch: Int) = builder.addOffset(2, epoch, 0)
@@ -155,6 +172,15 @@ class lamAscentEvent : Table() {
         fun addSPEEDMPERS(builder: FlatBufferBuilder, speedMPerS: Double) = builder.addDouble(6, speedMPerS, 0.0)
         fun addMASSKG(builder: FlatBufferBuilder, massKg: Double) = builder.addDouble(7, massKg, 0.0)
         fun addDESCRIPTION(builder: FlatBufferBuilder, description: Int) = builder.addOffset(8, description, 0)
+        fun addVAMPARTIDS(builder: FlatBufferBuilder, vamPartIds: Int) = builder.addOffset(9, vamPartIds, 0)
+        fun createVamPartIdsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startVamPartIdsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endlamAscentEvent(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

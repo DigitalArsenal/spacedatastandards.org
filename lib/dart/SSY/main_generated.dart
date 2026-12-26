@@ -149,7 +149,11 @@ enum ssyDistanceTechnique {
   CEPHEID(12),
   PARALLAX(13),
   KINEMATIC(14),
-  OTHER(15);
+  OTHER(15),
+  REDSHIFT_HUBBLE_FLOW(16),
+  COSMICFLOWS_RECONSTRUCTION(17),
+  FUNDAMENTAL_PLANE(18),
+  SN_IA(19);
 
   final int value;
   const ssyDistanceTechnique(this.value);
@@ -172,6 +176,10 @@ enum ssyDistanceTechnique {
       case 13: return ssyDistanceTechnique.PARALLAX;
       case 14: return ssyDistanceTechnique.KINEMATIC;
       case 15: return ssyDistanceTechnique.OTHER;
+      case 16: return ssyDistanceTechnique.REDSHIFT_HUBBLE_FLOW;
+      case 17: return ssyDistanceTechnique.COSMICFLOWS_RECONSTRUCTION;
+      case 18: return ssyDistanceTechnique.FUNDAMENTAL_PLANE;
+      case 19: return ssyDistanceTechnique.SN_IA;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -180,7 +188,7 @@ enum ssyDistanceTechnique {
       value == null ? null : ssyDistanceTechnique.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 15;
+  static const int maxValue = 19;
   static const fb.Reader<ssyDistanceTechnique> reader = _ssyDistanceTechniqueReader();
 }
 
@@ -232,6 +240,45 @@ class _ssyMetallicityTechniqueReader extends fb.Reader<ssyMetallicityTechnique> 
   @override
   ssyMetallicityTechnique read(fb.BufferContext bc, int offset) =>
       ssyMetallicityTechnique.fromValue(const fb.Uint8Reader().read(bc, offset));
+}
+
+///  How REDSHIFT_HELIO and REDSHIFT_CMB were obtained. Append new values only.
+enum ssyRedshiftType {
+  UNKNOWN(0),
+  SPECTROSCOPIC(1),
+  PHOTOMETRIC(2),
+  ESTIMATED(3);
+
+  final int value;
+  const ssyRedshiftType(this.value);
+
+  factory ssyRedshiftType.fromValue(int value) {
+    switch (value) {
+      case 0: return ssyRedshiftType.UNKNOWN;
+      case 1: return ssyRedshiftType.SPECTROSCOPIC;
+      case 2: return ssyRedshiftType.PHOTOMETRIC;
+      case 3: return ssyRedshiftType.ESTIMATED;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static ssyRedshiftType? _createOrNull(int? value) =>
+      value == null ? null : ssyRedshiftType.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 3;
+  static const fb.Reader<ssyRedshiftType> reader = _ssyRedshiftTypeReader();
+}
+
+class _ssyRedshiftTypeReader extends fb.Reader<ssyRedshiftType> {
+  const _ssyRedshiftTypeReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  ssyRedshiftType read(fb.BufferContext bc, int offset) =>
+      ssyRedshiftType.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
 ///  Surface-density profile of a structural fit.
@@ -1098,6 +1145,143 @@ class SSYPlacementObjectBuilder extends fb.ObjectBuilder {
     return fbBuilder.buffer;
   }
 }
+///  The cosmological model that derived distances and times were computed with.
+///  Density parameters are present-day fractions of the critical density and sum to 1.
+///  NaN means not stated.
+class ssyCosmology {
+  ssyCosmology._(this._bc, this._bcOffset);
+  factory ssyCosmology(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<ssyCosmology> reader = _ssyCosmologyReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  Name of the parameter set, e.g. Planck18.
+  String? get NAME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  ///  Hubble constant, km/s/Mpc.
+  double get H0_KM_S_MPC => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get h0KmSMpc => H0_KM_S_MPC;
+  ///  Matter.
+  double get OMEGA_M => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get omegaM => OMEGA_M;
+  ///  Dark energy (cosmological constant).
+  double get OMEGA_LAMBDA => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get omegaLambda => OMEGA_LAMBDA;
+  ///  Curvature; 0 for a flat model.
+  double get OMEGA_K => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get omegaK => OMEGA_K;
+  ///  Radiation and neutrinos.
+  double get OMEGA_R => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get omegaR => OMEGA_R;
+
+  @override
+  String toString() {
+    return 'ssyCosmology{NAME: ${NAME}, h0KmSMpc: ${h0KmSMpc}, omegaM: ${omegaM}, omegaLambda: ${omegaLambda}, omegaK: ${omegaK}, omegaR: ${omegaR}}';
+  }
+}
+
+class _ssyCosmologyReader extends fb.TableReader<ssyCosmology> {
+  const _ssyCosmologyReader();
+
+  @override
+  ssyCosmology createObject(fb.BufferContext bc, int offset) =>
+    ssyCosmology._(bc, offset);
+}
+
+class ssyCosmologyBuilder {
+  ssyCosmologyBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(6);
+  }
+
+  int addNameOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addH0KmSMpc(double? H0_KM_S_MPC) {
+    fbBuilder.addFloat64(1, H0_KM_S_MPC);
+    return fbBuilder.offset;
+  }
+  int addOmegaM(double? OMEGA_M) {
+    fbBuilder.addFloat64(2, OMEGA_M);
+    return fbBuilder.offset;
+  }
+  int addOmegaLambda(double? OMEGA_LAMBDA) {
+    fbBuilder.addFloat64(3, OMEGA_LAMBDA);
+    return fbBuilder.offset;
+  }
+  int addOmegaK(double? OMEGA_K) {
+    fbBuilder.addFloat64(4, OMEGA_K);
+    return fbBuilder.offset;
+  }
+  int addOmegaR(double? OMEGA_R) {
+    fbBuilder.addFloat64(5, OMEGA_R);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class ssyCosmologyObjectBuilder extends fb.ObjectBuilder {
+  final String? _NAME;
+  final double? _H0_KM_S_MPC;
+  final double? _OMEGA_M;
+  final double? _OMEGA_LAMBDA;
+  final double? _OMEGA_K;
+  final double? _OMEGA_R;
+
+  ssyCosmologyObjectBuilder({
+    String? NAME,
+    double? H0_KM_S_MPC,
+    double? h0KmSMpc,
+    double? OMEGA_M,
+    double? omegaM,
+    double? OMEGA_LAMBDA,
+    double? omegaLambda,
+    double? OMEGA_K,
+    double? omegaK,
+    double? OMEGA_R,
+    double? omegaR,
+  })
+      : _NAME = NAME,
+        _H0_KM_S_MPC = h0KmSMpc ?? H0_KM_S_MPC,
+        _OMEGA_M = omegaM ?? OMEGA_M,
+        _OMEGA_LAMBDA = omegaLambda ?? OMEGA_LAMBDA,
+        _OMEGA_K = omegaK ?? OMEGA_K,
+        _OMEGA_R = omegaR ?? OMEGA_R;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? NAMEOffset = _NAME == null ? null
+        : fbBuilder.writeString(_NAME!);
+    fbBuilder.startTable(6);
+    fbBuilder.addOffset(0, NAMEOffset);
+    fbBuilder.addFloat64(1, _H0_KM_S_MPC);
+    fbBuilder.addFloat64(2, _OMEGA_M);
+    fbBuilder.addFloat64(3, _OMEGA_LAMBDA);
+    fbBuilder.addFloat64(4, _OMEGA_K);
+    fbBuilder.addFloat64(5, _OMEGA_R);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Stellar System: one galaxy or star cluster and its cited properties.
 class SSY {
   SSY._(this._bc, this._bcOffset);
@@ -1296,10 +1480,39 @@ class SSY {
   String? get LICENSE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 182);
   String? get RETRIEVED_AT => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 184);
   String? get retrievedAt => RETRIEVED_AT;
+  ///  Measured redshift, dimensionless, relative to the Sun and to the cosmic microwave
+  ///  background. A blueshift is negative.
+  double get REDSHIFT_HELIO => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 186, double.nan);
+  double get redshiftHelio => REDSHIFT_HELIO;
+  double get REDSHIFT_CMB => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 188, double.nan);
+  double get redshiftCmb => REDSHIFT_CMB;
+  ///  One-sigma uncertainty of the measured redshift.
+  double get REDSHIFT_SIGMA => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 190, double.nan);
+  double get redshiftSigma => REDSHIFT_SIGMA;
+  ssyRedshiftType get REDSHIFT_TYPE => ssyRedshiftType.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 192, 0));
+  ssyRedshiftType get redshiftType => REDSHIFT_TYPE;
+  ///  Line-of-sight comoving distance, Mpc, derived with COSMOLOGY.
+  double get COMOVING_DISTANCE_MPC => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 194, double.nan);
+  double get comovingDistanceMpc => COMOVING_DISTANCE_MPC;
+  ///  Luminosity distance, Mpc, derived with COSMOLOGY.
+  double get LUMINOSITY_DISTANCE_MPC => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 196, double.nan);
+  double get luminosityDistanceMpc => LUMINOSITY_DISTANCE_MPC;
+  ///  Time the observed light traveled, Gyr, derived with COSMOLOGY.
+  double get LIGHT_TRAVEL_TIME_GYR => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 198, double.nan);
+  double get lightTravelTimeGyr => LIGHT_TRAVEL_TIME_GYR;
+  ///  When the observed light left the system, in words, e.g. "2.02 Gyr before present".
+  ///  Not ISO 8601: no calendar reaches it.
+  String? get LOOKBACK_EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 200);
+  String? get lookbackEpoch => LOOKBACK_EPOCH;
+  ///  Line-of-sight velocity relative to the expansion, km/s, positive receding.
+  double get PECULIAR_VELOCITY_KM_S => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 202, double.nan);
+  double get peculiarVelocityKmS => PECULIAR_VELOCITY_KM_S;
+  ///  Model the derived distances and times were computed with.
+  ssyCosmology? get COSMOLOGY => ssyCosmology.reader.vTableGetNullable(_bc, _bcOffset, 204);
 
   @override
   String toString() {
-    return 'SSY{ID: ${ID}, NAME: ${NAME}, ABBREVIATION: ${ABBREVIATION}, DESIGNATIONS: ${DESIGNATIONS}, crossIds: ${crossIds}, systemClass: ${systemClass}, MORPHOLOGY: ${MORPHOLOGY}, hostId: ${hostId}, confirmedReal: ${confirmedReal}, confirmedGalaxy: ${confirmedGalaxy}, confirmedStarCluster: ${confirmedStarCluster}, falsePositive: ${falsePositive}, falsePositiveRefs: ${falsePositiveRefs}, discoveryYear: ${discoveryYear}, discoveryRefs: ${discoveryRefs}, NOTES: ${NOTES}, RA: ${RA}, DEC: ${DEC}, distanceModulus: ${distanceModulus}, DISTANCE: ${DISTANCE}, distanceMethod: ${distanceMethod}, distanceMethodText: ${distanceMethodText}, PARALLAX: ${PARALLAX}, PLACEMENT: ${PLACEMENT}, apparentMagV: ${apparentMagV}, apparentMagB: ${apparentMagB}, apparentMagI: ${apparentMagI}, meanEbv: ${meanEbv}, extinctionAv: ${extinctionAv}, absoluteMagV: ${absoluteMagV}, stellarMassLog: ${stellarMassLog}, RHALF: ${RHALF}, ELLIPTICITY: ${ELLIPTICITY}, positionAngle: ${positionAngle}, structureModel: ${structureModel}, rhalfPc: ${rhalfPc}, rhalfSphPc: ${rhalfSphPc}, surfaceBrightnessRhalf: ${surfaceBrightnessRhalf}, holmbergDiameter: ${holmbergDiameter}, profileFits: ${profileFits}, vlosSystemic: ${vlosSystemic}, vlosSigma: ${vlosSigma}, vlosSigmaCentral: ${vlosSigmaCentral}, vlosRotation: ${vlosRotation}, velocityGsr: ${velocityGsr}, velocityLg: ${velocityLg}, PMRA: ${PMRA}, PMDEC: ${PMDEC}, pmraPmdecCorr: ${pmraPmdecCorr}, properMotions: ${properMotions}, metallicitySpectroscopic: ${metallicitySpectroscopic}, metallicitySpectroscopicSigma: ${metallicitySpectroscopicSigma}, metallicityPhotometric: ${metallicityPhotometric}, metallicityPhotometricSigma: ${metallicityPhotometricSigma}, metallicityIsochrone: ${metallicityIsochrone}, metallicityIsochroneSigma: ${metallicityIsochroneSigma}, METALLICITY: ${METALLICITY}, metallicityBasis: ${metallicityBasis}, gasPhaseMetallicity: ${gasPhaseMetallicity}, gasPhaseMetallicityMethod: ${gasPhaseMetallicityMethod}, AGE: ${AGE}, logAge: ${logAge}, tau50: ${tau50}, tau80: ${tau80}, tau90: ${tau90}, fluxHi: ${fluxHi}, vlosSystemicHi: ${vlosSystemicHi}, sigmaHi: ${sigmaHi}, vrotHi: ${vrotHi}, hiLineWidth50: ${hiLineWidth50}, hiMassLog: ${hiMassLog}, dynamicalMassWolfLog: ${dynamicalMassWolfLog}, totalMassLog: ${totalMassLog}, memberCount: ${memberCount}, jacobiRadiusPc: ${jacobiRadiusPc}, PERICENTER: ${PERICENTER}, APOCENTER: ${APOCENTER}, orbitPotential: ${orbitPotential}, jFactors: ${jFactors}, ALTERNATES: ${ALTERNATES}, uncertaintyConvention: ${uncertaintyConvention}, limitConfidence: ${limitConfidence}, sourceCatalog: ${sourceCatalog}, sourceRelease: ${sourceRelease}, sourceKey: ${sourceKey}, sourceTable: ${sourceTable}, sourceUrl: ${sourceUrl}, sourceSha256: ${sourceSha256}, CITATION: ${CITATION}, LICENSE: ${LICENSE}, retrievedAt: ${retrievedAt}}';
+    return 'SSY{ID: ${ID}, NAME: ${NAME}, ABBREVIATION: ${ABBREVIATION}, DESIGNATIONS: ${DESIGNATIONS}, crossIds: ${crossIds}, systemClass: ${systemClass}, MORPHOLOGY: ${MORPHOLOGY}, hostId: ${hostId}, confirmedReal: ${confirmedReal}, confirmedGalaxy: ${confirmedGalaxy}, confirmedStarCluster: ${confirmedStarCluster}, falsePositive: ${falsePositive}, falsePositiveRefs: ${falsePositiveRefs}, discoveryYear: ${discoveryYear}, discoveryRefs: ${discoveryRefs}, NOTES: ${NOTES}, RA: ${RA}, DEC: ${DEC}, distanceModulus: ${distanceModulus}, DISTANCE: ${DISTANCE}, distanceMethod: ${distanceMethod}, distanceMethodText: ${distanceMethodText}, PARALLAX: ${PARALLAX}, PLACEMENT: ${PLACEMENT}, apparentMagV: ${apparentMagV}, apparentMagB: ${apparentMagB}, apparentMagI: ${apparentMagI}, meanEbv: ${meanEbv}, extinctionAv: ${extinctionAv}, absoluteMagV: ${absoluteMagV}, stellarMassLog: ${stellarMassLog}, RHALF: ${RHALF}, ELLIPTICITY: ${ELLIPTICITY}, positionAngle: ${positionAngle}, structureModel: ${structureModel}, rhalfPc: ${rhalfPc}, rhalfSphPc: ${rhalfSphPc}, surfaceBrightnessRhalf: ${surfaceBrightnessRhalf}, holmbergDiameter: ${holmbergDiameter}, profileFits: ${profileFits}, vlosSystemic: ${vlosSystemic}, vlosSigma: ${vlosSigma}, vlosSigmaCentral: ${vlosSigmaCentral}, vlosRotation: ${vlosRotation}, velocityGsr: ${velocityGsr}, velocityLg: ${velocityLg}, PMRA: ${PMRA}, PMDEC: ${PMDEC}, pmraPmdecCorr: ${pmraPmdecCorr}, properMotions: ${properMotions}, metallicitySpectroscopic: ${metallicitySpectroscopic}, metallicitySpectroscopicSigma: ${metallicitySpectroscopicSigma}, metallicityPhotometric: ${metallicityPhotometric}, metallicityPhotometricSigma: ${metallicityPhotometricSigma}, metallicityIsochrone: ${metallicityIsochrone}, metallicityIsochroneSigma: ${metallicityIsochroneSigma}, METALLICITY: ${METALLICITY}, metallicityBasis: ${metallicityBasis}, gasPhaseMetallicity: ${gasPhaseMetallicity}, gasPhaseMetallicityMethod: ${gasPhaseMetallicityMethod}, AGE: ${AGE}, logAge: ${logAge}, tau50: ${tau50}, tau80: ${tau80}, tau90: ${tau90}, fluxHi: ${fluxHi}, vlosSystemicHi: ${vlosSystemicHi}, sigmaHi: ${sigmaHi}, vrotHi: ${vrotHi}, hiLineWidth50: ${hiLineWidth50}, hiMassLog: ${hiMassLog}, dynamicalMassWolfLog: ${dynamicalMassWolfLog}, totalMassLog: ${totalMassLog}, memberCount: ${memberCount}, jacobiRadiusPc: ${jacobiRadiusPc}, PERICENTER: ${PERICENTER}, APOCENTER: ${APOCENTER}, orbitPotential: ${orbitPotential}, jFactors: ${jFactors}, ALTERNATES: ${ALTERNATES}, uncertaintyConvention: ${uncertaintyConvention}, limitConfidence: ${limitConfidence}, sourceCatalog: ${sourceCatalog}, sourceRelease: ${sourceRelease}, sourceKey: ${sourceKey}, sourceTable: ${sourceTable}, sourceUrl: ${sourceUrl}, sourceSha256: ${sourceSha256}, CITATION: ${CITATION}, LICENSE: ${LICENSE}, retrievedAt: ${retrievedAt}, redshiftHelio: ${redshiftHelio}, redshiftCmb: ${redshiftCmb}, redshiftSigma: ${redshiftSigma}, redshiftType: ${redshiftType}, comovingDistanceMpc: ${comovingDistanceMpc}, luminosityDistanceMpc: ${luminosityDistanceMpc}, lightTravelTimeGyr: ${lightTravelTimeGyr}, lookbackEpoch: ${lookbackEpoch}, peculiarVelocityKmS: ${peculiarVelocityKmS}, COSMOLOGY: ${COSMOLOGY}}';
   }
 }
 
@@ -1317,7 +1530,7 @@ class SSYBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(91);
+    fbBuilder.startTable(101);
   }
 
   int addIdOffset(int? offset) {
@@ -1684,6 +1897,46 @@ class SSYBuilder {
     fbBuilder.addOffset(90, offset);
     return fbBuilder.offset;
   }
+  int addRedshiftHelio(double? REDSHIFT_HELIO) {
+    fbBuilder.addFloat64(91, REDSHIFT_HELIO);
+    return fbBuilder.offset;
+  }
+  int addRedshiftCmb(double? REDSHIFT_CMB) {
+    fbBuilder.addFloat64(92, REDSHIFT_CMB);
+    return fbBuilder.offset;
+  }
+  int addRedshiftSigma(double? REDSHIFT_SIGMA) {
+    fbBuilder.addFloat64(93, REDSHIFT_SIGMA);
+    return fbBuilder.offset;
+  }
+  int addRedshiftType(ssyRedshiftType? REDSHIFT_TYPE) {
+    fbBuilder.addInt8(94, REDSHIFT_TYPE?.value);
+    return fbBuilder.offset;
+  }
+  int addComovingDistanceMpc(double? COMOVING_DISTANCE_MPC) {
+    fbBuilder.addFloat64(95, COMOVING_DISTANCE_MPC);
+    return fbBuilder.offset;
+  }
+  int addLuminosityDistanceMpc(double? LUMINOSITY_DISTANCE_MPC) {
+    fbBuilder.addFloat64(96, LUMINOSITY_DISTANCE_MPC);
+    return fbBuilder.offset;
+  }
+  int addLightTravelTimeGyr(double? LIGHT_TRAVEL_TIME_GYR) {
+    fbBuilder.addFloat64(97, LIGHT_TRAVEL_TIME_GYR);
+    return fbBuilder.offset;
+  }
+  int addLookbackEpochOffset(int? offset) {
+    fbBuilder.addOffset(98, offset);
+    return fbBuilder.offset;
+  }
+  int addPeculiarVelocityKmS(double? PECULIAR_VELOCITY_KM_S) {
+    fbBuilder.addFloat64(99, PECULIAR_VELOCITY_KM_S);
+    return fbBuilder.offset;
+  }
+  int addCosmologyOffset(int? offset) {
+    fbBuilder.addOffset(100, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -1782,6 +2035,16 @@ class SSYObjectBuilder extends fb.ObjectBuilder {
   final String? _CITATION;
   final String? _LICENSE;
   final String? _RETRIEVED_AT;
+  final double? _REDSHIFT_HELIO;
+  final double? _REDSHIFT_CMB;
+  final double? _REDSHIFT_SIGMA;
+  final ssyRedshiftType? _REDSHIFT_TYPE;
+  final double? _COMOVING_DISTANCE_MPC;
+  final double? _LUMINOSITY_DISTANCE_MPC;
+  final double? _LIGHT_TRAVEL_TIME_GYR;
+  final String? _LOOKBACK_EPOCH;
+  final double? _PECULIAR_VELOCITY_KM_S;
+  final ssyCosmologyObjectBuilder? _COSMOLOGY;
 
   SSYObjectBuilder({
     String? ID,
@@ -1944,6 +2207,25 @@ class SSYObjectBuilder extends fb.ObjectBuilder {
     String? LICENSE,
     String? RETRIEVED_AT,
     String? retrievedAt,
+    double? REDSHIFT_HELIO,
+    double? redshiftHelio,
+    double? REDSHIFT_CMB,
+    double? redshiftCmb,
+    double? REDSHIFT_SIGMA,
+    double? redshiftSigma,
+    ssyRedshiftType? REDSHIFT_TYPE,
+    ssyRedshiftType? redshiftType,
+    double? COMOVING_DISTANCE_MPC,
+    double? comovingDistanceMpc,
+    double? LUMINOSITY_DISTANCE_MPC,
+    double? luminosityDistanceMpc,
+    double? LIGHT_TRAVEL_TIME_GYR,
+    double? lightTravelTimeGyr,
+    String? LOOKBACK_EPOCH,
+    String? lookbackEpoch,
+    double? PECULIAR_VELOCITY_KM_S,
+    double? peculiarVelocityKmS,
+    ssyCosmologyObjectBuilder? COSMOLOGY,
   })
       : _ID = ID,
         _NAME = NAME,
@@ -2035,7 +2317,17 @@ class SSYObjectBuilder extends fb.ObjectBuilder {
         _SOURCE_SHA256 = sourceSha256 ?? SOURCE_SHA256,
         _CITATION = CITATION,
         _LICENSE = LICENSE,
-        _RETRIEVED_AT = retrievedAt ?? RETRIEVED_AT;
+        _RETRIEVED_AT = retrievedAt ?? RETRIEVED_AT,
+        _REDSHIFT_HELIO = redshiftHelio ?? REDSHIFT_HELIO,
+        _REDSHIFT_CMB = redshiftCmb ?? REDSHIFT_CMB,
+        _REDSHIFT_SIGMA = redshiftSigma ?? REDSHIFT_SIGMA,
+        _REDSHIFT_TYPE = redshiftType ?? REDSHIFT_TYPE,
+        _COMOVING_DISTANCE_MPC = comovingDistanceMpc ?? COMOVING_DISTANCE_MPC,
+        _LUMINOSITY_DISTANCE_MPC = luminosityDistanceMpc ?? LUMINOSITY_DISTANCE_MPC,
+        _LIGHT_TRAVEL_TIME_GYR = lightTravelTimeGyr ?? LIGHT_TRAVEL_TIME_GYR,
+        _LOOKBACK_EPOCH = lookbackEpoch ?? LOOKBACK_EPOCH,
+        _PECULIAR_VELOCITY_KM_S = peculiarVelocityKmS ?? PECULIAR_VELOCITY_KM_S,
+        _COSMOLOGY = COSMOLOGY;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -2150,7 +2442,10 @@ class SSYObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_LICENSE!);
     final int? RETRIEVED_ATOffset = _RETRIEVED_AT == null ? null
         : fbBuilder.writeString(_RETRIEVED_AT!);
-    fbBuilder.startTable(91);
+    final int? LOOKBACK_EPOCHOffset = _LOOKBACK_EPOCH == null ? null
+        : fbBuilder.writeString(_LOOKBACK_EPOCH!);
+    final int? COSMOLOGYOffset = _COSMOLOGY?.getOrCreateOffset(fbBuilder);
+    fbBuilder.startTable(101);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, NAMEOffset);
     fbBuilder.addOffset(2, ABBREVIATIONOffset);
@@ -2242,6 +2537,16 @@ class SSYObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(88, CITATIONOffset);
     fbBuilder.addOffset(89, LICENSEOffset);
     fbBuilder.addOffset(90, RETRIEVED_ATOffset);
+    fbBuilder.addFloat64(91, _REDSHIFT_HELIO);
+    fbBuilder.addFloat64(92, _REDSHIFT_CMB);
+    fbBuilder.addFloat64(93, _REDSHIFT_SIGMA);
+    fbBuilder.addInt8(94, _REDSHIFT_TYPE?.value);
+    fbBuilder.addFloat64(95, _COMOVING_DISTANCE_MPC);
+    fbBuilder.addFloat64(96, _LUMINOSITY_DISTANCE_MPC);
+    fbBuilder.addFloat64(97, _LIGHT_TRAVEL_TIME_GYR);
+    fbBuilder.addOffset(98, LOOKBACK_EPOCHOffset);
+    fbBuilder.addFloat64(99, _PECULIAR_VELOCITY_KM_S);
+    fbBuilder.addOffset(100, COSMOLOGYOffset);
     return fbBuilder.endTable();
   }
 

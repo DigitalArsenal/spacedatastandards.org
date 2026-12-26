@@ -1,5 +1,5 @@
-// Hash: 3735b7aa367bae2577df07efb4a58c3c01a0c4afffda011f8c7a23d83cae3185
-// Version: 0.0.6
+// Hash: 72bec7836395c296852281a0f63afad9cc73c7a291794af2ac917fd1549b6694
+// Version: 0.0.7
 // -----------------------------------END_HEADER
 enum linkCategory : byte {
   UPLINK,
@@ -7,7 +7,17 @@ enum linkCategory : byte {
   CROSSLINK,
   INTER_SATELLITE,
   GROUND_TO_GROUND,
-  RELAY
+  RELAY,
+  /// A beam that carries energy, not data (wireless power transmission). Appended 1.389.0
+  WPT_ENERGY_TRANSFER = 6,
+  /// Between two aircraft of one wireless mesh
+  AIR_TO_AIR_MESH = 7,
+  /// Command and control between an aircraft and its ground station
+  AIR_TO_GROUND_C2 = 8,
+  /// Between an aircraft and the ground, for any other purpose
+  AIR_TO_GROUND = 9,
+  /// Between an aircraft and a spacecraft
+  AIR_TO_SPACE = 10
 }
 
 enum linkCondition : byte {
@@ -28,7 +38,31 @@ enum linkSignalContent : byte {
   /// Unmodulated carrier only (DSN Now signalType "carrier").
   CARRIER = 2,
   /// Carrier modulated with data (DSN Now signalType "data").
-  DATA = 3
+  DATA = 3,
+  /// Single photons that carry a quantum key. Appended 1.389.0
+  QUANTUM_SINGLE_PHOTON = 4,
+  /// Photons of entangled pairs
+  QUANTUM_ENTANGLEMENT = 5,
+  /// Photons measured jointly to entangle two distant nodes (entanglement swapping)
+  QUANTUM_ENTANGLEMENT_SWAP = 6
+}
+
+/// The service whose traffic a link carries. Append new values only.
+enum linkServiceClass : byte {
+  /// Not stated
+  UNSPECIFIED = 0,
+  /// Broadband internet to dedicated terminals
+  BROADBAND = 1,
+  /// Cellular service straight to unmodified phones
+  DIRECT_TO_CELL = 2,
+  /// Direct-to-cell traffic that shares the link with broadband traffic
+  MIXED_OFFLOAD = 3,
+  /// Narrowband service to things (IoT over a non-terrestrial network)
+  IOT_NTN = 4,
+  /// Traffic of other satellites on its way to a gateway
+  BACKHAUL_RELAY = 5,
+  /// Telemetry and commands of the spacecraft itself
+  TELEMETRY_CONTROL = 6
 }
 
 /// Link Status
@@ -100,6 +134,44 @@ table LKS {
   /// observed or reported (ISO 8601 UTC); for DSN Now, the dsn.xml snapshot
   /// timestamp, the same value as $SEN.STATUS_TIME
   STATUS_TIME:string;
+  /// Service whose traffic the link carries
+  SERVICE_CLASS:linkServiceClass = UNSPECIFIED;
+  /// Catalog number of the satellite whose backhaul traffic this link takes over.
+  /// 0 means none, or not stated
+  OFFLOAD_SOURCE_NORAD_ID:uint32;
+  /// Number of satellites that relay the traffic between its source and the gateway.
+  /// 0 means none, or not stated
+  RELAY_HOP_COUNT:uint8;
+  /// Capacity of this link set aside for SERVICE_CLASS (bits per second); NaN when not stated
+  ALLOCATED_CAPACITY_BPS:double = nan;
+  /// Capacity of this link that nothing uses (bits per second); NaN when not stated
+  SPARE_CAPACITY_BPS:double = nan;
+  /// Which traffic yields first when capacity runs short: 1 is the highest priority and
+  /// yields last. 0 means not stated
+  PREEMPTION_PRIORITY:uint8;
+  /// Power that a WPT_ENERGY_TRANSFER link transmits (W); NaN when not stated
+  WPT_BEAM_POWER_W:double = nan;
+  /// Direct-current power recovered at the receiver (W); NaN when not stated
+  WPT_RECOVERED_DC_W:double = nan;
+  /// True when the beam is locked onto the receiver's pilot signal. False means it is not,
+  /// or not stated
+  WPT_RETRODIRECTIVE_LOCKED:bool = false;
+  /// Stable entity key of the first endpoint when it is no spacecraft: an aircraft, ship or
+  /// vehicle. ID_ON_ORBIT1 and SAT_NO1 are then unset
+  ENTITY_ID1:string;
+  /// Stable entity key of the second endpoint when it is no spacecraft
+  ENTITY_ID2:string;
+  /// Wavelength of an optical link (nm); NaN when not stated
+  OPTICAL_WAVELENGTH_NM:float = nan;
+  /// Photons detected per second at the receiver; NaN when not stated
+  PHOTON_RATE_CPS:double = nan;
+  /// Quantum bit error rate, a fraction from 0 to 1; NaN when not stated
+  QBER:float = nan;
+  /// Rate of secret key after error correction and privacy amplification (bits per second);
+  /// NaN when not stated
+  SECRET_KEY_RATE_BPS:double = nan;
+  /// Diameter of the receiving telescope (m); NaN when not stated
+  OPTICAL_APERTURE_M:float = nan;
 }
 
 root_type LKS;

@@ -33,6 +33,9 @@ struct SSYCrossIdentifierBuilder;
 struct SSYPlacement;
 struct SSYPlacementBuilder;
 
+struct ssyCosmology;
+struct ssyCosmologyBuilder;
+
 struct SSY;
 struct SSYBuilder;
 
@@ -184,11 +187,19 @@ enum ssyDistanceTechnique : uint8_t {
   ssyDistanceTechnique_KINEMATIC = 14,
   /// Stated verbatim in DISTANCE_METHOD_TEXT.
   ssyDistanceTechnique_OTHER = 15,
+  /// Redshift alone, through the expansion law of COSMOLOGY. Appended 1.389.0.
+  ssyDistanceTechnique_REDSHIFT_HUBBLE_FLOW = 16,
+  /// Redshift corrected by a reconstructed velocity field (Cosmicflows).
+  ssyDistanceTechnique_COSMICFLOWS_RECONSTRUCTION = 17,
+  /// Fundamental plane of early-type galaxies.
+  ssyDistanceTechnique_FUNDAMENTAL_PLANE = 18,
+  /// Type Ia supernova; SUPERNOVA is any other type, or a type not stated.
+  ssyDistanceTechnique_SN_IA = 19,
   ssyDistanceTechnique_MIN = ssyDistanceTechnique_UNSPECIFIED,
-  ssyDistanceTechnique_MAX = ssyDistanceTechnique_OTHER
+  ssyDistanceTechnique_MAX = ssyDistanceTechnique_SN_IA
 };
 
-inline const ssyDistanceTechnique (&EnumValuesssyDistanceTechnique())[16] {
+inline const ssyDistanceTechnique (&EnumValuesssyDistanceTechnique())[20] {
   static const ssyDistanceTechnique values[] = {
     ssyDistanceTechnique_UNSPECIFIED,
     ssyDistanceTechnique_HOST,
@@ -205,13 +216,17 @@ inline const ssyDistanceTechnique (&EnumValuesssyDistanceTechnique())[16] {
     ssyDistanceTechnique_CEPHEID,
     ssyDistanceTechnique_PARALLAX,
     ssyDistanceTechnique_KINEMATIC,
-    ssyDistanceTechnique_OTHER
+    ssyDistanceTechnique_OTHER,
+    ssyDistanceTechnique_REDSHIFT_HUBBLE_FLOW,
+    ssyDistanceTechnique_COSMICFLOWS_RECONSTRUCTION,
+    ssyDistanceTechnique_FUNDAMENTAL_PLANE,
+    ssyDistanceTechnique_SN_IA
   };
   return values;
 }
 
 inline const char * const *EnumNamesssyDistanceTechnique() {
-  static const char * const names[17] = {
+  static const char * const names[21] = {
     "UNSPECIFIED",
     "HOST",
     "TRGB",
@@ -228,13 +243,17 @@ inline const char * const *EnumNamesssyDistanceTechnique() {
     "PARALLAX",
     "KINEMATIC",
     "OTHER",
+    "REDSHIFT_HUBBLE_FLOW",
+    "COSMICFLOWS_RECONSTRUCTION",
+    "FUNDAMENTAL_PLANE",
+    "SN_IA",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamessyDistanceTechnique(ssyDistanceTechnique e) {
-  if (::flatbuffers::IsOutRange(e, ssyDistanceTechnique_UNSPECIFIED, ssyDistanceTechnique_OTHER)) return "";
+  if (::flatbuffers::IsOutRange(e, ssyDistanceTechnique_UNSPECIFIED, ssyDistanceTechnique_SN_IA)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesssyDistanceTechnique()[index];
 }
@@ -274,6 +293,46 @@ inline const char *EnumNamessyMetallicityTechnique(ssyMetallicityTechnique e) {
   if (::flatbuffers::IsOutRange(e, ssyMetallicityTechnique_UNSPECIFIED, ssyMetallicityTechnique_ISOCHRONE)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesssyMetallicityTechnique()[index];
+}
+
+/// How REDSHIFT_HELIO and REDSHIFT_CMB were obtained. Append new values only.
+enum ssyRedshiftType : int8_t {
+  ssyRedshiftType_UNKNOWN = 0,
+  /// From lines of a spectrum.
+  ssyRedshiftType_SPECTROSCOPIC = 1,
+  /// From brightness in several bands.
+  ssyRedshiftType_PHOTOMETRIC = 2,
+  /// Assumed or inferred, such as from a cluster the system belongs to.
+  ssyRedshiftType_ESTIMATED = 3,
+  ssyRedshiftType_MIN = ssyRedshiftType_UNKNOWN,
+  ssyRedshiftType_MAX = ssyRedshiftType_ESTIMATED
+};
+
+inline const ssyRedshiftType (&EnumValuesssyRedshiftType())[4] {
+  static const ssyRedshiftType values[] = {
+    ssyRedshiftType_UNKNOWN,
+    ssyRedshiftType_SPECTROSCOPIC,
+    ssyRedshiftType_PHOTOMETRIC,
+    ssyRedshiftType_ESTIMATED
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesssyRedshiftType() {
+  static const char * const names[5] = {
+    "UNKNOWN",
+    "SPECTROSCOPIC",
+    "PHOTOMETRIC",
+    "ESTIMATED",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamessyRedshiftType(ssyRedshiftType e) {
+  if (::flatbuffers::IsOutRange(e, ssyRedshiftType_UNKNOWN, ssyRedshiftType_ESTIMATED)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesssyRedshiftType()[index];
 }
 
 /// Surface-density profile of a structural fit.
@@ -1050,6 +1109,127 @@ inline ::flatbuffers::Offset<SSYPlacement> CreateSSYPlacementDirect(
       FRAME_NOTE__);
 }
 
+/// The cosmological model that derived distances and times were computed with.
+/// Density parameters are present-day fractions of the critical density and sum to 1.
+/// NaN means not stated.
+struct ssyCosmology FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef ssyCosmologyBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_NAME = 4,
+    VT_H0_KM_S_MPC = 6,
+    VT_OMEGA_M = 8,
+    VT_OMEGA_LAMBDA = 10,
+    VT_OMEGA_K = 12,
+    VT_OMEGA_R = 14
+  };
+  /// Name of the parameter set, e.g. Planck18.
+  const ::flatbuffers::String *NAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_NAME);
+  }
+  /// Hubble constant, km/s/Mpc.
+  double H0_KM_S_MPC() const {
+    return GetField<double>(VT_H0_KM_S_MPC, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Matter.
+  double OMEGA_M() const {
+    return GetField<double>(VT_OMEGA_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Dark energy (cosmological constant).
+  double OMEGA_LAMBDA() const {
+    return GetField<double>(VT_OMEGA_LAMBDA, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Curvature; 0 for a flat model.
+  double OMEGA_K() const {
+    return GetField<double>(VT_OMEGA_K, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Radiation and neutrinos.
+  double OMEGA_R() const {
+    return GetField<double>(VT_OMEGA_R, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_NAME) &&
+           verifier.VerifyString(NAME()) &&
+           VerifyField<double>(verifier, VT_H0_KM_S_MPC, 8) &&
+           VerifyField<double>(verifier, VT_OMEGA_M, 8) &&
+           VerifyField<double>(verifier, VT_OMEGA_LAMBDA, 8) &&
+           VerifyField<double>(verifier, VT_OMEGA_K, 8) &&
+           VerifyField<double>(verifier, VT_OMEGA_R, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct ssyCosmologyBuilder {
+  typedef ssyCosmology Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_NAME(::flatbuffers::Offset<::flatbuffers::String> NAME) {
+    fbb_.AddOffset(ssyCosmology::VT_NAME, NAME);
+  }
+  void add_H0_KM_S_MPC(double H0_KM_S_MPC) {
+    fbb_.AddElement<double>(ssyCosmology::VT_H0_KM_S_MPC, H0_KM_S_MPC, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_OMEGA_M(double OMEGA_M) {
+    fbb_.AddElement<double>(ssyCosmology::VT_OMEGA_M, OMEGA_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_OMEGA_LAMBDA(double OMEGA_LAMBDA) {
+    fbb_.AddElement<double>(ssyCosmology::VT_OMEGA_LAMBDA, OMEGA_LAMBDA, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_OMEGA_K(double OMEGA_K) {
+    fbb_.AddElement<double>(ssyCosmology::VT_OMEGA_K, OMEGA_K, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_OMEGA_R(double OMEGA_R) {
+    fbb_.AddElement<double>(ssyCosmology::VT_OMEGA_R, OMEGA_R, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit ssyCosmologyBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<ssyCosmology> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<ssyCosmology>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<ssyCosmology> CreatessyCosmology(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> NAME = 0,
+    double H0_KM_S_MPC = std::numeric_limits<double>::quiet_NaN(),
+    double OMEGA_M = std::numeric_limits<double>::quiet_NaN(),
+    double OMEGA_LAMBDA = std::numeric_limits<double>::quiet_NaN(),
+    double OMEGA_K = std::numeric_limits<double>::quiet_NaN(),
+    double OMEGA_R = std::numeric_limits<double>::quiet_NaN()) {
+  ssyCosmologyBuilder builder_(_fbb);
+  builder_.add_OMEGA_R(OMEGA_R);
+  builder_.add_OMEGA_K(OMEGA_K);
+  builder_.add_OMEGA_LAMBDA(OMEGA_LAMBDA);
+  builder_.add_OMEGA_M(OMEGA_M);
+  builder_.add_H0_KM_S_MPC(H0_KM_S_MPC);
+  builder_.add_NAME(NAME);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<ssyCosmology> CreatessyCosmologyDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *NAME = nullptr,
+    double H0_KM_S_MPC = std::numeric_limits<double>::quiet_NaN(),
+    double OMEGA_M = std::numeric_limits<double>::quiet_NaN(),
+    double OMEGA_LAMBDA = std::numeric_limits<double>::quiet_NaN(),
+    double OMEGA_K = std::numeric_limits<double>::quiet_NaN(),
+    double OMEGA_R = std::numeric_limits<double>::quiet_NaN()) {
+  auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
+  return CreatessyCosmology(
+      _fbb,
+      NAME__,
+      H0_KM_S_MPC,
+      OMEGA_M,
+      OMEGA_LAMBDA,
+      OMEGA_K,
+      OMEGA_R);
+}
+
 /// Stellar System: one galaxy or star cluster and its cited properties.
 struct SSY FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef SSYBuilder Builder;
@@ -1144,7 +1324,17 @@ struct SSY FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_SOURCE_SHA256 = 178,
     VT_CITATION = 180,
     VT_LICENSE = 182,
-    VT_RETRIEVED_AT = 184
+    VT_RETRIEVED_AT = 184,
+    VT_REDSHIFT_HELIO = 186,
+    VT_REDSHIFT_CMB = 188,
+    VT_REDSHIFT_SIGMA = 190,
+    VT_REDSHIFT_TYPE = 192,
+    VT_COMOVING_DISTANCE_MPC = 194,
+    VT_LUMINOSITY_DISTANCE_MPC = 196,
+    VT_LIGHT_TRAVEL_TIME_GYR = 198,
+    VT_LOOKBACK_EPOCH = 200,
+    VT_PECULIAR_VELOCITY_KM_S = 202,
+    VT_COSMOLOGY = 204
   };
   /// Stable identifier, publisher-qualified, e.g. "lvdb:antlia_2".
   const ::flatbuffers::String *ID() const {
@@ -1444,6 +1634,46 @@ struct SSY FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *RETRIEVED_AT() const {
     return GetPointer<const ::flatbuffers::String *>(VT_RETRIEVED_AT);
   }
+  /// Measured redshift, dimensionless, relative to the Sun and to the cosmic microwave
+  /// background. A blueshift is negative.
+  double REDSHIFT_HELIO() const {
+    return GetField<double>(VT_REDSHIFT_HELIO, std::numeric_limits<double>::quiet_NaN());
+  }
+  double REDSHIFT_CMB() const {
+    return GetField<double>(VT_REDSHIFT_CMB, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// One-sigma uncertainty of the measured redshift.
+  double REDSHIFT_SIGMA() const {
+    return GetField<double>(VT_REDSHIFT_SIGMA, std::numeric_limits<double>::quiet_NaN());
+  }
+  ssyRedshiftType REDSHIFT_TYPE() const {
+    return static_cast<ssyRedshiftType>(GetField<int8_t>(VT_REDSHIFT_TYPE, 0));
+  }
+  /// Line-of-sight comoving distance, Mpc, derived with COSMOLOGY.
+  double COMOVING_DISTANCE_MPC() const {
+    return GetField<double>(VT_COMOVING_DISTANCE_MPC, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Luminosity distance, Mpc, derived with COSMOLOGY.
+  double LUMINOSITY_DISTANCE_MPC() const {
+    return GetField<double>(VT_LUMINOSITY_DISTANCE_MPC, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Time the observed light traveled, Gyr, derived with COSMOLOGY.
+  double LIGHT_TRAVEL_TIME_GYR() const {
+    return GetField<double>(VT_LIGHT_TRAVEL_TIME_GYR, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// When the observed light left the system, in words, e.g. "2.02 Gyr before present".
+  /// Not ISO 8601: no calendar reaches it.
+  const ::flatbuffers::String *LOOKBACK_EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_LOOKBACK_EPOCH);
+  }
+  /// Line-of-sight velocity relative to the expansion, km/s, positive receding.
+  double PECULIAR_VELOCITY_KM_S() const {
+    return GetField<double>(VT_PECULIAR_VELOCITY_KM_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Model the derived distances and times were computed with.
+  const ssyCosmology *COSMOLOGY() const {
+    return GetPointer<const ssyCosmology *>(VT_COSMOLOGY);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1630,6 +1860,18 @@ struct SSY FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(LICENSE()) &&
            VerifyOffset(verifier, VT_RETRIEVED_AT) &&
            verifier.VerifyString(RETRIEVED_AT()) &&
+           VerifyField<double>(verifier, VT_REDSHIFT_HELIO, 8) &&
+           VerifyField<double>(verifier, VT_REDSHIFT_CMB, 8) &&
+           VerifyField<double>(verifier, VT_REDSHIFT_SIGMA, 8) &&
+           VerifyField<int8_t>(verifier, VT_REDSHIFT_TYPE, 1) &&
+           VerifyField<double>(verifier, VT_COMOVING_DISTANCE_MPC, 8) &&
+           VerifyField<double>(verifier, VT_LUMINOSITY_DISTANCE_MPC, 8) &&
+           VerifyField<double>(verifier, VT_LIGHT_TRAVEL_TIME_GYR, 8) &&
+           VerifyOffset(verifier, VT_LOOKBACK_EPOCH) &&
+           verifier.VerifyString(LOOKBACK_EPOCH()) &&
+           VerifyField<double>(verifier, VT_PECULIAR_VELOCITY_KM_S, 8) &&
+           VerifyOffset(verifier, VT_COSMOLOGY) &&
+           verifier.VerifyTable(COSMOLOGY()) &&
            verifier.EndTable();
   }
 };
@@ -1911,6 +2153,36 @@ struct SSYBuilder {
   void add_RETRIEVED_AT(::flatbuffers::Offset<::flatbuffers::String> RETRIEVED_AT) {
     fbb_.AddOffset(SSY::VT_RETRIEVED_AT, RETRIEVED_AT);
   }
+  void add_REDSHIFT_HELIO(double REDSHIFT_HELIO) {
+    fbb_.AddElement<double>(SSY::VT_REDSHIFT_HELIO, REDSHIFT_HELIO, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_REDSHIFT_CMB(double REDSHIFT_CMB) {
+    fbb_.AddElement<double>(SSY::VT_REDSHIFT_CMB, REDSHIFT_CMB, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_REDSHIFT_SIGMA(double REDSHIFT_SIGMA) {
+    fbb_.AddElement<double>(SSY::VT_REDSHIFT_SIGMA, REDSHIFT_SIGMA, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_REDSHIFT_TYPE(ssyRedshiftType REDSHIFT_TYPE) {
+    fbb_.AddElement<int8_t>(SSY::VT_REDSHIFT_TYPE, static_cast<int8_t>(REDSHIFT_TYPE), 0);
+  }
+  void add_COMOVING_DISTANCE_MPC(double COMOVING_DISTANCE_MPC) {
+    fbb_.AddElement<double>(SSY::VT_COMOVING_DISTANCE_MPC, COMOVING_DISTANCE_MPC, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_LUMINOSITY_DISTANCE_MPC(double LUMINOSITY_DISTANCE_MPC) {
+    fbb_.AddElement<double>(SSY::VT_LUMINOSITY_DISTANCE_MPC, LUMINOSITY_DISTANCE_MPC, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_LIGHT_TRAVEL_TIME_GYR(double LIGHT_TRAVEL_TIME_GYR) {
+    fbb_.AddElement<double>(SSY::VT_LIGHT_TRAVEL_TIME_GYR, LIGHT_TRAVEL_TIME_GYR, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_LOOKBACK_EPOCH(::flatbuffers::Offset<::flatbuffers::String> LOOKBACK_EPOCH) {
+    fbb_.AddOffset(SSY::VT_LOOKBACK_EPOCH, LOOKBACK_EPOCH);
+  }
+  void add_PECULIAR_VELOCITY_KM_S(double PECULIAR_VELOCITY_KM_S) {
+    fbb_.AddElement<double>(SSY::VT_PECULIAR_VELOCITY_KM_S, PECULIAR_VELOCITY_KM_S, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_COSMOLOGY(::flatbuffers::Offset<ssyCosmology> COSMOLOGY) {
+    fbb_.AddOffset(SSY::VT_COSMOLOGY, COSMOLOGY);
+  }
   explicit SSYBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2015,9 +2287,28 @@ inline ::flatbuffers::Offset<SSY> CreateSSY(
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> SOURCE_SHA256 = 0,
     ::flatbuffers::Offset<::flatbuffers::String> CITATION = 0,
     ::flatbuffers::Offset<::flatbuffers::String> LICENSE = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> RETRIEVED_AT = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> RETRIEVED_AT = 0,
+    double REDSHIFT_HELIO = std::numeric_limits<double>::quiet_NaN(),
+    double REDSHIFT_CMB = std::numeric_limits<double>::quiet_NaN(),
+    double REDSHIFT_SIGMA = std::numeric_limits<double>::quiet_NaN(),
+    ssyRedshiftType REDSHIFT_TYPE = ssyRedshiftType_UNKNOWN,
+    double COMOVING_DISTANCE_MPC = std::numeric_limits<double>::quiet_NaN(),
+    double LUMINOSITY_DISTANCE_MPC = std::numeric_limits<double>::quiet_NaN(),
+    double LIGHT_TRAVEL_TIME_GYR = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> LOOKBACK_EPOCH = 0,
+    double PECULIAR_VELOCITY_KM_S = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<ssyCosmology> COSMOLOGY = 0) {
   SSYBuilder builder_(_fbb);
+  builder_.add_PECULIAR_VELOCITY_KM_S(PECULIAR_VELOCITY_KM_S);
+  builder_.add_LIGHT_TRAVEL_TIME_GYR(LIGHT_TRAVEL_TIME_GYR);
+  builder_.add_LUMINOSITY_DISTANCE_MPC(LUMINOSITY_DISTANCE_MPC);
+  builder_.add_COMOVING_DISTANCE_MPC(COMOVING_DISTANCE_MPC);
+  builder_.add_REDSHIFT_SIGMA(REDSHIFT_SIGMA);
+  builder_.add_REDSHIFT_CMB(REDSHIFT_CMB);
+  builder_.add_REDSHIFT_HELIO(REDSHIFT_HELIO);
   builder_.add_LIMIT_CONFIDENCE(LIMIT_CONFIDENCE);
+  builder_.add_COSMOLOGY(COSMOLOGY);
+  builder_.add_LOOKBACK_EPOCH(LOOKBACK_EPOCH);
   builder_.add_RETRIEVED_AT(RETRIEVED_AT);
   builder_.add_LICENSE(LICENSE);
   builder_.add_CITATION(CITATION);
@@ -2101,6 +2392,7 @@ inline ::flatbuffers::Offset<SSY> CreateSSY(
   builder_.add_ABBREVIATION(ABBREVIATION);
   builder_.add_NAME(NAME);
   builder_.add_ID(ID);
+  builder_.add_REDSHIFT_TYPE(REDSHIFT_TYPE);
   builder_.add_METALLICITY_BASIS(METALLICITY_BASIS);
   builder_.add_DISTANCE_METHOD(DISTANCE_METHOD);
   builder_.add_FALSE_POSITIVE(FALSE_POSITIVE);
@@ -2203,7 +2495,17 @@ inline ::flatbuffers::Offset<SSY> CreateSSYDirect(
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *SOURCE_SHA256 = nullptr,
     const char *CITATION = nullptr,
     const char *LICENSE = nullptr,
-    const char *RETRIEVED_AT = nullptr) {
+    const char *RETRIEVED_AT = nullptr,
+    double REDSHIFT_HELIO = std::numeric_limits<double>::quiet_NaN(),
+    double REDSHIFT_CMB = std::numeric_limits<double>::quiet_NaN(),
+    double REDSHIFT_SIGMA = std::numeric_limits<double>::quiet_NaN(),
+    ssyRedshiftType REDSHIFT_TYPE = ssyRedshiftType_UNKNOWN,
+    double COMOVING_DISTANCE_MPC = std::numeric_limits<double>::quiet_NaN(),
+    double LUMINOSITY_DISTANCE_MPC = std::numeric_limits<double>::quiet_NaN(),
+    double LIGHT_TRAVEL_TIME_GYR = std::numeric_limits<double>::quiet_NaN(),
+    const char *LOOKBACK_EPOCH = nullptr,
+    double PECULIAR_VELOCITY_KM_S = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<ssyCosmology> COSMOLOGY = 0) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto ABBREVIATION__ = ABBREVIATION ? _fbb.CreateString(ABBREVIATION) : 0;
@@ -2232,6 +2534,7 @@ inline ::flatbuffers::Offset<SSY> CreateSSYDirect(
   auto CITATION__ = CITATION ? _fbb.CreateString(CITATION) : 0;
   auto LICENSE__ = LICENSE ? _fbb.CreateString(LICENSE) : 0;
   auto RETRIEVED_AT__ = RETRIEVED_AT ? _fbb.CreateString(RETRIEVED_AT) : 0;
+  auto LOOKBACK_EPOCH__ = LOOKBACK_EPOCH ? _fbb.CreateString(LOOKBACK_EPOCH) : 0;
   return CreateSSY(
       _fbb,
       ID__,
@@ -2324,7 +2627,17 @@ inline ::flatbuffers::Offset<SSY> CreateSSYDirect(
       SOURCE_SHA256__,
       CITATION__,
       LICENSE__,
-      RETRIEVED_AT__);
+      RETRIEVED_AT__,
+      REDSHIFT_HELIO,
+      REDSHIFT_CMB,
+      REDSHIFT_SIGMA,
+      REDSHIFT_TYPE,
+      COMOVING_DISTANCE_MPC,
+      LUMINOSITY_DISTANCE_MPC,
+      LIGHT_TRAVEL_TIME_GYR,
+      LOOKBACK_EPOCH__,
+      PECULIAR_VELOCITY_KM_S,
+      COSMOLOGY);
 }
 
 inline const SSY *GetSSY(const void *buf) {

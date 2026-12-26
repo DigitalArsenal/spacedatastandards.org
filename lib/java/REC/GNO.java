@@ -220,6 +220,41 @@ public final class GNO extends com.google.flatbuffers.Table {
    * True when LEAP_SECONDS carries a value; false (the default) means absent.
    */
   public boolean HAS_LEAP_SECONDS() { int o = __offset(72); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * Provider of the LEO navigation satellites observed, e.g. "CENTISPACE". Default
+   * empty (none, or not stated).
+   */
+  public String LEO_PNT_PROVIDER() { int o = __offset(74); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer LEO_PNT_PROVIDERAsByteBuffer() { return __vector_as_bytebuffer(74, 1); }
+  public ByteBuffer LEO_PNT_PROVIDERInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 74, 1); }
+  /**
+   * Constellations the LEO satellites augment. Default empty.
+   */
+  public byte AUGMENTED_CONSTELLATIONS(int j) { int o = __offset(76); return o != 0 ? bb.get(__vector(o) + j * 1) : 0; }
+  public int AUGMENTED_CONSTELLATIONSLength() { int o = __offset(76); return o != 0 ? __vector_len(o) : 0; }
+  public ByteVector augmentedConstellationsVector() { return augmentedConstellationsVector(new ByteVector()); }
+  public ByteVector augmentedConstellationsVector(ByteVector obj) { int o = __offset(76); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer AUGMENTED_CONSTELLATIONSAsByteBuffer() { return __vector_as_bytebuffer(76, 1); }
+  public ByteBuffer AUGMENTED_CONSTELLATIONSInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 76, 1); }
+  /**
+   * What the LEO signal corrects or adds.
+   */
+  public byte CORRECTION_TYPE() { int o = __offset(78); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Orbit regime of the augmenting satellites, e.g. "LEO". Default empty.
+   */
+  public String ORBIT_REGIME() { int o = __offset(80); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer ORBIT_REGIMEAsByteBuffer() { return __vector_as_bytebuffer(80, 1); }
+  public ByteBuffer ORBIT_REGIMEInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 80, 1); }
+  /**
+   * True when the Doppler shift of LEO satellites is used for ranging.
+   */
+  public boolean DOPPLER_RANGING_ENABLED() { int o = __offset(82); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * Interval between updates of the broadcast clocks and ephemerides, seconds. NaN
+   * means not stated.
+   */
+  public double CLOCK_EPHEMERIS_CADENCE_S() { int o = __offset(84); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
   public static int createGNO(FlatBufferBuilder builder,
       int IDOffset,
@@ -256,8 +291,15 @@ public final class GNO extends com.google.flatbuffers.Table {
       int PHASE_SHIFTSOffset,
       int SIGNAL_STRENGTH_UNITOffset,
       int LEAP_SECONDS,
-      boolean HAS_LEAP_SECONDS) {
-    builder.startTable(35);
+      boolean HAS_LEAP_SECONDS,
+      int LEO_PNT_PROVIDEROffset,
+      int AUGMENTED_CONSTELLATIONSOffset,
+      byte CORRECTION_TYPE,
+      int ORBIT_REGIMEOffset,
+      boolean DOPPLER_RANGING_ENABLED,
+      double CLOCK_EPHEMERIS_CADENCE_S) {
+    builder.startTable(41);
+    GNO.addClockEphemerisCadenceS(builder, CLOCK_EPHEMERIS_CADENCE_S);
     GNO.addVdop(builder, VDOP);
     GNO.addHdop(builder, HDOP);
     GNO.addPdop(builder, PDOP);
@@ -270,6 +312,9 @@ public final class GNO extends com.google.flatbuffers.Table {
     GNO.addLatitude(builder, LATITUDE);
     GNO.addClockDrift(builder, CLOCK_DRIFT);
     GNO.addClockOffset(builder, CLOCK_OFFSET);
+    GNO.addOrbitRegime(builder, ORBIT_REGIMEOffset);
+    GNO.addAugmentedConstellations(builder, AUGMENTED_CONSTELLATIONSOffset);
+    GNO.addLeoPntProvider(builder, LEO_PNT_PROVIDEROffset);
     GNO.addLeapSeconds(builder, LEAP_SECONDS);
     GNO.addSignalStrengthUnit(builder, SIGNAL_STRENGTH_UNITOffset);
     GNO.addPhaseShifts(builder, PHASE_SHIFTSOffset);
@@ -291,12 +336,14 @@ public final class GNO extends com.google.flatbuffers.Table {
     GNO.addReceiverType(builder, RECEIVER_TYPEOffset);
     GNO.addReceiverId(builder, RECEIVER_IDOffset);
     GNO.addId(builder, IDOffset);
+    GNO.addDopplerRangingEnabled(builder, DOPPLER_RANGING_ENABLED);
+    GNO.addCorrectionType(builder, CORRECTION_TYPE);
     GNO.addHasLeapSeconds(builder, HAS_LEAP_SECONDS);
     GNO.addEpochFlag(builder, EPOCH_FLAG);
     return GNO.endGNO(builder);
   }
 
-  public static void startGNO(FlatBufferBuilder builder) { builder.startTable(35); }
+  public static void startGNO(FlatBufferBuilder builder) { builder.startTable(41); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addReceiverId(FlatBufferBuilder builder, int RECEIVER_IDOffset) { builder.addOffset(1, RECEIVER_IDOffset, 0); }
   public static void addReceiverType(FlatBufferBuilder builder, int RECEIVER_TYPEOffset) { builder.addOffset(2, RECEIVER_TYPEOffset, 0); }
@@ -340,6 +387,15 @@ public final class GNO extends com.google.flatbuffers.Table {
   public static void addSignalStrengthUnit(FlatBufferBuilder builder, int SIGNAL_STRENGTH_UNITOffset) { builder.addOffset(32, SIGNAL_STRENGTH_UNITOffset, 0); }
   public static void addLeapSeconds(FlatBufferBuilder builder, int LEAP_SECONDS) { builder.addInt(33, LEAP_SECONDS, 0); }
   public static void addHasLeapSeconds(FlatBufferBuilder builder, boolean HAS_LEAP_SECONDS) { builder.addBoolean(34, HAS_LEAP_SECONDS, false); }
+  public static void addLeoPntProvider(FlatBufferBuilder builder, int LEO_PNT_PROVIDEROffset) { builder.addOffset(35, LEO_PNT_PROVIDEROffset, 0); }
+  public static void addAugmentedConstellations(FlatBufferBuilder builder, int AUGMENTED_CONSTELLATIONSOffset) { builder.addOffset(36, AUGMENTED_CONSTELLATIONSOffset, 0); }
+  public static int createAugmentedConstellationsVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
+  public static int createAugmentedConstellationsVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
+  public static void startAugmentedConstellationsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
+  public static void addCorrectionType(FlatBufferBuilder builder, byte CORRECTION_TYPE) { builder.addByte(37, CORRECTION_TYPE, 0); }
+  public static void addOrbitRegime(FlatBufferBuilder builder, int ORBIT_REGIMEOffset) { builder.addOffset(38, ORBIT_REGIMEOffset, 0); }
+  public static void addDopplerRangingEnabled(FlatBufferBuilder builder, boolean DOPPLER_RANGING_ENABLED) { builder.addBoolean(39, DOPPLER_RANGING_ENABLED, false); }
+  public static void addClockEphemerisCadenceS(FlatBufferBuilder builder, double CLOCK_EPHEMERIS_CADENCE_S) { builder.addDouble(40, CLOCK_EPHEMERIS_CADENCE_S, Double.NaN); }
   public static int endGNO(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

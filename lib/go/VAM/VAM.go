@@ -321,8 +321,30 @@ func (rcv *VAM) PartsLength() int {
 }
 
 /// The parts the model draws, such as a launch vehicle's stages, boosters and fairings and its capsule. Absent for a model of one part.
+/// What the shape of the model rests on.
+func (rcv *VAM) MORPHOLOGY_PROVENANCE() vamMorphologyProvenance {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(34))
+	if o != 0 {
+		return vamMorphologyProvenance(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *VAM) MorphologyProvenance() vamMorphologyProvenance {
+	return rcv.MORPHOLOGY_PROVENANCE()
+}
+
+/// What the shape of the model rests on.
+func (rcv *VAM) MutateMORPHOLOGY_PROVENANCE(n vamMorphologyProvenance) bool {
+	return rcv._tab.MutateInt8Slot(34, int8(n))
+}
+
+func (rcv *VAM) MutateMorphologyProvenance(n vamMorphologyProvenance) bool {
+	return rcv.MutateMORPHOLOGY_PROVENANCE(n)
+}
+
 func VAMStart(builder *flatbuffers.Builder) {
-	builder.StartObject(15)
+	builder.StartObject(16)
 }
 func VAMAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -431,6 +453,12 @@ func VAMStartPARTSVector(builder *flatbuffers.Builder, numElems int) flatbuffers
 }
 func VAMStartPartsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return VAMStartPARTSVector(builder, numElems)
+}
+func VAMAddMORPHOLOGY_PROVENANCE(builder *flatbuffers.Builder, MORPHOLOGY_PROVENANCE vamMorphologyProvenance) {
+	builder.PrependInt8Slot(15, int8(MORPHOLOGY_PROVENANCE), 0)
+}
+func VAMAddMorphologyProvenance(builder *flatbuffers.Builder, MORPHOLOGY_PROVENANCE vamMorphologyProvenance) {
+	VAMAddMORPHOLOGY_PROVENANCE(builder, MORPHOLOGY_PROVENANCE)
 }
 func VAMEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

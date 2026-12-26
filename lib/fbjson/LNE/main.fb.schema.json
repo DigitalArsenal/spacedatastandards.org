@@ -30,6 +30,50 @@
         }
       }
     },
+    "lneCountdownState": {
+      "type": "string",
+      "enum": [
+        "UNSPECIFIED",
+        "SCHEDULED",
+        "COUNTDOWN",
+        "COUNTDOWN_HOLD",
+        "SCRUBBED",
+        "RESCHEDULED",
+        "LIFTOFF"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "UNSPECIFIED": {
+          "value": 0,
+          "description": "Not stated"
+        },
+        "SCHEDULED": {
+          "value": 1,
+          "description": "A launch time is set and the countdown has not begun"
+        },
+        "COUNTDOWN": {
+          "value": 2,
+          "description": "The countdown runs"
+        },
+        "COUNTDOWN_HOLD": {
+          "value": 3,
+          "description": "The countdown is stopped and can go on"
+        },
+        "SCRUBBED": {
+          "value": 4,
+          "description": "This launch attempt is over without a liftoff"
+        },
+        "RESCHEDULED": {
+          "value": 5,
+          "description": "A new launch time is set after a scrub or delay"
+        },
+        "LIFTOFF": {
+          "value": 6,
+          "description": "The vehicle has left the pad"
+        }
+      }
+    },
     "LNE": {
       "type": "object",
       "description": "Launch Event",
@@ -165,6 +209,66 @@
           "type": "string",
           "description": "Additional remarks",
           "x-flatbuffer-type": "string"
+        },
+        "COUNTDOWN_STATE": {
+          "$ref": "#/definitions/lneCountdownState",
+          "description": "Where the launch stood. Before liftoff OUTCOME is UNKNOWN and a writer sets it so,\nbecause an unset OUTCOME reads as SUCCESS",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "UNSPECIFIED": {
+              "value": 0,
+              "description": "Not stated"
+            },
+            "SCHEDULED": {
+              "value": 1,
+              "description": "A launch time is set and the countdown has not begun"
+            },
+            "COUNTDOWN": {
+              "value": 2,
+              "description": "The countdown runs"
+            },
+            "COUNTDOWN_HOLD": {
+              "value": 3,
+              "description": "The countdown is stopped and can go on"
+            },
+            "SCRUBBED": {
+              "value": 4,
+              "description": "This launch attempt is over without a liftoff"
+            },
+            "RESCHEDULED": {
+              "value": 5,
+              "description": "A new launch time is set after a scrub or delay"
+            },
+            "LIFTOFF": {
+              "value": 6,
+              "description": "The vehicle has left the pad"
+            }
+          },
+          "x-flatbuffer-default": "UNSPECIFIED"
+        },
+        "SCRUB_TIME": {
+          "type": "string",
+          "description": "When the attempt was scrubbed (ISO 8601). $LDM.PREVIOUS_NET is the time it had aimed at",
+          "x-flatbuffer-type": "string"
+        },
+        "SCRUB_CAUSE": {
+          "type": "string",
+          "description": "Why it was scrubbed or held, in the source's words",
+          "x-flatbuffer-type": "string"
+        },
+        "NEW_NET_EPOCH": {
+          "type": "string",
+          "description": "New no-earlier-than launch time (ISO 8601). Empty until one is announced",
+          "x-flatbuffer-type": "string"
+        },
+        "VAM_PART_IDS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "VAMPart.ID of each vehicle part the event is about, in the $VAM of the vehicle, such as\nthe stage that separates",
+          "x-flatbuffer-type": "[string]"
         }
       },
       "additionalProperties": false

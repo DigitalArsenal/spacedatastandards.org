@@ -6,16 +6,17 @@ extern crate alloc;
 pub const ENUM_MIN_EXO_DISPOSITION: u8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_EXO_DISPOSITION: u8 = 4;
+pub const ENUM_MAX_EXO_DISPOSITION: u8 = 5;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_EXO_DISPOSITION: [exoDisposition; 5] = [
+pub const ENUM_VALUES_EXO_DISPOSITION: [exoDisposition; 6] = [
     exoDisposition::UNSPECIFIED,
     exoDisposition::CONFIRMED,
     exoDisposition::CANDIDATE,
     exoDisposition::DISPUTED,
     exoDisposition::RETRACTED,
+    exoDisposition::FALSE_POSITIVE,
 ];
 
 /// One exoplanet and its independently sourced parameters. Column stems follow
@@ -34,15 +35,19 @@ impl exoDisposition {
     pub const CANDIDATE: Self = Self(2);
     pub const DISPUTED: Self = Self(3);
     pub const RETRACTED: Self = Self(4);
+    /// Shown to be no planet: an eclipsing binary, a blend or an artifact.
+    /// STATUS_REFERENCE says which. Appended 1.389.0.
+    pub const FALSE_POSITIVE: Self = Self(5);
 
     pub const ENUM_MIN: u8 = 0;
-    pub const ENUM_MAX: u8 = 4;
+    pub const ENUM_MAX: u8 = 5;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::UNSPECIFIED,
         Self::CONFIRMED,
         Self::CANDIDATE,
         Self::DISPUTED,
         Self::RETRACTED,
+        Self::FALSE_POSITIVE,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -53,6 +58,7 @@ impl exoDisposition {
             Self::CANDIDATE => Some("CANDIDATE"),
             Self::DISPUTED => Some("DISPUTED"),
             Self::RETRACTED => Some("RETRACTED"),
+            Self::FALSE_POSITIVE => Some("FALSE_POSITIVE"),
             _ => None,
         }
     }
@@ -567,6 +573,20 @@ impl<'a> EXO<'a> {
     pub const VT_RETRIEVED_AT: ::flatbuffers::VOffsetT = 62;
     pub const VT_SOURCE_CATALOG: ::flatbuffers::VOffsetT = 64;
     pub const VT_SOURCE_QUERY: ::flatbuffers::VOffsetT = 66;
+    pub const VT_TRANSIT_DEPTH_PPM: ::flatbuffers::VOffsetT = 68;
+    pub const VT_TRANSIT_DURATION_HR: ::flatbuffers::VOffsetT = 70;
+    pub const VT_INGRESS_DURATION_HR: ::flatbuffers::VOffsetT = 72;
+    pub const VT_IMPACT_PARAMETER: ::flatbuffers::VOffsetT = 74;
+    pub const VT_TRANSIT_SNR: ::flatbuffers::VOffsetT = 76;
+    pub const VT_EPOCH_BJD_TDB: ::flatbuffers::VOffsetT = 78;
+    pub const VT_STELLAR_RADIUS_RSUN: ::flatbuffers::VOffsetT = 80;
+    pub const VT_STELLAR_MASS_MSUN: ::flatbuffers::VOffsetT = 82;
+    pub const VT_STELLAR_TEFF_K: ::flatbuffers::VOffsetT = 84;
+    pub const VT_STELLAR_DENSITY_KG_M3: ::flatbuffers::VOffsetT = 86;
+    pub const VT_CONTAMINATION_RATIO: ::flatbuffers::VOffsetT = 88;
+    pub const VT_FALSE_POSITIVE_SCORE: ::flatbuffers::VOffsetT = 90;
+    pub const VT_ODD_EVEN_SIGMA: ::flatbuffers::VOffsetT = 92;
+    pub const VT_SECONDARY_ECLIPSE_SNR: ::flatbuffers::VOffsetT = 94;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -579,6 +599,20 @@ impl<'a> EXO<'a> {
         args: &'args EXOArgs<'args>
     ) -> ::flatbuffers::WIPOffset<EXO<'bldr>> {
         let mut builder = EXOBuilder::new(_fbb);
+        builder.add_SECONDARY_ECLIPSE_SNR(args.SECONDARY_ECLIPSE_SNR);
+        builder.add_ODD_EVEN_SIGMA(args.ODD_EVEN_SIGMA);
+        builder.add_FALSE_POSITIVE_SCORE(args.FALSE_POSITIVE_SCORE);
+        builder.add_CONTAMINATION_RATIO(args.CONTAMINATION_RATIO);
+        builder.add_STELLAR_DENSITY_KG_M3(args.STELLAR_DENSITY_KG_M3);
+        builder.add_STELLAR_TEFF_K(args.STELLAR_TEFF_K);
+        builder.add_STELLAR_MASS_MSUN(args.STELLAR_MASS_MSUN);
+        builder.add_STELLAR_RADIUS_RSUN(args.STELLAR_RADIUS_RSUN);
+        builder.add_EPOCH_BJD_TDB(args.EPOCH_BJD_TDB);
+        builder.add_TRANSIT_SNR(args.TRANSIT_SNR);
+        builder.add_IMPACT_PARAMETER(args.IMPACT_PARAMETER);
+        builder.add_INGRESS_DURATION_HR(args.INGRESS_DURATION_HR);
+        builder.add_TRANSIT_DURATION_HR(args.TRANSIT_DURATION_HR);
+        builder.add_TRANSIT_DEPTH_PPM(args.TRANSIT_DEPTH_PPM);
         if let Some(x) = args.SOURCE_QUERY { builder.add_SOURCE_QUERY(x); }
         if let Some(x) = args.SOURCE_CATALOG { builder.add_SOURCE_CATALOG(x); }
         if let Some(x) = args.RETRIEVED_AT { builder.add_RETRIEVED_AT(x); }
@@ -705,6 +739,20 @@ impl<'a> EXO<'a> {
         let SOURCE_QUERY = self.SOURCE_QUERY().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let TRANSIT_DEPTH_PPM = self.TRANSIT_DEPTH_PPM();
+        let TRANSIT_DURATION_HR = self.TRANSIT_DURATION_HR();
+        let INGRESS_DURATION_HR = self.INGRESS_DURATION_HR();
+        let IMPACT_PARAMETER = self.IMPACT_PARAMETER();
+        let TRANSIT_SNR = self.TRANSIT_SNR();
+        let EPOCH_BJD_TDB = self.EPOCH_BJD_TDB();
+        let STELLAR_RADIUS_RSUN = self.STELLAR_RADIUS_RSUN();
+        let STELLAR_MASS_MSUN = self.STELLAR_MASS_MSUN();
+        let STELLAR_TEFF_K = self.STELLAR_TEFF_K();
+        let STELLAR_DENSITY_KG_M3 = self.STELLAR_DENSITY_KG_M3();
+        let CONTAMINATION_RATIO = self.CONTAMINATION_RATIO();
+        let FALSE_POSITIVE_SCORE = self.FALSE_POSITIVE_SCORE();
+        let ODD_EVEN_SIGMA = self.ODD_EVEN_SIGMA();
+        let SECONDARY_ECLIPSE_SNR = self.SECONDARY_ECLIPSE_SNR();
         EXOT {
             PL_NAME,
             HOSTNAME,
@@ -738,6 +786,20 @@ impl<'a> EXO<'a> {
             RETRIEVED_AT,
             SOURCE_CATALOG,
             SOURCE_QUERY,
+            TRANSIT_DEPTH_PPM,
+            TRANSIT_DURATION_HR,
+            INGRESS_DURATION_HR,
+            IMPACT_PARAMETER,
+            TRANSIT_SNR,
+            EPOCH_BJD_TDB,
+            STELLAR_RADIUS_RSUN,
+            STELLAR_MASS_MSUN,
+            STELLAR_TEFF_K,
+            STELLAR_DENSITY_KG_M3,
+            CONTAMINATION_RATIO,
+            FALSE_POSITIVE_SCORE,
+            ODD_EVEN_SIGMA,
+            SECONDARY_ECLIPSE_SNR,
         }
     }
 
@@ -1015,6 +1077,133 @@ impl<'a> EXO<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EXO::VT_SOURCE_QUERY, None)}
     }
+
+    /// Share of the starlight blocked at mid-transit, parts per million.
+    #[inline]
+    pub fn TRANSIT_DEPTH_PPM(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EXO::VT_TRANSIT_DEPTH_PPM, Some(f64::NAN)).unwrap()}
+    }
+
+    /// First to fourth contact, hours.
+    #[inline]
+    pub fn TRANSIT_DURATION_HR(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EXO::VT_TRANSIT_DURATION_HR, Some(f64::NAN)).unwrap()}
+    }
+
+    /// First to second contact, hours.
+    #[inline]
+    pub fn INGRESS_DURATION_HR(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EXO::VT_INGRESS_DURATION_HR, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Distance of the planet from the star's center at mid-transit, seen on the sky,
+    /// stellar radii.
+    #[inline]
+    pub fn IMPACT_PARAMETER(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EXO::VT_IMPACT_PARAMETER, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Signal-to-noise ratio of all transits together.
+    #[inline]
+    pub fn TRANSIT_SNR(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EXO::VT_TRANSIT_SNR, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Middle of one transit, full Barycentric Julian Date in TDB (days), no offset removed.
+    #[inline]
+    pub fn EPOCH_BJD_TDB(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EXO::VT_EPOCH_BJD_TDB, Some(f64::NAN)).unwrap()}
+    }
+
+    /// The host star as the fit took it: radius and mass in solar units, effective
+    /// temperature in kelvin, mean density in kg/m^3.
+    #[inline]
+    pub fn STELLAR_RADIUS_RSUN(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EXO::VT_STELLAR_RADIUS_RSUN, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn STELLAR_MASS_MSUN(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EXO::VT_STELLAR_MASS_MSUN, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn STELLAR_TEFF_K(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EXO::VT_STELLAR_TEFF_K, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn STELLAR_DENSITY_KG_M3(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EXO::VT_STELLAR_DENSITY_KG_M3, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Flux of neighboring stars in the aperture divided by the host's, as $STR.CONTAMINATION_RATIO.
+    #[inline]
+    pub fn CONTAMINATION_RATIO(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EXO::VT_CONTAMINATION_RATIO, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Score of the publisher's vetting, from 0 (planet-like) to 1 (false positive).
+    #[inline]
+    pub fn FALSE_POSITIVE_SCORE(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EXO::VT_FALSE_POSITIVE_SCORE, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Difference of the depths of odd and even transits, in standard deviations. A large
+    /// one points to an eclipsing binary of twice the period.
+    #[inline]
+    pub fn ODD_EVEN_SIGMA(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EXO::VT_ODD_EVEN_SIGMA, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Signal-to-noise ratio of an eclipse half an orbit from the transit, or wherever the
+    /// fit found the strongest one.
+    #[inline]
+    pub fn SECONDARY_ECLIPSE_SNR(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EXO::VT_SECONDARY_ECLIPSE_SNR, Some(f64::NAN)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for EXO<'_> {
@@ -1055,6 +1244,20 @@ impl ::flatbuffers::Verifiable for EXO<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("RETRIEVED_AT", Self::VT_RETRIEVED_AT, true)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SOURCE_CATALOG", Self::VT_SOURCE_CATALOG, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SOURCE_QUERY", Self::VT_SOURCE_QUERY, false)?
+            .visit_field::<f64>("TRANSIT_DEPTH_PPM", Self::VT_TRANSIT_DEPTH_PPM, false)?
+            .visit_field::<f64>("TRANSIT_DURATION_HR", Self::VT_TRANSIT_DURATION_HR, false)?
+            .visit_field::<f64>("INGRESS_DURATION_HR", Self::VT_INGRESS_DURATION_HR, false)?
+            .visit_field::<f64>("IMPACT_PARAMETER", Self::VT_IMPACT_PARAMETER, false)?
+            .visit_field::<f64>("TRANSIT_SNR", Self::VT_TRANSIT_SNR, false)?
+            .visit_field::<f64>("EPOCH_BJD_TDB", Self::VT_EPOCH_BJD_TDB, false)?
+            .visit_field::<f64>("STELLAR_RADIUS_RSUN", Self::VT_STELLAR_RADIUS_RSUN, false)?
+            .visit_field::<f64>("STELLAR_MASS_MSUN", Self::VT_STELLAR_MASS_MSUN, false)?
+            .visit_field::<f64>("STELLAR_TEFF_K", Self::VT_STELLAR_TEFF_K, false)?
+            .visit_field::<f64>("STELLAR_DENSITY_KG_M3", Self::VT_STELLAR_DENSITY_KG_M3, false)?
+            .visit_field::<f64>("CONTAMINATION_RATIO", Self::VT_CONTAMINATION_RATIO, false)?
+            .visit_field::<f64>("FALSE_POSITIVE_SCORE", Self::VT_FALSE_POSITIVE_SCORE, false)?
+            .visit_field::<f64>("ODD_EVEN_SIGMA", Self::VT_ODD_EVEN_SIGMA, false)?
+            .visit_field::<f64>("SECONDARY_ECLIPSE_SNR", Self::VT_SECONDARY_ECLIPSE_SNR, false)?
             .finish();
         Ok(())
     }
@@ -1093,6 +1296,20 @@ pub struct EXOArgs<'a> {
     pub RETRIEVED_AT: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub SOURCE_CATALOG: Option<::flatbuffers::WIPOffset<&'a str>>,
     pub SOURCE_QUERY: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub TRANSIT_DEPTH_PPM: f64,
+    pub TRANSIT_DURATION_HR: f64,
+    pub INGRESS_DURATION_HR: f64,
+    pub IMPACT_PARAMETER: f64,
+    pub TRANSIT_SNR: f64,
+    pub EPOCH_BJD_TDB: f64,
+    pub STELLAR_RADIUS_RSUN: f64,
+    pub STELLAR_MASS_MSUN: f64,
+    pub STELLAR_TEFF_K: f64,
+    pub STELLAR_DENSITY_KG_M3: f64,
+    pub CONTAMINATION_RATIO: f64,
+    pub FALSE_POSITIVE_SCORE: f64,
+    pub ODD_EVEN_SIGMA: f64,
+    pub SECONDARY_ECLIPSE_SNR: f64,
 }
 
 impl<'a> Default for EXOArgs<'a> {
@@ -1131,6 +1348,20 @@ impl<'a> Default for EXOArgs<'a> {
             RETRIEVED_AT: None, // required field
             SOURCE_CATALOG: None,
             SOURCE_QUERY: None,
+            TRANSIT_DEPTH_PPM: f64::NAN,
+            TRANSIT_DURATION_HR: f64::NAN,
+            INGRESS_DURATION_HR: f64::NAN,
+            IMPACT_PARAMETER: f64::NAN,
+            TRANSIT_SNR: f64::NAN,
+            EPOCH_BJD_TDB: f64::NAN,
+            STELLAR_RADIUS_RSUN: f64::NAN,
+            STELLAR_MASS_MSUN: f64::NAN,
+            STELLAR_TEFF_K: f64::NAN,
+            STELLAR_DENSITY_KG_M3: f64::NAN,
+            CONTAMINATION_RATIO: f64::NAN,
+            FALSE_POSITIVE_SCORE: f64::NAN,
+            ODD_EVEN_SIGMA: f64::NAN,
+            SECONDARY_ECLIPSE_SNR: f64::NAN,
         }
     }
 }
@@ -1302,6 +1533,76 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> EXOBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_TRANSIT_DEPTH_PPM(&mut self, TRANSIT_DEPTH_PPM: f64) {
+        self.fbb_.push_slot::<f64>(EXO::VT_TRANSIT_DEPTH_PPM, TRANSIT_DEPTH_PPM, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_TRANSIT_DURATION_HR(&mut self, TRANSIT_DURATION_HR: f64) {
+        self.fbb_.push_slot::<f64>(EXO::VT_TRANSIT_DURATION_HR, TRANSIT_DURATION_HR, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_INGRESS_DURATION_HR(&mut self, INGRESS_DURATION_HR: f64) {
+        self.fbb_.push_slot::<f64>(EXO::VT_INGRESS_DURATION_HR, INGRESS_DURATION_HR, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_IMPACT_PARAMETER(&mut self, IMPACT_PARAMETER: f64) {
+        self.fbb_.push_slot::<f64>(EXO::VT_IMPACT_PARAMETER, IMPACT_PARAMETER, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_TRANSIT_SNR(&mut self, TRANSIT_SNR: f64) {
+        self.fbb_.push_slot::<f64>(EXO::VT_TRANSIT_SNR, TRANSIT_SNR, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_EPOCH_BJD_TDB(&mut self, EPOCH_BJD_TDB: f64) {
+        self.fbb_.push_slot::<f64>(EXO::VT_EPOCH_BJD_TDB, EPOCH_BJD_TDB, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_STELLAR_RADIUS_RSUN(&mut self, STELLAR_RADIUS_RSUN: f64) {
+        self.fbb_.push_slot::<f64>(EXO::VT_STELLAR_RADIUS_RSUN, STELLAR_RADIUS_RSUN, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_STELLAR_MASS_MSUN(&mut self, STELLAR_MASS_MSUN: f64) {
+        self.fbb_.push_slot::<f64>(EXO::VT_STELLAR_MASS_MSUN, STELLAR_MASS_MSUN, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_STELLAR_TEFF_K(&mut self, STELLAR_TEFF_K: f64) {
+        self.fbb_.push_slot::<f64>(EXO::VT_STELLAR_TEFF_K, STELLAR_TEFF_K, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_STELLAR_DENSITY_KG_M3(&mut self, STELLAR_DENSITY_KG_M3: f64) {
+        self.fbb_.push_slot::<f64>(EXO::VT_STELLAR_DENSITY_KG_M3, STELLAR_DENSITY_KG_M3, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_CONTAMINATION_RATIO(&mut self, CONTAMINATION_RATIO: f64) {
+        self.fbb_.push_slot::<f64>(EXO::VT_CONTAMINATION_RATIO, CONTAMINATION_RATIO, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_FALSE_POSITIVE_SCORE(&mut self, FALSE_POSITIVE_SCORE: f64) {
+        self.fbb_.push_slot::<f64>(EXO::VT_FALSE_POSITIVE_SCORE, FALSE_POSITIVE_SCORE, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ODD_EVEN_SIGMA(&mut self, ODD_EVEN_SIGMA: f64) {
+        self.fbb_.push_slot::<f64>(EXO::VT_ODD_EVEN_SIGMA, ODD_EVEN_SIGMA, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_SECONDARY_ECLIPSE_SNR(&mut self, SECONDARY_ECLIPSE_SNR: f64) {
+        self.fbb_.push_slot::<f64>(EXO::VT_SECONDARY_ECLIPSE_SNR, SECONDARY_ECLIPSE_SNR, f64::NAN);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> EXOBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         EXOBuilder {
@@ -1354,6 +1655,20 @@ impl ::core::fmt::Debug for EXO<'_> {
         ds.field("RETRIEVED_AT", &self.RETRIEVED_AT());
         ds.field("SOURCE_CATALOG", &self.SOURCE_CATALOG());
         ds.field("SOURCE_QUERY", &self.SOURCE_QUERY());
+        ds.field("TRANSIT_DEPTH_PPM", &self.TRANSIT_DEPTH_PPM());
+        ds.field("TRANSIT_DURATION_HR", &self.TRANSIT_DURATION_HR());
+        ds.field("INGRESS_DURATION_HR", &self.INGRESS_DURATION_HR());
+        ds.field("IMPACT_PARAMETER", &self.IMPACT_PARAMETER());
+        ds.field("TRANSIT_SNR", &self.TRANSIT_SNR());
+        ds.field("EPOCH_BJD_TDB", &self.EPOCH_BJD_TDB());
+        ds.field("STELLAR_RADIUS_RSUN", &self.STELLAR_RADIUS_RSUN());
+        ds.field("STELLAR_MASS_MSUN", &self.STELLAR_MASS_MSUN());
+        ds.field("STELLAR_TEFF_K", &self.STELLAR_TEFF_K());
+        ds.field("STELLAR_DENSITY_KG_M3", &self.STELLAR_DENSITY_KG_M3());
+        ds.field("CONTAMINATION_RATIO", &self.CONTAMINATION_RATIO());
+        ds.field("FALSE_POSITIVE_SCORE", &self.FALSE_POSITIVE_SCORE());
+        ds.field("ODD_EVEN_SIGMA", &self.ODD_EVEN_SIGMA());
+        ds.field("SECONDARY_ECLIPSE_SNR", &self.SECONDARY_ECLIPSE_SNR());
         ds.finish()
     }
 }
@@ -1393,6 +1708,20 @@ pub struct EXOT {
     pub RETRIEVED_AT: alloc::string::String,
     pub SOURCE_CATALOG: Option<alloc::string::String>,
     pub SOURCE_QUERY: Option<alloc::string::String>,
+    pub TRANSIT_DEPTH_PPM: f64,
+    pub TRANSIT_DURATION_HR: f64,
+    pub INGRESS_DURATION_HR: f64,
+    pub IMPACT_PARAMETER: f64,
+    pub TRANSIT_SNR: f64,
+    pub EPOCH_BJD_TDB: f64,
+    pub STELLAR_RADIUS_RSUN: f64,
+    pub STELLAR_MASS_MSUN: f64,
+    pub STELLAR_TEFF_K: f64,
+    pub STELLAR_DENSITY_KG_M3: f64,
+    pub CONTAMINATION_RATIO: f64,
+    pub FALSE_POSITIVE_SCORE: f64,
+    pub ODD_EVEN_SIGMA: f64,
+    pub SECONDARY_ECLIPSE_SNR: f64,
 }
 
 impl Default for EXOT {
@@ -1430,6 +1759,20 @@ impl Default for EXOT {
             RETRIEVED_AT: alloc::string::ToString::to_string(""),
             SOURCE_CATALOG: None,
             SOURCE_QUERY: None,
+            TRANSIT_DEPTH_PPM: f64::NAN,
+            TRANSIT_DURATION_HR: f64::NAN,
+            INGRESS_DURATION_HR: f64::NAN,
+            IMPACT_PARAMETER: f64::NAN,
+            TRANSIT_SNR: f64::NAN,
+            EPOCH_BJD_TDB: f64::NAN,
+            STELLAR_RADIUS_RSUN: f64::NAN,
+            STELLAR_MASS_MSUN: f64::NAN,
+            STELLAR_TEFF_K: f64::NAN,
+            STELLAR_DENSITY_KG_M3: f64::NAN,
+            CONTAMINATION_RATIO: f64::NAN,
+            FALSE_POSITIVE_SCORE: f64::NAN,
+            ODD_EVEN_SIGMA: f64::NAN,
+            SECONDARY_ECLIPSE_SNR: f64::NAN,
         }
     }
 }
@@ -1529,6 +1872,20 @@ impl EXOT {
         let SOURCE_QUERY = self.SOURCE_QUERY.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let TRANSIT_DEPTH_PPM = self.TRANSIT_DEPTH_PPM;
+        let TRANSIT_DURATION_HR = self.TRANSIT_DURATION_HR;
+        let INGRESS_DURATION_HR = self.INGRESS_DURATION_HR;
+        let IMPACT_PARAMETER = self.IMPACT_PARAMETER;
+        let TRANSIT_SNR = self.TRANSIT_SNR;
+        let EPOCH_BJD_TDB = self.EPOCH_BJD_TDB;
+        let STELLAR_RADIUS_RSUN = self.STELLAR_RADIUS_RSUN;
+        let STELLAR_MASS_MSUN = self.STELLAR_MASS_MSUN;
+        let STELLAR_TEFF_K = self.STELLAR_TEFF_K;
+        let STELLAR_DENSITY_KG_M3 = self.STELLAR_DENSITY_KG_M3;
+        let CONTAMINATION_RATIO = self.CONTAMINATION_RATIO;
+        let FALSE_POSITIVE_SCORE = self.FALSE_POSITIVE_SCORE;
+        let ODD_EVEN_SIGMA = self.ODD_EVEN_SIGMA;
+        let SECONDARY_ECLIPSE_SNR = self.SECONDARY_ECLIPSE_SNR;
         EXO::create(_fbb, &EXOArgs{
             PL_NAME,
             HOSTNAME,
@@ -1562,6 +1919,20 @@ impl EXOT {
             RETRIEVED_AT,
             SOURCE_CATALOG,
             SOURCE_QUERY,
+            TRANSIT_DEPTH_PPM,
+            TRANSIT_DURATION_HR,
+            INGRESS_DURATION_HR,
+            IMPACT_PARAMETER,
+            TRANSIT_SNR,
+            EPOCH_BJD_TDB,
+            STELLAR_RADIUS_RSUN,
+            STELLAR_MASS_MSUN,
+            STELLAR_TEFF_K,
+            STELLAR_DENSITY_KG_M3,
+            CONTAMINATION_RATIO,
+            FALSE_POSITIVE_SCORE,
+            ODD_EVEN_SIGMA,
+            SECONDARY_ECLIPSE_SNR,
         })
     }
 }

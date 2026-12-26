@@ -3,6 +3,7 @@ import { BOV, BOVT } from './BOV.js';
 import { CAT, CATT } from './CAT.js';
 import { EPM, EPMT } from './EPM.js';
 import { LDMStackingMilestone, LDMStackingMilestoneT } from './LDMStackingMilestone.js';
+import { LaunchVideoFeed, LaunchVideoFeedT } from './LaunchVideoFeed.js';
 import { ROC, ROCT } from './ROC.js';
 import { SIT, SITT } from './SIT.js';
 /**
@@ -232,6 +233,23 @@ export declare class LDM implements flatbuffers.IUnpackableObject<LDMT> {
      */
     STACKING_MILESTONES(index: number, obj?: LDMStackingMilestone): LDMStackingMilestone | null;
     stackingMilestonesLength(): number;
+    /**
+     * Where a site that moves stood for this launch, WGS-84 degrees north and
+     * east. NaN when SITE does not move, or not stated.
+     */
+    DEPLOYED_SITE_LAT_DEG(): number;
+    DEPLOYED_SITE_LON_DEG(): number;
+    /**
+     * $AVL.ID of each airspace or sea area closed for this launch.
+     */
+    CORRIDOR_AVOIDANCE_IDS(index: number): string;
+    CORRIDOR_AVOIDANCE_IDS(index: number, optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
+    corridorAvoidanceIdsLength(): number;
+    /**
+     * Videos of the launch. WEBCAST_URL stays the one the agency names.
+     */
+    VIDEO_FEEDS(index: number, obj?: LaunchVideoFeed): LaunchVideoFeed | null;
+    videoFeedsLength(): number;
     static startLDM(builder: flatbuffers.Builder): void;
     static addSite(builder: flatbuffers.Builder, SITEOffset: flatbuffers.Offset): void;
     static addAzimuth(builder: flatbuffers.Builder, AZIMUTH: number): void;
@@ -298,6 +316,14 @@ export declare class LDM implements flatbuffers.IUnpackableObject<LDMT> {
     static addStackingMilestones(builder: flatbuffers.Builder, STACKING_MILESTONESOffset: flatbuffers.Offset): void;
     static createStackingMilestonesVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
     static startStackingMilestonesVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addDeployedSiteLatDeg(builder: flatbuffers.Builder, DEPLOYED_SITE_LAT_DEG: number): void;
+    static addDeployedSiteLonDeg(builder: flatbuffers.Builder, DEPLOYED_SITE_LON_DEG: number): void;
+    static addCorridorAvoidanceIds(builder: flatbuffers.Builder, CORRIDOR_AVOIDANCE_IDSOffset: flatbuffers.Offset): void;
+    static createCorridorAvoidanceIdsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startCorridorAvoidanceIdsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addVideoFeeds(builder: flatbuffers.Builder, VIDEO_FEEDSOffset: flatbuffers.Offset): void;
+    static createVideoFeedsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startVideoFeedsVector(builder: flatbuffers.Builder, numElems: number): void;
     static endLDM(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishLDMBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedLDMBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -346,7 +372,11 @@ export declare class LDMT implements flatbuffers.IGeneratedObject {
     BAY_OCCUPIED_START: string | Uint8Array | null;
     BAY_OCCUPIED_END: string | Uint8Array | null;
     STACKING_MILESTONES: (LDMStackingMilestoneT)[];
-    constructor(SITE?: SITT | null, AZIMUTH?: number, REFERENCES?: string | Uint8Array | null, AGENCY_NAME?: string | Uint8Array | null, POINTS_OF_CONTACT?: (EPMT)[], OPERATIONS_POINTS_OF_CONTACT?: (EPMT)[], NET?: string | Uint8Array | null, ROCKET_CONFIGURATION?: ROCT | null, MISSION_NAME?: string | Uint8Array | null, MISSION_DESCRIPTION?: string | Uint8Array | null, MISSION_TYPE?: string | Uint8Array | null, ORBIT_TYPE?: string | Uint8Array | null, WEATHER_CONDITIONS?: string | Uint8Array | null, LAUNCH_STATUS?: string | Uint8Array | null, WEBCAST_URL?: string | Uint8Array | null, MEDIA_LINKS?: (string)[], EARLIEST_LAUNCH_TIMES?: (string)[], LATEST_LAUNCH_TIMES?: (string)[], LCOLA_WINDOW_CLOSURES?: (string)[], OBJECTS?: (CATT)[], TRACKING_REQUIREMENTS?: (string)[], COLA_SCREEN_DURATION?: string | Uint8Array | null, PROBABILITY_OF_COLLISION_THRESHOLD?: string | Uint8Array | null, COLA_RUNS_REQUIRED?: string | Uint8Array | null, COLA_POINTS_OF_CONTACT?: (EPMT)[], ORBITAL_PARAMETERS?: (string)[], BURN_OUT_VECTORS?: (BOVT)[], ID?: string | Uint8Array | null, CUSTOMER?: string | Uint8Array | null, PAD?: string | Uint8Array | null, STATUS_REASON?: string | Uint8Array | null, SOURCE_URL?: string | Uint8Array | null, SOURCE_TIMESTAMP?: string | Uint8Array | null, PREVIOUS_NET?: string | Uint8Array | null, PREVIOUS_STATUS?: string | Uint8Array | null, CANONICAL_ID?: string | Uint8Array | null, INTEGRATION_FACILITY_ID?: string | Uint8Array | null, INTEGRATION_BAY_NAME?: string | Uint8Array | null, BAY_OCCUPIED_START?: string | Uint8Array | null, BAY_OCCUPIED_END?: string | Uint8Array | null, STACKING_MILESTONES?: (LDMStackingMilestoneT)[]);
+    DEPLOYED_SITE_LAT_DEG: number;
+    DEPLOYED_SITE_LON_DEG: number;
+    CORRIDOR_AVOIDANCE_IDS: (string)[];
+    VIDEO_FEEDS: (LaunchVideoFeedT)[];
+    constructor(SITE?: SITT | null, AZIMUTH?: number, REFERENCES?: string | Uint8Array | null, AGENCY_NAME?: string | Uint8Array | null, POINTS_OF_CONTACT?: (EPMT)[], OPERATIONS_POINTS_OF_CONTACT?: (EPMT)[], NET?: string | Uint8Array | null, ROCKET_CONFIGURATION?: ROCT | null, MISSION_NAME?: string | Uint8Array | null, MISSION_DESCRIPTION?: string | Uint8Array | null, MISSION_TYPE?: string | Uint8Array | null, ORBIT_TYPE?: string | Uint8Array | null, WEATHER_CONDITIONS?: string | Uint8Array | null, LAUNCH_STATUS?: string | Uint8Array | null, WEBCAST_URL?: string | Uint8Array | null, MEDIA_LINKS?: (string)[], EARLIEST_LAUNCH_TIMES?: (string)[], LATEST_LAUNCH_TIMES?: (string)[], LCOLA_WINDOW_CLOSURES?: (string)[], OBJECTS?: (CATT)[], TRACKING_REQUIREMENTS?: (string)[], COLA_SCREEN_DURATION?: string | Uint8Array | null, PROBABILITY_OF_COLLISION_THRESHOLD?: string | Uint8Array | null, COLA_RUNS_REQUIRED?: string | Uint8Array | null, COLA_POINTS_OF_CONTACT?: (EPMT)[], ORBITAL_PARAMETERS?: (string)[], BURN_OUT_VECTORS?: (BOVT)[], ID?: string | Uint8Array | null, CUSTOMER?: string | Uint8Array | null, PAD?: string | Uint8Array | null, STATUS_REASON?: string | Uint8Array | null, SOURCE_URL?: string | Uint8Array | null, SOURCE_TIMESTAMP?: string | Uint8Array | null, PREVIOUS_NET?: string | Uint8Array | null, PREVIOUS_STATUS?: string | Uint8Array | null, CANONICAL_ID?: string | Uint8Array | null, INTEGRATION_FACILITY_ID?: string | Uint8Array | null, INTEGRATION_BAY_NAME?: string | Uint8Array | null, BAY_OCCUPIED_START?: string | Uint8Array | null, BAY_OCCUPIED_END?: string | Uint8Array | null, STACKING_MILESTONES?: (LDMStackingMilestoneT)[], DEPLOYED_SITE_LAT_DEG?: number, DEPLOYED_SITE_LON_DEG?: number, CORRIDOR_AVOIDANCE_IDS?: (string)[], VIDEO_FEEDS?: (LaunchVideoFeedT)[]);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=LDM.d.ts.map

@@ -4,7 +4,12 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { AutonomousTaskingProvenance, AutonomousTaskingProvenanceT } from './AutonomousTaskingProvenance.js';
+import { ComServiceRole } from './ComServiceRole.js';
+import { ComUserTerminalClass } from './ComUserTerminalClass.js';
 import { DataLinkType } from './DataLinkType.js';
+import { MeshPeerLink, MeshPeerLinkT } from './MeshPeerLink.js';
+import { WorkloadMigrationHop, WorkloadMigrationHopT } from './WorkloadMigrationHop.js';
 
 
 /**
@@ -122,8 +127,120 @@ LAST_UPDATE_MS():bigint {
   return offset ? this.bb!.readInt64(this.bb_pos + offset) : BigInt('0');
 }
 
+/**
+ * What the payload does in its network. Empty means not stated.
+ */
+SERVICE_ROLES(index: number):ComServiceRole|null {
+  const offset = this.bb!.__offset(this.bb_pos, 32);
+  return offset ? this.bb!.readInt8(this.bb!.__vector(this.bb_pos + offset) + index) : null;
+}
+
+serviceRolesLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 32);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+serviceRolesArray():Int8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 32);
+  return offset ? new Int8Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
+/**
+ * True when other satellites may relay traffic through it by laser. False means they
+ * may not, or not stated.
+ */
+OPTICAL_ISL_RELAY_ELIGIBLE():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 34);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
+/**
+ * Capacity of its own link to gateways, bits per second. NaN means not stated.
+ */
+GATEWAY_BACKHAUL_CAPACITY_BPS():number {
+  const offset = this.bb!.__offset(this.bb_pos, 36);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Gateway through which its traffic enters the terrestrial cellular core.
+ */
+CELLULAR_CORE_GATEWAY_ID():string|null
+CELLULAR_CORE_GATEWAY_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+CELLULAR_CORE_GATEWAY_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 38);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Moves of computing workloads to or from this system.
+ */
+WORKLOAD_MIGRATION_HOPS(index: number, obj?:WorkloadMigrationHop):WorkloadMigrationHop|null {
+  const offset = this.bb!.__offset(this.bb_pos, 40);
+  return offset ? (obj || new WorkloadMigrationHop()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+workloadMigrationHopsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 40);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Orders this system gave or received without the ground.
+ */
+AUTONOMOUS_TASKING_LINKS(index: number, obj?:AutonomousTaskingProvenance):AutonomousTaskingProvenance|null {
+  const offset = this.bb!.__offset(this.bb_pos, 42);
+  return offset ? (obj || new AutonomousTaskingProvenance()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+autonomousTaskingLinksLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 42);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Links of the mesh network this system is a node of.
+ */
+MESH_PEER_LINKS(index: number, obj?:MeshPeerLink):MeshPeerLink|null {
+  const offset = this.bb!.__offset(this.bb_pos, 44);
+  return offset ? (obj || new MeshPeerLink()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+meshPeerLinksLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 44);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Mission or sub-swarm this node belongs to within the mesh.
+ */
+MESH_PARTITION_ID():string|null
+MESH_PARTITION_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+MESH_PARTITION_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 46);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Operator, or operator station, that commands this node.
+ */
+OPERATOR_C2_ID():string|null
+OPERATOR_C2_ID(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+OPERATOR_C2_ID(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Kind of user terminal it serves.
+ */
+USER_TERMINAL_CLASS():ComUserTerminalClass {
+  const offset = this.bb!.__offset(this.bb_pos, 50);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : ComUserTerminalClass.UNSPECIFIED;
+}
+
 static startCOM(builder:flatbuffers.Builder) {
-  builder.startObject(14);
+  builder.startObject(24);
 }
 
 static addSystemId(builder:flatbuffers.Builder, SYSTEM_ID:number) {
@@ -211,6 +328,94 @@ static addLastUpdateMs(builder:flatbuffers.Builder, LAST_UPDATE_MS:bigint) {
   builder.addFieldInt64(13, LAST_UPDATE_MS, BigInt('0'));
 }
 
+static addServiceRoles(builder:flatbuffers.Builder, SERVICE_ROLESOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(14, SERVICE_ROLESOffset, 0);
+}
+
+static createServiceRolesVector(builder:flatbuffers.Builder, data:ComServiceRole[]):flatbuffers.Offset {
+  builder.startVector(1, data.length, 1);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addInt8(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startServiceRolesVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(1, numElems, 1);
+}
+
+static addOpticalIslRelayEligible(builder:flatbuffers.Builder, OPTICAL_ISL_RELAY_ELIGIBLE:boolean) {
+  builder.addFieldInt8(15, +OPTICAL_ISL_RELAY_ELIGIBLE, +false);
+}
+
+static addGatewayBackhaulCapacityBps(builder:flatbuffers.Builder, GATEWAY_BACKHAUL_CAPACITY_BPS:number) {
+  builder.addFieldFloat64(16, GATEWAY_BACKHAUL_CAPACITY_BPS, NaN);
+}
+
+static addCellularCoreGatewayId(builder:flatbuffers.Builder, CELLULAR_CORE_GATEWAY_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(17, CELLULAR_CORE_GATEWAY_IDOffset, 0);
+}
+
+static addWorkloadMigrationHops(builder:flatbuffers.Builder, WORKLOAD_MIGRATION_HOPSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(18, WORKLOAD_MIGRATION_HOPSOffset, 0);
+}
+
+static createWorkloadMigrationHopsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startWorkloadMigrationHopsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addAutonomousTaskingLinks(builder:flatbuffers.Builder, AUTONOMOUS_TASKING_LINKSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(19, AUTONOMOUS_TASKING_LINKSOffset, 0);
+}
+
+static createAutonomousTaskingLinksVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startAutonomousTaskingLinksVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addMeshPeerLinks(builder:flatbuffers.Builder, MESH_PEER_LINKSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(20, MESH_PEER_LINKSOffset, 0);
+}
+
+static createMeshPeerLinksVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startMeshPeerLinksVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addMeshPartitionId(builder:flatbuffers.Builder, MESH_PARTITION_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(21, MESH_PARTITION_IDOffset, 0);
+}
+
+static addOperatorC2Id(builder:flatbuffers.Builder, OPERATOR_C2_IDOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(22, OPERATOR_C2_IDOffset, 0);
+}
+
+static addUserTerminalClass(builder:flatbuffers.Builder, USER_TERMINAL_CLASS:ComUserTerminalClass) {
+  builder.addFieldInt8(23, USER_TERMINAL_CLASS, ComUserTerminalClass.UNSPECIFIED);
+}
+
 static endCOM(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -224,7 +429,7 @@ static finishSizePrefixedCOMBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$COM', true);
 }
 
-static createCOM(builder:flatbuffers.Builder, SYSTEM_ID:number, ENTITY_ID:number, IS_TRANSMITTING:boolean, IS_RECEIVING:boolean, CURRENT_FREQUENCY_HZ:number, CURRENT_POWER_WATTS:number, CURRENT_DATA_RATE_BPS:number, MESSAGES_SENT:bigint, MESSAGES_RECEIVED:bigint, BYTES_SENT:bigint, BYTES_RECEIVED:bigint, CONNECTED_NODESOffset:flatbuffers.Offset, ACTIVE_LINKSOffset:flatbuffers.Offset, LAST_UPDATE_MS:bigint):flatbuffers.Offset {
+static createCOM(builder:flatbuffers.Builder, SYSTEM_ID:number, ENTITY_ID:number, IS_TRANSMITTING:boolean, IS_RECEIVING:boolean, CURRENT_FREQUENCY_HZ:number, CURRENT_POWER_WATTS:number, CURRENT_DATA_RATE_BPS:number, MESSAGES_SENT:bigint, MESSAGES_RECEIVED:bigint, BYTES_SENT:bigint, BYTES_RECEIVED:bigint, CONNECTED_NODESOffset:flatbuffers.Offset, ACTIVE_LINKSOffset:flatbuffers.Offset, LAST_UPDATE_MS:bigint, SERVICE_ROLESOffset:flatbuffers.Offset, OPTICAL_ISL_RELAY_ELIGIBLE:boolean, GATEWAY_BACKHAUL_CAPACITY_BPS:number, CELLULAR_CORE_GATEWAY_IDOffset:flatbuffers.Offset, WORKLOAD_MIGRATION_HOPSOffset:flatbuffers.Offset, AUTONOMOUS_TASKING_LINKSOffset:flatbuffers.Offset, MESH_PEER_LINKSOffset:flatbuffers.Offset, MESH_PARTITION_IDOffset:flatbuffers.Offset, OPERATOR_C2_IDOffset:flatbuffers.Offset, USER_TERMINAL_CLASS:ComUserTerminalClass):flatbuffers.Offset {
   COM.startCOM(builder);
   COM.addSystemId(builder, SYSTEM_ID);
   COM.addEntityId(builder, ENTITY_ID);
@@ -240,6 +445,16 @@ static createCOM(builder:flatbuffers.Builder, SYSTEM_ID:number, ENTITY_ID:number
   COM.addConnectedNodes(builder, CONNECTED_NODESOffset);
   COM.addActiveLinks(builder, ACTIVE_LINKSOffset);
   COM.addLastUpdateMs(builder, LAST_UPDATE_MS);
+  COM.addServiceRoles(builder, SERVICE_ROLESOffset);
+  COM.addOpticalIslRelayEligible(builder, OPTICAL_ISL_RELAY_ELIGIBLE);
+  COM.addGatewayBackhaulCapacityBps(builder, GATEWAY_BACKHAUL_CAPACITY_BPS);
+  COM.addCellularCoreGatewayId(builder, CELLULAR_CORE_GATEWAY_IDOffset);
+  COM.addWorkloadMigrationHops(builder, WORKLOAD_MIGRATION_HOPSOffset);
+  COM.addAutonomousTaskingLinks(builder, AUTONOMOUS_TASKING_LINKSOffset);
+  COM.addMeshPeerLinks(builder, MESH_PEER_LINKSOffset);
+  COM.addMeshPartitionId(builder, MESH_PARTITION_IDOffset);
+  COM.addOperatorC2Id(builder, OPERATOR_C2_IDOffset);
+  COM.addUserTerminalClass(builder, USER_TERMINAL_CLASS);
   return COM.endCOM(builder);
 }
 
@@ -258,7 +473,17 @@ unpack(): COMT {
     this.BYTES_RECEIVED(),
     this.bb!.createScalarList<number>(this.CONNECTED_NODES.bind(this), this.connectedNodesLength()),
     this.bb!.createScalarList<DataLinkType>(this.ACTIVE_LINKS.bind(this), this.activeLinksLength()),
-    this.LAST_UPDATE_MS()
+    this.LAST_UPDATE_MS(),
+    this.bb!.createScalarList<ComServiceRole>(this.SERVICE_ROLES.bind(this), this.serviceRolesLength()),
+    this.OPTICAL_ISL_RELAY_ELIGIBLE(),
+    this.GATEWAY_BACKHAUL_CAPACITY_BPS(),
+    this.CELLULAR_CORE_GATEWAY_ID(),
+    this.bb!.createObjList<WorkloadMigrationHop, WorkloadMigrationHopT>(this.WORKLOAD_MIGRATION_HOPS.bind(this), this.workloadMigrationHopsLength()),
+    this.bb!.createObjList<AutonomousTaskingProvenance, AutonomousTaskingProvenanceT>(this.AUTONOMOUS_TASKING_LINKS.bind(this), this.autonomousTaskingLinksLength()),
+    this.bb!.createObjList<MeshPeerLink, MeshPeerLinkT>(this.MESH_PEER_LINKS.bind(this), this.meshPeerLinksLength()),
+    this.MESH_PARTITION_ID(),
+    this.OPERATOR_C2_ID(),
+    this.USER_TERMINAL_CLASS()
   );
 }
 
@@ -278,6 +503,16 @@ unpackTo(_o: COMT): void {
   _o.CONNECTED_NODES = this.bb!.createScalarList<number>(this.CONNECTED_NODES.bind(this), this.connectedNodesLength());
   _o.ACTIVE_LINKS = this.bb!.createScalarList<DataLinkType>(this.ACTIVE_LINKS.bind(this), this.activeLinksLength());
   _o.LAST_UPDATE_MS = this.LAST_UPDATE_MS();
+  _o.SERVICE_ROLES = this.bb!.createScalarList<ComServiceRole>(this.SERVICE_ROLES.bind(this), this.serviceRolesLength());
+  _o.OPTICAL_ISL_RELAY_ELIGIBLE = this.OPTICAL_ISL_RELAY_ELIGIBLE();
+  _o.GATEWAY_BACKHAUL_CAPACITY_BPS = this.GATEWAY_BACKHAUL_CAPACITY_BPS();
+  _o.CELLULAR_CORE_GATEWAY_ID = this.CELLULAR_CORE_GATEWAY_ID();
+  _o.WORKLOAD_MIGRATION_HOPS = this.bb!.createObjList<WorkloadMigrationHop, WorkloadMigrationHopT>(this.WORKLOAD_MIGRATION_HOPS.bind(this), this.workloadMigrationHopsLength());
+  _o.AUTONOMOUS_TASKING_LINKS = this.bb!.createObjList<AutonomousTaskingProvenance, AutonomousTaskingProvenanceT>(this.AUTONOMOUS_TASKING_LINKS.bind(this), this.autonomousTaskingLinksLength());
+  _o.MESH_PEER_LINKS = this.bb!.createObjList<MeshPeerLink, MeshPeerLinkT>(this.MESH_PEER_LINKS.bind(this), this.meshPeerLinksLength());
+  _o.MESH_PARTITION_ID = this.MESH_PARTITION_ID();
+  _o.OPERATOR_C2_ID = this.OPERATOR_C2_ID();
+  _o.USER_TERMINAL_CLASS = this.USER_TERMINAL_CLASS();
 }
 }
 
@@ -296,13 +531,30 @@ constructor(
   public BYTES_RECEIVED: bigint = BigInt('0'),
   public CONNECTED_NODES: (number)[] = [],
   public ACTIVE_LINKS: (DataLinkType)[] = [],
-  public LAST_UPDATE_MS: bigint = BigInt('0')
+  public LAST_UPDATE_MS: bigint = BigInt('0'),
+  public SERVICE_ROLES: (ComServiceRole)[] = [],
+  public OPTICAL_ISL_RELAY_ELIGIBLE: boolean = false,
+  public GATEWAY_BACKHAUL_CAPACITY_BPS: number = NaN,
+  public CELLULAR_CORE_GATEWAY_ID: string|Uint8Array|null = null,
+  public WORKLOAD_MIGRATION_HOPS: (WorkloadMigrationHopT)[] = [],
+  public AUTONOMOUS_TASKING_LINKS: (AutonomousTaskingProvenanceT)[] = [],
+  public MESH_PEER_LINKS: (MeshPeerLinkT)[] = [],
+  public MESH_PARTITION_ID: string|Uint8Array|null = null,
+  public OPERATOR_C2_ID: string|Uint8Array|null = null,
+  public USER_TERMINAL_CLASS: ComUserTerminalClass = ComUserTerminalClass.UNSPECIFIED
 ){}
 
 
 pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const CONNECTED_NODES = COM.createConnectedNodesVector(builder, this.CONNECTED_NODES);
   const ACTIVE_LINKS = COM.createActiveLinksVector(builder, this.ACTIVE_LINKS);
+  const SERVICE_ROLES = COM.createServiceRolesVector(builder, this.SERVICE_ROLES);
+  const CELLULAR_CORE_GATEWAY_ID = (this.CELLULAR_CORE_GATEWAY_ID !== null ? builder.createString(this.CELLULAR_CORE_GATEWAY_ID!) : 0);
+  const WORKLOAD_MIGRATION_HOPS = COM.createWorkloadMigrationHopsVector(builder, builder.createObjectOffsetList(this.WORKLOAD_MIGRATION_HOPS));
+  const AUTONOMOUS_TASKING_LINKS = COM.createAutonomousTaskingLinksVector(builder, builder.createObjectOffsetList(this.AUTONOMOUS_TASKING_LINKS));
+  const MESH_PEER_LINKS = COM.createMeshPeerLinksVector(builder, builder.createObjectOffsetList(this.MESH_PEER_LINKS));
+  const MESH_PARTITION_ID = (this.MESH_PARTITION_ID !== null ? builder.createString(this.MESH_PARTITION_ID!) : 0);
+  const OPERATOR_C2_ID = (this.OPERATOR_C2_ID !== null ? builder.createString(this.OPERATOR_C2_ID!) : 0);
 
   return COM.createCOM(builder,
     this.SYSTEM_ID,
@@ -318,7 +570,17 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.BYTES_RECEIVED,
     CONNECTED_NODES,
     ACTIVE_LINKS,
-    this.LAST_UPDATE_MS
+    this.LAST_UPDATE_MS,
+    SERVICE_ROLES,
+    this.OPTICAL_ISL_RELAY_ELIGIBLE,
+    this.GATEWAY_BACKHAUL_CAPACITY_BPS,
+    CELLULAR_CORE_GATEWAY_ID,
+    WORKLOAD_MIGRATION_HOPS,
+    AUTONOMOUS_TASKING_LINKS,
+    MESH_PEER_LINKS,
+    MESH_PARTITION_ID,
+    OPERATOR_C2_ID,
+    this.USER_TERMINAL_CLASS
   );
 }
 }

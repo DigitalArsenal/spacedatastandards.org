@@ -490,8 +490,30 @@ public struct EOO : IFlatbufferObject
   public double OBSERVER_VY_M_PER_S { get { int o = __p.__offset(308); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
   /// Observer velocity Z component in meters per second at OB_TIME. NaN: not stated.
   public double OBSERVER_VZ_M_PER_S { get { int o = __p.__offset(310); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// What lights the object.
+  public eooIlluminationRegime ILLUMINATION_REGIME { get { int o = __p.__offset(312); return o != 0 ? (eooIlluminationRegime)__p.bb.GetSbyte(o + __p.bb_pos) : eooIlluminationRegime.UNSPECIFIED; } }
+  /// Image measurement: frame of the instrument whose pixels PIXEL_X and PIXEL_Y count, e.g. "LASCO-C3".
+  /// Empty: not stated.
+  public string INSTRUMENT_FRAME { get { int o = __p.__offset(314); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetINSTRUMENT_FRAMEBytes() { return __p.__vector_as_span<byte>(314, 1); }
+#else
+  public ArraySegment<byte>? GetINSTRUMENT_FRAMEBytes() { return __p.__vector_as_arraysegment(314); }
+#endif
+  public byte[] GetINSTRUMENT_FRAMEArray() { return __p.__vector_as_array<byte>(314); }
+  /// Radius of a coronagraph's occulting mask in pixels of the same frame. NaN: no mask, or not stated.
+  public double OCCULTER_MASK_RADIUS_PX { get { int o = __p.__offset(316); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Spacecraft that carries the instrument: its catalog number, or its name when it has none. Empty: the
+  /// observer is no spacecraft, or not stated. OBSERVER_* is its state.
+  public string OBSERVER_SPACECRAFT_ID { get { int o = __p.__offset(318); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetOBSERVER_SPACECRAFT_IDBytes() { return __p.__vector_as_span<byte>(318, 1); }
+#else
+  public ArraySegment<byte>? GetOBSERVER_SPACECRAFT_IDBytes() { return __p.__vector_as_arraysegment(318); }
+#endif
+  public byte[] GetOBSERVER_SPACECRAFT_IDArray() { return __p.__vector_as_array<byte>(318); }
 
-  public static void StartEOO(FlatBufferBuilder builder) { builder.StartTable(154); }
+  public static void StartEOO(FlatBufferBuilder builder) { builder.StartTable(158); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddCLASSIFICATION(FlatBufferBuilder builder, StringOffset CLASSIFICATIONOffset) { builder.AddOffset(1, CLASSIFICATIONOffset.Value, 0); }
   public static void AddOB_TIME(FlatBufferBuilder builder, StringOffset OB_TIMEOffset) { builder.AddOffset(2, OB_TIMEOffset.Value, 0); }
@@ -646,6 +668,10 @@ public struct EOO : IFlatbufferObject
   public static void AddOBSERVER_VX_M_PER_S(FlatBufferBuilder builder, double OBSERVER_VX_M_PER_S) { builder.AddDouble(151, OBSERVER_VX_M_PER_S, Double.NaN); }
   public static void AddOBSERVER_VY_M_PER_S(FlatBufferBuilder builder, double OBSERVER_VY_M_PER_S) { builder.AddDouble(152, OBSERVER_VY_M_PER_S, Double.NaN); }
   public static void AddOBSERVER_VZ_M_PER_S(FlatBufferBuilder builder, double OBSERVER_VZ_M_PER_S) { builder.AddDouble(153, OBSERVER_VZ_M_PER_S, Double.NaN); }
+  public static void AddILLUMINATION_REGIME(FlatBufferBuilder builder, eooIlluminationRegime ILLUMINATION_REGIME) { builder.AddSbyte(154, (sbyte)ILLUMINATION_REGIME, 0); }
+  public static void AddINSTRUMENT_FRAME(FlatBufferBuilder builder, StringOffset INSTRUMENT_FRAMEOffset) { builder.AddOffset(155, INSTRUMENT_FRAMEOffset.Value, 0); }
+  public static void AddOCCULTER_MASK_RADIUS_PX(FlatBufferBuilder builder, double OCCULTER_MASK_RADIUS_PX) { builder.AddDouble(156, OCCULTER_MASK_RADIUS_PX, Double.NaN); }
+  public static void AddOBSERVER_SPACECRAFT_ID(FlatBufferBuilder builder, StringOffset OBSERVER_SPACECRAFT_IDOffset) { builder.AddOffset(157, OBSERVER_SPACECRAFT_IDOffset.Value, 0); }
   public static Offset<EOO> EndEOO(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<EOO>(o);
@@ -812,6 +838,10 @@ public struct EOO : IFlatbufferObject
     _o.OBSERVER_VX_M_PER_S = this.OBSERVER_VX_M_PER_S;
     _o.OBSERVER_VY_M_PER_S = this.OBSERVER_VY_M_PER_S;
     _o.OBSERVER_VZ_M_PER_S = this.OBSERVER_VZ_M_PER_S;
+    _o.ILLUMINATION_REGIME = this.ILLUMINATION_REGIME;
+    _o.INSTRUMENT_FRAME = this.INSTRUMENT_FRAME;
+    _o.OCCULTER_MASK_RADIUS_PX = this.OCCULTER_MASK_RADIUS_PX;
+    _o.OBSERVER_SPACECRAFT_ID = this.OBSERVER_SPACECRAFT_ID;
   }
   public static Offset<EOO> Pack(FlatBufferBuilder builder, EOOT _o) {
     if (_o == null) return default(Offset<EOO>);
@@ -841,6 +871,8 @@ public struct EOO : IFlatbufferObject
     var _FLUX_UNITS = _o.FLUX_UNITS == null ? default(StringOffset) : builder.CreateString(_o.FLUX_UNITS);
     var _OBSERVER_CENTER_NAME = _o.OBSERVER_CENTER_NAME == null ? default(StringOffset) : builder.CreateString(_o.OBSERVER_CENTER_NAME);
     var _OBSERVER_REF_FRAME = _o.OBSERVER_REF_FRAME == null ? default(StringOffset) : builder.CreateString(_o.OBSERVER_REF_FRAME);
+    var _INSTRUMENT_FRAME = _o.INSTRUMENT_FRAME == null ? default(StringOffset) : builder.CreateString(_o.INSTRUMENT_FRAME);
+    var _OBSERVER_SPACECRAFT_ID = _o.OBSERVER_SPACECRAFT_ID == null ? default(StringOffset) : builder.CreateString(_o.OBSERVER_SPACECRAFT_ID);
     StartEOO(builder);
     AddID(builder, _ID);
     AddCLASSIFICATION(builder, _CLASSIFICATION);
@@ -996,6 +1028,10 @@ public struct EOO : IFlatbufferObject
     AddOBSERVER_VX_M_PER_S(builder, _o.OBSERVER_VX_M_PER_S);
     AddOBSERVER_VY_M_PER_S(builder, _o.OBSERVER_VY_M_PER_S);
     AddOBSERVER_VZ_M_PER_S(builder, _o.OBSERVER_VZ_M_PER_S);
+    AddILLUMINATION_REGIME(builder, _o.ILLUMINATION_REGIME);
+    AddINSTRUMENT_FRAME(builder, _INSTRUMENT_FRAME);
+    AddOCCULTER_MASK_RADIUS_PX(builder, _o.OCCULTER_MASK_RADIUS_PX);
+    AddOBSERVER_SPACECRAFT_ID(builder, _OBSERVER_SPACECRAFT_ID);
     return EndEOO(builder);
   }
 }
@@ -1156,6 +1192,10 @@ public class EOOT
   public double OBSERVER_VX_M_PER_S { get; set; }
   public double OBSERVER_VY_M_PER_S { get; set; }
   public double OBSERVER_VZ_M_PER_S { get; set; }
+  public eooIlluminationRegime ILLUMINATION_REGIME { get; set; }
+  public string INSTRUMENT_FRAME { get; set; }
+  public double OCCULTER_MASK_RADIUS_PX { get; set; }
+  public string OBSERVER_SPACECRAFT_ID { get; set; }
 
   public EOOT() {
     this.ID = null;
@@ -1312,6 +1352,10 @@ public class EOOT
     this.OBSERVER_VX_M_PER_S = Double.NaN;
     this.OBSERVER_VY_M_PER_S = Double.NaN;
     this.OBSERVER_VZ_M_PER_S = Double.NaN;
+    this.ILLUMINATION_REGIME = eooIlluminationRegime.UNSPECIFIED;
+    this.INSTRUMENT_FRAME = null;
+    this.OCCULTER_MASK_RADIUS_PX = Double.NaN;
+    this.OBSERVER_SPACECRAFT_ID = null;
   }
   public static EOOT DeserializeFromBinary(byte[] fbBuffer) {
     return EOO.GetRootAsEOO(new ByteBuffer(fbBuffer)).UnPack();
@@ -1483,6 +1527,10 @@ static public class EOOVerify
       && verifier.VerifyField(tablePos, 306 /*OBSERVER_VX_M_PER_S*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 308 /*OBSERVER_VY_M_PER_S*/, 8 /*double*/, 8, false)
       && verifier.VerifyField(tablePos, 310 /*OBSERVER_VZ_M_PER_S*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 312 /*ILLUMINATION_REGIME*/, 1 /*eooIlluminationRegime*/, 1, false)
+      && verifier.VerifyString(tablePos, 314 /*INSTRUMENT_FRAME*/, false)
+      && verifier.VerifyField(tablePos, 316 /*OCCULTER_MASK_RADIUS_PX*/, 8 /*double*/, 8, false)
+      && verifier.VerifyString(tablePos, 318 /*OBSERVER_SPACECRAFT_ID*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

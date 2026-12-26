@@ -627,8 +627,356 @@ func (rcv *LKS) StatusTime() []byte {
 /// Time at which LINK_STATE and the per-direction values of this record were
 /// observed or reported (ISO 8601 UTC); for DSN Now, the dsn.xml snapshot
 /// timestamp, the same value as $SEN.STATUS_TIME
+/// Service whose traffic the link carries
+func (rcv *LKS) SERVICE_CLASS() linkServiceClass {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(66))
+	if o != 0 {
+		return linkServiceClass(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *LKS) ServiceClass() linkServiceClass {
+	return rcv.SERVICE_CLASS()
+}
+
+/// Service whose traffic the link carries
+func (rcv *LKS) MutateSERVICE_CLASS(n linkServiceClass) bool {
+	return rcv._tab.MutateInt8Slot(66, int8(n))
+}
+
+func (rcv *LKS) MutateServiceClass(n linkServiceClass) bool {
+	return rcv.MutateSERVICE_CLASS(n)
+}
+
+/// Catalog number of the satellite whose backhaul traffic this link takes over.
+/// 0 means none, or not stated
+func (rcv *LKS) OFFLOAD_SOURCE_NORAD_ID() uint32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(68))
+	if o != 0 {
+		return rcv._tab.GetUint32(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *LKS) OffloadSourceNoradId() uint32 {
+	return rcv.OFFLOAD_SOURCE_NORAD_ID()
+}
+
+/// Catalog number of the satellite whose backhaul traffic this link takes over.
+/// 0 means none, or not stated
+func (rcv *LKS) MutateOFFLOAD_SOURCE_NORAD_ID(n uint32) bool {
+	return rcv._tab.MutateUint32Slot(68, n)
+}
+
+func (rcv *LKS) MutateOffloadSourceNoradId(n uint32) bool {
+	return rcv.MutateOFFLOAD_SOURCE_NORAD_ID(n)
+}
+
+/// Number of satellites that relay the traffic between its source and the gateway.
+/// 0 means none, or not stated
+func (rcv *LKS) RELAY_HOP_COUNT() byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(70))
+	if o != 0 {
+		return rcv._tab.GetByte(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *LKS) RelayHopCount() byte {
+	return rcv.RELAY_HOP_COUNT()
+}
+
+/// Number of satellites that relay the traffic between its source and the gateway.
+/// 0 means none, or not stated
+func (rcv *LKS) MutateRELAY_HOP_COUNT(n byte) bool {
+	return rcv._tab.MutateByteSlot(70, n)
+}
+
+func (rcv *LKS) MutateRelayHopCount(n byte) bool {
+	return rcv.MutateRELAY_HOP_COUNT(n)
+}
+
+/// Capacity of this link set aside for SERVICE_CLASS (bits per second); NaN when not stated
+func (rcv *LKS) ALLOCATED_CAPACITY_BPS() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(72))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *LKS) AllocatedCapacityBps() float64 {
+	return rcv.ALLOCATED_CAPACITY_BPS()
+}
+
+/// Capacity of this link set aside for SERVICE_CLASS (bits per second); NaN when not stated
+func (rcv *LKS) MutateALLOCATED_CAPACITY_BPS(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(72, n)
+}
+
+func (rcv *LKS) MutateAllocatedCapacityBps(n float64) bool {
+	return rcv.MutateALLOCATED_CAPACITY_BPS(n)
+}
+
+/// Capacity of this link that nothing uses (bits per second); NaN when not stated
+func (rcv *LKS) SPARE_CAPACITY_BPS() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(74))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *LKS) SpareCapacityBps() float64 {
+	return rcv.SPARE_CAPACITY_BPS()
+}
+
+/// Capacity of this link that nothing uses (bits per second); NaN when not stated
+func (rcv *LKS) MutateSPARE_CAPACITY_BPS(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(74, n)
+}
+
+func (rcv *LKS) MutateSpareCapacityBps(n float64) bool {
+	return rcv.MutateSPARE_CAPACITY_BPS(n)
+}
+
+/// Which traffic yields first when capacity runs short: 1 is the highest priority and
+/// yields last. 0 means not stated
+func (rcv *LKS) PREEMPTION_PRIORITY() byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(76))
+	if o != 0 {
+		return rcv._tab.GetByte(o + rcv._tab.Pos)
+	}
+	return 0
+}
+
+func (rcv *LKS) PreemptionPriority() byte {
+	return rcv.PREEMPTION_PRIORITY()
+}
+
+/// Which traffic yields first when capacity runs short: 1 is the highest priority and
+/// yields last. 0 means not stated
+func (rcv *LKS) MutatePREEMPTION_PRIORITY(n byte) bool {
+	return rcv._tab.MutateByteSlot(76, n)
+}
+
+func (rcv *LKS) MutatePreemptionPriority(n byte) bool {
+	return rcv.MutatePREEMPTION_PRIORITY(n)
+}
+
+/// Power that a WPT_ENERGY_TRANSFER link transmits (W); NaN when not stated
+func (rcv *LKS) WPT_BEAM_POWER_W() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(78))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *LKS) WptBeamPowerW() float64 {
+	return rcv.WPT_BEAM_POWER_W()
+}
+
+/// Power that a WPT_ENERGY_TRANSFER link transmits (W); NaN when not stated
+func (rcv *LKS) MutateWPT_BEAM_POWER_W(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(78, n)
+}
+
+func (rcv *LKS) MutateWptBeamPowerW(n float64) bool {
+	return rcv.MutateWPT_BEAM_POWER_W(n)
+}
+
+/// Direct-current power recovered at the receiver (W); NaN when not stated
+func (rcv *LKS) WPT_RECOVERED_DC_W() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(80))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *LKS) WptRecoveredDcW() float64 {
+	return rcv.WPT_RECOVERED_DC_W()
+}
+
+/// Direct-current power recovered at the receiver (W); NaN when not stated
+func (rcv *LKS) MutateWPT_RECOVERED_DC_W(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(80, n)
+}
+
+func (rcv *LKS) MutateWptRecoveredDcW(n float64) bool {
+	return rcv.MutateWPT_RECOVERED_DC_W(n)
+}
+
+/// True when the beam is locked onto the receiver's pilot signal. False means it is not,
+/// or not stated
+func (rcv *LKS) WPT_RETRODIRECTIVE_LOCKED() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(82))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *LKS) WptRetrodirectiveLocked() bool {
+	return rcv.WPT_RETRODIRECTIVE_LOCKED()
+}
+
+/// True when the beam is locked onto the receiver's pilot signal. False means it is not,
+/// or not stated
+func (rcv *LKS) MutateWPT_RETRODIRECTIVE_LOCKED(n bool) bool {
+	return rcv._tab.MutateBoolSlot(82, n)
+}
+
+func (rcv *LKS) MutateWptRetrodirectiveLocked(n bool) bool {
+	return rcv.MutateWPT_RETRODIRECTIVE_LOCKED(n)
+}
+
+/// Stable entity key of the first endpoint when it is no spacecraft: an aircraft, ship or
+/// vehicle. ID_ON_ORBIT1 and SAT_NO1 are then unset
+func (rcv *LKS) ENTITY_ID1() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(84))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *LKS) EntityId1() []byte {
+	return rcv.ENTITY_ID1()
+}
+
+/// Stable entity key of the first endpoint when it is no spacecraft: an aircraft, ship or
+/// vehicle. ID_ON_ORBIT1 and SAT_NO1 are then unset
+/// Stable entity key of the second endpoint when it is no spacecraft
+func (rcv *LKS) ENTITY_ID2() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(86))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *LKS) EntityId2() []byte {
+	return rcv.ENTITY_ID2()
+}
+
+/// Stable entity key of the second endpoint when it is no spacecraft
+/// Wavelength of an optical link (nm); NaN when not stated
+func (rcv *LKS) OPTICAL_WAVELENGTH_NM() float32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(88))
+	if o != 0 {
+		return rcv._tab.GetFloat32(o + rcv._tab.Pos)
+	}
+	return float32(math.NaN())
+}
+
+func (rcv *LKS) OpticalWavelengthNm() float32 {
+	return rcv.OPTICAL_WAVELENGTH_NM()
+}
+
+/// Wavelength of an optical link (nm); NaN when not stated
+func (rcv *LKS) MutateOPTICAL_WAVELENGTH_NM(n float32) bool {
+	return rcv._tab.MutateFloat32Slot(88, n)
+}
+
+func (rcv *LKS) MutateOpticalWavelengthNm(n float32) bool {
+	return rcv.MutateOPTICAL_WAVELENGTH_NM(n)
+}
+
+/// Photons detected per second at the receiver; NaN when not stated
+func (rcv *LKS) PHOTON_RATE_CPS() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(90))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *LKS) PhotonRateCps() float64 {
+	return rcv.PHOTON_RATE_CPS()
+}
+
+/// Photons detected per second at the receiver; NaN when not stated
+func (rcv *LKS) MutatePHOTON_RATE_CPS(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(90, n)
+}
+
+func (rcv *LKS) MutatePhotonRateCps(n float64) bool {
+	return rcv.MutatePHOTON_RATE_CPS(n)
+}
+
+/// Quantum bit error rate, a fraction from 0 to 1; NaN when not stated
+func (rcv *LKS) QBER() float32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(92))
+	if o != 0 {
+		return rcv._tab.GetFloat32(o + rcv._tab.Pos)
+	}
+	return float32(math.NaN())
+}
+
+func (rcv *LKS) Qber() float32 {
+	return rcv.QBER()
+}
+
+/// Quantum bit error rate, a fraction from 0 to 1; NaN when not stated
+func (rcv *LKS) MutateQBER(n float32) bool {
+	return rcv._tab.MutateFloat32Slot(92, n)
+}
+
+func (rcv *LKS) MutateQber(n float32) bool {
+	return rcv.MutateQBER(n)
+}
+
+/// Rate of secret key after error correction and privacy amplification (bits per second);
+/// NaN when not stated
+func (rcv *LKS) SECRET_KEY_RATE_BPS() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(94))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *LKS) SecretKeyRateBps() float64 {
+	return rcv.SECRET_KEY_RATE_BPS()
+}
+
+/// Rate of secret key after error correction and privacy amplification (bits per second);
+/// NaN when not stated
+func (rcv *LKS) MutateSECRET_KEY_RATE_BPS(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(94, n)
+}
+
+func (rcv *LKS) MutateSecretKeyRateBps(n float64) bool {
+	return rcv.MutateSECRET_KEY_RATE_BPS(n)
+}
+
+/// Diameter of the receiving telescope (m); NaN when not stated
+func (rcv *LKS) OPTICAL_APERTURE_M() float32 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(96))
+	if o != 0 {
+		return rcv._tab.GetFloat32(o + rcv._tab.Pos)
+	}
+	return float32(math.NaN())
+}
+
+func (rcv *LKS) OpticalApertureM() float32 {
+	return rcv.OPTICAL_APERTURE_M()
+}
+
+/// Diameter of the receiving telescope (m); NaN when not stated
+func (rcv *LKS) MutateOPTICAL_APERTURE_M(n float32) bool {
+	return rcv._tab.MutateFloat32Slot(96, n)
+}
+
+func (rcv *LKS) MutateOpticalApertureM(n float32) bool {
+	return rcv.MutateOPTICAL_APERTURE_M(n)
+}
+
 func LKSStart(builder *flatbuffers.Builder) {
-	builder.StartObject(31)
+	builder.StartObject(47)
 }
 func LKSAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -815,6 +1163,102 @@ func LKSAddSTATUS_TIME(builder *flatbuffers.Builder, STATUS_TIME flatbuffers.UOf
 }
 func LKSAddStatusTime(builder *flatbuffers.Builder, STATUS_TIME flatbuffers.UOffsetT) {
 	LKSAddSTATUS_TIME(builder, STATUS_TIME)
+}
+func LKSAddSERVICE_CLASS(builder *flatbuffers.Builder, SERVICE_CLASS linkServiceClass) {
+	builder.PrependInt8Slot(31, int8(SERVICE_CLASS), 0)
+}
+func LKSAddServiceClass(builder *flatbuffers.Builder, SERVICE_CLASS linkServiceClass) {
+	LKSAddSERVICE_CLASS(builder, SERVICE_CLASS)
+}
+func LKSAddOFFLOAD_SOURCE_NORAD_ID(builder *flatbuffers.Builder, OFFLOAD_SOURCE_NORAD_ID uint32) {
+	builder.PrependUint32Slot(32, OFFLOAD_SOURCE_NORAD_ID, 0)
+}
+func LKSAddOffloadSourceNoradId(builder *flatbuffers.Builder, OFFLOAD_SOURCE_NORAD_ID uint32) {
+	LKSAddOFFLOAD_SOURCE_NORAD_ID(builder, OFFLOAD_SOURCE_NORAD_ID)
+}
+func LKSAddRELAY_HOP_COUNT(builder *flatbuffers.Builder, RELAY_HOP_COUNT byte) {
+	builder.PrependByteSlot(33, RELAY_HOP_COUNT, 0)
+}
+func LKSAddRelayHopCount(builder *flatbuffers.Builder, RELAY_HOP_COUNT byte) {
+	LKSAddRELAY_HOP_COUNT(builder, RELAY_HOP_COUNT)
+}
+func LKSAddALLOCATED_CAPACITY_BPS(builder *flatbuffers.Builder, ALLOCATED_CAPACITY_BPS float64) {
+	builder.PrependFloat64Slot(34, ALLOCATED_CAPACITY_BPS, float64(math.NaN()))
+}
+func LKSAddAllocatedCapacityBps(builder *flatbuffers.Builder, ALLOCATED_CAPACITY_BPS float64) {
+	LKSAddALLOCATED_CAPACITY_BPS(builder, ALLOCATED_CAPACITY_BPS)
+}
+func LKSAddSPARE_CAPACITY_BPS(builder *flatbuffers.Builder, SPARE_CAPACITY_BPS float64) {
+	builder.PrependFloat64Slot(35, SPARE_CAPACITY_BPS, float64(math.NaN()))
+}
+func LKSAddSpareCapacityBps(builder *flatbuffers.Builder, SPARE_CAPACITY_BPS float64) {
+	LKSAddSPARE_CAPACITY_BPS(builder, SPARE_CAPACITY_BPS)
+}
+func LKSAddPREEMPTION_PRIORITY(builder *flatbuffers.Builder, PREEMPTION_PRIORITY byte) {
+	builder.PrependByteSlot(36, PREEMPTION_PRIORITY, 0)
+}
+func LKSAddPreemptionPriority(builder *flatbuffers.Builder, PREEMPTION_PRIORITY byte) {
+	LKSAddPREEMPTION_PRIORITY(builder, PREEMPTION_PRIORITY)
+}
+func LKSAddWPT_BEAM_POWER_W(builder *flatbuffers.Builder, WPT_BEAM_POWER_W float64) {
+	builder.PrependFloat64Slot(37, WPT_BEAM_POWER_W, float64(math.NaN()))
+}
+func LKSAddWptBeamPowerW(builder *flatbuffers.Builder, WPT_BEAM_POWER_W float64) {
+	LKSAddWPT_BEAM_POWER_W(builder, WPT_BEAM_POWER_W)
+}
+func LKSAddWPT_RECOVERED_DC_W(builder *flatbuffers.Builder, WPT_RECOVERED_DC_W float64) {
+	builder.PrependFloat64Slot(38, WPT_RECOVERED_DC_W, float64(math.NaN()))
+}
+func LKSAddWptRecoveredDcW(builder *flatbuffers.Builder, WPT_RECOVERED_DC_W float64) {
+	LKSAddWPT_RECOVERED_DC_W(builder, WPT_RECOVERED_DC_W)
+}
+func LKSAddWPT_RETRODIRECTIVE_LOCKED(builder *flatbuffers.Builder, WPT_RETRODIRECTIVE_LOCKED bool) {
+	builder.PrependBoolSlot(39, WPT_RETRODIRECTIVE_LOCKED, false)
+}
+func LKSAddWptRetrodirectiveLocked(builder *flatbuffers.Builder, WPT_RETRODIRECTIVE_LOCKED bool) {
+	LKSAddWPT_RETRODIRECTIVE_LOCKED(builder, WPT_RETRODIRECTIVE_LOCKED)
+}
+func LKSAddENTITY_ID1(builder *flatbuffers.Builder, ENTITY_ID1 flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(40, flatbuffers.UOffsetT(ENTITY_ID1), 0)
+}
+func LKSAddEntityId1(builder *flatbuffers.Builder, ENTITY_ID1 flatbuffers.UOffsetT) {
+	LKSAddENTITY_ID1(builder, ENTITY_ID1)
+}
+func LKSAddENTITY_ID2(builder *flatbuffers.Builder, ENTITY_ID2 flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(41, flatbuffers.UOffsetT(ENTITY_ID2), 0)
+}
+func LKSAddEntityId2(builder *flatbuffers.Builder, ENTITY_ID2 flatbuffers.UOffsetT) {
+	LKSAddENTITY_ID2(builder, ENTITY_ID2)
+}
+func LKSAddOPTICAL_WAVELENGTH_NM(builder *flatbuffers.Builder, OPTICAL_WAVELENGTH_NM float32) {
+	builder.PrependFloat32Slot(42, OPTICAL_WAVELENGTH_NM, float32(math.NaN()))
+}
+func LKSAddOpticalWavelengthNm(builder *flatbuffers.Builder, OPTICAL_WAVELENGTH_NM float32) {
+	LKSAddOPTICAL_WAVELENGTH_NM(builder, OPTICAL_WAVELENGTH_NM)
+}
+func LKSAddPHOTON_RATE_CPS(builder *flatbuffers.Builder, PHOTON_RATE_CPS float64) {
+	builder.PrependFloat64Slot(43, PHOTON_RATE_CPS, float64(math.NaN()))
+}
+func LKSAddPhotonRateCps(builder *flatbuffers.Builder, PHOTON_RATE_CPS float64) {
+	LKSAddPHOTON_RATE_CPS(builder, PHOTON_RATE_CPS)
+}
+func LKSAddQBER(builder *flatbuffers.Builder, QBER float32) {
+	builder.PrependFloat32Slot(44, QBER, float32(math.NaN()))
+}
+func LKSAddQber(builder *flatbuffers.Builder, QBER float32) {
+	LKSAddQBER(builder, QBER)
+}
+func LKSAddSECRET_KEY_RATE_BPS(builder *flatbuffers.Builder, SECRET_KEY_RATE_BPS float64) {
+	builder.PrependFloat64Slot(45, SECRET_KEY_RATE_BPS, float64(math.NaN()))
+}
+func LKSAddSecretKeyRateBps(builder *flatbuffers.Builder, SECRET_KEY_RATE_BPS float64) {
+	LKSAddSECRET_KEY_RATE_BPS(builder, SECRET_KEY_RATE_BPS)
+}
+func LKSAddOPTICAL_APERTURE_M(builder *flatbuffers.Builder, OPTICAL_APERTURE_M float32) {
+	builder.PrependFloat32Slot(46, OPTICAL_APERTURE_M, float32(math.NaN()))
+}
+func LKSAddOpticalApertureM(builder *flatbuffers.Builder, OPTICAL_APERTURE_M float32) {
+	LKSAddOPTICAL_APERTURE_M(builder, OPTICAL_APERTURE_M)
 }
 func LKSEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

@@ -1,6 +1,10 @@
 import * as flatbuffers from 'flatbuffers';
+import { ArrayElementState, ArrayElementStateT } from './ArrayElementState.js';
+import { BeamformerState, BeamformerStateT } from './BeamformerState.js';
 import { SENArrayGeometry, SENArrayGeometryT } from './SENArrayGeometry.js';
 import { SENIlluminatorRef, SENIlluminatorRefT } from './SENIlluminatorRef.js';
+import { SubarrayConfig, SubarrayConfigT } from './SubarrayConfig.js';
+import { senActiveOpticalIlluminator, senActiveOpticalIlluminatorT } from './senActiveOpticalIlluminator.js';
 import { senMountingClass } from './senMountingClass.js';
 import { senRadarMode } from './senRadarMode.js';
 import { sensorMaintenanceEvent, sensorMaintenanceEventT } from './sensorMaintenanceEvent.js';
@@ -130,6 +134,38 @@ export declare class SEN implements flatbuffers.IUnpackableObject<SENT> {
      * True when the source states that the sensor never transmits. False means it transmits, or not stated
      */
     PASSIVE_EMCON_ONLY(): boolean;
+    /**
+     * Lamp or laser that lights what the sensor looks at. ILLUMINATORS are the radio
+     * transmitters of a passive radar
+     */
+    ACTIVE_ILLUMINATOR(obj?: senActiveOpticalIlluminator): senActiveOpticalIlluminator | null;
+    /**
+     * True when the platform can choose its altitude, such as a sounding balloon. False means
+     * it cannot, or not stated
+     */
+    ALTITUDE_CONTROL_CAPABLE(): boolean;
+    /**
+     * Lowest altitude the platform works at, km. NaN means not stated
+     */
+    OPERATING_ALT_MIN_KM(): number;
+    /**
+     * Highest altitude the platform works at, km. NaN means not stated
+     */
+    OPERATING_ALT_MAX_KM(): number;
+    /**
+     * The antennas of an array, one by one. ARRAY_GEOMETRY describes the layout as a whole
+     */
+    ARRAY_ELEMENTS(index: number, obj?: ArrayElementState): ArrayElementState | null;
+    arrayElementsLength(): number;
+    /**
+     * The subarrays the antennas are split into
+     */
+    SUBARRAY_CONFIGS(index: number, obj?: SubarrayConfig): SubarrayConfig | null;
+    subarrayConfigsLength(): number;
+    /**
+     * The array's signal processor
+     */
+    BEAMFORMER_STATE(obj?: BeamformerState): BeamformerState | null;
     static startSEN(builder: flatbuffers.Builder): void;
     static addId(builder: flatbuffers.Builder, IDOffset: flatbuffers.Offset): void;
     static addName(builder: flatbuffers.Builder, NAMEOffset: flatbuffers.Offset): void;
@@ -164,6 +200,17 @@ export declare class SEN implements flatbuffers.IUnpackableObject<SENT> {
     static startIlluminatorsVector(builder: flatbuffers.Builder, numElems: number): void;
     static addMountingClass(builder: flatbuffers.Builder, MOUNTING_CLASS: senMountingClass): void;
     static addPassiveEmconOnly(builder: flatbuffers.Builder, PASSIVE_EMCON_ONLY: boolean): void;
+    static addActiveIlluminator(builder: flatbuffers.Builder, ACTIVE_ILLUMINATOROffset: flatbuffers.Offset): void;
+    static addAltitudeControlCapable(builder: flatbuffers.Builder, ALTITUDE_CONTROL_CAPABLE: boolean): void;
+    static addOperatingAltMinKm(builder: flatbuffers.Builder, OPERATING_ALT_MIN_KM: number): void;
+    static addOperatingAltMaxKm(builder: flatbuffers.Builder, OPERATING_ALT_MAX_KM: number): void;
+    static addArrayElements(builder: flatbuffers.Builder, ARRAY_ELEMENTSOffset: flatbuffers.Offset): void;
+    static createArrayElementsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startArrayElementsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addSubarrayConfigs(builder: flatbuffers.Builder, SUBARRAY_CONFIGSOffset: flatbuffers.Offset): void;
+    static createSubarrayConfigsVector(builder: flatbuffers.Builder, data: flatbuffers.Offset[]): flatbuffers.Offset;
+    static startSubarrayConfigsVector(builder: flatbuffers.Builder, numElems: number): void;
+    static addBeamformerState(builder: flatbuffers.Builder, BEAMFORMER_STATEOffset: flatbuffers.Offset): void;
     static endSEN(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishSENBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedSENBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -196,7 +243,14 @@ export declare class SENT implements flatbuffers.IGeneratedObject {
     ILLUMINATORS: (SENIlluminatorRefT)[];
     MOUNTING_CLASS: senMountingClass;
     PASSIVE_EMCON_ONLY: boolean;
-    constructor(ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, TYPE?: string | Uint8Array | null, STATUS?: sensorStatus, SITE_ID?: string | Uint8Array | null, LATITUDE?: number, LONGITUDE?: number, ALTITUDE?: number, STATUS_TIME?: string | Uint8Array | null, MAINTENANCE?: (sensorMaintenanceEventT)[], PLANS?: (sensorPlanT)[], STATISTICS?: (sensorStatsT)[], NOTES?: string | Uint8Array | null, ACTIVITY?: string | Uint8Array | null, AZIMUTH_DEG?: number, ELEVATION_DEG?: number, WIND_SPEED_KMH?: number, IS_MSPA?: boolean, IS_ARRAYED?: boolean, IS_DDOR?: boolean, ARRAY_GEOMETRY?: SENArrayGeometryT | null, RADAR_MODE?: senRadarMode, ILLUMINATORS?: (SENIlluminatorRefT)[], MOUNTING_CLASS?: senMountingClass, PASSIVE_EMCON_ONLY?: boolean);
+    ACTIVE_ILLUMINATOR: senActiveOpticalIlluminatorT | null;
+    ALTITUDE_CONTROL_CAPABLE: boolean;
+    OPERATING_ALT_MIN_KM: number;
+    OPERATING_ALT_MAX_KM: number;
+    ARRAY_ELEMENTS: (ArrayElementStateT)[];
+    SUBARRAY_CONFIGS: (SubarrayConfigT)[];
+    BEAMFORMER_STATE: BeamformerStateT | null;
+    constructor(ID?: string | Uint8Array | null, NAME?: string | Uint8Array | null, TYPE?: string | Uint8Array | null, STATUS?: sensorStatus, SITE_ID?: string | Uint8Array | null, LATITUDE?: number, LONGITUDE?: number, ALTITUDE?: number, STATUS_TIME?: string | Uint8Array | null, MAINTENANCE?: (sensorMaintenanceEventT)[], PLANS?: (sensorPlanT)[], STATISTICS?: (sensorStatsT)[], NOTES?: string | Uint8Array | null, ACTIVITY?: string | Uint8Array | null, AZIMUTH_DEG?: number, ELEVATION_DEG?: number, WIND_SPEED_KMH?: number, IS_MSPA?: boolean, IS_ARRAYED?: boolean, IS_DDOR?: boolean, ARRAY_GEOMETRY?: SENArrayGeometryT | null, RADAR_MODE?: senRadarMode, ILLUMINATORS?: (SENIlluminatorRefT)[], MOUNTING_CLASS?: senMountingClass, PASSIVE_EMCON_ONLY?: boolean, ACTIVE_ILLUMINATOR?: senActiveOpticalIlluminatorT | null, ALTITUDE_CONTROL_CAPABLE?: boolean, OPERATING_ALT_MIN_KM?: number, OPERATING_ALT_MAX_KM?: number, ARRAY_ELEMENTS?: (ArrayElementStateT)[], SUBARRAY_CONFIGS?: (SubarrayConfigT)[], BEAMFORMER_STATE?: BeamformerStateT | null);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=SEN.d.ts.map

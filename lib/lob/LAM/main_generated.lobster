@@ -611,13 +611,19 @@ class lamAscentEvent : flatbuffers.handle
     /// Free-form event description.
     def DESCRIPTION() -> string:
         return flatbuffers.field_string(buf_, pos_, 20)
+    /// VAMPart.ID of each vehicle part the event moves, in the $VAM of the
+    /// vehicle, such as the stage or fairing that separates.
+    def VAM_PART_IDS(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 22) + i * 4)
+    def VAM_PART_IDS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 22)
 
 def GetRootAslamAscentEvent(buf:string): return lamAscentEvent { buf, flatbuffers.indirect(buf, 0) }
 
 struct lamAscentEventBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(9)
+        b_.StartObject(10)
         return this
     def add_EVENT_ID(EVENT_ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, EVENT_ID)
@@ -646,8 +652,18 @@ struct lamAscentEventBuilder:
     def add_DESCRIPTION(DESCRIPTION:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(8, DESCRIPTION)
         return this
+    def add_VAM_PART_IDS(VAM_PART_IDS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(9, VAM_PART_IDS)
+        return this
     def end():
         return b_.EndObject()
+
+def lamAscentEventStartVAMPARTIDSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def lamAscentEventCreateVAMPARTIDSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
 
 /// Launch-ascent constraint violation.
 class lamConstraintViolation : flatbuffers.handle

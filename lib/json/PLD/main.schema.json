@@ -17,6 +17,10 @@
       "type" : "string",
       "enum": ["UNKNOWN", "OPTICAL", "INFRARED_SENSOR", "ULTRAVIOLET_SENSOR", "X_RAY_SENSOR", "GAMMA_RAY_SENSOR", "RADAR", "PHASED_ARRAY_RADAR", "SYNTHETIC_APERTURE_RADAR", "BISTATIC_RADIO_TELESCOPE", "RADIO_TELESCOPE", "ATMOSPHERIC_SENSOR", "SPACE_WEATHER_SENSOR", "ENVIRONMENTAL_SENSOR", "SEISMIC_SENSOR", "GRAVIMETRIC_SENSOR", "MAGNETIC_SENSOR", "ELECTROMAGNETIC_SENSOR", "THERMAL_SENSOR", "CHEMICAL_SENSOR", "BIOLOGICAL_SENSOR", "RADIATION_SENSOR", "PARTICLE_DETECTOR", "LIDAR", "SONAR", "TELESCOPE", "SPECTROSCOPIC_SENSOR", "PHOTOMETRIC_SENSOR", "POLARIMETRIC_SENSOR", "INTERFEROMETRIC_SENSOR", "MULTISPECTRAL_SENSOR", "HYPERSPECTRAL_SENSOR", "GPS_RECEIVER", "RADIO_COMMUNICATIONS", "LASER_COMMUNICATIONS", "SATELLITE_COMMUNICATIONS", "LASER_INSTRUMENT", "RF_ANALYZER", "IONOSPHERIC_SENSOR", "LASER_IMAGING", "OPTICAL_TELESCOPE", "HIGH_RESOLUTION_OPTICAL", "RADIO", "MICROWAVE_TRANSMITTER", "RF_MONITOR", "HF_RADIO_COMMUNICATIONS"]
     },
+    "pldMissionRole" : {
+      "type" : "string",
+      "enum": ["UNSPECIFIED", "COMMUNICATIONS", "EARTH_OBSERVATION", "NAVIGATION", "SCIENCE", "COMPUTE", "WPT_MICROWAVE", "WPT_OPTICAL", "RELAY", "OTHER"]
+    },
     "FrequencyRange" : {
       "type" : "object",
       "description" : "Frequency range with lower and upper limits",
@@ -193,6 +197,61 @@
       },
       "additionalProperties" : false
     },
+    "ComputePayload" : {
+      "type" : "object",
+      "description" : "A computer flown to do work in orbit. NaN, and 0 in the count, mean not stated.",
+      "properties" : {
+        "ACCELERATOR_MODEL" : {
+                "type" : "string",
+                "description" : "Model of the accelerator, as the source names it"
+              },
+        "ACCELERATOR_COUNT" : {
+                "type" : "integer", "minimum" : 0, "maximum" : 4294967295,
+                "description" : "Number of accelerators"
+              },
+        "PEAK_COMPUTE_TOPS" : {
+                "type" : "number",
+                "description" : "Highest computing rate of all accelerators, 10^12 operations per second"
+              },
+        "SUSTAINED_COMPUTE_TOPS" : {
+                "type" : "number",
+                "description" : "Computing rate it can hold through a duty cycle, 10^12 operations per second"
+              },
+        "MEMORY_GB" : {
+                "type" : "number",
+                "description" : "Accelerator memory, gigabytes"
+              },
+        "RAD_HARDENING_TIER" : {
+                "type" : "string",
+                "description" : "Radiation-hardening tier, as the source names it"
+              },
+        "PEAK_POWER_W" : {
+                "type" : "number",
+                "description" : "Highest electrical power, W"
+              },
+        "SUSTAINED_POWER_W" : {
+                "type" : "number",
+                "description" : "Electrical power through a duty cycle, W"
+              },
+        "THERMAL_DISSIPATION_W" : {
+                "type" : "number",
+                "description" : "Heat to reject while computing, W"
+              },
+        "ACTIVE_DUTY_DURATION_S" : {
+                "type" : "number",
+                "description" : "How long it computes before it must cool, s"
+              },
+        "COOLDOWN_DURATION_S" : {
+                "type" : "number",
+                "description" : "How long it cools before it can compute again, s"
+              },
+        "ONBOARD_RUNTIME" : {
+                "type" : "string",
+                "description" : "Operating system or runtime on board"
+              }
+      },
+      "additionalProperties" : false
+    },
     "PLD" : {
       "type" : "object",
       "description" : "Payload Information",
@@ -217,6 +276,14 @@
               },
         "INSTRUMENTS" : {
                 "type" : "array", "items" : {"$ref" : "#/definitions/IDM"}
+              },
+        "COMPUTE_PAYLOAD" : {
+                "$ref" : "#/definitions/ComputePayload",
+                "description" : "The computer, for a payload that computes in orbit"
+              },
+        "PAYLOAD_ROLE" : {
+                "$ref" : "#/definitions/pldMissionRole",
+                "description" : "What the payload is for"
               }
       },
       "additionalProperties" : false

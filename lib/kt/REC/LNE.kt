@@ -319,6 +319,73 @@ class LNE : Table() {
         }
     val remarksAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(46, 1)
     fun remarksInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 46, 1)
+    /**
+     * Where the launch stood. Before liftoff OUTCOME is UNKNOWN and a writer sets it so,
+     * because an unset OUTCOME reads as SUCCESS
+     */
+    val countdownState : Byte
+        get() {
+            val o = __offset(48)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * When the attempt was scrubbed (ISO 8601). $LDM.PREVIOUS_NET is the time it had aimed at
+     */
+    val scrubTime : String?
+        get() {
+            val o = __offset(50)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val scrubTimeAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(50, 1)
+    fun scrubTimeInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 50, 1)
+    /**
+     * Why it was scrubbed or held, in the source's words
+     */
+    val scrubCause : String?
+        get() {
+            val o = __offset(52)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val scrubCauseAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(52, 1)
+    fun scrubCauseInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 52, 1)
+    /**
+     * New no-earlier-than launch time (ISO 8601). Empty until one is announced
+     */
+    val newNetEpoch : String?
+        get() {
+            val o = __offset(54)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val newNetEpochAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(54, 1)
+    fun newNetEpochInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 54, 1)
+    /**
+     * VAMPart.ID of each vehicle part the event is about, in the $VAM of the vehicle, such as
+     * the stage that separates
+     */
+    fun vamPartIds(j: Int) : String? {
+        val o = __offset(56)
+        return if (o != 0) {
+            __string(__vector(o) + j * 4)
+        } else {
+            null
+        }
+    }
+    val vamPartIdsLength : Int
+        get() {
+            val o = __offset(56); return if (o != 0) __vector_len(o) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsLNE(_bb: ByteBuffer): LNE = getRootAsLNE(_bb, LNE())
@@ -327,8 +394,12 @@ class LNE : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun LNEBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$LNE")
-        fun createLNE(builder: FlatBufferBuilder, idOffset: Int, satNo: UInt, origObjectIdOffset: Int, derivedFromOffset: Int, declassificationDateOffset: Int, declassificationStringOffset: Int, msgCreateDateOffset: Int, launchDateOffset: Int, outcome: Byte, launchFailureCodeOffset: Int, beNumberOffset: Int, oSuffixOffset: Int, launchFacilityNameOffset: Int, launchFacilityCodeOffset: Int, launchVehicleOffset: Int, launchVehicleConfigOffset: Int, targetOrbitOffset: Int, objectsOnOrbit: UShort, onOrbitOffset: Int, launchCountryOffset: Int, missionNameOffset: Int, remarksOffset: Int) : Int {
-            builder.startTable(22)
+        fun createLNE(builder: FlatBufferBuilder, idOffset: Int, satNo: UInt, origObjectIdOffset: Int, derivedFromOffset: Int, declassificationDateOffset: Int, declassificationStringOffset: Int, msgCreateDateOffset: Int, launchDateOffset: Int, outcome: Byte, launchFailureCodeOffset: Int, beNumberOffset: Int, oSuffixOffset: Int, launchFacilityNameOffset: Int, launchFacilityCodeOffset: Int, launchVehicleOffset: Int, launchVehicleConfigOffset: Int, targetOrbitOffset: Int, objectsOnOrbit: UShort, onOrbitOffset: Int, launchCountryOffset: Int, missionNameOffset: Int, remarksOffset: Int, countdownState: Byte, scrubTimeOffset: Int, scrubCauseOffset: Int, newNetEpochOffset: Int, vamPartIdsOffset: Int) : Int {
+            builder.startTable(27)
+            addVAMPARTIDS(builder, vamPartIdsOffset)
+            addNEWNETEPOCH(builder, newNetEpochOffset)
+            addSCRUBCAUSE(builder, scrubCauseOffset)
+            addSCRUBTIME(builder, scrubTimeOffset)
             addREMARKS(builder, remarksOffset)
             addMISSIONNAME(builder, missionNameOffset)
             addLAUNCHCOUNTRY(builder, launchCountryOffset)
@@ -350,10 +421,11 @@ class LNE : Table() {
             addSATNO(builder, satNo)
             addID(builder, idOffset)
             addOBJECTSONORBIT(builder, objectsOnOrbit)
+            addCOUNTDOWNSTATE(builder, countdownState)
             addOUTCOME(builder, outcome)
             return endLNE(builder)
         }
-        fun startLNE(builder: FlatBufferBuilder) = builder.startTable(22)
+        fun startLNE(builder: FlatBufferBuilder) = builder.startTable(27)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addSATNO(builder: FlatBufferBuilder, satNo: UInt) = builder.addInt(1, satNo.toInt(), 0)
         fun addORIGOBJECTID(builder: FlatBufferBuilder, origObjectId: Int) = builder.addOffset(2, origObjectId, 0)
@@ -376,6 +448,19 @@ class LNE : Table() {
         fun addLAUNCHCOUNTRY(builder: FlatBufferBuilder, launchCountry: Int) = builder.addOffset(19, launchCountry, 0)
         fun addMISSIONNAME(builder: FlatBufferBuilder, missionName: Int) = builder.addOffset(20, missionName, 0)
         fun addREMARKS(builder: FlatBufferBuilder, remarks: Int) = builder.addOffset(21, remarks, 0)
+        fun addCOUNTDOWNSTATE(builder: FlatBufferBuilder, countdownState: Byte) = builder.addByte(22, countdownState, 0)
+        fun addSCRUBTIME(builder: FlatBufferBuilder, scrubTime: Int) = builder.addOffset(23, scrubTime, 0)
+        fun addSCRUBCAUSE(builder: FlatBufferBuilder, scrubCause: Int) = builder.addOffset(24, scrubCause, 0)
+        fun addNEWNETEPOCH(builder: FlatBufferBuilder, newNetEpoch: Int) = builder.addOffset(25, newNetEpoch, 0)
+        fun addVAMPARTIDS(builder: FlatBufferBuilder, vamPartIds: Int) = builder.addOffset(26, vamPartIds, 0)
+        fun createVamPartIdsVector(builder: FlatBufferBuilder, data: IntArray) : Int {
+            builder.startVector(4, data.size, 4)
+            for (i in data.size - 1 downTo 0) {
+                builder.addOffset(data[i])
+            }
+            return builder.endVector()
+        }
+        fun startVamPartIdsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
         fun endLNE(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

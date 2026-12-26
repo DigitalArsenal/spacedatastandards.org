@@ -1031,8 +1031,92 @@ func (rcv *LCVSeries) MutateRecommended(j int, n bool) bool {
 	return rcv.MutateRECOMMENDED(j, n)
 }
 
+/// Brightness divided by the curve's own normal level, near 1.0 outside events (QLP
+/// KSPSAP, or SPOC PDCSAP divided by its median). It implies no zero point: a
+/// calibrated brightness is MAG or FLUX_DENSITY_JY.
+func (rcv *LCVSeries) RELATIVE_FLUX(j int) float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(60))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.GetFloat64(a + flatbuffers.UOffsetT(j*8))
+	}
+	return 0
+}
+
+func (rcv *LCVSeries) RelativeFlux(j int) float64 {
+	return rcv.RELATIVE_FLUX(j)
+}
+
+func (rcv *LCVSeries) RELATIVE_FLUXLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(60))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *LCVSeries) RelativeFluxLength() int {
+	return rcv.RELATIVE_FLUXLength()
+}
+
+/// Brightness divided by the curve's own normal level, near 1.0 outside events (QLP
+/// KSPSAP, or SPOC PDCSAP divided by its median). It implies no zero point: a
+/// calibrated brightness is MAG or FLUX_DENSITY_JY.
+func (rcv *LCVSeries) MutateRELATIVE_FLUX(j int, n float64) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(60))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateFloat64(a+flatbuffers.UOffsetT(j*8), n)
+	}
+	return false
+}
+
+func (rcv *LCVSeries) MutateRelativeFlux(j int, n float64) bool {
+	return rcv.MutateRELATIVE_FLUX(j, n)
+}
+
+/// One-sigma uncertainty of RELATIVE_FLUX.
+func (rcv *LCVSeries) RELATIVE_FLUX_UNC(j int) float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(62))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.GetFloat64(a + flatbuffers.UOffsetT(j*8))
+	}
+	return 0
+}
+
+func (rcv *LCVSeries) RelativeFluxUnc(j int) float64 {
+	return rcv.RELATIVE_FLUX_UNC(j)
+}
+
+func (rcv *LCVSeries) RELATIVE_FLUX_UNCLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(62))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *LCVSeries) RelativeFluxUncLength() int {
+	return rcv.RELATIVE_FLUX_UNCLength()
+}
+
+/// One-sigma uncertainty of RELATIVE_FLUX.
+func (rcv *LCVSeries) MutateRELATIVE_FLUX_UNC(j int, n float64) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(62))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateFloat64(a+flatbuffers.UOffsetT(j*8), n)
+	}
+	return false
+}
+
+func (rcv *LCVSeries) MutateRelativeFluxUnc(j int, n float64) bool {
+	return rcv.MutateRELATIVE_FLUX_UNC(j, n)
+}
+
 func LCVSeriesStart(builder *flatbuffers.Builder) {
-	builder.StartObject(28)
+	builder.StartObject(30)
 }
 func LCVSeriesAddBAND_ID(builder *flatbuffers.Builder, BAND_ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(BAND_ID), 0)
@@ -1339,6 +1423,30 @@ func LCVSeriesStartRECOMMENDEDVector(builder *flatbuffers.Builder, numElems int)
 }
 func LCVSeriesStartRecommendedVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return LCVSeriesStartRECOMMENDEDVector(builder, numElems)
+}
+func LCVSeriesAddRELATIVE_FLUX(builder *flatbuffers.Builder, RELATIVE_FLUX flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(28, flatbuffers.UOffsetT(RELATIVE_FLUX), 0)
+}
+func LCVSeriesAddRelativeFlux(builder *flatbuffers.Builder, RELATIVE_FLUX flatbuffers.UOffsetT) {
+	LCVSeriesAddRELATIVE_FLUX(builder, RELATIVE_FLUX)
+}
+func LCVSeriesStartRELATIVE_FLUXVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(8, numElems, 8)
+}
+func LCVSeriesStartRelativeFluxVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return LCVSeriesStartRELATIVE_FLUXVector(builder, numElems)
+}
+func LCVSeriesAddRELATIVE_FLUX_UNC(builder *flatbuffers.Builder, RELATIVE_FLUX_UNC flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(29, flatbuffers.UOffsetT(RELATIVE_FLUX_UNC), 0)
+}
+func LCVSeriesAddRelativeFluxUnc(builder *flatbuffers.Builder, RELATIVE_FLUX_UNC flatbuffers.UOffsetT) {
+	LCVSeriesAddRELATIVE_FLUX_UNC(builder, RELATIVE_FLUX_UNC)
+}
+func LCVSeriesStartRELATIVE_FLUX_UNCVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(8, numElems, 8)
+}
+func LCVSeriesStartRelativeFluxUncVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return LCVSeriesStartRELATIVE_FLUX_UNCVector(builder, numElems)
 }
 func LCVSeriesEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

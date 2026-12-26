@@ -8,6 +8,24 @@ enum launchOutcome:
     launchOutcome_IN_PROGRESS = 3
     launchOutcome_UNKNOWN = 4
 
+/// Where a launch stood when the event took place. How a flight ended is
+/// launchOutcome. Append new values only.
+enum lneCountdownState:
+    /// Not stated
+    lneCountdownState_UNSPECIFIED = 0
+    /// A launch time is set and the countdown has not begun
+    lneCountdownState_SCHEDULED = 1
+    /// The countdown runs
+    lneCountdownState_COUNTDOWN = 2
+    /// The countdown is stopped and can go on
+    lneCountdownState_COUNTDOWN_HOLD = 3
+    /// This launch attempt is over without a liftoff
+    lneCountdownState_SCRUBBED = 4
+    /// A new launch time is set after a scrub or delay
+    lneCountdownState_RESCHEDULED = 5
+    /// The vehicle has left the pad
+    lneCountdownState_LIFTOFF = 6
+
 class LNE
 
 /// Launch Event
@@ -78,13 +96,32 @@ class LNE : flatbuffers.handle
     /// Additional remarks
     def REMARKS() -> string:
         return flatbuffers.field_string(buf_, pos_, 46)
+    /// Where the launch stood. Before liftoff OUTCOME is UNKNOWN and a writer sets it so,
+    /// because an unset OUTCOME reads as SUCCESS
+    def COUNTDOWN_STATE() -> lneCountdownState:
+        return lneCountdownState(flatbuffers.field_int8(buf_, pos_, 48, 0))
+    /// When the attempt was scrubbed (ISO 8601). $LDM.PREVIOUS_NET is the time it had aimed at
+    def SCRUB_TIME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 50)
+    /// Why it was scrubbed or held, in the source's words
+    def SCRUB_CAUSE() -> string:
+        return flatbuffers.field_string(buf_, pos_, 52)
+    /// New no-earlier-than launch time (ISO 8601). Empty until one is announced
+    def NEW_NET_EPOCH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 54)
+    /// VAMPart.ID of each vehicle part the event is about, in the $VAM of the vehicle, such as
+    /// the stage that separates
+    def VAM_PART_IDS(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 56) + i * 4)
+    def VAM_PART_IDS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 56)
 
 def GetRootAsLNE(buf:string): return LNE { buf, flatbuffers.indirect(buf, 0) }
 
 struct LNEBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(22)
+        b_.StartObject(27)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -152,5 +189,27 @@ struct LNEBuilder:
     def add_REMARKS(REMARKS:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(21, REMARKS)
         return this
+    def add_COUNTDOWN_STATE(COUNTDOWN_STATE:lneCountdownState):
+        b_.PrependInt8Slot(22, COUNTDOWN_STATE, 0)
+        return this
+    def add_SCRUB_TIME(SCRUB_TIME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(23, SCRUB_TIME)
+        return this
+    def add_SCRUB_CAUSE(SCRUB_CAUSE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(24, SCRUB_CAUSE)
+        return this
+    def add_NEW_NET_EPOCH(NEW_NET_EPOCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(25, NEW_NET_EPOCH)
+        return this
+    def add_VAM_PART_IDS(VAM_PART_IDS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(26, VAM_PART_IDS)
+        return this
     def end():
         return b_.EndObject()
+
+def LNEStartVAMPARTIDSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def LNECreateVAMPARTIDSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)

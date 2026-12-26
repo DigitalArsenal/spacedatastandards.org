@@ -162,6 +162,491 @@ class _TerrainTypeReader extends fb.Reader<TerrainType> {
       TerrainType.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
+///  A trace gas seen from space. Append new values only.
+enum TraceGasSpecies {
+  UNKNOWN(0),
+  NO2(1),
+  O3(2),
+  HCHO(3),
+  SO2(4),
+  CH4(5),
+  CO(6),
+  CO2(7),
+  NH3(8);
+
+  final int value;
+  const TraceGasSpecies(this.value);
+
+  factory TraceGasSpecies.fromValue(int value) {
+    switch (value) {
+      case 0: return TraceGasSpecies.UNKNOWN;
+      case 1: return TraceGasSpecies.NO2;
+      case 2: return TraceGasSpecies.O3;
+      case 3: return TraceGasSpecies.HCHO;
+      case 4: return TraceGasSpecies.SO2;
+      case 5: return TraceGasSpecies.CH4;
+      case 6: return TraceGasSpecies.CO;
+      case 7: return TraceGasSpecies.CO2;
+      case 8: return TraceGasSpecies.NH3;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static TraceGasSpecies? _createOrNull(int? value) =>
+      value == null ? null : TraceGasSpecies.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 8;
+  static const fb.Reader<TraceGasSpecies> reader = _TraceGasSpeciesReader();
+}
+
+class _TraceGasSpeciesReader extends fb.Reader<TraceGasSpecies> {
+  const _TraceGasSpeciesReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  TraceGasSpecies read(fb.BufferContext bc, int offset) =>
+      TraceGasSpecies.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  Amount of one trace gas in one pixel of a satellite instrument. NaN means not stated.
+class TraceGasRetrieval {
+  TraceGasRetrieval._(this._bc, this._bcOffset);
+  factory TraceGasRetrieval(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<TraceGasRetrieval> reader = _TraceGasRetrievalReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  TraceGasSpecies get SPECIES => TraceGasSpecies.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 4, 0));
+  ///  Tropospheric vertical column density, molecules per cm^2. Noise can make it negative.
+  double get TROPOSPHERIC_VCD_MOLEC_CM2 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 6, double.nan);
+  double get troposphericVcdMolecCm2 => TROPOSPHERIC_VCD_MOLEC_CM2;
+  ///  One-sigma uncertainty of the column, molecules per cm^2.
+  double get VCD_UNCERTAINTY_MOLEC_CM2 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get vcdUncertaintyMolecCm2 => VCD_UNCERTAINTY_MOLEC_CM2;
+  ///  Effective cloud fraction, from 0 to 1.
+  double get CLOUD_FRACTION => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get cloudFraction => CLOUD_FRACTION;
+  ///  Quality flag as the product defines it; in many products 0 is the best. 255 means not stated.
+  int get QUALITY_FLAG => const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 12, 255);
+  int get qualityFlag => QUALITY_FLAG;
+  ///  Angle of the Sun from the zenith at the pixel, degrees.
+  double get SOLAR_ZENITH_DEG => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 14, double.nan);
+  double get solarZenithDeg => SOLAR_ZENITH_DEG;
+  ///  Angle of the satellite from the zenith at the pixel, degrees.
+  double get VIEWING_ZENITH_DEG => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 16, double.nan);
+  double get viewingZenithDeg => VIEWING_ZENITH_DEG;
+  ///  Center of the pixel, WGS-84 degrees north and east.
+  double get PIXEL_LAT_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get pixelLatDeg => PIXEL_LAT_DEG;
+  double get PIXEL_LON_DEG => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
+  double get pixelLonDeg => PIXEL_LON_DEG;
+  ///  Area of the pixel on the ground, km^2.
+  double get PIXEL_FOOTPRINT_KM2 => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 22, double.nan);
+  double get pixelFootprintKm2 => PIXEL_FOOTPRINT_KM2;
+  ///  Instrument, e.g. "TEMPO".
+  String? get INSTRUMENT_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 24);
+  String? get instrumentId => INSTRUMENT_ID;
+  ///  When the pixel was observed, ISO 8601 UTC.
+  String? get RETRIEVAL_EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 26);
+  String? get retrievalEpoch => RETRIEVAL_EPOCH;
+  ///  Processing level of the product, e.g. "L2".
+  String? get PRODUCT_LEVEL => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 28);
+  String? get productLevel => PRODUCT_LEVEL;
+
+  @override
+  String toString() {
+    return 'TraceGasRetrieval{SPECIES: ${SPECIES}, troposphericVcdMolecCm2: ${troposphericVcdMolecCm2}, vcdUncertaintyMolecCm2: ${vcdUncertaintyMolecCm2}, cloudFraction: ${cloudFraction}, qualityFlag: ${qualityFlag}, solarZenithDeg: ${solarZenithDeg}, viewingZenithDeg: ${viewingZenithDeg}, pixelLatDeg: ${pixelLatDeg}, pixelLonDeg: ${pixelLonDeg}, pixelFootprintKm2: ${pixelFootprintKm2}, instrumentId: ${instrumentId}, retrievalEpoch: ${retrievalEpoch}, productLevel: ${productLevel}}';
+  }
+}
+
+class _TraceGasRetrievalReader extends fb.TableReader<TraceGasRetrieval> {
+  const _TraceGasRetrievalReader();
+
+  @override
+  TraceGasRetrieval createObject(fb.BufferContext bc, int offset) =>
+    TraceGasRetrieval._(bc, offset);
+}
+
+class TraceGasRetrievalBuilder {
+  TraceGasRetrievalBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(13);
+  }
+
+  int addSpecies(TraceGasSpecies? SPECIES) {
+    fbBuilder.addInt8(0, SPECIES?.value);
+    return fbBuilder.offset;
+  }
+  int addTroposphericVcdMolecCm2(double? TROPOSPHERIC_VCD_MOLEC_CM2) {
+    fbBuilder.addFloat64(1, TROPOSPHERIC_VCD_MOLEC_CM2);
+    return fbBuilder.offset;
+  }
+  int addVcdUncertaintyMolecCm2(double? VCD_UNCERTAINTY_MOLEC_CM2) {
+    fbBuilder.addFloat64(2, VCD_UNCERTAINTY_MOLEC_CM2);
+    return fbBuilder.offset;
+  }
+  int addCloudFraction(double? CLOUD_FRACTION) {
+    fbBuilder.addFloat32(3, CLOUD_FRACTION);
+    return fbBuilder.offset;
+  }
+  int addQualityFlag(int? QUALITY_FLAG) {
+    fbBuilder.addUint8(4, QUALITY_FLAG);
+    return fbBuilder.offset;
+  }
+  int addSolarZenithDeg(double? SOLAR_ZENITH_DEG) {
+    fbBuilder.addFloat32(5, SOLAR_ZENITH_DEG);
+    return fbBuilder.offset;
+  }
+  int addViewingZenithDeg(double? VIEWING_ZENITH_DEG) {
+    fbBuilder.addFloat32(6, VIEWING_ZENITH_DEG);
+    return fbBuilder.offset;
+  }
+  int addPixelLatDeg(double? PIXEL_LAT_DEG) {
+    fbBuilder.addFloat64(7, PIXEL_LAT_DEG);
+    return fbBuilder.offset;
+  }
+  int addPixelLonDeg(double? PIXEL_LON_DEG) {
+    fbBuilder.addFloat64(8, PIXEL_LON_DEG);
+    return fbBuilder.offset;
+  }
+  int addPixelFootprintKm2(double? PIXEL_FOOTPRINT_KM2) {
+    fbBuilder.addFloat32(9, PIXEL_FOOTPRINT_KM2);
+    return fbBuilder.offset;
+  }
+  int addInstrumentIdOffset(int? offset) {
+    fbBuilder.addOffset(10, offset);
+    return fbBuilder.offset;
+  }
+  int addRetrievalEpochOffset(int? offset) {
+    fbBuilder.addOffset(11, offset);
+    return fbBuilder.offset;
+  }
+  int addProductLevelOffset(int? offset) {
+    fbBuilder.addOffset(12, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class TraceGasRetrievalObjectBuilder extends fb.ObjectBuilder {
+  final TraceGasSpecies? _SPECIES;
+  final double? _TROPOSPHERIC_VCD_MOLEC_CM2;
+  final double? _VCD_UNCERTAINTY_MOLEC_CM2;
+  final double? _CLOUD_FRACTION;
+  final int? _QUALITY_FLAG;
+  final double? _SOLAR_ZENITH_DEG;
+  final double? _VIEWING_ZENITH_DEG;
+  final double? _PIXEL_LAT_DEG;
+  final double? _PIXEL_LON_DEG;
+  final double? _PIXEL_FOOTPRINT_KM2;
+  final String? _INSTRUMENT_ID;
+  final String? _RETRIEVAL_EPOCH;
+  final String? _PRODUCT_LEVEL;
+
+  TraceGasRetrievalObjectBuilder({
+    TraceGasSpecies? SPECIES,
+    double? TROPOSPHERIC_VCD_MOLEC_CM2,
+    double? troposphericVcdMolecCm2,
+    double? VCD_UNCERTAINTY_MOLEC_CM2,
+    double? vcdUncertaintyMolecCm2,
+    double? CLOUD_FRACTION,
+    double? cloudFraction,
+    int? QUALITY_FLAG,
+    int? qualityFlag,
+    double? SOLAR_ZENITH_DEG,
+    double? solarZenithDeg,
+    double? VIEWING_ZENITH_DEG,
+    double? viewingZenithDeg,
+    double? PIXEL_LAT_DEG,
+    double? pixelLatDeg,
+    double? PIXEL_LON_DEG,
+    double? pixelLonDeg,
+    double? PIXEL_FOOTPRINT_KM2,
+    double? pixelFootprintKm2,
+    String? INSTRUMENT_ID,
+    String? instrumentId,
+    String? RETRIEVAL_EPOCH,
+    String? retrievalEpoch,
+    String? PRODUCT_LEVEL,
+    String? productLevel,
+  })
+      : _SPECIES = SPECIES,
+        _TROPOSPHERIC_VCD_MOLEC_CM2 = troposphericVcdMolecCm2 ?? TROPOSPHERIC_VCD_MOLEC_CM2,
+        _VCD_UNCERTAINTY_MOLEC_CM2 = vcdUncertaintyMolecCm2 ?? VCD_UNCERTAINTY_MOLEC_CM2,
+        _CLOUD_FRACTION = cloudFraction ?? CLOUD_FRACTION,
+        _QUALITY_FLAG = qualityFlag ?? QUALITY_FLAG,
+        _SOLAR_ZENITH_DEG = solarZenithDeg ?? SOLAR_ZENITH_DEG,
+        _VIEWING_ZENITH_DEG = viewingZenithDeg ?? VIEWING_ZENITH_DEG,
+        _PIXEL_LAT_DEG = pixelLatDeg ?? PIXEL_LAT_DEG,
+        _PIXEL_LON_DEG = pixelLonDeg ?? PIXEL_LON_DEG,
+        _PIXEL_FOOTPRINT_KM2 = pixelFootprintKm2 ?? PIXEL_FOOTPRINT_KM2,
+        _INSTRUMENT_ID = instrumentId ?? INSTRUMENT_ID,
+        _RETRIEVAL_EPOCH = retrievalEpoch ?? RETRIEVAL_EPOCH,
+        _PRODUCT_LEVEL = productLevel ?? PRODUCT_LEVEL;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? INSTRUMENT_IDOffset = _INSTRUMENT_ID == null ? null
+        : fbBuilder.writeString(_INSTRUMENT_ID!);
+    final int? RETRIEVAL_EPOCHOffset = _RETRIEVAL_EPOCH == null ? null
+        : fbBuilder.writeString(_RETRIEVAL_EPOCH!);
+    final int? PRODUCT_LEVELOffset = _PRODUCT_LEVEL == null ? null
+        : fbBuilder.writeString(_PRODUCT_LEVEL!);
+    fbBuilder.startTable(13);
+    fbBuilder.addInt8(0, _SPECIES?.value);
+    fbBuilder.addFloat64(1, _TROPOSPHERIC_VCD_MOLEC_CM2);
+    fbBuilder.addFloat64(2, _VCD_UNCERTAINTY_MOLEC_CM2);
+    fbBuilder.addFloat32(3, _CLOUD_FRACTION);
+    fbBuilder.addUint8(4, _QUALITY_FLAG);
+    fbBuilder.addFloat32(5, _SOLAR_ZENITH_DEG);
+    fbBuilder.addFloat32(6, _VIEWING_ZENITH_DEG);
+    fbBuilder.addFloat64(7, _PIXEL_LAT_DEG);
+    fbBuilder.addFloat64(8, _PIXEL_LON_DEG);
+    fbBuilder.addFloat32(9, _PIXEL_FOOTPRINT_KM2);
+    fbBuilder.addOffset(10, INSTRUMENT_IDOffset);
+    fbBuilder.addOffset(11, RETRIEVAL_EPOCHOffset);
+    fbBuilder.addOffset(12, PRODUCT_LEVELOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
+///  Emission rate of one facility, worked out from trace-gas columns and wind. NaN means not stated.
+class PointSourceEmission {
+  PointSourceEmission._(this._bc, this._bcOffset);
+  factory PointSourceEmission(List<int> bytes) {
+    final rootRef = fb.BufferContext.fromBytes(bytes);
+    return reader.read(rootRef, 0);
+  }
+
+  static const fb.Reader<PointSourceEmission> reader = _PointSourceEmissionReader();
+
+  final fb.BufferContext _bc;
+  final int _bcOffset;
+
+  ///  $SIT.ID of the facility.
+  String? get SITE_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 4);
+  String? get siteId => SITE_ID;
+  TraceGasSpecies get SPECIES => TraceGasSpecies.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 6, 0));
+  ///  Mean emission rate over the window, kg per hour of SPECIES.
+  double get EMISSION_RATE_KG_HR => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 8, double.nan);
+  double get emissionRateKgHr => EMISSION_RATE_KG_HR;
+  ///  One-sigma uncertainty of the rate, kg per hour.
+  double get EMISSION_UNCERTAINTY_KG_HR => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 10, double.nan);
+  double get emissionUncertaintyKgHr => EMISSION_UNCERTAINTY_KG_HR;
+  ///  Rate of the same place before the facility ran, kg per hour.
+  double get BASELINE_RATE_KG_HR => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 12, double.nan);
+  double get baselineRateKgHr => BASELINE_RATE_KG_HR;
+  ///  First and last observation used, ISO 8601 UTC.
+  String? get WINDOW_START_EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 14);
+  String? get windowStartEpoch => WINDOW_START_EPOCH;
+  String? get WINDOW_END_EPOCH => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 16);
+  String? get windowEndEpoch => WINDOW_END_EPOCH;
+  ///  Mean wind speed, m/s.
+  double get WIND_SPEED_MS => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 18, double.nan);
+  double get windSpeedMs => WIND_SPEED_MS;
+  ///  Direction the wind comes from, degrees clockwise from true north.
+  double get WIND_DIR_DEG => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 20, double.nan);
+  double get windDirDeg => WIND_DIR_DEG;
+  ///  Where the wind was read, e.g. "ERA5".
+  String? get WIND_SOURCE => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 22);
+  String? get windSource => WIND_SOURCE;
+  ///  Instrument the columns came from, e.g. "TEMPO".
+  String? get INSTRUMENT_ID => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 24);
+  String? get instrumentId => INSTRUMENT_ID;
+  ///  How the rate was worked out, e.g. "wind-rotated plume, exponentially modified Gaussian".
+  String? get INVERSION_METHOD => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 26);
+  String? get inversionMethod => INVERSION_METHOD;
+
+  @override
+  String toString() {
+    return 'PointSourceEmission{siteId: ${siteId}, SPECIES: ${SPECIES}, emissionRateKgHr: ${emissionRateKgHr}, emissionUncertaintyKgHr: ${emissionUncertaintyKgHr}, baselineRateKgHr: ${baselineRateKgHr}, windowStartEpoch: ${windowStartEpoch}, windowEndEpoch: ${windowEndEpoch}, windSpeedMs: ${windSpeedMs}, windDirDeg: ${windDirDeg}, windSource: ${windSource}, instrumentId: ${instrumentId}, inversionMethod: ${inversionMethod}}';
+  }
+}
+
+class _PointSourceEmissionReader extends fb.TableReader<PointSourceEmission> {
+  const _PointSourceEmissionReader();
+
+  @override
+  PointSourceEmission createObject(fb.BufferContext bc, int offset) =>
+    PointSourceEmission._(bc, offset);
+}
+
+class PointSourceEmissionBuilder {
+  PointSourceEmissionBuilder(this.fbBuilder);
+
+  final fb.Builder fbBuilder;
+
+  void begin() {
+    fbBuilder.startTable(12);
+  }
+
+  int addSiteIdOffset(int? offset) {
+    fbBuilder.addOffset(0, offset);
+    return fbBuilder.offset;
+  }
+  int addSpecies(TraceGasSpecies? SPECIES) {
+    fbBuilder.addInt8(1, SPECIES?.value);
+    return fbBuilder.offset;
+  }
+  int addEmissionRateKgHr(double? EMISSION_RATE_KG_HR) {
+    fbBuilder.addFloat64(2, EMISSION_RATE_KG_HR);
+    return fbBuilder.offset;
+  }
+  int addEmissionUncertaintyKgHr(double? EMISSION_UNCERTAINTY_KG_HR) {
+    fbBuilder.addFloat64(3, EMISSION_UNCERTAINTY_KG_HR);
+    return fbBuilder.offset;
+  }
+  int addBaselineRateKgHr(double? BASELINE_RATE_KG_HR) {
+    fbBuilder.addFloat64(4, BASELINE_RATE_KG_HR);
+    return fbBuilder.offset;
+  }
+  int addWindowStartEpochOffset(int? offset) {
+    fbBuilder.addOffset(5, offset);
+    return fbBuilder.offset;
+  }
+  int addWindowEndEpochOffset(int? offset) {
+    fbBuilder.addOffset(6, offset);
+    return fbBuilder.offset;
+  }
+  int addWindSpeedMs(double? WIND_SPEED_MS) {
+    fbBuilder.addFloat32(7, WIND_SPEED_MS);
+    return fbBuilder.offset;
+  }
+  int addWindDirDeg(double? WIND_DIR_DEG) {
+    fbBuilder.addFloat32(8, WIND_DIR_DEG);
+    return fbBuilder.offset;
+  }
+  int addWindSourceOffset(int? offset) {
+    fbBuilder.addOffset(9, offset);
+    return fbBuilder.offset;
+  }
+  int addInstrumentIdOffset(int? offset) {
+    fbBuilder.addOffset(10, offset);
+    return fbBuilder.offset;
+  }
+  int addInversionMethodOffset(int? offset) {
+    fbBuilder.addOffset(11, offset);
+    return fbBuilder.offset;
+  }
+
+  int finish() {
+    return fbBuilder.endTable();
+  }
+}
+
+class PointSourceEmissionObjectBuilder extends fb.ObjectBuilder {
+  final String? _SITE_ID;
+  final TraceGasSpecies? _SPECIES;
+  final double? _EMISSION_RATE_KG_HR;
+  final double? _EMISSION_UNCERTAINTY_KG_HR;
+  final double? _BASELINE_RATE_KG_HR;
+  final String? _WINDOW_START_EPOCH;
+  final String? _WINDOW_END_EPOCH;
+  final double? _WIND_SPEED_MS;
+  final double? _WIND_DIR_DEG;
+  final String? _WIND_SOURCE;
+  final String? _INSTRUMENT_ID;
+  final String? _INVERSION_METHOD;
+
+  PointSourceEmissionObjectBuilder({
+    String? SITE_ID,
+    String? siteId,
+    TraceGasSpecies? SPECIES,
+    double? EMISSION_RATE_KG_HR,
+    double? emissionRateKgHr,
+    double? EMISSION_UNCERTAINTY_KG_HR,
+    double? emissionUncertaintyKgHr,
+    double? BASELINE_RATE_KG_HR,
+    double? baselineRateKgHr,
+    String? WINDOW_START_EPOCH,
+    String? windowStartEpoch,
+    String? WINDOW_END_EPOCH,
+    String? windowEndEpoch,
+    double? WIND_SPEED_MS,
+    double? windSpeedMs,
+    double? WIND_DIR_DEG,
+    double? windDirDeg,
+    String? WIND_SOURCE,
+    String? windSource,
+    String? INSTRUMENT_ID,
+    String? instrumentId,
+    String? INVERSION_METHOD,
+    String? inversionMethod,
+  })
+      : _SITE_ID = siteId ?? SITE_ID,
+        _SPECIES = SPECIES,
+        _EMISSION_RATE_KG_HR = emissionRateKgHr ?? EMISSION_RATE_KG_HR,
+        _EMISSION_UNCERTAINTY_KG_HR = emissionUncertaintyKgHr ?? EMISSION_UNCERTAINTY_KG_HR,
+        _BASELINE_RATE_KG_HR = baselineRateKgHr ?? BASELINE_RATE_KG_HR,
+        _WINDOW_START_EPOCH = windowStartEpoch ?? WINDOW_START_EPOCH,
+        _WINDOW_END_EPOCH = windowEndEpoch ?? WINDOW_END_EPOCH,
+        _WIND_SPEED_MS = windSpeedMs ?? WIND_SPEED_MS,
+        _WIND_DIR_DEG = windDirDeg ?? WIND_DIR_DEG,
+        _WIND_SOURCE = windSource ?? WIND_SOURCE,
+        _INSTRUMENT_ID = instrumentId ?? INSTRUMENT_ID,
+        _INVERSION_METHOD = inversionMethod ?? INVERSION_METHOD;
+
+  /// Finish building, and store into the [fbBuilder].
+  @override
+  int finish(fb.Builder fbBuilder) {
+    final int? SITE_IDOffset = _SITE_ID == null ? null
+        : fbBuilder.writeString(_SITE_ID!);
+    final int? WINDOW_START_EPOCHOffset = _WINDOW_START_EPOCH == null ? null
+        : fbBuilder.writeString(_WINDOW_START_EPOCH!);
+    final int? WINDOW_END_EPOCHOffset = _WINDOW_END_EPOCH == null ? null
+        : fbBuilder.writeString(_WINDOW_END_EPOCH!);
+    final int? WIND_SOURCEOffset = _WIND_SOURCE == null ? null
+        : fbBuilder.writeString(_WIND_SOURCE!);
+    final int? INSTRUMENT_IDOffset = _INSTRUMENT_ID == null ? null
+        : fbBuilder.writeString(_INSTRUMENT_ID!);
+    final int? INVERSION_METHODOffset = _INVERSION_METHOD == null ? null
+        : fbBuilder.writeString(_INVERSION_METHOD!);
+    fbBuilder.startTable(12);
+    fbBuilder.addOffset(0, SITE_IDOffset);
+    fbBuilder.addInt8(1, _SPECIES?.value);
+    fbBuilder.addFloat64(2, _EMISSION_RATE_KG_HR);
+    fbBuilder.addFloat64(3, _EMISSION_UNCERTAINTY_KG_HR);
+    fbBuilder.addFloat64(4, _BASELINE_RATE_KG_HR);
+    fbBuilder.addOffset(5, WINDOW_START_EPOCHOffset);
+    fbBuilder.addOffset(6, WINDOW_END_EPOCHOffset);
+    fbBuilder.addFloat32(7, _WIND_SPEED_MS);
+    fbBuilder.addFloat32(8, _WIND_DIR_DEG);
+    fbBuilder.addOffset(9, WIND_SOURCEOffset);
+    fbBuilder.addOffset(10, INSTRUMENT_IDOffset);
+    fbBuilder.addOffset(11, INVERSION_METHODOffset);
+    return fbBuilder.endTable();
+  }
+
+  /// Convenience method to serialize to byte list.
+  @override
+  Uint8List toBytes([String? fileIdentifier]) {
+    final fbBuilder = fb.Builder(deduplicateTables: false);
+    fbBuilder.finish(finish(fbBuilder), fileIdentifier);
+    return fbBuilder.buffer;
+  }
+}
 ///  Atmosphere and Environment
 class ENV {
   ENV._(this._bc, this._bcOffset);
@@ -193,10 +678,16 @@ class ENV {
   double get MAGNETIC_INCLINATION => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 24, 0.0);
   double get magneticInclination => MAGNETIC_INCLINATION;
   List<int>? get RESERVED => const fb.Uint8ListReader().vTableGetNullable(_bc, _bcOffset, 26);
+  ///  Trace-gas columns, one entry per pixel and species.
+  List<TraceGasRetrieval>? get TRACE_GAS_RETRIEVALS => const fb.ListReader<TraceGasRetrieval>(TraceGasRetrieval.reader).vTableGetNullable(_bc, _bcOffset, 28);
+  List<TraceGasRetrieval>? get traceGasRetrievals => TRACE_GAS_RETRIEVALS;
+  ///  Emission rates of single facilities.
+  List<PointSourceEmission>? get POINT_SOURCE_EMISSIONS => const fb.ListReader<PointSourceEmission>(PointSourceEmission.reader).vTableGetNullable(_bc, _bcOffset, 30);
+  List<PointSourceEmission>? get pointSourceEmissions => POINT_SOURCE_EMISSIONS;
 
   @override
   String toString() {
-    return 'ENV{ATMOSPHERE: ${ATMOSPHERE}, WEATHER: ${WEATHER}, timeUtc: ${timeUtc}, LATITUDE: ${LATITUDE}, LONGITUDE: ${LONGITUDE}, sunAzimuth: ${sunAzimuth}, sunElevation: ${sunElevation}, moonPhase: ${moonPhase}, ILLUMINATION: ${ILLUMINATION}, magneticDeclination: ${magneticDeclination}, magneticInclination: ${magneticInclination}, RESERVED: ${RESERVED}}';
+    return 'ENV{ATMOSPHERE: ${ATMOSPHERE}, WEATHER: ${WEATHER}, timeUtc: ${timeUtc}, LATITUDE: ${LATITUDE}, LONGITUDE: ${LONGITUDE}, sunAzimuth: ${sunAzimuth}, sunElevation: ${sunElevation}, moonPhase: ${moonPhase}, ILLUMINATION: ${ILLUMINATION}, magneticDeclination: ${magneticDeclination}, magneticInclination: ${magneticInclination}, RESERVED: ${RESERVED}, traceGasRetrievals: ${traceGasRetrievals}, pointSourceEmissions: ${pointSourceEmissions}}';
   }
 }
 
@@ -214,7 +705,7 @@ class ENVBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(12);
+    fbBuilder.startTable(14);
   }
 
   int addAtmosphereOffset(int? offset) {
@@ -265,6 +756,14 @@ class ENVBuilder {
     fbBuilder.addOffset(11, offset);
     return fbBuilder.offset;
   }
+  int addTraceGasRetrievalsOffset(int? offset) {
+    fbBuilder.addOffset(12, offset);
+    return fbBuilder.offset;
+  }
+  int addPointSourceEmissionsOffset(int? offset) {
+    fbBuilder.addOffset(13, offset);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -284,6 +783,8 @@ class ENVObjectBuilder extends fb.ObjectBuilder {
   final double? _MAGNETIC_DECLINATION;
   final double? _MAGNETIC_INCLINATION;
   final List<int>? _RESERVED;
+  final List<TraceGasRetrievalObjectBuilder>? _TRACE_GAS_RETRIEVALS;
+  final List<PointSourceEmissionObjectBuilder>? _POINT_SOURCE_EMISSIONS;
 
   ENVObjectBuilder({
     String? ATMOSPHERE,
@@ -304,6 +805,10 @@ class ENVObjectBuilder extends fb.ObjectBuilder {
     double? MAGNETIC_INCLINATION,
     double? magneticInclination,
     List<int>? RESERVED,
+    List<TraceGasRetrievalObjectBuilder>? TRACE_GAS_RETRIEVALS,
+    List<TraceGasRetrievalObjectBuilder>? traceGasRetrievals,
+    List<PointSourceEmissionObjectBuilder>? POINT_SOURCE_EMISSIONS,
+    List<PointSourceEmissionObjectBuilder>? pointSourceEmissions,
   })
       : _ATMOSPHERE = ATMOSPHERE,
         _WEATHER = WEATHER,
@@ -316,7 +821,9 @@ class ENVObjectBuilder extends fb.ObjectBuilder {
         _ILLUMINATION = ILLUMINATION,
         _MAGNETIC_DECLINATION = magneticDeclination ?? MAGNETIC_DECLINATION,
         _MAGNETIC_INCLINATION = magneticInclination ?? MAGNETIC_INCLINATION,
-        _RESERVED = RESERVED;
+        _RESERVED = RESERVED,
+        _TRACE_GAS_RETRIEVALS = traceGasRetrievals ?? TRACE_GAS_RETRIEVALS,
+        _POINT_SOURCE_EMISSIONS = pointSourceEmissions ?? POINT_SOURCE_EMISSIONS;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -327,7 +834,11 @@ class ENVObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_WEATHER!);
     final int? RESERVEDOffset = _RESERVED == null ? null
         : fbBuilder.writeListUint8(_RESERVED!);
-    fbBuilder.startTable(12);
+    final int? TRACE_GAS_RETRIEVALSOffset = _TRACE_GAS_RETRIEVALS == null ? null
+        : fbBuilder.writeList(_TRACE_GAS_RETRIEVALS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    final int? POINT_SOURCE_EMISSIONSOffset = _POINT_SOURCE_EMISSIONS == null ? null
+        : fbBuilder.writeList(_POINT_SOURCE_EMISSIONS!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
+    fbBuilder.startTable(14);
     fbBuilder.addOffset(0, ATMOSPHEREOffset);
     fbBuilder.addOffset(1, WEATHEROffset);
     fbBuilder.addFloat64(2, _TIME_UTC);
@@ -340,6 +851,8 @@ class ENVObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat32(9, _MAGNETIC_DECLINATION);
     fbBuilder.addFloat32(10, _MAGNETIC_INCLINATION);
     fbBuilder.addOffset(11, RESERVEDOffset);
+    fbBuilder.addOffset(12, TRACE_GAS_RETRIEVALSOffset);
+    fbBuilder.addOffset(13, POINT_SOURCE_EMISSIONSOffset);
     return fbBuilder.endTable();
   }
 

@@ -111,6 +111,9 @@ public struct STR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let DISTANCE_HI_PC: VOffset = 126
     static let DISTANCE_METHOD: VOffset = 128
     static let DISTANCE_REF: VOffset = 130
+    static let RADIUS_RSUN: VOffset = 132
+    static let MASS_MSUN: VOffset = 134
+    static let CONTAMINATION_RATIO: VOffset = 136
   }
 
   ///  Unique internal identifier
@@ -257,7 +260,14 @@ public struct STR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   ///  Bibliographic code of the distance catalog or method, e.g. "2021AJ....161..147B"
   public var DISTANCE_REF: String? { let o = _accessor.offset(VT.DISTANCE_REF); return o == 0 ? nil : _accessor.string(at: o) }
   public var DISTANCE_REFSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.DISTANCE_REF) }
-  public static func startSTR(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 64) }
+  ///  Stellar radius (solar radii)
+  public var RADIUS_RSUN: Double { let o = _accessor.offset(VT.RADIUS_RSUN); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Stellar mass (solar masses)
+  public var MASS_MSUN: Double { let o = _accessor.offset(VT.MASS_MSUN); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  Flux of neighboring stars in the photometric aperture divided by the flux of this
+  ///  star (TESS Input Catalog `contratio`); 0 means no contaminating flux
+  public var CONTAMINATION_RATIO: Double { let o = _accessor.offset(VT.CONTAMINATION_RATIO); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public static func startSTR(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 67) }
   public static func add(ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: ID, at: VT.ID) }
   public static func add(CS_ID: Int64, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CS_ID, def: 0, at: VT.CS_ID) }
   public static func add(GNC_CAT_ID: UInt32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: GNC_CAT_ID, def: 0, at: VT.GNC_CAT_ID) }
@@ -328,6 +338,9 @@ public struct STR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(DISTANCE_HI_PC: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DISTANCE_HI_PC, def: .nan, at: VT.DISTANCE_HI_PC) }
   public static func add(DISTANCE_METHOD: strDistanceEstimator, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DISTANCE_METHOD.rawValue, def: 0, at: VT.DISTANCE_METHOD) }
   public static func add(DISTANCE_REF: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: DISTANCE_REF, at: VT.DISTANCE_REF) }
+  public static func add(RADIUS_RSUN: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: RADIUS_RSUN, def: .nan, at: VT.RADIUS_RSUN) }
+  public static func add(MASS_MSUN: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: MASS_MSUN, def: .nan, at: VT.MASS_MSUN) }
+  public static func add(CONTAMINATION_RATIO: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: CONTAMINATION_RATIO, def: .nan, at: VT.CONTAMINATION_RATIO) }
   public static func endSTR(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createSTR(
     _ fbb: inout FlatBufferBuilder,
@@ -394,7 +407,10 @@ public struct STR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     DISTANCE_LO_PC: Double = .nan,
     DISTANCE_HI_PC: Double = .nan,
     DISTANCE_METHOD: strDistanceEstimator = .unspecified,
-    DISTANCE_REFOffset DISTANCE_REF: Offset = Offset()
+    DISTANCE_REFOffset DISTANCE_REF: Offset = Offset(),
+    RADIUS_RSUN: Double = .nan,
+    MASS_MSUN: Double = .nan,
+    CONTAMINATION_RATIO: Double = .nan
   ) -> Offset {
     let __start = STR.startSTR(&fbb)
     STR.add(ID: ID, &fbb)
@@ -461,6 +477,9 @@ public struct STR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     STR.add(DISTANCE_HI_PC: DISTANCE_HI_PC, &fbb)
     STR.add(DISTANCE_METHOD: DISTANCE_METHOD, &fbb)
     STR.add(DISTANCE_REF: DISTANCE_REF, &fbb)
+    STR.add(RADIUS_RSUN: RADIUS_RSUN, &fbb)
+    STR.add(MASS_MSUN: MASS_MSUN, &fbb)
+    STR.add(CONTAMINATION_RATIO: CONTAMINATION_RATIO, &fbb)
     return STR.endSTR(&fbb, start: __start)
   }
 
@@ -530,6 +549,9 @@ public struct STR: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.DISTANCE_HI_PC, fieldName: "DISTANCE_HI_PC", required: false, type: Double.self)
     try _v.visit(field: VT.DISTANCE_METHOD, fieldName: "DISTANCE_METHOD", required: false, type: strDistanceEstimator.self)
     try _v.visit(field: VT.DISTANCE_REF, fieldName: "DISTANCE_REF", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.RADIUS_RSUN, fieldName: "RADIUS_RSUN", required: false, type: Double.self)
+    try _v.visit(field: VT.MASS_MSUN, fieldName: "MASS_MSUN", required: false, type: Double.self)
+    try _v.visit(field: VT.CONTAMINATION_RATIO, fieldName: "CONTAMINATION_RATIO", required: false, type: Double.self)
     _v.finish()
   }
 }

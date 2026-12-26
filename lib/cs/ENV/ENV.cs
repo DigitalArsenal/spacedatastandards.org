@@ -50,6 +50,12 @@ public struct ENV : IFlatbufferObject
   public ArraySegment<byte>? GetRESERVEDBytes() { return __p.__vector_as_arraysegment(26); }
 #endif
   public byte[] GetRESERVEDArray() { return __p.__vector_as_array<byte>(26); }
+  /// Trace-gas columns, one entry per pixel and species.
+  public TraceGasRetrieval? TRACE_GAS_RETRIEVALS(int j) { int o = __p.__offset(28); return o != 0 ? (TraceGasRetrieval?)(new TraceGasRetrieval()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int TRACE_GAS_RETRIEVALSLength { get { int o = __p.__offset(28); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Emission rates of single facilities.
+  public PointSourceEmission? POINT_SOURCE_EMISSIONS(int j) { int o = __p.__offset(30); return o != 0 ? (PointSourceEmission?)(new PointSourceEmission()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
+  public int POINT_SOURCE_EMISSIONSLength { get { int o = __p.__offset(30); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<ENV> CreateENV(FlatBufferBuilder builder,
       StringOffset ATMOSPHEREOffset = default(StringOffset),
@@ -63,11 +69,15 @@ public struct ENV : IFlatbufferObject
       float ILLUMINATION = 0.0f,
       float MAGNETIC_DECLINATION = 0.0f,
       float MAGNETIC_INCLINATION = 0.0f,
-      VectorOffset RESERVEDOffset = default(VectorOffset)) {
-    builder.StartTable(12);
+      VectorOffset RESERVEDOffset = default(VectorOffset),
+      VectorOffset TRACE_GAS_RETRIEVALSOffset = default(VectorOffset),
+      VectorOffset POINT_SOURCE_EMISSIONSOffset = default(VectorOffset)) {
+    builder.StartTable(14);
     ENV.AddLONGITUDE(builder, LONGITUDE);
     ENV.AddLATITUDE(builder, LATITUDE);
     ENV.AddTIME_UTC(builder, TIME_UTC);
+    ENV.AddPOINT_SOURCE_EMISSIONS(builder, POINT_SOURCE_EMISSIONSOffset);
+    ENV.AddTRACE_GAS_RETRIEVALS(builder, TRACE_GAS_RETRIEVALSOffset);
     ENV.AddRESERVED(builder, RESERVEDOffset);
     ENV.AddMAGNETIC_INCLINATION(builder, MAGNETIC_INCLINATION);
     ENV.AddMAGNETIC_DECLINATION(builder, MAGNETIC_DECLINATION);
@@ -80,7 +90,7 @@ public struct ENV : IFlatbufferObject
     return ENV.EndENV(builder);
   }
 
-  public static void StartENV(FlatBufferBuilder builder) { builder.StartTable(12); }
+  public static void StartENV(FlatBufferBuilder builder) { builder.StartTable(14); }
   public static void AddATMOSPHERE(FlatBufferBuilder builder, StringOffset ATMOSPHEREOffset) { builder.AddOffset(0, ATMOSPHEREOffset.Value, 0); }
   public static void AddWEATHER(FlatBufferBuilder builder, StringOffset WEATHEROffset) { builder.AddOffset(1, WEATHEROffset.Value, 0); }
   public static void AddTIME_UTC(FlatBufferBuilder builder, double TIME_UTC) { builder.AddDouble(2, TIME_UTC, 0.0); }
@@ -98,6 +108,18 @@ public struct ENV : IFlatbufferObject
   public static VectorOffset CreateRESERVEDVectorBlock(FlatBufferBuilder builder, ArraySegment<byte> data) { builder.StartVector(1, data.Count, 1); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateRESERVEDVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<byte>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartRESERVEDVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
+  public static void AddTRACE_GAS_RETRIEVALS(FlatBufferBuilder builder, VectorOffset TRACE_GAS_RETRIEVALSOffset) { builder.AddOffset(12, TRACE_GAS_RETRIEVALSOffset.Value, 0); }
+  public static VectorOffset CreateTRACE_GAS_RETRIEVALSVector(FlatBufferBuilder builder, Offset<TraceGasRetrieval>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateTRACE_GAS_RETRIEVALSVectorBlock(FlatBufferBuilder builder, Offset<TraceGasRetrieval>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateTRACE_GAS_RETRIEVALSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<TraceGasRetrieval>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateTRACE_GAS_RETRIEVALSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<TraceGasRetrieval>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartTRACE_GAS_RETRIEVALSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddPOINT_SOURCE_EMISSIONS(FlatBufferBuilder builder, VectorOffset POINT_SOURCE_EMISSIONSOffset) { builder.AddOffset(13, POINT_SOURCE_EMISSIONSOffset.Value, 0); }
+  public static VectorOffset CreatePOINT_SOURCE_EMISSIONSVector(FlatBufferBuilder builder, Offset<PointSourceEmission>[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreatePOINT_SOURCE_EMISSIONSVectorBlock(FlatBufferBuilder builder, Offset<PointSourceEmission>[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreatePOINT_SOURCE_EMISSIONSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<PointSourceEmission>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreatePOINT_SOURCE_EMISSIONSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<PointSourceEmission>>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartPOINT_SOURCE_EMISSIONSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<ENV> EndENV(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<ENV>(o);
@@ -123,6 +145,10 @@ public struct ENV : IFlatbufferObject
     _o.MAGNETIC_INCLINATION = this.MAGNETIC_INCLINATION;
     _o.RESERVED = new List<byte>();
     for (var _j = 0; _j < this.RESERVEDLength; ++_j) {_o.RESERVED.Add(this.RESERVED(_j));}
+    _o.TRACE_GAS_RETRIEVALS = new List<TraceGasRetrievalT>();
+    for (var _j = 0; _j < this.TRACE_GAS_RETRIEVALSLength; ++_j) {_o.TRACE_GAS_RETRIEVALS.Add(this.TRACE_GAS_RETRIEVALS(_j).HasValue ? this.TRACE_GAS_RETRIEVALS(_j).Value.UnPack() : null);}
+    _o.POINT_SOURCE_EMISSIONS = new List<PointSourceEmissionT>();
+    for (var _j = 0; _j < this.POINT_SOURCE_EMISSIONSLength; ++_j) {_o.POINT_SOURCE_EMISSIONS.Add(this.POINT_SOURCE_EMISSIONS(_j).HasValue ? this.POINT_SOURCE_EMISSIONS(_j).Value.UnPack() : null);}
   }
   public static Offset<ENV> Pack(FlatBufferBuilder builder, ENVT _o) {
     if (_o == null) return default(Offset<ENV>);
@@ -132,6 +158,18 @@ public struct ENV : IFlatbufferObject
     if (_o.RESERVED != null) {
       var __RESERVED = _o.RESERVED.ToArray();
       _RESERVED = CreateRESERVEDVector(builder, __RESERVED);
+    }
+    var _TRACE_GAS_RETRIEVALS = default(VectorOffset);
+    if (_o.TRACE_GAS_RETRIEVALS != null) {
+      var __TRACE_GAS_RETRIEVALS = new Offset<TraceGasRetrieval>[_o.TRACE_GAS_RETRIEVALS.Count];
+      for (var _j = 0; _j < __TRACE_GAS_RETRIEVALS.Length; ++_j) { __TRACE_GAS_RETRIEVALS[_j] = TraceGasRetrieval.Pack(builder, _o.TRACE_GAS_RETRIEVALS[_j]); }
+      _TRACE_GAS_RETRIEVALS = CreateTRACE_GAS_RETRIEVALSVector(builder, __TRACE_GAS_RETRIEVALS);
+    }
+    var _POINT_SOURCE_EMISSIONS = default(VectorOffset);
+    if (_o.POINT_SOURCE_EMISSIONS != null) {
+      var __POINT_SOURCE_EMISSIONS = new Offset<PointSourceEmission>[_o.POINT_SOURCE_EMISSIONS.Count];
+      for (var _j = 0; _j < __POINT_SOURCE_EMISSIONS.Length; ++_j) { __POINT_SOURCE_EMISSIONS[_j] = PointSourceEmission.Pack(builder, _o.POINT_SOURCE_EMISSIONS[_j]); }
+      _POINT_SOURCE_EMISSIONS = CreatePOINT_SOURCE_EMISSIONSVector(builder, __POINT_SOURCE_EMISSIONS);
     }
     return CreateENV(
       builder,
@@ -146,7 +184,9 @@ public struct ENV : IFlatbufferObject
       _o.ILLUMINATION,
       _o.MAGNETIC_DECLINATION,
       _o.MAGNETIC_INCLINATION,
-      _RESERVED);
+      _RESERVED,
+      _TRACE_GAS_RETRIEVALS,
+      _POINT_SOURCE_EMISSIONS);
   }
 }
 
@@ -164,6 +204,8 @@ public class ENVT
   public float MAGNETIC_DECLINATION { get; set; }
   public float MAGNETIC_INCLINATION { get; set; }
   public List<byte> RESERVED { get; set; }
+  public List<TraceGasRetrievalT> TRACE_GAS_RETRIEVALS { get; set; }
+  public List<PointSourceEmissionT> POINT_SOURCE_EMISSIONS { get; set; }
 
   public ENVT() {
     this.ATMOSPHERE = null;
@@ -178,6 +220,8 @@ public class ENVT
     this.MAGNETIC_DECLINATION = 0.0f;
     this.MAGNETIC_INCLINATION = 0.0f;
     this.RESERVED = null;
+    this.TRACE_GAS_RETRIEVALS = null;
+    this.POINT_SOURCE_EMISSIONS = null;
   }
   public static ENVT DeserializeFromBinary(byte[] fbBuffer) {
     return ENV.GetRootAsENV(new ByteBuffer(fbBuffer)).UnPack();
@@ -207,6 +251,8 @@ static public class ENVVerify
       && verifier.VerifyField(tablePos, 22 /*MAGNETIC_DECLINATION*/, 4 /*float*/, 4, false)
       && verifier.VerifyField(tablePos, 24 /*MAGNETIC_INCLINATION*/, 4 /*float*/, 4, false)
       && verifier.VerifyVectorOfData(tablePos, 26 /*RESERVED*/, 1 /*byte*/, false)
+      && verifier.VerifyVectorOfTables(tablePos, 28 /*TRACE_GAS_RETRIEVALS*/, TraceGasRetrievalVerify.Verify, false)
+      && verifier.VerifyVectorOfTables(tablePos, 30 /*POINT_SOURCE_EMISSIONS*/, PointSourceEmissionVerify.Verify, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

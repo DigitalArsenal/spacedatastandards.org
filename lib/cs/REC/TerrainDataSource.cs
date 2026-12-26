@@ -12,4 +12,6 @@ public enum TerrainDataSource : sbyte
   NED = 5,
   LIDAR = 6,
   CUSTOM = 7,
+  SATELLITE_STEREO_OPTICAL = 8,
+  SATELLITE_MULTI_VIEW_3DSM = 9,
 };

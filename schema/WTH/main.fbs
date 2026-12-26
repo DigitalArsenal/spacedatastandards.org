@@ -1,6 +1,40 @@
-// Hash: 3ab99da23141257effa4c7746b943cbe24b186df192f01bc2b5973b257afee24
-// Version: 0.0.3
+// Hash: e6925da956e4dde5e2e89bcdef4166acb8abe2e783e9eebd8018b4f889348a6f
+// Version: 0.0.4
 // -----------------------------------END_HEADER
+/// What a sounding platform does with its altitude. Append new values only.
+enum SoundingControlMode : byte {
+  /// Not stated
+  UNSPECIFIED = 0,
+  /// Rising
+  ASCENDING = 1,
+  /// Sinking
+  DESCENDING = 2,
+  /// Drifting at the altitude it is in balance at
+  FLOAT = 3,
+  /// Steering to an altitude chosen for its wind
+  CONTROLLED_ALTITUDE = 4
+}
+
+/// One point of a sounding: where the platform was and what it measured there. NaN means not stated.
+table SoundingProfileSample {
+  /// Time of the sample (ISO 8601 UTC)
+  EPOCH:string;
+  /// Position, WGS-84 degrees north and east
+  LAT_DEG:double = nan;
+  LON_DEG:double = nan;
+  /// Altitude above mean sea level (km)
+  ALT_KM:double = nan;
+  /// Pressure (hPa)
+  PRESSURE_HPA:double = nan;
+  /// Temperature (K)
+  TEMPERATURE_K:double = nan;
+  /// Relative humidity (percent)
+  RELATIVE_HUMIDITY_PCT:float = nan;
+  /// Wind toward the east and toward the north (m/s)
+  WIND_U_MS:float = nan;
+  WIND_V_MS:float = nan;
+}
+
 /// Weather Data
 table WTH {
   /// Unique identifier
@@ -67,6 +101,13 @@ table WTH {
   SRC_TYPS:[string];
   /// Source identifiers
   SRC_IDS:[string];
+  /// What carried the sensor, spelled as a member of $SEN senMountingClass where one fits, e.g.
+  /// "STRATOSPHERIC_BALLOON"
+  PLATFORM_CLASS:string;
+  /// What the platform did with its altitude at OB_TIME
+  ALTITUDE_CONTROL_MODE:SoundingControlMode = UNSPECIFIED;
+  /// The sounding, in order of time
+  SOUNDING_PROFILE:[SoundingProfileSample];
 }
 
 root_type WTH;

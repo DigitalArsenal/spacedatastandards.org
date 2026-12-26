@@ -261,8 +261,50 @@ RECOVERY_SYSTEM(obj?:BUSRecoverySystem):BUSRecoverySystem|null {
   return offset ? (obj || new BUSRecoverySystem()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
 }
 
+/**
+ * Area of the radiators once deployed, m^2. NaN means not stated
+ */
+DEPLOYABLE_RADIATOR_AREA_M2():number {
+  const offset = this.bb!.__offset(this.bb_pos, 58);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Cross-section the deployed radiators add for collisions with debris, m^2. NaN means not stated
+ */
+RADIATOR_DEBRIS_CROSS_SECTION_M2():number {
+  const offset = this.bb!.__offset(this.bb_pos, 60);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Drag coefficient, referred to FRONTAL_AREA_M2. NaN means not stated
+ */
+DRAG_COEFFICIENT():number {
+  const offset = this.bb!.__offset(this.bb_pos, 62);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Area facing the direction of flight, m^2. NaN means not stated
+ */
+FRONTAL_AREA_M2():number {
+  const offset = this.bb!.__offset(this.bb_pos, 64);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Coating that resists atomic oxygen, as the source names it
+ */
+AO_RESISTANT_COATING():string|null
+AO_RESISTANT_COATING(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+AO_RESISTANT_COATING(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 66);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startBUS(builder:flatbuffers.Builder) {
-  builder.startObject(27);
+  builder.startObject(32);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -373,6 +415,26 @@ static addRecoverySystem(builder:flatbuffers.Builder, RECOVERY_SYSTEMOffset:flat
   builder.addFieldOffset(26, RECOVERY_SYSTEMOffset, 0);
 }
 
+static addDeployableRadiatorAreaM2(builder:flatbuffers.Builder, DEPLOYABLE_RADIATOR_AREA_M2:number) {
+  builder.addFieldFloat64(27, DEPLOYABLE_RADIATOR_AREA_M2, NaN);
+}
+
+static addRadiatorDebrisCrossSectionM2(builder:flatbuffers.Builder, RADIATOR_DEBRIS_CROSS_SECTION_M2:number) {
+  builder.addFieldFloat64(28, RADIATOR_DEBRIS_CROSS_SECTION_M2, NaN);
+}
+
+static addDragCoefficient(builder:flatbuffers.Builder, DRAG_COEFFICIENT:number) {
+  builder.addFieldFloat64(29, DRAG_COEFFICIENT, NaN);
+}
+
+static addFrontalAreaM2(builder:flatbuffers.Builder, FRONTAL_AREA_M2:number) {
+  builder.addFieldFloat64(30, FRONTAL_AREA_M2, NaN);
+}
+
+static addAoResistantCoating(builder:flatbuffers.Builder, AO_RESISTANT_COATINGOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(31, AO_RESISTANT_COATINGOffset, 0);
+}
+
 static endBUS(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -415,7 +477,12 @@ unpack(): BUST {
     this.HERITAGE_COUNT(),
     this.NOTES(),
     this.MANUFACTURER_ORGANIZATION_ID(),
-    (this.RECOVERY_SYSTEM() !== null ? this.RECOVERY_SYSTEM()!.unpack() : null)
+    (this.RECOVERY_SYSTEM() !== null ? this.RECOVERY_SYSTEM()!.unpack() : null),
+    this.DEPLOYABLE_RADIATOR_AREA_M2(),
+    this.RADIATOR_DEBRIS_CROSS_SECTION_M2(),
+    this.DRAG_COEFFICIENT(),
+    this.FRONTAL_AREA_M2(),
+    this.AO_RESISTANT_COATING()
   );
 }
 
@@ -448,6 +515,11 @@ unpackTo(_o: BUST): void {
   _o.NOTES = this.NOTES();
   _o.MANUFACTURER_ORGANIZATION_ID = this.MANUFACTURER_ORGANIZATION_ID();
   _o.RECOVERY_SYSTEM = (this.RECOVERY_SYSTEM() !== null ? this.RECOVERY_SYSTEM()!.unpack() : null);
+  _o.DEPLOYABLE_RADIATOR_AREA_M2 = this.DEPLOYABLE_RADIATOR_AREA_M2();
+  _o.RADIATOR_DEBRIS_CROSS_SECTION_M2 = this.RADIATOR_DEBRIS_CROSS_SECTION_M2();
+  _o.DRAG_COEFFICIENT = this.DRAG_COEFFICIENT();
+  _o.FRONTAL_AREA_M2 = this.FRONTAL_AREA_M2();
+  _o.AO_RESISTANT_COATING = this.AO_RESISTANT_COATING();
 }
 }
 
@@ -479,7 +551,12 @@ constructor(
   public HERITAGE_COUNT: number = 0,
   public NOTES: string|Uint8Array|null = null,
   public MANUFACTURER_ORGANIZATION_ID: string|Uint8Array|null = null,
-  public RECOVERY_SYSTEM: BUSRecoverySystemT|null = null
+  public RECOVERY_SYSTEM: BUSRecoverySystemT|null = null,
+  public DEPLOYABLE_RADIATOR_AREA_M2: number = NaN,
+  public RADIATOR_DEBRIS_CROSS_SECTION_M2: number = NaN,
+  public DRAG_COEFFICIENT: number = NaN,
+  public FRONTAL_AREA_M2: number = NaN,
+  public AO_RESISTANT_COATING: string|Uint8Array|null = null
 ){}
 
 
@@ -490,6 +567,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const NOTES = (this.NOTES !== null ? builder.createString(this.NOTES!) : 0);
   const MANUFACTURER_ORGANIZATION_ID = (this.MANUFACTURER_ORGANIZATION_ID !== null ? builder.createString(this.MANUFACTURER_ORGANIZATION_ID!) : 0);
   const RECOVERY_SYSTEM = (this.RECOVERY_SYSTEM !== null ? this.RECOVERY_SYSTEM!.pack(builder) : 0);
+  const AO_RESISTANT_COATING = (this.AO_RESISTANT_COATING !== null ? builder.createString(this.AO_RESISTANT_COATING!) : 0);
 
   BUS.startBUS(builder);
   BUS.addId(builder, ID);
@@ -519,6 +597,11 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   BUS.addNotes(builder, NOTES);
   BUS.addManufacturerOrganizationId(builder, MANUFACTURER_ORGANIZATION_ID);
   BUS.addRecoverySystem(builder, RECOVERY_SYSTEM);
+  BUS.addDeployableRadiatorAreaM2(builder, this.DEPLOYABLE_RADIATOR_AREA_M2);
+  BUS.addRadiatorDebrisCrossSectionM2(builder, this.RADIATOR_DEBRIS_CROSS_SECTION_M2);
+  BUS.addDragCoefficient(builder, this.DRAG_COEFFICIENT);
+  BUS.addFrontalAreaM2(builder, this.FRONTAL_AREA_M2);
+  BUS.addAoResistantCoating(builder, AO_RESISTANT_COATING);
 
   return BUS.endBUS(builder);
 }

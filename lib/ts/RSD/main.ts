@@ -4,8 +4,10 @@
 
 export * from './linkCategory.js';
 export * from './linkCondition.js';
+export * from './linkServiceClass.js';
 export * from './linkSignalContent.js';
 export * from './LKS.js';
+export * from './MicrowaveWptBeam.js';
 export * from './RFB.js';
 export * from './rfBandDesignation.js';
 export * from './RFL.js';
@@ -27,6 +29,7 @@ export * from './rflObstacleInteraction.js';
 export * from './RFLObstruction.js';
 export * from './RFLProvenance.js';
 export * from './rfPolarization.js';
+export * from './rfSpectrumRegime.js';
 export * from './rfTransmitterState.js';
 export * from './RSD.js';
 export * from './rsdIntegrationStrategy.js';
@@ -42,3 +45,4 @@ export * from './timConversionStatus.js';
 export * from './timEpochRepresentation.js';
 export * from './timingStandard.js';
 export * from './TIMInstant.js';
+export * from './TunablePassband.js';

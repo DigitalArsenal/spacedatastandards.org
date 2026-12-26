@@ -104,6 +104,57 @@ export declare class EXO implements flatbuffers.IUnpackableObject<EXOT> {
     SOURCE_CATALOG(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
     SOURCE_QUERY(): string | null;
     SOURCE_QUERY(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+    /**
+     * Share of the starlight blocked at mid-transit, parts per million.
+     */
+    TRANSIT_DEPTH_PPM(): number;
+    /**
+     * First to fourth contact, hours.
+     */
+    TRANSIT_DURATION_HR(): number;
+    /**
+     * First to second contact, hours.
+     */
+    INGRESS_DURATION_HR(): number;
+    /**
+     * Distance of the planet from the star's center at mid-transit, seen on the sky,
+     * stellar radii.
+     */
+    IMPACT_PARAMETER(): number;
+    /**
+     * Signal-to-noise ratio of all transits together.
+     */
+    TRANSIT_SNR(): number;
+    /**
+     * Middle of one transit, full Barycentric Julian Date in TDB (days), no offset removed.
+     */
+    EPOCH_BJD_TDB(): number;
+    /**
+     * The host star as the fit took it: radius and mass in solar units, effective
+     * temperature in kelvin, mean density in kg/m^3.
+     */
+    STELLAR_RADIUS_RSUN(): number;
+    STELLAR_MASS_MSUN(): number;
+    STELLAR_TEFF_K(): number;
+    STELLAR_DENSITY_KG_M3(): number;
+    /**
+     * Flux of neighboring stars in the aperture divided by the host's, as $STR.CONTAMINATION_RATIO.
+     */
+    CONTAMINATION_RATIO(): number;
+    /**
+     * Score of the publisher's vetting, from 0 (planet-like) to 1 (false positive).
+     */
+    FALSE_POSITIVE_SCORE(): number;
+    /**
+     * Difference of the depths of odd and even transits, in standard deviations. A large
+     * one points to an eclipsing binary of twice the period.
+     */
+    ODD_EVEN_SIGMA(): number;
+    /**
+     * Signal-to-noise ratio of an eclipse half an orbit from the transit, or wherever the
+     * fit found the strongest one.
+     */
+    SECONDARY_ECLIPSE_SNR(): number;
     static startEXO(builder: flatbuffers.Builder): void;
     static addPlName(builder: flatbuffers.Builder, PL_NAMEOffset: flatbuffers.Offset): void;
     static addHostname(builder: flatbuffers.Builder, HOSTNAMEOffset: flatbuffers.Offset): void;
@@ -137,6 +188,20 @@ export declare class EXO implements flatbuffers.IUnpackableObject<EXOT> {
     static addRetrievedAt(builder: flatbuffers.Builder, RETRIEVED_ATOffset: flatbuffers.Offset): void;
     static addSourceCatalog(builder: flatbuffers.Builder, SOURCE_CATALOGOffset: flatbuffers.Offset): void;
     static addSourceQuery(builder: flatbuffers.Builder, SOURCE_QUERYOffset: flatbuffers.Offset): void;
+    static addTransitDepthPpm(builder: flatbuffers.Builder, TRANSIT_DEPTH_PPM: number): void;
+    static addTransitDurationHr(builder: flatbuffers.Builder, TRANSIT_DURATION_HR: number): void;
+    static addIngressDurationHr(builder: flatbuffers.Builder, INGRESS_DURATION_HR: number): void;
+    static addImpactParameter(builder: flatbuffers.Builder, IMPACT_PARAMETER: number): void;
+    static addTransitSnr(builder: flatbuffers.Builder, TRANSIT_SNR: number): void;
+    static addEpochBjdTdb(builder: flatbuffers.Builder, EPOCH_BJD_TDB: number): void;
+    static addStellarRadiusRsun(builder: flatbuffers.Builder, STELLAR_RADIUS_RSUN: number): void;
+    static addStellarMassMsun(builder: flatbuffers.Builder, STELLAR_MASS_MSUN: number): void;
+    static addStellarTeffK(builder: flatbuffers.Builder, STELLAR_TEFF_K: number): void;
+    static addStellarDensityKgM3(builder: flatbuffers.Builder, STELLAR_DENSITY_KG_M3: number): void;
+    static addContaminationRatio(builder: flatbuffers.Builder, CONTAMINATION_RATIO: number): void;
+    static addFalsePositiveScore(builder: flatbuffers.Builder, FALSE_POSITIVE_SCORE: number): void;
+    static addOddEvenSigma(builder: flatbuffers.Builder, ODD_EVEN_SIGMA: number): void;
+    static addSecondaryEclipseSnr(builder: flatbuffers.Builder, SECONDARY_ECLIPSE_SNR: number): void;
     static endEXO(builder: flatbuffers.Builder): flatbuffers.Offset;
     static finishEXOBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
     static finishSizePrefixedEXOBuffer(builder: flatbuffers.Builder, offset: flatbuffers.Offset): void;
@@ -176,7 +241,21 @@ export declare class EXOT implements flatbuffers.IGeneratedObject {
     RETRIEVED_AT: string | Uint8Array | null;
     SOURCE_CATALOG: string | Uint8Array | null;
     SOURCE_QUERY: string | Uint8Array | null;
-    constructor(PL_NAME?: string | Uint8Array | null, HOSTNAME?: string | Uint8Array | null, GAIA_DR3_ID?: string | Uint8Array | null, SIMBAD_ID?: string | Uint8Array | null, PL_ORBPER?: EXOParameterT | null, PL_ORBSMAX?: EXOParameterT | null, PL_ORBECCEN?: EXOParameterT | null, PL_ORBLPER?: EXOParameterT | null, PL_ORBINCL?: EXOParameterT | null, PL_TRANMID?: EXOParameterT | null, PL_TRANMID_SYSTEMREF?: string | Uint8Array | null, PL_ORBTPER?: EXOParameterT | null, PL_ORBTPER_SYSTEMREF?: string | Uint8Array | null, LONG_ASC_NODE?: EXOParameterT | null, LONG_ASC_NODE_UNKNOWN?: boolean, LONG_ASC_NODE_FRAME?: string | Uint8Array | null, PL_PROJOBLIQ?: EXOParameterT | null, PL_RADE?: EXOParameterT | null, PL_BMASSE?: EXOParameterT | null, PL_BMASSPROV?: string | Uint8Array | null, PL_EQT?: EXOParameterT | null, GEOMETRIC_ALBEDO?: EXOParameterT | null, GEOMETRIC_ALBEDO_BAND?: string | Uint8Array | null, DISCOVERYMETHOD?: string | Uint8Array | null, DISC_YEAR?: number, DISC_REFNAME?: string | Uint8Array | null, ARCHIVE_STATUS?: exoDisposition, PL_CONTROV_FLAG?: number, STATUS_REFERENCE?: string | Uint8Array | null, RETRIEVED_AT?: string | Uint8Array | null, SOURCE_CATALOG?: string | Uint8Array | null, SOURCE_QUERY?: string | Uint8Array | null);
+    TRANSIT_DEPTH_PPM: number;
+    TRANSIT_DURATION_HR: number;
+    INGRESS_DURATION_HR: number;
+    IMPACT_PARAMETER: number;
+    TRANSIT_SNR: number;
+    EPOCH_BJD_TDB: number;
+    STELLAR_RADIUS_RSUN: number;
+    STELLAR_MASS_MSUN: number;
+    STELLAR_TEFF_K: number;
+    STELLAR_DENSITY_KG_M3: number;
+    CONTAMINATION_RATIO: number;
+    FALSE_POSITIVE_SCORE: number;
+    ODD_EVEN_SIGMA: number;
+    SECONDARY_ECLIPSE_SNR: number;
+    constructor(PL_NAME?: string | Uint8Array | null, HOSTNAME?: string | Uint8Array | null, GAIA_DR3_ID?: string | Uint8Array | null, SIMBAD_ID?: string | Uint8Array | null, PL_ORBPER?: EXOParameterT | null, PL_ORBSMAX?: EXOParameterT | null, PL_ORBECCEN?: EXOParameterT | null, PL_ORBLPER?: EXOParameterT | null, PL_ORBINCL?: EXOParameterT | null, PL_TRANMID?: EXOParameterT | null, PL_TRANMID_SYSTEMREF?: string | Uint8Array | null, PL_ORBTPER?: EXOParameterT | null, PL_ORBTPER_SYSTEMREF?: string | Uint8Array | null, LONG_ASC_NODE?: EXOParameterT | null, LONG_ASC_NODE_UNKNOWN?: boolean, LONG_ASC_NODE_FRAME?: string | Uint8Array | null, PL_PROJOBLIQ?: EXOParameterT | null, PL_RADE?: EXOParameterT | null, PL_BMASSE?: EXOParameterT | null, PL_BMASSPROV?: string | Uint8Array | null, PL_EQT?: EXOParameterT | null, GEOMETRIC_ALBEDO?: EXOParameterT | null, GEOMETRIC_ALBEDO_BAND?: string | Uint8Array | null, DISCOVERYMETHOD?: string | Uint8Array | null, DISC_YEAR?: number, DISC_REFNAME?: string | Uint8Array | null, ARCHIVE_STATUS?: exoDisposition, PL_CONTROV_FLAG?: number, STATUS_REFERENCE?: string | Uint8Array | null, RETRIEVED_AT?: string | Uint8Array | null, SOURCE_CATALOG?: string | Uint8Array | null, SOURCE_QUERY?: string | Uint8Array | null, TRANSIT_DEPTH_PPM?: number, TRANSIT_DURATION_HR?: number, INGRESS_DURATION_HR?: number, IMPACT_PARAMETER?: number, TRANSIT_SNR?: number, EPOCH_BJD_TDB?: number, STELLAR_RADIUS_RSUN?: number, STELLAR_MASS_MSUN?: number, STELLAR_TEFF_K?: number, STELLAR_DENSITY_KG_M3?: number, CONTAMINATION_RATIO?: number, FALSE_POSITIVE_SCORE?: number, ODD_EVEN_SIGMA?: number, SECONDARY_ECLIPSE_SNR?: number);
     pack(builder: flatbuffers.Builder): flatbuffers.Offset;
 }
 //# sourceMappingURL=EXO.d.ts.map

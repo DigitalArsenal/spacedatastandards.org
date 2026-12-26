@@ -4,6 +4,7 @@ package OBD
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// Orbit Determination Results
@@ -793,8 +794,170 @@ func (rcv *OBD) RejectedObIdsLength() int {
 }
 
 /// Rejected observation identifiers
+/// Object this one came off: its catalog number, or its name when it has none. Empty when
+/// it is no fragment, or not stated
+func (rcv *OBD) PARENT_OBJECT_ID() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(80))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *OBD) ParentObjectId() []byte {
+	return rcv.PARENT_OBJECT_ID()
+}
+
+/// Object this one came off: its catalog number, or its name when it has none. Empty when
+/// it is no fragment, or not stated
+/// Estimated time it came off (ISO 8601 UTC)
+func (rcv *OBD) ESTIMATED_DETACHMENT_EPOCH() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(82))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *OBD) EstimatedDetachmentEpoch() []byte {
+	return rcv.ESTIMATED_DETACHMENT_EPOCH()
+}
+
+/// Estimated time it came off (ISO 8601 UTC)
+/// Velocity relative to the parent at that time, m/s, as [radial, transverse, normal] in the
+/// parent's RTN frame. Empty when not stated
+func (rcv *OBD) SEPARATION_DV_MS(j int) float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(84))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.GetFloat64(a + flatbuffers.UOffsetT(j*8))
+	}
+	return 0
+}
+
+func (rcv *OBD) SeparationDvMs(j int) float64 {
+	return rcv.SEPARATION_DV_MS(j)
+}
+
+func (rcv *OBD) SEPARATION_DV_MSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(84))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *OBD) SeparationDvMsLength() int {
+	return rcv.SEPARATION_DV_MSLength()
+}
+
+/// Velocity relative to the parent at that time, m/s, as [radial, transverse, normal] in the
+/// parent's RTN frame. Empty when not stated
+func (rcv *OBD) MutateSEPARATION_DV_MS(j int, n float64) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(84))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateFloat64(a+flatbuffers.UOffsetT(j*8), n)
+	}
+	return false
+}
+
+func (rcv *OBD) MutateSeparationDvMs(j int, n float64) bool {
+	return rcv.MutateSEPARATION_DV_MS(j, n)
+}
+
+/// Fitted solar radiation pressure parameter: reflectivity coefficient times area over mass,
+/// Cr*A/m, m^2/kg. NaN when not fitted
+func (rcv *OBD) FITTED_CR_AM_M2_KG() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(86))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *OBD) FittedCrAmM2Kg() float64 {
+	return rcv.FITTED_CR_AM_M2_KG()
+}
+
+/// Fitted solar radiation pressure parameter: reflectivity coefficient times area over mass,
+/// Cr*A/m, m^2/kg. NaN when not fitted
+func (rcv *OBD) MutateFITTED_CR_AM_M2_KG(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(86, n)
+}
+
+func (rcv *OBD) MutateFittedCrAmM2Kg(n float64) bool {
+	return rcv.MutateFITTED_CR_AM_M2_KG(n)
+}
+
+/// One-sigma uncertainty of FITTED_CR_AM_M2_KG, m^2/kg. NaN when not stated
+func (rcv *OBD) FITTED_CR_AM_SIGMA() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(88))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *OBD) FittedCrAmSigma() float64 {
+	return rcv.FITTED_CR_AM_SIGMA()
+}
+
+/// One-sigma uncertainty of FITTED_CR_AM_M2_KG, m^2/kg. NaN when not stated
+func (rcv *OBD) MutateFITTED_CR_AM_SIGMA(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(88, n)
+}
+
+func (rcv *OBD) MutateFittedCrAmSigma(n float64) bool {
+	return rcv.MutateFITTED_CR_AM_SIGMA(n)
+}
+
+/// Unweighted RMS of the residuals of the fit without solar radiation pressure, and of the fit
+/// with it, both in the unit of the observations (pixels for image positions). NaN when not stated
+func (rcv *OBD) BASELINE_NO_SRP_RMS() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(90))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *OBD) BaselineNoSrpRms() float64 {
+	return rcv.BASELINE_NO_SRP_RMS()
+}
+
+/// Unweighted RMS of the residuals of the fit without solar radiation pressure, and of the fit
+/// with it, both in the unit of the observations (pixels for image positions). NaN when not stated
+func (rcv *OBD) MutateBASELINE_NO_SRP_RMS(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(90, n)
+}
+
+func (rcv *OBD) MutateBaselineNoSrpRms(n float64) bool {
+	return rcv.MutateBASELINE_NO_SRP_RMS(n)
+}
+
+func (rcv *OBD) FITTED_SRP_RMS() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(92))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *OBD) FittedSrpRms() float64 {
+	return rcv.FITTED_SRP_RMS()
+}
+
+func (rcv *OBD) MutateFITTED_SRP_RMS(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(92, n)
+}
+
+func (rcv *OBD) MutateFittedSrpRms(n float64) bool {
+	return rcv.MutateFITTED_SRP_RMS(n)
+}
+
 func OBDStart(builder *flatbuffers.Builder) {
-	builder.StartObject(38)
+	builder.StartObject(45)
 }
 func OBDAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -1053,6 +1216,54 @@ func OBDStartREJECTED_OB_IDSVector(builder *flatbuffers.Builder, numElems int) f
 }
 func OBDStartRejectedObIdsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
 	return OBDStartREJECTED_OB_IDSVector(builder, numElems)
+}
+func OBDAddPARENT_OBJECT_ID(builder *flatbuffers.Builder, PARENT_OBJECT_ID flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(38, flatbuffers.UOffsetT(PARENT_OBJECT_ID), 0)
+}
+func OBDAddParentObjectId(builder *flatbuffers.Builder, PARENT_OBJECT_ID flatbuffers.UOffsetT) {
+	OBDAddPARENT_OBJECT_ID(builder, PARENT_OBJECT_ID)
+}
+func OBDAddESTIMATED_DETACHMENT_EPOCH(builder *flatbuffers.Builder, ESTIMATED_DETACHMENT_EPOCH flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(39, flatbuffers.UOffsetT(ESTIMATED_DETACHMENT_EPOCH), 0)
+}
+func OBDAddEstimatedDetachmentEpoch(builder *flatbuffers.Builder, ESTIMATED_DETACHMENT_EPOCH flatbuffers.UOffsetT) {
+	OBDAddESTIMATED_DETACHMENT_EPOCH(builder, ESTIMATED_DETACHMENT_EPOCH)
+}
+func OBDAddSEPARATION_DV_MS(builder *flatbuffers.Builder, SEPARATION_DV_MS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(40, flatbuffers.UOffsetT(SEPARATION_DV_MS), 0)
+}
+func OBDAddSeparationDvMs(builder *flatbuffers.Builder, SEPARATION_DV_MS flatbuffers.UOffsetT) {
+	OBDAddSEPARATION_DV_MS(builder, SEPARATION_DV_MS)
+}
+func OBDStartSEPARATION_DV_MSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(8, numElems, 8)
+}
+func OBDStartSeparationDvMsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return OBDStartSEPARATION_DV_MSVector(builder, numElems)
+}
+func OBDAddFITTED_CR_AM_M2_KG(builder *flatbuffers.Builder, FITTED_CR_AM_M2_KG float64) {
+	builder.PrependFloat64Slot(41, FITTED_CR_AM_M2_KG, float64(math.NaN()))
+}
+func OBDAddFittedCrAmM2Kg(builder *flatbuffers.Builder, FITTED_CR_AM_M2_KG float64) {
+	OBDAddFITTED_CR_AM_M2_KG(builder, FITTED_CR_AM_M2_KG)
+}
+func OBDAddFITTED_CR_AM_SIGMA(builder *flatbuffers.Builder, FITTED_CR_AM_SIGMA float64) {
+	builder.PrependFloat64Slot(42, FITTED_CR_AM_SIGMA, float64(math.NaN()))
+}
+func OBDAddFittedCrAmSigma(builder *flatbuffers.Builder, FITTED_CR_AM_SIGMA float64) {
+	OBDAddFITTED_CR_AM_SIGMA(builder, FITTED_CR_AM_SIGMA)
+}
+func OBDAddBASELINE_NO_SRP_RMS(builder *flatbuffers.Builder, BASELINE_NO_SRP_RMS float64) {
+	builder.PrependFloat64Slot(43, BASELINE_NO_SRP_RMS, float64(math.NaN()))
+}
+func OBDAddBaselineNoSrpRms(builder *flatbuffers.Builder, BASELINE_NO_SRP_RMS float64) {
+	OBDAddBASELINE_NO_SRP_RMS(builder, BASELINE_NO_SRP_RMS)
+}
+func OBDAddFITTED_SRP_RMS(builder *flatbuffers.Builder, FITTED_SRP_RMS float64) {
+	builder.PrependFloat64Slot(44, FITTED_SRP_RMS, float64(math.NaN()))
+}
+func OBDAddFittedSrpRms(builder *flatbuffers.Builder, FITTED_SRP_RMS float64) {
+	OBDAddFITTED_SRP_RMS(builder, FITTED_SRP_RMS)
 }
 func OBDEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

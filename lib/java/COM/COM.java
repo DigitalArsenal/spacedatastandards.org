@@ -52,6 +52,70 @@ public final class COM extends com.google.flatbuffers.Table {
   public ByteBuffer ACTIVE_LINKSAsByteBuffer() { return __vector_as_bytebuffer(28, 1); }
   public ByteBuffer ACTIVE_LINKSInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 28, 1); }
   public long LAST_UPDATE_MS() { int o = __offset(30); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  /**
+   * What the payload does in its network. Empty means not stated.
+   */
+  public byte SERVICE_ROLES(int j) { int o = __offset(32); return o != 0 ? bb.get(__vector(o) + j * 1) : 0; }
+  public int SERVICE_ROLESLength() { int o = __offset(32); return o != 0 ? __vector_len(o) : 0; }
+  public ByteVector serviceRolesVector() { return serviceRolesVector(new ByteVector()); }
+  public ByteVector serviceRolesVector(ByteVector obj) { int o = __offset(32); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer SERVICE_ROLESAsByteBuffer() { return __vector_as_bytebuffer(32, 1); }
+  public ByteBuffer SERVICE_ROLESInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 32, 1); }
+  /**
+   * True when other satellites may relay traffic through it by laser. False means they
+   * may not, or not stated.
+   */
+  public boolean OPTICAL_ISL_RELAY_ELIGIBLE() { int o = __offset(34); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * Capacity of its own link to gateways, bits per second. NaN means not stated.
+   */
+  public double GATEWAY_BACKHAUL_CAPACITY_BPS() { int o = __offset(36); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Gateway through which its traffic enters the terrestrial cellular core.
+   */
+  public String CELLULAR_CORE_GATEWAY_ID() { int o = __offset(38); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer CELLULAR_CORE_GATEWAY_IDAsByteBuffer() { return __vector_as_bytebuffer(38, 1); }
+  public ByteBuffer CELLULAR_CORE_GATEWAY_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 38, 1); }
+  /**
+   * Moves of computing workloads to or from this system.
+   */
+  public WorkloadMigrationHop WORKLOAD_MIGRATION_HOPS(int j) { return WORKLOAD_MIGRATION_HOPS(new WorkloadMigrationHop(), j); }
+  public WorkloadMigrationHop WORKLOAD_MIGRATION_HOPS(WorkloadMigrationHop obj, int j) { int o = __offset(40); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int WORKLOAD_MIGRATION_HOPSLength() { int o = __offset(40); return o != 0 ? __vector_len(o) : 0; }
+  public WorkloadMigrationHop.Vector workloadMigrationHopsVector() { return workloadMigrationHopsVector(new WorkloadMigrationHop.Vector()); }
+  public WorkloadMigrationHop.Vector workloadMigrationHopsVector(WorkloadMigrationHop.Vector obj) { int o = __offset(40); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Orders this system gave or received without the ground.
+   */
+  public AutonomousTaskingProvenance AUTONOMOUS_TASKING_LINKS(int j) { return AUTONOMOUS_TASKING_LINKS(new AutonomousTaskingProvenance(), j); }
+  public AutonomousTaskingProvenance AUTONOMOUS_TASKING_LINKS(AutonomousTaskingProvenance obj, int j) { int o = __offset(42); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int AUTONOMOUS_TASKING_LINKSLength() { int o = __offset(42); return o != 0 ? __vector_len(o) : 0; }
+  public AutonomousTaskingProvenance.Vector autonomousTaskingLinksVector() { return autonomousTaskingLinksVector(new AutonomousTaskingProvenance.Vector()); }
+  public AutonomousTaskingProvenance.Vector autonomousTaskingLinksVector(AutonomousTaskingProvenance.Vector obj) { int o = __offset(42); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Links of the mesh network this system is a node of.
+   */
+  public MeshPeerLink MESH_PEER_LINKS(int j) { return MESH_PEER_LINKS(new MeshPeerLink(), j); }
+  public MeshPeerLink MESH_PEER_LINKS(MeshPeerLink obj, int j) { int o = __offset(44); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int MESH_PEER_LINKSLength() { int o = __offset(44); return o != 0 ? __vector_len(o) : 0; }
+  public MeshPeerLink.Vector meshPeerLinksVector() { return meshPeerLinksVector(new MeshPeerLink.Vector()); }
+  public MeshPeerLink.Vector meshPeerLinksVector(MeshPeerLink.Vector obj) { int o = __offset(44); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Mission or sub-swarm this node belongs to within the mesh.
+   */
+  public String MESH_PARTITION_ID() { int o = __offset(46); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer MESH_PARTITION_IDAsByteBuffer() { return __vector_as_bytebuffer(46, 1); }
+  public ByteBuffer MESH_PARTITION_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 46, 1); }
+  /**
+   * Operator, or operator station, that commands this node.
+   */
+  public String OPERATOR_C2_ID() { int o = __offset(48); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer OPERATOR_C2_IDAsByteBuffer() { return __vector_as_bytebuffer(48, 1); }
+  public ByteBuffer OPERATOR_C2_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 48, 1); }
+  /**
+   * Kind of user terminal it serves.
+   */
+  public byte USER_TERMINAL_CLASS() { int o = __offset(50); return o != 0 ? bb.get(o + bb_pos) : 0; }
 
   public static int createCOM(FlatBufferBuilder builder,
       long SYSTEM_ID,
@@ -67,8 +131,19 @@ public final class COM extends com.google.flatbuffers.Table {
       long BYTES_RECEIVED,
       int CONNECTED_NODESOffset,
       int ACTIVE_LINKSOffset,
-      long LAST_UPDATE_MS) {
-    builder.startTable(14);
+      long LAST_UPDATE_MS,
+      int SERVICE_ROLESOffset,
+      boolean OPTICAL_ISL_RELAY_ELIGIBLE,
+      double GATEWAY_BACKHAUL_CAPACITY_BPS,
+      int CELLULAR_CORE_GATEWAY_IDOffset,
+      int WORKLOAD_MIGRATION_HOPSOffset,
+      int AUTONOMOUS_TASKING_LINKSOffset,
+      int MESH_PEER_LINKSOffset,
+      int MESH_PARTITION_IDOffset,
+      int OPERATOR_C2_IDOffset,
+      byte USER_TERMINAL_CLASS) {
+    builder.startTable(24);
+    COM.addGatewayBackhaulCapacityBps(builder, GATEWAY_BACKHAUL_CAPACITY_BPS);
     COM.addLastUpdateMs(builder, LAST_UPDATE_MS);
     COM.addBytesReceived(builder, BYTES_RECEIVED);
     COM.addBytesSent(builder, BYTES_SENT);
@@ -77,16 +152,25 @@ public final class COM extends com.google.flatbuffers.Table {
     COM.addCurrentDataRateBps(builder, CURRENT_DATA_RATE_BPS);
     COM.addCurrentPowerWatts(builder, CURRENT_POWER_WATTS);
     COM.addCurrentFrequencyHz(builder, CURRENT_FREQUENCY_HZ);
+    COM.addOperatorC2Id(builder, OPERATOR_C2_IDOffset);
+    COM.addMeshPartitionId(builder, MESH_PARTITION_IDOffset);
+    COM.addMeshPeerLinks(builder, MESH_PEER_LINKSOffset);
+    COM.addAutonomousTaskingLinks(builder, AUTONOMOUS_TASKING_LINKSOffset);
+    COM.addWorkloadMigrationHops(builder, WORKLOAD_MIGRATION_HOPSOffset);
+    COM.addCellularCoreGatewayId(builder, CELLULAR_CORE_GATEWAY_IDOffset);
+    COM.addServiceRoles(builder, SERVICE_ROLESOffset);
     COM.addActiveLinks(builder, ACTIVE_LINKSOffset);
     COM.addConnectedNodes(builder, CONNECTED_NODESOffset);
     COM.addEntityId(builder, ENTITY_ID);
     COM.addSystemId(builder, SYSTEM_ID);
+    COM.addUserTerminalClass(builder, USER_TERMINAL_CLASS);
+    COM.addOpticalIslRelayEligible(builder, OPTICAL_ISL_RELAY_ELIGIBLE);
     COM.addIsReceiving(builder, IS_RECEIVING);
     COM.addIsTransmitting(builder, IS_TRANSMITTING);
     return COM.endCOM(builder);
   }
 
-  public static void startCOM(FlatBufferBuilder builder) { builder.startTable(14); }
+  public static void startCOM(FlatBufferBuilder builder) { builder.startTable(24); }
   public static void addSystemId(FlatBufferBuilder builder, long SYSTEM_ID) { builder.addInt(0, (int) SYSTEM_ID, (int) 0L); }
   public static void addEntityId(FlatBufferBuilder builder, long ENTITY_ID) { builder.addInt(1, (int) ENTITY_ID, (int) 0L); }
   public static void addIsTransmitting(FlatBufferBuilder builder, boolean IS_TRANSMITTING) { builder.addBoolean(2, IS_TRANSMITTING, false); }
@@ -106,6 +190,25 @@ public final class COM extends com.google.flatbuffers.Table {
   public static int createActiveLinksVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startActiveLinksVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
   public static void addLastUpdateMs(FlatBufferBuilder builder, long LAST_UPDATE_MS) { builder.addLong(13, LAST_UPDATE_MS, 0L); }
+  public static void addServiceRoles(FlatBufferBuilder builder, int SERVICE_ROLESOffset) { builder.addOffset(14, SERVICE_ROLESOffset, 0); }
+  public static int createServiceRolesVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
+  public static int createServiceRolesVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
+  public static void startServiceRolesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
+  public static void addOpticalIslRelayEligible(FlatBufferBuilder builder, boolean OPTICAL_ISL_RELAY_ELIGIBLE) { builder.addBoolean(15, OPTICAL_ISL_RELAY_ELIGIBLE, false); }
+  public static void addGatewayBackhaulCapacityBps(FlatBufferBuilder builder, double GATEWAY_BACKHAUL_CAPACITY_BPS) { builder.addDouble(16, GATEWAY_BACKHAUL_CAPACITY_BPS, Double.NaN); }
+  public static void addCellularCoreGatewayId(FlatBufferBuilder builder, int CELLULAR_CORE_GATEWAY_IDOffset) { builder.addOffset(17, CELLULAR_CORE_GATEWAY_IDOffset, 0); }
+  public static void addWorkloadMigrationHops(FlatBufferBuilder builder, int WORKLOAD_MIGRATION_HOPSOffset) { builder.addOffset(18, WORKLOAD_MIGRATION_HOPSOffset, 0); }
+  public static int createWorkloadMigrationHopsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startWorkloadMigrationHopsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addAutonomousTaskingLinks(FlatBufferBuilder builder, int AUTONOMOUS_TASKING_LINKSOffset) { builder.addOffset(19, AUTONOMOUS_TASKING_LINKSOffset, 0); }
+  public static int createAutonomousTaskingLinksVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startAutonomousTaskingLinksVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addMeshPeerLinks(FlatBufferBuilder builder, int MESH_PEER_LINKSOffset) { builder.addOffset(20, MESH_PEER_LINKSOffset, 0); }
+  public static int createMeshPeerLinksVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startMeshPeerLinksVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addMeshPartitionId(FlatBufferBuilder builder, int MESH_PARTITION_IDOffset) { builder.addOffset(21, MESH_PARTITION_IDOffset, 0); }
+  public static void addOperatorC2Id(FlatBufferBuilder builder, int OPERATOR_C2_IDOffset) { builder.addOffset(22, OPERATOR_C2_IDOffset, 0); }
+  public static void addUserTerminalClass(FlatBufferBuilder builder, byte USER_TERMINAL_CLASS) { builder.addByte(23, USER_TERMINAL_CLASS, 0); }
   public static int endCOM(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

@@ -199,13 +199,39 @@ class OBD : flatbuffers.handle
         return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 78) + i * 4)
     def REJECTED_OB_IDS_length() -> int:
         return flatbuffers.field_vector_len(buf_, pos_, 78)
+    /// Object this one came off: its catalog number, or its name when it has none. Empty when
+    /// it is no fragment, or not stated
+    def PARENT_OBJECT_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 80)
+    /// Estimated time it came off (ISO 8601 UTC)
+    def ESTIMATED_DETACHMENT_EPOCH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 82)
+    /// Velocity relative to the parent at that time, m/s, as [radial, transverse, normal] in the
+    /// parent's RTN frame. Empty when not stated
+    def SEPARATION_DV_MS(i:int) -> float:
+        return read_float64_le(buf_, buf_.flatbuffers.field_vector(pos_, 84) + i * 8)
+    def SEPARATION_DV_MS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 84)
+    /// Fitted solar radiation pressure parameter: reflectivity coefficient times area over mass,
+    /// Cr*A/m, m^2/kg. NaN when not fitted
+    def FITTED_CR_AM_M2_KG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 86, nan)
+    /// One-sigma uncertainty of FITTED_CR_AM_M2_KG, m^2/kg. NaN when not stated
+    def FITTED_CR_AM_SIGMA() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 88, nan)
+    /// Unweighted RMS of the residuals of the fit without solar radiation pressure, and of the fit
+    /// with it, both in the unit of the observations (pixels for image positions). NaN when not stated
+    def BASELINE_NO_SRP_RMS() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 90, nan)
+    def FITTED_SRP_RMS() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 92, nan)
 
 def GetRootAsOBD(buf:string): return OBD { buf, flatbuffers.indirect(buf, 0) }
 
 struct OBDBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(38)
+        b_.StartObject(45)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -321,6 +347,27 @@ struct OBDBuilder:
     def add_REJECTED_OB_IDS(REJECTED_OB_IDS:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(37, REJECTED_OB_IDS)
         return this
+    def add_PARENT_OBJECT_ID(PARENT_OBJECT_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(38, PARENT_OBJECT_ID)
+        return this
+    def add_ESTIMATED_DETACHMENT_EPOCH(ESTIMATED_DETACHMENT_EPOCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(39, ESTIMATED_DETACHMENT_EPOCH)
+        return this
+    def add_SEPARATION_DV_MS(SEPARATION_DV_MS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(40, SEPARATION_DV_MS)
+        return this
+    def add_FITTED_CR_AM_M2_KG(FITTED_CR_AM_M2_KG:float):
+        b_.PrependFloat64Slot(41, FITTED_CR_AM_M2_KG, nan)
+        return this
+    def add_FITTED_CR_AM_SIGMA(FITTED_CR_AM_SIGMA:float):
+        b_.PrependFloat64Slot(42, FITTED_CR_AM_SIGMA, nan)
+        return this
+    def add_BASELINE_NO_SRP_RMS(BASELINE_NO_SRP_RMS:float):
+        b_.PrependFloat64Slot(43, BASELINE_NO_SRP_RMS, nan)
+        return this
+    def add_FITTED_SRP_RMS(FITTED_SRP_RMS:float):
+        b_.PrependFloat64Slot(44, FITTED_SRP_RMS, nan)
+        return this
     def end():
         return b_.EndObject()
 
@@ -357,4 +404,11 @@ def OBDStartREJECTEDOBIDSVector(b_:flatbuffers.builder, n_:int):
 def OBDCreateREJECTEDOBIDSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def OBDStartSEPARATIONDVMSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(8, n_, 8)
+def OBDCreateSEPARATIONDVMSVector(b_:flatbuffers.builder, v_:[float]):
+    b_.StartVector(8, v_.length, 8)
+    reverse(v_) e_: b_.PrependFloat64(e_)
     return b_.EndVector(v_.length)

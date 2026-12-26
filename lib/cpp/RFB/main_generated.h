@@ -15,6 +15,12 @@ static_assert(FLATBUFFERS_VERSION_MAJOR == 25 &&
 
 #include "../LKS/main_generated.h"
 
+struct MicrowaveWptBeam;
+struct MicrowaveWptBeamBuilder;
+
+struct TunablePassband;
+struct TunablePassbandBuilder;
+
 struct RFB;
 struct RFBBuilder;
 
@@ -207,6 +213,310 @@ inline const char *EnumNamerfTransmitterState(rfTransmitterState e) {
   return EnumNamesrfTransmitterState()[index];
 }
 
+/// Under which rules a band is used. Append new values only.
+enum rfSpectrumRegime : int8_t {
+  /// Not stated
+  rfSpectrumRegime_UNSPECIFIED = 0,
+  /// Licensed to the mobile-satellite service
+  rfSpectrumRegime_LICENSED_MSS = 1,
+  /// Licensed to the fixed-satellite service
+  rfSpectrumRegime_LICENSED_FSS = 2,
+  /// Cellular spectrum used from space (supplemental coverage from space)
+  rfSpectrumRegime_SCS_CELLULAR = 3,
+  /// Unlicensed or shared, such as the lower 6 GHz band
+  rfSpectrumRegime_UNLICENSED_SHARED = 4,
+  /// Reserved for governments
+  rfSpectrumRegime_GOVERNMENT_PUBLIC = 5,
+  rfSpectrumRegime_MIN = rfSpectrumRegime_UNSPECIFIED,
+  rfSpectrumRegime_MAX = rfSpectrumRegime_GOVERNMENT_PUBLIC
+};
+
+inline const rfSpectrumRegime (&EnumValuesrfSpectrumRegime())[6] {
+  static const rfSpectrumRegime values[] = {
+    rfSpectrumRegime_UNSPECIFIED,
+    rfSpectrumRegime_LICENSED_MSS,
+    rfSpectrumRegime_LICENSED_FSS,
+    rfSpectrumRegime_SCS_CELLULAR,
+    rfSpectrumRegime_UNLICENSED_SHARED,
+    rfSpectrumRegime_GOVERNMENT_PUBLIC
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesrfSpectrumRegime() {
+  static const char * const names[7] = {
+    "UNSPECIFIED",
+    "LICENSED_MSS",
+    "LICENSED_FSS",
+    "SCS_CELLULAR",
+    "UNLICENSED_SHARED",
+    "GOVERNMENT_PUBLIC",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamerfSpectrumRegime(rfSpectrumRegime e) {
+  if (::flatbuffers::IsOutRange(e, rfSpectrumRegime_UNSPECIFIED, rfSpectrumRegime_GOVERNMENT_PUBLIC)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesrfSpectrumRegime()[index];
+}
+
+/// A microwave beam that carries power to the ground (wireless power
+/// transmission). Its frequencies are GHz, as their names say, unlike the MHz
+/// fields of table RFB. NaN means not stated.
+struct MicrowaveWptBeam FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef MicrowaveWptBeamBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_TX_POWER_W = 4,
+    VT_CARRIER_FREQ_GHZ = 6,
+    VT_ARRAY_APERTURE_DIAMETER_M = 8,
+    VT_PILOT_SIGNAL_FREQ_GHZ = 10,
+    VT_RETRODIRECTIVE_LOCKED = 12,
+    VT_POINTING_ACCURACY_MRAD = 14,
+    VT_PEAK_GROUND_FLUX_W_M2 = 16,
+    VT_AVG_GROUND_FLUX_W_M2 = 18,
+    VT_RF_TO_DC_EFFICIENCY = 20,
+    VT_SAFETY_ZONE_THRESHOLD_W_M2 = 22
+  };
+  /// Radio-frequency power transmitted (W)
+  double TX_POWER_W() const {
+    return GetField<double>(VT_TX_POWER_W, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Frequency of the power beam (GHz)
+  double CARRIER_FREQ_GHZ() const {
+    return GetField<double>(VT_CARRIER_FREQ_GHZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Diameter of the transmitting array (m)
+  double ARRAY_APERTURE_DIAMETER_M() const {
+    return GetField<double>(VT_ARRAY_APERTURE_DIAMETER_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Frequency of the pilot signal the receiver sends up (GHz)
+  double PILOT_SIGNAL_FREQ_GHZ() const {
+    return GetField<double>(VT_PILOT_SIGNAL_FREQ_GHZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// True when the beam is locked onto the pilot signal
+  bool RETRODIRECTIVE_LOCKED() const {
+    return GetField<uint8_t>(VT_RETRODIRECTIVE_LOCKED, 0) != 0;
+  }
+  /// Error of the beam's direction, one sigma (mrad)
+  double POINTING_ACCURACY_MRAD() const {
+    return GetField<double>(VT_POINTING_ACCURACY_MRAD, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Highest power flux density on the ground (W/m^2)
+  double PEAK_GROUND_FLUX_W_M2() const {
+    return GetField<double>(VT_PEAK_GROUND_FLUX_W_M2, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Mean power flux density over the receiver (W/m^2)
+  double AVG_GROUND_FLUX_W_M2() const {
+    return GetField<double>(VT_AVG_GROUND_FLUX_W_M2, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Share of the received power that becomes direct current, from 0 to 1
+  float RF_TO_DC_EFFICIENCY() const {
+    return GetField<float>(VT_RF_TO_DC_EFFICIENCY, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Power flux density above which people are kept out (W/m^2)
+  double SAFETY_ZONE_THRESHOLD_W_M2() const {
+    return GetField<double>(VT_SAFETY_ZONE_THRESHOLD_W_M2, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<double>(verifier, VT_TX_POWER_W, 8) &&
+           VerifyField<double>(verifier, VT_CARRIER_FREQ_GHZ, 8) &&
+           VerifyField<double>(verifier, VT_ARRAY_APERTURE_DIAMETER_M, 8) &&
+           VerifyField<double>(verifier, VT_PILOT_SIGNAL_FREQ_GHZ, 8) &&
+           VerifyField<uint8_t>(verifier, VT_RETRODIRECTIVE_LOCKED, 1) &&
+           VerifyField<double>(verifier, VT_POINTING_ACCURACY_MRAD, 8) &&
+           VerifyField<double>(verifier, VT_PEAK_GROUND_FLUX_W_M2, 8) &&
+           VerifyField<double>(verifier, VT_AVG_GROUND_FLUX_W_M2, 8) &&
+           VerifyField<float>(verifier, VT_RF_TO_DC_EFFICIENCY, 4) &&
+           VerifyField<double>(verifier, VT_SAFETY_ZONE_THRESHOLD_W_M2, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct MicrowaveWptBeamBuilder {
+  typedef MicrowaveWptBeam Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_TX_POWER_W(double TX_POWER_W) {
+    fbb_.AddElement<double>(MicrowaveWptBeam::VT_TX_POWER_W, TX_POWER_W, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_CARRIER_FREQ_GHZ(double CARRIER_FREQ_GHZ) {
+    fbb_.AddElement<double>(MicrowaveWptBeam::VT_CARRIER_FREQ_GHZ, CARRIER_FREQ_GHZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_ARRAY_APERTURE_DIAMETER_M(double ARRAY_APERTURE_DIAMETER_M) {
+    fbb_.AddElement<double>(MicrowaveWptBeam::VT_ARRAY_APERTURE_DIAMETER_M, ARRAY_APERTURE_DIAMETER_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PILOT_SIGNAL_FREQ_GHZ(double PILOT_SIGNAL_FREQ_GHZ) {
+    fbb_.AddElement<double>(MicrowaveWptBeam::VT_PILOT_SIGNAL_FREQ_GHZ, PILOT_SIGNAL_FREQ_GHZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_RETRODIRECTIVE_LOCKED(bool RETRODIRECTIVE_LOCKED) {
+    fbb_.AddElement<uint8_t>(MicrowaveWptBeam::VT_RETRODIRECTIVE_LOCKED, static_cast<uint8_t>(RETRODIRECTIVE_LOCKED), 0);
+  }
+  void add_POINTING_ACCURACY_MRAD(double POINTING_ACCURACY_MRAD) {
+    fbb_.AddElement<double>(MicrowaveWptBeam::VT_POINTING_ACCURACY_MRAD, POINTING_ACCURACY_MRAD, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PEAK_GROUND_FLUX_W_M2(double PEAK_GROUND_FLUX_W_M2) {
+    fbb_.AddElement<double>(MicrowaveWptBeam::VT_PEAK_GROUND_FLUX_W_M2, PEAK_GROUND_FLUX_W_M2, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_AVG_GROUND_FLUX_W_M2(double AVG_GROUND_FLUX_W_M2) {
+    fbb_.AddElement<double>(MicrowaveWptBeam::VT_AVG_GROUND_FLUX_W_M2, AVG_GROUND_FLUX_W_M2, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_RF_TO_DC_EFFICIENCY(float RF_TO_DC_EFFICIENCY) {
+    fbb_.AddElement<float>(MicrowaveWptBeam::VT_RF_TO_DC_EFFICIENCY, RF_TO_DC_EFFICIENCY, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_SAFETY_ZONE_THRESHOLD_W_M2(double SAFETY_ZONE_THRESHOLD_W_M2) {
+    fbb_.AddElement<double>(MicrowaveWptBeam::VT_SAFETY_ZONE_THRESHOLD_W_M2, SAFETY_ZONE_THRESHOLD_W_M2, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit MicrowaveWptBeamBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<MicrowaveWptBeam> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<MicrowaveWptBeam>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<MicrowaveWptBeam> CreateMicrowaveWptBeam(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double TX_POWER_W = std::numeric_limits<double>::quiet_NaN(),
+    double CARRIER_FREQ_GHZ = std::numeric_limits<double>::quiet_NaN(),
+    double ARRAY_APERTURE_DIAMETER_M = std::numeric_limits<double>::quiet_NaN(),
+    double PILOT_SIGNAL_FREQ_GHZ = std::numeric_limits<double>::quiet_NaN(),
+    bool RETRODIRECTIVE_LOCKED = false,
+    double POINTING_ACCURACY_MRAD = std::numeric_limits<double>::quiet_NaN(),
+    double PEAK_GROUND_FLUX_W_M2 = std::numeric_limits<double>::quiet_NaN(),
+    double AVG_GROUND_FLUX_W_M2 = std::numeric_limits<double>::quiet_NaN(),
+    float RF_TO_DC_EFFICIENCY = std::numeric_limits<float>::quiet_NaN(),
+    double SAFETY_ZONE_THRESHOLD_W_M2 = std::numeric_limits<double>::quiet_NaN()) {
+  MicrowaveWptBeamBuilder builder_(_fbb);
+  builder_.add_SAFETY_ZONE_THRESHOLD_W_M2(SAFETY_ZONE_THRESHOLD_W_M2);
+  builder_.add_AVG_GROUND_FLUX_W_M2(AVG_GROUND_FLUX_W_M2);
+  builder_.add_PEAK_GROUND_FLUX_W_M2(PEAK_GROUND_FLUX_W_M2);
+  builder_.add_POINTING_ACCURACY_MRAD(POINTING_ACCURACY_MRAD);
+  builder_.add_PILOT_SIGNAL_FREQ_GHZ(PILOT_SIGNAL_FREQ_GHZ);
+  builder_.add_ARRAY_APERTURE_DIAMETER_M(ARRAY_APERTURE_DIAMETER_M);
+  builder_.add_CARRIER_FREQ_GHZ(CARRIER_FREQ_GHZ);
+  builder_.add_TX_POWER_W(TX_POWER_W);
+  builder_.add_RF_TO_DC_EFFICIENCY(RF_TO_DC_EFFICIENCY);
+  builder_.add_RETRODIRECTIVE_LOCKED(RETRODIRECTIVE_LOCKED);
+  return builder_.Finish();
+}
+
+/// The range a receiver can be tuned over and the part it takes in at once.
+/// FREQ_MIN, FREQ_MAX and BANDWIDTH stay the band in use. NaN means not stated.
+struct TunablePassband FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef TunablePassbandBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_TUNABLE_MIN_MHZ = 4,
+    VT_TUNABLE_MAX_MHZ = 6,
+    VT_INSTANTANEOUS_BW_MHZ = 8,
+    VT_LO_CENTER_FREQS_MHZ = 10,
+    VT_POLARIZATION_CHANNELS = 12
+  };
+  /// Lowest frequency it can be tuned to (MHz)
+  double TUNABLE_MIN_MHZ() const {
+    return GetField<double>(VT_TUNABLE_MIN_MHZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Highest frequency it can be tuned to (MHz)
+  double TUNABLE_MAX_MHZ() const {
+    return GetField<double>(VT_TUNABLE_MAX_MHZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Bandwidth digitized at once, over all tunings (MHz)
+  double INSTANTANEOUS_BW_MHZ() const {
+    return GetField<double>(VT_INSTANTANEOUS_BW_MHZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Center frequency of each tuning now set (MHz)
+  const ::flatbuffers::Vector<double> *LO_CENTER_FREQS_MHZ() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_LO_CENTER_FREQS_MHZ);
+  }
+  /// Polarization channels, e.g. "X" and "Y"
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *POLARIZATION_CHANNELS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_POLARIZATION_CHANNELS);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<double>(verifier, VT_TUNABLE_MIN_MHZ, 8) &&
+           VerifyField<double>(verifier, VT_TUNABLE_MAX_MHZ, 8) &&
+           VerifyField<double>(verifier, VT_INSTANTANEOUS_BW_MHZ, 8) &&
+           VerifyOffset(verifier, VT_LO_CENTER_FREQS_MHZ) &&
+           verifier.VerifyVector(LO_CENTER_FREQS_MHZ()) &&
+           VerifyOffset(verifier, VT_POLARIZATION_CHANNELS) &&
+           verifier.VerifyVector(POLARIZATION_CHANNELS()) &&
+           verifier.VerifyVectorOfStrings(POLARIZATION_CHANNELS()) &&
+           verifier.EndTable();
+  }
+};
+
+struct TunablePassbandBuilder {
+  typedef TunablePassband Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_TUNABLE_MIN_MHZ(double TUNABLE_MIN_MHZ) {
+    fbb_.AddElement<double>(TunablePassband::VT_TUNABLE_MIN_MHZ, TUNABLE_MIN_MHZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_TUNABLE_MAX_MHZ(double TUNABLE_MAX_MHZ) {
+    fbb_.AddElement<double>(TunablePassband::VT_TUNABLE_MAX_MHZ, TUNABLE_MAX_MHZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_INSTANTANEOUS_BW_MHZ(double INSTANTANEOUS_BW_MHZ) {
+    fbb_.AddElement<double>(TunablePassband::VT_INSTANTANEOUS_BW_MHZ, INSTANTANEOUS_BW_MHZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_LO_CENTER_FREQS_MHZ(::flatbuffers::Offset<::flatbuffers::Vector<double>> LO_CENTER_FREQS_MHZ) {
+    fbb_.AddOffset(TunablePassband::VT_LO_CENTER_FREQS_MHZ, LO_CENTER_FREQS_MHZ);
+  }
+  void add_POLARIZATION_CHANNELS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> POLARIZATION_CHANNELS) {
+    fbb_.AddOffset(TunablePassband::VT_POLARIZATION_CHANNELS, POLARIZATION_CHANNELS);
+  }
+  explicit TunablePassbandBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<TunablePassband> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<TunablePassband>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<TunablePassband> CreateTunablePassband(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double TUNABLE_MIN_MHZ = std::numeric_limits<double>::quiet_NaN(),
+    double TUNABLE_MAX_MHZ = std::numeric_limits<double>::quiet_NaN(),
+    double INSTANTANEOUS_BW_MHZ = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> LO_CENTER_FREQS_MHZ = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> POLARIZATION_CHANNELS = 0) {
+  TunablePassbandBuilder builder_(_fbb);
+  builder_.add_INSTANTANEOUS_BW_MHZ(INSTANTANEOUS_BW_MHZ);
+  builder_.add_TUNABLE_MAX_MHZ(TUNABLE_MAX_MHZ);
+  builder_.add_TUNABLE_MIN_MHZ(TUNABLE_MIN_MHZ);
+  builder_.add_POLARIZATION_CHANNELS(POLARIZATION_CHANNELS);
+  builder_.add_LO_CENTER_FREQS_MHZ(LO_CENTER_FREQS_MHZ);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<TunablePassband> CreateTunablePassbandDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    double TUNABLE_MIN_MHZ = std::numeric_limits<double>::quiet_NaN(),
+    double TUNABLE_MAX_MHZ = std::numeric_limits<double>::quiet_NaN(),
+    double INSTANTANEOUS_BW_MHZ = std::numeric_limits<double>::quiet_NaN(),
+    const std::vector<double> *LO_CENTER_FREQS_MHZ = nullptr,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *POLARIZATION_CHANNELS = nullptr) {
+  auto LO_CENTER_FREQS_MHZ__ = LO_CENTER_FREQS_MHZ ? _fbb.CreateVector<double>(*LO_CENTER_FREQS_MHZ) : 0;
+  auto POLARIZATION_CHANNELS__ = POLARIZATION_CHANNELS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*POLARIZATION_CHANNELS) : 0;
+  return CreateTunablePassband(
+      _fbb,
+      TUNABLE_MIN_MHZ,
+      TUNABLE_MAX_MHZ,
+      INSTANTANEOUS_BW_MHZ,
+      LO_CENTER_FREQS_MHZ__,
+      POLARIZATION_CHANNELS__);
+}
+
 /// RF Band Specification
 ///
 /// UNITS ARE NORMATIVE. Every frequency field in this table is MHz. Sources
@@ -261,7 +571,13 @@ struct RFB FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_RX_REF_POLARIZATION = 60,
     VT_RX_MIN_ELEVATION = 62,
     VT_RX_REF_BANDWIDTH = 64,
-    VT_RX_REF_CONDITIONS = 66
+    VT_RX_REF_CONDITIONS = 66,
+    VT_WPT_BEAM = 68,
+    VT_TUNABLE_PASSBAND = 70,
+    VT_SPECTRUM_REGIME = 72,
+    VT_MAX_CHANNEL_BANDWIDTH_MHZ = 74,
+    VT_SPOT_BEAM_FOOTPRINT_AREA_KM2 = 76,
+    VT_UNMODIFIED_DEVICE_PROTOCOL = 78
   };
   /// Unique identifier
   const ::flatbuffers::String *ID() const {
@@ -408,6 +724,31 @@ struct RFB FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *RX_REF_CONDITIONS() const {
     return GetPointer<const ::flatbuffers::String *>(VT_RX_REF_CONDITIONS);
   }
+  /// The power beam, for an emitter that sends power rather than data. Appended 1.389.0.
+  const MicrowaveWptBeam *WPT_BEAM() const {
+    return GetPointer<const MicrowaveWptBeam *>(VT_WPT_BEAM);
+  }
+  /// Tuning range of a receiver whose band can be moved.
+  const TunablePassband *TUNABLE_PASSBAND() const {
+    return GetPointer<const TunablePassband *>(VT_TUNABLE_PASSBAND);
+  }
+  /// Under which rules the band is used.
+  rfSpectrumRegime SPECTRUM_REGIME() const {
+    return static_cast<rfSpectrumRegime>(GetField<int8_t>(VT_SPECTRUM_REGIME, 0));
+  }
+  /// Widest single channel (MHz). NaN when not stated.
+  float MAX_CHANNEL_BANDWIDTH_MHZ() const {
+    return GetField<float>(VT_MAX_CHANNEL_BANDWIDTH_MHZ, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Area one spot beam covers on the ground (km^2). NaN when not stated.
+  float SPOT_BEAM_FOOTPRINT_AREA_KM2() const {
+    return GetField<float>(VT_SPOT_BEAM_FOOTPRINT_AREA_KM2, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Protocol by which ordinary, unmodified devices use the band, e.g.
+  /// "IEEE 802.11ax" or "3GPP NTN". Empty when none, or not stated.
+  const ::flatbuffers::String *UNMODIFIED_DEVICE_PROTOCOL() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_UNMODIFIED_DEVICE_PROTOCOL);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -453,6 +794,15 @@ struct RFB FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_RX_REF_BANDWIDTH, 8) &&
            VerifyOffset(verifier, VT_RX_REF_CONDITIONS) &&
            verifier.VerifyString(RX_REF_CONDITIONS()) &&
+           VerifyOffset(verifier, VT_WPT_BEAM) &&
+           verifier.VerifyTable(WPT_BEAM()) &&
+           VerifyOffset(verifier, VT_TUNABLE_PASSBAND) &&
+           verifier.VerifyTable(TUNABLE_PASSBAND()) &&
+           VerifyField<int8_t>(verifier, VT_SPECTRUM_REGIME, 1) &&
+           VerifyField<float>(verifier, VT_MAX_CHANNEL_BANDWIDTH_MHZ, 4) &&
+           VerifyField<float>(verifier, VT_SPOT_BEAM_FOOTPRINT_AREA_KM2, 4) &&
+           VerifyOffset(verifier, VT_UNMODIFIED_DEVICE_PROTOCOL) &&
+           verifier.VerifyString(UNMODIFIED_DEVICE_PROTOCOL()) &&
            verifier.EndTable();
   }
 };
@@ -557,6 +907,24 @@ struct RFBBuilder {
   void add_RX_REF_CONDITIONS(::flatbuffers::Offset<::flatbuffers::String> RX_REF_CONDITIONS) {
     fbb_.AddOffset(RFB::VT_RX_REF_CONDITIONS, RX_REF_CONDITIONS);
   }
+  void add_WPT_BEAM(::flatbuffers::Offset<MicrowaveWptBeam> WPT_BEAM) {
+    fbb_.AddOffset(RFB::VT_WPT_BEAM, WPT_BEAM);
+  }
+  void add_TUNABLE_PASSBAND(::flatbuffers::Offset<TunablePassband> TUNABLE_PASSBAND) {
+    fbb_.AddOffset(RFB::VT_TUNABLE_PASSBAND, TUNABLE_PASSBAND);
+  }
+  void add_SPECTRUM_REGIME(rfSpectrumRegime SPECTRUM_REGIME) {
+    fbb_.AddElement<int8_t>(RFB::VT_SPECTRUM_REGIME, static_cast<int8_t>(SPECTRUM_REGIME), 0);
+  }
+  void add_MAX_CHANNEL_BANDWIDTH_MHZ(float MAX_CHANNEL_BANDWIDTH_MHZ) {
+    fbb_.AddElement<float>(RFB::VT_MAX_CHANNEL_BANDWIDTH_MHZ, MAX_CHANNEL_BANDWIDTH_MHZ, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_SPOT_BEAM_FOOTPRINT_AREA_KM2(float SPOT_BEAM_FOOTPRINT_AREA_KM2) {
+    fbb_.AddElement<float>(RFB::VT_SPOT_BEAM_FOOTPRINT_AREA_KM2, SPOT_BEAM_FOOTPRINT_AREA_KM2, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_UNMODIFIED_DEVICE_PROTOCOL(::flatbuffers::Offset<::flatbuffers::String> UNMODIFIED_DEVICE_PROTOCOL) {
+    fbb_.AddOffset(RFB::VT_UNMODIFIED_DEVICE_PROTOCOL, UNMODIFIED_DEVICE_PROTOCOL);
+  }
   explicit RFBBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -601,7 +969,13 @@ inline ::flatbuffers::Offset<RFB> CreateRFB(
     rfPolarization RX_REF_POLARIZATION = rfPolarization_UNKNOWN,
     double RX_MIN_ELEVATION = 0.0,
     double RX_REF_BANDWIDTH = 0.0,
-    ::flatbuffers::Offset<::flatbuffers::String> RX_REF_CONDITIONS = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> RX_REF_CONDITIONS = 0,
+    ::flatbuffers::Offset<MicrowaveWptBeam> WPT_BEAM = 0,
+    ::flatbuffers::Offset<TunablePassband> TUNABLE_PASSBAND = 0,
+    rfSpectrumRegime SPECTRUM_REGIME = rfSpectrumRegime_UNSPECIFIED,
+    float MAX_CHANNEL_BANDWIDTH_MHZ = std::numeric_limits<float>::quiet_NaN(),
+    float SPOT_BEAM_FOOTPRINT_AREA_KM2 = std::numeric_limits<float>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> UNMODIFIED_DEVICE_PROTOCOL = 0) {
   RFBBuilder builder_(_fbb);
   builder_.add_RX_REF_BANDWIDTH(RX_REF_BANDWIDTH);
   builder_.add_RX_MIN_ELEVATION(RX_MIN_ELEVATION);
@@ -618,6 +992,11 @@ inline ::flatbuffers::Offset<RFB> CreateRFB(
   builder_.add_CENTER_FREQ(CENTER_FREQ);
   builder_.add_FREQ_MAX(FREQ_MAX);
   builder_.add_FREQ_MIN(FREQ_MIN);
+  builder_.add_UNMODIFIED_DEVICE_PROTOCOL(UNMODIFIED_DEVICE_PROTOCOL);
+  builder_.add_SPOT_BEAM_FOOTPRINT_AREA_KM2(SPOT_BEAM_FOOTPRINT_AREA_KM2);
+  builder_.add_MAX_CHANNEL_BANDWIDTH_MHZ(MAX_CHANNEL_BANDWIDTH_MHZ);
+  builder_.add_TUNABLE_PASSBAND(TUNABLE_PASSBAND);
+  builder_.add_WPT_BEAM(WPT_BEAM);
   builder_.add_RX_REF_CONDITIONS(RX_REF_CONDITIONS);
   builder_.add_CITATION(CITATION);
   builder_.add_IARU_COORDINATION(IARU_COORDINATION);
@@ -629,6 +1008,7 @@ inline ::flatbuffers::Offset<RFB> CreateRFB(
   builder_.add_NAME(NAME);
   builder_.add_ID_ENTITY(ID_ENTITY);
   builder_.add_ID(ID);
+  builder_.add_SPECTRUM_REGIME(SPECTRUM_REGIME);
   builder_.add_RX_REF_POLARIZATION(RX_REF_POLARIZATION);
   builder_.add_INVERT(INVERT);
   builder_.add_XMT_STATUS(XMT_STATUS);
@@ -671,7 +1051,13 @@ inline ::flatbuffers::Offset<RFB> CreateRFBDirect(
     rfPolarization RX_REF_POLARIZATION = rfPolarization_UNKNOWN,
     double RX_MIN_ELEVATION = 0.0,
     double RX_REF_BANDWIDTH = 0.0,
-    const char *RX_REF_CONDITIONS = nullptr) {
+    const char *RX_REF_CONDITIONS = nullptr,
+    ::flatbuffers::Offset<MicrowaveWptBeam> WPT_BEAM = 0,
+    ::flatbuffers::Offset<TunablePassband> TUNABLE_PASSBAND = 0,
+    rfSpectrumRegime SPECTRUM_REGIME = rfSpectrumRegime_UNSPECIFIED,
+    float MAX_CHANNEL_BANDWIDTH_MHZ = std::numeric_limits<float>::quiet_NaN(),
+    float SPOT_BEAM_FOOTPRINT_AREA_KM2 = std::numeric_limits<float>::quiet_NaN(),
+    const char *UNMODIFIED_DEVICE_PROTOCOL = nullptr) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto ID_ENTITY__ = ID_ENTITY ? _fbb.CreateString(ID_ENTITY) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
@@ -682,6 +1068,7 @@ inline ::flatbuffers::Offset<RFB> CreateRFBDirect(
   auto IARU_COORDINATION__ = IARU_COORDINATION ? _fbb.CreateString(IARU_COORDINATION) : 0;
   auto CITATION__ = CITATION ? _fbb.CreateString(CITATION) : 0;
   auto RX_REF_CONDITIONS__ = RX_REF_CONDITIONS ? _fbb.CreateString(RX_REF_CONDITIONS) : 0;
+  auto UNMODIFIED_DEVICE_PROTOCOL__ = UNMODIFIED_DEVICE_PROTOCOL ? _fbb.CreateString(UNMODIFIED_DEVICE_PROTOCOL) : 0;
   return CreateRFB(
       _fbb,
       ID__,
@@ -715,7 +1102,13 @@ inline ::flatbuffers::Offset<RFB> CreateRFBDirect(
       RX_REF_POLARIZATION,
       RX_MIN_ELEVATION,
       RX_REF_BANDWIDTH,
-      RX_REF_CONDITIONS__);
+      RX_REF_CONDITIONS__,
+      WPT_BEAM,
+      TUNABLE_PASSBAND,
+      SPECTRUM_REGIME,
+      MAX_CHANNEL_BANDWIDTH_MHZ,
+      SPOT_BEAM_FOOTPRINT_AREA_KM2,
+      UNMODIFIED_DEVICE_PROTOCOL__);
 }
 
 inline const RFB *GetRFB(const void *buf) {

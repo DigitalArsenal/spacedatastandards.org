@@ -490,8 +490,46 @@ recommendedArray():Int8Array|null {
   return offset ? new Int8Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
 }
 
+/**
+ * Brightness divided by the curve's own normal level, near 1.0 outside events (QLP
+ * KSPSAP, or SPOC PDCSAP divided by its median). It implies no zero point: a
+ * calibrated brightness is MAG or FLUX_DENSITY_JY.
+ */
+RELATIVE_FLUX(index: number):number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 60);
+  return offset ? this.bb!.readFloat64(this.bb!.__vector(this.bb_pos + offset) + index * 8) : 0;
+}
+
+relativeFluxLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 60);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+relativeFluxArray():Float64Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 60);
+  return offset ? new Float64Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
+/**
+ * One-sigma uncertainty of RELATIVE_FLUX.
+ */
+RELATIVE_FLUX_UNC(index: number):number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 62);
+  return offset ? this.bb!.readFloat64(this.bb!.__vector(this.bb_pos + offset) + index * 8) : 0;
+}
+
+relativeFluxUncLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 62);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+relativeFluxUncArray():Float64Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 62);
+  return offset ? new Float64Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
 static startLCVSeries(builder:flatbuffers.Builder) {
-  builder.startObject(28);
+  builder.startObject(30);
 }
 
 static addBandId(builder:flatbuffers.Builder, BAND_IDOffset:flatbuffers.Offset) {
@@ -982,12 +1020,54 @@ static startRecommendedVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(1, numElems, 1);
 }
 
+static addRelativeFlux(builder:flatbuffers.Builder, RELATIVE_FLUXOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(28, RELATIVE_FLUXOffset, 0);
+}
+
+static createRelativeFluxVector(builder:flatbuffers.Builder, data:number[]|Float64Array):flatbuffers.Offset;
+/**
+ * @deprecated This Uint8Array overload will be removed in the future.
+ */
+static createRelativeFluxVector(builder:flatbuffers.Builder, data:number[]|Uint8Array):flatbuffers.Offset;
+static createRelativeFluxVector(builder:flatbuffers.Builder, data:number[]|Float64Array|Uint8Array):flatbuffers.Offset {
+  builder.startVector(8, data.length, 8);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addFloat64(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startRelativeFluxVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(8, numElems, 8);
+}
+
+static addRelativeFluxUnc(builder:flatbuffers.Builder, RELATIVE_FLUX_UNCOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(29, RELATIVE_FLUX_UNCOffset, 0);
+}
+
+static createRelativeFluxUncVector(builder:flatbuffers.Builder, data:number[]|Float64Array):flatbuffers.Offset;
+/**
+ * @deprecated This Uint8Array overload will be removed in the future.
+ */
+static createRelativeFluxUncVector(builder:flatbuffers.Builder, data:number[]|Uint8Array):flatbuffers.Offset;
+static createRelativeFluxUncVector(builder:flatbuffers.Builder, data:number[]|Float64Array|Uint8Array):flatbuffers.Offset {
+  builder.startVector(8, data.length, 8);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addFloat64(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startRelativeFluxUncVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(8, numElems, 8);
+}
+
 static endLCVSeries(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createLCVSeries(builder:flatbuffers.Builder, BAND_IDOffset:flatbuffers.Offset, FLUX_KIND:lcvFluxKind, PRODUCTOffset:flatbuffers.Offset, FIELDOffset:flatbuffers.Offset, APERTUREOffset:flatbuffers.Offset, TIME_JDOffset:flatbuffers.Offset, TIME_UTC_JDOffset:flatbuffers.Offset, MAGOffset:flatbuffers.Offset, MAG_UNCOffset:flatbuffers.Offset, LIMIT_MAGOffset:flatbuffers.Offset, FLUX_DENSITY_JYOffset:flatbuffers.Offset, FLUX_DENSITY_UNC_JYOffset:flatbuffers.Offset, COUNT_RATE_PER_SOffset:flatbuffers.Offset, COUNT_RATE_UNC_PER_SOffset:flatbuffers.Offset, DETECTEDOffset:flatbuffers.Offset, QUALITYOffset:flatbuffers.Offset, QUALITY_KNOWN_MASKOffset:flatbuffers.Offset, MOVING_QUALITYOffset:flatbuffers.Offset, CAMERA_INDEXOffset:flatbuffers.Offset, CAMERASOffset:flatbuffers.Offset, IMAGE_NUMBEROffset:flatbuffers.Offset, RAOffset:flatbuffers.Offset, DECOffset:flatbuffers.Offset, HELIOCENTRIC_DISTANCE_AUOffset:flatbuffers.Offset, OBSERVER_DISTANCE_AUOffset:flatbuffers.Offset, SOLAR_PHASE_ANGLEOffset:flatbuffers.Offset, EMISSION_TIME_JDOffset:flatbuffers.Offset, RECOMMENDEDOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createLCVSeries(builder:flatbuffers.Builder, BAND_IDOffset:flatbuffers.Offset, FLUX_KIND:lcvFluxKind, PRODUCTOffset:flatbuffers.Offset, FIELDOffset:flatbuffers.Offset, APERTUREOffset:flatbuffers.Offset, TIME_JDOffset:flatbuffers.Offset, TIME_UTC_JDOffset:flatbuffers.Offset, MAGOffset:flatbuffers.Offset, MAG_UNCOffset:flatbuffers.Offset, LIMIT_MAGOffset:flatbuffers.Offset, FLUX_DENSITY_JYOffset:flatbuffers.Offset, FLUX_DENSITY_UNC_JYOffset:flatbuffers.Offset, COUNT_RATE_PER_SOffset:flatbuffers.Offset, COUNT_RATE_UNC_PER_SOffset:flatbuffers.Offset, DETECTEDOffset:flatbuffers.Offset, QUALITYOffset:flatbuffers.Offset, QUALITY_KNOWN_MASKOffset:flatbuffers.Offset, MOVING_QUALITYOffset:flatbuffers.Offset, CAMERA_INDEXOffset:flatbuffers.Offset, CAMERASOffset:flatbuffers.Offset, IMAGE_NUMBEROffset:flatbuffers.Offset, RAOffset:flatbuffers.Offset, DECOffset:flatbuffers.Offset, HELIOCENTRIC_DISTANCE_AUOffset:flatbuffers.Offset, OBSERVER_DISTANCE_AUOffset:flatbuffers.Offset, SOLAR_PHASE_ANGLEOffset:flatbuffers.Offset, EMISSION_TIME_JDOffset:flatbuffers.Offset, RECOMMENDEDOffset:flatbuffers.Offset, RELATIVE_FLUXOffset:flatbuffers.Offset, RELATIVE_FLUX_UNCOffset:flatbuffers.Offset):flatbuffers.Offset {
   LCVSeries.startLCVSeries(builder);
   LCVSeries.addBandId(builder, BAND_IDOffset);
   LCVSeries.addFluxKind(builder, FLUX_KIND);
@@ -1017,6 +1097,8 @@ static createLCVSeries(builder:flatbuffers.Builder, BAND_IDOffset:flatbuffers.Of
   LCVSeries.addSolarPhaseAngle(builder, SOLAR_PHASE_ANGLEOffset);
   LCVSeries.addEmissionTimeJd(builder, EMISSION_TIME_JDOffset);
   LCVSeries.addRecommended(builder, RECOMMENDEDOffset);
+  LCVSeries.addRelativeFlux(builder, RELATIVE_FLUXOffset);
+  LCVSeries.addRelativeFluxUnc(builder, RELATIVE_FLUX_UNCOffset);
   return LCVSeries.endLCVSeries(builder);
 }
 
@@ -1049,7 +1131,9 @@ unpack(): LCVSeriesT {
     this.bb!.createScalarList<number>(this.OBSERVER_DISTANCE_AU.bind(this), this.observerDistanceAuLength()),
     this.bb!.createScalarList<number>(this.SOLAR_PHASE_ANGLE.bind(this), this.solarPhaseAngleLength()),
     this.bb!.createScalarList<number>(this.EMISSION_TIME_JD.bind(this), this.emissionTimeJdLength()),
-    this.bb!.createScalarList<boolean>(this.RECOMMENDED.bind(this), this.recommendedLength())
+    this.bb!.createScalarList<boolean>(this.RECOMMENDED.bind(this), this.recommendedLength()),
+    this.bb!.createScalarList<number>(this.RELATIVE_FLUX.bind(this), this.relativeFluxLength()),
+    this.bb!.createScalarList<number>(this.RELATIVE_FLUX_UNC.bind(this), this.relativeFluxUncLength())
   );
 }
 
@@ -1083,6 +1167,8 @@ unpackTo(_o: LCVSeriesT): void {
   _o.SOLAR_PHASE_ANGLE = this.bb!.createScalarList<number>(this.SOLAR_PHASE_ANGLE.bind(this), this.solarPhaseAngleLength());
   _o.EMISSION_TIME_JD = this.bb!.createScalarList<number>(this.EMISSION_TIME_JD.bind(this), this.emissionTimeJdLength());
   _o.RECOMMENDED = this.bb!.createScalarList<boolean>(this.RECOMMENDED.bind(this), this.recommendedLength());
+  _o.RELATIVE_FLUX = this.bb!.createScalarList<number>(this.RELATIVE_FLUX.bind(this), this.relativeFluxLength());
+  _o.RELATIVE_FLUX_UNC = this.bb!.createScalarList<number>(this.RELATIVE_FLUX_UNC.bind(this), this.relativeFluxUncLength());
 }
 }
 
@@ -1115,7 +1201,9 @@ constructor(
   public OBSERVER_DISTANCE_AU: (number)[] = [],
   public SOLAR_PHASE_ANGLE: (number)[] = [],
   public EMISSION_TIME_JD: (number)[] = [],
-  public RECOMMENDED: (boolean)[] = []
+  public RECOMMENDED: (boolean)[] = [],
+  public RELATIVE_FLUX: (number)[] = [],
+  public RELATIVE_FLUX_UNC: (number)[] = []
 ){}
 
 
@@ -1147,6 +1235,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const SOLAR_PHASE_ANGLE = LCVSeries.createSolarPhaseAngleVector(builder, this.SOLAR_PHASE_ANGLE);
   const EMISSION_TIME_JD = LCVSeries.createEmissionTimeJdVector(builder, this.EMISSION_TIME_JD);
   const RECOMMENDED = LCVSeries.createRecommendedVector(builder, this.RECOMMENDED);
+  const RELATIVE_FLUX = LCVSeries.createRelativeFluxVector(builder, this.RELATIVE_FLUX);
+  const RELATIVE_FLUX_UNC = LCVSeries.createRelativeFluxUncVector(builder, this.RELATIVE_FLUX_UNC);
 
   return LCVSeries.createLCVSeries(builder,
     BAND_ID,
@@ -1176,7 +1266,9 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     OBSERVER_DISTANCE_AU,
     SOLAR_PHASE_ANGLE,
     EMISSION_TIME_JD,
-    RECOMMENDED
+    RECOMMENDED,
+    RELATIVE_FLUX,
+    RELATIVE_FLUX_UNC
   );
 }
 }

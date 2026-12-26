@@ -212,6 +212,35 @@ public final class RFB extends com.google.flatbuffers.Table {
   public String RX_REF_CONDITIONS() { int o = __offset(66); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer RX_REF_CONDITIONSAsByteBuffer() { return __vector_as_bytebuffer(66, 1); }
   public ByteBuffer RX_REF_CONDITIONSInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 66, 1); }
+  /**
+   * The power beam, for an emitter that sends power rather than data. Appended 1.389.0.
+   */
+  public MicrowaveWptBeam WPT_BEAM() { return WPT_BEAM(new MicrowaveWptBeam()); }
+  public MicrowaveWptBeam WPT_BEAM(MicrowaveWptBeam obj) { int o = __offset(68); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Tuning range of a receiver whose band can be moved.
+   */
+  public TunablePassband TUNABLE_PASSBAND() { return TUNABLE_PASSBAND(new TunablePassband()); }
+  public TunablePassband TUNABLE_PASSBAND(TunablePassband obj) { int o = __offset(70); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Under which rules the band is used.
+   */
+  public byte SPECTRUM_REGIME() { int o = __offset(72); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Widest single channel (MHz). NaN when not stated.
+   */
+  public float MAX_CHANNEL_BANDWIDTH_MHZ() { int o = __offset(74); return o != 0 ? bb.getFloat(o + bb_pos) : Float.NaN; }
+  /**
+   * Area one spot beam covers on the ground (km^2). NaN when not stated.
+   */
+  public float SPOT_BEAM_FOOTPRINT_AREA_KM2() { int o = __offset(76); return o != 0 ? bb.getFloat(o + bb_pos) : Float.NaN; }
+  /**
+   * Protocol by which ordinary, unmodified devices use the band, e.g.
+   * "IEEE 802.11ax" or "3GPP NTN". Empty when none, or not stated.
+   */
+  public String UNMODIFIED_DEVICE_PROTOCOL() { int o = __offset(78); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer UNMODIFIED_DEVICE_PROTOCOLAsByteBuffer() { return __vector_as_bytebuffer(78, 1); }
+  public ByteBuffer UNMODIFIED_DEVICE_PROTOCOLInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 78, 1); }
 
   public static int createRFB(FlatBufferBuilder builder,
       int IDOffset,
@@ -245,8 +274,14 @@ public final class RFB extends com.google.flatbuffers.Table {
       byte RX_REF_POLARIZATION,
       double RX_MIN_ELEVATION,
       double RX_REF_BANDWIDTH,
-      int RX_REF_CONDITIONSOffset) {
-    builder.startTable(32);
+      int RX_REF_CONDITIONSOffset,
+      int WPT_BEAMOffset,
+      int TUNABLE_PASSBANDOffset,
+      byte SPECTRUM_REGIME,
+      float MAX_CHANNEL_BANDWIDTH_MHZ,
+      float SPOT_BEAM_FOOTPRINT_AREA_KM2,
+      int UNMODIFIED_DEVICE_PROTOCOLOffset) {
+    builder.startTable(38);
     RFB.addRxRefBandwidth(builder, RX_REF_BANDWIDTH);
     RFB.addRxMinElevation(builder, RX_MIN_ELEVATION);
     RFB.addRxRefAntennaGain(builder, RX_REF_ANTENNA_GAIN);
@@ -262,6 +297,11 @@ public final class RFB extends com.google.flatbuffers.Table {
     RFB.addCenterFreq(builder, CENTER_FREQ);
     RFB.addFreqMax(builder, FREQ_MAX);
     RFB.addFreqMin(builder, FREQ_MIN);
+    RFB.addUnmodifiedDeviceProtocol(builder, UNMODIFIED_DEVICE_PROTOCOLOffset);
+    RFB.addSpotBeamFootprintAreaKm2(builder, SPOT_BEAM_FOOTPRINT_AREA_KM2);
+    RFB.addMaxChannelBandwidthMhz(builder, MAX_CHANNEL_BANDWIDTH_MHZ);
+    RFB.addTunablePassband(builder, TUNABLE_PASSBANDOffset);
+    RFB.addWptBeam(builder, WPT_BEAMOffset);
     RFB.addRxRefConditions(builder, RX_REF_CONDITIONSOffset);
     RFB.addCitation(builder, CITATIONOffset);
     RFB.addIaruCoordination(builder, IARU_COORDINATIONOffset);
@@ -273,6 +313,7 @@ public final class RFB extends com.google.flatbuffers.Table {
     RFB.addName(builder, NAMEOffset);
     RFB.addIdEntity(builder, ID_ENTITYOffset);
     RFB.addId(builder, IDOffset);
+    RFB.addSpectrumRegime(builder, SPECTRUM_REGIME);
     RFB.addRxRefPolarization(builder, RX_REF_POLARIZATION);
     RFB.addInvert(builder, INVERT);
     RFB.addXmtStatus(builder, XMT_STATUS);
@@ -282,7 +323,7 @@ public final class RFB extends com.google.flatbuffers.Table {
     return RFB.endRFB(builder);
   }
 
-  public static void startRFB(FlatBufferBuilder builder) { builder.startTable(32); }
+  public static void startRFB(FlatBufferBuilder builder) { builder.startTable(38); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addIdEntity(FlatBufferBuilder builder, int ID_ENTITYOffset) { builder.addOffset(1, ID_ENTITYOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(2, NAMEOffset, 0); }
@@ -315,6 +356,12 @@ public final class RFB extends com.google.flatbuffers.Table {
   public static void addRxMinElevation(FlatBufferBuilder builder, double RX_MIN_ELEVATION) { builder.addDouble(29, RX_MIN_ELEVATION, 0.0); }
   public static void addRxRefBandwidth(FlatBufferBuilder builder, double RX_REF_BANDWIDTH) { builder.addDouble(30, RX_REF_BANDWIDTH, 0.0); }
   public static void addRxRefConditions(FlatBufferBuilder builder, int RX_REF_CONDITIONSOffset) { builder.addOffset(31, RX_REF_CONDITIONSOffset, 0); }
+  public static void addWptBeam(FlatBufferBuilder builder, int WPT_BEAMOffset) { builder.addOffset(32, WPT_BEAMOffset, 0); }
+  public static void addTunablePassband(FlatBufferBuilder builder, int TUNABLE_PASSBANDOffset) { builder.addOffset(33, TUNABLE_PASSBANDOffset, 0); }
+  public static void addSpectrumRegime(FlatBufferBuilder builder, byte SPECTRUM_REGIME) { builder.addByte(34, SPECTRUM_REGIME, 0); }
+  public static void addMaxChannelBandwidthMhz(FlatBufferBuilder builder, float MAX_CHANNEL_BANDWIDTH_MHZ) { builder.addFloat(35, MAX_CHANNEL_BANDWIDTH_MHZ, Float.NaN); }
+  public static void addSpotBeamFootprintAreaKm2(FlatBufferBuilder builder, float SPOT_BEAM_FOOTPRINT_AREA_KM2) { builder.addFloat(36, SPOT_BEAM_FOOTPRINT_AREA_KM2, Float.NaN); }
+  public static void addUnmodifiedDeviceProtocol(FlatBufferBuilder builder, int UNMODIFIED_DEVICE_PROTOCOLOffset) { builder.addOffset(37, UNMODIFIED_DEVICE_PROTOCOLOffset, 0); }
   public static int endRFB(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

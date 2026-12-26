@@ -592,6 +592,58 @@ class SIT : Table() {
             val o = __offset(86)
             return if(o != 0) bb.getInt(o + bb_pos) else -1
         }
+    /**
+     * The receiver of a microwave power beam at the site. Absent when it has none, or
+     * not stated.
+     */
+    val rectennaReceiver : RectennaReceiver? get() = rectennaReceiver(RectennaReceiver())
+    fun rectennaReceiver(obj: RectennaReceiver) : RectennaReceiver? {
+        val o = __offset(88)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
+    /**
+     * Whether the site stays where it is.
+     */
+    val mobilityType : Byte
+        get() {
+            val o = __offset(90)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Vessel and launch weather limits of an OFFSHORE_PLATFORM. $LDM says where it
+     * stood for one launch.
+     */
+    val offshoreConstraints : OffshoreConstraints? get() = offshoreConstraints(OffshoreConstraints())
+    fun offshoreConstraints(obj: OffshoreConstraints) : OffshoreConstraints? {
+        val o = __offset(92)
+        return if (o != 0) {
+            obj.__assign(__indirect(o + bb_pos), bb)
+        } else {
+            null
+        }
+    }
+    /**
+     * Number of antennas of an array at the site. 0 means none, or not stated. $SEN
+     * describes each.
+     */
+    val arrayElementCount : UInt
+        get() {
+            val o = __offset(94)
+            return if(o != 0) bb.getInt(o + bb_pos).toUInt() else 0u
+        }
+    /**
+     * Highest number of independent subarrays the antennas can be split into. 0 means
+     * not stated.
+     */
+    val maxSubarrayCount : UShort
+        get() {
+            val o = __offset(96)
+            return if(o != 0) bb.getShort(o + bb_pos).toUShort() else 0u
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsSIT(_bb: ByteBuffer): SIT = getRootAsSIT(_bb, SIT())
@@ -600,8 +652,11 @@ class SIT : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun SITBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$SIT")
-        fun createSIT(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, abbreviationOffset: Int, siteType: Byte, catcodeOffset: Int, networkOffset: Int, latitude: Float, longitude: Float, altitude: Float, geometryOffset: Int, centerPointGeometryOffset: Int, classificationOffset: Int, ctrIdOffset: Int, createdByOffset: Int, descriptionOffset: Int, modelUrlOffset: Int, sourceOffset: Int, taskable: Boolean, operationalStatusOffset: Int, establishmentDateOffset: Int, contactInfoOffset: Int, environmentalImpactOffset: Int, accessibilityInfraOffset: Int, integratedDevicesOffset: Int, lifecycleStatus: Byte, lifecycleStatusDateOffset: Int, statusVerifiedAtOffset: Int, statusEvidenceOffset: Int, siteKindOffset: Int, descriptionLanguageOffset: Int, descriptionCitationOffset: Int, positionCitationOffset: Int, externalReferencesOffset: Int, partiesOffset: Int, quantitiesOffset: Int, provenanceOffset: Int, centerNameOffset: Int, referenceFrameOffset: Int, missionOffset: Int, eventEpochOffset: Int, dryDockSpecOffset: Int, integrationBayCount: Int) : Int {
-            builder.startTable(42)
+        fun createSIT(builder: FlatBufferBuilder, idOffset: Int, nameOffset: Int, abbreviationOffset: Int, siteType: Byte, catcodeOffset: Int, networkOffset: Int, latitude: Float, longitude: Float, altitude: Float, geometryOffset: Int, centerPointGeometryOffset: Int, classificationOffset: Int, ctrIdOffset: Int, createdByOffset: Int, descriptionOffset: Int, modelUrlOffset: Int, sourceOffset: Int, taskable: Boolean, operationalStatusOffset: Int, establishmentDateOffset: Int, contactInfoOffset: Int, environmentalImpactOffset: Int, accessibilityInfraOffset: Int, integratedDevicesOffset: Int, lifecycleStatus: Byte, lifecycleStatusDateOffset: Int, statusVerifiedAtOffset: Int, statusEvidenceOffset: Int, siteKindOffset: Int, descriptionLanguageOffset: Int, descriptionCitationOffset: Int, positionCitationOffset: Int, externalReferencesOffset: Int, partiesOffset: Int, quantitiesOffset: Int, provenanceOffset: Int, centerNameOffset: Int, referenceFrameOffset: Int, missionOffset: Int, eventEpochOffset: Int, dryDockSpecOffset: Int, integrationBayCount: Int, rectennaReceiverOffset: Int, mobilityType: Byte, offshoreConstraintsOffset: Int, arrayElementCount: UInt, maxSubarrayCount: UShort) : Int {
+            builder.startTable(47)
+            addARRAYELEMENTCOUNT(builder, arrayElementCount)
+            addOFFSHORECONSTRAINTS(builder, offshoreConstraintsOffset)
+            addRECTENNARECEIVER(builder, rectennaReceiverOffset)
             addINTEGRATIONBAYCOUNT(builder, integrationBayCount)
             addDRYDOCKSPEC(builder, dryDockSpecOffset)
             addEVENTEPOCH(builder, eventEpochOffset)
@@ -641,12 +696,14 @@ class SIT : Table() {
             addABBREVIATION(builder, abbreviationOffset)
             addNAME(builder, nameOffset)
             addID(builder, idOffset)
+            addMAXSUBARRAYCOUNT(builder, maxSubarrayCount)
+            addMOBILITYTYPE(builder, mobilityType)
             addLIFECYCLESTATUS(builder, lifecycleStatus)
             addTASKABLE(builder, taskable)
             addSITETYPE(builder, siteType)
             return endSIT(builder)
         }
-        fun startSIT(builder: FlatBufferBuilder) = builder.startTable(42)
+        fun startSIT(builder: FlatBufferBuilder) = builder.startTable(47)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addNAME(builder: FlatBufferBuilder, name: Int) = builder.addOffset(1, name, 0)
         fun addABBREVIATION(builder: FlatBufferBuilder, abbreviation: Int) = builder.addOffset(2, abbreviation, 0)
@@ -737,6 +794,11 @@ class SIT : Table() {
         fun addEVENTEPOCH(builder: FlatBufferBuilder, eventEpoch: Int) = builder.addOffset(39, eventEpoch, 0)
         fun addDRYDOCKSPEC(builder: FlatBufferBuilder, dryDockSpec: Int) = builder.addOffset(40, dryDockSpec, 0)
         fun addINTEGRATIONBAYCOUNT(builder: FlatBufferBuilder, integrationBayCount: Int) = builder.addInt(41, integrationBayCount, -1)
+        fun addRECTENNARECEIVER(builder: FlatBufferBuilder, rectennaReceiver: Int) = builder.addOffset(42, rectennaReceiver, 0)
+        fun addMOBILITYTYPE(builder: FlatBufferBuilder, mobilityType: Byte) = builder.addByte(43, mobilityType, 0)
+        fun addOFFSHORECONSTRAINTS(builder: FlatBufferBuilder, offshoreConstraints: Int) = builder.addOffset(44, offshoreConstraints, 0)
+        fun addARRAYELEMENTCOUNT(builder: FlatBufferBuilder, arrayElementCount: UInt) = builder.addInt(45, arrayElementCount.toInt(), 0)
+        fun addMAXSUBARRAYCOUNT(builder: FlatBufferBuilder, maxSubarrayCount: UShort) = builder.addShort(46, maxSubarrayCount.toShort(), 0)
         fun endSIT(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

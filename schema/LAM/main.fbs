@@ -1,5 +1,5 @@
-// Hash: 9c24ed2401571920844f0068746f0d9c807dcf9327b565db1e97ce6b4e3e6772
-// Version: 1.100.5
+// Hash: 9315dbab9b790338679848ea6c578e35cdfe8f7ebeabfcdebb3576fa9184b8ec
+// Version: 1.100.6
 // -----------------------------------END_HEADER
 include "../ATM/main.fbs";
 include "../AVL/main.fbs";
@@ -56,6 +56,9 @@ table lamAscentEvent {
   MASS_KG:double;
   /// Free-form event description.
   DESCRIPTION:string;
+  /// VAMPart.ID of each vehicle part the event moves, in the $VAM of the
+  /// vehicle, such as the stage or fairing that separates.
+  VAM_PART_IDS:[string];
 }
 
 /// Launch-ascent constraint violation.

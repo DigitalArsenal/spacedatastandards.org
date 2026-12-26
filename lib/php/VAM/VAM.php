@@ -184,22 +184,32 @@ class VAM extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// What the shape of the model rests on.
+    /**
+     * @return sbyte
+     */
+    public function getMORPHOLOGY_PROVENANCE()
+    {
+        $o = $this->__offset(34);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \vamMorphologyProvenance::UNSPECIFIED;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startVAM(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(15);
+        $builder->StartObject(16);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return VAM
      */
-    public static function createVAM(FlatBufferBuilder $builder, $ID, $VERSION, $ENTITY_ID, $ENTITY_KIND, $CANONICAL_VARIANT_ID, $ALTERNATE_VARIANT_IDS, $VARIANTS, $REVIEW, $REVIEW_STATE, $CREATED_AT, $UPDATED_AT, $SUPERSEDES_VAM_CID, $DPM_CID, $METADATA_REVIEW, $PARTS)
+    public static function createVAM(FlatBufferBuilder $builder, $ID, $VERSION, $ENTITY_ID, $ENTITY_KIND, $CANONICAL_VARIANT_ID, $ALTERNATE_VARIANT_IDS, $VARIANTS, $REVIEW, $REVIEW_STATE, $CREATED_AT, $UPDATED_AT, $SUPERSEDES_VAM_CID, $DPM_CID, $METADATA_REVIEW, $PARTS, $MORPHOLOGY_PROVENANCE)
     {
-        $builder->startObject(15);
+        $builder->startObject(16);
         self::addID($builder, $ID);
         self::addVERSION($builder, $VERSION);
         self::addENTITY_ID($builder, $ENTITY_ID);
@@ -215,6 +225,7 @@ class VAM extends Table
         self::addDPM_CID($builder, $DPM_CID);
         self::addMETADATA_REVIEW($builder, $METADATA_REVIEW);
         self::addPARTS($builder, $PARTS);
+        self::addMORPHOLOGY_PROVENANCE($builder, $MORPHOLOGY_PROVENANCE);
         $o = $builder->endObject();
         $builder->required($o, 4);  // ID
         $builder->required($o, 8);  // ENTITY_ID
@@ -441,6 +452,16 @@ class VAM extends Table
     public static function startPARTSVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addMORPHOLOGY_PROVENANCE(FlatBufferBuilder $builder, $MORPHOLOGY_PROVENANCE)
+    {
+        $builder->addSbyteX(15, $MORPHOLOGY_PROVENANCE, 0);
     }
 
     /**

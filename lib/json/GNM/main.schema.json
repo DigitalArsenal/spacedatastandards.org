@@ -3,11 +3,15 @@
   "definitions": {
     "gnssConstellation" : {
       "type" : "string",
-      "enum": ["GPS", "GLONASS", "GALILEO", "BEIDOU", "QZSS", "IRNSS", "SBAS", "MIXED"]
+      "enum": ["GPS", "GLONASS", "GALILEO", "BEIDOU", "QZSS", "IRNSS", "SBAS", "MIXED", "LEO_PNT"]
     },
     "gnssObsType" : {
       "type" : "string",
       "enum": ["PSEUDORANGE", "CARRIER_PHASE", "DOPPLER", "SNR", "RAW_IF", "IONOSPHERE_PHASE_DELAY", "CHANNEL_NUMBER"]
+    },
+    "leoPntCorrectionType" : {
+      "type" : "string",
+      "enum": ["NONE", "PPP", "RTK", "SSR", "INTEGRITY", "DOPPLER_RANGING"]
     },
     "gnssNavMessageType" : {
       "type" : "string",
@@ -226,6 +230,30 @@
         "HAS_LEAP_SECONDS" : {
                 "type" : "boolean",
                 "description" : "True when LEAP_SECONDS carries a value; false (the default) means absent."
+              },
+        "LEO_PNT_PROVIDER" : {
+                "type" : "string",
+                "description" : "Provider of the LEO navigation satellites observed, e.g. \"CENTISPACE\". Default\nempty (none, or not stated)."
+              },
+        "AUGMENTED_CONSTELLATIONS" : {
+                "type" : "array", "items" : {"$ref" : "#/definitions/gnssConstellation"},
+                "description" : "Constellations the LEO satellites augment. Default empty."
+              },
+        "CORRECTION_TYPE" : {
+                "$ref" : "#/definitions/leoPntCorrectionType",
+                "description" : "What the LEO signal corrects or adds."
+              },
+        "ORBIT_REGIME" : {
+                "type" : "string",
+                "description" : "Orbit regime of the augmenting satellites, e.g. \"LEO\". Default empty."
+              },
+        "DOPPLER_RANGING_ENABLED" : {
+                "type" : "boolean",
+                "description" : "True when the Doppler shift of LEO satellites is used for ranging."
+              },
+        "CLOCK_EPHEMERIS_CADENCE_S" : {
+                "type" : "number",
+                "description" : "Interval between updates of the broadcast clocks and ephemerides, seconds. NaN\nmeans not stated."
               }
       },
       "additionalProperties" : false

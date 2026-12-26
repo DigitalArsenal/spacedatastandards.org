@@ -486,22 +486,60 @@ class WTH extends Table
         return $o != 0 ? $this->__vector_len($o) : 0;
     }
 
+    /// What carried the sensor, spelled as a member of $SEN senMountingClass where one fits, e.g.
+    /// "STRATOSPHERIC_BALLOON"
+    public function getPLATFORM_CLASS()
+    {
+        $o = $this->__offset(68);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// What the platform did with its altitude at OB_TIME
+    /**
+     * @return sbyte
+     */
+    public function getALTITUDE_CONTROL_MODE()
+    {
+        $o = $this->__offset(70);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \SoundingControlMode::UNSPECIFIED;
+    }
+
+    /// The sounding, in order of time
+    /**
+     * @returnVectorOffset
+     */
+    public function getSOUNDING_PROFILE($j)
+    {
+        $o = $this->__offset(72);
+        $obj = new SoundingProfileSample();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getSOUNDING_PROFILELength()
+    {
+        $o = $this->__offset(72);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startWTH(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(32);
+        $builder->StartObject(35);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return WTH
      */
-    public static function createWTH(FlatBufferBuilder $builder, $ID, $ID_SENSOR, $ORIG_SENSOR_ID, $OB_TIME, $FILE_CREATION, $QC_VALUE, $TERM_ALT, $AVG_TX_PWR, $AVG_REF_PWR, $SECTOR_NUM, $NUM_ELEMENTS, $CHECKSUM, $SIG_PWRS, $NOISE_LVLS, $SPEC_WIDTHS, $FIRST_GUESS_AVGS, $TD_AVG_SAMPLE_NUMS, $CO_INTEGS, $SPEC_AVGS, $INTERPULSE_PERIODS, $DOPP_VELS, $CONS_RECS, $SNRS, $SIG_STRENGTH, $SEMI_MAJOR_AXIS, $SEMI_MINOR_AXIS, $ANGLE_ORIENTATION, $LIGHT_EVENT_NUM, $LIGHT_DET_SENSORS, $POS_CONFIDENCE, $SRC_TYPS, $SRC_IDS)
+    public static function createWTH(FlatBufferBuilder $builder, $ID, $ID_SENSOR, $ORIG_SENSOR_ID, $OB_TIME, $FILE_CREATION, $QC_VALUE, $TERM_ALT, $AVG_TX_PWR, $AVG_REF_PWR, $SECTOR_NUM, $NUM_ELEMENTS, $CHECKSUM, $SIG_PWRS, $NOISE_LVLS, $SPEC_WIDTHS, $FIRST_GUESS_AVGS, $TD_AVG_SAMPLE_NUMS, $CO_INTEGS, $SPEC_AVGS, $INTERPULSE_PERIODS, $DOPP_VELS, $CONS_RECS, $SNRS, $SIG_STRENGTH, $SEMI_MAJOR_AXIS, $SEMI_MINOR_AXIS, $ANGLE_ORIENTATION, $LIGHT_EVENT_NUM, $LIGHT_DET_SENSORS, $POS_CONFIDENCE, $SRC_TYPS, $SRC_IDS, $PLATFORM_CLASS, $ALTITUDE_CONTROL_MODE, $SOUNDING_PROFILE)
     {
-        $builder->startObject(32);
+        $builder->startObject(35);
         self::addID($builder, $ID);
         self::addID_SENSOR($builder, $ID_SENSOR);
         self::addORIG_SENSOR_ID($builder, $ORIG_SENSOR_ID);
@@ -534,6 +572,9 @@ class WTH extends Table
         self::addPOS_CONFIDENCE($builder, $POS_CONFIDENCE);
         self::addSRC_TYPS($builder, $SRC_TYPS);
         self::addSRC_IDS($builder, $SRC_IDS);
+        self::addPLATFORM_CLASS($builder, $PLATFORM_CLASS);
+        self::addALTITUDE_CONTROL_MODE($builder, $ALTITUDE_CONTROL_MODE);
+        self::addSOUNDING_PROFILE($builder, $SOUNDING_PROFILE);
         $o = $builder->endObject();
         return $o;
     }
@@ -1190,6 +1231,60 @@ class WTH extends Table
      * @return void
      */
     public static function startSRC_IDSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addPLATFORM_CLASS(FlatBufferBuilder $builder, $PLATFORM_CLASS)
+    {
+        $builder->addOffsetX(32, $PLATFORM_CLASS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addALTITUDE_CONTROL_MODE(FlatBufferBuilder $builder, $ALTITUDE_CONTROL_MODE)
+    {
+        $builder->addSbyteX(33, $ALTITUDE_CONTROL_MODE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addSOUNDING_PROFILE(FlatBufferBuilder $builder, $SOUNDING_PROFILE)
+    {
+        $builder->addOffsetX(34, $SOUNDING_PROFILE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createSOUNDING_PROFILEVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startSOUNDING_PROFILEVector(FlatBufferBuilder $builder, $numElems)
     {
         $builder->startVector(4, $numElems, 4);
     }

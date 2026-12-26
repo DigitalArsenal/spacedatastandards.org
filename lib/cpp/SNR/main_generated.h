@@ -29,6 +29,9 @@ struct SNRRfParametersBuilder;
 struct SNROpticalParameters;
 struct SNROpticalParametersBuilder;
 
+struct snrActiveOpticalIlluminator;
+struct snrActiveOpticalIlluminatorBuilder;
+
 struct SNR;
 struct SNRBuilder;
 
@@ -942,6 +945,190 @@ inline ::flatbuffers::Offset<SNROpticalParameters> CreateSNROpticalParametersDir
       PROVENANCE);
 }
 
+/// A lamp or laser that lights what an optical sensor looks at, such as a target in Earth's
+/// shadow. NaN means not stated.
+struct snrActiveOpticalIlluminator FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef snrActiveOpticalIlluminatorBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_WAVELENGTH_BAND = 4,
+    VT_CENTER_WAVELENGTH_NM = 6,
+    VT_RADIANT_INTENSITY_W_SR = 8,
+    VT_LUMINOUS_FLUX_LM = 10,
+    VT_BEAM_HALF_ANGLE_DEG = 12,
+    VT_BORESIGHT_OFFSET_AZ_DEG = 14,
+    VT_BORESIGHT_OFFSET_EL_DEG = 16,
+    VT_PEAK_POWER_W = 18,
+    VT_AVG_POWER_W = 20,
+    VT_DUTY_CYCLE = 22,
+    VT_HYPOTHESIZED = 24
+  };
+  /// Band as the source names it, e.g. "NIR" or "visible, broadband"
+  const ::flatbuffers::String *WAVELENGTH_BAND() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_WAVELENGTH_BAND);
+  }
+  /// Center wavelength, nm
+  double CENTER_WAVELENGTH_NM() const {
+    return GetField<double>(VT_CENTER_WAVELENGTH_NM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Radiant intensity on the beam's axis, W/sr
+  double RADIANT_INTENSITY_W_SR() const {
+    return GetField<double>(VT_RADIANT_INTENSITY_W_SR, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Luminous flux, lm
+  double LUMINOUS_FLUX_LM() const {
+    return GetField<double>(VT_LUMINOUS_FLUX_LM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Half of the beam's full angle, degrees
+  double BEAM_HALF_ANGLE_DEG() const {
+    return GetField<double>(VT_BEAM_HALF_ANGLE_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Direction of the beam from the sensor's boresight, degrees in azimuth and elevation
+  double BORESIGHT_OFFSET_AZ_DEG() const {
+    return GetField<double>(VT_BORESIGHT_OFFSET_AZ_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  double BORESIGHT_OFFSET_EL_DEG() const {
+    return GetField<double>(VT_BORESIGHT_OFFSET_EL_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Highest optical power, W
+  double PEAK_POWER_W() const {
+    return GetField<double>(VT_PEAK_POWER_W, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Mean optical power, W
+  double AVG_POWER_W() const {
+    return GetField<double>(VT_AVG_POWER_W, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Share of the time it is on, from 0 to 1
+  float DUTY_CYCLE() const {
+    return GetField<float>(VT_DUTY_CYCLE, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// True when the illuminator is inferred, not stated by its owner or seen
+  bool HYPOTHESIZED() const {
+    return GetField<uint8_t>(VT_HYPOTHESIZED, 0) != 0;
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_WAVELENGTH_BAND) &&
+           verifier.VerifyString(WAVELENGTH_BAND()) &&
+           VerifyField<double>(verifier, VT_CENTER_WAVELENGTH_NM, 8) &&
+           VerifyField<double>(verifier, VT_RADIANT_INTENSITY_W_SR, 8) &&
+           VerifyField<double>(verifier, VT_LUMINOUS_FLUX_LM, 8) &&
+           VerifyField<double>(verifier, VT_BEAM_HALF_ANGLE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_BORESIGHT_OFFSET_AZ_DEG, 8) &&
+           VerifyField<double>(verifier, VT_BORESIGHT_OFFSET_EL_DEG, 8) &&
+           VerifyField<double>(verifier, VT_PEAK_POWER_W, 8) &&
+           VerifyField<double>(verifier, VT_AVG_POWER_W, 8) &&
+           VerifyField<float>(verifier, VT_DUTY_CYCLE, 4) &&
+           VerifyField<uint8_t>(verifier, VT_HYPOTHESIZED, 1) &&
+           verifier.EndTable();
+  }
+};
+
+struct snrActiveOpticalIlluminatorBuilder {
+  typedef snrActiveOpticalIlluminator Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_WAVELENGTH_BAND(::flatbuffers::Offset<::flatbuffers::String> WAVELENGTH_BAND) {
+    fbb_.AddOffset(snrActiveOpticalIlluminator::VT_WAVELENGTH_BAND, WAVELENGTH_BAND);
+  }
+  void add_CENTER_WAVELENGTH_NM(double CENTER_WAVELENGTH_NM) {
+    fbb_.AddElement<double>(snrActiveOpticalIlluminator::VT_CENTER_WAVELENGTH_NM, CENTER_WAVELENGTH_NM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_RADIANT_INTENSITY_W_SR(double RADIANT_INTENSITY_W_SR) {
+    fbb_.AddElement<double>(snrActiveOpticalIlluminator::VT_RADIANT_INTENSITY_W_SR, RADIANT_INTENSITY_W_SR, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_LUMINOUS_FLUX_LM(double LUMINOUS_FLUX_LM) {
+    fbb_.AddElement<double>(snrActiveOpticalIlluminator::VT_LUMINOUS_FLUX_LM, LUMINOUS_FLUX_LM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_BEAM_HALF_ANGLE_DEG(double BEAM_HALF_ANGLE_DEG) {
+    fbb_.AddElement<double>(snrActiveOpticalIlluminator::VT_BEAM_HALF_ANGLE_DEG, BEAM_HALF_ANGLE_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_BORESIGHT_OFFSET_AZ_DEG(double BORESIGHT_OFFSET_AZ_DEG) {
+    fbb_.AddElement<double>(snrActiveOpticalIlluminator::VT_BORESIGHT_OFFSET_AZ_DEG, BORESIGHT_OFFSET_AZ_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_BORESIGHT_OFFSET_EL_DEG(double BORESIGHT_OFFSET_EL_DEG) {
+    fbb_.AddElement<double>(snrActiveOpticalIlluminator::VT_BORESIGHT_OFFSET_EL_DEG, BORESIGHT_OFFSET_EL_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PEAK_POWER_W(double PEAK_POWER_W) {
+    fbb_.AddElement<double>(snrActiveOpticalIlluminator::VT_PEAK_POWER_W, PEAK_POWER_W, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_AVG_POWER_W(double AVG_POWER_W) {
+    fbb_.AddElement<double>(snrActiveOpticalIlluminator::VT_AVG_POWER_W, AVG_POWER_W, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_DUTY_CYCLE(float DUTY_CYCLE) {
+    fbb_.AddElement<float>(snrActiveOpticalIlluminator::VT_DUTY_CYCLE, DUTY_CYCLE, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_HYPOTHESIZED(bool HYPOTHESIZED) {
+    fbb_.AddElement<uint8_t>(snrActiveOpticalIlluminator::VT_HYPOTHESIZED, static_cast<uint8_t>(HYPOTHESIZED), 0);
+  }
+  explicit snrActiveOpticalIlluminatorBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<snrActiveOpticalIlluminator> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<snrActiveOpticalIlluminator>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<snrActiveOpticalIlluminator> CreatesnrActiveOpticalIlluminator(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> WAVELENGTH_BAND = 0,
+    double CENTER_WAVELENGTH_NM = std::numeric_limits<double>::quiet_NaN(),
+    double RADIANT_INTENSITY_W_SR = std::numeric_limits<double>::quiet_NaN(),
+    double LUMINOUS_FLUX_LM = std::numeric_limits<double>::quiet_NaN(),
+    double BEAM_HALF_ANGLE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double BORESIGHT_OFFSET_AZ_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double BORESIGHT_OFFSET_EL_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double PEAK_POWER_W = std::numeric_limits<double>::quiet_NaN(),
+    double AVG_POWER_W = std::numeric_limits<double>::quiet_NaN(),
+    float DUTY_CYCLE = std::numeric_limits<float>::quiet_NaN(),
+    bool HYPOTHESIZED = false) {
+  snrActiveOpticalIlluminatorBuilder builder_(_fbb);
+  builder_.add_AVG_POWER_W(AVG_POWER_W);
+  builder_.add_PEAK_POWER_W(PEAK_POWER_W);
+  builder_.add_BORESIGHT_OFFSET_EL_DEG(BORESIGHT_OFFSET_EL_DEG);
+  builder_.add_BORESIGHT_OFFSET_AZ_DEG(BORESIGHT_OFFSET_AZ_DEG);
+  builder_.add_BEAM_HALF_ANGLE_DEG(BEAM_HALF_ANGLE_DEG);
+  builder_.add_LUMINOUS_FLUX_LM(LUMINOUS_FLUX_LM);
+  builder_.add_RADIANT_INTENSITY_W_SR(RADIANT_INTENSITY_W_SR);
+  builder_.add_CENTER_WAVELENGTH_NM(CENTER_WAVELENGTH_NM);
+  builder_.add_DUTY_CYCLE(DUTY_CYCLE);
+  builder_.add_WAVELENGTH_BAND(WAVELENGTH_BAND);
+  builder_.add_HYPOTHESIZED(HYPOTHESIZED);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<snrActiveOpticalIlluminator> CreatesnrActiveOpticalIlluminatorDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *WAVELENGTH_BAND = nullptr,
+    double CENTER_WAVELENGTH_NM = std::numeric_limits<double>::quiet_NaN(),
+    double RADIANT_INTENSITY_W_SR = std::numeric_limits<double>::quiet_NaN(),
+    double LUMINOUS_FLUX_LM = std::numeric_limits<double>::quiet_NaN(),
+    double BEAM_HALF_ANGLE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double BORESIGHT_OFFSET_AZ_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double BORESIGHT_OFFSET_EL_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double PEAK_POWER_W = std::numeric_limits<double>::quiet_NaN(),
+    double AVG_POWER_W = std::numeric_limits<double>::quiet_NaN(),
+    float DUTY_CYCLE = std::numeric_limits<float>::quiet_NaN(),
+    bool HYPOTHESIZED = false) {
+  auto WAVELENGTH_BAND__ = WAVELENGTH_BAND ? _fbb.CreateString(WAVELENGTH_BAND) : 0;
+  return CreatesnrActiveOpticalIlluminator(
+      _fbb,
+      WAVELENGTH_BAND__,
+      CENTER_WAVELENGTH_NM,
+      RADIANT_INTENSITY_W_SR,
+      LUMINOUS_FLUX_LM,
+      BEAM_HALF_ANGLE_DEG,
+      BORESIGHT_OFFSET_AZ_DEG,
+      BORESIGHT_OFFSET_EL_DEG,
+      PEAK_POWER_W,
+      AVG_POWER_W,
+      DUTY_CYCLE,
+      HYPOTHESIZED);
+}
+
 /// Sensor definition: the sensor a platform carries. One record is one sensor.
 ///
 /// UNKNOWN IS ABSENT. A positive quantity unset is 0, a signed quantity unset
@@ -977,7 +1164,8 @@ struct SNR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_RF = 28,
     VT_OPTICAL = 30,
     VT_PROVENANCE = 32,
-    VT_NOTES = 34
+    VT_NOTES = 34,
+    VT_ACTIVE_ILLUMINATOR = 36
   };
   /// Stable identifier of this sensor, or of the configuration when the record
   /// is a definition. $SEN.ID of the same sensor when the record has a platform.
@@ -1042,6 +1230,11 @@ struct SNR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *NOTES() const {
     return GetPointer<const ::flatbuffers::String *>(VT_NOTES);
   }
+  /// Lamp or laser that is part of the sensor and lights what it looks at. $SEN carries
+  /// the same for one sensor in operation.
+  const snrActiveOpticalIlluminator *ACTIVE_ILLUMINATOR() const {
+    return GetPointer<const snrActiveOpticalIlluminator *>(VT_ACTIVE_ILLUMINATOR);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1075,6 +1268,8 @@ struct SNR FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyTable(PROVENANCE()) &&
            VerifyOffset(verifier, VT_NOTES) &&
            verifier.VerifyString(NOTES()) &&
+           VerifyOffset(verifier, VT_ACTIVE_ILLUMINATOR) &&
+           verifier.VerifyTable(ACTIVE_ILLUMINATOR()) &&
            verifier.EndTable();
   }
 };
@@ -1131,6 +1326,9 @@ struct SNRBuilder {
   void add_NOTES(::flatbuffers::Offset<::flatbuffers::String> NOTES) {
     fbb_.AddOffset(SNR::VT_NOTES, NOTES);
   }
+  void add_ACTIVE_ILLUMINATOR(::flatbuffers::Offset<snrActiveOpticalIlluminator> ACTIVE_ILLUMINATOR) {
+    fbb_.AddOffset(SNR::VT_ACTIVE_ILLUMINATOR, ACTIVE_ILLUMINATOR);
+  }
   explicit SNRBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1160,8 +1358,10 @@ inline ::flatbuffers::Offset<SNR> CreateSNR(
     ::flatbuffers::Offset<SNRRfParameters> RF = 0,
     ::flatbuffers::Offset<SNROpticalParameters> OPTICAL = 0,
     ::flatbuffers::Offset<OPPProvenance> PROVENANCE = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> NOTES = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> NOTES = 0,
+    ::flatbuffers::Offset<snrActiveOpticalIlluminator> ACTIVE_ILLUMINATOR = 0) {
   SNRBuilder builder_(_fbb);
+  builder_.add_ACTIVE_ILLUMINATOR(ACTIVE_ILLUMINATOR);
   builder_.add_NOTES(NOTES);
   builder_.add_PROVENANCE(PROVENANCE);
   builder_.add_OPTICAL(OPTICAL);
@@ -1198,7 +1398,8 @@ inline ::flatbuffers::Offset<SNR> CreateSNRDirect(
     ::flatbuffers::Offset<SNRRfParameters> RF = 0,
     ::flatbuffers::Offset<SNROpticalParameters> OPTICAL = 0,
     ::flatbuffers::Offset<OPPProvenance> PROVENANCE = 0,
-    const char *NOTES = nullptr) {
+    const char *NOTES = nullptr,
+    ::flatbuffers::Offset<snrActiveOpticalIlluminator> ACTIVE_ILLUMINATOR = 0) {
   auto SENSOR_ID__ = SENSOR_ID ? _fbb.CreateString(SENSOR_ID) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto OBJECT_ID__ = OBJECT_ID ? _fbb.CreateString(OBJECT_ID) : 0;
@@ -1223,7 +1424,8 @@ inline ::flatbuffers::Offset<SNR> CreateSNRDirect(
       RF,
       OPTICAL,
       PROVENANCE,
-      NOTES__);
+      NOTES__,
+      ACTIVE_ILLUMINATOR);
 }
 
 inline const SNR *GetSNR(const void *buf) {

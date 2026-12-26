@@ -54,6 +54,14 @@ enum ssyDistanceTechnique:
     ssyDistanceTechnique_KINEMATIC = 14
     /// Stated verbatim in DISTANCE_METHOD_TEXT.
     ssyDistanceTechnique_OTHER = 15
+    /// Redshift alone, through the expansion law of COSMOLOGY. Appended 1.389.0.
+    ssyDistanceTechnique_REDSHIFT_HUBBLE_FLOW = 16
+    /// Redshift corrected by a reconstructed velocity field (Cosmicflows).
+    ssyDistanceTechnique_COSMICFLOWS_RECONSTRUCTION = 17
+    /// Fundamental plane of early-type galaxies.
+    ssyDistanceTechnique_FUNDAMENTAL_PLANE = 18
+    /// Type Ia supernova; SUPERNOVA is any other type, or a type not stated.
+    ssyDistanceTechnique_SN_IA = 19
 
 /// Which measurement METALLICITY adopts.
 enum ssyMetallicityTechnique:
@@ -61,6 +69,16 @@ enum ssyMetallicityTechnique:
     ssyMetallicityTechnique_SPECTROSCOPIC = 1
     ssyMetallicityTechnique_PHOTOMETRIC = 2
     ssyMetallicityTechnique_ISOCHRONE = 3
+
+/// How REDSHIFT_HELIO and REDSHIFT_CMB were obtained. Append new values only.
+enum ssyRedshiftType:
+    ssyRedshiftType_UNKNOWN = 0
+    /// From lines of a spectrum.
+    ssyRedshiftType_SPECTROSCOPIC = 1
+    /// From brightness in several bands.
+    ssyRedshiftType_PHOTOMETRIC = 2
+    /// Assumed or inferred, such as from a cluster the system belongs to.
+    ssyRedshiftType_ESTIMATED = 3
 
 /// Surface-density profile of a structural fit.
 enum ssyProfileModel:
@@ -82,6 +100,8 @@ class SSYAlternate
 class SSYCrossIdentifier
 
 class SSYPlacement
+
+class ssyCosmology
 
 class SSY
 
@@ -394,6 +414,57 @@ struct SSYPlacementBuilder:
     def end():
         return b_.EndObject()
 
+/// The cosmological model that derived distances and times were computed with.
+/// Density parameters are present-day fractions of the critical density and sum to 1.
+/// NaN means not stated.
+class ssyCosmology : flatbuffers.handle
+    /// Name of the parameter set, e.g. Planck18.
+    def NAME() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Hubble constant, km/s/Mpc.
+    def H0_KM_S_MPC() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, nan)
+    /// Matter.
+    def OMEGA_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    /// Dark energy (cosmological constant).
+    def OMEGA_LAMBDA() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    /// Curvature; 0 for a flat model.
+    def OMEGA_K() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+    /// Radiation and neutrinos.
+    def OMEGA_R() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, nan)
+
+def GetRootAsssyCosmology(buf:string): return ssyCosmology { buf, flatbuffers.indirect(buf, 0) }
+
+struct ssyCosmologyBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(6)
+        return this
+    def add_NAME(NAME:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, NAME)
+        return this
+    def add_H0_KM_S_MPC(H0_KM_S_MPC:float):
+        b_.PrependFloat64Slot(1, H0_KM_S_MPC, nan)
+        return this
+    def add_OMEGA_M(OMEGA_M:float):
+        b_.PrependFloat64Slot(2, OMEGA_M, nan)
+        return this
+    def add_OMEGA_LAMBDA(OMEGA_LAMBDA:float):
+        b_.PrependFloat64Slot(3, OMEGA_LAMBDA, nan)
+        return this
+    def add_OMEGA_K(OMEGA_K:float):
+        b_.PrependFloat64Slot(4, OMEGA_K, nan)
+        return this
+    def add_OMEGA_R(OMEGA_R:float):
+        b_.PrependFloat64Slot(5, OMEGA_R, nan)
+        return this
+    def end():
+        return b_.EndObject()
+
 /// Stellar System: one galaxy or star cluster and its cited properties.
 class SSY : flatbuffers.handle
     /// Stable identifier, publisher-qualified, e.g. "lvdb:antlia_2".
@@ -677,13 +748,44 @@ class SSY : flatbuffers.handle
         return flatbuffers.field_string(buf_, pos_, 182)
     def RETRIEVED_AT() -> string:
         return flatbuffers.field_string(buf_, pos_, 184)
+    /// Measured redshift, dimensionless, relative to the Sun and to the cosmic microwave
+    /// background. A blueshift is negative.
+    def REDSHIFT_HELIO() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 186, nan)
+    def REDSHIFT_CMB() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 188, nan)
+    /// One-sigma uncertainty of the measured redshift.
+    def REDSHIFT_SIGMA() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 190, nan)
+    def REDSHIFT_TYPE() -> ssyRedshiftType:
+        return ssyRedshiftType(flatbuffers.field_int8(buf_, pos_, 192, 0))
+    /// Line-of-sight comoving distance, Mpc, derived with COSMOLOGY.
+    def COMOVING_DISTANCE_MPC() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 194, nan)
+    /// Luminosity distance, Mpc, derived with COSMOLOGY.
+    def LUMINOSITY_DISTANCE_MPC() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 196, nan)
+    /// Time the observed light traveled, Gyr, derived with COSMOLOGY.
+    def LIGHT_TRAVEL_TIME_GYR() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 198, nan)
+    /// When the observed light left the system, in words, e.g. "2.02 Gyr before present".
+    /// Not ISO 8601: no calendar reaches it.
+    def LOOKBACK_EPOCH() -> string:
+        return flatbuffers.field_string(buf_, pos_, 200)
+    /// Line-of-sight velocity relative to the expansion, km/s, positive receding.
+    def PECULIAR_VELOCITY_KM_S() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 202, nan)
+    /// Model the derived distances and times were computed with.
+    def COSMOLOGY() -> ssyCosmology?:
+        let o = flatbuffers.field_table(buf_, pos_, 204)
+        return if o: ssyCosmology { buf_, o } else: nil
 
 def GetRootAsSSY(buf:string): return SSY { buf, flatbuffers.indirect(buf, 0) }
 
 struct SSYBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(91)
+        b_.StartObject(101)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -957,6 +1059,36 @@ struct SSYBuilder:
         return this
     def add_RETRIEVED_AT(RETRIEVED_AT:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(90, RETRIEVED_AT)
+        return this
+    def add_REDSHIFT_HELIO(REDSHIFT_HELIO:float):
+        b_.PrependFloat64Slot(91, REDSHIFT_HELIO, nan)
+        return this
+    def add_REDSHIFT_CMB(REDSHIFT_CMB:float):
+        b_.PrependFloat64Slot(92, REDSHIFT_CMB, nan)
+        return this
+    def add_REDSHIFT_SIGMA(REDSHIFT_SIGMA:float):
+        b_.PrependFloat64Slot(93, REDSHIFT_SIGMA, nan)
+        return this
+    def add_REDSHIFT_TYPE(REDSHIFT_TYPE:ssyRedshiftType):
+        b_.PrependInt8Slot(94, REDSHIFT_TYPE, 0)
+        return this
+    def add_COMOVING_DISTANCE_MPC(COMOVING_DISTANCE_MPC:float):
+        b_.PrependFloat64Slot(95, COMOVING_DISTANCE_MPC, nan)
+        return this
+    def add_LUMINOSITY_DISTANCE_MPC(LUMINOSITY_DISTANCE_MPC:float):
+        b_.PrependFloat64Slot(96, LUMINOSITY_DISTANCE_MPC, nan)
+        return this
+    def add_LIGHT_TRAVEL_TIME_GYR(LIGHT_TRAVEL_TIME_GYR:float):
+        b_.PrependFloat64Slot(97, LIGHT_TRAVEL_TIME_GYR, nan)
+        return this
+    def add_LOOKBACK_EPOCH(LOOKBACK_EPOCH:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(98, LOOKBACK_EPOCH)
+        return this
+    def add_PECULIAR_VELOCITY_KM_S(PECULIAR_VELOCITY_KM_S:float):
+        b_.PrependFloat64Slot(99, PECULIAR_VELOCITY_KM_S, nan)
+        return this
+    def add_COSMOLOGY(COSMOLOGY:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(100, COSMOLOGY)
         return this
     def end():
         return b_.EndObject()

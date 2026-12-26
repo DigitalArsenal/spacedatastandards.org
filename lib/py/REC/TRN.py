@@ -84,8 +84,42 @@ class TRN(object):
             return self._tab.Get(flatbuffers.number_types.Float64Flags, o + self._tab.Pos)
         return 1.0
 
+    # What the terrain is
+    # TRN
+    def PRODUCT_KIND(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(14))
+        if o != 0:
+            return self._tab.Get(flatbuffers.number_types.Int8Flags, o + self._tab.Pos)
+        return 0
+
+    # Surface models and tilesets, one entry per product and collection
+    # TRN
+    def MESH_ASSETS(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(16))
+        if o != 0:
+            x = self._tab.Vector(o)
+            x += flatbuffers.number_types.UOffsetTFlags.py_type(j) * 4
+            x = self._tab.Indirect(x)
+            from TRNMeshAsset import TRNMeshAsset
+            obj = TRNMeshAsset()
+            obj.Init(self._tab.Bytes, x)
+            return obj
+        return None
+
+    # TRN
+    def MESH_ASSETSLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(16))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # TRN
+    def MESH_ASSETSIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(16))
+        return o == 0
+
 def TRNStart(builder):
-    builder.StartObject(5)
+    builder.StartObject(7)
 
 def Start(builder):
     TRNStart(builder)
@@ -136,12 +170,37 @@ def TRNAddVERTICAL_EXAGGERATION(builder, VERTICAL_EXAGGERATION):
 def AddVERTICAL_EXAGGERATION(builder, VERTICAL_EXAGGERATION):
     TRNAddVERTICAL_EXAGGERATION(builder, VERTICAL_EXAGGERATION)
 
+def TRNAddPRODUCT_KIND(builder, PRODUCT_KIND):
+    builder.PrependInt8Slot(5, PRODUCT_KIND, 0)
+
+def AddPRODUCT_KIND(builder, PRODUCT_KIND):
+    TRNAddPRODUCT_KIND(builder, PRODUCT_KIND)
+
+def TRNAddMESH_ASSETS(builder, MESH_ASSETS):
+    builder.PrependUOffsetTRelativeSlot(6, flatbuffers.number_types.UOffsetTFlags.py_type(MESH_ASSETS), 0)
+
+def AddMESH_ASSETS(builder, MESH_ASSETS):
+    TRNAddMESH_ASSETS(builder, MESH_ASSETS)
+
+def TRNStartMESH_ASSETSVector(builder, numElems):
+    return builder.StartVector(4, numElems, 4)
+
+def StartMESH_ASSETSVector(builder, numElems):
+    return TRNStartMESH_ASSETSVector(builder, numElems)
+
+def TRNCreateMESH_ASSETSVector(builder, data):
+    return builder.CreateVectorOfTables(data)
+
+def CreateMESH_ASSETSVector(builder, data):
+    return TRNCreateMESH_ASSETSVector(builder, data)
+
 def TRNEnd(builder):
     return builder.EndObject()
 
 def End(builder):
     return TRNEnd(builder)
 
+import TRNMeshAsset
 try:
     from typing import List
 except:
@@ -157,12 +216,16 @@ class TRNT(object):
         CACHE_ENABLED = True,
         MAX_CACHE_TILES = 100,
         VERTICAL_EXAGGERATION = 1.0,
+        PRODUCT_KIND = 0,
+        MESH_ASSETS = None,
     ):
         self.SOURCES = SOURCES  # type: Optional[List[int]]
         self.INTERPOLATION = INTERPOLATION  # type: int
         self.CACHE_ENABLED = CACHE_ENABLED  # type: bool
         self.MAX_CACHE_TILES = MAX_CACHE_TILES  # type: int
         self.VERTICAL_EXAGGERATION = VERTICAL_EXAGGERATION  # type: float
+        self.PRODUCT_KIND = PRODUCT_KIND  # type: int
+        self.MESH_ASSETS = MESH_ASSETS  # type: Optional[List[TRNMeshAsset.TRNMeshAssetT]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -196,6 +259,15 @@ class TRNT(object):
         self.CACHE_ENABLED = TRN.CACHE_ENABLED()
         self.MAX_CACHE_TILES = TRN.MAX_CACHE_TILES()
         self.VERTICAL_EXAGGERATION = TRN.VERTICAL_EXAGGERATION()
+        self.PRODUCT_KIND = TRN.PRODUCT_KIND()
+        if not TRN.MESH_ASSETSIsNone():
+            self.MESH_ASSETS = []
+            for i in range(TRN.MESH_ASSETSLength()):
+                if TRN.MESH_ASSETS(i) is None:
+                    self.MESH_ASSETS.append(None)
+                else:
+                    tRNMeshAsset_ = TRNMeshAsset.TRNMeshAssetT.InitFromObj(TRN.MESH_ASSETS(i))
+                    self.MESH_ASSETS.append(tRNMeshAsset_)
 
     # TRNT
     def Pack(self, builder):
@@ -207,6 +279,14 @@ class TRNT(object):
                 for i in reversed(range(len(self.SOURCES))):
                     builder.PrependByte(self.SOURCES[i])
                 SOURCES = builder.EndVector()
+        if self.MESH_ASSETS is not None:
+            MESH_ASSETSlist = []
+            for i in range(len(self.MESH_ASSETS)):
+                MESH_ASSETSlist.append(self.MESH_ASSETS[i].Pack(builder))
+            TRNStartMESH_ASSETSVector(builder, len(self.MESH_ASSETS))
+            for i in reversed(range(len(self.MESH_ASSETS))):
+                builder.PrependUOffsetTRelative(MESH_ASSETSlist[i])
+            MESH_ASSETS = builder.EndVector()
         TRNStart(builder)
         if self.SOURCES is not None:
             TRNAddSOURCES(builder, SOURCES)
@@ -214,5 +294,8 @@ class TRNT(object):
         TRNAddCACHE_ENABLED(builder, self.CACHE_ENABLED)
         TRNAddMAX_CACHE_TILES(builder, self.MAX_CACHE_TILES)
         TRNAddVERTICAL_EXAGGERATION(builder, self.VERTICAL_EXAGGERATION)
+        TRNAddPRODUCT_KIND(builder, self.PRODUCT_KIND)
+        if self.MESH_ASSETS is not None:
+            TRNAddMESH_ASSETS(builder, MESH_ASSETS)
         TRN = TRNEnd(builder)
         return TRN

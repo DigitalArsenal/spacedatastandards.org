@@ -536,6 +536,20 @@
           "$ref": "#/definitions/NAVFlightDeckState",
           "description": "Flight deck, hangar and elevators. Absent when the ship has none, or not stated.",
           "x-flatbuffer-type": "NAVFlightDeckState"
+        },
+        "LEO_PNT_AUGMENTED": {
+          "type": "boolean",
+          "description": "True when the ship's position uses navigation satellites in low Earth orbit. False\nmeans it does not, or not stated.",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "PNT_SOURCE_TAGS": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Sources of the ship's position and time. A constellation is spelled as in $GNO\ngnssConstellation (\"GPS\", \"LEO_PNT\"); others by name (\"INS\"). Empty means not stated.",
+          "x-flatbuffer-type": "[string]"
         }
       },
       "additionalProperties": false

@@ -18,6 +18,7 @@ class DataLinkType
     const HAVEQUICK = 12;
     const SINCGARS = 13;
     const CUSTOM = 14;
+    const MANET_MESH = 15;
 
     private static $names = array(
         DataLinkType::LINK_16=>"LINK_16",
@@ -35,6 +36,7 @@ class DataLinkType
         DataLinkType::HAVEQUICK=>"HAVEQUICK",
         DataLinkType::SINCGARS=>"SINCGARS",
         DataLinkType::CUSTOM=>"CUSTOM",
+        DataLinkType::MANET_MESH=>"MANET_MESH",
     );
 
     public static function Name($e)

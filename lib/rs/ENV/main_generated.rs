@@ -395,6 +395,1036 @@ impl<'a> ::flatbuffers::Verifiable for TerrainType {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for TerrainType {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_TRACE_GAS_SPECIES: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_TRACE_GAS_SPECIES: i8 = 8;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_TRACE_GAS_SPECIES: [TraceGasSpecies; 9] = [
+    TraceGasSpecies::UNKNOWN,
+    TraceGasSpecies::NO2,
+    TraceGasSpecies::O3,
+    TraceGasSpecies::HCHO,
+    TraceGasSpecies::SO2,
+    TraceGasSpecies::CH4,
+    TraceGasSpecies::CO,
+    TraceGasSpecies::CO2,
+    TraceGasSpecies::NH3,
+];
+
+/// A trace gas seen from space. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct TraceGasSpecies(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl TraceGasSpecies {
+    pub const UNKNOWN: Self = Self(0);
+    pub const NO2: Self = Self(1);
+    pub const O3: Self = Self(2);
+    pub const HCHO: Self = Self(3);
+    pub const SO2: Self = Self(4);
+    pub const CH4: Self = Self(5);
+    pub const CO: Self = Self(6);
+    pub const CO2: Self = Self(7);
+    pub const NH3: Self = Self(8);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 8;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNKNOWN,
+        Self::NO2,
+        Self::O3,
+        Self::HCHO,
+        Self::SO2,
+        Self::CH4,
+        Self::CO,
+        Self::CO2,
+        Self::NH3,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNKNOWN => Some("UNKNOWN"),
+            Self::NO2 => Some("NO2"),
+            Self::O3 => Some("O3"),
+            Self::HCHO => Some("HCHO"),
+            Self::SO2 => Some("SO2"),
+            Self::CH4 => Some("CH4"),
+            Self::CO => Some("CO"),
+            Self::CO2 => Some("CO2"),
+            Self::NH3 => Some("NH3"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for TraceGasSpecies {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for TraceGasSpecies {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for TraceGasSpecies {
+    type Output = TraceGasSpecies;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for TraceGasSpecies {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for TraceGasSpecies {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for TraceGasSpecies {}
+
+pub enum TraceGasRetrievalOffset {}
+
+/// Amount of one trace gas in one pixel of a satellite instrument. NaN means not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct TraceGasRetrieval<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for TraceGasRetrieval<'a> {
+    type Inner = TraceGasRetrieval<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> TraceGasRetrieval<'a> {
+    pub const VT_SPECIES: ::flatbuffers::VOffsetT = 4;
+    pub const VT_TROPOSPHERIC_VCD_MOLEC_CM2: ::flatbuffers::VOffsetT = 6;
+    pub const VT_VCD_UNCERTAINTY_MOLEC_CM2: ::flatbuffers::VOffsetT = 8;
+    pub const VT_CLOUD_FRACTION: ::flatbuffers::VOffsetT = 10;
+    pub const VT_QUALITY_FLAG: ::flatbuffers::VOffsetT = 12;
+    pub const VT_SOLAR_ZENITH_DEG: ::flatbuffers::VOffsetT = 14;
+    pub const VT_VIEWING_ZENITH_DEG: ::flatbuffers::VOffsetT = 16;
+    pub const VT_PIXEL_LAT_DEG: ::flatbuffers::VOffsetT = 18;
+    pub const VT_PIXEL_LON_DEG: ::flatbuffers::VOffsetT = 20;
+    pub const VT_PIXEL_FOOTPRINT_KM2: ::flatbuffers::VOffsetT = 22;
+    pub const VT_INSTRUMENT_ID: ::flatbuffers::VOffsetT = 24;
+    pub const VT_RETRIEVAL_EPOCH: ::flatbuffers::VOffsetT = 26;
+    pub const VT_PRODUCT_LEVEL: ::flatbuffers::VOffsetT = 28;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        TraceGasRetrieval { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args TraceGasRetrievalArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<TraceGasRetrieval<'bldr>> {
+        let mut builder = TraceGasRetrievalBuilder::new(_fbb);
+        builder.add_PIXEL_LON_DEG(args.PIXEL_LON_DEG);
+        builder.add_PIXEL_LAT_DEG(args.PIXEL_LAT_DEG);
+        builder.add_VCD_UNCERTAINTY_MOLEC_CM2(args.VCD_UNCERTAINTY_MOLEC_CM2);
+        builder.add_TROPOSPHERIC_VCD_MOLEC_CM2(args.TROPOSPHERIC_VCD_MOLEC_CM2);
+        if let Some(x) = args.PRODUCT_LEVEL { builder.add_PRODUCT_LEVEL(x); }
+        if let Some(x) = args.RETRIEVAL_EPOCH { builder.add_RETRIEVAL_EPOCH(x); }
+        if let Some(x) = args.INSTRUMENT_ID { builder.add_INSTRUMENT_ID(x); }
+        builder.add_PIXEL_FOOTPRINT_KM2(args.PIXEL_FOOTPRINT_KM2);
+        builder.add_VIEWING_ZENITH_DEG(args.VIEWING_ZENITH_DEG);
+        builder.add_SOLAR_ZENITH_DEG(args.SOLAR_ZENITH_DEG);
+        builder.add_CLOUD_FRACTION(args.CLOUD_FRACTION);
+        builder.add_QUALITY_FLAG(args.QUALITY_FLAG);
+        builder.add_SPECIES(args.SPECIES);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> TraceGasRetrievalT {
+        let SPECIES = self.SPECIES();
+        let TROPOSPHERIC_VCD_MOLEC_CM2 = self.TROPOSPHERIC_VCD_MOLEC_CM2();
+        let VCD_UNCERTAINTY_MOLEC_CM2 = self.VCD_UNCERTAINTY_MOLEC_CM2();
+        let CLOUD_FRACTION = self.CLOUD_FRACTION();
+        let QUALITY_FLAG = self.QUALITY_FLAG();
+        let SOLAR_ZENITH_DEG = self.SOLAR_ZENITH_DEG();
+        let VIEWING_ZENITH_DEG = self.VIEWING_ZENITH_DEG();
+        let PIXEL_LAT_DEG = self.PIXEL_LAT_DEG();
+        let PIXEL_LON_DEG = self.PIXEL_LON_DEG();
+        let PIXEL_FOOTPRINT_KM2 = self.PIXEL_FOOTPRINT_KM2();
+        let INSTRUMENT_ID = self.INSTRUMENT_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let RETRIEVAL_EPOCH = self.RETRIEVAL_EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let PRODUCT_LEVEL = self.PRODUCT_LEVEL().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        TraceGasRetrievalT {
+            SPECIES,
+            TROPOSPHERIC_VCD_MOLEC_CM2,
+            VCD_UNCERTAINTY_MOLEC_CM2,
+            CLOUD_FRACTION,
+            QUALITY_FLAG,
+            SOLAR_ZENITH_DEG,
+            VIEWING_ZENITH_DEG,
+            PIXEL_LAT_DEG,
+            PIXEL_LON_DEG,
+            PIXEL_FOOTPRINT_KM2,
+            INSTRUMENT_ID,
+            RETRIEVAL_EPOCH,
+            PRODUCT_LEVEL,
+        }
+    }
+
+    #[inline]
+    pub fn SPECIES(&self) -> TraceGasSpecies {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<TraceGasSpecies>(TraceGasRetrieval::VT_SPECIES, Some(TraceGasSpecies::UNKNOWN)).unwrap()}
+    }
+
+    /// Tropospheric vertical column density, molecules per cm^2. Noise can make it negative.
+    #[inline]
+    pub fn TROPOSPHERIC_VCD_MOLEC_CM2(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(TraceGasRetrieval::VT_TROPOSPHERIC_VCD_MOLEC_CM2, Some(f64::NAN)).unwrap()}
+    }
+
+    /// One-sigma uncertainty of the column, molecules per cm^2.
+    #[inline]
+    pub fn VCD_UNCERTAINTY_MOLEC_CM2(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(TraceGasRetrieval::VT_VCD_UNCERTAINTY_MOLEC_CM2, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Effective cloud fraction, from 0 to 1.
+    #[inline]
+    pub fn CLOUD_FRACTION(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(TraceGasRetrieval::VT_CLOUD_FRACTION, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Quality flag as the product defines it; in many products 0 is the best. 255 means not stated.
+    #[inline]
+    pub fn QUALITY_FLAG(&self) -> u8 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<u8>(TraceGasRetrieval::VT_QUALITY_FLAG, Some(255)).unwrap()}
+    }
+
+    /// Angle of the Sun from the zenith at the pixel, degrees.
+    #[inline]
+    pub fn SOLAR_ZENITH_DEG(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(TraceGasRetrieval::VT_SOLAR_ZENITH_DEG, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Angle of the satellite from the zenith at the pixel, degrees.
+    #[inline]
+    pub fn VIEWING_ZENITH_DEG(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(TraceGasRetrieval::VT_VIEWING_ZENITH_DEG, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Center of the pixel, WGS-84 degrees north and east.
+    #[inline]
+    pub fn PIXEL_LAT_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(TraceGasRetrieval::VT_PIXEL_LAT_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    #[inline]
+    pub fn PIXEL_LON_DEG(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(TraceGasRetrieval::VT_PIXEL_LON_DEG, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Area of the pixel on the ground, km^2.
+    #[inline]
+    pub fn PIXEL_FOOTPRINT_KM2(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(TraceGasRetrieval::VT_PIXEL_FOOTPRINT_KM2, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Instrument, e.g. "TEMPO".
+    #[inline]
+    pub fn INSTRUMENT_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(TraceGasRetrieval::VT_INSTRUMENT_ID, None)}
+    }
+
+    /// When the pixel was observed, ISO 8601 UTC.
+    #[inline]
+    pub fn RETRIEVAL_EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(TraceGasRetrieval::VT_RETRIEVAL_EPOCH, None)}
+    }
+
+    /// Processing level of the product, e.g. "L2".
+    #[inline]
+    pub fn PRODUCT_LEVEL(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(TraceGasRetrieval::VT_PRODUCT_LEVEL, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for TraceGasRetrieval<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<TraceGasSpecies>("SPECIES", Self::VT_SPECIES, false)?
+            .visit_field::<f64>("TROPOSPHERIC_VCD_MOLEC_CM2", Self::VT_TROPOSPHERIC_VCD_MOLEC_CM2, false)?
+            .visit_field::<f64>("VCD_UNCERTAINTY_MOLEC_CM2", Self::VT_VCD_UNCERTAINTY_MOLEC_CM2, false)?
+            .visit_field::<f32>("CLOUD_FRACTION", Self::VT_CLOUD_FRACTION, false)?
+            .visit_field::<u8>("QUALITY_FLAG", Self::VT_QUALITY_FLAG, false)?
+            .visit_field::<f32>("SOLAR_ZENITH_DEG", Self::VT_SOLAR_ZENITH_DEG, false)?
+            .visit_field::<f32>("VIEWING_ZENITH_DEG", Self::VT_VIEWING_ZENITH_DEG, false)?
+            .visit_field::<f64>("PIXEL_LAT_DEG", Self::VT_PIXEL_LAT_DEG, false)?
+            .visit_field::<f64>("PIXEL_LON_DEG", Self::VT_PIXEL_LON_DEG, false)?
+            .visit_field::<f32>("PIXEL_FOOTPRINT_KM2", Self::VT_PIXEL_FOOTPRINT_KM2, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("INSTRUMENT_ID", Self::VT_INSTRUMENT_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("RETRIEVAL_EPOCH", Self::VT_RETRIEVAL_EPOCH, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("PRODUCT_LEVEL", Self::VT_PRODUCT_LEVEL, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct TraceGasRetrievalArgs<'a> {
+    pub SPECIES: TraceGasSpecies,
+    pub TROPOSPHERIC_VCD_MOLEC_CM2: f64,
+    pub VCD_UNCERTAINTY_MOLEC_CM2: f64,
+    pub CLOUD_FRACTION: f32,
+    pub QUALITY_FLAG: u8,
+    pub SOLAR_ZENITH_DEG: f32,
+    pub VIEWING_ZENITH_DEG: f32,
+    pub PIXEL_LAT_DEG: f64,
+    pub PIXEL_LON_DEG: f64,
+    pub PIXEL_FOOTPRINT_KM2: f32,
+    pub INSTRUMENT_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub RETRIEVAL_EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub PRODUCT_LEVEL: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for TraceGasRetrievalArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        TraceGasRetrievalArgs {
+            SPECIES: TraceGasSpecies::UNKNOWN,
+            TROPOSPHERIC_VCD_MOLEC_CM2: f64::NAN,
+            VCD_UNCERTAINTY_MOLEC_CM2: f64::NAN,
+            CLOUD_FRACTION: f32::NAN,
+            QUALITY_FLAG: 255,
+            SOLAR_ZENITH_DEG: f32::NAN,
+            VIEWING_ZENITH_DEG: f32::NAN,
+            PIXEL_LAT_DEG: f64::NAN,
+            PIXEL_LON_DEG: f64::NAN,
+            PIXEL_FOOTPRINT_KM2: f32::NAN,
+            INSTRUMENT_ID: None,
+            RETRIEVAL_EPOCH: None,
+            PRODUCT_LEVEL: None,
+        }
+    }
+}
+
+pub struct TraceGasRetrievalBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> TraceGasRetrievalBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_SPECIES(&mut self, SPECIES: TraceGasSpecies) {
+        self.fbb_.push_slot::<TraceGasSpecies>(TraceGasRetrieval::VT_SPECIES, SPECIES, TraceGasSpecies::UNKNOWN);
+    }
+
+    #[inline]
+    pub fn add_TROPOSPHERIC_VCD_MOLEC_CM2(&mut self, TROPOSPHERIC_VCD_MOLEC_CM2: f64) {
+        self.fbb_.push_slot::<f64>(TraceGasRetrieval::VT_TROPOSPHERIC_VCD_MOLEC_CM2, TROPOSPHERIC_VCD_MOLEC_CM2, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_VCD_UNCERTAINTY_MOLEC_CM2(&mut self, VCD_UNCERTAINTY_MOLEC_CM2: f64) {
+        self.fbb_.push_slot::<f64>(TraceGasRetrieval::VT_VCD_UNCERTAINTY_MOLEC_CM2, VCD_UNCERTAINTY_MOLEC_CM2, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_CLOUD_FRACTION(&mut self, CLOUD_FRACTION: f32) {
+        self.fbb_.push_slot::<f32>(TraceGasRetrieval::VT_CLOUD_FRACTION, CLOUD_FRACTION, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_QUALITY_FLAG(&mut self, QUALITY_FLAG: u8) {
+        self.fbb_.push_slot::<u8>(TraceGasRetrieval::VT_QUALITY_FLAG, QUALITY_FLAG, 255);
+    }
+
+    #[inline]
+    pub fn add_SOLAR_ZENITH_DEG(&mut self, SOLAR_ZENITH_DEG: f32) {
+        self.fbb_.push_slot::<f32>(TraceGasRetrieval::VT_SOLAR_ZENITH_DEG, SOLAR_ZENITH_DEG, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_VIEWING_ZENITH_DEG(&mut self, VIEWING_ZENITH_DEG: f32) {
+        self.fbb_.push_slot::<f32>(TraceGasRetrieval::VT_VIEWING_ZENITH_DEG, VIEWING_ZENITH_DEG, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_PIXEL_LAT_DEG(&mut self, PIXEL_LAT_DEG: f64) {
+        self.fbb_.push_slot::<f64>(TraceGasRetrieval::VT_PIXEL_LAT_DEG, PIXEL_LAT_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PIXEL_LON_DEG(&mut self, PIXEL_LON_DEG: f64) {
+        self.fbb_.push_slot::<f64>(TraceGasRetrieval::VT_PIXEL_LON_DEG, PIXEL_LON_DEG, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PIXEL_FOOTPRINT_KM2(&mut self, PIXEL_FOOTPRINT_KM2: f32) {
+        self.fbb_.push_slot::<f32>(TraceGasRetrieval::VT_PIXEL_FOOTPRINT_KM2, PIXEL_FOOTPRINT_KM2, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_INSTRUMENT_ID(&mut self, INSTRUMENT_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(TraceGasRetrieval::VT_INSTRUMENT_ID, INSTRUMENT_ID);
+    }
+
+    #[inline]
+    pub fn add_RETRIEVAL_EPOCH(&mut self, RETRIEVAL_EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(TraceGasRetrieval::VT_RETRIEVAL_EPOCH, RETRIEVAL_EPOCH);
+    }
+
+    #[inline]
+    pub fn add_PRODUCT_LEVEL(&mut self, PRODUCT_LEVEL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(TraceGasRetrieval::VT_PRODUCT_LEVEL, PRODUCT_LEVEL);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> TraceGasRetrievalBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        TraceGasRetrievalBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<TraceGasRetrieval<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for TraceGasRetrieval<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("TraceGasRetrieval");
+        ds.field("SPECIES", &self.SPECIES());
+        ds.field("TROPOSPHERIC_VCD_MOLEC_CM2", &self.TROPOSPHERIC_VCD_MOLEC_CM2());
+        ds.field("VCD_UNCERTAINTY_MOLEC_CM2", &self.VCD_UNCERTAINTY_MOLEC_CM2());
+        ds.field("CLOUD_FRACTION", &self.CLOUD_FRACTION());
+        ds.field("QUALITY_FLAG", &self.QUALITY_FLAG());
+        ds.field("SOLAR_ZENITH_DEG", &self.SOLAR_ZENITH_DEG());
+        ds.field("VIEWING_ZENITH_DEG", &self.VIEWING_ZENITH_DEG());
+        ds.field("PIXEL_LAT_DEG", &self.PIXEL_LAT_DEG());
+        ds.field("PIXEL_LON_DEG", &self.PIXEL_LON_DEG());
+        ds.field("PIXEL_FOOTPRINT_KM2", &self.PIXEL_FOOTPRINT_KM2());
+        ds.field("INSTRUMENT_ID", &self.INSTRUMENT_ID());
+        ds.field("RETRIEVAL_EPOCH", &self.RETRIEVAL_EPOCH());
+        ds.field("PRODUCT_LEVEL", &self.PRODUCT_LEVEL());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct TraceGasRetrievalT {
+    pub SPECIES: TraceGasSpecies,
+    pub TROPOSPHERIC_VCD_MOLEC_CM2: f64,
+    pub VCD_UNCERTAINTY_MOLEC_CM2: f64,
+    pub CLOUD_FRACTION: f32,
+    pub QUALITY_FLAG: u8,
+    pub SOLAR_ZENITH_DEG: f32,
+    pub VIEWING_ZENITH_DEG: f32,
+    pub PIXEL_LAT_DEG: f64,
+    pub PIXEL_LON_DEG: f64,
+    pub PIXEL_FOOTPRINT_KM2: f32,
+    pub INSTRUMENT_ID: Option<alloc::string::String>,
+    pub RETRIEVAL_EPOCH: Option<alloc::string::String>,
+    pub PRODUCT_LEVEL: Option<alloc::string::String>,
+}
+
+impl Default for TraceGasRetrievalT {
+    fn default() -> Self {
+        Self {
+            SPECIES: TraceGasSpecies::UNKNOWN,
+            TROPOSPHERIC_VCD_MOLEC_CM2: f64::NAN,
+            VCD_UNCERTAINTY_MOLEC_CM2: f64::NAN,
+            CLOUD_FRACTION: f32::NAN,
+            QUALITY_FLAG: 255,
+            SOLAR_ZENITH_DEG: f32::NAN,
+            VIEWING_ZENITH_DEG: f32::NAN,
+            PIXEL_LAT_DEG: f64::NAN,
+            PIXEL_LON_DEG: f64::NAN,
+            PIXEL_FOOTPRINT_KM2: f32::NAN,
+            INSTRUMENT_ID: None,
+            RETRIEVAL_EPOCH: None,
+            PRODUCT_LEVEL: None,
+        }
+    }
+}
+
+impl TraceGasRetrievalT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<TraceGasRetrieval<'b>> {
+        let SPECIES = self.SPECIES;
+        let TROPOSPHERIC_VCD_MOLEC_CM2 = self.TROPOSPHERIC_VCD_MOLEC_CM2;
+        let VCD_UNCERTAINTY_MOLEC_CM2 = self.VCD_UNCERTAINTY_MOLEC_CM2;
+        let CLOUD_FRACTION = self.CLOUD_FRACTION;
+        let QUALITY_FLAG = self.QUALITY_FLAG;
+        let SOLAR_ZENITH_DEG = self.SOLAR_ZENITH_DEG;
+        let VIEWING_ZENITH_DEG = self.VIEWING_ZENITH_DEG;
+        let PIXEL_LAT_DEG = self.PIXEL_LAT_DEG;
+        let PIXEL_LON_DEG = self.PIXEL_LON_DEG;
+        let PIXEL_FOOTPRINT_KM2 = self.PIXEL_FOOTPRINT_KM2;
+        let INSTRUMENT_ID = self.INSTRUMENT_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let RETRIEVAL_EPOCH = self.RETRIEVAL_EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let PRODUCT_LEVEL = self.PRODUCT_LEVEL.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        TraceGasRetrieval::create(_fbb, &TraceGasRetrievalArgs{
+            SPECIES,
+            TROPOSPHERIC_VCD_MOLEC_CM2,
+            VCD_UNCERTAINTY_MOLEC_CM2,
+            CLOUD_FRACTION,
+            QUALITY_FLAG,
+            SOLAR_ZENITH_DEG,
+            VIEWING_ZENITH_DEG,
+            PIXEL_LAT_DEG,
+            PIXEL_LON_DEG,
+            PIXEL_FOOTPRINT_KM2,
+            INSTRUMENT_ID,
+            RETRIEVAL_EPOCH,
+            PRODUCT_LEVEL,
+        })
+    }
+}
+
+pub enum PointSourceEmissionOffset {}
+
+/// Emission rate of one facility, worked out from trace-gas columns and wind. NaN means not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct PointSourceEmission<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for PointSourceEmission<'a> {
+    type Inner = PointSourceEmission<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> PointSourceEmission<'a> {
+    pub const VT_SITE_ID: ::flatbuffers::VOffsetT = 4;
+    pub const VT_SPECIES: ::flatbuffers::VOffsetT = 6;
+    pub const VT_EMISSION_RATE_KG_HR: ::flatbuffers::VOffsetT = 8;
+    pub const VT_EMISSION_UNCERTAINTY_KG_HR: ::flatbuffers::VOffsetT = 10;
+    pub const VT_BASELINE_RATE_KG_HR: ::flatbuffers::VOffsetT = 12;
+    pub const VT_WINDOW_START_EPOCH: ::flatbuffers::VOffsetT = 14;
+    pub const VT_WINDOW_END_EPOCH: ::flatbuffers::VOffsetT = 16;
+    pub const VT_WIND_SPEED_MS: ::flatbuffers::VOffsetT = 18;
+    pub const VT_WIND_DIR_DEG: ::flatbuffers::VOffsetT = 20;
+    pub const VT_WIND_SOURCE: ::flatbuffers::VOffsetT = 22;
+    pub const VT_INSTRUMENT_ID: ::flatbuffers::VOffsetT = 24;
+    pub const VT_INVERSION_METHOD: ::flatbuffers::VOffsetT = 26;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        PointSourceEmission { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args PointSourceEmissionArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<PointSourceEmission<'bldr>> {
+        let mut builder = PointSourceEmissionBuilder::new(_fbb);
+        builder.add_BASELINE_RATE_KG_HR(args.BASELINE_RATE_KG_HR);
+        builder.add_EMISSION_UNCERTAINTY_KG_HR(args.EMISSION_UNCERTAINTY_KG_HR);
+        builder.add_EMISSION_RATE_KG_HR(args.EMISSION_RATE_KG_HR);
+        if let Some(x) = args.INVERSION_METHOD { builder.add_INVERSION_METHOD(x); }
+        if let Some(x) = args.INSTRUMENT_ID { builder.add_INSTRUMENT_ID(x); }
+        if let Some(x) = args.WIND_SOURCE { builder.add_WIND_SOURCE(x); }
+        builder.add_WIND_DIR_DEG(args.WIND_DIR_DEG);
+        builder.add_WIND_SPEED_MS(args.WIND_SPEED_MS);
+        if let Some(x) = args.WINDOW_END_EPOCH { builder.add_WINDOW_END_EPOCH(x); }
+        if let Some(x) = args.WINDOW_START_EPOCH { builder.add_WINDOW_START_EPOCH(x); }
+        if let Some(x) = args.SITE_ID { builder.add_SITE_ID(x); }
+        builder.add_SPECIES(args.SPECIES);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> PointSourceEmissionT {
+        let SITE_ID = self.SITE_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let SPECIES = self.SPECIES();
+        let EMISSION_RATE_KG_HR = self.EMISSION_RATE_KG_HR();
+        let EMISSION_UNCERTAINTY_KG_HR = self.EMISSION_UNCERTAINTY_KG_HR();
+        let BASELINE_RATE_KG_HR = self.BASELINE_RATE_KG_HR();
+        let WINDOW_START_EPOCH = self.WINDOW_START_EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let WINDOW_END_EPOCH = self.WINDOW_END_EPOCH().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let WIND_SPEED_MS = self.WIND_SPEED_MS();
+        let WIND_DIR_DEG = self.WIND_DIR_DEG();
+        let WIND_SOURCE = self.WIND_SOURCE().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let INSTRUMENT_ID = self.INSTRUMENT_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let INVERSION_METHOD = self.INVERSION_METHOD().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        PointSourceEmissionT {
+            SITE_ID,
+            SPECIES,
+            EMISSION_RATE_KG_HR,
+            EMISSION_UNCERTAINTY_KG_HR,
+            BASELINE_RATE_KG_HR,
+            WINDOW_START_EPOCH,
+            WINDOW_END_EPOCH,
+            WIND_SPEED_MS,
+            WIND_DIR_DEG,
+            WIND_SOURCE,
+            INSTRUMENT_ID,
+            INVERSION_METHOD,
+        }
+    }
+
+    /// $SIT.ID of the facility.
+    #[inline]
+    pub fn SITE_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PointSourceEmission::VT_SITE_ID, None)}
+    }
+
+    #[inline]
+    pub fn SPECIES(&self) -> TraceGasSpecies {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<TraceGasSpecies>(PointSourceEmission::VT_SPECIES, Some(TraceGasSpecies::UNKNOWN)).unwrap()}
+    }
+
+    /// Mean emission rate over the window, kg per hour of SPECIES.
+    #[inline]
+    pub fn EMISSION_RATE_KG_HR(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PointSourceEmission::VT_EMISSION_RATE_KG_HR, Some(f64::NAN)).unwrap()}
+    }
+
+    /// One-sigma uncertainty of the rate, kg per hour.
+    #[inline]
+    pub fn EMISSION_UNCERTAINTY_KG_HR(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PointSourceEmission::VT_EMISSION_UNCERTAINTY_KG_HR, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Rate of the same place before the facility ran, kg per hour.
+    #[inline]
+    pub fn BASELINE_RATE_KG_HR(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(PointSourceEmission::VT_BASELINE_RATE_KG_HR, Some(f64::NAN)).unwrap()}
+    }
+
+    /// First and last observation used, ISO 8601 UTC.
+    #[inline]
+    pub fn WINDOW_START_EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PointSourceEmission::VT_WINDOW_START_EPOCH, None)}
+    }
+
+    #[inline]
+    pub fn WINDOW_END_EPOCH(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PointSourceEmission::VT_WINDOW_END_EPOCH, None)}
+    }
+
+    /// Mean wind speed, m/s.
+    #[inline]
+    pub fn WIND_SPEED_MS(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(PointSourceEmission::VT_WIND_SPEED_MS, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Direction the wind comes from, degrees clockwise from true north.
+    #[inline]
+    pub fn WIND_DIR_DEG(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(PointSourceEmission::VT_WIND_DIR_DEG, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Where the wind was read, e.g. "ERA5".
+    #[inline]
+    pub fn WIND_SOURCE(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PointSourceEmission::VT_WIND_SOURCE, None)}
+    }
+
+    /// Instrument the columns came from, e.g. "TEMPO".
+    #[inline]
+    pub fn INSTRUMENT_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PointSourceEmission::VT_INSTRUMENT_ID, None)}
+    }
+
+    /// How the rate was worked out, e.g. "wind-rotated plume, exponentially modified Gaussian".
+    #[inline]
+    pub fn INVERSION_METHOD(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(PointSourceEmission::VT_INVERSION_METHOD, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for PointSourceEmission<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("SITE_ID", Self::VT_SITE_ID, false)?
+            .visit_field::<TraceGasSpecies>("SPECIES", Self::VT_SPECIES, false)?
+            .visit_field::<f64>("EMISSION_RATE_KG_HR", Self::VT_EMISSION_RATE_KG_HR, false)?
+            .visit_field::<f64>("EMISSION_UNCERTAINTY_KG_HR", Self::VT_EMISSION_UNCERTAINTY_KG_HR, false)?
+            .visit_field::<f64>("BASELINE_RATE_KG_HR", Self::VT_BASELINE_RATE_KG_HR, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("WINDOW_START_EPOCH", Self::VT_WINDOW_START_EPOCH, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("WINDOW_END_EPOCH", Self::VT_WINDOW_END_EPOCH, false)?
+            .visit_field::<f32>("WIND_SPEED_MS", Self::VT_WIND_SPEED_MS, false)?
+            .visit_field::<f32>("WIND_DIR_DEG", Self::VT_WIND_DIR_DEG, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("WIND_SOURCE", Self::VT_WIND_SOURCE, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("INSTRUMENT_ID", Self::VT_INSTRUMENT_ID, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("INVERSION_METHOD", Self::VT_INVERSION_METHOD, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct PointSourceEmissionArgs<'a> {
+    pub SITE_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub SPECIES: TraceGasSpecies,
+    pub EMISSION_RATE_KG_HR: f64,
+    pub EMISSION_UNCERTAINTY_KG_HR: f64,
+    pub BASELINE_RATE_KG_HR: f64,
+    pub WINDOW_START_EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub WINDOW_END_EPOCH: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub WIND_SPEED_MS: f32,
+    pub WIND_DIR_DEG: f32,
+    pub WIND_SOURCE: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub INSTRUMENT_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub INVERSION_METHOD: Option<::flatbuffers::WIPOffset<&'a str>>,
+}
+
+impl<'a> Default for PointSourceEmissionArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        PointSourceEmissionArgs {
+            SITE_ID: None,
+            SPECIES: TraceGasSpecies::UNKNOWN,
+            EMISSION_RATE_KG_HR: f64::NAN,
+            EMISSION_UNCERTAINTY_KG_HR: f64::NAN,
+            BASELINE_RATE_KG_HR: f64::NAN,
+            WINDOW_START_EPOCH: None,
+            WINDOW_END_EPOCH: None,
+            WIND_SPEED_MS: f32::NAN,
+            WIND_DIR_DEG: f32::NAN,
+            WIND_SOURCE: None,
+            INSTRUMENT_ID: None,
+            INVERSION_METHOD: None,
+        }
+    }
+}
+
+pub struct PointSourceEmissionBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PointSourceEmissionBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_SITE_ID(&mut self, SITE_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PointSourceEmission::VT_SITE_ID, SITE_ID);
+    }
+
+    #[inline]
+    pub fn add_SPECIES(&mut self, SPECIES: TraceGasSpecies) {
+        self.fbb_.push_slot::<TraceGasSpecies>(PointSourceEmission::VT_SPECIES, SPECIES, TraceGasSpecies::UNKNOWN);
+    }
+
+    #[inline]
+    pub fn add_EMISSION_RATE_KG_HR(&mut self, EMISSION_RATE_KG_HR: f64) {
+        self.fbb_.push_slot::<f64>(PointSourceEmission::VT_EMISSION_RATE_KG_HR, EMISSION_RATE_KG_HR, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_EMISSION_UNCERTAINTY_KG_HR(&mut self, EMISSION_UNCERTAINTY_KG_HR: f64) {
+        self.fbb_.push_slot::<f64>(PointSourceEmission::VT_EMISSION_UNCERTAINTY_KG_HR, EMISSION_UNCERTAINTY_KG_HR, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_BASELINE_RATE_KG_HR(&mut self, BASELINE_RATE_KG_HR: f64) {
+        self.fbb_.push_slot::<f64>(PointSourceEmission::VT_BASELINE_RATE_KG_HR, BASELINE_RATE_KG_HR, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_WINDOW_START_EPOCH(&mut self, WINDOW_START_EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PointSourceEmission::VT_WINDOW_START_EPOCH, WINDOW_START_EPOCH);
+    }
+
+    #[inline]
+    pub fn add_WINDOW_END_EPOCH(&mut self, WINDOW_END_EPOCH: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PointSourceEmission::VT_WINDOW_END_EPOCH, WINDOW_END_EPOCH);
+    }
+
+    #[inline]
+    pub fn add_WIND_SPEED_MS(&mut self, WIND_SPEED_MS: f32) {
+        self.fbb_.push_slot::<f32>(PointSourceEmission::VT_WIND_SPEED_MS, WIND_SPEED_MS, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_WIND_DIR_DEG(&mut self, WIND_DIR_DEG: f32) {
+        self.fbb_.push_slot::<f32>(PointSourceEmission::VT_WIND_DIR_DEG, WIND_DIR_DEG, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_WIND_SOURCE(&mut self, WIND_SOURCE: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PointSourceEmission::VT_WIND_SOURCE, WIND_SOURCE);
+    }
+
+    #[inline]
+    pub fn add_INSTRUMENT_ID(&mut self, INSTRUMENT_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PointSourceEmission::VT_INSTRUMENT_ID, INSTRUMENT_ID);
+    }
+
+    #[inline]
+    pub fn add_INVERSION_METHOD(&mut self, INVERSION_METHOD: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(PointSourceEmission::VT_INVERSION_METHOD, INVERSION_METHOD);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PointSourceEmissionBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        PointSourceEmissionBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<PointSourceEmission<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for PointSourceEmission<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("PointSourceEmission");
+        ds.field("SITE_ID", &self.SITE_ID());
+        ds.field("SPECIES", &self.SPECIES());
+        ds.field("EMISSION_RATE_KG_HR", &self.EMISSION_RATE_KG_HR());
+        ds.field("EMISSION_UNCERTAINTY_KG_HR", &self.EMISSION_UNCERTAINTY_KG_HR());
+        ds.field("BASELINE_RATE_KG_HR", &self.BASELINE_RATE_KG_HR());
+        ds.field("WINDOW_START_EPOCH", &self.WINDOW_START_EPOCH());
+        ds.field("WINDOW_END_EPOCH", &self.WINDOW_END_EPOCH());
+        ds.field("WIND_SPEED_MS", &self.WIND_SPEED_MS());
+        ds.field("WIND_DIR_DEG", &self.WIND_DIR_DEG());
+        ds.field("WIND_SOURCE", &self.WIND_SOURCE());
+        ds.field("INSTRUMENT_ID", &self.INSTRUMENT_ID());
+        ds.field("INVERSION_METHOD", &self.INVERSION_METHOD());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct PointSourceEmissionT {
+    pub SITE_ID: Option<alloc::string::String>,
+    pub SPECIES: TraceGasSpecies,
+    pub EMISSION_RATE_KG_HR: f64,
+    pub EMISSION_UNCERTAINTY_KG_HR: f64,
+    pub BASELINE_RATE_KG_HR: f64,
+    pub WINDOW_START_EPOCH: Option<alloc::string::String>,
+    pub WINDOW_END_EPOCH: Option<alloc::string::String>,
+    pub WIND_SPEED_MS: f32,
+    pub WIND_DIR_DEG: f32,
+    pub WIND_SOURCE: Option<alloc::string::String>,
+    pub INSTRUMENT_ID: Option<alloc::string::String>,
+    pub INVERSION_METHOD: Option<alloc::string::String>,
+}
+
+impl Default for PointSourceEmissionT {
+    fn default() -> Self {
+        Self {
+            SITE_ID: None,
+            SPECIES: TraceGasSpecies::UNKNOWN,
+            EMISSION_RATE_KG_HR: f64::NAN,
+            EMISSION_UNCERTAINTY_KG_HR: f64::NAN,
+            BASELINE_RATE_KG_HR: f64::NAN,
+            WINDOW_START_EPOCH: None,
+            WINDOW_END_EPOCH: None,
+            WIND_SPEED_MS: f32::NAN,
+            WIND_DIR_DEG: f32::NAN,
+            WIND_SOURCE: None,
+            INSTRUMENT_ID: None,
+            INVERSION_METHOD: None,
+        }
+    }
+}
+
+impl PointSourceEmissionT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<PointSourceEmission<'b>> {
+        let SITE_ID = self.SITE_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let SPECIES = self.SPECIES;
+        let EMISSION_RATE_KG_HR = self.EMISSION_RATE_KG_HR;
+        let EMISSION_UNCERTAINTY_KG_HR = self.EMISSION_UNCERTAINTY_KG_HR;
+        let BASELINE_RATE_KG_HR = self.BASELINE_RATE_KG_HR;
+        let WINDOW_START_EPOCH = self.WINDOW_START_EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let WINDOW_END_EPOCH = self.WINDOW_END_EPOCH.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let WIND_SPEED_MS = self.WIND_SPEED_MS;
+        let WIND_DIR_DEG = self.WIND_DIR_DEG;
+        let WIND_SOURCE = self.WIND_SOURCE.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let INSTRUMENT_ID = self.INSTRUMENT_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let INVERSION_METHOD = self.INVERSION_METHOD.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        PointSourceEmission::create(_fbb, &PointSourceEmissionArgs{
+            SITE_ID,
+            SPECIES,
+            EMISSION_RATE_KG_HR,
+            EMISSION_UNCERTAINTY_KG_HR,
+            BASELINE_RATE_KG_HR,
+            WINDOW_START_EPOCH,
+            WINDOW_END_EPOCH,
+            WIND_SPEED_MS,
+            WIND_DIR_DEG,
+            WIND_SOURCE,
+            INSTRUMENT_ID,
+            INVERSION_METHOD,
+        })
+    }
+}
+
 pub enum ENVOffset {}
 
 /// Atmosphere and Environment
@@ -425,6 +1455,8 @@ impl<'a> ENV<'a> {
     pub const VT_MAGNETIC_DECLINATION: ::flatbuffers::VOffsetT = 22;
     pub const VT_MAGNETIC_INCLINATION: ::flatbuffers::VOffsetT = 24;
     pub const VT_RESERVED: ::flatbuffers::VOffsetT = 26;
+    pub const VT_TRACE_GAS_RETRIEVALS: ::flatbuffers::VOffsetT = 28;
+    pub const VT_POINT_SOURCE_EMISSIONS: ::flatbuffers::VOffsetT = 30;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -440,6 +1472,8 @@ impl<'a> ENV<'a> {
         builder.add_LONGITUDE(args.LONGITUDE);
         builder.add_LATITUDE(args.LATITUDE);
         builder.add_TIME_UTC(args.TIME_UTC);
+        if let Some(x) = args.POINT_SOURCE_EMISSIONS { builder.add_POINT_SOURCE_EMISSIONS(x); }
+        if let Some(x) = args.TRACE_GAS_RETRIEVALS { builder.add_TRACE_GAS_RETRIEVALS(x); }
         if let Some(x) = args.RESERVED { builder.add_RESERVED(x); }
         builder.add_MAGNETIC_INCLINATION(args.MAGNETIC_INCLINATION);
         builder.add_MAGNETIC_DECLINATION(args.MAGNETIC_DECLINATION);
@@ -471,6 +1505,12 @@ impl<'a> ENV<'a> {
         let RESERVED = self.RESERVED().map(|x| {
             x.into_iter().collect()
         });
+        let TRACE_GAS_RETRIEVALS = self.TRACE_GAS_RETRIEVALS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let POINT_SOURCE_EMISSIONS = self.POINT_SOURCE_EMISSIONS().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         ENVT {
             ATMOSPHERE,
             WEATHER,
@@ -484,6 +1524,8 @@ impl<'a> ENV<'a> {
             MAGNETIC_DECLINATION,
             MAGNETIC_INCLINATION,
             RESERVED,
+            TRACE_GAS_RETRIEVALS,
+            POINT_SOURCE_EMISSIONS,
         }
     }
 
@@ -582,6 +1624,24 @@ impl<'a> ENV<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, u8>>>(ENV::VT_RESERVED, None)}
     }
+
+    /// Trace-gas columns, one entry per pixel and species.
+    #[inline]
+    pub fn TRACE_GAS_RETRIEVALS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<TraceGasRetrieval<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<TraceGasRetrieval>>>>(ENV::VT_TRACE_GAS_RETRIEVALS, None)}
+    }
+
+    /// Emission rates of single facilities.
+    #[inline]
+    pub fn POINT_SOURCE_EMISSIONS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PointSourceEmission<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PointSourceEmission>>>>(ENV::VT_POINT_SOURCE_EMISSIONS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for ENV<'_> {
@@ -602,6 +1662,8 @@ impl ::flatbuffers::Verifiable for ENV<'_> {
             .visit_field::<f32>("MAGNETIC_DECLINATION", Self::VT_MAGNETIC_DECLINATION, false)?
             .visit_field::<f32>("MAGNETIC_INCLINATION", Self::VT_MAGNETIC_INCLINATION, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u8>>>("RESERVED", Self::VT_RESERVED, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<TraceGasRetrieval>>>>("TRACE_GAS_RETRIEVALS", Self::VT_TRACE_GAS_RETRIEVALS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<PointSourceEmission>>>>("POINT_SOURCE_EMISSIONS", Self::VT_POINT_SOURCE_EMISSIONS, false)?
             .finish();
         Ok(())
     }
@@ -620,6 +1682,8 @@ pub struct ENVArgs<'a> {
     pub MAGNETIC_DECLINATION: f32,
     pub MAGNETIC_INCLINATION: f32,
     pub RESERVED: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u8>>>,
+    pub TRACE_GAS_RETRIEVALS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<TraceGasRetrieval<'a>>>>>,
+    pub POINT_SOURCE_EMISSIONS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<PointSourceEmission<'a>>>>>,
 }
 
 impl<'a> Default for ENVArgs<'a> {
@@ -638,6 +1702,8 @@ impl<'a> Default for ENVArgs<'a> {
             MAGNETIC_DECLINATION: 0.0,
             MAGNETIC_INCLINATION: 0.0,
             RESERVED: None,
+            TRACE_GAS_RETRIEVALS: None,
+            POINT_SOURCE_EMISSIONS: None,
         }
     }
 }
@@ -709,6 +1775,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ENVBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_TRACE_GAS_RETRIEVALS(&mut self, TRACE_GAS_RETRIEVALS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<TraceGasRetrieval<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ENV::VT_TRACE_GAS_RETRIEVALS, TRACE_GAS_RETRIEVALS);
+    }
+
+    #[inline]
+    pub fn add_POINT_SOURCE_EMISSIONS(&mut self, POINT_SOURCE_EMISSIONS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<PointSourceEmission<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ENV::VT_POINT_SOURCE_EMISSIONS, POINT_SOURCE_EMISSIONS);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ENVBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         ENVBuilder {
@@ -739,6 +1815,8 @@ impl ::core::fmt::Debug for ENV<'_> {
         ds.field("MAGNETIC_DECLINATION", &self.MAGNETIC_DECLINATION());
         ds.field("MAGNETIC_INCLINATION", &self.MAGNETIC_INCLINATION());
         ds.field("RESERVED", &self.RESERVED());
+        ds.field("TRACE_GAS_RETRIEVALS", &self.TRACE_GAS_RETRIEVALS());
+        ds.field("POINT_SOURCE_EMISSIONS", &self.POINT_SOURCE_EMISSIONS());
         ds.finish()
     }
 }
@@ -758,6 +1836,8 @@ pub struct ENVT {
     pub MAGNETIC_DECLINATION: f32,
     pub MAGNETIC_INCLINATION: f32,
     pub RESERVED: Option<alloc::vec::Vec<u8>>,
+    pub TRACE_GAS_RETRIEVALS: Option<alloc::vec::Vec<TraceGasRetrievalT>>,
+    pub POINT_SOURCE_EMISSIONS: Option<alloc::vec::Vec<PointSourceEmissionT>>,
 }
 
 impl Default for ENVT {
@@ -775,6 +1855,8 @@ impl Default for ENVT {
             MAGNETIC_DECLINATION: 0.0,
             MAGNETIC_INCLINATION: 0.0,
             RESERVED: None,
+            TRACE_GAS_RETRIEVALS: None,
+            POINT_SOURCE_EMISSIONS: None,
         }
     }
 }
@@ -802,6 +1884,12 @@ impl ENVT {
         let RESERVED = self.RESERVED.as_ref().map(|x|{
             _fbb.create_vector(x)
         });
+        let TRACE_GAS_RETRIEVALS = self.TRACE_GAS_RETRIEVALS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let POINT_SOURCE_EMISSIONS = self.POINT_SOURCE_EMISSIONS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         ENV::create(_fbb, &ENVArgs{
             ATMOSPHERE,
             WEATHER,
@@ -815,6 +1903,8 @@ impl ENVT {
             MAGNETIC_DECLINATION,
             MAGNETIC_INCLINATION,
             RESERVED,
+            TRACE_GAS_RETRIEVALS,
+            POINT_SOURCE_EMISSIONS,
         })
     }
 }

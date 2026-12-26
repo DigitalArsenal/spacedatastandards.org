@@ -177,6 +177,37 @@ public struct LNE : IFlatbufferObject
   public ArraySegment<byte>? GetREMARKSBytes() { return __p.__vector_as_arraysegment(46); }
 #endif
   public byte[] GetREMARKSArray() { return __p.__vector_as_array<byte>(46); }
+  /// Where the launch stood. Before liftoff OUTCOME is UNKNOWN and a writer sets it so,
+  /// because an unset OUTCOME reads as SUCCESS
+  public lneCountdownState COUNTDOWN_STATE { get { int o = __p.__offset(48); return o != 0 ? (lneCountdownState)__p.bb.GetSbyte(o + __p.bb_pos) : lneCountdownState.UNSPECIFIED; } }
+  /// When the attempt was scrubbed (ISO 8601). $LDM.PREVIOUS_NET is the time it had aimed at
+  public string SCRUB_TIME { get { int o = __p.__offset(50); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSCRUB_TIMEBytes() { return __p.__vector_as_span<byte>(50, 1); }
+#else
+  public ArraySegment<byte>? GetSCRUB_TIMEBytes() { return __p.__vector_as_arraysegment(50); }
+#endif
+  public byte[] GetSCRUB_TIMEArray() { return __p.__vector_as_array<byte>(50); }
+  /// Why it was scrubbed or held, in the source's words
+  public string SCRUB_CAUSE { get { int o = __p.__offset(52); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetSCRUB_CAUSEBytes() { return __p.__vector_as_span<byte>(52, 1); }
+#else
+  public ArraySegment<byte>? GetSCRUB_CAUSEBytes() { return __p.__vector_as_arraysegment(52); }
+#endif
+  public byte[] GetSCRUB_CAUSEArray() { return __p.__vector_as_array<byte>(52); }
+  /// New no-earlier-than launch time (ISO 8601). Empty until one is announced
+  public string NEW_NET_EPOCH { get { int o = __p.__offset(54); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetNEW_NET_EPOCHBytes() { return __p.__vector_as_span<byte>(54, 1); }
+#else
+  public ArraySegment<byte>? GetNEW_NET_EPOCHBytes() { return __p.__vector_as_arraysegment(54); }
+#endif
+  public byte[] GetNEW_NET_EPOCHArray() { return __p.__vector_as_array<byte>(54); }
+  /// VAMPart.ID of each vehicle part the event is about, in the $VAM of the vehicle, such as
+  /// the stage that separates
+  public string VAM_PART_IDS(int j) { int o = __p.__offset(56); return o != 0 ? __p.__string(__p.__vector(o) + j * 4) : null; }
+  public int VAM_PART_IDSLength { get { int o = __p.__offset(56); return o != 0 ? __p.__vector_len(o) : 0; } }
 
   public static Offset<LNE> CreateLNE(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -200,8 +231,17 @@ public struct LNE : IFlatbufferObject
       StringOffset ON_ORBITOffset = default(StringOffset),
       StringOffset LAUNCH_COUNTRYOffset = default(StringOffset),
       StringOffset MISSION_NAMEOffset = default(StringOffset),
-      StringOffset REMARKSOffset = default(StringOffset)) {
-    builder.StartTable(22);
+      StringOffset REMARKSOffset = default(StringOffset),
+      lneCountdownState COUNTDOWN_STATE = lneCountdownState.UNSPECIFIED,
+      StringOffset SCRUB_TIMEOffset = default(StringOffset),
+      StringOffset SCRUB_CAUSEOffset = default(StringOffset),
+      StringOffset NEW_NET_EPOCHOffset = default(StringOffset),
+      VectorOffset VAM_PART_IDSOffset = default(VectorOffset)) {
+    builder.StartTable(27);
+    LNE.AddVAM_PART_IDS(builder, VAM_PART_IDSOffset);
+    LNE.AddNEW_NET_EPOCH(builder, NEW_NET_EPOCHOffset);
+    LNE.AddSCRUB_CAUSE(builder, SCRUB_CAUSEOffset);
+    LNE.AddSCRUB_TIME(builder, SCRUB_TIMEOffset);
     LNE.AddREMARKS(builder, REMARKSOffset);
     LNE.AddMISSION_NAME(builder, MISSION_NAMEOffset);
     LNE.AddLAUNCH_COUNTRY(builder, LAUNCH_COUNTRYOffset);
@@ -223,11 +263,12 @@ public struct LNE : IFlatbufferObject
     LNE.AddSAT_NO(builder, SAT_NO);
     LNE.AddID(builder, IDOffset);
     LNE.AddOBJECTS_ON_ORBIT(builder, OBJECTS_ON_ORBIT);
+    LNE.AddCOUNTDOWN_STATE(builder, COUNTDOWN_STATE);
     LNE.AddOUTCOME(builder, OUTCOME);
     return LNE.EndLNE(builder);
   }
 
-  public static void StartLNE(FlatBufferBuilder builder) { builder.StartTable(22); }
+  public static void StartLNE(FlatBufferBuilder builder) { builder.StartTable(27); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddSAT_NO(FlatBufferBuilder builder, uint SAT_NO) { builder.AddUint(1, SAT_NO, 0); }
   public static void AddORIG_OBJECT_ID(FlatBufferBuilder builder, StringOffset ORIG_OBJECT_IDOffset) { builder.AddOffset(2, ORIG_OBJECT_IDOffset.Value, 0); }
@@ -250,6 +291,16 @@ public struct LNE : IFlatbufferObject
   public static void AddLAUNCH_COUNTRY(FlatBufferBuilder builder, StringOffset LAUNCH_COUNTRYOffset) { builder.AddOffset(19, LAUNCH_COUNTRYOffset.Value, 0); }
   public static void AddMISSION_NAME(FlatBufferBuilder builder, StringOffset MISSION_NAMEOffset) { builder.AddOffset(20, MISSION_NAMEOffset.Value, 0); }
   public static void AddREMARKS(FlatBufferBuilder builder, StringOffset REMARKSOffset) { builder.AddOffset(21, REMARKSOffset.Value, 0); }
+  public static void AddCOUNTDOWN_STATE(FlatBufferBuilder builder, lneCountdownState COUNTDOWN_STATE) { builder.AddSbyte(22, (sbyte)COUNTDOWN_STATE, 0); }
+  public static void AddSCRUB_TIME(FlatBufferBuilder builder, StringOffset SCRUB_TIMEOffset) { builder.AddOffset(23, SCRUB_TIMEOffset.Value, 0); }
+  public static void AddSCRUB_CAUSE(FlatBufferBuilder builder, StringOffset SCRUB_CAUSEOffset) { builder.AddOffset(24, SCRUB_CAUSEOffset.Value, 0); }
+  public static void AddNEW_NET_EPOCH(FlatBufferBuilder builder, StringOffset NEW_NET_EPOCHOffset) { builder.AddOffset(25, NEW_NET_EPOCHOffset.Value, 0); }
+  public static void AddVAM_PART_IDS(FlatBufferBuilder builder, VectorOffset VAM_PART_IDSOffset) { builder.AddOffset(26, VAM_PART_IDSOffset.Value, 0); }
+  public static VectorOffset CreateVAM_PART_IDSVector(FlatBufferBuilder builder, StringOffset[] data) { builder.StartVector(4, data.Length, 4); for (int i = data.Length - 1; i >= 0; i--) builder.AddOffset(data[i].Value); return builder.EndVector(); }
+  public static VectorOffset CreateVAM_PART_IDSVectorBlock(FlatBufferBuilder builder, StringOffset[] data) { builder.StartVector(4, data.Length, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateVAM_PART_IDSVectorBlock(FlatBufferBuilder builder, ArraySegment<StringOffset> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateVAM_PART_IDSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<StringOffset>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartVAM_PART_IDSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
   public static Offset<LNE> EndLNE(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<LNE>(o);
@@ -284,6 +335,12 @@ public struct LNE : IFlatbufferObject
     _o.LAUNCH_COUNTRY = this.LAUNCH_COUNTRY;
     _o.MISSION_NAME = this.MISSION_NAME;
     _o.REMARKS = this.REMARKS;
+    _o.COUNTDOWN_STATE = this.COUNTDOWN_STATE;
+    _o.SCRUB_TIME = this.SCRUB_TIME;
+    _o.SCRUB_CAUSE = this.SCRUB_CAUSE;
+    _o.NEW_NET_EPOCH = this.NEW_NET_EPOCH;
+    _o.VAM_PART_IDS = new List<string>();
+    for (var _j = 0; _j < this.VAM_PART_IDSLength; ++_j) {_o.VAM_PART_IDS.Add(this.VAM_PART_IDS(_j));}
   }
   public static Offset<LNE> Pack(FlatBufferBuilder builder, LNET _o) {
     if (_o == null) return default(Offset<LNE>);
@@ -306,6 +363,15 @@ public struct LNE : IFlatbufferObject
     var _LAUNCH_COUNTRY = _o.LAUNCH_COUNTRY == null ? default(StringOffset) : builder.CreateString(_o.LAUNCH_COUNTRY);
     var _MISSION_NAME = _o.MISSION_NAME == null ? default(StringOffset) : builder.CreateString(_o.MISSION_NAME);
     var _REMARKS = _o.REMARKS == null ? default(StringOffset) : builder.CreateString(_o.REMARKS);
+    var _SCRUB_TIME = _o.SCRUB_TIME == null ? default(StringOffset) : builder.CreateString(_o.SCRUB_TIME);
+    var _SCRUB_CAUSE = _o.SCRUB_CAUSE == null ? default(StringOffset) : builder.CreateString(_o.SCRUB_CAUSE);
+    var _NEW_NET_EPOCH = _o.NEW_NET_EPOCH == null ? default(StringOffset) : builder.CreateString(_o.NEW_NET_EPOCH);
+    var _VAM_PART_IDS = default(VectorOffset);
+    if (_o.VAM_PART_IDS != null) {
+      var __VAM_PART_IDS = new StringOffset[_o.VAM_PART_IDS.Count];
+      for (var _j = 0; _j < __VAM_PART_IDS.Length; ++_j) { __VAM_PART_IDS[_j] = builder.CreateString(_o.VAM_PART_IDS[_j]); }
+      _VAM_PART_IDS = CreateVAM_PART_IDSVector(builder, __VAM_PART_IDS);
+    }
     return CreateLNE(
       builder,
       _ID,
@@ -329,7 +395,12 @@ public struct LNE : IFlatbufferObject
       _ON_ORBIT,
       _LAUNCH_COUNTRY,
       _MISSION_NAME,
-      _REMARKS);
+      _REMARKS,
+      _o.COUNTDOWN_STATE,
+      _SCRUB_TIME,
+      _SCRUB_CAUSE,
+      _NEW_NET_EPOCH,
+      _VAM_PART_IDS);
   }
 }
 
@@ -357,6 +428,11 @@ public class LNET
   public string LAUNCH_COUNTRY { get; set; }
   public string MISSION_NAME { get; set; }
   public string REMARKS { get; set; }
+  public lneCountdownState COUNTDOWN_STATE { get; set; }
+  public string SCRUB_TIME { get; set; }
+  public string SCRUB_CAUSE { get; set; }
+  public string NEW_NET_EPOCH { get; set; }
+  public List<string> VAM_PART_IDS { get; set; }
 
   public LNET() {
     this.ID = null;
@@ -381,6 +457,11 @@ public class LNET
     this.LAUNCH_COUNTRY = null;
     this.MISSION_NAME = null;
     this.REMARKS = null;
+    this.COUNTDOWN_STATE = lneCountdownState.UNSPECIFIED;
+    this.SCRUB_TIME = null;
+    this.SCRUB_CAUSE = null;
+    this.NEW_NET_EPOCH = null;
+    this.VAM_PART_IDS = null;
   }
   public static LNET DeserializeFromBinary(byte[] fbBuffer) {
     return LNE.GetRootAsLNE(new ByteBuffer(fbBuffer)).UnPack();
@@ -420,6 +501,11 @@ static public class LNEVerify
       && verifier.VerifyString(tablePos, 42 /*LAUNCH_COUNTRY*/, false)
       && verifier.VerifyString(tablePos, 44 /*MISSION_NAME*/, false)
       && verifier.VerifyString(tablePos, 46 /*REMARKS*/, false)
+      && verifier.VerifyField(tablePos, 48 /*COUNTDOWN_STATE*/, 1 /*lneCountdownState*/, 1, false)
+      && verifier.VerifyString(tablePos, 50 /*SCRUB_TIME*/, false)
+      && verifier.VerifyString(tablePos, 52 /*SCRUB_CAUSE*/, false)
+      && verifier.VerifyString(tablePos, 54 /*NEW_NET_EPOCH*/, false)
+      && verifier.VerifyVectorOfStrings(tablePos, 56 /*VAM_PART_IDS*/, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

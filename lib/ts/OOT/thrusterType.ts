@@ -15,5 +15,11 @@ export enum thrusterType {
   SOLID = 9,
   HYBRID = 10,
   NUCLEAR_THERMAL = 11,
-  SOLAR_THERMAL = 12
+  SOLAR_THERMAL = 12,
+
+  /**
+   * Air-breathing electric propulsion: the propellant is the thin air it flies through.
+   * Appended 1.389.0
+   */
+  ELECTRIC_ABEP = 13
 }

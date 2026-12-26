@@ -11,9 +11,11 @@ import { SSYJFactor, SSYJFactorT } from './SSYJFactor.js';
 import { SSYPlacement, SSYPlacementT } from './SSYPlacement.js';
 import { SSYProfileFit, SSYProfileFitT } from './SSYProfileFit.js';
 import { SSYProperMotion, SSYProperMotionT } from './SSYProperMotion.js';
+import { ssyCosmology, ssyCosmologyT } from './ssyCosmology.js';
 import { ssyDistanceTechnique } from './ssyDistanceTechnique.js';
 import { ssyFalsePositiveVerdict } from './ssyFalsePositiveVerdict.js';
 import { ssyMetallicityTechnique } from './ssyMetallicityTechnique.js';
+import { ssyRedshiftType } from './ssyRedshiftType.js';
 import { ssySystemKind } from './ssySystemKind.js';
 import { ssyVerdict } from './ssyVerdict.js';
 
@@ -669,8 +671,86 @@ RETRIEVED_AT(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Measured redshift, dimensionless, relative to the Sun and to the cosmic microwave
+ * background. A blueshift is negative.
+ */
+REDSHIFT_HELIO():number {
+  const offset = this.bb!.__offset(this.bb_pos, 186);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+REDSHIFT_CMB():number {
+  const offset = this.bb!.__offset(this.bb_pos, 188);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * One-sigma uncertainty of the measured redshift.
+ */
+REDSHIFT_SIGMA():number {
+  const offset = this.bb!.__offset(this.bb_pos, 190);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+REDSHIFT_TYPE():ssyRedshiftType {
+  const offset = this.bb!.__offset(this.bb_pos, 192);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : ssyRedshiftType.UNKNOWN;
+}
+
+/**
+ * Line-of-sight comoving distance, Mpc, derived with COSMOLOGY.
+ */
+COMOVING_DISTANCE_MPC():number {
+  const offset = this.bb!.__offset(this.bb_pos, 194);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Luminosity distance, Mpc, derived with COSMOLOGY.
+ */
+LUMINOSITY_DISTANCE_MPC():number {
+  const offset = this.bb!.__offset(this.bb_pos, 196);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Time the observed light traveled, Gyr, derived with COSMOLOGY.
+ */
+LIGHT_TRAVEL_TIME_GYR():number {
+  const offset = this.bb!.__offset(this.bb_pos, 198);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * When the observed light left the system, in words, e.g. "2.02 Gyr before present".
+ * Not ISO 8601: no calendar reaches it.
+ */
+LOOKBACK_EPOCH():string|null
+LOOKBACK_EPOCH(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+LOOKBACK_EPOCH(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 200);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * Line-of-sight velocity relative to the expansion, km/s, positive receding.
+ */
+PECULIAR_VELOCITY_KM_S():number {
+  const offset = this.bb!.__offset(this.bb_pos, 202);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Model the derived distances and times were computed with.
+ */
+COSMOLOGY(obj?:ssyCosmology):ssyCosmology|null {
+  const offset = this.bb!.__offset(this.bb_pos, 204);
+  return offset ? (obj || new ssyCosmology()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startSSY(builder:flatbuffers.Builder) {
-  builder.startObject(91);
+  builder.startObject(101);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -1157,6 +1237,46 @@ static addRetrievedAt(builder:flatbuffers.Builder, RETRIEVED_ATOffset:flatbuffer
   builder.addFieldOffset(90, RETRIEVED_ATOffset, 0);
 }
 
+static addRedshiftHelio(builder:flatbuffers.Builder, REDSHIFT_HELIO:number) {
+  builder.addFieldFloat64(91, REDSHIFT_HELIO, NaN);
+}
+
+static addRedshiftCmb(builder:flatbuffers.Builder, REDSHIFT_CMB:number) {
+  builder.addFieldFloat64(92, REDSHIFT_CMB, NaN);
+}
+
+static addRedshiftSigma(builder:flatbuffers.Builder, REDSHIFT_SIGMA:number) {
+  builder.addFieldFloat64(93, REDSHIFT_SIGMA, NaN);
+}
+
+static addRedshiftType(builder:flatbuffers.Builder, REDSHIFT_TYPE:ssyRedshiftType) {
+  builder.addFieldInt8(94, REDSHIFT_TYPE, ssyRedshiftType.UNKNOWN);
+}
+
+static addComovingDistanceMpc(builder:flatbuffers.Builder, COMOVING_DISTANCE_MPC:number) {
+  builder.addFieldFloat64(95, COMOVING_DISTANCE_MPC, NaN);
+}
+
+static addLuminosityDistanceMpc(builder:flatbuffers.Builder, LUMINOSITY_DISTANCE_MPC:number) {
+  builder.addFieldFloat64(96, LUMINOSITY_DISTANCE_MPC, NaN);
+}
+
+static addLightTravelTimeGyr(builder:flatbuffers.Builder, LIGHT_TRAVEL_TIME_GYR:number) {
+  builder.addFieldFloat64(97, LIGHT_TRAVEL_TIME_GYR, NaN);
+}
+
+static addLookbackEpoch(builder:flatbuffers.Builder, LOOKBACK_EPOCHOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(98, LOOKBACK_EPOCHOffset, 0);
+}
+
+static addPeculiarVelocityKmS(builder:flatbuffers.Builder, PECULIAR_VELOCITY_KM_S:number) {
+  builder.addFieldFloat64(99, PECULIAR_VELOCITY_KM_S, NaN);
+}
+
+static addCosmology(builder:flatbuffers.Builder, COSMOLOGYOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(100, COSMOLOGYOffset, 0);
+}
+
 static endSSY(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // ID
@@ -1264,7 +1384,17 @@ unpack(): SSYT {
     this.bb!.createScalarList<string>(this.SOURCE_SHA256.bind(this), this.sourceSha256Length()),
     this.CITATION(),
     this.LICENSE(),
-    this.RETRIEVED_AT()
+    this.RETRIEVED_AT(),
+    this.REDSHIFT_HELIO(),
+    this.REDSHIFT_CMB(),
+    this.REDSHIFT_SIGMA(),
+    this.REDSHIFT_TYPE(),
+    this.COMOVING_DISTANCE_MPC(),
+    this.LUMINOSITY_DISTANCE_MPC(),
+    this.LIGHT_TRAVEL_TIME_GYR(),
+    this.LOOKBACK_EPOCH(),
+    this.PECULIAR_VELOCITY_KM_S(),
+    (this.COSMOLOGY() !== null ? this.COSMOLOGY()!.unpack() : null)
   );
 }
 
@@ -1361,6 +1491,16 @@ unpackTo(_o: SSYT): void {
   _o.CITATION = this.CITATION();
   _o.LICENSE = this.LICENSE();
   _o.RETRIEVED_AT = this.RETRIEVED_AT();
+  _o.REDSHIFT_HELIO = this.REDSHIFT_HELIO();
+  _o.REDSHIFT_CMB = this.REDSHIFT_CMB();
+  _o.REDSHIFT_SIGMA = this.REDSHIFT_SIGMA();
+  _o.REDSHIFT_TYPE = this.REDSHIFT_TYPE();
+  _o.COMOVING_DISTANCE_MPC = this.COMOVING_DISTANCE_MPC();
+  _o.LUMINOSITY_DISTANCE_MPC = this.LUMINOSITY_DISTANCE_MPC();
+  _o.LIGHT_TRAVEL_TIME_GYR = this.LIGHT_TRAVEL_TIME_GYR();
+  _o.LOOKBACK_EPOCH = this.LOOKBACK_EPOCH();
+  _o.PECULIAR_VELOCITY_KM_S = this.PECULIAR_VELOCITY_KM_S();
+  _o.COSMOLOGY = (this.COSMOLOGY() !== null ? this.COSMOLOGY()!.unpack() : null);
 }
 }
 
@@ -1456,7 +1596,17 @@ constructor(
   public SOURCE_SHA256: (string)[] = [],
   public CITATION: string|Uint8Array|null = null,
   public LICENSE: string|Uint8Array|null = null,
-  public RETRIEVED_AT: string|Uint8Array|null = null
+  public RETRIEVED_AT: string|Uint8Array|null = null,
+  public REDSHIFT_HELIO: number = NaN,
+  public REDSHIFT_CMB: number = NaN,
+  public REDSHIFT_SIGMA: number = NaN,
+  public REDSHIFT_TYPE: ssyRedshiftType = ssyRedshiftType.UNKNOWN,
+  public COMOVING_DISTANCE_MPC: number = NaN,
+  public LUMINOSITY_DISTANCE_MPC: number = NaN,
+  public LIGHT_TRAVEL_TIME_GYR: number = NaN,
+  public LOOKBACK_EPOCH: string|Uint8Array|null = null,
+  public PECULIAR_VELOCITY_KM_S: number = NaN,
+  public COSMOLOGY: ssyCosmologyT|null = null
 ){}
 
 
@@ -1543,6 +1693,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const CITATION = (this.CITATION !== null ? builder.createString(this.CITATION!) : 0);
   const LICENSE = (this.LICENSE !== null ? builder.createString(this.LICENSE!) : 0);
   const RETRIEVED_AT = (this.RETRIEVED_AT !== null ? builder.createString(this.RETRIEVED_AT!) : 0);
+  const LOOKBACK_EPOCH = (this.LOOKBACK_EPOCH !== null ? builder.createString(this.LOOKBACK_EPOCH!) : 0);
+  const COSMOLOGY = (this.COSMOLOGY !== null ? this.COSMOLOGY!.pack(builder) : 0);
 
   SSY.startSSY(builder);
   SSY.addId(builder, ID);
@@ -1636,6 +1788,16 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   SSY.addCitation(builder, CITATION);
   SSY.addLicense(builder, LICENSE);
   SSY.addRetrievedAt(builder, RETRIEVED_AT);
+  SSY.addRedshiftHelio(builder, this.REDSHIFT_HELIO);
+  SSY.addRedshiftCmb(builder, this.REDSHIFT_CMB);
+  SSY.addRedshiftSigma(builder, this.REDSHIFT_SIGMA);
+  SSY.addRedshiftType(builder, this.REDSHIFT_TYPE);
+  SSY.addComovingDistanceMpc(builder, this.COMOVING_DISTANCE_MPC);
+  SSY.addLuminosityDistanceMpc(builder, this.LUMINOSITY_DISTANCE_MPC);
+  SSY.addLightTravelTimeGyr(builder, this.LIGHT_TRAVEL_TIME_GYR);
+  SSY.addLookbackEpoch(builder, LOOKBACK_EPOCH);
+  SSY.addPeculiarVelocityKmS(builder, this.PECULIAR_VELOCITY_KM_S);
+  SSY.addCosmology(builder, COSMOLOGY);
 
   return SSY.endSSY(builder);
 }

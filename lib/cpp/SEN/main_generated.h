@@ -28,6 +28,18 @@ struct SENArrayGeometryBuilder;
 struct SENIlluminatorRef;
 struct SENIlluminatorRefBuilder;
 
+struct senActiveOpticalIlluminator;
+struct senActiveOpticalIlluminatorBuilder;
+
+struct ArrayElementState;
+struct ArrayElementStateBuilder;
+
+struct SubarrayConfig;
+struct SubarrayConfigBuilder;
+
+struct BeamformerState;
+struct BeamformerStateBuilder;
+
 struct SEN;
 struct SENBuilder;
 
@@ -339,11 +351,15 @@ enum senMountingClass : int8_t {
   senMountingClass_UAS = 6,
   /// A spacecraft
   senMountingClass_SPACECRAFT = 7,
+  /// A free balloon that controls its altitude in the stratosphere. Appended 1.389.0
+  senMountingClass_STRATOSPHERIC_BALLOON = 8,
+  /// A tethered balloon or an airship
+  senMountingClass_AEROSTAT = 9,
   senMountingClass_MIN = senMountingClass_UNSPECIFIED,
-  senMountingClass_MAX = senMountingClass_SPACECRAFT
+  senMountingClass_MAX = senMountingClass_AEROSTAT
 };
 
-inline const senMountingClass (&EnumValuessenMountingClass())[8] {
+inline const senMountingClass (&EnumValuessenMountingClass())[10] {
   static const senMountingClass values[] = {
     senMountingClass_UNSPECIFIED,
     senMountingClass_FIXED_GROUND,
@@ -352,13 +368,15 @@ inline const senMountingClass (&EnumValuessenMountingClass())[8] {
     senMountingClass_MARITIME_VESSEL,
     senMountingClass_AIRCRAFT,
     senMountingClass_UAS,
-    senMountingClass_SPACECRAFT
+    senMountingClass_SPACECRAFT,
+    senMountingClass_STRATOSPHERIC_BALLOON,
+    senMountingClass_AEROSTAT
   };
   return values;
 }
 
 inline const char * const *EnumNamessenMountingClass() {
-  static const char * const names[9] = {
+  static const char * const names[11] = {
     "UNSPECIFIED",
     "FIXED_GROUND",
     "MAST_TOWER",
@@ -367,15 +385,109 @@ inline const char * const *EnumNamessenMountingClass() {
     "AIRCRAFT",
     "UAS",
     "SPACECRAFT",
+    "STRATOSPHERIC_BALLOON",
+    "AEROSTAT",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNamesenMountingClass(senMountingClass e) {
-  if (::flatbuffers::IsOutRange(e, senMountingClass_UNSPECIFIED, senMountingClass_SPACECRAFT)) return "";
+  if (::flatbuffers::IsOutRange(e, senMountingClass_UNSPECIFIED, senMountingClass_AEROSTAT)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamessenMountingClass()[index];
+}
+
+/// What one antenna of an array is doing. Append new values only.
+enum ArrayElementStatus : int8_t {
+  /// Not stated
+  ArrayElementStatus_UNKNOWN = 0,
+  ArrayElementStatus_TRACKING = 1,
+  /// On its way to a new direction
+  ArrayElementStatus_SLEWING = 2,
+  /// Parked
+  ArrayElementStatus_STOWED = 3,
+  ArrayElementStatus_CALIBRATING = 4,
+  /// Out of service
+  ArrayElementStatus_FAULTED = 5,
+  ArrayElementStatus_MIN = ArrayElementStatus_UNKNOWN,
+  ArrayElementStatus_MAX = ArrayElementStatus_FAULTED
+};
+
+inline const ArrayElementStatus (&EnumValuesArrayElementStatus())[6] {
+  static const ArrayElementStatus values[] = {
+    ArrayElementStatus_UNKNOWN,
+    ArrayElementStatus_TRACKING,
+    ArrayElementStatus_SLEWING,
+    ArrayElementStatus_STOWED,
+    ArrayElementStatus_CALIBRATING,
+    ArrayElementStatus_FAULTED
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesArrayElementStatus() {
+  static const char * const names[7] = {
+    "UNKNOWN",
+    "TRACKING",
+    "SLEWING",
+    "STOWED",
+    "CALIBRATING",
+    "FAULTED",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameArrayElementStatus(ArrayElementStatus e) {
+  if (::flatbuffers::IsOutRange(e, ArrayElementStatus_UNKNOWN, ArrayElementStatus_FAULTED)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesArrayElementStatus()[index];
+}
+
+/// What the array's signal processor makes of the antennas' signals. Append new values only.
+enum BeamformerMode : int8_t {
+  /// Nothing, or not stated
+  BeamformerMode_NONE = 0,
+  /// Adds the signals in phase to one or more beams
+  BeamformerMode_COHERENT_BEAMFORMING = 1,
+  /// Multiplies the signals pair by pair to make images
+  BeamformerMode_INTERFEROMETRIC_CORRELATION = 2,
+  /// Folds the spectrum at a pulsar's period
+  BeamformerMode_PULSAR_SPECTROMETER = 3,
+  /// Searches a wide band for unknown signals
+  BeamformerMode_WIDEBAND_SEARCH = 4,
+  BeamformerMode_MIN = BeamformerMode_NONE,
+  BeamformerMode_MAX = BeamformerMode_WIDEBAND_SEARCH
+};
+
+inline const BeamformerMode (&EnumValuesBeamformerMode())[5] {
+  static const BeamformerMode values[] = {
+    BeamformerMode_NONE,
+    BeamformerMode_COHERENT_BEAMFORMING,
+    BeamformerMode_INTERFEROMETRIC_CORRELATION,
+    BeamformerMode_PULSAR_SPECTROMETER,
+    BeamformerMode_WIDEBAND_SEARCH
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesBeamformerMode() {
+  static const char * const names[6] = {
+    "NONE",
+    "COHERENT_BEAMFORMING",
+    "INTERFEROMETRIC_CORRELATION",
+    "PULSAR_SPECTROMETER",
+    "WIDEBAND_SEARCH",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameBeamformerMode(BeamformerMode e) {
+  if (::flatbuffers::IsOutRange(e, BeamformerMode_NONE, BeamformerMode_WIDEBAND_SEARCH)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesBeamformerMode()[index];
 }
 
 /// Sensor Maintenance Event
@@ -1105,6 +1217,530 @@ inline ::flatbuffers::Offset<SENIlluminatorRef> CreateSENIlluminatorRefDirect(
       NORAD_CAT_ID);
 }
 
+/// A lamp or laser that lights what an optical sensor looks at, such as a target in Earth's
+/// shadow. NaN means not stated.
+struct senActiveOpticalIlluminator FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef senActiveOpticalIlluminatorBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_WAVELENGTH_BAND = 4,
+    VT_CENTER_WAVELENGTH_NM = 6,
+    VT_RADIANT_INTENSITY_W_SR = 8,
+    VT_LUMINOUS_FLUX_LM = 10,
+    VT_BEAM_HALF_ANGLE_DEG = 12,
+    VT_BORESIGHT_OFFSET_AZ_DEG = 14,
+    VT_BORESIGHT_OFFSET_EL_DEG = 16,
+    VT_PEAK_POWER_W = 18,
+    VT_AVG_POWER_W = 20,
+    VT_DUTY_CYCLE = 22,
+    VT_HYPOTHESIZED = 24
+  };
+  /// Band as the source names it, e.g. "NIR" or "visible, broadband"
+  const ::flatbuffers::String *WAVELENGTH_BAND() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_WAVELENGTH_BAND);
+  }
+  /// Center wavelength, nm
+  double CENTER_WAVELENGTH_NM() const {
+    return GetField<double>(VT_CENTER_WAVELENGTH_NM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Radiant intensity on the beam's axis, W/sr
+  double RADIANT_INTENSITY_W_SR() const {
+    return GetField<double>(VT_RADIANT_INTENSITY_W_SR, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Luminous flux, lm
+  double LUMINOUS_FLUX_LM() const {
+    return GetField<double>(VT_LUMINOUS_FLUX_LM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Half of the beam's full angle, degrees
+  double BEAM_HALF_ANGLE_DEG() const {
+    return GetField<double>(VT_BEAM_HALF_ANGLE_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Direction of the beam from the sensor's boresight, degrees in azimuth and elevation
+  double BORESIGHT_OFFSET_AZ_DEG() const {
+    return GetField<double>(VT_BORESIGHT_OFFSET_AZ_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  double BORESIGHT_OFFSET_EL_DEG() const {
+    return GetField<double>(VT_BORESIGHT_OFFSET_EL_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Highest optical power, W
+  double PEAK_POWER_W() const {
+    return GetField<double>(VT_PEAK_POWER_W, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Mean optical power, W
+  double AVG_POWER_W() const {
+    return GetField<double>(VT_AVG_POWER_W, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Share of the time it is on, from 0 to 1
+  float DUTY_CYCLE() const {
+    return GetField<float>(VT_DUTY_CYCLE, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// True when the illuminator is inferred, not stated by its owner or seen
+  bool HYPOTHESIZED() const {
+    return GetField<uint8_t>(VT_HYPOTHESIZED, 0) != 0;
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_WAVELENGTH_BAND) &&
+           verifier.VerifyString(WAVELENGTH_BAND()) &&
+           VerifyField<double>(verifier, VT_CENTER_WAVELENGTH_NM, 8) &&
+           VerifyField<double>(verifier, VT_RADIANT_INTENSITY_W_SR, 8) &&
+           VerifyField<double>(verifier, VT_LUMINOUS_FLUX_LM, 8) &&
+           VerifyField<double>(verifier, VT_BEAM_HALF_ANGLE_DEG, 8) &&
+           VerifyField<double>(verifier, VT_BORESIGHT_OFFSET_AZ_DEG, 8) &&
+           VerifyField<double>(verifier, VT_BORESIGHT_OFFSET_EL_DEG, 8) &&
+           VerifyField<double>(verifier, VT_PEAK_POWER_W, 8) &&
+           VerifyField<double>(verifier, VT_AVG_POWER_W, 8) &&
+           VerifyField<float>(verifier, VT_DUTY_CYCLE, 4) &&
+           VerifyField<uint8_t>(verifier, VT_HYPOTHESIZED, 1) &&
+           verifier.EndTable();
+  }
+};
+
+struct senActiveOpticalIlluminatorBuilder {
+  typedef senActiveOpticalIlluminator Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_WAVELENGTH_BAND(::flatbuffers::Offset<::flatbuffers::String> WAVELENGTH_BAND) {
+    fbb_.AddOffset(senActiveOpticalIlluminator::VT_WAVELENGTH_BAND, WAVELENGTH_BAND);
+  }
+  void add_CENTER_WAVELENGTH_NM(double CENTER_WAVELENGTH_NM) {
+    fbb_.AddElement<double>(senActiveOpticalIlluminator::VT_CENTER_WAVELENGTH_NM, CENTER_WAVELENGTH_NM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_RADIANT_INTENSITY_W_SR(double RADIANT_INTENSITY_W_SR) {
+    fbb_.AddElement<double>(senActiveOpticalIlluminator::VT_RADIANT_INTENSITY_W_SR, RADIANT_INTENSITY_W_SR, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_LUMINOUS_FLUX_LM(double LUMINOUS_FLUX_LM) {
+    fbb_.AddElement<double>(senActiveOpticalIlluminator::VT_LUMINOUS_FLUX_LM, LUMINOUS_FLUX_LM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_BEAM_HALF_ANGLE_DEG(double BEAM_HALF_ANGLE_DEG) {
+    fbb_.AddElement<double>(senActiveOpticalIlluminator::VT_BEAM_HALF_ANGLE_DEG, BEAM_HALF_ANGLE_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_BORESIGHT_OFFSET_AZ_DEG(double BORESIGHT_OFFSET_AZ_DEG) {
+    fbb_.AddElement<double>(senActiveOpticalIlluminator::VT_BORESIGHT_OFFSET_AZ_DEG, BORESIGHT_OFFSET_AZ_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_BORESIGHT_OFFSET_EL_DEG(double BORESIGHT_OFFSET_EL_DEG) {
+    fbb_.AddElement<double>(senActiveOpticalIlluminator::VT_BORESIGHT_OFFSET_EL_DEG, BORESIGHT_OFFSET_EL_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_PEAK_POWER_W(double PEAK_POWER_W) {
+    fbb_.AddElement<double>(senActiveOpticalIlluminator::VT_PEAK_POWER_W, PEAK_POWER_W, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_AVG_POWER_W(double AVG_POWER_W) {
+    fbb_.AddElement<double>(senActiveOpticalIlluminator::VT_AVG_POWER_W, AVG_POWER_W, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_DUTY_CYCLE(float DUTY_CYCLE) {
+    fbb_.AddElement<float>(senActiveOpticalIlluminator::VT_DUTY_CYCLE, DUTY_CYCLE, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_HYPOTHESIZED(bool HYPOTHESIZED) {
+    fbb_.AddElement<uint8_t>(senActiveOpticalIlluminator::VT_HYPOTHESIZED, static_cast<uint8_t>(HYPOTHESIZED), 0);
+  }
+  explicit senActiveOpticalIlluminatorBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<senActiveOpticalIlluminator> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<senActiveOpticalIlluminator>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<senActiveOpticalIlluminator> CreatesenActiveOpticalIlluminator(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> WAVELENGTH_BAND = 0,
+    double CENTER_WAVELENGTH_NM = std::numeric_limits<double>::quiet_NaN(),
+    double RADIANT_INTENSITY_W_SR = std::numeric_limits<double>::quiet_NaN(),
+    double LUMINOUS_FLUX_LM = std::numeric_limits<double>::quiet_NaN(),
+    double BEAM_HALF_ANGLE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double BORESIGHT_OFFSET_AZ_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double BORESIGHT_OFFSET_EL_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double PEAK_POWER_W = std::numeric_limits<double>::quiet_NaN(),
+    double AVG_POWER_W = std::numeric_limits<double>::quiet_NaN(),
+    float DUTY_CYCLE = std::numeric_limits<float>::quiet_NaN(),
+    bool HYPOTHESIZED = false) {
+  senActiveOpticalIlluminatorBuilder builder_(_fbb);
+  builder_.add_AVG_POWER_W(AVG_POWER_W);
+  builder_.add_PEAK_POWER_W(PEAK_POWER_W);
+  builder_.add_BORESIGHT_OFFSET_EL_DEG(BORESIGHT_OFFSET_EL_DEG);
+  builder_.add_BORESIGHT_OFFSET_AZ_DEG(BORESIGHT_OFFSET_AZ_DEG);
+  builder_.add_BEAM_HALF_ANGLE_DEG(BEAM_HALF_ANGLE_DEG);
+  builder_.add_LUMINOUS_FLUX_LM(LUMINOUS_FLUX_LM);
+  builder_.add_RADIANT_INTENSITY_W_SR(RADIANT_INTENSITY_W_SR);
+  builder_.add_CENTER_WAVELENGTH_NM(CENTER_WAVELENGTH_NM);
+  builder_.add_DUTY_CYCLE(DUTY_CYCLE);
+  builder_.add_WAVELENGTH_BAND(WAVELENGTH_BAND);
+  builder_.add_HYPOTHESIZED(HYPOTHESIZED);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<senActiveOpticalIlluminator> CreatesenActiveOpticalIlluminatorDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *WAVELENGTH_BAND = nullptr,
+    double CENTER_WAVELENGTH_NM = std::numeric_limits<double>::quiet_NaN(),
+    double RADIANT_INTENSITY_W_SR = std::numeric_limits<double>::quiet_NaN(),
+    double LUMINOUS_FLUX_LM = std::numeric_limits<double>::quiet_NaN(),
+    double BEAM_HALF_ANGLE_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double BORESIGHT_OFFSET_AZ_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double BORESIGHT_OFFSET_EL_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double PEAK_POWER_W = std::numeric_limits<double>::quiet_NaN(),
+    double AVG_POWER_W = std::numeric_limits<double>::quiet_NaN(),
+    float DUTY_CYCLE = std::numeric_limits<float>::quiet_NaN(),
+    bool HYPOTHESIZED = false) {
+  auto WAVELENGTH_BAND__ = WAVELENGTH_BAND ? _fbb.CreateString(WAVELENGTH_BAND) : 0;
+  return CreatesenActiveOpticalIlluminator(
+      _fbb,
+      WAVELENGTH_BAND__,
+      CENTER_WAVELENGTH_NM,
+      RADIANT_INTENSITY_W_SR,
+      LUMINOUS_FLUX_LM,
+      BEAM_HALF_ANGLE_DEG,
+      BORESIGHT_OFFSET_AZ_DEG,
+      BORESIGHT_OFFSET_EL_DEG,
+      PEAK_POWER_W,
+      AVG_POWER_W,
+      DUTY_CYCLE,
+      HYPOTHESIZED);
+}
+
+/// One antenna of an array at STATUS_TIME. NaN means not stated.
+struct ArrayElementState FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef ArrayElementStateBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_ELEMENT_ID = 4,
+    VT_ENU_EAST_M = 6,
+    VT_ENU_NORTH_M = 8,
+    VT_ENU_UP_M = 10,
+    VT_SUBARRAY_ID = 12,
+    VT_STATUS = 14,
+    VT_AZ_DEG = 16,
+    VT_EL_DEG = 18
+  };
+  /// Name of the antenna, unique in the array
+  const ::flatbuffers::String *ELEMENT_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ELEMENT_ID);
+  }
+  /// Place of the antenna from LATITUDE, LONGITUDE and ALTITUDE: meters east, north and up
+  double ENU_EAST_M() const {
+    return GetField<double>(VT_ENU_EAST_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  double ENU_NORTH_M() const {
+    return GetField<double>(VT_ENU_NORTH_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  double ENU_UP_M() const {
+    return GetField<double>(VT_ENU_UP_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// SUBARRAY_ID of the subarray it works in now. Empty when it works in none
+  const ::flatbuffers::String *SUBARRAY_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SUBARRAY_ID);
+  }
+  ArrayElementStatus STATUS() const {
+    return static_cast<ArrayElementStatus>(GetField<int8_t>(VT_STATUS, 0));
+  }
+  /// Direction it points, degrees: azimuth clockwise from north, and elevation
+  double AZ_DEG() const {
+    return GetField<double>(VT_AZ_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  double EL_DEG() const {
+    return GetField<double>(VT_EL_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_ELEMENT_ID) &&
+           verifier.VerifyString(ELEMENT_ID()) &&
+           VerifyField<double>(verifier, VT_ENU_EAST_M, 8) &&
+           VerifyField<double>(verifier, VT_ENU_NORTH_M, 8) &&
+           VerifyField<double>(verifier, VT_ENU_UP_M, 8) &&
+           VerifyOffset(verifier, VT_SUBARRAY_ID) &&
+           verifier.VerifyString(SUBARRAY_ID()) &&
+           VerifyField<int8_t>(verifier, VT_STATUS, 1) &&
+           VerifyField<double>(verifier, VT_AZ_DEG, 8) &&
+           VerifyField<double>(verifier, VT_EL_DEG, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct ArrayElementStateBuilder {
+  typedef ArrayElementState Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_ELEMENT_ID(::flatbuffers::Offset<::flatbuffers::String> ELEMENT_ID) {
+    fbb_.AddOffset(ArrayElementState::VT_ELEMENT_ID, ELEMENT_ID);
+  }
+  void add_ENU_EAST_M(double ENU_EAST_M) {
+    fbb_.AddElement<double>(ArrayElementState::VT_ENU_EAST_M, ENU_EAST_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_ENU_NORTH_M(double ENU_NORTH_M) {
+    fbb_.AddElement<double>(ArrayElementState::VT_ENU_NORTH_M, ENU_NORTH_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_ENU_UP_M(double ENU_UP_M) {
+    fbb_.AddElement<double>(ArrayElementState::VT_ENU_UP_M, ENU_UP_M, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_SUBARRAY_ID(::flatbuffers::Offset<::flatbuffers::String> SUBARRAY_ID) {
+    fbb_.AddOffset(ArrayElementState::VT_SUBARRAY_ID, SUBARRAY_ID);
+  }
+  void add_STATUS(ArrayElementStatus STATUS) {
+    fbb_.AddElement<int8_t>(ArrayElementState::VT_STATUS, static_cast<int8_t>(STATUS), 0);
+  }
+  void add_AZ_DEG(double AZ_DEG) {
+    fbb_.AddElement<double>(ArrayElementState::VT_AZ_DEG, AZ_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_EL_DEG(double EL_DEG) {
+    fbb_.AddElement<double>(ArrayElementState::VT_EL_DEG, EL_DEG, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit ArrayElementStateBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<ArrayElementState> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<ArrayElementState>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<ArrayElementState> CreateArrayElementState(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> ELEMENT_ID = 0,
+    double ENU_EAST_M = std::numeric_limits<double>::quiet_NaN(),
+    double ENU_NORTH_M = std::numeric_limits<double>::quiet_NaN(),
+    double ENU_UP_M = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> SUBARRAY_ID = 0,
+    ArrayElementStatus STATUS = ArrayElementStatus_UNKNOWN,
+    double AZ_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double EL_DEG = std::numeric_limits<double>::quiet_NaN()) {
+  ArrayElementStateBuilder builder_(_fbb);
+  builder_.add_EL_DEG(EL_DEG);
+  builder_.add_AZ_DEG(AZ_DEG);
+  builder_.add_ENU_UP_M(ENU_UP_M);
+  builder_.add_ENU_NORTH_M(ENU_NORTH_M);
+  builder_.add_ENU_EAST_M(ENU_EAST_M);
+  builder_.add_SUBARRAY_ID(SUBARRAY_ID);
+  builder_.add_ELEMENT_ID(ELEMENT_ID);
+  builder_.add_STATUS(STATUS);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<ArrayElementState> CreateArrayElementStateDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *ELEMENT_ID = nullptr,
+    double ENU_EAST_M = std::numeric_limits<double>::quiet_NaN(),
+    double ENU_NORTH_M = std::numeric_limits<double>::quiet_NaN(),
+    double ENU_UP_M = std::numeric_limits<double>::quiet_NaN(),
+    const char *SUBARRAY_ID = nullptr,
+    ArrayElementStatus STATUS = ArrayElementStatus_UNKNOWN,
+    double AZ_DEG = std::numeric_limits<double>::quiet_NaN(),
+    double EL_DEG = std::numeric_limits<double>::quiet_NaN()) {
+  auto ELEMENT_ID__ = ELEMENT_ID ? _fbb.CreateString(ELEMENT_ID) : 0;
+  auto SUBARRAY_ID__ = SUBARRAY_ID ? _fbb.CreateString(SUBARRAY_ID) : 0;
+  return CreateArrayElementState(
+      _fbb,
+      ELEMENT_ID__,
+      ENU_EAST_M,
+      ENU_NORTH_M,
+      ENU_UP_M,
+      SUBARRAY_ID__,
+      STATUS,
+      AZ_DEG,
+      EL_DEG);
+}
+
+/// Antennas that work together on one target. NaN means not stated.
+struct SubarrayConfig FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef SubarrayConfigBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_SUBARRAY_ID = 4,
+    VT_TARGET_ID = 6,
+    VT_ELEMENT_IDS = 8,
+    VT_CENTER_FREQ_MHZ = 10,
+    VT_BANDWIDTH_MHZ = 12
+  };
+  const ::flatbuffers::String *SUBARRAY_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_SUBARRAY_ID);
+  }
+  /// What it looks at: a catalog number, or a name of the sky
+  const ::flatbuffers::String *TARGET_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_TARGET_ID);
+  }
+  /// ELEMENT_ID of each antenna in it
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *ELEMENT_IDS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_ELEMENT_IDS);
+  }
+  /// Center frequency, MHz
+  double CENTER_FREQ_MHZ() const {
+    return GetField<double>(VT_CENTER_FREQ_MHZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Bandwidth, MHz
+  double BANDWIDTH_MHZ() const {
+    return GetField<double>(VT_BANDWIDTH_MHZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyOffset(verifier, VT_SUBARRAY_ID) &&
+           verifier.VerifyString(SUBARRAY_ID()) &&
+           VerifyOffset(verifier, VT_TARGET_ID) &&
+           verifier.VerifyString(TARGET_ID()) &&
+           VerifyOffset(verifier, VT_ELEMENT_IDS) &&
+           verifier.VerifyVector(ELEMENT_IDS()) &&
+           verifier.VerifyVectorOfStrings(ELEMENT_IDS()) &&
+           VerifyField<double>(verifier, VT_CENTER_FREQ_MHZ, 8) &&
+           VerifyField<double>(verifier, VT_BANDWIDTH_MHZ, 8) &&
+           verifier.EndTable();
+  }
+};
+
+struct SubarrayConfigBuilder {
+  typedef SubarrayConfig Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_SUBARRAY_ID(::flatbuffers::Offset<::flatbuffers::String> SUBARRAY_ID) {
+    fbb_.AddOffset(SubarrayConfig::VT_SUBARRAY_ID, SUBARRAY_ID);
+  }
+  void add_TARGET_ID(::flatbuffers::Offset<::flatbuffers::String> TARGET_ID) {
+    fbb_.AddOffset(SubarrayConfig::VT_TARGET_ID, TARGET_ID);
+  }
+  void add_ELEMENT_IDS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> ELEMENT_IDS) {
+    fbb_.AddOffset(SubarrayConfig::VT_ELEMENT_IDS, ELEMENT_IDS);
+  }
+  void add_CENTER_FREQ_MHZ(double CENTER_FREQ_MHZ) {
+    fbb_.AddElement<double>(SubarrayConfig::VT_CENTER_FREQ_MHZ, CENTER_FREQ_MHZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_BANDWIDTH_MHZ(double BANDWIDTH_MHZ) {
+    fbb_.AddElement<double>(SubarrayConfig::VT_BANDWIDTH_MHZ, BANDWIDTH_MHZ, std::numeric_limits<double>::quiet_NaN());
+  }
+  explicit SubarrayConfigBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<SubarrayConfig> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<SubarrayConfig>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<SubarrayConfig> CreateSubarrayConfig(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    ::flatbuffers::Offset<::flatbuffers::String> SUBARRAY_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> TARGET_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> ELEMENT_IDS = 0,
+    double CENTER_FREQ_MHZ = std::numeric_limits<double>::quiet_NaN(),
+    double BANDWIDTH_MHZ = std::numeric_limits<double>::quiet_NaN()) {
+  SubarrayConfigBuilder builder_(_fbb);
+  builder_.add_BANDWIDTH_MHZ(BANDWIDTH_MHZ);
+  builder_.add_CENTER_FREQ_MHZ(CENTER_FREQ_MHZ);
+  builder_.add_ELEMENT_IDS(ELEMENT_IDS);
+  builder_.add_TARGET_ID(TARGET_ID);
+  builder_.add_SUBARRAY_ID(SUBARRAY_ID);
+  return builder_.Finish();
+}
+
+inline ::flatbuffers::Offset<SubarrayConfig> CreateSubarrayConfigDirect(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    const char *SUBARRAY_ID = nullptr,
+    const char *TARGET_ID = nullptr,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *ELEMENT_IDS = nullptr,
+    double CENTER_FREQ_MHZ = std::numeric_limits<double>::quiet_NaN(),
+    double BANDWIDTH_MHZ = std::numeric_limits<double>::quiet_NaN()) {
+  auto SUBARRAY_ID__ = SUBARRAY_ID ? _fbb.CreateString(SUBARRAY_ID) : 0;
+  auto TARGET_ID__ = TARGET_ID ? _fbb.CreateString(TARGET_ID) : 0;
+  auto ELEMENT_IDS__ = ELEMENT_IDS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*ELEMENT_IDS) : 0;
+  return CreateSubarrayConfig(
+      _fbb,
+      SUBARRAY_ID__,
+      TARGET_ID__,
+      ELEMENT_IDS__,
+      CENTER_FREQ_MHZ,
+      BANDWIDTH_MHZ);
+}
+
+/// The array's signal processor at STATUS_TIME. NaN, and 0 in a count, mean not stated.
+struct BeamformerState FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
+  typedef BeamformerStateBuilder Builder;
+  enum FlatBuffersVTableOffset FLATBUFFERS_VTABLE_UNDERLYING_TYPE {
+    VT_MODE = 4,
+    VT_ACTIVE_BEAM_COUNT = 6,
+    VT_COMPUTE_LOAD_PCT = 8,
+    VT_POWER_LOAD_KW = 10,
+    VT_GPU_NODE_COUNT = 12
+  };
+  BeamformerMode MODE() const {
+    return static_cast<BeamformerMode>(GetField<int8_t>(VT_MODE, 0));
+  }
+  /// Number of beams formed
+  uint32_t ACTIVE_BEAM_COUNT() const {
+    return GetField<uint32_t>(VT_ACTIVE_BEAM_COUNT, 0);
+  }
+  /// Share of the computing capacity in use, percent
+  float COMPUTE_LOAD_PCT() const {
+    return GetField<float>(VT_COMPUTE_LOAD_PCT, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Electrical power it draws, kW
+  float POWER_LOAD_KW() const {
+    return GetField<float>(VT_POWER_LOAD_KW, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Number of GPU nodes
+  uint32_t GPU_NODE_COUNT() const {
+    return GetField<uint32_t>(VT_GPU_NODE_COUNT, 0);
+  }
+  template <bool B = false>
+  bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
+    return VerifyTableStart(verifier) &&
+           VerifyField<int8_t>(verifier, VT_MODE, 1) &&
+           VerifyField<uint32_t>(verifier, VT_ACTIVE_BEAM_COUNT, 4) &&
+           VerifyField<float>(verifier, VT_COMPUTE_LOAD_PCT, 4) &&
+           VerifyField<float>(verifier, VT_POWER_LOAD_KW, 4) &&
+           VerifyField<uint32_t>(verifier, VT_GPU_NODE_COUNT, 4) &&
+           verifier.EndTable();
+  }
+};
+
+struct BeamformerStateBuilder {
+  typedef BeamformerState Table;
+  ::flatbuffers::FlatBufferBuilder &fbb_;
+  ::flatbuffers::uoffset_t start_;
+  void add_MODE(BeamformerMode MODE) {
+    fbb_.AddElement<int8_t>(BeamformerState::VT_MODE, static_cast<int8_t>(MODE), 0);
+  }
+  void add_ACTIVE_BEAM_COUNT(uint32_t ACTIVE_BEAM_COUNT) {
+    fbb_.AddElement<uint32_t>(BeamformerState::VT_ACTIVE_BEAM_COUNT, ACTIVE_BEAM_COUNT, 0);
+  }
+  void add_COMPUTE_LOAD_PCT(float COMPUTE_LOAD_PCT) {
+    fbb_.AddElement<float>(BeamformerState::VT_COMPUTE_LOAD_PCT, COMPUTE_LOAD_PCT, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_POWER_LOAD_KW(float POWER_LOAD_KW) {
+    fbb_.AddElement<float>(BeamformerState::VT_POWER_LOAD_KW, POWER_LOAD_KW, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_GPU_NODE_COUNT(uint32_t GPU_NODE_COUNT) {
+    fbb_.AddElement<uint32_t>(BeamformerState::VT_GPU_NODE_COUNT, GPU_NODE_COUNT, 0);
+  }
+  explicit BeamformerStateBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
+        : fbb_(_fbb) {
+    start_ = fbb_.StartTable();
+  }
+  ::flatbuffers::Offset<BeamformerState> Finish() {
+    const auto end = fbb_.EndTable(start_);
+    auto o = ::flatbuffers::Offset<BeamformerState>(end);
+    return o;
+  }
+};
+
+inline ::flatbuffers::Offset<BeamformerState> CreateBeamformerState(
+    ::flatbuffers::FlatBufferBuilder &_fbb,
+    BeamformerMode MODE = BeamformerMode_NONE,
+    uint32_t ACTIVE_BEAM_COUNT = 0,
+    float COMPUTE_LOAD_PCT = std::numeric_limits<float>::quiet_NaN(),
+    float POWER_LOAD_KW = std::numeric_limits<float>::quiet_NaN(),
+    uint32_t GPU_NODE_COUNT = 0) {
+  BeamformerStateBuilder builder_(_fbb);
+  builder_.add_GPU_NODE_COUNT(GPU_NODE_COUNT);
+  builder_.add_POWER_LOAD_KW(POWER_LOAD_KW);
+  builder_.add_COMPUTE_LOAD_PCT(COMPUTE_LOAD_PCT);
+  builder_.add_ACTIVE_BEAM_COUNT(ACTIVE_BEAM_COUNT);
+  builder_.add_MODE(MODE);
+  return builder_.Finish();
+}
+
 /// Sensor Management
 struct SEN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef SENBuilder Builder;
@@ -1133,7 +1769,14 @@ struct SEN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_RADAR_MODE = 46,
     VT_ILLUMINATORS = 48,
     VT_MOUNTING_CLASS = 50,
-    VT_PASSIVE_EMCON_ONLY = 52
+    VT_PASSIVE_EMCON_ONLY = 52,
+    VT_ACTIVE_ILLUMINATOR = 54,
+    VT_ALTITUDE_CONTROL_CAPABLE = 56,
+    VT_OPERATING_ALT_MIN_KM = 58,
+    VT_OPERATING_ALT_MAX_KM = 60,
+    VT_ARRAY_ELEMENTS = 62,
+    VT_SUBARRAY_CONFIGS = 64,
+    VT_BEAMFORMER_STATE = 66
   };
   /// Unique sensor identifier
   const ::flatbuffers::String *ID() const {
@@ -1237,6 +1880,36 @@ struct SEN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   bool PASSIVE_EMCON_ONLY() const {
     return GetField<uint8_t>(VT_PASSIVE_EMCON_ONLY, 0) != 0;
   }
+  /// Lamp or laser that lights what the sensor looks at. ILLUMINATORS are the radio
+  /// transmitters of a passive radar
+  const senActiveOpticalIlluminator *ACTIVE_ILLUMINATOR() const {
+    return GetPointer<const senActiveOpticalIlluminator *>(VT_ACTIVE_ILLUMINATOR);
+  }
+  /// True when the platform can choose its altitude, such as a sounding balloon. False means
+  /// it cannot, or not stated
+  bool ALTITUDE_CONTROL_CAPABLE() const {
+    return GetField<uint8_t>(VT_ALTITUDE_CONTROL_CAPABLE, 0) != 0;
+  }
+  /// Lowest altitude the platform works at, km. NaN means not stated
+  float OPERATING_ALT_MIN_KM() const {
+    return GetField<float>(VT_OPERATING_ALT_MIN_KM, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// Highest altitude the platform works at, km. NaN means not stated
+  float OPERATING_ALT_MAX_KM() const {
+    return GetField<float>(VT_OPERATING_ALT_MAX_KM, std::numeric_limits<float>::quiet_NaN());
+  }
+  /// The antennas of an array, one by one. ARRAY_GEOMETRY describes the layout as a whole
+  const ::flatbuffers::Vector<::flatbuffers::Offset<ArrayElementState>> *ARRAY_ELEMENTS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<ArrayElementState>> *>(VT_ARRAY_ELEMENTS);
+  }
+  /// The subarrays the antennas are split into
+  const ::flatbuffers::Vector<::flatbuffers::Offset<SubarrayConfig>> *SUBARRAY_CONFIGS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<SubarrayConfig>> *>(VT_SUBARRAY_CONFIGS);
+  }
+  /// The array's signal processor
+  const BeamformerState *BEAMFORMER_STATE() const {
+    return GetPointer<const BeamformerState *>(VT_BEAMFORMER_STATE);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1281,6 +1954,19 @@ struct SEN FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyVectorOfTables(ILLUMINATORS()) &&
            VerifyField<int8_t>(verifier, VT_MOUNTING_CLASS, 1) &&
            VerifyField<uint8_t>(verifier, VT_PASSIVE_EMCON_ONLY, 1) &&
+           VerifyOffset(verifier, VT_ACTIVE_ILLUMINATOR) &&
+           verifier.VerifyTable(ACTIVE_ILLUMINATOR()) &&
+           VerifyField<uint8_t>(verifier, VT_ALTITUDE_CONTROL_CAPABLE, 1) &&
+           VerifyField<float>(verifier, VT_OPERATING_ALT_MIN_KM, 4) &&
+           VerifyField<float>(verifier, VT_OPERATING_ALT_MAX_KM, 4) &&
+           VerifyOffset(verifier, VT_ARRAY_ELEMENTS) &&
+           verifier.VerifyVector(ARRAY_ELEMENTS()) &&
+           verifier.VerifyVectorOfTables(ARRAY_ELEMENTS()) &&
+           VerifyOffset(verifier, VT_SUBARRAY_CONFIGS) &&
+           verifier.VerifyVector(SUBARRAY_CONFIGS()) &&
+           verifier.VerifyVectorOfTables(SUBARRAY_CONFIGS()) &&
+           VerifyOffset(verifier, VT_BEAMFORMER_STATE) &&
+           verifier.VerifyTable(BEAMFORMER_STATE()) &&
            verifier.EndTable();
   }
 };
@@ -1364,6 +2050,27 @@ struct SENBuilder {
   void add_PASSIVE_EMCON_ONLY(bool PASSIVE_EMCON_ONLY) {
     fbb_.AddElement<uint8_t>(SEN::VT_PASSIVE_EMCON_ONLY, static_cast<uint8_t>(PASSIVE_EMCON_ONLY), 0);
   }
+  void add_ACTIVE_ILLUMINATOR(::flatbuffers::Offset<senActiveOpticalIlluminator> ACTIVE_ILLUMINATOR) {
+    fbb_.AddOffset(SEN::VT_ACTIVE_ILLUMINATOR, ACTIVE_ILLUMINATOR);
+  }
+  void add_ALTITUDE_CONTROL_CAPABLE(bool ALTITUDE_CONTROL_CAPABLE) {
+    fbb_.AddElement<uint8_t>(SEN::VT_ALTITUDE_CONTROL_CAPABLE, static_cast<uint8_t>(ALTITUDE_CONTROL_CAPABLE), 0);
+  }
+  void add_OPERATING_ALT_MIN_KM(float OPERATING_ALT_MIN_KM) {
+    fbb_.AddElement<float>(SEN::VT_OPERATING_ALT_MIN_KM, OPERATING_ALT_MIN_KM, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_OPERATING_ALT_MAX_KM(float OPERATING_ALT_MAX_KM) {
+    fbb_.AddElement<float>(SEN::VT_OPERATING_ALT_MAX_KM, OPERATING_ALT_MAX_KM, std::numeric_limits<float>::quiet_NaN());
+  }
+  void add_ARRAY_ELEMENTS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ArrayElementState>>> ARRAY_ELEMENTS) {
+    fbb_.AddOffset(SEN::VT_ARRAY_ELEMENTS, ARRAY_ELEMENTS);
+  }
+  void add_SUBARRAY_CONFIGS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SubarrayConfig>>> SUBARRAY_CONFIGS) {
+    fbb_.AddOffset(SEN::VT_SUBARRAY_CONFIGS, SUBARRAY_CONFIGS);
+  }
+  void add_BEAMFORMER_STATE(::flatbuffers::Offset<BeamformerState> BEAMFORMER_STATE) {
+    fbb_.AddOffset(SEN::VT_BEAMFORMER_STATE, BEAMFORMER_STATE);
+  }
   explicit SENBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1401,7 +2108,14 @@ inline ::flatbuffers::Offset<SEN> CreateSEN(
     senRadarMode RADAR_MODE = senRadarMode_UNSPECIFIED,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SENIlluminatorRef>>> ILLUMINATORS = 0,
     senMountingClass MOUNTING_CLASS = senMountingClass_UNSPECIFIED,
-    bool PASSIVE_EMCON_ONLY = false) {
+    bool PASSIVE_EMCON_ONLY = false,
+    ::flatbuffers::Offset<senActiveOpticalIlluminator> ACTIVE_ILLUMINATOR = 0,
+    bool ALTITUDE_CONTROL_CAPABLE = false,
+    float OPERATING_ALT_MIN_KM = std::numeric_limits<float>::quiet_NaN(),
+    float OPERATING_ALT_MAX_KM = std::numeric_limits<float>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<ArrayElementState>>> ARRAY_ELEMENTS = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<SubarrayConfig>>> SUBARRAY_CONFIGS = 0,
+    ::flatbuffers::Offset<BeamformerState> BEAMFORMER_STATE = 0) {
   SENBuilder builder_(_fbb);
   builder_.add_WIND_SPEED_KMH(WIND_SPEED_KMH);
   builder_.add_ELEVATION_DEG(ELEVATION_DEG);
@@ -1409,6 +2123,12 @@ inline ::flatbuffers::Offset<SEN> CreateSEN(
   builder_.add_ALTITUDE(ALTITUDE);
   builder_.add_LONGITUDE(LONGITUDE);
   builder_.add_LATITUDE(LATITUDE);
+  builder_.add_BEAMFORMER_STATE(BEAMFORMER_STATE);
+  builder_.add_SUBARRAY_CONFIGS(SUBARRAY_CONFIGS);
+  builder_.add_ARRAY_ELEMENTS(ARRAY_ELEMENTS);
+  builder_.add_OPERATING_ALT_MAX_KM(OPERATING_ALT_MAX_KM);
+  builder_.add_OPERATING_ALT_MIN_KM(OPERATING_ALT_MIN_KM);
+  builder_.add_ACTIVE_ILLUMINATOR(ACTIVE_ILLUMINATOR);
   builder_.add_ILLUMINATORS(ILLUMINATORS);
   builder_.add_ARRAY_GEOMETRY(ARRAY_GEOMETRY);
   builder_.add_ACTIVITY(ACTIVITY);
@@ -1421,6 +2141,7 @@ inline ::flatbuffers::Offset<SEN> CreateSEN(
   builder_.add_TYPE(TYPE);
   builder_.add_NAME(NAME);
   builder_.add_ID(ID);
+  builder_.add_ALTITUDE_CONTROL_CAPABLE(ALTITUDE_CONTROL_CAPABLE);
   builder_.add_PASSIVE_EMCON_ONLY(PASSIVE_EMCON_ONLY);
   builder_.add_MOUNTING_CLASS(MOUNTING_CLASS);
   builder_.add_RADAR_MODE(RADAR_MODE);
@@ -1457,7 +2178,14 @@ inline ::flatbuffers::Offset<SEN> CreateSENDirect(
     senRadarMode RADAR_MODE = senRadarMode_UNSPECIFIED,
     const std::vector<::flatbuffers::Offset<SENIlluminatorRef>> *ILLUMINATORS = nullptr,
     senMountingClass MOUNTING_CLASS = senMountingClass_UNSPECIFIED,
-    bool PASSIVE_EMCON_ONLY = false) {
+    bool PASSIVE_EMCON_ONLY = false,
+    ::flatbuffers::Offset<senActiveOpticalIlluminator> ACTIVE_ILLUMINATOR = 0,
+    bool ALTITUDE_CONTROL_CAPABLE = false,
+    float OPERATING_ALT_MIN_KM = std::numeric_limits<float>::quiet_NaN(),
+    float OPERATING_ALT_MAX_KM = std::numeric_limits<float>::quiet_NaN(),
+    const std::vector<::flatbuffers::Offset<ArrayElementState>> *ARRAY_ELEMENTS = nullptr,
+    const std::vector<::flatbuffers::Offset<SubarrayConfig>> *SUBARRAY_CONFIGS = nullptr,
+    ::flatbuffers::Offset<BeamformerState> BEAMFORMER_STATE = 0) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto NAME__ = NAME ? _fbb.CreateString(NAME) : 0;
   auto TYPE__ = TYPE ? _fbb.CreateString(TYPE) : 0;
@@ -1469,6 +2197,8 @@ inline ::flatbuffers::Offset<SEN> CreateSENDirect(
   auto NOTES__ = NOTES ? _fbb.CreateString(NOTES) : 0;
   auto ACTIVITY__ = ACTIVITY ? _fbb.CreateString(ACTIVITY) : 0;
   auto ILLUMINATORS__ = ILLUMINATORS ? _fbb.CreateVector<::flatbuffers::Offset<SENIlluminatorRef>>(*ILLUMINATORS) : 0;
+  auto ARRAY_ELEMENTS__ = ARRAY_ELEMENTS ? _fbb.CreateVector<::flatbuffers::Offset<ArrayElementState>>(*ARRAY_ELEMENTS) : 0;
+  auto SUBARRAY_CONFIGS__ = SUBARRAY_CONFIGS ? _fbb.CreateVector<::flatbuffers::Offset<SubarrayConfig>>(*SUBARRAY_CONFIGS) : 0;
   return CreateSEN(
       _fbb,
       ID__,
@@ -1495,7 +2225,14 @@ inline ::flatbuffers::Offset<SEN> CreateSENDirect(
       RADAR_MODE,
       ILLUMINATORS__,
       MOUNTING_CLASS,
-      PASSIVE_EMCON_ONLY);
+      PASSIVE_EMCON_ONLY,
+      ACTIVE_ILLUMINATOR,
+      ALTITUDE_CONTROL_CAPABLE,
+      OPERATING_ALT_MIN_KM,
+      OPERATING_ALT_MAX_KM,
+      ARRAY_ELEMENTS__,
+      SUBARRAY_CONFIGS__,
+      BEAMFORMER_STATE);
 }
 
 inline const SEN *GetSEN(const void *buf) {

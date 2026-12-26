@@ -18,5 +18,6 @@ class DataLinkType private constructor() {
         const val HAVEQUICK: Byte = 12
         const val SINCGARS: Byte = 13
         const val CUSTOM: Byte = 14
+        const val MANET_MESH: Byte = 15
     }
 }

@@ -16,7 +16,8 @@ enum exoDisposition {
   CONFIRMED(1),
   CANDIDATE(2),
   DISPUTED(3),
-  RETRACTED(4);
+  RETRACTED(4),
+  FALSE_POSITIVE(5);
 
   final int value;
   const exoDisposition(this.value);
@@ -28,6 +29,7 @@ enum exoDisposition {
       case 2: return exoDisposition.CANDIDATE;
       case 3: return exoDisposition.DISPUTED;
       case 4: return exoDisposition.RETRACTED;
+      case 5: return exoDisposition.FALSE_POSITIVE;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -36,7 +38,7 @@ enum exoDisposition {
       value == null ? null : exoDisposition.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 4;
+  static const int maxValue = 5;
   static const fb.Reader<exoDisposition> reader = _exoDispositionReader();
 }
 
@@ -329,10 +331,53 @@ class EXO {
   String? get sourceCatalog => SOURCE_CATALOG;
   String? get SOURCE_QUERY => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 66);
   String? get sourceQuery => SOURCE_QUERY;
+  ///  Share of the starlight blocked at mid-transit, parts per million.
+  double get TRANSIT_DEPTH_PPM => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 68, double.nan);
+  double get transitDepthPpm => TRANSIT_DEPTH_PPM;
+  ///  First to fourth contact, hours.
+  double get TRANSIT_DURATION_HR => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 70, double.nan);
+  double get transitDurationHr => TRANSIT_DURATION_HR;
+  ///  First to second contact, hours.
+  double get INGRESS_DURATION_HR => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 72, double.nan);
+  double get ingressDurationHr => INGRESS_DURATION_HR;
+  ///  Distance of the planet from the star's center at mid-transit, seen on the sky,
+  ///  stellar radii.
+  double get IMPACT_PARAMETER => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 74, double.nan);
+  double get impactParameter => IMPACT_PARAMETER;
+  ///  Signal-to-noise ratio of all transits together.
+  double get TRANSIT_SNR => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 76, double.nan);
+  double get transitSnr => TRANSIT_SNR;
+  ///  Middle of one transit, full Barycentric Julian Date in TDB (days), no offset removed.
+  double get EPOCH_BJD_TDB => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 78, double.nan);
+  double get epochBjdTdb => EPOCH_BJD_TDB;
+  ///  The host star as the fit took it: radius and mass in solar units, effective
+  ///  temperature in kelvin, mean density in kg/m^3.
+  double get STELLAR_RADIUS_RSUN => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 80, double.nan);
+  double get stellarRadiusRsun => STELLAR_RADIUS_RSUN;
+  double get STELLAR_MASS_MSUN => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 82, double.nan);
+  double get stellarMassMsun => STELLAR_MASS_MSUN;
+  double get STELLAR_TEFF_K => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 84, double.nan);
+  double get stellarTeffK => STELLAR_TEFF_K;
+  double get STELLAR_DENSITY_KG_M3 => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 86, double.nan);
+  double get stellarDensityKgM3 => STELLAR_DENSITY_KG_M3;
+  ///  Flux of neighboring stars in the aperture divided by the host's, as $STR.CONTAMINATION_RATIO.
+  double get CONTAMINATION_RATIO => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 88, double.nan);
+  double get contaminationRatio => CONTAMINATION_RATIO;
+  ///  Score of the publisher's vetting, from 0 (planet-like) to 1 (false positive).
+  double get FALSE_POSITIVE_SCORE => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 90, double.nan);
+  double get falsePositiveScore => FALSE_POSITIVE_SCORE;
+  ///  Difference of the depths of odd and even transits, in standard deviations. A large
+  ///  one points to an eclipsing binary of twice the period.
+  double get ODD_EVEN_SIGMA => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 92, double.nan);
+  double get oddEvenSigma => ODD_EVEN_SIGMA;
+  ///  Signal-to-noise ratio of an eclipse half an orbit from the transit, or wherever the
+  ///  fit found the strongest one.
+  double get SECONDARY_ECLIPSE_SNR => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 94, double.nan);
+  double get secondaryEclipseSnr => SECONDARY_ECLIPSE_SNR;
 
   @override
   String toString() {
-    return 'EXO{plName: ${plName}, HOSTNAME: ${HOSTNAME}, gaiaDr3Id: ${gaiaDr3Id}, simbadId: ${simbadId}, plOrbper: ${plOrbper}, plOrbsmax: ${plOrbsmax}, plOrbeccen: ${plOrbeccen}, plOrblper: ${plOrblper}, plOrbincl: ${plOrbincl}, plTranmid: ${plTranmid}, plTranmidSystemref: ${plTranmidSystemref}, plOrbtper: ${plOrbtper}, plOrbtperSystemref: ${plOrbtperSystemref}, longAscNode: ${longAscNode}, longAscNodeUnknown: ${longAscNodeUnknown}, longAscNodeFrame: ${longAscNodeFrame}, plProjobliq: ${plProjobliq}, plRade: ${plRade}, plBmasse: ${plBmasse}, plBmassprov: ${plBmassprov}, plEqt: ${plEqt}, geometricAlbedo: ${geometricAlbedo}, geometricAlbedoBand: ${geometricAlbedoBand}, DISCOVERYMETHOD: ${DISCOVERYMETHOD}, discYear: ${discYear}, discRefname: ${discRefname}, archiveStatus: ${archiveStatus}, plControvFlag: ${plControvFlag}, statusReference: ${statusReference}, retrievedAt: ${retrievedAt}, sourceCatalog: ${sourceCatalog}, sourceQuery: ${sourceQuery}}';
+    return 'EXO{plName: ${plName}, HOSTNAME: ${HOSTNAME}, gaiaDr3Id: ${gaiaDr3Id}, simbadId: ${simbadId}, plOrbper: ${plOrbper}, plOrbsmax: ${plOrbsmax}, plOrbeccen: ${plOrbeccen}, plOrblper: ${plOrblper}, plOrbincl: ${plOrbincl}, plTranmid: ${plTranmid}, plTranmidSystemref: ${plTranmidSystemref}, plOrbtper: ${plOrbtper}, plOrbtperSystemref: ${plOrbtperSystemref}, longAscNode: ${longAscNode}, longAscNodeUnknown: ${longAscNodeUnknown}, longAscNodeFrame: ${longAscNodeFrame}, plProjobliq: ${plProjobliq}, plRade: ${plRade}, plBmasse: ${plBmasse}, plBmassprov: ${plBmassprov}, plEqt: ${plEqt}, geometricAlbedo: ${geometricAlbedo}, geometricAlbedoBand: ${geometricAlbedoBand}, DISCOVERYMETHOD: ${DISCOVERYMETHOD}, discYear: ${discYear}, discRefname: ${discRefname}, archiveStatus: ${archiveStatus}, plControvFlag: ${plControvFlag}, statusReference: ${statusReference}, retrievedAt: ${retrievedAt}, sourceCatalog: ${sourceCatalog}, sourceQuery: ${sourceQuery}, transitDepthPpm: ${transitDepthPpm}, transitDurationHr: ${transitDurationHr}, ingressDurationHr: ${ingressDurationHr}, impactParameter: ${impactParameter}, transitSnr: ${transitSnr}, epochBjdTdb: ${epochBjdTdb}, stellarRadiusRsun: ${stellarRadiusRsun}, stellarMassMsun: ${stellarMassMsun}, stellarTeffK: ${stellarTeffK}, stellarDensityKgM3: ${stellarDensityKgM3}, contaminationRatio: ${contaminationRatio}, falsePositiveScore: ${falsePositiveScore}, oddEvenSigma: ${oddEvenSigma}, secondaryEclipseSnr: ${secondaryEclipseSnr}}';
   }
 }
 
@@ -350,7 +395,7 @@ class EXOBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(32);
+    fbBuilder.startTable(46);
   }
 
   int addPlNameOffset(int? offset) {
@@ -481,6 +526,62 @@ class EXOBuilder {
     fbBuilder.addOffset(31, offset);
     return fbBuilder.offset;
   }
+  int addTransitDepthPpm(double? TRANSIT_DEPTH_PPM) {
+    fbBuilder.addFloat64(32, TRANSIT_DEPTH_PPM);
+    return fbBuilder.offset;
+  }
+  int addTransitDurationHr(double? TRANSIT_DURATION_HR) {
+    fbBuilder.addFloat64(33, TRANSIT_DURATION_HR);
+    return fbBuilder.offset;
+  }
+  int addIngressDurationHr(double? INGRESS_DURATION_HR) {
+    fbBuilder.addFloat64(34, INGRESS_DURATION_HR);
+    return fbBuilder.offset;
+  }
+  int addImpactParameter(double? IMPACT_PARAMETER) {
+    fbBuilder.addFloat64(35, IMPACT_PARAMETER);
+    return fbBuilder.offset;
+  }
+  int addTransitSnr(double? TRANSIT_SNR) {
+    fbBuilder.addFloat64(36, TRANSIT_SNR);
+    return fbBuilder.offset;
+  }
+  int addEpochBjdTdb(double? EPOCH_BJD_TDB) {
+    fbBuilder.addFloat64(37, EPOCH_BJD_TDB);
+    return fbBuilder.offset;
+  }
+  int addStellarRadiusRsun(double? STELLAR_RADIUS_RSUN) {
+    fbBuilder.addFloat64(38, STELLAR_RADIUS_RSUN);
+    return fbBuilder.offset;
+  }
+  int addStellarMassMsun(double? STELLAR_MASS_MSUN) {
+    fbBuilder.addFloat64(39, STELLAR_MASS_MSUN);
+    return fbBuilder.offset;
+  }
+  int addStellarTeffK(double? STELLAR_TEFF_K) {
+    fbBuilder.addFloat64(40, STELLAR_TEFF_K);
+    return fbBuilder.offset;
+  }
+  int addStellarDensityKgM3(double? STELLAR_DENSITY_KG_M3) {
+    fbBuilder.addFloat64(41, STELLAR_DENSITY_KG_M3);
+    return fbBuilder.offset;
+  }
+  int addContaminationRatio(double? CONTAMINATION_RATIO) {
+    fbBuilder.addFloat64(42, CONTAMINATION_RATIO);
+    return fbBuilder.offset;
+  }
+  int addFalsePositiveScore(double? FALSE_POSITIVE_SCORE) {
+    fbBuilder.addFloat64(43, FALSE_POSITIVE_SCORE);
+    return fbBuilder.offset;
+  }
+  int addOddEvenSigma(double? ODD_EVEN_SIGMA) {
+    fbBuilder.addFloat64(44, ODD_EVEN_SIGMA);
+    return fbBuilder.offset;
+  }
+  int addSecondaryEclipseSnr(double? SECONDARY_ECLIPSE_SNR) {
+    fbBuilder.addFloat64(45, SECONDARY_ECLIPSE_SNR);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -520,6 +621,20 @@ class EXOObjectBuilder extends fb.ObjectBuilder {
   final String? _RETRIEVED_AT;
   final String? _SOURCE_CATALOG;
   final String? _SOURCE_QUERY;
+  final double? _TRANSIT_DEPTH_PPM;
+  final double? _TRANSIT_DURATION_HR;
+  final double? _INGRESS_DURATION_HR;
+  final double? _IMPACT_PARAMETER;
+  final double? _TRANSIT_SNR;
+  final double? _EPOCH_BJD_TDB;
+  final double? _STELLAR_RADIUS_RSUN;
+  final double? _STELLAR_MASS_MSUN;
+  final double? _STELLAR_TEFF_K;
+  final double? _STELLAR_DENSITY_KG_M3;
+  final double? _CONTAMINATION_RATIO;
+  final double? _FALSE_POSITIVE_SCORE;
+  final double? _ODD_EVEN_SIGMA;
+  final double? _SECONDARY_ECLIPSE_SNR;
 
   EXOObjectBuilder({
     String? PL_NAME,
@@ -584,6 +699,34 @@ class EXOObjectBuilder extends fb.ObjectBuilder {
     String? sourceCatalog,
     String? SOURCE_QUERY,
     String? sourceQuery,
+    double? TRANSIT_DEPTH_PPM,
+    double? transitDepthPpm,
+    double? TRANSIT_DURATION_HR,
+    double? transitDurationHr,
+    double? INGRESS_DURATION_HR,
+    double? ingressDurationHr,
+    double? IMPACT_PARAMETER,
+    double? impactParameter,
+    double? TRANSIT_SNR,
+    double? transitSnr,
+    double? EPOCH_BJD_TDB,
+    double? epochBjdTdb,
+    double? STELLAR_RADIUS_RSUN,
+    double? stellarRadiusRsun,
+    double? STELLAR_MASS_MSUN,
+    double? stellarMassMsun,
+    double? STELLAR_TEFF_K,
+    double? stellarTeffK,
+    double? STELLAR_DENSITY_KG_M3,
+    double? stellarDensityKgM3,
+    double? CONTAMINATION_RATIO,
+    double? contaminationRatio,
+    double? FALSE_POSITIVE_SCORE,
+    double? falsePositiveScore,
+    double? ODD_EVEN_SIGMA,
+    double? oddEvenSigma,
+    double? SECONDARY_ECLIPSE_SNR,
+    double? secondaryEclipseSnr,
   })
       : _PL_NAME = plName ?? PL_NAME,
         _HOSTNAME = HOSTNAME,
@@ -616,7 +759,21 @@ class EXOObjectBuilder extends fb.ObjectBuilder {
         _STATUS_REFERENCE = statusReference ?? STATUS_REFERENCE,
         _RETRIEVED_AT = retrievedAt ?? RETRIEVED_AT,
         _SOURCE_CATALOG = sourceCatalog ?? SOURCE_CATALOG,
-        _SOURCE_QUERY = sourceQuery ?? SOURCE_QUERY;
+        _SOURCE_QUERY = sourceQuery ?? SOURCE_QUERY,
+        _TRANSIT_DEPTH_PPM = transitDepthPpm ?? TRANSIT_DEPTH_PPM,
+        _TRANSIT_DURATION_HR = transitDurationHr ?? TRANSIT_DURATION_HR,
+        _INGRESS_DURATION_HR = ingressDurationHr ?? INGRESS_DURATION_HR,
+        _IMPACT_PARAMETER = impactParameter ?? IMPACT_PARAMETER,
+        _TRANSIT_SNR = transitSnr ?? TRANSIT_SNR,
+        _EPOCH_BJD_TDB = epochBjdTdb ?? EPOCH_BJD_TDB,
+        _STELLAR_RADIUS_RSUN = stellarRadiusRsun ?? STELLAR_RADIUS_RSUN,
+        _STELLAR_MASS_MSUN = stellarMassMsun ?? STELLAR_MASS_MSUN,
+        _STELLAR_TEFF_K = stellarTeffK ?? STELLAR_TEFF_K,
+        _STELLAR_DENSITY_KG_M3 = stellarDensityKgM3 ?? STELLAR_DENSITY_KG_M3,
+        _CONTAMINATION_RATIO = contaminationRatio ?? CONTAMINATION_RATIO,
+        _FALSE_POSITIVE_SCORE = falsePositiveScore ?? FALSE_POSITIVE_SCORE,
+        _ODD_EVEN_SIGMA = oddEvenSigma ?? ODD_EVEN_SIGMA,
+        _SECONDARY_ECLIPSE_SNR = secondaryEclipseSnr ?? SECONDARY_ECLIPSE_SNR;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -664,7 +821,7 @@ class EXOObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_SOURCE_CATALOG!);
     final int? SOURCE_QUERYOffset = _SOURCE_QUERY == null ? null
         : fbBuilder.writeString(_SOURCE_QUERY!);
-    fbBuilder.startTable(32);
+    fbBuilder.startTable(46);
     fbBuilder.addOffset(0, PL_NAMEOffset);
     fbBuilder.addOffset(1, HOSTNAMEOffset);
     fbBuilder.addOffset(2, GAIA_DR3_IDOffset);
@@ -697,6 +854,20 @@ class EXOObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addOffset(29, RETRIEVED_ATOffset);
     fbBuilder.addOffset(30, SOURCE_CATALOGOffset);
     fbBuilder.addOffset(31, SOURCE_QUERYOffset);
+    fbBuilder.addFloat64(32, _TRANSIT_DEPTH_PPM);
+    fbBuilder.addFloat64(33, _TRANSIT_DURATION_HR);
+    fbBuilder.addFloat64(34, _INGRESS_DURATION_HR);
+    fbBuilder.addFloat64(35, _IMPACT_PARAMETER);
+    fbBuilder.addFloat64(36, _TRANSIT_SNR);
+    fbBuilder.addFloat64(37, _EPOCH_BJD_TDB);
+    fbBuilder.addFloat64(38, _STELLAR_RADIUS_RSUN);
+    fbBuilder.addFloat64(39, _STELLAR_MASS_MSUN);
+    fbBuilder.addFloat64(40, _STELLAR_TEFF_K);
+    fbBuilder.addFloat64(41, _STELLAR_DENSITY_KG_M3);
+    fbBuilder.addFloat64(42, _CONTAMINATION_RATIO);
+    fbBuilder.addFloat64(43, _FALSE_POSITIVE_SCORE);
+    fbBuilder.addFloat64(44, _ODD_EVEN_SIGMA);
+    fbBuilder.addFloat64(45, _SECONDARY_ECLIPSE_SNR);
     return fbBuilder.endTable();
   }
 

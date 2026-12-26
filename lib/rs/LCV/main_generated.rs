@@ -375,6 +375,8 @@ impl<'a> LCVSeries<'a> {
     pub const VT_SOLAR_PHASE_ANGLE: ::flatbuffers::VOffsetT = 54;
     pub const VT_EMISSION_TIME_JD: ::flatbuffers::VOffsetT = 56;
     pub const VT_RECOMMENDED: ::flatbuffers::VOffsetT = 58;
+    pub const VT_RELATIVE_FLUX: ::flatbuffers::VOffsetT = 60;
+    pub const VT_RELATIVE_FLUX_UNC: ::flatbuffers::VOffsetT = 62;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -387,6 +389,8 @@ impl<'a> LCVSeries<'a> {
         args: &'args LCVSeriesArgs<'args>
     ) -> ::flatbuffers::WIPOffset<LCVSeries<'bldr>> {
         let mut builder = LCVSeriesBuilder::new(_fbb);
+        if let Some(x) = args.RELATIVE_FLUX_UNC { builder.add_RELATIVE_FLUX_UNC(x); }
+        if let Some(x) = args.RELATIVE_FLUX { builder.add_RELATIVE_FLUX(x); }
         if let Some(x) = args.RECOMMENDED { builder.add_RECOMMENDED(x); }
         if let Some(x) = args.EMISSION_TIME_JD { builder.add_EMISSION_TIME_JD(x); }
         if let Some(x) = args.SOLAR_PHASE_ANGLE { builder.add_SOLAR_PHASE_ANGLE(x); }
@@ -501,6 +505,12 @@ impl<'a> LCVSeries<'a> {
         let RECOMMENDED = self.RECOMMENDED().map(|x| {
             x.into_iter().collect()
         });
+        let RELATIVE_FLUX = self.RELATIVE_FLUX().map(|x| {
+            x.into_iter().collect()
+        });
+        let RELATIVE_FLUX_UNC = self.RELATIVE_FLUX_UNC().map(|x| {
+            x.into_iter().collect()
+        });
         LCVSeriesT {
             BAND_ID,
             FLUX_KIND,
@@ -530,6 +540,8 @@ impl<'a> LCVSeries<'a> {
             SOLAR_PHASE_ANGLE,
             EMISSION_TIME_JD,
             RECOMMENDED,
+            RELATIVE_FLUX,
+            RELATIVE_FLUX_UNC,
         }
     }
 
@@ -785,6 +797,26 @@ impl<'a> LCVSeries<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, bool>>>(LCVSeries::VT_RECOMMENDED, None)}
     }
+
+    /// Brightness divided by the curve's own normal level, near 1.0 outside events (QLP
+    /// KSPSAP, or SPOC PDCSAP divided by its median). It implies no zero point: a
+    /// calibrated brightness is MAG or FLUX_DENSITY_JY.
+    #[inline]
+    pub fn RELATIVE_FLUX(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(LCVSeries::VT_RELATIVE_FLUX, None)}
+    }
+
+    /// One-sigma uncertainty of RELATIVE_FLUX.
+    #[inline]
+    pub fn RELATIVE_FLUX_UNC(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(LCVSeries::VT_RELATIVE_FLUX_UNC, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for LCVSeries<'_> {
@@ -821,6 +853,8 @@ impl ::flatbuffers::Verifiable for LCVSeries<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("SOLAR_PHASE_ANGLE", Self::VT_SOLAR_PHASE_ANGLE, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("EMISSION_TIME_JD", Self::VT_EMISSION_TIME_JD, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, bool>>>("RECOMMENDED", Self::VT_RECOMMENDED, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("RELATIVE_FLUX", Self::VT_RELATIVE_FLUX, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("RELATIVE_FLUX_UNC", Self::VT_RELATIVE_FLUX_UNC, false)?
             .finish();
         Ok(())
     }
@@ -855,6 +889,8 @@ pub struct LCVSeriesArgs<'a> {
     pub SOLAR_PHASE_ANGLE: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
     pub EMISSION_TIME_JD: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
     pub RECOMMENDED: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, bool>>>,
+    pub RELATIVE_FLUX: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+    pub RELATIVE_FLUX_UNC: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
 }
 
 impl<'a> Default for LCVSeriesArgs<'a> {
@@ -889,6 +925,8 @@ impl<'a> Default for LCVSeriesArgs<'a> {
             SOLAR_PHASE_ANGLE: None,
             EMISSION_TIME_JD: None,
             RECOMMENDED: None,
+            RELATIVE_FLUX: None,
+            RELATIVE_FLUX_UNC: None,
         }
     }
 }
@@ -1040,6 +1078,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> LCVSeriesBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_RELATIVE_FLUX(&mut self, RELATIVE_FLUX: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LCVSeries::VT_RELATIVE_FLUX, RELATIVE_FLUX);
+    }
+
+    #[inline]
+    pub fn add_RELATIVE_FLUX_UNC(&mut self, RELATIVE_FLUX_UNC: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LCVSeries::VT_RELATIVE_FLUX_UNC, RELATIVE_FLUX_UNC);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> LCVSeriesBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         LCVSeriesBuilder {
@@ -1086,6 +1134,8 @@ impl ::core::fmt::Debug for LCVSeries<'_> {
         ds.field("SOLAR_PHASE_ANGLE", &self.SOLAR_PHASE_ANGLE());
         ds.field("EMISSION_TIME_JD", &self.EMISSION_TIME_JD());
         ds.field("RECOMMENDED", &self.RECOMMENDED());
+        ds.field("RELATIVE_FLUX", &self.RELATIVE_FLUX());
+        ds.field("RELATIVE_FLUX_UNC", &self.RELATIVE_FLUX_UNC());
         ds.finish()
     }
 }
@@ -1121,6 +1171,8 @@ pub struct LCVSeriesT {
     pub SOLAR_PHASE_ANGLE: Option<alloc::vec::Vec<f64>>,
     pub EMISSION_TIME_JD: Option<alloc::vec::Vec<f64>>,
     pub RECOMMENDED: Option<alloc::vec::Vec<bool>>,
+    pub RELATIVE_FLUX: Option<alloc::vec::Vec<f64>>,
+    pub RELATIVE_FLUX_UNC: Option<alloc::vec::Vec<f64>>,
 }
 
 impl Default for LCVSeriesT {
@@ -1154,6 +1206,8 @@ impl Default for LCVSeriesT {
             SOLAR_PHASE_ANGLE: None,
             EMISSION_TIME_JD: None,
             RECOMMENDED: None,
+            RELATIVE_FLUX: None,
+            RELATIVE_FLUX_UNC: None,
         }
     }
 }
@@ -1245,6 +1299,12 @@ impl LCVSeriesT {
         let RECOMMENDED = self.RECOMMENDED.as_ref().map(|x|{
             _fbb.create_vector(x)
         });
+        let RELATIVE_FLUX = self.RELATIVE_FLUX.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let RELATIVE_FLUX_UNC = self.RELATIVE_FLUX_UNC.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
         LCVSeries::create(_fbb, &LCVSeriesArgs{
             BAND_ID,
             FLUX_KIND,
@@ -1274,6 +1334,8 @@ impl LCVSeriesT {
             SOLAR_PHASE_ANGLE,
             EMISSION_TIME_JD,
             RECOMMENDED,
+            RELATIVE_FLUX,
+            RELATIVE_FLUX_UNC,
         })
     }
 }

@@ -216,6 +216,14 @@ class VAM : Table() {
         get() {
             val o = __offset(32); return if (o != 0) __vector_len(o) else 0
         }
+    /**
+     * What the shape of the model rests on.
+     */
+    val morphologyProvenance : Byte
+        get() {
+            val o = __offset(34)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsVAM(_bb: ByteBuffer): VAM = getRootAsVAM(_bb, VAM())
@@ -224,8 +232,8 @@ class VAM : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun VAMBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$VAM")
-        fun createVAM(builder: FlatBufferBuilder, idOffset: Int, versionOffset: Int, entityIdOffset: Int, entityKindOffset: Int, canonicalVariantIdOffset: Int, alternateVariantIdsOffset: Int, variantsOffset: Int, reviewOffset: Int, reviewState: Byte, createdAtOffset: Int, updatedAtOffset: Int, supersedesVamCidOffset: Int, dpmCidOffset: Int, metadataReviewOffset: Int, partsOffset: Int) : Int {
-            builder.startTable(15)
+        fun createVAM(builder: FlatBufferBuilder, idOffset: Int, versionOffset: Int, entityIdOffset: Int, entityKindOffset: Int, canonicalVariantIdOffset: Int, alternateVariantIdsOffset: Int, variantsOffset: Int, reviewOffset: Int, reviewState: Byte, createdAtOffset: Int, updatedAtOffset: Int, supersedesVamCidOffset: Int, dpmCidOffset: Int, metadataReviewOffset: Int, partsOffset: Int, morphologyProvenance: Byte) : Int {
+            builder.startTable(16)
             addPARTS(builder, partsOffset)
             addMETADATAREVIEW(builder, metadataReviewOffset)
             addDPMCID(builder, dpmCidOffset)
@@ -240,10 +248,11 @@ class VAM : Table() {
             addENTITYID(builder, entityIdOffset)
             addVERSION(builder, versionOffset)
             addID(builder, idOffset)
+            addMORPHOLOGYPROVENANCE(builder, morphologyProvenance)
             addREVIEWSTATE(builder, reviewState)
             return endVAM(builder)
         }
-        fun startVAM(builder: FlatBufferBuilder) = builder.startTable(15)
+        fun startVAM(builder: FlatBufferBuilder) = builder.startTable(16)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addVERSION(builder: FlatBufferBuilder, version: Int) = builder.addOffset(1, version, 0)
         fun addENTITYID(builder: FlatBufferBuilder, entityId: Int) = builder.addOffset(2, entityId, 0)
@@ -283,6 +292,7 @@ class VAM : Table() {
             return builder.endVector()
         }
         fun startPartsVector(builder: FlatBufferBuilder, numElems: Int) = builder.startVector(4, numElems, 4)
+        fun addMORPHOLOGYPROVENANCE(builder: FlatBufferBuilder, morphologyProvenance: Byte) = builder.addByte(15, morphologyProvenance, 0)
         fun endVAM(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
                 builder.required(o, 4)

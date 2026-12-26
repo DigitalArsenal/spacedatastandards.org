@@ -215,6 +215,124 @@ impl<'a> ::flatbuffers::Verifiable for ObservationPosition {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for ObservationPosition {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_EOO_ILLUMINATION_REGIME: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_EOO_ILLUMINATION_REGIME: i8 = 5;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_EOO_ILLUMINATION_REGIME: [eooIlluminationRegime; 6] = [
+    eooIlluminationRegime::UNSPECIFIED,
+    eooIlluminationRegime::SOLAR_SUNLIT,
+    eooIlluminationRegime::EARTHSHINE,
+    eooIlluminationRegime::ACTIVE_ILLUMINATED_UMBRA,
+    eooIlluminationRegime::ACTIVE_ILLUMINATED_PENUMBRA,
+    eooIlluminationRegime::SELF_EMITTED_THERMAL,
+];
+
+/// What lights the object in the observation. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct eooIlluminationRegime(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl eooIlluminationRegime {
+    /// Not stated
+    pub const UNSPECIFIED: Self = Self(0);
+    /// The Sun
+    pub const SOLAR_SUNLIT: Self = Self(1);
+    /// Sunlight reflected by the Earth
+    pub const EARTHSHINE: Self = Self(2);
+    /// A lamp or laser, while the object is in the Earth's umbra
+    pub const ACTIVE_ILLUMINATED_UMBRA: Self = Self(3);
+    /// A lamp or laser, while the object is in the Earth's penumbra
+    pub const ACTIVE_ILLUMINATED_PENUMBRA: Self = Self(4);
+    /// Nothing: the object's own heat radiation is seen
+    pub const SELF_EMITTED_THERMAL: Self = Self(5);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 5;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::SOLAR_SUNLIT,
+        Self::EARTHSHINE,
+        Self::ACTIVE_ILLUMINATED_UMBRA,
+        Self::ACTIVE_ILLUMINATED_PENUMBRA,
+        Self::SELF_EMITTED_THERMAL,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::SOLAR_SUNLIT => Some("SOLAR_SUNLIT"),
+            Self::EARTHSHINE => Some("EARTHSHINE"),
+            Self::ACTIVE_ILLUMINATED_UMBRA => Some("ACTIVE_ILLUMINATED_UMBRA"),
+            Self::ACTIVE_ILLUMINATED_PENUMBRA => Some("ACTIVE_ILLUMINATED_PENUMBRA"),
+            Self::SELF_EMITTED_THERMAL => Some("SELF_EMITTED_THERMAL"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for eooIlluminationRegime {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for eooIlluminationRegime {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for eooIlluminationRegime {
+    type Output = eooIlluminationRegime;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for eooIlluminationRegime {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for eooIlluminationRegime {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for eooIlluminationRegime {}
+
 pub enum EOOOffset {}
 
 /// Electro-Optical Observation
@@ -387,6 +505,10 @@ impl<'a> EOO<'a> {
     pub const VT_OBSERVER_VX_M_PER_S: ::flatbuffers::VOffsetT = 306;
     pub const VT_OBSERVER_VY_M_PER_S: ::flatbuffers::VOffsetT = 308;
     pub const VT_OBSERVER_VZ_M_PER_S: ::flatbuffers::VOffsetT = 310;
+    pub const VT_ILLUMINATION_REGIME: ::flatbuffers::VOffsetT = 312;
+    pub const VT_INSTRUMENT_FRAME: ::flatbuffers::VOffsetT = 314;
+    pub const VT_OCCULTER_MASK_RADIUS_PX: ::flatbuffers::VOffsetT = 316;
+    pub const VT_OBSERVER_SPACECRAFT_ID: ::flatbuffers::VOffsetT = 318;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -399,6 +521,7 @@ impl<'a> EOO<'a> {
         args: &'args EOOArgs<'args>
     ) -> ::flatbuffers::WIPOffset<EOO<'bldr>> {
         let mut builder = EOOBuilder::new(_fbb);
+        builder.add_OCCULTER_MASK_RADIUS_PX(args.OCCULTER_MASK_RADIUS_PX);
         builder.add_OBSERVER_VZ_M_PER_S(args.OBSERVER_VZ_M_PER_S);
         builder.add_OBSERVER_VY_M_PER_S(args.OBSERVER_VY_M_PER_S);
         builder.add_OBSERVER_VX_M_PER_S(args.OBSERVER_VX_M_PER_S);
@@ -413,6 +536,8 @@ impl<'a> EOO<'a> {
         builder.add_CORR_P_VALUE(args.CORR_P_VALUE);
         builder.add_CORR_GATE(args.CORR_GATE);
         builder.add_CORR_MAHALANOBIS_SQ(args.CORR_MAHALANOBIS_SQ);
+        if let Some(x) = args.OBSERVER_SPACECRAFT_ID { builder.add_OBSERVER_SPACECRAFT_ID(x); }
+        if let Some(x) = args.INSTRUMENT_FRAME { builder.add_INSTRUMENT_FRAME(x); }
         if let Some(x) = args.OBSERVER_REF_FRAME { builder.add_OBSERVER_REF_FRAME(x); }
         if let Some(x) = args.OBSERVER_CENTER_NAME { builder.add_OBSERVER_CENTER_NAME(x); }
         if let Some(x) = args.FLUX_UNITS { builder.add_FLUX_UNITS(x); }
@@ -534,6 +659,7 @@ impl<'a> EOO<'a> {
         if let Some(x) = args.OB_TIME { builder.add_OB_TIME(x); }
         if let Some(x) = args.CLASSIFICATION { builder.add_CLASSIFICATION(x); }
         if let Some(x) = args.ID { builder.add_ID(x); }
+        builder.add_ILLUMINATION_REGIME(args.ILLUMINATION_REGIME);
         builder.add_CORR_AMBIGUOUS(args.CORR_AMBIGUOUS);
         builder.add_CORR_DOF(args.CORR_DOF);
         builder.add_SUNGLINT_PRESENT(args.SUNGLINT_PRESENT);
@@ -763,6 +889,14 @@ impl<'a> EOO<'a> {
         let OBSERVER_VX_M_PER_S = self.OBSERVER_VX_M_PER_S();
         let OBSERVER_VY_M_PER_S = self.OBSERVER_VY_M_PER_S();
         let OBSERVER_VZ_M_PER_S = self.OBSERVER_VZ_M_PER_S();
+        let ILLUMINATION_REGIME = self.ILLUMINATION_REGIME();
+        let INSTRUMENT_FRAME = self.INSTRUMENT_FRAME().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
+        let OCCULTER_MASK_RADIUS_PX = self.OCCULTER_MASK_RADIUS_PX();
+        let OBSERVER_SPACECRAFT_ID = self.OBSERVER_SPACECRAFT_ID().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         EOOT {
             ID,
             CLASSIFICATION,
@@ -918,6 +1052,10 @@ impl<'a> EOO<'a> {
             OBSERVER_VX_M_PER_S,
             OBSERVER_VY_M_PER_S,
             OBSERVER_VZ_M_PER_S,
+            ILLUMINATION_REGIME,
+            INSTRUMENT_FRAME,
+            OCCULTER_MASK_RADIUS_PX,
+            OBSERVER_SPACECRAFT_ID,
         }
     }
 
@@ -2325,6 +2463,44 @@ impl<'a> EOO<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(EOO::VT_OBSERVER_VZ_M_PER_S, Some(f64::NAN)).unwrap()}
     }
+
+    /// What lights the object.
+    #[inline]
+    pub fn ILLUMINATION_REGIME(&self) -> eooIlluminationRegime {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<eooIlluminationRegime>(EOO::VT_ILLUMINATION_REGIME, Some(eooIlluminationRegime::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Image measurement: frame of the instrument whose pixels PIXEL_X and PIXEL_Y count, e.g. "LASCO-C3".
+    /// Empty: not stated.
+    #[inline]
+    pub fn INSTRUMENT_FRAME(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EOO::VT_INSTRUMENT_FRAME, None)}
+    }
+
+    /// Radius of a coronagraph's occulting mask in pixels of the same frame. NaN: no mask, or not stated.
+    #[inline]
+    pub fn OCCULTER_MASK_RADIUS_PX(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(EOO::VT_OCCULTER_MASK_RADIUS_PX, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Spacecraft that carries the instrument: its catalog number, or its name when it has none. Empty: the
+    /// observer is no spacecraft, or not stated. OBSERVER_* is its state.
+    #[inline]
+    pub fn OBSERVER_SPACECRAFT_ID(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(EOO::VT_OBSERVER_SPACECRAFT_ID, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for EOO<'_> {
@@ -2487,6 +2663,10 @@ impl ::flatbuffers::Verifiable for EOO<'_> {
             .visit_field::<f64>("OBSERVER_VX_M_PER_S", Self::VT_OBSERVER_VX_M_PER_S, false)?
             .visit_field::<f64>("OBSERVER_VY_M_PER_S", Self::VT_OBSERVER_VY_M_PER_S, false)?
             .visit_field::<f64>("OBSERVER_VZ_M_PER_S", Self::VT_OBSERVER_VZ_M_PER_S, false)?
+            .visit_field::<eooIlluminationRegime>("ILLUMINATION_REGIME", Self::VT_ILLUMINATION_REGIME, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("INSTRUMENT_FRAME", Self::VT_INSTRUMENT_FRAME, false)?
+            .visit_field::<f64>("OCCULTER_MASK_RADIUS_PX", Self::VT_OCCULTER_MASK_RADIUS_PX, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("OBSERVER_SPACECRAFT_ID", Self::VT_OBSERVER_SPACECRAFT_ID, false)?
             .finish();
         Ok(())
     }
@@ -2647,6 +2827,10 @@ pub struct EOOArgs<'a> {
     pub OBSERVER_VX_M_PER_S: f64,
     pub OBSERVER_VY_M_PER_S: f64,
     pub OBSERVER_VZ_M_PER_S: f64,
+    pub ILLUMINATION_REGIME: eooIlluminationRegime,
+    pub INSTRUMENT_FRAME: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub OCCULTER_MASK_RADIUS_PX: f64,
+    pub OBSERVER_SPACECRAFT_ID: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for EOOArgs<'a> {
@@ -2807,6 +2991,10 @@ impl<'a> Default for EOOArgs<'a> {
             OBSERVER_VX_M_PER_S: f64::NAN,
             OBSERVER_VY_M_PER_S: f64::NAN,
             OBSERVER_VZ_M_PER_S: f64::NAN,
+            ILLUMINATION_REGIME: eooIlluminationRegime::UNSPECIFIED,
+            INSTRUMENT_FRAME: None,
+            OCCULTER_MASK_RADIUS_PX: f64::NAN,
+            OBSERVER_SPACECRAFT_ID: None,
         }
     }
 }
@@ -3588,6 +3776,26 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> EOOBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_ILLUMINATION_REGIME(&mut self, ILLUMINATION_REGIME: eooIlluminationRegime) {
+        self.fbb_.push_slot::<eooIlluminationRegime>(EOO::VT_ILLUMINATION_REGIME, ILLUMINATION_REGIME, eooIlluminationRegime::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_INSTRUMENT_FRAME(&mut self, INSTRUMENT_FRAME: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EOO::VT_INSTRUMENT_FRAME, INSTRUMENT_FRAME);
+    }
+
+    #[inline]
+    pub fn add_OCCULTER_MASK_RADIUS_PX(&mut self, OCCULTER_MASK_RADIUS_PX: f64) {
+        self.fbb_.push_slot::<f64>(EOO::VT_OCCULTER_MASK_RADIUS_PX, OCCULTER_MASK_RADIUS_PX, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_OBSERVER_SPACECRAFT_ID(&mut self, OBSERVER_SPACECRAFT_ID: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(EOO::VT_OBSERVER_SPACECRAFT_ID, OBSERVER_SPACECRAFT_ID);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> EOOBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         EOOBuilder {
@@ -3760,6 +3968,10 @@ impl ::core::fmt::Debug for EOO<'_> {
         ds.field("OBSERVER_VX_M_PER_S", &self.OBSERVER_VX_M_PER_S());
         ds.field("OBSERVER_VY_M_PER_S", &self.OBSERVER_VY_M_PER_S());
         ds.field("OBSERVER_VZ_M_PER_S", &self.OBSERVER_VZ_M_PER_S());
+        ds.field("ILLUMINATION_REGIME", &self.ILLUMINATION_REGIME());
+        ds.field("INSTRUMENT_FRAME", &self.INSTRUMENT_FRAME());
+        ds.field("OCCULTER_MASK_RADIUS_PX", &self.OCCULTER_MASK_RADIUS_PX());
+        ds.field("OBSERVER_SPACECRAFT_ID", &self.OBSERVER_SPACECRAFT_ID());
         ds.finish()
     }
 }
@@ -3921,6 +4133,10 @@ pub struct EOOT {
     pub OBSERVER_VX_M_PER_S: f64,
     pub OBSERVER_VY_M_PER_S: f64,
     pub OBSERVER_VZ_M_PER_S: f64,
+    pub ILLUMINATION_REGIME: eooIlluminationRegime,
+    pub INSTRUMENT_FRAME: Option<alloc::string::String>,
+    pub OCCULTER_MASK_RADIUS_PX: f64,
+    pub OBSERVER_SPACECRAFT_ID: Option<alloc::string::String>,
 }
 
 impl Default for EOOT {
@@ -4080,6 +4296,10 @@ impl Default for EOOT {
             OBSERVER_VX_M_PER_S: f64::NAN,
             OBSERVER_VY_M_PER_S: f64::NAN,
             OBSERVER_VZ_M_PER_S: f64::NAN,
+            ILLUMINATION_REGIME: eooIlluminationRegime::UNSPECIFIED,
+            INSTRUMENT_FRAME: None,
+            OCCULTER_MASK_RADIUS_PX: f64::NAN,
+            OBSERVER_SPACECRAFT_ID: None,
         }
     }
 }
@@ -4295,6 +4515,14 @@ impl EOOT {
         let OBSERVER_VX_M_PER_S = self.OBSERVER_VX_M_PER_S;
         let OBSERVER_VY_M_PER_S = self.OBSERVER_VY_M_PER_S;
         let OBSERVER_VZ_M_PER_S = self.OBSERVER_VZ_M_PER_S;
+        let ILLUMINATION_REGIME = self.ILLUMINATION_REGIME;
+        let INSTRUMENT_FRAME = self.INSTRUMENT_FRAME.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
+        let OCCULTER_MASK_RADIUS_PX = self.OCCULTER_MASK_RADIUS_PX;
+        let OBSERVER_SPACECRAFT_ID = self.OBSERVER_SPACECRAFT_ID.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         EOO::create(_fbb, &EOOArgs{
             ID,
             CLASSIFICATION,
@@ -4450,6 +4678,10 @@ impl EOOT {
             OBSERVER_VX_M_PER_S,
             OBSERVER_VY_M_PER_S,
             OBSERVER_VZ_M_PER_S,
+            ILLUMINATION_REGIME,
+            INSTRUMENT_FRAME,
+            OCCULTER_MASK_RADIUS_PX,
+            OBSERVER_SPACECRAFT_ID,
         })
     }
 }

@@ -709,8 +709,66 @@ class LCVSeries(object):
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(58))
         return o == 0
 
+    # Brightness divided by the curve's own normal level, near 1.0 outside events (QLP
+    # KSPSAP, or SPOC PDCSAP divided by its median). It implies no zero point: a
+    # calibrated brightness is MAG or FLUX_DENSITY_JY.
+    # LCVSeries
+    def RELATIVE_FLUX(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(60))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 8))
+        return 0
+
+    # LCVSeries
+    def RELATIVE_FLUXAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(60))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Float64Flags, o)
+        return 0
+
+    # LCVSeries
+    def RELATIVE_FLUXLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(60))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # LCVSeries
+    def RELATIVE_FLUXIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(60))
+        return o == 0
+
+    # One-sigma uncertainty of RELATIVE_FLUX.
+    # LCVSeries
+    def RELATIVE_FLUX_UNC(self, j):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            a = self._tab.Vector(o)
+            return self._tab.Get(flatbuffers.number_types.Float64Flags, a + flatbuffers.number_types.UOffsetTFlags.py_type(j * 8))
+        return 0
+
+    # LCVSeries
+    def RELATIVE_FLUX_UNCAsNumpy(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            return self._tab.GetVectorAsNumpy(flatbuffers.number_types.Float64Flags, o)
+        return 0
+
+    # LCVSeries
+    def RELATIVE_FLUX_UNCLength(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        if o != 0:
+            return self._tab.VectorLen(o)
+        return 0
+
+    # LCVSeries
+    def RELATIVE_FLUX_UNCIsNone(self):
+        o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(62))
+        return o == 0
+
 def LCVSeriesStart(builder):
-    builder.StartObject(28)
+    builder.StartObject(30)
 
 def Start(builder):
     LCVSeriesStart(builder)
@@ -1247,6 +1305,50 @@ def LCVSeriesCreateRECOMMENDEDVector(builder, data):
 def CreateRECOMMENDEDVector(builder, data):
     return LCVSeriesCreateRECOMMENDEDVector(builder, data)
 
+def LCVSeriesAddRELATIVE_FLUX(builder, RELATIVE_FLUX):
+    builder.PrependUOffsetTRelativeSlot(28, flatbuffers.number_types.UOffsetTFlags.py_type(RELATIVE_FLUX), 0)
+
+def AddRELATIVE_FLUX(builder, RELATIVE_FLUX):
+    LCVSeriesAddRELATIVE_FLUX(builder, RELATIVE_FLUX)
+
+def LCVSeriesStartRELATIVE_FLUXVector(builder, numElems):
+    return builder.StartVector(8, numElems, 8)
+
+def StartRELATIVE_FLUXVector(builder, numElems):
+    return LCVSeriesStartRELATIVE_FLUXVector(builder, numElems)
+
+def LCVSeriesCreateRELATIVE_FLUXVector(builder, data):
+    data = list(data)
+    builder.StartVector(8, len(data), 8)
+    for item in reversed(data):
+        builder.PrependFloat64(item)
+    return builder.EndVector()
+
+def CreateRELATIVE_FLUXVector(builder, data):
+    return LCVSeriesCreateRELATIVE_FLUXVector(builder, data)
+
+def LCVSeriesAddRELATIVE_FLUX_UNC(builder, RELATIVE_FLUX_UNC):
+    builder.PrependUOffsetTRelativeSlot(29, flatbuffers.number_types.UOffsetTFlags.py_type(RELATIVE_FLUX_UNC), 0)
+
+def AddRELATIVE_FLUX_UNC(builder, RELATIVE_FLUX_UNC):
+    LCVSeriesAddRELATIVE_FLUX_UNC(builder, RELATIVE_FLUX_UNC)
+
+def LCVSeriesStartRELATIVE_FLUX_UNCVector(builder, numElems):
+    return builder.StartVector(8, numElems, 8)
+
+def StartRELATIVE_FLUX_UNCVector(builder, numElems):
+    return LCVSeriesStartRELATIVE_FLUX_UNCVector(builder, numElems)
+
+def LCVSeriesCreateRELATIVE_FLUX_UNCVector(builder, data):
+    data = list(data)
+    builder.StartVector(8, len(data), 8)
+    for item in reversed(data):
+        builder.PrependFloat64(item)
+    return builder.EndVector()
+
+def CreateRELATIVE_FLUX_UNCVector(builder, data):
+    return LCVSeriesCreateRELATIVE_FLUX_UNCVector(builder, data)
+
 def LCVSeriesEnd(builder):
     return builder.EndObject()
 
@@ -1291,6 +1393,8 @@ class LCVSeriesT(object):
         SOLAR_PHASE_ANGLE = None,
         EMISSION_TIME_JD = None,
         RECOMMENDED = None,
+        RELATIVE_FLUX = None,
+        RELATIVE_FLUX_UNC = None,
     ):
         self.BAND_ID = BAND_ID  # type: Optional[str]
         self.FLUX_KIND = FLUX_KIND  # type: int
@@ -1320,6 +1424,8 @@ class LCVSeriesT(object):
         self.SOLAR_PHASE_ANGLE = SOLAR_PHASE_ANGLE  # type: Optional[List[float]]
         self.EMISSION_TIME_JD = EMISSION_TIME_JD  # type: Optional[List[float]]
         self.RECOMMENDED = RECOMMENDED  # type: Optional[List[bool]]
+        self.RELATIVE_FLUX = RELATIVE_FLUX  # type: Optional[List[float]]
+        self.RELATIVE_FLUX_UNC = RELATIVE_FLUX_UNC  # type: Optional[List[float]]
 
     @classmethod
     def InitFromBuf(cls, buf, pos):
@@ -1505,6 +1611,20 @@ class LCVSeriesT(object):
                     self.RECOMMENDED.append(LCVSeries.RECOMMENDED(i))
             else:
                 self.RECOMMENDED = LCVSeries.RECOMMENDEDAsNumpy()
+        if not LCVSeries.RELATIVE_FLUXIsNone():
+            if np is None:
+                self.RELATIVE_FLUX = []
+                for i in range(LCVSeries.RELATIVE_FLUXLength()):
+                    self.RELATIVE_FLUX.append(LCVSeries.RELATIVE_FLUX(i))
+            else:
+                self.RELATIVE_FLUX = LCVSeries.RELATIVE_FLUXAsNumpy()
+        if not LCVSeries.RELATIVE_FLUX_UNCIsNone():
+            if np is None:
+                self.RELATIVE_FLUX_UNC = []
+                for i in range(LCVSeries.RELATIVE_FLUX_UNCLength()):
+                    self.RELATIVE_FLUX_UNC.append(LCVSeries.RELATIVE_FLUX_UNC(i))
+            else:
+                self.RELATIVE_FLUX_UNC = LCVSeries.RELATIVE_FLUX_UNCAsNumpy()
 
     # LCVSeriesT
     def Pack(self, builder):
@@ -1700,6 +1820,22 @@ class LCVSeriesT(object):
                 for i in reversed(range(len(self.RECOMMENDED))):
                     builder.PrependBool(self.RECOMMENDED[i])
                 RECOMMENDED = builder.EndVector()
+        if self.RELATIVE_FLUX is not None:
+            if np is not None and type(self.RELATIVE_FLUX) is np.ndarray:
+                RELATIVE_FLUX = builder.CreateNumpyVector(self.RELATIVE_FLUX)
+            else:
+                LCVSeriesStartRELATIVE_FLUXVector(builder, len(self.RELATIVE_FLUX))
+                for i in reversed(range(len(self.RELATIVE_FLUX))):
+                    builder.PrependFloat64(self.RELATIVE_FLUX[i])
+                RELATIVE_FLUX = builder.EndVector()
+        if self.RELATIVE_FLUX_UNC is not None:
+            if np is not None and type(self.RELATIVE_FLUX_UNC) is np.ndarray:
+                RELATIVE_FLUX_UNC = builder.CreateNumpyVector(self.RELATIVE_FLUX_UNC)
+            else:
+                LCVSeriesStartRELATIVE_FLUX_UNCVector(builder, len(self.RELATIVE_FLUX_UNC))
+                for i in reversed(range(len(self.RELATIVE_FLUX_UNC))):
+                    builder.PrependFloat64(self.RELATIVE_FLUX_UNC[i])
+                RELATIVE_FLUX_UNC = builder.EndVector()
         LCVSeriesStart(builder)
         if self.BAND_ID is not None:
             LCVSeriesAddBAND_ID(builder, BAND_ID)
@@ -1756,5 +1892,9 @@ class LCVSeriesT(object):
             LCVSeriesAddEMISSION_TIME_JD(builder, EMISSION_TIME_JD)
         if self.RECOMMENDED is not None:
             LCVSeriesAddRECOMMENDED(builder, RECOMMENDED)
+        if self.RELATIVE_FLUX is not None:
+            LCVSeriesAddRELATIVE_FLUX(builder, RELATIVE_FLUX)
+        if self.RELATIVE_FLUX_UNC is not None:
+            LCVSeriesAddRELATIVE_FLUX_UNC(builder, RELATIVE_FLUX_UNC)
         LCVSeries = LCVSeriesEnd(builder)
         return LCVSeries

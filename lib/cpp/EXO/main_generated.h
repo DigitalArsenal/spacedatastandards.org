@@ -30,35 +30,40 @@ enum exoDisposition : uint8_t {
   exoDisposition_CANDIDATE = 2,
   exoDisposition_DISPUTED = 3,
   exoDisposition_RETRACTED = 4,
+  /// Shown to be no planet: an eclipsing binary, a blend or an artifact.
+  /// STATUS_REFERENCE says which. Appended 1.389.0.
+  exoDisposition_FALSE_POSITIVE = 5,
   exoDisposition_MIN = exoDisposition_UNSPECIFIED,
-  exoDisposition_MAX = exoDisposition_RETRACTED
+  exoDisposition_MAX = exoDisposition_FALSE_POSITIVE
 };
 
-inline const exoDisposition (&EnumValuesexoDisposition())[5] {
+inline const exoDisposition (&EnumValuesexoDisposition())[6] {
   static const exoDisposition values[] = {
     exoDisposition_UNSPECIFIED,
     exoDisposition_CONFIRMED,
     exoDisposition_CANDIDATE,
     exoDisposition_DISPUTED,
-    exoDisposition_RETRACTED
+    exoDisposition_RETRACTED,
+    exoDisposition_FALSE_POSITIVE
   };
   return values;
 }
 
 inline const char * const *EnumNamesexoDisposition() {
-  static const char * const names[6] = {
+  static const char * const names[7] = {
     "UNSPECIFIED",
     "CONFIRMED",
     "CANDIDATE",
     "DISPUTED",
     "RETRACTED",
+    "FALSE_POSITIVE",
     nullptr
   };
   return names;
 }
 
 inline const char *EnumNameexoDisposition(exoDisposition e) {
-  if (::flatbuffers::IsOutRange(e, exoDisposition_UNSPECIFIED, exoDisposition_RETRACTED)) return "";
+  if (::flatbuffers::IsOutRange(e, exoDisposition_UNSPECIFIED, exoDisposition_FALSE_POSITIVE)) return "";
   const size_t index = static_cast<size_t>(e);
   return EnumNamesexoDisposition()[index];
 }
@@ -282,7 +287,21 @@ struct EXO FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_STATUS_REFERENCE = 60,
     VT_RETRIEVED_AT = 62,
     VT_SOURCE_CATALOG = 64,
-    VT_SOURCE_QUERY = 66
+    VT_SOURCE_QUERY = 66,
+    VT_TRANSIT_DEPTH_PPM = 68,
+    VT_TRANSIT_DURATION_HR = 70,
+    VT_INGRESS_DURATION_HR = 72,
+    VT_IMPACT_PARAMETER = 74,
+    VT_TRANSIT_SNR = 76,
+    VT_EPOCH_BJD_TDB = 78,
+    VT_STELLAR_RADIUS_RSUN = 80,
+    VT_STELLAR_MASS_MSUN = 82,
+    VT_STELLAR_TEFF_K = 84,
+    VT_STELLAR_DENSITY_KG_M3 = 86,
+    VT_CONTAMINATION_RATIO = 88,
+    VT_FALSE_POSITIVE_SCORE = 90,
+    VT_ODD_EVEN_SIGMA = 92,
+    VT_SECONDARY_ECLIPSE_SNR = 94
   };
   const ::flatbuffers::String *PL_NAME() const {
     return GetPointer<const ::flatbuffers::String *>(VT_PL_NAME);
@@ -399,6 +418,63 @@ struct EXO FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *SOURCE_QUERY() const {
     return GetPointer<const ::flatbuffers::String *>(VT_SOURCE_QUERY);
   }
+  /// Share of the starlight blocked at mid-transit, parts per million.
+  double TRANSIT_DEPTH_PPM() const {
+    return GetField<double>(VT_TRANSIT_DEPTH_PPM, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// First to fourth contact, hours.
+  double TRANSIT_DURATION_HR() const {
+    return GetField<double>(VT_TRANSIT_DURATION_HR, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// First to second contact, hours.
+  double INGRESS_DURATION_HR() const {
+    return GetField<double>(VT_INGRESS_DURATION_HR, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Distance of the planet from the star's center at mid-transit, seen on the sky,
+  /// stellar radii.
+  double IMPACT_PARAMETER() const {
+    return GetField<double>(VT_IMPACT_PARAMETER, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Signal-to-noise ratio of all transits together.
+  double TRANSIT_SNR() const {
+    return GetField<double>(VT_TRANSIT_SNR, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Middle of one transit, full Barycentric Julian Date in TDB (days), no offset removed.
+  double EPOCH_BJD_TDB() const {
+    return GetField<double>(VT_EPOCH_BJD_TDB, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// The host star as the fit took it: radius and mass in solar units, effective
+  /// temperature in kelvin, mean density in kg/m^3.
+  double STELLAR_RADIUS_RSUN() const {
+    return GetField<double>(VT_STELLAR_RADIUS_RSUN, std::numeric_limits<double>::quiet_NaN());
+  }
+  double STELLAR_MASS_MSUN() const {
+    return GetField<double>(VT_STELLAR_MASS_MSUN, std::numeric_limits<double>::quiet_NaN());
+  }
+  double STELLAR_TEFF_K() const {
+    return GetField<double>(VT_STELLAR_TEFF_K, std::numeric_limits<double>::quiet_NaN());
+  }
+  double STELLAR_DENSITY_KG_M3() const {
+    return GetField<double>(VT_STELLAR_DENSITY_KG_M3, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Flux of neighboring stars in the aperture divided by the host's, as $STR.CONTAMINATION_RATIO.
+  double CONTAMINATION_RATIO() const {
+    return GetField<double>(VT_CONTAMINATION_RATIO, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Score of the publisher's vetting, from 0 (planet-like) to 1 (false positive).
+  double FALSE_POSITIVE_SCORE() const {
+    return GetField<double>(VT_FALSE_POSITIVE_SCORE, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Difference of the depths of odd and even transits, in standard deviations. A large
+  /// one points to an eclipsing binary of twice the period.
+  double ODD_EVEN_SIGMA() const {
+    return GetField<double>(VT_ODD_EVEN_SIGMA, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Signal-to-noise ratio of an eclipse half an orbit from the transit, or wherever the
+  /// fit found the strongest one.
+  double SECONDARY_ECLIPSE_SNR() const {
+    return GetField<double>(VT_SECONDARY_ECLIPSE_SNR, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -462,6 +538,20 @@ struct EXO FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            verifier.VerifyString(SOURCE_CATALOG()) &&
            VerifyOffset(verifier, VT_SOURCE_QUERY) &&
            verifier.VerifyString(SOURCE_QUERY()) &&
+           VerifyField<double>(verifier, VT_TRANSIT_DEPTH_PPM, 8) &&
+           VerifyField<double>(verifier, VT_TRANSIT_DURATION_HR, 8) &&
+           VerifyField<double>(verifier, VT_INGRESS_DURATION_HR, 8) &&
+           VerifyField<double>(verifier, VT_IMPACT_PARAMETER, 8) &&
+           VerifyField<double>(verifier, VT_TRANSIT_SNR, 8) &&
+           VerifyField<double>(verifier, VT_EPOCH_BJD_TDB, 8) &&
+           VerifyField<double>(verifier, VT_STELLAR_RADIUS_RSUN, 8) &&
+           VerifyField<double>(verifier, VT_STELLAR_MASS_MSUN, 8) &&
+           VerifyField<double>(verifier, VT_STELLAR_TEFF_K, 8) &&
+           VerifyField<double>(verifier, VT_STELLAR_DENSITY_KG_M3, 8) &&
+           VerifyField<double>(verifier, VT_CONTAMINATION_RATIO, 8) &&
+           VerifyField<double>(verifier, VT_FALSE_POSITIVE_SCORE, 8) &&
+           VerifyField<double>(verifier, VT_ODD_EVEN_SIGMA, 8) &&
+           VerifyField<double>(verifier, VT_SECONDARY_ECLIPSE_SNR, 8) &&
            verifier.EndTable();
   }
 };
@@ -566,6 +656,48 @@ struct EXOBuilder {
   void add_SOURCE_QUERY(::flatbuffers::Offset<::flatbuffers::String> SOURCE_QUERY) {
     fbb_.AddOffset(EXO::VT_SOURCE_QUERY, SOURCE_QUERY);
   }
+  void add_TRANSIT_DEPTH_PPM(double TRANSIT_DEPTH_PPM) {
+    fbb_.AddElement<double>(EXO::VT_TRANSIT_DEPTH_PPM, TRANSIT_DEPTH_PPM, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_TRANSIT_DURATION_HR(double TRANSIT_DURATION_HR) {
+    fbb_.AddElement<double>(EXO::VT_TRANSIT_DURATION_HR, TRANSIT_DURATION_HR, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_INGRESS_DURATION_HR(double INGRESS_DURATION_HR) {
+    fbb_.AddElement<double>(EXO::VT_INGRESS_DURATION_HR, INGRESS_DURATION_HR, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_IMPACT_PARAMETER(double IMPACT_PARAMETER) {
+    fbb_.AddElement<double>(EXO::VT_IMPACT_PARAMETER, IMPACT_PARAMETER, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_TRANSIT_SNR(double TRANSIT_SNR) {
+    fbb_.AddElement<double>(EXO::VT_TRANSIT_SNR, TRANSIT_SNR, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_EPOCH_BJD_TDB(double EPOCH_BJD_TDB) {
+    fbb_.AddElement<double>(EXO::VT_EPOCH_BJD_TDB, EPOCH_BJD_TDB, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_STELLAR_RADIUS_RSUN(double STELLAR_RADIUS_RSUN) {
+    fbb_.AddElement<double>(EXO::VT_STELLAR_RADIUS_RSUN, STELLAR_RADIUS_RSUN, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_STELLAR_MASS_MSUN(double STELLAR_MASS_MSUN) {
+    fbb_.AddElement<double>(EXO::VT_STELLAR_MASS_MSUN, STELLAR_MASS_MSUN, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_STELLAR_TEFF_K(double STELLAR_TEFF_K) {
+    fbb_.AddElement<double>(EXO::VT_STELLAR_TEFF_K, STELLAR_TEFF_K, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_STELLAR_DENSITY_KG_M3(double STELLAR_DENSITY_KG_M3) {
+    fbb_.AddElement<double>(EXO::VT_STELLAR_DENSITY_KG_M3, STELLAR_DENSITY_KG_M3, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_CONTAMINATION_RATIO(double CONTAMINATION_RATIO) {
+    fbb_.AddElement<double>(EXO::VT_CONTAMINATION_RATIO, CONTAMINATION_RATIO, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_FALSE_POSITIVE_SCORE(double FALSE_POSITIVE_SCORE) {
+    fbb_.AddElement<double>(EXO::VT_FALSE_POSITIVE_SCORE, FALSE_POSITIVE_SCORE, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_ODD_EVEN_SIGMA(double ODD_EVEN_SIGMA) {
+    fbb_.AddElement<double>(EXO::VT_ODD_EVEN_SIGMA, ODD_EVEN_SIGMA, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_SECONDARY_ECLIPSE_SNR(double SECONDARY_ECLIPSE_SNR) {
+    fbb_.AddElement<double>(EXO::VT_SECONDARY_ECLIPSE_SNR, SECONDARY_ECLIPSE_SNR, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit EXOBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -612,8 +744,36 @@ inline ::flatbuffers::Offset<EXO> CreateEXO(
     ::flatbuffers::Offset<::flatbuffers::String> STATUS_REFERENCE = 0,
     ::flatbuffers::Offset<::flatbuffers::String> RETRIEVED_AT = 0,
     ::flatbuffers::Offset<::flatbuffers::String> SOURCE_CATALOG = 0,
-    ::flatbuffers::Offset<::flatbuffers::String> SOURCE_QUERY = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> SOURCE_QUERY = 0,
+    double TRANSIT_DEPTH_PPM = std::numeric_limits<double>::quiet_NaN(),
+    double TRANSIT_DURATION_HR = std::numeric_limits<double>::quiet_NaN(),
+    double INGRESS_DURATION_HR = std::numeric_limits<double>::quiet_NaN(),
+    double IMPACT_PARAMETER = std::numeric_limits<double>::quiet_NaN(),
+    double TRANSIT_SNR = std::numeric_limits<double>::quiet_NaN(),
+    double EPOCH_BJD_TDB = std::numeric_limits<double>::quiet_NaN(),
+    double STELLAR_RADIUS_RSUN = std::numeric_limits<double>::quiet_NaN(),
+    double STELLAR_MASS_MSUN = std::numeric_limits<double>::quiet_NaN(),
+    double STELLAR_TEFF_K = std::numeric_limits<double>::quiet_NaN(),
+    double STELLAR_DENSITY_KG_M3 = std::numeric_limits<double>::quiet_NaN(),
+    double CONTAMINATION_RATIO = std::numeric_limits<double>::quiet_NaN(),
+    double FALSE_POSITIVE_SCORE = std::numeric_limits<double>::quiet_NaN(),
+    double ODD_EVEN_SIGMA = std::numeric_limits<double>::quiet_NaN(),
+    double SECONDARY_ECLIPSE_SNR = std::numeric_limits<double>::quiet_NaN()) {
   EXOBuilder builder_(_fbb);
+  builder_.add_SECONDARY_ECLIPSE_SNR(SECONDARY_ECLIPSE_SNR);
+  builder_.add_ODD_EVEN_SIGMA(ODD_EVEN_SIGMA);
+  builder_.add_FALSE_POSITIVE_SCORE(FALSE_POSITIVE_SCORE);
+  builder_.add_CONTAMINATION_RATIO(CONTAMINATION_RATIO);
+  builder_.add_STELLAR_DENSITY_KG_M3(STELLAR_DENSITY_KG_M3);
+  builder_.add_STELLAR_TEFF_K(STELLAR_TEFF_K);
+  builder_.add_STELLAR_MASS_MSUN(STELLAR_MASS_MSUN);
+  builder_.add_STELLAR_RADIUS_RSUN(STELLAR_RADIUS_RSUN);
+  builder_.add_EPOCH_BJD_TDB(EPOCH_BJD_TDB);
+  builder_.add_TRANSIT_SNR(TRANSIT_SNR);
+  builder_.add_IMPACT_PARAMETER(IMPACT_PARAMETER);
+  builder_.add_INGRESS_DURATION_HR(INGRESS_DURATION_HR);
+  builder_.add_TRANSIT_DURATION_HR(TRANSIT_DURATION_HR);
+  builder_.add_TRANSIT_DEPTH_PPM(TRANSIT_DEPTH_PPM);
   builder_.add_SOURCE_QUERY(SOURCE_QUERY);
   builder_.add_SOURCE_CATALOG(SOURCE_CATALOG);
   builder_.add_RETRIEVED_AT(RETRIEVED_AT);
@@ -682,7 +842,21 @@ inline ::flatbuffers::Offset<EXO> CreateEXODirect(
     const char *STATUS_REFERENCE = nullptr,
     const char *RETRIEVED_AT = nullptr,
     const char *SOURCE_CATALOG = nullptr,
-    const char *SOURCE_QUERY = nullptr) {
+    const char *SOURCE_QUERY = nullptr,
+    double TRANSIT_DEPTH_PPM = std::numeric_limits<double>::quiet_NaN(),
+    double TRANSIT_DURATION_HR = std::numeric_limits<double>::quiet_NaN(),
+    double INGRESS_DURATION_HR = std::numeric_limits<double>::quiet_NaN(),
+    double IMPACT_PARAMETER = std::numeric_limits<double>::quiet_NaN(),
+    double TRANSIT_SNR = std::numeric_limits<double>::quiet_NaN(),
+    double EPOCH_BJD_TDB = std::numeric_limits<double>::quiet_NaN(),
+    double STELLAR_RADIUS_RSUN = std::numeric_limits<double>::quiet_NaN(),
+    double STELLAR_MASS_MSUN = std::numeric_limits<double>::quiet_NaN(),
+    double STELLAR_TEFF_K = std::numeric_limits<double>::quiet_NaN(),
+    double STELLAR_DENSITY_KG_M3 = std::numeric_limits<double>::quiet_NaN(),
+    double CONTAMINATION_RATIO = std::numeric_limits<double>::quiet_NaN(),
+    double FALSE_POSITIVE_SCORE = std::numeric_limits<double>::quiet_NaN(),
+    double ODD_EVEN_SIGMA = std::numeric_limits<double>::quiet_NaN(),
+    double SECONDARY_ECLIPSE_SNR = std::numeric_limits<double>::quiet_NaN()) {
   auto PL_NAME__ = PL_NAME ? _fbb.CreateString(PL_NAME) : 0;
   auto HOSTNAME__ = HOSTNAME ? _fbb.CreateString(HOSTNAME) : 0;
   auto GAIA_DR3_ID__ = GAIA_DR3_ID ? _fbb.CreateString(GAIA_DR3_ID) : 0;
@@ -731,7 +905,21 @@ inline ::flatbuffers::Offset<EXO> CreateEXODirect(
       STATUS_REFERENCE__,
       RETRIEVED_AT__,
       SOURCE_CATALOG__,
-      SOURCE_QUERY__);
+      SOURCE_QUERY__,
+      TRANSIT_DEPTH_PPM,
+      TRANSIT_DURATION_HR,
+      INGRESS_DURATION_HR,
+      IMPACT_PARAMETER,
+      TRANSIT_SNR,
+      EPOCH_BJD_TDB,
+      STELLAR_RADIUS_RSUN,
+      STELLAR_MASS_MSUN,
+      STELLAR_TEFF_K,
+      STELLAR_DENSITY_KG_M3,
+      CONTAMINATION_RATIO,
+      FALSE_POSITIVE_SCORE,
+      ODD_EVEN_SIGMA,
+      SECONDARY_ECLIPSE_SNR);
 }
 
 inline const EXO *GetEXO(const void *buf) {

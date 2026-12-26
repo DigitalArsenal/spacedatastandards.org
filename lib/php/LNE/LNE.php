@@ -204,22 +204,75 @@ class LNE extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// Where the launch stood. Before liftoff OUTCOME is UNKNOWN and a writer sets it so,
+    /// because an unset OUTCOME reads as SUCCESS
+    /**
+     * @return sbyte
+     */
+    public function getCOUNTDOWN_STATE()
+    {
+        $o = $this->__offset(48);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \lneCountdownState::UNSPECIFIED;
+    }
+
+    /// When the attempt was scrubbed (ISO 8601). $LDM.PREVIOUS_NET is the time it had aimed at
+    public function getSCRUB_TIME()
+    {
+        $o = $this->__offset(50);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// Why it was scrubbed or held, in the source's words
+    public function getSCRUB_CAUSE()
+    {
+        $o = $this->__offset(52);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// New no-earlier-than launch time (ISO 8601). Empty until one is announced
+    public function getNEW_NET_EPOCH()
+    {
+        $o = $this->__offset(54);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
+    /// VAMPart.ID of each vehicle part the event is about, in the $VAM of the vehicle, such as
+    /// the stage that separates
+    /**
+     * @param int offset
+     * @return string
+     */
+    public function getVAM_PART_IDS($j)
+    {
+        $o = $this->__offset(56);
+        return $o != 0 ? $this->__string($this->__vector($o) + $j * 4) : 0;
+    }
+
+    /**
+     * @return int
+     */
+    public function getVAM_PART_IDSLength()
+    {
+        $o = $this->__offset(56);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startLNE(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(22);
+        $builder->StartObject(27);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return LNE
      */
-    public static function createLNE(FlatBufferBuilder $builder, $ID, $SAT_NO, $ORIG_OBJECT_ID, $DERIVED_FROM, $DECLASSIFICATION_DATE, $DECLASSIFICATION_STRING, $MSG_CREATE_DATE, $LAUNCH_DATE, $OUTCOME, $LAUNCH_FAILURE_CODE, $BE_NUMBER, $O_SUFFIX, $LAUNCH_FACILITY_NAME, $LAUNCH_FACILITY_CODE, $LAUNCH_VEHICLE, $LAUNCH_VEHICLE_CONFIG, $TARGET_ORBIT, $OBJECTS_ON_ORBIT, $ON_ORBIT, $LAUNCH_COUNTRY, $MISSION_NAME, $REMARKS)
+    public static function createLNE(FlatBufferBuilder $builder, $ID, $SAT_NO, $ORIG_OBJECT_ID, $DERIVED_FROM, $DECLASSIFICATION_DATE, $DECLASSIFICATION_STRING, $MSG_CREATE_DATE, $LAUNCH_DATE, $OUTCOME, $LAUNCH_FAILURE_CODE, $BE_NUMBER, $O_SUFFIX, $LAUNCH_FACILITY_NAME, $LAUNCH_FACILITY_CODE, $LAUNCH_VEHICLE, $LAUNCH_VEHICLE_CONFIG, $TARGET_ORBIT, $OBJECTS_ON_ORBIT, $ON_ORBIT, $LAUNCH_COUNTRY, $MISSION_NAME, $REMARKS, $COUNTDOWN_STATE, $SCRUB_TIME, $SCRUB_CAUSE, $NEW_NET_EPOCH, $VAM_PART_IDS)
     {
-        $builder->startObject(22);
+        $builder->startObject(27);
         self::addID($builder, $ID);
         self::addSAT_NO($builder, $SAT_NO);
         self::addORIG_OBJECT_ID($builder, $ORIG_OBJECT_ID);
@@ -242,6 +295,11 @@ class LNE extends Table
         self::addLAUNCH_COUNTRY($builder, $LAUNCH_COUNTRY);
         self::addMISSION_NAME($builder, $MISSION_NAME);
         self::addREMARKS($builder, $REMARKS);
+        self::addCOUNTDOWN_STATE($builder, $COUNTDOWN_STATE);
+        self::addSCRUB_TIME($builder, $SCRUB_TIME);
+        self::addSCRUB_CAUSE($builder, $SCRUB_CAUSE);
+        self::addNEW_NET_EPOCH($builder, $NEW_NET_EPOCH);
+        self::addVAM_PART_IDS($builder, $VAM_PART_IDS);
         $o = $builder->endObject();
         return $o;
     }
@@ -464,6 +522,80 @@ class LNE extends Table
     public static function addREMARKS(FlatBufferBuilder $builder, $REMARKS)
     {
         $builder->addOffsetX(21, $REMARKS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addCOUNTDOWN_STATE(FlatBufferBuilder $builder, $COUNTDOWN_STATE)
+    {
+        $builder->addSbyteX(22, $COUNTDOWN_STATE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSCRUB_TIME(FlatBufferBuilder $builder, $SCRUB_TIME)
+    {
+        $builder->addOffsetX(23, $SCRUB_TIME, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addSCRUB_CAUSE(FlatBufferBuilder $builder, $SCRUB_CAUSE)
+    {
+        $builder->addOffsetX(24, $SCRUB_CAUSE, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addNEW_NET_EPOCH(FlatBufferBuilder $builder, $NEW_NET_EPOCH)
+    {
+        $builder->addOffsetX(25, $NEW_NET_EPOCH, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addVAM_PART_IDS(FlatBufferBuilder $builder, $VAM_PART_IDS)
+    {
+        $builder->addOffsetX(26, $VAM_PART_IDS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createVAM_PART_IDSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startVAM_PART_IDSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
     }
 
     /**

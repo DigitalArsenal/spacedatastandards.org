@@ -99,6 +99,36 @@ enum senMountingClass:
     senMountingClass_UAS = 6
     /// A spacecraft
     senMountingClass_SPACECRAFT = 7
+    /// A free balloon that controls its altitude in the stratosphere. Appended 1.389.0
+    senMountingClass_STRATOSPHERIC_BALLOON = 8
+    /// A tethered balloon or an airship
+    senMountingClass_AEROSTAT = 9
+
+/// What one antenna of an array is doing. Append new values only.
+enum ArrayElementStatus:
+    /// Not stated
+    ArrayElementStatus_UNKNOWN = 0
+    ArrayElementStatus_TRACKING = 1
+    /// On its way to a new direction
+    ArrayElementStatus_SLEWING = 2
+    /// Parked
+    ArrayElementStatus_STOWED = 3
+    ArrayElementStatus_CALIBRATING = 4
+    /// Out of service
+    ArrayElementStatus_FAULTED = 5
+
+/// What the array's signal processor makes of the antennas' signals. Append new values only.
+enum BeamformerMode:
+    /// Nothing, or not stated
+    BeamformerMode_NONE = 0
+    /// Adds the signals in phase to one or more beams
+    BeamformerMode_COHERENT_BEAMFORMING = 1
+    /// Multiplies the signals pair by pair to make images
+    BeamformerMode_INTERFEROMETRIC_CORRELATION = 2
+    /// Folds the spectrum at a pulsar's period
+    BeamformerMode_PULSAR_SPECTROMETER = 3
+    /// Searches a wide band for unknown signals
+    BeamformerMode_WIDEBAND_SEARCH = 4
 
 class sensorMaintenanceEvent
 
@@ -109,6 +139,14 @@ class sensorStats
 class SENArrayGeometry
 
 class SENIlluminatorRef
+
+class senActiveOpticalIlluminator
+
+class ArrayElementState
+
+class SubarrayConfig
+
+class BeamformerState
 
 class SEN
 
@@ -429,6 +467,235 @@ struct SENIlluminatorRefBuilder:
     def end():
         return b_.EndObject()
 
+/// A lamp or laser that lights what an optical sensor looks at, such as a target in Earth's
+/// shadow. NaN means not stated.
+class senActiveOpticalIlluminator : flatbuffers.handle
+    /// Band as the source names it, e.g. "NIR" or "visible, broadband"
+    def WAVELENGTH_BAND() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Center wavelength, nm
+    def CENTER_WAVELENGTH_NM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, nan)
+    /// Radiant intensity on the beam's axis, W/sr
+    def RADIANT_INTENSITY_W_SR() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    /// Luminous flux, lm
+    def LUMINOUS_FLUX_LM() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    /// Half of the beam's full angle, degrees
+    def BEAM_HALF_ANGLE_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+    /// Direction of the beam from the sensor's boresight, degrees in azimuth and elevation
+    def BORESIGHT_OFFSET_AZ_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 14, nan)
+    def BORESIGHT_OFFSET_EL_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, nan)
+    /// Highest optical power, W
+    def PEAK_POWER_W() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, nan)
+    /// Mean optical power, W
+    def AVG_POWER_W() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 20, nan)
+    /// Share of the time it is on, from 0 to 1
+    def DUTY_CYCLE() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 22, nan)
+    /// True when the illuminator is inferred, not stated by its owner or seen
+    def HYPOTHESIZED() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 24, 0))
+
+def GetRootAssenActiveOpticalIlluminator(buf:string): return senActiveOpticalIlluminator { buf, flatbuffers.indirect(buf, 0) }
+
+struct senActiveOpticalIlluminatorBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(11)
+        return this
+    def add_WAVELENGTH_BAND(WAVELENGTH_BAND:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, WAVELENGTH_BAND)
+        return this
+    def add_CENTER_WAVELENGTH_NM(CENTER_WAVELENGTH_NM:float):
+        b_.PrependFloat64Slot(1, CENTER_WAVELENGTH_NM, nan)
+        return this
+    def add_RADIANT_INTENSITY_W_SR(RADIANT_INTENSITY_W_SR:float):
+        b_.PrependFloat64Slot(2, RADIANT_INTENSITY_W_SR, nan)
+        return this
+    def add_LUMINOUS_FLUX_LM(LUMINOUS_FLUX_LM:float):
+        b_.PrependFloat64Slot(3, LUMINOUS_FLUX_LM, nan)
+        return this
+    def add_BEAM_HALF_ANGLE_DEG(BEAM_HALF_ANGLE_DEG:float):
+        b_.PrependFloat64Slot(4, BEAM_HALF_ANGLE_DEG, nan)
+        return this
+    def add_BORESIGHT_OFFSET_AZ_DEG(BORESIGHT_OFFSET_AZ_DEG:float):
+        b_.PrependFloat64Slot(5, BORESIGHT_OFFSET_AZ_DEG, nan)
+        return this
+    def add_BORESIGHT_OFFSET_EL_DEG(BORESIGHT_OFFSET_EL_DEG:float):
+        b_.PrependFloat64Slot(6, BORESIGHT_OFFSET_EL_DEG, nan)
+        return this
+    def add_PEAK_POWER_W(PEAK_POWER_W:float):
+        b_.PrependFloat64Slot(7, PEAK_POWER_W, nan)
+        return this
+    def add_AVG_POWER_W(AVG_POWER_W:float):
+        b_.PrependFloat64Slot(8, AVG_POWER_W, nan)
+        return this
+    def add_DUTY_CYCLE(DUTY_CYCLE:float):
+        b_.PrependFloat32Slot(9, DUTY_CYCLE, nan)
+        return this
+    def add_HYPOTHESIZED(HYPOTHESIZED:bool):
+        b_.PrependBoolSlot(10, HYPOTHESIZED, 0)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// One antenna of an array at STATUS_TIME. NaN means not stated.
+class ArrayElementState : flatbuffers.handle
+    /// Name of the antenna, unique in the array
+    def ELEMENT_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// Place of the antenna from LATITUDE, LONGITUDE and ALTITUDE: meters east, north and up
+    def ENU_EAST_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 6, nan)
+    def ENU_NORTH_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 8, nan)
+    def ENU_UP_M() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    /// SUBARRAY_ID of the subarray it works in now. Empty when it works in none
+    def SUBARRAY_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 12)
+    def STATUS() -> ArrayElementStatus:
+        return ArrayElementStatus(flatbuffers.field_int8(buf_, pos_, 14, 0))
+    /// Direction it points, degrees: azimuth clockwise from north, and elevation
+    def AZ_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 16, nan)
+    def EL_DEG() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 18, nan)
+
+def GetRootAsArrayElementState(buf:string): return ArrayElementState { buf, flatbuffers.indirect(buf, 0) }
+
+struct ArrayElementStateBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(8)
+        return this
+    def add_ELEMENT_ID(ELEMENT_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, ELEMENT_ID)
+        return this
+    def add_ENU_EAST_M(ENU_EAST_M:float):
+        b_.PrependFloat64Slot(1, ENU_EAST_M, nan)
+        return this
+    def add_ENU_NORTH_M(ENU_NORTH_M:float):
+        b_.PrependFloat64Slot(2, ENU_NORTH_M, nan)
+        return this
+    def add_ENU_UP_M(ENU_UP_M:float):
+        b_.PrependFloat64Slot(3, ENU_UP_M, nan)
+        return this
+    def add_SUBARRAY_ID(SUBARRAY_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(4, SUBARRAY_ID)
+        return this
+    def add_STATUS(STATUS:ArrayElementStatus):
+        b_.PrependInt8Slot(5, STATUS, 0)
+        return this
+    def add_AZ_DEG(AZ_DEG:float):
+        b_.PrependFloat64Slot(6, AZ_DEG, nan)
+        return this
+    def add_EL_DEG(EL_DEG:float):
+        b_.PrependFloat64Slot(7, EL_DEG, nan)
+        return this
+    def end():
+        return b_.EndObject()
+
+/// Antennas that work together on one target. NaN means not stated.
+class SubarrayConfig : flatbuffers.handle
+    def SUBARRAY_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 4)
+    /// What it looks at: a catalog number, or a name of the sky
+    def TARGET_ID() -> string:
+        return flatbuffers.field_string(buf_, pos_, 6)
+    /// ELEMENT_ID of each antenna in it
+    def ELEMENT_IDS(i:int) -> string:
+        return flatbuffers.string(buf_, buf_.flatbuffers.field_vector(pos_, 8) + i * 4)
+    def ELEMENT_IDS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 8)
+    /// Center frequency, MHz
+    def CENTER_FREQ_MHZ() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 10, nan)
+    /// Bandwidth, MHz
+    def BANDWIDTH_MHZ() -> float:
+        return flatbuffers.field_float64(buf_, pos_, 12, nan)
+
+def GetRootAsSubarrayConfig(buf:string): return SubarrayConfig { buf, flatbuffers.indirect(buf, 0) }
+
+struct SubarrayConfigBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(5)
+        return this
+    def add_SUBARRAY_ID(SUBARRAY_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(0, SUBARRAY_ID)
+        return this
+    def add_TARGET_ID(TARGET_ID:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(1, TARGET_ID)
+        return this
+    def add_ELEMENT_IDS(ELEMENT_IDS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(2, ELEMENT_IDS)
+        return this
+    def add_CENTER_FREQ_MHZ(CENTER_FREQ_MHZ:float):
+        b_.PrependFloat64Slot(3, CENTER_FREQ_MHZ, nan)
+        return this
+    def add_BANDWIDTH_MHZ(BANDWIDTH_MHZ:float):
+        b_.PrependFloat64Slot(4, BANDWIDTH_MHZ, nan)
+        return this
+    def end():
+        return b_.EndObject()
+
+def SubarrayConfigStartELEMENTIDSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def SubarrayConfigCreateELEMENTIDSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+/// The array's signal processor at STATUS_TIME. NaN, and 0 in a count, mean not stated.
+class BeamformerState : flatbuffers.handle
+    def MODE() -> BeamformerMode:
+        return BeamformerMode(flatbuffers.field_int8(buf_, pos_, 4, 0))
+    /// Number of beams formed
+    def ACTIVE_BEAM_COUNT() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 6, 0)
+    /// Share of the computing capacity in use, percent
+    def COMPUTE_LOAD_PCT() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 8, nan)
+    /// Electrical power it draws, kW
+    def POWER_LOAD_KW() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 10, nan)
+    /// Number of GPU nodes
+    def GPU_NODE_COUNT() -> int:
+        return flatbuffers.field_uint32(buf_, pos_, 12, 0)
+
+def GetRootAsBeamformerState(buf:string): return BeamformerState { buf, flatbuffers.indirect(buf, 0) }
+
+struct BeamformerStateBuilder:
+    b_:flatbuffers.builder
+    def start():
+        b_.StartObject(5)
+        return this
+    def add_MODE(MODE:BeamformerMode):
+        b_.PrependInt8Slot(0, MODE, 0)
+        return this
+    def add_ACTIVE_BEAM_COUNT(ACTIVE_BEAM_COUNT:int):
+        b_.PrependUint32Slot(1, ACTIVE_BEAM_COUNT, 0)
+        return this
+    def add_COMPUTE_LOAD_PCT(COMPUTE_LOAD_PCT:float):
+        b_.PrependFloat32Slot(2, COMPUTE_LOAD_PCT, nan)
+        return this
+    def add_POWER_LOAD_KW(POWER_LOAD_KW:float):
+        b_.PrependFloat32Slot(3, POWER_LOAD_KW, nan)
+        return this
+    def add_GPU_NODE_COUNT(GPU_NODE_COUNT:int):
+        b_.PrependUint32Slot(4, GPU_NODE_COUNT, 0)
+        return this
+    def end():
+        return b_.EndObject()
+
 /// Sensor Management
 class SEN : flatbuffers.handle
     /// Unique sensor identifier
@@ -517,13 +784,42 @@ class SEN : flatbuffers.handle
     /// True when the source states that the sensor never transmits. False means it transmits, or not stated
     def PASSIVE_EMCON_ONLY() -> bool:
         return bool(flatbuffers.field_int8(buf_, pos_, 52, 0))
+    /// Lamp or laser that lights what the sensor looks at. ILLUMINATORS are the radio
+    /// transmitters of a passive radar
+    def ACTIVE_ILLUMINATOR() -> senActiveOpticalIlluminator?:
+        let o = flatbuffers.field_table(buf_, pos_, 54)
+        return if o: senActiveOpticalIlluminator { buf_, o } else: nil
+    /// True when the platform can choose its altitude, such as a sounding balloon. False means
+    /// it cannot, or not stated
+    def ALTITUDE_CONTROL_CAPABLE() -> bool:
+        return bool(flatbuffers.field_int8(buf_, pos_, 56, 0))
+    /// Lowest altitude the platform works at, km. NaN means not stated
+    def OPERATING_ALT_MIN_KM() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 58, nan)
+    /// Highest altitude the platform works at, km. NaN means not stated
+    def OPERATING_ALT_MAX_KM() -> float:
+        return flatbuffers.field_float32(buf_, pos_, 60, nan)
+    /// The antennas of an array, one by one. ARRAY_GEOMETRY describes the layout as a whole
+    def ARRAY_ELEMENTS(i:int) -> ArrayElementState:
+        return ArrayElementState { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 62) + i * 4) }
+    def ARRAY_ELEMENTS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 62)
+    /// The subarrays the antennas are split into
+    def SUBARRAY_CONFIGS(i:int) -> SubarrayConfig:
+        return SubarrayConfig { buf_, flatbuffers.indirect(buf_, flatbuffers.field_vector(buf_, pos_, 64) + i * 4) }
+    def SUBARRAY_CONFIGS_length() -> int:
+        return flatbuffers.field_vector_len(buf_, pos_, 64)
+    /// The array's signal processor
+    def BEAMFORMER_STATE() -> BeamformerState?:
+        let o = flatbuffers.field_table(buf_, pos_, 66)
+        return if o: BeamformerState { buf_, o } else: nil
 
 def GetRootAsSEN(buf:string): return SEN { buf, flatbuffers.indirect(buf, 0) }
 
 struct SENBuilder:
     b_:flatbuffers.builder
     def start():
-        b_.StartObject(25)
+        b_.StartObject(32)
         return this
     def add_ID(ID:flatbuffers.offset):
         b_.PrependUOffsetTRelativeSlot(0, ID)
@@ -600,6 +896,27 @@ struct SENBuilder:
     def add_PASSIVE_EMCON_ONLY(PASSIVE_EMCON_ONLY:bool):
         b_.PrependBoolSlot(24, PASSIVE_EMCON_ONLY, 0)
         return this
+    def add_ACTIVE_ILLUMINATOR(ACTIVE_ILLUMINATOR:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(25, ACTIVE_ILLUMINATOR)
+        return this
+    def add_ALTITUDE_CONTROL_CAPABLE(ALTITUDE_CONTROL_CAPABLE:bool):
+        b_.PrependBoolSlot(26, ALTITUDE_CONTROL_CAPABLE, 0)
+        return this
+    def add_OPERATING_ALT_MIN_KM(OPERATING_ALT_MIN_KM:float):
+        b_.PrependFloat32Slot(27, OPERATING_ALT_MIN_KM, nan)
+        return this
+    def add_OPERATING_ALT_MAX_KM(OPERATING_ALT_MAX_KM:float):
+        b_.PrependFloat32Slot(28, OPERATING_ALT_MAX_KM, nan)
+        return this
+    def add_ARRAY_ELEMENTS(ARRAY_ELEMENTS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(29, ARRAY_ELEMENTS)
+        return this
+    def add_SUBARRAY_CONFIGS(SUBARRAY_CONFIGS:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(30, SUBARRAY_CONFIGS)
+        return this
+    def add_BEAMFORMER_STATE(BEAMFORMER_STATE:flatbuffers.offset):
+        b_.PrependUOffsetTRelativeSlot(31, BEAMFORMER_STATE)
+        return this
     def end():
         return b_.EndObject()
 
@@ -627,6 +944,20 @@ def SENCreateSTATISTICSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
 def SENStartILLUMINATORSVector(b_:flatbuffers.builder, n_:int):
     b_.StartVector(4, n_, 4)
 def SENCreateILLUMINATORSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def SENStartARRAYELEMENTSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def SENCreateARRAYELEMENTSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
+    b_.StartVector(4, v_.length, 4)
+    reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
+    return b_.EndVector(v_.length)
+
+def SENStartSUBARRAYCONFIGSVector(b_:flatbuffers.builder, n_:int):
+    b_.StartVector(4, n_, 4)
+def SENCreateSUBARRAYCONFIGSVector(b_:flatbuffers.builder, v_:[flatbuffers.offset]):
     b_.StartVector(4, v_.length, 4)
     reverse(v_) e_: b_.PrependUOffsetTRelative(e_)
     return b_.EndVector(v_.length)

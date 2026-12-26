@@ -4,6 +4,7 @@ package EXO
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 type EXO struct {
@@ -572,8 +573,318 @@ func (rcv *EXO) SourceQuery() []byte {
 	return rcv.SOURCE_QUERY()
 }
 
+/// Share of the starlight blocked at mid-transit, parts per million.
+func (rcv *EXO) TRANSIT_DEPTH_PPM() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(68))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *EXO) TransitDepthPpm() float64 {
+	return rcv.TRANSIT_DEPTH_PPM()
+}
+
+/// Share of the starlight blocked at mid-transit, parts per million.
+func (rcv *EXO) MutateTRANSIT_DEPTH_PPM(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(68, n)
+}
+
+func (rcv *EXO) MutateTransitDepthPpm(n float64) bool {
+	return rcv.MutateTRANSIT_DEPTH_PPM(n)
+}
+
+/// First to fourth contact, hours.
+func (rcv *EXO) TRANSIT_DURATION_HR() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(70))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *EXO) TransitDurationHr() float64 {
+	return rcv.TRANSIT_DURATION_HR()
+}
+
+/// First to fourth contact, hours.
+func (rcv *EXO) MutateTRANSIT_DURATION_HR(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(70, n)
+}
+
+func (rcv *EXO) MutateTransitDurationHr(n float64) bool {
+	return rcv.MutateTRANSIT_DURATION_HR(n)
+}
+
+/// First to second contact, hours.
+func (rcv *EXO) INGRESS_DURATION_HR() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(72))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *EXO) IngressDurationHr() float64 {
+	return rcv.INGRESS_DURATION_HR()
+}
+
+/// First to second contact, hours.
+func (rcv *EXO) MutateINGRESS_DURATION_HR(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(72, n)
+}
+
+func (rcv *EXO) MutateIngressDurationHr(n float64) bool {
+	return rcv.MutateINGRESS_DURATION_HR(n)
+}
+
+/// Distance of the planet from the star's center at mid-transit, seen on the sky,
+/// stellar radii.
+func (rcv *EXO) IMPACT_PARAMETER() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(74))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *EXO) ImpactParameter() float64 {
+	return rcv.IMPACT_PARAMETER()
+}
+
+/// Distance of the planet from the star's center at mid-transit, seen on the sky,
+/// stellar radii.
+func (rcv *EXO) MutateIMPACT_PARAMETER(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(74, n)
+}
+
+func (rcv *EXO) MutateImpactParameter(n float64) bool {
+	return rcv.MutateIMPACT_PARAMETER(n)
+}
+
+/// Signal-to-noise ratio of all transits together.
+func (rcv *EXO) TRANSIT_SNR() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(76))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *EXO) TransitSnr() float64 {
+	return rcv.TRANSIT_SNR()
+}
+
+/// Signal-to-noise ratio of all transits together.
+func (rcv *EXO) MutateTRANSIT_SNR(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(76, n)
+}
+
+func (rcv *EXO) MutateTransitSnr(n float64) bool {
+	return rcv.MutateTRANSIT_SNR(n)
+}
+
+/// Middle of one transit, full Barycentric Julian Date in TDB (days), no offset removed.
+func (rcv *EXO) EPOCH_BJD_TDB() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(78))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *EXO) EpochBjdTdb() float64 {
+	return rcv.EPOCH_BJD_TDB()
+}
+
+/// Middle of one transit, full Barycentric Julian Date in TDB (days), no offset removed.
+func (rcv *EXO) MutateEPOCH_BJD_TDB(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(78, n)
+}
+
+func (rcv *EXO) MutateEpochBjdTdb(n float64) bool {
+	return rcv.MutateEPOCH_BJD_TDB(n)
+}
+
+/// The host star as the fit took it: radius and mass in solar units, effective
+/// temperature in kelvin, mean density in kg/m^3.
+func (rcv *EXO) STELLAR_RADIUS_RSUN() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(80))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *EXO) StellarRadiusRsun() float64 {
+	return rcv.STELLAR_RADIUS_RSUN()
+}
+
+/// The host star as the fit took it: radius and mass in solar units, effective
+/// temperature in kelvin, mean density in kg/m^3.
+func (rcv *EXO) MutateSTELLAR_RADIUS_RSUN(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(80, n)
+}
+
+func (rcv *EXO) MutateStellarRadiusRsun(n float64) bool {
+	return rcv.MutateSTELLAR_RADIUS_RSUN(n)
+}
+
+func (rcv *EXO) STELLAR_MASS_MSUN() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(82))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *EXO) StellarMassMsun() float64 {
+	return rcv.STELLAR_MASS_MSUN()
+}
+
+func (rcv *EXO) MutateSTELLAR_MASS_MSUN(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(82, n)
+}
+
+func (rcv *EXO) MutateStellarMassMsun(n float64) bool {
+	return rcv.MutateSTELLAR_MASS_MSUN(n)
+}
+
+func (rcv *EXO) STELLAR_TEFF_K() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(84))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *EXO) StellarTeffK() float64 {
+	return rcv.STELLAR_TEFF_K()
+}
+
+func (rcv *EXO) MutateSTELLAR_TEFF_K(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(84, n)
+}
+
+func (rcv *EXO) MutateStellarTeffK(n float64) bool {
+	return rcv.MutateSTELLAR_TEFF_K(n)
+}
+
+func (rcv *EXO) STELLAR_DENSITY_KG_M3() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(86))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *EXO) StellarDensityKgM3() float64 {
+	return rcv.STELLAR_DENSITY_KG_M3()
+}
+
+func (rcv *EXO) MutateSTELLAR_DENSITY_KG_M3(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(86, n)
+}
+
+func (rcv *EXO) MutateStellarDensityKgM3(n float64) bool {
+	return rcv.MutateSTELLAR_DENSITY_KG_M3(n)
+}
+
+/// Flux of neighboring stars in the aperture divided by the host's, as $STR.CONTAMINATION_RATIO.
+func (rcv *EXO) CONTAMINATION_RATIO() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(88))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *EXO) ContaminationRatio() float64 {
+	return rcv.CONTAMINATION_RATIO()
+}
+
+/// Flux of neighboring stars in the aperture divided by the host's, as $STR.CONTAMINATION_RATIO.
+func (rcv *EXO) MutateCONTAMINATION_RATIO(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(88, n)
+}
+
+func (rcv *EXO) MutateContaminationRatio(n float64) bool {
+	return rcv.MutateCONTAMINATION_RATIO(n)
+}
+
+/// Score of the publisher's vetting, from 0 (planet-like) to 1 (false positive).
+func (rcv *EXO) FALSE_POSITIVE_SCORE() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(90))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *EXO) FalsePositiveScore() float64 {
+	return rcv.FALSE_POSITIVE_SCORE()
+}
+
+/// Score of the publisher's vetting, from 0 (planet-like) to 1 (false positive).
+func (rcv *EXO) MutateFALSE_POSITIVE_SCORE(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(90, n)
+}
+
+func (rcv *EXO) MutateFalsePositiveScore(n float64) bool {
+	return rcv.MutateFALSE_POSITIVE_SCORE(n)
+}
+
+/// Difference of the depths of odd and even transits, in standard deviations. A large
+/// one points to an eclipsing binary of twice the period.
+func (rcv *EXO) ODD_EVEN_SIGMA() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(92))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *EXO) OddEvenSigma() float64 {
+	return rcv.ODD_EVEN_SIGMA()
+}
+
+/// Difference of the depths of odd and even transits, in standard deviations. A large
+/// one points to an eclipsing binary of twice the period.
+func (rcv *EXO) MutateODD_EVEN_SIGMA(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(92, n)
+}
+
+func (rcv *EXO) MutateOddEvenSigma(n float64) bool {
+	return rcv.MutateODD_EVEN_SIGMA(n)
+}
+
+/// Signal-to-noise ratio of an eclipse half an orbit from the transit, or wherever the
+/// fit found the strongest one.
+func (rcv *EXO) SECONDARY_ECLIPSE_SNR() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(94))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *EXO) SecondaryEclipseSnr() float64 {
+	return rcv.SECONDARY_ECLIPSE_SNR()
+}
+
+/// Signal-to-noise ratio of an eclipse half an orbit from the transit, or wherever the
+/// fit found the strongest one.
+func (rcv *EXO) MutateSECONDARY_ECLIPSE_SNR(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(94, n)
+}
+
+func (rcv *EXO) MutateSecondaryEclipseSnr(n float64) bool {
+	return rcv.MutateSECONDARY_ECLIPSE_SNR(n)
+}
+
 func EXOStart(builder *flatbuffers.Builder) {
-	builder.StartObject(32)
+	builder.StartObject(46)
 }
 func EXOAddPL_NAME(builder *flatbuffers.Builder, PL_NAME flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(PL_NAME), 0)
@@ -766,6 +1077,90 @@ func EXOAddSOURCE_QUERY(builder *flatbuffers.Builder, SOURCE_QUERY flatbuffers.U
 }
 func EXOAddSourceQuery(builder *flatbuffers.Builder, SOURCE_QUERY flatbuffers.UOffsetT) {
 	EXOAddSOURCE_QUERY(builder, SOURCE_QUERY)
+}
+func EXOAddTRANSIT_DEPTH_PPM(builder *flatbuffers.Builder, TRANSIT_DEPTH_PPM float64) {
+	builder.PrependFloat64Slot(32, TRANSIT_DEPTH_PPM, float64(math.NaN()))
+}
+func EXOAddTransitDepthPpm(builder *flatbuffers.Builder, TRANSIT_DEPTH_PPM float64) {
+	EXOAddTRANSIT_DEPTH_PPM(builder, TRANSIT_DEPTH_PPM)
+}
+func EXOAddTRANSIT_DURATION_HR(builder *flatbuffers.Builder, TRANSIT_DURATION_HR float64) {
+	builder.PrependFloat64Slot(33, TRANSIT_DURATION_HR, float64(math.NaN()))
+}
+func EXOAddTransitDurationHr(builder *flatbuffers.Builder, TRANSIT_DURATION_HR float64) {
+	EXOAddTRANSIT_DURATION_HR(builder, TRANSIT_DURATION_HR)
+}
+func EXOAddINGRESS_DURATION_HR(builder *flatbuffers.Builder, INGRESS_DURATION_HR float64) {
+	builder.PrependFloat64Slot(34, INGRESS_DURATION_HR, float64(math.NaN()))
+}
+func EXOAddIngressDurationHr(builder *flatbuffers.Builder, INGRESS_DURATION_HR float64) {
+	EXOAddINGRESS_DURATION_HR(builder, INGRESS_DURATION_HR)
+}
+func EXOAddIMPACT_PARAMETER(builder *flatbuffers.Builder, IMPACT_PARAMETER float64) {
+	builder.PrependFloat64Slot(35, IMPACT_PARAMETER, float64(math.NaN()))
+}
+func EXOAddImpactParameter(builder *flatbuffers.Builder, IMPACT_PARAMETER float64) {
+	EXOAddIMPACT_PARAMETER(builder, IMPACT_PARAMETER)
+}
+func EXOAddTRANSIT_SNR(builder *flatbuffers.Builder, TRANSIT_SNR float64) {
+	builder.PrependFloat64Slot(36, TRANSIT_SNR, float64(math.NaN()))
+}
+func EXOAddTransitSnr(builder *flatbuffers.Builder, TRANSIT_SNR float64) {
+	EXOAddTRANSIT_SNR(builder, TRANSIT_SNR)
+}
+func EXOAddEPOCH_BJD_TDB(builder *flatbuffers.Builder, EPOCH_BJD_TDB float64) {
+	builder.PrependFloat64Slot(37, EPOCH_BJD_TDB, float64(math.NaN()))
+}
+func EXOAddEpochBjdTdb(builder *flatbuffers.Builder, EPOCH_BJD_TDB float64) {
+	EXOAddEPOCH_BJD_TDB(builder, EPOCH_BJD_TDB)
+}
+func EXOAddSTELLAR_RADIUS_RSUN(builder *flatbuffers.Builder, STELLAR_RADIUS_RSUN float64) {
+	builder.PrependFloat64Slot(38, STELLAR_RADIUS_RSUN, float64(math.NaN()))
+}
+func EXOAddStellarRadiusRsun(builder *flatbuffers.Builder, STELLAR_RADIUS_RSUN float64) {
+	EXOAddSTELLAR_RADIUS_RSUN(builder, STELLAR_RADIUS_RSUN)
+}
+func EXOAddSTELLAR_MASS_MSUN(builder *flatbuffers.Builder, STELLAR_MASS_MSUN float64) {
+	builder.PrependFloat64Slot(39, STELLAR_MASS_MSUN, float64(math.NaN()))
+}
+func EXOAddStellarMassMsun(builder *flatbuffers.Builder, STELLAR_MASS_MSUN float64) {
+	EXOAddSTELLAR_MASS_MSUN(builder, STELLAR_MASS_MSUN)
+}
+func EXOAddSTELLAR_TEFF_K(builder *flatbuffers.Builder, STELLAR_TEFF_K float64) {
+	builder.PrependFloat64Slot(40, STELLAR_TEFF_K, float64(math.NaN()))
+}
+func EXOAddStellarTeffK(builder *flatbuffers.Builder, STELLAR_TEFF_K float64) {
+	EXOAddSTELLAR_TEFF_K(builder, STELLAR_TEFF_K)
+}
+func EXOAddSTELLAR_DENSITY_KG_M3(builder *flatbuffers.Builder, STELLAR_DENSITY_KG_M3 float64) {
+	builder.PrependFloat64Slot(41, STELLAR_DENSITY_KG_M3, float64(math.NaN()))
+}
+func EXOAddStellarDensityKgM3(builder *flatbuffers.Builder, STELLAR_DENSITY_KG_M3 float64) {
+	EXOAddSTELLAR_DENSITY_KG_M3(builder, STELLAR_DENSITY_KG_M3)
+}
+func EXOAddCONTAMINATION_RATIO(builder *flatbuffers.Builder, CONTAMINATION_RATIO float64) {
+	builder.PrependFloat64Slot(42, CONTAMINATION_RATIO, float64(math.NaN()))
+}
+func EXOAddContaminationRatio(builder *flatbuffers.Builder, CONTAMINATION_RATIO float64) {
+	EXOAddCONTAMINATION_RATIO(builder, CONTAMINATION_RATIO)
+}
+func EXOAddFALSE_POSITIVE_SCORE(builder *flatbuffers.Builder, FALSE_POSITIVE_SCORE float64) {
+	builder.PrependFloat64Slot(43, FALSE_POSITIVE_SCORE, float64(math.NaN()))
+}
+func EXOAddFalsePositiveScore(builder *flatbuffers.Builder, FALSE_POSITIVE_SCORE float64) {
+	EXOAddFALSE_POSITIVE_SCORE(builder, FALSE_POSITIVE_SCORE)
+}
+func EXOAddODD_EVEN_SIGMA(builder *flatbuffers.Builder, ODD_EVEN_SIGMA float64) {
+	builder.PrependFloat64Slot(44, ODD_EVEN_SIGMA, float64(math.NaN()))
+}
+func EXOAddOddEvenSigma(builder *flatbuffers.Builder, ODD_EVEN_SIGMA float64) {
+	EXOAddODD_EVEN_SIGMA(builder, ODD_EVEN_SIGMA)
+}
+func EXOAddSECONDARY_ECLIPSE_SNR(builder *flatbuffers.Builder, SECONDARY_ECLIPSE_SNR float64) {
+	builder.PrependFloat64Slot(45, SECONDARY_ECLIPSE_SNR, float64(math.NaN()))
+}
+func EXOAddSecondaryEclipseSnr(builder *flatbuffers.Builder, SECONDARY_ECLIPSE_SNR float64) {
+	EXOAddSECONDARY_ECLIPSE_SNR(builder, SECONDARY_ECLIPSE_SNR)
 }
 func EXOEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

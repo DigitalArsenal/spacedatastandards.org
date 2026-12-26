@@ -289,6 +289,32 @@ public final class SIT extends com.google.flatbuffers.Table {
    * bay and when.
    */
   public int INTEGRATION_BAY_COUNT() { int o = __offset(86); return o != 0 ? bb.getInt(o + bb_pos) : -1; }
+  /**
+   * The receiver of a microwave power beam at the site. Absent when it has none, or
+   * not stated.
+   */
+  public RectennaReceiver RECTENNA_RECEIVER() { return RECTENNA_RECEIVER(new RectennaReceiver()); }
+  public RectennaReceiver RECTENNA_RECEIVER(RectennaReceiver obj) { int o = __offset(88); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Whether the site stays where it is.
+   */
+  public byte MOBILITY_TYPE() { int o = __offset(90); return o != 0 ? bb.get(o + bb_pos) : 0; }
+  /**
+   * Vessel and launch weather limits of an OFFSHORE_PLATFORM. $LDM says where it
+   * stood for one launch.
+   */
+  public OffshoreConstraints OFFSHORE_CONSTRAINTS() { return OFFSHORE_CONSTRAINTS(new OffshoreConstraints()); }
+  public OffshoreConstraints OFFSHORE_CONSTRAINTS(OffshoreConstraints obj) { int o = __offset(92); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * Number of antennas of an array at the site. 0 means none, or not stated. $SEN
+   * describes each.
+   */
+  public long ARRAY_ELEMENT_COUNT() { int o = __offset(94); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  /**
+   * Highest number of independent subarrays the antennas can be split into. 0 means
+   * not stated.
+   */
+  public int MAX_SUBARRAY_COUNT() { int o = __offset(96); return o != 0 ? bb.getShort(o + bb_pos) & 0xFFFF : 0; }
 
   public static int createSIT(FlatBufferBuilder builder,
       int IDOffset,
@@ -332,8 +358,16 @@ public final class SIT extends com.google.flatbuffers.Table {
       int MISSIONOffset,
       int EVENT_EPOCHOffset,
       int DRY_DOCK_SPECOffset,
-      int INTEGRATION_BAY_COUNT) {
-    builder.startTable(42);
+      int INTEGRATION_BAY_COUNT,
+      int RECTENNA_RECEIVEROffset,
+      byte MOBILITY_TYPE,
+      int OFFSHORE_CONSTRAINTSOffset,
+      long ARRAY_ELEMENT_COUNT,
+      int MAX_SUBARRAY_COUNT) {
+    builder.startTable(47);
+    SIT.addArrayElementCount(builder, ARRAY_ELEMENT_COUNT);
+    SIT.addOffshoreConstraints(builder, OFFSHORE_CONSTRAINTSOffset);
+    SIT.addRectennaReceiver(builder, RECTENNA_RECEIVEROffset);
     SIT.addIntegrationBayCount(builder, INTEGRATION_BAY_COUNT);
     SIT.addDryDockSpec(builder, DRY_DOCK_SPECOffset);
     SIT.addEventEpoch(builder, EVENT_EPOCHOffset);
@@ -373,13 +407,15 @@ public final class SIT extends com.google.flatbuffers.Table {
     SIT.addAbbreviation(builder, ABBREVIATIONOffset);
     SIT.addName(builder, NAMEOffset);
     SIT.addId(builder, IDOffset);
+    SIT.addMaxSubarrayCount(builder, MAX_SUBARRAY_COUNT);
+    SIT.addMobilityType(builder, MOBILITY_TYPE);
     SIT.addLifecycleStatus(builder, LIFECYCLE_STATUS);
     SIT.addTaskable(builder, TASKABLE);
     SIT.addSiteType(builder, SITE_TYPE);
     return SIT.endSIT(builder);
   }
 
-  public static void startSIT(FlatBufferBuilder builder) { builder.startTable(42); }
+  public static void startSIT(FlatBufferBuilder builder) { builder.startTable(47); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(1, NAMEOffset, 0); }
   public static void addAbbreviation(FlatBufferBuilder builder, int ABBREVIATIONOffset) { builder.addOffset(2, ABBREVIATIONOffset, 0); }
@@ -434,6 +470,11 @@ public final class SIT extends com.google.flatbuffers.Table {
   public static void addEventEpoch(FlatBufferBuilder builder, int EVENT_EPOCHOffset) { builder.addOffset(39, EVENT_EPOCHOffset, 0); }
   public static void addDryDockSpec(FlatBufferBuilder builder, int DRY_DOCK_SPECOffset) { builder.addOffset(40, DRY_DOCK_SPECOffset, 0); }
   public static void addIntegrationBayCount(FlatBufferBuilder builder, int INTEGRATION_BAY_COUNT) { builder.addInt(41, INTEGRATION_BAY_COUNT, -1); }
+  public static void addRectennaReceiver(FlatBufferBuilder builder, int RECTENNA_RECEIVEROffset) { builder.addOffset(42, RECTENNA_RECEIVEROffset, 0); }
+  public static void addMobilityType(FlatBufferBuilder builder, byte MOBILITY_TYPE) { builder.addByte(43, MOBILITY_TYPE, 0); }
+  public static void addOffshoreConstraints(FlatBufferBuilder builder, int OFFSHORE_CONSTRAINTSOffset) { builder.addOffset(44, OFFSHORE_CONSTRAINTSOffset, 0); }
+  public static void addArrayElementCount(FlatBufferBuilder builder, long ARRAY_ELEMENT_COUNT) { builder.addInt(45, (int) ARRAY_ELEMENT_COUNT, (int) 0L); }
+  public static void addMaxSubarrayCount(FlatBufferBuilder builder, int MAX_SUBARRAY_COUNT) { builder.addShort(46, (short) MAX_SUBARRAY_COUNT, (short) 0); }
   public static int endSIT(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

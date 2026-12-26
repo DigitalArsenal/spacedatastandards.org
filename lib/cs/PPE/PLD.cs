@@ -51,6 +51,10 @@ public struct PLD : IFlatbufferObject
   public byte[] GetNOMINAL_OPERATIONAL_LIFETIMEArray() { return __p.__vector_as_array<byte>(14); }
   public IDM? INSTRUMENTS(int j) { int o = __p.__offset(16); return o != 0 ? (IDM?)(new IDM()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int INSTRUMENTSLength { get { int o = __p.__offset(16); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// The computer, for a payload that computes in orbit
+  public ComputePayload? COMPUTE_PAYLOAD { get { int o = __p.__offset(18); return o != 0 ? (ComputePayload?)(new ComputePayload()).__assign(__p.__indirect(o + __p.bb_pos), __p.bb) : null; } }
+  /// What the payload is for
+  public pldMissionRole PAYLOAD_ROLE { get { int o = __p.__offset(20); return o != 0 ? (pldMissionRole)__p.bb.GetSbyte(o + __p.bb_pos) : pldMissionRole.UNSPECIFIED; } }
 
   public static Offset<PLD> CreatePLD(FlatBufferBuilder builder,
       StringOffset PAYLOAD_DURATIONOffset = default(StringOffset),
@@ -59,8 +63,11 @@ public struct PLD : IFlatbufferObject
       float SOLAR_ARRAY_AREA = 0.0f,
       StringOffset SOLAR_ARRAY_DIMENSIONSOffset = default(StringOffset),
       StringOffset NOMINAL_OPERATIONAL_LIFETIMEOffset = default(StringOffset),
-      VectorOffset INSTRUMENTSOffset = default(VectorOffset)) {
-    builder.StartTable(7);
+      VectorOffset INSTRUMENTSOffset = default(VectorOffset),
+      Offset<ComputePayload> COMPUTE_PAYLOADOffset = default(Offset<ComputePayload>),
+      pldMissionRole PAYLOAD_ROLE = pldMissionRole.UNSPECIFIED) {
+    builder.StartTable(9);
+    PLD.AddCOMPUTE_PAYLOAD(builder, COMPUTE_PAYLOADOffset);
     PLD.AddINSTRUMENTS(builder, INSTRUMENTSOffset);
     PLD.AddNOMINAL_OPERATIONAL_LIFETIME(builder, NOMINAL_OPERATIONAL_LIFETIMEOffset);
     PLD.AddSOLAR_ARRAY_DIMENSIONS(builder, SOLAR_ARRAY_DIMENSIONSOffset);
@@ -68,10 +75,11 @@ public struct PLD : IFlatbufferObject
     PLD.AddDIMENSIONS(builder, DIMENSIONSOffset);
     PLD.AddMASS_AT_LAUNCH(builder, MASS_AT_LAUNCH);
     PLD.AddPAYLOAD_DURATION(builder, PAYLOAD_DURATIONOffset);
+    PLD.AddPAYLOAD_ROLE(builder, PAYLOAD_ROLE);
     return PLD.EndPLD(builder);
   }
 
-  public static void StartPLD(FlatBufferBuilder builder) { builder.StartTable(7); }
+  public static void StartPLD(FlatBufferBuilder builder) { builder.StartTable(9); }
   public static void AddPAYLOAD_DURATION(FlatBufferBuilder builder, StringOffset PAYLOAD_DURATIONOffset) { builder.AddOffset(0, PAYLOAD_DURATIONOffset.Value, 0); }
   public static void AddMASS_AT_LAUNCH(FlatBufferBuilder builder, float MASS_AT_LAUNCH) { builder.AddFloat(1, MASS_AT_LAUNCH, 0.0f); }
   public static void AddDIMENSIONS(FlatBufferBuilder builder, StringOffset DIMENSIONSOffset) { builder.AddOffset(2, DIMENSIONSOffset.Value, 0); }
@@ -84,6 +92,8 @@ public struct PLD : IFlatbufferObject
   public static VectorOffset CreateINSTRUMENTSVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<IDM>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateINSTRUMENTSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<IDM>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartINSTRUMENTSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddCOMPUTE_PAYLOAD(FlatBufferBuilder builder, Offset<ComputePayload> COMPUTE_PAYLOADOffset) { builder.AddOffset(7, COMPUTE_PAYLOADOffset.Value, 0); }
+  public static void AddPAYLOAD_ROLE(FlatBufferBuilder builder, pldMissionRole PAYLOAD_ROLE) { builder.AddSbyte(8, (sbyte)PAYLOAD_ROLE, 0); }
   public static Offset<PLD> EndPLD(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<PLD>(o);
@@ -104,6 +114,8 @@ public struct PLD : IFlatbufferObject
     _o.NOMINAL_OPERATIONAL_LIFETIME = this.NOMINAL_OPERATIONAL_LIFETIME;
     _o.INSTRUMENTS = new List<IDMT>();
     for (var _j = 0; _j < this.INSTRUMENTSLength; ++_j) {_o.INSTRUMENTS.Add(this.INSTRUMENTS(_j).HasValue ? this.INSTRUMENTS(_j).Value.UnPack() : null);}
+    _o.COMPUTE_PAYLOAD = this.COMPUTE_PAYLOAD.HasValue ? this.COMPUTE_PAYLOAD.Value.UnPack() : null;
+    _o.PAYLOAD_ROLE = this.PAYLOAD_ROLE;
   }
   public static Offset<PLD> Pack(FlatBufferBuilder builder, PLDT _o) {
     if (_o == null) return default(Offset<PLD>);
@@ -117,6 +129,7 @@ public struct PLD : IFlatbufferObject
       for (var _j = 0; _j < __INSTRUMENTS.Length; ++_j) { __INSTRUMENTS[_j] = IDM.Pack(builder, _o.INSTRUMENTS[_j]); }
       _INSTRUMENTS = CreateINSTRUMENTSVector(builder, __INSTRUMENTS);
     }
+    var _COMPUTE_PAYLOAD = _o.COMPUTE_PAYLOAD == null ? default(Offset<ComputePayload>) : ComputePayload.Pack(builder, _o.COMPUTE_PAYLOAD);
     return CreatePLD(
       builder,
       _PAYLOAD_DURATION,
@@ -125,7 +138,9 @@ public struct PLD : IFlatbufferObject
       _o.SOLAR_ARRAY_AREA,
       _SOLAR_ARRAY_DIMENSIONS,
       _NOMINAL_OPERATIONAL_LIFETIME,
-      _INSTRUMENTS);
+      _INSTRUMENTS,
+      _COMPUTE_PAYLOAD,
+      _o.PAYLOAD_ROLE);
   }
 }
 
@@ -138,6 +153,8 @@ public class PLDT
   public string SOLAR_ARRAY_DIMENSIONS { get; set; }
   public string NOMINAL_OPERATIONAL_LIFETIME { get; set; }
   public List<IDMT> INSTRUMENTS { get; set; }
+  public ComputePayloadT COMPUTE_PAYLOAD { get; set; }
+  public pldMissionRole PAYLOAD_ROLE { get; set; }
 
   public PLDT() {
     this.PAYLOAD_DURATION = null;
@@ -147,6 +164,8 @@ public class PLDT
     this.SOLAR_ARRAY_DIMENSIONS = null;
     this.NOMINAL_OPERATIONAL_LIFETIME = null;
     this.INSTRUMENTS = null;
+    this.COMPUTE_PAYLOAD = null;
+    this.PAYLOAD_ROLE = pldMissionRole.UNSPECIFIED;
   }
   public static PLDT DeserializeFromBinary(byte[] fbBuffer) {
     return PLD.GetRootAsPLD(new ByteBuffer(fbBuffer)).UnPack();
@@ -171,6 +190,8 @@ static public class PLDVerify
       && verifier.VerifyString(tablePos, 12 /*SOLAR_ARRAY_DIMENSIONS*/, false)
       && verifier.VerifyString(tablePos, 14 /*NOMINAL_OPERATIONAL_LIFETIME*/, false)
       && verifier.VerifyVectorOfTables(tablePos, 16 /*INSTRUMENTS*/, IDMVerify.Verify, false)
+      && verifier.VerifyTable(tablePos, 18 /*COMPUTE_PAYLOAD*/, ComputePayloadVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 20 /*PAYLOAD_ROLE*/, 1 /*pldMissionRole*/, 1, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

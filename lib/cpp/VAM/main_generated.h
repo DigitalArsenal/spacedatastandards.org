@@ -384,6 +384,51 @@ inline const char *EnumNamevisualAssetPartKind(visualAssetPartKind e) {
   return EnumNamesvisualAssetPartKind()[index];
 }
 
+/// What the shape of a model rests on. Append new values only; never reorder or reuse existing values.
+enum vamMorphologyProvenance : int8_t {
+  /// Not stated.
+  vamMorphologyProvenance_UNSPECIFIED = 0,
+  /// Drawings or CAD of the manufacturer.
+  vamMorphologyProvenance_MANUFACTURER_CAD = 1,
+  /// Resolved images taken from space (non-Earth imaging), checked.
+  vamMorphologyProvenance_VERIFIED_NEI = 2,
+  /// Resolved images taken with a telescope on the ground.
+  vamMorphologyProvenance_GROUND_TELESCOPE_MORPHOLOGY = 3,
+  /// Conjecture. A viewer shows such a model as one.
+  vamMorphologyProvenance_SPECULATIVE_ESTIMATE = 4,
+  vamMorphologyProvenance_MIN = vamMorphologyProvenance_UNSPECIFIED,
+  vamMorphologyProvenance_MAX = vamMorphologyProvenance_SPECULATIVE_ESTIMATE
+};
+
+inline const vamMorphologyProvenance (&EnumValuesvamMorphologyProvenance())[5] {
+  static const vamMorphologyProvenance values[] = {
+    vamMorphologyProvenance_UNSPECIFIED,
+    vamMorphologyProvenance_MANUFACTURER_CAD,
+    vamMorphologyProvenance_VERIFIED_NEI,
+    vamMorphologyProvenance_GROUND_TELESCOPE_MORPHOLOGY,
+    vamMorphologyProvenance_SPECULATIVE_ESTIMATE
+  };
+  return values;
+}
+
+inline const char * const *EnumNamesvamMorphologyProvenance() {
+  static const char * const names[6] = {
+    "UNSPECIFIED",
+    "MANUFACTURER_CAD",
+    "VERIFIED_NEI",
+    "GROUND_TELESCOPE_MORPHOLOGY",
+    "SPECULATIVE_ESTIMATE",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNamevamMorphologyProvenance(vamMorphologyProvenance e) {
+  if (::flatbuffers::IsOutRange(e, vamMorphologyProvenance_UNSPECIFIED, vamMorphologyProvenance_SPECULATIVE_ESTIMATE)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNamesvamMorphologyProvenance()[index];
+}
+
 /// Three-dimensional vector.
 struct VAMVector3 FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef VAMVector3Builder Builder;
@@ -2769,7 +2814,8 @@ struct VAM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_SUPERSEDES_VAM_CID = 26,
     VT_DPM_CID = 28,
     VT_METADATA_REVIEW = 30,
-    VT_PARTS = 32
+    VT_PARTS = 32,
+    VT_MORPHOLOGY_PROVENANCE = 34
   };
   const ::flatbuffers::String *ID() const {
     return GetPointer<const ::flatbuffers::String *>(VT_ID);
@@ -2825,6 +2871,10 @@ struct VAM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<VAMPart>> *PARTS() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<VAMPart>> *>(VT_PARTS);
   }
+  /// What the shape of the model rests on.
+  vamMorphologyProvenance MORPHOLOGY_PROVENANCE() const {
+    return static_cast<vamMorphologyProvenance>(GetField<int8_t>(VT_MORPHOLOGY_PROVENANCE, 0));
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -2860,6 +2910,7 @@ struct VAM FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_PARTS) &&
            verifier.VerifyVector(PARTS()) &&
            verifier.VerifyVectorOfTables(PARTS()) &&
+           VerifyField<int8_t>(verifier, VT_MORPHOLOGY_PROVENANCE, 1) &&
            verifier.EndTable();
   }
 };
@@ -2913,6 +2964,9 @@ struct VAMBuilder {
   void add_PARTS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<VAMPart>>> PARTS) {
     fbb_.AddOffset(VAM::VT_PARTS, PARTS);
   }
+  void add_MORPHOLOGY_PROVENANCE(vamMorphologyProvenance MORPHOLOGY_PROVENANCE) {
+    fbb_.AddElement<int8_t>(VAM::VT_MORPHOLOGY_PROVENANCE, static_cast<int8_t>(MORPHOLOGY_PROVENANCE), 0);
+  }
   explicit VAMBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -2942,7 +2996,8 @@ inline ::flatbuffers::Offset<VAM> CreateVAM(
     ::flatbuffers::Offset<::flatbuffers::String> SUPERSEDES_VAM_CID = 0,
     ::flatbuffers::Offset<::flatbuffers::String> DPM_CID = 0,
     ::flatbuffers::Offset<VAMMetadataOnlyReview> METADATA_REVIEW = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<VAMPart>>> PARTS = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<VAMPart>>> PARTS = 0,
+    vamMorphologyProvenance MORPHOLOGY_PROVENANCE = vamMorphologyProvenance_UNSPECIFIED) {
   VAMBuilder builder_(_fbb);
   builder_.add_PARTS(PARTS);
   builder_.add_METADATA_REVIEW(METADATA_REVIEW);
@@ -2958,6 +3013,7 @@ inline ::flatbuffers::Offset<VAM> CreateVAM(
   builder_.add_ENTITY_ID(ENTITY_ID);
   builder_.add_VERSION(VERSION);
   builder_.add_ID(ID);
+  builder_.add_MORPHOLOGY_PROVENANCE(MORPHOLOGY_PROVENANCE);
   builder_.add_REVIEW_STATE(REVIEW_STATE);
   return builder_.Finish();
 }
@@ -2978,7 +3034,8 @@ inline ::flatbuffers::Offset<VAM> CreateVAMDirect(
     const char *SUPERSEDES_VAM_CID = nullptr,
     const char *DPM_CID = nullptr,
     ::flatbuffers::Offset<VAMMetadataOnlyReview> METADATA_REVIEW = 0,
-    const std::vector<::flatbuffers::Offset<VAMPart>> *PARTS = nullptr) {
+    const std::vector<::flatbuffers::Offset<VAMPart>> *PARTS = nullptr,
+    vamMorphologyProvenance MORPHOLOGY_PROVENANCE = vamMorphologyProvenance_UNSPECIFIED) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto VERSION__ = VERSION ? _fbb.CreateString(VERSION) : 0;
   auto ENTITY_ID__ = ENTITY_ID ? _fbb.CreateString(ENTITY_ID) : 0;
@@ -3007,7 +3064,8 @@ inline ::flatbuffers::Offset<VAM> CreateVAMDirect(
       SUPERSEDES_VAM_CID__,
       DPM_CID__,
       METADATA_REVIEW,
-      PARTS__);
+      PARTS__,
+      MORPHOLOGY_PROVENANCE);
 }
 
 inline const VAM *GetVAM(const void *buf) {

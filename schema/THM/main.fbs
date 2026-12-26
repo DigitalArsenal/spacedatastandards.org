@@ -1,5 +1,5 @@
-// Hash: 185a71f85b62c807c4706943e23020a61d44d565324807e45e1392cbdea86759
-// Version: 1.326.0
+// Hash: a5b6a24b90757dce10333de9b3242572c8c65e07a4250bb730f11c7475c0f445
+// Version: 1.326.1
 // -----------------------------------END_HEADER
 // Conductive and Radiative Spacecraft Thermal Network (THM)
 //
@@ -95,6 +95,17 @@ table THM {
   AGGREGATE_TEMPERATURE_K: [double];
   BALANCE_RESIDUAL_W: [double];
   NODE_SERIES: [THMNodeSeries];
+
+  // Appended in 1.389.0, after the vectors because a released slot never moves. NaN: not stated.
+
+  /// Area of the radiators once deployed, m^2.
+  DEPLOYABLE_RADIATOR_AREA_M2: double = nan;
+  /// Highest temperature at which the radiators reject heat, K.
+  PEAK_REJECTION_TEMP_K: double = nan;
+  /// How long the load runs in each duty cycle, s.
+  ACTIVE_DUTY_CYCLE_S: double = nan;
+  /// How long the network cools in each duty cycle, s.
+  COOLDOWN_CYCLE_S: double = nan;
 }
 
 root_type THM;

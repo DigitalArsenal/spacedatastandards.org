@@ -436,6 +436,142 @@ public struct LDMStackingMilestone: FlatBufferVerifiableTable, FlatbuffersVector
   }
 }
 
+///  One live or recorded video of the launch.
+public struct LaunchVideoFeed: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
+
+  static func validateVersion() { FlatBuffersVersion_25_12_19() }
+  public var __buffer: ByteBuffer! { return _accessor.bb }
+  private var _accessor: Table
+
+  public static var id: String { "$LDM" }
+  public static func finish(_ fbb: inout FlatBufferBuilder, end: Offset, prefix: Bool = false) { fbb.finish(offset: end, fileId: LaunchVideoFeed.id, addPrefix: prefix) }
+  private init(_ t: Table) { _accessor = t }
+  public init(_ bb: ByteBuffer, o: Int32) { _accessor = Table(bb: bb, position: o) }
+
+  private struct VT {
+    static let PROVIDER: VOffset = 4
+    static let PLATFORM: VOffset = 6
+    static let STREAM_URL: VOffset = 8
+    static let EMBED_ID: VOffset = 10
+    static let IS_LIVE: VOffset = 12
+    static let IS_REPLAY: VOffset = 14
+    static let START_EPOCH: VOffset = 16
+    static let END_EPOCH: VOffset = 18
+    static let HAS_COMMENTARY: VOffset = 20
+    static let CAMERA_NAME: VOffset = 22
+    static let VIEWPOINT: VOffset = 24
+    static let SITE_ID: VOffset = 26
+    static let CREDIT_LICENSE_TEXT: VOffset = 28
+  }
+
+  ///  Who makes the video, as the source names it.
+  public var PROVIDER: String? { let o = _accessor.offset(VT.PROVIDER); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PROVIDERSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PROVIDER) }
+  ///  Where it is shown, e.g. "YouTube".
+  public var PLATFORM: String? { let o = _accessor.offset(VT.PLATFORM); return o == 0 ? nil : _accessor.string(at: o) }
+  public var PLATFORMSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.PLATFORM) }
+  ///  Address of the video.
+  public var STREAM_URL: String? { let o = _accessor.offset(VT.STREAM_URL); return o == 0 ? nil : _accessor.string(at: o) }
+  public var STREAM_URLSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.STREAM_URL) }
+  ///  The platform's own identifier, for a player that embeds it.
+  public var EMBED_ID: String? { let o = _accessor.offset(VT.EMBED_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var EMBED_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.EMBED_ID) }
+  ///  True while it is broadcast live.
+  public var IS_LIVE: Bool { let o = _accessor.offset(VT.IS_LIVE); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  True when it is a recording. False together with IS_LIVE: announced, not
+  ///  yet begun.
+  public var IS_REPLAY: Bool { let o = _accessor.offset(VT.IS_REPLAY); return o == 0 ? false : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  When it began or is to begin, RFC 3339 UTC.
+  public var START_EPOCH: String? { let o = _accessor.offset(VT.START_EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var START_EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.START_EPOCH) }
+  ///  When it ended, RFC 3339 UTC. Empty while it runs.
+  public var END_EPOCH: String? { let o = _accessor.offset(VT.END_EPOCH); return o == 0 ? nil : _accessor.string(at: o) }
+  public var END_EPOCHSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.END_EPOCH) }
+  ///  False when the source states that nobody talks over it.
+  public var HAS_COMMENTARY: Bool { let o = _accessor.offset(VT.HAS_COMMENTARY); return o == 0 ? true : _accessor.readBuffer(of: Bool.self, at: o) }
+  ///  Name of the camera, as the source gives it.
+  public var CAMERA_NAME: String? { let o = _accessor.offset(VT.CAMERA_NAME); return o == 0 ? nil : _accessor.string(at: o) }
+  public var CAMERA_NAMESegmentArray: [UInt8]? { return _accessor.getVector(at: VT.CAMERA_NAME) }
+  ///  What the camera sees, e.g. "pad, wide".
+  public var VIEWPOINT: String? { let o = _accessor.offset(VT.VIEWPOINT); return o == 0 ? nil : _accessor.string(at: o) }
+  public var VIEWPOINTSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.VIEWPOINT) }
+  ///  $SIT.ID of the place the camera shows.
+  public var SITE_ID: String? { let o = _accessor.offset(VT.SITE_ID); return o == 0 ? nil : _accessor.string(at: o) }
+  public var SITE_IDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.SITE_ID) }
+  ///  Credit and terms of reuse, in the source's words. Empty means terms
+  ///  unknown, not a grant.
+  public var CREDIT_LICENSE_TEXT: String? { let o = _accessor.offset(VT.CREDIT_LICENSE_TEXT); return o == 0 ? nil : _accessor.string(at: o) }
+  public var CREDIT_LICENSE_TEXTSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.CREDIT_LICENSE_TEXT) }
+  public static func startLaunchVideoFeed(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 13) }
+  public static func add(PROVIDER: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PROVIDER, at: VT.PROVIDER) }
+  public static func add(PLATFORM: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: PLATFORM, at: VT.PLATFORM) }
+  public static func add(STREAM_URL: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: STREAM_URL, at: VT.STREAM_URL) }
+  public static func add(EMBED_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: EMBED_ID, at: VT.EMBED_ID) }
+  public static func add(IS_LIVE: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: IS_LIVE, def: false,
+   at: VT.IS_LIVE) }
+  public static func add(IS_REPLAY: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: IS_REPLAY, def: false,
+   at: VT.IS_REPLAY) }
+  public static func add(START_EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: START_EPOCH, at: VT.START_EPOCH) }
+  public static func add(END_EPOCH: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: END_EPOCH, at: VT.END_EPOCH) }
+  public static func add(HAS_COMMENTARY: Bool, _ fbb: inout FlatBufferBuilder) { fbb.add(element: HAS_COMMENTARY, def: true,
+   at: VT.HAS_COMMENTARY) }
+  public static func add(CAMERA_NAME: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CAMERA_NAME, at: VT.CAMERA_NAME) }
+  public static func add(VIEWPOINT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VIEWPOINT, at: VT.VIEWPOINT) }
+  public static func add(SITE_ID: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SITE_ID, at: VT.SITE_ID) }
+  public static func add(CREDIT_LICENSE_TEXT: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CREDIT_LICENSE_TEXT, at: VT.CREDIT_LICENSE_TEXT) }
+  public static func endLaunchVideoFeed(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
+  public static func createLaunchVideoFeed(
+    _ fbb: inout FlatBufferBuilder,
+    PROVIDEROffset PROVIDER: Offset = Offset(),
+    PLATFORMOffset PLATFORM: Offset = Offset(),
+    STREAM_URLOffset STREAM_URL: Offset = Offset(),
+    EMBED_IDOffset EMBED_ID: Offset = Offset(),
+    IS_LIVE: Bool = false,
+    IS_REPLAY: Bool = false,
+    START_EPOCHOffset START_EPOCH: Offset = Offset(),
+    END_EPOCHOffset END_EPOCH: Offset = Offset(),
+    HAS_COMMENTARY: Bool = true,
+    CAMERA_NAMEOffset CAMERA_NAME: Offset = Offset(),
+    VIEWPOINTOffset VIEWPOINT: Offset = Offset(),
+    SITE_IDOffset SITE_ID: Offset = Offset(),
+    CREDIT_LICENSE_TEXTOffset CREDIT_LICENSE_TEXT: Offset = Offset()
+  ) -> Offset {
+    let __start = LaunchVideoFeed.startLaunchVideoFeed(&fbb)
+    LaunchVideoFeed.add(PROVIDER: PROVIDER, &fbb)
+    LaunchVideoFeed.add(PLATFORM: PLATFORM, &fbb)
+    LaunchVideoFeed.add(STREAM_URL: STREAM_URL, &fbb)
+    LaunchVideoFeed.add(EMBED_ID: EMBED_ID, &fbb)
+    LaunchVideoFeed.add(IS_LIVE: IS_LIVE, &fbb)
+    LaunchVideoFeed.add(IS_REPLAY: IS_REPLAY, &fbb)
+    LaunchVideoFeed.add(START_EPOCH: START_EPOCH, &fbb)
+    LaunchVideoFeed.add(END_EPOCH: END_EPOCH, &fbb)
+    LaunchVideoFeed.add(HAS_COMMENTARY: HAS_COMMENTARY, &fbb)
+    LaunchVideoFeed.add(CAMERA_NAME: CAMERA_NAME, &fbb)
+    LaunchVideoFeed.add(VIEWPOINT: VIEWPOINT, &fbb)
+    LaunchVideoFeed.add(SITE_ID: SITE_ID, &fbb)
+    LaunchVideoFeed.add(CREDIT_LICENSE_TEXT: CREDIT_LICENSE_TEXT, &fbb)
+    return LaunchVideoFeed.endLaunchVideoFeed(&fbb, start: __start)
+  }
+
+  public static func verify<T>(_ verifier: inout Verifier, at position: Int, of type: T.Type) throws where T: Verifiable {
+    var _v = try verifier.visitTable(at: position)
+    try _v.visit(field: VT.PROVIDER, fieldName: "PROVIDER", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.PLATFORM, fieldName: "PLATFORM", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.STREAM_URL, fieldName: "STREAM_URL", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.EMBED_ID, fieldName: "EMBED_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.IS_LIVE, fieldName: "IS_LIVE", required: false, type: Bool.self)
+    try _v.visit(field: VT.IS_REPLAY, fieldName: "IS_REPLAY", required: false, type: Bool.self)
+    try _v.visit(field: VT.START_EPOCH, fieldName: "START_EPOCH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.END_EPOCH, fieldName: "END_EPOCH", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.HAS_COMMENTARY, fieldName: "HAS_COMMENTARY", required: false, type: Bool.self)
+    try _v.visit(field: VT.CAMERA_NAME, fieldName: "CAMERA_NAME", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.VIEWPOINT, fieldName: "VIEWPOINT", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.SITE_ID, fieldName: "SITE_ID", required: false, type: ForwardOffset<String>.self)
+    try _v.visit(field: VT.CREDIT_LICENSE_TEXT, fieldName: "CREDIT_LICENSE_TEXT", required: false, type: ForwardOffset<String>.self)
+    _v.finish()
+  }
+}
+
 ///  Launch Data Message
 public struct LDM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
 
@@ -520,6 +656,10 @@ public struct LDM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     static let BAY_OCCUPIED_START: VOffset = 80
     static let BAY_OCCUPIED_END: VOffset = 82
     static let STACKING_MILESTONES: VOffset = 84
+    static let DEPLOYED_SITE_LAT_DEG: VOffset = 86
+    static let DEPLOYED_SITE_LON_DEG: VOffset = 88
+    static let CORRIDOR_AVOIDANCE_IDS: VOffset = 90
+    static let VIDEO_FEEDS: VOffset = 92
   }
 
   ///  Launch Site Information
@@ -639,7 +779,15 @@ public struct LDM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public var BAY_OCCUPIED_ENDSegmentArray: [UInt8]? { return _accessor.getVector(at: VT.BAY_OCCUPIED_END) }
   ///  Steps of stacking the vehicle, in order.
   public var STACKING_MILESTONES: FlatbufferVector<LDMStackingMilestone> { return _accessor.vector(at: VT.STACKING_MILESTONES, byteSize: 4) }
-  public static func startLDM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 41) }
+  ///  Where a site that moves stood for this launch, WGS-84 degrees north and
+  ///  east. NaN when SITE does not move, or not stated.
+  public var DEPLOYED_SITE_LAT_DEG: Double { let o = _accessor.offset(VT.DEPLOYED_SITE_LAT_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  public var DEPLOYED_SITE_LON_DEG: Double { let o = _accessor.offset(VT.DEPLOYED_SITE_LON_DEG); return o == 0 ? .nan : _accessor.readBuffer(of: Double.self, at: o) }
+  ///  $AVL.ID of each airspace or sea area closed for this launch.
+  public var CORRIDOR_AVOIDANCE_IDS: FlatbufferVector<String?> { return _accessor.vector(at: VT.CORRIDOR_AVOIDANCE_IDS, byteSize: 4) }
+  ///  Videos of the launch. WEBCAST_URL stays the one the agency names.
+  public var VIDEO_FEEDS: FlatbufferVector<LaunchVideoFeed> { return _accessor.vector(at: VT.VIDEO_FEEDS, byteSize: 4) }
+  public static func startLDM(_ fbb: inout FlatBufferBuilder) -> UOffset { fbb.startTable(with: 45) }
   public static func add(SITE: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: SITE, at: VT.SITE) }
   public static func add(AZIMUTH: Float32, _ fbb: inout FlatBufferBuilder) { fbb.add(element: AZIMUTH, def: 0.0, at: VT.AZIMUTH) }
   public static func add(REFERENCES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: REFERENCES, at: VT.REFERENCES) }
@@ -681,6 +829,10 @@ public struct LDM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
   public static func add(BAY_OCCUPIED_START: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BAY_OCCUPIED_START, at: VT.BAY_OCCUPIED_START) }
   public static func add(BAY_OCCUPIED_END: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: BAY_OCCUPIED_END, at: VT.BAY_OCCUPIED_END) }
   public static func addVectorOf(STACKING_MILESTONES: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: STACKING_MILESTONES, at: VT.STACKING_MILESTONES) }
+  public static func add(DEPLOYED_SITE_LAT_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DEPLOYED_SITE_LAT_DEG, def: .nan, at: VT.DEPLOYED_SITE_LAT_DEG) }
+  public static func add(DEPLOYED_SITE_LON_DEG: Double, _ fbb: inout FlatBufferBuilder) { fbb.add(element: DEPLOYED_SITE_LON_DEG, def: .nan, at: VT.DEPLOYED_SITE_LON_DEG) }
+  public static func addVectorOf(CORRIDOR_AVOIDANCE_IDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: CORRIDOR_AVOIDANCE_IDS, at: VT.CORRIDOR_AVOIDANCE_IDS) }
+  public static func addVectorOf(VIDEO_FEEDS: Offset, _ fbb: inout FlatBufferBuilder) { fbb.add(offset: VIDEO_FEEDS, at: VT.VIDEO_FEEDS) }
   public static func endLDM(_ fbb: inout FlatBufferBuilder, start: UOffset) -> Offset { let end = Offset(offset: fbb.endTable(at: start)); return end }
   public static func createLDM(
     _ fbb: inout FlatBufferBuilder,
@@ -724,7 +876,11 @@ public struct LDM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     INTEGRATION_BAY_NAMEOffset INTEGRATION_BAY_NAME: Offset = Offset(),
     BAY_OCCUPIED_STARTOffset BAY_OCCUPIED_START: Offset = Offset(),
     BAY_OCCUPIED_ENDOffset BAY_OCCUPIED_END: Offset = Offset(),
-    STACKING_MILESTONESVectorOffset STACKING_MILESTONES: Offset = Offset()
+    STACKING_MILESTONESVectorOffset STACKING_MILESTONES: Offset = Offset(),
+    DEPLOYED_SITE_LAT_DEG: Double = .nan,
+    DEPLOYED_SITE_LON_DEG: Double = .nan,
+    CORRIDOR_AVOIDANCE_IDSVectorOffset CORRIDOR_AVOIDANCE_IDS: Offset = Offset(),
+    VIDEO_FEEDSVectorOffset VIDEO_FEEDS: Offset = Offset()
   ) -> Offset {
     let __start = LDM.startLDM(&fbb)
     LDM.add(SITE: SITE, &fbb)
@@ -768,6 +924,10 @@ public struct LDM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     LDM.add(BAY_OCCUPIED_START: BAY_OCCUPIED_START, &fbb)
     LDM.add(BAY_OCCUPIED_END: BAY_OCCUPIED_END, &fbb)
     LDM.addVectorOf(STACKING_MILESTONES: STACKING_MILESTONES, &fbb)
+    LDM.add(DEPLOYED_SITE_LAT_DEG: DEPLOYED_SITE_LAT_DEG, &fbb)
+    LDM.add(DEPLOYED_SITE_LON_DEG: DEPLOYED_SITE_LON_DEG, &fbb)
+    LDM.addVectorOf(CORRIDOR_AVOIDANCE_IDS: CORRIDOR_AVOIDANCE_IDS, &fbb)
+    LDM.addVectorOf(VIDEO_FEEDS: VIDEO_FEEDS, &fbb)
     return LDM.endLDM(&fbb, start: __start)
   }
 
@@ -814,6 +974,10 @@ public struct LDM: FlatBufferVerifiableTable, FlatbuffersVectorInitializable {
     try _v.visit(field: VT.BAY_OCCUPIED_START, fieldName: "BAY_OCCUPIED_START", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.BAY_OCCUPIED_END, fieldName: "BAY_OCCUPIED_END", required: false, type: ForwardOffset<String>.self)
     try _v.visit(field: VT.STACKING_MILESTONES, fieldName: "STACKING_MILESTONES", required: false, type: ForwardOffset<Vector<ForwardOffset<LDMStackingMilestone>, LDMStackingMilestone>>.self)
+    try _v.visit(field: VT.DEPLOYED_SITE_LAT_DEG, fieldName: "DEPLOYED_SITE_LAT_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.DEPLOYED_SITE_LON_DEG, fieldName: "DEPLOYED_SITE_LON_DEG", required: false, type: Double.self)
+    try _v.visit(field: VT.CORRIDOR_AVOIDANCE_IDS, fieldName: "CORRIDOR_AVOIDANCE_IDS", required: false, type: ForwardOffset<Vector<ForwardOffset<String>, String>>.self)
+    try _v.visit(field: VT.VIDEO_FEEDS, fieldName: "VIDEO_FEEDS", required: false, type: ForwardOffset<Vector<ForwardOffset<LaunchVideoFeed>, LaunchVideoFeed>>.self)
     _v.finish()
   }
 }

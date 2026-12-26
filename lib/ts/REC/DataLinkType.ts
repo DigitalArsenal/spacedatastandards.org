@@ -17,5 +17,6 @@ export enum DataLinkType {
   AIS = 11,
   HAVEQUICK = 12,
   SINCGARS = 13,
-  CUSTOM = 14
+  CUSTOM = 14,
+  MANET_MESH = 15
 }

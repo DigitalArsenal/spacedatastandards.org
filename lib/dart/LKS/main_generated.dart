@@ -12,7 +12,12 @@ enum linkCategory {
   CROSSLINK(2),
   INTER_SATELLITE(3),
   GROUND_TO_GROUND(4),
-  RELAY(5);
+  RELAY(5),
+  WPT_ENERGY_TRANSFER(6),
+  AIR_TO_AIR_MESH(7),
+  AIR_TO_GROUND_C2(8),
+  AIR_TO_GROUND(9),
+  AIR_TO_SPACE(10);
 
   final int value;
   const linkCategory(this.value);
@@ -25,6 +30,11 @@ enum linkCategory {
       case 3: return linkCategory.INTER_SATELLITE;
       case 4: return linkCategory.GROUND_TO_GROUND;
       case 5: return linkCategory.RELAY;
+      case 6: return linkCategory.WPT_ENERGY_TRANSFER;
+      case 7: return linkCategory.AIR_TO_AIR_MESH;
+      case 8: return linkCategory.AIR_TO_GROUND_C2;
+      case 9: return linkCategory.AIR_TO_GROUND;
+      case 10: return linkCategory.AIR_TO_SPACE;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -33,7 +43,7 @@ enum linkCategory {
       value == null ? null : linkCategory.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 5;
+  static const int maxValue = 10;
   static const fb.Reader<linkCategory> reader = _linkCategoryReader();
 }
 
@@ -95,7 +105,10 @@ enum linkSignalContent {
   UNSPECIFIED(0),
   NONE(1),
   CARRIER(2),
-  DATA(3);
+  DATA(3),
+  QUANTUM_SINGLE_PHOTON(4),
+  QUANTUM_ENTANGLEMENT(5),
+  QUANTUM_ENTANGLEMENT_SWAP(6);
 
   final int value;
   const linkSignalContent(this.value);
@@ -106,6 +119,9 @@ enum linkSignalContent {
       case 1: return linkSignalContent.NONE;
       case 2: return linkSignalContent.CARRIER;
       case 3: return linkSignalContent.DATA;
+      case 4: return linkSignalContent.QUANTUM_SINGLE_PHOTON;
+      case 5: return linkSignalContent.QUANTUM_ENTANGLEMENT;
+      case 6: return linkSignalContent.QUANTUM_ENTANGLEMENT_SWAP;
       default: throw StateError('Invalid value $value for bit flag enum');
     }
   }
@@ -114,7 +130,7 @@ enum linkSignalContent {
       value == null ? null : linkSignalContent.fromValue(value);
 
   static const int minValue = 0;
-  static const int maxValue = 3;
+  static const int maxValue = 6;
   static const fb.Reader<linkSignalContent> reader = _linkSignalContentReader();
 }
 
@@ -127,6 +143,51 @@ class _linkSignalContentReader extends fb.Reader<linkSignalContent> {
   @override
   linkSignalContent read(fb.BufferContext bc, int offset) =>
       linkSignalContent.fromValue(const fb.Int8Reader().read(bc, offset));
+}
+
+///  The service whose traffic a link carries. Append new values only.
+enum linkServiceClass {
+  UNSPECIFIED(0),
+  BROADBAND(1),
+  DIRECT_TO_CELL(2),
+  MIXED_OFFLOAD(3),
+  IOT_NTN(4),
+  BACKHAUL_RELAY(5),
+  TELEMETRY_CONTROL(6);
+
+  final int value;
+  const linkServiceClass(this.value);
+
+  factory linkServiceClass.fromValue(int value) {
+    switch (value) {
+      case 0: return linkServiceClass.UNSPECIFIED;
+      case 1: return linkServiceClass.BROADBAND;
+      case 2: return linkServiceClass.DIRECT_TO_CELL;
+      case 3: return linkServiceClass.MIXED_OFFLOAD;
+      case 4: return linkServiceClass.IOT_NTN;
+      case 5: return linkServiceClass.BACKHAUL_RELAY;
+      case 6: return linkServiceClass.TELEMETRY_CONTROL;
+      default: throw StateError('Invalid value $value for bit flag enum');
+    }
+  }
+
+  static linkServiceClass? _createOrNull(int? value) =>
+      value == null ? null : linkServiceClass.fromValue(value);
+
+  static const int minValue = 0;
+  static const int maxValue = 6;
+  static const fb.Reader<linkServiceClass> reader = _linkServiceClassReader();
+}
+
+class _linkServiceClassReader extends fb.Reader<linkServiceClass> {
+  const _linkServiceClassReader();
+
+  @override
+  int get size => 1;
+
+  @override
+  linkServiceClass read(fb.BufferContext bc, int offset) =>
+      linkServiceClass.fromValue(const fb.Int8Reader().read(bc, offset));
 }
 
 ///  Link Status
@@ -237,10 +298,63 @@ class LKS {
   ///  timestamp, the same value as $SEN.STATUS_TIME
   String? get STATUS_TIME => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 64);
   String? get statusTime => STATUS_TIME;
+  ///  Service whose traffic the link carries
+  linkServiceClass get SERVICE_CLASS => linkServiceClass.fromValue(const fb.Int8Reader().vTableGet(_bc, _bcOffset, 66, 0));
+  linkServiceClass get serviceClass => SERVICE_CLASS;
+  ///  Catalog number of the satellite whose backhaul traffic this link takes over.
+  ///  0 means none, or not stated
+  int get OFFLOAD_SOURCE_NORAD_ID => const fb.Uint32Reader().vTableGet(_bc, _bcOffset, 68, 0);
+  int get offloadSourceNoradId => OFFLOAD_SOURCE_NORAD_ID;
+  ///  Number of satellites that relay the traffic between its source and the gateway.
+  ///  0 means none, or not stated
+  int get RELAY_HOP_COUNT => const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 70, 0);
+  int get relayHopCount => RELAY_HOP_COUNT;
+  ///  Capacity of this link set aside for SERVICE_CLASS (bits per second); NaN when not stated
+  double get ALLOCATED_CAPACITY_BPS => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 72, double.nan);
+  double get allocatedCapacityBps => ALLOCATED_CAPACITY_BPS;
+  ///  Capacity of this link that nothing uses (bits per second); NaN when not stated
+  double get SPARE_CAPACITY_BPS => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 74, double.nan);
+  double get spareCapacityBps => SPARE_CAPACITY_BPS;
+  ///  Which traffic yields first when capacity runs short: 1 is the highest priority and
+  ///  yields last. 0 means not stated
+  int get PREEMPTION_PRIORITY => const fb.Uint8Reader().vTableGet(_bc, _bcOffset, 76, 0);
+  int get preemptionPriority => PREEMPTION_PRIORITY;
+  ///  Power that a WPT_ENERGY_TRANSFER link transmits (W); NaN when not stated
+  double get WPT_BEAM_POWER_W => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 78, double.nan);
+  double get wptBeamPowerW => WPT_BEAM_POWER_W;
+  ///  Direct-current power recovered at the receiver (W); NaN when not stated
+  double get WPT_RECOVERED_DC_W => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 80, double.nan);
+  double get wptRecoveredDcW => WPT_RECOVERED_DC_W;
+  ///  True when the beam is locked onto the receiver's pilot signal. False means it is not,
+  ///  or not stated
+  bool get WPT_RETRODIRECTIVE_LOCKED => const fb.BoolReader().vTableGet(_bc, _bcOffset, 82, false);
+  bool get wptRetrodirectiveLocked => WPT_RETRODIRECTIVE_LOCKED;
+  ///  Stable entity key of the first endpoint when it is no spacecraft: an aircraft, ship or
+  ///  vehicle. ID_ON_ORBIT1 and SAT_NO1 are then unset
+  String? get ENTITY_ID1 => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 84);
+  String? get entityId1 => ENTITY_ID1;
+  ///  Stable entity key of the second endpoint when it is no spacecraft
+  String? get ENTITY_ID2 => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 86);
+  String? get entityId2 => ENTITY_ID2;
+  ///  Wavelength of an optical link (nm); NaN when not stated
+  double get OPTICAL_WAVELENGTH_NM => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 88, double.nan);
+  double get opticalWavelengthNm => OPTICAL_WAVELENGTH_NM;
+  ///  Photons detected per second at the receiver; NaN when not stated
+  double get PHOTON_RATE_CPS => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 90, double.nan);
+  double get photonRateCps => PHOTON_RATE_CPS;
+  ///  Quantum bit error rate, a fraction from 0 to 1; NaN when not stated
+  double get QBER => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 92, double.nan);
+  ///  Rate of secret key after error correction and privacy amplification (bits per second);
+  ///  NaN when not stated
+  double get SECRET_KEY_RATE_BPS => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 94, double.nan);
+  double get secretKeyRateBps => SECRET_KEY_RATE_BPS;
+  ///  Diameter of the receiving telescope (m); NaN when not stated
+  double get OPTICAL_APERTURE_M => const fb.Float32Reader().vTableGet(_bc, _bcOffset, 96, double.nan);
+  double get opticalApertureM => OPTICAL_APERTURE_M;
 
   @override
   String toString() {
-    return 'LKS{ID: ${ID}, idOnOrbit1: ${idOnOrbit1}, satNo1: ${satNo1}, idOnOrbit2: ${idOnOrbit2}, satNo2: ${satNo2}, CONSTELLATION: ${CONSTELLATION}, linkName: ${linkName}, linkType: ${linkType}, linkState: ${linkState}, BAND: ${BAND}, linkStartTime: ${linkStartTime}, linkStopTime: ${linkStopTime}, idBeam1: ${idBeam1}, endPoint1Name: ${endPoint1Name}, endPoint1Lat: ${endPoint1Lat}, endPoint1Lon: ${endPoint1Lon}, idBeam2: ${idBeam2}, endPoint2Name: ${endPoint2Name}, endPoint2Lat: ${endPoint2Lat}, endPoint2Lon: ${endPoint2Lon}, dataRate1To2: ${dataRate1To2}, dataRate2To1: ${dataRate2To1}, sysCap: ${sysCap}, opsCap: ${opsCap}, signalType1To2: ${signalType1To2}, signalType2To1: ${signalType2To1}, frequency1To2Hz: ${frequency1To2Hz}, frequency2To1Hz: ${frequency2To1Hz}, transmitPower1To2Kw: ${transmitPower1To2Kw}, receivedPower2To1Dbm: ${receivedPower2To1Dbm}, statusTime: ${statusTime}}';
+    return 'LKS{ID: ${ID}, idOnOrbit1: ${idOnOrbit1}, satNo1: ${satNo1}, idOnOrbit2: ${idOnOrbit2}, satNo2: ${satNo2}, CONSTELLATION: ${CONSTELLATION}, linkName: ${linkName}, linkType: ${linkType}, linkState: ${linkState}, BAND: ${BAND}, linkStartTime: ${linkStartTime}, linkStopTime: ${linkStopTime}, idBeam1: ${idBeam1}, endPoint1Name: ${endPoint1Name}, endPoint1Lat: ${endPoint1Lat}, endPoint1Lon: ${endPoint1Lon}, idBeam2: ${idBeam2}, endPoint2Name: ${endPoint2Name}, endPoint2Lat: ${endPoint2Lat}, endPoint2Lon: ${endPoint2Lon}, dataRate1To2: ${dataRate1To2}, dataRate2To1: ${dataRate2To1}, sysCap: ${sysCap}, opsCap: ${opsCap}, signalType1To2: ${signalType1To2}, signalType2To1: ${signalType2To1}, frequency1To2Hz: ${frequency1To2Hz}, frequency2To1Hz: ${frequency2To1Hz}, transmitPower1To2Kw: ${transmitPower1To2Kw}, receivedPower2To1Dbm: ${receivedPower2To1Dbm}, statusTime: ${statusTime}, serviceClass: ${serviceClass}, offloadSourceNoradId: ${offloadSourceNoradId}, relayHopCount: ${relayHopCount}, allocatedCapacityBps: ${allocatedCapacityBps}, spareCapacityBps: ${spareCapacityBps}, preemptionPriority: ${preemptionPriority}, wptBeamPowerW: ${wptBeamPowerW}, wptRecoveredDcW: ${wptRecoveredDcW}, wptRetrodirectiveLocked: ${wptRetrodirectiveLocked}, entityId1: ${entityId1}, entityId2: ${entityId2}, opticalWavelengthNm: ${opticalWavelengthNm}, photonRateCps: ${photonRateCps}, QBER: ${QBER}, secretKeyRateBps: ${secretKeyRateBps}, opticalApertureM: ${opticalApertureM}}';
   }
 }
 
@@ -258,7 +372,7 @@ class LKSBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(31);
+    fbBuilder.startTable(47);
   }
 
   int addIdOffset(int? offset) {
@@ -385,6 +499,70 @@ class LKSBuilder {
     fbBuilder.addOffset(30, offset);
     return fbBuilder.offset;
   }
+  int addServiceClass(linkServiceClass? SERVICE_CLASS) {
+    fbBuilder.addInt8(31, SERVICE_CLASS?.value);
+    return fbBuilder.offset;
+  }
+  int addOffloadSourceNoradId(int? OFFLOAD_SOURCE_NORAD_ID) {
+    fbBuilder.addUint32(32, OFFLOAD_SOURCE_NORAD_ID);
+    return fbBuilder.offset;
+  }
+  int addRelayHopCount(int? RELAY_HOP_COUNT) {
+    fbBuilder.addUint8(33, RELAY_HOP_COUNT);
+    return fbBuilder.offset;
+  }
+  int addAllocatedCapacityBps(double? ALLOCATED_CAPACITY_BPS) {
+    fbBuilder.addFloat64(34, ALLOCATED_CAPACITY_BPS);
+    return fbBuilder.offset;
+  }
+  int addSpareCapacityBps(double? SPARE_CAPACITY_BPS) {
+    fbBuilder.addFloat64(35, SPARE_CAPACITY_BPS);
+    return fbBuilder.offset;
+  }
+  int addPreemptionPriority(int? PREEMPTION_PRIORITY) {
+    fbBuilder.addUint8(36, PREEMPTION_PRIORITY);
+    return fbBuilder.offset;
+  }
+  int addWptBeamPowerW(double? WPT_BEAM_POWER_W) {
+    fbBuilder.addFloat64(37, WPT_BEAM_POWER_W);
+    return fbBuilder.offset;
+  }
+  int addWptRecoveredDcW(double? WPT_RECOVERED_DC_W) {
+    fbBuilder.addFloat64(38, WPT_RECOVERED_DC_W);
+    return fbBuilder.offset;
+  }
+  int addWptRetrodirectiveLocked(bool? WPT_RETRODIRECTIVE_LOCKED) {
+    fbBuilder.addBool(39, WPT_RETRODIRECTIVE_LOCKED);
+    return fbBuilder.offset;
+  }
+  int addEntityId1Offset(int? offset) {
+    fbBuilder.addOffset(40, offset);
+    return fbBuilder.offset;
+  }
+  int addEntityId2Offset(int? offset) {
+    fbBuilder.addOffset(41, offset);
+    return fbBuilder.offset;
+  }
+  int addOpticalWavelengthNm(double? OPTICAL_WAVELENGTH_NM) {
+    fbBuilder.addFloat32(42, OPTICAL_WAVELENGTH_NM);
+    return fbBuilder.offset;
+  }
+  int addPhotonRateCps(double? PHOTON_RATE_CPS) {
+    fbBuilder.addFloat64(43, PHOTON_RATE_CPS);
+    return fbBuilder.offset;
+  }
+  int addQber(double? QBER) {
+    fbBuilder.addFloat32(44, QBER);
+    return fbBuilder.offset;
+  }
+  int addSecretKeyRateBps(double? SECRET_KEY_RATE_BPS) {
+    fbBuilder.addFloat64(45, SECRET_KEY_RATE_BPS);
+    return fbBuilder.offset;
+  }
+  int addOpticalApertureM(double? OPTICAL_APERTURE_M) {
+    fbBuilder.addFloat32(46, OPTICAL_APERTURE_M);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -423,6 +601,22 @@ class LKSObjectBuilder extends fb.ObjectBuilder {
   final double? _TRANSMIT_POWER1_TO2_KW;
   final double? _RECEIVED_POWER2_TO1_DBM;
   final String? _STATUS_TIME;
+  final linkServiceClass? _SERVICE_CLASS;
+  final int? _OFFLOAD_SOURCE_NORAD_ID;
+  final int? _RELAY_HOP_COUNT;
+  final double? _ALLOCATED_CAPACITY_BPS;
+  final double? _SPARE_CAPACITY_BPS;
+  final int? _PREEMPTION_PRIORITY;
+  final double? _WPT_BEAM_POWER_W;
+  final double? _WPT_RECOVERED_DC_W;
+  final bool? _WPT_RETRODIRECTIVE_LOCKED;
+  final String? _ENTITY_ID1;
+  final String? _ENTITY_ID2;
+  final double? _OPTICAL_WAVELENGTH_NM;
+  final double? _PHOTON_RATE_CPS;
+  final double? _QBER;
+  final double? _SECRET_KEY_RATE_BPS;
+  final double? _OPTICAL_APERTURE_M;
 
   LKSObjectBuilder({
     String? ID,
@@ -484,6 +678,37 @@ class LKSObjectBuilder extends fb.ObjectBuilder {
     double? receivedPower2To1Dbm,
     String? STATUS_TIME,
     String? statusTime,
+    linkServiceClass? SERVICE_CLASS,
+    linkServiceClass? serviceClass,
+    int? OFFLOAD_SOURCE_NORAD_ID,
+    int? offloadSourceNoradId,
+    int? RELAY_HOP_COUNT,
+    int? relayHopCount,
+    double? ALLOCATED_CAPACITY_BPS,
+    double? allocatedCapacityBps,
+    double? SPARE_CAPACITY_BPS,
+    double? spareCapacityBps,
+    int? PREEMPTION_PRIORITY,
+    int? preemptionPriority,
+    double? WPT_BEAM_POWER_W,
+    double? wptBeamPowerW,
+    double? WPT_RECOVERED_DC_W,
+    double? wptRecoveredDcW,
+    bool? WPT_RETRODIRECTIVE_LOCKED,
+    bool? wptRetrodirectiveLocked,
+    String? ENTITY_ID1,
+    String? entityId1,
+    String? ENTITY_ID2,
+    String? entityId2,
+    double? OPTICAL_WAVELENGTH_NM,
+    double? opticalWavelengthNm,
+    double? PHOTON_RATE_CPS,
+    double? photonRateCps,
+    double? QBER,
+    double? SECRET_KEY_RATE_BPS,
+    double? secretKeyRateBps,
+    double? OPTICAL_APERTURE_M,
+    double? opticalApertureM,
   })
       : _ID = ID,
         _ID_ON_ORBIT1 = idOnOrbit1 ?? ID_ON_ORBIT1,
@@ -515,7 +740,23 @@ class LKSObjectBuilder extends fb.ObjectBuilder {
         _FREQUENCY2_TO1_HZ = frequency2To1Hz ?? FREQUENCY2_TO1_HZ,
         _TRANSMIT_POWER1_TO2_KW = transmitPower1To2Kw ?? TRANSMIT_POWER1_TO2_KW,
         _RECEIVED_POWER2_TO1_DBM = receivedPower2To1Dbm ?? RECEIVED_POWER2_TO1_DBM,
-        _STATUS_TIME = statusTime ?? STATUS_TIME;
+        _STATUS_TIME = statusTime ?? STATUS_TIME,
+        _SERVICE_CLASS = serviceClass ?? SERVICE_CLASS,
+        _OFFLOAD_SOURCE_NORAD_ID = offloadSourceNoradId ?? OFFLOAD_SOURCE_NORAD_ID,
+        _RELAY_HOP_COUNT = relayHopCount ?? RELAY_HOP_COUNT,
+        _ALLOCATED_CAPACITY_BPS = allocatedCapacityBps ?? ALLOCATED_CAPACITY_BPS,
+        _SPARE_CAPACITY_BPS = spareCapacityBps ?? SPARE_CAPACITY_BPS,
+        _PREEMPTION_PRIORITY = preemptionPriority ?? PREEMPTION_PRIORITY,
+        _WPT_BEAM_POWER_W = wptBeamPowerW ?? WPT_BEAM_POWER_W,
+        _WPT_RECOVERED_DC_W = wptRecoveredDcW ?? WPT_RECOVERED_DC_W,
+        _WPT_RETRODIRECTIVE_LOCKED = wptRetrodirectiveLocked ?? WPT_RETRODIRECTIVE_LOCKED,
+        _ENTITY_ID1 = entityId1 ?? ENTITY_ID1,
+        _ENTITY_ID2 = entityId2 ?? ENTITY_ID2,
+        _OPTICAL_WAVELENGTH_NM = opticalWavelengthNm ?? OPTICAL_WAVELENGTH_NM,
+        _PHOTON_RATE_CPS = photonRateCps ?? PHOTON_RATE_CPS,
+        _QBER = QBER,
+        _SECRET_KEY_RATE_BPS = secretKeyRateBps ?? SECRET_KEY_RATE_BPS,
+        _OPTICAL_APERTURE_M = opticalApertureM ?? OPTICAL_APERTURE_M;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -550,7 +791,11 @@ class LKSObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeString(_OPS_CAP!);
     final int? STATUS_TIMEOffset = _STATUS_TIME == null ? null
         : fbBuilder.writeString(_STATUS_TIME!);
-    fbBuilder.startTable(31);
+    final int? ENTITY_ID1Offset = _ENTITY_ID1 == null ? null
+        : fbBuilder.writeString(_ENTITY_ID1!);
+    final int? ENTITY_ID2Offset = _ENTITY_ID2 == null ? null
+        : fbBuilder.writeString(_ENTITY_ID2!);
+    fbBuilder.startTable(47);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addOffset(1, ID_ON_ORBIT1Offset);
     fbBuilder.addUint32(2, _SAT_NO1);
@@ -582,6 +827,22 @@ class LKSObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(28, _TRANSMIT_POWER1_TO2_KW);
     fbBuilder.addFloat64(29, _RECEIVED_POWER2_TO1_DBM);
     fbBuilder.addOffset(30, STATUS_TIMEOffset);
+    fbBuilder.addInt8(31, _SERVICE_CLASS?.value);
+    fbBuilder.addUint32(32, _OFFLOAD_SOURCE_NORAD_ID);
+    fbBuilder.addUint8(33, _RELAY_HOP_COUNT);
+    fbBuilder.addFloat64(34, _ALLOCATED_CAPACITY_BPS);
+    fbBuilder.addFloat64(35, _SPARE_CAPACITY_BPS);
+    fbBuilder.addUint8(36, _PREEMPTION_PRIORITY);
+    fbBuilder.addFloat64(37, _WPT_BEAM_POWER_W);
+    fbBuilder.addFloat64(38, _WPT_RECOVERED_DC_W);
+    fbBuilder.addBool(39, _WPT_RETRODIRECTIVE_LOCKED);
+    fbBuilder.addOffset(40, ENTITY_ID1Offset);
+    fbBuilder.addOffset(41, ENTITY_ID2Offset);
+    fbBuilder.addFloat32(42, _OPTICAL_WAVELENGTH_NM);
+    fbBuilder.addFloat64(43, _PHOTON_RATE_CPS);
+    fbBuilder.addFloat32(44, _QBER);
+    fbBuilder.addFloat64(45, _SECRET_KEY_RATE_BPS);
+    fbBuilder.addFloat32(46, _OPTICAL_APERTURE_M);
     return fbBuilder.endTable();
   }
 

@@ -161,6 +161,46 @@ public final class SEN extends com.google.flatbuffers.Table {
    * True when the source states that the sensor never transmits. False means it transmits, or not stated
    */
   public boolean PASSIVE_EMCON_ONLY() { int o = __offset(52); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * Lamp or laser that lights what the sensor looks at. ILLUMINATORS are the radio
+   * transmitters of a passive radar
+   */
+  public senActiveOpticalIlluminator ACTIVE_ILLUMINATOR() { return ACTIVE_ILLUMINATOR(new senActiveOpticalIlluminator()); }
+  public senActiveOpticalIlluminator ACTIVE_ILLUMINATOR(senActiveOpticalIlluminator obj) { int o = __offset(54); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  /**
+   * True when the platform can choose its altitude, such as a sounding balloon. False means
+   * it cannot, or not stated
+   */
+  public boolean ALTITUDE_CONTROL_CAPABLE() { int o = __offset(56); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  /**
+   * Lowest altitude the platform works at, km. NaN means not stated
+   */
+  public float OPERATING_ALT_MIN_KM() { int o = __offset(58); return o != 0 ? bb.getFloat(o + bb_pos) : Float.NaN; }
+  /**
+   * Highest altitude the platform works at, km. NaN means not stated
+   */
+  public float OPERATING_ALT_MAX_KM() { int o = __offset(60); return o != 0 ? bb.getFloat(o + bb_pos) : Float.NaN; }
+  /**
+   * The antennas of an array, one by one. ARRAY_GEOMETRY describes the layout as a whole
+   */
+  public ArrayElementState ARRAY_ELEMENTS(int j) { return ARRAY_ELEMENTS(new ArrayElementState(), j); }
+  public ArrayElementState ARRAY_ELEMENTS(ArrayElementState obj, int j) { int o = __offset(62); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int ARRAY_ELEMENTSLength() { int o = __offset(62); return o != 0 ? __vector_len(o) : 0; }
+  public ArrayElementState.Vector arrayElementsVector() { return arrayElementsVector(new ArrayElementState.Vector()); }
+  public ArrayElementState.Vector arrayElementsVector(ArrayElementState.Vector obj) { int o = __offset(62); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * The subarrays the antennas are split into
+   */
+  public SubarrayConfig SUBARRAY_CONFIGS(int j) { return SUBARRAY_CONFIGS(new SubarrayConfig(), j); }
+  public SubarrayConfig SUBARRAY_CONFIGS(SubarrayConfig obj, int j) { int o = __offset(64); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int SUBARRAY_CONFIGSLength() { int o = __offset(64); return o != 0 ? __vector_len(o) : 0; }
+  public SubarrayConfig.Vector subarrayConfigsVector() { return subarrayConfigsVector(new SubarrayConfig.Vector()); }
+  public SubarrayConfig.Vector subarrayConfigsVector(SubarrayConfig.Vector obj) { int o = __offset(64); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * The array's signal processor
+   */
+  public BeamformerState BEAMFORMER_STATE() { return BEAMFORMER_STATE(new BeamformerState()); }
+  public BeamformerState BEAMFORMER_STATE(BeamformerState obj) { int o = __offset(66); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createSEN(FlatBufferBuilder builder,
       int IDOffset,
@@ -187,14 +227,27 @@ public final class SEN extends com.google.flatbuffers.Table {
       byte RADAR_MODE,
       int ILLUMINATORSOffset,
       byte MOUNTING_CLASS,
-      boolean PASSIVE_EMCON_ONLY) {
-    builder.startTable(25);
+      boolean PASSIVE_EMCON_ONLY,
+      int ACTIVE_ILLUMINATOROffset,
+      boolean ALTITUDE_CONTROL_CAPABLE,
+      float OPERATING_ALT_MIN_KM,
+      float OPERATING_ALT_MAX_KM,
+      int ARRAY_ELEMENTSOffset,
+      int SUBARRAY_CONFIGSOffset,
+      int BEAMFORMER_STATEOffset) {
+    builder.startTable(32);
     SEN.addWindSpeedKmh(builder, WIND_SPEED_KMH);
     SEN.addElevationDeg(builder, ELEVATION_DEG);
     SEN.addAzimuthDeg(builder, AZIMUTH_DEG);
     SEN.addAltitude(builder, ALTITUDE);
     SEN.addLongitude(builder, LONGITUDE);
     SEN.addLatitude(builder, LATITUDE);
+    SEN.addBeamformerState(builder, BEAMFORMER_STATEOffset);
+    SEN.addSubarrayConfigs(builder, SUBARRAY_CONFIGSOffset);
+    SEN.addArrayElements(builder, ARRAY_ELEMENTSOffset);
+    SEN.addOperatingAltMaxKm(builder, OPERATING_ALT_MAX_KM);
+    SEN.addOperatingAltMinKm(builder, OPERATING_ALT_MIN_KM);
+    SEN.addActiveIlluminator(builder, ACTIVE_ILLUMINATOROffset);
     SEN.addIlluminators(builder, ILLUMINATORSOffset);
     SEN.addArrayGeometry(builder, ARRAY_GEOMETRYOffset);
     SEN.addActivity(builder, ACTIVITYOffset);
@@ -207,6 +260,7 @@ public final class SEN extends com.google.flatbuffers.Table {
     SEN.addType(builder, TYPEOffset);
     SEN.addName(builder, NAMEOffset);
     SEN.addId(builder, IDOffset);
+    SEN.addAltitudeControlCapable(builder, ALTITUDE_CONTROL_CAPABLE);
     SEN.addPassiveEmconOnly(builder, PASSIVE_EMCON_ONLY);
     SEN.addMountingClass(builder, MOUNTING_CLASS);
     SEN.addRadarMode(builder, RADAR_MODE);
@@ -217,7 +271,7 @@ public final class SEN extends com.google.flatbuffers.Table {
     return SEN.endSEN(builder);
   }
 
-  public static void startSEN(FlatBufferBuilder builder) { builder.startTable(25); }
+  public static void startSEN(FlatBufferBuilder builder) { builder.startTable(32); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int NAMEOffset) { builder.addOffset(1, NAMEOffset, 0); }
   public static void addType(FlatBufferBuilder builder, int TYPEOffset) { builder.addOffset(2, TYPEOffset, 0); }
@@ -251,6 +305,17 @@ public final class SEN extends com.google.flatbuffers.Table {
   public static void startIlluminatorsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addMountingClass(FlatBufferBuilder builder, byte MOUNTING_CLASS) { builder.addByte(23, MOUNTING_CLASS, 0); }
   public static void addPassiveEmconOnly(FlatBufferBuilder builder, boolean PASSIVE_EMCON_ONLY) { builder.addBoolean(24, PASSIVE_EMCON_ONLY, false); }
+  public static void addActiveIlluminator(FlatBufferBuilder builder, int ACTIVE_ILLUMINATOROffset) { builder.addOffset(25, ACTIVE_ILLUMINATOROffset, 0); }
+  public static void addAltitudeControlCapable(FlatBufferBuilder builder, boolean ALTITUDE_CONTROL_CAPABLE) { builder.addBoolean(26, ALTITUDE_CONTROL_CAPABLE, false); }
+  public static void addOperatingAltMinKm(FlatBufferBuilder builder, float OPERATING_ALT_MIN_KM) { builder.addFloat(27, OPERATING_ALT_MIN_KM, Float.NaN); }
+  public static void addOperatingAltMaxKm(FlatBufferBuilder builder, float OPERATING_ALT_MAX_KM) { builder.addFloat(28, OPERATING_ALT_MAX_KM, Float.NaN); }
+  public static void addArrayElements(FlatBufferBuilder builder, int ARRAY_ELEMENTSOffset) { builder.addOffset(29, ARRAY_ELEMENTSOffset, 0); }
+  public static int createArrayElementsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startArrayElementsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addSubarrayConfigs(FlatBufferBuilder builder, int SUBARRAY_CONFIGSOffset) { builder.addOffset(30, SUBARRAY_CONFIGSOffset, 0); }
+  public static int createSubarrayConfigsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startSubarrayConfigsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addBeamformerState(FlatBufferBuilder builder, int BEAMFORMER_STATEOffset) { builder.addOffset(31, BEAMFORMER_STATEOffset, 0); }
   public static int endSEN(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

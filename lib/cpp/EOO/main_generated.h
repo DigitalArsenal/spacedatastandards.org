@@ -95,6 +95,55 @@ inline const char *EnumNameObservationPosition(ObservationPosition e) {
   return EnumNamesObservationPosition()[index];
 }
 
+/// What lights the object in the observation. Append new values only.
+enum eooIlluminationRegime : int8_t {
+  /// Not stated
+  eooIlluminationRegime_UNSPECIFIED = 0,
+  /// The Sun
+  eooIlluminationRegime_SOLAR_SUNLIT = 1,
+  /// Sunlight reflected by the Earth
+  eooIlluminationRegime_EARTHSHINE = 2,
+  /// A lamp or laser, while the object is in the Earth's umbra
+  eooIlluminationRegime_ACTIVE_ILLUMINATED_UMBRA = 3,
+  /// A lamp or laser, while the object is in the Earth's penumbra
+  eooIlluminationRegime_ACTIVE_ILLUMINATED_PENUMBRA = 4,
+  /// Nothing: the object's own heat radiation is seen
+  eooIlluminationRegime_SELF_EMITTED_THERMAL = 5,
+  eooIlluminationRegime_MIN = eooIlluminationRegime_UNSPECIFIED,
+  eooIlluminationRegime_MAX = eooIlluminationRegime_SELF_EMITTED_THERMAL
+};
+
+inline const eooIlluminationRegime (&EnumValueseooIlluminationRegime())[6] {
+  static const eooIlluminationRegime values[] = {
+    eooIlluminationRegime_UNSPECIFIED,
+    eooIlluminationRegime_SOLAR_SUNLIT,
+    eooIlluminationRegime_EARTHSHINE,
+    eooIlluminationRegime_ACTIVE_ILLUMINATED_UMBRA,
+    eooIlluminationRegime_ACTIVE_ILLUMINATED_PENUMBRA,
+    eooIlluminationRegime_SELF_EMITTED_THERMAL
+  };
+  return values;
+}
+
+inline const char * const *EnumNameseooIlluminationRegime() {
+  static const char * const names[7] = {
+    "UNSPECIFIED",
+    "SOLAR_SUNLIT",
+    "EARTHSHINE",
+    "ACTIVE_ILLUMINATED_UMBRA",
+    "ACTIVE_ILLUMINATED_PENUMBRA",
+    "SELF_EMITTED_THERMAL",
+    nullptr
+  };
+  return names;
+}
+
+inline const char *EnumNameeooIlluminationRegime(eooIlluminationRegime e) {
+  if (::flatbuffers::IsOutRange(e, eooIlluminationRegime_UNSPECIFIED, eooIlluminationRegime_SELF_EMITTED_THERMAL)) return "";
+  const size_t index = static_cast<size_t>(e);
+  return EnumNameseooIlluminationRegime()[index];
+}
+
 /// Electro-Optical Observation
 struct EOO FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   typedef EOOBuilder Builder;
@@ -252,7 +301,11 @@ struct EOO FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_OBSERVER_Z_M = 304,
     VT_OBSERVER_VX_M_PER_S = 306,
     VT_OBSERVER_VY_M_PER_S = 308,
-    VT_OBSERVER_VZ_M_PER_S = 310
+    VT_OBSERVER_VZ_M_PER_S = 310,
+    VT_ILLUMINATION_REGIME = 312,
+    VT_INSTRUMENT_FRAME = 314,
+    VT_OCCULTER_MASK_RADIUS_PX = 316,
+    VT_OBSERVER_SPACECRAFT_ID = 318
   };
   /// Unique identifier of the record.
   const ::flatbuffers::String *ID() const {
@@ -889,6 +942,24 @@ struct EOO FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   double OBSERVER_VZ_M_PER_S() const {
     return GetField<double>(VT_OBSERVER_VZ_M_PER_S, std::numeric_limits<double>::quiet_NaN());
   }
+  /// What lights the object.
+  eooIlluminationRegime ILLUMINATION_REGIME() const {
+    return static_cast<eooIlluminationRegime>(GetField<int8_t>(VT_ILLUMINATION_REGIME, 0));
+  }
+  /// Image measurement: frame of the instrument whose pixels PIXEL_X and PIXEL_Y count, e.g. "LASCO-C3".
+  /// Empty: not stated.
+  const ::flatbuffers::String *INSTRUMENT_FRAME() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_INSTRUMENT_FRAME);
+  }
+  /// Radius of a coronagraph's occulting mask in pixels of the same frame. NaN: no mask, or not stated.
+  double OCCULTER_MASK_RADIUS_PX() const {
+    return GetField<double>(VT_OCCULTER_MASK_RADIUS_PX, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Spacecraft that carries the instrument: its catalog number, or its name when it has none. Empty: the
+  /// observer is no spacecraft, or not stated. OBSERVER_* is its state.
+  const ::flatbuffers::String *OBSERVER_SPACECRAFT_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_OBSERVER_SPACECRAFT_ID);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -1072,6 +1143,12 @@ struct EOO FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_OBSERVER_VX_M_PER_S, 8) &&
            VerifyField<double>(verifier, VT_OBSERVER_VY_M_PER_S, 8) &&
            VerifyField<double>(verifier, VT_OBSERVER_VZ_M_PER_S, 8) &&
+           VerifyField<int8_t>(verifier, VT_ILLUMINATION_REGIME, 1) &&
+           VerifyOffset(verifier, VT_INSTRUMENT_FRAME) &&
+           verifier.VerifyString(INSTRUMENT_FRAME()) &&
+           VerifyField<double>(verifier, VT_OCCULTER_MASK_RADIUS_PX, 8) &&
+           VerifyOffset(verifier, VT_OBSERVER_SPACECRAFT_ID) &&
+           verifier.VerifyString(OBSERVER_SPACECRAFT_ID()) &&
            verifier.EndTable();
   }
 };
@@ -1542,6 +1619,18 @@ struct EOOBuilder {
   void add_OBSERVER_VZ_M_PER_S(double OBSERVER_VZ_M_PER_S) {
     fbb_.AddElement<double>(EOO::VT_OBSERVER_VZ_M_PER_S, OBSERVER_VZ_M_PER_S, std::numeric_limits<double>::quiet_NaN());
   }
+  void add_ILLUMINATION_REGIME(eooIlluminationRegime ILLUMINATION_REGIME) {
+    fbb_.AddElement<int8_t>(EOO::VT_ILLUMINATION_REGIME, static_cast<int8_t>(ILLUMINATION_REGIME), 0);
+  }
+  void add_INSTRUMENT_FRAME(::flatbuffers::Offset<::flatbuffers::String> INSTRUMENT_FRAME) {
+    fbb_.AddOffset(EOO::VT_INSTRUMENT_FRAME, INSTRUMENT_FRAME);
+  }
+  void add_OCCULTER_MASK_RADIUS_PX(double OCCULTER_MASK_RADIUS_PX) {
+    fbb_.AddElement<double>(EOO::VT_OCCULTER_MASK_RADIUS_PX, OCCULTER_MASK_RADIUS_PX, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_OBSERVER_SPACECRAFT_ID(::flatbuffers::Offset<::flatbuffers::String> OBSERVER_SPACECRAFT_ID) {
+    fbb_.AddOffset(EOO::VT_OBSERVER_SPACECRAFT_ID, OBSERVER_SPACECRAFT_ID);
+  }
   explicit EOOBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -1708,8 +1797,13 @@ inline ::flatbuffers::Offset<EOO> CreateEOO(
     double OBSERVER_Z_M = std::numeric_limits<double>::quiet_NaN(),
     double OBSERVER_VX_M_PER_S = std::numeric_limits<double>::quiet_NaN(),
     double OBSERVER_VY_M_PER_S = std::numeric_limits<double>::quiet_NaN(),
-    double OBSERVER_VZ_M_PER_S = std::numeric_limits<double>::quiet_NaN()) {
+    double OBSERVER_VZ_M_PER_S = std::numeric_limits<double>::quiet_NaN(),
+    eooIlluminationRegime ILLUMINATION_REGIME = eooIlluminationRegime_UNSPECIFIED,
+    ::flatbuffers::Offset<::flatbuffers::String> INSTRUMENT_FRAME = 0,
+    double OCCULTER_MASK_RADIUS_PX = std::numeric_limits<double>::quiet_NaN(),
+    ::flatbuffers::Offset<::flatbuffers::String> OBSERVER_SPACECRAFT_ID = 0) {
   EOOBuilder builder_(_fbb);
+  builder_.add_OCCULTER_MASK_RADIUS_PX(OCCULTER_MASK_RADIUS_PX);
   builder_.add_OBSERVER_VZ_M_PER_S(OBSERVER_VZ_M_PER_S);
   builder_.add_OBSERVER_VY_M_PER_S(OBSERVER_VY_M_PER_S);
   builder_.add_OBSERVER_VX_M_PER_S(OBSERVER_VX_M_PER_S);
@@ -1724,6 +1818,8 @@ inline ::flatbuffers::Offset<EOO> CreateEOO(
   builder_.add_CORR_P_VALUE(CORR_P_VALUE);
   builder_.add_CORR_GATE(CORR_GATE);
   builder_.add_CORR_MAHALANOBIS_SQ(CORR_MAHALANOBIS_SQ);
+  builder_.add_OBSERVER_SPACECRAFT_ID(OBSERVER_SPACECRAFT_ID);
+  builder_.add_INSTRUMENT_FRAME(INSTRUMENT_FRAME);
   builder_.add_OBSERVER_REF_FRAME(OBSERVER_REF_FRAME);
   builder_.add_OBSERVER_CENTER_NAME(OBSERVER_CENTER_NAME);
   builder_.add_FLUX_UNITS(FLUX_UNITS);
@@ -1845,6 +1941,7 @@ inline ::flatbuffers::Offset<EOO> CreateEOO(
   builder_.add_OB_TIME(OB_TIME);
   builder_.add_CLASSIFICATION(CLASSIFICATION);
   builder_.add_ID(ID);
+  builder_.add_ILLUMINATION_REGIME(ILLUMINATION_REGIME);
   builder_.add_CORR_AMBIGUOUS(CORR_AMBIGUOUS);
   builder_.add_CORR_DOF(CORR_DOF);
   builder_.add_SUNGLINT_PRESENT(SUNGLINT_PRESENT);
@@ -2022,7 +2119,11 @@ inline ::flatbuffers::Offset<EOO> CreateEOODirect(
     double OBSERVER_Z_M = std::numeric_limits<double>::quiet_NaN(),
     double OBSERVER_VX_M_PER_S = std::numeric_limits<double>::quiet_NaN(),
     double OBSERVER_VY_M_PER_S = std::numeric_limits<double>::quiet_NaN(),
-    double OBSERVER_VZ_M_PER_S = std::numeric_limits<double>::quiet_NaN()) {
+    double OBSERVER_VZ_M_PER_S = std::numeric_limits<double>::quiet_NaN(),
+    eooIlluminationRegime ILLUMINATION_REGIME = eooIlluminationRegime_UNSPECIFIED,
+    const char *INSTRUMENT_FRAME = nullptr,
+    double OCCULTER_MASK_RADIUS_PX = std::numeric_limits<double>::quiet_NaN(),
+    const char *OBSERVER_SPACECRAFT_ID = nullptr) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto CLASSIFICATION__ = CLASSIFICATION ? _fbb.CreateString(CLASSIFICATION) : 0;
   auto OB_TIME__ = OB_TIME ? _fbb.CreateString(OB_TIME) : 0;
@@ -2047,6 +2148,8 @@ inline ::flatbuffers::Offset<EOO> CreateEOODirect(
   auto FLUX_UNITS__ = FLUX_UNITS ? _fbb.CreateString(FLUX_UNITS) : 0;
   auto OBSERVER_CENTER_NAME__ = OBSERVER_CENTER_NAME ? _fbb.CreateString(OBSERVER_CENTER_NAME) : 0;
   auto OBSERVER_REF_FRAME__ = OBSERVER_REF_FRAME ? _fbb.CreateString(OBSERVER_REF_FRAME) : 0;
+  auto INSTRUMENT_FRAME__ = INSTRUMENT_FRAME ? _fbb.CreateString(INSTRUMENT_FRAME) : 0;
+  auto OBSERVER_SPACECRAFT_ID__ = OBSERVER_SPACECRAFT_ID ? _fbb.CreateString(OBSERVER_SPACECRAFT_ID) : 0;
   return CreateEOO(
       _fbb,
       ID__,
@@ -2202,7 +2305,11 @@ inline ::flatbuffers::Offset<EOO> CreateEOODirect(
       OBSERVER_Z_M,
       OBSERVER_VX_M_PER_S,
       OBSERVER_VY_M_PER_S,
-      OBSERVER_VZ_M_PER_S);
+      OBSERVER_VZ_M_PER_S,
+      ILLUMINATION_REGIME,
+      INSTRUMENT_FRAME__,
+      OCCULTER_MASK_RADIUS_PX,
+      OBSERVER_SPACECRAFT_ID__);
 }
 
 inline const EOO *GetEOO(const void *buf) {

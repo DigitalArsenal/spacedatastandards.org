@@ -1432,6 +1432,52 @@ class EOO : Table() {
             val o = __offset(310)
             return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
         }
+    /**
+     * What lights the object.
+     */
+    val illuminationRegime : Byte
+        get() {
+            val o = __offset(312)
+            return if(o != 0) bb.get(o + bb_pos) else 0
+        }
+    /**
+     * Image measurement: frame of the instrument whose pixels PIXEL_X and PIXEL_Y count, e.g. "LASCO-C3".
+     * Empty: not stated.
+     */
+    val instrumentFrame : String?
+        get() {
+            val o = __offset(314)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val instrumentFrameAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(314, 1)
+    fun instrumentFrameInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 314, 1)
+    /**
+     * Radius of a coronagraph's occulting mask in pixels of the same frame. NaN: no mask, or not stated.
+     */
+    val occulterMaskRadiusPx : Double
+        get() {
+            val o = __offset(316)
+            return if(o != 0) bb.getDouble(o + bb_pos) else Double.NaN
+        }
+    /**
+     * Spacecraft that carries the instrument: its catalog number, or its name when it has none. Empty: the
+     * observer is no spacecraft, or not stated. OBSERVER_* is its state.
+     */
+    val observerSpacecraftId : String?
+        get() {
+            val o = __offset(318)
+            return if (o != 0) {
+                __string(o + bb_pos)
+            } else {
+                null
+            }
+        }
+    val observerSpacecraftIdAsByteBuffer : ByteBuffer? get() = __vector_as_bytebuffer(318, 1)
+    fun observerSpacecraftIdInByteBuffer(_bb: ByteBuffer) : ByteBuffer? = __vector_in_bytebuffer(_bb, 318, 1)
     companion object {
         fun validateVersion() = Constants.FLATBUFFERS_25_12_19()
         fun getRootAsEOO(_bb: ByteBuffer): EOO = getRootAsEOO(_bb, EOO())
@@ -1440,7 +1486,7 @@ class EOO : Table() {
             return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb))
         }
         fun EOOBufferHasIdentifier(_bb: ByteBuffer) : Boolean = __has_identifier(_bb, "\$EOO")
-        fun startEOO(builder: FlatBufferBuilder) = builder.startTable(154)
+        fun startEOO(builder: FlatBufferBuilder) = builder.startTable(158)
         fun addID(builder: FlatBufferBuilder, id: Int) = builder.addOffset(0, id, 0)
         fun addCLASSIFICATION(builder: FlatBufferBuilder, classification: Int) = builder.addOffset(1, classification, 0)
         fun addOBTIME(builder: FlatBufferBuilder, obTime: Int) = builder.addOffset(2, obTime, 0)
@@ -1595,6 +1641,10 @@ class EOO : Table() {
         fun addOBSERVERVXMPERS(builder: FlatBufferBuilder, observerVxMPerS: Double) = builder.addDouble(151, observerVxMPerS, Double.NaN)
         fun addOBSERVERVYMPERS(builder: FlatBufferBuilder, observerVyMPerS: Double) = builder.addDouble(152, observerVyMPerS, Double.NaN)
         fun addOBSERVERVZMPERS(builder: FlatBufferBuilder, observerVzMPerS: Double) = builder.addDouble(153, observerVzMPerS, Double.NaN)
+        fun addILLUMINATIONREGIME(builder: FlatBufferBuilder, illuminationRegime: Byte) = builder.addByte(154, illuminationRegime, 0)
+        fun addINSTRUMENTFRAME(builder: FlatBufferBuilder, instrumentFrame: Int) = builder.addOffset(155, instrumentFrame, 0)
+        fun addOCCULTERMASKRADIUSPX(builder: FlatBufferBuilder, occulterMaskRadiusPx: Double) = builder.addDouble(156, occulterMaskRadiusPx, Double.NaN)
+        fun addOBSERVERSPACECRAFTID(builder: FlatBufferBuilder, observerSpacecraftId: Int) = builder.addOffset(157, observerSpacecraftId, 0)
         fun endEOO(builder: FlatBufferBuilder) : Int {
             val o = builder.endTable()
             return o

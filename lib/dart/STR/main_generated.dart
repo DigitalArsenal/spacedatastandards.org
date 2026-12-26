@@ -242,10 +242,20 @@ class STR {
   ///  Bibliographic code of the distance catalog or method, e.g. "2021AJ....161..147B"
   String? get DISTANCE_REF => const fb.StringReader().vTableGetNullable(_bc, _bcOffset, 130);
   String? get distanceRef => DISTANCE_REF;
+  ///  Stellar radius (solar radii)
+  double get RADIUS_RSUN => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 132, double.nan);
+  double get radiusRsun => RADIUS_RSUN;
+  ///  Stellar mass (solar masses)
+  double get MASS_MSUN => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 134, double.nan);
+  double get massMsun => MASS_MSUN;
+  ///  Flux of neighboring stars in the photometric aperture divided by the flux of this
+  ///  star (TESS Input Catalog `contratio`); 0 means no contaminating flux
+  double get CONTAMINATION_RATIO => const fb.Float64Reader().vTableGet(_bc, _bcOffset, 136, double.nan);
+  double get contaminationRatio => CONTAMINATION_RATIO;
 
   @override
   String toString() {
-    return 'STR{ID: ${ID}, csId: ${csId}, gncCatId: ${gncCatId}, gaiaDr3SourceId: ${gaiaDr3SourceId}, hipCatId: ${hipCatId}, catVersion: ${catVersion}, astrometryOrigin: ${astrometryOrigin}, starEpoch: ${starEpoch}, RA: ${RA}, raUnc: ${raUnc}, DEC: ${DEC}, decUnc: ${decUnc}, posUncFlag: ${posUncFlag}, PARALLAX: ${PARALLAX}, parallaxUnc: ${parallaxUnc}, PMRA: ${PMRA}, pmraUnc: ${pmraUnc}, PMDEC: ${PMDEC}, pmdecUnc: ${pmdecUnc}, pmUncFlag: ${pmUncFlag}, GMAG: ${GMAG}, gmagUnc: ${gmagUnc}, BPMAG: ${BPMAG}, bpmagUnc: ${bpmagUnc}, RPMAG: ${RPMAG}, rpmagUnc: ${rpmagUnc}, JMAG: ${JMAG}, jmagUnc: ${jmagUnc}, KMAG: ${KMAG}, kmagUnc: ${kmagUnc}, HMAG: ${HMAG}, hmagUnc: ${hmagUnc}, varFlag: ${varFlag}, multFlag: ${multFlag}, neighborId: ${neighborId}, neighborFlag: ${neighborFlag}, neighborDistance: ${neighborDistance}, shiftFlag: ${shiftFlag}, SHIFT: ${SHIFT}, TEFF: ${TEFF}, teffUnc: ${teffUnc}, LOGG: ${LOGG}, loggUnc: ${loggUnc}, METALLICITY: ${METALLICITY}, extinctionA0: ${extinctionA0}, radialVelocity: ${radialVelocity}, radialVelocityUnc: ${radialVelocityUnc}, spectralType: ${spectralType}, properName: ${properName}, bayerFlamsteed: ${bayerFlamsteed}, CONSTELLATION: ${CONSTELLATION}, hrCatId: ${hrCatId}, hdCatId: ${hdCatId}, DESIGNATIONS: ${DESIGNATIONS}, variabilityClass: ${variabilityClass}, variabilityPeriod: ${variabilityPeriod}, variabilityAmplitude: ${variabilityAmplitude}, variabilityEpoch: ${variabilityEpoch}, PHOTOMETRY: ${PHOTOMETRY}, distancePc: ${distancePc}, distanceLoPc: ${distanceLoPc}, distanceHiPc: ${distanceHiPc}, distanceMethod: ${distanceMethod}, distanceRef: ${distanceRef}}';
+    return 'STR{ID: ${ID}, csId: ${csId}, gncCatId: ${gncCatId}, gaiaDr3SourceId: ${gaiaDr3SourceId}, hipCatId: ${hipCatId}, catVersion: ${catVersion}, astrometryOrigin: ${astrometryOrigin}, starEpoch: ${starEpoch}, RA: ${RA}, raUnc: ${raUnc}, DEC: ${DEC}, decUnc: ${decUnc}, posUncFlag: ${posUncFlag}, PARALLAX: ${PARALLAX}, parallaxUnc: ${parallaxUnc}, PMRA: ${PMRA}, pmraUnc: ${pmraUnc}, PMDEC: ${PMDEC}, pmdecUnc: ${pmdecUnc}, pmUncFlag: ${pmUncFlag}, GMAG: ${GMAG}, gmagUnc: ${gmagUnc}, BPMAG: ${BPMAG}, bpmagUnc: ${bpmagUnc}, RPMAG: ${RPMAG}, rpmagUnc: ${rpmagUnc}, JMAG: ${JMAG}, jmagUnc: ${jmagUnc}, KMAG: ${KMAG}, kmagUnc: ${kmagUnc}, HMAG: ${HMAG}, hmagUnc: ${hmagUnc}, varFlag: ${varFlag}, multFlag: ${multFlag}, neighborId: ${neighborId}, neighborFlag: ${neighborFlag}, neighborDistance: ${neighborDistance}, shiftFlag: ${shiftFlag}, SHIFT: ${SHIFT}, TEFF: ${TEFF}, teffUnc: ${teffUnc}, LOGG: ${LOGG}, loggUnc: ${loggUnc}, METALLICITY: ${METALLICITY}, extinctionA0: ${extinctionA0}, radialVelocity: ${radialVelocity}, radialVelocityUnc: ${radialVelocityUnc}, spectralType: ${spectralType}, properName: ${properName}, bayerFlamsteed: ${bayerFlamsteed}, CONSTELLATION: ${CONSTELLATION}, hrCatId: ${hrCatId}, hdCatId: ${hdCatId}, DESIGNATIONS: ${DESIGNATIONS}, variabilityClass: ${variabilityClass}, variabilityPeriod: ${variabilityPeriod}, variabilityAmplitude: ${variabilityAmplitude}, variabilityEpoch: ${variabilityEpoch}, PHOTOMETRY: ${PHOTOMETRY}, distancePc: ${distancePc}, distanceLoPc: ${distanceLoPc}, distanceHiPc: ${distanceHiPc}, distanceMethod: ${distanceMethod}, distanceRef: ${distanceRef}, radiusRsun: ${radiusRsun}, massMsun: ${massMsun}, contaminationRatio: ${contaminationRatio}}';
   }
 }
 
@@ -263,7 +273,7 @@ class STRBuilder {
   final fb.Builder fbBuilder;
 
   void begin() {
-    fbBuilder.startTable(64);
+    fbBuilder.startTable(67);
   }
 
   int addIdOffset(int? offset) {
@@ -522,6 +532,18 @@ class STRBuilder {
     fbBuilder.addOffset(63, offset);
     return fbBuilder.offset;
   }
+  int addRadiusRsun(double? RADIUS_RSUN) {
+    fbBuilder.addFloat64(64, RADIUS_RSUN);
+    return fbBuilder.offset;
+  }
+  int addMassMsun(double? MASS_MSUN) {
+    fbBuilder.addFloat64(65, MASS_MSUN);
+    return fbBuilder.offset;
+  }
+  int addContaminationRatio(double? CONTAMINATION_RATIO) {
+    fbBuilder.addFloat64(66, CONTAMINATION_RATIO);
+    return fbBuilder.offset;
+  }
 
   int finish() {
     return fbBuilder.endTable();
@@ -593,6 +615,9 @@ class STRObjectBuilder extends fb.ObjectBuilder {
   final double? _DISTANCE_HI_PC;
   final strDistanceEstimator? _DISTANCE_METHOD;
   final String? _DISTANCE_REF;
+  final double? _RADIUS_RSUN;
+  final double? _MASS_MSUN;
+  final double? _CONTAMINATION_RATIO;
 
   STRObjectBuilder({
     String? ID,
@@ -704,6 +729,12 @@ class STRObjectBuilder extends fb.ObjectBuilder {
     strDistanceEstimator? distanceMethod,
     String? DISTANCE_REF,
     String? distanceRef,
+    double? RADIUS_RSUN,
+    double? radiusRsun,
+    double? MASS_MSUN,
+    double? massMsun,
+    double? CONTAMINATION_RATIO,
+    double? contaminationRatio,
   })
       : _ID = ID,
         _CS_ID = csId ?? CS_ID,
@@ -768,7 +799,10 @@ class STRObjectBuilder extends fb.ObjectBuilder {
         _DISTANCE_LO_PC = distanceLoPc ?? DISTANCE_LO_PC,
         _DISTANCE_HI_PC = distanceHiPc ?? DISTANCE_HI_PC,
         _DISTANCE_METHOD = distanceMethod ?? DISTANCE_METHOD,
-        _DISTANCE_REF = distanceRef ?? DISTANCE_REF;
+        _DISTANCE_REF = distanceRef ?? DISTANCE_REF,
+        _RADIUS_RSUN = radiusRsun ?? RADIUS_RSUN,
+        _MASS_MSUN = massMsun ?? MASS_MSUN,
+        _CONTAMINATION_RATIO = contaminationRatio ?? CONTAMINATION_RATIO;
 
   /// Finish building, and store into the [fbBuilder].
   @override
@@ -795,7 +829,7 @@ class STRObjectBuilder extends fb.ObjectBuilder {
         : fbBuilder.writeList(_PHOTOMETRY!.map((b) => b.getOrCreateOffset(fbBuilder)).toList());
     final int? DISTANCE_REFOffset = _DISTANCE_REF == null ? null
         : fbBuilder.writeString(_DISTANCE_REF!);
-    fbBuilder.startTable(64);
+    fbBuilder.startTable(67);
     fbBuilder.addOffset(0, IDOffset);
     fbBuilder.addInt64(1, _CS_ID);
     fbBuilder.addUint32(2, _GNC_CAT_ID);
@@ -860,6 +894,9 @@ class STRObjectBuilder extends fb.ObjectBuilder {
     fbBuilder.addFloat64(61, _DISTANCE_HI_PC);
     fbBuilder.addUint8(62, _DISTANCE_METHOD?.value);
     fbBuilder.addOffset(63, DISTANCE_REFOffset);
+    fbBuilder.addFloat64(64, _RADIUS_RSUN);
+    fbBuilder.addFloat64(65, _MASS_MSUN);
+    fbBuilder.addFloat64(66, _CONTAMINATION_RATIO);
     return fbBuilder.endTable();
   }
 

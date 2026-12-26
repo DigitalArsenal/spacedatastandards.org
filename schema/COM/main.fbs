@@ -1,5 +1,5 @@
-// Hash: 10e8b94ba47381b62e7c81b9b33ef186f7848c3915b33ec395a7ae02edbe0491
-// Version: 0.0.3
+// Hash: 4989f0b253982fef7dd90af2050705707fa307e7522e7b022d9344f56d33fff4
+// Version: 0.0.4
 // -----------------------------------END_HEADER
 enum ComModulationType : byte {
   AM,
@@ -32,7 +32,9 @@ enum BandType : byte {
   KA_BAND,    // 27-40 GHz
   V_BAND,     // 40-75 GHz
   W_BAND,     // 75-110 GHz
-  MM_WAVE     // >110 GHz
+  MM_WAVE,    // >110 GHz
+  OPTICAL_FSO = 13,     // Free-space optical, classical light
+  OPTICAL_QUANTUM = 14  // Free-space optical, single photons
 }
 
 enum PropagationModel : byte {
@@ -66,7 +68,8 @@ enum DataLinkType : byte {
   AIS,            // Automatic Identification System
   HAVEQUICK,      // Frequency-hopping radio
   SINCGARS,       // Single Channel Ground and Airborne Radio System
-  CUSTOM
+  CUSTOM,
+  MANET_MESH = 15 // Mobile ad hoc mesh network; MESH_PEER_LINKS has its links
 }
 
 enum AntennaPattern : byte {
@@ -82,6 +85,81 @@ enum AntennaPattern : byte {
   OMNIDIRECTIONAL,
   SECTOR,
   CUSTOM_PATTERN
+}
+
+/// What a communications payload does in its network. Append new values only.
+enum ComServiceRole : byte {
+  UNSPECIFIED = 0,         // Not stated
+  BROADBAND_ACCESS = 1,    // Serves dedicated broadband terminals
+  DIRECT_TO_CELL = 2,      // Serves unmodified phones
+  OPTICAL_ISL_RELAY = 3,   // Relays other satellites' traffic by laser
+  GATEWAY_BACKHAUL = 4,    // Brings traffic down to a gateway
+  HYBRID_D2C_BROADBAND = 5 // Serves phones and broadband terminals
+}
+
+/// What kind of user terminal a system serves. Append new values only.
+enum ComUserTerminalClass : byte {
+  UNSPECIFIED = 0,         // Not stated
+  DEDICATED_SATCOM = 1,    // Terminal built for the satellite service
+  UNMODIFIED_CELLULAR = 2, // Ordinary phone
+  UNMODIFIED_WIFI = 3,     // Ordinary Wi-Fi device
+  IOT_SENSOR = 4,          // Sensor or other small device
+  UAS_ROBOTICS = 5,        // Drone or robot
+  MARITIME_AERO = 6        // Terminal on a ship or aircraft
+}
+
+/// One move of a computing workload from one spacecraft to another.
+table WorkloadMigrationHop {
+  /// Entity the workload left.
+  SOURCE_ENTITY_ID:string;
+  /// Entity the workload went to.
+  TARGET_ENTITY_ID:string;
+  /// When the move was complete, ISO 8601 UTC.
+  EPOCH:string;
+  /// Identifier of the workload; the same on every hop.
+  WORKLOAD_ID:string;
+  /// Bytes moved. 0 means not stated.
+  BYTES_TRANSFERRED:uint64;
+  /// True when the data went by inter-satellite links alone, false when it passed a
+  /// ground station.
+  GROUND_FREE_ISL:bool = true;
+}
+
+/// One observation or action that a spacecraft ordered without the ground.
+table AutonomousTaskingProvenance {
+  /// Identifier of the detection that caused the order.
+  TRIGGER_EVENT_ID:string;
+  /// Entity that detected and ordered.
+  ORIGIN_ENTITY_ID:string;
+  /// Entity that carries the order out; the same as ORIGIN_ENTITY_ID when it tasks itself.
+  TASKED_ENTITY_ID:string;
+  /// Name and version of the algorithm that decided.
+  ALGORITHM_ID:string;
+  /// When it decided, ISO 8601 UTC.
+  EPOCH:string;
+  /// Confidence of the detection, from 0 to 1. NaN means not stated.
+  CONFIDENCE:float = nan;
+}
+
+/// One link of a mesh network, as the node that reports it sees it.
+table MeshPeerLink {
+  /// Entity at the other end.
+  PEER_ENTITY_ID:string;
+  /// Radio hops to the peer: 1 is a direct link. 0 means not stated.
+  HOP_COUNT:uint8;
+  /// Signal-to-noise ratio of the link, dB. NaN means not stated.
+  LINK_QUALITY_DB:float = nan;
+  /// Data rate of the link, bits per second. NaN means not stated.
+  DATA_RATE_BPS:double = nan;
+  /// Cost of the route in the protocol's own units; the lower one is taken. NaN means
+  /// not stated.
+  ROUTE_METRIC:float = nan;
+  /// Frequency of the link, Hz. NaN means not stated.
+  FREQUENCY_HZ:double = nan;
+  /// True while the link stands in for one that failed.
+  FAILOVER_ACTIVE:bool = false;
+  /// Name of the mesh protocol, e.g. "InstaMesh".
+  PROTOCOL_NAME:string;
 }
 
 /// Communications Systems
@@ -100,6 +178,27 @@ table COM {
   CONNECTED_NODES:[uint];
   ACTIVE_LINKS:[DataLinkType];
   LAST_UPDATE_MS:long;
+  /// What the payload does in its network. Empty means not stated.
+  SERVICE_ROLES:[ComServiceRole];
+  /// True when other satellites may relay traffic through it by laser. False means they
+  /// may not, or not stated.
+  OPTICAL_ISL_RELAY_ELIGIBLE:bool = false;
+  /// Capacity of its own link to gateways, bits per second. NaN means not stated.
+  GATEWAY_BACKHAUL_CAPACITY_BPS:double = nan;
+  /// Gateway through which its traffic enters the terrestrial cellular core.
+  CELLULAR_CORE_GATEWAY_ID:string;
+  /// Moves of computing workloads to or from this system.
+  WORKLOAD_MIGRATION_HOPS:[WorkloadMigrationHop];
+  /// Orders this system gave or received without the ground.
+  AUTONOMOUS_TASKING_LINKS:[AutonomousTaskingProvenance];
+  /// Links of the mesh network this system is a node of.
+  MESH_PEER_LINKS:[MeshPeerLink];
+  /// Mission or sub-swarm this node belongs to within the mesh.
+  MESH_PARTITION_ID:string;
+  /// Operator, or operator station, that commands this node.
+  OPERATOR_C2_ID:string;
+  /// Kind of user terminal it serves.
+  USER_TERMINAL_CLASS:ComUserTerminalClass = UNSPECIFIED;
 }
 
 root_type COM;

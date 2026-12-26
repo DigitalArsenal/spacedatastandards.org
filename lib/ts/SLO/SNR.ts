@@ -11,6 +11,7 @@ import { SNROpticalParameters, SNROpticalParametersT } from './SNROpticalParamet
 import { SNRRfParameters, SNRRfParametersT } from './SNRRfParameters.js';
 import { SNRSpectralBand, SNRSpectralBandT } from './SNRSpectralBand.js';
 import { SensorType } from './SensorType.js';
+import { snrActiveOpticalIlluminator, snrActiveOpticalIlluminatorT } from './snrActiveOpticalIlluminator.js';
 import { snrEmissionMode } from './snrEmissionMode.js';
 
 
@@ -185,8 +186,17 @@ NOTES(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Lamp or laser that is part of the sensor and lights what it looks at. $SEN carries
+ * the same for one sensor in operation.
+ */
+ACTIVE_ILLUMINATOR(obj?:snrActiveOpticalIlluminator):snrActiveOpticalIlluminator|null {
+  const offset = this.bb!.__offset(this.bb_pos, 36);
+  return offset ? (obj || new snrActiveOpticalIlluminator()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startSNR(builder:flatbuffers.Builder) {
-  builder.startObject(16);
+  builder.startObject(17);
 }
 
 static addSensorId(builder:flatbuffers.Builder, SENSOR_IDOffset:flatbuffers.Offset) {
@@ -265,6 +275,10 @@ static addNotes(builder:flatbuffers.Builder, NOTESOffset:flatbuffers.Offset) {
   builder.addFieldOffset(15, NOTESOffset, 0);
 }
 
+static addActiveIlluminator(builder:flatbuffers.Builder, ACTIVE_ILLUMINATOROffset:flatbuffers.Offset) {
+  builder.addFieldOffset(16, ACTIVE_ILLUMINATOROffset, 0);
+}
+
 static endSNR(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // SENSOR_ID
@@ -297,7 +311,8 @@ unpack(): SNRT {
     (this.RF() !== null ? this.RF()!.unpack() : null),
     (this.OPTICAL() !== null ? this.OPTICAL()!.unpack() : null),
     (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null),
-    this.NOTES()
+    this.NOTES(),
+    (this.ACTIVE_ILLUMINATOR() !== null ? this.ACTIVE_ILLUMINATOR()!.unpack() : null)
   );
 }
 
@@ -319,6 +334,7 @@ unpackTo(_o: SNRT): void {
   _o.OPTICAL = (this.OPTICAL() !== null ? this.OPTICAL()!.unpack() : null);
   _o.PROVENANCE = (this.PROVENANCE() !== null ? this.PROVENANCE()!.unpack() : null);
   _o.NOTES = this.NOTES();
+  _o.ACTIVE_ILLUMINATOR = (this.ACTIVE_ILLUMINATOR() !== null ? this.ACTIVE_ILLUMINATOR()!.unpack() : null);
 }
 }
 
@@ -339,7 +355,8 @@ constructor(
   public RF: SNRRfParametersT|null = null,
   public OPTICAL: SNROpticalParametersT|null = null,
   public PROVENANCE: OPPProvenanceT|null = null,
-  public NOTES: string|Uint8Array|null = null
+  public NOTES: string|Uint8Array|null = null,
+  public ACTIVE_ILLUMINATOR: snrActiveOpticalIlluminatorT|null = null
 ){}
 
 
@@ -357,6 +374,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const OPTICAL = (this.OPTICAL !== null ? this.OPTICAL!.pack(builder) : 0);
   const PROVENANCE = (this.PROVENANCE !== null ? this.PROVENANCE!.pack(builder) : 0);
   const NOTES = (this.NOTES !== null ? builder.createString(this.NOTES!) : 0);
+  const ACTIVE_ILLUMINATOR = (this.ACTIVE_ILLUMINATOR !== null ? this.ACTIVE_ILLUMINATOR!.pack(builder) : 0);
 
   SNR.startSNR(builder);
   SNR.addSensorId(builder, SENSOR_ID);
@@ -375,6 +393,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   SNR.addOptical(builder, OPTICAL);
   SNR.addProvenance(builder, PROVENANCE);
   SNR.addNotes(builder, NOTES);
+  SNR.addActiveIlluminator(builder, ACTIVE_ILLUMINATOR);
 
   return SNR.endSNR(builder);
 }

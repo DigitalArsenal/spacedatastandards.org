@@ -11,7 +11,9 @@
         "DTED_2",
         "NED",
         "LIDAR",
-        "CUSTOM"
+        "CUSTOM",
+        "SATELLITE_STEREO_OPTICAL",
+        "SATELLITE_MULTI_VIEW_3DSM"
       ],
       "x-flatbuffer-type": "enum",
       "x-flatbuffer-enum-type": "byte",
@@ -39,6 +41,12 @@
         },
         "CUSTOM": {
           "value": 7
+        },
+        "SATELLITE_STEREO_OPTICAL": {
+          "value": 8
+        },
+        "SATELLITE_MULTI_VIEW_3DSM": {
+          "value": 9
         }
       }
     },
@@ -144,6 +152,155 @@
         }
       }
     },
+    "TerrainProductKind": {
+      "type": "string",
+      "enum": [
+        "DTM",
+        "DEM",
+        "DSM",
+        "TRUE_ORTHO",
+        "MESH_3DSM",
+        "TILESET_3D_TILES_1_0",
+        "TILESET_3D_TILES_1_1",
+        "TILESET_3D_TILES_2_0"
+      ],
+      "x-flatbuffer-type": "enum",
+      "x-flatbuffer-enum-type": "byte",
+      "x-flatbuffer-enum-values": {
+        "DTM": {
+          "value": 0
+        },
+        "DEM": {
+          "value": 1
+        },
+        "DSM": {
+          "value": 2
+        },
+        "TRUE_ORTHO": {
+          "value": 3
+        },
+        "MESH_3DSM": {
+          "value": 4
+        },
+        "TILESET_3D_TILES_1_0": {
+          "value": 5
+        },
+        "TILESET_3D_TILES_1_1": {
+          "value": 6
+        },
+        "TILESET_3D_TILES_2_0": {
+          "value": 7
+        }
+      }
+    },
+    "TRNMeshAsset": {
+      "type": "object",
+      "description": "One surface model or tileset, how accurate it is and when it was collected. NaN means not stated.",
+      "properties": {
+        "PRODUCT_KIND": {
+          "$ref": "#/definitions/TerrainProductKind",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "DTM": {
+              "value": 0
+            },
+            "DEM": {
+              "value": 1
+            },
+            "DSM": {
+              "value": 2
+            },
+            "TRUE_ORTHO": {
+              "value": 3
+            },
+            "MESH_3DSM": {
+              "value": 4
+            },
+            "TILESET_3D_TILES_1_0": {
+              "value": 5
+            },
+            "TILESET_3D_TILES_1_1": {
+              "value": 6
+            },
+            "TILESET_3D_TILES_2_0": {
+              "value": 7
+            }
+          },
+          "x-flatbuffer-default": "MESH_3DSM"
+        },
+        "GSD_M": {
+          "type": "number",
+          "description": "Ground sample distance, m",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "CE90_M": {
+          "type": "number",
+          "description": "Horizontal error that 90 % of points stay within, m",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "LE90_M": {
+          "type": "number",
+          "description": "Vertical error that 90 % of points stay within, m",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "SE90_M": {
+          "type": "number",
+          "description": "Error in three dimensions that 90 % of points stay within, m",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "GCP_CONSTRAINED": {
+          "type": "boolean",
+          "description": "True when ground control points were used",
+          "x-flatbuffer-type": "bool",
+          "x-flatbuffer-default": "false"
+        },
+        "SOURCE_CONSTELLATION": {
+          "type": "string",
+          "description": "Satellites the images came from, as the source names them",
+          "x-flatbuffer-type": "string"
+        },
+        "SENSOR_ID": {
+          "type": "string",
+          "description": "$SEN.ID or $SNR.SENSOR_ID of the imager",
+          "x-flatbuffer-type": "string"
+        },
+        "COLLECTION_START_EPOCH": {
+          "type": "string",
+          "description": "First and last image used, ISO 8601 UTC. Equal for a product of one date",
+          "x-flatbuffer-type": "string"
+        },
+        "COLLECTION_END_EPOCH": {
+          "type": "string",
+          "x-flatbuffer-type": "string"
+        },
+        "TILESET_URI": {
+          "type": "string",
+          "description": "Address of the root tileset.json, or of the mesh",
+          "x-flatbuffer-type": "string"
+        },
+        "TEXTURE_FORMAT": {
+          "type": "string",
+          "description": "Texture format, e.g. \"KTX2\", \"WEBP\", \"JPEG\"",
+          "x-flatbuffer-type": "string"
+        },
+        "LICENSE_CLASS": {
+          "type": "string",
+          "description": "License class, as the source names it. Empty means terms unknown, not a grant",
+          "x-flatbuffer-type": "string"
+        },
+        "ATTRIBUTION": {
+          "type": "string",
+          "description": "Credit the license asks for",
+          "x-flatbuffer-type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
     "TRN": {
       "type": "object",
       "description": "Terrain Models",
@@ -191,6 +348,47 @@
           "type": "number",
           "x-flatbuffer-type": "double",
           "x-flatbuffer-default": "1.0"
+        },
+        "PRODUCT_KIND": {
+          "$ref": "#/definitions/TerrainProductKind",
+          "description": "What the terrain is",
+          "x-flatbuffer-type": "enum",
+          "x-flatbuffer-enum-type": "byte",
+          "x-flatbuffer-enum-values": {
+            "DTM": {
+              "value": 0
+            },
+            "DEM": {
+              "value": 1
+            },
+            "DSM": {
+              "value": 2
+            },
+            "TRUE_ORTHO": {
+              "value": 3
+            },
+            "MESH_3DSM": {
+              "value": 4
+            },
+            "TILESET_3D_TILES_1_0": {
+              "value": 5
+            },
+            "TILESET_3D_TILES_1_1": {
+              "value": 6
+            },
+            "TILESET_3D_TILES_2_0": {
+              "value": 7
+            }
+          },
+          "x-flatbuffer-default": "DTM"
+        },
+        "MESH_ASSETS": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TRNMeshAsset"
+          },
+          "description": "Surface models and tilesets, one entry per product and collection",
+          "x-flatbuffer-type": "[TRNMeshAsset]"
         }
       },
       "additionalProperties": false

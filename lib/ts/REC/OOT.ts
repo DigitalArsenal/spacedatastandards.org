@@ -182,8 +182,55 @@ NOTES(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Area of the inlet that collects air, m^2. NaN means not stated
+ */
+INLET_AREA_M2():number {
+  const offset = this.bb!.__offset(this.bb_pos, 38);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Share of the air entering the inlet that reaches the thruster, from 0 to 1. NaN means not stated
+ */
+COLLECTION_EFFICIENCY():number {
+  const offset = this.bb!.__offset(this.bb_pos, 40);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Lowest and highest altitude it can run at, km. NaN means not stated
+ */
+OPERATING_ALTITUDE_MIN_KM():number {
+  const offset = this.bb!.__offset(this.bb_pos, 42);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+OPERATING_ALTITUDE_MAX_KM():number {
+  const offset = this.bb!.__offset(this.bb_pos, 44);
+  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : NaN;
+}
+
+/**
+ * Gases it collects, e.g. "N2,O". PROPELLANT stays what it carries on board
+ */
+AMBIENT_PROPELLANT_SPECIES():string|null
+AMBIENT_PROPELLANT_SPECIES(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+AMBIENT_PROPELLANT_SPECIES(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 46);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
+/**
+ * True when the propellant is collected in flight, so that PROPELLANT_MASS does not limit it
+ */
+PROPELLANT_HARVESTED():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 48);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
 static startOOT(builder:flatbuffers.Builder) {
-  builder.startObject(17);
+  builder.startObject(23);
 }
 
 static addId(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset) {
@@ -254,6 +301,30 @@ static addNotes(builder:flatbuffers.Builder, NOTESOffset:flatbuffers.Offset) {
   builder.addFieldOffset(16, NOTESOffset, 0);
 }
 
+static addInletAreaM2(builder:flatbuffers.Builder, INLET_AREA_M2:number) {
+  builder.addFieldFloat64(17, INLET_AREA_M2, NaN);
+}
+
+static addCollectionEfficiency(builder:flatbuffers.Builder, COLLECTION_EFFICIENCY:number) {
+  builder.addFieldFloat64(18, COLLECTION_EFFICIENCY, NaN);
+}
+
+static addOperatingAltitudeMinKm(builder:flatbuffers.Builder, OPERATING_ALTITUDE_MIN_KM:number) {
+  builder.addFieldFloat64(19, OPERATING_ALTITUDE_MIN_KM, NaN);
+}
+
+static addOperatingAltitudeMaxKm(builder:flatbuffers.Builder, OPERATING_ALTITUDE_MAX_KM:number) {
+  builder.addFieldFloat64(20, OPERATING_ALTITUDE_MAX_KM, NaN);
+}
+
+static addAmbientPropellantSpecies(builder:flatbuffers.Builder, AMBIENT_PROPELLANT_SPECIESOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(21, AMBIENT_PROPELLANT_SPECIESOffset, 0);
+}
+
+static addPropellantHarvested(builder:flatbuffers.Builder, PROPELLANT_HARVESTED:boolean) {
+  builder.addFieldInt8(22, +PROPELLANT_HARVESTED, +false);
+}
+
 static endOOT(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -267,7 +338,7 @@ static finishSizePrefixedOOTBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$OOT', true);
 }
 
-static createOOT(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, ID_ON_ORBITOffset:flatbuffers.Offset, ID_THRUSTEROffset:flatbuffers.Offset, NAMEOffset:flatbuffers.Offset, TYPE:thrusterType, QUANTITY:number, THRUST:number, ISP:number, PROPELLANTOffset:flatbuffers.Offset, PROPELLANT_MASS:number, PROPELLANT_REMAINING:number, DELTA_V_TOTAL:number, DELTA_V_REMAINING:number, TOTAL_IMPULSE:number, MASS:number, PURPOSEOffset:flatbuffers.Offset, NOTESOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createOOT(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, ID_ON_ORBITOffset:flatbuffers.Offset, ID_THRUSTEROffset:flatbuffers.Offset, NAMEOffset:flatbuffers.Offset, TYPE:thrusterType, QUANTITY:number, THRUST:number, ISP:number, PROPELLANTOffset:flatbuffers.Offset, PROPELLANT_MASS:number, PROPELLANT_REMAINING:number, DELTA_V_TOTAL:number, DELTA_V_REMAINING:number, TOTAL_IMPULSE:number, MASS:number, PURPOSEOffset:flatbuffers.Offset, NOTESOffset:flatbuffers.Offset, INLET_AREA_M2:number, COLLECTION_EFFICIENCY:number, OPERATING_ALTITUDE_MIN_KM:number, OPERATING_ALTITUDE_MAX_KM:number, AMBIENT_PROPELLANT_SPECIESOffset:flatbuffers.Offset, PROPELLANT_HARVESTED:boolean):flatbuffers.Offset {
   OOT.startOOT(builder);
   OOT.addId(builder, IDOffset);
   OOT.addIdOnOrbit(builder, ID_ON_ORBITOffset);
@@ -286,6 +357,12 @@ static createOOT(builder:flatbuffers.Builder, IDOffset:flatbuffers.Offset, ID_ON
   OOT.addMass(builder, MASS);
   OOT.addPurpose(builder, PURPOSEOffset);
   OOT.addNotes(builder, NOTESOffset);
+  OOT.addInletAreaM2(builder, INLET_AREA_M2);
+  OOT.addCollectionEfficiency(builder, COLLECTION_EFFICIENCY);
+  OOT.addOperatingAltitudeMinKm(builder, OPERATING_ALTITUDE_MIN_KM);
+  OOT.addOperatingAltitudeMaxKm(builder, OPERATING_ALTITUDE_MAX_KM);
+  OOT.addAmbientPropellantSpecies(builder, AMBIENT_PROPELLANT_SPECIESOffset);
+  OOT.addPropellantHarvested(builder, PROPELLANT_HARVESTED);
   return OOT.endOOT(builder);
 }
 
@@ -307,7 +384,13 @@ unpack(): OOTT {
     this.TOTAL_IMPULSE(),
     this.MASS(),
     this.PURPOSE(),
-    this.NOTES()
+    this.NOTES(),
+    this.INLET_AREA_M2(),
+    this.COLLECTION_EFFICIENCY(),
+    this.OPERATING_ALTITUDE_MIN_KM(),
+    this.OPERATING_ALTITUDE_MAX_KM(),
+    this.AMBIENT_PROPELLANT_SPECIES(),
+    this.PROPELLANT_HARVESTED()
   );
 }
 
@@ -330,6 +413,12 @@ unpackTo(_o: OOTT): void {
   _o.MASS = this.MASS();
   _o.PURPOSE = this.PURPOSE();
   _o.NOTES = this.NOTES();
+  _o.INLET_AREA_M2 = this.INLET_AREA_M2();
+  _o.COLLECTION_EFFICIENCY = this.COLLECTION_EFFICIENCY();
+  _o.OPERATING_ALTITUDE_MIN_KM = this.OPERATING_ALTITUDE_MIN_KM();
+  _o.OPERATING_ALTITUDE_MAX_KM = this.OPERATING_ALTITUDE_MAX_KM();
+  _o.AMBIENT_PROPELLANT_SPECIES = this.AMBIENT_PROPELLANT_SPECIES();
+  _o.PROPELLANT_HARVESTED = this.PROPELLANT_HARVESTED();
 }
 }
 
@@ -351,7 +440,13 @@ constructor(
   public TOTAL_IMPULSE: number = 0.0,
   public MASS: number = 0.0,
   public PURPOSE: string|Uint8Array|null = null,
-  public NOTES: string|Uint8Array|null = null
+  public NOTES: string|Uint8Array|null = null,
+  public INLET_AREA_M2: number = NaN,
+  public COLLECTION_EFFICIENCY: number = NaN,
+  public OPERATING_ALTITUDE_MIN_KM: number = NaN,
+  public OPERATING_ALTITUDE_MAX_KM: number = NaN,
+  public AMBIENT_PROPELLANT_SPECIES: string|Uint8Array|null = null,
+  public PROPELLANT_HARVESTED: boolean = false
 ){}
 
 
@@ -363,6 +458,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const PROPELLANT = (this.PROPELLANT !== null ? builder.createString(this.PROPELLANT!) : 0);
   const PURPOSE = (this.PURPOSE !== null ? builder.createString(this.PURPOSE!) : 0);
   const NOTES = (this.NOTES !== null ? builder.createString(this.NOTES!) : 0);
+  const AMBIENT_PROPELLANT_SPECIES = (this.AMBIENT_PROPELLANT_SPECIES !== null ? builder.createString(this.AMBIENT_PROPELLANT_SPECIES!) : 0);
 
   return OOT.createOOT(builder,
     ID,
@@ -381,7 +477,13 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.TOTAL_IMPULSE,
     this.MASS,
     PURPOSE,
-    NOTES
+    NOTES,
+    this.INLET_AREA_M2,
+    this.COLLECTION_EFFICIENCY,
+    this.OPERATING_ALTITUDE_MIN_KM,
+    this.OPERATING_ALTITUDE_MAX_KM,
+    AMBIENT_PROPELLANT_SPECIES,
+    this.PROPELLANT_HARVESTED
   );
 }
 }

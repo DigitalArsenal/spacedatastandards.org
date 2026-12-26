@@ -4,8 +4,10 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { TRNMeshAsset, TRNMeshAssetT } from './TRNMeshAsset.js';
 import { TerrainDataSource } from './TerrainDataSource.js';
 import { TerrainInterpolation } from './TerrainInterpolation.js';
+import { TerrainProductKind } from './TerrainProductKind.js';
 
 
 /**
@@ -68,8 +70,29 @@ VERTICAL_EXAGGERATION():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 1.0;
 }
 
+/**
+ * What the terrain is
+ */
+PRODUCT_KIND():TerrainProductKind {
+  const offset = this.bb!.__offset(this.bb_pos, 14);
+  return offset ? this.bb!.readInt8(this.bb_pos + offset) : TerrainProductKind.DTM;
+}
+
+/**
+ * Surface models and tilesets, one entry per product and collection
+ */
+MESH_ASSETS(index: number, obj?:TRNMeshAsset):TRNMeshAsset|null {
+  const offset = this.bb!.__offset(this.bb_pos, 16);
+  return offset ? (obj || new TRNMeshAsset()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+meshAssetsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 16);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startTRN(builder:flatbuffers.Builder) {
-  builder.startObject(5);
+  builder.startObject(7);
 }
 
 static addSources(builder:flatbuffers.Builder, SOURCESOffset:flatbuffers.Offset) {
@@ -104,6 +127,26 @@ static addVerticalExaggeration(builder:flatbuffers.Builder, VERTICAL_EXAGGERATIO
   builder.addFieldFloat64(4, VERTICAL_EXAGGERATION, 1.0);
 }
 
+static addProductKind(builder:flatbuffers.Builder, PRODUCT_KIND:TerrainProductKind) {
+  builder.addFieldInt8(5, PRODUCT_KIND, TerrainProductKind.DTM);
+}
+
+static addMeshAssets(builder:flatbuffers.Builder, MESH_ASSETSOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(6, MESH_ASSETSOffset, 0);
+}
+
+static createMeshAssetsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startMeshAssetsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endTRN(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -117,13 +160,15 @@ static finishSizePrefixedTRNBuffer(builder:flatbuffers.Builder, offset:flatbuffe
   builder.finish(offset, '$TRN', true);
 }
 
-static createTRN(builder:flatbuffers.Builder, SOURCESOffset:flatbuffers.Offset, INTERPOLATION:TerrainInterpolation, CACHE_ENABLED:boolean, MAX_CACHE_TILES:number, VERTICAL_EXAGGERATION:number):flatbuffers.Offset {
+static createTRN(builder:flatbuffers.Builder, SOURCESOffset:flatbuffers.Offset, INTERPOLATION:TerrainInterpolation, CACHE_ENABLED:boolean, MAX_CACHE_TILES:number, VERTICAL_EXAGGERATION:number, PRODUCT_KIND:TerrainProductKind, MESH_ASSETSOffset:flatbuffers.Offset):flatbuffers.Offset {
   TRN.startTRN(builder);
   TRN.addSources(builder, SOURCESOffset);
   TRN.addInterpolation(builder, INTERPOLATION);
   TRN.addCacheEnabled(builder, CACHE_ENABLED);
   TRN.addMaxCacheTiles(builder, MAX_CACHE_TILES);
   TRN.addVerticalExaggeration(builder, VERTICAL_EXAGGERATION);
+  TRN.addProductKind(builder, PRODUCT_KIND);
+  TRN.addMeshAssets(builder, MESH_ASSETSOffset);
   return TRN.endTRN(builder);
 }
 
@@ -133,7 +178,9 @@ unpack(): TRNT {
     this.INTERPOLATION(),
     this.CACHE_ENABLED(),
     this.MAX_CACHE_TILES(),
-    this.VERTICAL_EXAGGERATION()
+    this.VERTICAL_EXAGGERATION(),
+    this.PRODUCT_KIND(),
+    this.bb!.createObjList<TRNMeshAsset, TRNMeshAssetT>(this.MESH_ASSETS.bind(this), this.meshAssetsLength())
   );
 }
 
@@ -144,6 +191,8 @@ unpackTo(_o: TRNT): void {
   _o.CACHE_ENABLED = this.CACHE_ENABLED();
   _o.MAX_CACHE_TILES = this.MAX_CACHE_TILES();
   _o.VERTICAL_EXAGGERATION = this.VERTICAL_EXAGGERATION();
+  _o.PRODUCT_KIND = this.PRODUCT_KIND();
+  _o.MESH_ASSETS = this.bb!.createObjList<TRNMeshAsset, TRNMeshAssetT>(this.MESH_ASSETS.bind(this), this.meshAssetsLength());
 }
 }
 
@@ -153,19 +202,24 @@ constructor(
   public INTERPOLATION: TerrainInterpolation = TerrainInterpolation.BILINEAR,
   public CACHE_ENABLED: boolean = true,
   public MAX_CACHE_TILES: number = 100,
-  public VERTICAL_EXAGGERATION: number = 1.0
+  public VERTICAL_EXAGGERATION: number = 1.0,
+  public PRODUCT_KIND: TerrainProductKind = TerrainProductKind.DTM,
+  public MESH_ASSETS: (TRNMeshAssetT)[] = []
 ){}
 
 
 pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const SOURCES = TRN.createSourcesVector(builder, this.SOURCES);
+  const MESH_ASSETS = TRN.createMeshAssetsVector(builder, builder.createObjectOffsetList(this.MESH_ASSETS));
 
   return TRN.createTRN(builder,
     SOURCES,
     this.INTERPOLATION,
     this.CACHE_ENABLED,
     this.MAX_CACHE_TILES,
-    this.VERTICAL_EXAGGERATION
+    this.VERTICAL_EXAGGERATION,
+    this.PRODUCT_KIND,
+    MESH_ASSETS
   );
 }
 }

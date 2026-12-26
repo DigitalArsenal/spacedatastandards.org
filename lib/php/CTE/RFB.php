@@ -367,22 +367,76 @@ class RFB extends Table
         return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
     }
 
+    /// The power beam, for an emitter that sends power rather than data. Appended 1.389.0.
+    public function getWPT_BEAM()
+    {
+        $obj = new MicrowaveWptBeam();
+        $o = $this->__offset(68);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
+    /// Tuning range of a receiver whose band can be moved.
+    public function getTUNABLE_PASSBAND()
+    {
+        $obj = new TunablePassband();
+        $o = $this->__offset(70);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
+    /// Under which rules the band is used.
+    /**
+     * @return sbyte
+     */
+    public function getSPECTRUM_REGIME()
+    {
+        $o = $this->__offset(72);
+        return $o != 0 ? $this->bb->getSbyte($o + $this->bb_pos) : \rfSpectrumRegime::UNSPECIFIED;
+    }
+
+    /// Widest single channel (MHz). NaN when not stated.
+    /**
+     * @return float
+     */
+    public function getMAX_CHANNEL_BANDWIDTH_MHZ()
+    {
+        $o = $this->__offset(74);
+        return $o != 0 ? $this->bb->getFloat($o + $this->bb_pos) : NAN;
+    }
+
+    /// Area one spot beam covers on the ground (km^2). NaN when not stated.
+    /**
+     * @return float
+     */
+    public function getSPOT_BEAM_FOOTPRINT_AREA_KM2()
+    {
+        $o = $this->__offset(76);
+        return $o != 0 ? $this->bb->getFloat($o + $this->bb_pos) : NAN;
+    }
+
+    /// Protocol by which ordinary, unmodified devices use the band, e.g.
+    /// "IEEE 802.11ax" or "3GPP NTN". Empty when none, or not stated.
+    public function getUNMODIFIED_DEVICE_PROTOCOL()
+    {
+        $o = $this->__offset(78);
+        return $o != 0 ? $this->__string($o + $this->bb_pos) : null;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startRFB(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(32);
+        $builder->StartObject(38);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return RFB
      */
-    public static function createRFB(FlatBufferBuilder $builder, $ID, $ID_ENTITY, $NAME, $BAND, $MODE, $PURPOSE, $FREQ_MIN, $FREQ_MAX, $CENTER_FREQ, $BANDWIDTH, $PEAK_GAIN, $EDGE_GAIN, $BEAMWIDTH, $POLARIZATION, $ERP, $EIRP, $NORAD_CAT_ID, $ID_TRANSMITTER, $LINK_DIRECTION, $BAUD, $SERVICE, $XMT_STATUS, $INVERT, $IARU_COORDINATION, $CITATION, $RX_POWER_MIN, $RX_POWER_MAX, $RX_REF_ANTENNA_GAIN, $RX_REF_POLARIZATION, $RX_MIN_ELEVATION, $RX_REF_BANDWIDTH, $RX_REF_CONDITIONS)
+    public static function createRFB(FlatBufferBuilder $builder, $ID, $ID_ENTITY, $NAME, $BAND, $MODE, $PURPOSE, $FREQ_MIN, $FREQ_MAX, $CENTER_FREQ, $BANDWIDTH, $PEAK_GAIN, $EDGE_GAIN, $BEAMWIDTH, $POLARIZATION, $ERP, $EIRP, $NORAD_CAT_ID, $ID_TRANSMITTER, $LINK_DIRECTION, $BAUD, $SERVICE, $XMT_STATUS, $INVERT, $IARU_COORDINATION, $CITATION, $RX_POWER_MIN, $RX_POWER_MAX, $RX_REF_ANTENNA_GAIN, $RX_REF_POLARIZATION, $RX_MIN_ELEVATION, $RX_REF_BANDWIDTH, $RX_REF_CONDITIONS, $WPT_BEAM, $TUNABLE_PASSBAND, $SPECTRUM_REGIME, $MAX_CHANNEL_BANDWIDTH_MHZ, $SPOT_BEAM_FOOTPRINT_AREA_KM2, $UNMODIFIED_DEVICE_PROTOCOL)
     {
-        $builder->startObject(32);
+        $builder->startObject(38);
         self::addID($builder, $ID);
         self::addID_ENTITY($builder, $ID_ENTITY);
         self::addNAME($builder, $NAME);
@@ -415,6 +469,12 @@ class RFB extends Table
         self::addRX_MIN_ELEVATION($builder, $RX_MIN_ELEVATION);
         self::addRX_REF_BANDWIDTH($builder, $RX_REF_BANDWIDTH);
         self::addRX_REF_CONDITIONS($builder, $RX_REF_CONDITIONS);
+        self::addWPT_BEAM($builder, $WPT_BEAM);
+        self::addTUNABLE_PASSBAND($builder, $TUNABLE_PASSBAND);
+        self::addSPECTRUM_REGIME($builder, $SPECTRUM_REGIME);
+        self::addMAX_CHANNEL_BANDWIDTH_MHZ($builder, $MAX_CHANNEL_BANDWIDTH_MHZ);
+        self::addSPOT_BEAM_FOOTPRINT_AREA_KM2($builder, $SPOT_BEAM_FOOTPRINT_AREA_KM2);
+        self::addUNMODIFIED_DEVICE_PROTOCOL($builder, $UNMODIFIED_DEVICE_PROTOCOL);
         $o = $builder->endObject();
         return $o;
     }
@@ -737,6 +797,66 @@ class RFB extends Table
     public static function addRX_REF_CONDITIONS(FlatBufferBuilder $builder, $RX_REF_CONDITIONS)
     {
         $builder->addOffsetX(31, $RX_REF_CONDITIONS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addWPT_BEAM(FlatBufferBuilder $builder, $WPT_BEAM)
+    {
+        $builder->addOffsetX(32, $WPT_BEAM, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addTUNABLE_PASSBAND(FlatBufferBuilder $builder, $TUNABLE_PASSBAND)
+    {
+        $builder->addOffsetX(33, $TUNABLE_PASSBAND, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param sbyte
+     * @return void
+     */
+    public static function addSPECTRUM_REGIME(FlatBufferBuilder $builder, $SPECTRUM_REGIME)
+    {
+        $builder->addSbyteX(34, $SPECTRUM_REGIME, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param float
+     * @return void
+     */
+    public static function addMAX_CHANNEL_BANDWIDTH_MHZ(FlatBufferBuilder $builder, $MAX_CHANNEL_BANDWIDTH_MHZ)
+    {
+        $builder->addFloatX(35, $MAX_CHANNEL_BANDWIDTH_MHZ, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param float
+     * @return void
+     */
+    public static function addSPOT_BEAM_FOOTPRINT_AREA_KM2(FlatBufferBuilder $builder, $SPOT_BEAM_FOOTPRINT_AREA_KM2)
+    {
+        $builder->addFloatX(36, $SPOT_BEAM_FOOTPRINT_AREA_KM2, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param StringOffset
+     * @return void
+     */
+    public static function addUNMODIFIED_DEVICE_PROTOCOL(FlatBufferBuilder $builder, $UNMODIFIED_DEVICE_PROTOCOL)
+    {
+        $builder->addOffsetX(37, $UNMODIFIED_DEVICE_PROTOCOL, 0);
     }
 
     /**

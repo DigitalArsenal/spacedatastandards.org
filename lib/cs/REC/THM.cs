@@ -106,6 +106,14 @@ public struct THM : IFlatbufferObject
   public double[] GetBALANCE_RESIDUAL_WArray() { return __p.__vector_as_array<double>(52); }
   public THMNodeSeries? NODE_SERIES(int j) { int o = __p.__offset(54); return o != 0 ? (THMNodeSeries?)(new THMNodeSeries()).__assign(__p.__indirect(__p.__vector(o) + j * 4), __p.bb) : null; }
   public int NODE_SERIESLength { get { int o = __p.__offset(54); return o != 0 ? __p.__vector_len(o) : 0; } }
+  /// Area of the radiators once deployed, m^2.
+  public double DEPLOYABLE_RADIATOR_AREA_M2 { get { int o = __p.__offset(56); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// Highest temperature at which the radiators reject heat, K.
+  public double PEAK_REJECTION_TEMP_K { get { int o = __p.__offset(58); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// How long the load runs in each duty cycle, s.
+  public double ACTIVE_DUTY_CYCLE_S { get { int o = __p.__offset(60); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
+  /// How long the network cools in each duty cycle, s.
+  public double COOLDOWN_CYCLE_S { get { int o = __p.__offset(62); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<THM> CreateTHM(FlatBufferBuilder builder,
       StringOffset NETWORK_IDOffset = default(StringOffset),
@@ -133,8 +141,16 @@ public struct THM : IFlatbufferObject
       VectorOffset ELAPSED_SOffset = default(VectorOffset),
       VectorOffset AGGREGATE_TEMPERATURE_KOffset = default(VectorOffset),
       VectorOffset BALANCE_RESIDUAL_WOffset = default(VectorOffset),
-      VectorOffset NODE_SERIESOffset = default(VectorOffset)) {
-    builder.StartTable(26);
+      VectorOffset NODE_SERIESOffset = default(VectorOffset),
+      double DEPLOYABLE_RADIATOR_AREA_M2 = Double.NaN,
+      double PEAK_REJECTION_TEMP_K = Double.NaN,
+      double ACTIVE_DUTY_CYCLE_S = Double.NaN,
+      double COOLDOWN_CYCLE_S = Double.NaN) {
+    builder.StartTable(30);
+    THM.AddCOOLDOWN_CYCLE_S(builder, COOLDOWN_CYCLE_S);
+    THM.AddACTIVE_DUTY_CYCLE_S(builder, ACTIVE_DUTY_CYCLE_S);
+    THM.AddPEAK_REJECTION_TEMP_K(builder, PEAK_REJECTION_TEMP_K);
+    THM.AddDEPLOYABLE_RADIATOR_AREA_M2(builder, DEPLOYABLE_RADIATOR_AREA_M2);
     THM.AddMAX_ENERGY_RESIDUAL_W(builder, MAX_ENERGY_RESIDUAL_W);
     THM.AddAGGREGATE_MAX_TEMP_K(builder, AGGREGATE_MAX_TEMP_K);
     THM.AddAGGREGATE_MIN_TEMP_K(builder, AGGREGATE_MIN_TEMP_K);
@@ -164,7 +180,7 @@ public struct THM : IFlatbufferObject
     return THM.EndTHM(builder);
   }
 
-  public static void StartTHM(FlatBufferBuilder builder) { builder.StartTable(26); }
+  public static void StartTHM(FlatBufferBuilder builder) { builder.StartTable(30); }
   public static void AddNETWORK_ID(FlatBufferBuilder builder, StringOffset NETWORK_IDOffset) { builder.AddOffset(0, NETWORK_IDOffset.Value, 0); }
   public static void AddOBJECT_ID(FlatBufferBuilder builder, StringOffset OBJECT_IDOffset) { builder.AddOffset(1, OBJECT_IDOffset.Value, 0); }
   public static void AddENVELOPE_KIND(FlatBufferBuilder builder, thmEnvelopeKind ENVELOPE_KIND) { builder.AddSbyte(2, (sbyte)ENVELOPE_KIND, 1); }
@@ -226,6 +242,10 @@ public struct THM : IFlatbufferObject
   public static VectorOffset CreateNODE_SERIESVectorBlock(FlatBufferBuilder builder, ArraySegment<Offset<THMNodeSeries>> data) { builder.StartVector(4, data.Count, 4); builder.Add(data); return builder.EndVector(); }
   public static VectorOffset CreateNODE_SERIESVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<Offset<THMNodeSeries>>(dataPtr, sizeInBytes); return builder.EndVector(); }
   public static void StartNODE_SERIESVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(4, numElems, 4); }
+  public static void AddDEPLOYABLE_RADIATOR_AREA_M2(FlatBufferBuilder builder, double DEPLOYABLE_RADIATOR_AREA_M2) { builder.AddDouble(26, DEPLOYABLE_RADIATOR_AREA_M2, Double.NaN); }
+  public static void AddPEAK_REJECTION_TEMP_K(FlatBufferBuilder builder, double PEAK_REJECTION_TEMP_K) { builder.AddDouble(27, PEAK_REJECTION_TEMP_K, Double.NaN); }
+  public static void AddACTIVE_DUTY_CYCLE_S(FlatBufferBuilder builder, double ACTIVE_DUTY_CYCLE_S) { builder.AddDouble(28, ACTIVE_DUTY_CYCLE_S, Double.NaN); }
+  public static void AddCOOLDOWN_CYCLE_S(FlatBufferBuilder builder, double COOLDOWN_CYCLE_S) { builder.AddDouble(29, COOLDOWN_CYCLE_S, Double.NaN); }
   public static Offset<THM> EndTHM(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<THM>(o);
@@ -271,6 +291,10 @@ public struct THM : IFlatbufferObject
     for (var _j = 0; _j < this.BALANCE_RESIDUAL_WLength; ++_j) {_o.BALANCE_RESIDUAL_W.Add(this.BALANCE_RESIDUAL_W(_j));}
     _o.NODE_SERIES = new List<THMNodeSeriesT>();
     for (var _j = 0; _j < this.NODE_SERIESLength; ++_j) {_o.NODE_SERIES.Add(this.NODE_SERIES(_j).HasValue ? this.NODE_SERIES(_j).Value.UnPack() : null);}
+    _o.DEPLOYABLE_RADIATOR_AREA_M2 = this.DEPLOYABLE_RADIATOR_AREA_M2;
+    _o.PEAK_REJECTION_TEMP_K = this.PEAK_REJECTION_TEMP_K;
+    _o.ACTIVE_DUTY_CYCLE_S = this.ACTIVE_DUTY_CYCLE_S;
+    _o.COOLDOWN_CYCLE_S = this.COOLDOWN_CYCLE_S;
   }
   public static Offset<THM> Pack(FlatBufferBuilder builder, THMT _o) {
     if (_o == null) return default(Offset<THM>);
@@ -346,7 +370,11 @@ public struct THM : IFlatbufferObject
       _ELAPSED_S,
       _AGGREGATE_TEMPERATURE_K,
       _BALANCE_RESIDUAL_W,
-      _NODE_SERIES);
+      _NODE_SERIES,
+      _o.DEPLOYABLE_RADIATOR_AREA_M2,
+      _o.PEAK_REJECTION_TEMP_K,
+      _o.ACTIVE_DUTY_CYCLE_S,
+      _o.COOLDOWN_CYCLE_S);
   }
 }
 
@@ -378,6 +406,10 @@ public class THMT
   public List<double> AGGREGATE_TEMPERATURE_K { get; set; }
   public List<double> BALANCE_RESIDUAL_W { get; set; }
   public List<THMNodeSeriesT> NODE_SERIES { get; set; }
+  public double DEPLOYABLE_RADIATOR_AREA_M2 { get; set; }
+  public double PEAK_REJECTION_TEMP_K { get; set; }
+  public double ACTIVE_DUTY_CYCLE_S { get; set; }
+  public double COOLDOWN_CYCLE_S { get; set; }
 
   public THMT() {
     this.NETWORK_ID = null;
@@ -406,6 +438,10 @@ public class THMT
     this.AGGREGATE_TEMPERATURE_K = null;
     this.BALANCE_RESIDUAL_W = null;
     this.NODE_SERIES = null;
+    this.DEPLOYABLE_RADIATOR_AREA_M2 = Double.NaN;
+    this.PEAK_REJECTION_TEMP_K = Double.NaN;
+    this.ACTIVE_DUTY_CYCLE_S = Double.NaN;
+    this.COOLDOWN_CYCLE_S = Double.NaN;
   }
   public static THMT DeserializeFromBinary(byte[] fbBuffer) {
     return THM.GetRootAsTHM(new ByteBuffer(fbBuffer)).UnPack();
@@ -449,6 +485,10 @@ static public class THMVerify
       && verifier.VerifyVectorOfData(tablePos, 50 /*AGGREGATE_TEMPERATURE_K*/, 8 /*double*/, false)
       && verifier.VerifyVectorOfData(tablePos, 52 /*BALANCE_RESIDUAL_W*/, 8 /*double*/, false)
       && verifier.VerifyVectorOfTables(tablePos, 54 /*NODE_SERIES*/, THMNodeSeriesVerify.Verify, false)
+      && verifier.VerifyField(tablePos, 56 /*DEPLOYABLE_RADIATOR_AREA_M2*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 58 /*PEAK_REJECTION_TEMP_K*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 60 /*ACTIVE_DUTY_CYCLE_S*/, 8 /*double*/, 8, false)
+      && verifier.VerifyField(tablePos, 62 /*COOLDOWN_CYCLE_S*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

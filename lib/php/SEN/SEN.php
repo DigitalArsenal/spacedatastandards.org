@@ -310,22 +310,110 @@ class SEN extends Table
         return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
     }
 
+    /// Lamp or laser that lights what the sensor looks at. ILLUMINATORS are the radio
+    /// transmitters of a passive radar
+    public function getACTIVE_ILLUMINATOR()
+    {
+        $obj = new SenActiveOpticalIlluminator();
+        $o = $this->__offset(54);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
+    /// True when the platform can choose its altitude, such as a sounding balloon. False means
+    /// it cannot, or not stated
+    /**
+     * @return bool
+     */
+    public function getALTITUDE_CONTROL_CAPABLE()
+    {
+        $o = $this->__offset(56);
+        return $o != 0 ? $this->bb->getBool($o + $this->bb_pos) : false;
+    }
+
+    /// Lowest altitude the platform works at, km. NaN means not stated
+    /**
+     * @return float
+     */
+    public function getOPERATING_ALT_MIN_KM()
+    {
+        $o = $this->__offset(58);
+        return $o != 0 ? $this->bb->getFloat($o + $this->bb_pos) : NAN;
+    }
+
+    /// Highest altitude the platform works at, km. NaN means not stated
+    /**
+     * @return float
+     */
+    public function getOPERATING_ALT_MAX_KM()
+    {
+        $o = $this->__offset(60);
+        return $o != 0 ? $this->bb->getFloat($o + $this->bb_pos) : NAN;
+    }
+
+    /// The antennas of an array, one by one. ARRAY_GEOMETRY describes the layout as a whole
+    /**
+     * @returnVectorOffset
+     */
+    public function getARRAY_ELEMENTS($j)
+    {
+        $o = $this->__offset(62);
+        $obj = new ArrayElementState();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getARRAY_ELEMENTSLength()
+    {
+        $o = $this->__offset(62);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// The subarrays the antennas are split into
+    /**
+     * @returnVectorOffset
+     */
+    public function getSUBARRAY_CONFIGS($j)
+    {
+        $o = $this->__offset(64);
+        $obj = new SubarrayConfig();
+        return $o != 0 ? $obj->init($this->__indirect($this->__vector($o) + $j * 4), $this->bb) : null;
+    }
+
+    /**
+     * @return int
+     */
+    public function getSUBARRAY_CONFIGSLength()
+    {
+        $o = $this->__offset(64);
+        return $o != 0 ? $this->__vector_len($o) : 0;
+    }
+
+    /// The array's signal processor
+    public function getBEAMFORMER_STATE()
+    {
+        $obj = new BeamformerState();
+        $o = $this->__offset(66);
+        return $o != 0 ? $obj->init($this->__indirect($o + $this->bb_pos), $this->bb) : 0;
+    }
+
     /**
      * @param FlatBufferBuilder $builder
      * @return void
      */
     public static function startSEN(FlatBufferBuilder $builder)
     {
-        $builder->StartObject(25);
+        $builder->StartObject(32);
     }
 
     /**
      * @param FlatBufferBuilder $builder
      * @return SEN
      */
-    public static function createSEN(FlatBufferBuilder $builder, $ID, $NAME, $TYPE, $STATUS, $SITE_ID, $LATITUDE, $LONGITUDE, $ALTITUDE, $STATUS_TIME, $MAINTENANCE, $PLANS, $STATISTICS, $NOTES, $ACTIVITY, $AZIMUTH_DEG, $ELEVATION_DEG, $WIND_SPEED_KMH, $IS_MSPA, $IS_ARRAYED, $IS_DDOR, $ARRAY_GEOMETRY, $RADAR_MODE, $ILLUMINATORS, $MOUNTING_CLASS, $PASSIVE_EMCON_ONLY)
+    public static function createSEN(FlatBufferBuilder $builder, $ID, $NAME, $TYPE, $STATUS, $SITE_ID, $LATITUDE, $LONGITUDE, $ALTITUDE, $STATUS_TIME, $MAINTENANCE, $PLANS, $STATISTICS, $NOTES, $ACTIVITY, $AZIMUTH_DEG, $ELEVATION_DEG, $WIND_SPEED_KMH, $IS_MSPA, $IS_ARRAYED, $IS_DDOR, $ARRAY_GEOMETRY, $RADAR_MODE, $ILLUMINATORS, $MOUNTING_CLASS, $PASSIVE_EMCON_ONLY, $ACTIVE_ILLUMINATOR, $ALTITUDE_CONTROL_CAPABLE, $OPERATING_ALT_MIN_KM, $OPERATING_ALT_MAX_KM, $ARRAY_ELEMENTS, $SUBARRAY_CONFIGS, $BEAMFORMER_STATE)
     {
-        $builder->startObject(25);
+        $builder->startObject(32);
         self::addID($builder, $ID);
         self::addNAME($builder, $NAME);
         self::addTYPE($builder, $TYPE);
@@ -351,6 +439,13 @@ class SEN extends Table
         self::addILLUMINATORS($builder, $ILLUMINATORS);
         self::addMOUNTING_CLASS($builder, $MOUNTING_CLASS);
         self::addPASSIVE_EMCON_ONLY($builder, $PASSIVE_EMCON_ONLY);
+        self::addACTIVE_ILLUMINATOR($builder, $ACTIVE_ILLUMINATOR);
+        self::addALTITUDE_CONTROL_CAPABLE($builder, $ALTITUDE_CONTROL_CAPABLE);
+        self::addOPERATING_ALT_MIN_KM($builder, $OPERATING_ALT_MIN_KM);
+        self::addOPERATING_ALT_MAX_KM($builder, $OPERATING_ALT_MAX_KM);
+        self::addARRAY_ELEMENTS($builder, $ARRAY_ELEMENTS);
+        self::addSUBARRAY_CONFIGS($builder, $SUBARRAY_CONFIGS);
+        self::addBEAMFORMER_STATE($builder, $BEAMFORMER_STATE);
         $o = $builder->endObject();
         return $o;
     }
@@ -699,6 +794,124 @@ class SEN extends Table
     public static function addPASSIVE_EMCON_ONLY(FlatBufferBuilder $builder, $PASSIVE_EMCON_ONLY)
     {
         $builder->addBoolX(24, $PASSIVE_EMCON_ONLY, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addACTIVE_ILLUMINATOR(FlatBufferBuilder $builder, $ACTIVE_ILLUMINATOR)
+    {
+        $builder->addOffsetX(25, $ACTIVE_ILLUMINATOR, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param bool
+     * @return void
+     */
+    public static function addALTITUDE_CONTROL_CAPABLE(FlatBufferBuilder $builder, $ALTITUDE_CONTROL_CAPABLE)
+    {
+        $builder->addBoolX(26, $ALTITUDE_CONTROL_CAPABLE, false);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param float
+     * @return void
+     */
+    public static function addOPERATING_ALT_MIN_KM(FlatBufferBuilder $builder, $OPERATING_ALT_MIN_KM)
+    {
+        $builder->addFloatX(27, $OPERATING_ALT_MIN_KM, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param float
+     * @return void
+     */
+    public static function addOPERATING_ALT_MAX_KM(FlatBufferBuilder $builder, $OPERATING_ALT_MAX_KM)
+    {
+        $builder->addFloatX(28, $OPERATING_ALT_MAX_KM, NAN);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addARRAY_ELEMENTS(FlatBufferBuilder $builder, $ARRAY_ELEMENTS)
+    {
+        $builder->addOffsetX(29, $ARRAY_ELEMENTS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createARRAY_ELEMENTSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startARRAY_ELEMENTSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addSUBARRAY_CONFIGS(FlatBufferBuilder $builder, $SUBARRAY_CONFIGS)
+    {
+        $builder->addOffsetX(30, $SUBARRAY_CONFIGS, 0);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param array offset array
+     * @return int vector offset
+     */
+    public static function createSUBARRAY_CONFIGSVector(FlatBufferBuilder $builder, array $data)
+    {
+        $builder->startVector(4, count($data), 4);
+        for ($i = count($data) - 1; $i >= 0; $i--) {
+            $builder->putOffset($data[$i]);
+        }
+        return $builder->endVector();
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param int $numElems
+     * @return void
+     */
+    public static function startSUBARRAY_CONFIGSVector(FlatBufferBuilder $builder, $numElems)
+    {
+        $builder->startVector(4, $numElems, 4);
+    }
+
+    /**
+     * @param FlatBufferBuilder $builder
+     * @param VectorOffset
+     * @return void
+     */
+    public static function addBEAMFORMER_STATE(FlatBufferBuilder $builder, $BEAMFORMER_STATE)
+    {
+        $builder->addOffsetX(31, $BEAMFORMER_STATE, 0);
     }
 
     /**

@@ -9,8 +9,28 @@ public final class linkCategory {
   public static final byte INTER_SATELLITE = 3;
   public static final byte GROUND_TO_GROUND = 4;
   public static final byte RELAY = 5;
+  /**
+   * A beam that carries energy, not data (wireless power transmission). Appended 1.389.0
+   */
+  public static final byte WPT_ENERGY_TRANSFER = 6;
+  /**
+   * Between two aircraft of one wireless mesh
+   */
+  public static final byte AIR_TO_AIR_MESH = 7;
+  /**
+   * Command and control between an aircraft and its ground station
+   */
+  public static final byte AIR_TO_GROUND_C2 = 8;
+  /**
+   * Between an aircraft and the ground, for any other purpose
+   */
+  public static final byte AIR_TO_GROUND = 9;
+  /**
+   * Between an aircraft and a spacecraft
+   */
+  public static final byte AIR_TO_SPACE = 10;
 
-  public static final String[] names = { "UPLINK", "DOWNLINK", "CROSSLINK", "INTER_SATELLITE", "GROUND_TO_GROUND", "RELAY", };
+  public static final String[] names = { "UPLINK", "DOWNLINK", "CROSSLINK", "INTER_SATELLITE", "GROUND_TO_GROUND", "RELAY", "WPT_ENERGY_TRANSFER", "AIR_TO_AIR_MESH", "AIR_TO_GROUND_C2", "AIR_TO_GROUND", "AIR_TO_SPACE", };
 
   public static String name(int e) { return names[e]; }
 }

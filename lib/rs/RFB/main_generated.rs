@@ -412,6 +412,749 @@ impl<'a> ::flatbuffers::Verifiable for rfTransmitterState {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for rfTransmitterState {}
 
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MIN_RF_SPECTRUM_REGIME: i8 = 0;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+pub const ENUM_MAX_RF_SPECTRUM_REGIME: i8 = 5;
+
+#[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
+#[allow(non_camel_case_types)]
+pub const ENUM_VALUES_RF_SPECTRUM_REGIME: [rfSpectrumRegime; 6] = [
+    rfSpectrumRegime::UNSPECIFIED,
+    rfSpectrumRegime::LICENSED_MSS,
+    rfSpectrumRegime::LICENSED_FSS,
+    rfSpectrumRegime::SCS_CELLULAR,
+    rfSpectrumRegime::UNLICENSED_SHARED,
+    rfSpectrumRegime::GOVERNMENT_PUBLIC,
+];
+
+/// Under which rules a band is used. Append new values only.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+#[repr(transparent)]
+pub struct rfSpectrumRegime(pub i8);
+
+#[allow(non_upper_case_globals)]
+impl rfSpectrumRegime {
+    /// Not stated
+    pub const UNSPECIFIED: Self = Self(0);
+    /// Licensed to the mobile-satellite service
+    pub const LICENSED_MSS: Self = Self(1);
+    /// Licensed to the fixed-satellite service
+    pub const LICENSED_FSS: Self = Self(2);
+    /// Cellular spectrum used from space (supplemental coverage from space)
+    pub const SCS_CELLULAR: Self = Self(3);
+    /// Unlicensed or shared, such as the lower 6 GHz band
+    pub const UNLICENSED_SHARED: Self = Self(4);
+    /// Reserved for governments
+    pub const GOVERNMENT_PUBLIC: Self = Self(5);
+
+    pub const ENUM_MIN: i8 = 0;
+    pub const ENUM_MAX: i8 = 5;
+    pub const ENUM_VALUES: &'static [Self] = &[
+        Self::UNSPECIFIED,
+        Self::LICENSED_MSS,
+        Self::LICENSED_FSS,
+        Self::SCS_CELLULAR,
+        Self::UNLICENSED_SHARED,
+        Self::GOVERNMENT_PUBLIC,
+    ];
+
+    /// Returns the variant's name or "" if unknown.
+    pub fn variant_name(self) -> Option<&'static str> {
+        match self {
+            Self::UNSPECIFIED => Some("UNSPECIFIED"),
+            Self::LICENSED_MSS => Some("LICENSED_MSS"),
+            Self::LICENSED_FSS => Some("LICENSED_FSS"),
+            Self::SCS_CELLULAR => Some("SCS_CELLULAR"),
+            Self::UNLICENSED_SHARED => Some("UNLICENSED_SHARED"),
+            Self::GOVERNMENT_PUBLIC => Some("GOVERNMENT_PUBLIC"),
+            _ => None,
+        }
+    }
+}
+
+impl ::core::fmt::Debug for rfSpectrumRegime {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
+        if let Some(name) = self.variant_name() {
+            f.write_str(name)
+        } else {
+            f.write_fmt(format_args!("<UNKNOWN {:?}>", self.0))
+        }
+    }
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for rfSpectrumRegime {
+    type Inner = Self;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        let b = unsafe { ::flatbuffers::read_scalar_at::<i8>(buf, loc) };
+        Self(b)
+    }
+}
+
+impl ::flatbuffers::Push for rfSpectrumRegime {
+    type Output = rfSpectrumRegime;
+
+    #[inline]
+    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {
+        unsafe { ::flatbuffers::emplace_scalar::<i8>(dst, self.0) };
+    }
+}
+
+impl ::flatbuffers::EndianScalar for rfSpectrumRegime {
+    type Scalar = i8;
+
+    #[inline]
+    fn to_little_endian(self) -> i8 {
+        self.0.to_le()
+    }
+
+    #[inline]
+    #[allow(clippy::wrong_self_convention)]
+    fn from_little_endian(v: i8) -> Self {
+        let b = i8::from_le(v);
+        Self(b)
+    }
+}
+
+impl<'a> ::flatbuffers::Verifiable for rfSpectrumRegime {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        i8::run_verifier(v, pos)
+    }
+}
+
+impl ::flatbuffers::SimpleToVerifyInSlice for rfSpectrumRegime {}
+
+pub enum MicrowaveWptBeamOffset {}
+
+/// A microwave beam that carries power to the ground (wireless power
+/// transmission). Its frequencies are GHz, as their names say, unlike the MHz
+/// fields of table RFB. NaN means not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct MicrowaveWptBeam<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for MicrowaveWptBeam<'a> {
+    type Inner = MicrowaveWptBeam<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> MicrowaveWptBeam<'a> {
+    pub const VT_TX_POWER_W: ::flatbuffers::VOffsetT = 4;
+    pub const VT_CARRIER_FREQ_GHZ: ::flatbuffers::VOffsetT = 6;
+    pub const VT_ARRAY_APERTURE_DIAMETER_M: ::flatbuffers::VOffsetT = 8;
+    pub const VT_PILOT_SIGNAL_FREQ_GHZ: ::flatbuffers::VOffsetT = 10;
+    pub const VT_RETRODIRECTIVE_LOCKED: ::flatbuffers::VOffsetT = 12;
+    pub const VT_POINTING_ACCURACY_MRAD: ::flatbuffers::VOffsetT = 14;
+    pub const VT_PEAK_GROUND_FLUX_W_M2: ::flatbuffers::VOffsetT = 16;
+    pub const VT_AVG_GROUND_FLUX_W_M2: ::flatbuffers::VOffsetT = 18;
+    pub const VT_RF_TO_DC_EFFICIENCY: ::flatbuffers::VOffsetT = 20;
+    pub const VT_SAFETY_ZONE_THRESHOLD_W_M2: ::flatbuffers::VOffsetT = 22;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        MicrowaveWptBeam { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args MicrowaveWptBeamArgs
+    ) -> ::flatbuffers::WIPOffset<MicrowaveWptBeam<'bldr>> {
+        let mut builder = MicrowaveWptBeamBuilder::new(_fbb);
+        builder.add_SAFETY_ZONE_THRESHOLD_W_M2(args.SAFETY_ZONE_THRESHOLD_W_M2);
+        builder.add_AVG_GROUND_FLUX_W_M2(args.AVG_GROUND_FLUX_W_M2);
+        builder.add_PEAK_GROUND_FLUX_W_M2(args.PEAK_GROUND_FLUX_W_M2);
+        builder.add_POINTING_ACCURACY_MRAD(args.POINTING_ACCURACY_MRAD);
+        builder.add_PILOT_SIGNAL_FREQ_GHZ(args.PILOT_SIGNAL_FREQ_GHZ);
+        builder.add_ARRAY_APERTURE_DIAMETER_M(args.ARRAY_APERTURE_DIAMETER_M);
+        builder.add_CARRIER_FREQ_GHZ(args.CARRIER_FREQ_GHZ);
+        builder.add_TX_POWER_W(args.TX_POWER_W);
+        builder.add_RF_TO_DC_EFFICIENCY(args.RF_TO_DC_EFFICIENCY);
+        builder.add_RETRODIRECTIVE_LOCKED(args.RETRODIRECTIVE_LOCKED);
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> MicrowaveWptBeamT {
+        let TX_POWER_W = self.TX_POWER_W();
+        let CARRIER_FREQ_GHZ = self.CARRIER_FREQ_GHZ();
+        let ARRAY_APERTURE_DIAMETER_M = self.ARRAY_APERTURE_DIAMETER_M();
+        let PILOT_SIGNAL_FREQ_GHZ = self.PILOT_SIGNAL_FREQ_GHZ();
+        let RETRODIRECTIVE_LOCKED = self.RETRODIRECTIVE_LOCKED();
+        let POINTING_ACCURACY_MRAD = self.POINTING_ACCURACY_MRAD();
+        let PEAK_GROUND_FLUX_W_M2 = self.PEAK_GROUND_FLUX_W_M2();
+        let AVG_GROUND_FLUX_W_M2 = self.AVG_GROUND_FLUX_W_M2();
+        let RF_TO_DC_EFFICIENCY = self.RF_TO_DC_EFFICIENCY();
+        let SAFETY_ZONE_THRESHOLD_W_M2 = self.SAFETY_ZONE_THRESHOLD_W_M2();
+        MicrowaveWptBeamT {
+            TX_POWER_W,
+            CARRIER_FREQ_GHZ,
+            ARRAY_APERTURE_DIAMETER_M,
+            PILOT_SIGNAL_FREQ_GHZ,
+            RETRODIRECTIVE_LOCKED,
+            POINTING_ACCURACY_MRAD,
+            PEAK_GROUND_FLUX_W_M2,
+            AVG_GROUND_FLUX_W_M2,
+            RF_TO_DC_EFFICIENCY,
+            SAFETY_ZONE_THRESHOLD_W_M2,
+        }
+    }
+
+    /// Radio-frequency power transmitted (W)
+    #[inline]
+    pub fn TX_POWER_W(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MicrowaveWptBeam::VT_TX_POWER_W, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Frequency of the power beam (GHz)
+    #[inline]
+    pub fn CARRIER_FREQ_GHZ(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MicrowaveWptBeam::VT_CARRIER_FREQ_GHZ, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Diameter of the transmitting array (m)
+    #[inline]
+    pub fn ARRAY_APERTURE_DIAMETER_M(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MicrowaveWptBeam::VT_ARRAY_APERTURE_DIAMETER_M, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Frequency of the pilot signal the receiver sends up (GHz)
+    #[inline]
+    pub fn PILOT_SIGNAL_FREQ_GHZ(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MicrowaveWptBeam::VT_PILOT_SIGNAL_FREQ_GHZ, Some(f64::NAN)).unwrap()}
+    }
+
+    /// True when the beam is locked onto the pilot signal
+    #[inline]
+    pub fn RETRODIRECTIVE_LOCKED(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(MicrowaveWptBeam::VT_RETRODIRECTIVE_LOCKED, Some(false)).unwrap()}
+    }
+
+    /// Error of the beam's direction, one sigma (mrad)
+    #[inline]
+    pub fn POINTING_ACCURACY_MRAD(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MicrowaveWptBeam::VT_POINTING_ACCURACY_MRAD, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Highest power flux density on the ground (W/m^2)
+    #[inline]
+    pub fn PEAK_GROUND_FLUX_W_M2(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MicrowaveWptBeam::VT_PEAK_GROUND_FLUX_W_M2, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Mean power flux density over the receiver (W/m^2)
+    #[inline]
+    pub fn AVG_GROUND_FLUX_W_M2(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MicrowaveWptBeam::VT_AVG_GROUND_FLUX_W_M2, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Share of the received power that becomes direct current, from 0 to 1
+    #[inline]
+    pub fn RF_TO_DC_EFFICIENCY(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(MicrowaveWptBeam::VT_RF_TO_DC_EFFICIENCY, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Power flux density above which people are kept out (W/m^2)
+    #[inline]
+    pub fn SAFETY_ZONE_THRESHOLD_W_M2(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(MicrowaveWptBeam::VT_SAFETY_ZONE_THRESHOLD_W_M2, Some(f64::NAN)).unwrap()}
+    }
+}
+
+impl ::flatbuffers::Verifiable for MicrowaveWptBeam<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<f64>("TX_POWER_W", Self::VT_TX_POWER_W, false)?
+            .visit_field::<f64>("CARRIER_FREQ_GHZ", Self::VT_CARRIER_FREQ_GHZ, false)?
+            .visit_field::<f64>("ARRAY_APERTURE_DIAMETER_M", Self::VT_ARRAY_APERTURE_DIAMETER_M, false)?
+            .visit_field::<f64>("PILOT_SIGNAL_FREQ_GHZ", Self::VT_PILOT_SIGNAL_FREQ_GHZ, false)?
+            .visit_field::<bool>("RETRODIRECTIVE_LOCKED", Self::VT_RETRODIRECTIVE_LOCKED, false)?
+            .visit_field::<f64>("POINTING_ACCURACY_MRAD", Self::VT_POINTING_ACCURACY_MRAD, false)?
+            .visit_field::<f64>("PEAK_GROUND_FLUX_W_M2", Self::VT_PEAK_GROUND_FLUX_W_M2, false)?
+            .visit_field::<f64>("AVG_GROUND_FLUX_W_M2", Self::VT_AVG_GROUND_FLUX_W_M2, false)?
+            .visit_field::<f32>("RF_TO_DC_EFFICIENCY", Self::VT_RF_TO_DC_EFFICIENCY, false)?
+            .visit_field::<f64>("SAFETY_ZONE_THRESHOLD_W_M2", Self::VT_SAFETY_ZONE_THRESHOLD_W_M2, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct MicrowaveWptBeamArgs {
+    pub TX_POWER_W: f64,
+    pub CARRIER_FREQ_GHZ: f64,
+    pub ARRAY_APERTURE_DIAMETER_M: f64,
+    pub PILOT_SIGNAL_FREQ_GHZ: f64,
+    pub RETRODIRECTIVE_LOCKED: bool,
+    pub POINTING_ACCURACY_MRAD: f64,
+    pub PEAK_GROUND_FLUX_W_M2: f64,
+    pub AVG_GROUND_FLUX_W_M2: f64,
+    pub RF_TO_DC_EFFICIENCY: f32,
+    pub SAFETY_ZONE_THRESHOLD_W_M2: f64,
+}
+
+impl<'a> Default for MicrowaveWptBeamArgs {
+    #[inline]
+    fn default() -> Self {
+        MicrowaveWptBeamArgs {
+            TX_POWER_W: f64::NAN,
+            CARRIER_FREQ_GHZ: f64::NAN,
+            ARRAY_APERTURE_DIAMETER_M: f64::NAN,
+            PILOT_SIGNAL_FREQ_GHZ: f64::NAN,
+            RETRODIRECTIVE_LOCKED: false,
+            POINTING_ACCURACY_MRAD: f64::NAN,
+            PEAK_GROUND_FLUX_W_M2: f64::NAN,
+            AVG_GROUND_FLUX_W_M2: f64::NAN,
+            RF_TO_DC_EFFICIENCY: f32::NAN,
+            SAFETY_ZONE_THRESHOLD_W_M2: f64::NAN,
+        }
+    }
+}
+
+pub struct MicrowaveWptBeamBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> MicrowaveWptBeamBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_TX_POWER_W(&mut self, TX_POWER_W: f64) {
+        self.fbb_.push_slot::<f64>(MicrowaveWptBeam::VT_TX_POWER_W, TX_POWER_W, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_CARRIER_FREQ_GHZ(&mut self, CARRIER_FREQ_GHZ: f64) {
+        self.fbb_.push_slot::<f64>(MicrowaveWptBeam::VT_CARRIER_FREQ_GHZ, CARRIER_FREQ_GHZ, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_ARRAY_APERTURE_DIAMETER_M(&mut self, ARRAY_APERTURE_DIAMETER_M: f64) {
+        self.fbb_.push_slot::<f64>(MicrowaveWptBeam::VT_ARRAY_APERTURE_DIAMETER_M, ARRAY_APERTURE_DIAMETER_M, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PILOT_SIGNAL_FREQ_GHZ(&mut self, PILOT_SIGNAL_FREQ_GHZ: f64) {
+        self.fbb_.push_slot::<f64>(MicrowaveWptBeam::VT_PILOT_SIGNAL_FREQ_GHZ, PILOT_SIGNAL_FREQ_GHZ, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_RETRODIRECTIVE_LOCKED(&mut self, RETRODIRECTIVE_LOCKED: bool) {
+        self.fbb_.push_slot::<bool>(MicrowaveWptBeam::VT_RETRODIRECTIVE_LOCKED, RETRODIRECTIVE_LOCKED, false);
+    }
+
+    #[inline]
+    pub fn add_POINTING_ACCURACY_MRAD(&mut self, POINTING_ACCURACY_MRAD: f64) {
+        self.fbb_.push_slot::<f64>(MicrowaveWptBeam::VT_POINTING_ACCURACY_MRAD, POINTING_ACCURACY_MRAD, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_PEAK_GROUND_FLUX_W_M2(&mut self, PEAK_GROUND_FLUX_W_M2: f64) {
+        self.fbb_.push_slot::<f64>(MicrowaveWptBeam::VT_PEAK_GROUND_FLUX_W_M2, PEAK_GROUND_FLUX_W_M2, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_AVG_GROUND_FLUX_W_M2(&mut self, AVG_GROUND_FLUX_W_M2: f64) {
+        self.fbb_.push_slot::<f64>(MicrowaveWptBeam::VT_AVG_GROUND_FLUX_W_M2, AVG_GROUND_FLUX_W_M2, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_RF_TO_DC_EFFICIENCY(&mut self, RF_TO_DC_EFFICIENCY: f32) {
+        self.fbb_.push_slot::<f32>(MicrowaveWptBeam::VT_RF_TO_DC_EFFICIENCY, RF_TO_DC_EFFICIENCY, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_SAFETY_ZONE_THRESHOLD_W_M2(&mut self, SAFETY_ZONE_THRESHOLD_W_M2: f64) {
+        self.fbb_.push_slot::<f64>(MicrowaveWptBeam::VT_SAFETY_ZONE_THRESHOLD_W_M2, SAFETY_ZONE_THRESHOLD_W_M2, f64::NAN);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> MicrowaveWptBeamBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        MicrowaveWptBeamBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<MicrowaveWptBeam<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for MicrowaveWptBeam<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("MicrowaveWptBeam");
+        ds.field("TX_POWER_W", &self.TX_POWER_W());
+        ds.field("CARRIER_FREQ_GHZ", &self.CARRIER_FREQ_GHZ());
+        ds.field("ARRAY_APERTURE_DIAMETER_M", &self.ARRAY_APERTURE_DIAMETER_M());
+        ds.field("PILOT_SIGNAL_FREQ_GHZ", &self.PILOT_SIGNAL_FREQ_GHZ());
+        ds.field("RETRODIRECTIVE_LOCKED", &self.RETRODIRECTIVE_LOCKED());
+        ds.field("POINTING_ACCURACY_MRAD", &self.POINTING_ACCURACY_MRAD());
+        ds.field("PEAK_GROUND_FLUX_W_M2", &self.PEAK_GROUND_FLUX_W_M2());
+        ds.field("AVG_GROUND_FLUX_W_M2", &self.AVG_GROUND_FLUX_W_M2());
+        ds.field("RF_TO_DC_EFFICIENCY", &self.RF_TO_DC_EFFICIENCY());
+        ds.field("SAFETY_ZONE_THRESHOLD_W_M2", &self.SAFETY_ZONE_THRESHOLD_W_M2());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct MicrowaveWptBeamT {
+    pub TX_POWER_W: f64,
+    pub CARRIER_FREQ_GHZ: f64,
+    pub ARRAY_APERTURE_DIAMETER_M: f64,
+    pub PILOT_SIGNAL_FREQ_GHZ: f64,
+    pub RETRODIRECTIVE_LOCKED: bool,
+    pub POINTING_ACCURACY_MRAD: f64,
+    pub PEAK_GROUND_FLUX_W_M2: f64,
+    pub AVG_GROUND_FLUX_W_M2: f64,
+    pub RF_TO_DC_EFFICIENCY: f32,
+    pub SAFETY_ZONE_THRESHOLD_W_M2: f64,
+}
+
+impl Default for MicrowaveWptBeamT {
+    fn default() -> Self {
+        Self {
+            TX_POWER_W: f64::NAN,
+            CARRIER_FREQ_GHZ: f64::NAN,
+            ARRAY_APERTURE_DIAMETER_M: f64::NAN,
+            PILOT_SIGNAL_FREQ_GHZ: f64::NAN,
+            RETRODIRECTIVE_LOCKED: false,
+            POINTING_ACCURACY_MRAD: f64::NAN,
+            PEAK_GROUND_FLUX_W_M2: f64::NAN,
+            AVG_GROUND_FLUX_W_M2: f64::NAN,
+            RF_TO_DC_EFFICIENCY: f32::NAN,
+            SAFETY_ZONE_THRESHOLD_W_M2: f64::NAN,
+        }
+    }
+}
+
+impl MicrowaveWptBeamT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<MicrowaveWptBeam<'b>> {
+        let TX_POWER_W = self.TX_POWER_W;
+        let CARRIER_FREQ_GHZ = self.CARRIER_FREQ_GHZ;
+        let ARRAY_APERTURE_DIAMETER_M = self.ARRAY_APERTURE_DIAMETER_M;
+        let PILOT_SIGNAL_FREQ_GHZ = self.PILOT_SIGNAL_FREQ_GHZ;
+        let RETRODIRECTIVE_LOCKED = self.RETRODIRECTIVE_LOCKED;
+        let POINTING_ACCURACY_MRAD = self.POINTING_ACCURACY_MRAD;
+        let PEAK_GROUND_FLUX_W_M2 = self.PEAK_GROUND_FLUX_W_M2;
+        let AVG_GROUND_FLUX_W_M2 = self.AVG_GROUND_FLUX_W_M2;
+        let RF_TO_DC_EFFICIENCY = self.RF_TO_DC_EFFICIENCY;
+        let SAFETY_ZONE_THRESHOLD_W_M2 = self.SAFETY_ZONE_THRESHOLD_W_M2;
+        MicrowaveWptBeam::create(_fbb, &MicrowaveWptBeamArgs{
+            TX_POWER_W,
+            CARRIER_FREQ_GHZ,
+            ARRAY_APERTURE_DIAMETER_M,
+            PILOT_SIGNAL_FREQ_GHZ,
+            RETRODIRECTIVE_LOCKED,
+            POINTING_ACCURACY_MRAD,
+            PEAK_GROUND_FLUX_W_M2,
+            AVG_GROUND_FLUX_W_M2,
+            RF_TO_DC_EFFICIENCY,
+            SAFETY_ZONE_THRESHOLD_W_M2,
+        })
+    }
+}
+
+pub enum TunablePassbandOffset {}
+
+/// The range a receiver can be tuned over and the part it takes in at once.
+/// FREQ_MIN, FREQ_MAX and BANDWIDTH stay the band in use. NaN means not stated.
+#[derive(Copy, Clone, PartialEq)]
+pub struct TunablePassband<'a> {
+    pub _tab: ::flatbuffers::Table<'a>,
+}
+
+impl<'a> ::flatbuffers::Follow<'a> for TunablePassband<'a> {
+    type Inner = TunablePassband<'a>;
+
+    #[inline]
+    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+        Self { _tab: unsafe { ::flatbuffers::Table::new(buf, loc) } }
+    }
+}
+
+impl<'a> TunablePassband<'a> {
+    pub const VT_TUNABLE_MIN_MHZ: ::flatbuffers::VOffsetT = 4;
+    pub const VT_TUNABLE_MAX_MHZ: ::flatbuffers::VOffsetT = 6;
+    pub const VT_INSTANTANEOUS_BW_MHZ: ::flatbuffers::VOffsetT = 8;
+    pub const VT_LO_CENTER_FREQS_MHZ: ::flatbuffers::VOffsetT = 10;
+    pub const VT_POLARIZATION_CHANNELS: ::flatbuffers::VOffsetT = 12;
+
+    #[inline]
+    pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+        TunablePassband { _tab: table }
+    }
+
+    #[allow(unused_mut)]
+    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
+        _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+        args: &'args TunablePassbandArgs<'args>
+    ) -> ::flatbuffers::WIPOffset<TunablePassband<'bldr>> {
+        let mut builder = TunablePassbandBuilder::new(_fbb);
+        builder.add_INSTANTANEOUS_BW_MHZ(args.INSTANTANEOUS_BW_MHZ);
+        builder.add_TUNABLE_MAX_MHZ(args.TUNABLE_MAX_MHZ);
+        builder.add_TUNABLE_MIN_MHZ(args.TUNABLE_MIN_MHZ);
+        if let Some(x) = args.POLARIZATION_CHANNELS { builder.add_POLARIZATION_CHANNELS(x); }
+        if let Some(x) = args.LO_CENTER_FREQS_MHZ { builder.add_LO_CENTER_FREQS_MHZ(x); }
+        builder.finish()
+    }
+
+    pub fn unpack(&self) -> TunablePassbandT {
+        let TUNABLE_MIN_MHZ = self.TUNABLE_MIN_MHZ();
+        let TUNABLE_MAX_MHZ = self.TUNABLE_MAX_MHZ();
+        let INSTANTANEOUS_BW_MHZ = self.INSTANTANEOUS_BW_MHZ();
+        let LO_CENTER_FREQS_MHZ = self.LO_CENTER_FREQS_MHZ().map(|x| {
+            x.into_iter().collect()
+        });
+        let POLARIZATION_CHANNELS = self.POLARIZATION_CHANNELS().map(|x| {
+            x.iter().map(|s| alloc::string::ToString::to_string(s)).collect()
+        });
+        TunablePassbandT {
+            TUNABLE_MIN_MHZ,
+            TUNABLE_MAX_MHZ,
+            INSTANTANEOUS_BW_MHZ,
+            LO_CENTER_FREQS_MHZ,
+            POLARIZATION_CHANNELS,
+        }
+    }
+
+    /// Lowest frequency it can be tuned to (MHz)
+    #[inline]
+    pub fn TUNABLE_MIN_MHZ(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(TunablePassband::VT_TUNABLE_MIN_MHZ, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Highest frequency it can be tuned to (MHz)
+    #[inline]
+    pub fn TUNABLE_MAX_MHZ(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(TunablePassband::VT_TUNABLE_MAX_MHZ, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Bandwidth digitized at once, over all tunings (MHz)
+    #[inline]
+    pub fn INSTANTANEOUS_BW_MHZ(&self) -> f64 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f64>(TunablePassband::VT_INSTANTANEOUS_BW_MHZ, Some(f64::NAN)).unwrap()}
+    }
+
+    /// Center frequency of each tuning now set (MHz)
+    #[inline]
+    pub fn LO_CENTER_FREQS_MHZ(&self) -> Option<::flatbuffers::Vector<'a, f64>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, f64>>>(TunablePassband::VT_LO_CENTER_FREQS_MHZ, None)}
+    }
+
+    /// Polarization channels, e.g. "X" and "Y"
+    #[inline]
+    pub fn POLARIZATION_CHANNELS(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>(TunablePassband::VT_POLARIZATION_CHANNELS, None)}
+    }
+}
+
+impl ::flatbuffers::Verifiable for TunablePassband<'_> {
+    #[inline]
+    fn run_verifier(
+        v: &mut ::flatbuffers::Verifier, pos: usize
+    ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+        v.visit_table(pos)?
+            .visit_field::<f64>("TUNABLE_MIN_MHZ", Self::VT_TUNABLE_MIN_MHZ, false)?
+            .visit_field::<f64>("TUNABLE_MAX_MHZ", Self::VT_TUNABLE_MAX_MHZ, false)?
+            .visit_field::<f64>("INSTANTANEOUS_BW_MHZ", Self::VT_INSTANTANEOUS_BW_MHZ, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, f64>>>("LO_CENTER_FREQS_MHZ", Self::VT_LO_CENTER_FREQS_MHZ, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<&'_ str>>>>("POLARIZATION_CHANNELS", Self::VT_POLARIZATION_CHANNELS, false)?
+            .finish();
+        Ok(())
+    }
+}
+
+pub struct TunablePassbandArgs<'a> {
+    pub TUNABLE_MIN_MHZ: f64,
+    pub TUNABLE_MAX_MHZ: f64,
+    pub INSTANTANEOUS_BW_MHZ: f64,
+    pub LO_CENTER_FREQS_MHZ: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, f64>>>,
+    pub POLARIZATION_CHANNELS: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<&'a str>>>>,
+}
+
+impl<'a> Default for TunablePassbandArgs<'a> {
+    #[inline]
+    fn default() -> Self {
+        TunablePassbandArgs {
+            TUNABLE_MIN_MHZ: f64::NAN,
+            TUNABLE_MAX_MHZ: f64::NAN,
+            INSTANTANEOUS_BW_MHZ: f64::NAN,
+            LO_CENTER_FREQS_MHZ: None,
+            POLARIZATION_CHANNELS: None,
+        }
+    }
+}
+
+pub struct TunablePassbandBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+    fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+    start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+}
+
+impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> TunablePassbandBuilder<'a, 'b, A> {
+    #[inline]
+    pub fn add_TUNABLE_MIN_MHZ(&mut self, TUNABLE_MIN_MHZ: f64) {
+        self.fbb_.push_slot::<f64>(TunablePassband::VT_TUNABLE_MIN_MHZ, TUNABLE_MIN_MHZ, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_TUNABLE_MAX_MHZ(&mut self, TUNABLE_MAX_MHZ: f64) {
+        self.fbb_.push_slot::<f64>(TunablePassband::VT_TUNABLE_MAX_MHZ, TUNABLE_MAX_MHZ, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_INSTANTANEOUS_BW_MHZ(&mut self, INSTANTANEOUS_BW_MHZ: f64) {
+        self.fbb_.push_slot::<f64>(TunablePassband::VT_INSTANTANEOUS_BW_MHZ, INSTANTANEOUS_BW_MHZ, f64::NAN);
+    }
+
+    #[inline]
+    pub fn add_LO_CENTER_FREQS_MHZ(&mut self, LO_CENTER_FREQS_MHZ: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , f64>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(TunablePassband::VT_LO_CENTER_FREQS_MHZ, LO_CENTER_FREQS_MHZ);
+    }
+
+    #[inline]
+    pub fn add_POLARIZATION_CHANNELS(&mut self, POLARIZATION_CHANNELS: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<&'b  str>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(TunablePassband::VT_POLARIZATION_CHANNELS, POLARIZATION_CHANNELS);
+    }
+
+    #[inline]
+    pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> TunablePassbandBuilder<'a, 'b, A> {
+        let start = _fbb.start_table();
+        TunablePassbandBuilder {
+            fbb_: _fbb,
+            start_: start,
+        }
+    }
+
+    #[inline]
+    pub fn finish(self) -> ::flatbuffers::WIPOffset<TunablePassband<'a>> {
+        let o = self.fbb_.end_table(self.start_);
+        ::flatbuffers::WIPOffset::new(o.value())
+    }
+}
+
+impl ::core::fmt::Debug for TunablePassband<'_> {
+    fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+        let mut ds = f.debug_struct("TunablePassband");
+        ds.field("TUNABLE_MIN_MHZ", &self.TUNABLE_MIN_MHZ());
+        ds.field("TUNABLE_MAX_MHZ", &self.TUNABLE_MAX_MHZ());
+        ds.field("INSTANTANEOUS_BW_MHZ", &self.INSTANTANEOUS_BW_MHZ());
+        ds.field("LO_CENTER_FREQS_MHZ", &self.LO_CENTER_FREQS_MHZ());
+        ds.field("POLARIZATION_CHANNELS", &self.POLARIZATION_CHANNELS());
+        ds.finish()
+    }
+}
+
+#[non_exhaustive]
+#[derive(Debug, Clone, PartialEq)]
+pub struct TunablePassbandT {
+    pub TUNABLE_MIN_MHZ: f64,
+    pub TUNABLE_MAX_MHZ: f64,
+    pub INSTANTANEOUS_BW_MHZ: f64,
+    pub LO_CENTER_FREQS_MHZ: Option<alloc::vec::Vec<f64>>,
+    pub POLARIZATION_CHANNELS: Option<alloc::vec::Vec<alloc::string::String>>,
+}
+
+impl Default for TunablePassbandT {
+    fn default() -> Self {
+        Self {
+            TUNABLE_MIN_MHZ: f64::NAN,
+            TUNABLE_MAX_MHZ: f64::NAN,
+            INSTANTANEOUS_BW_MHZ: f64::NAN,
+            LO_CENTER_FREQS_MHZ: None,
+            POLARIZATION_CHANNELS: None,
+        }
+    }
+}
+
+impl TunablePassbandT {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+        &self,
+        _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
+    ) -> ::flatbuffers::WIPOffset<TunablePassband<'b>> {
+        let TUNABLE_MIN_MHZ = self.TUNABLE_MIN_MHZ;
+        let TUNABLE_MAX_MHZ = self.TUNABLE_MAX_MHZ;
+        let INSTANTANEOUS_BW_MHZ = self.INSTANTANEOUS_BW_MHZ;
+        let LO_CENTER_FREQS_MHZ = self.LO_CENTER_FREQS_MHZ.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
+        let POLARIZATION_CHANNELS = self.POLARIZATION_CHANNELS.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|s| _fbb.create_string(s)).collect();_fbb.create_vector(&w)
+        });
+        TunablePassband::create(_fbb, &TunablePassbandArgs{
+            TUNABLE_MIN_MHZ,
+            TUNABLE_MAX_MHZ,
+            INSTANTANEOUS_BW_MHZ,
+            LO_CENTER_FREQS_MHZ,
+            POLARIZATION_CHANNELS,
+        })
+    }
+}
+
 pub enum RFBOffset {}
 
 /// RF Band Specification
@@ -481,6 +1224,12 @@ impl<'a> RFB<'a> {
     pub const VT_RX_MIN_ELEVATION: ::flatbuffers::VOffsetT = 62;
     pub const VT_RX_REF_BANDWIDTH: ::flatbuffers::VOffsetT = 64;
     pub const VT_RX_REF_CONDITIONS: ::flatbuffers::VOffsetT = 66;
+    pub const VT_WPT_BEAM: ::flatbuffers::VOffsetT = 68;
+    pub const VT_TUNABLE_PASSBAND: ::flatbuffers::VOffsetT = 70;
+    pub const VT_SPECTRUM_REGIME: ::flatbuffers::VOffsetT = 72;
+    pub const VT_MAX_CHANNEL_BANDWIDTH_MHZ: ::flatbuffers::VOffsetT = 74;
+    pub const VT_SPOT_BEAM_FOOTPRINT_AREA_KM2: ::flatbuffers::VOffsetT = 76;
+    pub const VT_UNMODIFIED_DEVICE_PROTOCOL: ::flatbuffers::VOffsetT = 78;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -508,6 +1257,11 @@ impl<'a> RFB<'a> {
         builder.add_CENTER_FREQ(args.CENTER_FREQ);
         builder.add_FREQ_MAX(args.FREQ_MAX);
         builder.add_FREQ_MIN(args.FREQ_MIN);
+        if let Some(x) = args.UNMODIFIED_DEVICE_PROTOCOL { builder.add_UNMODIFIED_DEVICE_PROTOCOL(x); }
+        builder.add_SPOT_BEAM_FOOTPRINT_AREA_KM2(args.SPOT_BEAM_FOOTPRINT_AREA_KM2);
+        builder.add_MAX_CHANNEL_BANDWIDTH_MHZ(args.MAX_CHANNEL_BANDWIDTH_MHZ);
+        if let Some(x) = args.TUNABLE_PASSBAND { builder.add_TUNABLE_PASSBAND(x); }
+        if let Some(x) = args.WPT_BEAM { builder.add_WPT_BEAM(x); }
         if let Some(x) = args.RX_REF_CONDITIONS { builder.add_RX_REF_CONDITIONS(x); }
         if let Some(x) = args.CITATION { builder.add_CITATION(x); }
         if let Some(x) = args.IARU_COORDINATION { builder.add_IARU_COORDINATION(x); }
@@ -519,6 +1273,7 @@ impl<'a> RFB<'a> {
         if let Some(x) = args.NAME { builder.add_NAME(x); }
         if let Some(x) = args.ID_ENTITY { builder.add_ID_ENTITY(x); }
         if let Some(x) = args.ID { builder.add_ID(x); }
+        builder.add_SPECTRUM_REGIME(args.SPECTRUM_REGIME);
         builder.add_RX_REF_POLARIZATION(args.RX_REF_POLARIZATION);
         builder.add_INVERT(args.INVERT);
         builder.add_XMT_STATUS(args.XMT_STATUS);
@@ -581,6 +1336,18 @@ impl<'a> RFB<'a> {
         let RX_REF_CONDITIONS = self.RX_REF_CONDITIONS().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let WPT_BEAM = self.WPT_BEAM().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let TUNABLE_PASSBAND = self.TUNABLE_PASSBAND().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let SPECTRUM_REGIME = self.SPECTRUM_REGIME();
+        let MAX_CHANNEL_BANDWIDTH_MHZ = self.MAX_CHANNEL_BANDWIDTH_MHZ();
+        let SPOT_BEAM_FOOTPRINT_AREA_KM2 = self.SPOT_BEAM_FOOTPRINT_AREA_KM2();
+        let UNMODIFIED_DEVICE_PROTOCOL = self.UNMODIFIED_DEVICE_PROTOCOL().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         RFBT {
             ID,
             ID_ENTITY,
@@ -614,6 +1381,12 @@ impl<'a> RFB<'a> {
             RX_MIN_ELEVATION,
             RX_REF_BANDWIDTH,
             RX_REF_CONDITIONS,
+            WPT_BEAM,
+            TUNABLE_PASSBAND,
+            SPECTRUM_REGIME,
+            MAX_CHANNEL_BANDWIDTH_MHZ,
+            SPOT_BEAM_FOOTPRINT_AREA_KM2,
+            UNMODIFIED_DEVICE_PROTOCOL,
         }
     }
 
@@ -921,6 +1694,61 @@ impl<'a> RFB<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(RFB::VT_RX_REF_CONDITIONS, None)}
     }
+
+    /// The power beam, for an emitter that sends power rather than data. Appended 1.389.0.
+    #[inline]
+    pub fn WPT_BEAM(&self) -> Option<MicrowaveWptBeam<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<MicrowaveWptBeam>>(RFB::VT_WPT_BEAM, None)}
+    }
+
+    /// Tuning range of a receiver whose band can be moved.
+    #[inline]
+    pub fn TUNABLE_PASSBAND(&self) -> Option<TunablePassband<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<TunablePassband>>(RFB::VT_TUNABLE_PASSBAND, None)}
+    }
+
+    /// Under which rules the band is used.
+    #[inline]
+    pub fn SPECTRUM_REGIME(&self) -> rfSpectrumRegime {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<rfSpectrumRegime>(RFB::VT_SPECTRUM_REGIME, Some(rfSpectrumRegime::UNSPECIFIED)).unwrap()}
+    }
+
+    /// Widest single channel (MHz). NaN when not stated.
+    #[inline]
+    pub fn MAX_CHANNEL_BANDWIDTH_MHZ(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(RFB::VT_MAX_CHANNEL_BANDWIDTH_MHZ, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Area one spot beam covers on the ground (km^2). NaN when not stated.
+    #[inline]
+    pub fn SPOT_BEAM_FOOTPRINT_AREA_KM2(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(RFB::VT_SPOT_BEAM_FOOTPRINT_AREA_KM2, Some(f32::NAN)).unwrap()}
+    }
+
+    /// Protocol by which ordinary, unmodified devices use the band, e.g.
+    /// "IEEE 802.11ax" or "3GPP NTN". Empty when none, or not stated.
+    #[inline]
+    pub fn UNMODIFIED_DEVICE_PROTOCOL(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(RFB::VT_UNMODIFIED_DEVICE_PROTOCOL, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for RFB<'_> {
@@ -961,6 +1789,12 @@ impl ::flatbuffers::Verifiable for RFB<'_> {
             .visit_field::<f64>("RX_MIN_ELEVATION", Self::VT_RX_MIN_ELEVATION, false)?
             .visit_field::<f64>("RX_REF_BANDWIDTH", Self::VT_RX_REF_BANDWIDTH, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("RX_REF_CONDITIONS", Self::VT_RX_REF_CONDITIONS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<MicrowaveWptBeam>>("WPT_BEAM", Self::VT_WPT_BEAM, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<TunablePassband>>("TUNABLE_PASSBAND", Self::VT_TUNABLE_PASSBAND, false)?
+            .visit_field::<rfSpectrumRegime>("SPECTRUM_REGIME", Self::VT_SPECTRUM_REGIME, false)?
+            .visit_field::<f32>("MAX_CHANNEL_BANDWIDTH_MHZ", Self::VT_MAX_CHANNEL_BANDWIDTH_MHZ, false)?
+            .visit_field::<f32>("SPOT_BEAM_FOOTPRINT_AREA_KM2", Self::VT_SPOT_BEAM_FOOTPRINT_AREA_KM2, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("UNMODIFIED_DEVICE_PROTOCOL", Self::VT_UNMODIFIED_DEVICE_PROTOCOL, false)?
             .finish();
         Ok(())
     }
@@ -999,6 +1833,12 @@ pub struct RFBArgs<'a> {
     pub RX_MIN_ELEVATION: f64,
     pub RX_REF_BANDWIDTH: f64,
     pub RX_REF_CONDITIONS: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub WPT_BEAM: Option<::flatbuffers::WIPOffset<MicrowaveWptBeam<'a>>>,
+    pub TUNABLE_PASSBAND: Option<::flatbuffers::WIPOffset<TunablePassband<'a>>>,
+    pub SPECTRUM_REGIME: rfSpectrumRegime,
+    pub MAX_CHANNEL_BANDWIDTH_MHZ: f32,
+    pub SPOT_BEAM_FOOTPRINT_AREA_KM2: f32,
+    pub UNMODIFIED_DEVICE_PROTOCOL: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for RFBArgs<'a> {
@@ -1037,6 +1877,12 @@ impl<'a> Default for RFBArgs<'a> {
             RX_MIN_ELEVATION: 0.0,
             RX_REF_BANDWIDTH: 0.0,
             RX_REF_CONDITIONS: None,
+            WPT_BEAM: None,
+            TUNABLE_PASSBAND: None,
+            SPECTRUM_REGIME: rfSpectrumRegime::UNSPECIFIED,
+            MAX_CHANNEL_BANDWIDTH_MHZ: f32::NAN,
+            SPOT_BEAM_FOOTPRINT_AREA_KM2: f32::NAN,
+            UNMODIFIED_DEVICE_PROTOCOL: None,
         }
     }
 }
@@ -1208,6 +2054,36 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> RFBBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_WPT_BEAM(&mut self, WPT_BEAM: ::flatbuffers::WIPOffset<MicrowaveWptBeam<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<MicrowaveWptBeam>>(RFB::VT_WPT_BEAM, WPT_BEAM);
+    }
+
+    #[inline]
+    pub fn add_TUNABLE_PASSBAND(&mut self, TUNABLE_PASSBAND: ::flatbuffers::WIPOffset<TunablePassband<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<TunablePassband>>(RFB::VT_TUNABLE_PASSBAND, TUNABLE_PASSBAND);
+    }
+
+    #[inline]
+    pub fn add_SPECTRUM_REGIME(&mut self, SPECTRUM_REGIME: rfSpectrumRegime) {
+        self.fbb_.push_slot::<rfSpectrumRegime>(RFB::VT_SPECTRUM_REGIME, SPECTRUM_REGIME, rfSpectrumRegime::UNSPECIFIED);
+    }
+
+    #[inline]
+    pub fn add_MAX_CHANNEL_BANDWIDTH_MHZ(&mut self, MAX_CHANNEL_BANDWIDTH_MHZ: f32) {
+        self.fbb_.push_slot::<f32>(RFB::VT_MAX_CHANNEL_BANDWIDTH_MHZ, MAX_CHANNEL_BANDWIDTH_MHZ, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_SPOT_BEAM_FOOTPRINT_AREA_KM2(&mut self, SPOT_BEAM_FOOTPRINT_AREA_KM2: f32) {
+        self.fbb_.push_slot::<f32>(RFB::VT_SPOT_BEAM_FOOTPRINT_AREA_KM2, SPOT_BEAM_FOOTPRINT_AREA_KM2, f32::NAN);
+    }
+
+    #[inline]
+    pub fn add_UNMODIFIED_DEVICE_PROTOCOL(&mut self, UNMODIFIED_DEVICE_PROTOCOL: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(RFB::VT_UNMODIFIED_DEVICE_PROTOCOL, UNMODIFIED_DEVICE_PROTOCOL);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> RFBBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         RFBBuilder {
@@ -1258,6 +2134,12 @@ impl ::core::fmt::Debug for RFB<'_> {
         ds.field("RX_MIN_ELEVATION", &self.RX_MIN_ELEVATION());
         ds.field("RX_REF_BANDWIDTH", &self.RX_REF_BANDWIDTH());
         ds.field("RX_REF_CONDITIONS", &self.RX_REF_CONDITIONS());
+        ds.field("WPT_BEAM", &self.WPT_BEAM());
+        ds.field("TUNABLE_PASSBAND", &self.TUNABLE_PASSBAND());
+        ds.field("SPECTRUM_REGIME", &self.SPECTRUM_REGIME());
+        ds.field("MAX_CHANNEL_BANDWIDTH_MHZ", &self.MAX_CHANNEL_BANDWIDTH_MHZ());
+        ds.field("SPOT_BEAM_FOOTPRINT_AREA_KM2", &self.SPOT_BEAM_FOOTPRINT_AREA_KM2());
+        ds.field("UNMODIFIED_DEVICE_PROTOCOL", &self.UNMODIFIED_DEVICE_PROTOCOL());
         ds.finish()
     }
 }
@@ -1297,6 +2179,12 @@ pub struct RFBT {
     pub RX_MIN_ELEVATION: f64,
     pub RX_REF_BANDWIDTH: f64,
     pub RX_REF_CONDITIONS: Option<alloc::string::String>,
+    pub WPT_BEAM: Option<alloc::boxed::Box<MicrowaveWptBeamT>>,
+    pub TUNABLE_PASSBAND: Option<alloc::boxed::Box<TunablePassbandT>>,
+    pub SPECTRUM_REGIME: rfSpectrumRegime,
+    pub MAX_CHANNEL_BANDWIDTH_MHZ: f32,
+    pub SPOT_BEAM_FOOTPRINT_AREA_KM2: f32,
+    pub UNMODIFIED_DEVICE_PROTOCOL: Option<alloc::string::String>,
 }
 
 impl Default for RFBT {
@@ -1334,6 +2222,12 @@ impl Default for RFBT {
             RX_MIN_ELEVATION: 0.0,
             RX_REF_BANDWIDTH: 0.0,
             RX_REF_CONDITIONS: None,
+            WPT_BEAM: None,
+            TUNABLE_PASSBAND: None,
+            SPECTRUM_REGIME: rfSpectrumRegime::UNSPECIFIED,
+            MAX_CHANNEL_BANDWIDTH_MHZ: f32::NAN,
+            SPOT_BEAM_FOOTPRINT_AREA_KM2: f32::NAN,
+            UNMODIFIED_DEVICE_PROTOCOL: None,
         }
     }
 }
@@ -1395,6 +2289,18 @@ impl RFBT {
         let RX_REF_CONDITIONS = self.RX_REF_CONDITIONS.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let WPT_BEAM = self.WPT_BEAM.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let TUNABLE_PASSBAND = self.TUNABLE_PASSBAND.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let SPECTRUM_REGIME = self.SPECTRUM_REGIME;
+        let MAX_CHANNEL_BANDWIDTH_MHZ = self.MAX_CHANNEL_BANDWIDTH_MHZ;
+        let SPOT_BEAM_FOOTPRINT_AREA_KM2 = self.SPOT_BEAM_FOOTPRINT_AREA_KM2;
+        let UNMODIFIED_DEVICE_PROTOCOL = self.UNMODIFIED_DEVICE_PROTOCOL.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         RFB::create(_fbb, &RFBArgs{
             ID,
             ID_ENTITY,
@@ -1428,6 +2334,12 @@ impl RFBT {
             RX_MIN_ELEVATION,
             RX_REF_BANDWIDTH,
             RX_REF_CONDITIONS,
+            WPT_BEAM,
+            TUNABLE_PASSBAND,
+            SPECTRUM_REGIME,
+            MAX_CHANNEL_BANDWIDTH_MHZ,
+            SPOT_BEAM_FOOTPRINT_AREA_KM2,
+            UNMODIFIED_DEVICE_PROTOCOL,
         })
     }
 }

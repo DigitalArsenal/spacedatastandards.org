@@ -232,7 +232,14 @@ struct OBD FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_ACCEPTED_OB_TYPS = 72,
     VT_ACCEPTED_OB_IDS = 74,
     VT_REJECTED_OB_TYPS = 76,
-    VT_REJECTED_OB_IDS = 78
+    VT_REJECTED_OB_IDS = 78,
+    VT_PARENT_OBJECT_ID = 80,
+    VT_ESTIMATED_DETACHMENT_EPOCH = 82,
+    VT_SEPARATION_DV_MS = 84,
+    VT_FITTED_CR_AM_M2_KG = 86,
+    VT_FITTED_CR_AM_SIGMA = 88,
+    VT_BASELINE_NO_SRP_RMS = 90,
+    VT_FITTED_SRP_RMS = 92
   };
   /// Unique identifier
   const ::flatbuffers::String *ID() const {
@@ -386,6 +393,37 @@ struct OBD FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *REJECTED_OB_IDS() const {
     return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_REJECTED_OB_IDS);
   }
+  /// Object this one came off: its catalog number, or its name when it has none. Empty when
+  /// it is no fragment, or not stated
+  const ::flatbuffers::String *PARENT_OBJECT_ID() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_PARENT_OBJECT_ID);
+  }
+  /// Estimated time it came off (ISO 8601 UTC)
+  const ::flatbuffers::String *ESTIMATED_DETACHMENT_EPOCH() const {
+    return GetPointer<const ::flatbuffers::String *>(VT_ESTIMATED_DETACHMENT_EPOCH);
+  }
+  /// Velocity relative to the parent at that time, m/s, as [radial, transverse, normal] in the
+  /// parent's RTN frame. Empty when not stated
+  const ::flatbuffers::Vector<double> *SEPARATION_DV_MS() const {
+    return GetPointer<const ::flatbuffers::Vector<double> *>(VT_SEPARATION_DV_MS);
+  }
+  /// Fitted solar radiation pressure parameter: reflectivity coefficient times area over mass,
+  /// Cr*A/m, m^2/kg. NaN when not fitted
+  double FITTED_CR_AM_M2_KG() const {
+    return GetField<double>(VT_FITTED_CR_AM_M2_KG, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// One-sigma uncertainty of FITTED_CR_AM_M2_KG, m^2/kg. NaN when not stated
+  double FITTED_CR_AM_SIGMA() const {
+    return GetField<double>(VT_FITTED_CR_AM_SIGMA, std::numeric_limits<double>::quiet_NaN());
+  }
+  /// Unweighted RMS of the residuals of the fit without solar radiation pressure, and of the fit
+  /// with it, both in the unit of the observations (pixels for image positions). NaN when not stated
+  double BASELINE_NO_SRP_RMS() const {
+    return GetField<double>(VT_BASELINE_NO_SRP_RMS, std::numeric_limits<double>::quiet_NaN());
+  }
+  double FITTED_SRP_RMS() const {
+    return GetField<double>(VT_FITTED_SRP_RMS, std::numeric_limits<double>::quiet_NaN());
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -453,6 +491,16 @@ struct OBD FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyOffset(verifier, VT_REJECTED_OB_IDS) &&
            verifier.VerifyVector(REJECTED_OB_IDS()) &&
            verifier.VerifyVectorOfStrings(REJECTED_OB_IDS()) &&
+           VerifyOffset(verifier, VT_PARENT_OBJECT_ID) &&
+           verifier.VerifyString(PARENT_OBJECT_ID()) &&
+           VerifyOffset(verifier, VT_ESTIMATED_DETACHMENT_EPOCH) &&
+           verifier.VerifyString(ESTIMATED_DETACHMENT_EPOCH()) &&
+           VerifyOffset(verifier, VT_SEPARATION_DV_MS) &&
+           verifier.VerifyVector(SEPARATION_DV_MS()) &&
+           VerifyField<double>(verifier, VT_FITTED_CR_AM_M2_KG, 8) &&
+           VerifyField<double>(verifier, VT_FITTED_CR_AM_SIGMA, 8) &&
+           VerifyField<double>(verifier, VT_BASELINE_NO_SRP_RMS, 8) &&
+           VerifyField<double>(verifier, VT_FITTED_SRP_RMS, 8) &&
            verifier.EndTable();
   }
 };
@@ -575,6 +623,27 @@ struct OBDBuilder {
   void add_REJECTED_OB_IDS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> REJECTED_OB_IDS) {
     fbb_.AddOffset(OBD::VT_REJECTED_OB_IDS, REJECTED_OB_IDS);
   }
+  void add_PARENT_OBJECT_ID(::flatbuffers::Offset<::flatbuffers::String> PARENT_OBJECT_ID) {
+    fbb_.AddOffset(OBD::VT_PARENT_OBJECT_ID, PARENT_OBJECT_ID);
+  }
+  void add_ESTIMATED_DETACHMENT_EPOCH(::flatbuffers::Offset<::flatbuffers::String> ESTIMATED_DETACHMENT_EPOCH) {
+    fbb_.AddOffset(OBD::VT_ESTIMATED_DETACHMENT_EPOCH, ESTIMATED_DETACHMENT_EPOCH);
+  }
+  void add_SEPARATION_DV_MS(::flatbuffers::Offset<::flatbuffers::Vector<double>> SEPARATION_DV_MS) {
+    fbb_.AddOffset(OBD::VT_SEPARATION_DV_MS, SEPARATION_DV_MS);
+  }
+  void add_FITTED_CR_AM_M2_KG(double FITTED_CR_AM_M2_KG) {
+    fbb_.AddElement<double>(OBD::VT_FITTED_CR_AM_M2_KG, FITTED_CR_AM_M2_KG, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_FITTED_CR_AM_SIGMA(double FITTED_CR_AM_SIGMA) {
+    fbb_.AddElement<double>(OBD::VT_FITTED_CR_AM_SIGMA, FITTED_CR_AM_SIGMA, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_BASELINE_NO_SRP_RMS(double BASELINE_NO_SRP_RMS) {
+    fbb_.AddElement<double>(OBD::VT_BASELINE_NO_SRP_RMS, BASELINE_NO_SRP_RMS, std::numeric_limits<double>::quiet_NaN());
+  }
+  void add_FITTED_SRP_RMS(double FITTED_SRP_RMS) {
+    fbb_.AddElement<double>(OBD::VT_FITTED_SRP_RMS, FITTED_SRP_RMS, std::numeric_limits<double>::quiet_NaN());
+  }
   explicit OBDBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -625,8 +694,19 @@ inline ::flatbuffers::Offset<OBD> CreateOBD(
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> ACCEPTED_OB_TYPS = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> ACCEPTED_OB_IDS = 0,
     ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> REJECTED_OB_TYPS = 0,
-    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> REJECTED_OB_IDS = 0) {
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> REJECTED_OB_IDS = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> PARENT_OBJECT_ID = 0,
+    ::flatbuffers::Offset<::flatbuffers::String> ESTIMATED_DETACHMENT_EPOCH = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<double>> SEPARATION_DV_MS = 0,
+    double FITTED_CR_AM_M2_KG = std::numeric_limits<double>::quiet_NaN(),
+    double FITTED_CR_AM_SIGMA = std::numeric_limits<double>::quiet_NaN(),
+    double BASELINE_NO_SRP_RMS = std::numeric_limits<double>::quiet_NaN(),
+    double FITTED_SRP_RMS = std::numeric_limits<double>::quiet_NaN()) {
   OBDBuilder builder_(_fbb);
+  builder_.add_FITTED_SRP_RMS(FITTED_SRP_RMS);
+  builder_.add_BASELINE_NO_SRP_RMS(BASELINE_NO_SRP_RMS);
+  builder_.add_FITTED_CR_AM_SIGMA(FITTED_CR_AM_SIGMA);
+  builder_.add_FITTED_CR_AM_M2_KG(FITTED_CR_AM_M2_KG);
   builder_.add_RMS_CONVERGENCE_CRITERIA(RMS_CONVERGENCE_CRITERIA);
   builder_.add_EDR(EDR);
   builder_.add_ERROR_GROWTH_RATE(ERROR_GROWTH_RATE);
@@ -636,6 +716,9 @@ inline ::flatbuffers::Offset<OBD> CreateOBD(
   builder_.add_WRMS(WRMS);
   builder_.add_FIT_SPAN(FIT_SPAN);
   builder_.add_TIME_SPAN(TIME_SPAN);
+  builder_.add_SEPARATION_DV_MS(SEPARATION_DV_MS);
+  builder_.add_ESTIMATED_DETACHMENT_EPOCH(ESTIMATED_DETACHMENT_EPOCH);
+  builder_.add_PARENT_OBJECT_ID(PARENT_OBJECT_ID);
   builder_.add_REJECTED_OB_IDS(REJECTED_OB_IDS);
   builder_.add_REJECTED_OB_TYPS(REJECTED_OB_TYPS);
   builder_.add_ACCEPTED_OB_IDS(ACCEPTED_OB_IDS);
@@ -707,7 +790,14 @@ inline ::flatbuffers::Offset<OBD> CreateOBDDirect(
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *ACCEPTED_OB_TYPS = nullptr,
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *ACCEPTED_OB_IDS = nullptr,
     const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *REJECTED_OB_TYPS = nullptr,
-    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *REJECTED_OB_IDS = nullptr) {
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *REJECTED_OB_IDS = nullptr,
+    const char *PARENT_OBJECT_ID = nullptr,
+    const char *ESTIMATED_DETACHMENT_EPOCH = nullptr,
+    const std::vector<double> *SEPARATION_DV_MS = nullptr,
+    double FITTED_CR_AM_M2_KG = std::numeric_limits<double>::quiet_NaN(),
+    double FITTED_CR_AM_SIGMA = std::numeric_limits<double>::quiet_NaN(),
+    double BASELINE_NO_SRP_RMS = std::numeric_limits<double>::quiet_NaN(),
+    double FITTED_SRP_RMS = std::numeric_limits<double>::quiet_NaN()) {
   auto ID__ = ID ? _fbb.CreateString(ID) : 0;
   auto ORIG_OBJECT_ID__ = ORIG_OBJECT_ID ? _fbb.CreateString(ORIG_OBJECT_ID) : 0;
   auto ON_ORBIT__ = ON_ORBIT ? _fbb.CreateString(ON_ORBIT) : 0;
@@ -729,6 +819,9 @@ inline ::flatbuffers::Offset<OBD> CreateOBDDirect(
   auto ACCEPTED_OB_IDS__ = ACCEPTED_OB_IDS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*ACCEPTED_OB_IDS) : 0;
   auto REJECTED_OB_TYPS__ = REJECTED_OB_TYPS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*REJECTED_OB_TYPS) : 0;
   auto REJECTED_OB_IDS__ = REJECTED_OB_IDS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*REJECTED_OB_IDS) : 0;
+  auto PARENT_OBJECT_ID__ = PARENT_OBJECT_ID ? _fbb.CreateString(PARENT_OBJECT_ID) : 0;
+  auto ESTIMATED_DETACHMENT_EPOCH__ = ESTIMATED_DETACHMENT_EPOCH ? _fbb.CreateString(ESTIMATED_DETACHMENT_EPOCH) : 0;
+  auto SEPARATION_DV_MS__ = SEPARATION_DV_MS ? _fbb.CreateVector<double>(*SEPARATION_DV_MS) : 0;
   return CreateOBD(
       _fbb,
       ID__,
@@ -768,7 +861,14 @@ inline ::flatbuffers::Offset<OBD> CreateOBDDirect(
       ACCEPTED_OB_TYPS__,
       ACCEPTED_OB_IDS__,
       REJECTED_OB_TYPS__,
-      REJECTED_OB_IDS__);
+      REJECTED_OB_IDS__,
+      PARENT_OBJECT_ID__,
+      ESTIMATED_DETACHMENT_EPOCH__,
+      SEPARATION_DV_MS__,
+      FITTED_CR_AM_M2_KG,
+      FITTED_CR_AM_SIGMA,
+      BASELINE_NO_SRP_RMS,
+      FITTED_SRP_RMS);
 }
 
 inline const OBD *GetOBD(const void *buf) {

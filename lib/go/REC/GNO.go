@@ -4,6 +4,7 @@ package REC
 
 import (
 	flatbuffers "github.com/google/flatbuffers/go"
+	"math"
 )
 
 /// GNSS Observation
@@ -757,8 +758,146 @@ func (rcv *GNO) MutateHasLeapSeconds(n bool) bool {
 	return rcv.MutateHAS_LEAP_SECONDS(n)
 }
 
+/// Provider of the LEO navigation satellites observed, e.g. "CENTISPACE". Default
+/// empty (none, or not stated).
+func (rcv *GNO) LEO_PNT_PROVIDER() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(74))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *GNO) LeoPntProvider() []byte {
+	return rcv.LEO_PNT_PROVIDER()
+}
+
+/// Provider of the LEO navigation satellites observed, e.g. "CENTISPACE". Default
+/// empty (none, or not stated).
+/// Constellations the LEO satellites augment. Default empty.
+func (rcv *GNO) AUGMENTED_CONSTELLATIONS(j int) gnssConstellation {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(76))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return gnssConstellation(rcv._tab.GetInt8(a + flatbuffers.UOffsetT(j*1)))
+	}
+	return 0
+}
+
+func (rcv *GNO) AugmentedConstellations(j int) gnssConstellation {
+	return rcv.AUGMENTED_CONSTELLATIONS(j)
+}
+
+func (rcv *GNO) AUGMENTED_CONSTELLATIONSLength() int {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(76))
+	if o != 0 {
+		return rcv._tab.VectorLen(o)
+	}
+	return 0
+}
+
+func (rcv *GNO) AugmentedConstellationsLength() int {
+	return rcv.AUGMENTED_CONSTELLATIONSLength()
+}
+
+/// Constellations the LEO satellites augment. Default empty.
+func (rcv *GNO) MutateAUGMENTED_CONSTELLATIONS(j int, n gnssConstellation) bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(76))
+	if o != 0 {
+		a := rcv._tab.Vector(o)
+		return rcv._tab.MutateInt8(a+flatbuffers.UOffsetT(j*1), int8(n))
+	}
+	return false
+}
+
+func (rcv *GNO) MutateAugmentedConstellations(j int, n gnssConstellation) bool {
+	return rcv.MutateAUGMENTED_CONSTELLATIONS(j, n)
+}
+
+/// What the LEO signal corrects or adds.
+func (rcv *GNO) CORRECTION_TYPE() leoPntCorrectionType {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(78))
+	if o != 0 {
+		return leoPntCorrectionType(rcv._tab.GetInt8(o + rcv._tab.Pos))
+	}
+	return 0
+}
+
+func (rcv *GNO) CorrectionType() leoPntCorrectionType {
+	return rcv.CORRECTION_TYPE()
+}
+
+/// What the LEO signal corrects or adds.
+func (rcv *GNO) MutateCORRECTION_TYPE(n leoPntCorrectionType) bool {
+	return rcv._tab.MutateInt8Slot(78, int8(n))
+}
+
+func (rcv *GNO) MutateCorrectionType(n leoPntCorrectionType) bool {
+	return rcv.MutateCORRECTION_TYPE(n)
+}
+
+/// Orbit regime of the augmenting satellites, e.g. "LEO". Default empty.
+func (rcv *GNO) ORBIT_REGIME() []byte {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(80))
+	if o != 0 {
+		return rcv._tab.ByteVector(o + rcv._tab.Pos)
+	}
+	return nil
+}
+
+func (rcv *GNO) OrbitRegime() []byte {
+	return rcv.ORBIT_REGIME()
+}
+
+/// Orbit regime of the augmenting satellites, e.g. "LEO". Default empty.
+/// True when the Doppler shift of LEO satellites is used for ranging.
+func (rcv *GNO) DOPPLER_RANGING_ENABLED() bool {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(82))
+	if o != 0 {
+		return rcv._tab.GetBool(o + rcv._tab.Pos)
+	}
+	return false
+}
+
+func (rcv *GNO) DopplerRangingEnabled() bool {
+	return rcv.DOPPLER_RANGING_ENABLED()
+}
+
+/// True when the Doppler shift of LEO satellites is used for ranging.
+func (rcv *GNO) MutateDOPPLER_RANGING_ENABLED(n bool) bool {
+	return rcv._tab.MutateBoolSlot(82, n)
+}
+
+func (rcv *GNO) MutateDopplerRangingEnabled(n bool) bool {
+	return rcv.MutateDOPPLER_RANGING_ENABLED(n)
+}
+
+/// Interval between updates of the broadcast clocks and ephemerides, seconds. NaN
+/// means not stated.
+func (rcv *GNO) CLOCK_EPHEMERIS_CADENCE_S() float64 {
+	o := flatbuffers.UOffsetT(rcv._tab.Offset(84))
+	if o != 0 {
+		return rcv._tab.GetFloat64(o + rcv._tab.Pos)
+	}
+	return float64(math.NaN())
+}
+
+func (rcv *GNO) ClockEphemerisCadenceS() float64 {
+	return rcv.CLOCK_EPHEMERIS_CADENCE_S()
+}
+
+/// Interval between updates of the broadcast clocks and ephemerides, seconds. NaN
+/// means not stated.
+func (rcv *GNO) MutateCLOCK_EPHEMERIS_CADENCE_S(n float64) bool {
+	return rcv._tab.MutateFloat64Slot(84, n)
+}
+
+func (rcv *GNO) MutateClockEphemerisCadenceS(n float64) bool {
+	return rcv.MutateCLOCK_EPHEMERIS_CADENCE_S(n)
+}
+
 func GNOStart(builder *flatbuffers.Builder) {
-	builder.StartObject(35)
+	builder.StartObject(41)
 }
 func GNOAddID(builder *flatbuffers.Builder, ID flatbuffers.UOffsetT) {
 	builder.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(ID), 0)
@@ -993,6 +1132,48 @@ func GNOAddHAS_LEAP_SECONDS(builder *flatbuffers.Builder, HAS_LEAP_SECONDS bool)
 }
 func GNOAddHasLeapSeconds(builder *flatbuffers.Builder, HAS_LEAP_SECONDS bool) {
 	GNOAddHAS_LEAP_SECONDS(builder, HAS_LEAP_SECONDS)
+}
+func GNOAddLEO_PNT_PROVIDER(builder *flatbuffers.Builder, LEO_PNT_PROVIDER flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(35, flatbuffers.UOffsetT(LEO_PNT_PROVIDER), 0)
+}
+func GNOAddLeoPntProvider(builder *flatbuffers.Builder, LEO_PNT_PROVIDER flatbuffers.UOffsetT) {
+	GNOAddLEO_PNT_PROVIDER(builder, LEO_PNT_PROVIDER)
+}
+func GNOAddAUGMENTED_CONSTELLATIONS(builder *flatbuffers.Builder, AUGMENTED_CONSTELLATIONS flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(36, flatbuffers.UOffsetT(AUGMENTED_CONSTELLATIONS), 0)
+}
+func GNOAddAugmentedConstellations(builder *flatbuffers.Builder, AUGMENTED_CONSTELLATIONS flatbuffers.UOffsetT) {
+	GNOAddAUGMENTED_CONSTELLATIONS(builder, AUGMENTED_CONSTELLATIONS)
+}
+func GNOStartAUGMENTED_CONSTELLATIONSVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return builder.StartVector(1, numElems, 1)
+}
+func GNOStartAugmentedConstellationsVector(builder *flatbuffers.Builder, numElems int) flatbuffers.UOffsetT {
+	return GNOStartAUGMENTED_CONSTELLATIONSVector(builder, numElems)
+}
+func GNOAddCORRECTION_TYPE(builder *flatbuffers.Builder, CORRECTION_TYPE leoPntCorrectionType) {
+	builder.PrependInt8Slot(37, int8(CORRECTION_TYPE), 0)
+}
+func GNOAddCorrectionType(builder *flatbuffers.Builder, CORRECTION_TYPE leoPntCorrectionType) {
+	GNOAddCORRECTION_TYPE(builder, CORRECTION_TYPE)
+}
+func GNOAddORBIT_REGIME(builder *flatbuffers.Builder, ORBIT_REGIME flatbuffers.UOffsetT) {
+	builder.PrependUOffsetTSlot(38, flatbuffers.UOffsetT(ORBIT_REGIME), 0)
+}
+func GNOAddOrbitRegime(builder *flatbuffers.Builder, ORBIT_REGIME flatbuffers.UOffsetT) {
+	GNOAddORBIT_REGIME(builder, ORBIT_REGIME)
+}
+func GNOAddDOPPLER_RANGING_ENABLED(builder *flatbuffers.Builder, DOPPLER_RANGING_ENABLED bool) {
+	builder.PrependBoolSlot(39, DOPPLER_RANGING_ENABLED, false)
+}
+func GNOAddDopplerRangingEnabled(builder *flatbuffers.Builder, DOPPLER_RANGING_ENABLED bool) {
+	GNOAddDOPPLER_RANGING_ENABLED(builder, DOPPLER_RANGING_ENABLED)
+}
+func GNOAddCLOCK_EPHEMERIS_CADENCE_S(builder *flatbuffers.Builder, CLOCK_EPHEMERIS_CADENCE_S float64) {
+	builder.PrependFloat64Slot(40, CLOCK_EPHEMERIS_CADENCE_S, float64(math.NaN()))
+}
+func GNOAddClockEphemerisCadenceS(builder *flatbuffers.Builder, CLOCK_EPHEMERIS_CADENCE_S float64) {
+	GNOAddCLOCK_EPHEMERIS_CADENCE_S(builder, CLOCK_EPHEMERIS_CADENCE_S)
 }
 func GNOEnd(builder *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder.EndObject()

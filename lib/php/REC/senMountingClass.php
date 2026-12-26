@@ -20,6 +20,10 @@ class senMountingClass
     const UAS = 6;
     /// A spacecraft
     const SPACECRAFT = 7;
+    /// A free balloon that controls its altitude in the stratosphere. Appended 1.389.0
+    const STRATOSPHERIC_BALLOON = 8;
+    /// A tethered balloon or an airship
+    const AEROSTAT = 9;
 
     private static $names = array(
         senMountingClass::UNSPECIFIED=>"UNSPECIFIED",
@@ -30,6 +34,8 @@ class senMountingClass
         senMountingClass::AIRCRAFT=>"AIRCRAFT",
         senMountingClass::UAS=>"UAS",
         senMountingClass::SPACECRAFT=>"SPACECRAFT",
+        senMountingClass::STRATOSPHERIC_BALLOON=>"STRATOSPHERIC_BALLOON",
+        senMountingClass::AEROSTAT=>"AEROSTAT",
     );
 
     public static function Name($e)

@@ -196,6 +196,39 @@ public struct GNO : IFlatbufferObject
   public int LEAP_SECONDS { get { int o = __p.__offset(70); return o != 0 ? __p.bb.GetInt(o + __p.bb_pos) : (int)0; } }
   /// True when LEAP_SECONDS carries a value; false (the default) means absent.
   public bool HAS_LEAP_SECONDS { get { int o = __p.__offset(72); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// Provider of the LEO navigation satellites observed, e.g. "CENTISPACE". Default
+  /// empty (none, or not stated).
+  public string LEO_PNT_PROVIDER { get { int o = __p.__offset(74); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetLEO_PNT_PROVIDERBytes() { return __p.__vector_as_span<byte>(74, 1); }
+#else
+  public ArraySegment<byte>? GetLEO_PNT_PROVIDERBytes() { return __p.__vector_as_arraysegment(74); }
+#endif
+  public byte[] GetLEO_PNT_PROVIDERArray() { return __p.__vector_as_array<byte>(74); }
+  /// Constellations the LEO satellites augment. Default empty.
+  public gnssConstellation AUGMENTED_CONSTELLATIONS(int j) { int o = __p.__offset(76); return o != 0 ? (gnssConstellation)__p.bb.GetSbyte(__p.__vector(o) + j * 1) : (gnssConstellation)0; }
+  public int AUGMENTED_CONSTELLATIONSLength { get { int o = __p.__offset(76); return o != 0 ? __p.__vector_len(o) : 0; } }
+#if ENABLE_SPAN_T
+  public Span<gnssConstellation> GetAUGMENTED_CONSTELLATIONSBytes() { return __p.__vector_as_span<gnssConstellation>(76, 1); }
+#else
+  public ArraySegment<byte>? GetAUGMENTED_CONSTELLATIONSBytes() { return __p.__vector_as_arraysegment(76); }
+#endif
+  public gnssConstellation[] GetAUGMENTED_CONSTELLATIONSArray() { int o = __p.__offset(76); if (o == 0) return null; int p = __p.__vector(o); int l = __p.__vector_len(o); gnssConstellation[] a = new gnssConstellation[l]; for (int i = 0; i < l; i++) { a[i] = (gnssConstellation)__p.bb.GetSbyte(p + i * 1); } return a; }
+  /// What the LEO signal corrects or adds.
+  public leoPntCorrectionType CORRECTION_TYPE { get { int o = __p.__offset(78); return o != 0 ? (leoPntCorrectionType)__p.bb.GetSbyte(o + __p.bb_pos) : leoPntCorrectionType.NONE; } }
+  /// Orbit regime of the augmenting satellites, e.g. "LEO". Default empty.
+  public string ORBIT_REGIME { get { int o = __p.__offset(80); return o != 0 ? __p.__string(o + __p.bb_pos) : null; } }
+#if ENABLE_SPAN_T
+  public Span<byte> GetORBIT_REGIMEBytes() { return __p.__vector_as_span<byte>(80, 1); }
+#else
+  public ArraySegment<byte>? GetORBIT_REGIMEBytes() { return __p.__vector_as_arraysegment(80); }
+#endif
+  public byte[] GetORBIT_REGIMEArray() { return __p.__vector_as_array<byte>(80); }
+  /// True when the Doppler shift of LEO satellites is used for ranging.
+  public bool DOPPLER_RANGING_ENABLED { get { int o = __p.__offset(82); return o != 0 ? 0!=__p.bb.Get(o + __p.bb_pos) : (bool)false; } }
+  /// Interval between updates of the broadcast clocks and ephemerides, seconds. NaN
+  /// means not stated.
+  public double CLOCK_EPHEMERIS_CADENCE_S { get { int o = __p.__offset(84); return o != 0 ? __p.bb.GetDouble(o + __p.bb_pos) : (double)Double.NaN; } }
 
   public static Offset<GNO> CreateGNO(FlatBufferBuilder builder,
       StringOffset IDOffset = default(StringOffset),
@@ -232,8 +265,15 @@ public struct GNO : IFlatbufferObject
       VectorOffset PHASE_SHIFTSOffset = default(VectorOffset),
       StringOffset SIGNAL_STRENGTH_UNITOffset = default(StringOffset),
       int LEAP_SECONDS = 0,
-      bool HAS_LEAP_SECONDS = false) {
-    builder.StartTable(35);
+      bool HAS_LEAP_SECONDS = false,
+      StringOffset LEO_PNT_PROVIDEROffset = default(StringOffset),
+      VectorOffset AUGMENTED_CONSTELLATIONSOffset = default(VectorOffset),
+      leoPntCorrectionType CORRECTION_TYPE = leoPntCorrectionType.NONE,
+      StringOffset ORBIT_REGIMEOffset = default(StringOffset),
+      bool DOPPLER_RANGING_ENABLED = false,
+      double CLOCK_EPHEMERIS_CADENCE_S = Double.NaN) {
+    builder.StartTable(41);
+    GNO.AddCLOCK_EPHEMERIS_CADENCE_S(builder, CLOCK_EPHEMERIS_CADENCE_S);
     GNO.AddVDOP(builder, VDOP);
     GNO.AddHDOP(builder, HDOP);
     GNO.AddPDOP(builder, PDOP);
@@ -246,6 +286,9 @@ public struct GNO : IFlatbufferObject
     GNO.AddLATITUDE(builder, LATITUDE);
     GNO.AddCLOCK_DRIFT(builder, CLOCK_DRIFT);
     GNO.AddCLOCK_OFFSET(builder, CLOCK_OFFSET);
+    GNO.AddORBIT_REGIME(builder, ORBIT_REGIMEOffset);
+    GNO.AddAUGMENTED_CONSTELLATIONS(builder, AUGMENTED_CONSTELLATIONSOffset);
+    GNO.AddLEO_PNT_PROVIDER(builder, LEO_PNT_PROVIDEROffset);
     GNO.AddLEAP_SECONDS(builder, LEAP_SECONDS);
     GNO.AddSIGNAL_STRENGTH_UNIT(builder, SIGNAL_STRENGTH_UNITOffset);
     GNO.AddPHASE_SHIFTS(builder, PHASE_SHIFTSOffset);
@@ -267,12 +310,14 @@ public struct GNO : IFlatbufferObject
     GNO.AddRECEIVER_TYPE(builder, RECEIVER_TYPEOffset);
     GNO.AddRECEIVER_ID(builder, RECEIVER_IDOffset);
     GNO.AddID(builder, IDOffset);
+    GNO.AddDOPPLER_RANGING_ENABLED(builder, DOPPLER_RANGING_ENABLED);
+    GNO.AddCORRECTION_TYPE(builder, CORRECTION_TYPE);
     GNO.AddHAS_LEAP_SECONDS(builder, HAS_LEAP_SECONDS);
     GNO.AddEPOCH_FLAG(builder, EPOCH_FLAG);
     return GNO.EndGNO(builder);
   }
 
-  public static void StartGNO(FlatBufferBuilder builder) { builder.StartTable(35); }
+  public static void StartGNO(FlatBufferBuilder builder) { builder.StartTable(41); }
   public static void AddID(FlatBufferBuilder builder, StringOffset IDOffset) { builder.AddOffset(0, IDOffset.Value, 0); }
   public static void AddRECEIVER_ID(FlatBufferBuilder builder, StringOffset RECEIVER_IDOffset) { builder.AddOffset(1, RECEIVER_IDOffset.Value, 0); }
   public static void AddRECEIVER_TYPE(FlatBufferBuilder builder, StringOffset RECEIVER_TYPEOffset) { builder.AddOffset(2, RECEIVER_TYPEOffset.Value, 0); }
@@ -328,6 +373,17 @@ public struct GNO : IFlatbufferObject
   public static void AddSIGNAL_STRENGTH_UNIT(FlatBufferBuilder builder, StringOffset SIGNAL_STRENGTH_UNITOffset) { builder.AddOffset(32, SIGNAL_STRENGTH_UNITOffset.Value, 0); }
   public static void AddLEAP_SECONDS(FlatBufferBuilder builder, int LEAP_SECONDS) { builder.AddInt(33, LEAP_SECONDS, 0); }
   public static void AddHAS_LEAP_SECONDS(FlatBufferBuilder builder, bool HAS_LEAP_SECONDS) { builder.AddBool(34, HAS_LEAP_SECONDS, false); }
+  public static void AddLEO_PNT_PROVIDER(FlatBufferBuilder builder, StringOffset LEO_PNT_PROVIDEROffset) { builder.AddOffset(35, LEO_PNT_PROVIDEROffset.Value, 0); }
+  public static void AddAUGMENTED_CONSTELLATIONS(FlatBufferBuilder builder, VectorOffset AUGMENTED_CONSTELLATIONSOffset) { builder.AddOffset(36, AUGMENTED_CONSTELLATIONSOffset.Value, 0); }
+  public static VectorOffset CreateAUGMENTED_CONSTELLATIONSVector(FlatBufferBuilder builder, gnssConstellation[] data) { builder.StartVector(1, data.Length, 1); for (int i = data.Length - 1; i >= 0; i--) builder.AddSbyte((sbyte)data[i]); return builder.EndVector(); }
+  public static VectorOffset CreateAUGMENTED_CONSTELLATIONSVectorBlock(FlatBufferBuilder builder, gnssConstellation[] data) { builder.StartVector(1, data.Length, 1); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateAUGMENTED_CONSTELLATIONSVectorBlock(FlatBufferBuilder builder, ArraySegment<gnssConstellation> data) { builder.StartVector(1, data.Count, 1); builder.Add(data); return builder.EndVector(); }
+  public static VectorOffset CreateAUGMENTED_CONSTELLATIONSVectorBlock(FlatBufferBuilder builder, IntPtr dataPtr, int sizeInBytes) { builder.StartVector(1, sizeInBytes, 1); builder.Add<gnssConstellation>(dataPtr, sizeInBytes); return builder.EndVector(); }
+  public static void StartAUGMENTED_CONSTELLATIONSVector(FlatBufferBuilder builder, int numElems) { builder.StartVector(1, numElems, 1); }
+  public static void AddCORRECTION_TYPE(FlatBufferBuilder builder, leoPntCorrectionType CORRECTION_TYPE) { builder.AddSbyte(37, (sbyte)CORRECTION_TYPE, 0); }
+  public static void AddORBIT_REGIME(FlatBufferBuilder builder, StringOffset ORBIT_REGIMEOffset) { builder.AddOffset(38, ORBIT_REGIMEOffset.Value, 0); }
+  public static void AddDOPPLER_RANGING_ENABLED(FlatBufferBuilder builder, bool DOPPLER_RANGING_ENABLED) { builder.AddBool(39, DOPPLER_RANGING_ENABLED, false); }
+  public static void AddCLOCK_EPHEMERIS_CADENCE_S(FlatBufferBuilder builder, double CLOCK_EPHEMERIS_CADENCE_S) { builder.AddDouble(40, CLOCK_EPHEMERIS_CADENCE_S, Double.NaN); }
   public static Offset<GNO> EndGNO(FlatBufferBuilder builder) {
     int o = builder.EndTable();
     return new Offset<GNO>(o);
@@ -379,6 +435,13 @@ public struct GNO : IFlatbufferObject
     _o.SIGNAL_STRENGTH_UNIT = this.SIGNAL_STRENGTH_UNIT;
     _o.LEAP_SECONDS = this.LEAP_SECONDS;
     _o.HAS_LEAP_SECONDS = this.HAS_LEAP_SECONDS;
+    _o.LEO_PNT_PROVIDER = this.LEO_PNT_PROVIDER;
+    _o.AUGMENTED_CONSTELLATIONS = new List<gnssConstellation>();
+    for (var _j = 0; _j < this.AUGMENTED_CONSTELLATIONSLength; ++_j) {_o.AUGMENTED_CONSTELLATIONS.Add(this.AUGMENTED_CONSTELLATIONS(_j));}
+    _o.CORRECTION_TYPE = this.CORRECTION_TYPE;
+    _o.ORBIT_REGIME = this.ORBIT_REGIME;
+    _o.DOPPLER_RANGING_ENABLED = this.DOPPLER_RANGING_ENABLED;
+    _o.CLOCK_EPHEMERIS_CADENCE_S = this.CLOCK_EPHEMERIS_CADENCE_S;
   }
   public static Offset<GNO> Pack(FlatBufferBuilder builder, GNOT _o) {
     if (_o == null) return default(Offset<GNO>);
@@ -420,6 +483,13 @@ public struct GNO : IFlatbufferObject
       _PHASE_SHIFTS = CreatePHASE_SHIFTSVector(builder, __PHASE_SHIFTS);
     }
     var _SIGNAL_STRENGTH_UNIT = _o.SIGNAL_STRENGTH_UNIT == null ? default(StringOffset) : builder.CreateString(_o.SIGNAL_STRENGTH_UNIT);
+    var _LEO_PNT_PROVIDER = _o.LEO_PNT_PROVIDER == null ? default(StringOffset) : builder.CreateString(_o.LEO_PNT_PROVIDER);
+    var _AUGMENTED_CONSTELLATIONS = default(VectorOffset);
+    if (_o.AUGMENTED_CONSTELLATIONS != null) {
+      var __AUGMENTED_CONSTELLATIONS = _o.AUGMENTED_CONSTELLATIONS.ToArray();
+      _AUGMENTED_CONSTELLATIONS = CreateAUGMENTED_CONSTELLATIONSVector(builder, __AUGMENTED_CONSTELLATIONS);
+    }
+    var _ORBIT_REGIME = _o.ORBIT_REGIME == null ? default(StringOffset) : builder.CreateString(_o.ORBIT_REGIME);
     return CreateGNO(
       builder,
       _ID,
@@ -456,7 +526,13 @@ public struct GNO : IFlatbufferObject
       _PHASE_SHIFTS,
       _SIGNAL_STRENGTH_UNIT,
       _o.LEAP_SECONDS,
-      _o.HAS_LEAP_SECONDS);
+      _o.HAS_LEAP_SECONDS,
+      _LEO_PNT_PROVIDER,
+      _AUGMENTED_CONSTELLATIONS,
+      _o.CORRECTION_TYPE,
+      _ORBIT_REGIME,
+      _o.DOPPLER_RANGING_ENABLED,
+      _o.CLOCK_EPHEMERIS_CADENCE_S);
   }
 }
 
@@ -497,6 +573,12 @@ public class GNOT
   public string SIGNAL_STRENGTH_UNIT { get; set; }
   public int LEAP_SECONDS { get; set; }
   public bool HAS_LEAP_SECONDS { get; set; }
+  public string LEO_PNT_PROVIDER { get; set; }
+  public List<gnssConstellation> AUGMENTED_CONSTELLATIONS { get; set; }
+  public leoPntCorrectionType CORRECTION_TYPE { get; set; }
+  public string ORBIT_REGIME { get; set; }
+  public bool DOPPLER_RANGING_ENABLED { get; set; }
+  public double CLOCK_EPHEMERIS_CADENCE_S { get; set; }
 
   public GNOT() {
     this.ID = null;
@@ -534,6 +616,12 @@ public class GNOT
     this.SIGNAL_STRENGTH_UNIT = null;
     this.LEAP_SECONDS = 0;
     this.HAS_LEAP_SECONDS = false;
+    this.LEO_PNT_PROVIDER = null;
+    this.AUGMENTED_CONSTELLATIONS = null;
+    this.CORRECTION_TYPE = leoPntCorrectionType.NONE;
+    this.ORBIT_REGIME = null;
+    this.DOPPLER_RANGING_ENABLED = false;
+    this.CLOCK_EPHEMERIS_CADENCE_S = Double.NaN;
   }
   public static GNOT DeserializeFromBinary(byte[] fbBuffer) {
     return GNO.GetRootAsGNO(new ByteBuffer(fbBuffer)).UnPack();
@@ -586,6 +674,12 @@ static public class GNOVerify
       && verifier.VerifyString(tablePos, 68 /*SIGNAL_STRENGTH_UNIT*/, false)
       && verifier.VerifyField(tablePos, 70 /*LEAP_SECONDS*/, 4 /*int*/, 4, false)
       && verifier.VerifyField(tablePos, 72 /*HAS_LEAP_SECONDS*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyString(tablePos, 74 /*LEO_PNT_PROVIDER*/, false)
+      && verifier.VerifyVectorOfData(tablePos, 76 /*AUGMENTED_CONSTELLATIONS*/, 1 /*gnssConstellation*/, false)
+      && verifier.VerifyField(tablePos, 78 /*CORRECTION_TYPE*/, 1 /*leoPntCorrectionType*/, 1, false)
+      && verifier.VerifyString(tablePos, 80 /*ORBIT_REGIME*/, false)
+      && verifier.VerifyField(tablePos, 82 /*DOPPLER_RANGING_ENABLED*/, 1 /*bool*/, 1, false)
+      && verifier.VerifyField(tablePos, 84 /*CLOCK_EPHEMERIS_CADENCE_S*/, 8 /*double*/, 8, false)
       && verifier.VerifyTableEnd(tablePos);
   }
 }

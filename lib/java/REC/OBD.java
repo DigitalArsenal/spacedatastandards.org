@@ -228,6 +228,44 @@ public final class OBD extends com.google.flatbuffers.Table {
   public int REJECTED_OB_IDSLength() { int o = __offset(78); return o != 0 ? __vector_len(o) : 0; }
   public StringVector rejectedObIdsVector() { return rejectedObIdsVector(new StringVector()); }
   public StringVector rejectedObIdsVector(StringVector obj) { int o = __offset(78); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  /**
+   * Object this one came off: its catalog number, or its name when it has none. Empty when
+   * it is no fragment, or not stated
+   */
+  public String PARENT_OBJECT_ID() { int o = __offset(80); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer PARENT_OBJECT_IDAsByteBuffer() { return __vector_as_bytebuffer(80, 1); }
+  public ByteBuffer PARENT_OBJECT_IDInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 80, 1); }
+  /**
+   * Estimated time it came off (ISO 8601 UTC)
+   */
+  public String ESTIMATED_DETACHMENT_EPOCH() { int o = __offset(82); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer ESTIMATED_DETACHMENT_EPOCHAsByteBuffer() { return __vector_as_bytebuffer(82, 1); }
+  public ByteBuffer ESTIMATED_DETACHMENT_EPOCHInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 82, 1); }
+  /**
+   * Velocity relative to the parent at that time, m/s, as [radial, transverse, normal] in the
+   * parent's RTN frame. Empty when not stated
+   */
+  public double SEPARATION_DV_MS(int j) { int o = __offset(84); return o != 0 ? bb.getDouble(__vector(o) + j * 8) : 0; }
+  public int SEPARATION_DV_MSLength() { int o = __offset(84); return o != 0 ? __vector_len(o) : 0; }
+  public DoubleVector separationDvMsVector() { return separationDvMsVector(new DoubleVector()); }
+  public DoubleVector separationDvMsVector(DoubleVector obj) { int o = __offset(84); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer SEPARATION_DV_MSAsByteBuffer() { return __vector_as_bytebuffer(84, 8); }
+  public ByteBuffer SEPARATION_DV_MSInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 84, 8); }
+  /**
+   * Fitted solar radiation pressure parameter: reflectivity coefficient times area over mass,
+   * Cr*A/m, m^2/kg. NaN when not fitted
+   */
+  public double FITTED_CR_AM_M2_KG() { int o = __offset(86); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * One-sigma uncertainty of FITTED_CR_AM_M2_KG, m^2/kg. NaN when not stated
+   */
+  public double FITTED_CR_AM_SIGMA() { int o = __offset(88); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Unweighted RMS of the residuals of the fit without solar radiation pressure, and of the fit
+   * with it, both in the unit of the observations (pixels for image positions). NaN when not stated
+   */
+  public double BASELINE_NO_SRP_RMS() { int o = __offset(90); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  public double FITTED_SRP_RMS() { int o = __offset(92); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
   public static int createOBD(FlatBufferBuilder builder,
       int IDOffset,
@@ -267,8 +305,19 @@ public final class OBD extends com.google.flatbuffers.Table {
       int ACCEPTED_OB_TYPSOffset,
       int ACCEPTED_OB_IDSOffset,
       int REJECTED_OB_TYPSOffset,
-      int REJECTED_OB_IDSOffset) {
-    builder.startTable(38);
+      int REJECTED_OB_IDSOffset,
+      int PARENT_OBJECT_IDOffset,
+      int ESTIMATED_DETACHMENT_EPOCHOffset,
+      int SEPARATION_DV_MSOffset,
+      double FITTED_CR_AM_M2_KG,
+      double FITTED_CR_AM_SIGMA,
+      double BASELINE_NO_SRP_RMS,
+      double FITTED_SRP_RMS) {
+    builder.startTable(45);
+    OBD.addFittedSrpRms(builder, FITTED_SRP_RMS);
+    OBD.addBaselineNoSrpRms(builder, BASELINE_NO_SRP_RMS);
+    OBD.addFittedCrAmSigma(builder, FITTED_CR_AM_SIGMA);
+    OBD.addFittedCrAmM2Kg(builder, FITTED_CR_AM_M2_KG);
     OBD.addRmsConvergenceCriteria(builder, RMS_CONVERGENCE_CRITERIA);
     OBD.addEdr(builder, EDR);
     OBD.addErrorGrowthRate(builder, ERROR_GROWTH_RATE);
@@ -278,6 +327,9 @@ public final class OBD extends com.google.flatbuffers.Table {
     OBD.addWrms(builder, WRMS);
     OBD.addFitSpan(builder, FIT_SPAN);
     OBD.addTimeSpan(builder, TIME_SPAN);
+    OBD.addSeparationDvMs(builder, SEPARATION_DV_MSOffset);
+    OBD.addEstimatedDetachmentEpoch(builder, ESTIMATED_DETACHMENT_EPOCHOffset);
+    OBD.addParentObjectId(builder, PARENT_OBJECT_IDOffset);
     OBD.addRejectedObIds(builder, REJECTED_OB_IDSOffset);
     OBD.addRejectedObTyps(builder, REJECTED_OB_TYPSOffset);
     OBD.addAcceptedObIds(builder, ACCEPTED_OB_IDSOffset);
@@ -310,7 +362,7 @@ public final class OBD extends com.google.flatbuffers.Table {
     return OBD.endOBD(builder);
   }
 
-  public static void startOBD(FlatBufferBuilder builder) { builder.startTable(38); }
+  public static void startOBD(FlatBufferBuilder builder) { builder.startTable(45); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addSatNo(FlatBufferBuilder builder, long SAT_NO) { builder.addInt(1, (int) SAT_NO, (int) 0L); }
   public static void addOrigObjectId(FlatBufferBuilder builder, int ORIG_OBJECT_IDOffset) { builder.addOffset(2, ORIG_OBJECT_IDOffset, 0); }
@@ -359,6 +411,15 @@ public final class OBD extends com.google.flatbuffers.Table {
   public static void addRejectedObIds(FlatBufferBuilder builder, int REJECTED_OB_IDSOffset) { builder.addOffset(37, REJECTED_OB_IDSOffset, 0); }
   public static int createRejectedObIdsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startRejectedObIdsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addParentObjectId(FlatBufferBuilder builder, int PARENT_OBJECT_IDOffset) { builder.addOffset(38, PARENT_OBJECT_IDOffset, 0); }
+  public static void addEstimatedDetachmentEpoch(FlatBufferBuilder builder, int ESTIMATED_DETACHMENT_EPOCHOffset) { builder.addOffset(39, ESTIMATED_DETACHMENT_EPOCHOffset, 0); }
+  public static void addSeparationDvMs(FlatBufferBuilder builder, int SEPARATION_DV_MSOffset) { builder.addOffset(40, SEPARATION_DV_MSOffset, 0); }
+  public static int createSeparationDvMsVector(FlatBufferBuilder builder, double[] data) { builder.startVector(8, data.length, 8); for (int i = data.length - 1; i >= 0; i--) builder.addDouble(data[i]); return builder.endVector(); }
+  public static void startSeparationDvMsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(8, numElems, 8); }
+  public static void addFittedCrAmM2Kg(FlatBufferBuilder builder, double FITTED_CR_AM_M2_KG) { builder.addDouble(41, FITTED_CR_AM_M2_KG, Double.NaN); }
+  public static void addFittedCrAmSigma(FlatBufferBuilder builder, double FITTED_CR_AM_SIGMA) { builder.addDouble(42, FITTED_CR_AM_SIGMA, Double.NaN); }
+  public static void addBaselineNoSrpRms(FlatBufferBuilder builder, double BASELINE_NO_SRP_RMS) { builder.addDouble(43, BASELINE_NO_SRP_RMS, Double.NaN); }
+  public static void addFittedSrpRms(FlatBufferBuilder builder, double FITTED_SRP_RMS) { builder.addDouble(44, FITTED_SRP_RMS, Double.NaN); }
   public static int endOBD(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

@@ -316,6 +316,19 @@ public final class STR extends com.google.flatbuffers.Table {
   public String DISTANCE_REF() { int o = __offset(130); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer DISTANCE_REFAsByteBuffer() { return __vector_as_bytebuffer(130, 1); }
   public ByteBuffer DISTANCE_REFInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 130, 1); }
+  /**
+   * Stellar radius (solar radii)
+   */
+  public double RADIUS_RSUN() { int o = __offset(132); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Stellar mass (solar masses)
+   */
+  public double MASS_MSUN() { int o = __offset(134); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
+  /**
+   * Flux of neighboring stars in the photometric aperture divided by the flux of this
+   * star (TESS Input Catalog `contratio`); 0 means no contaminating flux
+   */
+  public double CONTAMINATION_RATIO() { int o = __offset(136); return o != 0 ? bb.getDouble(o + bb_pos) : Double.NaN; }
 
   public static int createSTR(FlatBufferBuilder builder,
       int IDOffset,
@@ -381,8 +394,14 @@ public final class STR extends com.google.flatbuffers.Table {
       double DISTANCE_LO_PC,
       double DISTANCE_HI_PC,
       int DISTANCE_METHOD,
-      int DISTANCE_REFOffset) {
-    builder.startTable(64);
+      int DISTANCE_REFOffset,
+      double RADIUS_RSUN,
+      double MASS_MSUN,
+      double CONTAMINATION_RATIO) {
+    builder.startTable(67);
+    STR.addContaminationRatio(builder, CONTAMINATION_RATIO);
+    STR.addMassMsun(builder, MASS_MSUN);
+    STR.addRadiusRsun(builder, RADIUS_RSUN);
     STR.addDistanceHiPc(builder, DISTANCE_HI_PC);
     STR.addDistanceLoPc(builder, DISTANCE_LO_PC);
     STR.addDistancePc(builder, DISTANCE_PC);
@@ -450,7 +469,7 @@ public final class STR extends com.google.flatbuffers.Table {
     return STR.endSTR(builder);
   }
 
-  public static void startSTR(FlatBufferBuilder builder) { builder.startTable(64); }
+  public static void startSTR(FlatBufferBuilder builder) { builder.startTable(67); }
   public static void addId(FlatBufferBuilder builder, int IDOffset) { builder.addOffset(0, IDOffset, 0); }
   public static void addCsId(FlatBufferBuilder builder, long CS_ID) { builder.addLong(1, CS_ID, 0L); }
   public static void addGncCatId(FlatBufferBuilder builder, long GNC_CAT_ID) { builder.addInt(2, (int) GNC_CAT_ID, (int) 0L); }
@@ -519,6 +538,9 @@ public final class STR extends com.google.flatbuffers.Table {
   public static void addDistanceHiPc(FlatBufferBuilder builder, double DISTANCE_HI_PC) { builder.addDouble(61, DISTANCE_HI_PC, Double.NaN); }
   public static void addDistanceMethod(FlatBufferBuilder builder, int DISTANCE_METHOD) { builder.addByte(62, (byte) DISTANCE_METHOD, (byte) 0); }
   public static void addDistanceRef(FlatBufferBuilder builder, int DISTANCE_REFOffset) { builder.addOffset(63, DISTANCE_REFOffset, 0); }
+  public static void addRadiusRsun(FlatBufferBuilder builder, double RADIUS_RSUN) { builder.addDouble(64, RADIUS_RSUN, Double.NaN); }
+  public static void addMassMsun(FlatBufferBuilder builder, double MASS_MSUN) { builder.addDouble(65, MASS_MSUN, Double.NaN); }
+  public static void addContaminationRatio(FlatBufferBuilder builder, double CONTAMINATION_RATIO) { builder.addDouble(66, CONTAMINATION_RATIO, Double.NaN); }
   public static int endSTR(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

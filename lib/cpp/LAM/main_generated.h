@@ -574,7 +574,8 @@ struct lamAscentEvent FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
     VT_ALTITUDE_M = 14,
     VT_SPEED_M_PER_S = 16,
     VT_MASS_KG = 18,
-    VT_DESCRIPTION = 20
+    VT_DESCRIPTION = 20,
+    VT_VAM_PART_IDS = 22
   };
   /// Event identifier.
   const ::flatbuffers::String *EVENT_ID() const {
@@ -612,6 +613,11 @@ struct lamAscentEvent FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
   const ::flatbuffers::String *DESCRIPTION() const {
     return GetPointer<const ::flatbuffers::String *>(VT_DESCRIPTION);
   }
+  /// VAMPart.ID of each vehicle part the event moves, in the $VAM of the
+  /// vehicle, such as the stage or fairing that separates.
+  const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *VAM_PART_IDS() const {
+    return GetPointer<const ::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>> *>(VT_VAM_PART_IDS);
+  }
   template <bool B = false>
   bool Verify(::flatbuffers::VerifierTemplate<B> &verifier) const {
     return VerifyTableStart(verifier) &&
@@ -628,6 +634,9 @@ struct lamAscentEvent FLATBUFFERS_FINAL_CLASS : private ::flatbuffers::Table {
            VerifyField<double>(verifier, VT_MASS_KG, 8) &&
            VerifyOffset(verifier, VT_DESCRIPTION) &&
            verifier.VerifyString(DESCRIPTION()) &&
+           VerifyOffset(verifier, VT_VAM_PART_IDS) &&
+           verifier.VerifyVector(VAM_PART_IDS()) &&
+           verifier.VerifyVectorOfStrings(VAM_PART_IDS()) &&
            verifier.EndTable();
   }
 };
@@ -663,6 +672,9 @@ struct lamAscentEventBuilder {
   void add_DESCRIPTION(::flatbuffers::Offset<::flatbuffers::String> DESCRIPTION) {
     fbb_.AddOffset(lamAscentEvent::VT_DESCRIPTION, DESCRIPTION);
   }
+  void add_VAM_PART_IDS(::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> VAM_PART_IDS) {
+    fbb_.AddOffset(lamAscentEvent::VT_VAM_PART_IDS, VAM_PART_IDS);
+  }
   explicit lamAscentEventBuilder(::flatbuffers::FlatBufferBuilder &_fbb)
         : fbb_(_fbb) {
     start_ = fbb_.StartTable();
@@ -684,12 +696,14 @@ inline ::flatbuffers::Offset<lamAscentEvent> CreatelamAscentEvent(
     double ALTITUDE_M = 0.0,
     double SPEED_M_PER_S = 0.0,
     double MASS_KG = 0.0,
-    ::flatbuffers::Offset<::flatbuffers::String> DESCRIPTION = 0) {
+    ::flatbuffers::Offset<::flatbuffers::String> DESCRIPTION = 0,
+    ::flatbuffers::Offset<::flatbuffers::Vector<::flatbuffers::Offset<::flatbuffers::String>>> VAM_PART_IDS = 0) {
   lamAscentEventBuilder builder_(_fbb);
   builder_.add_MASS_KG(MASS_KG);
   builder_.add_SPEED_M_PER_S(SPEED_M_PER_S);
   builder_.add_ALTITUDE_M(ALTITUDE_M);
   builder_.add_TIME_FROM_LAUNCH_S(TIME_FROM_LAUNCH_S);
+  builder_.add_VAM_PART_IDS(VAM_PART_IDS);
   builder_.add_DESCRIPTION(DESCRIPTION);
   builder_.add_EPOCH(EPOCH);
   builder_.add_EVENT_TYPE(EVENT_TYPE);
@@ -708,11 +722,13 @@ inline ::flatbuffers::Offset<lamAscentEvent> CreatelamAscentEventDirect(
     double ALTITUDE_M = 0.0,
     double SPEED_M_PER_S = 0.0,
     double MASS_KG = 0.0,
-    const char *DESCRIPTION = nullptr) {
+    const char *DESCRIPTION = nullptr,
+    const std::vector<::flatbuffers::Offset<::flatbuffers::String>> *VAM_PART_IDS = nullptr) {
   auto EVENT_ID__ = EVENT_ID ? _fbb.CreateString(EVENT_ID) : 0;
   auto EVENT_TYPE__ = EVENT_TYPE ? _fbb.CreateString(EVENT_TYPE) : 0;
   auto EPOCH__ = EPOCH ? _fbb.CreateString(EPOCH) : 0;
   auto DESCRIPTION__ = DESCRIPTION ? _fbb.CreateString(DESCRIPTION) : 0;
+  auto VAM_PART_IDS__ = VAM_PART_IDS ? _fbb.CreateVector<::flatbuffers::Offset<::flatbuffers::String>>(*VAM_PART_IDS) : 0;
   return CreatelamAscentEvent(
       _fbb,
       EVENT_ID__,
@@ -723,7 +739,8 @@ inline ::flatbuffers::Offset<lamAscentEvent> CreatelamAscentEventDirect(
       ALTITUDE_M,
       SPEED_M_PER_S,
       MASS_KG,
-      DESCRIPTION__);
+      DESCRIPTION__,
+      VAM_PART_IDS__);
 }
 
 /// Launch-ascent constraint violation.

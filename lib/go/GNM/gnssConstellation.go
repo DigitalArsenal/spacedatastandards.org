@@ -15,6 +15,8 @@ const (
 	gnssConstellationIRNSS   gnssConstellation = 5
 	gnssConstellationSBAS    gnssConstellation = 6
 	gnssConstellationMIXED   gnssConstellation = 7
+	/// Navigation satellites in low Earth orbit; LEO_PNT_PROVIDER names whose. Appended 1.389.0.
+	gnssConstellationLEO_PNT gnssConstellation = 8
 )
 
 var EnumNamesgnssConstellation = map[gnssConstellation]string{
@@ -26,6 +28,7 @@ var EnumNamesgnssConstellation = map[gnssConstellation]string{
 	gnssConstellationIRNSS:   "IRNSS",
 	gnssConstellationSBAS:    "SBAS",
 	gnssConstellationMIXED:   "MIXED",
+	gnssConstellationLEO_PNT: "LEO_PNT",
 }
 
 var EnumValuesgnssConstellation = map[string]gnssConstellation{
@@ -37,6 +40,7 @@ var EnumValuesgnssConstellation = map[string]gnssConstellation{
 	"IRNSS":   gnssConstellationIRNSS,
 	"SBAS":    gnssConstellationSBAS,
 	"MIXED":   gnssConstellationMIXED,
+	"LEO_PNT": gnssConstellationLEO_PNT,
 }
 
 func (v gnssConstellation) String() string {

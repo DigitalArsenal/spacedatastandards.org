@@ -383,6 +383,35 @@
           "$ref": "#/definitions/BUSRecoverySystem",
           "description": "How the spacecraft comes down and is recovered. Absent when it does not return, or not stated",
           "x-flatbuffer-type": "BUSRecoverySystem"
+        },
+        "DEPLOYABLE_RADIATOR_AREA_M2": {
+          "type": "number",
+          "description": "Area of the radiators once deployed, m^2. NaN means not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "RADIATOR_DEBRIS_CROSS_SECTION_M2": {
+          "type": "number",
+          "description": "Cross-section the deployed radiators add for collisions with debris, m^2. NaN means not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "DRAG_COEFFICIENT": {
+          "type": "number",
+          "description": "Drag coefficient, referred to FRONTAL_AREA_M2. NaN means not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "FRONTAL_AREA_M2": {
+          "type": "number",
+          "description": "Area facing the direction of flight, m^2. NaN means not stated",
+          "x-flatbuffer-type": "double",
+          "x-flatbuffer-default": "nan"
+        },
+        "AO_RESISTANT_COATING": {
+          "type": "string",
+          "description": "Coating that resists atomic oxygen, as the source names it",
+          "x-flatbuffer-type": "string"
         }
       },
       "additionalProperties": false
