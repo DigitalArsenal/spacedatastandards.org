@@ -115,6 +115,7 @@ class RecordTypeExtended
     const PVS = 355;
     const FET = 356;
     const LCV = 357;
+    const VWK = 359;
 
     private static $names = array(
         RecordTypeExtended::NONE=>"NONE",
@@ -220,6 +221,7 @@ class RecordTypeExtended
         RecordTypeExtended::PVS=>"PVS",
         RecordTypeExtended::FET=>"FET",
         RecordTypeExtended::LCV=>"LCV",
+        RecordTypeExtended::VWK=>"VWK",
     );
 
     public static function Name($e)

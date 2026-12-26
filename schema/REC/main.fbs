@@ -1,5 +1,5 @@
-// Hash: 60fc8bab1c997c4bd4174e8f805bce818238be2abfbc22d6c4e47a5e495a87a8
-// Version: 1.44.122
+// Hash: 9e8b7f3499b68ede9ac7c79fad591ff7785adec0c87d077dd15f33d9f571bf0a
+// Version: 1.44.123
 // -----------------------------------END_HEADER
 include "../ABA/main.fbs";
 include "../ACH/main.fbs";
@@ -347,6 +347,7 @@ include "../VCF/main.fbs";
 include "../VCM/main.fbs";
 include "../VEP/main.fbs";
 include "../VST/main.fbs";
+include "../VWK/main.fbs";
 include "../WHA/main.fbs";
 include "../WKS/main.fbs";
 include "../WPN/main.fbs";
@@ -552,7 +553,8 @@ enum RecordTypeExtended : ushort {
   PVD = 354,
   PVS = 355,
   FET = 356,
-  LCV = 357
+  LCV = 357,
+  VWK = 359
 }  // Wide record types
 
 /// Individual record wrapper for any standard type.

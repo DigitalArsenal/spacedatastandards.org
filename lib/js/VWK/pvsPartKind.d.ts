@@ -1,0 +1,32 @@
+/**
+ * What a moving part is. Append new values only; never reorder or reuse
+ * existing values.
+ */
+export declare enum pvsPartKind {
+    UNSPECIFIED = 0,
+    ELEVATOR = 1,
+    AILERON = 2,
+    RUDDER = 3,
+    /**
+     * Elevator and aileron in one.
+     */
+    ELEVON = 4,
+    FLAP = 5,
+    SLAT = 6,
+    SPOILER = 7,
+    SPEED_BRAKE = 8,
+    LANDING_GEAR = 9,
+    /**
+     * An engine nozzle that turns.
+     */
+    NOZZLE = 10,
+    /**
+     * The larger arm of a rocker-bogie suspension.
+     */
+    ROCKER = 11,
+    /**
+     * The smaller arm, pivoted on the rocker.
+     */
+    BOGIE = 12
+}
+//# sourceMappingURL=pvsPartKind.d.ts.map

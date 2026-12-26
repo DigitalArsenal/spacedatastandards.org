@@ -1,0 +1,99 @@
+// Hash: 585f6e05a7d8077a41ff0bdcfa19604096faddd5b644de19106913b7e45efa84
+// Version: 1.387.0
+// -----------------------------------END_HEADER
+include "../PVS/main.fbs";
+
+/// Vehicle Wake (VWK)
+/// Description
+/// What a vehicle did to the air and the water it passed through: the tunnel it
+/// opened in a cloud, the wake and spray it raised low over water, the vapor and
+/// vortices behind its wings. Each segment is one straight piece of that trace,
+/// written once when it is over and never changed. A session's segments and a
+/// clock are all a reader needs to draw it.
+///
+/// Any clock time is drawn directly. Nothing is stepped or remembered between
+/// frames, so a clock that jumps, stops or runs backwards needs nothing new. For
+/// a clock time t and the point at share u of a segment, 0 at its start and 1 at
+/// its end:
+///   place    = START_POSITION_FIXED_M + u (END_POSITION_FIXED_M - START_POSITION_FIXED_M)
+///   age      = t - (START_EPOCH_TAI_S + u (END_EPOCH_TAI_S - START_EPOCH_TAI_S))
+///   strength = 0 for age < 0, else exp(-age / DECAY_S)
+/// strength is the share of the disturbance that is left there. It never
+/// reaches 0: a reader that stops drawing a segment picks the strength at which
+/// it does. The places turn with the center and do not drift with wind or current.
+/// What a disturbance of this strength looks like is the reader's to work out.
+///
+/// Units are SI and in the field name. Epochs, fixed axes and the center are those
+/// of $PVS. A number that was not stated is NaN, and an absent struct was not
+/// stated; 0 is a statement. A reader leaves out a segment that lacks an epoch, a
+/// position or DECAY_S.
+///
+/// $PVS carries the flight itself, $PFT a trail of matter that drifts and spreads
+/// (smoke, exhaust, contrails), $GCT the cloud and $WXF the weather.
+
+/// What was disturbed, and how. Append new values only; never reorder or reuse
+/// existing values.
+enum vwkKind : ubyte {
+  /// Not stated. A reader does not draw it.
+  UNSPECIFIED,
+  /// A tunnel through cloud, from where the vehicle entered to where it left.
+  CLOUD_PUNCH,
+  /// Waves, foam and spray on water that the vehicle passed low over, or on.
+  WATER_WAKE,
+  /// Wingtip vortices and condensed vapor, from high load factor or from flight
+  /// near the speed of sound.
+  VAPOR_VORTEX
+}
+
+/// One straight piece of the trace. A curved path is several segments.
+table VWKSegment {
+  KIND: vwkKind = UNSPECIFIED;
+  /// When the vehicle was at the start and at the end of the segment, TAI seconds
+  /// after 2000-01-01T12:00:00 TAI. The end is not before the start.
+  START_EPOCH_TAI_S: double = nan;
+  END_EPOCH_TAI_S: double = nan;
+  /// The vehicle's body origin at those times, in the center's fixed axes, m, as
+  /// PVSOutput.POSITION_FIXED_M.
+  START_POSITION_FIXED_M: PVSVector;
+  END_POSITION_FIXED_M: PVSVector;
+  /// Axis of the disturbance along fixed axes, of length 1. Absent: from the start
+  /// to the end.
+  DIRECTION_FIXED: PVSVector;
+  /// Height of those two positions above the ground or the water below them, m.
+  START_ALTITUDE_AGL_M: float = nan;
+  END_ALTITUDE_AGL_M: float = nan;
+  /// Mean speed of the vehicle over the segment, relative to the turning center,
+  /// m/s, never negative.
+  SPEED_M_S: float = nan;
+  /// Radius of the tunnel or of one vortex at age 0, m; for a wake on water, half
+  /// its width.
+  RADIUS_M: float = nan;
+  /// Kinetic energy the vehicle gave to the air or the water over the segment, J.
+  ENERGY_J: float = nan;
+  /// Largest load factor in the segment, as PVSInstruments.LOAD_FACTOR_G.
+  LOAD_FACTOR_G: float = nan;
+  /// Largest Mach number in the segment.
+  MACH: float = nan;
+  /// Time in which the strength falls to 1/e, s, above 0. Infinite: it stays.
+  DECAY_S: float = nan;
+}
+
+/// Vehicle Wake
+table VWK {
+  /// PVS.SESSION_ID of the flight that left the segments.
+  SESSION_ID: string (required);
+  /// PVD.VEHICLE_ID of the vehicle.
+  VEHICLE_ID: string;
+  /// NAIF ID of the center whose fixed axes the positions are in, as
+  /// PVSOutput.CENTER_NAIF_ID. Unlike there, left out is 399, the Earth. 0 is not
+  /// stated.
+  CENTER_NAIF_ID: int32 = 399;
+  /// Number of this record among those of the session, from 0. Later segments go
+  /// into a record with the next number.
+  SEQUENCE: uint64;
+  /// In order of START_EPOCH_TAI_S.
+  SEGMENTS: [VWKSegment];
+}
+
+root_type VWK;
+file_identifier "$VWK";
